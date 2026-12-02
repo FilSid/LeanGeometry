@@ -1,0 +1,36 @@
+name: Lean CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Verify project skills
+        run: python3 .agents/scripts/verify_repository.py
+
+      - name: Build the library and test its public interface
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        env:
+          # Let the pinned Mathlib cache client select its official endpoint.
+          MATHLIB_CACHE_GET_URL: ""
+        with:
+          use-mathlib-cache: "true"
+          build: "true"
+          build-args: "--wfail"
+          test: "true"
+          test-args: "--wfail"

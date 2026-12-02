@@ -1,0 +1,26 @@
+# LeanGeometry 研究协作规范
+
+## 工作区与模块
+
+- 云任务使用现有 checkout。云环境已提供隔离的工作区，仅在用户明确要求时创建 Git worktree。
+- 在仓库根目录运行 Lake。把可复用的定义和引理放在 `LeanGeometry/` 下对应的主题模块，将公开模块加入 `LeanGeometry.lean`。测试从 `test/LeanGeometryTests.lean` 导入公共入口。
+- 使用 Lean 的 `module` 语法和 `LeanGeometry` 命名空间。公开接口需要的模块用 `public import`，仅证明需要的模块用 `import`。优先检索固定版本的 Mathlib，沿用已有对象、记号和命名。
+- 文献形式化可从 `$lean-workflow` 开始。模块设计与陈述审核分别参考 `lean-project-architecture` 和 `lean-statement-audit`。[Skills 索引](.agents/INDEX.md)
+
+## 数学陈述审计
+
+1. 登记文献版本、定理编号、页码或公式编号，以及勘误或作者澄清。先写出数学陈述，再列出完整的 Lean 声明和它引用的定义。
+2. 逐个核对显式、隐式和类型类参数。记录每项假设的文献依据、量词顺序、常数对参数的依赖与结论的精确方向。辅助估计应在证明中建立。对流形、度量、测度或微分算子，核对相关的正则性、定义域、边界条件和归一化约定。
+3. 冻结关键文献定理前，请独立审阅者对照原文检查定义、参数与结论，由作者确认完整声明，并在进度记录中关联审阅意见和 Git 版本。修改已确认的陈述或其依赖定义时，记录理由并重新核对受影响的结果。
+
+## 证明与验证
+
+- 在开发中用 `lake env lean 路径/模块.lean` 检查当前文件。提交前从仓库根目录运行 `lake build --wfail` 和 `lake test`。新增公共结果时，从公共入口写一个使用预期类型的测试，并添加 `assert_no_sorry`。
+- 对即将登记为已证明的结果运行 `#print axioms 完整声明名`，记录实际依赖。常规 Mathlib 证明可使用 `propext`、`Classical.choice`、`Quot.sound`。出现 `sorryAx` 时保留为草稿。其他公理须在记录和 PR 中逐项说明并取得审阅。
+- 把带占位证明的探索放在正式库及其导入链之外。编译通过后仍需将最终声明与原文对照。对重要文献结果，在任务授权的协作范围内安排独立复核，并分别记录陈述与证明的审阅状态。
+
+## 依赖与研究记录
+
+- `lean-toolchain` 固定 Lean 版本，`lakefile.toml` 固定 Mathlib 提交，`lake-manifest.json` 固定整个依赖图。日常构建使用 `lake exe cache get` 复用官方缓存。升级依赖须单独提出，说明动机、版本差异、受影响的结果和验证命令。
+- 项目级 Skills 的上游版本、许可证和第三方声明保存在 `.agents/`。更新时保留完整目录，核对上游提交，运行 `python3 .agents/scripts/verify_repository.py`。[上游记录](.agents/UPSTREAM.md)
+- 每个研究 PR 同步更新进度文档。记录来源、Lean 导出名、所用引理、陈述审计、证明状态、公理输出、审阅证据和下一步。未解决的数学缺口及偏离原文之处写入同一条记录。[研究进度](docs/research-progress.md)
