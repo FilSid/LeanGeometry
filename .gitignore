@@ -1,0 +1,20 @@
+# Lake dependency checkouts, build outputs, and local Mathlib cache archives
+.lake/
+/.cache/mathlib/
+/.lean-toolchains/
+*.ltar
+*.ltar.part
+*.ltar.*.part
+
+# Artifacts produced by standalone Lean invocations
+*.olean
+*.olean.*
+*.ilean
+*.ilean.*
+*.ir
+*.ir.*
+*.o
+
+# Python helpers bundled with the project skills
+__pycache__/
+*.py[cod]
