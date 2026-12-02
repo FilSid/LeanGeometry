@@ -1,1 +1,2 @@
 # LeanGeometry
+Auto formalization.
