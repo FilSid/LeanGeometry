@@ -3,7 +3,7 @@ module
 import LeanGeometry
 import Mathlib.Util.AssertNoSorry
 
-/-! Check the two baseline declarations through the library's public entry point. -/
+/-! Downstream applications of the local and upstream APIs exported by `LeanGeometry`. -/
 
 example (p : ℤ × ℤ) : (Int.pred (Int.succ p.1), p.2) = p :=
   LeanGeometry.undoUnitHorizontalTranslation p
@@ -15,3 +15,46 @@ example {X : Type*} [PseudoMetricSpace X] {c x y : X} {r : ℝ}
 
 assert_no_sorry LeanGeometry.undoUnitHorizontalTranslation
 assert_no_sorry LeanGeometry.dist_le_two_mul_of_mem_closedBall
+
+open scoped Manifold Bundle
+
+-- Transfer an ambient norm bound to the canonical Riemannian tangent norm.
+example {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] {x : F}
+    (v : TangentSpace 𝓘(ℝ, F) x) {r : ℝ} (h : ‖NormedSpace.fromTangentSpace x v‖ ≤ r) :
+    ‖v‖ ≤ r :=
+  norm_tangentSpace_vectorSpace.trans_le h
+
+-- Evaluate the torsion tensor of the Levi-Civita connection on two tangent vectors.
+example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
+    [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)] [FiniteDimensional ℝ E]
+    {x : M} (u v : TangentSpace I x) :
+    (CovariantDerivative.leviCivitaConnection I M).torsion x u v = 0 := by
+  rw [CovariantDerivative.torsion_leviCivitaConnection_eq_zero]
+  rfl
+
+assert_no_sorry norm_tangentSpace_vectorSpace
+assert_no_sorry CovariantDerivative.torsion_leviCivitaConnection_eq_zero
+
+open scoped ContDiff
+
+-- Squaring a tangent vector's length recovers the metric's quadratic form.
+example {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+    {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    (g : DifferentialGeometry.SmoothRiemannianMetric I M) (x : M) (v : TangentSpace I x) :
+    (Real.sqrt (g.inner x v v)) ^ 2 = g.inner x v v :=
+  Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)
+
+-- Evaluate the trivial bundle connection in a specified tangent direction.
+example {𝕜 E H : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H) (M : Type*) [TopologicalSpace M]
+    [ChartedSpace H M] (F : Type*) [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    (σ : M → F) (x : M) (v : TangentSpace I x) :
+    CovariantDerivative.trivial I M F σ x v = mvfderiv (I := I) σ x v := by
+  rw [CovariantDerivative.trivial_apply]
+
+assert_no_sorry DifferentialGeometry.metric_inner_self_nonneg
+assert_no_sorry Real.sq_sqrt
+assert_no_sorry CovariantDerivative.trivial_apply

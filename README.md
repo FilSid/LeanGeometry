@@ -1,10 +1,10 @@
 # LeanGeometry
 
-LeanGeometry 是一个用 Lean 4 和 Mathlib 形式化几何分析文献的研究项目。当前库用整数格点平移的复原和闭球内两点的距离上界这两个例子验证环境与公共接口。首个文献定理待选定。[研究进度](docs/research-progress.md)
+LeanGeometry 使用 Lean 4 形式化几何分析文献。公共入口提供 Mathlib 的切空间度量与切丛 Levi-Civita 联络，以及 Qin 的光滑度量与平凡向量丛联络。整数格点平移和闭球距离两个建库样例仍可使用。[研究进度](docs/research-progress.md)
 
 ## 构建与测试
 
-在装有 Git 和 Elan 的终端进入仓库根目录。Elan 会按照 `lean-toolchain` 选择 Lean 4.35.0。Lake 使用锁文件中的 Mathlib v4.35.0（`56a005855ea17e0b0958f73ec801ae140b0a1679`）及其传递依赖。[工具链](lean-toolchain) · [Lake 配置](lakefile.toml) · [依赖锁文件](lake-manifest.json)
+在装有 Git、Python 3 和 Elan 的终端进入仓库根目录。Elan 选择 Lean 4.35.0。Lake 获取固定版本的 Mathlib 和 Qin，并在构建时自动生成 Qin 的两个兼容模块。[工具链](lean-toolchain) · [Lake 配置](lakefile.toml) · [依赖锁文件](lake-manifest.json)
 
 ```sh
 lake exe cache get
@@ -12,7 +12,36 @@ lake build --wfail
 lake test
 ```
 
-第一条命令获取或复用 Mathlib 官方预编译缓存。第二条编译整个项目库，并把警告视为失败。第三条从用户入口 `import LeanGeometry` 检查两个例子的精确类型和证明依赖。要查看公理列表，可运行 `lake env lean LeanGeometry/ClosedBall.lean`。
+第一条命令获取或复用 Mathlib 官方预编译缓存。第二条编译项目库，并把警告视为失败。第三条从公共入口检查本地样例、上游定理的实际调用和证明依赖。
+
+## 从公共入口使用几何定理
+
+在另一个 Lake 项目中使用本库时，令该项目的 `lean-toolchain` 采用同一版 Lean，在其 `lakefile.toml` 加入下面的依赖。将 `rev` 替换为所用 LeanGeometry 版本的完整 Git 提交（在对应 checkout 中可用 `git rev-parse HEAD` 读取），然后执行 `lake update LeanGeometry`。Lake 会从 LeanGeometry 的锁解析 Qin 的官方源码和仓内适配包。
+
+```toml
+[[require]]
+name = "LeanGeometry"
+git = "https://github.com/FilSid/LeanGeometry.git"
+rev = "<LeanGeometry 的完整提交 SHA>"
+```
+
+在下游 Lean 文件中导入 `LeanGeometry` 后，可以沿用上游的类型、实例和定理名。例如，Qin 保证切向量的度量平方非负，可直接将这个证明交给 Mathlib 的平方根引理。
+
+```lean
+module
+
+import LeanGeometry
+
+open scoped Manifold ContDiff
+
+example {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+    {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    (g : DifferentialGeometry.SmoothRiemannianMetric I M) (x : M) (v : TangentSpace I x) :
+    (Real.sqrt (g.inner x v v)) ^ 2 = g.inner x v v :=
+  Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)
+```
+
+只需要度量时可写 `import LeanGeometry.Imports.Riemannian`。联络的主题入口为 `LeanGeometry.Imports.Bundles`。对平凡丛上的截面 `σ`，在点 `x` 和方向 `v` 上用 `rw [CovariantDerivative.trivial_apply]` 可化为 `mvfderiv (I := I) σ x v`。运行 `lake env lean test/LeanGeometryTests.lean` 可检查该用例、上面的度量用例和 Mathlib 的两个用例。[接口测试](test/LeanGeometryTests.lean) · [声明与假设索引](docs/knowledge-map.md)
 
 ## 仓库结构
 
@@ -20,7 +49,10 @@ lake test
 | --- | --- |
 | [LeanGeometry.lean](LeanGeometry.lean) | 库的公共导入入口 |
 | [LeanGeometry/](LeanGeometry/) | 按主题组织的定义、引理和证明 |
+| [compat/qin/](compat/qin/) | Lake 构建使用的 Qin 模块迁移补丁与生成规则 |
 | [test/](test/) | 由 `lake test` 编译的公共接口测试 |
+| [docs/architecture.md](docs/architecture.md) | 当前导入图、版本选择和验证命令 |
+| [docs/knowledge-map.md](docs/knowledge-map.md) · [docs/upstreams.json](docs/upstreams.json) | 按数学主题或固定版本查找声明与复用证据 |
 | [docs/research-progress.md](docs/research-progress.md) | 文献定位、陈述审计、证明状态与待办事项 |
 | [.agents/skills/](.agents/skills/) | 随仓库版本控制的 12 个 LeanAutoformalizationSkills |
 | [.github/workflows/lean.yml](.github/workflows/lean.yml) | Pull Request 和 `main` 推送上的自动验证 |
