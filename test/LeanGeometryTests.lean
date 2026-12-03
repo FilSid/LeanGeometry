@@ -58,3 +58,54 @@ example {𝕜 E H : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E]
 assert_no_sorry DifferentialGeometry.metric_inner_self_nonneg
 assert_no_sorry Real.sq_sqrt
 assert_no_sorry CovariantDerivative.trivial_apply
+
+assert_no_sorry LeanGeometry.Huisken1990.CompactFlowAtlas.gaussianArea_derivative
+assert_no_sorry LeanGeometry.Huisken1990.CompactFlowAtlas.rescaledArea_derivative
+
+namespace HuiskenMonotonicityTests
+open LeanGeometry.Huisken1990 MeasureTheory Set
+open scoped Manifold InnerProductSpace ContDiff
+
+variable {n : ℕ} {P : Type*} [TopologicalSpace P] [ChartedSpace (EuclideanSpace ℝ (Fin n)) P]
+  [IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) ∞ P] [CompactSpace P] [T2Space P]
+  [MeasurableSpace P] [BorelSpace P] [Nonempty P] {U : Set ℝ}
+
+example (A : SmoothHypersurfaceFlow n P U 0) (hU : IsOpen U)
+    {t₀ t : ℝ} (ht : t ∈ U) (ht₀ : t < t₀) :
+    HasDerivAt (fun u ↦ ∫ p, backwardGaussian n t₀ (A.position (u,p)) u ∂(A.inducedArea u))
+      (-(∫ p, backwardGaussian n t₀ (A.position (t,p)) t *
+        (A.mean (t,p) - (2 * (t₀-t))⁻¹ * ⟪A.position (t,p),A.normal (t,p)⟫_ℝ)^2
+        ∂(A.inducedArea t))) t :=
+  A.gaussianArea_derivative hU ht ht₀
+
+example (A : SmoothHypersurfaceFlow n P U 1) (hU : IsOpen U)
+    {s : ℝ} (hs : s ∈ U) :
+    HasDerivAt (fun v ↦ ∫ p, rescaledGaussian (A.position (v,p)) ∂(A.inducedArea v))
+      (-(∫ p, rescaledGaussian (A.position (s,p)) *
+        (A.mean (s,p) - ⟪A.position (s,p),A.normal (s,p)⟫_ℝ)^2 ∂(A.inducedArea s))) s :=
+  A.rescaledArea_derivative hU hs
+
+example (A : SmoothHypersurfaceFlow n P U 0)
+    (hU : IsOpen U) (T s : ℝ) (ht : PaperRescaling.materialTime T s ∈ U) :
+    let F := PaperRescaling.position T (fun t p ↦ A.position (t,p))
+    let H := PaperRescaling.meanCurvature T (fun t p ↦ A.mean (t,p))
+    let C := (classicalMaterialCover n P).coords
+    HasDerivAt (fun v ↦ ∫ p, rescaledGaussian (F v p) ∂(C.inducedMeasure (F v)))
+      (-(∫ p, rescaledGaussian (F s p) *
+        (H s p - ⟪F s p,A.normal (PaperRescaling.materialTime T s,p)⟫_ℝ)^2
+        ∂(C.inducedMeasure (F s)))) s :=
+  A.rescaledArea_derivative_of_ordinary hU T s ht
+
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.rescaledArea_derivative
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.rescaledArea_derivative_of_ordinary
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.toCompactFlowAtlas
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.closedFirstVariation
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.areaRatio_derivative
+assert_no_sorry LeanGeometry.Huisken1990.MaterialCoordinates.inducedMeasure_eq_withDensity
+assert_no_sorry LeanGeometry.Huisken1990.MaterialCoordinates.surfaceIntegrationAtlas
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.rescaled_immersion
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.rescaled_normal_and_trace
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.rescaled_chart_geometry_and_velocity
+
+end HuiskenMonotonicityTests
