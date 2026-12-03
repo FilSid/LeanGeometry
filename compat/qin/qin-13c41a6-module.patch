@@ -1,0 +1,43 @@
+diff --git a/DifferentialGeometry/Geometry/Metric/Basic.lean b/DifferentialGeometry/Geometry/Metric/Basic.lean
+--- a/DifferentialGeometry/Geometry/Metric/Basic.lean
++++ b/DifferentialGeometry/Geometry/Metric/Basic.lean
+@@ -1,5 +1,9 @@
+-import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
+-import Mathlib.Geometry.Manifold.VectorBundle.Tangent
++module
++
++public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
++public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
++
++@[expose] public section
+
+ namespace DifferentialGeometry
+
+@@ -41,3 +45,5 @@
+   · exact (g.pos x v hv).le
+
+ end DifferentialGeometry
++
++end
+diff --git a/DifferentialGeometry/Geometry/Connection/Trivial.lean b/DifferentialGeometry/Geometry/Connection/Trivial.lean
+--- a/DifferentialGeometry/Geometry/Connection/Trivial.lean
++++ b/DifferentialGeometry/Geometry/Connection/Trivial.lean
+@@ -1,7 +1,9 @@
+-import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
+-import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
++module
+
+-noncomputable section
++public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
++public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
++
++@[expose] public noncomputable section
+
+ open Bundle
+ open scoped Manifold ContDiff Topology
+@@ -56,3 +58,5 @@
+     rfl
+
+ end CovariantDerivative
++
++end
