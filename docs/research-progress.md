@@ -52,3 +52,29 @@ PR 基线为 `dec193a9667f12b12db1bf480d620c8570bd59ee`。开始时工作树干�
 | 证明与依赖 | 证明状态，关键 Mathlib 引理及项目内前置结果 |
 | 验证证据 | 构建和测试命令、实际公理列表及证明复核意见 |
 | 开放问题 | 与原文的差异、未完成的证明义务以及下一步 |
+
+## Huisken 单调公式 3.1 和 3.2 预审
+
+基线为 `898f3384407755fd54a62463bb320c46bb654e89`。来源为 Huisken，*Asymptotic behavior for singularities of the mean curvature flow*，JDG 31 (1990)，285–299 页。普通速度见 285 页 (1)，法向约定见 286 页，时空重标度与速度见 287 页 (3)–(4)，定理 3.1 见 288 页，证明与推论 3.2 见 289 页。所供 PDF 的 SHA-256 为 `af9d6ef507e0a0cc47267538c4959a469bea64e6672b85d0d9554994448d334e`。
+
+### 待作者确认的声明
+
+以下三个导出均在 `LeanGeometry.Huisken1990.SmoothHypersurfaceFlow` 下。前两条分别对应原文两条公式，第三条将 3.2 直接应用于由普通流按 (3) 构造的重标度浸入。完整类型见源码与公共入口测试。[精确声明](../LeanGeometry/Huisken1990/NativeMonotonicity.lean) · [接口测试](../test/LeanGeometryTests.lean)
+
+| 导出 | 量词与含义 |
+| --- | --- |
+| `gaussianArea_derivative` | 任意开放光滑时间域 U，普通速度 −Hν，每个属于 U 且 t < t₀ 的 t。原点中心，热核前因子为 (4π(t₀−t))^(−n/2)。 |
+| `rescaledArea_derivative` | 任意满足 (4) 的重标度流，每个 s ∈ U。权重 exp(−‖F‖²/2)，耗散为 (H−⟨F,ν⟩)²。 |
+| `rescaledArea_derivative_of_ordinary` | 给定普通流和 T、s，仅需 t = T−exp(−2s) ∈ U。以 λ = 1/√(2(T−t)) 构造 λF、其诱导面积和 λ⁻¹H，在 3.1 中取热核终时 t₀ = T 得 3.2。 |
+
+材料流形非空、紧致、Hausdorff，采用全欧氏空间为模型的无边界光滑结构与 Borel 测度结构。环境空间为实欧氏 (n+1) 维空间。输入为光滑浸入族、全局光滑单位法向、由切空间上的迹表征的光滑标量平均曲率及材料速度。曲率向量为 −Hν。原文 n≥1，本声明对任意自然数 n 成立。导数是开放正则时间域中内点的双侧导数。单侧初始时刻的右导数需要单独陈述。核终时 t₀ 可任取。两条恒等式都无需奇点存在性或 Type I 曲率界。
+
+289 页将重标度演化方程引作 (3)，其速度实际列在 287 页 (4)。推论左侧积分域印作 M̃ₜ，代码按求导变量和两侧的面积元取 M̃ₛ。平方的标量形式由 F⊥ = ⟨F,ν⟩ν 和 ‖ν‖ = 1 得到。
+
+### 几何实现与验证
+
+`exists_materialCoordinates` 从流形图中选出有限光滑开覆盖。`MaterialCoordinates.inducedMeasure` 在材料流形上拼接密度 √det(g) 的推前测度。换图利用欧氏 Jacobian 的绝对值。自交时不同材料点分别计入。`inducedMeasure_eq_withDensity` 与 `integral_inducedMeasure_eq_areaRatio` 在任意正则参考切片上给出实际移动面积的换元。[诱导测度](../LeanGeometry/Huisken1990/InducedMeasure.lean) · [测度比较](../LeanGeometry/Huisken1990/MeasureComparison.lean)
+
+`toCompactFlowAtlas` 构造图上光滑单位分解、切向梯度、曲率迹与材料面积。`areaRatio_derivative` 由 Gram 行列式求导得到 ∂ₜJ = (nk−H²)J。`closedFirstVariation` 从逐图紧支集分部积分和重叠处分割梯度之和为零得到。`PaperRescaling` 证明面积按 λⁿ 缩放。`ScaledCurvature` 证明缩放保持浸入、λ⁻¹H 等于任意材料切基的法向导数迹、实际速度满足 (4)。[切片构造](../LeanGeometry/Huisken1990/SliceAtlas.lean) · [重标度](../LeanGeometry/Huisken1990/PaperRescaling.lean) · [重标度曲率](../LeanGeometry/Huisken1990/ScaledCurvature.lean)
+
+独立审阅对照印刷页 285–289 及已编译源码，复核三个公开入口和几何桥接。复核源文件的 SHA-256 前缀为 `NativeMonotonicity 4b26a253e325`、`PaperRescaling 257d8a5f61d2`、`ScaledCurvature 1f5ed3262ed9`。已运行 `lake build --wfail`、`lake test`，并从 `import LeanGeometry` 对三个入口逐项核对预期类型、`assert_no_sorry` 和 `#print axioms`。三个入口的公理依赖均为 `propext`、`Classical.choice`、`Quot.sound`。作者此前确认的是有限图册上的声明。此处三条以光滑流及移动诱导面积表述的声明待作者确认。本批预审范围为 3.1 和 3.2。

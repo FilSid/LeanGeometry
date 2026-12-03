@@ -3,6 +3,8 @@ module
 public import LeanGeometry.ClosedBall
 public import LeanGeometry.Imports.Bundles
 public import LeanGeometry.Imports.Riemannian
+public import LeanGeometry.Huisken1990.NativeMonotonicity
+public import LeanGeometry.Huisken1990.ScaledCurvature
 public import LeanGeometry.Smoke
 
 /-! # Public entry point for LeanGeometry -/
