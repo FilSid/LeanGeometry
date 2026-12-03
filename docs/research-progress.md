@@ -1,6 +1,8 @@
 # 几何分析研究进度
 
-截至 2026-12-03，此 checkout 已登记的本地文献定理为 **0 项**。第一阶段交付 Mathlib 和 Qin 各两个几何端点。四个真实下游用例都经 `import LeanGeometry` 调用原定理。本轮没有新增本地公开数学结果或数学桥接。
+截至 2026-12-03，**第一阶段基线**登记的本地文献定理为 **0 项**。该阶段交付 Mathlib 和 Qin 各两个几何端点，四个下游用例均经 `import LeanGeometry` 调用原定理。该阶段没有新增本地公开数学结果或数学桥接。
+
+**PR #3 交付的文献结果为 2 项**，分别是 Huisken（1990）的定理 3.1（普通流的单调公式）和推论 3.2（重标度流的单调公式）。第三条 Lean 声明 `rescaledArea_derivative_of_ordinary` 将 3.2 直接应用于按式 (3) 重标度的普通流，归入推论 3.2。
 
 ## 第一阶段 · 几何公共接口
 
@@ -59,9 +61,9 @@ PR 基线为 `dec193a9667f12b12db1bf480d620c8570bd59ee`。开始时工作树干�
 
 ### Huang 已确认冻结的声明
 
-Huang 已确认冻结审阅页所列三条完整 Lean 类型，包括隐式参数和类型类。以下三个导出均在 `LeanGeometry.Huisken1990.SmoothHypersurfaceFlow` 下。前两条分别对应原文两条公式，第三条将 3.2 直接应用于由普通流按 (3) 构造的重标度浸入。[冻结审阅页](https://chatgpt.com/space/page_d58d0dbc911481919c0a53c7ac3e907e) · [精确声明](../LeanGeometry/Huisken1990/NativeMonotonicity.lean) · [接口测试](../test/LeanGeometryTests.lean)
+Huang 已确认冻结以下三条完整 Lean 声明，包括隐式参数和类型类。三个导出均在 `LeanGeometry.Huisken1990.SmoothHypersurfaceFlow` 下。前两条分别对应原文定理 3.1 和推论 3.2，第三条是 3.2 对按式 (3) 重标度的普通流的直接应用。[声明源码](../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87) · [公开接口测试](../test/LeanGeometryTests.lean#L73)
 
-冻结的数学源码对应提交 `861fb94e29f9d377ccf6d051668b56624c356646`，其 Git 树与已审候选 `3baf8e232748adc05bc9b4c507ad4e57ab1a3b71` 完全相同。本次交付限于 3.1–3.2 及其几何桥接。3.4、3.5、5.4 和全部探索草稿均在交付范围之外。
+已审数学源码提交的 Git 树为 `3baf8e232748adc05bc9b4c507ad4e57ab1a3b71`。本次交付限于 3.1–3.2 及其几何桥接。3.4、3.5、5.4 和全部探索草稿均在交付范围之外。[已审提交 861fb94](https://github.com/FilSid/LeanGeometry/commit/861fb94e29f9d377ccf6d051668b56624c356646)
 
 | 导出 | 量词与含义 |
 | --- | --- |
@@ -81,4 +83,4 @@ Huang 已确认冻结审阅页所列三条完整 Lean 类型，包括隐式参�
 
 独立审阅对照印刷页 285–289 及已编译源码，复核三个公开入口和几何桥接。复核源文件的 SHA-256 前缀为 `NativeMonotonicity 4b26a253e325`、`PaperRescaling 257d8a5f61d2`、`ScaledCurvature 1f5ed3262ed9`。
 
-发布前使用 Lean 4.35.0 从空的项目构建目录重编译。`lake build --wfail` 通过（3197 个作业），`lake test` 通过。从 `import LeanGeometry` 重跑审阅包中的 `roots.lean`、`interfaces.lean`、`no-sorry.lean`、`axioms.lean`，四项均返回 0，输出与冻结记录逐字节一致。三个根声明的完整类型与审阅页一致，123 项公开声明全部通过 `assert_no_sorry`。三个根各自的 `#print axioms` 均只列出 `propext`、`Classical.choice`、`Quot.sound`。
+发布前使用 Lean 4.35.0 从空的项目构建目录重编译。`lake build --wfail` 通过（3197 个作业），`lake test` 通过。从 `import LeanGeometry` 重跑审阅包中的 `roots.lean`、`interfaces.lean`、`no-sorry.lean`、`axioms.lean`，四项均返回 0，输出与冻结记录逐字节一致。仓库的公开接口测试逐项核对了三个根声明的完整类型。123 项公开声明全部通过 `assert_no_sorry`。三个根各自的 `#print axioms` 均只列出 `propext`、`Classical.choice`、`Quot.sound`。
