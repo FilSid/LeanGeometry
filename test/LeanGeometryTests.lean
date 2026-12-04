@@ -109,3 +109,85 @@ assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.rescaled_normal_
 assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.rescaled_chart_geometry_and_velocity
 
 end HuiskenMonotonicityTests
+
+section ParametrizedArea
+
+open MeasureTheory
+open scoped ENNReal
+
+-- Compactness supplies the finite area input for the parametrized varifold.
+example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [BorelSpace E] (f : EuclideanSpace ℝ (Fin 2) → E)
+    (hf : ContDiff ℝ 1 f) (K : Set (EuclideanSpace ℝ (Fin 2))) (hK : IsCompact K)
+    (P : OpenGA.Varifold.SurfaceTangentLift f) :
+    (OpenGA.Varifold.ofParametrization f hf K P
+      (OpenGA.Varifold.finite_area_of_isCompact hf hK)).mass < (⊤ : ℝ≥0∞) := by
+  rw [OpenGA.Varifold.mass_ofParametrization]
+  exact OpenGA.Varifold.finite_area_of_isCompact hf hK
+
+assert_no_sorry OpenGA.Varifold.mass_ofParametrization
+assert_no_sorry OpenGA.Varifold.finite_area_of_isCompact
+
+end ParametrizedArea
+
+section InducedMetricAndEnergy
+
+open Bundle
+open scoped ContDiff Manifold
+
+-- The squared length in the induced metric is the squared ambient speed.
+example {E F H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [TopologicalSpace H]
+    {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+    {n : ℕ∞ω} (f : M → F) (hf : ContMDiff I 𝓘(ℝ, F) (n + 1) f)
+    (hinj : ∀ x, Function.Injective (mvfderiv I f x)) (x : M) (v : TangentSpace I x) :
+    (TauCeti.inducedRiemannianMetric f hf hinj).inner x v v = ‖mvfderiv I f x v‖ ^ 2 := by
+  rw [TauCeti.inducedRiemannianMetric_inner, real_inner_self_eq_norm_sq]
+
+-- Compute the energy derivative of a fixed-endpoint variation at its central curve.
+example {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+    [IsManifold I 2 M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
+    [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)] {a b : ℝ}
+    {F : ℝ → ℝ → M} (hF : TauCeti.Manifold.IsFixedEndpointVariation I 2 F a b) :
+    deriv (fun s ↦ TauCeti.Manifold.energy I (F s) a b) 0 =
+      -(∫ t in a..b, inner ℝ (TauCeti.Manifold.variationField I F t)
+        (CovariantDerivative.acceleration (CovariantDerivative.leviCivitaConnection I M) (F 0) t)) :=
+  (TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_energy hF).deriv
+
+assert_no_sorry TauCeti.inducedRiemannianMetric_inner
+assert_no_sorry TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_energy
+assert_no_sorry real_inner_self_eq_norm_sq
+assert_no_sorry HasDerivAt.deriv
+
+end InducedMetricAndEnergy
+
+section Volume
+
+open MeasureTheory
+open scoped ENNReal Pointwise
+
+-- Volume growth of the Minkowski sum of a nonempty compact set with itself.
+example {d : ℕ} (hd : 0 < d) (A : Set (PDE.Vec d)) (hA : IsCompact A) (hne : A.Nonempty) :
+    2 * volume A ^ ((1 : ℝ) / d) ≤ volume (A + A) ^ ((1 : ℝ) / d) := by
+  rw [two_mul]
+  exact PDE.brunn_minkowski d hd A A hA hA hne hne
+
+assert_no_sorry PDE.brunn_minkowski
+
+end Volume
+
+section OperatorContinuity
+
+open Set
+
+example {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] (T₀ T₁ : X →L[ℝ] Y) (C : ℝ)
+    (h : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x, ‖x‖ ≤ C * ‖((1 - s) • T₀ + s • T₁) x‖)
+    (onto : Function.Surjective T₀) (y : Y) : ∃ x, T₁ x = y :=
+  ShortTime.surjective_of_continuity T₀ T₁ C h onto y
+
+assert_no_sorry ShortTime.surjective_of_continuity
+
+end OperatorContinuity

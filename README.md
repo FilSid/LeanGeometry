@@ -1,22 +1,22 @@
 # LeanGeometry
 
-LeanGeometry 使用 Lean 4 形式化几何分析文献。公共入口提供 Mathlib 的切空间度量与切丛 Levi-Civita 联络，以及 Qin 的光滑度量与平凡向量丛联络。整数格点平移和闭球距离两个建库样例仍可使用。[研究进度](docs/research-progress.md)
+LeanGeometry 使用 Lean 4 形式化几何分析文献。公共入口提供 Huisken（1990）定理 3.1 和推论 3.2、Mathlib 与 Qin 的度量和联络，以及 TauCeti 的曲线能量第一变分、OpenGA 的参数化曲面质量、Scott 的 Brunn–Minkowski 定理和 ShortTime 的连续性方法。[研究进度](docs/research-progress.md)
 
 ## 构建与测试
 
-在装有 Git、Python 3 和 Elan 的终端进入仓库根目录。Elan 选择 Lean 4.35.0。Lake 获取固定版本的 Mathlib 和 Qin，并在构建时自动生成 Qin 的两个兼容模块。[工具链](lean-toolchain) · [Lake 配置](lakefile.toml) · [依赖锁文件](lake-manifest.json)
+在装有 Git、Python 3 和 Elan 的终端进入仓库根目录。Elan 选择 Lean 4.35.0。Lake 获取固定提交的上游库。Qin、OpenGA、ShortTime 的选定旧式模块由仓内构建规则从官方 Git 对象生成。[工具链](lean-toolchain) · [Lake 配置](lakefile.toml) · [依赖锁文件](lake-manifest.json)
 
 ```sh
 lake exe cache get
 lake build --wfail
-lake test
+lake test --wfail
 ```
 
 第一条命令获取或复用 Mathlib 官方预编译缓存。第二条编译项目库，并把警告视为失败。第三条从公共入口检查本地样例、上游定理的实际调用和证明依赖。
 
 ## 从公共入口使用几何定理
 
-在另一个 Lake 项目中使用本库时，令该项目的 `lean-toolchain` 采用同一版 Lean，在其 `lakefile.toml` 加入下面的依赖。将 `rev` 替换为所用 LeanGeometry 版本的完整 Git 提交（在对应 checkout 中可用 `git rev-parse HEAD` 读取），然后执行 `lake update LeanGeometry`。Lake 会从 LeanGeometry 的锁解析 Qin 的官方源码和仓内适配包。
+在另一个 Lake 项目中使用本库时，令该项目的 `lean-toolchain` 采用同一版 Lean，在其 `lakefile.toml` 加入下面的依赖。将 `rev` 替换为所用 LeanGeometry 版本的完整 Git 提交（在对应 checkout 中可用 `git rev-parse HEAD` 读取），然后执行 `lake update LeanGeometry`。Lake 会从 LeanGeometry 的锁解析官方源码和仓内适配包。
 
 ```toml
 [[require]]
@@ -41,7 +41,7 @@ example {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalS
   Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)
 ```
 
-只需要度量时可写 `import LeanGeometry.Imports.Riemannian`。联络的主题入口为 `LeanGeometry.Imports.Bundles`。对平凡丛上的截面 `σ`，在点 `x` 和方向 `v` 上用 `rw [CovariantDerivative.trivial_apply]` 可化为 `mvfderiv (I := I) σ x v`。运行 `lake env lean test/LeanGeometryTests.lean` 可检查该用例、上面的度量用例和 Mathlib 的两个用例。[接口测试](test/LeanGeometryTests.lean) · [声明与假设索引](docs/knowledge-map.md)
+只需要度量时可写 `import LeanGeometry.Imports.Riemannian`。联络的主题入口为 `LeanGeometry.Imports.Bundles`。对平凡丛上的截面 `σ`，在点 `x` 和方向 `v` 上用 `rw [CovariantDerivative.trivial_apply]` 可化为 `mvfderiv (I := I) σ x v`。参数面积和 Brunn–Minkowski 可从 `LeanGeometry.Imports.GMT` 取得；连续性方法可从 `LeanGeometry.Imports.PDE` 取得。运行 `lake env lean test/LeanGeometryTests.lean` 可检查各入口及 Huisken 已冻结的应用。[接口测试](test/LeanGeometryTests.lean) · [声明与假设索引](docs/knowledge-map.md)
 
 ## 仓库结构
 
@@ -49,7 +49,7 @@ example {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalS
 | --- | --- |
 | [LeanGeometry.lean](LeanGeometry.lean) | 库的公共导入入口 |
 | [LeanGeometry/](LeanGeometry/) | 按主题组织的定义、引理和证明 |
-| [compat/qin/](compat/qin/) | Lake 构建使用的 Qin 模块迁移补丁与生成规则 |
+| [compat/qin/](compat/qin/) · [compat/openga/](compat/openga/) · [compat/shorttime/](compat/shorttime/) | 从固定 Git 对象准备旧式模块的构建规则。ShortTime 仅提供本地生成配方，其自有源码与编译产物的再分发许可待确认。 |
 | [test/](test/) | 由 `lake test` 编译的公共接口测试 |
 | [docs/architecture.md](docs/architecture.md) | 当前导入图、版本选择和验证命令 |
 | [docs/knowledge-map.md](docs/knowledge-map.md) · [docs/upstreams.json](docs/upstreams.json) | 按数学主题或固定版本查找声明与复用证据 |

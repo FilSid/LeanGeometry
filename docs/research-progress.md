@@ -84,3 +84,26 @@ Huang 已确认冻结以下三条完整 Lean 声明，包括隐式参数和类�
 独立审阅对照印刷页 285–289 及已编译源码，复核三个公开入口和几何桥接。复核源文件的 SHA-256 前缀为 `NativeMonotonicity 4b26a253e325`、`PaperRescaling 257d8a5f61d2`、`ScaledCurvature 1f5ed3262ed9`。
 
 发布前使用 Lean 4.35.0 从空的项目构建目录重编译。`lake build --wfail` 通过（3197 个作业），`lake test` 通过。从 `import LeanGeometry` 重跑审阅包中的 `roots.lean`、`interfaces.lean`、`no-sorry.lean`、`axioms.lean`，四项均返回 0，输出与冻结记录逐字节一致。仓库的公开接口测试逐项核对了三个根声明的完整类型。123 项公开声明全部通过 `assert_no_sorry`。三个根各自的 `#print axioms` 均只列出 `propext`、`Classical.choice`、`Quot.sound`。
+
+## 2026-12-04 · 四个上游库的公共入口预验
+
+本次以 `e8367c7ddc15fb73f74bdcc9293b9f5e4f796b31` 为基线。修改前库构建 3197 个作业、测试 3198 个作业，均通过。依赖变更单独提交于 `95c6ebb315364a400a4c6e901684d4fcaa027021`。保留 Lean 4.35.0、项目原有 Mathlib 与 Qin 提交。四个上游经过实际调用的声明共六项，五个新增测试分别检查下表中的应用。此次本地新增文献定理和数学桥接均为 0，既有两项 Huisken 文献成果按上节登记。
+
+| 来源 | 实际应用及边界 |
+| --- | --- |
+| OpenGA | 先由紧参数域得二维参数面积有限，再以质量公式推出参数化 varifold 质量有限。自交按参数重数计。转成像集 Hausdorff 积分仍需面积公式。 |
+| TauCeti | 对浸入把诱导度量的对角值化为环境速度的范数平方；对固定端点的曲线变分计算中心曲线的能量导数。正式匹配 tag 缺外在平均曲率及高维 varifold 第一变分。 |
+| ShortTime | 对算子线段使用统一先验估计和起点满射，对每个给定右端项得到终点算子的一个原像。上游短时间存在主定理及 MCF 的抛物性归约另待验证。 |
+| EllipticRegularityLean | 对正维空间中非空紧集令 B=A，由 Brunn–Minkowski 得到 A+A 的体积下界。Scott 的 A-free-measures 保留来源索引。 |
+
+四库的固定来源、原生与实际环境、数学声明及公理分项登记。两处旧式模块由 Git 对象在本地构建目录内准备。ShortTime 的原生代码未查得再分发授权；其配方和 CI 共同保证本仓库与 Actions 缓存均不发布该源树。[架构与选择](architecture.md) · [固定版本和验证索引](upstreams.json) · [数学假设、符号和文献](knowledge-map.md)
+
+| 验证 | 实际结果 |
+| --- | --- |
+| 根项目干净构建 | 从空目录、提交所需文件和锁重建。官方 Mathlib 缓存取得 3184 项。14 个 Git 依赖逐项核对 URL、HEAD 与工作树，3 个仓内包均通过相对路径解析。`lake build --wfail` 通过，3288 个作业。 |
+| 公共入口与回归 | `lake test --wfail` 与 `lake test` 均通过，3289 个作业；`lake env lean test/LeanGeometryTests.lean` 通过。共 14 个实际应用，包含原 Qin、Mathlib 和 Huisken 用例。首次合并测试中 `∞` 同时可解释为光滑阶数和扩展非负实数；明确写为 `(⊤ : ℝ≥0∞)` 后通过。 |
+| 公理 | 从仅导入根入口与审计工具的探针逐项执行项目测试所列的 28 个 `assert_no_sorry` 与 `#print axioms`。所有结果属于标准三项的子集；四库六个端点各自确为 `[propext, Classical.choice, Quot.sound]`。 |
+| 独立 Lake 消费者 | 在无预置 manifest 的另一项目获取本库。复制公共接口测试为消费方模块，仅导入 `LeanGeometry` 与 `Mathlib.Util.AssertNoSorry`。默认 `lake build --wfail` 通过，3291 个作业，28 项公理检查通过。首次解析提示三个仓内兼容包没有各自的 manifest，实际依赖由根锁和相对路径解析。 |
+| Skills 与冻结状态 | `python3 .agents/scripts/verify_repository.py` 通过，12 个 Skills 的元数据、脚本与本地链接完整。17 个 Huisken 文件和原测试文件内容逐字节保留。 |
+
+下一项最小几何任务是选定一条具体需要的浸入或面积接口，再在同一载体上对照度量、Jacobian 和重数。若目标转向 TauCeti 的高维第一变分，先在含目标的兼容正式 tag 重试；当前较新 nightly 的共同前置模块在基线缺少 `Mathlib.Algebra.Order.Star.Projection`。在分发 ShortTime 移植源码或二进制之前，仍须澄清其自有实现的授权。

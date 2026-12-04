@@ -1,32 +1,35 @@
-# 第一阶段架构与版本选择
+# 公共入口与上游依赖
 
-下游使用 `import LeanGeometry` 即可在原命名空间调用 Mathlib 和 Qin 的度量及联络 API。需要更小导入范围的文件可选用单个主题入口。入口集中管理模块选择，上游定理类型、实例或记号的变化仍可能要求修改调用方。[公共入口](../LeanGeometry.lean) · [下游用例](../test/LeanGeometryTests.lean)
+下游可用 `import LeanGeometry` 取得已验证的几何、测度与分析端点，也可只导入一个主题。主题入口公开所需的上游模块，声明保有原名；上游类型或实例的变化仍可能要求调整调用方。[公共入口](../LeanGeometry.lean) · [下游用例](../test/LeanGeometryTests.lean)
 
 ## 当前导入图
 
-每行左侧文件通过 `public import` 导入右侧模块。
+根模块公开导出下表的四个主题入口、两个建库样例以及已冻结的论文入口。表中列的是直接的 `public import`。
 
-| 本地模块 | 直接导入 |
+| 入口 | 直接导入或职责 |
 | --- | --- |
-| `LeanGeometry` | `LeanGeometry.Imports.Riemannian`、`LeanGeometry.Imports.Bundles`、`LeanGeometry.ClosedBall`、`LeanGeometry.Smoke` |
-| `LeanGeometry.Imports.Riemannian` | `Mathlib.Geometry.Manifold.Riemannian.Basic`、`QinCompat.Geometry.Metric.Basic` |
+| `LeanGeometry.Imports.Riemannian` | `Mathlib.Geometry.Manifold.Riemannian.Basic`、`QinCompat.Geometry.Metric.Basic`、`TauCeti.Geometry.Manifold.Riemannian.Induced`、`TauCeti.Geometry.Manifold.Riemannian.FirstVariation` |
 | `LeanGeometry.Imports.Bundles` | `Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita`、`QinCompat.Geometry.Connection.Trivial` |
-| `LeanGeometry.ClosedBall` | `Mathlib.Topology.MetricSpace.Pseudo.Defs` |
-| `LeanGeometry.Smoke` | `Mathlib.Data.Int.Init` |
+| `LeanGeometry.Imports.GMT` | `OpenGACompat.GeometricMeasureTheory.Varifold.Parametrization`、`Ch1Statements.BrunnMinkowski` |
+| `LeanGeometry.Imports.PDE` | `ShortTimeCompat.Linear.Continuity` |
+| `LeanGeometry.ClosedBall`、`LeanGeometry.Smoke` | 分别导入 `Mathlib.Topology.MetricSpace.Pseudo.Defs`、`Mathlib.Data.Int.Init` |
+| `LeanGeometry.Huisken1990.NativeMonotonicity`、`LeanGeometry.Huisken1990.ScaledCurvature` | Huisken 定理 3.1、推论 3.2 及重标度的几何接口。[冻结审阅记录](research-progress.md#huisken-单调公式-31-和-32-已冻结) |
 
-`test/LeanGeometryTests.lean` 仅用普通 `import` 载入根入口与 `Mathlib.Util.AssertNoSorry`。两个主题入口仅重新导出已锁定的上游代码，未声明新定理、instance 或 coercion。原有两个本地声明的路径和类型保持兼容。
+主题模块只导入所列模块与提供用法说明。测试用普通 `import` 载入根模块与 `Mathlib.Util.AssertNoSorry`，数学实例按原声明名调用。四库扩展对基线 `e8367c7ddc15fb73f74bdcc9293b9f5e4f796b31` 回归，包括 #2 的 Qin 接口和 #3 的 17 个 Huisken 源文件。
 
-## 版本决定
+## 版本选择与接入范围
 
-基线取自现有 `work` checkout 的 `dec193a9667f12b12db1bf480d620c8570bd59ee`。修改前工作树干净，逐项盘点包括未跟踪文件。项目有根入口、两个库模块和测试入口；另有 Skills 自带的 `StmtCheckDriver.lean`。这个 checkout 没有 Huisken1990 文件或草稿审计记录。修改前 `lake build --wfail`（1151 jobs）和 `lake test`（1152 jobs）均通过。
+所有目标在 Lean 4.35.0、Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` 中编译。根锁含 14 个 Git 包和 3 个仓内相对路径包。原有 Git URL、revision 与 inputRev 全部保留。Qin 改为根项目显式依赖，使下游两条不同旧 Qin 依赖解析到项目已验版本。[Lake 配置](../lakefile.toml) · [完整锁](../lake-manifest.json)
 
-| 选择 | 依据 |
+| 官方库与选定 revision | 上游环境与本项目实际选择 |
 | --- | --- |
-| 保留 Lean 4.35.0、Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` | 两个 Mathlib 目标已能在原锁调用。既有样例继续走同一公共入口。 |
-| Qin 官方 Git `13c41a632efb8fbf93101c8a20f2a9214ab33240` 加仓内 `QinCompat` | 官方锁为 Lean 4.35.0-rc3、Mathlib `c55e6e786f49471c72fbddbec5415808896aec1e`。两个叶文件能在本项目的正式版 Lean 编译，但直接导入它们的 `module` 消费者被拒绝。仅迁移这两个叶文件的模块头与可见性，即可在本项目的同一套锁上复用其类型与证明。[原版导入实验](qin-integration.md) · [补丁](../compat/qin/qin-13c41a6-module.patch) |
-| 可选库保持候选 | TauCeti 匹配当前锁的 tag 缺四个所查模块，含它们的 nightly 采用另一套 Lean/Mathlib。OpenGA、ShortTime 还有不同 Qin pin 和旧模块问题。Scott 两库各有具体分析端点，当前没有调用者。[版本与目标索引](upstreams.json) |
+| Qin `13c41a632efb8fbf93101c8a20f2a9214ab33240` | 原 Lean 4.35.0-rc3。沿用 #2 的两个模块移植，度量与平凡联络样例参加回归。[原版失败与移植实验](qin-integration.md) |
+| OpenGA `91145620382c5e7d138ebaa77f921b316161b95d` | 原 Lean 4.33.1。原版参数化模块在同一 Mathlib 下能编译，`module` 消费者直接导入时报 ``cannot import non-`module` OpenGALib.GeometricMeasureTheory.Varifold.Parametrization from `module` ``。目标只传递依赖七个 OpenGA 文件及 Mathlib。构建时从官方 Git 对象提取这七个文件，应用模块与可见性补丁，保留声明、证明及 Apache-2.0 署名。[补丁与构建规则](../compat/openga/) |
+| TauCeti `040e460d13a512f97280ca701265d75f71114490` | 官方 `v4.35.0+patch1` 匹配项目的 Lean 和 Mathlib。直接导入诱导度量与曲线能量第一变分。具有外在平均曲率和 varifold 第一变分的 `main-2026-12-02` 用 Lean 4.37.0-rc1；共同前置模块 `TauCeti.Algebra.Star.PartialIsometry` 在本项目实际报缺少 `Mathlib.Algebra.Order.Star.Projection`。高维两个目标另候兼容版本。[版本、缺失路径与实验](upstreams.json) |
+| ShortTime `7b15b01b2d957ffa977396b3d555ad37b27cb515` | 原 Lean 4.33.1。连续性方法只依赖 Mathlib；原叶能编译，模块下游报同类非 `module` 导入错误。仓内只交付本地构建规则，从锁定 Git blob 读取原叶、调整导入可见性，原导入头之后的 4,342 字节保持一致。[构建规则](../compat/shorttime/) |
+| EllipticRegularityLean `1e29da02bcc6e3c2359a5b8e0559e76d02ec4002` | 原 Lean 4.35.0-rc2、Mathlib `065356127b1dc0016f66b7283ce0ce2c4055aa55`。原版模块可直接使用 Brunn–Minkowski 定理。Scott 的 A-free-measures 另行登记于候选索引。[上游声明及文献](knowledge-map.md) |
 
-根 manifest 记录 10 个 Git 依赖（Qin、Mathlib 及 Mathlib 的八个传递包）和一个随 LeanGeometry 交付的仓内包 `QinCompat`。所有模块使用同一套实际解析的 Lean 与 Mathlib。日后调整 pin 时，独立记录来源、版本差异与受影响端点的回归结果。[Lake 配置](../lakefile.toml) · [完整锁文件](../lake-manifest.json)
+ShortTime 的 NOTICE 只给出特定第三方代码的授权。自有源码、移植产物以及预编译件的再分发许可待作者澄清。本仓库交付独立编写的配方，Lake 在构建者本地获取原仓并生成被 Git 忽略的文件；CI 显式关闭会上传完整 `.lake` 的 GitHub Actions 缓存，保留官方 Mathlib 缓存下载与原有严格构建、测试。[上游 NOTICE](https://github.com/micah541/parabolic-short-time-lean/blob/7b15b01b2d957ffa977396b3d555ad37b27cb515/NOTICE) · [CI 配置](../.github/workflows/lean.yml)
 
 ## Qin 的构建与导入边界
 
@@ -46,29 +49,23 @@ Lake 从官方仓库获取固定 revision。`compat/qin/` 的构建目标 `prepa
 | GMT 或光滑 MCF 的新结果 | `GMT/` 和 `MeanCurvatureFlow/` 各自导入所需通用定理。两者需要互通时，先固定浸入、面积测度或第一变分的具体接口。光滑流可以先开展，characteristic classes 可以独立发展。 |
 | 单篇论文的专用结果 | 保留论文原路径、公开名和审计记录，向下依赖通用层。提取共用引理时，在原路径保留公开接口或登记迁移。 |
 
-当前已建立的主题目录是 `LeanGeometry/Imports/`。表中其余目录随首个真实调用创建。默认库的 `LeanGeometry.*` glob 会编译库内子模块；尚有占位证明的草稿放在正式库目录和公共导入链之外。新增可公开使用的模块时，在根入口登记，从 `test/LeanGeometryTests.lean` 写实际调用并加 `assert_no_sorry`。[协作规范](../AGENTS.md) · [测试入口](../test/LeanGeometryTests.lean)
+现有主题入口位于 `LeanGeometry/Imports/`，论文成果位于 `LeanGeometry/Huisken1990/`。数学桥接和通用理论目录随首个实际需求建立。默认库的 `LeanGeometry.*` glob 会编译库内子模块；尚有占位证明的草稿放在正式库目录和公共导入链之外。新增可公开使用的模块时，在根入口登记，从 `test/LeanGeometryTests.lean` 写实际调用并加 `assert_no_sorry`。[协作规范](../AGENTS.md) · [测试入口](../test/LeanGeometryTests.lean)
 
 ## 检索与验收
 
 从 [.agents/INDEX.md](../.agents/INDEX.md) 的 `lean-workflow` 进入，先在锁定的本地 Mathlib、再在已锁定的其他上游源码中用 `rg` 查找模块和声明，最后查对应版本的在线文档。命中后读定义、用 `#check @声明` 展开参数，必要时 `#print` 看定义体。从根入口编译实际应用，用 `#print axioms` 与 `assert_no_sorry` 核查证明依赖。来源审阅、Lean 编译、公理核查在索引中各有记录；文献定理的确认仍按原有陈述审计流程办理。
 
-在仓库根目录运行以下命令。项目测试通过公共入口消费 API。独立探针可显示两个秦库端点、两个 Mathlib 主题端点及平方根引理的证明依赖。
+在仓库根目录运行以下命令。公理探针从测试中提取同一份完整声明名单，同时覆盖论文回归、上游端点和测试直接使用的辅助引理。
 
 ```sh
 lake exe cache get
 lake build --wfail
-lake test
+lake test --wfail
 lake env lean test/LeanGeometryTests.lean
-lake env lean --stdin <<'LEAN'
-module
-import LeanGeometry
-#print axioms norm_tangentSpace_vectorSpace
-#print axioms CovariantDerivative.torsion_leviCivitaConnection_eq_zero
-#print axioms DifferentialGeometry.metric_inner_self_nonneg
-#print axioms Real.sq_sqrt
-#print axioms CovariantDerivative.trivial_apply
-LEAN
+( printf 'module\nimport LeanGeometry\nimport Mathlib.Util.AssertNoSorry\n'
+  sed -n 's/^assert_no_sorry /#print axioms /p' test/LeanGeometryTests.lean
+) | lake env lean --stdin
 python3 .agents/scripts/verify_repository.py
 ```
 
-详细调用、固定源码链接和各候选的未运行项可在[上游索引](upstreams.json)检索，数学对象与文献的对应见[知识图](knowledge-map.md)。
+按声明名可查到完整类型、来源、固定版本和验证结果；各接口使用的度量、归一化与尚缺的等价证明按主题记录。[上游索引](upstreams.json) · [知识图](knowledge-map.md)
