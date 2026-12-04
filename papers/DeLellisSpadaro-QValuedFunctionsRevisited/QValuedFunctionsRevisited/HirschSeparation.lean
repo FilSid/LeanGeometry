@@ -1,6 +1,6 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.Matching
+public import QValuedFunctionsRevisited.Matching
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Prod
 import Mathlib.Tactic.NormNum

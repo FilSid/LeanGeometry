@@ -1,6 +1,6 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.DLSBarycentricLayers
+public import QValuedFunctionsRevisited.DLSBarycentricLayers
 import Mathlib.Tactic.Linarith
 
 /-! # Coordinates on finite permutation quotients

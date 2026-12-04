@@ -1,7 +1,7 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.DLSRealOrdering
-public import LeanWorkspace.BoundaryMinimizers.AlmgrenDirections
+public import QValuedFunctionsRevisited.DLSRealOrdering
+public import QValuedFunctionsRevisited.AlmgrenDirections
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp

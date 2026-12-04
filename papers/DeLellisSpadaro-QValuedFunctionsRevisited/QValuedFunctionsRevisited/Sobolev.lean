@@ -1,6 +1,6 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.Matching
+public import QValuedFunctionsRevisited.Matching
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.MeasureTheory.Function.L2Space

@@ -1,6 +1,6 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.IntrinsicEnergy
+public import QValuedFunctionsRevisited.IntrinsicEnergy
 import Mathlib.Analysis.Calculus.Rademacher
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 

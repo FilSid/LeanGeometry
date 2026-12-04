@@ -1,6 +1,6 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.WeakPartial
+public import QValuedFunctionsRevisited.WeakPartial
 import Mathlib.Topology.Order.IsLUB
 
 /-! # Existence of the intrinsic Dirichlet energy

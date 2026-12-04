@@ -1,6 +1,6 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.MatchingTopology
+public import QValuedFunctionsRevisited.MatchingTopology
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Algebra.Order.Rearrangement
 import Mathlib.Data.Fin.Tuple.Sort

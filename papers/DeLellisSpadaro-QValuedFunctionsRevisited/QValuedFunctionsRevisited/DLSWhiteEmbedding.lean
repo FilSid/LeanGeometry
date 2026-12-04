@@ -1,8 +1,8 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.DLSEmbedding
-public import LeanWorkspace.BoundaryMinimizers.Lift
-import LeanWorkspace.BoundaryMinimizers.DLSIntervalSelection
+public import QValuedFunctionsRevisited.DLSEmbedding
+public import QValuedFunctionsRevisited.Lift
+import QValuedFunctionsRevisited.DLSIntervalSelection
 
 /-! # White's embedding of Q-valued configurations
 

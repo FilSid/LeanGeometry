@@ -1,6 +1,6 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.Sobolev
+public import QValuedFunctionsRevisited.Sobolev
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 
 /-! # Uniqueness of scalar derivatives used in the intrinsic Sobolev definition -/

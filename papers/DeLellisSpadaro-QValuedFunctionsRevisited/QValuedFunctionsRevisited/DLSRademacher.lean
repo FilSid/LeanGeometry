@@ -1,6 +1,6 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.DLSChainRule
+public import QValuedFunctionsRevisited.DLSChainRule
 public import Mathlib.Analysis.Calculus.Rademacher
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Tactic.Linarith

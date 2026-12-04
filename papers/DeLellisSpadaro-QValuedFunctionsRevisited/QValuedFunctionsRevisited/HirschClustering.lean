@@ -1,7 +1,7 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.HirschSeparation
-import LeanWorkspace.BoundaryMinimizers.MatchingTopology
+public import QValuedFunctionsRevisited.HirschSeparation
+import QValuedFunctionsRevisited.MatchingTopology
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity

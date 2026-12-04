@@ -1,7 +1,7 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.DLSOrbitFlags
-public import LeanWorkspace.BoundaryMinimizers.DLSEmbedding
+public import QValuedFunctionsRevisited.DLSOrbitFlags
+public import QValuedFunctionsRevisited.DLSEmbedding
 import Mathlib.Tactic.Linarith
 
 /-! # A global Lipschitz retraction for Q-valued configurations

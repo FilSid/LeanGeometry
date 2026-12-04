@@ -1,6 +1,6 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.Matching
+public import QValuedFunctionsRevisited.Matching
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-! # Topology of the matching metric

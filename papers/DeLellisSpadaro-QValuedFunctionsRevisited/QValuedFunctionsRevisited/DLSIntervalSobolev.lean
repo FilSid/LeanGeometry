@@ -1,8 +1,8 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.DLSWeakInterval
-public import LeanWorkspace.BoundaryMinimizers.DLSIntervalSelection
-public import LeanWorkspace.BoundaryMinimizers.DistanceProbes
+public import QValuedFunctionsRevisited.DLSWeakInterval
+public import QValuedFunctionsRevisited.DLSIntervalSelection
+public import QValuedFunctionsRevisited.DistanceProbes
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import Mathlib.MeasureTheory.Measure.OpenPos
 import Mathlib.Tactic.Linarith

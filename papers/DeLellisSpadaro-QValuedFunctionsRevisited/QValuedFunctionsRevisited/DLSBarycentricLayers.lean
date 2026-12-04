@@ -1,6 +1,6 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.DLSSimplicialRetraction
+public import QValuedFunctionsRevisited.DLSSimplicialRetraction
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Tactic.Linarith

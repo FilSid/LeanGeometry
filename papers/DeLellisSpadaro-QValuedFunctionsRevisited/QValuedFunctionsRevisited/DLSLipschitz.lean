@@ -1,6 +1,6 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.MatchingTopology
+public import QValuedFunctionsRevisited.MatchingTopology
 import Mathlib.Data.Finset.Max
 import Mathlib.Tactic.Linarith
 

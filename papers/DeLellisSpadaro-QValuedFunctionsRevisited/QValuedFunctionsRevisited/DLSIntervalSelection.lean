@@ -1,7 +1,7 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.PathSelection
-public import LeanWorkspace.BoundaryMinimizers.MatchingTopology
+public import QValuedFunctionsRevisited.PathSelection
+public import QValuedFunctionsRevisited.MatchingTopology
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 import Mathlib.Analysis.Calculus.Deriv.Comp

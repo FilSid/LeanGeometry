@@ -1,6 +1,6 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.MatchingTopology
+public import QValuedFunctionsRevisited.MatchingTopology
 import Mathlib.Topology.UniformSpace.UniformEmbedding
 
 /-! # Reconstruction from scalar distance probes

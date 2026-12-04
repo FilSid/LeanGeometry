@@ -1,6 +1,6 @@
 module
 
-public import LeanWorkspace.BoundaryMinimizers.MatchingTopology
+public import QValuedFunctionsRevisited.MatchingTopology
 public import Mathlib.MeasureTheory.Constructions.Polish.EmbeddingReal
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Data.List.Sort
