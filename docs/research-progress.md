@@ -29,7 +29,7 @@ PR 基线为 `dec193a9667f12b12db1bf480d620c8570bd59ee`。开始时工作树干�
 
 架构 Skill 的额外全树扫描在原始基线与本轮均返回 1，唯一诊断为 <code>.agents/skills/lean-orchestrator/scripts/StmtCheckDriver.lean: not a module (the first token after comments must be `module`)</code>。该文件是 Skills 自带的独立标准输入驱动。正式构建及其导入链均不依赖它。
 
-**下一轮。** 从一个实际消费点选择曲率或测地线端点，先检查已有 Mathlib API，再核对秦库相应文件的传递依赖。涉及浸入和面积时，先选定诱导度量、平均曲率符号和 Hausdorff 归一化，再决定所需桥接。OpenGA、TauCeti、ShortTime 与 Scott 两库仍是候选，其构建与公理核查未运行；GMT-stack 用作文献索引。[知识图](knowledge-map.md) · [架构](architecture.md)
+**第一阶段结束时的计划。** 从一个实际消费点选择曲率或测地线端点，先检查已有 Mathlib API，再核对秦库相应文件的传递依赖。涉及浸入和面积时，先选定诱导度量、平均曲率符号和 Hausdorff 归一化，再决定所需桥接。当时 OpenGA、TauCeti 与 Scott 两库均处于源码调查阶段，其构建与公理核查尚未运行；GMT-stack 用作文献索引。[知识图](knowledge-map.md) · [架构](architecture.md)
 
 ## 建库基线
 
@@ -84,3 +84,24 @@ Huang 已确认冻结以下三条完整 Lean 声明，包括隐式参数和类�
 独立审阅对照印刷页 285–289 及已编译源码，复核三个公开入口和几何桥接。复核源文件的 SHA-256 前缀为 `NativeMonotonicity 4b26a253e325`、`PaperRescaling 257d8a5f61d2`、`ScaledCurvature 1f5ed3262ed9`。
 
 发布前使用 Lean 4.35.0 从空的项目构建目录重编译。`lake build --wfail` 通过（3197 个作业），`lake test` 通过。从 `import LeanGeometry` 重跑审阅包中的 `roots.lean`、`interfaces.lean`、`no-sorry.lean`、`axioms.lean`，四项均返回 0，输出与冻结记录逐字节一致。仓库的公开接口测试逐项核对了三个根声明的完整类型。123 项公开声明全部通过 `assert_no_sorry`。三个根各自的 `#print axioms` 均只列出 `propext`、`Classical.choice`、`Quot.sound`。
+
+## 2026-12-04 · 三个上游库的公共入口
+
+基线为 PR #3 合入后的 `e8367c7ddc15fb73f74bdcc9293b9f5e4f796b31`。基线严格构建 3197 个作业，测试 3198 个作业，均通过。三库新增六个上游端点和五个匿名测试。第 3.1 定理与第 3.2 推论仍是本地文献定理计数中的两项。[应用测试](../test/LeanGeometryTests.lean) · [冻结声明记录](#huisken-单调公式-31-和-32-已冻结)
+
+| 上游 | 实际使用范围 |
+| --- | --- |
+| OpenGA | 在紧参数域上先证明二维参数面积有限，再以质量公式得参数化 varifold 的质量有限。自交按参数重数计。 |
+| TauCeti | 由诱导度量得到浸入速度平方；由固定端点曲线变分公式计算中心曲线能量的一阶导数。两项均来自正式匹配 tag。 |
+| EllipticRegularityLean | 用 Brunn–Minkowski 得到紧集与自身的 Minkowski 和的体积下界。另从命题 1.21 的完整提供者得到零高斯均值紧支光滑函数的加权 L² 能量估计。 |
+
+依赖配置独立提交于 `6abd6f1b920ce0ac0302a31e833beeeea67bd787`。本轮仍用 Lean 4.35.0 和 Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`。根 manifest 共 13 个 Git 依赖和两个仓内相对路径包 QinCompat、OpenGACompat。TauCeti、Scott 直接导入锁定版本的原模块；OpenGA 的七文件模块补丁在本地构建目录应用。依赖、兼容改动与各声明的文献定位、假设、测试和公理分别记录。[架构与版本](architecture.md) · [知识图](knowledge-map.md) · [来源与验证](upstreams.json)
+
+| 项目验收 | 本轮结果 |
+| --- | --- |
+| `lake build --wfail` | 正式库通过，3322 个作业。 |
+| `lake test --wfail` | 公共入口测试通过，3323 个作业。既有 Qin、Mathlib 和 Huisken 结果随同回归。 |
+| 外部 Lake 消费者 | 从根入口运行三库调用及公理断言，通过，3325 个作业。 |
+| 公理 | 从根入口对 28 项声明分别运行 `assert_no_sorry` 与 `#print axioms`。三库的六个端点各自只含 `propext`、`Classical.choice`、`Quot.sound`，其他声明的输出也在允许的集合内。 |
+
+可进一步研究二维参数曲面质量与像集 Hausdorff 面积之间的公式。TauCeti 的外在平均曲率与 varifold 第一变分仍待兼容的模块版本和单独验证；Gaussian Poincaré 的固定欧氏测度估计与 Huisken 的移动诱导面积具有不同前提。

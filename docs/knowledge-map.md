@@ -22,6 +22,23 @@
 
 本轮直接使用上游声明，没有新增数学桥接。Qin 的度量作为显式参数，Mathlib 的 Levi-Civita 构造从切丛度量实例取值。今后确有跨库调用时，应指定同一纤维内积并核对其所需的底点正则性。
 
+## 曲线能量、参数面积与分析端点
+
+下列各项均直接使用上游数学声明。主题入口由根模块公开导出，测试只导入根入口和审计工具。每项声明的完整 Lean 类型、实际环境、构建与公理检查可按声明名检索。[Riemannian 入口](../LeanGeometry/Imports/Riemannian.lean) · [GMT 入口](../LeanGeometry/Imports/GMT.lean) · [PDE 入口](../LeanGeometry/Imports/PDE.lean) · [测试](../test/LeanGeometryTests.lean) · [验证索引](upstreams.json)
+
+| 入口与目标 | 数学前提及归一化 | 上游端点与实际调用 |
+| --- | --- | --- |
+| Riemannian · TauCeti，浸入诱导度量。Lee，*Introduction to Riemannian Manifolds*，第 2 章。 | 有限维实赋范模型上的带角 C¹ 流形，目标为实内积空间。对任意正则阶 `n : WithTop ℕ∞`，映射 `f` 为 C^(n+1)，且每点的 `mvfderiv I f x` 单射。对源切向量 `v,w`，诱导内积等于目标内积 ⟨df(v),df(w)⟩。 | `TauCeti.inducedRiemannianMetric_inner`。测试取 `w=v`，用 `real_inner_self_eq_norm_sq` 得到目标速度的范数平方。[官方 tag 的声明与构造](https://github.com/TauCetiProject/TauCeti/blob/040e460d13a512f97280ca701265d75f71114490/TauCeti/Geometry/Manifold/Riemannian/Induced.lean#L46-L95) |
+| Riemannian · TauCeti，曲线能量第一变分。do Carmo，*Riemannian Geometry*，第 9 章 §2 命题 2.4。 | 有限维实模型上的 C² 流形，切丛具有黎曼度量、C¹ 向量丛结构和 C¹ 度量。二参数族在每个 `(0,t)`、`t ∈ uIcc a b` 处为 C²，两个端点分别在变分参数 0 的邻域内固定。任意实数 a、b，能量为有向积分 ½∫ₐᵇ‖γ′‖²。 | `TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_energy`。以 `.deriv` 得到中心曲线能量导数等于 −∫ₐᵇ⟨V,Dₜγ′⟩，其中 V 是变分场，协变加速度取该度量的 Levi-Civita 联络。[官方 tag 的第一变分](https://github.com/TauCetiProject/TauCeti/blob/040e460d13a512f97280ca701265d75f71114490/TauCeti/Geometry/Manifold/Riemannian/FirstVariation.lean#L296-L303) |
+| GMT · OpenGA，参数曲面的面积与 varifold 质量。Simon，*Introduction to Geometric Measure Theory*，第 2、8 章。 | 对 C¹ 映射 `f : EuclideanSpace ℝ (Fin 2) → E`，其中 E 是实内积空间，紧致参数域 K 上的面积有限。构造 varifold 还取有限维 Borel 环境 E、可测切平面提升 P，要求 P 在面积 Jacobian 非零处等于微分的像。其质量是参数域上对 `(fderiv ℝ f x).toLinearMap.normDet` 的非负积分，参数重数保留。 | `OpenGA.Varifold.finite_area_of_isCompact hf hK` 提供构造所需的有限面积。测试再以 `OpenGA.Varifold.mass_ofParametrization` 重写质量并应用同一有限性定理。在一般像集上改写为 Hausdorff 测度积分还需面积公式。[上游构造与两个声明](https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L33-L106) |
+| GMT · EllipticRegularityLean，Minkowski 和的体积。Armstrong、Kuusi、Loher，*Elliptic Regularity*，手稿第 7 页定理 1.3 式 (1.5)。 | 正整数 d，`A,B ⊂ PDE.Vec d` 均非空紧致。坐标为 `Fin d → ℝ`，取乘积 Lebesgue 测度，量值在 ℝ≥0∞，幂指数是实数 1/d。凸性和正体积均非前提。 | `PDE.brunn_minkowski` 给出 vol(A)^(1/d) + vol(B)^(1/d) ≤ vol(A+B)^(1/d)。测试令 B=A，得到 vol(A+A)^(1/d) ≥ 2·vol(A)^(1/d)。这里 A+A 是逐点 Minkowski 和。[声明](https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/Ch1Statements/BrunnMinkowski.lean#L12-L16) · [手稿](https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/manuscript/ellipticregularity.pdf) |
+| PDE · EllipticRegularityLean，高斯 Poincaré 不等式。Armstrong、Kuusi、Loher，*Elliptic Regularity* 第 22 页命题 1.21。 | 正整数 d，t>0，实值紧支光滑函数 u 定义在 `PDE.Vec d` 上。以乘积 Lebesgue 测度和热核 Φₜ(x)=(4πt)^(−d/2)exp(−Σxᵢ²/(4t)) 积分，梯度取经典坐标梯度的欧氏范数。完整上游结论为 ∫u²Φₜ−(∫uΦₜ)² ≤ 2t∫‖∇u‖²Φₜ。 | `PDE.GaussianPoincare.gaussian_poincare_full`。测试调用完整方差估计，再用附加的零高斯均值条件消去均值平方，得到 u 的加权 L² 能量上界。用于 Huisken 移动面积测度还需单独建立几何估计。[实际使用的声明](https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/PDEFoundation/Analysis/Inequalities/GaussianPoincare/Final.lean#L80-L92) · [手稿](https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/manuscript/ellipticregularity.pdf) |
+
+
+## Huisken 1990 已冻结的本地结果
+
+Huisken，JDG 31 (1990)，原文第 288–289 页。作者确认的三个导出位于 `LeanGeometry.Huisken1990.SmoothHypersurfaceFlow`。普通速度为 −Hν 的流使用 `gaussianArea_derivative`（定理 3.1）；方程 (4) 的重标度流使用 `rescaledArea_derivative`（推论 3.2）；对普通流按式 (3) 重标度后可应用 `rescaledArea_derivative_of_ordinary`。三者是既有本地证明。曲率标量 H 按迹取值，面积取材料浸入的诱导测度，自交处按材料重数累计。TauCeti 的曲线能量、OpenGA 的二维参数面积和 Scott 的体积不等式各用自己的载体；本轮没有新增它们到 Huisken 接口的等价证明。[冻结声明及量词](../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87-L156) · [陈述与公理审阅记录](research-progress.md#huisken-单调公式-31-和-32-已冻结) · [合入记录](https://github.com/FilSid/LeanGeometry/pull/3)
+
 ## 建库样例依赖
 
 | 本地结果 | 实际上游调用及范围 |
@@ -38,9 +55,10 @@
 
 ## 按后续问题选源
 
+下面列的是尚未通过公共入口验证的具体目标。已采用同一个库的其他端点见上表。
+
 | 目标 | 下一处可查的固定源码 | 验证状态 |
 | --- | --- | --- |
 | 特征类 | TauCeti `firstChernClass_trivial` 给平凡复丛的第一陈类为零。[声明](https://github.com/TauCetiProject/TauCeti/blob/f84473ed07d942eadb7c03b49f24256837200ab6/TauCeti/Topology/VectorBundle/Orientation/Complex/FirstChernClass.lean#L237-L242) | 匹配基线 tag 缺目标路径。 |
-| 抛物短时存在性 | ShortTime `ShortTime.exists_solution` 处理其明确张量方程及抛物性假设。TauCeti 的 Hölder 端点是全欧氏空间的线性初值同构。应用到 MCF 还需具体几何方程及抛物性归约。[ShortTime 声明](https://github.com/micah541/parabolic-short-time-lean/blob/7b15b01b2d957ffa977396b3d555ad37b27cb515/ShortTime/MainTheorems.lean) · [TauCeti 声明](https://github.com/TauCetiProject/TauCeti/blob/f84473ed07d942eadb7c03b49f24256837200ab6/TauCeti/Analysis/PDE/Parabolic/Holder/Solvability.lean#L127-L139) | 源码定位，未接入。 |
-| 椭圆估计与流的质量 | Scott 的 `PDE.almgren_monotonicity` 采用显式欧氏球，`AFree.absolutelyContinuous_of_isAKMass` 的目标是顶维 metric current 的质量对体积绝对连续。[调和函数频率](https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/Ch2Statements/AlmgrenMonotonicity.lean) · [质量测度](https://github.com/scottnarmstrong/A-free-measures/blob/353dcb64de5c35eee96d73c6d752e0e1b34cfaa5/AFreeStatements/MetricCurrentAC.lean) | 源码定位，两库为同一 rc2 栈，未接入。 |
+| 椭圆估计与流的质量 | Scott 的 `PDE.almgren_monotonicity` 采用显式欧氏球，`AFree.absolutelyContinuous_of_isAKMass` 的目标是顶维 metric current 的质量对体积绝对连续。[调和函数频率](https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/Ch2Statements/AlmgrenMonotonicity.lean) · [质量测度](https://github.com/scottnarmstrong/A-free-measures/blob/353dcb64de5c35eee96d73c6d752e0e1b34cfaa5/AFreeStatements/MetricCurrentAC.lean) | Almgren 的导入链在本项目基线编译失败。A-free-measures 仅作源码定位。EllipticRegularityLean 已复用上表的体积和高斯能量估计。 |
 | 曲率、测地线、比较定理 | 先按所选文献的曲率符号、测地线参数和全局假设检索已锁定 Mathlib，再检索 Qin 对应 revision。 | 待选具体定理。 |
