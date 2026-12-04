@@ -29,6 +29,8 @@ jobs:
           # Let the pinned Mathlib cache client select its official endpoint.
           MATHLIB_CACHE_GET_URL: ""
         with:
+          # The full Lake tree includes ShortTime's source checkout.
+          use-github-cache: "false"
           use-mathlib-cache: "true"
           build: "true"
           build-args: "--wfail"
