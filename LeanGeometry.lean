@@ -2,6 +2,8 @@ module
 
 public import LeanGeometry.ClosedBall
 public import LeanGeometry.Imports.Bundles
+public import LeanGeometry.Imports.GMT
+public import LeanGeometry.Imports.PDE
 public import LeanGeometry.Imports.Riemannian
 public import LeanGeometry.Huisken1990.NativeMonotonicity
 public import LeanGeometry.Huisken1990.ScaledCurvature
