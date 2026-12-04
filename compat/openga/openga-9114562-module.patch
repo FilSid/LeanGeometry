@@ -1,0 +1,166 @@
+--- a/OpenGALib/Algebraic/Auxiliary/OrthonormalBasisDiagonal.lean
++++ b/OpenGALib/Algebraic/Auxiliary/OrthonormalBasisDiagonal.lean
+@@ -1,7 +1,9 @@
+-import Mathlib.Analysis.InnerProductSpace.PiL2
+-import Mathlib.Analysis.InnerProductSpace.Orthonormal
+-import Mathlib.LinearAlgebra.BilinearMap
+-import Mathlib.Algebra.BigOperators.Pi
++module
++
++public import Mathlib.Analysis.InnerProductSpace.PiL2
++public import Mathlib.Analysis.InnerProductSpace.Orthonormal
++public import Mathlib.LinearAlgebra.BilinearMap
++public import Mathlib.Algebra.BigOperators.Pi
+
+ /-!
+ # Basis invariance of the diagonal of a bilinear map over orthonormal bases
+@@ -29,6 +31,8 @@
+ and the basis-invariance bridges `smoothOrthoFrame g α · α` to
+ `stdOrthonormalBasis ℝ (TangentSpace I α)`.
+ -/
++
++@[expose] public section
+
+ namespace OrthonormalBasis
+
+--- a/OpenGALib/Analysis/AreaEnergy/LinearMap.lean
++++ b/OpenGALib/Analysis/AreaEnergy/LinearMap.lean
+@@ -1,6 +1,8 @@
+-import OpenGALib.Analysis.AreaEnergy
+-import OpenGALib.Algebraic.Auxiliary.OrthonormalBasisDiagonal
+-import Mathlib.Analysis.InnerProductSpace.NormDet
++module
++
++public import OpenGACompat.Analysis.AreaEnergy
++import OpenGACompat.Algebraic.Auxiliary.OrthonormalBasisDiagonal
++public import Mathlib.Analysis.InnerProductSpace.NormDet
+
+ /-!
+ # Area and energy densities of a linear map
+@@ -20,6 +22,8 @@
+ arXiv:0707.0108v1, equation (1.4), p. 3. Applying it to manifold derivatives
+ and constructing global surface integrals remain separate steps.
+ -/
++
++@[expose] public section
+
+ set_option autoImplicit false
+
+--- a/OpenGALib/Analysis/AreaEnergy.lean
++++ b/OpenGALib/Analysis/AreaEnergy.lean
+@@ -1,5 +1,7 @@
+-import Mathlib.Analysis.InnerProductSpace.Continuous
+-import Mathlib.MeasureTheory.Integral.Bochner.Basic
++module
++
++public import Mathlib.Analysis.InnerProductSpace.Continuous
++public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+ import Mathlib.Tactic.Linarith
+ import Mathlib.Tactic.Ring
+
+@@ -21,6 +23,8 @@
+ arXiv:0707.0108v1, equation (1.4) and the following equality discussion, p. 3.
+ https://arxiv.org/pdf/0707.0108v1#page=3
+ -/
++
++@[expose] public section
+
+ set_option autoImplicit false
+
+--- a/OpenGALib/GeometricMeasureTheory/Grassmannian.lean
++++ b/OpenGALib/GeometricMeasureTheory/Grassmannian.lean
+@@ -1,9 +1,11 @@
+-import Mathlib.Analysis.InnerProductSpace.Adjoint
+-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+-import Mathlib.LinearAlgebra.Trace
+-import Mathlib.Topology.MetricSpace.Isometry
+-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
+-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
++module
++
++public import Mathlib.Analysis.InnerProductSpace.Adjoint
++public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
++public import Mathlib.LinearAlgebra.Trace
++public import Mathlib.Topology.MetricSpace.Isometry
++public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
++public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+
+ /-!
+ # The Grassmannian of unoriented planes
+@@ -18,6 +20,8 @@
+ The compactness proof below uses the closed, bounded set of self-adjoint idempotents
+ of trace `k`. This is distinct from Mathlib's algebraic, quotient-rank Grassmannian.
+ -/
++
++@[expose] public section
+
+ noncomputable section
+
+--- a/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean
++++ b/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean
+@@ -1,6 +1,8 @@
+-import OpenGALib.GeometricMeasureTheory.Varifold.WeightedMap
+-import OpenGALib.Analysis.AreaEnergy.LinearMap
+-import Mathlib.Analysis.Calculus.ContDiff.Defs
++module
++
++public import OpenGACompat.GeometricMeasureTheory.Varifold.WeightedMap
++public import OpenGACompat.Analysis.AreaEnergy.LinearMap
++public import Mathlib.Analysis.Calculus.ContDiff.Defs
+
+ /-!
+ # Varifolds of parametrized surfaces in Euclidean space
+@@ -19,6 +21,8 @@
+ References: Simon, *Introduction to Geometric Measure Theory*, 2018, Chapters 2
+ and 8; Colding-Minicozzi, arXiv:0707.0108, Section 1.3, p. 5.
+ -/
++
++@[expose] public section
+
+ noncomputable section
+
+--- a/OpenGALib/GeometricMeasureTheory/Varifold/WeightedMap.lean
++++ b/OpenGALib/GeometricMeasureTheory/Varifold/WeightedMap.lean
+@@ -1,4 +1,6 @@
+-import OpenGALib.GeometricMeasureTheory.Varifold
++module
++
++public import OpenGACompat.GeometricMeasureTheory.Varifold
+ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+
+ /-!
+@@ -13,6 +15,8 @@
+ extension-independence needed at degenerate differentials in CM Section 1.3.
+ Reference: Colding-Minicozzi, arXiv:0707.0108, Section 1.3, p. 5.
+ -/
++
++@[expose] public section
+
+ noncomputable section
+
+--- a/OpenGALib/GeometricMeasureTheory/Varifold.lean
++++ b/OpenGALib/GeometricMeasureTheory/Varifold.lean
+@@ -1,8 +1,10 @@
+-import OpenGALib.GeometricMeasureTheory.Grassmannian
+-import Mathlib.MeasureTheory.Measure.Regular
+-import Mathlib.MeasureTheory.Measure.Support
+-import Mathlib.MeasureTheory.Integral.CompactlySupported
+-import Mathlib.MeasureTheory.Integral.Bochner.Basic
++module
++
++public import OpenGACompat.GeometricMeasureTheory.Grassmannian
++public import Mathlib.MeasureTheory.Measure.Regular
++public import Mathlib.MeasureTheory.Measure.Support
++public import Mathlib.MeasureTheory.Integral.CompactlySupported
++public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+
+ /-!
+ # Euclidean varifolds and their weight measures
+@@ -17,5 +19,7 @@
+ space. It does not identify the product with the Grassmann bundle of an
+ arbitrary manifold, and does not impose rectifiability or stationarity.
+ -/
++
++@[expose] public section
+
+ noncomputable section
