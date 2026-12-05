@@ -157,6 +157,24 @@ example (A : LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow n P U)
       (𝓝[>] 0) (𝓝 L) :=
   A.exists_gaussianDensity_radius hU y ha hI
 
+-- The largest available radius uses the actual initial slice, without any
+-- flow or extension to the left of the initial time.
+example {a t₀ : ℝ} (A : LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow n P a t₀)
+    (y : EuclideanSpace ℝ (Fin (n + 1))) (ha : a < t₀) {r : ℝ}
+    (hr : 0 < r) (hrmax : r ≤ Real.sqrt (t₀-a)) :
+    (∫ p, backwardGaussian n t₀ (A.position (t₀-r^2,p) - y) (t₀-r^2)
+      ∂(A.inducedArea (t₀-r^2))) ≤
+      ∫ p, backwardGaussian n t₀ (A.position (a,p) - y) a ∂(A.inducedArea a) :=
+  A.gaussianRatio_le_initialArea y ha hr hrmax
+
+assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.of_contMDiffOn
+assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.gaussianArea_continuousOn
+assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.tendsto_gaussianArea_initial
+assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.gaussianRatio_monotoneOn
+assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.gaussianRatio_le_initialArea
+assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity
+assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity_radius
+
 assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianArea_has_nonpositive_derivative
 assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianAreaAt_nonneg
 assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianAreaAt_antitoneOn
