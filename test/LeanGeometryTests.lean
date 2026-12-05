@@ -2,6 +2,7 @@ module
 
 import LeanGeometry
 import LeanGeometryTests.IlmanenSmoothImmersion
+import LeanGeometryTests.QValued
 import Mathlib.Util.AssertNoSorry
 
 /-! Downstream applications of the local and upstream APIs exported by `LeanGeometry`. -/

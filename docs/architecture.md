@@ -11,6 +11,7 @@
 | `LeanGeometry.Imports.Riemannian` | `Mathlib.Geometry.Manifold.Riemannian.Basic`、`QinCompat.Geometry.Metric.Basic`、`TauCeti.Geometry.Manifold.Riemannian.Induced`、`TauCeti.Geometry.Manifold.Riemannian.FirstVariation` |
 | `LeanGeometry.Imports.Bundles` | `Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita`、`QinCompat.Geometry.Connection.Trivial` |
 | `LeanGeometry.Imports.GMT` | `OpenGACompat.GeometricMeasureTheory.Varifold.Parametrization`、`Ch1Statements.BrunnMinkowski` |
+| `LeanGeometry.GMT.QValued` | 无序多值匹配度量、Sobolev 基础及 De Lellis–Spadaro 已形式化结果。使用根工具链；原论文目录保留来源索引。 |
 | `LeanGeometry.Imports.PDE` | `PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final` |
 | `LeanGeometry.ClosedBall`、`LeanGeometry.Smoke` | 分别导入 `Mathlib.Topology.MetricSpace.Pseudo.Defs`、`Mathlib.Data.Int.Init` |
 | `LeanGeometry.Huisken1990.NativeMonotonicity`、`LeanGeometry.Huisken1990.ScaledCurvature` | Huisken 定理 3.1、推论 3.2 及重标度的几何接口。[冻结审阅记录](research-progress.md#huisken-单调公式-31-和-32-已冻结) |
