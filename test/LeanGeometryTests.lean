@@ -1,6 +1,7 @@
 module
 
 import LeanGeometry
+import LeanGeometryTests.IlmanenSmoothImmersion
 import Mathlib.Util.AssertNoSorry
 
 /-! Downstream applications of the local and upstream APIs exported by `LeanGeometry`. -/
@@ -196,3 +197,64 @@ example {d : ℕ} (hd : 1 ≤ d) {t : ℝ} (ht : 0 < t) (u : Vec d → ℝ)
 assert_no_sorry PDE.GaussianPoincare.gaussian_poincare_full
 
 end GaussianPoincareEstimate
+
+section IlmanenCorrectedLocalCurvatureEstimate
+
+open LeanGeometry.Ilmanen1995
+
+open Filter Function MeasureTheory Set Topology
+
+open scoped ContDiff ENNReal Manifold
+
+local notation "Plane" => ℝ × ℝ
+
+local notation "IP" => 𝓘(ℝ, Plane)
+
+variable {M E : Type*} [TopologicalSpace M] [T2Space M] [SecondCountableTopology M]
+  [ChartedSpace Plane M] [MeasurableSpace M] [BorelSpace M]
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  {y : E} {R : ℝ} (S : RelativeImmersedSurfaceSlice M E y R)
+
+example (hR : 1 < R) :
+    (ConnectedComponents.mk '' (S.position ⁻¹' Metric.ball y 1)).Finite :=
+  LeanGeometry.Ilmanen1995.RelativeImmersedSurfaceSlice.finite_components_meeting_innerBall S hR
+
+example [IsManifold IP 2 M]
+    {D ε : ℝ} {G : ℕ} (hR : 1 < R) (hD : 0 ≤ D) (hε : 0 < ε) (hε₁ : ε ≤ 1)
+    (hImmersionSmooth : ContMDiff IP 𝓘(ℝ, E) 2 S.position)
+    (hGenus : materialTwiceCappedGenus 2 (univ : Set M) ≤ (G : ℕ∞))
+    (hArea : ∀ s : ℝ, 0 < s → s ≤ R → S.area (S.position ⁻¹' Metric.ball y s) ≤
+      ENNReal.ofReal (Real.pi * D * s ^ 2))
+    (hH : IntegrableOn (fun x ↦ ‖S.meanCurvature x‖ ^ 2) (S.position ⁻¹' Metric.ball y R) S.area) :
+    (1 - ε) * (∫ x in S.position ⁻¹' Metric.ball y 1, S.secondFundamentalSq x ∂S.area) ≤
+      (∫ x in S.position ⁻¹' Metric.ball y R, ‖S.meanCurvature x‖ ^ 2 ∂S.area) +
+      8 * Real.pi * ((G : ℝ) / 2) -
+      8 * Real.pi * (ConnectedComponents.mk '' (S.position ⁻¹' Metric.ball y 1)).ncard +
+      24 * Real.pi * D * R ^ 2 / (ε * (R - 1) ^ 2) :=
+  LeanGeometry.Ilmanen1995.RelativeImmersedSurfaceSlice.correctedLocalCurvatureEstimate S hR hD hε hε₁ hImmersionSmooth hGenus hArea hH
+
+example [IsManifold IP 2 M]
+    {ε : ℝ} (hR : 1 < R) (hε : 0 < ε) (hε₁ : ε ≤ 1)
+    (hImmersionSmooth : ContMDiff IP 𝓘(ℝ, E) 2 S.position) :
+    (let B := S.position ⁻¹' Metric.ball y 1
+    let B' := S.position ⁻¹' Metric.ball y R
+    ENNReal.ofReal (1 - ε) * (∫⁻ x in B, ENNReal.ofReal (S.secondFundamentalSq x) ∂S.area) +
+      ENNReal.ofReal (8 * Real.pi * (ConnectedComponents.mk '' B).ncard) ≤
+      (∫⁻ x in B', ENNReal.ofReal (‖S.meanCurvature x‖ ^ 2) ∂S.area) +
+      ENNReal.ofReal (4 * Real.pi) * ENat.toENNReal (materialTwiceCappedGenus 2 (univ : Set M)) +
+      ENNReal.ofReal (24 * Real.pi * R ^ 2 / (ε * (R - 1) ^ 2)) * S.radialAreaRatio) :=
+  LeanGeometry.Ilmanen1995.RelativeImmersedSurfaceSlice.correctedLocalCurvatureEstimate_extended S hR hε hε₁ hImmersionSmooth
+
+end IlmanenCorrectedLocalCurvatureEstimate
+
+assert_no_sorry LeanGeometry.Ilmanen1995.RelativeImmersedSurfaceSlice.finite_components_meeting_innerBall
+assert_no_sorry LeanGeometry.Ilmanen1995.RelativeImmersedSurfaceSlice.correctedLocalCurvatureEstimate
+assert_no_sorry LeanGeometry.Ilmanen1995.RelativeImmersedSurfaceSlice.correctedLocalCurvatureEstimate_extended
+
+assert_no_sorry LeanGeometry.Ilmanen1995.materialImmersionMeanCurvature
+assert_no_sorry LeanGeometry.Ilmanen1995.materialImmersionSecondFundamentalSq
+assert_no_sorry LeanGeometry.Ilmanen1995.materialImmersionAreaRatio
+assert_no_sorry LeanGeometry.Ilmanen1995.existsUnique_materialImmersionArea
+assert_no_sorry LeanGeometry.Ilmanen1995.materialImmersionArea
+assert_no_sorry LeanGeometry.Ilmanen1995.materialImmersionArea_spec
+assert_no_sorry LeanGeometry.Ilmanen1995.correctedLocalCurvatureEstimate_of_smoothImmersion

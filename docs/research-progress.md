@@ -105,3 +105,48 @@ Huang 已确认冻结以下三条完整 Lean 声明，包括隐式参数和类�
 | 公理 | 从根入口对 28 项声明分别运行 `assert_no_sorry` 与 `#print axioms`。三库的六个端点各自只含 `propext`、`Classical.choice`、`Quot.sound`，其他声明的输出也在允许的集合内。 |
 
 可进一步研究二维参数曲面质量与像集 Hausdorff 面积之间的公式。TauCeti 的外在平均曲率与 varifold 第一变分仍待兼容的模块版本和单独验证；Gaussian Poincaré 的固定欧氏测度估计与 Huisken 的移动诱导面积具有不同前提。
+
+## Ilmanen（1995）· 修正版定理 3
+
+本节形式化 Tom Ilmanen 的 *Singularities of Mean Curvature Flow of Surfaces* 初稿第 6 页定理 3，证明使用第 5–6 页的式 (9)–(10) 和第 9–10 页的径向截断计算。[公开对照版](https://arxiv.org/pdf/2601.21133v1#page=6)
+
+印刷式 (10) 写作任意 \(\varepsilon>0\)。由带权曲率积分改为单位球上的积分需要 \(1-\varepsilon\ge0\)。取 \(R=2\)，以平坦开圆盘适当嵌入开球，则 \(|A|=|H|=0\)、\(g=0\)、\(c'=1\)、\(D'=1\)。印刷式在 \(\varepsilon=13\) 的右端为 \(-8\pi/13\)。修正版使用 \(0<\varepsilon\le1\)，保留原常数和分支项。
+
+设二维材料面光滑浸入到欧氏开球 \(B_R\) 且对该开球适当，\(R>1\)。积分在材料原像上，以诱导 Gram 面积计重。取 \(D'=\sup_{0<s\le R}\mu(B_s)/(\pi s^2)\)，\(c'\) 为材料域中遇到 \(B_1\) 的连通分支数。采用下述封帽亏格约定，有限值式为
+
+\[
+(1-\varepsilon)\int_{B_1}|A|^2\,d\mu
+\le \int_{B_R}|H|^2\,d\mu+8\pi g-8\pi c'
++\frac{24\pi D'R^2}{\varepsilon(R-1)^2}.
+\]
+
+公开的 `correctedLocalCurvatureEstimate_of_smoothImmersion` 直接取进入开球的适当浸入及其内蕴三阶光滑性和微分单射性，适用于任意光滑二维材料面，包括空面。声明使用实际诱导面积、两种曲率、面积比、亏格与分支数，并把有限的 \(8\pi c'\) 移到左边，允许右端的非负项取无穷。原有 `RelativeImmersedSurfaceSlice` 入口仍可使用。其中 `correctedLocalCurvatureEstimate` 是有限均曲率能量及面积比、亏格上界下的实数积分形式，`finite_components_meeting_innerBall` 证明分支项是实际有限计数。[普通浸入入口](../LeanGeometry/Ilmanen1995/SmoothMaterialLocalCurvatureEstimate.lean) · [原图册入口](../LeanGeometry/Ilmanen1995/RelativeLocalCurvatureEstimate.lean) · [精确下游类型与空、非空实例](../test/LeanGeometryTests/IlmanenSmoothImmersion.lean)
+
+### 式 (9) 与封帽亏格
+
+对紧致正规截面 \(P\)，记实际载体和实际流形边界的连通分支数为 \(c(P)\) 与 \(b(P)\)。\(\chi(P)\) 是以二元域为系数的奇异同调 Euler 特征。每条边界圆封盘为 Euler 特征添一，因此按式 (9) 采用 \(g(P)=(2c(P)-b(P)-\chi(P))/2\)。该定义保留不可定向分支的半整数亏格，并按分支合计。实际切片定理将 \(-4\pi\chi(P)\) 化为 \(-8\pi c(P)+8\pi g(P)+4\pi b(P)\)，边界曲率项为对同一截面弧长测度的 \(2\int k_g\,ds\)，其中 \(k_g\) 取内指余法向符号。[原文式 (9)](https://arxiv.org/pdf/2601.21133v1#page=5) · [实际截面恒等式](../LeanGeometry/Ilmanen1995/RegularBallExteriorCurvatureIdentity.lean)
+
+对一般材料域 \(U\)，本项目将两倍封帽亏格 `materialTwiceCappedGenus 2 U` 定义为其中所有紧致 \(C^2\) 子面的 \(\max(0,2c-b-\chi)\) 在扩展自然数中的上确界。每个子面的载体包含于 \(U\)，带实际边界，且其包含映射为 \(C^2\)。这个延拓提供式 (10) 所需的统一正规截面亏格上界。扩展估计代入 \(U\) 为原开外球的材料域，并用 \(4\pi\) 乘两倍亏格。[定义及截面比较](../LeanGeometry/Ilmanen1995/CompactSurfaceGenus.lean) · [扩展值估计](../LeanGeometry/Ilmanen1995/RelativeLocalCurvatureEstimate.lean)
+
+此处交付的式 (9) 适用于证明中使用的正规球截面。任意紧浸入曲面的通用式 (9) 仍未独立登记。封帽亏格采用上面的 Euler 定义，尚未独立证明它与贴盘之后的闭曲面分类描述等价。
+
+### 证明与验证范围
+
+材料图上的三阶正则性用于逐片 Gauss–Bonnet，内蕴光滑性也给出平方距离的二阶光滑性。普通浸入入口在非空情形从原流形的图中选取可数覆盖，按真实 Gram 密度拼接质量，并用换图等式比较同一浸入的曲率。在空情形，诱导面积是空载体上的唯一测度，两种曲率积分、面积比、分支计数及奇异同调 Euler 亏格均为零。适用范围包括任意余维、自交及非紧材料域。相对适当性保证严格内球的闭原像紧致。证明在截断邻域内等距的辅助浸入上复用有限材料网格。正规截面的 Gauss–Bonnet、逐分支 Fenchel 界与带权估计使用同一个物理径向 coarea 测度。将截断估计中的面积和曲率平方积分传回原浸入后，再穷尽原开外球。
+
+本分支的文献定理范围为修正版定理 3。独立复核核对原式的积分域、面积归一化、Euler 亏格、\(c'\)、系数和参数范围，并核验内蕴光滑性到平方距离的 Lean 证明。Qin 兼容层从现有固定提交生成奇异 Euler 特征和简单多边形三角剖分所需模块，沿用仓库的来源及许可证记录。[Qin 兼容构建](qin-integration.md) · [许可与来源](../compat/qin/NOTICE)
+
+在初次发布提交 `527c031ceb5ce0db8a92e8aa5d0b26a1d7246ff4`，三个公开结果的传递源码导入闭包含 574 个 `LeanGeometry.Ilmanen1995` 模块。沿三个结果的已编译类型和证明项递归追踪常量，包括项目定义、定理体及归纳类型的生成声明，其中 **502 个 Ilmanen 模块**含被实际引用的常量。其余 **72 个 Ilmanen 模块**随源码导入闭包编译，属于这个版本的模块级构建范围。
+
+以 `dfd9412437572533f7bc7ae4dc8ab44e1c74235e` 为基线，清空项目和仓内兼容层的构建产物后，Lean 4.35.0 的 `lake --rehash build --wfail` 通过（4,571 个作业）。`lake test` 与 `lake test --wfail` 均通过。独立的 `import LeanGeometry` 探针复查三个发布声明的精确类型及 `assert_no_sorry`。三个声明的 `#print axioms` 各只列出 `propext`、`Classical.choice` 和 `Quot.sound`。解析到的 13 个 Git 依赖均符合基线锁文件。
+
+C1 复核后的普通浸入入口补齐了空材料面的量词。可单独运行只导入公开入口、核对完整声明并调用两个实例的测试。库测试同时执行 `assert_no_sorry`，覆盖原入口、新入口及其面积和曲率定义。
+
+```sh
+lake --rehash build --wfail
+lake test
+lake test --wfail
+lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/IlmanenSmoothImmersion.lean
+```
+
+本次复验使用 Lean 4.35.0。清空项目及仓内兼容层的构建产物后，严格构建通过 4,575 个作业。普通和严格测试各通过 4,577 个作业，单导入下游测试也通过。对新增模块、修改的曲率模块、测试实例及受影响根声明共 99 个内核常量检查传递公理，结果均在 `propext`、`Classical.choice`、`Quot.sound` 之内。13 个 Git 依赖与原锁一致。
