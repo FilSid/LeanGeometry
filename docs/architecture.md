@@ -4,6 +4,8 @@
 
 ## 当前导入图
 
+下表逐项对应 [`LeanGeometry.lean`](../LeanGeometry.lean) 的直接 `public import`。按主题挑选入口不要求导入聚合了全部成果的根模块。
+
 根模块公开导出下表的四个主题入口、两个建库样例以及已冻结的论文入口。表中列的是直接的 `public import`。
 
 | 入口 | 直接导入或职责 |
@@ -14,9 +16,10 @@
 | `LeanGeometry.GMT.QValued` | 无序多值匹配度量、Sobolev 基础及 De Lellis–Spadaro 已形式化结果。使用根工具链；原论文目录保留来源索引。 |
 | `LeanGeometry.Imports.PDE` | `PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final` |
 | `LeanGeometry.ClosedBall`、`LeanGeometry.Smoke` | 分别导入 `Mathlib.Topology.MetricSpace.Pseudo.Defs`、`Mathlib.Data.Int.Init` |
-| `LeanGeometry.Huisken1990.NativeMonotonicity`、`LeanGeometry.Huisken1990.ScaledCurvature` | Huisken 定理 3.1、推论 3.2 及重标度的几何接口。[冻结审阅记录](research-progress.md#huisken-单调公式-31-和-32-已冻结) |
+| `LeanGeometry.Huisken1990.NativeMonotonicity`、`LeanGeometry.Huisken1990.ScaledCurvature` | Huisken 定理 3.1、推论 3.2 及重标度的几何接口。[论文索引](../papers/Huisken1990/README.md) |
+| `LeanGeometry.Ilmanen1995.SmoothMaterialLocalCurvatureEstimate` | Ilmanen 修正版定理 3：相对于开外球适当的二维光滑浸入，参数 `0 < ε ≤ 1`。[论文索引](../papers/Ilmanen1995/README.md) |
 
-主题模块只导入所列模块与提供用法说明。测试用普通 `import` 载入根模块与 `Mathlib.Util.AssertNoSorry`，数学实例按原声明名调用。三库扩展对基线 `e8367c7ddc15fb73f74bdcc9293b9f5e4f796b31` 回归，包括 #2 的 Qin 接口和 #3 的 17 个 Huisken 源文件。
+`Imports/` 中的上游入口只重导出所列模块并提供用法说明；`GMT/QValued/` 与论文模块则包含本库定义和证明。测试用普通 `import` 载入根模块与 `Mathlib.Util.AssertNoSorry`，数学实例按原声明名调用。三库扩展对基线 `e8367c7ddc15fb73f74bdcc9293b9f5e4f796b31` 回归，包括 #2 的 Qin 接口和 #3 的 17 个 Huisken 源文件。
 
 ## 版本选择与接入范围
 
@@ -44,12 +47,12 @@ Lake 从官方仓库获取固定 revision。`compat/qin/` 的构建目标 `prepa
 | 工作 | 放置条件与允许的依赖 |
 | --- | --- |
 | 精选上游声明 | 在 `Imports/` 按主题 `public import` 提供该声明的上游模块，保留原名称。仅证明需要的工具用普通 `import`。 |
-| 两库对象或约定之间的转换 | 在 `Compat/` 给出所需的具体映射和一致性证明。引用上游对象或相应主题入口，并在知识图注明源与目标约定。 |
+| 两库对象或约定之间的转换 | 有实际需求时在 `LeanGeometry/Compat/` 写明映射和一致性证明，并在知识图注明两边的约定。仓库根的 `compat/` 只放上游构建兼容规则和补丁，二者不混用。 |
 | 跨论文的通用结果 | 上游和本地检索确有缺口后，分别进入 `Riemannian/` 或 `Bundles/`，依赖相关入口和已有桥接。 |
 | GMT 或光滑 MCF 的新结果 | `GMT/` 和 `MeanCurvatureFlow/` 各自导入所需通用定理。两者需要互通时，先固定浸入、面积测度或第一变分的具体接口。光滑流可以先开展，characteristic classes 可以独立发展。 |
 | 单篇论文的专用结果 | 保留论文原路径、公开名和审计记录，向下依赖通用层。提取共用引理时，在原路径保留公开接口或登记迁移。 |
 
-现有主题入口位于 `LeanGeometry/Imports/`，论文成果位于 `LeanGeometry/Huisken1990/`。数学桥接和通用理论目录随首个实际需求建立。默认库的 `LeanGeometry.*` glob 会编译库内子模块；尚有占位证明的草稿放在正式库目录和公共导入链之外。新增可公开使用的模块时，在根入口登记，从 `test/LeanGeometryTests.lean` 写实际调用并加 `assert_no_sorry`。[协作规范](../AGENTS.md) · [测试入口](../test/LeanGeometryTests.lean)
+`LeanGeometry/GMT/QValued/` 是主题化的现成例子；[De Lellis–Spadaro 论文索引](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md) 不另带 Lean 源码、工具链或 Lake 工程。`papers/` 只维护来源、声明和范围索引，另外两篇见 [Huisken](../papers/Huisken1990/README.md) 与 [Ilmanen](../papers/Ilmanen1995/README.md)。保留 `LeanGeometry/Huisken1990/`、`LeanGeometry/Ilmanen1995/` 的已验收路径与名称。待实际出现跨论文调用，再提取相应引理到主题模块，让原入口继续可用；通用模块不反向依赖论文模块。不为将来规划建立空目录。默认库的 `LeanGeometry.*` glob 会编译库内子模块；尚有占位证明的草稿放在正式库目录和公共导入链之外。新增可公开使用的模块时，在根入口登记，从 `test/LeanGeometryTests.lean` 写实际调用并加 `assert_no_sorry`。[协作规范](../AGENTS.md) · [测试入口](../test/LeanGeometryTests.lean)
 
 ## 检索与验收
 
