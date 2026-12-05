@@ -4,6 +4,11 @@ import LeanGeometry
 import LeanGeometryTests.IlmanenSmoothImmersion
 import LeanGeometryTests.QValued
 import LeanGeometryTests.GaussianChartRegularity
+import LeanGeometryTests.MCFTopicOnly
+import LeanGeometryTests.MCFDensityOnly
+import LeanGeometryTests.MCFMonotonicityOnly
+import LeanGeometryTests.MCFLegacyFlow
+import LeanGeometryTests.MCFLegacyGaussian
 import Mathlib.Util.AssertNoSorry
 
 /-! Downstream applications of the local and upstream APIs exported by `LeanGeometry`. -/

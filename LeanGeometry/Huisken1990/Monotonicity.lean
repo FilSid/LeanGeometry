@@ -1,7 +1,7 @@
 module
 
 public import LeanGeometry.Huisken1990.FirstVariation
-public import LeanGeometry.Huisken1990.Gaussian
+public import LeanGeometry.MeanCurvatureFlow.Gaussian
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Analysis.Calculus.Deriv.MeanValue

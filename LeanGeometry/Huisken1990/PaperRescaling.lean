@@ -1,6 +1,6 @@
 module
 
-public import LeanGeometry.Huisken1990.Gaussian
+public import LeanGeometry.MeanCurvatureFlow.Gaussian
 public import LeanGeometry.Huisken1990.InducedMeasure
 
 /-! # The change of variables from Huisken's Theorem 3.1 to Corollary 3.2

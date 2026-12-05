@@ -4,7 +4,7 @@ public import LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow
 import LeanGeometry.GMT.MeanCurvatureFlow.VectorClosedVariation
 import LeanGeometry.GMT.MeanCurvatureFlow.VectorTransport
 import LeanGeometry.GMT.MeanCurvatureFlow.AreaGluing
-public import LeanGeometry.Huisken1990.Gaussian
+public import LeanGeometry.MeanCurvatureFlow.Gaussian
 import LeanGeometry.GMT.MeanCurvatureFlow.GaussianRegularity
 import LeanGeometry.GMT.MeanCurvatureFlow.ChartIntegrandContinuity
 import LeanGeometry.GMT.MeanCurvatureFlow.SumNonpositive

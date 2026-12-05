@@ -10,14 +10,32 @@ LeanGeometry 是一个 Lean 4 几何分析库，当前重点是平均曲率流�
 [[require]]
 name = "LeanGeometry"
 git = "https://github.com/FilSid/LeanGeometry.git"
-rev = "a1e6fef63598258aa378c1aba322555771125d70"
+rev = "<所用版本的完整提交 SHA>"
 ```
 
 ```lean
 import LeanGeometry
 ```
 
-运行 `lake update LeanGeometry` 获取固定依赖。也可以只导入所需主题，例如 `LeanGeometry.GMT.QValued` 或 `LeanGeometry.Imports.Riemannian`。调用实例见[公开接口测试](test/LeanGeometryTests.lean)。
+把 `rev` 换成你所选版本的完整提交 SHA，再运行 `lake update LeanGeometry` 获取固定依赖。也可以只导入所需主题，例如 `LeanGeometry.GMT.QValued` 或 `LeanGeometry.Imports.Riemannian`。调用实例见[公开接口测试](test/LeanGeometryTests.lean)。
+
+### 平均曲率流（MCF）
+
+下面的片段适用于含此主题入口的版本。如果只要单调公式或密度，分别使用 `import LeanGeometry.MeanCurvatureFlow.Monotonicity` 或 `import LeanGeometry.MeanCurvatureFlow.Density`。
+
+```lean
+module
+
+import LeanGeometry.MeanCurvatureFlow
+
+#check @LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative_centered
+#check @LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity
+```
+
+- **精确的 Huisken 单调公式：** 有全局单位法向的光滑紧致超曲面流，普通流允许任意空间中心；重标度公式单独提供。标量平均曲率 `H` 使用 `H⃗ = −Hν`。
+- **一般流的终时密度：** 不要求全局法向，允许切向材料速度。用 `GeneralInitialFlow.of_contMDiffOn` 从半开时间域上的流和初始浸入构造，再调用 `gaussianRatio_le_initialArea` 比较到最大半径。面积按材料原像计重，热核尺度是 `T−t = r²`。一般向量流提供导数非正性，不声称有与有符号流相同的精确积分等式。
+
+[精确单调公式用例](test/LeanGeometryTests/MCFMonotonicityOnly.lean) · [半开时间域用例](test/LeanGeometryTests/MCFDensityOnly.lean) · [导入与兼容说明](docs/architecture.md#mcf-的公共入口与依赖)
 
 ## 已形式化的文献结果
 
