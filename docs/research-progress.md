@@ -211,3 +211,9 @@ axioms outside `propext`, `Classical.choice`, and `Quot.sound`.
 独立陈述及证明初审核对上述生产者被实际消费、端点包含、真实 Gram 测度以及无左侧假设。材料测度按浸入重数计算；与像集 Hausdorff 测度的另行等价定理仍未提供，源对象子类型到 Lean 全函数的转换亦未单独包装。具体声明、源码对应与旧有符号流范围见[来源索引](../papers/GMT-stack/README.md)。
 
 UTC 工作开始 `2026-12-05 16:59:31`；基线为 C1，基线树 `c269d322b39d1262aba7378869544c6701e2102c`。固定工具链与锁文件未改。`lake build --wfail` 于 17:06:09 通过（5,047 作业）；`lake test --wfail` 于 17:06:38 通过（5,050 作业）。仅导入 `LeanGeometry` 的 `lake env lean -E warning test/independent/InitialGaussianPublic.lean` 于 17:08:45 通过，直接以最大半径调用单调定理，并验证最大半径对应初始切片、半开流构造及显式核比较。新增 23 个公开声明及结构构造器和 4 个投影共 28 项通过 `lake env lean -E warning test/independent/InitialGaussianAxioms.lean`，仅有标准三项公理；C1 的 57 项也重新核查通过。完整新增声明、公理输出见[记录](gmt-stack-initial-axioms.txt)。环境没有可核实的 token 或费用用量。候选提交与推送的 UTC 时间由交付报告记录；C2 独立审查尚待进行。
+
+## MCF 主题入口
+
+以 PR #10 后主分支为基线。公开导入拆为 `LeanGeometry.MeanCurvatureFlow` 及 `Monotonicity`、`Density`、`Gaussian` 三个主题模块。Gaussian 叶模块的原定义和证明原样迁移，旧路径转发；完全限定名与证明范围不变。其他 Lean 源码仅调整直接导入。此变更不登记任何新的文献定理。
+
+单独的模块客户端分别检查主题导入下的任意空间极点精确导数、半开流最大半径及旧导入下的投影、点记号和高斯核展开。[导入说明](architecture.md#mcf-的公共入口与依赖) · [公开测试](../test/LeanGeometryTests.lean)

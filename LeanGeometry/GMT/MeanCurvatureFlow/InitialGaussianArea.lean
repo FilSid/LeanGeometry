@@ -4,7 +4,7 @@ public import LeanGeometry.GMT.MeanCurvatureFlow.CompactTimeIntegral
 public import LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow
 public import LeanGeometry.Huisken1990.MeasureComparison
 public import LeanGeometry.GMT.MeanCurvatureFlow.MaterialAreaContinuity
-public import LeanGeometry.Huisken1990.Gaussian
+public import LeanGeometry.MeanCurvatureFlow.Gaussian
 
 open Set Filter Function Topology MeasureTheory
 open scoped Topology

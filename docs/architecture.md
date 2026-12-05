@@ -6,8 +6,6 @@
 
 下表逐项对应 [`LeanGeometry.lean`](../LeanGeometry.lean) 的直接 `public import`。按主题挑选入口不要求导入聚合了全部成果的根模块。
 
-根模块公开导出下表的四个主题入口、两个建库样例以及已冻结的论文入口。表中列的是直接的 `public import`。
-
 | 入口 | 直接导入或职责 |
 | --- | --- |
 | `LeanGeometry.Imports.Riemannian` | `Mathlib.Geometry.Manifold.Riemannian.Basic`、`QinCompat.Geometry.Metric.Basic`、`TauCeti.Geometry.Manifold.Riemannian.Induced`、`TauCeti.Geometry.Manifold.Riemannian.FirstVariation` |
@@ -16,10 +14,21 @@
 | `LeanGeometry.GMT.QValued` | 无序多值匹配度量、Sobolev 基础及 De Lellis–Spadaro 已形式化结果。使用根工具链；原论文目录保留来源索引。 |
 | `LeanGeometry.Imports.PDE` | `PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final` |
 | `LeanGeometry.ClosedBall`、`LeanGeometry.Smoke` | 分别导入 `Mathlib.Topology.MetricSpace.Pseudo.Defs`、`Mathlib.Data.Int.Init` |
-| `LeanGeometry.Huisken1990.NativeMonotonicity`、`LeanGeometry.Huisken1990.ScaledCurvature` | Huisken 定理 3.1、推论 3.2 及重标度的几何接口。[论文索引](../papers/Huisken1990/README.md) |
+| `LeanGeometry.MeanCurvatureFlow` | 光滑闭流的高斯单调性、重标度公式及端点密度；见下节的主题接口和来源。 |
 | `LeanGeometry.Ilmanen1995.SmoothMaterialLocalCurvatureEstimate` | Ilmanen 修正版定理 3：相对于开外球适当的二维光滑浸入，参数 `0 < ε ≤ 1`。[论文索引](../papers/Ilmanen1995/README.md) |
 
 `Imports/` 中的上游入口只重导出所列模块并提供用法说明；`GMT/QValued/` 与论文模块则包含本库定义和证明。测试用普通 `import` 载入根模块与 `Mathlib.Util.AssertNoSorry`，数学实例按原声明名调用。三库扩展对基线 `e8367c7ddc15fb73f74bdcc9293b9f5e4f796b31` 回归，包括 #2 的 Qin 接口和 #3 的 17 个 Huisken 源文件。
+
+### MCF 的公共入口与依赖
+
+- [`LeanGeometry.MeanCurvatureFlow`](../LeanGeometry/MeanCurvatureFlow.lean) 汇总 `Monotonicity` 与 `Density`；下游可只导入其所需入口，不必导入整库。
+- [`Monotonicity`](../LeanGeometry/MeanCurvatureFlow/Monotonicity.lean) 提供原有符号流的中心平移、精确单调及重标度恒等式，并公开一般向量流的导数非正性。两种流的几何假设不同，不假定它们的接口等价。
+- [`Density`](../LeanGeometry/MeanCurvatureFlow/Density.lean) 直接重导出半开域的 `InitialGaussianDensity`；该导入链已包含旧有符号流与一般向量流的密度声明，不重复定义。
+- [`Gaussian`](../LeanGeometry/MeanCurvatureFlow/Gaussian.lean) 是仅依赖 Mathlib 的公共叶模块，保留热核定义和演算。旧 `LeanGeometry.Huisken1990.Gaussian` 是转发入口，完全限定名不变；其他 Huisken/Ilmanen 路径保持原样。
+
+当前不拆 `ClassicalFlow → AtlasFlow → Monotonicity` 的历史内部依赖；一般向量流沿用 Ilmanen 模块中的向量第一变分。这些是现存的实现依赖，不是新的两套几何定义。旧导入和新入口分别由单独的模块客户端测试，避免根入口掩盖不完整的重导出。
+
+来源追溯：[Huisken (1990)](../papers/Huisken1990/README.md) · [GMT-stack 14.4.4](../papers/GMT-stack/README.md)。
 
 ## 版本选择与接入范围
 

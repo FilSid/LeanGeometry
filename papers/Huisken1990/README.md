@@ -2,7 +2,7 @@
 
 Gerhard Huisken, [*Asymptotic behavior for singularities of the mean curvature flow*](https://doi.org/10.4310/jdg/1214444099), JDG 31 (1990), pp. 285–299. 本库已验收范围为定理 3.1 与推论 3.2。
 
-下列声明位于 `LeanGeometry.Huisken1990.SmoothHypersurfaceFlow` 命名空间。可以用 `import LeanGeometry`，或仅导入 `LeanGeometry.Huisken1990.NativeMonotonicity`。
+下列声明位于 `LeanGeometry.Huisken1990.SmoothHypersurfaceFlow` 命名空间。推荐 `import LeanGeometry.MeanCurvatureFlow.Monotonicity`；`import LeanGeometry` 和旧的直接导入 `LeanGeometry.Huisken1990.NativeMonotonicity` 仍然可用。此表登记原文陈述；同一主题入口也提供任意空间极点的普通流单调公式。
 
 | 原文位置 | Lean 声明 | 对应内容 |
 | --- | --- | --- |

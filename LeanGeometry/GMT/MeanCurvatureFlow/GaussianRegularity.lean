@@ -1,6 +1,6 @@
 module
 
-public import LeanGeometry.Huisken1990.Gaussian
+public import LeanGeometry.MeanCurvatureFlow.Gaussian
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-! # Smoothness of centered backward Gaussian weights -/

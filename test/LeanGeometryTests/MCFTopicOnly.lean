@@ -1,0 +1,6 @@
+module
+
+import LeanGeometry.MeanCurvatureFlow
+
+#check @LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative_centered
+#check @LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity
