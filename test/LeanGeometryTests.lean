@@ -3,6 +3,7 @@ module
 import LeanGeometry
 import LeanGeometryTests.IlmanenSmoothImmersion
 import LeanGeometryTests.QValued
+import LeanGeometryTests.GaussianChartRegularity
 import Mathlib.Util.AssertNoSorry
 
 /-! Downstream applications of the local and upstream APIs exported by `LeanGeometry`. -/
@@ -111,6 +112,68 @@ assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.rescaled_normal_
 assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.rescaled_chart_geometry_and_velocity
 
 end HuiskenMonotonicityTests
+
+namespace GaussianDensityTests
+open LeanGeometry.Huisken1990 MeasureTheory Set Filter
+open scoped Manifold Topology
+
+variable {n : ℕ} {P : Type*} [TopologicalSpace P]
+  [ChartedSpace (EuclideanSpace ℝ (Fin n)) P]
+  [IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) ∞ P] [CompactSpace P] [T2Space P]
+  [MeasurableSpace P] [BorelSpace P] {U : Set ℝ}
+
+-- An arbitrary spatial center and the moving, unshifted induced area.
+example (A : SmoothHypersurfaceFlow n P U 0) (hU : IsOpen U)
+    (y : EuclideanSpace ℝ (Fin (n + 1))) {a t₀ : ℝ}
+    (ha : a < t₀) (hI : Ioo a t₀ ⊆ U) :
+    ∃ L : ℝ, 0 ≤ L ∧ Tendsto
+      (fun t ↦ ∫ p, backwardGaussian n t₀ (A.position (t,p) - y) t ∂(A.inducedArea t))
+      (𝓝[<] t₀) (𝓝 L) := by
+  change ∃ L : ℝ, 0 ≤ L ∧ Tendsto (A.gaussianAreaAt y t₀) (𝓝[<] t₀) (𝓝 L)
+  exact A.exists_gaussianDensity hU y ha hI
+
+-- The available initial slice is included in the scale monotonicity.
+example (A : SmoothHypersurfaceFlow n P U 0) (hU : IsOpen U)
+    (y : EuclideanSpace ℝ (Fin (n + 1))) (a t₀ : ℝ) (hI : Ico a t₀ ⊆ U) :
+    MonotoneOn (fun r : ℝ ↦ A.gaussianAreaAt y t₀ (t₀-r^2))
+      {r : ℝ | 0 < r ∧ a ≤ t₀-r^2} :=
+  A.gaussianRatio_monotoneOn hU y a t₀ hI
+
+-- The general immersion may have tangential velocity and no global unit normal.
+example (A : LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow n P U)
+    (hU : IsOpen U) (y : EuclideanSpace ℝ (Fin (n + 1))) {a t₀ : ℝ}
+    (ha : a < t₀) (hI : Ioo a t₀ ⊆ U) :
+    ∃ L : ℝ, 0 ≤ L ∧ Tendsto
+      (fun t ↦ ∫ p, backwardGaussian n t₀ (A.position (t,p) - y) t ∂(A.inducedArea t))
+      (𝓝[<] t₀) (𝓝 L) :=
+  A.exists_gaussianDensity hU y ha hI
+
+example (A : LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow n P U)
+    (hU : IsOpen U) (y : EuclideanSpace ℝ (Fin (n + 1))) {a t₀ : ℝ}
+    (ha : a < t₀) (hI : Ioo a t₀ ⊆ U) :
+    ∃ L : ℝ, 0 ≤ L ∧ Tendsto
+      (fun r : ℝ ↦ ∫ p, backwardGaussian n t₀
+        (A.position (t₀-r^2,p) - y) (t₀-r^2) ∂(A.inducedArea (t₀-r^2)))
+      (𝓝[>] 0) (𝓝 L) :=
+  A.exists_gaussianDensity_radius hU y ha hI
+
+assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianArea_has_nonpositive_derivative
+assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianAreaAt_nonneg
+assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianAreaAt_antitoneOn
+assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.exists_gaussianDensity
+assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianRatio_monotoneOn
+assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.exists_gaussianDensity_radius
+
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative_centered
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianAreaAt_nonneg
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianAreaAt_antitoneOn
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.exists_gaussianDensity
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.radius_limit_iff
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianRatio_monotoneOn
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.exists_gaussianDensity_radius
+assert_no_sorry LeanGeometry.Huisken1990.HasClosedFirstVariation.translate
+
+end GaussianDensityTests
 
 section ParametrizedArea
 

@@ -1,0 +1,222 @@
+GMT-stack Gaussian density: public declaration manifest and axiom output
+Lean 4.35.0; project baseline 52ec66ab5804641ad639c48a3a669b42d657a81f
+Probe command: lake env lean -E warning test/independent/GaussianAxioms.lean (2026-12-05 16:47:00 UTC)
+The probe imports each listed module and executes #print axioms for each declaration.
+
+PUBLIC DECLARATIONS (name, module path)
+LeanGeometry.GMT.MeanCurvatureFlow.inducedMeasure_integral_eq_sum_chart	LeanGeometry/GMT/MeanCurvatureFlow/AreaGluing.lean
+LeanGeometry.GMT.MeanCurvatureFlow.normalHessian	LeanGeometry/GMT/MeanCurvatureFlow/ChartCurvature.lean
+LeanGeometry.GMT.MeanCurvatureFlow.chartMeanCurvatureVector_eq_sum_orthonormal	LeanGeometry/GMT/MeanCurvatureFlow/ChartCurvature.lean
+LeanGeometry.GMT.MeanCurvatureFlow.normalHessian_comp	LeanGeometry/GMT/MeanCurvatureFlow/ChartCurvature.lean
+LeanGeometry.GMT.MeanCurvatureFlow.exists_orthonormal_inducedChartFrame	LeanGeometry/GMT/MeanCurvatureFlow/ChartCurvature.lean
+LeanGeometry.GMT.MeanCurvatureFlow.chartMeanCurvatureVector_comp_basis	LeanGeometry/GMT/MeanCurvatureFlow/ChartCurvature.lean
+LeanGeometry.GMT.MeanCurvatureFlow.chartMeanCurvatureVector_eq_of_chart_overlap	LeanGeometry/GMT/MeanCurvatureFlow/ChartCurvature.lean
+LeanGeometry.GMT.MeanCurvatureFlow.normalProjection_eq_sub_dual_sum	LeanGeometry/GMT/MeanCurvatureFlow/ChartCurvature.lean
+LeanGeometry.GMT.MeanCurvatureFlow.continuousAt_normalHessian	LeanGeometry/GMT/MeanCurvatureFlow/ChartCurvature.lean
+LeanGeometry.GMT.MeanCurvatureFlow.continuousAt_chartMeanCurvatureVector	LeanGeometry/GMT/MeanCurvatureFlow/ChartCurvature.lean
+LeanGeometry.GMT.MeanCurvatureFlow.continuous_chartTangentDivergence	LeanGeometry/GMT/MeanCurvatureFlow/ChartIntegrandContinuity.lean
+LeanGeometry.GMT.MeanCurvatureFlow.continuous_surfaceDensity	LeanGeometry/GMT/MeanCurvatureFlow/ChartIntegrandContinuity.lean
+LeanGeometry.GMT.MeanCurvatureFlow.continuous_chart_transport_and_variation	LeanGeometry/GMT/MeanCurvatureFlow/ChartIntegrandContinuity.lean
+LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianAreaAt	LeanGeometry/GMT/MeanCurvatureFlow/GaussianDensity.lean
+LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianAreaAt_nonneg	LeanGeometry/GMT/MeanCurvatureFlow/GaussianDensity.lean
+LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianAreaAt_antitoneOn	LeanGeometry/GMT/MeanCurvatureFlow/GaussianDensity.lean
+LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.exists_gaussianDensity	LeanGeometry/GMT/MeanCurvatureFlow/GaussianDensity.lean
+LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.radius_limit_iff	LeanGeometry/GMT/MeanCurvatureFlow/GaussianDensity.lean
+LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianRatio_monotoneOn	LeanGeometry/GMT/MeanCurvatureFlow/GaussianDensity.lean
+LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.exists_gaussianDensity_radius	LeanGeometry/GMT/MeanCurvatureFlow/GaussianDensity.lean
+LeanGeometry.GMT.MeanCurvatureFlow.continuousAt_chart_normalProjection	LeanGeometry/GMT/MeanCurvatureFlow/GaussianDissipationContinuity.lean
+LeanGeometry.GMT.MeanCurvatureFlow.contDiffOn_centeredBackwardGaussian	LeanGeometry/GMT/MeanCurvatureFlow/GaussianRegularity.lean
+LeanGeometry.GMT.MeanCurvatureFlow.fderiv_centeredBackwardGaussian_time	LeanGeometry/GMT/MeanCurvatureFlow/GaussianRegularity.lean
+LeanGeometry.GMT.MeanCurvatureFlow.gaussian_square_identity	LeanGeometry/GMT/MeanCurvatureFlow/GaussianTransport.lean
+LeanGeometry.GMT.MeanCurvatureFlow.gaussian_material_space_deriv	LeanGeometry/GMT/MeanCurvatureFlow/GaussianTransport.lean
+LeanGeometry.GMT.MeanCurvatureFlow.gaussian_divergence_expansion	LeanGeometry/GMT/MeanCurvatureFlow/GaussianTransport.lean
+LeanGeometry.GMT.MeanCurvatureFlow.gaussian_point_identity	LeanGeometry/GMT/MeanCurvatureFlow/GaussianTransport.lean
+LeanGeometry.GMT.MeanCurvatureFlow.centered_gaussian_point_identity	LeanGeometry/GMT/MeanCurvatureFlow/GaussianTransport.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow	LeanGeometry/GMT/MeanCurvatureFlow/GeneralFlow.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.inducedArea	LeanGeometry/GMT/MeanCurvatureFlow/GeneralFlow.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.normal_velocity_chart	LeanGeometry/GMT/MeanCurvatureFlow/GeneralFlow.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.smooth_chart_position	LeanGeometry/GMT/MeanCurvatureFlow/GeneralFlow.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.smooth_material_position	LeanGeometry/GMT/MeanCurvatureFlow/GeneralFlow.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.chart_position_fderiv_injective	LeanGeometry/GMT/MeanCurvatureFlow/GeneralFlow.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.chart_tangent_linearIndependent	LeanGeometry/GMT/MeanCurvatureFlow/GeneralFlow.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.material_velocity_eq	LeanGeometry/GMT/MeanCurvatureFlow/GeneralFlow.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.smooth_chart_velocity	LeanGeometry/GMT/MeanCurvatureFlow/GeneralFlow.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.continuous_velocity	LeanGeometry/GMT/MeanCurvatureFlow/GeneralFlow.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.chart_position_contDiffOn	LeanGeometry/GMT/MeanCurvatureFlow/GeneralFlowCharts.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.material_spatial_fderiv	LeanGeometry/GMT/MeanCurvatureFlow/GeneralFlowCharts.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.material_frame_linearIndependent	LeanGeometry/GMT/MeanCurvatureFlow/GeneralFlowCharts.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianAreaAt	LeanGeometry/GMT/MeanCurvatureFlow/GeneralGaussianDensity.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianAreaAt_nonneg	LeanGeometry/GMT/MeanCurvatureFlow/GeneralGaussianDensity.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianAreaAt_antitoneOn	LeanGeometry/GMT/MeanCurvatureFlow/GeneralGaussianDensity.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.exists_gaussianDensity	LeanGeometry/GMT/MeanCurvatureFlow/GeneralGaussianDensity.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianRatio_monotoneOn	LeanGeometry/GMT/MeanCurvatureFlow/GeneralGaussianDensity.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.exists_gaussianDensity_radius	LeanGeometry/GMT/MeanCurvatureFlow/GeneralGaussianDensity.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianArea_has_nonpositive_derivative	LeanGeometry/GMT/MeanCurvatureFlow/GeneralGaussianMonotonicity.lean
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussian_chart_pointwise_comparison	LeanGeometry/GMT/MeanCurvatureFlow/GeneralPointwiseComparison.lean
+LeanGeometry.GMT.MeanCurvatureFlow.firstVariation_material_with_cutoff	LeanGeometry/GMT/MeanCurvatureFlow/MaterialVariation.lean
+LeanGeometry.GMT.MeanCurvatureFlow.sum_integrals_sub_nonpos	LeanGeometry/GMT/MeanCurvatureFlow/SumNonpositive.lean
+LeanGeometry.GMT.MeanCurvatureFlow.sum_integral_nonpos_of_pointwise_le	LeanGeometry/GMT/MeanCurvatureFlow/SumNonpositive.lean
+LeanGeometry.GMT.MeanCurvatureFlow.sum_material_firstVariation	LeanGeometry/GMT/MeanCurvatureFlow/VectorClosedVariation.lean
+LeanGeometry.GMT.MeanCurvatureFlow.exists_material_partition	LeanGeometry/GMT/MeanCurvatureFlow/VectorClosedVariation.lean
+LeanGeometry.GMT.MeanCurvatureFlow.hasDerivAt_integral_chartArea_of_vector_velocity	LeanGeometry/GMT/MeanCurvatureFlow/VectorTransport.lean
+LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative_centered	LeanGeometry/Huisken1990/Translation.lean
+LeanGeometry.Huisken1990.HasClosedFirstVariation.translate	LeanGeometry/Huisken1990/TranslationFirstVariation.lean
+
+AXIOM OUTPUT
+'LeanGeometry.GMT.MeanCurvatureFlow.inducedMeasure_integral_eq_sum_chart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.normalHessian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.chartMeanCurvatureVector_eq_sum_orthonormal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.normalHessian_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.exists_orthonormal_inducedChartFrame' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.chartMeanCurvatureVector_comp_basis' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.chartMeanCurvatureVector_eq_of_chart_overlap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.normalProjection_eq_sub_dual_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.continuousAt_normalHessian' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.continuousAt_chartMeanCurvatureVector' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.continuous_chartTangentDivergence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.continuous_surfaceDensity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.continuous_chart_transport_and_variation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianAreaAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianAreaAt_nonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianAreaAt_antitoneOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.exists_gaussianDensity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.radius_limit_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianRatio_monotoneOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.exists_gaussianDensity_radius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.continuousAt_chart_normalProjection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.contDiffOn_centeredBackwardGaussian' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.fderiv_centeredBackwardGaussian_time' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.gaussian_square_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.gaussian_material_space_deriv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.gaussian_divergence_expansion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.gaussian_point_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.centered_gaussian_point_identity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.inducedArea' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.normal_velocity_chart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.smooth_chart_position' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.smooth_material_position' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.chart_position_fderiv_injective' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.chart_tangent_linearIndependent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.material_velocity_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.smooth_chart_velocity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.continuous_velocity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.chart_position_contDiffOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.material_spatial_fderiv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.material_frame_linearIndependent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianAreaAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianAreaAt_nonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianAreaAt_antitoneOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.exists_gaussianDensity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianRatio_monotoneOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.exists_gaussianDensity_radius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianArea_has_nonpositive_derivative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussian_chart_pointwise_comparison' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.firstVariation_material_with_cutoff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.sum_integrals_sub_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.sum_integral_nonpos_of_pointwise_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.sum_material_firstVariation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.exists_material_partition' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.hasDerivAt_integral_chartArea_of_vector_velocity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative_centered' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.HasClosedFirstVariation.translate' depends on axioms: [propext, Classical.choice, Quot.sound]

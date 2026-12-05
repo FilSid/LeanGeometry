@@ -22,6 +22,7 @@ import LeanGeometry
 ## 已形式化的文献结果
 
 - **Huisken (1990)，定理 3.1 与推论 3.2。** 光滑紧致超曲面流的[反向热核单调公式](LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87)和[重标度单调公式](LeanGeometry/Huisken1990/NativeMonotonicity.lean#L116)。[原文](https://doi.org/10.4310/jdg/1214444099) · [论文索引](papers/Huisken1990/README.md)
+- **GMT-stack，推论 14.4.4。** 光滑闭浸入平均曲率流在任意空间中心的[终时高斯密度](LeanGeometry/GMT/MeanCurvatureFlow/GeneralGaussianDensity.lean)，允许切向材料速度，终时可以奇异；同一模块给出半径表述。[原文](https://aosunmath.github.io/GMT-stack/tag/EDEB2CF33691/) · [来源与范围](papers/GMT-stack/README.md)
 - **Ilmanen (1995)，修正版定理 3。** [局部曲率估计](LeanGeometry/Ilmanen1995/SmoothMaterialLocalCurvatureEstimate.lean#L113)将原文式 (10) 的参数修正为 `0 < ε ≤ 1`，保留原常数与相对于开外球的 properness 条件。定理 1、2、4 不在已验收清单。[1995 年预印本](https://arxiv.org/pdf/2601.21133v1) · [论文索引](papers/Ilmanen1995/README.md)
 - **De Lellis–Spadaro，Q 值函数。** [可测选支、区间 Sobolev 选支和 Lipschitz 分解](papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)；[Rademacher 定理](LeanGeometry/GMT/QValued/DLSRademacher.lean#L137)、[Almgren 双 Lipschitz 嵌入及 Lipschitz 回缩](LeanGeometry/GMT/QValued/DLSGlobalRetraction.lean#L192)、[White 局部等距性质](LeanGeometry/GMT/QValued/DLSWhiteEmbedding.lean#L214)。范围和勘误见论文索引，不代表整篇论文已形式化。[原文](https://arxiv.org/abs/0803.0060v4) · [Yijie Miao 的原始贡献](https://github.com/FilSid/LeanGeometry/pull/6)
 
