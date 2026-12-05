@@ -17,15 +17,17 @@ variable {n m : ℕ} {E P : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
 local notation "X" => Fin n → ℝ
 local notation "e" => fun i : Fin n ↦ Pi.single i (1 : ℝ)
 
-private theorem chartGradient_spec (F : X → E) (f : X → ℝ) (x : X)
-    (hi : Injective (fderiv ℝ F x)) :
-    chartGradient F e f x ∈ LinearMap.range (fderiv ℝ F x).toLinearMap ∧
-    ∀ w, ⟪chartGradient F e f x, fderiv ℝ F x w⟫_ℝ = fderiv ℝ f x w := by
-  let v (i : Fin n) := fderiv ℝ F x (Pi.single i 1)
-  have hv : LinearIndependent ℝ v := by
-    simpa [v, Function.comp_def, Pi.basisFun_apply] using (Pi.basisFun ℝ (Fin n)).linearIndependent.map'
-      (fderiv ℝ F x).toLinearMap (LinearMap.ker_eq_bot.mpr hi)
-  have hdual (i j : Fin n) : ⟪dualTangent v i, v j⟫_ℝ = if i = j then 1 else 0 := by
+/-- The material chart gradient is the tangent vector representing the
+directional derivative, for any basis of the chart domain. -/
+public theorem chartGradient_spec_basis {X₀ ι : Type*} [NormedAddCommGroup X₀]
+    [NormedSpace ℝ X₀] [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ X₀)
+    (F : X₀ → E) (f : X₀ → ℝ) (x : X₀) (hi : Injective (fderiv ℝ F x)) :
+    chartGradient F b f x ∈ LinearMap.range (fderiv ℝ F x).toLinearMap ∧
+    ∀ w, ⟪chartGradient F b f x, fderiv ℝ F x w⟫_ℝ = fderiv ℝ f x w := by
+  let v (i : ι) := fderiv ℝ F x (b i)
+  have hv : LinearIndependent ℝ v :=
+    b.linearIndependent.map' (fderiv ℝ F x).toLinearMap (LinearMap.ker_eq_bot.mpr hi)
+  have hdual (i j : ι) : ⟪dualTangent v i, v j⟫_ℝ = if i = j then 1 else 0 := by
     have hdet := (Matrix.posDef_gram_of_linearIndependent hv).det_pos
     have hm := congrFun (congrFun ((Matrix.gram ℝ v).nonsing_inv_mul (isUnit_iff_ne_zero.mpr hdet.ne')) i) j
     simpa [dualTangent, sum_inner, real_inner_smul_left, Matrix.mul_apply, Matrix.one_apply] using hm
@@ -35,14 +37,59 @@ private theorem chartGradient_spec (F : X → E) (f : X → ℝ) (x : X)
     apply Submodule.smul_mem
     apply Submodule.sum_mem
     intro j _
-    exact Submodule.smul_mem _ _ ⟨_,rfl⟩
+    exact Submodule.smul_mem _ _ ⟨_, rfl⟩
   · intro w
-    have hlin (i : Fin n) : ⟪chartGradient F e f x, v i⟫_ℝ = fderiv ℝ f x (Pi.single i 1) := by
+    have hlin (i : ι) : ⟪chartGradient F b f x, v i⟫_ℝ = fderiv ℝ f x (b i) := by
       change ⟪∑ j, _ • dualTangent v j, v i⟫_ℝ = _
       simp [sum_inner, real_inner_smul_left, hdual]
-    nth_rw 1 2 [pi_eq_sum_univ' w]
+    conv_lhs => arg 3; arg 2; rw [← b.sum_repr w]
+    conv_rhs => arg 2; rw [← b.sum_repr w]
     simp only [map_sum, map_smul, inner_sum, real_inner_smul_right, smul_eq_mul]
-    exact Finset.sum_congr rfl fun i _ ↦ congrArg (w i * ·) (hlin i)
+    exact Finset.sum_congr rfl fun i _ ↦ congrArg (b.repr w i * ·) (hlin i)
+
+/-- Invertible changes of material coordinates preserve the ambient tangent
+gradient. Each parametrization may use its own coordinate basis. -/
+public theorem chartGradient_comp_basis {X₁ X₂ ι₁ ι₂ : Type*}
+    [NormedAddCommGroup X₁] [NormedSpace ℝ X₁] [NormedAddCommGroup X₂] [NormedSpace ℝ X₂]
+    [Fintype ι₁] [DecidableEq ι₁] [Fintype ι₂] [DecidableEq ι₂]
+    (b₁ : Module.Basis ι₁ ℝ X₁) (b₂ : Module.Basis ι₂ ℝ X₂)
+    {φ : X₁ → X₂} {F : X₂ → E} {f : X₂ → ℝ} {x : X₁}
+    (hφ : DifferentiableAt ℝ φ x) (hF : DifferentiableAt ℝ F (φ x))
+    (hf : DifferentiableAt ℝ f (φ x))
+    (hi : Injective (fderiv ℝ F (φ x))) (hInv : Bijective (fderiv ℝ φ x)) :
+    chartGradient (F ∘ φ) b₁ (f ∘ φ) x = chartGradient F b₂ f (φ x) := by
+  let v := chartGradient (F ∘ φ) b₁ (f ∘ φ) x
+  let w := chartGradient F b₂ f (φ x)
+  have hFi : Injective (fderiv ℝ (F ∘ φ) x) := by
+    rw [fderiv_comp x hF hφ, ContinuousLinearMap.coe_comp]
+    exact hi.comp hInv.1
+  obtain ⟨⟨z, hz⟩, hv⟩ := chartGradient_spec_basis b₁ (F ∘ φ) (f ∘ φ) x hFi
+  obtain ⟨⟨z', hz'⟩, hw⟩ := chartGradient_spec_basis b₂ F f (φ x) hi
+  rw [fderiv_comp x hF hφ] at hz hv
+  rw [fderiv_comp x hf hφ] at hv
+  let u := fderiv ℝ φ x z - z'
+  have hu : fderiv ℝ F (φ x) u = v - w := by
+    exact (map_sub _ _ _).trans (congrArg₂ (· - ·) hz hz')
+  obtain ⟨u₀, hu₀⟩ := hInv.2 u
+  change v = w
+  apply sub_eq_zero.mp
+  apply (inner_self_eq_zero (𝕜 := ℝ)).mp
+  calc
+    _ = ⟪v - w, fderiv ℝ F (φ x) u⟫_ℝ := congrArg (fun y ↦ ⟪v - w, y⟫_ℝ) hu.symm
+    _ = 0 := by
+      rw [inner_sub_left]
+      change ⟪chartGradient (F ∘ φ) b₁ (f ∘ φ) x, fderiv ℝ F (φ x) u⟫_ℝ -
+        ⟪chartGradient F b₂ f (φ x), fderiv ℝ F (φ x) u⟫_ℝ = 0
+      rw [hw u, ← hu₀]
+      exact sub_eq_zero.mpr (hv u₀)
+
+private theorem chartGradient_spec (F : X → E) (f : X → ℝ) (x : X)
+    (hi : Injective (fderiv ℝ F x)) :
+    chartGradient F e f x ∈ LinearMap.range (fderiv ℝ F x).toLinearMap ∧
+    ∀ w, ⟪chartGradient F e f x, fderiv ℝ F x w⟫_ℝ = fderiv ℝ f x w := by
+  have hb : ⇑(Pi.basisFun ℝ (Fin n)) = e := funext (Pi.basisFun_apply ℝ (Fin n))
+  rw [← hb]
+  exact chartGradient_spec_basis (Pi.basisFun ℝ (Fin n)) F f x hi
 
 namespace MaterialCoordinates
 variable (C : MaterialCoordinates m n P)

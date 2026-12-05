@@ -105,3 +105,25 @@ Huang 已确认冻结以下三条完整 Lean 声明，包括隐式参数和类�
 | 公理 | 从根入口对 28 项声明分别运行 `assert_no_sorry` 与 `#print axioms`。三库的六个端点各自只含 `propext`、`Classical.choice`、`Quot.sound`，其他声明的输出也在允许的集合内。 |
 
 可进一步研究二维参数曲面质量与像集 Hausdorff 面积之间的公式。TauCeti 的外在平均曲率与 varifold 第一变分仍待兼容的模块版本和单独验证；Gaussian Poincaré 的固定欧氏测度估计与 Huisken 的移动诱导面积具有不同前提。
+
+## Ilmanen（1995）· 修正版定理 3
+
+本节形式化 Tom Ilmanen 的 *Singularities of Mean Curvature Flow of Surfaces* 初稿第 6 页定理 3，证明使用第 5–6 页的式 (9)–(10) 和第 9–10 页的径向截断计算。[公开对照版](https://arxiv.org/pdf/2601.21133v1#page=6)
+
+印刷式 (10) 写作任意 \(\varepsilon>0\)。由带权曲率积分改为单位球上的积分需要 \(1-\varepsilon\ge0\)。取 \(R=2\)，以平坦开圆盘适当嵌入开球，则 \(|A|=|H|=0\)、\(g=0\)、\(c'=1\)、\(D'=1\)。印刷式在 \(\varepsilon=13\) 的右端为 \(-8\pi/13\)。修正版使用 \(0<\varepsilon\le1\)，保留原常数和分支项。
+
+设二维材料面光滑浸入到欧氏开球 \(B_R\) 且对该开球适当，\(R>1\)。设计量在材料原像上，以诱导 Gram 面积计重。取 \(D'=\sup_{0<s\le R}\mu(B_s)/(\pi s^2)\)，\(c'\) 为材料域中遇到 \(B_1\) 的连通分支数。对紧截面，封帽亏格按式 (9) 的半 Euler 亏格计算。对一般材料域，取紧致带边界光滑子面的上确界。采用这些约定，有限值式为
+
+\[
+(1-\varepsilon)\int_{B_1}|A|^2\,d\mu
+\le \int_{B_R}|H|^2\,d\mu+8\pi g-8\pi c'
++\frac{24\pi D'R^2}{\varepsilon(R-1)^2}.
+\]
+
+公开的 `RelativeImmersedSurfaceSlice.correctedLocalCurvatureEstimate_extended` 使用实际面积比、亏格和分支数，并把有限的 \(8\pi c'\) 移到左边，以容许右端非负项为无穷。`correctedLocalCurvatureEstimate` 给出实数积分形式，输入有限的均曲率能量及面积比、亏格上界。`finite_components_meeting_innerBall` 证明分支项是实际有限计数。这些声明从 `import LeanGeometry` 取得。[根声明](../LeanGeometry/Ilmanen1995/RelativeLocalCurvatureEstimate.lean) · [精确下游类型](../test/LeanGeometryTests.lean)
+
+发布类型从原浸入的内蕴二阶光滑性推出平方距离的二阶光滑性。材料图上的三阶正则性用于逐片 Gauss–Bonnet。在现有数据类型中，只有逆图光滑性不足以推出正向图与给定流形结构的光滑兼容。采用任意余维，既允许自交，也允许非紧材料域。材料图数据使用非空材料面，空面的平凡情形未单列。相对适当性保证严格内球的闭原像紧致。证明在截断邻域内等距的辅助浸入上复用有限材料网格。正规截面的 Gauss–Bonnet、逐分支 Fenchel 界与带权估计使用同一个物理径向 coarea 测度。将截断估计中的面积和曲率平方积分传回原浸入后，再穷尽原开外球。
+
+本分支的文献定理范围为修正版定理 3。独立复核核对原式的积分域、面积归一化、Euler 亏格、\(c'\)、系数和参数范围，并核验内蕴光滑性到平方距离的 Lean 证明。Qin 兼容层从现有固定提交生成奇异 Euler 特征和简单多边形三角剖分所需模块，沿用仓库的来源及许可证记录。[Qin 兼容构建](qin-integration.md) · [许可与来源](../compat/qin/NOTICE)
+
+以 `dfd9412437572533f7bc7ae4dc8ab44e1c74235e` 为基线，清空项目和仓内兼容层的构建产物后，Lean 4.35.0 的 `lake --rehash build --wfail` 通过（4,571 个作业）。`lake test` 与 `lake test --wfail` 均通过。独立的 `import LeanGeometry` 探针复查三个发布声明的精确类型及 `assert_no_sorry`。三个声明的 `#print axioms` 各只列出 `propext`、`Classical.choice` 和 `Quot.sound`。解析到的 13 个 Git 依赖均符合基线锁文件。

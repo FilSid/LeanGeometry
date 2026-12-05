@@ -7,6 +7,7 @@ public import LeanGeometry.Imports.PDE
 public import LeanGeometry.Imports.Riemannian
 public import LeanGeometry.Huisken1990.NativeMonotonicity
 public import LeanGeometry.Huisken1990.ScaledCurvature
+public import LeanGeometry.Ilmanen1995.RelativeLocalCurvatureEstimate
 public import LeanGeometry.Smoke
 
 /-! # Public entry point for LeanGeometry -/

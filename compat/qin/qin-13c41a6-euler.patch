@@ -1,0 +1,438 @@
+diff --git a/DifferentialGeometry/Topology/Homology/Algebra/CokernelHomotopy.lean b/DifferentialGeometry/Topology/Homology/Algebra/CokernelHomotopy.lean
+--- a/DifferentialGeometry/Topology/Homology/Algebra/CokernelHomotopy.lean
++++ b/DifferentialGeometry/Topology/Homology/Algebra/CokernelHomotopy.lean
+@@ -55,7 +55,7 @@
+       H.hom n (n + 1) ≫ (cokernel.π i).f (n + 1) :=
+   cokernel_π_descAt _ _ _ _
+ 
+-def cokernelHomotopy : Homotopy (cokernelEndomorphism i a b hab) (𝟙 (cokernel i)) where
++@[no_expose] def cokernelHomotopy : Homotopy (cokernelEndomorphism i a b hab) (𝟙 (cokernel i)) where
+   hom n m := if h : n + 1 = m then
+     descHom i b H hA hcompat n ≫ eqToHom (congrArg (cokernel i).X h) else 0
+   zero n m hnm := by
+diff --git a/DifferentialGeometry/Topology/Homology/Algebra/EventualImage.lean b/DifferentialGeometry/Topology/Homology/Algebra/EventualImage.lean
+--- a/DifferentialGeometry/Topology/Homology/Algebra/EventualImage.lean
++++ b/DifferentialGeometry/Topology/Homology/Algebra/EventualImage.lean
+@@ -28,31 +28,31 @@
+     (hS.homology_exact₂ n).epi_f ((hQ n).eq_zero_of_tgt _)
+   exact isIso_of_mono_of_epi _
+ 
+-variable (a : A ⟶ A) (b : End K) (hab : i ≫ b = a ≫ i)
++variable (a : A ⟶ A) (b : End K) (hab : i ≫ b.asHom = a ≫ i)
+ 
+ 
+ theorem cokernel_π_endomorphism_pow (N : ℕ) :
+-    cokernel.π i ≫ (End.of (cokernelEndomorphism i a b hab) ^ N) =
+-      (b ^ N) ≫ cokernel.π i := by
++    cokernel.π i ≫ (End.of (cokernelEndomorphism i a b.asHom hab) ^ N).asHom =
++      (b ^ N).asHom ≫ cokernel.π i := by
+   induction N with
+   | zero => simp
+   | succ N hN =>
+-    rw [pow_succ, End.mul_def, ← Category.assoc, cokernel_π_endomorphism,
+-      Category.assoc, hN, ← Category.assoc, ← End.mul_def, ← pow_succ]
++    rw [pow_succ, End.mul_asHom, ← Category.assoc, cokernel_π_endomorphism,
++      Category.assoc, hN, ← Category.assoc, ← End.mul_asHom, ← pow_succ]
+ 
+ theorem cokernelEndomorphism_locallyNilpotent
+     (henter : ∀ n, ∀ x : K.X n, ∃ N : ℕ,
+-      ((b ^ N).f n) x ∈ LinearMap.range (i.f n).hom) :
++      ((b ^ N).asHom.f n) x ∈ LinearMap.range (i.f n).hom) :
+     ∀ n, ∀ x : (cokernel i).X n, ∃ N : ℕ,
+-      ((End.of (cokernelEndomorphism i a b hab) ^ N).f n) x = 0 := by
++      ((End.of (cokernelEndomorphism i a b.asHom hab) ^ N).asHom.f n) x = 0 := by
+   intro n x
+   obtain ⟨y, rfl⟩ := (ModuleCat.epi_iff_surjective ((cokernel.π i).f n)).mp inferInstance x
+   obtain ⟨N, z, hz⟩ := henter n y
+   refine ⟨N, ?_⟩
+   have hh := ConcreteCategory.congr_hom
+     (_root_.HomologicalComplex.congr_hom (cokernel_π_endomorphism_pow i a b hab N) n) y
+-  change ((End.of (cokernelEndomorphism i a b hab) ^ N).f n) ((cokernel.π i).f n y) =
+-    (cokernel.π i).f n (((b ^ N).f n) y) at hh
++  change ((End.of (cokernelEndomorphism i a b.asHom hab) ^ N).asHom.f n) ((cokernel.π i).f n y) =
++    (cokernel.π i).f n (((b ^ N).asHom.f n) y) at hh
+   rw [← hz] at hh
+   have hz0 := ConcreteCategory.congr_hom
+     (_root_.HomologicalComplex.congr_hom (cokernel.condition i) n) z
+@@ -60,14 +60,14 @@
+ 
+ include hab in
+ theorem quasiIso_of_eventually_in_image [Mono i]
+-    (H : Homotopy b (𝟙 K)) (hA : ∀ n : ℕ, A.X n ⟶ A.X (n + 1))
++    (H : Homotopy b.asHom (𝟙 K)) (hA : ∀ n : ℕ, A.X n ⟶ A.X (n + 1))
+     (hcompat : ∀ n, i.f n ≫ H.hom n (n + 1) = hA n ≫ i.f (n + 1))
+     (henter : ∀ n, ∀ x : K.X n, ∃ N : ℕ,
+-      ((b ^ N).f n) x ∈ LinearMap.range (i.f n).hom) :
++      ((b ^ N).asHom.f n) x ∈ LinearMap.range (i.f n).hom) :
+     _root_.QuasiIso i := by
+   apply quasiIso_of_isZero_cokernel_homology i
+   exact isZero_homology_of_locallyNilpotent (cokernel i)
+-    (End.of (cokernelEndomorphism i a b hab)) (cokernelHomotopy i a b hab H hA hcompat)
++    (End.of (cokernelEndomorphism i a b.asHom hab)) (cokernelHomotopy i a b.asHom hab H hA hcompat)
+     (cokernelEndomorphism_locallyNilpotent i a b hab henter)
+ 
+ end DifferentialGeometry.HomologicalComplex
+diff --git a/DifferentialGeometry/Topology/Homology/Algebra/LocallyNilpotent.lean b/DifferentialGeometry/Topology/Homology/Algebra/LocallyNilpotent.lean
+--- a/DifferentialGeometry/Topology/Homology/Algebra/LocallyNilpotent.lean
++++ b/DifferentialGeometry/Topology/Homology/Algebra/LocallyNilpotent.lean
+@@ -11,35 +11,35 @@
+   (K : _root_.HomologicalComplex (ModuleCat.{v} k) c) (B : End K)
+ 
+ 
+-theorem homologyMap_pow_eq_id (H : Homotopy B (𝟙 K)) (N : ℕ) (n : ι) :
+-    _root_.HomologicalComplex.homologyMap (B ^ N) n = 𝟙 _ := by
+-  have hB : _root_.HomologicalComplex.homologyMap B n = 𝟙 _ :=
++theorem homologyMap_pow_eq_id (H : Homotopy B.asHom (𝟙 K)) (N : ℕ) (n : ι) :
++    _root_.HomologicalComplex.homologyMap (B ^ N).asHom n = 𝟙 _ := by
++  have hB : _root_.HomologicalComplex.homologyMap B.asHom n = 𝟙 _ :=
+     (H.homologyMap_eq n).trans (_root_.HomologicalComplex.homologyMap_id K n)
+   induction N with
+-  | zero => exact _root_.HomologicalComplex.homologyMap_id K n
++  | zero => simpa only [pow_zero, End.one_asHom] using _root_.HomologicalComplex.homologyMap_id K n
+   | succ N hN =>
+-    rw [pow_succ, End.mul_def, _root_.HomologicalComplex.homologyMap_comp, hN, hB,
++    rw [pow_succ, End.mul_asHom, _root_.HomologicalComplex.homologyMap_comp, hN, hB,
+       Category.id_comp]
+ 
+-theorem isZero_homology_of_locallyNilpotent (H : Homotopy B (𝟙 K))
+-    (hnil : ∀ n : ι, ∀ x : K.X n, ∃ N : ℕ, ((B ^ N).f n) x = 0) (n : ι) :
++theorem isZero_homology_of_locallyNilpotent (H : Homotopy B.asHom (𝟙 K))
++    (hnil : ∀ n : ι, ∀ x : K.X n, ∃ N : ℕ, ((B ^ N).asHom.f n) x = 0) (n : ι) :
+     IsZero (K.homology n) := by
+   apply ModuleCat.isZero_iff_subsingleton.mpr
+   apply subsingleton_of_forall_eq 0
+   intro a
+   obtain ⟨z, rfl⟩ := (ModuleCat.epi_iff_surjective (K.homologyπ n)).mp inferInstance a
+   obtain ⟨N, hN⟩ := hnil n ((K.iCycles n) z)
+-  have hz : (_root_.HomologicalComplex.cyclesMap (B ^ N) n) z = 0 := by
++  have hz : (_root_.HomologicalComplex.cyclesMap (B ^ N).asHom n) z = 0 := by
+     apply (ModuleCat.mono_iff_injective (K.iCycles n)).mp inferInstance
+-    have hh := ConcreteCategory.congr_hom (_root_.HomologicalComplex.cyclesMap_i (B ^ N) n) z
+-    change (K.iCycles n) ((_root_.HomologicalComplex.cyclesMap (B ^ N) n) z) =
+-      ((B ^ N).f n) ((K.iCycles n) z) at hh
++    have hh := ConcreteCategory.congr_hom (_root_.HomologicalComplex.cyclesMap_i (B ^ N).asHom n) z
++    change (K.iCycles n) ((_root_.HomologicalComplex.cyclesMap (B ^ N).asHom n) z) =
++      ((B ^ N).asHom.f n) ((K.iCycles n) z) at hh
+     simpa only [map_zero] using hh.trans hN
+   have hh := ConcreteCategory.congr_hom
+-    (_root_.HomologicalComplex.homologyπ_naturality (B ^ N) n) z
++    (_root_.HomologicalComplex.homologyπ_naturality (B ^ N).asHom n) z
+   rw [homologyMap_pow_eq_id K B H N n] at hh
+   change (K.homologyπ n) z =
+-    (K.homologyπ n) ((_root_.HomologicalComplex.cyclesMap (B ^ N) n) z) at hh
++    (K.homologyπ n) ((_root_.HomologicalComplex.cyclesMap (B ^ N).asHom n) z) at hh
+   rw [hz, map_zero] at hh
+   exact hh
+ 
+diff --git a/DifferentialGeometry/Topology/Homology/Subdivision/EventualSmallness.lean b/DifferentialGeometry/Topology/Homology/Subdivision/EventualSmallness.lean
+--- a/DifferentialGeometry/Topology/Homology/Subdivision/EventualSmallness.lean
++++ b/DifferentialGeometry/Topology/Homology/Subdivision/EventualSmallness.lean
+@@ -18,7 +18,7 @@
+ 
+ private def eventuallySmallChainSubmodule (n : ℕ) : Submodule k ((K).X n) where
+   carrier := {c | ∃ N : ℕ, ∀ m ≥ N,
+-    (End.of (singularSubdivision R X) ^ m).f n c ∈
++    (End.of (singularSubdivision R X) ^ m).asHom.f n c ∈
+       LinearMap.range ((smallChainMap X U R).f n).hom}
+   zero_mem' := ⟨0, fun _ _ ↦ by rw [map_zero]; exact Submodule.zero_mem _⟩
+   add_mem' := by
+@@ -54,7 +54,7 @@
+     (hopen : ∀ i, IsOpen (U i)) (hcover : ∀ x : X, ∃ i, x ∈ U i)
+     (n : ℕ) (c : (K).X n) :
+     ∃ N : ℕ, ∀ m ≥ N,
+-      (End.of (singularSubdivision R X) ^ m).f n c ∈
++      (End.of (singularSubdivision R X) ^ m).asHom.f n c ∈
+         LinearMap.range ((smallChainMap X U R).f n).hom := by
+   have htop : eventuallySmallChainSubmodule R X U n = ⊤ := by
+     apply singularChain_submodule_eq_top
+@@ -67,7 +67,7 @@
+ theorem exists_small_subdivision_power
+     (hopen : ∀ i, IsOpen (U i)) (hcover : ∀ x : X, ∃ i, x ∈ U i)
+     (n : ℕ) (c : (K).X n) :
+-    ∃ N : ℕ, (End.of (singularSubdivision R X) ^ N).f n c ∈
++    ∃ N : ℕ, (End.of (singularSubdivision R X) ^ N).asHom.f n c ∈
+       LinearMap.range ((smallChainMap X U R).f n).hom := by
+   obtain ⟨N, hN⟩ := exists_eventually_small_subdivision_power R X U hopen hcover n c
+   exact ⟨N, hN N le_rfl⟩
+diff --git a/DifferentialGeometry/Topology/Homology/Subdivision/MeshChains.lean b/DifferentialGeometry/Topology/Homology/Subdivision/MeshChains.lean
+--- a/DifferentialGeometry/Topology/Homology/Subdivision/MeshChains.lean
++++ b/DifferentialGeometry/Topology/Homology/Subdivision/MeshChains.lean
+@@ -58,13 +58,13 @@
+ 
+ theorem singularSubdivision_pow_mem_affineMeshSubmodule {s : Set E} (hs : Convex ℝ s)
+     (n m : ℕ) {D : ℝ} {c : (K).X n} (hc : c ∈ affineMeshSubmodule R s n D) :
+-    (End.of (singularSubdivision R (TopCat.of E)) ^ m).f n c ∈
++    (End.of (singularSubdivision R (TopCat.of E)) ^ m).asHom.f n c ∈
+       affineMeshSubmodule R s n (((n : ℝ) / (n + 1)) ^ m * D) := by
+   induction m with
+-  | zero => simpa only [pow_zero, End.one_def, HomologicalComplex.id_f,
++  | zero => simpa only [pow_zero, End.one_asHom, HomologicalComplex.id_f,
+       ModuleCat.id_apply, one_mul] using hc
+   | succ m hm =>
+-    rw [pow_succ' (End.of (singularSubdivision R (TopCat.of E))) m, End.mul_def, HomologicalComplex.comp_f, ModuleCat.comp_apply]
++    rw [pow_succ' (End.of (singularSubdivision R (TopCat.of E))) m, End.mul_asHom, HomologicalComplex.comp_f, ModuleCat.comp_apply]
+     have h := affineMeshSubmodule_le_comap_subdivision R hs n
+       (((n : ℝ) / (n + 1)) ^ m * D) hm
+     simpa only [Submodule.mem_comap, pow_succ', mul_assoc, singularSubdivision_f] using h
+@@ -75,7 +75,7 @@
+     ∃ N : ℕ, ∀ m ≥ N,
+       ((n : ℝ) / (n + 1)) ^ m * D < ε ∧
+       ∀ c ∈ affineMeshSubmodule R s n D,
+-        (End.of (singularSubdivision R (TopCat.of E)) ^ m).f n c ∈
++        (End.of (singularSubdivision R (TopCat.of E)) ^ m).asHom.f n c ∈
+           affineMeshSubmodule R s n (((n : ℝ) / (n + 1)) ^ m * D) := by
+   have hr0 : (0 : ℝ) ≤ (n : ℝ) / (n + 1) := by positivity
+   have hr1 : (n : ℝ) / (n + 1) < 1 :=
+diff --git a/DifferentialGeometry/Topology/Homology/Subdivision/SimplexSmallness.lean b/DifferentialGeometry/Topology/Homology/Subdivision/SimplexSmallness.lean
+--- a/DifferentialGeometry/Topology/Homology/Subdivision/SimplexSmallness.lean
++++ b/DifferentialGeometry/Topology/Homology/Subdivision/SimplexSmallness.lean
+@@ -24,7 +24,9 @@
+     C(Convexity.StdSimplex ℝ (Fin (n + 1)), Convexity.StdSimplex ℝ (Fin (n + 1))) :=
+   ⟨fun x ↦ (Convexity.StdSimplex.coordinateHomeomorph ℝ (Fin (n + 1))).symm
+       ⟨(affineSimplex v x).down,
+-        range_affineSimplex_subset v (convex_coordinateSimplex n) hv ⟨x, rfl⟩⟩,
++        by
++          change affineSimplex v x ∈ ULift.down ⁻¹' Convexity.StdSimplex.coordinateSet ℝ (Fin (n + 1))
++          exact range_affineSimplex_subset v (convex_coordinateSimplex n) hv ⟨x, rfl⟩⟩,
+     (Convexity.StdSimplex.coordinateHomeomorph ℝ (Fin (n + 1))).symm.continuous.comp
+       ((continuous_uliftDown.comp (affineSimplex v).continuous).subtype_mk _)⟩
+ 
+@@ -62,16 +64,16 @@
+ 
+ 
+ theorem singularSubdivision_pow_naturality {X Y : TopCat.{u}} (f : X ⟶ Y) (m : ℕ) :
+-    (End.of (singularSubdivision R X) ^ m) ≫ SSet.chainComplexMap (TopCat.toSSet.map f) R =
+-      SSet.chainComplexMap (TopCat.toSSet.map f) R ≫ (End.of (singularSubdivision R Y) ^ m) := by
++    (End.of (singularSubdivision R X) ^ m).asHom ≫ SSet.chainComplexMap (TopCat.toSSet.map f) R =
++      SSet.chainComplexMap (TopCat.toSSet.map f) R ≫ (End.of (singularSubdivision R Y) ^ m).asHom := by
+   induction m with
+-  | zero => simp only [pow_zero, End.one_def, Category.id_comp, Category.comp_id]
++  | zero => simp only [pow_zero, End.one_asHom, Category.id_comp, Category.comp_id]
+   | succ m hm =>
+     rw [pow_succ' (End.of (singularSubdivision R X)) m,
+-      pow_succ' (End.of (singularSubdivision R Y)) m, End.mul_def, End.mul_def]
++      pow_succ' (End.of (singularSubdivision R Y)) m, End.mul_asHom, End.mul_asHom]
+     simp only [Category.assoc]
+     rw [singularSubdivision_naturality]
+-    rw [← Category.assoc (End.of (singularSubdivision R X) ^ m), hm]
++    rw [← Category.assoc (End.of (singularSubdivision R X) ^ m).asHom, hm]
+     simp only [Category.assoc]
+ 
+ variable (X : TopCat.{u}) {ι : Type v} (U : ι → Set X)
+@@ -122,7 +124,7 @@
+     (hopen : ∀ i, IsOpen (U i)) (hcover : ∀ x : X, ∃ i, x ∈ U i)
+     {n : ℕ} (σ : TopCat.toSSet.obj X _⦋n⦌) :
+     ∃ N : ℕ, ∀ m ≥ N, ∀ r : R,
+-      (End.of (singularSubdivision R X) ^ m).f n
++      (End.of (singularSubdivision R X) ^ m).asHom.f n
+           ((TopCat.toSSet.obj X).ιChainComplex (R := R) σ r) ∈
+         LinearMap.range ((smallChainMap X U R).f n).hom := by
+   let v₀ : Fin (n + 1) → ULift.{u} (Fin (n + 1) → ℝ) :=
+@@ -139,7 +141,7 @@
+   intro m hm r
+   let J := SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R
+   let F := SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R
+-  let c := (End.of (singularSubdivision R (SimplexCategory.toTop.obj ⦋n⦌)) ^ m).f n
++  let c := (End.of (singularSubdivision R (SimplexCategory.toTop.obj ⦋n⦌)) ^ m).asHom.f n
+     (fundamentalSimplexChain R n r)
+   have hJfund : fundamentalSimplexChain R n ≫ J.f n =
+       (TopCat.toSSet.obj (TopCat.of (ULift.{u} (Fin (n + 1) → ℝ)))).ιChainComplex
+@@ -148,14 +150,14 @@
+       (SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R).f n = _
+     rw [← singularSimplexMap_coordinateVertices, fundamentalSimplexChain_pushforward]
+   have hJc : J.f n c =
+-      (End.of (singularSubdivision R (TopCat.of (ULift.{u} (Fin (n + 1) → ℝ)))) ^ m).f n
++      (End.of (singularSubdivision R (TopCat.of (ULift.{u} (Fin (n + 1) → ℝ)))) ^ m).asHom.f n
+         ((TopCat.toSSet.obj (TopCat.of (ULift.{u} (Fin (n + 1) → ℝ)))).ιChainComplex
+           (R := R) (affineSingularSimplex v₀) r) := by
+     have hn := HomologicalComplex.congr_hom
+       (singularSubdivision_pow_naturality R (simplexCoordinateEmbedding n) m) n
+     have he := congrArg (fun q ↦ ModuleCat.Hom.hom q (fundamentalSimplexChain R n r)) hn
+     change J.f n c =
+-      (End.of (singularSubdivision R (TopCat.of (ULift.{u} (Fin (n + 1) → ℝ)))) ^ m).f n
++      (End.of (singularSubdivision R (TopCat.of (ULift.{u} (Fin (n + 1) → ℝ)))) ^ m).asHom.f n
+         (J.f n (fundamentalSimplexChain R n r)) at he
+     rw [show J.f n (fundamentalSimplexChain R n r) =
+       (TopCat.toSSet.obj (TopCat.of (ULift.{u} (Fin (n + 1) → ℝ)))).ιChainComplex
+@@ -177,7 +179,7 @@
+   have hn := HomologicalComplex.congr_hom
+     (singularSubdivision_pow_naturality R (singularSimplexMap X σ) m) n
+   have he := congrArg (fun q ↦ ModuleCat.Hom.hom q (fundamentalSimplexChain R n r)) hn
+-  change F.f n c = (End.of (singularSubdivision R X) ^ m).f n
++  change F.f n c = (End.of (singularSubdivision R X) ^ m).asHom.f n
+     (F.f n (fundamentalSimplexChain R n r)) at he
+   rw [show F.f n (fundamentalSimplexChain R n r) =
+     (TopCat.toSSet.obj X).ιChainComplex (R := R) σ r from
+diff --git a/DifferentialGeometry/Topology/Homology/Subdivision/Support.lean b/DifferentialGeometry/Topology/Homology/Subdivision/Support.lean
+--- a/DifferentialGeometry/Topology/Homology/Subdivision/Support.lean
++++ b/DifferentialGeometry/Topology/Homology/Subdivision/Support.lean
+@@ -23,7 +23,7 @@
+   exact hσ ⟨Convexity.StdSimplex.single i, rfl⟩
+ 
+ 
+-def smallBarycenter {n : ℕ} (σ : (A : SSet) _⦋n⦌) : s :=
++@[no_expose] def smallBarycenter {n : ℕ} (σ : (A : SSet) _⦋n⦌) : s :=
+   ⟨singularSimplexBarycenter σ.val,
+     singularSimplexBarycenter_mem _ hs (small_vertices_mem σ)⟩
+ 
+diff --git a/DifferentialGeometry/Topology/Homology/Subdivision/Universal.lean b/DifferentialGeometry/Topology/Homology/Subdivision/Universal.lean
+--- a/DifferentialGeometry/Topology/Homology/Subdivision/Universal.lean
++++ b/DifferentialGeometry/Topology/Homology/Subdivision/Universal.lean
+@@ -7,13 +7,13 @@
+ universe u
+ noncomputable section
+ namespace DifferentialGeometry.Homology
+-private abbrev simplexAmbient (n : ℕ) := ULift.{u} (Fin (n + 1) → ℝ)
+-private def simplexRegion (n : ℕ) : Set (simplexAmbient.{u} n) :=
++abbrev simplexAmbient (n : ℕ) := ULift.{u} (Fin (n + 1) → ℝ)
++def simplexRegion (n : ℕ) : Set (simplexAmbient.{u} n) :=
+   ULift.down ⁻¹' Convexity.StdSimplex.coordinateSet ℝ (Fin (n + 1))
+-private theorem convex_simplexRegion (n : ℕ) : Convex ℝ (simplexRegion.{u} n) := by
++theorem convex_simplexRegion (n : ℕ) : Convex ℝ (simplexRegion.{u} n) := by
+   intro x hx y hy a b ha hb hab
+   exact (Convexity.StdSimplex.convex_coordinateSet ℝ (Fin (n + 1))) hx hy ha hb hab
+-private def simplexRegionHomeo (n : ℕ) :
++def simplexRegionHomeo (n : ℕ) :
+     SimplexCategory.toTop.{u}.obj ⦋n⦌ ≃ₜ simplexRegion.{u} n where
+   toFun x := ⟨⟨x.down.weights⟩, x.down.weights_nonneg, x.down.total_of_fintype⟩
+   invFun x := ⟨(Convexity.StdSimplex.coordinateEquiv ℝ (Fin (n + 1))).symm
+@@ -64,7 +64,7 @@
+   apply ULift.ext
+   exact congrArg Subtype.val (Convexity.StdSimplex.coordinateEquiv_map f x.down)
+ 
+-private def simplexSupportedIso (n : ℕ) :
++def simplexSupportedIso (n : ℕ) :
+     TopCat.toSSet.obj (SimplexCategory.toTop.{u}.obj ⦋n⦌) ≅
+       (smallSingularSimplices (TopCat.of (simplexAmbient.{u} n))
+         (fun _ : Unit ↦ simplexRegion n) : SSet) :=
+@@ -98,7 +98,7 @@
+ 
+ variable {k : Type u} [Ring k] (R : ModuleCat.{u} k)
+ 
+-private def simplexSupportedChainIso (n : ℕ) :=
++def simplexSupportedChainIso (n : ℕ) :=
+   ((SSet.chainComplexFunctor (ModuleCat.{u} k)).obj R).mapIso (simplexSupportedIso.{u} n)
+ 
+ private theorem simplexSupportedChainIso_naturality {n m : ℕ} (f : ⦋n⦌ ⟶ ⦋m⦌) :
+@@ -127,7 +127,7 @@
+     smallAffineSubdivision (convex_simplexRegion n) R ≫ (simplexSupportedChainIso R n).inv
+ 
+ 
+-def simplexStraightening (n : ℕ) :
++@[no_expose] def simplexStraightening (n : ℕ) :
+     (TopCat.toSSet.obj (SimplexCategory.toTop.{u}.obj ⦋n⦌)).chainComplex R ⟶
+       (TopCat.toSSet.obj (SimplexCategory.toTop.{u}.obj ⦋n⦌)).chainComplex R :=
+   (simplexSupportedChainIso R n).hom ≫
+@@ -135,7 +135,7 @@
+       (simplexSupportedChainIso R n).inv
+ 
+ 
+-def simplexSubdivisionHomotopy (n : ℕ) :
++@[no_expose] def simplexSubdivisionHomotopy (n : ℕ) :
+     Homotopy (simplexSubdivision R n) (simplexStraightening R n) :=
+   ((smallAffineSubdivisionHomotopy (convex_simplexRegion n) R).compLeft
+     (simplexSupportedChainIso R n).hom).compRight (simplexSupportedChainIso R n).inv
+diff --git a/DifferentialGeometry/Topology/Simplex/Attachment.lean b/DifferentialGeometry/Topology/Simplex/Attachment.lean
+--- a/DifferentialGeometry/Topology/Simplex/Attachment.lean
++++ b/DifferentialGeometry/Topology/Simplex/Attachment.lean
+@@ -194,7 +194,7 @@
+     neighborhoodRetractionPoint h (neighborhoodQuotient h z) = retractionOnSum (g := g) z :=
+   retractionOnSum_fiber h _ _ (Function.surjInv_eq _ _)
+ 
+-def neighborhoodRetraction : C(puncturedNeighborhood (r := r), X) :=
++@[no_expose] def neighborhoodRetraction : C(puncturedNeighborhood (r := r), X) :=
+   ⟨neighborhoodRetractionPoint h, by
+     apply (isQuotientMap_neighborhoodQuotient h).continuous_iff.mpr
+     have he : neighborhoodRetractionPoint h ∘ neighborhoodQuotient h =
+@@ -265,7 +265,7 @@
+     neighborhoodDeformationPoint h (t, neighborhoodQuotient h z) = deformationOnSum h (t, z) :=
+   deformationOnSum_fiber h t _ _ (Function.surjInv_eq _ _)
+ 
+-def neighborhoodDeformation : ContinuousMap.HomotopyRel
++@[no_expose] def neighborhoodDeformation : ContinuousMap.HomotopyRel
+     (ContinuousMap.id (puncturedNeighborhood (r := r)))
+     ((oldToNeighborhood h).comp (neighborhoodRetraction h)) (Set.range (oldToNeighborhood h)) where
+   toFun := neighborhoodDeformationPoint h
+diff --git a/DifferentialGeometry/Topology/Simplex/BoundaryRetraction.lean b/DifferentialGeometry/Topology/Simplex/BoundaryRetraction.lean
+--- a/DifferentialGeometry/Topology/Simplex/BoundaryRetraction.lean
++++ b/DifferentialGeometry/Topology/Simplex/BoundaryRetraction.lean
+@@ -132,7 +132,7 @@
+     exact ⟨i, by change (x.val.val i - minimumCoordinate x.val) / _ = 0
+                  rw [← hi, sub_self, zero_div]⟩⟩
+ 
+-def radialRetraction : C(punctured I, boundary I) :=
++@[no_expose] def radialRetraction : C(punctured I, boundary I) :=
+   ⟨radialRetractionPoint, by
+     apply Continuous.subtype_mk
+     apply Continuous.subtype_mk
+@@ -148,7 +148,7 @@
+ 
+ theorem radialRetraction_apply (x : punctured I) (i : I) :
+     (radialRetraction x).val.val i = (x.val.val i - minimumCoordinate x.val) /
+-      (1 - (Fintype.card I : ℝ) * minimumCoordinate x.val) := rfl
++      (1 - (Fintype.card I : ℝ) * minimumCoordinate x.val) := by rfl
+ 
+ 
+ @[simp]
+@@ -179,7 +179,7 @@
+     rw [← hi, hq, mul_zero, add_zero] at hei
+     linarith⟩
+ 
+-def radialDeformation : ContinuousMap.HomotopyRel (ContinuousMap.id (punctured I))
++@[no_expose] def radialDeformation : ContinuousMap.HomotopyRel (ContinuousMap.id (punctured I))
+     (boundaryInclusion.comp radialRetraction) {x | x.val ∈ boundary I} where
+   toFun tx := radialHomotopyPoint tx.1 tx.2
+   continuous_toFun := by
+diff --git a/DifferentialGeometry/Topology/SimplicialSet/BoundaryHomeomorphism.lean b/DifferentialGeometry/Topology/SimplicialSet/BoundaryHomeomorphism.lean
+--- a/DifferentialGeometry/Topology/SimplicialSet/BoundaryHomeomorphism.lean
++++ b/DifferentialGeometry/Topology/SimplicialSet/BoundaryHomeomorphism.lean
+@@ -38,7 +38,7 @@
+   exact SimplexCategory.toTopHomeo_symm_naturality_apply f _
+ 
+ 
+-def boundaryFaceMap {n : ℕ} (i : Fin (n + 2)) :
++@[no_expose] def boundaryFaceMap {n : ℕ} (i : Fin (n + 2)) :
+     C(coordinateSet ℝ (Fin (n + 1)),
+       _root_.SSet.toTop.obj (_root_.SSet.boundary (n + 1) : _root_.SSet.{u})) :=
+   (_root_.SSet.toTop.map (_root_.SSet.boundary.ι i)).hom.comp
+@@ -209,7 +209,7 @@
+   exact hv.subtype_mk _
+ 
+ 
+-def boundaryRealizationInverse (n : ℕ) :
++@[no_expose] def boundaryRealizationInverse (n : ℕ) :
+     C(simplexBoundarySet.{u} n,
+       _root_.SSet.toTop.obj (_root_.SSet.boundary n : _root_.SSet.{u})) :=
+   match n with
+diff --git a/DifferentialGeometry/Topology/SimplicialSet/BoundaryRealization.lean b/DifferentialGeometry/Topology/SimplicialSet/BoundaryRealization.lean
+--- a/DifferentialGeometry/Topology/SimplicialSet/BoundaryRealization.lean
++++ b/DifferentialGeometry/Topology/SimplicialSet/BoundaryRealization.lean
+@@ -86,7 +86,7 @@
+       exact boundaryCanonicalSimplex_mem n m σ)
+ 
+ 
+-def boundarySingularMap (n : ℕ) :
++@[no_expose] def boundarySingularMap (n : ℕ) :
+     (_root_.SSet.boundary n : _root_.SSet.{u}) ⟶
+       TopCat.toSSet.obj (TopCat.of (simplexBoundarySet n)) :=
+   boundaryToSmallSingular n ≫
+diff --git a/DifferentialGeometry/Topology/SimplicialSet/CellAttachment.lean b/DifferentialGeometry/Topology/SimplicialSet/CellAttachment.lean
+--- a/DifferentialGeometry/Topology/SimplicialSet/CellAttachment.lean
++++ b/DifferentialGeometry/Topology/SimplicialSet/CellAttachment.lean
+@@ -23,14 +23,14 @@
+         p.down ∈ DifferentialGeometry.Simplex.boundary (Fin (n + 1))} :=
+   (simplexCoordinateULiftHomeomorph n).subtype (fun _ => Iff.rfl)
+ 
+-def nativeSimplexHomeomorph (n : ℕ) :
++@[no_expose] def nativeSimplexHomeomorph (n : ℕ) :
+     _root_.SSet.toTop.obj (Δ[n] : _root_.SSet.{u}) ≃ₜ
+       coordinateSet ℝ (ULift.{u} (Fin (n + 1))) :=
+   (TopCat.homeoOfIso (_root_.SSet.toTopSimplex.app ⦋n⦌)).trans
+     ((simplexCoordinateULiftHomeomorph n).trans
+       (DifferentialGeometry.Simplex.uliftHomeomorph (Fin (n + 1))))
+ 
+-def nativeBoundaryHomeomorph (n : ℕ) :
++@[no_expose] def nativeBoundaryHomeomorph (n : ℕ) :
+     _root_.SSet.toTop.obj (_root_.SSet.boundary n : _root_.SSet.{u}) ≃ₜ
+       DifferentialGeometry.Simplex.boundary (ULift.{u} (Fin (n + 1))) :=
+   (boundaryRealizationHomeomorph n).trans

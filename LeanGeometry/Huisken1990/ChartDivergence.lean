@@ -310,31 +310,42 @@ public theorem chartLaplacian_position {F N : X → E} (e : ι → X) {x : X}
     inv_mul_cancel_left₀ hJ₀]
   ring
 
-/-- Change of parametrization for the actual positive surface density on a
-chart overlap. The absolute Jacobian also handles orientation-reversing charts.
-The chain rule and the Gram congruence prove the identity even at rank loss. -/
-public theorem surfaceDensity_comp {φ : (ι → ℝ) → (ι → ℝ)} {F : (ι → ℝ) → E} {x : ι → ℝ}
+/-- Change of parametrization for the surface density in a fixed basis. The
+absolute Jacobian accommodates orientation reversal and the identity also holds
+at rank loss. -/
+public theorem surfaceDensity_comp_basis (b : Module.Basis ι ℝ X)
+    {φ : X → X} {F : X → E} {x : X}
     (hφ : DifferentiableAt ℝ φ x) (hF : DifferentiableAt ℝ F (φ x)) :
-    surfaceDensity (F ∘ φ) (fun i ↦ Pi.single i 1) x =
-      |(fderiv ℝ φ x).toLinearMap.det| * surfaceDensity F (fun i ↦ Pi.single i 1) (φ x) := by
-  let e (i : ι) : ι → ℝ := Pi.single i 1
-  let A := LinearMap.toMatrix' (fderiv ℝ φ x).toLinearMap
-  let v (j : ι) := fderiv ℝ F (φ x) (e j)
-  have ht (i : ι) : fderiv ℝ (F ∘ φ) x (e i) = ∑ j, A j i • v j := by
+    surfaceDensity (F ∘ φ) b x =
+      |(fderiv ℝ φ x).toLinearMap.det| * surfaceDensity F b (φ x) := by
+  let A := LinearMap.toMatrix b b (fderiv ℝ φ x).toLinearMap
+  let v (j : ι) := fderiv ℝ F (φ x) (b j)
+  have ht (i : ι) : fderiv ℝ (F ∘ φ) x (b i) = ∑ j, A j i • v j := by
     rw [fderiv_comp x hF hφ, ContinuousLinearMap.comp_apply]
-    conv_lhs => arg 2; rw [pi_eq_sum_univ' ((fderiv ℝ φ x) (e i))]
-    simp [A, v, e, map_sum]
-  have hg : Matrix.gram ℝ (fun i ↦ fderiv ℝ (F ∘ φ) x (e i)) =
+    conv_lhs => arg 2; rw [← b.sum_repr ((fderiv ℝ φ x) (b i))]
+    simp only [A, v, LinearMap.toMatrix_apply, map_sum, map_smul,
+      ContinuousLinearMap.coe_coe]
+  have hg : Matrix.gram ℝ (fun i ↦ fderiv ℝ (F ∘ φ) x (b i)) =
       Aᵀ * (Matrix.gram ℝ v * A) := by
     ext i j
     simp only [Matrix.gram_apply, ht, sum_inner, real_inner_smul_left, inner_sum,
       real_inner_smul_right, Matrix.mul_apply, Matrix.transpose_apply, Finset.mul_sum]
     rw [Finset.sum_comm]
     simp only [mul_comm, mul_left_comm]
-  change Real.sqrt (Matrix.gram ℝ (fun i ↦ fderiv ℝ (F ∘ φ) x (e i))).det =
+  change Real.sqrt (Matrix.gram ℝ (fun i ↦ fderiv ℝ (F ∘ φ) x (b i))).det =
     |(fderiv ℝ φ x).toLinearMap.det| * Real.sqrt (Matrix.gram ℝ v).det
   rw [hg, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
   rw [show A.det * ((Matrix.gram ℝ v).det * A.det) = A.det ^ 2 * (Matrix.gram ℝ v).det by ring]
-  rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq_eq_abs, show A.det = _ from LinearMap.det_toMatrix' _]
+  rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq_eq_abs, show A.det = _ from LinearMap.det_toMatrix b _]
+
+/-- Change of parametrization for the surface density in the standard basis
+of the coordinate function space. -/
+public theorem surfaceDensity_comp {φ : (ι → ℝ) → (ι → ℝ)} {F : (ι → ℝ) → E} {x : ι → ℝ}
+    (hφ : DifferentiableAt ℝ φ x) (hF : DifferentiableAt ℝ F (φ x)) :
+    surfaceDensity (F ∘ φ) (fun i ↦ Pi.single i 1) x =
+      |(fderiv ℝ φ x).toLinearMap.det| * surfaceDensity F (fun i ↦ Pi.single i 1) (φ x) := by
+  have hBasis : (⇑(Pi.basisFun ℝ ι)) = (fun i ↦ Pi.single i (1 : ℝ)) :=
+    funext (Pi.basisFun_apply ℝ ι)
+  simpa only [hBasis] using surfaceDensity_comp_basis (Pi.basisFun ℝ ι) hφ hF
 
 end LeanGeometry.Huisken1990
