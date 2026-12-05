@@ -1,0 +1,114 @@
+TERRA-B01: public declaration manifest and transitive axiom output
+Lean 4.35.0; C1 baseline 6da37b65a48a334afd0674a578b818b670ce43c1
+Probe: lake env lean -E warning test/independent/InitialGaussianAxioms.lean
+23 explicit public declarations and 5 structure constructor/projections.
+
+PUBLIC DECLARATIONS
+LeanGeometry.GMT.MeanCurvatureFlow.continuousOn_integral_compact	LeanGeometry/GMT/MeanCurvatureFlow/CompactTimeIntegral.lean:12
+LeanGeometry.GMT.MeanCurvatureFlow.tendsto_integral_nhdsGT_of_continuousOn_compact	LeanGeometry/GMT/MeanCurvatureFlow/CompactTimeIntegral.lean:27
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow	LeanGeometry/GMT/MeanCurvatureFlow/GeneralInitialFlow.lean:31
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.of_contMDiffOn	LeanGeometry/GMT/MeanCurvatureFlow/GeneralInitialFlow.lean:51
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.inducedArea	LeanGeometry/GMT/MeanCurvatureFlow/GeneralInitialFlow.lean:65
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.immersion_on	LeanGeometry/GMT/MeanCurvatureFlow/GeneralInitialFlow.lean:69
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.smooth_chart_position_on	LeanGeometry/GMT/MeanCurvatureFlow/GeneralInitialFlow.lean:76
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.chart_differential_continuous_cover	LeanGeometry/GMT/MeanCurvatureFlow/GeneralInitialFlow.lean:83
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.chart_position_fderiv_injective_on	LeanGeometry/GMT/MeanCurvatureFlow/GeneralInitialFlow.lean:91
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.chart_tangent_linearIndependent_on	LeanGeometry/GMT/MeanCurvatureFlow/GeneralInitialFlow.lean:130
+LeanGeometry.GMT.MeanCurvatureFlow.slice_contDiff	LeanGeometry/GMT/MeanCurvatureFlow/HalfOpenChartRegularity.lean:22
+LeanGeometry.GMT.MeanCurvatureFlow.slice_fderiv_eq_fderivWithin	LeanGeometry/GMT/MeanCurvatureFlow/HalfOpenChartRegularity.lean:29
+LeanGeometry.GMT.MeanCurvatureFlow.continuousOn_slice_fderiv	LeanGeometry/GMT/MeanCurvatureFlow/HalfOpenChartRegularity.lean:40
+LeanGeometry.GMT.MeanCurvatureFlow.continuousOn_slice_fderiv_map	LeanGeometry/GMT/MeanCurvatureFlow/HalfOpenChartRegularity.lean:49
+LeanGeometry.GMT.MeanCurvatureFlow.material_chart_contDiffOn	LeanGeometry/GMT/MeanCurvatureFlow/HalfOpenChartRegularity.lean:63
+LeanGeometry.GMT.MeanCurvatureFlow.inducedGaussianArea_continuousOn	LeanGeometry/GMT/MeanCurvatureFlow/InitialGaussianArea.lean:22
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.gaussianArea_continuousOn	LeanGeometry/GMT/MeanCurvatureFlow/InitialGaussianArea.lean:61
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.tendsto_gaussianArea_initial	LeanGeometry/GMT/MeanCurvatureFlow/InitialGaussianArea.lean:79
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity	LeanGeometry/GMT/MeanCurvatureFlow/InitialGaussianDensity.lean:67
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity_radius	LeanGeometry/GMT/MeanCurvatureFlow/InitialGaussianDensity.lean:76
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.gaussianRatio_monotoneOn	LeanGeometry/GMT/MeanCurvatureFlow/InitialGaussianDensity.lean:86
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.gaussianRatio_le_initialArea	LeanGeometry/GMT/MeanCurvatureFlow/InitialGaussianDensity.lean:100
+LeanGeometry.Huisken1990.MaterialCoordinates.areaRatio_continuousOn_of_joint_spatial_fderiv	LeanGeometry/GMT/MeanCurvatureFlow/MaterialAreaContinuity.lean:15
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.mk	generated structure constructor/projection
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.toGeneralSmoothFlow	generated structure constructor/projection
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.initial_immersion	generated structure constructor/projection
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.position_continuous	generated structure constructor/projection
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.chart_differential_continuous	generated structure constructor/projection
+
+AXIOM OUTPUT
+'LeanGeometry.GMT.MeanCurvatureFlow.continuousOn_integral_compact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.tendsto_integral_nhdsGT_of_continuousOn_compact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.of_contMDiffOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.inducedArea' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.immersion_on' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.smooth_chart_position_on' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.chart_differential_continuous_cover' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.chart_position_fderiv_injective_on' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.chart_tangent_linearIndependent_on' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.slice_contDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.slice_fderiv_eq_fderivWithin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.continuousOn_slice_fderiv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.continuousOn_slice_fderiv_map' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.material_chart_contDiffOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.inducedGaussianArea_continuousOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.gaussianArea_continuousOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.tendsto_gaussianArea_initial' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity_radius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.gaussianRatio_monotoneOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.gaussianRatio_le_initialArea' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.MaterialCoordinates.areaRatio_continuousOn_of_joint_spatial_fderiv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.mk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.toGeneralSmoothFlow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.initial_immersion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.position_continuous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.chart_differential_continuous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,36 @@
+-- Public declarations introduced for a half-open flow and their transitive axioms.
+import LeanGeometry.GMT.MeanCurvatureFlow.CompactTimeIntegral
+import LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow
+import LeanGeometry.GMT.MeanCurvatureFlow.HalfOpenChartRegularity
+import LeanGeometry.GMT.MeanCurvatureFlow.InitialGaussianArea
+import LeanGeometry.GMT.MeanCurvatureFlow.InitialGaussianDensity
+import LeanGeometry.GMT.MeanCurvatureFlow.MaterialAreaContinuity
+
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.continuousOn_integral_compact
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.tendsto_integral_nhdsGT_of_continuousOn_compact
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.of_contMDiffOn
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.inducedArea
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.immersion_on
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.smooth_chart_position_on
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.chart_differential_continuous_cover
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.chart_position_fderiv_injective_on
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.chart_tangent_linearIndependent_on
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.slice_contDiff
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.slice_fderiv_eq_fderivWithin
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.continuousOn_slice_fderiv
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.continuousOn_slice_fderiv_map
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.material_chart_contDiffOn
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.inducedGaussianArea_continuousOn
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.gaussianArea_continuousOn
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.tendsto_gaussianArea_initial
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity_radius
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.gaussianRatio_monotoneOn
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.gaussianRatio_le_initialArea
+#print axioms LeanGeometry.Huisken1990.MaterialCoordinates.areaRatio_continuousOn_of_joint_spatial_fderiv
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.mk
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.toGeneralSmoothFlow
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.initial_immersion
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.position_continuous
+#print axioms LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.chart_differential_continuous

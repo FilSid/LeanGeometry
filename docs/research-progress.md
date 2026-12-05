@@ -169,3 +169,45 @@ previously auto-bound radial target type `Z`. No root dependency revision
 changed. On Lean 4.35.0, `lake build LeanGeometry.GMT.QValued --wfail` passed
 and a transitive audit of all 335 package declarations (155 private) found no
 axioms outside `propext`, `Classical.choice`, and `Quot.sound`.
+
+## GMT-stack 14.4.4：终点高斯密度（本地初验）
+
+来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。
+
+主声明 `LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.exists_gaussianDensity` 直接对原流的 `inducedArea` 和 `backwardGaussian n t₀ (position (t,p)-y) t` 积分，在 `t ↑ t₀` 给出 `∃ L : ℝ, 0 ≤ L ∧ Tendsto … (𝓝[<] t₀) (𝓝 L)`。`exists_gaussianDensity_radius` 是 `r ↓ 0` 时 `t=t₀-r²` 的直接积分版本；`gaussianRatio_monotoneOn` 给出正半径单调性。`Huisken1990.SmoothHypersurfaceFlow.radius_limit_iff` 在任意实函数上证明时间与半径单侧极限双向等价。源定义、半径互逆及端点边界、坐标曲率与材料重数详见[来源索引](../papers/GMT-stack/README.md)。
+
+独立声明初审逐项核对：
+
+| 绑定项 | 分类 | 来源和含义 |
+| --- | --- | --- |
+| `n` | SOURCE | 超曲面维数，环境为 `ℝ^(n+1)`。 |
+| `P`、拓扑和 charted space | TYPING | 固定材料流形及坐标载体。 |
+| `IsManifold … ∞ P` | STANDING | 光滑无边界流形。 |
+| `CompactSpace P`、`T2Space P` | STANDING | 闭流形的紧致、Hausdorff 约定。 |
+| `MeasurableSpace P`、`BorelSpace P` | TYPING | 实际面积测度和积分。 |
+| `U`、`hU` | SOURCE/TYPING | 开时间域与其光滑性；主结果仅用 `(a,t₀)`。 |
+| `A : GeneralSmoothFlow n P U` | SOURCE | 光滑浸入；其正规材料图中法向速度是逆 Gram Hessian 迹的法向投影。允许切向速度，不选全局法向。 |
+| 图 `c`、光滑性、开嵌入、光滑左逆、坐标点 | TYPING | 对正规材料图全称量化；光滑逆排除 `x ↦ x³` 之类退化伪坐标。 |
+| `y` | SOURCE | 任意空间中心。 |
+| `a`、`t₀`、`a < t₀`、`Ioo a t₀ ⊆ U` | SOURCE | 有非空的终时左侧正则区间；不要求终时属于 `U`。 |
+| 单调性、积分恒等式、平移保持面积、终时光滑 | 无输入项 | 这些不是结构字段或主定理前提；前两者在证明中建立。 |
+
+审计分类中未发现 EXCESS 绑定项。流结构的曲率是图上法 Hessian 的迹，已证明正规换图相容；与另一套 native 联络曲率定义的桥接未单独形式化。诱导测度按所选有限材料覆盖的 Gram 密度构造、自交按材料重数计数；未新增不同覆盖定义或像集 Hausdorff 面积之间的全局相等定理。源区间 `[a,t₀)` 缩到 `(a,t₀)` 对左极限无损；从仅在半开区间定义的源对象到 Lean 全实轴总函数的转换未单独实现。包括初始切片的半径单调声明要求 `Ico a t₀ ⊆ U` 且 `U` 开，因而在 `a` 左侧要求延拓；半径极限本身不要求该延拓。
+
+一般流证明以时间局部的 Gram 面积输运为起点，在有限材料图上使用实际速度和正交曲率向量，证明高斯通量的局部平方恒等式；从属单位分解和闭第一变分消去通量，得到非正导数。高斯核非负，故单调函数有有限非负左极限。没有把这些推论加入流假设。旧带全局法向流的任意中心导数则通过已证明的第一变分平移桥接得到。
+
+最终 `lake env lean -E warning test/independent/GaussianAxioms.lean` 公理审计于 16:47:00 UTC 通过，列出新增的 57 个公开定义、结构及定理，全部输出为标准三项 `propext`、`Classical.choice`、`Quot.sound`，无 `sorryAx` 或自定义公理；具体声明、路径和原始输出见[公理记录](gmt-stack-gaussian-density-axioms.txt)。静态检查正式新增模块无 `sorry`、自定义 `axiom` 或 `constant`。独立声明与源码初审已执行；在 C1 提交时，候选提交后的独立审查尚待进行，不将初审当作独立审查验收。其后独立审查指出的 TERRA-B01 及修复见下节。
+
+`lake build --wfail` 首次全仓通过时间为 2026-12-05 16:45:04 UTC，共 5,041 个作业（包含固定的本地 `QinCompat` 路径依赖编译）；没有更新工具链或锁文件。`lake test --wfail` 首次于 16:45:26 UTC 因新增旧接口测试的定义展开类型不匹配失败；将该测试改为可定义相等的 `change` 后，于 16:45:55 UTC 通过（5,044 个作业）。仅 `import LeanGeometry` 的独立调用 `lake env lean -E warning test/independent/GaussianDensityPublic.lean` 于 16:46:28 UTC 通过，无警告，直接检验原核公式、任意中心、真实诱导面积、时间及半径极限和尺度单调性。推送时间由交付报告记录；环境未提供可核实的 token 或费用用量。
+
+## TERRA-B01：半开流的真实初始切片与闭端尺度
+
+独立审查指出 C1 `6da37b65a48a334afd0674a578b818b670ce43c1` 的端点缺口：前一节的旧 `GeneralSmoothFlow.gaussianRatio_monotoneOn` 和有符号流对应声明都要求开放的 `U` 包含 `[a,T)`，故要求 `a` 左侧也存在光滑 MCF。本节的半开入口替代这项源对应，不改变上述旧声明；前一节关于这个限制的记述保留为 C1 的历史状态。TERRA-B02 的旧/新流单向桥和重复属于非阻断事项，本轮未处理。
+
+`GeneralInitialFlow n P a T` 继承 `(a,T)` 上的真实一般浸入 MCF，另外要求初始切片浸入，以及实际位置和空间微分在 `[a,T)` 上的单侧联合连续。这些是源单侧光滑蕴含的几何正则，不是高斯面积连续、积分恒等式或单调性假设。`GeneralInitialFlow.of_contMDiffOn` 由实际半开时空域上的 `ContMDiffOn` 与初始切片浸入构造上述结构；材料图中受限时空微分经 `uniqueDiffOn_Ico` 及切片链式法则给出空间微分连续。任何 `t<a` 的函数值、光滑性、浸入或流方程均不受约束，也不要求终时光滑。
+
+`GeneralInitialFlow.tendsto_gaussianArea_initial` 证明真实 Gaussian 面积在 `a` 右趋于实际初始切片的 `inducedArea a` 上积分。证明在初始切片固定 Gram 参考测度，先由初始浸入得密度正、有限，再由图中的空间微分连续得面积比连续；`integral_inducedMeasure_eq_areaRatio` 将每个实际切片的诱导面积换到该参考测度，紧材料空间上的参数积分连续给出右极限。`gaussianRatio_monotoneOn` 直接消费此右极限和 C1 内部非增定理，将半径范围扩为 `Ioc 0 (Real.sqrt (T-a))`；`gaussianRatio_le_initialArea` 将最大半径对应的时间 `T-(√(T-a))²=a` 代入，明确比较真实初始面积。调用者只给 `A`、任意空间中心、`a<T` 以及尺度范围；不提供右连续、换测度或单调性。
+
+独立陈述及证明初审核对上述生产者被实际消费、端点包含、真实 Gram 测度以及无左侧假设。材料测度按浸入重数计算；与像集 Hausdorff 测度的另行等价定理仍未提供，源对象子类型到 Lean 全函数的转换亦未单独包装。具体声明、源码对应与旧有符号流范围见[来源索引](../papers/GMT-stack/README.md)。
+
+UTC 工作开始 `2026-12-05 16:59:31`；基线为 C1，基线树 `c269d322b39d1262aba7378869544c6701e2102c`。固定工具链与锁文件未改。`lake build --wfail` 于 17:06:09 通过（5,047 作业）；`lake test --wfail` 于 17:06:38 通过（5,050 作业）。仅导入 `LeanGeometry` 的 `lake env lean -E warning test/independent/InitialGaussianPublic.lean` 于 17:08:45 通过，直接以最大半径调用单调定理，并验证最大半径对应初始切片、半开流构造及显式核比较。新增 23 个公开声明及结构构造器和 4 个投影共 28 项通过 `lake env lean -E warning test/independent/InitialGaussianAxioms.lean`，仅有标准三项公理；C1 的 57 项也重新核查通过。完整新增声明、公理输出见[记录](gmt-stack-initial-axioms.txt)。环境没有可核实的 token 或费用用量。候选提交与推送的 UTC 时间由交付报告记录；C2 独立审查尚待进行。
