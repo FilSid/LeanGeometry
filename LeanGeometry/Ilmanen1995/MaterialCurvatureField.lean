@@ -46,6 +46,38 @@ private theorem chartSecondFundamentalSq_congr {G H : Plane → E} {x : Plane}
   simp only [chartSecondFundamentalSq, chartNormalHessian, h.fderiv_eq (𝕜 := ℝ),
     h.fderiv.fderiv_eq (𝕜 := ℝ)]
 
+/-- The squared second fundamental form has the same value in overlapping
+regular material charts, including for different total inverse extensions. -/
+public theorem chartSecondFundamentalSq_eq_of_material_chart_overlap
+    {M : Type*} [TopologicalSpace M] (a c : OpenPartialHomeomorph M Plane)
+    {p q : Plane → M} (hp : EqOn p a.symm a.target) (hq : EqOn q c.symm c.target)
+    (hac : ContDiffOn ℝ 2 (a.symm.trans c) (a.symm.trans c).source)
+    (hca : ContDiffOn ℝ 2 (c.symm.trans a) (c.symm.trans a).source)
+    {F : M → E} {x : M} (hx : x ∈ a.source ∩ c.source)
+    (hF : ContDiffAt ℝ 2 (F ∘ q) (c x))
+    (hImm : Injective (fderiv ℝ (F ∘ q) (c x))) :
+    chartSecondFundamentalSq (F ∘ p) b (a x) =
+      chartSecondFundamentalSq (F ∘ q) b (c x) := by
+  let φ := a.symm.trans c
+  have hz : a x ∈ φ.source := by
+    rw [OpenPartialHomeomorph.trans_source]
+    exact ⟨a.map_source hx.1, by simpa only [mem_preimage, a.left_inv hx.1] using hx.2⟩
+  have hφx : φ (a x) = c x := by
+    rw [OpenPartialHomeomorph.trans_apply, a.left_inv hx.1]
+  have hφ := hac.contDiffAt (φ.open_source.mem_nhds hz)
+  have hφInv : DifferentiableAt ℝ φ.symm (φ (a x)) :=
+    (hca.contDiffAt (φ.open_target.mem_nhds (φ.map_source hz))).differentiableAt (by norm_num)
+  have hBij := bijective_fderiv_symm_of_differentiableAt φ.symm hz hφInv
+    (hφ.differentiableAt (by norm_num))
+  have hEq : F ∘ p =ᶠ[𝓝 (a x)] (F ∘ q) ∘ φ :=
+    (φ.open_source.eventually_mem hz).mono fun z hz ↦ by
+      have ht : z ∈ a.target := hz.1
+      have hs : a.symm z ∈ c.source := hz.2
+      change F (p z) = F (q (c (a.symm z)))
+      rw [hp ht, hq (c.map_source hs), c.left_inv hs]
+  rw [chartSecondFundamentalSq_congr hEq,
+    chartSecondFundamentalSq_comp_basis hφ (hφx ▸ hF) hBij (hφx ▸ hImm) b b, hφx]
+
 set_option maxHeartbeats 900000 in
 /-- The actual squared second fundamental form agrees on all smooth
 material chart overlaps and gives a jointly continuous nonnegative field on
@@ -79,34 +111,11 @@ public theorem exists_continuousOn_material_secondFundamentalSq
   have hSame (i j : ℕ) (s : ℝ) (hs : s ∈ I) (m : M) (hi : m ∈ S i) (hj : m ∈ S j) :
       chartSecondFundamentalSq (G i s) b (a i m) =
         chartSecondFundamentalSq (G j s) b (a j m) := by
-    let e := (a i).symm.trans (a j)
-    let z := a i m
-    have he : z ∈ e.source := by
-      rw [OpenPartialHomeomorph.trans_source]
-      refine ⟨(a i).map_source hi, ?_⟩
-      change (a i).symm (a i m) ∈ S j
-      rwa [(a i).left_inv hi]
-    have heval : e z = a j m := by
-      change a j ((a i).symm (a i m)) = _
-      rw [(a i).left_inv hi]
-    have he' : e z ∈ e.target := e.map_source he
-    have heD : ContDiffAt ℝ 2 e z := (ha i j).contDiffAt (e.open_source.mem_nhds he)
-    have heDi : DifferentiableAt ℝ e.symm (e z) :=
-      ((ha j i).contDiffAt (e.open_target.mem_nhds he')).differentiableAt (by norm_num)
-    have hBij : Bijective (fderiv ℝ e z) :=
-      bijective_fderiv_symm_of_differentiableAt e.symm he heDi (heD.differentiableAt (by norm_num))
-    have hEq : G i s =ᶠ[𝓝 z] G j s ∘ e := by
-      filter_upwards [e.open_source.eventually_mem he] with w hw
-      have hw' : w ∈ T i ∧ (a i).symm w ∈ S j := hw
-      have hj' : a j ((a i).symm w) ∈ T j := (a j).map_source hw'.2
-      change F (s, p i w) = F (s, p j (a j ((a i).symm w)))
-      rw [hInv i hw'.1, hInv j hj', (a j).left_inv hw'.2]
-    have hG := hGAt j s hs _ ((a j).map_source hj)
-    have hJ := hImm j s _ hs ((a j).map_source hj)
-    rw [← heval] at hG hJ
-    exact (chartSecondFundamentalSq_congr hEq).trans
-      ((chartSecondFundamentalSq_comp_basis heD hG hBij hJ b b).trans
-        (congrArg (chartSecondFundamentalSq (G j s) b) heval))
+    change chartSecondFundamentalSq ((fun w : M ↦ F (s, w)) ∘ p i) b (a i m) =
+      chartSecondFundamentalSq ((fun w : M ↦ F (s, w)) ∘ p j) b (a j m)
+    exact chartSecondFundamentalSq_eq_of_material_chart_overlap (a i) (a j)
+      (hInv i) (hInv j) (ha i j) (ha j i) (F := fun w : M ↦ F (s, w)) (x := m) ⟨hi, hj⟩
+      (hGAt j s hs (a j m) ((a j).map_source hj)) (hImm j s (a j m) hs ((a j).map_source hj))
   have hSpec (i : ℕ) {s : ℝ} (hs : s ∈ I) {m : M} (hm : m ∈ S i) :
       A₂ (s, m) = chartSecondFundamentalSq (G i s) b (a i m) :=
     hSame (idx m) i s hs m (hidx m) hm

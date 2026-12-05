@@ -1,6 +1,7 @@
 module
 
 import LeanGeometry
+import LeanGeometryTests.IlmanenSmoothImmersion
 import Mathlib.Util.AssertNoSorry
 
 /-! Downstream applications of the local and upstream APIs exported by `LeanGeometry`. -/
@@ -249,3 +250,11 @@ end IlmanenCorrectedLocalCurvatureEstimate
 assert_no_sorry LeanGeometry.Ilmanen1995.RelativeImmersedSurfaceSlice.finite_components_meeting_innerBall
 assert_no_sorry LeanGeometry.Ilmanen1995.RelativeImmersedSurfaceSlice.correctedLocalCurvatureEstimate
 assert_no_sorry LeanGeometry.Ilmanen1995.RelativeImmersedSurfaceSlice.correctedLocalCurvatureEstimate_extended
+
+assert_no_sorry LeanGeometry.Ilmanen1995.materialImmersionMeanCurvature
+assert_no_sorry LeanGeometry.Ilmanen1995.materialImmersionSecondFundamentalSq
+assert_no_sorry LeanGeometry.Ilmanen1995.materialImmersionAreaRatio
+assert_no_sorry LeanGeometry.Ilmanen1995.existsUnique_materialImmersionArea
+assert_no_sorry LeanGeometry.Ilmanen1995.materialImmersionArea
+assert_no_sorry LeanGeometry.Ilmanen1995.materialImmersionArea_spec
+assert_no_sorry LeanGeometry.Ilmanen1995.correctedLocalCurvatureEstimate_of_smoothImmersion
