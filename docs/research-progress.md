@@ -150,3 +150,22 @@ lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/
 ```
 
 本次复验使用 Lean 4.35.0。清空项目及仓内兼容层的构建产物后，严格构建通过 4,575 个作业。普通和严格测试各通过 4,577 个作业，单导入下游测试也通过。对新增模块、修改的曲率模块、测试实例及受影响根声明共 99 个内核常量检查传递公理，结果均在 `propext`、`Classical.choice`、`Quot.sound` 之内。13 个 Git 依赖与原锁一致。
+
+## De Lellis–Spadaro · Q-valued functions
+
+[PR #6](https://github.com/FilSid/LeanGeometry/pull/6), contributed by Yijie Miao,
+introduced a standalone partial formalization. The implementation now lives in
+`LeanGeometry/GMT/QValued/` under `LeanGeometry.QValued` and is built by the
+root Lean/Mathlib toolchain. The matching metric and intrinsic Sobolev
+definitions are shared by its paper-specific results, not duplicated.
+
+[Source-to-declaration map, attribution, and exclusions](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md) ·
+[Public-entry tests](../test/LeanGeometryTests/QValued.lean).
+
+The port preserves all 28 proof/support modules and their statements. Besides
+module/namespace moves, the only source adaptations are two Mathlib 4.35
+theorem spellings in one interval norm calculation and explicitly binding the
+previously auto-bound radial target type `Z`. No root dependency revision
+changed. On Lean 4.35.0, `lake build LeanGeometry.GMT.QValued --wfail` passed
+and a transitive audit of all 335 package declarations (155 private) found no
+axioms outside `propext`, `Classical.choice`, and `Quot.sound`.
