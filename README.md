@@ -1,10 +1,43 @@
 # LeanGeometry
 
-LeanGeometry 使用 Lean 4 形式化几何分析文献。公共入口提供 Huisken（1990）定理 3.1 和推论 3.2、Mathlib 与 Qin 的度量和联络，以及 TauCeti 的曲线能量第一变分、OpenGA 的参数化曲面质量、Scott 的 Brunn–Minkowski 与高斯 Poincaré 不等式。[研究进度](docs/research-progress.md)
+LeanGeometry 是一个 Lean 4 几何分析库，当前重点是平均曲率流（MCF）与几何测度论（GMT）。项目用可复用的几何和分析基础支撑文献定理，也把形式化定理时建立的通用工具回收到基础层。
 
-## 构建与测试
+## 使用
 
-在装有 Git、Python 3 和 Elan 的终端进入仓库根目录。Elan 选择 Lean 4.35.0。Lake 获取固定提交的上游库。Qin 和 OpenGA 的选定旧式模块由仓内构建规则从官方 Git 对象生成。[工具链](lean-toolchain) · [Lake 配置](lakefile.toml) · [依赖锁文件](lake-manifest.json)
+下游项目使用与本库相同的 [Lean 工具链](lean-toolchain)，在 `lakefile.toml` 中固定一个已验收的 LeanGeometry 提交：
+
+```toml
+[[require]]
+name = "LeanGeometry"
+git = "https://github.com/FilSid/LeanGeometry.git"
+rev = "a1e6fef63598258aa378c1aba322555771125d70"
+```
+
+```lean
+import LeanGeometry
+```
+
+运行 `lake update LeanGeometry` 获取固定依赖。也可以只导入所需主题，例如 `LeanGeometry.GMT.QValued` 或 `LeanGeometry.Imports.Riemannian`。调用实例见[公开接口测试](test/LeanGeometryTests.lean)。
+
+## 已形式化的文献结果
+
+- **Huisken (1990)，定理 3.1 与推论 3.2。** 光滑紧致超曲面流的[反向热核单调公式](LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87)和[重标度单调公式](LeanGeometry/Huisken1990/NativeMonotonicity.lean#L116)。[原文](https://doi.org/10.4310/jdg/1214444099)
+- **Ilmanen (1995)，修正版定理 3。** [局部曲率估计](LeanGeometry/Ilmanen1995/SmoothMaterialLocalCurvatureEstimate.lean#L113)将原文式 (10) 的参数修正为 `0 < ε ≤ 1`，保留原常数与相对于开外球的 properness 条件。定理 1、2、4 不在已验收清单。[1995 年预印本](https://arxiv.org/pdf/2601.21133v1)
+- **De Lellis–Spadaro，Q 值函数。** [可测选支、区间 Sobolev 选支和 Lipschitz 分解](papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)；[Rademacher 定理](LeanGeometry/GMT/QValued/DLSRademacher.lean#L137)、[Almgren 双 Lipschitz 嵌入及 Lipschitz 回缩](LeanGeometry/GMT/QValued/DLSGlobalRetraction.lean#L192)、[White 局部等距性质](LeanGeometry/GMT/QValued/DLSWhiteEmbedding.lean#L214)。范围和勘误见论文索引，不代表整篇论文已形式化。[原文](https://arxiv.org/abs/0803.0060v4) · [Yijie Miao 的原始贡献](https://github.com/FilSid/LeanGeometry/pull/6)
+
+[完整研究进度、原文位置与审计记录](docs/research-progress.md)。
+
+## 可复用的基础
+
+- **黎曼几何和纤维丛：** [黎曼度量与 Levi-Civita 联络](LeanGeometry/Imports/Riemannian.lean)、[联络接口](LeanGeometry/Imports/Bundles.lean)，复用 Mathlib、Qin 与 TauCeti。
+- **GMT：** [参数化曲面质量与 Brunn–Minkowski 不等式](LeanGeometry/Imports/GMT.lean)，以及[无序 Q 元组的匹配距离](LeanGeometry/GMT/QValued/Matching.lean)和[内蕴 Sobolev 定义](LeanGeometry/GMT/QValued/Sobolev.lean)。
+- **分析：** [高斯 Poincaré 不等式](LeanGeometry/Imports/PDE.lean)等现有分析接口。GMT 后续选题以[孙奥的 GMT-stack](https://github.com/aosunmath/GMT-stack)作参考，优先复用已有结果，不自动引入整库依赖。
+
+[导入图、版本选择和实现边界](docs/architecture.md) · [知识图与上游索引](docs/knowledge-map.md)。
+
+## 验证与贡献
+
+安装 Git、Python 3 和 Elan，在仓库根目录运行：
 
 ```sh
 lake exe cache get
@@ -12,49 +45,6 @@ lake build --wfail
 lake test --wfail
 ```
 
-第一条命令获取或复用 Mathlib 官方预编译缓存。第二条编译项目库，并把警告视为失败。第三条从公共入口检查本地样例、上游定理的实际调用和证明依赖。
+`#print axioms` 可查看声明的传递公理。入库结果不允许含 `sorryAx` 或未经批准的公理；常规 Mathlib 证明使用 `propext`、`Classical.choice`、`Quot.sound` 或其子集。Lean 通过检查的是代码中的声明，陈述仍须对照原文。
 
-## 从公共入口使用几何定理
-
-在另一个 Lake 项目中使用本库时，令该项目的 `lean-toolchain` 采用同一版 Lean，在其 `lakefile.toml` 加入下面的依赖。将 `rev` 替换为所用 LeanGeometry 版本的完整 Git 提交（在对应 checkout 中可用 `git rev-parse HEAD` 读取），然后执行 `lake update LeanGeometry`。Lake 会从 LeanGeometry 的锁解析官方源码和仓内适配包。
-
-```toml
-[[require]]
-name = "LeanGeometry"
-git = "https://github.com/FilSid/LeanGeometry.git"
-rev = "<LeanGeometry 的完整提交 SHA>"
-```
-
-在下游 Lean 文件中导入 `LeanGeometry` 后，可以沿用上游的类型、实例和定理名。例如，Qin 保证切向量的度量平方非负，可直接将这个证明交给 Mathlib 的平方根引理。
-
-```lean
-module
-
-import LeanGeometry
-
-open scoped Manifold ContDiff
-
-example {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-    {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-    (g : DifferentialGeometry.SmoothRiemannianMetric I M) (x : M) (v : TangentSpace I x) :
-    (Real.sqrt (g.inner x v v)) ^ 2 = g.inner x v v :=
-  Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)
-```
-
-只需要度量时可写 `import LeanGeometry.Imports.Riemannian`。联络的主题入口为 `LeanGeometry.Imports.Bundles`。对平凡丛上的截面 `σ`，在点 `x` 和方向 `v` 上用 `rw [CovariantDerivative.trivial_apply]` 可化为 `mvfderiv (I := I) σ x v`。参数面积和 Brunn–Minkowski 可从 `LeanGeometry.Imports.GMT` 取得，高斯加权能量估计可从 `LeanGeometry.Imports.PDE` 取得。运行 `lake env lean test/LeanGeometryTests.lean` 可检查各入口及 Huisken 已冻结的应用。[接口测试](test/LeanGeometryTests.lean) · [声明与假设索引](docs/knowledge-map.md)
-
-## 仓库结构
-
-| 路径 | 用途 |
-| --- | --- |
-| [LeanGeometry.lean](LeanGeometry.lean) | 库的公共导入入口 |
-| [LeanGeometry/](LeanGeometry/) | 按主题组织的定义、引理和证明 |
-| [compat/qin/](compat/qin/) · [compat/openga/](compat/openga/) | 从固定 Git 对象准备旧式模块的构建规则，保留各库的来源和许可证。 |
-| [test/](test/) | 由 `lake test` 编译的公共接口测试 |
-| [docs/architecture.md](docs/architecture.md) | 当前导入图、版本选择和验证命令 |
-| [docs/knowledge-map.md](docs/knowledge-map.md) · [docs/upstreams.json](docs/upstreams.json) | 按数学主题或固定版本查找声明与复用证据 |
-| [docs/research-progress.md](docs/research-progress.md) | 文献定位、陈述审计、证明状态与待办事项 |
-| [.agents/skills/](.agents/skills/) | 随仓库版本控制的 12 个 LeanAutoformalizationSkills |
-| [.github/workflows/lean.yml](.github/workflows/lean.yml) | Pull Request 和 `main` 推送上的自动验证 |
-
-从项目根目录打开 Codex 即可使用 `$lean-workflow`。Skills 辅助脚本需要 Python 3.10 或以上版本，可用 `python3 .agents/scripts/verify_repository.py` 检查安装目录、元数据与本地链接。研究协作流程和第三方许可证均随仓库提供。[协作规范](AGENTS.md) · [Skills 索引](.agents/INDEX.md) · [来源及署名](.agents/UPSTREAM.md)
+贡献可从可复用的基础引理或独立论文结果开始。每个 PR 应记录来源、准确陈述、公开调用与验证证据；合并前需要通过主库 CI。见[协作规范](AGENTS.md)、[形式化 Skills](.agents/INDEX.md)及[第三方来源及署名](.agents/UPSTREAM.md)。
