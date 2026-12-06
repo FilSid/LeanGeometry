@@ -10,7 +10,8 @@
       "elliptic_regularity",
       "QinCompat",
       "DifferentialGeometry",
-      "mathlib"
+      "mathlib",
+      "FormalPapers"
     ],
     "sample_paths": "sample 的 .lean 路径相对仓库根目录；文档名相对 docs/。",
     "phase_results": {
@@ -120,7 +121,27 @@
     ],
     "ci_cache": "按根锁取官方 Mathlib 缓存；CI 先核对根 pin 与 manifest，再严格构建和测试。",
     "migration_record": "toolchain-migration-v4.36.0.md",
-    "history_note": "原验证记录和源码行号引用保留当时的锁；当前解析以根 manifest 为准。"
+    "history_note": "原验证记录和源码行号引用保留当时的锁；当前解析以根 manifest 为准。",
+    "trivial_connection_migration": {
+      "canonical_module": "TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial",
+      "canonical_declaration": "CovariantDerivative.trivial",
+      "call": "CovariantDerivative.trivial (I := I) (M := M) F",
+      "public_entry": "LeanGeometry.Imports.Bundles",
+      "retained_regularity": "CovariantDerivative.trivial_contMDiff: arbitrary nontrivially normed field, IsManifold I 1 M, arbitrary n : ℕ∞ω.",
+      "retired_module": "QinCompat.Geometry.Connection.Trivial",
+      "history": "Qin declaration snapshots below describe the original Qin-based verification, before this migration."
+    },
+    "paperlib_integration": {
+      "docs": "paperlib-integration.md",
+      "scope": "原生 Git 依赖，仅有下游审计用例；不更改 LeanGeometry 公共模块。",
+      "locked_upstreams": {
+        "FormalPapers": "91adefe6461210c45db016e24d90cbff62062886",
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "TauCeti": "d91980bdc255e6e50506be147ad9bcb88eb9fcc0",
+        "«cslib-frontier»": "3edaa3ebf95cb6efbcf06b44c874b0aa74d90b6c",
+        "cslib": "22b39634cb3dc80d829683ad1f65c5680b722309"
+      }
+    }
   },
   "adopted": [
     {

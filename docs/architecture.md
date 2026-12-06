@@ -9,7 +9,7 @@
 | 入口 | 直接导入或职责 |
 | --- | --- |
 | `LeanGeometry.Imports.Riemannian` | `Mathlib.Geometry.Manifold.Riemannian.Basic`、`QinCompat.Geometry.Metric.Basic`、`TauCeti.Geometry.Manifold.Riemannian.Induced`、`TauCeti.Geometry.Manifold.Riemannian.FirstVariation` |
-| `LeanGeometry.Imports.Bundles` | `Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita`、`QinCompat.Geometry.Connection.Trivial` |
+| `LeanGeometry.Imports.Bundles` | `Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita`、`TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial` |
 | `LeanGeometry.Imports.GMT` | `OpenGACompat.GeometricMeasureTheory.Varifold.Parametrization`、`Ch1Statements.BrunnMinkowski` |
 | `LeanGeometry.GMT.QValued` | 无序多值匹配度量、Sobolev 基础及 De Lellis–Spadaro 已形式化结果。使用根工具链；原论文目录保留来源索引。 |
 | `LeanGeometry.Imports.PDE` | `PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final` |
@@ -45,9 +45,9 @@ Scott 的高斯 Poincaré 公共入口精确导入 `PDEFoundation.Analysis.Inequ
 
 ## Qin 的构建与导入边界
 
-Lake 从官方仓库获取固定 revision。`compat/qin/` 的构建目标 `prepareQin` 校验 HEAD，并用 `git cat-file` 从该提交直接读取 `DifferentialGeometry/Geometry/Metric/Basic.lean` 和 `DifferentialGeometry/Geometry/Connection/Trivial.lean`，把补丁应用到构建目录中的副本，再从 `compat/qin/.lake/build/qin-src/` 编译表中两个 `QinCompat.Geometry.*` 模块。模块名使生成文件与官方文件的路径可区分；原来的数学定义、定理名和证明体均沿用。一次普通的 `lake build --wfail` 会执行整个过程；接口测试由 `lake test` 执行。[仓内兼容包](../compat/qin/) · [版本和实验记录](qin-integration.md)
+Lake 从官方仓库获取固定 revision。`compat/qin/` 的构建目标 `prepareQin` 校验 HEAD，读取固定的 Qin 度量叶及拓扑闭包，并在构建目录应用模块兼容补丁。平凡联络已迁移到 TauCeti 的唯一定义；`LeanGeometry.Imports.Bundles` 保留 Qin 来源的通用光滑性证明，不再生成旧的 Qin 联络模块。[仓内兼容包](../compat/qin/) · [版本和实验记录](qin-integration.md)
 
-一个导入闭包中，`DifferentialGeometry.metric_inner_self_nonneg`、`CovariantDerivative.trivial_apply` 及相关定义都只能有一个声明来源。以后引入其他 Qin 模块时，应检查其传递导入：若也载入这两个叶文件的原版或另一份实现，会与已导入的同名声明冲突。可在同一兼容包里迁移所需导入链，或在上游提供一致的模块版后统一切换。Qin 全库及深层 Levi-Civita、曲率或特征类结果仍需各自的端点验证。
+一个导入闭包中，一个数学对象的同一接口只应有一个声明来源。后续引入其他 Qin 模块时，仍须检查其传递依赖，避免把旧联络或另一份度量实现重新带入。Qin 全库及深层 Levi-Civita、曲率或特征类结果仍需各自的端点验证。
 
 ## 下一条研究结果放在哪里
 

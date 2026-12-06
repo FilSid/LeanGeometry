@@ -11,7 +11,6 @@ UPSTREAM_NAMESPACE = "DifferentialGeometry"
 COMPAT_NAMESPACE = "QinCompat"
 GEOMETRY_LEAVES = (
     Path("Geometry/Metric/Basic.lean"),
-    Path("Geometry/Connection/Trivial.lean"),
 )
 EULER_ROOT = "DifferentialGeometry.Topology.SimplicialComplex.GeometricEulerCharacteristic"
 POLYGON_ROOT = "DifferentialGeometry.External.ClassificationOfSurfaces.PrePolygonTriangulation"
@@ -103,6 +102,14 @@ def prepare(
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 source.write_bytes(content)
                 source.replace(dest)
+
+        # Older build directories contain our retired conflicting generated leaf.
+        # The pinned upstream checkout and tracked sources are never touched.
+        retired = output / COMPAT_NAMESPACE / "Geometry/Connection/Trivial.lean"
+        if retired.is_file() and retired.read_text().startswith(
+            "/- Copyright 2026 The DifferentialGeometry contributors."
+        ):
+            retired.unlink()
 
 
 if __name__ == "__main__":

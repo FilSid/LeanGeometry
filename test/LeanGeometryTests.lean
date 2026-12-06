@@ -1,6 +1,7 @@
 module
 
 import LeanGeometry
+import LeanGeometryTests.PaperLibSmoke
 import LeanGeometryTests.IlmanenSmoothImmersion
 import LeanGeometryTests.QValued
 import LeanGeometryTests.ToolchainMigration
@@ -61,12 +62,23 @@ example {𝕜 E H : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E]
     [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H) (M : Type*) [TopologicalSpace M]
     [ChartedSpace H M] (F : Type*) [NormedAddCommGroup F] [NormedSpace 𝕜 F]
     (σ : M → F) (x : M) (v : TangentSpace I x) :
-    CovariantDerivative.trivial I M F σ x v = mvfderiv (I := I) σ x v := by
+    CovariantDerivative.trivial (I := I) (M := M) F σ x v = mvfderiv (I := I) σ x v := by
   rw [CovariantDerivative.trivial_apply]
 
 assert_no_sorry DifferentialGeometry.metric_inner_self_nonneg
 assert_no_sorry Real.sq_sqrt
 assert_no_sorry CovariantDerivative.trivial_apply
+assert_no_sorry CovariantDerivative.trivial_contMDiff
+
+-- This cannot use TauCeti's real C² instance: the field is arbitrary and only C¹ is assumed.
+example {𝕜 E H M F : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H]
+    (I : ModelWithCorners 𝕜 E H) [TopologicalSpace M] [ChartedSpace H M]
+    [IsManifold I 1 M] [NormedAddCommGroup F] [NormedSpace 𝕜 F] (n : ℕ∞ω) :
+    CovariantDerivative.ContMDiffCovariantDerivative
+      (CovariantDerivative.trivial (I := I) (M := M) F) n :=
+  inferInstance
+
 
 assert_no_sorry LeanGeometry.Huisken1990.CompactFlowAtlas.gaussianArea_derivative
 assert_no_sorry LeanGeometry.Huisken1990.CompactFlowAtlas.rescaledArea_derivative
