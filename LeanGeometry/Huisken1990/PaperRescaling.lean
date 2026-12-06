@@ -49,7 +49,7 @@ public theorem inducedMeasure_smul (F : P → E) {c : ℝ} (hc : 0 ≤ c) :
     rw [chartMeasure, chartMeasure, hden, withDensity_smul' k _ ENNReal.ofReal_ne_top,
       Measure.map_smul _ (C.embedding i).measurable.aemeasurable]
   ext1 s hs
-  simp only [inducedMeasure, Measure.smul_apply, Measure.sum_apply _ hs, local_eq,
+  simp only [inducedMeasure, smul_apply, Measure.sum_apply _ hs, local_eq,
     Measure.restrict_smul, smul_eq_mul, ENNReal.tsum_mul_left]
   rfl
 end MaterialCoordinates

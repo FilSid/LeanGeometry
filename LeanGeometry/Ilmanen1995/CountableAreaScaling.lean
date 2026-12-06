@@ -60,7 +60,7 @@ public theorem material_gramArea_sum_smul [MeasurableSpace M] (F : M → E)
     rw [coareaAreaDensity_smul _ _ (c := c), withDensity_smul' _ _ ENNReal.ofReal_ne_top,
       Measure.map_smul _ (hp i).aemeasurable]
   ext1 s hs
-  simp only [Measure.smul_apply, Measure.sum_apply _ hs, hlocal, Measure.restrict_smul,
+  simp only [smul_apply, Measure.sum_apply _ hs, hlocal, Measure.restrict_smul,
     smul_eq_mul, ENNReal.tsum_mul_left]
 
 end LeanGeometry.Ilmanen1995

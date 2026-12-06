@@ -153,7 +153,7 @@ public theorem open_paths_pairwise_disjoint (F : MaterialFaceSlitFamily U) :
   · exact (F.disjoint_open_path_closed_path_of_face_ne hf).mono_right (image_mono Ioo_subset_Icc_self)
 
 /-- The physical set of slit endpoints is taken across all faces at once. -/
-@[expose] public def endpoints (F : MaterialFaceSlitFamily U) : Set M :=
+@[expose] public noncomputable def endpoints (F : MaterialFaceSlitFamily U) : Set M :=
   range fun d : F.Cut × Bool ↦ F.path d.1 (if d.2 then 1 else 0)
 
 public theorem finite_endpoints (F : MaterialFaceSlitFamily U) [Finite (ConnectedComponents ↥U)] :

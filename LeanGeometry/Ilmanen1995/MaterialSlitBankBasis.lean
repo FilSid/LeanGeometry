@@ -51,7 +51,7 @@ variable {M : Type*} [TopologicalSpace M] {A : Set M} {x : M} {m : ℕ}
   (B : MaterialSlitRadialBankBasis A x m)
 
 /-- The actual chart window at radius s. -/
-@[expose] public def window (s : ℝ) : Set M := B.chart '' ball (0 : ℂ) s
+@[expose] public noncomputable def window (s : ℝ) : Set M := B.chart '' ball (0 : ℂ) s
 
 /-- The actual bank with the same angular label at radius s. -/
 @[expose] public noncomputable def bank (s : ℝ) (i : Fin m) : Set M :=

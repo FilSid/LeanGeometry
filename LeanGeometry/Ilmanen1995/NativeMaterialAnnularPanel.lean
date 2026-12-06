@@ -37,7 +37,7 @@ private theorem materialVisitPhase_injOn_short {n : ℕ} (i : Fin n) {l r : ℝ}
       _ = L+1 := by rw [add_div,div_self hnR.ne']
   intro x hx y hy h
   have he := (AddCircle.coe_eq_coe_iff_of_mem_Ico (hBounds x hx) (hBounds y hy)).mp h
-  have he' := (div_left_inj' hnR.ne').mp he
+  have he' := (div_left_inj₀ hnR.ne').mp he
   exact add_left_cancel he'
 
 /-- One core-refined subchord of the actual phase polygon has a material

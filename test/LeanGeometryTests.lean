@@ -3,6 +3,7 @@ module
 import LeanGeometry
 import LeanGeometryTests.IlmanenSmoothImmersion
 import LeanGeometryTests.QValued
+import LeanGeometryTests.ToolchainMigration
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly

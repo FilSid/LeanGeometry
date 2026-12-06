@@ -26,8 +26,10 @@ public theorem exists_normalized_singleBoundary_phase
     hs.elim _ _
   have hSide (i : D) : edgeSideOrbitOf next i = o := hs.elim _ _
   obtain ⟨n,hn,j,H,hNext,hExact⟩ := exists_slitBoundary_cycle_homeomorph_addCircle next o
+  have hUniv : {w : SlitBoundaryOccurrence next | slitBoundaryCycle next w = o} = univ :=
+    eq_univ_of_forall hAll
   let all : SlitBoundaryOccurrence next ≃ₜ {w // slitBoundaryCycle next w = o} :=
-    (Homeomorph.Set.univ _).symm.trans (Homeomorph.setCongr (eq_univ_of_forall hAll).symm)
+    (Homeomorph.Set.univ _).symm.trans (Homeomorph.setCongr hUniv.symm)
   have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   let scale : AddCircle (1 : ℝ) ≃ₜ AddCircle (n : ℝ) :=
     AddCircle.homeomorphAddCircle (1 : ℝ) (n : ℝ) one_ne_zero hnR

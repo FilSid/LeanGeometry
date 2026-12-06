@@ -54,7 +54,7 @@ public structure CompactSmoothSubsurface (M : Type u) [TopologicalSpace M]
 variable {M : Type u} [TopologicalSpace M] [ChartedSpace Plane M] {n : ℕ∞ω}
 
 /-- The material boundary, with its subtype topology. -/
-@[expose] public def CompactSmoothSubsurface.boundary (S : CompactSmoothSubsurface M n) :
+@[expose] public noncomputable def CompactSmoothSubsurface.boundary (S : CompactSmoothSubsurface M n) :
     Set S.carrier :=
   let := S.atlas
   (𝓡∂ 2).boundary S.carrier

@@ -95,7 +95,7 @@ private theorem upperPolar_eq_iff {r a b : ℝ} (hab : a < b)
       have hθ := congrArg Complex.arg h
       rw [upperPolar_arg a b hab hu.2 hu0,upperPolar_arg a b hab hv.2 hv0] at hθ
       have hdiv := mul_left_cancel₀ Real.pi_ne_zero hθ
-      apply (div_left_inj' (sub_ne_zero.mpr hab.ne')).mp at hdiv
+      apply (div_left_inj₀ (sub_ne_zero.mpr hab.ne')).mp at hdiv
       linarith
   · rintro ⟨hρ,h0|hθ⟩
     · simp [upperPolar,h0,← hρ]

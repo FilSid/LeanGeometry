@@ -87,7 +87,7 @@ public theorem exists_material_gramArea_kernel {M : Type*} [TopologicalSpace M]
       simp only [d, coareaAreaDensity, indicator_of_mem hsw, indicator_of_mem hw]
       exact congrArg ENNReal.ofReal (surfaceDensity_spatial_slice hDi).symm
     · change (I ×ˢ V i).indicator _ (s, w) = (V i).indicator _ w
-      rw [indicator_of_notMem (fun h ↦ hw h.2), indicator_of_notMem hw]
+      rw [indicator_of_notMem (fun (h : (s, w) ∈ I ×ˢ V i) ↦ hw h.2), indicator_of_notMem hw]
   let κ (i : ℕ) : Kernel ℝ Plane := (Kernel.const ℝ volume).withDensity (fun s z ↦ d i (s, z))
   let ν (i : ℕ) : Kernel ℝ M := ((κ i).map (p i)).restrict (hB i)
   have hFin (i : ℕ) (s : ℝ) (z : Plane) : d i (s, z) ≠ (⊤ : ℝ≥0∞) := by

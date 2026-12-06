@@ -334,6 +334,6 @@ public theorem integral_signedGeodesicEdgeDensity_cancel_of_disjoint_material_fa
     (LinearMap.range_eq_top.mpr (LinearMap.injective_iff_surjective.mp hbI))
   exact planarImmersionPathConormal_neg_of_disjoint_material_faces e X i j hs ht
     hPoint hSrc (hCaAt s hs) (hCbAt t ht) A B ha.differentiableAt_one.hasFDerivAt
-    (hb.hasStrictFDerivAt one_ne_zero) hDis hX hImm hr hVel
+    (hb.hasStrictFDerivAt_fderiv one_ne_zero) hDis hX hImm hr hVel
 
 end LeanGeometry.Ilmanen1995

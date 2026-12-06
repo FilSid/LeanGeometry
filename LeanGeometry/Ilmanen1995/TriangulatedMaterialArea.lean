@@ -135,7 +135,7 @@ public theorem volume_frontier_standardCoordinateTriangle :
   have hClosed := isCompact_standardCoordinateTriangle.isClosed
   rw [frontier, hClosed.closure_eq] at hz
   rcases hz with ⟨⟨⟨hx₀, hx₁⟩, ⟨hy₀, hy₁⟩⟩, hnot⟩
-  by_contra! h
+  by_contra h
   have hx : z.1 ≠ 0 := fun he ↦ h (Or.inl (Or.inl he))
   have hy : z.2 ≠ 0 := fun he ↦ h (Or.inl (Or.inr he))
   have hd : z.2 ≠ 1 - z.1 := fun he ↦ h (Or.inr he)

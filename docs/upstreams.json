@@ -1,8 +1,8 @@
 {
-  "last_checked": "2026-12-04",
+  "last_checked": "2026-12-06",
   "project": {
-    "lean_toolchain": "leanprover/lean4:v4.35.0",
-    "lean_revision": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "lean_revision": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
     "lockfile": "lake-manifest.json",
     "direct_dependencies": [
       "OpenGACompat",
@@ -118,15 +118,17 @@
         "details": "adopted → OpenGALib → integration"
       }
     ],
-    "ci_cache": "CI 沿用仓库的 Lean 工作流、官方 Mathlib 缓存和 build/test 的 --wfail 检查。"
+    "ci_cache": "按根锁取官方 Mathlib 缓存；CI 先核对根 pin 与 manifest，再严格构建和测试。",
+    "migration_record": "toolchain-migration-v4.36.0.md",
+    "history_note": "原验证记录和源码行号引用保留当时的锁；当前解析以根 manifest 为准。"
   },
   "adopted": [
     {
       "repo": "https://github.com/leanprover-community/mathlib4",
       "package": "mathlib",
-      "revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
-      "lean_toolchain": "leanprover/lean4:v4.35.0",
-      "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "license": {
         "spdx": "Apache-2.0",
         "source": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/LICENSE"
@@ -314,7 +316,7 @@
           "checked": "2026-12-04"
         }
       ],
-      "package_version": "v4.35.0",
+      "package_version": "v4.36.0",
       "dependencies": {
         "resolved_graph": "../lake-manifest.json",
         "description": "根项目直接固定 mathlib，所有库共用同一套已解析的 Mathlib 及传递依赖。"
@@ -422,8 +424,8 @@
         },
         "manifest": "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/lake-manifest.json"
       },
-      "lean_toolchain": "leanprover/lean4:v4.35.0",
-      "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "kind": "上游复用",
       "integration": {
         "package": "QinCompat",
@@ -576,8 +578,8 @@
         },
         "manifest": "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/lake-manifest.json"
       },
-      "lean_toolchain": "leanprover/lean4:v4.35.0",
-      "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "status": "已接入。根项目从 LeanGeometry 公开导出下列端点，调用和公理检查均通过。",
       "integration": {
         "package": "OpenGACompat",
@@ -696,15 +698,15 @@
     {
       "package": "TauCeti",
       "repo": "https://github.com/TauCetiProject/TauCeti",
-      "revision": "040e460d13a512f97280ca701265d75f71114490",
+      "revision": "d91980bdc255e6e50506be147ad9bcb88eb9fcc0",
       "license": {
         "spdx": "Apache-2.0",
         "source": "https://github.com/TauCetiProject/TauCeti/blob/040e460d13a512f97280ca701265d75f71114490/LICENSE"
       },
       "kind": "上游复用",
       "last_checked": "2026-12-04",
-      "lean_toolchain": "leanprover/lean4:v4.35.0",
-      "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "tag": "v4.35.0+patch1",
       "status": "已接入。根项目从 LeanGeometry 公开导出下列端点，调用和公理检查均通过。",
       "upstream_environment": {
@@ -872,7 +874,9 @@
           "statement_review": "已核对目标版本的四条源码端点和主要适用条件；未与原始论文逐项审定。"
         },
         "next": "遇到首个具体调用时，优先筛选带所需模块的正式 toolchain 或 nightly tag，以其 manifest 和同一 Lean 版本在最小 public import 中试编，记录端点与公理。"
-      }
+      },
+      "package_version": "v4.36.0",
+      "module_migration": "TauCeti.Geometry.Manifold.Riemannian.FirstVariation → TauCeti.Geometry.Manifold.Riemannian.FirstVariation.Basic"
     },
     {
       "package": "elliptic_regularity",
@@ -884,8 +888,8 @@
       },
       "kind": "上游复用",
       "last_checked": "2026-12-04",
-      "lean_toolchain": "leanprover/lean4:v4.35.0",
-      "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "status": "已接入。Brunn–Minkowski 以及高斯 Poincaré 的原生证明端点均经项目公共入口调用。",
       "upstream_environment": {
         "lean_toolchain": "leanprover/lean4:v4.35.0-rc2",

@@ -199,7 +199,7 @@ public theorem exists_finite_boundaryPushBoxes_of_halfPlaneInteriorCharts
     intro h
     exact ((hRead w).mpr (Subtype.ext h.symm)) hw
   · intro hw
-    by_contra! h
+    by_contra h
     have hw' := (hRead w).mp h
     exact hw.ne' (congrArg Subtype.val hw')
 

@@ -75,7 +75,7 @@ public theorem exists_eventually_piecewise_collarPolygon
   have hClosed : γ 0 = γ 1 := by
     change e.symm (((0:ℝ):S¹),h) = e.symm (((1:ℝ):S¹),h)
     simp only [AddCircle.coe_zero,AddCircle.coe_period]
-  have hρ : ContinuousOn ρ U := e.continuousOn.fst.mono inter_subset_left
+  have hρ : ContinuousOn ρ U := e.continuousOn.fst.mono (show U ⊆ e.source from fun _ hy ↦ hy.1)
   obtain ⟨N₀,hn0,hPoly⟩ :=
     exists_uniform_mesh_simple_inscribed_polygon_of_piecewise_readout_with_phases hγ hClosed ρ hρ hCharts
   refine ⟨N₀,fun m hm ↦ ?_⟩
@@ -102,7 +102,7 @@ public theorem exists_eventually_piecewise_collarPolygon
     rw [read,read] at hf
     have h := (AddCircle.coe_eq_coe_iff_of_mem_Ico (a := 0)
       (by simpa only [zero_add] using hParam a) (by simpa only [zero_add] using hParam b)).mp hf
-    exact Fin.ext (by exact_mod_cast (div_left_inj' hNR.ne').mp h)
+    exact Fin.ext (by exact_mod_cast (div_left_inj₀ hNR.ne').mp h)
   have hNext (i : Fin N) : v (i+1) = point (i.val+1) := by
     change point (i+1 : Fin N).val = _
     rw [Fin.val_add,show (1 : Fin N).val = 1 from by dsimp [N]; simp]

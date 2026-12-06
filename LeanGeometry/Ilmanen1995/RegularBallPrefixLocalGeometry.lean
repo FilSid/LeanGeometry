@@ -21,11 +21,11 @@ variable {M : Type*} [TopologicalSpace M] {U : Set M}
   (F : MaterialFaceSlitFamily U) (f : ConnectedComponents ↥U)
 
 /-- The closed traces of the cuts active in this prefix of one actual face. -/
-@[expose] public def prefixClosedSlits (n : ℕ) : Set M :=
+@[expose] public noncomputable def prefixClosedSlits (n : ℕ) : Set M :=
   ⋃ d : {d : Fin (F.cuts f).length // d.val < n}, F.path ⟨f,d.val⟩ '' I
 
 /-- The original material face with precisely this prefix removed. -/
-@[expose] public def prefixFace (n : ℕ) : Set M :=
+@[expose] public noncomputable def prefixFace (n : ℕ) : Set M :=
   connectedComponentIn U (F.representative f).val \ F.prefixClosedSlits f n
 
 @[simp] public theorem prefixFace_zero :

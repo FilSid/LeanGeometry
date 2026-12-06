@@ -47,7 +47,7 @@ public theorem forgetCuts_isOn_iff_of_eventuallyEq (hBA : B ⊆ A)
   let q := forgetCuts hBA hLocal p
   exact MaterialBankGerm.isOn_mono
     ((MaterialBankGerm.isOn_inter_nhds_iff (hWo.mem_nhds hxW)).mpr q.side.isOn_face)
-    (fun z hz ↦ (iff_of_eq (hW z hz.2)).mp hz.1)
+    (fun z hz ↦ (hW z hz.2).mp hz.1)
 
 end MaterialCutOpen
 

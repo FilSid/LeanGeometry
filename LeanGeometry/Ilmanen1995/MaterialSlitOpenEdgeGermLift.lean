@@ -29,7 +29,7 @@ local notation "Graph" => (⋃ d : E, periodicGraphClosedEdge Γ p d)
 local notation "C" => connectedComponentIn U (Subtype.val (F.representative f))
 
 /-- The physical open edge of this common-subdivision label. -/
-@[expose] public def refinedSlitOpenEdge (d : K) : Set M :=
+@[expose] public noncomputable def refinedSlitOpenEdge (d : K) : Set M :=
   periodicGraphOpenEdge Γ p (lift d)
 
 /-- The fixed sign set in the original cut chart, read using the

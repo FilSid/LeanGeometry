@@ -82,7 +82,7 @@ public theorem exists_nativeCoreMarkedSubdivision (J : SimplicialComplex ℝ P)
   choose n p hn hp h₀ h₁ hNodes using fun e ↦
     exists_unitInterval_subdivision_nodes
       (hFinite.of_injOn (f := γ e) (s := {t ∈ I | γ e t ∈ marks}) (fun _ ht ↦ ht.2) (hInj e).injOn)
-      (show {t ∈ I | γ e t ∈ marks} ⊆ I from inter_subset_left)
+      (show {t ∈ I | γ e t ∈ marks} ⊆ I from fun _ ht ↦ ht.1)
   have hBoundary (e : MeshFrontierEdge J) : ∃ reverse : Bool, ∀ t : ℝ,
       planarMeshSidePath J (side.symm (.inr e)) t = γ (.inr e) (if reverse then 1-t else t) := by
     rcases planarMeshSidePath_or_eq_reverse_of_endpoints J _ (hB e) with h | h
