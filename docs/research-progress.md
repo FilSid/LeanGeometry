@@ -371,6 +371,12 @@ $D(B_r)\le QrD(\partial B_r)$。输入含球内极小性、同一映射的能量
 
 Lean 4.35.0 严格构建、测试及独立检查通过，覆盖 474 个模块、8227 个声明，其中私有 5644 个。另一名代理复核 0.4、0.8 以及第二章的量词，指出球面在源维为一时需要单独处理。其余代理复核了 0.11、0.12 和 4.12 的代表元约定。使用球面投影构成的 Parseval 标架定义弱导数，未另证与所有流形图册版本等价。尚无独立人工签核。
 
+## 勘误 E.2 的立方体延拓
+
+提交 `0c2c3ea` 包含 `dls_lemma_E_2` 和 `dls_lemma_E_2_counterexample`。第一条给出源维至少二、任意正边长的立方体延拓，兼顾真实迹、点态边值和式 (9)。第二条证明一维情形需要排除。立方体边界 Sobolev 空间通过全局径向图定义，导数、面上 Gram 行列式和面积 Jacobian 单独验证，未另证与逐面图册定义的空间等价。
+
+Lean 4.35.0 下严格构建和测试通过，新增 39 个公开声明的检查通过。独立检查覆盖 482 个模块、8476 个声明，包括 5838 个私有声明，仅有三项标准公理。人工复核及作者确认待完成。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。

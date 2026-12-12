@@ -115,8 +115,7 @@ Both strict Lake commands and 153 public declaration checks passed.
 The independent audit covered 2,431 declarations including 1,191 private
 declarations in 205 modules. Only `propext`, `Classical.choice` and
 `Quot.sound` occurred. Independent statement review and author confirmation
-are pending. The next dependencies are the first variations and sphere
-identities, interpolation, and comparison on balls.
+are pending. The variations, sphere identities and comparisons are treated below.
 
 ## Planar comparison and the manifold domain hypothesis
 
@@ -321,6 +320,12 @@ The proof of uniqueness bounds the radial defect of scalar coordinates and uses 
 ## All source dimensions and the public check
 
 Version `ed99870` treats the zero-dimensional sphere explicitly. The two endpoints have zero tangential energy. Interpolating along the two components and filling along a diameter gives [2.15, 2.16 and 4.12 for every positive source dimension](../../LeanGeometry/GMT/QValued/DLSLineAndHigher.lean). The [pointwise version of 4.12](../../LeanGeometry/GMT/QValued/DLSLinePointwise.lean) selects a representative attaining both boundary maps at every angle, in addition to the Sobolev trace. [Theorem 0.11](../../LeanGeometry/GMT/QValued/DLSSingularAll.lean) includes relative closedness in every dimension and the appropriate conclusions in the plane and in higher dimensions.
+
+## The cube extension in the errata
+
+At `0c2c3ea`, [dls_lemma_E_2](../../LeanGeometry/GMT/QValued/DLSCubeFilling.lean) gives the cube extension from §3, (9) for source dimension at least two and arbitrary positive side length. The extension has the given trace, agrees everywhere on the boundary and has energy at most a fixed constant times the side length times the boundary energy. The [boundary space](../../LeanGeometry/GMT/QValued/DLSCubeBoundaryEnergy.lean) uses a global radial chart. The [Jacobian calculation](../../LeanGeometry/GMT/QValued/DLSCubeJacobian.lean) identifies the density in face directions. Equivalence with a separate atlas-based definition of the space is outside this verification.
+
+[dls_lemma_E_2_counterexample](../../LeanGeometry/GMT/QValued/DLSCubeLineCounterexample.lean) treats the omitted dimension restriction. On the unit interval unequal endpoint data have zero boundary energy but every extension with their trace has strictly positive energy.
 
 ## Theorem 0.8 in arbitrary positive source dimension
 
