@@ -334,6 +334,13 @@ $D(B_r)\le QrD(\partial B_r)$。输入含球内极小性、同一映射的能量
 
 已通过 `lake build --wfail`、`lake test --wfail`、117 项公开声明的占位证明及公理检查。独立检查包含 366 个模块的 5,482 项声明，含 3,410 个私有声明，公理仅有 `propext`、`Classical.choice`、`Quot.sound`。陈述已自查，独立数学复核及作者确认仍待完成。
 
+## Q 值函数的满重集、奇异集及二维分支
+
+提交 `0a37643` 完成命题 3.22 和定理 0.11，补齐推论 3.18 的外球面迹，并推进命题 5.1、5.2。[论文对照表](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)列出各项公开声明、原文位置及范围。
+`dls_dimH_of_tangents` 结合开覆盖与紧性，把切映射零点集的维数界传给原映射。每次在平移对称子空间外放大，极限增加一个独立方向。继而用实调和函数的解析性和按重数分裂证明 `dls_theorem_0_11`。第 5 章已得到有理齐次次数、复幂分解、支撑分离与 5.2 缺少中心条件的反例。整数次数、无零分支且有至少三种非零分支时的线性单射性，以及订正后的收敛率、切映射唯一性与奇点孤立性仍待补。
+
+严格构建与测试通过，90 项公开检查和 394 个模块的 6,009 项声明（含 3,818 项私有声明）只使用三项标准公理。独立代理复核 `99914c5` 的 0.9、3.9 及本批 3.22 维数递推，核实指数先于 n 选择、外测度迭代无需预设局部有限性。原文及代码的完整独立复核和作者确认仍待完成。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。

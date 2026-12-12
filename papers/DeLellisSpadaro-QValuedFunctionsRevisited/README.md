@@ -217,8 +217,7 @@ energy positivity in connected domains for nontrivial minimizers at zeros.
 
 [Corollary 3.18](../../LeanGeometry/GMT/QValued/DLSFrequencyEndpoint.lean)
 now includes the outer endpoint for representatives continuous up to that
-sphere with positive height. The endpoint for merely Sobolev trace data
-requires a separate argument. [Lemma 3.24](../../LeanGeometry/GMT/QValued/DLSCylindricalTangent.lean)
+sphere with positive height. The trace version appears below. [Lemma 3.24](../../LeanGeometry/GMT/QValued/DLSCylindricalTangent.lean)
 includes the inherited translation symmetries of tangent maps. The lower-dimensional minimality assertion is recorded below.
 
 [The good set](../../LeanGeometry/GMT/QValued/DLSUniformCenter.lean)
@@ -244,6 +243,23 @@ Version `99914c5` establishes the following results of §§3.3 and 3.6.
 The strict build and tests passed. The 117 public checks and independent audit
 of 5,482 declarations in 366 modules used only `propext`, `Classical.choice` and
 `Quot.sound`. Independent mathematical review and author approval are pending.
+
+## Full multiplicity, singular points and planar branches
+
+Version `0a37643` adds the following results.
+
+| Reference | Lean entry | Scope |
+| --- | --- | --- |
+| Corollary 3.18 | [dls_corollary_3_18_trace](../../LeanGeometry/GMT/QValued/DLSFrequencyTrace.lean) | The outer height is given by a Sobolev trace. This includes the limit of the frequency from the interior and the two growth bounds at the endpoint. |
+| Proposition 3.22 | [dls_proposition_3_22](../../LeanGeometry/GMT/QValued/DLSCollapseDimension.lean) | On any connected open set in dimension m ≥ 2, the full-multiplicity locus has dimension at most m−2 unless the continuous representative is Q copies of a harmonic function. A [covering argument](../../LeanGeometry/GMT/QValued/DLSCoverDimension.lean) transfers the estimate from tangents without a prior finiteness assumption. |
+| Theorem 0.11 | [dls_theorem_0_11](../../LeanGeometry/GMT/QValued/DLSSingularInduction.lean) | The singular set is relatively closed, has dimension at most m−2 and is countable for m = 2. The induction uses local splitting and [analyticity of harmonic functions](../../LeanGeometry/GMT/QValued/DLSHarmonicAnalytic.lean). |
+| Proposition 5.1 | [dls_proposition_5_1_centered](../../LeanGeometry/GMT/QValued/DLSBranchClassification.lean) | The positive degree is rational. Grouped monomial branches have distinct supports away from zero. The injectivity proof still needs the integral-degree case with no zero sheet and at least three distinct nonzero branches. |
+| Proposition 5.2 | [dls_proposition_5_2_counterexample](../../LeanGeometry/GMT/QValued/DLSRateCounterexample.lean) | A translated identity has positive energy but frequency tending to zero. The asserted positive energy limit in (5.6) needs an additional condition at the center. |
+
+Strict build, tests and 90 public checks passed. The independent audit of
+6,009 declarations in 394 modules found only `propext`, `Classical.choice`
+and `Quot.sound`. A second agent reviewed the dimension reduction and the
+quantifier order in Theorems 0.9 and 3.9. Author approval remains pending.
 
 ## Theorem 0.8 in arbitrary positive source dimension
 
@@ -347,8 +363,7 @@ uniform estimate works under 4r < s(T), including infinite separation.
 The full-multiplicity locus and the singular set are different objects.
 A constant collapsed map has full multiplicity everywhere and no singular
 points. The one-dimensional rigidity result supplies one step in the proof of
-Proposition 3.22. The estimates on the singular set and the complete planar
-classification in Proposition 5.1 require further arguments.
+Proposition 3.22. The planar classification and isolated singularity argument are tracked separately.
 
 [Public API tests](../../test/LeanGeometryTests/QValuedInterval.lean) ·
 [Research log](../../docs/research-progress.md)
