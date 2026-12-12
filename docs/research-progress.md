@@ -201,16 +201,35 @@ axioms outside `propext`, `Classical.choice`, and `Quot.sound`.
 | 定义 0.7、命题 2.10 和公式 (4.11) 的边界值层面 | 取 ∂Ω 上的 (m−1) 维 Hausdorff 测度。实值迹用内球交集上的平均极限表示，另以 `HasMeanTrace` 表达绝对偏差均值趋零。`HasSobolevTrace.unique` 证明几乎处处唯一。`dls_boundary_reconstruction` 在可数稠密族上同时取内侧极限，得到可测的 Q 值边界映射。假设实值迹存在后，`HasSobolevTrace.metric_mean` 和 `HasSobolevTrace.lipschitz_trace` 给出匹配距离平均收敛和实值 Lipschitz 测试函数的平均迹。 |
 | 定理 0.8 的边界值形式 | [dls_zero_mean_trace](../LeanGeometry/GMT/QValued/DLSZeroBoundary.lean) 只需实值迹存在。对 w ∈ W¹,²₀，选择紧支逼近 φₙ 使 n·abs(w−φₙ) 的 W¹,² 范数至多为 2⁻ⁿ。级数和在边界的有限平均极限迫使 w 的平均迹为零。由此 `dls_dirichlet_attains_trace` 保证变分极小元取给定边界值。加入下述反向逼近后，[DLSBoundaryCompactness](../LeanGeometry/GMT/QValued/DLSBoundaryCompactness.lean) 中的 `isDirMinimizing_iff_trace_comparison`、`dls_boundary_trace_closed`、`dls_boundary_compactness` 和 `dls_dirichlet_of_zero_approximation` 对原文边界比较类成立。 |
 
-**仍需在有界 Lipschitz 域上证明的两个标量命题。**
+**版本 `2f89bf246a4f` 留下的两个标量命题，已在下方版本 `99968cd783ff` 证明。**
 
 1. `ScalarTraceExists Ω` 要求每个实值 W¹,² 函数具有 L² 边界值，且在几乎每个边界点 y，Ω ∩ B(y,r) 上相对该边界值的绝对偏差均值随 r 下降到零而趋零。
 2. 每个满足上述平均零迹的实值 W¹,² 函数都属于 W¹,²₀。反方向已经在第 1 项条件下证明。TauCeti 的半空间与全局 Lipschitz 上图域迹核结果还需局部化并与此平均值定义对接。
 
-这两项在 Lean 声明和测试中都是显式前提。一般 Lipschitz 域的原文定理 0.8 尚未无条件完成。命题 2.10 关于 ξ 的嵌入刻画、一般 p 的迹理论、命题 2.11 与 4.6 的全套嵌入、定理 0.9 及后续高维正则性仍待推进。
+在该版本中，这两项是 Lean 声明和测试的显式前提。命题 2.10 关于 ξ 的嵌入刻画、一般 p 的迹理论、命题 2.11 与 4.6 的全套嵌入、定理 0.9 及后续高维正则性仍待推进。
 
 **临界紧性订正。** 命题 2.11(iii) 和备注 4.7 写出的临界 Hölder 紧性在 m = Q = 1、p = 2 已有反例。取正整数 k，函数为 min(kx,1/k)。函数一致趋零，弱导数平方积分为 1，临界半范数恒为 1。`dls_endpoint_no_subsequence_open` 排除在 (0,1) 上按临界 Hölder 范数收敛的子列，闭区间版亦已证明。实值情形的 `dls_interval_subcritical_compact` 从函数和导数上界的一致 L² 界得到同一个子列，对每个 0 < β < 1/2 都在相应 Hölder 范数下收敛。端点的连续估计仍成立。高维变分存在性证明未使用临界 Hölder 紧性。
 
 **验证与复核。** 固定 Lean 4.35.0 和原依赖锁。新增 22 个模块，含 82 条公开定理、13 个定义。`lake build LeanGeometry.GMT.QValued --wfail`、`lake build --wfail`、`lake test --wfail` 依次通过 3,359、5,191、5,201 个作业。公共入口测试包括平面单位圆盘上的双值数据 x ↦ ⟦x₁⟧ + ⟦x₂⟧、原序列 liminf、不预设极限正则性、显式标量条件和端点修正。95 项 `assert_no_sorry` 及 `#print axioms` 逐项通过，均为 `[propext, Classical.choice, Quot.sound]`。临时 `Lean.collectAxioms` 探针对 71 个主题文件和总入口检查了 741 个声明，其中 300 个私有，未检出其他公理。两轮独立代理复核分别检查勘误的量词次序、能量比较类及边界重构、级数支配论证。联编时发现的局部实例重名已修复。仓库维护者尚未审阅，本记录保留上述条件与缺口。
+
+### 2026-12-12 · DLS 定理 0.8 在有界 Lipschitz 开集上的证明
+
+基线 `dc787845496c`，证明与测试版本 `99968cd783ff`。对照 [De Lellis–Spadaro, arXiv:0803.0060v4](https://arxiv.org/abs/0803.0060v4) 引言的域约定、定义 0.5–0.7 与定理 0.8（第 2–4 页）、命题 2.10–2.11（第 25 页）、§2.3.2（第 30–31 页）、公式 (4.11)（第 59 页）及[作者勘误 §1](https://www.math.ias.edu/delellis/sites/math.ias.edu.delellis/files/Errata_memo3.pdf)。[论文对照表](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#theorem-08-in-arbitrary-positive-source-dimension) · [完整声明和证明](../LeanGeometry/GMT/QValued/DLSTheorem08.lean) · [从公共入口调用的测试](../test/LeanGeometryTests/QValuedTrace.lean)
+
+**数学结论**　任意正维欧氏空间中的有界 Lipschitz 开集 Ω，给定任意 Q 值 Sobolev 映射 g ∈ W¹,²，存在与 g 同迹的 Dirichlet 能量极小映射 f。对每一个与 g 同迹的 W¹,² 竞争者 v，Dir(f, Ω) ≤ Dir(v, Ω)。这里的唯一性结论仅涉及几乎处处意义下的迹和每个映射的能量。
+
+**声明审核**　`LeanGeometry.QValued.dls_theorem_0_8` 的三个输入是 `IsDLSLipschitzDomain Ω`、`IsBounded (Ω : Set X)` 和 `MemMetricSobolev Ω 2 g`。源空间 X 为 `Source (n+1)`，n 为自然数，覆盖所有正维数。[域定义](../LeanGeometry/GMT/QValued/DLSTraceChartGeometry.lean) 允许每个边界点自行选邻域、平移、正交坐标和 Lipschitz 常数，仅在该邻域的切向投影上要求图函数满足 Lipschitz 条件。目标 E 为有限维实赋范空间，涵盖论文的欧氏目标。重数 Q 任意。边界测度为限制在 frontier 上的余维一 Hausdorff 测度。结论给出 f、共同边界值 a 和能量 D。每个竞争者 v 可另选边界代表 b，只需 b 与 a 在边界几乎处处相等。`dls_dirichlet_of_trace` 以给定迹的一个 Sobolev 延拓为输入，对每个同迹的 Sobolev 竞争者同时给出其能量和比较不等式。
+
+| 证明环节 | Lean 依据 |
+| --- | --- |
+| 平坦边界与局部图 | [dls_flat_slices](../LeanGeometry/GMT/QValued/DLSFlatSlices.lean) 通过反射和光滑逼近控制法向切片偏差。[dls_cylinder_differentiation](../LeanGeometry/GMT/QValued/DLSTraceCylinder.lean) 推出柱体之间可测集上的均值收敛。体积保持的双 Lipschitz 图与[双向测度估计](../LeanGeometry/GMT/QValued/DLSTraceChartMeasure.lean) 将结论移到物理球与域的交集。 |
+| 两个标量结果 | [IsDLSLipschitzDomain.scalarTraceExists 和 scalarTraceKernel](../LeanGeometry/GMT/QValued/DLSSobolevTrace.lean) 由紧边界上的截断与拼接得到 L² 迹存在。零迹函数局部拉回半空间，应用 TauCeti 的迹核定理，再将光滑紧支逼近拼回原域。反向用已有 `dls_zero_mean_trace`。 |
+| 经典迹算子与定义 0.7 | [dlsScalarTrace](../LeanGeometry/GMT/QValued/DLSTraceOperator.lean) 是有界线性算子。其核为 W¹,²₀，对闭包连续代表取边界限制。全空间延拓和稠密性给出唯一性。由常数 1 的迹得到边界测度有限。`dls_sobolev_trace_iff_probes` 将球平均定义与每个 T 的实值迹等式等同，各 T 可有单独的例外零测集。 |
+| 紧性及极小性 | `trace_exists`、`sameTrace_iff`、`trace_closed` 和 `trace_compactness` 证明 p = 2 的迹存在、唯一、同迹判别、弱序列闭性及固定迹下的能量有界序列紧性。`minimizing_iff` 识别比较类。另由[标量紧嵌入](../LeanGeometry/GMT/QValued/DLSTraceRellich.lean) 得到 [IsDLSLipschitzDomain.rellich](../LeanGeometry/GMT/QValued/DLSRellich.lean)。不固定迹时，一致能量界与到某一固定构型的 L² 距离界给出强 L² 收敛子列，极限属于 W¹,²，能量至多为原序列的下极限。 |
+
+**验证**　沿用 Lean 4.35.0 及原依赖锁，新增 17 个模块、56 条公开定理、10 个公开定义和 1 个结构。`lake build LeanGeometry.GMT.QValued --wfail`、`lake build --wfail` 和 `lake test --wfail` 分别通过 3,405、5,235 和 5,246 个作业。公共入口测试覆盖两个标量结论、算子核、无固定迹紧性、一般欧氏目标的逐探针迹等式和比较，以及单位圆盘上双值边界数据 x ↦ ⟦x₁⟧ + ⟦x₂⟧。新增 67 项 `assert_no_sorry` 和 `#print axioms` 均通过。`DLSTraceChart` 结构不依赖公理，其余 66 项均为 `[propext, Classical.choice, Quot.sound]`。运行 `lake env lean test/independent/QValuedAxioms.lean` 可[复查所有已导入的 Q 值模块](../test/independent/QValuedAxioms.lean)。本次对含总入口在内的 89 个模块检查了 989 个声明，其中 450 个私有，未检出其他公理。
+
+**复核与范围**　独立代理对照论文复查了域条件、迹的量词和竞争者范围，并核对勘误要求的共同导数界在固定 T 以前选取。另一次复核检查了截面估计、均值极限和图测度转换。Lean 检查已通过，尚无维护者人工审阅或作者对声明的确认。本次结论覆盖定理 0.8。命题 2.10 的一般 p 及 ξ 刻画、命题 2.11 和 4.6 的其他指数、定理 0.9 等高维正则性结果仍待推进。临界 Hölder 紧性按上条记录的反例和订正单独处理。
 
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 

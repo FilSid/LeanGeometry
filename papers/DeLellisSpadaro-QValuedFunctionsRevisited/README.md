@@ -42,13 +42,29 @@ revisited*, arXiv v4. Names below are in `LeanGeometry.QValued`.
 
 ## Theorem 0.8 in arbitrary positive source dimension
 
-The variational problem is proved for every bounded open Euclidean domain,
-every multiplicity and every finite-dimensional real normed target.
+[**dls_theorem_0_8**](../../LeanGeometry/GMT/QValued/DLSTheorem08.lean)
+proves existence for every bounded Lipschitz open set Ω in positive Euclidean
+dimension, every multiplicity Q and every Sobolev datum g. It supplies a
+minimizer f, a common trace a and the energy D of f. Every Sobolev competitor
+whose trace equals $a$ almost everywhere with respect to surface measure has energy at
+least D. The target may be any finite-dimensional real normed space,
+including the Euclidean target of the paper. The result uses the intrinsic
+energy of Definition 0.6 and the common derivative bounds in
+[the authors’ errata, §1](https://www.math.ias.edu/delellis/sites/math.ias.edu.delellis/files/Errata_memo3.pdf).
+
+The [domain condition](../../LeanGeometry/GMT/QValued/DLSTraceChartGeometry.lean)
+requires only local Lipschitz graphs in translated orthonormal coordinates.
+The dimension is written as m + 1 with m a natural number. The scalar
+trace, its kernel and finiteness of surface measure are proved from the
+geometry and boundedness. For a prescribed boundary representative with
+a Sobolev extension, use `dls_dirichlet_of_trace`. For a ball, use
+`dls_dirichlet_ball`.
+
+The underlying variational theorem also works on arbitrary bounded open sets.
 [SameSobolevTrace](../../LeanGeometry/GMT/QValued/DLSFixedTrace.lean)
 means that for each configuration T the difference of the two scalar
 distance functions belongs to the closure of smooth compactly supported
-functions in W¹,². The null set may depend on T. This formulation uses
-the existing intrinsic energy of Definition 0.6.
+functions in W¹,². The null set may depend on T.
 
 | Source | Lean declarations | Scope |
 | --- | --- | --- |
@@ -57,20 +73,30 @@ the existing intrinsic energy of Definition 0.6.
 | Compactness needed in §2.3.2, pp. 30–31 | [dls_probe_compactness](../../LeanGeometry/GMT/QValued/DLSProbeCompactness.lean), [dls_metric_compactness](../../LeanGeometry/GMT/QValued/DLSMetricCompactness.lean) | Poincaré and Rellich for the zero-trace differences, then diagonal extraction, properness and uniform integrability. The conclusion is strong L² compactness in matching distance on each fixed-trace energy sublevel. |
 | Authors' errata §1, (2.21) | [dls_weak_probe_closed](../../LeanGeometry/GMT/QValued/DLSWeakProbe.lean), [dls_energy_lsc](../../LeanGeometry/GMT/QValued/DLSLowerSemicontinuity.lean) | The common weak limit bounds are chosen before fixing a probe. The strong L² limit of an energy-bounded sequence is Sobolev and its energy is bounded by the liminf. No boundary condition enters this step. |
 | Thm. 0.8, p. 4 | [dls_fixed_trace_compactness, dls_dirichlet_exists](../../LeanGeometry/GMT/QValued/DLSDirichlet.lean) | The limit has energy at most the liminf of the original sequence. An infimizing sequence gives a minimizer against every competitor of the same variational trace. |
-| Def. 0.7 and Prop. 2.10 | [HasSobolevTrace, dls_sobolev_trace_exists](../../LeanGeometry/GMT/QValued/DLSBoundaryDirichlet.lean), [dls_boundary_reconstruction](../../LeanGeometry/GMT/QValued/DLSBoundaryReconstruction.lean) | Boundary values use codimension-one Hausdorff measure on the frontier. Uniqueness is unconditional. Existence uses the scalar trace existence statement below. |
-| Prop. 4.5, (4.11), p. 59 | [HasSobolevTrace.metric_mean, HasSobolevTrace.lipschitz_trace](../../LeanGeometry/GMT/QValued/DLSMetricMeanTrace.lean) | Given scalar trace existence, mean matching distance tends to zero. Interior averages commute with every Lipschitz real test at the boundary. |
-| Thm. 0.8 with boundary values | [dls_zero_mean_trace](../../LeanGeometry/GMT/QValued/DLSZeroBoundary.lean), [dls_dirichlet_attains_trace, dls_boundary_trace_closed, dls_boundary_compactness, dls_dirichlet_of_zero_approximation](../../LeanGeometry/GMT/QValued/DLSBoundaryCompactness.lean) | Scalar existence suffices for the variational minimizer to attain the boundary data. Comparing against all maps of the prescribed boundary value also uses scalar approximation. |
+| Def. 0.7 and Prop. 2.10 | [HasSobolevTrace, dls_sobolev_trace_exists](../../LeanGeometry/GMT/QValued/DLSBoundaryDirichlet.lean), [dls_boundary_reconstruction](../../LeanGeometry/GMT/QValued/DLSBoundaryReconstruction.lean) | Boundary values use codimension-one Hausdorff measure on the frontier. The scalar traces determine a unique measurable boundary map up to a surface-null set. |
+| Prop. 4.5, (4.11), p. 59 | [HasSobolevTrace.metric_mean, HasSobolevTrace.lipschitz_trace](../../LeanGeometry/GMT/QValued/DLSMetricMeanTrace.lean) | Mean matching distance tends to zero at surface-a.e. point. Interior averages commute with every Lipschitz real test at the boundary. |
+| Scalar inputs for Def. 0.7 | [IsDLSLipschitzDomain.scalarTraceExists, scalarTraceKernel](../../LeanGeometry/GMT/QValued/DLSSobolevTrace.lean) | Every real W¹,² function has an L² trace with vanishing mean absolute deviation. The zero-trace space is precisely the closure of compactly supported smooth functions. |
+| Identification of the scalar trace | [dlsScalarTrace, dlsScalarTrace_unique, dls_sobolev_trace_iff_probes](../../LeanGeometry/GMT/QValued/DLSTraceOperator.lean) | The unique continuous linear extension of restriction agrees with interior averages. For each T, the scalar trace of G(f,T) equals G(a,T) surface-a.e. exactly as required by Def. 0.7. |
+| Prop. 2.10 at p = 2 | [IsDLSLipschitzDomain.trace_exists, sameTrace_iff, trace_closed, trace_compactness](../../LeanGeometry/GMT/QValued/DLSTheorem08.lean) | Existence, uniqueness and sequential closedness of the prescribed boundary class. A uniform energy bound gives strong L² subsequential compactness in this class. |
+| Prop. 2.11(i)–(ii) at p = q = 2 | [dls_isCompactOperator_valueL](../../LeanGeometry/GMT/QValued/DLSTraceRellich.lean), [IsDLSLipschitzDomain.rellich](../../LeanGeometry/GMT/QValued/DLSRellich.lean) | A uniform energy bound and a uniform L² bound on distance to one fixed configuration suffice for strong L² subsequential convergence without fixing traces. The limit energy is at most the liminf of the original energies. |
+| Thm. 0.8, p. 4 | [IsDLSLipschitzDomain.minimizing_iff, dls_theorem_0_8, dls_dirichlet_of_trace](../../LeanGeometry/GMT/QValued/DLSTheorem08.lean) | The variational comparison class equals the class of all Sobolev maps with the same boundary trace. The comparison permits arbitrary a.e. representatives of the boundary data. |
 
-**Two scalar results remain to be proved for general bounded Lipschitz domains.**
-The first is `ScalarTraceExists Ω`. Every real W¹,² function must have an L²
-boundary value with mean absolute deviation on Ω ∩ B(y,r) tending to zero
-at almost every boundary point y. The second says a real W¹,² function
-with zero mean trace belongs to W¹,²₀. The reverse implication follows
-from the first result by domination with a summable series of Sobolev
-approximation errors. Both remaining hypotheses are explicit in the
-[public boundary comparison test](../../test/LeanGeometryTests/QValuedDirichlet.lean).
-The tests also instantiate the unconditional variational theorem on a planar
-disk with datum x ↦ ⟦x₁⟧ + ⟦x₂⟧.
+### Scalar trace proof and checks
+
+[Normal slices](../../LeanGeometry/GMT/QValued/DLSFlatSlices.lean) and
+[cylinder differentiation](../../LeanGeometry/GMT/QValued/DLSTraceCylinder.lean)
+give the [mean trace in a boundary chart](../../LeanGeometry/GMT/QValued/DLSChartMean.lean).
+[Surface measure comparison](../../LeanGeometry/GMT/QValued/DLSTraceChartMeasure.lean)
+transfers the exceptional sets. [Localization](../../LeanGeometry/GMT/QValued/DLSTraceLocalization.lean)
+and [gluing](../../LeanGeometry/GMT/QValued/DLSTraceGluing.lean) globalize
+the local results. [Density](../../LeanGeometry/GMT/QValued/DLSTraceDensity.lean)
+and the [norm estimate](../../LeanGeometry/GMT/QValued/DLSTraceNorm.lean)
+identify the classical bounded operator.
+
+The [public API tests](../../test/LeanGeometryTests/QValuedTrace.lean) include
+the nonconstant boundary value x ↦ ⟦x₁⟧ + ⟦x₂⟧ on the unit disk.
+Run `lake env lean test/independent/QValuedAxioms.lean` after the build to
+[audit the imported declarations](../../test/independent/QValuedAxioms.lean).
 
 ### A compactness correction
 
@@ -119,9 +145,10 @@ points. The one-dimensional rigidity result supplies one step in the proof of
 Proposition 3.22. Construction and classification of planar blow-ups remain open.
 
 For Theorem 1.7 in higher source dimensions the present extension factor is
-C(Q,n). The paper requires C(m,Q) independent of n. In addition to the two
-scalar trace results above, higher-dimensional regularity and the maximum
-principle, singular-set cardinality and dimension bounds, and the planar
+C(Q,n). The paper requires C(m,Q) independent of n. The general p trace
+theory and the equivalence via ξ in Proposition 2.10 remain open.
+Higher-dimensional regularity, the maximum principle, bounds on the
+cardinality and dimension of the singular set, and the planar
 classification in Proposition 5.1 remain open here. The full range of
 Sobolev embeddings in Propositions 2.11 and 4.6 is also open.
 
