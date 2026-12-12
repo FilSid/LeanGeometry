@@ -74,6 +74,8 @@ import LeanGeometryTests.QValuedIsolatedInduction
 import LeanGeometryTests.QValuedPlanarTangent
 import LeanGeometryTests.QValuedIsolated
 import LeanGeometryTests.QValuedTangentRepresentatives
+import LeanGeometryTests.QValuedLineInterpolation
+import LeanGeometryTests.QValuedLinePointwise
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly

@@ -256,7 +256,12 @@ public import LeanGeometry.GMT.QValued.DLSIsolatedZoom
 public import LeanGeometry.GMT.QValued.DLSJoin
 public import LeanGeometry.GMT.QValued.DLSJoinTrace
 public import LeanGeometry.GMT.QValued.DLSL2Energy
+public import LeanGeometry.GMT.QValued.DLSLineAndHigher
 public import LeanGeometry.GMT.QValued.DLSLineExtension
+public import LeanGeometry.GMT.QValued.DLSLineFilling
+public import LeanGeometry.GMT.QValued.DLSLineInterpolation
+public import LeanGeometry.GMT.QValued.DLSLinePointwise
+public import LeanGeometry.GMT.QValued.DLSLineSphere
 public import LeanGeometry.GMT.QValued.DLSLipschitz
 public import LeanGeometry.GMT.QValued.DLSLipschitzDeficit
 public import LeanGeometry.GMT.QValued.DLSLipschitzTest
@@ -373,6 +378,7 @@ public import LeanGeometry.GMT.QValued.DLSRollWeak
 public import LeanGeometry.GMT.QValued.DLSScalarCalculus
 public import LeanGeometry.GMT.QValued.DLSScalarLocality
 public import LeanGeometry.GMT.QValued.DLSSimplicialRetraction
+public import LeanGeometry.GMT.QValued.DLSSingularAll
 public import LeanGeometry.GMT.QValued.DLSSingularInduction
 public import LeanGeometry.GMT.QValued.DLSSingularJoin
 public import LeanGeometry.GMT.QValued.DLSSingularSplit
