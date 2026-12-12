@@ -50,6 +50,10 @@ import LeanGeometryTests.QValuedHighComparison
 import LeanGeometryTests.QValuedBlowups
 import LeanGeometryTests.QValuedCylindrical
 import LeanGeometryTests.QValuedUniformCenter
+import LeanGeometryTests.QValuedCylinder
+import LeanGeometryTests.QValuedTwoRay
+import LeanGeometryTests.QValuedPlanarCollapse
+import LeanGeometryTests.QValuedUniformComparison
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly
