@@ -126,4 +126,80 @@ theorem dls_ae_boundary_of_spheres (x : X) (hr : 0 < r) {P : X → Prop}
   have he' : f θ = y := by simp [f, θ, smul_inv_smul₀ hr.ne']
   exact ⟨θ,show ¬ P (f θ) by rw [he']; exact hy.1,he'⟩
 
+
+variable (n)
+
+private theorem sphere_hausdorff_ne_zero : (μH[(n:ℝ)] : Measure S) ≠ 0 := by
+  let H := WithLp 2 (ℝ × Source n)
+  have hd : Module.finrank ℝ H = n+1 := by
+    unfold H
+    rw [(WithLp.linearEquiv 2 ℝ (ℝ × Source n)).finrank_eq,Module.finrank_prod,
+      Module.finrank_self,finrank_euclideanSpace_fin,add_comm]
+  let A : H ≃ₗᵢ[ℝ] X := ((stdOrthonormalBasis ℝ H).reindex (finCongr hd)).repr
+  let p (θ : S) := (A.symm θ.val).ofLp.2
+  have hl : LipschitzWith 1 p := by
+    apply LipschitzWith.of_dist_le_mul
+    intro θ ω
+    exact (WithLp.dist_snd_le (A.symm θ.val) (A.symm ω.val)).trans_eq (by simp; rfl)
+  have hs : ball (0:Source n) 1 ⊆ p '' univ := by
+    intro x hx
+    have hx' : ‖x‖ ≤ 1 := by simpa using (mem_ball.mp hx).le
+    let z : H := WithLp.toLp 2 (Real.sqrt (1-‖x‖^2),x)
+    have hz : A z ∈ sphere (0:X) 1 := by
+      rw [mem_sphere,dist_zero_right,A.norm_map,← sq_eq_sq₀ (norm_nonneg _) zero_le_one,
+        WithLp.prod_norm_sq_eq_of_L2]
+      change ‖Real.sqrt (1-‖x‖^2)‖^2 + ‖x‖^2 = _
+      rw [Real.norm_eq_abs,sq_abs,Real.sq_sqrt (sub_nonneg.mpr (pow_le_one₀ (norm_nonneg x) hx'))]
+      ring
+    exact ⟨⟨A z,hz⟩,mem_univ _,by simp [p,z]⟩
+  have hp : 0 < μH[(n:ℝ)] (ball (0:Source n) 1) := by
+    simpa [Source] using measure_ball_pos (μH[Module.finrank ℝ (Source n)]) (0:Source n) one_pos
+  intro he
+  have h := hl.hausdorffMeasure_image_le (Nat.cast_nonneg n) univ
+  rw [he,Measure.coe_zero,Pi.zero_apply,mul_zero] at h
+  exact hp.not_ge ((measure_mono hs).trans h)
+
+/-- Reverse absolute continuity, needed to read a Sobolev boundary value
+as data for the polar-coordinate height. -/
+theorem dls_toSphere_ac_hausdorff : σ ≪ (μH[(n:ℝ)] : Measure S) := by
+  let : IsFiniteMeasure ν := finite_spherical_hausdorff n
+  obtain ⟨c,_,_,he⟩ := dls_toSphere_eq_smul_riemannianVolume n
+  have hρ : ρ ≠ 0 := fun hz => Measure.toSphere_ne_zero (volume : Measure X)
+    (by rw [he,hz,smul_zero])
+  have hν := sphere_hausdorff_ne_zero n
+  obtain ⟨a,_⟩ := nonempty_of_measure_ne_zero (Measure.measure_univ_pos.mpr hρ).ne'
+  have hn (x : S) (r : ℝ) := (spherical_masses x a r).1
+  have hr (x : S) (r : ℝ) := (spherical_masses x a r).2
+  have heq := dls_homogeneous_measure (μ := ν) a hn hr
+    (ball_positive a hν hn) (ball_positive a hρ hr)
+  rw [he]
+  refine Measure.AbsolutelyContinuous.trans Measure.smul_absolutelyContinuous ?_
+  refine Measure.AbsolutelyContinuous.trans
+    (Measure.absolutelyContinuous_smul (Measure.measure_univ_pos.mpr hν).ne') ?_
+  rw [← heq]
+  exact Measure.smul_absolutelyContinuous
+
+variable {n}
+
+/-- Surface almost-everywhere statements pull back to almost every unit direction. -/
+theorem dls_ae_spheres_of_boundary (x : X) (hr : 0 < r) {P : X → Prop}
+    (hp : ∀ᵐ y ∂dlsBoundaryMeasure ⟨ball x r,isOpen_ball⟩, P y) :
+    ∀ᵐ θ : S ∂σ, P (x + r • θ.val) := by
+  let f (θ : S) := x + r • θ.val
+  have ha : AntilipschitzWith ⟨r⁻¹,by positivity⟩ f := by
+    apply antilipschitzWith_iff_le_mul_dist.mpr
+    intro θ ω
+    change dist θ.val ω.val ≤ r⁻¹ * dist (x + r • θ.val) (x + r • ω.val)
+    rw [dist_add_left,dist_smul₀,Real.norm_of_nonneg hr.le,inv_mul_cancel_left₀ hr.ne']
+  change ∀ᵐ y ∂(μH[((n+1:ℕ):ℝ)-1]).restrict (frontier (ball x r)), P y at hp
+  rw [ae_iff,Measure.restrict_apply' isClosed_frontier.measurableSet,
+    frontier_ball _ hr.ne',Nat.cast_add,Nat.cast_one,add_sub_cancel_right] at hp
+  rw [ae_iff]
+  apply dls_toSphere_ac_hausdorff n
+  have hh := ha.hausdorffMeasure_preimage_le (Nat.cast_nonneg n) ({y | ¬ P y} ∩ sphere x r)
+  rw [hp,mul_zero] at hh
+  have hs : {θ : S | ¬ P (x + r • θ.val)} ⊆ f ⁻¹' ({y | ¬ P y} ∩ sphere x r) :=
+    fun θ hθ => ⟨hθ,by simp [f,norm_smul,Real.norm_of_nonneg hr.le]⟩
+  exact measure_mono_null hs (nonpos_iff_eq_zero.mp hh)
+
 end LeanGeometry.QValued

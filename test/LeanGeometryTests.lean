@@ -54,6 +54,12 @@ import LeanGeometryTests.QValuedCylinder
 import LeanGeometryTests.QValuedTwoRay
 import LeanGeometryTests.QValuedPlanarCollapse
 import LeanGeometryTests.QValuedUniformComparison
+import LeanGeometryTests.QValuedSingular
+import LeanGeometryTests.QValuedBranch
+import LeanGeometryTests.QValuedClassification
+import LeanGeometryTests.QValuedRateCounterexample
+import LeanGeometryTests.QValuedRadialTrace
+import LeanGeometryTests.QValuedCollapseDimension
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly
