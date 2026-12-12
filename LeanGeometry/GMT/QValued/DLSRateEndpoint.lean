@@ -28,17 +28,13 @@ local notation "D" => dlsBallEnergy f x
 local notation "H" => dlsHeight f x
 local notation "I" => dlsFrequency f x
 
-/-- The full interval 0 < r ≤ R, with the given boundary values interpreted
-as the Sobolev trace. No continuity at the outer boundary is required. -/
-theorem dls_proposition_5_2_up_to_trace [NeZero n] [NeZero Q]
+/-- Extend the three power bounds to the trace circle, including frequency zero. -/
+theorem dls_rate_to_trace [NeZero n] [NeZero Q] {C H₀ D₀ : ℝ}
     (hm : IsDirMinimizing V f) (hc : ContinuousOn f (ball x R))
-    (hR : 0 < R) (hz : f x = Sym.replicate Q 0) (hD : 0 < D R)
-    (ht : HasSobolevTrace V f f) :
-    ∃ α > (0:ℝ), Tendsto I 𝓝₊ (𝓝 α) ∧
-      ∃ γ > (0:ℝ), ∃ C > (0:ℝ), ∃ H₀ > (0:ℝ), ∃ D₀ > (0:ℝ), D₀ = α*H₀ ∧
-        ∀ r ∈ Ioc 0 R, DLSRateBounds f x α γ C H₀ D₀ r := by
-  obtain ⟨α,ha,hl,γ,hγ,C,hC,H₀,hH,D₀,hD₀,he,h⟩ := dls_proposition_5_2 hm hc hR hz hD
-  refine ⟨α,ha,hl,γ,hγ,C,hC,H₀,hH,D₀,hD₀,he,fun r hr => ?_⟩
+    (hR : 0 < R) (ht : HasSobolevTrace V f f) (hH : 0 < H₀)
+    (h : ∀ r ∈ Ioo 0 R, DLSRateBounds f x α γ C H₀ D₀ r) :
+    ∀ r ∈ Ioc 0 R, DLSRateBounds f x α γ C H₀ D₀ r := by
+  intro r hr
   rcases hr.2.eq_or_lt with rfl|hr'
   case inr => exact h r ⟨hr.1,hr'⟩
   have hp (s : ℝ) (hs : s ∈ Ioo 0 r) : 0 < dlsHeight f x s := by
@@ -74,5 +70,17 @@ theorem dls_proposition_5_2_up_to_trace [NeZero n] [NeZero Q]
       (Real.rpow_pos_of_pos hR _).ne') (fun t hs => (h t hs).height),
     hb (u:=dlsRateEnergy f x α) (he'.div (ht'.rpow_const (.inl hR.ne'))
       (Real.rpow_pos_of_pos hR _).ne') (fun t hs => (h t hs).energy)⟩
+
+/-- The full interval 0 < r ≤ R, with the given boundary values interpreted
+as the Sobolev trace. No continuity at the outer boundary is required. -/
+theorem dls_proposition_5_2_up_to_trace [NeZero n] [NeZero Q]
+    (hm : IsDirMinimizing V f) (hc : ContinuousOn f (ball x R))
+    (hR : 0 < R) (hz : f x = Sym.replicate Q 0) (hD : 0 < D R)
+    (ht : HasSobolevTrace V f f) :
+    ∃ α > (0:ℝ), Tendsto I 𝓝₊ (𝓝 α) ∧
+      ∃ γ > (0:ℝ), ∃ C > (0:ℝ), ∃ H₀ > (0:ℝ), ∃ D₀ > (0:ℝ), D₀ = α*H₀ ∧
+        ∀ r ∈ Ioc 0 R, DLSRateBounds f x α γ C H₀ D₀ r := by
+  obtain ⟨α,ha,hl,γ,hγ,C,hC,H₀,hH,D₀,hD₀,he,h⟩ := dls_proposition_5_2 hm hc hR hz hD
+  exact ⟨α,ha,hl,γ,hγ,C,hC,H₀,hH,D₀,hD₀,he,dls_rate_to_trace hm hc hR ht hH h⟩
 
 end LeanGeometry.QValued
