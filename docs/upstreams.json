@@ -1,5 +1,5 @@
 {
-  "last_checked": "2026-12-06",
+  "last_checked": "2026-12-12",
   "project": {
     "lean_toolchain": "leanprover/lean4:v4.36.0",
     "lean_revision": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
@@ -45,7 +45,7 @@
         "revision": "13c41a632efb8fbf93101c8a20f2a9214ab33240"
       },
       "patch": "compat/qin/qin-13c41a6-module.patch",
-      "scope": "第一阶段兼容包。用固定上游源码及版本化补丁构建两个叶模块，保留上游的声明名及证明体。",
+      "scope": "第一阶段历史记录。最初选用度量与平凡丛联络两个叶模块，当前生成范围见 adopted → DifferentialGeometry → integration。",
       "license": "compat/qin/LICENSE",
       "notice": "compat/qin/NOTICE"
     },
@@ -79,7 +79,15 @@
         "local_source_urls": "临时快照路径只用于模拟下游消费。本项目的外部 Git 依赖均使用公开 URL；QinCompat 以库内相对路径解析。"
       }
     },
-    "resolution": "根项目直接固定 mathlib 和 DifferentialGeometry 的既有提交，优先于 OpenGALib 请求的旧版本。Qin 在全图中只解析一次。QinCompat 与 OpenGACompat 两个库内配方随主仓版本固定。",
+    "resolution": "根项目固定 mathlib 和 DifferentialGeometry，优先于 OpenGALib 请求的旧版本。Qin 在全图中只解析一次。QinCompat 与 OpenGACompat 两个库内配方随主仓版本固定。",
+    "reference_baseline": {
+      "lean_toolchain": "leanprover/lean4:v4.35.0",
+      "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "TauCeti_revision": "040e460d13a512f97280ca701265d75f71114490",
+      "TauCeti_tag": "v4.35.0+patch1",
+      "index": "https://github.com/FilSid/LeanGeometry/blob/5ffad9f7ffd68ae53101c82b76265fc7ca5d0a9d/docs/upstreams.json",
+      "scope": "原始接入实验、verification、clean_rebuild、baseline_calls 和 previous_survey 保留历史版本。当前采用的源码和用例见各包 endpoints，4.36 迁移核验见 migration_record。"
+    },
     "verification": [
       {
         "command": "lake build --wfail；lake test（e8367c7 基线）",
@@ -119,21 +127,30 @@
         "details": "adopted → OpenGALib → integration"
       }
     ],
-    "ci_cache": "按根锁取官方 Mathlib 缓存；CI 先核对根 pin 与 manifest，再严格构建和测试。",
+    "ci_cache": "CI 使用 lake exe mathlib/cache get 获取官方 Mathlib 缓存，避免调用 FormalPapers 的同名程序。",
     "migration_record": "toolchain-migration-v4.36.0.md",
-    "history_note": "原验证记录和源码行号引用保留当时的锁；当前解析以根 manifest 为准。",
+    "history_note": "phase_results、verification 和 clean_rebuild 保留原接入阶段的记录。当前依赖以根 manifest 为准，公开调用见各包的 endpoints。",
     "trivial_connection_migration": {
       "canonical_module": "TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial",
       "canonical_declaration": "CovariantDerivative.trivial",
       "call": "CovariantDerivative.trivial (I := I) (M := M) F",
       "public_entry": "LeanGeometry.Imports.Bundles",
-      "retained_regularity": "CovariantDerivative.trivial_contMDiff: arbitrary nontrivially normed field, IsManifold I 1 M, arbitrary n : ℕ∞ω.",
+      "retained_regularity": "CovariantDerivative.trivial_contMDiff 在任意非平凡赋范域、IsManifold I 1 M 和任意 n : ℕ∞ω 下成立。LeanGeometry.Imports.Bundles 从 Qin 移植该证明，作用于 TauCeti 的平凡联络。",
       "retired_module": "QinCompat.Geometry.Connection.Trivial",
-      "history": "Qin declaration snapshots below describe the original Qin-based verification, before this migration."
+      "history": "原 Qin 接口及审核记录见 DifferentialGeometry 的 historical_endpoints。旧接口显式传入 I 和 M。",
+      "regularity_source": "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/DifferentialGeometry/Geometry/Connection/Trivial.lean#L35-L56",
+      "regularity_implementation": "LeanGeometry/Imports/Bundles.lean#L30-L62",
+      "regularity_test": "test/LeanGeometryTests.lean#L71-L80"
     },
     "paperlib_integration": {
       "docs": "paperlib-integration.md",
-      "scope": "原生 Git 依赖，仅有下游审计用例；不更改 LeanGeometry 公共模块。",
+      "repo": "https://github.com/google-deepmind/formal-papers",
+      "source": "https://github.com/google-deepmind/formal-papers/tree/91adefe6461210c45db016e24d90cbff62062886/PaperLib",
+      "manifest": "https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/lake-manifest.json",
+      "scope": "根项目直接依赖 FormalPapers。测试显式导入七个 PaperLib 模块并调用十条上游声明，LeanGeometry 根入口不重导出 PaperLib。",
+      "test": "test/LeanGeometryTests/PaperLibSmoke.lean",
+      "checkout": "scripts/prepare_paperlib_checkout.py 从测试入口递归选取 48 个 PaperLib 源文件。Mathlib 和 TauCeti 的依赖模块另计。",
+      "resolution": "根锁含 16 个 Git 包和 2 个仓内路径包。FormalPapers 引入 cslib 和 «cslib-frontier»，与本库共用同一份 Mathlib 和 TauCeti。",
       "locked_upstreams": {
         "FormalPapers": "91adefe6461210c45db016e24d90cbff62062886",
         "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -152,27 +169,27 @@
       "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "license": {
         "spdx": "Apache-2.0",
-        "source": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/LICENSE"
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/LICENSE"
       },
       "status": "已接入",
-      "last_checked": "2026-12-04",
+      "last_checked": "2026-12-12",
       "kind": "上游复用",
       "endpoints": [
         {
           "module": "Mathlib.Geometry.Manifold.Riemannian.Basic",
           "declaration": "norm_tangentSpace_vectorSpace",
           "public_entry": "LeanGeometry.Imports.Riemannian",
-          "source": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Geometry/Manifold/Riemannian/Basic.lean#L128-L131",
+          "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Riemannian/Basic.lean#L128-L131",
           "type": "∀ {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] {x : F} {v : TangentSpace 𝓘(ℝ, F) x}, ‖v‖ = ‖NormedSpace.fromTangentSpace x v‖",
           "scope": "实内积空间 F，使用自身为模型的流形结构和标准切丛度量。点 x、切向量 v 任意，无有限维或完备性前提。",
           "normalization": "在每条切纤维使用 F 的原有实内积，范数是 ⟨v,v⟩ 的非负平方根。NormedSpace.fromTangentSpace 是其到 F 的自然连续线性同构。",
           "definitions": [
-            "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Geometry/Manifold/Riemannian/Basic.lean#L96-L130",
-            "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Geometry/Manifold/IsManifold/Basic.lean#L1060-L1064"
+            "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Riemannian/Basic.lean#L96-L130",
+            "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/IsManifold/Basic.lean#L1060-L1064"
           ],
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 22,
+            "line": 35,
             "application": "norm_tangentSpace_vectorSpace.trans_le h",
             "purpose": "由环境范数的上界得到切向量的同一上界。"
           },
@@ -190,19 +207,19 @@
           "module": "Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita",
           "declaration": "CovariantDerivative.torsion_leviCivitaConnection_eq_zero",
           "public_entry": "LeanGeometry.Imports.Bundles",
-          "source": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean#L397-L406",
+          "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean#L396-L405",
           "type": "∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M] [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace I x)] [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)] [FiniteDimensional ℝ E], (CovariantDerivative.leviCivitaConnection I M).torsion = 0",
           "scope": "有限维实赋范模型 E、带角模型 I、以 H 为图模型的拓扑空间 M；C² 流形，切丛度量为 C¹。结论适用于 Mathlib 构造的切丛联络，其挠率作为张量场恒零。",
           "normalization": "g 在每根纤维是对称、正定、符合原拓扑的连续双线性型。C¹ 指该双线性型作为截面对底点 C¹。对于在 x 可微的场 X、Y，T(X,Y) = ∇_X Y − ∇_Y X − [X,Y]；测试在任意两切向量处求值。",
           "definitions": [
-            "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean#L356-L363",
-            "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Torsion.lean#L118-L126",
-            "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Geometry/Manifold/VectorBundle/Riemannian.lean#L63-L72",
-            "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Topology/VectorBundle/Riemannian.lean#L370-L378"
+            "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean#L356-L363",
+            "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Torsion.lean#L118-L126",
+            "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/Riemannian.lean#L63-L72",
+            "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/VectorBundle/Riemannian.lean#L370-L378"
           ],
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 28,
+            "line": 45,
             "application": "rw [CovariantDerivative.torsion_leviCivitaConnection_eq_zero]",
             "purpose": "将挠率张量改写成零张量后在 x、u、v 处求值。"
           },
@@ -220,16 +237,16 @@
           "module": "Mathlib.Analysis.Real.Sqrt",
           "declaration": "Real.sq_sqrt",
           "public_entry": "LeanGeometry.Imports.Riemannian",
-          "source": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/Real/Sqrt.lean#L176-L177",
+          "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Real/Sqrt.lean#L176-L177",
           "type": "∀ {x : ℝ}, 0 ≤ x → (Real.sqrt x) ^ 2 = x",
           "scope": "任意非负实数，包括零。",
           "normalization": "Real.sqrt 取非负平方根。",
           "definitions": [
-            "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/Real/Sqrt.lean#L106-L118"
+            "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Real/Sqrt.lean#L106-L118"
           ],
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 48,
+            "line": 58,
             "application": "Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)",
             "purpose": "将纤维内积平方根的平方化为原二次型。"
           },
@@ -247,7 +264,7 @@
           "module": "Mathlib.Analysis.InnerProductSpace.Basic",
           "declaration": "real_inner_self_eq_norm_sq",
           "public_entry": "LeanGeometry.Imports.Riemannian",
-          "source": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/InnerProductSpace/Basic.lean#L398",
+          "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/Basic.lean#L397-L398",
           "type": "∀ {F : Type*} [SeminormedAddCommGroup F] [InnerProductSpace ℝ F] (x : F), inner ℝ x x = ‖x‖ ^ 2",
           "scope": "任意实内积半范数空间的自内积；使用原有实范数。",
           "normalization": "任意实内积半范数空间的自内积；使用原有实范数。",
@@ -262,7 +279,7 @@
           },
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 145,
+            "line": 246,
             "application": "rw [TauCeti.inducedRiemannianMetric_inner, real_inner_self_eq_norm_sq]",
             "purpose": "由 Euclidean 目标中的自内积得到浸入速度的平方范数。"
           }
@@ -271,7 +288,7 @@
           "module": "Mathlib.Analysis.Calculus.Deriv.Basic",
           "declaration": "HasDerivAt.deriv",
           "public_entry": "LeanGeometry.Imports.Riemannian",
-          "source": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/Calculus/Deriv/Basic.lean#L436",
+          "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Basic.lean#L435-L436",
           "type": "∀ {𝕜 : Type*} [NontriviallyNormedField 𝕜] {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : 𝕜 → F} {f′ : F} {x : 𝕜}, HasDerivAt f f′ x → deriv f x = f′",
           "scope": "在非平凡赋范域上，取给定点处导数；需 HasDerivAt 见证。",
           "normalization": "在非平凡赋范域上，取给定点处导数；需 HasDerivAt 见证。",
@@ -286,7 +303,7 @@
           },
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 157,
+            "line": 258,
             "application": "(TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_energy hF).deriv",
             "purpose": "将已知强导数公式应用为 deriv 的值。"
           }
@@ -434,8 +451,8 @@
         "source": "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/LICENSE",
         "notice": "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/NOTICE"
       },
-      "status": "已接入两个通过 QinCompat 编译的上游端点",
-      "last_checked": "2026-12-04",
+      "status": "QinCompat 提供度量与拓扑模块。平凡联络及求值公式由 TauCeti 提供。",
+      "last_checked": "2026-12-12",
       "next": "下一个需要其他秦库声明的调用，应先核对官方版本的 module 可见性，再沿同一公共测试链验证。",
       "upstream_environment": {
         "lean_toolchain": "leanprover/lean4:v4.35.0-rc3",
@@ -452,10 +469,15 @@
         "package": "QinCompat",
         "source": "Lake 的 DifferentialGeometry Git 依赖",
         "patch": "compat/qin/qin-13c41a6-module.patch",
-        "coverage": "仅 Metric.Basic 和 Connection.Trivial 两个叶模块；其余官方模块仍按各自现状处理。",
+        "coverage": "Metric.Basic 与 GeometricEulerCharacteristic、PrePolygonTriangulation 两个拓扑根的递归导入闭包共 119 个模块。其中 Geometry 1 个、Topology 78 个、External 40 个。",
+        "simplex_instances": "QinCompat.Topology.Simplex.Coordinates 中的 qinContractibleSpaceOfFinite 和 qinLocallyPathConnectedSpaceOfFinite 使用优先级 900，避免与 TauCeti 的同名原始实例冲突。联合导入回归见 test/independent/PaperLibImports.lean。",
         "resolved_dependencies": "../lake-manifest.json",
-        "release": "兼容包的配置、生成器、许可证和两文件补丁均随项目 Git 树发布，官方依赖使用固定 HTTPS Git revision。",
-        "resolution": "根直接采用上一版 QinCompat 的同一 Qin 提交。这一根 pin 同时满足 QinCompat 并覆盖 OpenGALib 的旧请求。"
+        "release": "兼容包的配置、生成器、许可证和三份补丁均随项目 Git 树发布。官方依赖使用固定 HTTPS Git revision。",
+        "resolution": "根直接采用上一版 QinCompat 的同一 Qin 提交。这一根 pin 同时满足 QinCompat 并覆盖 OpenGALib 的旧请求。",
+        "topology_patches": [
+          "compat/qin/qin-13c41a6-euler.patch",
+          "compat/qin/qin-13c41a6-polygon.patch"
+        ]
       },
       "endpoints": [
         {
@@ -466,7 +488,7 @@
           "public_entry": "LeanGeometry.Imports.Riemannian",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 48,
+            "line": 58,
             "application": "Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)",
             "purpose": "以秦库的非负性为前提，将长度平方还原为纤维二次型。"
           },
@@ -476,7 +498,7 @@
           "normalization": "SmoothRiemannianMetric 是 Mathlib 的 Bundle.ContMDiffRiemannianMetric I ∞ E (TangentSpace I)。每条纤维使用 g 的连续实双线性形式，对称、非零向量正定，单位次水平集 von Neumann 有界，随底点光滑。",
           "definitions": [
             "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/DifferentialGeometry/Geometry/Metric/Basic.lean#L9-L15",
-            "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Geometry/Manifold/VectorBundle/Riemannian.lean#L245-L252"
+            "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/Riemannian.lean#L245-L252"
           ],
           "statement_review": "已核对固定上游的绑定参数、相关定义、类型和归一化；未冻结为论文定理。",
           "axiom_check": {
@@ -487,8 +509,11 @@
               "Quot.sound"
             ]
           }
-        },
+        }
+      ],
+      "historical_endpoints": [
         {
+          "snapshot": "892ba9c3b8698e59377254e2e1216aedaab64ea3",
           "module": "QinCompat.Geometry.Connection.Trivial",
           "declaration": "CovariantDerivative.trivial_apply",
           "type": "∀ {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H) (M : Type*) [TopologicalSpace M] [ChartedSpace H M] (F : Type*) [NormedAddCommGroup F] [NormedSpace 𝕜 F] (σ : M → F) (x : M), CovariantDerivative.trivial I M F σ x = mvfderiv (I := I) σ x",
@@ -496,7 +521,7 @@
           "public_entry": "LeanGeometry.Imports.Bundles",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 56,
+            "line": 65,
             "application": "rw [CovariantDerivative.trivial_apply]",
             "purpose": "将平凡丛联络对任意截面的取值改写为沿给定切向量的导数。"
           },
@@ -506,7 +531,7 @@
           "normalization": "标准平凡化中 ∇σ 在 x 的值等于 mvfderiv σ x。mvfderiv 使用 Mathlib 的全域 mfderiv，再将值域的切空间自然识别为 F。此等式不涉及挠率和曲率符号。",
           "definitions": [
             "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/DifferentialGeometry/Geometry/Connection/Trivial.lean#L11-L35",
-            "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Geometry/Manifold/MFDeriv/NormedSpace.lean#L599-L610"
+            "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/MFDeriv/NormedSpace.lean#L584-L594"
           ],
           "statement_review": "已核对固定上游的绑定参数、相关定义、类型和归一化；未冻结为论文定理。",
           "axiom_check": {
@@ -588,7 +613,7 @@
         "spdx": "Apache-2.0",
         "source": "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/LICENSE"
       },
-      "last_checked": "2026-12-04",
+      "last_checked": "2026-12-12",
       "kind": "上游复用",
       "upstream_environment": {
         "lean_toolchain": "leanprover/lean4:v4.33.1",
@@ -606,7 +631,7 @@
         "package": "OpenGACompat",
         "patch": "compat/openga/openga-9114562-module.patch",
         "source": "从官方 OpenGALib 的固定 Git blobs 获取，不读缓存中的修改。",
-        "coverage": "Parametrization 及其 6 个 OpenGA 导入依赖，仅重写模块头、导入路径和可见性，声明与证明体不变。七文件均仅依赖 Mathlib 与彼此，未引入旧版 Qin 的声明。",
+        "coverage": "Parametrization 及其 6 个 OpenGA 导入依赖。调整模块头、导入路径和可见性，Varifold 的两处证明改用 add_apply。七个文件只依赖 Mathlib 与彼此，未引入旧版 Qin 的声明。",
         "resolved_dependencies": "../lake-manifest.json"
       },
       "endpoints": [
@@ -618,7 +643,7 @@
           "source": "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L100",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 125,
+            "line": 226,
             "application": "rw [OpenGA.Varifold.mass_ofParametrization]",
             "purpose": "由紧致参数域构造有限面积参数化 varifold 并证明质量有限。"
           },
@@ -650,7 +675,7 @@
           "source": "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L78",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 126,
+            "line": 227,
             "application": "exact OpenGA.Varifold.finite_area_of_isCompact hf hK",
             "purpose": "由紧致参数域构造有限面积参数化 varifold 并证明质量有限。"
           },
@@ -722,37 +747,38 @@
       "revision": "d91980bdc255e6e50506be147ad9bcb88eb9fcc0",
       "license": {
         "spdx": "Apache-2.0",
-        "source": "https://github.com/TauCetiProject/TauCeti/blob/040e460d13a512f97280ca701265d75f71114490/LICENSE"
+        "source": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/LICENSE"
       },
       "kind": "上游复用",
-      "last_checked": "2026-12-04",
+      "last_checked": "2026-12-12",
       "lean_toolchain": "leanprover/lean4:v4.36.0",
       "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
-      "tag": "v4.35.0+patch1",
+      "tag": "v4.36.0",
       "status": "已接入。根项目从 LeanGeometry 公开导出下列端点，调用和公理检查均通过。",
       "upstream_environment": {
-        "lean_toolchain": "leanprover/lean4:v4.35.0",
-        "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "lean_toolchain": "leanprover/lean4:v4.36.0",
+        "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "direct_dependencies": {
-          "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+          "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
         },
-        "manifest": "https://github.com/TauCetiProject/TauCeti/blob/040e460d13a512f97280ca701265d75f71114490/lake-manifest.json"
+        "manifest": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/lake-manifest.json",
+        "mathlib_input_rev": "master"
       },
       "endpoints": [
         {
           "module": "TauCeti.Geometry.Manifold.Riemannian.Induced",
           "declaration": "TauCeti.inducedRiemannianMetric_inner",
           "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]\n  {F : Type u_2} [inst_2 : NormedAddCommGroup F] [inst_3 : InnerProductSpace ℝ F] {n : WithTop ℕ∞}\n  [inst_4 : FiniteDimensional ℝ E] {H : Type u_3} [inst_5 : TopologicalSpace H] {I : ModelWithCorners ℝ E H}\n  {M : Type u_4} [inst_6 : TopologicalSpace M] [inst_7 : ChartedSpace H M] [inst_8 : IsManifold I 1 M] (f : M → F)\n  (hf : ContMDiff I (modelWithCornersSelf ℝ F) (n + 1) f) (hinj : ∀ (x : M), Function.Injective ⇑(d% f x)) (x : M)\n  (v w : TangentSpace I x),\n  (((TauCeti.inducedRiemannianMetric f hf hinj).inner x) v) w = inner ℝ ((d% f x) v) ((d% f x) w)",
-          "source": "https://github.com/TauCetiProject/TauCeti/blob/040e460d13a512f97280ca701265d75f71114490/TauCeti/Geometry/Manifold/Riemannian/Induced.lean#L91-L95",
+          "source": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/Riemannian/Induced.lean#L91-L95",
           "definitions": [
-            "https://github.com/TauCetiProject/TauCeti/blob/040e460d13a512f97280ca701265d75f71114490/TauCeti/Geometry/Manifold/Riemannian/Induced.lean#L46-L90"
+            "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/Riemannian/Induced.lean#L46-L90"
           ],
           "literature": "John M. Lee, Introduction to Riemannian Manifolds, 2nd ed. (2018), Chapter 2, induced metrics on immersed submanifolds.",
           "scope": "E 有限维实赋范空间，带角模型 I 的 C¹ 图册流形 M，F 为实内积空间（目标无需有限维）。任意正则阶 n : WithTop ℕ∞，f 的正则性为 C^(n+1)，各点向量值微分 mvfderiv I f x 单射，x、v、w 任取。",
           "normalization": "诱导内积是环境实内积以 df 拉回，两切向量都以同一点的微分送到 F。不涉及平均曲率的维数因子，且源无需预设黎曼度量。",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 145,
+            "line": 246,
             "application": "rw [TauCeti.inducedRiemannianMetric_inner, real_inner_self_eq_norm_sq]",
             "purpose": "对 v=w 化为环境速度的平方范数。"
           },
@@ -769,22 +795,22 @@
           "status": "正式项目公共入口已调用。"
         },
         {
-          "module": "TauCeti.Geometry.Manifold.Riemannian.FirstVariation",
+          "module": "TauCeti.Geometry.Manifold.Riemannian.FirstVariation.Basic",
           "declaration": "TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_energy",
           "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E]\n  [inst_1 : NormedSpace ℝ E] {H : Type u_2} [inst_2 : TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}\n  [inst_3 : TopologicalSpace M] [inst_4 : ChartedSpace H M] [inst_5 : Bundle.RiemannianBundle fun x => TangentSpace I x]\n  [inst_6 : FiniteDimensional ℝ E] [inst_7 : IsManifold I 2 M] [inst_8 : ContMDiffVectorBundle 1 E (TangentSpace I) I]\n  [inst_9 : IsContMDiffRiemannianBundle I 1 E fun x => TangentSpace I x] {F : ℝ → ℝ → M} {a b : ℝ},\n  TauCeti.Manifold.IsFixedEndpointVariation I 2 F a b →\n    HasDerivAt (fun s => TauCeti.Manifold.energy I (F s) a b)\n      (-∫ (t : ℝ) in a..b,\n          inner ℝ (TauCeti.Manifold.variationField I F t)\n            ((CovariantDerivative.leviCivitaConnection I M).acceleration (F 0) t))\n      0",
-          "source": "https://github.com/TauCetiProject/TauCeti/blob/040e460d13a512f97280ca701265d75f71114490/TauCeti/Geometry/Manifold/Riemannian/FirstVariation.lean#L296-L303",
+          "source": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/Riemannian/FirstVariation/Basic.lean#L292-L300",
           "definitions": [
-            "https://github.com/TauCetiProject/TauCeti/blob/040e460d13a512f97280ca701265d75f71114490/TauCeti/Geometry/Manifold/Riemannian/Energy.lean#L59-L70",
-            "https://github.com/TauCetiProject/TauCeti/blob/040e460d13a512f97280ca701265d75f71114490/TauCeti/Geometry/Manifold/MFDeriv/Curve.lean#L354-L358",
-            "https://github.com/TauCetiProject/TauCeti/blob/040e460d13a512f97280ca701265d75f71114490/TauCeti/Geometry/Manifold/MFDeriv/Variation.lean#L63-L73",
-            "https://github.com/TauCetiProject/TauCeti/blob/040e460d13a512f97280ca701265d75f71114490/TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/AlongCurve/Acceleration.lean#L72-L85"
+            "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/Riemannian/Energy.lean#L64-L73",
+            "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/MFDeriv/Curve.lean#L570-L574",
+            "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/MFDeriv/Variation.lean#L63-L73",
+            "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/AlongCurve/Acceleration.lean#L72-L85"
           ],
           "literature": "M. P. do Carmo, Riemannian Geometry (1992), Ch. 9 §2 Prop. 2.4; J. Milnor, Morse Theory (1963) §12.",
           "scope": "有限维实赋范模型，C² 流形，切丛给定 RiemannianBundle、C¹ 向量丛与 C¹ RiemannianBundle 正则性。任意 a、b ∈ ℝ，二参数族在每个 (0,t), t ∈ uIcc a b 为 C²，且在 s=0 附近左右端点各自保持不动。",
           "normalization": "E(γ)=½∫ₐᵇ‖γ′‖²，取有向区间积分。变分场 V 为 s 方向速度，协变加速度用源度量的 Levi-Civita 联络，能量导数为 −∫⟨V,Dₜγ′⟩。此端点研究参数曲线能量；不提供高维面积第一变分或 varifold 结果。",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 157,
+            "line": 258,
             "application": "(TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_energy hF).deriv",
             "purpose": "由导数存在且取该值推出 deriv 的等式。"
           },
@@ -799,6 +825,36 @@
           },
           "public_entry": "LeanGeometry.Imports.Riemannian",
           "status": "正式项目公共入口已调用。"
+        },
+        {
+          "module": "TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial",
+          "declaration": "CovariantDerivative.trivial_apply",
+          "type": "∀ {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M] (F : Type*) [NormedAddCommGroup F] [NormedSpace 𝕜 F] (σ : M → F) (x : M), CovariantDerivative.trivial (I := I) (M := M) F σ x = mvfderiv I σ x",
+          "source": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/Trivial.lean#L54-L57",
+          "public_entry": "LeanGeometry.Imports.Bundles",
+          "sample": {
+            "file": "test/LeanGeometryTests.lean",
+            "line": 66,
+            "application": "rw [CovariantDerivative.trivial_apply]",
+            "purpose": "将平凡丛联络对任意截面的取值改写为沿给定切向量的导数。"
+          },
+          "status": "正式项目公共入口已调用",
+          "scope": "任意非平凡赋范域、其上的赋范模型及赋范纤维；任意带相应图册的拓扑底空间、平凡丛截面和点。结论为连续线性映射相等，无 IsManifold 或截面可微假设。",
+          "normalization": "标准平凡化中 ∇σ 在 x 的值等于 mvfderiv σ x。mvfderiv 使用 Mathlib 的全域 mfderiv，再将值域的切空间自然识别为 F。此等式不涉及挠率和曲率符号。",
+          "definitions": [
+            "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/Trivial.lean#L32-L52",
+            "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/MFDeriv/NormedSpace.lean#L583-L594"
+          ],
+          "statement_review": "已对照 TauCeti v4.36.0 源码核对隐式参数 I、M 及求值公式。PaperLibSmoke 检查联络的定义来源及传递公理。",
+          "axiom_check": {
+            "assert_no_sorry": "通过",
+            "print_axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "record": "paperlib-integration.md"
+          }
         }
       ],
       "integration": {
@@ -816,7 +872,8 @@
             "result": "临时 module 门面仅 public import 上述两模块；下游只 import 门面与 Mathlib.Util.AssertNoSorry。两匿名实例、两个 assert、两个 #print axioms 均通过。配合调用的 Mathlib 辅助声明 real_inner_self_eq_norm_sq 和 HasDerivAt.deriv 也分别以 #print axioms 与 assert_no_sorry 核实，均为相同三项。"
           }
         ],
-        "project_build": "根 build、下游测试、assert_no_sorry、#print axioms 的命令和结果见 project.verification。"
+        "project_build": "根 build、下游测试、assert_no_sorry、#print axioms 的命令和结果见 project.verification。",
+        "snapshot": "v4.35.0+patch1"
       },
       "unported_targets": {
         "modules": [
@@ -831,7 +888,7 @@
           "v4.36.0",
           "v4.37.0-rc1"
         ],
-        "search_at_selected_tag": "完整 TauCeti/**/*.lean 中不区分大小写搜索 mean[_ ]?curvature、varifold、tangential[_ ]?divergence、second[_ ]?fundamental[_ ]?form、immersionShapeOperator、generalizedMeanCurvature 均零命中。",
+        "search_at_selected_tag": "在当时选定的 v4.35.0+patch1 上，完整 TauCeti/**/*.lean 中不区分大小写搜索 mean[_ ]?curvature、varifold、tangential[_ ]?divergence、second[_ ]?fundamental[_ ]?form、immersionShapeOperator、generalizedMeanCurvature 均零命中。",
         "nightly_tag": "main-2026-12-02",
         "nightly_revision": "f84473ed07d942eadb7c03b49f24256837200ab6",
         "dependency_scan": "以各目标为根扫描实际源文件的 import，每个模块去重。平均曲率的闭包包括 444 个 TauCeti 文件及 780 个被这些文件引用的 Mathlib 模块；varifold 第一变分为 201 与 468。",
@@ -947,7 +1004,7 @@
           "public_entry": "LeanGeometry.Imports.GMT",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 175,
+            "line": 276,
             "application": "exact PDE.brunn_minkowski d hd A A hA hA hne hne",
             "purpose": "令两集相同，由 Minkowski 和的体积不等式控制二倍 |A|^(1/d)。"
           },
@@ -994,8 +1051,8 @@
             "file": "test/LeanGeometryTests.lean",
             "application": "gaussian_poincare_full d hd t ht u hu hc",
             "purpose": "给定 ∫u Φ_t=0，将上游方差估计化为 ∫u² Φ_t ≤ 2t∫|∇u|² Φ_t。",
-            "line": 193,
-            "assertion_line": 196,
+            "line": 294,
+            "assertion_line": 297,
             "simplification": {
               "tactic": "simpa only [hmean, zero_pow (by decide : 2 ≠ 0), sub_zero] using h",
               "scope": "零均值是测试的附加前提。两个化简引理在同一锁下以独立公开入口的 #check @、assert_no_sorry 和 #print axioms 核查。",
@@ -1003,13 +1060,13 @@
                 {
                   "declaration": "zero_pow",
                   "type": "∀ {M₀ : Type*} [MonoidWithZero M₀] {n : ℕ}, n ≠ 0 → (0 : M₀) ^ n = 0",
-                  "source": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Algebra/GroupWithZero/Basic.lean#L218-L219",
+                  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Basic.lean#L217-L218",
                   "print_axioms": []
                 },
                 {
                   "declaration": "sub_zero",
                   "type": "∀ {G : Type*} [SubNegZeroMonoid G] (a : G), a - 0 = a",
-                  "source": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Algebra/Group/Basic.lean#L352-L353",
+                  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Basic.lean#L352-L353",
                   "print_axioms": [
                     "propext"
                   ]

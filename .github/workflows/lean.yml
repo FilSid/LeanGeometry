@@ -48,3 +48,6 @@ jobs:
           lake --version
           lake build --wfail
           lake test --wfail
+
+      - name: Check imports from a non-module Lean client
+        run: lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean

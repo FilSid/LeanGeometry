@@ -1,7 +1,8 @@
 # PaperLib 原生接入与首批审计
 
-本阶段以 [工具链迁移 PR #12](https://github.com/FilSid/LeanGeometry/pull/12) 的
-`eebf8f75653b4b01358e90c4f026ad16ba46bd18` 为基线。通过 Lake Git 依赖
+初次接入基于 [工具链迁移 PR #12](https://github.com/FilSid/LeanGeometry/pull/12) 的
+`eebf8f75653b4b01358e90c4f026ad16ba46bd18`。本次复核基于合入 #12、#14、#15 后的
+[`main` 提交 `892ba9c`](https://github.com/FilSid/LeanGeometry/commit/892ba9c3b8698e59377254e2e1216aedaab64ea3)。通过 Lake Git 依赖
 `FormalPapers` 使用 Google DeepMind 的 [PaperLib](https://github.com/google-deepmind/formal-papers/tree/91adefe6461210c45db016e24d90cbff62062886/PaperLib)，
 不 fork、不搬运 PaperLib 源码。LeanGeometry 保留根入口、主题模块、已证明的文献结果与现有 Skills。
 根入口不重导出 PaperLib；联合使用时显式导入所需上游模块。本阶段不新增文献定理。
@@ -27,6 +28,7 @@ lake exe mathlib/cache get
 lake build --wfail
 lake test --wfail
 lake test
+lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
 ```
 
 两个上游包都发布了名为 `cache` 的 executable；`lake exe cache --help` 在此依赖图中
@@ -41,7 +43,7 @@ lake test
 PaperLib 源文件为 3.0 MiB，保留完整浅克隆 Git 对象。正式构建不依赖论文年度分仓。
 
 48 个 PaperLib 文件是本次 Git checkout 范围，不是完整 Lean 导入闭包。按源码 import
-头静态统计，七个入口合计还触及 4,423 个 Mathlib 和 1,301 个 TauCeti 模块；
+头统计并用 Lean 编译环境复核，七个入口合计还触及 4,423 个 Mathlib 和 1,302 个 TauCeti 模块，
 锁中的 cslib 和 cslib-frontier 未出现在这批几何入口的源码导入链。
 冷构建的大头在这些前置。例如光滑 MCF 入口经带边界浸入和拓扑边界不变性，
 会导入 TauCeti 的奇异同调实现。本库默认入口不引入这一整条链。
@@ -76,7 +78,7 @@ PaperLib [官方缓存模块索引](https://storage.googleapis.com/formal-papers
    LeanGeometry 的向量法向速度接口允许切向重参数化。随时间转动的球面参数化说明
    不能在同一参数化下把后者直接换成前者。
 5. **`Geometry.Riemannian.SubmanifoldVariation.FirstVariation`：可直接用无权体积公式。**
-   紧致无边界域、光滑浸入族、诱导黎曼体积；体积导数是速度与诱导曲率向量内积积分的负号。
+   本次调用的 `hasDerivAt_inducedTotalVolume_univ` 要求源流形紧致、Hausdorff 且无边界，目标为有限维实内积空间。浸入族在全实时间与空间变量上联合光滑，每一时刻的切片都是浸入。诱导体积的导数等于速度与诱导平均曲率向量的内积积分取负。
    对照有向标量 H 时需显式核对法向和符号约定。它没有高斯权、时间反向热核或半开端点结论。
 6. **`Geometry.GeometricFlowsMinMax.VarifoldMonotonicity`：平面 Gaussian 算例可直接用。**
    要求子空间维数等于 k 及正尺度，公式取中心到平面的法向距离。
@@ -106,14 +108,38 @@ PaperLib 的曲率演化导入链又从 TauCeti 获得同名声明。旧版最�
 `LeanGeometry.Imports.Bundles` 和 `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial`，
 两个顺序都在 Lean 装载时失败。
 
-现在只由 TauCeti 定义该联络；不再生成 Qin 的重复叶。显式调用从
+现在只由 TauCeti 定义该联络。显式调用从
 `CovariantDerivative.trivial I M F` 改为 `CovariantDerivative.trivial (I := I) (M := M) F`。
+直接调用 `trivial_apply` 时也用命名参数指定 `I` 和 `M`。原 Qin 兼容模块用 `@[expose]` 公开了定义体。
+在普通 `module` 消费文件里，下面这个求值等式原来可用 `rfl`，迁移后需显式使用求值定理。
+
+```lean
+-- 沿用下游测试中的 I、M、F、σ、x 和 v。
+example : CovariantDerivative.trivial (I := I) (M := M) F σ x v =
+    mvfderiv (I := I) σ x v := by
+  rw [CovariantDerivative.trivial_apply]
+```
+
 旧的 `QinCompat.Geometry.Connection.Trivial` 导入改用 `LeanGeometry.Imports.Bundles`。
 原 Qin 的 `trivial_contMDiff` 迁到同一个 TauCeti 联络上，仍使用一般的非平凡赋范域和
 `IsManifold I 1 M`，并非用 TauCeti 原来的实域、C² 情形替代。原用法的求值公式与通用
 光滑性有单独回归，七个 PaperLib 模块在同一文件中导入真实的 `LeanGeometry` 根入口。
 
-## 构建证据
+## 普通文件中的联合导入
+
+原有 `module` 测试可以通过，但省略文件头的 `module` 后，先导入 LeanGeometry 或先导入 PaperLib 都会触发重名错误。完整载入依赖时，QinCompat 与 TauCeti 都声明了 `Convexity.StdSimplex.contractibleSpace` 和 `Convexity.StdSimplex.locallyPathConnectedSpace`。
+
+[Qin 兼容补丁](../compat/qin/qin-13c41a6-euler.patch)只调整这两个有限指标实例的名称和优先级，保留各自的假设与证明。TauCeti 的可缩性实例还适用于无限非空指标。[普通导入测试](../test/independent/PaperLibImports.lean)在 `lake test` 之后载入整个联合测试模块，同时验证非空无限指标的可缩性、空指标上的局部道路连通性，以及两条秦库证明的直接调用。
+
+## 在 `892ba9c` 上的独立复核
+
+- 原有 15 个 Lake 锁项逐项不变。16 个 Git 包的地址和实际检出提交均与根锁一致。FormalPapers、Mathlib、TauCeti、cslib 和 cslib-frontier 各自锁定的依赖也与根锁一致。
+- 隔离旧 Qin 构建目录后生成 119 个模块，确认没有旧联络源文件或编译产物。复用 Mathlib 官方缓存和已有构建产物，从源码编译 48 个 PaperLib 模块。`lake build --wfail`（11,076 jobs）、`lake test --wfail`、`lake test`、四个独立高斯密度检查及普通文件联合导入均通过。另用两种顺序直接导入根入口和七个 PaperLib 模块，均通过。
+- 对照 702 个 LeanGeometry 模块，主分支 4,412 个不同的非内部声明均保留原类型指纹、宇宙参数、所属模块及传递公理。另有一条原属 Qin 兼容包的 `CovariantDerivative.trivial_contMDiff` 现位于本库。此统计限于本库模块，外部联络与单纯形实例的调用变化见上文。
+- 追踪 48 个 PaperLib 模块的 4,854 条声明及三条联络声明的类型和证明依赖，共检查 96,127 个不同常量，仅见 `propext`、`Classical.choice`、`Quot.sound`。在临时副本中加入一条间接依赖私有额外公理的定理，白名单检查按预期拒绝。范围仅限本次导入链。
+- 逐模块调用 Lean 的 `replayFromImports` 重放 57 个模块，包括 48 个 PaperLib 模块、两个联络相关模块、Qin 标准单纯形模块、本库入口、两个测试入口和三个关键文献结果模块。全部通过。
+
+## 初次接入的构建证据（`1c1cb57`）
 
 - 对七个精确目标运行 `lake build --wfail @FormalPapers/+PaperLib.路径:olean ...`，48 个 PaperLib 源文件全部从源码构建，未修改上游源文件。共 12,139 个 Lake jobs，用时 24 分 24 秒（复用阶段一已建立的本地库和 Mathlib 缓存，PaperLib 和新需要的前置为首次构建）。
 - 统一后，`lake build --wfail`（10,510 jobs）、`lake test` 和 `lake test --wfail`（测试闭包 14,404 jobs）均退出 0；四个独立 Gaussian/initial-density 入口检查也通过严格警告模式。

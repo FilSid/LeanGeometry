@@ -32,7 +32,7 @@
    - Euler 补丁适配锁定版 Mathlib。链复形的端态射通过 `CategoryTheory.End.asHom` 显式转成可复合的态射，幂运算的证明使用 `End.mul_asHom` 和 `End.one_asHom`。补丁也调整若干辅助声明的可见性和定义展开，并补足部分类型归约步骤。[Euler 补丁](../compat/qin/qin-13c41a6-euler.patch)
    - 多边形补丁删除两处已被前一行 `simp` 关闭目标之后的 `rfl`。[多边形补丁](../compat/qin/qin-13c41a6-polygon.patch)
 3. 生成目录在 `compat/qin/.lake/build/qin-src/`；官方 Git checkout 保持干净。带项目共同分发的上游许可证和 NOTICE 与锁定原文一致。[Apache-2.0](../compat/qin/LICENSE) · [NOTICE](../compat/qin/NOTICE)
-4. 新模块名用于区分编译单元。声明仍使用 Qin 的原名，因此一个导入闭包只应选择同一声明的一种提供方式。上游将这些文件正式迁移到 `module` 后，验证原生导入、替换主题入口并移除对应适配。扩大到秦库曲率或 Levi-Civita 构造时需单独检查其传递依赖。
+4. 新模块名用于区分编译单元。多数声明沿用 Qin 原名。标准单纯形的两个实例在 TauCeti 中也有同名声明，故 [Euler 补丁](../compat/qin/qin-13c41a6-euler.patch)将 Qin 的有限指标版本分别命名为 `Convexity.StdSimplex.qinContractibleSpaceOfFinite` 和 `Convexity.StdSimplex.qinLocallyPathConnectedSpaceOfFinite`。直接按名调用 Qin 证明时用这两个名称。实例优先级为 900，单独导入 QinCompat 仍可自动推断，联合导入时优先采用 TauCeti 的实例。可缩性仍要求指标非空，局部道路连通性允许空指标。[联合导入测试](../test/independent/PaperLibImports.lean)
 
 项目内验收覆盖上述生成闭包及其在 LeanGeometry 中的消费者。构建、测试和定理 3 根入口的公理输出见[进度记录](research-progress.md#证明与验证范围)。
 

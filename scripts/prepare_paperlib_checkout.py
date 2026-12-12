@@ -48,6 +48,9 @@ def main() -> None:
             raise SystemExit("Existing FormalPapers checkout is at a different revision; leaving it untouched")
         if git(package, "status", "--porcelain", "--untracked-files=no"):
             raise SystemExit("Existing FormalPapers tracked files are modified; leaving them untouched")
+        for file in (pinned["configFile"], pinned["manifestFile"], "lean-toolchain"):
+            if not (package / file).is_file():
+                raise SystemExit(f"Existing FormalPapers checkout misses {file}; widen it before building")
         paths = closure(package, rev, smoke)
         if any(not (package / path.lstrip("/")).is_file() for path in paths):
             raise SystemExit("Existing FormalPapers sparse checkout misses modules; widen it before building")

@@ -145,11 +145,16 @@ assert_no_sorry TauCeti.Manifold.manifoldSecondFundamentalForm_symm
 open Lean in
 run_cmd do
   let env ← getEnv
-  let some index := env.getModuleIdxFor? `CovariantDerivative.trivial
-    | throwError "Missing canonical trivial connection"
-  let provider := env.header.moduleNames[index.toNat]!
-  unless provider == `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial do
-    throwError m!"Unexpected provider of the trivial connection: {provider}"
+  let upstream := `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
+  for (name, expected) in [
+      (`CovariantDerivative.trivial, upstream),
+      (`CovariantDerivative.trivial_apply, upstream),
+      (`CovariantDerivative.trivial_contMDiff, `LeanGeometry.Imports.Bundles)] do
+    let some index := env.getModuleIdxFor? name
+      | throwError m!"Missing declaration: {name}"
+    let provider := env.header.moduleNames[index.toNat]!
+    unless provider == expected do
+      throwError m!"Unexpected provider of {name}: {provider} (expected {expected})"
   let allowed := [`propext, `Classical.choice, `Quot.sound]
   for name in [
       `MeasureTheory.isCompact_projectionGrassmannian,

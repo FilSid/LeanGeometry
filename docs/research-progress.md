@@ -8,7 +8,7 @@
 
 [Lean 4.36.0 迁移](toolchain-migration-v4.36.0.md)单独登记依赖、回归和公理证据；工具链升级不计入新证明的文献结果。下面的旧版构建记录保留原版本。
 
-[PaperLib 原生依赖审计](paperlib-integration.md)登记首批七个模块及上游证明调用、接口差异和公理检查。该项不是 LeanGeometry 新证明的文献结果。 平凡联络现统一到 TauCeti：旧显式调用迁为命名参数，原 Qin 一般域和 C¹ 光滑性结论保留。下文 Qin 的构建记录是迁移前的历史结果。
+[PaperLib 原生依赖审计](paperlib-integration.md)登记首批七个模块、十条上游声明的调用、接口差异和公理检查。本次接入不增加本库已证明的文献结果数。平凡联络统一由 TauCeti 定义，`I` 和 `M` 改用命名参数。本库保留 Qin 在一般非平凡赋范域和 C¹ 流形上的光滑性证明。下文 Qin 的构建记录保留迁移前的验证结果。
 
 ## 第一阶段 · 几何公共接口
 
@@ -175,6 +175,63 @@ previously auto-bound radial target type `Z`. No root dependency revision
 changed. On Lean 4.35.0, `lake build LeanGeometry.GMT.QValued --wfail` passed
 and a transitive audit of all 335 package declarations (155 private) found no
 axioms outside `propext`, `Classical.choice`, and `Quot.sound`.
+
+### 2026-12-12 · DLS 区间极小解与小球收缩
+
+基线 `5ffad9f7ffd6`，证明和测试版本 `83d3b94a9d55`。沿用 Lean 4.35.0 与原有依赖锁定。对照 [arXiv:0803.0060v4](https://arxiv.org/abs/0803.0060v4) 及[作者勘误](https://www.math.ias.edu/delellis/sites/math.ias.edu.delellis/files/Errata_memo3.pdf) §2.1 和第 (14) 条。声明位于 `LeanGeometry.QValued`，见[逐条索引](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)和[公共入口测试](../test/LeanGeometryTests/QValuedInterval.lean)。
+
+| 原文范围 | 证明及陈述核对 |
+| --- | --- |
+| 定义 0.5–0.7、定理 0.8–0.9，pp. 3–4 | 有界实区间，a < b。对所有距离探针取连续代表的端点迹。由命题 1.2 得到子区间的积分控制，再由 `interval_energy_gap` 配方得到精确能量。以 `isIntervalDirMinimizing_iff_trace_comparison` 核实比较类覆盖所有同迹 Sobolev 代表。任意两个端点的最小能量是 G²/(b−a)，允许两端相同。 |
+| 定理 1.7，p. 12 | 有序乘积空间中取所有包含给定像集的塌缩中心闭球的逆像之交。最近点投影保持置换对称性，从而同一延拓对每个中心都保留公式 (1.8) 的半径界。数据集非空。实直线上精确保留原 Lipschitz 常数，一般源的延拓系数仍依赖目标维数。 |
+| 引理 3.7，pp. 36–37、勘误 §2.1 | 从已有的 Hirsch 径向收缩证明移植并加强。同点严格不等式导致 0 < 0。即使分开两点，原环带公式在 5/4 与 7/4 也保持距离。`dls_lemma_3_7_uniform_of_separation` 在 0 < r 且 4r < s(T) 时先选一个收缩映射，对每个 ε > 0 再选 δ > 0。勘误使用 8r < s(T)。没有从逐对严格缩短直接推断逐点严格梯度下降。 |
+| 命题 3.5、3.6，pp. 36–37 | 区间最大值原理由测地线三角等式与校正收缩推出。由 `dls_double_separation_constant_le` 和严格聚类估计，在原 α(Q) 下取得 8r < s(S)，补足 (3.12)–(3.13) 单独不能推出的正余量。小球内分块的匹配距离平方精确相加，故区间上的两个因子都极小。Q ≥ 2 时包括塌缩中心。Q = 1 的常值例排除了两个正重数的拆分。 |
+| 定义 0.10、定理 0.11、命题 3.22 的一维步骤，pp. 4、49–52 | 任意维数得到奇点集相对闭性及连续映射的 (3.55) 下半连续性。区间上利用最优配对的换位不等式，证明仿射分支在内点相遇则恒同，端点允许相遇。若均值为零且存在内部全重数点，则能量为零。未证明二维吹起极限的存在或分类。 |
+| 引理 3.23，pp. 49–50、勘误第 (14) 条 | 用 Mathlib 的 `HarmonicOnNhd` 表述调和性。实区间上拉普拉斯算子为二阶导数，调和函数是仿射函数，故在有界区间上自动具有有限能量。按连续端点极限取代表后，逐支加上调和函数仍极小。 |
+
+**验证与审阅。** `lake build LeanGeometry.GMT.QValued --wfail`、`lake build --wfail`、`lake test --wfail` 均通过。测试从 `import LeanGeometry` 调用，含双值端点 2⟦0⟧ 和 ⟦0⟧+⟦1⟧ 的单位区间例，验证能量为 1 且无内部奇点。本次新增或公开的 113 个接口含 103 条定理和 10 个定义，包括辅助结果与移植。另复查命题 1.6 的两个入口和引理 3.8。116 项 `assert_no_sorry` 和 `#print axioms` 的公理均为 `propext`、`Classical.choice`、`Quot.sound`。独立临时探针对全部 49 个主题文件和总入口运行 `Lean.collectAxioms`，共检查 535 个声明，其中 233 个私有，未发现其他公理。
+
+本轮由独立代理交叉核对声明与原文，复核后补入任意同迹竞争者的比较及内部碰撞的端点限制。证明由 Lean 检查。合作仓库维护者尚未审阅该版本。下一步为一般有界 Lipschitz 域上的迹、紧性和 Dirichlet 极小解存在性。定理 0.11 的奇点计数与维数界、定理 0.12 和命题 5.1 仍待完成。
+
+### 2026-12-12 · DLS 定理 0.8 的高维变分迹、紧性与边界值
+
+基线 `9790520c72ca`，证明与测试版本 `2f89bf246a4f`。依据 [De Lellis–Spadaro, arXiv:0803.0060v4](https://arxiv.org/abs/0803.0060v4) 第 3–4、25、30–31、59–60 页和[作者勘误 §1](https://www.math.ias.edu/delellis/sites/math.ias.edu.delellis/files/Errata_memo3.pdf)。[原文与 Lean 对照表](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#theorem-08-in-arbitrary-positive-source-dimension) · [公共入口测试](../test/LeanGeometryTests/QValuedDirichlet.lean)
+
+**已经证明的高维结论。** 任意正维欧氏空间的有界开集、任意重数、有限维实赋范目标空间，给定任意内蕴 W¹,² 映射 g。`dls_dirichlet_exists` 给出同一变分迹类中的极小元。对每个构型 T，要求 G(f,T) − G(g,T) 属于 W¹,²₀，即在 W¹,² 范数下能由光滑紧支函数逼近。每个 T 可有自己的例外零测集。所有 W¹,² 竞争者都有唯一能量，能量按原文取各坐标最小导数上界的平方积分之和，无 1/2 因子。定义和比较类分别见 [DLSFixedTrace](../LeanGeometry/GMT/QValued/DLSFixedTrace.lean) 与 [DLSDirichlet](../LeanGeometry/GMT/QValued/DLSDirichlet.lean)。
+
+| 核对项 | 证明和范围 |
+| --- | --- |
+| 定义 0.5–0.7、2.9 | `dls_probe_w1p` 把分布偏导数组装成 TauCeti 的实值 W¹,² 元素。`hasZeroProbeTrace_sub_iff` 利用弱导数唯一性识别值和梯度。`sameSobolevTrace_of_continuousOn_closure` 证明闭包连续代表若边界逐点相同，就在同一变分迹类。 |
+| 命题 2.10、2.11 与 4.6 中存在性证明所需的紧性 | `dls_probe_norm_bound` 用零迹 Poincaré 不等式控制范数。`dls_zero_trace_ball_compact` 用 Hilbert 对偶、弱紧性和 TauCeti 的零迹 Rellich 定理得到紧像。`dls_metric_compactness` 对可数稠密探针作对角抽取，再由闭球紧性及一致可积性得到匹配距离的强 L² 收敛。`dls_fixed_trace_closed` 保持变分迹。`dls_fixed_trace_compactness` 仅需同一变分迹和一致能量上界，极限能量至多为原序列的下极限。 |
+| 勘误 §1 和公式 (2.21) | `dls_energy_lsc` 先沿逼近能量下极限的子列，同时抽取所有坐标的 L² 弱极限界。固定 T 后才用 `dls_weak_probe_closed` 对偏导再次抽取。由 `dls_errata_weak_limit_bound` 得到与 T 无关的共同上界。再用 `dls_weak_sum_sq_le` 得下半连续性。极限的 Sobolev 正则性由证明得到。 |
+| 定义 0.7、命题 2.10 和公式 (4.11) 的边界值层面 | 取 ∂Ω 上的 (m−1) 维 Hausdorff 测度。实值迹用内球交集上的平均极限表示，另以 `HasMeanTrace` 表达绝对偏差均值趋零。`HasSobolevTrace.unique` 证明几乎处处唯一。`dls_boundary_reconstruction` 在可数稠密族上同时取内侧极限，得到可测的 Q 值边界映射。假设实值迹存在后，`HasSobolevTrace.metric_mean` 和 `HasSobolevTrace.lipschitz_trace` 给出匹配距离平均收敛和实值 Lipschitz 测试函数的平均迹。 |
+| 定理 0.8 的边界值形式 | [dls_zero_mean_trace](../LeanGeometry/GMT/QValued/DLSZeroBoundary.lean) 只需实值迹存在。对 w ∈ W¹,²₀，选择紧支逼近 φₙ 使 n·abs(w−φₙ) 的 W¹,² 范数至多为 2⁻ⁿ。级数和在边界的有限平均极限迫使 w 的平均迹为零。由此 `dls_dirichlet_attains_trace` 保证变分极小元取给定边界值。加入下述反向逼近后，[DLSBoundaryCompactness](../LeanGeometry/GMT/QValued/DLSBoundaryCompactness.lean) 中的 `isDirMinimizing_iff_trace_comparison`、`dls_boundary_trace_closed`、`dls_boundary_compactness` 和 `dls_dirichlet_of_zero_approximation` 对原文边界比较类成立。 |
+
+**仍需在有界 Lipschitz 域上证明的两个标量命题。**
+
+1. `ScalarTraceExists Ω` 要求每个实值 W¹,² 函数具有 L² 边界值，且在几乎每个边界点 y，Ω ∩ B(y,r) 上相对该边界值的绝对偏差均值随 r 下降到零而趋零。
+2. 每个满足上述平均零迹的实值 W¹,² 函数都属于 W¹,²₀。反方向已经在第 1 项条件下证明。TauCeti 的半空间与全局 Lipschitz 上图域迹核结果还需局部化并与此平均值定义对接。
+
+这两项在 Lean 声明和测试中都是显式前提。一般 Lipschitz 域的原文定理 0.8 尚未无条件完成。命题 2.10 关于 ξ 的嵌入刻画、一般 p 的迹理论、命题 2.11 与 4.6 的全套嵌入、定理 0.9 及后续高维正则性仍待推进。
+
+**临界紧性订正。** 命题 2.11(iii) 和备注 4.7 写出的临界 Hölder 紧性在 m = Q = 1、p = 2 已有反例。取正整数 k，函数为 min(kx,1/k)。函数一致趋零，弱导数平方积分为 1，临界半范数恒为 1。`dls_endpoint_no_subsequence_open` 排除在 (0,1) 上按临界 Hölder 范数收敛的子列，闭区间版亦已证明。实值情形的 `dls_interval_subcritical_compact` 从函数和导数上界的一致 L² 界得到同一个子列，对每个 0 < β < 1/2 都在相应 Hölder 范数下收敛。端点的连续估计仍成立。高维变分存在性证明未使用临界 Hölder 紧性。
+
+**验证与复核。** 固定 Lean 4.35.0 和原依赖锁。新增 22 个模块，含 82 条公开定理、13 个定义。`lake build LeanGeometry.GMT.QValued --wfail`、`lake build --wfail`、`lake test --wfail` 依次通过 3,359、5,191、5,201 个作业。公共入口测试包括平面单位圆盘上的双值数据 x ↦ ⟦x₁⟧ + ⟦x₂⟧、原序列 liminf、不预设极限正则性、显式标量条件和端点修正。95 项 `assert_no_sorry` 及 `#print axioms` 逐项通过，均为 `[propext, Classical.choice, Quot.sound]`。临时 `Lean.collectAxioms` 探针对 71 个主题文件和总入口检查了 741 个声明，其中 300 个私有，未检出其他公理。两轮独立代理复核分别检查勘误的量词次序、能量比较类及边界重构、级数支配论证。联编时发现的局部实例重名已修复。仓库维护者尚未审阅，本记录保留上述条件与缺口。
+
+### 2026-12-12 · PR #14 合并核验
+
+Yijie Miao 的 [#14](https://github.com/FilSid/LeanGeometry/pull/14) 以 `5ffad9f7ffd6` 为基线。独立检查了 [`dc787845496c`](https://github.com/FilSid/LeanGeometry/commit/dc787845496c6f5eb01f174b62a6e38ef4df0e82)，[合并提交](https://github.com/FilSid/LeanGeometry/commit/6e2d99a161cc95397d7edd10a06c60618922a6a8) 与该提交的 Git 文件树均为 `742a38fd925c4a57473540e23e2492585aa8a842`。本次核验覆盖 Lean 声明、证明、依赖和[论文索引](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)中列明的范围。未能直接取得论文 v4 和勘误 PDF，原文逐条比对沿用上文贡献者记录。
+
+| 入口 | 独立核验结果 |
+| --- | --- |
+| [区间迹](../LeanGeometry/GMT/QValued/DLSIntervalTrace.lean#L92) | 竞争者可取任意同迹 Sobolev 代表。区间长度为正，允许两端相同。相同端点的极小能量为零。 |
+| [固定变分迹](../LeanGeometry/GMT/QValued/DLSDirichlet.lean#L93) | 正维欧氏空间、有界开集、任意重数、有限维实赋范目标和 W¹,² 数据。每个距离探针差须属 W¹,²₀。由 Sobolev 成员资格推出每个竞争者有唯一能量。弱极限的公共导数界在选探针前取得。 |
+| [边界比较](../LeanGeometry/GMT/QValued/DLSBoundaryCompactness.lean#L116) | 取到边界迹需要标量平均迹存在性。比较所有同边界值映射还需平均零迹推出 W¹,²₀。一般 Lipschitz 域上的这两步仍待证明。 |
+| [临界反例](../LeanGeometry/GMT/QValued/DLSEndpointCounterexample.lean#L79) | 逐项核对了单值距离探针的导数界、函数平方积分至多为 1、导数平方积分等于 1。固定迹变分证明只用强 L² 紧性。 |
+
+Lean 4.35.0 下 `lake build --wfail`、`lake test --wfail`、`lake test` 和 [PR CI](https://github.com/FilSid/LeanGeometry/actions/runs/48930559998) 通过。分别只导入 `LeanGeometry` 与 `LeanGeometry.GMT.QValued` 的独立调用通过。回归用例已纳入[区间测试](../test/LeanGeometryTests/QValuedInterval.lean)与[变分测试](../test/LeanGeometryTests/QValuedDirichlet.lean)。
+
+`lake env leanchecker -v LeanGeometry.GMT.QValued` 重放 72 个模块。逐项调用 `Lean.collectAxioms` 检查 741 条记录，其中 300 条私有。两个既有模块都生成了 `pairingCost.eq_1`，按名称去重后共 740 项。另在独立进程中遍历定义、证明和类型引用的 58,339 个不同常量，公理并集为 `propext`、`Classical.choice`、`Quot.sound`。
 
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 

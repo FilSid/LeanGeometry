@@ -8,16 +8,18 @@
 
 | 入口 | 直接导入或职责 |
 | --- | --- |
-| `LeanGeometry.Imports.Riemannian` | `Mathlib.Geometry.Manifold.Riemannian.Basic`、`QinCompat.Geometry.Metric.Basic`、`TauCeti.Geometry.Manifold.Riemannian.Induced`、`TauCeti.Geometry.Manifold.Riemannian.FirstVariation` |
-| `LeanGeometry.Imports.Bundles` | `Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita`、`TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial` |
-| `LeanGeometry.Imports.GMT` | `OpenGACompat.GeometricMeasureTheory.Varifold.Parametrization`、`Ch1Statements.BrunnMinkowski` |
+| `LeanGeometry.Imports.Riemannian` | `Mathlib.Geometry.Manifold.Riemannian.Basic`、`QinCompat.Geometry.Metric.Basic`、`TauCeti.Geometry.Manifold.Riemannian.FirstVariation.Basic`、`TauCeti.Geometry.Manifold.Riemannian.Induced` |
+| `LeanGeometry.Imports.Bundles` | `Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita`、`TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial`、`Mathlib.Geometry.Manifold.ContMDiffMFDeriv` |
+| `LeanGeometry.Imports.GMT` | `Ch1Statements.BrunnMinkowski`、`OpenGACompat.GeometricMeasureTheory.Varifold.Parametrization` |
 | `LeanGeometry.GMT.QValued` | 无序多值匹配度量、Sobolev 基础及 De Lellis–Spadaro 已形式化结果。使用根工具链；原论文目录保留来源索引。 |
 | `LeanGeometry.Imports.PDE` | `PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final` |
 | `LeanGeometry.ClosedBall`、`LeanGeometry.Smoke` | 分别导入 `Mathlib.Topology.MetricSpace.Pseudo.Defs`、`Mathlib.Data.Int.Init` |
 | `LeanGeometry.MeanCurvatureFlow` | 光滑闭流的高斯单调性、重标度公式及端点密度；见下节的主题接口和来源。 |
 | `LeanGeometry.Ilmanen1995.SmoothMaterialLocalCurvatureEstimate` | Ilmanen 修正版定理 3：相对于开外球适当的二维光滑浸入，参数 `0 < ε ≤ 1`。[论文索引](../papers/Ilmanen1995/README.md) |
 
-`Imports/` 中的上游入口只重导出所列模块并提供用法说明；`GMT/QValued/` 与论文模块则包含本库定义和证明。测试用普通 `import` 载入根模块与 `Mathlib.Util.AssertNoSorry`，数学实例按原声明名调用。三库扩展对基线 `e8367c7ddc15fb73f74bdcc9293b9f5e4f796b31` 回归，包括 #2 的 Qin 接口和 #3 的 17 个 Huisken 源文件。
+`Imports/` 各入口公开上游声明。[Bundles](../LeanGeometry/Imports/Bundles.lean) 还提供平凡联络的通用光滑性实例。`GMT/QValued/` 与论文模块包含本库定义和证明。早期三库扩展以 `e8367c7ddc15fb73f74bdcc9293b9f5e4f796b31` 为回归基线，覆盖 #2 的 Qin 接口和 #3 的 17 个 Huisken 源文件。
+
+根入口不重导出 PaperLib。[联合测试](../test/LeanGeometryTests/PaperLibSmoke.lean) 在 `import LeanGeometry` 之外显式导入 7 个 PaperLib 模块，检查 10 条上游声明、平凡联络的定义来源及相关公理。下游按需导入相应模块，详见 [PaperLib 接入与审计](paperlib-integration.md)。
 
 ### MCF 的公共入口与依赖
 
@@ -32,22 +34,31 @@
 
 ## 版本选择与接入范围
 
-所有目标在 Lean 4.35.0、Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` 中编译。根锁含 13 个 Git 包和 2 个仓内相对路径包。原有 Git URL、revision 与 inputRev 全部保留。Qin 改为根项目显式依赖，使 OpenGA 自身所需的旧 Qin 版本与项目已验端点统一解析。[Lake 配置](../lakefile.toml) · [完整锁](../lake-manifest.json)
+项目使用 [Lean 4.36.0](../lean-toolchain)。[根锁](../lake-manifest.json) 共 18 项，含 16 个 Git 包和 2 个仓内相对路径包。Mathlib 固定在 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`。[Lake 配置](../lakefile.toml) 直接固定 Qin，统一解析 OpenGA 与 QinCompat 所需的版本。PaperLib 接入时新增 `FormalPapers` 及其传递依赖 `cslib`、`«cslib-frontier»`。迁移前的 Lean 4.35.0 与 Mathlib `56a00585` 基线、依赖变更和回归检查见[迁移记录](toolchain-migration-v4.36.0.md)。
 
 | 官方库与选定 revision | 上游环境与本项目实际选择 |
 | --- | --- |
-| Qin `13c41a632efb8fbf93101c8a20f2a9214ab33240` | 原 Lean 4.35.0-rc3。沿用 #2 的两个模块移植，度量与平凡联络样例参加回归。[原版失败与移植实验](qin-integration.md) |
-| OpenGA `91145620382c5e7d138ebaa77f921b316161b95d` | 原 Lean 4.33.1。原版参数化模块在同一 Mathlib 下能编译，`module` 消费者直接导入时报 ``cannot import non-`module` OpenGALib.GeometricMeasureTheory.Varifold.Parametrization from `module` ``。目标只传递依赖七个 OpenGA 文件及 Mathlib。构建时从官方 Git 对象提取这七个文件，应用模块与可见性补丁，保留声明、证明及 Apache-2.0 署名。[补丁与构建规则](../compat/openga/) |
-| TauCeti `040e460d13a512f97280ca701265d75f71114490` | 官方 `v4.35.0+patch1` 匹配项目的 Lean 和 Mathlib。直接导入诱导度量与曲线能量第一变分。具有外在平均曲率和 varifold 第一变分的 `main-2026-12-02` 用 Lean 4.37.0-rc1；共同前置模块 `TauCeti.Algebra.Star.PartialIsometry` 在本项目实际报缺少 `Mathlib.Algebra.Order.Star.Projection`。高维两个目标另候兼容版本。[版本、缺失路径与实验](upstreams.json) |
+| Qin `13c41a632efb8fbf93101c8a20f2a9214ab33240` | 上游使用 Lean 4.35.0-rc3。QinCompat 提供度量、Euler 特征与简单多边形三角剖分所需模块。平凡联络的通用光滑性证明由本库从 Qin 适配。[原版实验与适配范围](qin-integration.md) |
+| OpenGA `91145620382c5e7d138ebaa77f921b316161b95d` | 上游使用 Lean 4.33.1。OpenGACompat 从固定提交提取参数化 varifold 及其 6 个依赖文件，调整模块头、导入路径与可见性，并将证明中的 `Measure.add_apply` 换为 `add_apply`。保留数学声明与 Apache-2.0 署名。[补丁](../compat/openga/openga-9114562-module.patch) · [构建规则](../compat/openga/lakefile.lean) |
+| TauCeti `d91980bdc255e6e50506be147ad9bcb88eb9fcc0` | 官方标签 `v4.36.0` 与根项目使用相同的 Lean 及 Mathlib。直接导入诱导度量、`FirstVariation.Basic` 的曲线能量第一变分和平凡丛联络。根入口未引入 TauCeti 的外在平均曲率或 varifold 第一变分。[上游版本记录](upstreams.json) |
 | EllipticRegularityLean `1e29da02bcc6e3c2359a5b8e0559e76d02ec4002` | 原 Lean 4.35.0-rc2、Mathlib `065356127b1dc0016f66b7283ce0ce2c4055aa55`。直接使用两项未经修改的原版证明：Brunn–Minkowski 定理，以及高斯 Poincaré 命题 1.21 的完整提供者。Scott 的 A-free-measures 另行登记于候选索引。[上游声明及文献](knowledge-map.md) |
+| FormalPapers `91adefe6461210c45db016e24d90cbff62062886` | 与根项目共用 Lean 4.36.0、Mathlib 和 TauCeti。测试直接使用 PaperLib 的投影 Grassmannian、varifold、Brakke 流、光滑平均曲率流、子流形第一变分、单调性与第二基本形式模块。[接入边界与公理审计](paperlib-integration.md) |
 
-Scott 的高斯 Poincaré 公共入口精确导入 `PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final`，保留原名 `PDE.GaussianPoincare.gaussian_poincare_full`。另行尝试的较宽 `Ch1Statements.GaussianPoincare` 在无关依赖 `PDEFoundation/Geometry/EuclideanBall/Topology.lean:26` 发生类型不匹配。Almgren 频率入口也未通过这套 Mathlib；其中 `PDEFoundation/Sobolev/Cutoff/Profile.lean:179` 的 `HasFDerivAtFilter.div` 缺失。两次失败均不在已选提供者的导入闭包。项目继续沿用 main 的 Lean CI 和 Skills 检查。[高斯估计及数学前提](knowledge-map.md) · [CI](../.github/workflows/lean.yml)
+Scott 的高斯 Poincaré 公共入口直接导入 `PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final`，保留原名 `PDE.GaussianPoincare.gaussian_poincare_full`。[高斯估计及数学前提](knowledge-map.md) · [CI](../.github/workflows/lean.yml)
+
+**历史兼容性实验（Lean 4.35.0）。** 当时使用 TauCeti `v4.35.0+patch1`（`040e460d`）。另测 `main-2026-12-02` 时，`TauCeti.Algebra.Star.PartialIsometry` 缺少 `Mathlib.Algebra.Order.Star.Projection`。OpenGA 的原版参数化模块可以编译，但无法直接被 `module` 文件导入。Scott 的 `Ch1Statements.GaussianPoincare` 和 Almgren 频率入口分别在 `EuclideanBall/Topology.lean:26` 和 `Cutoff/Profile.lean:179` 失败。这些实验仅说明当时的选型依据，详见[上游索引](upstreams.json)。
 
 ## Qin 的构建与导入边界
 
-Lake 从官方仓库获取固定 revision。`compat/qin/` 的构建目标 `prepareQin` 校验 HEAD，读取固定的 Qin 度量叶及拓扑闭包，并在构建目录应用模块兼容补丁。平凡联络已迁移到 TauCeti 的唯一定义；`LeanGeometry.Imports.Bundles` 保留 Qin 来源的通用光滑性证明，不再生成旧的 Qin 联络模块。[仓内兼容包](../compat/qin/) · [版本和实验记录](qin-integration.md)
+Lake 从官方仓库获取固定提交。`prepareQin` 调用[生成器](../compat/qin/prepare.py) 校验 HEAD，用 `git cat-file` 读取度量叶模块及 Euler 特征、三角剖分所需的传递依赖，再应用三份补丁。[构建规则](../compat/qin/lakefile.lean) 将结果写入 `compat/qin/.lake/build/qin-src/`。三个入口分别为 `QinCompat.Geometry.Metric.Basic`、`QinCompat.Topology.SimplicialComplex.GeometricEulerCharacteristic` 和 `QinCompat.External.ClassificationOfSurfaces.PrePolygonTriangulation`。[版本和实验记录](qin-integration.md)
 
-一个导入闭包中，一个数学对象的同一接口只应有一个声明来源。后续引入其他 Qin 模块时，仍须检查其传递依赖，避免把旧联络或另一份度量实现重新带入。Qin 全库及深层 Levi-Civita、曲率或特征类结果仍需各自的端点验证。
+[Riemannian](../LeanGeometry/Imports/Riemannian.lean) 公开导入度量模块。Ilmanen 证明也用到 Qin 的拓扑结果。[MaterialSimplicialEuler](../LeanGeometry/Ilmanen1995/MaterialSimplicialEuler.lean) 用普通 `import` 引入 Euler 特征，[InscribedPolygonInsideComplex](../LeanGeometry/Ilmanen1995/InscribedPolygonInsideComplex.lean) 用 `public import` 引入三角剖分。
+
+此前 `QinCompat.Geometry.Connection.Trivial` 与 PaperLib 间接导入的 TauCeti 模块都会声明同名平凡联络。接入 PaperLib 后，生成器停用旧联络模块。`CovariantDerivative.trivial` 与 `CovariantDerivative.trivial_apply` 统一由 TauCeti 提供。原调用 `CovariantDerivative.trivial I M F` 现写为 `CovariantDerivative.trivial (I := I) (M := M) F`。
+
+TauCeti 为实数域上的 `C²` 流形提供光滑性实例。[Bundles](../LeanGeometry/Imports/Bundles.lean) 从 Qin 适配的 `CovariantDerivative.trivial_contMDiff` 则适用于任意非平凡赋范域、`[IsManifold I 1 M]` 和任意阶 `n : ℕ∞ω`。该实例以优先级 900 补充上游实例，证明使用 `contMDiffAt_section_iff`。[下游用例](../test/LeanGeometryTests.lean) 分别检查联络求值和一般情形的实例推断。
+
+普通 Lean 文件还会载入间接依赖中的私有声明。[标准单纯形的两个 Qin 实例](qin-integration.md)使用独立名称，与 TauCeti 一同载入时优先采用上游的实例。后续引入其他 Qin 模块时，仍须检查其传递依赖，避免把旧联络或另一份度量实现重新带入。Qin 全库及深层 Levi-Civita、曲率或特征类结果仍需各自的端点验证。
 
 ## 下一条研究结果放在哪里
 
@@ -67,15 +78,25 @@ Lake 从官方仓库获取固定 revision。`compat/qin/` 的构建目标 `prepa
 
 从 [.agents/INDEX.md](../.agents/INDEX.md) 的 `lean-workflow` 进入，先在锁定的本地 Mathlib、再在已锁定的其他上游源码中用 `rg` 查找模块和声明，最后查对应版本的在线文档。命中后读定义、用 `#check @声明` 展开参数，必要时 `#print` 看定义体。从根入口编译实际应用，用 `#print axioms` 与 `assert_no_sorry` 核查证明依赖。来源审阅、Lean 编译、公理核查在索引中各有记录；文献定理的确认仍按原有陈述审计流程办理。
 
-在仓库根目录运行以下命令。公理探针从测试中提取同一份完整声明名单，同时覆盖论文回归、上游端点和测试直接使用的辅助引理。
+在仓库根目录运行以下命令。CI 用[稀疏检出脚本](../scripts/prepare_paperlib_checkout.py) 准备测试需要的 PaperLib 源码，本地也可跳过该步，由 Lake 完整检出。Mathlib 和 FormalPapers 都提供名为 `cache` 的可执行文件，获取官方 Mathlib 缓存时须指定 `mathlib/cache`。
+
+根入口的公理检查从测试中提取 `assert_no_sorry` 对应的声明。单独运行 `PaperLibSmoke.lean` 会打印联合测试的公理，并检查 10 条上游声明及 3 条联络声明的公理是否限于 `propext`、`Classical.choice` 和 `Quot.sound`。
 
 ```sh
-lake exe cache get
+python3 scripts/check_dependency_lock.py
+python3 scripts/prepare_paperlib_checkout.py
+lake exe mathlib/cache get
 lake build --wfail
 lake test --wfail
+lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
 lake env lean test/LeanGeometryTests.lean
+lake env lean test/LeanGeometryTests/PaperLibSmoke.lean
 ( printf 'module\nimport LeanGeometry\nimport Mathlib.Util.AssertNoSorry\n'
-  sed -n 's/^assert_no_sorry /#print axioms /p' test/LeanGeometryTests.lean
+  for file in test/LeanGeometryTests.lean test/LeanGeometryTests/*.lean
+  do
+    [ "$file" = test/LeanGeometryTests/PaperLibSmoke.lean ] && continue
+    sed -n 's/^assert_no_sorry /#print axioms /p' "$file"
+  done
 ) | lake env lean --stdin
 python3 .agents/scripts/verify_repository.py
 ```

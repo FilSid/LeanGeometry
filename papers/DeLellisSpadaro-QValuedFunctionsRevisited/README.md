@@ -1,7 +1,9 @@
 # De Lellis–Spadaro: Q-valued functions revisited
 
-Partial formalization of [arXiv:0803.0060v4](https://arxiv.org/abs/0803.0060v4),
-contributed by Yijie Miao in [PR #6](https://github.com/FilSid/LeanGeometry/pull/6).
+The partial formalization of [arXiv:0803.0060v4](https://arxiv.org/abs/0803.0060v4)
+began with Yijie Miao’s [PR #6](https://github.com/FilSid/LeanGeometry/pull/6).
+Miao’s [PR #14](https://github.com/FilSid/LeanGeometry/pull/14) adds the interval and
+variational Dirichlet results, the corrected retraction and the compactness results.
 The original standalone Lean 4.36.0 package remains available at
 [its original commit](https://github.com/FilSid/LeanGeometry/tree/15e1086160807bea3b1d7f7a892d574411b3942e/papers/DeLellisSpadaro-QValuedFunctionsRevisited).
 
@@ -26,18 +28,105 @@ revisited*, arXiv v4. Names below are in `LeanGeometry.QValued`.
 | --- | --- | --- |
 | Def. 0.2 | [matchingDist](../../LeanGeometry/GMT/QValued/Matching.lean) | Minimum Euclidean product cost over all relabelings, on finite multisets with multiplicity. |
 | Prop. 0.4 | [measurable_selection](../../LeanGeometry/GMT/QValued/DLSDecomposition.lean) | A Borel-measurable unordered map has a measurable enumeration, including repetitions. |
+| Def. 0.10, Thm. 0.11 (first assertion) | [IsDLSRegularAt, dlsSingularSet, dls_singularSet_relatively_closed](../../LeanGeometry/GMT/QValued/DLSRegularity.lean) | Analytic sheets with a.e. reconstruction. The singular set is invariant under a.e. equality and relatively closed. |
 | Prop. 1.2 | [dls_interval_sobolev_selection, dls_interval_least_derivative](../../LeanGeometry/GMT/QValued/DLSIntervalSobolev.lean) | A continuous representative on the closed interval and Sobolev selections from weak scalar distance tests on that interval, including the endpoint exponents. |
 | Prop. 1.6 | [lipschitz_decomposition](../../LeanGeometry/GMT/QValued/DLSLipschitz.lean) | Splits configurations with the original quantitative separation into disjoint smaller families with the same Lipschitz bound. |
+| Thm. 1.7, (1.8) | [matching_bounded_lipschitz_extension, matching_line_lipschitz_extension](../../LeanGeometry/GMT/QValued/DLSBoundedExtension.lean) | For nonempty data, one extension preserves every collapsed-ball radius. On the real line it preserves the Lipschitz constant. The general estimate still depends on the target dimension. |
 | Prop. 1.12 | [HasQFDerivAt.comp, map, map_iff, symmetric_comp](../../LeanGeometry/GMT/QValued/DLSChainRule.lean) | Chain rules; part (ii) requires compatibility of the resulting slopes at collided image values. The unqualified part (ii) has a formal counterexample. |
 | Thm. 1.13 | [ae_hasQFDerivAt_of_lipschitzOnWith](../../LeanGeometry/GMT/QValued/DLSRademacher.lean) | Strong affine approximation a.e., including equal derivative at coincident sheets. |
 | Thm. 2.1 | [almgren_embedding_and_retraction](../../LeanGeometry/GMT/QValued/DLSGlobalRetraction.lean) | Injective 1-Lipschitz embedding, Lipschitz inverse on its image, and global Lipschitz retraction onto the image. |
 | Cor. 2.2 | [white_bilipschitz_embedding](../../LeanGeometry/GMT/QValued/DLSWhiteEmbedding.lean) | The distance from each configuration to a sufficiently close one is preserved exactly; the conic variant is also present. |
 | Lem. 2.3 | [exists_finset_directions](../../LeanGeometry/GMT/QValued/AlmgrenDirections.lean) | Finite family of directions with a common positive projection bound for each finite test family. |
+| Prop. 3.6 (metric steps) | [dls_decomposition_radius_eighth](../../LeanGeometry/GMT/QValued/DLSDecompositionRadius.lean), [dls_small_ball_splitting, dls_decomposition_maps](../../LeanGeometry/GMT/QValued/DLSBallSplitting.lean) | For noncollapsed centers the original coefficient gives a strict margin 8r < s(S). Inside a separated ball the matching distances add in squares. |
+| Lem. 3.7 and erratum §2.1 | [dls_lemma_3_7_corrected, dls_erratum_formula, dls_lemma_3_7_uniform_of_separation](../../LeanGeometry/GMT/QValued/HirschRetraction.lean) | Two counterexamples, a corrected strict inequality for distinct inputs, and a uniform contraction outside every enlarged ball. |
 | Lem. 3.8 | [dls_lemma_3_8](../../LeanGeometry/GMT/QValued/HirschDLSSeparation.lean) | Separation estimate with the published constant and the DLS convention for collapsed support. |
+| Prop. 3.22, (3.55) | [dls_sigma_lowerSemicontinuousOn, dls_full_multiplicity_isClosed](../../LeanGeometry/GMT/QValued/DLSSupport.lean) | For a continuous map the support count is lower semicontinuous and the full-multiplicity locus is relatively closed. |
 
-The strict-distance diagonal counterexample in
-[HirschSeparation](../../LeanGeometry/GMT/QValued/HirschSeparation.lean) is
-recorded for Hirsch B.5 and diagnoses the analogous issue in DLS Lemma 3.7.
-It is **not** a proof of a corrected local retraction theorem. General
-Dir-minimizer existence, interior Hölder regularity, singular-set dimension
-estimates and the planar classification (Prop. 5.1) are not claimed here.
+## Theorem 0.8 in arbitrary positive source dimension
+
+The variational problem is proved for every bounded open Euclidean domain,
+every multiplicity and every finite-dimensional real normed target.
+[SameSobolevTrace](../../LeanGeometry/GMT/QValued/DLSFixedTrace.lean)
+means that for each configuration T the difference of the two scalar
+distance functions belongs to the closure of smooth compactly supported
+functions in W¹,². The null set may depend on T. This formulation uses
+the existing intrinsic energy of Definition 0.6.
+
+| Source | Lean declarations | Scope |
+| --- | --- | --- |
+| Defs. 0.5–0.7, pp. 3–4 | [dls_probe_w1p, sameSobolevTrace_iff_probe_sub_mem](../../LeanGeometry/GMT/QValued/DLSProbeSobolev.lean) | Assemble the weak coordinate derivatives into a scalar Sobolev gradient. Equality of variational traces is equality in the quotient by W¹,²₀ for every probe. |
+| Def. 2.9, Prop. 2.10, p. 25 | [dls_fixed_trace_closed](../../LeanGeometry/GMT/QValued/DLSDirichlet.lean), [sameSobolevTrace_of_continuousOn_closure](../../LeanGeometry/GMT/QValued/DLSContinuousBoundary.lean) | Weak sequential closedness of the variational class at p = 2. Continuous representatives with the same pointwise boundary values belong to the same class. |
+| Compactness needed in §2.3.2, pp. 30–31 | [dls_probe_compactness](../../LeanGeometry/GMT/QValued/DLSProbeCompactness.lean), [dls_metric_compactness](../../LeanGeometry/GMT/QValued/DLSMetricCompactness.lean) | Poincaré and Rellich for the zero-trace differences, then diagonal extraction, properness and uniform integrability. The conclusion is strong L² compactness in matching distance on each fixed-trace energy sublevel. |
+| Authors' errata §1, (2.21) | [dls_weak_probe_closed](../../LeanGeometry/GMT/QValued/DLSWeakProbe.lean), [dls_energy_lsc](../../LeanGeometry/GMT/QValued/DLSLowerSemicontinuity.lean) | The common weak limit bounds are chosen before fixing a probe. The strong L² limit of an energy-bounded sequence is Sobolev and its energy is bounded by the liminf. No boundary condition enters this step. |
+| Thm. 0.8, p. 4 | [dls_fixed_trace_compactness, dls_dirichlet_exists](../../LeanGeometry/GMT/QValued/DLSDirichlet.lean) | The limit has energy at most the liminf of the original sequence. An infimizing sequence gives a minimizer against every competitor of the same variational trace. |
+| Def. 0.7 and Prop. 2.10 | [HasSobolevTrace, dls_sobolev_trace_exists](../../LeanGeometry/GMT/QValued/DLSBoundaryDirichlet.lean), [dls_boundary_reconstruction](../../LeanGeometry/GMT/QValued/DLSBoundaryReconstruction.lean) | Boundary values use codimension-one Hausdorff measure on the frontier. Uniqueness is unconditional. Existence uses the scalar trace existence statement below. |
+| Prop. 4.5, (4.11), p. 59 | [HasSobolevTrace.metric_mean, HasSobolevTrace.lipschitz_trace](../../LeanGeometry/GMT/QValued/DLSMetricMeanTrace.lean) | Given scalar trace existence, mean matching distance tends to zero. Interior averages commute with every Lipschitz real test at the boundary. |
+| Thm. 0.8 with boundary values | [dls_zero_mean_trace](../../LeanGeometry/GMT/QValued/DLSZeroBoundary.lean), [dls_dirichlet_attains_trace, dls_boundary_trace_closed, dls_boundary_compactness, dls_dirichlet_of_zero_approximation](../../LeanGeometry/GMT/QValued/DLSBoundaryCompactness.lean) | Scalar existence suffices for the variational minimizer to attain the boundary data. Comparing against all maps of the prescribed boundary value also uses scalar approximation. |
+
+**Two scalar results remain to be proved for general bounded Lipschitz domains.**
+The first is `ScalarTraceExists Ω`. Every real W¹,² function must have an L²
+boundary value with mean absolute deviation on Ω ∩ B(y,r) tending to zero
+at almost every boundary point y. The second says a real W¹,² function
+with zero mean trace belongs to W¹,²₀. The reverse implication follows
+from the first result by domination with a summable series of Sobolev
+approximation errors. Both remaining hypotheses are explicit in the
+[public boundary comparison test](../../test/LeanGeometryTests/QValuedDirichlet.lean).
+The tests also instantiate the unconditional variational theorem on a planar
+disk with datum x ↦ ⟦x₁⟧ + ⟦x₂⟧.
+
+### A compactness correction
+
+Proposition 2.11(iii), p. 25, and Remark 4.7, p. 60, assert compactness
+at the critical Hölder exponent. For m = Q = 1 and p = 2 the functions
+$f_k(x)=\min(kx,1/k)$ on (0,1), with k a positive integer, have derivative
+squared integral 1. They converge uniformly to zero and have 1/2-Hölder
+seminorm 1, so no subsequence converges in that Hölder norm.
+[The counterexample](../../LeanGeometry/GMT/QValued/DLSEndpointCounterexample.lean)
+covers both open and closed intervals. The
+[corrected interval theorem](../../LeanGeometry/GMT/QValued/DLSSubcriticalCompactness.lean)
+gives a single subsequence converging in every $C^{0,β}$ norm with 0 < β < 1/2
+for W¹,²-bounded scalar functions in their continuous representatives on
+[0,1]. The continuous endpoint estimate is retained. Theorem 0.8 above
+uses strong L² compactness only.
+
+## Dirichlet problem on a bounded real interval
+
+The following results hold for arbitrary multiplicity and finite-dimensional real
+inner product targets, with the stated multiplicity restrictions. The source
+is a single interval with `a < b`. The domain of the weak derivatives is its
+interior. Integration over the closed interval gives the same energy.
+
+| Source in arXiv v4 | Lean entry points | Verified conclusion |
+| --- | --- | --- |
+| Defs. 0.5–0.7, Thm. 0.8, pp. 3–4 | [HasIntervalTrace, isIntervalDirMinimizing_iff_trace_comparison, dls_interval_dirichlet_of_sobolev](../../LeanGeometry/GMT/QValued/DLSIntervalTrace.lean) | All scalar distance probes determine one trace. Arbitrary Sobolev data admit a minimizer. The comparison includes discontinuous representatives. |
+| Thms. 0.8–0.9, p. 4 | [dls_interval_minimizing_iff, IsIntervalDirMinimizing.energy](../../LeanGeometry/GMT/QValued/DLSIntervalMinimizer.lean) | Minimizers are exactly constant-speed geodesics. With endpoint distance d, their Lipschitz constant is d/(b−a) and their energy is d²/(b−a). |
+| Props. 3.5–3.6, pp. 36–37 | [dls_interval_maximum, dls_interval_decomposition](../../LeanGeometry/GMT/QValued/DLSIntervalSplitting.lean) | The maximum principle holds for 4r < s(T). The decomposition uses α(Q) = $24^{-3^Q}/8$ and Q ≥ 2. It covers collapsed centers. The file also demonstrates the obstruction at Q = 1. |
+| Lem. 3.23, pp. 49–50 | [barycenter_harmonic, add_harmonic](../../LeanGeometry/GMT/QValued/DLSIntervalHarmonic.lean) | The mean is harmonic. Adding a common harmonic function preserves minimality using its continuous endpoint limits. Item (14) of the errata requires finite energy, automatic here by [affineness](../../LeanGeometry/GMT/QValued/DLSHarmonicLine.lean). |
+| Def. 0.10 and proof of Prop. 3.22, pp. 51–52 | [dls_interval_minimizing_iff_affine_sheets](../../LeanGeometry/GMT/QValued/DLSIntervalAffine.lean), [dls_interval_singularSet_empty](../../LeanGeometry/GMT/QValued/DLSIntervalRegularity.lean), [dls_interval_centered_collapse_energy](../../LeanGeometry/GMT/QValued/DLSIntervalRigidity.lean) | One optimal pairing interpolates all sheets. Two sheets meeting at an interior point agree everywhere. The singular set is empty. Full multiplicity at an interior point and zero mean force zero energy. |
+
+## Corrections and scope
+
+The [authors’ errata](https://www.math.ias.edu/delellis/sites/math.ias.edu.delellis/files/Errata_memo3.pdf),
+§2.1, pp. 1–2, correct the original annular map. The two formal counterexamples
+in [HirschRetraction](../../LeanGeometry/GMT/QValued/HirschRetraction.lean)
+separate the equal-input problem from the failure at distinct inputs. For
+radius 1 around zero the published map preserves the distance between 5/4
+and 7/4. The corrected map uses a wider annulus. The same retraction works
+for every ε > 0, with a contraction factor depending on ε. The proof of the
+uniform estimate works under 4r < s(T), including infinite separation.
+
+The full-multiplicity locus and the singular set are different objects.
+A constant collapsed map has full multiplicity everywhere and no singular
+points. The one-dimensional rigidity result supplies one step in the proof of
+Proposition 3.22. Construction and classification of planar blow-ups remain open.
+
+For Theorem 1.7 in higher source dimensions the present extension factor is
+C(Q,n). The paper requires C(m,Q) independent of n. In addition to the two
+scalar trace results above, higher-dimensional regularity and the maximum
+principle, singular-set cardinality and dimension bounds, and the planar
+classification in Proposition 5.1 remain open here. The full range of
+Sobolev embeddings in Propositions 2.11 and 4.6 is also open.
+
+[Interval tests](../../test/LeanGeometryTests/QValuedInterval.lean) ·
+[Variational and boundary tests](../../test/LeanGeometryTests/QValuedDirichlet.lean) ·
+[Research log](../../docs/research-progress.md)
