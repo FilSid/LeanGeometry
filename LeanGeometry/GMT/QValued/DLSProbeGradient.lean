@@ -111,7 +111,7 @@ theorem dls_probe_gradient_sq_le (hΩ : IsBounded (Ω : Set (Source m)))
   rw [← W1p.integral_norm_gradient_sq_eq_norm_gradient_sq, ← dls_integral_sum_sq b,
     ← dls_integral_sum_sq c, ← integral_const_mul, ← integral_const_mul,
     ← integral_add (hi b) (hi c)]
-  apply integral_mono_ae (W1p.integrable_norm_gradient_sq w) ((hi b).add (hi c))
+  apply integral_mono_ae (Lp.memLp (W1p.gradient w)).norm.integrable_sq ((hi b).add (hi c))
   filter_upwards [ae_all_iff.mpr (gradient_component_bound hΩ hb hc T w hw)] with x hx
   simp only [Pi.add_apply, PiLp.norm_sq_eq_of_L2, Real.norm_eq_abs, sq_abs,
     Finset.mul_sum, ← Finset.sum_add_distrib]
