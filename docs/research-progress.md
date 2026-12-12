@@ -406,6 +406,14 @@ Lean 4.35.0 下严格构建和测试通过，新增 39 个公开声明的检查�
 
 审阅时请重点核对表中的订正、代表元的选取、球面和立方体边界的坐标约定及 5.1 的单射性论证。尚未另证与任意图册定义之间的等价性。人工逐条复核与作者确认仍待完成。
 
+## 2026-12-12 · DLS 的混合指数和一维补充
+
+版本 `c717120` 依据第二轮独立对读修订 2.10、3.18、3.19、3.22 和 3.24。第 1、2 章的复核指出式 (2.10) 把固定迹类的指数写为 2，而定义 2.9 的收敛指数为 p。[固定迹结论](../LeanGeometry/GMT/QValued/DLSWeakTraceExponent.lean) `dls_proposition_2_10_mixed` 对 p ≥ 2 成立。[反例](../LeanGeometry/GMT/QValued/DLSMixedTrace.lean) `dls_mixed_trace_counterexample` 取 p = 4/3 和截断的 $|x|^{1/3}$。极限保留迹 1，但不属于 $W^{1,2}$。
+
+第 3、5 章的复核指出放大定理没有排除一维。现将式 (3.44) 的指数改为实数减法，避免维数为 1 时自然数减法截断。由 `dls_radial_exponent_uniform` 和能量比极限，`dls_theorem_3_19`、`dls_representative_blowup`、`dls_lemma_3_24` 均覆盖任意正源维。[一维满重集](../LeanGeometry/GMT/QValued/DLSLineRigidity.lean)使用中心化切映射的对称维数上界。另以一维极小元排除把 (3.19) 扩展到区间，以二维恒等映射检验勘误 (12) 的求导变量。第 4 章复核保留 4.8 的球心及指数依赖、流形局部标架和边界参数化的约定。尚未另证与任意图册定义的等价性。
+
+[清单](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md)仍对应 47 个编号。[引言测试](../test/independent/DLSMain.lean)按类型验证五个结论，对共 96 个不同名称检查证明和公理。另对常规测试中的 1,853 个 Q 值声明执行 `assert_no_sorry` 和 `#print axioms`。Lean 4.36.0 上 `lake build --wfail`（12,658 个任务）、`lake test --wfail`、`lake test`、依赖和技能检查通过。[模块审计](../test/independent/QValuedAxioms.lean)覆盖 485 个模块、8,530 个声明（含 5,885 个私有声明），仅用三项标准公理。上述对读属于辅助复核，尚待数学同行审核与作者确认。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。

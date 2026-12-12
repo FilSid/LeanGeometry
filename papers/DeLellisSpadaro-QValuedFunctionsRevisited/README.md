@@ -333,9 +333,20 @@ At `0c2c3ea`, [dls_lemma_E_2](../../LeanGeometry/GMT/QValued/DLSCubeFilling.lean
 
 Commit `6c02e45` integrates the upstream toolchain and dependency pins from `892ba9c`. A separate comparison with the introduction identified the source dimension restriction in the original test of Theorem 0.9. At `da62a93`, Theorems 0.9 and 3.9 cover every positive dimension. On the line the coefficient $m-2+2α$ vanishes at $α=1/2$, and the derivative of the energy is nonnegative by the surface integral formula. This gives the same local estimates on arbitrary open sets.
 
-The library and tests passed `lake build --wfail`, `lake test --wfail` and `lake test` on this revision. The [standalone test](../../test/independent/DLSMain.lean) checks explicit types for Proposition 0.4 and Theorems 0.8, 0.9, 0.11 and 0.12, with 86 named checks across the introduction and the [47 rows](Checklist.md). The [module audit](../../test/independent/QValuedAxioms.lean) checked 8,473 declarations including 5,838 private declarations in 482 modules. The only axioms found were `propext`, `Classical.choice` and `Quot.sound`.
+At `da62a93` the library and tests passed `lake build --wfail`, `lake test --wfail` and `lake test` on this revision. The [standalone test](../../test/independent/DLSMain.lean) checks explicit types for Proposition 0.4 and Theorems 0.8, 0.9, 0.11 and 0.12, with 86 named checks across the introduction and the [47 rows](Checklist.md). The [module audit](../../test/independent/QValuedAxioms.lean) checked 8,473 declarations including 5,838 private declarations in 482 modules. The only axioms found were `propext`, `Classical.choice` and `Quot.sound`.
 
-These counts include auxiliary results. Comparison of the mathematical statements and their definitions with the source is still open for human review. In particular, the sphere and cube boundary constructions use specified angular coordinates. The earlier build records below and above refer to the revisions named there.
+These counts include auxiliary results. Comparison of the mathematical statements and their definitions with the source is still open for human review. In particular, the sphere and cube boundary constructions use specified angular coordinates. The final counts after further review appear in the next section.
+
+## Trace exponents and the one-dimensional case
+
+A second comparison with the source at `c717120` led to the following changes.
+
+* In Proposition 2.10, the exponent of the fixed-trace class in (2.10) is 2, while Definition 2.9 uses p. [The mixed result](../../LeanGeometry/GMT/QValued/DLSWeakTraceExponent.lean) gives closure of the class for p ≥ 2. More generally, a fixed trace at exponent q passes to the limit when 1 ≤ q ≤ p and p > 1. In the [example at p = 4/3](../../LeanGeometry/GMT/QValued/DLSMixedTrace.lean) the cutoffs of $|x|^{1/3}$ all have trace 1 and finite quadratic energy. Their limit has the same trace but infinite quadratic energy.
+* The [normalization in (3.44)](../../LeanGeometry/GMT/QValued/DLSFrequencyGrowth.lean) uses a real exponent, giving $rD(r)$ in dimension one. [Corollary 3.18](../../LeanGeometry/GMT/QValued/DLSFrequencyTrace.lean), [Theorem 3.19](../../LeanGeometry/GMT/QValued/DLSBlowupGeneral.lean) and [Lemma 3.24](../../LeanGeometry/GMT/QValued/DLSCylinderMinimizing.lean) now apply in every positive source dimension. For the planar identity, the derivative in [(3.42)](../../LeanGeometry/GMT/QValued/DLSFrequencyExamples.lean) is $2/s$ at every $1<s<2$. The printed formula evaluates it at the left endpoint.
+* [Proposition 3.22 on a line](../../LeanGeometry/GMT/QValued/DLSLineRigidity.lean) gives an empty full-multiplicity set unless all sheets coincide. The [interval obstruction](../../LeanGeometry/GMT/QValued/DLSCubeLineCounterexample.lean) explains why the energy comparison in Proposition 3.10 starts in dimension two.
+* The manifold estimates in 2.12 and 4.9 use the [local frame formulation](../../LeanGeometry/GMT/QValued/DLSPoincareFrame.lean). Comparison with an independently defined all-charts space remains outside the audit.
+
+On Lean 4.36.0, the library build with warnings as errors (12,658 jobs), both test modes and both independent files passed. The independent test checks 96 distinct names, including the five introductory results with explicit types. The module audit covers 8,530 declarations (5,885 private) in 485 modules. Only `propext`, `Classical.choice` and `Quot.sound` occur.
 
 ## Theorem 0.8 in arbitrary positive source dimension
 
