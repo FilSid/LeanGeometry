@@ -231,6 +231,17 @@ axioms outside `propext`, `Classical.choice`, and `Quot.sound`.
 
 **复核与范围**　独立代理对照论文复查了域条件、迹的量词和竞争者范围，并核对勘误要求的共同导数界在固定 T 以前选取。另一次复核检查了截面估计、均值极限和图测度转换。Lean 检查已通过，尚无维护者人工审阅或作者对声明的确认。本次结论覆盖定理 0.8。命题 2.10 的一般 p 及 ξ 刻画、命题 2.11 和 4.6 的其他指数、定理 0.9 等高维正则性结果仍待推进。临界 Hölder 紧性按上条记录的反例和订正单独处理。
 
+### 2026-12-12 · 圆周分解、Sobolev 微分、增长估计和最大值原理
+
+数学代码与公共入口测试见 `b210bfa`。[逐项索引](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#circle-data-metric-gradients-and-interior-estimates) 沿用 arXiv:0803.0060v4 和作者勘误。以下为 Lean 检验情况，尚待独立复核与作者确认。
+
+- 命题 1.5 在闭角区间上使用首尾相同的连续代表，证明不可约分解、支撑与覆盖刻画以及参数化计数。区间外统一延为零。引理 1.8 的范数球面版兼含上确界范数的立方体，欧氏立方体的常数仍需核对。
+- 定理 2.4、命题 2.20、4.1–4.3 覆盖公共梯度界、稠密探针上确界、内蕴度量完备性、嵌入与能量识别。嵌入和失真常数在源维、域、指数与函数之前选定。命题 2.10、4.5 补齐 p = 2 时的经典迹判据，一般指数另行处理。
+- 命题 2.14、4.8 按每个球心和几乎处处半径的增长条件证明。由可数探针重建同一个本质极限代表，对所有内球得到 C(m,α,δ)√A 的估计。截断径向幂排除对 α 一致的常数，偏心锥排除仅同心球的解读。式 (4.5) 在两点计数测度下有反例，订正为先按分片选取函数再取整体范数。均已实现反例及订正。
+- 命题 3.5 对任意正维有界 Lipschitz 开集成立，允许半径为零。把勘误的收缩与标量超额距离配对，证明 `dls_joint_energy_le`。极小性、零迹和 Poincaré 不等式给出域内界。引理 4.10、4.11 已给出可分 Banach 等距嵌入和带权积分估计。
+
+验证时使用当前工作区与原依赖锁，`lake build --wfail` 和 `lake test --wfail` 通过。公共入口 148 个断言均通过 `assert_no_sorry` 与 `#print axioms`。同期工作区包含正在推广的一般 p 标量辅助结果，`lake env lean test/independent/QValuedAxioms.lean` 在 124 个模块内检查了 1,377 个声明，含 635 个私有声明，仅依赖 `propext`、`Classical.choice`、`Quot.sound`。定理 0.8 再次通过。后续需处理 3.6 的能量分解、一般 p 及正则性与奇异集的其余步骤。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。

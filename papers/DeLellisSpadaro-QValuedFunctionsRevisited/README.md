@@ -40,6 +40,27 @@ revisited*, arXiv v4. Names below are in `LeanGeometry.QValued`.
 | Lem. 3.8 | [dls_lemma_3_8](../../LeanGeometry/GMT/QValued/HirschDLSSeparation.lean) | Separation estimate with the published constant and the DLS convention for collapsed support. |
 | Prop. 3.22, (3.55) | [dls_sigma_lowerSemicontinuousOn, dls_full_multiplicity_isClosed](../../LeanGeometry/GMT/QValued/DLSSupport.lean) | For a continuous map the support count is lower semicontinuous and the full-multiplicity locus is relatively closed. |
 
+## Circle data, metric gradients and interior estimates
+
+| Source | Lean statement | Scope |
+| --- | --- | --- |
+| Prop. 1.5 | [dls_proposition_1_5](../../LeanGeometry/GMT/QValued/DLSCircleIrreducible.lean) | Periodic continuous representatives on [0,2π]. Finite irreducible decomposition, characterization by Q distinct values and a cyclic cover, and exactly Q lifts. The lifts are normalized to zero outside the angle interval for counting. |
+| Lem. 1.8 | [dls_homotopy_lemma](../../LeanGeometry/GMT/QValued/DLSCubeHomotopy.lean) | Extension from a norm sphere with factor 16Q², preserving every collapsed-center bound at once. This includes cubes in the supremum norm. Comparing that norm with the Euclidean norm introduces a dimension factor. |
+| Thm. 2.4 | [dls_theorem_2_4](../../LeanGeometry/GMT/QValued/DLSExtrinsic.lean) | One embedding and distortion for positive Q and n work on every bounded Euclidean open set for 1 ≤ p ≤ ∞. Both Sobolev membership and the pointwise gradient bounds are proved. |
+| Props. 2.10, 4.5 | [dls_proposition_2_10_embedding_two, dls_proposition_4_5_iff_two](../../LeanGeometry/GMT/QValued/DLSEmbeddedTrace.lean) | At p = 2 every real Lipschitz test has the prescribed classical trace. The coordinates of any injective Lipschitz embedding suffice. |
+| Props. 2.14, 4.8 | [dls_proposition_2_14_corrected, dls_proposition_4_8_corrected](../../LeanGeometry/GMT/QValued/DLSMorrey.lean) | Growth at every center and almost every admissible radius gives a single representative with interior constant C(m,α,δ). |
+| Prop. 2.20 | [dls_proposition_2_20](../../LeanGeometry/GMT/QValued/DLSWhiteEnergy.lean) | The White embedding preserves the gradient norm a.e. and the Dirichlet integral. |
+| Prop. 3.5 | [dls_proposition_3_5](../../LeanGeometry/GMT/QValued/DLSMaximumPrinciple.lean) | For 0 ≤ 4r < s(T), the trace bound passes to the interior. The scalar excess has zero trace and zero energy. |
+| Props. 4.1, 4.2 | [dls_proposition_4_1](../../LeanGeometry/GMT/QValued/DLSLipschitzTest.lean), [dls_proposition_4_2](../../LeanGeometry/GMT/QValued/DLSDenseGradient.lean) | A common gradient bound and the least partial derivatives from any dense sequence of probes. |
+| Prop. 4.3 | [dls_proposition_4_3](../../LeanGeometry/GMT/QValued/DLSIntrinsicMetric.lean) | Completeness of the intrinsic metric on a.e. classes and continuity of gradient size into Lᵖ. |
+| Lems. 4.10, 4.11 | [dls_separable_banach_embedding](../../LeanGeometry/GMT/QValued/DLSBanachEmbedding.lean), [dls_lemma_4_11](../../LeanGeometry/GMT/QValued/DLSBanachPoincare.lean) | Separable closed span of the Kuratowski image and the weighted ball estimate (4.17) for 1 ≤ p < m. |
+
+Three points about the printed formulas have separate Lean proofs.
+
+* In [2.14](../../LeanGeometry/GMT/QValued/DLSMorreyExponent.lean) a truncated radial power rules out a constant uniform in α as α tends to zero.
+* In [4.8](../../LeanGeometry/GMT/QValued/DLSMorreyCounterexample.lean) the reading with concentric balls alone fails for a cone supported away from the origin. Both counterexamples allow arbitrary a.e. representatives.
+* In [(4.5)](../../LeanGeometry/GMT/QValued/DLSIntrinsicMetricPartition.lean) summing the norms on pieces fails already for two points at p = 2. The corrected supremum takes the Lᵖ norm of the assembled function.
+
 ## Theorem 0.8 in arbitrary positive source dimension
 
 [**dls_theorem_0_8**](../../LeanGeometry/GMT/QValued/DLSTheorem08.lean)
@@ -145,9 +166,8 @@ points. The one-dimensional rigidity result supplies one step in the proof of
 Proposition 3.22. Construction and classification of planar blow-ups remain open.
 
 For Theorem 1.7 in higher source dimensions the present extension factor is
-C(Q,n). The paper requires C(m,Q) independent of n. The general p trace
-theory and the equivalence via ξ in Proposition 2.10 remain open.
-Higher-dimensional regularity, the maximum principle, bounds on the
+C(Q,n). The paper requires C(m,Q) independent of n. For Proposition 2.10 the general p trace
+theory remains open. Higher-dimensional Hölder regularity, bounds on the
 cardinality and dimension of the singular set, and the planar
 classification in Proposition 5.1 remain open here. The full range of
 Sobolev embeddings in Propositions 2.11 and 4.6 is also open.
