@@ -33,6 +33,10 @@ import LeanGeometryTests.QValuedPlanar
 import LeanGeometryTests.QValuedPlanarBall
 import LeanGeometryTests.QValuedCusp
 import LeanGeometryTests.QValuedSphereMeasure
+import LeanGeometryTests.QValuedVariation
+import LeanGeometryTests.QValuedSlices
+import LeanGeometryTests.QValuedSlicingEnergy
+import LeanGeometryTests.QValuedFrequency
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly
