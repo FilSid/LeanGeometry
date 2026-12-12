@@ -207,12 +207,12 @@ axioms outside `propext`, `Classical.choice`, and `Quot.sound`.
 | 定义 0.7、命题 2.10 和公式 (4.11) 的边界值层面 | 取 ∂Ω 上的 (m−1) 维 Hausdorff 测度。实值迹用内球交集上的平均极限表示，另以 `HasMeanTrace` 表达绝对偏差均值趋零。`HasSobolevTrace.unique` 证明几乎处处唯一。`dls_boundary_reconstruction` 在可数稠密族上同时取内侧极限，得到可测的 Q 值边界映射。假设实值迹存在后，`HasSobolevTrace.metric_mean` 和 `HasSobolevTrace.lipschitz_trace` 给出匹配距离平均收敛和实值 Lipschitz 测试函数的平均迹。 |
 | 定理 0.8 的边界值形式 | [dls_zero_mean_trace](../LeanGeometry/GMT/QValued/DLSZeroBoundary.lean) 只需实值迹存在。对 w ∈ W¹,²₀，选择紧支逼近 φₙ 使 n·abs(w−φₙ) 的 W¹,² 范数至多为 2⁻ⁿ。级数和在边界的有限平均极限迫使 w 的平均迹为零。由此 `dls_dirichlet_attains_trace` 保证变分极小元取给定边界值。加入下述反向逼近后，[DLSBoundaryCompactness](../LeanGeometry/GMT/QValued/DLSBoundaryCompactness.lean) 中的 `isDirMinimizing_iff_trace_comparison`、`dls_boundary_trace_closed`、`dls_boundary_compactness` 和 `dls_dirichlet_of_zero_approximation` 对原文边界比较类成立。 |
 
-**仍需在有界 Lipschitz 域上证明的两个标量命题。**
+**版本 `2f89bf246a4f` 留下的两个标量命题，已在下方版本 `99968cd783ff` 证明。**
 
 1. `ScalarTraceExists Ω` 要求每个实值 W¹,² 函数具有 L² 边界值，且在几乎每个边界点 y，Ω ∩ B(y,r) 上相对该边界值的绝对偏差均值随 r 下降到零而趋零。
 2. 每个满足上述平均零迹的实值 W¹,² 函数都属于 W¹,²₀。反方向已经在第 1 项条件下证明。TauCeti 的半空间与全局 Lipschitz 上图域迹核结果还需局部化并与此平均值定义对接。
 
-这两项在 Lean 声明和测试中都是显式前提。一般 Lipschitz 域的原文定理 0.8 尚未无条件完成。命题 2.10 关于 ξ 的嵌入刻画、一般 p 的迹理论、命题 2.11 与 4.6 的全套嵌入、定理 0.9 及后续高维正则性仍待推进。
+在该版本中，这两项是 Lean 声明和测试的显式前提。命题 2.10 关于 ξ 的嵌入刻画、一般 p 的迹理论、命题 2.11 与 4.6 的全套嵌入、定理 0.9 及后续高维正则性仍待推进。
 
 **临界紧性订正。** 命题 2.11(iii) 和备注 4.7 写出的临界 Hölder 紧性在 m = Q = 1、p = 2 已有反例。取正整数 k，函数为 min(kx,1/k)。函数一致趋零，弱导数平方积分为 1，临界半范数恒为 1。`dls_endpoint_no_subsequence_open` 排除在 (0,1) 上按临界 Hölder 范数收敛的子列，闭区间版亦已证明。实值情形的 `dls_interval_subcritical_compact` 从函数和导数上界的一致 L² 界得到同一个子列，对每个 0 < β < 1/2 都在相应 Hölder 范数下收敛。端点的连续估计仍成立。高维变分存在性证明未使用临界 Hölder 紧性。
 
@@ -226,12 +226,228 @@ Yijie Miao 的 [#14](https://github.com/FilSid/LeanGeometry/pull/14) 以 `5ffad9
 | --- | --- |
 | [区间迹](../LeanGeometry/GMT/QValued/DLSIntervalTrace.lean#L92) | 竞争者可取任意同迹 Sobolev 代表。区间长度为正，允许两端相同。相同端点的极小能量为零。 |
 | [固定变分迹](../LeanGeometry/GMT/QValued/DLSDirichlet.lean#L93) | 正维欧氏空间、有界开集、任意重数、有限维实赋范目标和 W¹,² 数据。每个距离探针差须属 W¹,²₀。由 Sobolev 成员资格推出每个竞争者有唯一能量。弱极限的公共导数界在选探针前取得。 |
-| [边界比较](../LeanGeometry/GMT/QValued/DLSBoundaryCompactness.lean#L116) | 取到边界迹需要标量平均迹存在性。比较所有同边界值映射还需平均零迹推出 W¹,²₀。一般 Lipschitz 域上的这两步仍待证明。 |
+| [边界比较](../LeanGeometry/GMT/QValued/DLSBoundaryCompactness.lean#L116) | 取到边界迹需要标量平均迹存在性。比较所有同边界值映射还需平均零迹推出 W¹,²₀。#14 合并时这两步仍待证明，后续由 [#16 的标量迹定理](../LeanGeometry/GMT/QValued/DLSSobolevTrace.lean#L54-L76)补齐。 |
 | [临界反例](../LeanGeometry/GMT/QValued/DLSEndpointCounterexample.lean#L79) | 逐项核对了单值距离探针的导数界、函数平方积分至多为 1、导数平方积分等于 1。固定迹变分证明只用强 L² 紧性。 |
 
 Lean 4.35.0 下 `lake build --wfail`、`lake test --wfail`、`lake test` 和 [PR CI](https://github.com/FilSid/LeanGeometry/actions/runs/48930559998) 通过。分别只导入 `LeanGeometry` 与 `LeanGeometry.GMT.QValued` 的独立调用通过。回归用例已纳入[区间测试](../test/LeanGeometryTests/QValuedInterval.lean)与[变分测试](../test/LeanGeometryTests/QValuedDirichlet.lean)。
 
 `lake env leanchecker -v LeanGeometry.GMT.QValued` 重放 72 个模块。逐项调用 `Lean.collectAxioms` 检查 741 条记录，其中 300 条私有。两个既有模块都生成了 `pairingCost.eq_1`，按名称去重后共 740 项。另在独立进程中遍历定义、证明和类型引用的 58,339 个不同常量，公理并集为 `propext`、`Classical.choice`、`Quot.sound`。
+
+### 2026-12-12 · DLS 定理 0.8 在有界 Lipschitz 开集上的证明
+
+基线 `dc787845496c`，证明与测试版本 `99968cd783ff`。对照 [De Lellis–Spadaro, arXiv:0803.0060v4](https://arxiv.org/abs/0803.0060v4) 引言的域约定、定义 0.5–0.7 与定理 0.8（第 2–4 页）、命题 2.10–2.11（第 25 页）、§2.3.2（第 30–31 页）、公式 (4.11)（第 59 页）及[作者勘误 §1](https://www.math.ias.edu/delellis/sites/math.ias.edu.delellis/files/Errata_memo3.pdf)。[论文对照表](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#theorem-08-in-arbitrary-positive-source-dimension) · [完整声明和证明](../LeanGeometry/GMT/QValued/DLSTheorem08.lean) · [从公共入口调用的测试](../test/LeanGeometryTests/QValuedTrace.lean)
+
+**数学结论**　任意正维欧氏空间中的有界 Lipschitz 开集 Ω，给定任意 Q 值 Sobolev 映射 g ∈ W¹,²，存在与 g 同迹的 Dirichlet 能量极小映射 f。对每一个与 g 同迹的 W¹,² 竞争者 v，Dir(f, Ω) ≤ Dir(v, Ω)。这里的唯一性结论仅涉及几乎处处意义下的迹和每个映射的能量。
+
+**声明审核**　`LeanGeometry.QValued.dls_theorem_0_8` 的三个输入是 `IsDLSLipschitzDomain Ω`、`IsBounded (Ω : Set X)` 和 `MemMetricSobolev Ω 2 g`。源空间 X 为 `Source (n+1)`，n 为自然数，覆盖所有正维数。[域定义](../LeanGeometry/GMT/QValued/DLSTraceChartGeometry.lean) 允许每个边界点自行选邻域、平移、正交坐标和 Lipschitz 常数，仅在该邻域的切向投影上要求图函数满足 Lipschitz 条件。目标 E 为有限维实赋范空间，涵盖论文的欧氏目标。重数 Q 任意。边界测度为限制在 frontier 上的余维一 Hausdorff 测度。结论给出 f、共同边界值 a 和能量 D。每个竞争者 v 可另选边界代表 b，只需 b 与 a 在边界几乎处处相等。`dls_dirichlet_of_trace` 以给定迹的一个 Sobolev 延拓为输入，对每个同迹的 Sobolev 竞争者同时给出其能量和比较不等式。
+
+| 证明环节 | Lean 依据 |
+| --- | --- |
+| 平坦边界与局部图 | [dls_flat_slices](../LeanGeometry/GMT/QValued/DLSFlatSlices.lean) 通过反射和光滑逼近控制法向切片偏差。[dls_cylinder_differentiation](../LeanGeometry/GMT/QValued/DLSTraceCylinder.lean) 推出柱体之间可测集上的均值收敛。体积保持的双 Lipschitz 图与[双向测度估计](../LeanGeometry/GMT/QValued/DLSTraceChartMeasure.lean) 将结论移到物理球与域的交集。 |
+| 两个标量结果 | [IsDLSLipschitzDomain.scalarTraceExists 和 scalarTraceKernel](../LeanGeometry/GMT/QValued/DLSSobolevTrace.lean) 由紧边界上的截断与拼接得到 L² 迹存在。零迹函数局部拉回半空间，应用 TauCeti 的迹核定理，再将光滑紧支逼近拼回原域。反向用已有 `dls_zero_mean_trace`。 |
+| 经典迹算子与定义 0.7 | [dlsScalarTrace](../LeanGeometry/GMT/QValued/DLSTraceOperator.lean) 是有界线性算子。其核为 W¹,²₀，对闭包连续代表取边界限制。全空间延拓和稠密性给出唯一性。由常数 1 的迹得到边界测度有限。`dls_sobolev_trace_iff_probes` 将球平均定义与每个 T 的实值迹等式等同，各 T 可有单独的例外零测集。 |
+| 紧性及极小性 | `trace_exists`、`sameTrace_iff`、`trace_closed` 和 `trace_compactness` 证明 p = 2 的迹存在、唯一、同迹判别、弱序列闭性及固定迹下的能量有界序列紧性。`minimizing_iff` 识别比较类。另由[标量紧嵌入](../LeanGeometry/GMT/QValued/DLSTraceRellich.lean) 得到 [IsDLSLipschitzDomain.rellich](../LeanGeometry/GMT/QValued/DLSRellich.lean)。不固定迹时，一致能量界与到某一固定构型的 L² 距离界给出强 L² 收敛子列，极限属于 W¹,²，能量至多为原序列的下极限。 |
+
+**验证**　沿用 Lean 4.35.0 及原依赖锁，新增 17 个模块、56 条公开定理、10 个公开定义和 1 个结构。`lake build LeanGeometry.GMT.QValued --wfail`、`lake build --wfail` 和 `lake test --wfail` 分别通过 3,405、5,235 和 5,246 个作业。公共入口测试覆盖两个标量结论、算子核、无固定迹紧性、一般欧氏目标的逐探针迹等式和比较，以及单位圆盘上双值边界数据 x ↦ ⟦x₁⟧ + ⟦x₂⟧。新增 67 项 `assert_no_sorry` 和 `#print axioms` 均通过。`DLSTraceChart` 结构不依赖公理，其余 66 项均为 `[propext, Classical.choice, Quot.sound]`。运行 `lake env lean test/independent/QValuedAxioms.lean` 可[复查所有已导入的 Q 值模块](../test/independent/QValuedAxioms.lean)。本次对含总入口在内的 89 个模块检查了 989 个声明，其中 450 个私有，未检出其他公理。
+
+**复核与范围**　独立代理对照论文复查了域条件、迹的量词和竞争者范围，并核对勘误要求的共同导数界在固定 T 以前选取。另一次复核检查了截面估计、均值极限和图测度转换。Lean 检查已通过，尚无维护者人工审阅或作者对声明的确认。本次结论覆盖定理 0.8。命题 2.10 的一般 p 及 ξ 刻画、命题 2.11 和 4.6 的其他指数、定理 0.9 等高维正则性结果仍待推进。临界 Hölder 紧性按上条记录的反例和订正单独处理。
+
+### 2026-12-12 · 圆周分解、Sobolev 微分、增长估计和最大值原理
+
+数学代码与公共入口测试见 `b210bfa`。[逐项索引](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#circle-data-metric-gradients-and-interior-estimates) 沿用 arXiv:0803.0060v4 和作者勘误。以下为 Lean 检验情况，尚待独立复核与作者确认。
+
+- 命题 1.5 在闭角区间上使用首尾相同的连续代表，证明不可约分解、支撑与覆盖刻画以及参数化计数。区间外统一延为零。引理 1.8 的范数球面版兼含上确界范数的立方体，欧氏立方体的常数仍需核对。
+- 定理 2.4、命题 2.20、4.1–4.3 覆盖公共梯度界、稠密探针上确界、内蕴度量完备性、嵌入与能量识别。嵌入和失真常数在源维、域、指数与函数之前选定。命题 2.10、4.5 补齐 p = 2 时的经典迹判据，一般指数另行处理。
+- 命题 2.14、4.8 按每个球心和几乎处处半径的增长条件证明。由可数探针重建同一个本质极限代表，对所有内球得到 C(m,α,δ)√A 的估计。截断径向幂排除对 α 一致的常数，偏心锥排除仅同心球的解读。式 (4.5) 在两点计数测度下有反例，订正为先按分片选取函数再取整体范数。均已实现反例及订正。
+- 命题 3.5 对任意正维有界 Lipschitz 开集成立，允许半径为零。把勘误的收缩与标量超额距离配对，证明 `dls_joint_energy_le`。极小性、零迹和 Poincaré 不等式给出域内界。引理 4.10、4.11 已给出可分 Banach 等距嵌入和带权积分估计。
+
+验证时使用当前工作区与原依赖锁，`lake build --wfail` 和 `lake test --wfail` 通过。公共入口 148 个断言均通过 `assert_no_sorry` 与 `#print axioms`。同期工作区包含正在推广的一般 p 标量辅助结果，`lake env lean test/independent/QValuedAxioms.lean` 在 124 个模块内检查了 1,377 个声明，含 635 个私有声明，仅依赖 `propext`、`Classical.choice`、`Quot.sound`。定理 0.8 再次通过。后续需处理 3.6 的能量分解、一般 p 及正则性与奇异集的其余步骤。
+
+### 2026-12-12 · 延拓、紧嵌入和极小映射分裂
+
+代码与测试 `16ab560`，[逐项声明和范围](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#uniform-extension-compactness-and-decomposition)。来源仍为 arXiv:0803.0060v4。以下项目均经 Lean 核验，尚待独立审阅与作者确认。
+
+- 定理 1.7 的 `dls_theorem_1_7` 用有界重叠球覆盖和单纯形延拓得到 C(m,Q)，在选目标维数前固定常数。非空数据下同时保持所有塌缩中心球界，系数为 1。引理 1.8 的欧氏立方体版本已经覆盖拓扑边界，尚有 √m 因子。
+- 命题 2.11(i–ii)、4.6 的 `dls_proposition_4_6` 在 1 ≤ p ≤ m、1 ≤ q < ∞、1/p − 1/m ≤ 1/q 时给出连续嵌入，严格不等式时给出强收敛子列。标量推广保留原 p = 2 入口。p > m 的连续与次临界紧嵌入另行处理。
+- 命题 3.6 的 `dls_proposition_3_6` 使用原分解常数与 3.5，将边界小球估计传到域内。分裂能量界由双探针和 4.2 得到。合并的竞争者允许支撑重合。由比较得到分别极小和能量等式，结论对 Q ≥ 2 成立，Q = 1 的正重数障碍已在区间部分说明。
+
+`lake build --wfail`、`lake test --wfail` 通过，新增 54 个公开声明从入口检查预期类型或依赖，均通过 `assert_no_sorry` 与 `#print axioms`。独立审计 `test/independent/QValuedAxioms.lean` 在 138 个模块中检查 1,517 个声明，含 707 个私有声明，仅出现三项标准公理。
+
+## De Lellis–Spadaro 的全指数迹、逼近与圆周能量
+
+代码版本 `2c46395`，对应 arXiv:0803.0060v4 第 2.2 节、第 3 章引理 3.12、第 4.2 节。[声明及源码链接](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#all-exponents-approximation-and-circle-energy)。
+
+- 命题 2.5 和 4.4 使用极大函数截断、延拓及内蕴度量。两区间反例说明，若要求 Lipschitz 常数不超过 λ，则一般有界 Lipschitz 开集上的式 (2.9) 需保留 p 依赖。已证系数为 $4^m C^p$。式 (4.6) 的纯梯度估计在不连通域上失效，已证连通域上的订正版和例外集衰减。
+- 命题 2.10 和 4.5 的迹存在唯一性、嵌入刻画、式 (4.11) 已覆盖 $1≤p≤∞$。有限指数用半空间切片、图册及稠密性，无穷指数用本质上界。已核对与原有定理 0.8 的算子一致。弱闭性需按指数另核。
+- 命题 2.11(iii) 与备注 4.7 的订正版包含所有 $p>m$。保留临界 Hölder 估计，借助 Ascoli 定理和插值在每个较小正指数得到同一收敛子列，临界紧性反例仍适用。
+- 引理 3.12 已证圆周能量的 $1/Q$ 因子、复幂根分支及 Jacobian 换元。圆盘内部的弱导数识别继续进行。
+- `lake build --wfail`、`lake test --wfail`、146 项公开声明的 `assert_no_sorry` 和 `#print axioms` 通过。`test/independent/QValuedAxioms.lean` 检查 167 个模块的 1,896 条声明，含 894 条私有声明，公理仅 `propext`、`Classical.choice`、`Quot.sound`。形式证明已由 Lean 检查，独立对照原文及作者冻结确认待办。
+
+## De Lellis–Spadaro 的近似微分、弱闭性、流形估计与调和重心
+
+代码版本 `2b9cedf`，对应 arXiv:0803.0060v4 第 2.2、3.3、3.6、4.2 节。[定理名、常数和源码](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#approximate-differentials-trace-closure-and-harmonic-splitting)。
+
+- 2.7、2.8、2.17 及备注 2.18–19 已通过。密度一点上的近似微分按标记唯一，给出分支能量和正交基不变性。2.8 中复合后两张重合的分支需有相同微分，交叉分支反例已证。
+- 定义 2.9 用匹配距离的强 Lᵖ 收敛和最小梯度的 Lᵖ 范数一致有界表述。2.10、4.5 中同指数固定迹类的弱闭性在 $1<p≤∞$ 已证，使用薄边界层的梯度 L¹ 估计。p = 1 的分段线性函数列反例同时覆盖印刷的 W¹,² 类和同指数类。
+- 2.12 和 4.9 在连通、闭包紧的 Lipschitz 黎曼域上，使用图册、黎曼体积、正交标架及有限覆盖拼接。另有 proper 度量下的有界版本。一般不完备流形仅度量有界的反例在处理。
+- 3.12 的弱导数、内部能量、实际边界迹与圆周能量已合并。3.23 的重心极小性来自正交分解，Weyl 引理给出调和代表，Green 恒等式证明 W¹,² 调和平移保持极小性。单位圆盘平移到圆心 1 后，$z^{-3}$ 的范数不可积，否定全局问题中无条件的调和平移。
+- `lake build --wfail`、`lake test --wfail`、153 条公开声明的 `assert_no_sorry` 和 `#print axioms` 通过。独立审计 205 个模块中 2,431 条声明，含 1,191 条私有声明，公理仅 `propext`、`Classical.choice`、`Quot.sound`。独立文献复核与作者冻结确认待办。下一步为变分、球面切片、插值和比较估计。
+
+## 2026-12-12 · DLS 二维圆盘比较与黎曼域假设
+
+代码版本 `09cd1b6`。按 arXiv:0803.0060v4 的命题 3.10 和式 (3.19)、(3.27)，
+`dls_proposition_3_10_planar` 在任意圆盘、正重数和正目标维数下给出
+$D(B_r)\le QrD(\partial B_r)$。输入含球内极小性、同一映射的能量、迹与弧长能量。
+`dls_planar_competitor` 分解圆周环路，对每个展开分量去平均后径向填充，
+由 Wirtinger 不等式和引理 3.12 控制能量。还需嵌入一般域的几乎处处球面切片，
+并处理高维严格改进。
+
+按命题 2.12、4.9 的有限内禀直径和相对边界局部图解释，
+`dls_poincare_bounded_counterexample` 在不完备的二维尖点流形上构造反例。
+坐标弱导数用相对紧坐标片，函数与导数取全局可积性。相对紧情形和 proper
+环境的证明见前项。`dls_toSphere_eq_smul_riemannianVolume` 给出极坐标方向
+测度与单位球面黎曼体积的正有限比例关系。
+
+`lake build --wfail`、`lake test --wfail`、93 个公开声明的占位与公理检查通过。
+`test/independent/QValuedAxioms.lean` 覆盖 220 个模块、2,712 个声明，
+含 1,343 个私有声明。只出现 `propext`、`Classical.choice`、`Quot.sound`。
+数学陈述独立审阅和作者确认尚待完成。
+
+## 2026-12-12 · DLS 一阶变分、球面积分与频率
+
+代码版本 `7b96882`。依据 arXiv:0803.0060v4 第 33–46 页及勘误第 9、12、13 项。
+`dls_inner_variation`、`dls_outer_variation` 和 `dls_proposition_3_2`
+从极小性证明命题 3.1、3.2。秩一剪切、目标变分、径向原函数测试与极坐标
+积分给出 (3.3)、(3.5)–(3.7)。`IsDirMinimizing.mono` 利用零延拓与拼接
+局部化。`dls_ae_planar_boundary_energy` 给出几乎处处圆周上的迹和切向能量。
+
+`dls_hasDerivAt_height` 和 `dls_zero_of_height_eq_zero` 在连续代表下逐半径成立。
+`dls_theorem_3_15` 给出零球或者频率非负、局部绝对连续、单调不减和有限零尺度极限。
+`dls_frequency_derivative` 保留勘误第 13 项的因子 2 并刻画等号。
+`dls_corollary_3_18` 和 `dls_log_height_derivative` 覆盖 (3.42)–(3.44)
+的内部半径，正高度假设下能量估计另需 $I(t)>0$。外端点的迹及定理 0.9
+的连续代表衔接待完成。非零常值极小映射给出严格正性的反例。单值恒等映射
+验证 (3.22) 应为切向能量的两倍，(3.41) 在半径 2 时缺少归一化因子。
+完整齐次性等价命题另行处理。
+
+`lake build --wfail`、`lake test --wfail`、151 个新增公开声明的
+`assert_no_sorry` 与 `#print axioms` 均通过。独立审计覆盖 262 个模块、
+3,248 个声明，含 1,692 个私有声明。只出现 `propext`、`Classical.choice`
+和 `Quot.sound`。独立数学陈述审阅与作者确认尚待完成。
+
+## Q 值映射的球面限制与齐次性
+
+`69c0521` 证明了任意正维数的球面切片上界、环域插值 2.15 和 4.12 的结论、二维 3.9 与 0.9 的最优指数，以及正高度条件下的 3.16 与订正后的 (3.41)。4.12 采用外在嵌入方法，勘误中的独立内蕴路线仍待验证。高维 3.10 的径向延拓给出了非严格系数。全仓严格构建和测试通过，新增 147 项公开声明检查。独立审计覆盖 304 个模块中的 4,004 个声明，只用三项标准公理。尚待独立数学审阅与作者确认。
+
+## Q 值映射的高维能量比较与极小映射紧性
+
+`a71d4ee` 证明了推论 2.16、命题 3.20，以及固定目标维数下的高维 3.10、3.9 和 0.9。3.10 的系数严格小于 $1/(m-2)$。当前证明中的高维指数可能依赖目标维数，原文的统一指数仍需补证。严格构建与测试通过，新增 65 项公开检查。独立公理审计覆盖 326 个模块、4,435 个声明，只用三项标准公理。尚待独立数学审阅与作者确认。
+
+## Q 值映射的切映射与统一球面估计
+
+`7d35373` 证明了 3.19 的连续代表版及规范代表版，包含极限频率、局部一致收敛、齐次性、每个有界开集上极小性及单位球能量归一。3.18 覆盖闭球连续且高度正的外端点，3.24 已证平移对称性。球面高阶矩与小直径比较的常数已与目标维数无关。严格构建与测试通过，新增 75 项公开检查。独立审计覆盖 342 个模块的 4,812 个声明，只用三项标准公理。尚待独立数学审阅与作者确认。
+
+## Q 值函数的统一正则性、柱状降维及平面满重集
+
+提交 `99914c5` 对应 De Lellis–Spadaro v4 的定理 0.9、3.9、命题 3.10、引理 3.24 及命题 3.22 平面情形。公开入口见[论文对照表](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)。
+`dls_pinch_energy` 只在分裂失去恒等性的区域插值，结合球面尾部控制后，`dls_proposition_3_10_uniform` 的严格比较常数和 `dls_theorem_0_9` 的指数均先于目标维数选定。`dls_theorem_3_9_endpoint` 证明原文在 m=2、Q=1 时的两个要求矛盾，`dls_theorem_3_9` 包含指数 1。
+`dls_lemma_3_24` 由柱状能量和长柱比较证明降维后的极小性。`dls_proposition_3_22_planar` 用重心消去、两次放大与平移不变性维数界证明平面满重集二择一。一般维数的满重集估计及奇异集估计还需单独证明。
+
+已通过 `lake build --wfail`、`lake test --wfail`、117 项公开声明的占位证明及公理检查。独立检查包含 366 个模块的 5,482 项声明，含 3,410 个私有声明，公理仅有 `propext`、`Classical.choice`、`Quot.sound`。陈述已自查，独立数学复核及作者确认仍待完成。
+
+## Q 值函数的满重集、奇异集及二维分支
+
+提交 `0a37643` 完成命题 3.22 和定理 0.11，补齐推论 3.18 的外球面迹，并推进命题 5.1、5.2。[论文对照表](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)列出各项公开声明、原文位置及范围。
+`dls_dimH_of_tangents` 结合开覆盖与紧性，把切映射零点集的维数界传给原映射。每次在平移对称子空间外放大，极限增加一个独立方向。继而用实调和函数的解析性和按重数分裂证明 `dls_theorem_0_11`。第 5 章已得到有理齐次次数、复幂分解、支撑分离与 5.2 缺少中心条件的反例。整数次数、无零分支且有至少三种非零分支时的线性单射性，以及订正后的收敛率、切映射唯一性与奇点孤立性仍待补。
+
+严格构建与测试通过，90 项公开检查和 394 个模块的 6,009 项声明（含 3,818 项私有声明）只使用三项标准公理。独立代理复核 `99914c5` 的 0.9、3.9 及本批 3.22 维数递推，核实指数先于 n 选择、外测度迭代无需预设局部有限性。原文及代码的完整独立复核和作者确认仍待完成。
+
+## Q 值函数的欧氏立方体延拓与多值卷绕
+
+提交 `124076c` 的 `dls_lemma_1_8` 给出与定义域、目标维数都无关的延拓常数，式 (1.9) 同时对所有重合中心成立且因子可取 1。面投影权重由截断后平方和确定，变化上界与面数无关。对每张选取避开所有点对距离的加权半径，消除参考面的不连续选择。`dls_formula_3_41_trace` 补全推论 3.16 的迹版本。`dlsRoll_energy_trace` 把引理 3.12 推广到多值输入，按可数个局部等距集比较展平前后的能量并由密度极限传递迹，为定理 0.12 准备竞争映射。见[论文对照表](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)。
+
+整库构建、测试、71 项公开声明检查通过，独立审计覆盖 409 个模块的 6,270 项声明，含 3,992 项私有声明，只发现三项标准公理。陈述已自查，独立数学复核及作者确认仍待完成。
+
+## 多值映射的内蕴插值与二维收敛速度
+
+提交 `12364fc` 在柱体上证明勘误命题 E.1 的插值估计，再由角向 Poincaré 估计和两种环层构造证明 4.12 的内蕴版本。此证明避开勘误指出的剖分问题，无需另用 E.2。命题 5.2 在中心值为重数 Q 的零点、能量为正时，给出频率、归一化高度和能量的幂次误差，并处理了外圈的迹。此前已证明平移恒等映射反驳仅要求正能量的版本。
+
+通过整库严格构建、测试及 79 个公开声明的公理检查。独立审计覆盖 434 个模块的 6886 个声明，其中私有 4502 个。人工逐条复核及作者确认仍待完成。
+
+## 二维齐次分类与分支提升
+
+提交 `d49afcf` 的 `dls_proposition_5_1` 给出命题 5.1 的完整分类。整数次数下，从任意两支减去共同调和平均，构造同迹的椭圆形变双值竞争映射，利用倒距离积分控制分支点附近的能量，再取一阶变分。由各差映射保角及零重心推出所有非零系数单射。另证幂映射下能量倍乘和分支提升的极小性。
+
+整库严格构建和测试通过。54 个新增公开声明已检查。独立检查覆盖 450 个模块的 7393 个声明，包括 4933 个私有声明，仅依赖三项标准公理。另一名代理对照原文核过 5.1 的量词、互素、重数及支撑分离，并复核 1.8 的常数顺序和半径控制。该代理参与过 1.8 的实现，仍需独立人工复核及作者确认。
+
+## 二维切映射唯一性与孤立奇点
+
+提交 `561252b` 从几乎处处的齐次性导出 5.1 的连续代表元分类，证明 (3.61)、5.3 和 0.12。标量坐标的径向误差和弱测试给出所有正半径趋零的唯一极限。重心归零后，用幂映射提升分离各分支，再以重数归纳证明孤立性。`dls_theorem_0_12` 无需预先指定连续代表元。命题 5.2 的完整订正版另证非零中心时频率与能量极限均为零，三组误差仍受幂次控制。
+
+严格构建和测试通过，公开入口检查 70 个声明。独立审计涵盖 468 个模块、8110 个声明，其中私有 5540 个，仅有三项标准公理。代理复核了 1.8、3.1、3.2、5.1 的代表元约定、5.2 的正极限条件，以及 5.3 的整盘能量条件与 (3.51) 归一化。独立人工审阅和作者确认仍待完成。
+
+## 逐项清单及公共入口验证
+
+提交 `ed99870` 补齐 2.15、2.16、4.12 的一维版本，给出逐点边界值与 Sobolev 迹，并将 0.11 写成适用于任意源维的条件结论。[逐项清单](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md) 和 [独立测试](../test/independent/DLSMain.lean) 对照 47 条编号结果。该测试通过公共入口按预期类型调用引言 0.4、0.8、0.9、0.11 和 0.12，并检查 86 个不同声明。
+
+Lean 4.35.0 严格构建、测试及独立检查通过，覆盖 474 个模块、8227 个声明，其中私有 5644 个。另一名代理复核 0.4、0.8 以及第二章的量词，指出球面在源维为一时需要单独处理。其余代理复核了 0.11、0.12 和 4.12 的代表元约定。使用球面投影构成的 Parseval 标架定义弱导数，未另证与所有流形图册版本等价。尚无独立人工签核。
+
+## 勘误 E.2 的立方体延拓
+
+提交 `0c2c3ea` 包含 `dls_lemma_E_2` 和 `dls_lemma_E_2_counterexample`。第一条给出源维至少二、任意正边长的立方体延拓，兼顾真实迹、点态边值和式 (9)。第二条证明一维情形需要排除。立方体边界 Sobolev 空间通过全局径向图定义，导数、面上 Gram 行列式和面积 Jacobian 单独验证，未另证与逐面图册定义的空间等价。
+
+Lean 4.35.0 下严格构建和测试通过，新增 39 个公开声明的检查通过。独立检查覆盖 482 个模块、8476 个声明，包括 5838 个私有声明，仅有三项标准公理。人工复核及作者确认待完成。
+
+## 2026-12-12 · DLS 的 47 项核对表和 Lean 4.36.0 复验
+
+`6c02e45` 接入上游 `892ba9c` 的工具链和原有 15 个锁定包。与引言独立对读时发现 0.9 的测试限定源维数至少为 2。版本 `da62a93` 将 [0.9 与 3.9](../LeanGeometry/GMT/QValued/DLSUniformComparison.lean) 推广到全部正维。一维取指数 1/2，径向不等式左侧为零，右侧由 `dls_ball_energy_ac` 和 `dlsSheetEnergy_nonneg` 得到非负性，仍由内部球上的估计拼出连续代表。
+
+[47 项对照](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md)与 12 月 12 日清单编号逐一相符。[独立测试](../test/independent/DLSMain.lean)从公共入口按预期类型调用 0.4、0.8、0.9、0.11 和 0.12，对共 86 个声明执行 `assert_no_sorry` 与 `#print axioms`。其他条目在此文件中按声明名检查。另汇总常规 Q 值映射测试中的 1,845 个不同声明复核公理。
+
+`lake build --wfail`（12,652 个任务）、`lake test --wfail`、`lake test`、依赖锁和 12 个项目技能的检查均通过。[模块审计](../test/independent/QValuedAxioms.lean)遍历 482 个模块的 8,473 个声明，其中私有声明 5,838 个。依赖的公理合计只有 `propext`、`Classical.choice` 和 `Quot.sound`。此前 4.35.0 记录按原版本保留。
+
+审阅时请重点核对表中的订正、代表元的选取、球面和立方体边界的坐标约定及 5.1 的单射性论证。尚未另证与任意图册定义之间的等价性。人工逐条复核与作者确认仍待完成。
+
+## 2026-12-12 · DLS 的混合指数和一维补充
+
+版本 `c717120` 依据第二轮独立对读修订 2.10、3.18、3.19、3.22 和 3.24。第 1、2 章的复核指出式 (2.10) 把固定迹类的指数写为 2，而定义 2.9 的收敛指数为 p。[固定迹结论](../LeanGeometry/GMT/QValued/DLSWeakTraceExponent.lean) `dls_proposition_2_10_mixed` 对 p ≥ 2 成立。[反例](../LeanGeometry/GMT/QValued/DLSMixedTrace.lean) `dls_mixed_trace_counterexample` 取 p = 4/3 和截断的 $|x|^{1/3}$。极限保留迹 1，但不属于 $W^{1,2}$。
+
+第 3、5 章的复核指出放大定理没有排除一维。现将式 (3.44) 的指数改为实数减法，避免维数为 1 时自然数减法截断。由 `dls_radial_exponent_uniform` 和能量比极限，`dls_theorem_3_19`、`dls_representative_blowup`、`dls_lemma_3_24` 均覆盖任意正源维。[一维满重集](../LeanGeometry/GMT/QValued/DLSLineRigidity.lean)使用中心化切映射的对称维数上界。另以一维极小元排除把 (3.19) 扩展到区间，以二维恒等映射检验勘误 (12) 的求导变量。第 4 章复核保留 4.8 的球心及指数依赖、流形局部标架和边界参数化的约定。尚未另证与任意图册定义的等价性。
+
+[清单](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md)仍对应 47 个编号。[引言测试](../test/independent/DLSMain.lean)按类型验证五个结论，对共 96 个不同名称检查证明和公理。另对常规测试中的 1,853 个 Q 值声明执行 `assert_no_sorry` 和 `#print axioms`。Lean 4.36.0 上 `lake build --wfail`（12,658 个任务）、`lake test --wfail`、`lake test`、依赖和技能检查通过。[模块审计](../test/independent/QValuedAxioms.lean)覆盖 485 个模块、8,530 个声明（含 5,885 个私有声明），仅用三项标准公理。上述对读属于辅助复核，尚待数学同行审核与作者确认。
+
+## 2026-12-12 · DLS 3.15 的端点与第 4 章的证明依赖
+
+版本 `30e22ee` 继续对照 arXiv v4 第 12–14、45、55–68 页和勘误 §3。引言复核检查了 0.8 的同迹竞争者、0.9 的指数量词顺序、0.11 与 0.12 的奇异集定义。第 3、5 章复核确认了 3.19 的全空间极小性和单位能量、5.1 的单射与支撑条件、5.2 的订正及 5.3 的全尺度收敛，同时指出 3.15 只写出了局部绝对连续性。第 1、2、4 章复核查出了 4.9 对外在嵌入的间接依赖。
+
+[闭区间频率定理](../LeanGeometry/GMT/QValued/DLSFrequencyClosed.lean) `dls_theorem_3_15_closed` 保留 3.15 的零映射分支。另一分支中，从球内极小性得到 Sobolev 迹，经 `dls_corollary_3_18_trace` 确定外端极限。单调性给出导数的区间可积性，原函数与导数的积分相差常数，由此将频率绝对连续地延拓到 $[0,R]$。零端取极限频率，外端取 $R D(R)/H_{\rm tr}(R)$。[类型测试](../test/LeanGeometryTests/QValuedFrequencyClosed.lean)直接展开了外端值。频率一般仅非负，原文严格正的表述仍由非零常值例子排除。
+
+[1.7](../LeanGeometry/GMT/QValued/DLSWhitneyExtension.lean) 现在利用匹配度量的完备性延拓到数据的闭包，使 4.4 不再间接依赖单纯锥回缩。[2.12](../LeanGeometry/GMT/QValued/DLSPoincareProper.lean#L30) 与 [4.9](../LeanGeometry/GMT/QValued/DLSPoincareRiemannian.lean#L140) 对每个距离函数应用标量不等式，再用 `dls_intrinsic_poincare_of_probes` 的有限网论证。两项修改均保持公开陈述不变。[独立依赖测试](../test/independent/DLSIntrinsic.lean)在 Q 值模块内沿类型和证明项递归检查第 4 章与勘误的 14 个入口，含私有引理。它确认 4.9 用到了距离探针，且这些入口没有用到测试所列的五个嵌入和回缩模块。同一程序能识别 2.4 使用的 Almgren 嵌入。
+
+完整构建（Lean 4.36.0，12,660 个任务）、两种测试模式、依赖锁与项目技能校验均通过。[主定理检查](../test/independent/DLSMain.lean)覆盖引言五项完整类型和 97 个具名声明，另核查了常规测试的 1,854 个 Q 值声明。[模块审计](../test/independent/QValuedAxioms.lean)覆盖 486 个模块、8,532 个声明（含 5,886 个私有声明），仅用 `propext`、`Classical.choice`、`Quot.sound`。上述复核属于辅助检查，仍待数学同行审阅和作者确认。流形及边界的坐标约定同前。
+
+## 2026-12-12 · PR #16 的边界迹、正则性与平面奇点
+
+Yijie Miao 的 [#16](https://github.com/FilSid/LeanGeometry/pull/16) 在 #6、#14 的基础上推进了 Dirichlet 问题和奇异集的证明。整合保留截至 [`63b636e`](https://github.com/FilSid/LeanGeometry/commit/63b636e28eeb00a123a4b27de174a496d8d58773) 的全部 43 个原始提交，沿用 [#13 合并后](https://github.com/FilSid/LeanGeometry/commit/78e4a62e19a60a3b5507458d657141bb7fd056fb) 的 Lean 4.36.0、PaperLib 和 18 个锁定包。
+
+**陈述复核。** [47 项清单](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md)沿用贡献者的编号对应记录。本次另对照了 [v4 与作者勘误](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#source-map)的关键段落，页码按正文印刷页计。以下列出影响使用的条件和项目订正。
+
+| 原文位置 | 核对结果 |
+| --- | --- |
+| 第 4 页，0.7–0.12 | [`dls_theorem_0_8`](../LeanGeometry/GMT/QValued/DLSTheorem08.lean#L88) 对有界 Lipschitz 开集上的 W¹,² 数据给出同迹极小元。边界按余维一 Hausdorff 测度几乎处处比较。[综合用例](../test/LeanGeometryTests/QValuedIntegration.lean)对同一个平面极小元调用 0.9、0.11、0.12，得到 1/Q 阶内部 Hölder 正则性以及奇点的可数性、离散性与内部局部有限性。 |
+| 第 12、25、59 页，1.7、2.10 与 4.5 | [延拓常数](../LeanGeometry/GMT/QValued/DLSWhitneyExtension.lean#L88)在目标维数之前选取。固定迹的弱闭性须区分同指数 p > 1 与[固定二次能量类的 p ≥ 2 结论](../LeanGeometry/GMT/QValued/DLSWeakTraceExponent.lean#L53)。[p = 1](../LeanGeometry/GMT/QValued/DLSTraceCounterexample.lean) 的例子改变了迹，[p = 4/3](../LeanGeometry/GMT/QValued/DLSMixedTrace.lean) 的例子保留迹但极限的二次能量无穷。 |
+| 第 45、53 页，(3.42)、(3.61) | 按勘误 §4 (12)，积分变量为 s 时使用 2I(s)/s。闭区间频率在外端取[由内球平均定义的 Sobolev 迹](../LeanGeometry/GMT/QValued/DLSFrequencyTrace.lean)。[用支撑点数刻画奇点](../LeanGeometry/GMT/QValued/DLSRegularSupport.lean#L138)时取 Dirichlet 极小元的连续代表。 |
+| 第 69–71 页，5.1–5.3 | 正总能量不足以推出 D₀ > 0，见[平移恒等映射](../LeanGeometry/GMT/QValued/DLSRateCounterexample.lean#L64)。[项目对 5.2 的订正](../LeanGeometry/GMT/QValued/DLSRateZero.lean#L172)为 D₀ = αH₀ ≥ 0，严格为正当且仅当中心值是 Q 重零点。[5.3 的全尺度收敛](../LeanGeometry/GMT/QValued/DLSRateTangent.lean#L103)要求连续的平面 Dirichlet 极小元、正总能量和零中心值。 |
+
+**证明与接口。** 0.12 的证明使用 `dls_theorem_5_3` 和 [`dls_proposition_5_1_expansion`](../LeanGeometry/GMT/QValued/DLSBranchClassification.lean)。[5.1 的完整单射分类](../LeanGeometry/GMT/QValued/DLSPairConformal.lean#L107)另有证明。[边界重构](../LeanGeometry/GMT/QValued/DLSBoundaryReconstruction.lean#L69-L110)保留原来的 L² 名称和参数顺序，一般指数证明使用 `dls_boundary_reconstruction_all`。两种调用均有类型测试。[CI](../.github/workflows/lean.yml)在常规测试和 PaperLib 客户端检查后分别运行主定理、公理和内蕴证明依赖检查。
+
+**整合版本的本地验证。** 依赖锁和项目技能检查、`lake build --wfail`（12,824 个任务）、`lake test --wfail`、`lake test` 及[八份独立检查](../test/independent)均通过。与 `78e4a62` 相比，4,413 个非内部名称的来源模块、定理标记、宇宙参数、类型指纹和公理集合均相同。与未修订的整合版本相比，一般指数版仅改名，另补回旧接口。
+
+- [引言与清单](../test/independent/DLSMain.lean)覆盖 97 个不同名称。对常规测试中的 1,855 个不同 Q 值声明另行运行了 `#print axioms`。
+- [模块审计](../test/independent/QValuedAxioms.lean)检查 486 个模块中的 8,533 条声明记录（含 5,886 条私有记录）。独立遍历类型与证明的传递依赖共涉及 86,493 个常量，两种检查均只见 `propext`、`Classical.choice`、`Quot.sound`。
+- [内蕴依赖检查](../test/independent/DLSIntrinsic.lean)覆盖第 4 章与勘误的 14 个入口。另跨模块遍历得到 63,887 个常量，未触及所列的五个嵌入和回缩模块，且能检出 2.4 对 Almgren 嵌入的使用。
+
+**复核范围。** 尚未独立逐条复核全部 47 项或取得作者确认。球面及立方体边界采用指定参数化，流形估计使用局部标架。与独立图册定义的等价性仍待证明。
 
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 

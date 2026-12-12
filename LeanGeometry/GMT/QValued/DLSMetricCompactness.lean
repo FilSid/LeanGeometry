@@ -11,10 +11,10 @@ import Mathlib.Tactic.NormNum
 
 De Lellis–Spadaro, *Q-valued functions revisited*, arXiv:0803.0060v4,
 Theorem 0.8 and the compactness argument of Proposition 4.6, p. 60.
-This module proves the metric step for exponent two. The scalar compactness
+This module proves the metric step for all 1 ≤ p < ∞. The scalar compactness
 input is separate. We diagonalize over countably many distance probes.
 Properness reconstructs a pointwise limit, and uniform integrability of a
-single probe upgrades the resulting convergence to strong L² convergence.
+single probe upgrades the resulting convergence to strong Lᵖ convergence.
 -/
 
 public section
@@ -54,19 +54,20 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
 
 /-- Each row initially gives strong convergence only. A further extraction
 before taking the diagonal gives almost-everywhere convergence as well. -/
-private theorem simultaneous_scalar_limits (v : ℕ → ℕ → X → ℝ)
-    (hc : ∀ i (σ : ℕ → ℕ), ∃ (φ : ℕ → ℕ) (u : X → ℝ), StrictMono φ ∧ MemLp u 2 μ ∧
-      Tendsto (fun k => eLpNorm (v i (σ (φ k)) - u) 2 μ) atTop (𝓝 0)) :
-    ∃ d : ℕ → ℕ, StrictMono d ∧ ∀ i, ∃ u : X → ℝ, MemLp u 2 μ ∧
-      Tendsto (fun k => eLpNorm (v i (d k) - u) 2 μ) atTop (𝓝 0) ∧
+private theorem simultaneous_scalar_limits {p : ℝ≥0∞} (hone : 1 ≤ p)
+    (v : ℕ → ℕ → X → ℝ)
+    (hc : ∀ i (σ : ℕ → ℕ), ∃ (φ : ℕ → ℕ) (u : X → ℝ), StrictMono φ ∧ MemLp u p μ ∧
+      Tendsto (fun k => eLpNorm (v i (σ (φ k)) - u) p μ) atTop (𝓝 0)) :
+    ∃ d : ℕ → ℕ, StrictMono d ∧ ∀ i, ∃ u : X → ℝ, MemLp u p μ ∧
+      Tendsto (fun k => eLpNorm (v i (d k) - u) p μ) atTop (𝓝 0) ∧
       ∀ᵐ x ∂μ, Tendsto (fun k => v i (d k) x) atTop (𝓝 (u x)) := by
   have both (i : ℕ) (σ : ℕ → ℕ) :
-      ∃ (φ : ℕ → ℕ) (u : X → ℝ), StrictMono φ ∧ MemLp u 2 μ ∧
-        Tendsto (fun k => eLpNorm (v i (σ (φ k)) - u) 2 μ) atTop (𝓝 0) ∧
+      ∃ (φ : ℕ → ℕ) (u : X → ℝ), StrictMono φ ∧ MemLp u p μ ∧
+        Tendsto (fun k => eLpNorm (v i (σ (φ k)) - u) p μ) atTop (𝓝 0) ∧
         ∀ᵐ x ∂μ, Tendsto (fun k => v i (σ (φ k)) x) atTop (𝓝 (u x)) := by
     obtain ⟨φ,u,hφ,hu,hlim⟩ := hc i σ
     have hm : TendstoInMeasure μ (fun k => v i (σ (φ k))) atTop u :=
-      tendstoInMeasure_of_tendsto_eLpNorm (p := 2) (by norm_num) hlim
+      tendstoInMeasure_of_tendsto_eLpNorm (p := p) (one_pos.trans_le hone).ne' hlim
     obtain ⟨ψ,hψ,hae⟩ := hm.exists_seq_tendsto_ae
     exact ⟨φ ∘ ψ,u,hφ.comp hψ,hu,hlim.comp hψ.tendsto_atTop,hae⟩
   choose φ u hφ hu hl ha using both
@@ -75,7 +76,7 @@ private theorem simultaneous_scalar_limits (v : ℕ → ℕ → X → ℝ)
   obtain ⟨σ,hs⟩ := hdiag i
   refine ⟨u i σ,hu i σ,?_,?_⟩
   · intro s h
-    exact hs (fun m => eLpNorm (v i m - u i σ) 2 μ ∈ s) (hl i σ h)
+    exact hs (fun m => eLpNorm (v i m - u i σ) p μ ∈ s) (hl i σ h)
   · filter_upwards [ha i σ] with x hx
     intro s h
     exact hs (fun m => v i m x ∈ s) (hx h)
@@ -102,19 +103,18 @@ variable [MeasurableSpace Y] [BorelSpace Y] [IsFiniteMeasure μ]
 
 /-- The triangle inequality transfers uniform integrability from distances
 to one fixed point to distances from the pointwise limit. -/
-private theorem strong_limit_of_probe (z : ℕ → X → Y) (hm : ∀ n, AEMeasurable (z n) μ)
+private theorem strong_limit_of_probe {p : ℝ≥0∞} (hone : 1 ≤ p) (htop : p ≠ ∞)
+    (z : ℕ → X → Y) (hm : ∀ n, AEMeasurable (z n) μ)
     (F : X → Y) (hF : AEMeasurable F μ) (hae : ∀ᵐ x ∂μ, Tendsto (fun n => z n x) atTop (𝓝 (F x)))
-    (P : Y) (hP : ∀ n, MemLp (fun x => dist (z n x) P) 2 μ)
-    (hFP : MemLp (fun x => dist (F x) P) 2 μ)
-    (hlim : Tendsto (fun n => eLpNorm (fun x => dist (z n x) P - dist (F x) P) 2 μ)
+    (P : Y) (hP : ∀ n, MemLp (fun x => dist (z n x) P) p μ)
+    (hFP : MemLp (fun x => dist (F x) P) p μ)
+    (hlim : Tendsto (fun n => eLpNorm (fun x => dist (z n x) P - dist (F x) P) p μ)
       atTop (𝓝 0)) :
-    Tendsto (fun n => eLpNorm (fun x => dist (z n x) (F x)) 2 μ) atTop (𝓝 0) := by
+    Tendsto (fun n => eLpNorm (fun x => dist (z n x) (F x)) p μ) atTop (𝓝 0) := by
   let d (n : ℕ) (x : X) := dist (z n x) (F x)
   have hd (n : ℕ) : AEStronglyMeasurable (d n) μ := ((hm n).dist hF).aestronglyMeasurable
-  have hone : 1 ≤ (2 : ℝ≥0∞) := by norm_num
-  have htop : (2 : ℝ≥0∞) ≠ ∞ := by norm_num
   have hu := unifIntegrable_of_tendsto_Lp hone htop hP hFP hlim
-  have hu' : UnifIntegrable d 2 μ := by
+  have hu' : UnifIntegrable d p μ := by
     apply (hu.add (unifIntegrable_const hone htop hFP)).ae_mono hd
     intro n
     apply Eventually.of_forall
@@ -134,19 +134,20 @@ attribute [local instance] matchingMetric
 local instance matchingBorel (Q : ℕ) (E : Type*) [NormedAddCommGroup E] :
     MeasurableSpace (Sym E Q) := borel _
 
-/-- For a sequence of unordered maps, strong L² subsequential compactness of
-each scalar distance probe implies strong L² subsequential compactness in the
+/-- For a sequence of unordered maps, strong Lᵖ subsequential compactness of
+each scalar distance probe implies strong Lᵖ subsequential compactness in the
 matching metric. The selected subsequence is independent of the probe. -/
-theorem dls_metric_compactness (f : ℕ → X → Sym E Q)
+theorem dls_metric_compactness_all {p : ℝ≥0∞} (hone : 1 ≤ p) (htop : p ≠ ∞)
+    (f : ℕ → X → Sym E Q)
     (hm : ∀ n, AEMeasurable (f n) μ)
-    (hlp : ∀ n T, MemLp (fun x => matchingDist (f n x) T) 2 μ)
+    (hlp : ∀ n T, MemLp (fun x => matchingDist (f n x) T) p μ)
     (hcompact : ∀ (σ : ℕ → ℕ) (T : Sym E Q), ∃ (φ : ℕ → ℕ) (u : X → ℝ),
-      StrictMono φ ∧ MemLp u 2 μ ∧
-      Tendsto (fun k => eLpNorm (fun x => matchingDist (f (σ (φ k)) x) T - u x) 2 μ)
+      StrictMono φ ∧ MemLp u p μ ∧
+      Tendsto (fun k => eLpNorm (fun x => matchingDist (f (σ (φ k)) x) T - u x) p μ)
         atTop (𝓝 0)) :
     ∃ (φ : ℕ → ℕ) (F : X → Sym E Q), StrictMono φ ∧ AEMeasurable F μ ∧
-      (∀ T, MemLp (fun x => matchingDist (F x) T) 2 μ) ∧
-      Tendsto (fun k => eLpNorm (fun x => matchingDist (f (φ k) x) (F x)) 2 μ)
+      (∀ T, MemLp (fun x => matchingDist (F x) T) p μ) ∧
+      Tendsto (fun k => eLpNorm (fun x => matchingDist (f (φ k) x) (F x)) p μ)
         atTop (𝓝 0) := by
   classical
   let : BorelSpace (Sym E Q) := ⟨rfl⟩
@@ -155,7 +156,7 @@ theorem dls_metric_compactness (f : ℕ → X → Sym E Q)
   let T := TopologicalSpace.denseSeq (Sym E Q)
   have hT : DenseRange T := TopologicalSpace.denseRange_denseSeq _
   let v (i n : ℕ) (x : X) := matchingDist (f n x) (T i)
-  obtain ⟨φ,hφ,h⟩ := simultaneous_scalar_limits (μ := μ) v (fun i σ => hcompact σ (T i))
+  obtain ⟨φ,hφ,h⟩ := simultaneous_scalar_limits (μ := μ) hone v (fun i σ => hcompact σ (T i))
   choose u hu hl ha using h
   have hpt (x : X) (hx : ∀ i, Tendsto (fun k => v i (φ k) x) atTop (𝓝 (u i x))) :
       ∃ y, Tendsto (fun k => f (φ k) x) atTop (𝓝 y) :=
@@ -171,16 +172,32 @@ theorem dls_metric_compactness (f : ℕ → X → Sym E Q)
   have h0 := (hu 0).ae_eq he
   refine ⟨φ,F,hφ,hmeas,?_,?_⟩
   · intro S
-    have hc : MemLp (fun _ : X => dist (T 0) S) 2 μ := memLp_const _
+    have hc : MemLp (fun _ : X => dist (T 0) S) p μ := memLp_const _
     apply (h0.add hc).mono' (hmeas.dist aemeasurable_const).aestronglyMeasurable
     apply Eventually.of_forall
     intro x
     change ‖dist (F x) S‖ ≤ dist (F x) (T 0) + dist (T 0) S
     rw [Real.norm_eq_abs,abs_of_nonneg dist_nonneg]
     exact dist_triangle _ _ _
-  · apply strong_limit_of_probe (fun k => f (φ k)) (fun k => hm (φ k)) F hmeas hae (T 0)
+  · apply strong_limit_of_probe hone htop (fun k => f (φ k)) (fun k => hm (φ k)) F hmeas hae (T 0)
       (fun k => hlp (φ k) (T 0)) h0
     refine (hl 0).congr' (Eventually.of_forall fun k => eLpNorm_congr_ae ?_)
     filter_upwards [he] with x hx using congrArg (fun r => v 0 (φ k) x - r) hx
+
+/-- For a sequence of unordered maps, strong L² subsequential compactness of
+each scalar distance probe implies strong L² subsequential compactness in the
+matching metric. The selected subsequence is independent of the probe. -/
+theorem dls_metric_compactness (f : ℕ → X → Sym E Q)
+    (hm : ∀ n, AEMeasurable (f n) μ)
+    (hlp : ∀ n T, MemLp (fun x => matchingDist (f n x) T) 2 μ)
+    (hcompact : ∀ (σ : ℕ → ℕ) (T : Sym E Q), ∃ (φ : ℕ → ℕ) (u : X → ℝ),
+      StrictMono φ ∧ MemLp u 2 μ ∧
+      Tendsto (fun k => eLpNorm (fun x => matchingDist (f (σ (φ k)) x) T - u x) 2 μ)
+        atTop (𝓝 0)) :
+    ∃ (φ : ℕ → ℕ) (F : X → Sym E Q), StrictMono φ ∧ AEMeasurable F μ ∧
+      (∀ T, MemLp (fun x => matchingDist (F x) T) 2 μ) ∧
+      Tendsto (fun k => eLpNorm (fun x => matchingDist (f (φ k) x) (F x)) 2 μ)
+        atTop (𝓝 0) :=
+  dls_metric_compactness_all (by norm_num) (by norm_num) f hm hlp hcompact
 
 end LeanGeometry.QValued

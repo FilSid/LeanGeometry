@@ -21,7 +21,8 @@ all centers.
 For arbitrary sources the existence theorem uses the global extension already
 constructed in this library. Its Lipschitz constant depends on Q and the target
 dimension n. For a one-dimensional source we obtain the optimal constant one.
-The dependence on m and Q alone in higher dimensions remains open.
+For Euclidean sources, `dls_theorem_1_7` in `DLSWhitneyExtension` gives
+a constant depending only on the source dimension m and Q.
 -/
 
 public section

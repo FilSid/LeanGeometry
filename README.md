@@ -37,29 +37,34 @@ import LeanGeometry.MeanCurvatureFlow
 
 [精确单调公式用例](test/LeanGeometryTests/MCFMonotonicityOnly.lean) · [半开时间域用例](test/LeanGeometryTests/MCFDensityOnly.lean) · [导入与兼容说明](docs/architecture.md#mcf-的公共入口与依赖)
 
-### Q 值函数的 Dirichlet 问题
+### Q 值函数的 Dirichlet 问题与奇异集
 
 ```lean
 module
 
 import LeanGeometry.GMT.QValued
 
-#check @LeanGeometry.QValued.dls_interval_dirichlet_of_sobolev
-#check @LeanGeometry.QValued.dls_dirichlet_exists
+open LeanGeometry.QValued
+
+#check @dls_theorem_0_8
+#check @dls_theorem_0_9
+#check @dls_theorem_0_11_all
+#check @dls_theorem_0_12
 ```
 
-- 在有界实区间上，任意 Sobolev 数据都有同迹极小元。极小元的连续代表恰是等速测地线，最小能量为两端匹配距离的平方除以区间长度。
-- 在任意正维欧氏空间的有界开集上，`dls_dirichlet_exists` 给出同一**变分迹**类内的极小元。这里要求对每个构型，两个映射到该构型的距离函数之差属于 W¹,²₀。
-- 若按实际边界值比较，仍需在一般有界 Lipschitz 域上证明标量平均迹存在性，以及平均零迹函数的紧支光滑逼近。两项前提见[边界值版本](LeanGeometry/GMT/QValued/DLSBoundaryCompactness.lean#L116)。
+- **给定边界值。** 在正维欧氏空间的有界 Lipschitz 开集上，每个 W¹,² 映射都有同迹极小元，能量不超过任何边界迹几乎处处相同的竞争者（[定理 0.8](LeanGeometry/GMT/QValued/DLSTheorem08.lean#L88)）。一般有界开集可用[变分迹版本](LeanGeometry/GMT/QValued/DLSDirichlet.lean#L93)，要求两映射到每个固定构型的距离函数之差属于 W¹,²₀。
+- **区间上的精确解。** 在[有界实区间](LeanGeometry/GMT/QValued/DLSIntervalTrace.lean#L123)上，极小元的连续代表恰是[等速测地线](LeanGeometry/GMT/QValued/DLSIntervalMinimizer.lean#L132)，[最小能量](LeanGeometry/GMT/QValued/DLSIntervalMinimizer.lean#L117)为两端匹配距离的平方除以区间长度。
+- **内部正则性。** 极小元有局部 Hölder 连续代表。指数只依赖源维数 m 和重数 Q，平面上可取 1/Q（[定理 0.9](LeanGeometry/GMT/QValued/DLSUniformComparison.lean#L124)）。
+- **奇异集。** 奇异集在定义域内相对闭。m ≥ 3 时 Hausdorff 维数至多为 m−2。平面上奇点孤立，任意内部紧集只含有限个奇点（[定理 0.11](LeanGeometry/GMT/QValued/DLSSingularAll.lean#L17)、[定理 0.12](LeanGeometry/GMT/QValued/DLSIsolatedCentered.lean#L86)）。
 
-[区间用例](test/LeanGeometryTests/QValuedInterval.lean) · [单位圆盘上的双值用例](test/LeanGeometryTests/QValuedDirichlet.lean) · [文献范围与勘误](papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)
+[区间用例](test/LeanGeometryTests/QValuedInterval.lean) · [单位圆盘上的双值用例](test/LeanGeometryTests/QValuedDirichlet.lean) · [综合用例](test/LeanGeometryTests/QValuedIntegration.lean) · [延拓与平面切映射](docs/knowledge-map.md#q-值函数) · [47 项对照、订正与反例](papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md)
 
 ## 已形式化的文献结果
 
 - **Huisken (1990)，定理 3.1 与推论 3.2。** 光滑紧致超曲面流的[反向热核单调公式](LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87)和[重标度单调公式](LeanGeometry/Huisken1990/NativeMonotonicity.lean#L116)。[原文](https://doi.org/10.4310/jdg/1214444099) · [论文索引](papers/Huisken1990/README.md)
 - **GMT-stack，推论 14.4.4。** 光滑闭浸入平均曲率流在任意空间中心的[终时高斯密度及含初始切片的尺度单调性](LeanGeometry/GMT/MeanCurvatureFlow/InitialGaussianDensity.lean)，允许切向材料速度，终时可以奇异且初时只需单侧正则。[原文](https://aosunmath.github.io/GMT-stack/tag/EDEB2CF33691/) · [来源与范围](papers/GMT-stack/README.md)
 - **Ilmanen (1995)，修正版定理 3。** [局部曲率估计](LeanGeometry/Ilmanen1995/SmoothMaterialLocalCurvatureEstimate.lean#L113)将原文式 (10) 的参数修正为 `0 < ε ≤ 1`，保留原常数与相对于开外球的 properness 条件。定理 1、2、4 不在已验收清单。[1995 年预印本](https://arxiv.org/pdf/2601.21133v1) · [论文索引](papers/Ilmanen1995/README.md)
-- **De Lellis–Spadaro，Q 值函数。** [选支与 Lipschitz 分解](papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)、[Rademacher 定理](LeanGeometry/GMT/QValued/DLSRademacher.lean#L137)、[Almgren 双 Lipschitz 嵌入及 Lipschitz 回缩](LeanGeometry/GMT/QValued/DLSGlobalRetraction.lean#L192)、[White 局部等距性质](LeanGeometry/GMT/QValued/DLSWhiteEmbedding.lean#L214)，以及[区间](LeanGeometry/GMT/QValued/DLSIntervalTrace.lean#L123)和[高维变分迹类](LeanGeometry/GMT/QValued/DLSDirichlet.lean#L93)的 Dirichlet 极小元存在性。[原文](https://arxiv.org/abs/0803.0060v4) · Yijie Miao 的贡献 [#6](https://github.com/FilSid/LeanGeometry/pull/6) 和 [#14](https://github.com/FilSid/LeanGeometry/pull/14)
+- **De Lellis–Spadaro，Q 值函数。** 除上述结果外，还包括[选支与分解](papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)、[Rademacher 定理](LeanGeometry/GMT/QValued/DLSRademacher.lean#L137)、[Almgren 双 Lipschitz 嵌入及 Lipschitz 回缩](LeanGeometry/GMT/QValued/DLSGlobalRetraction.lean#L192)、[White 局部等距性质](LeanGeometry/GMT/QValued/DLSWhiteEmbedding.lean#L214)和[与目标维数无关的 Lipschitz 延拓](LeanGeometry/GMT/QValued/DLSWhitneyExtension.lean#L88)。[原文](https://arxiv.org/abs/0803.0060v4) · Yijie Miao 的贡献 [#6](https://github.com/FilSid/LeanGeometry/pull/6)、[#14](https://github.com/FilSid/LeanGeometry/pull/14)、[#16](https://github.com/FilSid/LeanGeometry/pull/16) · [#15 文档与回归测试](https://github.com/FilSid/LeanGeometry/pull/15)
 
 [完整研究进度、原文位置与审计记录](docs/research-progress.md)。
 
@@ -81,6 +86,9 @@ lake exe mathlib/cache get
 lake build --wfail
 lake test --wfail
 lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
+lake env lean -DwarningAsError=true test/independent/DLSMain.lean
+lake env lean -DwarningAsError=true test/independent/QValuedAxioms.lean
+lake env lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
 ```
 
 Mathlib 和 FormalPapers 都提供 `cache`，请用 `mathlib/cache` 指定 Mathlib 的官方缓存。`import LeanGeometry` 不会自动导入 PaperLib。按需使用的七个模块和公理检查见 [PaperLib 接入记录](docs/paperlib-integration.md)。

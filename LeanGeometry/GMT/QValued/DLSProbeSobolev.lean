@@ -22,13 +22,14 @@ variable {m Q : ℕ} {Ω : Opens (Source m)} {E : Type*} [NormedAddCommGroup E]
 
 /-- The DLS distributional identity in one coordinate gives the TauCeti
 weak line derivative in that basis direction. -/
-theorem IsWeakPartial.hasWeakLineDerivOn {u g : Source m → ℝ} {j : Fin m}
-    (h : IsWeakPartial Ω u g j) (hu : MemLp u 2 (volume.restrict (Ω : Set (Source m))))
-    (hg : MemLp g 2 (volume.restrict (Ω : Set (Source m)))) :
+theorem IsWeakPartial.hasWeakLineDerivOn_all {p : ENNReal} [Fact (1 ≤ p)]
+    {u g : Source m → ℝ} {j : Fin m}
+    (h : IsWeakPartial Ω u g j) (hu : MemLp u p (volume.restrict (Ω : Set (Source m))))
+    (hg : MemLp g p (volume.restrict (Ω : Set (Source m)))) :
     HasWeakLineDerivOn volume Ω u g (EuclideanSpace.single j 1) := by
   refine hasWeakLineDerivOn_iff_testFunction.mpr ⟨inferInstance,
-    locallyIntegrableOn_of_locallyIntegrable_restrict (hu.locallyIntegrable (by simp)),
-    locallyIntegrableOn_of_locallyIntegrable_restrict (hg.locallyIntegrable (by simp)), ?_⟩
+    locallyIntegrableOn_of_locallyIntegrable_restrict (hu.locallyIntegrable Fact.out),
+    locallyIntegrableOn_of_locallyIntegrable_restrict (hg.locallyIntegrable Fact.out), ?_⟩
   intro φ
   rw [← setIntegral_lineDeriv_smul_eq_integral_lineDeriv_smul,
     ← setIntegral_smul_eq_integral_smul]
@@ -37,25 +38,34 @@ theorem IsWeakPartial.hasWeakLineDerivOn {u g : Source m → ℝ} {j : Fin m}
   simpa only [smul_eq_mul, neg_neg, mul_comm,
     (φ.contDiff.differentiable (by simp)).differentiableAt.lineDeriv_eq_fderiv] using he
 
-/-- Bundle scalar L² weak partials into a W¹,² element, recording all
+/-- The DLS distributional identity in one coordinate gives the TauCeti
+weak line derivative in that basis direction. -/
+theorem IsWeakPartial.hasWeakLineDerivOn {u g : Source m → ℝ} {j : Fin m}
+    (h : IsWeakPartial Ω u g j) (hu : MemLp u 2 (volume.restrict (Ω : Set (Source m))))
+    (hg : MemLp g 2 (volume.restrict (Ω : Set (Source m)))) :
+    HasWeakLineDerivOn volume Ω u g (EuclideanSpace.single j 1) :=
+  h.hasWeakLineDerivOn_all hu hg
+
+/-- Bundle scalar Lᵖ weak partials into W¹,ᵖ for 1 ≤ p ≤ ∞, recording all
 gradient coordinates and the original value up to almost-everywhere equality. -/
-theorem dls_w1p_of_weak_partials {u : Source m → ℝ} {g : Fin m → Source m → ℝ}
-    (hu : MemLp u 2 (volume.restrict (Ω : Set (Source m))))
-    (hg : ∀ j, MemLp (g j) 2 (volume.restrict (Ω : Set (Source m))))
+theorem dls_w1p_of_weak_partials_all {p : ENNReal} [Fact (1 ≤ p)]
+    {u : Source m → ℝ} {g : Fin m → Source m → ℝ}
+    (hu : MemLp u p (volume.restrict (Ω : Set (Source m))))
+    (hg : ∀ j, MemLp (g j) p (volume.restrict (Ω : Set (Source m))))
     (hd : ∀ j, IsWeakPartial Ω u (g j) j) :
-    ∃ w : W1p volume Ω 2,
+    ∃ w : W1p volume Ω p,
       (W1p.valueL w : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))] u ∧
       ∀ j, (fun x => W1p.gradient w x j) =ᵐ[volume.restrict (Ω : Set (Source m))] g j := by
   let G (x : Source m) : Source m := WithLp.toLp 2 (fun j => g j x)
-  have hG : MemLp G 2 (volume.restrict (Ω : Set (Source m))) :=
+  have hG : MemLp G p (volume.restrict (Ω : Set (Source m))) :=
     MemLp.of_eval_piLp (fun j => hg j)
   have hD : HasWeakFDerivOn volume Ω u (fun x => innerSL ℝ (G x)) := by
     apply (EuclideanSpace.basisFun (Fin m) ℝ).toBasis.hasWeakFDerivOn_of_forall
-      (locallyIntegrableOn_of_locallyIntegrable_restrict (hu.locallyIntegrable (by simp)))
+      (locallyIntegrableOn_of_locallyIntegrable_restrict (hu.locallyIntegrable Fact.out))
     intro j
     simp only [OrthonormalBasis.coe_toBasis, EuclideanSpace.basisFun_apply,
       innerSL_apply_apply, EuclideanSpace.inner_single_right, RCLike.conj_to_real, one_mul]
-    exact (hd j).hasWeakLineDerivOn hu (hg j)
+    exact (hd j).hasWeakLineDerivOn_all hu (hg j)
   have hD' : HasWeakFDerivOn volume Ω (hu.toLp u)
       (fun x => innerSL ℝ (hG.toLp G x)) := by
     apply (hD.congr_ae hu.coeFn_toLp.symm).congr_ae_deriv
@@ -66,6 +76,17 @@ theorem dls_w1p_of_weak_partials {u : Source m → ℝ} {g : Fin m → Source m 
   · intro j
     rw [W1p.gradient_mk]
     filter_upwards [hG.coeFn_toLp] with x hx using congrArg (fun v : Source m => v j) hx
+
+/-- Bundle scalar L² weak partials into a W¹,² element, recording all
+gradient coordinates and the original value up to almost-everywhere equality. -/
+theorem dls_w1p_of_weak_partials {u : Source m → ℝ} {g : Fin m → Source m → ℝ}
+    (hu : MemLp u 2 (volume.restrict (Ω : Set (Source m))))
+    (hg : ∀ j, MemLp (g j) 2 (volume.restrict (Ω : Set (Source m))))
+    (hd : ∀ j, IsWeakPartial Ω u (g j) j) :
+    ∃ w : W1p volume Ω 2,
+      (W1p.valueL w : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))] u ∧
+      ∀ j, (fun x => W1p.gradient w x j) =ᵐ[volume.restrict (Ω : Set (Source m))] g j :=
+  dls_w1p_of_weak_partials_all hu hg hd
 
 /-- Every scalar distance probe of a metric Sobolev map belongs to the
 bundled scalar Sobolev space. No boundary regularity or boundedness is needed. -/
