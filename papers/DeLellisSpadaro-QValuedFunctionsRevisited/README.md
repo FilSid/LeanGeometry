@@ -178,7 +178,7 @@ variational trace already used for Theorem 0.8.
 | --- | --- | --- |
 | §§2.2 and 3.3 | [dls_sphere_slicing](../../LeanGeometry/GMT/QValued/DLSSphereSlicing.lean) | For a.e. radius, spherical Sobolev energy is bounded by the tangential part of the sheet energy. A single set of radii works for all distance probes. Projected coordinate vector fields define weak derivatives on the unit sphere, with physical energy factor $r^{m-1}/r^2$. |
 | Lemmas 2.15 and 4.12 | [dls_lemma_2_15 and dls_lemma_4_12](../../LeanGeometry/GMT/QValued/DLSInterpolation.lean) | Annular interpolation with both traces, both tangential energies and the squared mismatch, for the full range $0<\varepsilon<1$. The argument uses the Euclidean embedding and retraction. An independent intrinsic derivation following §3 of the erratum remains open. |
-| Proposition 3.10 | [IsDirMinimizing.radial_comparison](../../LeanGeometry/GMT/QValued/DLSRadialComparison.lean) | For $m>2$ this gives the preliminary coefficient $1/(m-2)$. Strict improvement requires another argument. |
+| Proposition 3.10 | [IsDirMinimizing.radial_comparison](../../LeanGeometry/GMT/QValued/DLSRadialComparison.lean) | For $m>2$ this gives the preliminary coefficient $1/(m-2)$. The strict improvement for fixed target dimension is recorded below. |
 | Theorems 3.9 and 0.9 | [dls_theorem_3_9_planar](../../LeanGeometry/GMT/QValued/DLSEnergyDecayHolder.lean) and [dls_theorem_0_9_planar](../../LeanGeometry/GMT/QValued/DLSEnergyDecayRegularity.lean) | The planar representative is locally Hölder with exponent $1/Q$, including Lipschitz regularity for $Q=1$. The general dimensional implication from tangential comparison is also proved. |
 | Corollary 3.16 | [dls_corollary_3_16, dls_formula_3_41](../../LeanGeometry/GMT/QValued/DLSHomogeneity.lean) | For continuous representatives and positive height on interior spheres, constant frequency is equivalent to homogeneity about the center. The corrected boundary formula uses continuity on the closed ball and a nonnegative exponent. |
 
@@ -186,6 +186,23 @@ The strict build and tests passed with 147 new public declaration checks.
 The independent audit of 4,004 declarations in 304 modules found only
 `propext`, `Classical.choice` and `Quot.sound`. Mathematical review and
 author approval are pending.
+
+## Strict comparison and interior compactness
+
+Version `a71d4ee` gives the following results for positive Q and positive
+finite target dimension.
+
+| Reference | Lean entry | Scope |
+| --- | --- | --- |
+| Corollary 2.16 | [dls_corollary_2_16](../../LeanGeometry/GMT/QValued/DLSFilling.lean) | Unit ball competitor in every dimension at least two with the prescribed trace and energy controlled by the angular energy and second moment. |
+| Proposition 3.10 | [dls_proposition_3_10_high](../../LeanGeometry/GMT/QValued/DLSComparison.lean) | For each fixed m, n, Q with m at least three the coefficient is strictly below $1/(m-2)$, uniformly over centers, radii, traces and minimizers. The proof combines [radial compression](../../LeanGeometry/GMT/QValued/DLSSmallFilling.lean), [angular splitting](../../LeanGeometry/GMT/QValued/DLSAngularSplit.lean) and [annular pasting](../../LeanGeometry/GMT/QValued/DLSAnnulusPaste.lean). The cost of correcting the boundary data fits within the induction gap. |
+| Theorems 3.9 and 0.9 | [dls_theorem_3_9_fixed_target and dls_theorem_0_9_fixed_target](../../LeanGeometry/GMT/QValued/DLSInteriorRegularity.lean) | Interior estimates in every source dimension at least two. At this stage the high-dimensional exponent may depend on n. Uniformity in n remains a separate issue. |
+| Proposition 3.20 | [dls_proposition_3_20](../../LeanGeometry/GMT/QValued/DLSMinCompact.lean) | Weakly converging minimizers have a minimizing limit on each relatively compact open subdomain and the energies on that subdomain converge. No null-boundary assumption is imposed. |
+
+The strict build and tests passed with 65 new public declaration checks.
+Independent audit covered 4,435 declarations in 326 modules using only
+`propext`, `Classical.choice` and `Quot.sound`. Mathematical review and
+author approval remain pending.
 
 ## Theorem 0.8 in arbitrary positive source dimension
 

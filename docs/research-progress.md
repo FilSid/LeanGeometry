@@ -318,6 +318,10 @@ $D(B_r)\le QrD(\partial B_r)$。输入含球内极小性、同一映射的能量
 
 `69c0521` 证明了任意正维数的球面切片上界、环域插值 2.15 和 4.12 的结论、二维 3.9 与 0.9 的最优指数，以及正高度条件下的 3.16 与订正后的 (3.41)。4.12 采用外在嵌入方法，勘误中的独立内蕴路线仍待验证。高维 3.10 的径向延拓给出了非严格系数。全仓严格构建和测试通过，新增 147 项公开声明检查。独立审计覆盖 304 个模块中的 4,004 个声明，只用三项标准公理。尚待独立数学审阅与作者确认。
 
+## Q 值映射的高维能量比较与极小映射紧性
+
+`a71d4ee` 证明了推论 2.16、命题 3.20，以及固定目标维数下的高维 3.10、3.9 和 0.9。3.10 的系数严格小于 $1/(m-2)$。当前证明中的高维指数可能依赖目标维数，原文的统一指数仍需补证。严格构建与测试通过，新增 65 项公开检查。独立公理审计覆盖 326 个模块、4,435 个声明，只用三项标准公理。尚待独立数学审阅与作者确认。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。
