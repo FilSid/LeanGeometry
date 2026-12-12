@@ -65,10 +65,13 @@ to have size controlled by the size of the input. -/
 private theorem moving_probe (hb : IsBounded (Ω : Set (Source m))) (hp : 1 ≤ p)
     (hf : IsSobolevBound Ω p f b) (hK : ∀ x, LipschitzWith K (R x))
     (z : Sym (Source n) Q)
-    (hC : ∀ P, LipschitzWith (C * (1 + nndist P z)) (fun x => R x P))
+    {W : Sym (Source n) Q → ℝ≥0} {w : Source m → ℝ}
+    (hC : ∀ P, LipschitzWith (W P) (fun x => R x P))
+    (hw : MemLp w p μΩ)
+    (hW : ∀ x P, dist P z ≤ (2 * (K : ℝ) + 2) * dist (f x) z → (W P:ℝ) ≤ w x)
     (T : Sym (Source n) Q) :
     DLSScalarBound Ω p (fun x => dist (R x (f x)) T)
-      (fun j x => C * (1 + (2 * (K : ℝ) + 2) * dist (f x) z) + ((K : ℝ) + 1) * b j x) := by
+      (fun j x => w x + ((K : ℝ) + 1) * b j x) := by
   let : IsFiniteMeasure μΩ := isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne
   let : ProperSpace (Sym (Source n) Q) := matching_properSpace
   let : Nonempty (Sym (Source n) Q) := ⟨z⟩
@@ -78,11 +81,11 @@ private theorem moving_probe (hb : IsBounded (Ω : Set (Source m))) (hp : 1 ≤ 
     simpa only [one_mul] using! (LipschitzWith.dist_left T).comp (hK x)
   let v (P : Sym (Source n) Q) (x : Source m) := F x P + ((K : ℝ) + 1) * dist (f x) P
   let d (P : Sym (Source n) Q) (j : Fin m) (x : Source m) :=
-    (C : ℝ) * (1 + dist P z) + ((K : ℝ) + 1) * b j x
+    (W P:ℝ) + ((K : ℝ) + 1) * b j x
   have hd (P : Sym (Source n) Q) : DLSScalarBound Ω p (v P) (d P) := by
-    have h₁ : DLSScalarBound Ω p (fun x => F x P) (fun _ _ => C * (1 + dist P z)) := by
+    have h₁ : DLSScalarBound Ω p (fun x => F x P) (fun _ _ => (W P:ℝ)) := by
       have hh := (memMetricSobolev_of_lipschitz Ω Ω.isOpen hb (hC P).dist_le_mul p hp).2.2 T
-      simpa only [NNReal.coe_mul,NNReal.coe_add,NNReal.coe_one,coe_nndist] using! hh
+      exact hh
     have h₂ : DLSScalarBound Ω p (fun x => ((K : ℝ) + 1) * dist (f x) P)
         (fun j x => ((K : ℝ) + 1) * b j x) := by
       have hh : DLSScalarBound Ω p (fun x => dist (f x) P) b := hf.2 P
@@ -94,8 +97,8 @@ private theorem moving_probe (hb : IsBounded (Ω : Set (Source m))) (hp : 1 ≤ 
     (le_abs_self _).trans (by simpa only [Real.dist_eq] using (hF x).dist_le_mul P W)
   let a (i : ℕ) (x : Source m) := min (v (A i) x) (v z x)
   have hz (j : Fin m) : MemLp (fun x =>
-      C * (1 + (2 * (K : ℝ) + 2) * dist (f x) z) + ((K : ℝ) + 1) * b j x) p μΩ :=
-    (((memLp_const 1).add ((hf.2 z).1.const_mul _)).const_mul _).add ((hf.1 j).1.const_mul _)
+      w x + ((K : ℝ) + 1) * b j x) p μΩ :=
+    hw.add ((hf.1 j).1.const_mul _)
   have hle (P : Sym (Source n) Q) (x : Source m) : F x (f x) ≤ v P x := by
     unfold v
     linarith [hdist x (f x) P,dist_nonneg (x := f x) (y := P)]
@@ -104,13 +107,13 @@ private theorem moving_probe (hb : IsBounded (Ω : Set (Source m))) (hp : 1 ≤ 
     apply DLSScalarBound.min_of_active hb hp (hd (A i)) (hd z)
     · intro j
       refine Eventually.of_forall fun x hx => add_le_add_left
-        (mul_le_mul_of_nonneg_left (add_le_add_right ?_ _) C.coe_nonneg) _
+        (hW x _ ?_) _
       unfold v at hx
       have ht := mul_le_mul_of_nonneg_left (dist_triangle_left z (A i) (f x)) K.coe_nonneg
       linarith only [hx,ht,hdist x z (A i),dist_triangle_left (A i) z (f x)]
     intro j
     refine Eventually.of_forall fun x _ => add_le_add_left
-      (mul_le_mul_of_nonneg_left (add_le_add_right ?_ _) C.coe_nonneg) _
+      (hW x _ ?_) _
     rw [dist_self]
     positivity
   · intro x
@@ -126,6 +129,21 @@ private theorem moving_probe (hb : IsBounded (Ω : Set (Source m))) (hp : 1 ≤ 
         (fun i => (hy (mem_range_self i)).trans (min_le_left _ _))
     simpa only [v,F,dist_self,mul_zero,add_zero] using h
 
+/-- A moving target bound with a spatial coefficient chosen only on the
+configurations that can attain the minimum. In particular a map fixed in
+a neighborhood of z pays no spatial derivative on a smaller neighborhood. -/
+theorem IsSobolevBound.moving (hb : IsBounded (Ω : Set (Source m))) (hp : 1 ≤ p)
+    (hf : IsSobolevBound Ω p f b) (hK : ∀ x, LipschitzWith K (R x))
+    (z : Sym (Source n) Q) {W : Sym (Source n) Q → ℝ≥0} {w : Source m → ℝ}
+    (hC : ∀ P, LipschitzWith (W P) (fun x => R x P)) (hw : MemLp w p μΩ)
+    (hW : ∀ x P, dist P z ≤ (2 * (K : ℝ) + 2) * dist (f x) z → (W P:ℝ) ≤ w x) :
+    IsSobolevBound Ω p (fun x => R x (f x))
+      (fun j x => w x + ((K : ℝ) + 1) * b j x) := by
+  refine ⟨fun j => ⟨hw.add ((hf.1 j).1.const_mul _),?_⟩,moving_probe hb hp hf hK z hC hw hW⟩
+  filter_upwards [(hf.1 j).2] with x hx
+  have hz : 0 ≤ w x := (W z).coe_nonneg.trans (hW x z (by rw [dist_self]; positivity))
+  exact add_nonneg hz (mul_nonneg (by positivity) hx)
+
 /-- If a target operation is uniformly Lipschitz in the tuple and its
 spatial Lipschitz constant grows at most linearly in the tuple size, it
 preserves the metric Sobolev class, including at the endpoints. -/
@@ -136,13 +154,11 @@ theorem MemMetricSobolev.moving_target (hb : IsBounded (Ω : Set (Source m)))
     MemMetricSobolev Ω p (fun x => R x (f x)) := by
   let : IsFiniteMeasure μΩ := isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne
   obtain ⟨b,h⟩ := hf.2.2
-  refine IsSobolevBound.memMetric (b := fun j x =>
-    C * (1 + (2 * (K : ℝ) + 2) * dist (f x) z) + ((K : ℝ) + 1) * b j x)
-    ⟨fun j => ⟨?_,?_⟩,moving_probe hb hf.1 h hK z hC⟩ hf.1
-  · exact (((memLp_const 1).add ((h.2 z).1.const_mul _)).const_mul _).add ((h.1 j).1.const_mul _)
-  filter_upwards [(h.1 j).2] with x hx
-  change 0 ≤ (C : ℝ) * (1 + (2 * (K : ℝ) + 2) * dist (f x) z) + ((K : ℝ) + 1) * b j x
-  change 0 ≤ b j x at hx
-  positivity
+  have hw : MemLp (fun x => C * (1 + (2 * (K : ℝ) + 2) * dist (f x) z)) p μΩ :=
+    ((memLp_const 1).add ((h.2 z).1.const_mul _)).const_mul _
+  apply IsSobolevBound.memMetric (h.moving (Ω := Ω) hb hf.1 hK z hC hw _) hf.1
+  intro x P hP
+  simp only [NNReal.coe_mul,NNReal.coe_add,NNReal.coe_one,coe_nndist]
+  exact mul_le_mul_of_nonneg_left (add_le_add_right hP _) C.coe_nonneg
 
 end LeanGeometry.QValued

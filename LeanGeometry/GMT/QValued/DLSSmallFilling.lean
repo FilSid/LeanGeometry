@@ -93,10 +93,10 @@ private theorem compression_gain {a b M : ℝ} (hb : 0 < b) (ha : b < a) (hM : 0
 
 /-- Small-diameter competitor in DLS Proposition 3.10. The input bound is
 the integrated second moment needed after selection of a center. -/
-theorem dls_small_filling (hd : 3 ≤ d+1) (Q n : ℕ)
+theorem dls_small_filling_uniform (hd : 3 ≤ d+1) (Q : ℕ)
     (M : ℝ) (hM : 0 ≤ M) :
     ∃ C : ℝ, 0 < C ∧ C < 1 / (((d+1:ℕ):ℝ)-2) ∧
-      ∀ (g : S → Sym (Source n) Q) (G : ℝ), HasSphereDirichletEnergy 1 g G →
+      ∀ (n : ℕ) (g : S → Sym (Source n) Q) (G : ℝ), HasSphereDirichletEnergy 1 g G →
       ∀ P : Source n, (∫ θ : S, matchingDist (g θ) (Sym.replicate Q P) ^ 2 ∂σ) ≤ M * G →
       ∃ (h : X → Sym (Source n) Q) (D : ℝ),
         HasDirichletEnergy 𝔹 h D ∧
@@ -105,10 +105,21 @@ theorem dls_small_filling (hd : 3 ≤ d+1) (Q n : ℕ)
   have hm : 2 < m := by unfold m; exact_mod_cast hd
   have hl : 1/m < 1/(m-2) := one_div_lt_one_div_of_lt (by linarith) (by linarith)
   obtain ⟨δ,hδ,hc,hc'⟩ := compression_gain (by unfold m; positivity) hl hM
-  refine ⟨_,hc,hc',fun g G hg P hP => ?_⟩
+  refine ⟨_,hc,hc',fun n g G hg P hP => ?_⟩
   obtain ⟨D,hD,he⟩ := hg.compression hd P hδ
   refine ⟨_,D,hD,dls_compression_trace P hδ hg.1 hD.1,he.trans ?_⟩
   rw [add_mul (_ + _) (4 * _ * _ * _),mul_assoc (4 * _ * _) M]
   exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hP (by positivity))
+
+theorem dls_small_filling (hd : 3 ≤ d+1) (Q n : ℕ)
+    (M : ℝ) (hM : 0 ≤ M) :
+    ∃ C : ℝ, 0 < C ∧ C < 1 / (((d+1:ℕ):ℝ)-2) ∧
+      ∀ (g : S → Sym (Source n) Q) (G : ℝ), HasSphereDirichletEnergy 1 g G →
+      ∀ P : Source n, (∫ θ : S, matchingDist (g θ) (Sym.replicate Q P) ^ 2 ∂σ) ≤ M * G →
+      ∃ (h : X → Sym (Source n) Q) (D : ℝ),
+        HasDirichletEnergy 𝔹 h D ∧
+        HasSobolevTrace ⟨𝔹,isOpen_ball⟩ h (g ∘ dlsDirection 0) ∧ D ≤ C * G := by
+  obtain ⟨C,hC,hC₁,h⟩ := dls_small_filling_uniform hd Q M hM
+  exact ⟨C,hC,hC₁,h n⟩
 
 end LeanGeometry.QValued

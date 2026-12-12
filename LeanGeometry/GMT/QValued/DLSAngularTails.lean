@@ -73,19 +73,19 @@ private theorem second_moment {p C G : ℝ} (hp : 2 < p) (hG : 0 < G)
 /-- A center with controlled L² oscillation and a uniform small-energy tail.
 Any measurable error bounded by twice the distance to the center and zero in
 the specified neighborhood has squared norm at most δ times the energy. -/
-theorem dls_angular_tails (hd : 3 ≤ d+1) (Q n : ℕ) [NeZero Q] [NeZero n]
+theorem dls_angular_tails_uniform (hd : 3 ≤ d+1) (Q : ℕ) [NeZero Q]
     {δ : ℝ} (hδ : 0 < δ) :
-    ∃ P M : ℝ, 0 ≤ P ∧ 0 < M ∧ ∀ (u : S → Sym (Source n) Q) (G : ℝ),
+    ∃ P M : ℝ, 0 ≤ P ∧ 0 < M ∧ ∀ (n : ℕ) [NeZero n] (u : S → Sym (Source n) Q) (G : ℝ),
       0 < G → HasSphereDirichletEnergy 1 u G →
       ∃ T, (∫ θ : S, matchingDist (u θ) T ^ 2 ∂σ) ≤ P * G ∧
         ∀ v : S → ℝ, MemLp v 2 σ →
           (∀ θ, matchingDist (u θ) T ≤ M * Real.sqrt G → v θ = 0) →
           (∀ θ, |v θ| ≤ 2 * matchingDist (u θ) T) →
           (∫ θ : S, v θ ^ 2 ∂σ) ≤ δ * G := by
-  obtain ⟨p,C,hp,hC,h⟩ := dls_angular_moment hd Q n
+  obtain ⟨p,C,hp,hC,h⟩ := dls_angular_moment_uniform hd Q
   obtain ⟨M,hM,hcut⟩ := moment_threshold hp hC hδ
-  refine ⟨(σ).real univ + C,M,by positivity,hM,fun u G hG hu => ?_⟩
-  obtain ⟨T,hi,ht⟩ := h u G hu
+  refine ⟨(σ).real univ + C,M,by positivity,hM,fun n _ u G hG hu => ?_⟩
+  obtain ⟨T,hi,ht⟩ := h n u G hu
   let z (θ : S) := matchingDist (u θ) T
   have hz : ∀ θ, 0 ≤ z θ := fun θ => dist_nonneg (x:=u θ) (y:=T)
   obtain ⟨hi',ht'⟩ := normalized_moment hG hz hi ht
@@ -111,5 +111,17 @@ theorem dls_angular_tails (hd : 3 ≤ d+1) (Q n : ℕ) [NeZero Q] [NeZero n]
       apply mul_le_mul_of_nonneg_right _ hG.le
       exact (mul_le_mul_of_nonneg_left (ht'.trans (le_add_of_nonneg_right zero_le_one))
         (by positivity : 0 ≤ δ / (C+1))).trans_eq (div_mul_cancel₀ _ (by positivity))
+
+theorem dls_angular_tails (hd : 3 ≤ d+1) (Q n : ℕ) [NeZero Q] [NeZero n]
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∃ P M : ℝ, 0 ≤ P ∧ 0 < M ∧ ∀ (u : S → Sym (Source n) Q) (G : ℝ),
+      0 < G → HasSphereDirichletEnergy 1 u G →
+      ∃ T, (∫ θ : S, matchingDist (u θ) T ^ 2 ∂σ) ≤ P * G ∧
+        ∀ v : S → ℝ, MemLp v 2 σ →
+          (∀ θ, matchingDist (u θ) T ≤ M * Real.sqrt G → v θ = 0) →
+          (∀ θ, |v θ| ≤ 2 * matchingDist (u θ) T) →
+          (∫ θ : S, v θ ^ 2 ∂σ) ≤ δ * G := by
+  obtain ⟨P,M,hP,hM,h⟩ := dls_angular_tails_uniform hd Q hδ
+  exact ⟨P,M,hP,hM,h n⟩
 
 end LeanGeometry.QValued

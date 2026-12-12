@@ -46,6 +46,16 @@ public import LeanGeometry.GMT.QValued.DLSBlend
 public import LeanGeometry.GMT.QValued.DLSBlendIntegral
 public import LeanGeometry.GMT.QValued.DLSBlendPointwise
 public import LeanGeometry.GMT.QValued.DLSBlendProfiles
+public import LeanGeometry.GMT.QValued.DLSBlowup
+public import LeanGeometry.GMT.QValued.DLSBlowupAscoli
+public import LeanGeometry.GMT.QValued.DLSBlowupCompact
+public import LeanGeometry.GMT.QValued.DLSBlowupGeneral
+public import LeanGeometry.GMT.QValued.DLSBlowupLower
+public import LeanGeometry.GMT.QValued.DLSBlowupRatio
+public import LeanGeometry.GMT.QValued.DLSBlowupScale
+public import LeanGeometry.GMT.QValued.DLSBlowupTangent
+public import LeanGeometry.GMT.QValued.DLSBlowupTarget
+public import LeanGeometry.GMT.QValued.DLSBlowupZoom
 public import LeanGeometry.GMT.QValued.DLSBoundaryCompactness
 public import LeanGeometry.GMT.QValued.DLSBoundaryDirichlet
 public import LeanGeometry.GMT.QValued.DLSBoundaryReconstruction
@@ -100,6 +110,8 @@ public import LeanGeometry.GMT.QValued.DLSCubeEuclidean
 public import LeanGeometry.GMT.QValued.DLSCubeHomotopy
 public import LeanGeometry.GMT.QValued.DLSCuspDomain
 public import LeanGeometry.GMT.QValued.DLSCuspSobolev
+public import LeanGeometry.GMT.QValued.DLSCylindricalBlowup
+public import LeanGeometry.GMT.QValued.DLSCylindricalTangent
 public import LeanGeometry.GMT.QValued.DLSDecomposition
 public import LeanGeometry.GMT.QValued.DLSDecompositionRadius
 public import LeanGeometry.GMT.QValued.DLSDenseGradient
@@ -139,6 +151,7 @@ public import LeanGeometry.GMT.QValued.DLSFlux
 public import LeanGeometry.GMT.QValued.DLSFrequency
 public import LeanGeometry.GMT.QValued.DLSFrequencyAC
 public import LeanGeometry.GMT.QValued.DLSFrequencyData
+public import LeanGeometry.GMT.QValued.DLSFrequencyEndpoint
 public import LeanGeometry.GMT.QValued.DLSFrequencyExamples
 public import LeanGeometry.GMT.QValued.DLSFrequencyGrowth
 public import LeanGeometry.GMT.QValued.DLSGlobalRetraction
@@ -201,6 +214,7 @@ public import LeanGeometry.GMT.QValued.DLSMorreyCounterexample
 public import LeanGeometry.GMT.QValued.DLSMorreyExponent
 public import LeanGeometry.GMT.QValued.DLSMorreyScalar
 public import LeanGeometry.GMT.QValued.DLSNoCrossing
+public import LeanGeometry.GMT.QValued.DLSNonvanishing
 public import LeanGeometry.GMT.QValued.DLSOneSheet
 public import LeanGeometry.GMT.QValued.DLSOneVariation
 public import LeanGeometry.GMT.QValued.DLSOrbitFlags
@@ -280,6 +294,8 @@ public import LeanGeometry.GMT.QValued.DLSTraceLocalization
 public import LeanGeometry.GMT.QValued.DLSTraceNorm
 public import LeanGeometry.GMT.QValued.DLSTraceOperator
 public import LeanGeometry.GMT.QValued.DLSTraceRellich
+public import LeanGeometry.GMT.QValued.DLSUniformCenter
+public import LeanGeometry.GMT.QValued.DLSUniformPoincare
 public import LeanGeometry.GMT.QValued.DLSVariationCompact
 public import LeanGeometry.GMT.QValued.DLSVariationField
 public import LeanGeometry.GMT.QValued.DLSVariationGluing

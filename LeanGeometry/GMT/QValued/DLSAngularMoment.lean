@@ -1,7 +1,7 @@
 module
 
 public import LeanGeometry.GMT.QValued.DLSRadialExact
-import LeanGeometry.GMT.QValued.DLSPoincareDomain
+import LeanGeometry.GMT.QValued.DLSUniformPoincare
 import LeanGeometry.GMT.QValued.DLSTheorem08
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
@@ -71,8 +71,8 @@ private theorem angular_transfer {u : S → ℝ}
     integral_pow,one_pow,zero_pow (Nat.succ_ne_zero _),sub_zero,Nat.cast_add,Nat.cast_one]
   field_simp
 
-theorem dls_angular_moment (hd : 3 ≤ d+1) (Q n : ℕ) [NeZero Q] [NeZero n] :
-    ∃ p C : ℝ, 2 < p ∧ 0 ≤ C ∧ ∀ (u : S → Sym (Source n) Q) (G : ℝ),
+theorem dls_angular_moment_uniform (hd : 3 ≤ d+1) (Q : ℕ) [NeZero Q] :
+    ∃ p C : ℝ, 2 < p ∧ 0 ≤ C ∧ ∀ (n : ℕ) [NeZero n] (u : S → Sym (Source n) Q) (G : ℝ),
       HasSphereDirichletEnergy 1 u G →
       ∃ T, Integrable (fun θ => matchingDist (u θ) T ^ p) σ ∧
         (∫ θ : S, matchingDist (u θ) T ^ p ∂σ) ≤ C * (Real.sqrt G)^p := by
@@ -83,32 +83,51 @@ theorem dls_angular_moment (hd : 3 ≤ d+1) (Q n : ℕ) [NeZero Q] [NeZero n] :
     apply (inv_lt_inv₀ (by positivity) (by norm_num)).mp
     rw [← hq',NNReal.coe_ofNat]
     exact sub_lt_self _ (by positivity)
-  obtain ⟨C,hC,h⟩ := dls_poincare_domain (U := B) Q n isBounded_ball
-    (convex_ball (0:X) 1 |>.isConnected (nonempty_ball.mpr one_pos))
-    (IsDLSLipschitzDomain.ball (n := d) 0 1) (by norm_num : (1:ℝ≥0) ≤ 2)
-    hm.le hq hq'.le
-  simp only [ENNReal.coe_ofNat] at h
+  obtain ⟨C,hC,h⟩ := dls_uniform_poincare Q hd hq (by simpa using hq'.le)
   let K := Real.sqrt (1 / (((d+1:ℕ):ℝ)-2))
-  refine ⟨q,((d+1:ℕ):ℝ) * (C*K)^(q:ℝ),hp,by unfold K; positivity,fun u G hu => ?_⟩
+  refine ⟨q,((d+1:ℕ):ℝ) * (C*K)^(q:ℝ),hp,by unfold K; positivity,fun n _ u G hu => ?_⟩
   have hr := hu.radial_exact hd 0
   obtain ⟨b,hb⟩ := hr.1.exists_least_bound isOpen_ball isBounded_ball
-  obtain ⟨T,hT,hE⟩ := h (u ∘ dlsDirection 0) b hb.1
-  have hnn : ∀ θ, 0 ≤ matchingDist (u θ) T := fun θ => dist_nonneg (x:=u θ) (y:=T)
-  have ht := hT.integrable_norm_rpow (by positivity) (by simp)
-  have ht' := moment_power (zero_lt_one.trans_le hq) hT
-  simp only [Function.comp_apply,Real.norm_eq_abs,abs_of_nonneg (hnn _),ENNReal.coe_toReal] at ht ht'
-  obtain ⟨hi,he⟩ := angular_transfer (u := fun θ => matchingDist (u θ) T ^ (q:ℝ)) ht
-  refine ⟨T,hi,?_⟩
   have hd' : (2:ℝ) < ((d+1:ℕ):ℝ) := by exact_mod_cast (show 2 < d+1 by omega)
   have hsq := gradient_sq hr hb
   have heq := congrArg Real.sqrt hsq
   rw [Real.sqrt_sq ENNReal.toReal_nonneg,Real.sqrt_mul (by positivity)] at heq
-  rw [heq,← mul_assoc] at hE
+  have hw : ∃ T, MemLp (fun y => matchingDist (u (dlsDirection 0 y)) T) q
+      (volume.restrict (ball (0:X) 1)) ∧
+      (eLpNorm (fun y => matchingDist (u (dlsDirection 0 y)) T) q
+        (volume.restrict (ball (0:X) 1))).toReal ≤ C * (K * Real.sqrt G) := by
+    rcases (hu.nonneg zero_le_one).eq_or_lt with hz|hg
+    · obtain ⟨D,_,hD⟩ := dls_poincare_domain (U := B) Q n isBounded_ball
+        ((convex_ball (0:X) 1).isConnected (nonempty_ball.mpr one_pos))
+        (IsDLSLipschitzDomain.ball (n := d) 0 1) (by norm_num : (1:ℝ≥0) ≤ 2)
+        hm.le hq hq'.le
+      simp only [ENNReal.coe_ofNat] at hD
+      obtain ⟨T,hT,hE⟩ := hD (u ∘ dlsDirection 0) b hb.1
+      rw [heq,← hz,Real.sqrt_zero,mul_zero,mul_zero] at hE
+      rw [← hz,Real.sqrt_zero,mul_zero,mul_zero]
+      exact ⟨T,hT,hE⟩
+    exact h n _ b _ (by unfold K; positivity) hr.1 hb heq.le
+  obtain ⟨T,hT,hE⟩ := hw
+  have hnn : ∀ θ, 0 ≤ matchingDist (u θ) T := fun θ => dist_nonneg (x:=u θ) (y:=T)
+  have ht := hT.integrable_norm_rpow (by positivity) (by simp)
+  have ht' := moment_power (zero_lt_one.trans_le hq) hT
+  simp only [Real.norm_eq_abs,abs_of_nonneg (hnn _),ENNReal.coe_toReal] at ht ht'
+  obtain ⟨hi,he⟩ := angular_transfer (u := fun θ => matchingDist (u θ) T ^ (q:ℝ)) ht
+  refine ⟨T,hi,?_⟩
+  rw [← mul_assoc] at hE
   rw [he]
   erw [ht']
   rw [mul_assoc _ ((C*K)^(q:ℝ)),← Real.mul_rpow (by unfold K; positivity)
     (Real.sqrt_nonneg G)]
   exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow ENNReal.toReal_nonneg hE
     (by positivity)) (by positivity)
+
+theorem dls_angular_moment (hd : 3 ≤ d+1) (Q n : ℕ) [NeZero Q] [NeZero n] :
+    ∃ p C : ℝ, 2 < p ∧ 0 ≤ C ∧ ∀ (u : S → Sym (Source n) Q) (G : ℝ),
+      HasSphereDirichletEnergy 1 u G →
+      ∃ T, Integrable (fun θ => matchingDist (u θ) T ^ p) σ ∧
+        (∫ θ : S, matchingDist (u θ) T ^ p ∂σ) ≤ C * (Real.sqrt G)^p := by
+  obtain ⟨p,C,hp,hC,h⟩ := dls_angular_moment_uniform hd Q
+  exact ⟨p,C,hp,hC,h n⟩
 
 end LeanGeometry.QValued
