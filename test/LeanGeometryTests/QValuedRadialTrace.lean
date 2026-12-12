@@ -25,7 +25,7 @@ example {u a : Source (d+1) → ℝ} {w : W1p volume V 2}
 
 variable {n Q : ℕ} {f g : Source (d+1) → Sym (Source n) Q}
 
-example (hm : 2 ≤ d+1)
+example
     (hmin : IsDirMinimizing V f) (hc : ContinuousOn f (ball x R))
     (ht : HasSobolevTrace V f g) (hp : ∀ s ∈ Ioo 0 R, 0 < dlsHeight f x s)
     (hr : r ∈ Ioo 0 R) :
@@ -37,9 +37,9 @@ example (hm : 2 ≤ d+1)
     0 < dlsHeight g x R ∧ Tendsto I (𝓝[<] R) (𝓝 I₀) ∧
     ((r/R) ^ (2*I₀) * H₀ ≤ H r ∧ H r ≤ (r/R) ^ (2*I r) * H₀) ∧
     (0 < I₀ → I r / I₀ * (r/R) ^ (2*I₀) * D R ≤ D r ∧
-      D r ≤ (r/R) ^ (2*I r) * D R) := dls_corollary_3_18_trace hm hmin hc ht hp hr
+      D r ≤ (r/R) ^ (2*I r) * D R) := dls_corollary_3_18_trace hmin hc ht hp hr
 
-example (hm : 2 ≤ d+1)
+example
     (hmin : IsDirMinimizing V f) (hc : ContinuousOn f (ball x R))
     (ht : HasSobolevTrace V f f) (hp : ∀ s ∈ Ioo 0 R, 0 < dlsHeight f x s)
     {t : ℝ} (hr : 0 < r) (hrt : r < t) (htR : t ≤ R) :
@@ -48,7 +48,7 @@ example (hm : 2 ≤ d+1)
     let I := dlsFrequency f x
     ((r/t) ^ (2*I t) * H t ≤ H r ∧ H r ≤ (r/t) ^ (2*I r) * H t) ∧
     (0 < I t → I r / I t * (r/t) ^ (2*I t) * D t ≤ D r ∧ D r ≤ (r/t) ^ (2*I r) * D t) :=
-  dls_corollary_3_18_up_to_trace hm hmin hc ht hp hr hrt htR
+  dls_corollary_3_18_up_to_trace hmin hc ht hp hr hrt htR
 
 assert_no_sorry LeanGeometry.QValued.dls_toSphere_ac_hausdorff
 assert_no_sorry LeanGeometry.QValued.dls_ae_spheres_of_boundary

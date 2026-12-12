@@ -79,16 +79,16 @@ theorem HasDLSBlowupLimit.unit_zero (h : HasDLSBlowupLimit f x α)
 
 variable [NeZero m] [NeZero n]
 
-theorem IsDLSCenteredMinimizer.blowup (h : IsDLSCenteredMinimizer Ω f) (hm : 2 ≤ m)
+theorem IsDLSCenteredMinimizer.blowup (h : IsDLSCenteredMinimizer Ω f)
     (hx : x ∈ (Ω : Set X)) (hz : f x = o) :
     ∃ α : ℝ, 0 < α ∧ HasDLSBlowupLimit f x α := by
   obtain ⟨r,hr,hs⟩ := Metric.isOpen_iff.mp Ω.isOpen x hx
-  exact dls_blowup_at_zero hm isBounded_ball (h.minimizing hs) (h.continuousOn.mono hs)
+  exact dls_blowup_at_zero isBounded_ball (h.minimizing hs) (h.continuousOn.mono hs)
     (convex_ball x r).isPreconnected (h.nonzero hr hs) (mem_ball_self hr) hz
 
 /-- A unit zero of a centered tangent gives a centered tangent
 invariant by translation in the corresponding direction. -/
-theorem IsDLSTangent.tangent_at_unit_zero (ht : IsDLSTangent f α) (hm : 2 ≤ m)
+theorem IsDLSTangent.tangent_at_unit_zero (ht : IsDLSTangent f α)
     (hc : ∀ y, sheetBarycenter (f y) = 0) (hx : ‖x‖ = 1) (hz : f x = o) :
     ∃ (β : ℝ) (g : X → Z), 0 < β ∧ IsDLSTangent g β ∧
       (∀ y, sheetBarycenter (g y) = 0) ∧ ∀ y, ∀ s : ℝ, g (y + s • x) = g y := by
@@ -97,7 +97,7 @@ theorem IsDLSTangent.tangent_at_unit_zero (ht : IsDLSTangent f α) (hm : 2 ≤ m
   have hh : IsDLSHomogeneous f 0 2 α := by
     intro y _ s hs _
     simpa only [sub_zero,zero_add] using ht.homogeneous y s hs
-  obtain ⟨β,hβ,h,hall⟩ := dls_cylindrical_blowup hm
+  obtain ⟨β,hβ,h,hall⟩ := dls_cylindrical_blowup
     (ht.minimizing ⟨ball (0:X) 2,isOpen_ball⟩ isBounded_ball)
     ht.continuous.continuousOn hh hD hx' hz
   obtain ⟨r,hr⟩ := exists_seq_tendsto (𝓝[>] (0:ℝ))

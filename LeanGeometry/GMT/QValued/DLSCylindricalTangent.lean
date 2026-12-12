@@ -57,19 +57,19 @@ variable [NeZero m] [NeZero Q] [NeZero n]
 
 /-- Blow-up theorem at every zero of a nontrivial minimizer on a connected
 bounded domain. Positivity of the energy at small scales follows internally. -/
-theorem dls_blowup_at_zero (hm : 2 ≤ m) (hb : IsBounded (Ω : Set X))
+theorem dls_blowup_at_zero (hb : IsBounded (Ω : Set X))
     (hmin : IsDirMinimizing Ω f) (hc : ContinuousOn f Ω)
     (hΩ : IsPreconnected (Ω : Set X))
     (hy : ∃ y ∈ (Ω : Set X), f y ≠ Sym.replicate Q 0)
     (hx : x ∈ (Ω : Set X)) (hz : f x = Sym.replicate Q 0) :
     ∃ α : ℝ, 0 < α ∧ HasDLSBlowupLimit f x α := by
   obtain ⟨r,hr,hs⟩ := Metric.isOpen_iff.mp Ω.isOpen x hx
-  exact dls_theorem_3_19 hm (hmin.mono (U:=⟨ball x r,isOpen_ball⟩) hb hs)
+  exact dls_theorem_3_19 (hmin.mono (U:=⟨ball x r,isOpen_ball⟩) hb hs)
     (hc.mono hs) hr hz (fun _ hu => dls_ball_energy_pos_connected hb hmin hc hs hΩ hz hy hu)
 
 /-- Cylindrical blow-up in any direction z. At z equal to e₁/2 this
 gives precisely the axial zero and invariance asserted in Lemma 3.24. -/
-theorem dls_cylindrical_blowup (hm : 2 ≤ m)
+theorem dls_cylindrical_blowup
     (hmin : IsDirMinimizing ⟨ball (0:X) R,isOpen_ball⟩ f) (hc : ContinuousOn f (ball (0:X) R))
     (hh : IsDLSHomogeneous f 0 R α) (hD : 0 < dlsBallEnergy f 0 R)
     (hz : z ∈ ball (0:X) R) (hf : f z = Sym.replicate Q 0) :
@@ -80,7 +80,7 @@ theorem dls_cylindrical_blowup (hm : 2 ≤ m)
           ∀ (y : X) (s : ℝ), g (y + s • z) = g y := by
   have hy := hmin.sobolev.hasBallEnergy.exists_nonzero
     (Ω:=⟨ball (0:X) R,isOpen_ball⟩) isBounded_ball hD
-  obtain ⟨β,hβ,h⟩ := dls_blowup_at_zero hm isBounded_ball hmin hc
+  obtain ⟨β,hβ,h⟩ := dls_blowup_at_zero isBounded_ball hmin hc
     (convex_ball (0:X) R).isPreconnected hy hz hf
   refine ⟨β,hβ,h,fun ρ g hρ ht => ?_⟩
   have hg := h.tangent hρ ht

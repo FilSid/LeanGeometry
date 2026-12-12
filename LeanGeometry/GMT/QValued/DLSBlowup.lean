@@ -70,7 +70,7 @@ variable [NeZero n] [NeZero Q]
 
 /-- Theorem 3.19 on any ball, with the radial estimate (3.23) used
 for the local Hölder bound and a positive lower bound on the frequency. -/
-theorem dls_theorem_3_19_of_radial_inequality [NeZero m] (hm : 2 ≤ m)
+theorem dls_theorem_3_19_of_radial_inequality [NeZero m]
     (hβ : 0 < β) (hd : ∀ {c : X} {s : ℝ} {g : X → Sym (Source n) Q},
       IsDirMinimizing ⟨ball c s,isOpen_ball⟩ g → DLSRadialInequality ⟨ball c s,isOpen_ball⟩ g β)
     (hmin : IsDirMinimizing V f) (hc : ContinuousOn f (ball x R))
@@ -80,21 +80,21 @@ theorem dls_theorem_3_19_of_radial_inequality [NeZero m] (hm : 2 ≤ m)
   obtain ⟨a,ha,hi⟩ := dls_positive_frequency_limit hmin hc hR hz hβ (hd hmin) hD
   have hp := hβ.trans_le ha
   refine ⟨a,hp,ha,hi,fun ρ hρ => ?_⟩
-  obtain ⟨d,g,hmono,hg,ht⟩ := dlsBlowup_compact hm hmin hc hR hz hD hp hi hβ
+  obtain ⟨d,g,hmono,hg,ht⟩ := dlsBlowup_compact hmin hc hR hz hD hp hi hβ
     (fun hg => hd hg) hρ
-  exact ⟨d,g,hmono,ht,dlsBlowup_tangent hm hmin hc hR hz hD hp hi
+  exact ⟨d,g,hmono,ht,dlsBlowup_tangent hmin hc hR hz hD hp hi
     (hρ.comp hmono.tendsto_atTop) hg ht⟩
 
 /-- Representative-independent version for Sobolev maps: both the center
 condition and the blow-ups refer to the canonical continuous representative. -/
-theorem dls_representative_blowup_of_radial_inequality [NeZero m] (hm : 2 ≤ m)
+theorem dls_representative_blowup_of_radial_inequality [NeZero m]
     (hβ : 0 < β) (hd : ∀ {c : X} {s : ℝ} {g : X → Sym (Source n) Q},
       IsDirMinimizing ⟨ball c s,isOpen_ball⟩ g → DLSRadialInequality ⟨ball c s,isOpen_ball⟩ g β)
     (hmin : IsDirMinimizing V f) (hR : 0 < R) (hz : dlsEssentialRep f x = Sym.replicate Q 0)
     (hD : ∀ r ∈ Ioo 0 R, 0 < dlsBallEnergy f x r) :
     ∃ α : ℝ, 0 < α ∧ β ≤ α ∧ HasDLSBlowupLimit (dlsEssentialRep f) x α := by
   obtain ⟨he,hc,-⟩ := dls_theorem_0_9_of_radial_inequality hβ hmin.sobolev (hd hmin)
-  refine dls_theorem_3_19_of_radial_inequality hm hβ hd (hmin.congr_ae he) hc hR hz ?_
+  refine dls_theorem_3_19_of_radial_inequality hβ hd (hmin.congr_ae he) hc hR hz ?_
   intro r hr
   have hs : ball x r ⊆ (V : Set X) := ball_subset_ball hr.2.le
   have h := (hmin.sobolev.mono hs).hasBallEnergy.congr_ae
@@ -109,7 +109,7 @@ theorem dls_theorem_3_19_planar {f : Source 2 → Sym (Source n) Q} {x : Source 
     (hD : ∀ r ∈ Ioo 0 R, 0 < dlsBallEnergy f x r) :
     ∃ α : ℝ, 0 < α ∧ 1 / (Q:ℝ) ≤ α ∧ HasDLSBlowupLimit f x α := by
   have hQ := NeZero.pos Q
-  exact dls_theorem_3_19_of_radial_inequality (m := 2) le_rfl
+  exact dls_theorem_3_19_of_radial_inequality (m := 2)
     (show 0 < 1 / (Q:ℝ) by positivity) (fun h => h.planar_radial_inequality isBounded_ball)
     hmin hc hR hz hD
 

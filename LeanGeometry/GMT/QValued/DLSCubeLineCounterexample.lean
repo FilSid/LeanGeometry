@@ -39,9 +39,10 @@ private theorem line_cube_ball : (𝒞 : Set X) = B := by
   simp only [dist_zero_right]
   exact ⟨fun h => h 0,fun h i => (Subsingleton.elim (0:Fin 1) i) ▸ h⟩
 
-private theorem line_sobolev_boundary : HasCubeBoundaryEnergy (0:X) (1/2)
-    (fun y => Sym.replicate 1 y) 0 := by
-  let φ (y : X) := Sym.replicate 1 y
+private theorem line_data :
+    let φ (y : X) := Sym.replicate 1 y
+    MemMetricSobolev 𝒞 2 φ ∧ HasSobolevTrace 𝒞 φ φ := by
+  intro φ
   have hl : LipschitzWith 1 φ := Isometry.lipschitzWith
     (Isometry.of_dist_eq (fun x y => matchingDist_one_replicate x y))
   have hb := dlsOpenCube_bounded (0:X) (1/2)
@@ -56,6 +57,12 @@ private theorem line_sobolev_boundary : HasCubeBoundaryEnergy (0:X) (1/2)
     refine ha.congr_boundary (boundary_ae_eq_iff_probes.mpr (fun T => ?_))
     exact (ha.2.2 T).unique (hasBallAverageTrace_of_continuousOn (dls_ae_frontier 𝒞)
       (hl.continuous.dist continuous_const).continuousOn)
+  exact ⟨hf,hv⟩
+
+private theorem line_sobolev_boundary : HasCubeBoundaryEnergy (0:X) (1/2)
+    (fun y => Sym.replicate 1 y) 0 := by
+  let φ (y : X) := Sym.replicate 1 y
+  have hv := line_data.2
   obtain ⟨hs,b,hb',_⟩ := dls_line_sphere_energy 1 (φ ∘ dlsCubePolar (0:X) (1/2))
   refine ⟨⟨hv.1,hv.2.1,hs⟩,b,hb',?_⟩
   simp [dlsCubeAngularDensity]
@@ -105,15 +112,8 @@ private theorem line_point {u : X → Prop} (h : ∀ᵐ y ∂ν, u y) (z : X) (h
   rw [hν,ae_iff.mp h] at hm
   exact one_ne_zero (le_antisymm hm bot_le)
 
-/-- Erratum Lemma E.2 fails in dimension one even for one real-valued sheet.
-The cube is the translate [−1/2, 1/2] of the unit interval. -/
-theorem dls_lemma_E_2_counterexample :
-    ∃ (x : X) (R : ℝ) (φ : X → Z), 0 < R ∧ 2 * R = 1 ∧
-      HasCubeBoundaryEnergy x R φ 0 ∧
-      ∀ (f : X → Z) (D : ℝ), HasDirichletEnergy (dlsOpenCube x R) f D →
-        HasSobolevTrace (dlsOpenCube x R) f φ → 0 < D := by
-  refine ⟨0,1/2,fun y => Sym.replicate 1 y,by norm_num,by norm_num,line_sobolev_boundary,?_⟩
-  intro f D hf ht
+private theorem line_positive (f : X → Z) (D : ℝ) (hf : HasDirichletEnergy 𝒞 f D)
+    (ht : HasSobolevTrace 𝒞 f (fun y => Sym.replicate 1 y)) : 0 < D := by
   by_contra! hD
   let p : X := EuclideanSpace.single 0 (1/2:ℝ)
   have hp : ‖p‖ = 1/2 := by norm_num [p]
@@ -122,5 +122,34 @@ theorem dls_lemma_E_2_counterexample :
   rw [matchingDist_self,matchingDist_one_replicate,dist_eq_zero] at h
   have h' := congrArg (fun z : X => z 0) h
   norm_num [p] at h'
+
+/-- Erratum Lemma E.2 fails in dimension one even for one real-valued sheet.
+The cube is the translate [−1/2, 1/2] of the unit interval. -/
+theorem dls_lemma_E_2_counterexample :
+    ∃ (x : X) (R : ℝ) (φ : X → Z), 0 < R ∧ 2 * R = 1 ∧
+      HasCubeBoundaryEnergy x R φ 0 ∧
+      ∀ (f : X → Z) (D : ℝ), HasDirichletEnergy (dlsOpenCube x R) f D →
+        HasSobolevTrace (dlsOpenCube x R) f φ → 0 < D := by
+  exact ⟨0,1/2,fun y => Sym.replicate 1 y,by norm_num,by norm_num,line_sobolev_boundary,line_positive⟩
+
+/-- The dimension restriction in DLS (3.19) is essential. On an interval
+a single-valued minimizer with unequal traces has positive energy, but
+the zero-dimensional sphere has zero tangential energy. -/
+theorem dls_proposition_3_10_line_counterexample :
+    ∃ (f a : X → Z) (D : ℝ), IsDirMinimizing ⟨B,isOpen_ball⟩ f ∧
+      HasDirichletEnergy B f D ∧ HasSobolevTrace ⟨B,isOpen_ball⟩ f a ∧
+      HasSphereDirichletEnergy (1/2) (dlsSphereSlice 0 (1/2) a) 0 ∧
+      ∀ C : ℝ, C * (1/2) * 0 < D := by
+  let φ (y : X) := Sym.replicate 1 y
+  let V : Opens X := ⟨B,isOpen_ball⟩
+  have hV : 𝒞 = V := SetLike.coe_injective line_cube_ball
+  have data : MemMetricSobolev V 2 φ ∧ HasSobolevTrace V φ φ := by
+    rw [← hV]
+    exact line_data
+  obtain ⟨f,D,ha,hm,he,_⟩ :=
+    dls_dirichlet_of_trace (IsDLSLipschitzDomain.ball _ _) isBounded_ball data.1 data.2
+  refine ⟨f,φ,D,hm,he,ha,dls_line_sphere_energy _ _,fun C => ?_⟩
+  rw [mul_zero]
+  exact line_positive f D (by rw [hV]; exact he) (by rw [hV]; exact ha)
 
 end LeanGeometry.QValued

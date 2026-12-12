@@ -29,7 +29,7 @@ local notation "𝓝₊" => 𝓝[>] (0:ℝ)
 
 /-- Up to the outer sphere, the height is computed using the continuous
 representative on the closed ball. The energy needs no endpoint convention. -/
-theorem dls_corollary_3_18_endpoint [NeZero m] (hm : 2 ≤ m)
+theorem dls_corollary_3_18_endpoint [NeZero m]
     (hb : IsBounded (Ω : Set X)) (hmin : IsDirMinimizing Ω f)
     (hcont : ContinuousOn f Ω) (hx : ball x R ⊆ (Ω : Set X))
     (hc : ContinuousOn f (closedBall x R))
@@ -68,7 +68,7 @@ theorem dls_corollary_3_18_endpoint [NeZero m] (hm : 2 ≤ m)
   have hh : Tendsto H (𝓝[<] t) (𝓝 (H t)) :=
     hh'.div (ht₀.pow _) (pow_pos ht _).ne'
   have hd'' : Tendsto D (𝓝[<] t) (𝓝 (D t)) :=
-    hd'.div (ht₀.pow _) (pow_pos ht _).ne'
+    hd'.div (ht₀.rpow_const (.inl ht.ne')) (Real.rpow_pos_of_pos ht _).ne'
   have hbase : Tendsto (fun z => r / z) (𝓝[<] t) (𝓝 (r/t)) :=
     tendsto_const_nhds.div ht₀ ht.ne'
   have hlo := hbase.rpow (hI.const_mul 2) (Or.inl (div_pos hr ht).ne')
@@ -78,7 +78,7 @@ theorem dls_corollary_3_18_endpoint [NeZero m] (hm : 2 ≤ m)
       (0 < I z → I r / I z * (r/z) ^ (2*I z) * D z ≤ D r ∧
         D r ≤ (r/z) ^ (2*I r) * D z) := by
     filter_upwards [Ioo_mem_nhdsLT hrt] with z hz using
-      dls_corollary_3_18 hm hb hmin hcont hx (fun a ha => hp a ⟨ha.1,ha.2.le⟩)
+      dls_corollary_3_18 hb hmin hcont hx (fun a ha => hp a ⟨ha.1,ha.2.le⟩)
         hr hz.1.le (hz.2.trans_le htR)
   refine ⟨⟨le_of_tendsto (hlo.mul hh) (he.mono fun _ h => h.1.1),
     ge_of_tendsto (hup.mul hh) (he.mono fun _ h => h.1.2)⟩,fun hi => ?_⟩

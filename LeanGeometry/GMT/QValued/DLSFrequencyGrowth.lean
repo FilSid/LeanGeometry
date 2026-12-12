@@ -30,15 +30,20 @@ local notation "σ" => Measure.toSphere (volume : Measure X)
 @[expose] def dlsNormalizedHeight (f : Source m → Sym (Source n) Q) (x : X) (r : ℝ) : ℝ :=
   dlsHeight f x r / r^(m-1)
 
-/-- DLS (3.44), energy at unit scale. -/
+/-- DLS (3.44), energy at unit scale. Subtract in ℝ so that on the
+line the normalized energy is the radius times the energy. -/
 @[expose] def dlsNormalizedEnergy (f : Source m → Sym (Source n) Q) (x : X) (r : ℝ) : ℝ :=
-  dlsBallEnergy f x r / r^(m-2)
+  dlsBallEnergy f x r / r^((m:ℝ)-2)
 
-theorem dls_normalized_energy_eq (hm : 2 ≤ m) (hr : 0 < r)
+theorem dls_normalized_energy_eq [NeZero m] (hr : 0 < r)
     (hp : 0 < dlsHeight f x r) :
     dlsNormalizedEnergy f x r = dlsFrequency f x r * dlsNormalizedHeight f x r := by
   unfold dlsNormalizedEnergy dlsFrequency dlsNormalizedHeight
-  rw [show m-1 = m-2+1 by omega,pow_succ]
+  have hpow : r^(m-1) = r^((m:ℝ)-2) * r := by
+    rw [← Real.rpow_natCast, Nat.cast_sub (NeZero.pos m), Nat.cast_one,
+      show (m:ℝ)-1 = (m:ℝ)-2+1 by ring,Real.rpow_add hr,Real.rpow_one]
+  rw [hpow]
+  have hden := Real.rpow_pos_of_pos hr ((m:ℝ)-2)
   field_simp
 
 /-- DLS (3.42) holds pointwise on the positive-height locus. -/
@@ -130,7 +135,7 @@ private theorem energy_growth {D H I : ℝ → ℝ} {r t : ℝ}
 
 /-- The two height and energy comparisons (3.43) and (3.44) on every
 closed subinterval of the positive-height region. -/
-theorem dls_corollary_3_18 [NeZero m] (hm : 2 ≤ m)
+theorem dls_corollary_3_18 [NeZero m]
     (hb : IsBounded (Ω : Set X)) (hmin : IsDirMinimizing Ω f) (hcont : ContinuousOn f Ω)
     (hx : ball x R ⊆ (Ω : Set X)) (hp : ∀ s ∈ Ioo 0 R, 0 < dlsHeight f x s)
     {t : ℝ} (hr : 0 < r) (hrt : r ≤ t) (htR : t < R) :
@@ -158,8 +163,8 @@ theorem dls_corollary_3_18 [NeZero m] (hm : 2 ≤ m)
       (hp s (hs (Ioo_subset_Icc_self hu))))
   refine ⟨h,fun hi => energy_growth hr ht (hpos t (right_mem_Icc.mpr hrt)).le ?_
     (hmono ⟨hr,hrt.trans_lt htR⟩ ⟨ht,htR⟩ hrt) hi
-    (dls_normalized_energy_eq hm hr (hp r ⟨hr,hrt.trans_lt htR⟩))
-    (dls_normalized_energy_eq hm ht (hp t ⟨ht,htR⟩)) h⟩
+    (dls_normalized_energy_eq hr (hp r ⟨hr,hrt.trans_lt htR⟩))
+    (dls_normalized_energy_eq ht (hp t ⟨ht,htR⟩)) h⟩
   exact dls_frequency_nonneg (hmin.sobolev.mono
     ((ball_subset_ball (hrt.trans htR.le)).trans hx)) hr.le
 

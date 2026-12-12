@@ -42,7 +42,7 @@ theorem dls_rate_to_trace [NeZero n] [NeZero Q] {C H₀ D₀ : ℝ}
     have h₂ := lt_of_lt_of_le hH (sub_nonneg.mp h₁)
     rwa [lt_div_iff₀ (Real.rpow_pos_of_pos hs.1 _),zero_mul] at h₂
   have hi : Tendsto (dlsFrequency f x) (𝓝[<] r) (𝓝 (dlsFrequency f x r)) :=
-    (dls_corollary_3_18_trace (d:=1) le_rfl hm hc ht hp
+    (dls_corollary_3_18_trace (d:=1) hm hc ht hp
       (show r/2 ∈ Ioo 0 r from ⟨half_pos hR,half_lt_self hR⟩)).2.1
   have ht' : Tendsto id (𝓝[<] r) (𝓝 r) := tendsto_id.mono_left nhdsWithin_le_nhds
   have hh := dls_height_trace_limit hR hm.sobolev hc ht

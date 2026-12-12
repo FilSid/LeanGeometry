@@ -131,6 +131,10 @@ assert_no_sorry LeanGeometry.QValued.dls_proposition_2_10_embedding
 #print axioms LeanGeometry.QValued.dls_proposition_2_10_embedding
 assert_no_sorry LeanGeometry.QValued.DLSWeakConvergence.trace_closed
 #print axioms LeanGeometry.QValued.DLSWeakConvergence.trace_closed
+assert_no_sorry LeanGeometry.QValued.dls_proposition_2_10_mixed
+#print axioms LeanGeometry.QValued.dls_proposition_2_10_mixed
+assert_no_sorry LeanGeometry.QValued.dls_mixed_trace_counterexample
+#print axioms LeanGeometry.QValued.dls_mixed_trace_counterexample
 assert_no_sorry LeanGeometry.QValued.dls_weak_trace_counterexample
 #print axioms LeanGeometry.QValued.dls_weak_trace_counterexample
 
@@ -139,6 +143,8 @@ assert_no_sorry LeanGeometry.QValued.dls_proposition_4_6
 #print axioms LeanGeometry.QValued.dls_proposition_4_6
 assert_no_sorry LeanGeometry.QValued.dls_proposition_2_11_iii_corrected
 #print axioms LeanGeometry.QValued.dls_proposition_2_11_iii_corrected
+assert_no_sorry LeanGeometry.QValued.dls_supercritical_embedding
+#print axioms LeanGeometry.QValued.dls_supercritical_embedding
 assert_no_sorry LeanGeometry.QValued.dls_endpoint_no_subsequence_open
 #print axioms LeanGeometry.QValued.dls_endpoint_no_subsequence_open
 
@@ -207,12 +213,16 @@ assert_no_sorry LeanGeometry.QValued.dls_proposition_3_10_uniform
 #print axioms LeanGeometry.QValued.dls_proposition_3_10_uniform
 assert_no_sorry LeanGeometry.QValued.dls_formula_3_22_counterexample
 #print axioms LeanGeometry.QValued.dls_formula_3_22_counterexample
+assert_no_sorry LeanGeometry.QValued.dls_proposition_3_10_line_counterexample
+#print axioms LeanGeometry.QValued.dls_proposition_3_10_line_counterexample
 
 -- 3.12
 assert_no_sorry LeanGeometry.QValued.dls_lemma_3_12
 #print axioms LeanGeometry.QValued.dls_lemma_3_12
 assert_no_sorry LeanGeometry.QValued.dls_lemma_3_12_trace
 #print axioms LeanGeometry.QValued.dls_lemma_3_12_trace
+assert_no_sorry LeanGeometry.QValued.dls_lemma_3_12_interior
+#print axioms LeanGeometry.QValued.dls_lemma_3_12_interior
 
 -- 3.15
 assert_no_sorry LeanGeometry.QValued.dls_theorem_3_15
@@ -231,6 +241,8 @@ assert_no_sorry LeanGeometry.QValued.dls_formula_3_41_counterexample
 -- 3.18
 assert_no_sorry LeanGeometry.QValued.dls_log_height_derivative
 #print axioms LeanGeometry.QValued.dls_log_height_derivative
+assert_no_sorry LeanGeometry.QValued.dls_formula_3_42_counterexample
+#print axioms LeanGeometry.QValued.dls_formula_3_42_counterexample
 assert_no_sorry LeanGeometry.QValued.dls_corollary_3_18
 #print axioms LeanGeometry.QValued.dls_corollary_3_18
 assert_no_sorry LeanGeometry.QValued.dls_corollary_3_18_trace
@@ -239,6 +251,8 @@ assert_no_sorry LeanGeometry.QValued.dls_corollary_3_18_trace
 -- 3.19
 assert_no_sorry LeanGeometry.QValued.dls_theorem_3_19
 #print axioms LeanGeometry.QValued.dls_theorem_3_19
+assert_no_sorry LeanGeometry.QValued.dls_representative_blowup
+#print axioms LeanGeometry.QValued.dls_representative_blowup
 
 -- 3.20
 assert_no_sorry LeanGeometry.QValued.dls_proposition_3_20
@@ -249,6 +263,8 @@ assert_no_sorry LeanGeometry.QValued.dls_proposition_3_22
 #print axioms LeanGeometry.QValued.dls_proposition_3_22
 assert_no_sorry LeanGeometry.QValued.dls_proposition_3_22_planar
 #print axioms LeanGeometry.QValued.dls_proposition_3_22_planar
+assert_no_sorry LeanGeometry.QValued.dls_proposition_3_22_line
+#print axioms LeanGeometry.QValued.dls_proposition_3_22_line
 
 -- 3.23
 assert_no_sorry LeanGeometry.QValued.dls_lemma_3_23_a
@@ -313,6 +329,10 @@ assert_no_sorry LeanGeometry.QValued.dls_lemma_4_12_pointwise
 #print axioms LeanGeometry.QValued.dls_lemma_4_12_pointwise
 assert_no_sorry LeanGeometry.QValued.dls_proposition_E_1
 #print axioms LeanGeometry.QValued.dls_proposition_E_1
+assert_no_sorry LeanGeometry.QValued.dls_lemma_E_2
+#print axioms LeanGeometry.QValued.dls_lemma_E_2
+assert_no_sorry LeanGeometry.QValued.dls_lemma_E_2_counterexample
+#print axioms LeanGeometry.QValued.dls_lemma_E_2_counterexample
 
 -- 5.1
 assert_no_sorry LeanGeometry.QValued.dls_proposition_5_1

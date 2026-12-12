@@ -54,7 +54,7 @@ variable [NeZero m] [NeZero n] [NeZero Q]
 
 /-- For each fixed ball, energy convergence and minimality of the
 limit follow by Proposition 3.20 applied after removing finitely many terms. -/
-theorem dlsBlowup_limit_ball (hm : 2 ≤ m)
+theorem dlsBlowup_limit_ball
     (hmin : IsDirMinimizing V f) (hc : ContinuousOn f (ball x R))
     (hR : 0 < R) (hD : ∀ r ∈ Ioo 0 R, 0 < dlsBallEnergy f x r)
     (ha : 0 < α) (hi : Tendsto (dlsFrequency f x) 𝓝₊ (𝓝 α))
@@ -64,17 +64,17 @@ theorem dlsBlowup_limit_ball (hm : 2 ≤ m)
     IsDirMinimizing ⟨ball (0:X) s,isOpen_ball⟩ g ∧ dlsBallEnergy g 0 s = s ^ γ := by
   have hs' := lt_add_one s
   have hp := hs.trans hs'
-  have h := (dlsBlowup_energy_tendsto hm hmin hc hR hD ha hi hp).comp hρ
+  have h := (dlsBlowup_energy_tendsto hmin hc hR hD ha hi hp).comp hρ
   obtain ⟨hmin',he⟩ := dls_minimum_of_eventual_uniform hg ht hs'
     (M := (s+1)^γ+1) (by
       filter_upwards [hρ.eventually (dlsBlowup_eventually hmin hc hR hD hp),
         h.eventually (gt_mem_nhds (lt_add_one _))] with j hj hj' using ⟨hj.1,hj'.le⟩)
   exact ⟨hmin',tendsto_nhds_unique he
-    ((dlsBlowup_energy_tendsto hm hmin hc hR hD ha hi hs).comp hρ)⟩
+    ((dlsBlowup_energy_tendsto hmin hc hR hD ha hi hs).comp hρ)⟩
 
 /-- Identification of any locally uniform blow-up limit at the origin
 of the rescaled coordinates. -/
-theorem dlsBlowup_tangent (hm : 2 ≤ m)
+theorem dlsBlowup_tangent
     (hmin : IsDirMinimizing V f) (hc : ContinuousOn f (ball x R))
     (hR : 0 < R) (hz : f x = Sym.replicate Q 0)
     (hD : ∀ r ∈ Ioo 0 R, 0 < dlsBallEnergy f x r)
@@ -82,14 +82,14 @@ theorem dlsBlowup_tangent (hm : 2 ≤ m)
     (hρ : Tendsto ρ atTop 𝓝₊) (hg : Continuous g)
     (ht : TendstoLocallyUniformly (fun j => dlsBlowup f x (ρ j)) g atTop) :
     IsDLSTangent g α := by
-  have hball := fun s hs => dlsBlowup_limit_ball hm hmin hc hR hD ha hi hρ hg ht (s := s) hs
+  have hball := fun s hs => dlsBlowup_limit_ball hmin hc hR hD ha hi hρ hg ht (s := s) hs
   have hpos (s : ℝ) (hs : 0 < s) : 0 < dlsHeight g 0 s := by
     have hD' : 0 < dlsBallEnergy g 0 s := (hball s hs).2.symm ▸ Real.rpow_pos_of_pos hs _
     exact dls_height_pos_of_energy isBounded_ball
       (hball (s+1) (hs.trans (lt_add_one s))).1 hg.continuousOn Subset.rfl
       ⟨hs,lt_add_one _⟩ hD'
   have hfreq (s : ℝ) (hs : 0 < s) : dlsFrequency g 0 s = α := by
-    have hE := (dlsBlowup_energy_tendsto hm hmin hc hR hD ha hi hs).comp hρ
+    have hE := (dlsBlowup_energy_tendsto hmin hc hR hD ha hi hs).comp hρ
     rw [← (hball s hs).2] at hE
     have hs' := lt_add_one s
     have hH := dls_height_tendsto hg ht hs' hs ((hρ.eventually

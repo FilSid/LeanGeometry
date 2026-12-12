@@ -1,6 +1,6 @@
 module
 
-public import LeanGeometry.GMT.QValued.DLSFrequency
+public import LeanGeometry.GMT.QValued.DLSFrequencyGrowth
 public import LeanGeometry.GMT.QValued.Lift
 import LeanGeometry.GMT.QValued.DLSHarmonicCounterexample
 import LeanGeometry.GMT.QValued.LipschitzSobolev
@@ -153,5 +153,27 @@ theorem dls_formula_3_41_counterexample :
   have ha := congrArg norm (hc.injective heq)
   rw [norm_smul,hp,Real.norm_of_nonneg (by norm_num : (0:ℝ) ≤ 2)] at ha
   norm_num at ha
+
+/-- The printed right-hand side of (3.42) evaluates the frequency
+and the denominator at the fixed left endpoint r = 1. On (1,2) the
+derivative for the planar identity is 2/s, as in erratum (12). -/
+theorem dls_formula_3_42_counterexample :
+    IsDirMinimizing B dlsPlaneId ∧ Continuous dlsPlaneId ∧
+    (∀ s ∈ Ioo (0:ℝ) 2, 0 < dlsHeight dlsPlaneId 0 s) ∧
+    ∀ s ∈ Ioo (1:ℝ) 2,
+      deriv (fun z => Real.log (dlsNormalizedHeight dlsPlaneId 0 z)) s ≠
+        2 * dlsFrequency dlsPlaneId 0 1 / 1 := by
+  have hc : Isometry dlsPlaneId := Isometry.of_dist_eq fun _ _ => matchingDist_one_replicate _ _
+  have hp (r : ℝ) (hr : r ∈ Ioo (0:ℝ) 2) : 0 < dlsHeight dlsPlaneId 0 r := by
+    rw [height_const r dlsPlaneId (r^2) (fun θ => by
+      rw [dlsPlaneId,matchingDist_one_replicate,dist_zero_right,norm_smul,
+        norm_eq_of_mem_sphere θ,Real.norm_of_nonneg hr.1.le,mul_one])]
+    exact mul_pos hr.1 (mul_pos (mul_pos two_pos area_pos) (sq_pos_of_pos hr.1))
+  refine ⟨dlsPlaneId_minimizing _,hc.continuous,hp,fun s hs => ?_⟩
+  have hu : s ∈ Ioo (0:ℝ) 2 := ⟨zero_lt_one.trans hs.1,hs.2⟩
+  rw [(dls_log_height_derivative isBounded_ball (dlsPlaneId_minimizing 2)
+    hc.continuous.continuousOn Subset.rfl hu (hp s hu)).deriv,
+    dlsPlaneId_frequency hu.1,dlsPlaneId_frequency one_pos,mul_one,div_one]
+  exact ne_of_lt ((div_lt_iff₀ hu.1).mpr (by linarith [hs.1]))
 
 end LeanGeometry.QValued

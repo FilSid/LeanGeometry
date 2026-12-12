@@ -42,7 +42,7 @@ private theorem dim_symmetry (V : Submodule ℝ X) :
 
 variable [NeZero m] [NeZero n] [NeZero Q]
 
-private theorem symmetry_step (hm : 2 ≤ m)
+private theorem symmetry_step
     (hf : IsDLSTangent f α) (hc : ∀ y, sheetBarycenter (f y) = 0)
     (V : Submodule ℝ X) (hV : ∀ y, ∀ z ∈ V, f (y + z) = f y)
     (hx : x ∉ V) (hz : f x = o) (hr : Tendsto ρ atTop 𝓝₊) :
@@ -57,7 +57,7 @@ private theorem symmetry_step (hm : 2 ≤ m)
   have hh : IsDLSHomogeneous f 0 R α := by
     intro y _ s hs _
     simpa only [sub_zero,zero_add] using hf.homogeneous y s hs
-  obtain ⟨β,_,h,hall⟩ := dls_cylindrical_blowup hm
+  obtain ⟨β,_,h,hall⟩ := dls_cylindrical_blowup
     (hf.minimizing ⟨ball (0:X) R,isOpen_ball⟩ isBounded_ball)
     hf.continuous.continuousOn hh hD hmem hz
   obtain ⟨d,g,hd,ht,hg⟩ := h.2 ρ hr
@@ -97,7 +97,7 @@ private theorem tangent_dim_aux (hm : 2 ≤ m) (k : ℕ) (hf : IsDLSTangent f α
       rw [he]
       exact Nat.cast_le.mpr (by omega)
     intro x hx ρ hr
-    obtain ⟨d,g,β,W,hd,hg,hc',ht,hrank,hw⟩ := symmetry_step hm hf hc V hV hx.2 hx.1 hr
+    obtain ⟨d,g,β,W,hd,hg,hc',ht,hrank,hw⟩ := symmetry_step hf hc V hV hx.2 hx.1 hr
     exact ⟨d,g,hd,hg.continuous,ht,ih hg hc' W hw (by omega)⟩
 
 theorem IsDLSTangent.zero_dim_le (hf : IsDLSTangent f α) (hm : 2 ≤ m)
@@ -112,7 +112,7 @@ theorem IsDLSCenteredMinimizer.zero_dim_le (hf : IsDLSCenteredMinimizer Ω f) (h
     dimH {y | y ∈ (Ω : Set X) ∧ f y = o} ≤ (m:ℝ≥0∞) - 2 := by
   refine dls_dimH_of_tangents (f:=f) (fun _ hx => hx.2) ?_
   intro x hx ρ hr
-  obtain ⟨_,_,h⟩ := hf.blowup hm hx.1 hx.2
+  obtain ⟨_,_,h⟩ := hf.blowup hx.1 hx.2
   obtain ⟨d,g,hd,ht,hg⟩ := h.2 ρ hr
   exact ⟨d,g,hd,hg.continuous,ht,hg.zero_dim_le hm
     (dls_blowup_centered (ρ:=ρ ∘ d) hf.centered ht)⟩

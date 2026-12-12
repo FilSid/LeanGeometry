@@ -76,7 +76,7 @@ local notation "z₀" => ((1/2:ℝ) • EuclideanSpace.single 0 1 : Y)
 
 /-- DLS Lemma 3.24. The normalized tangent at e₁/2 is zero on the entire
 axis and factors through an entire minimizer in one lower dimension. -/
-theorem dls_lemma_3_24 (hm : 2 ≤ m+1) {α : ℝ}
+theorem dls_lemma_3_24 {α : ℝ}
     (hmin : IsDirMinimizing ⟨ball (0:Y) 1,isOpen_ball⟩ g)
     (hc : ContinuousOn g (ball (0:Y) 1)) (hh : IsDLSHomogeneous g 0 1 α)
     (hD : 0 < dlsBallEnergy g 0 1) (hz : g z₀ = Sym.replicate Q 0) :
@@ -88,7 +88,7 @@ theorem dls_lemma_3_24 (hm : 2 ≤ m+1) {α : ℝ}
           ∀ U : Opens X, IsBounded (U : Set X) → IsDirMinimizing U (dlsCylBase h) := by
   have hz' : z₀ ∈ ball (0:Y) 1 := by
     norm_num [mem_ball,norm_smul]
-  obtain ⟨β,hβ,hl,he⟩ := dls_cylindrical_blowup hm hmin hc hh hD hz' hz
+  obtain ⟨β,hβ,hl,he⟩ := dls_cylindrical_blowup hmin hc hh hD hz' hz
   refine ⟨β,hβ,hl,fun r h hr ht => ?_⟩
   obtain ⟨hh,h₁,h₂⟩ := he r h hr ht
   have hs (s : ℝ) : (2*s) • z₀ = s • EuclideanSpace.single 0 1 := by

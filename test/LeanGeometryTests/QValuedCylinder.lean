@@ -25,7 +25,7 @@ example (hm : ∀ Ω : Opens Y, IsBounded (Ω : Set Y) → IsDirMinimizing Ω (d
     (U : Opens X) (hU : IsBounded (U : Set X)) : IsDirMinimizing U f :=
   dls_cylinder_minimizing hm U hU
 local notation "z₀" => ((1/2:ℝ) • EuclideanSpace.single 0 1 : Y)
-example (hm : 2 ≤ m+1) {α : ℝ}
+example {α : ℝ}
     (hmin : IsDirMinimizing ⟨ball (0:Y) 1,isOpen_ball⟩ g)
     (hc : ContinuousOn g (ball (0:Y) 1)) (hh : IsDLSHomogeneous g 0 1 α)
     (hD : 0 < dlsBallEnergy g 0 1) (hz : g z₀ = Sym.replicate Q 0) :
@@ -35,7 +35,7 @@ example (hm : 2 ≤ m+1) {α : ℝ}
         IsDLSTangent h β ∧ (∀ s : ℝ, h (s • EuclideanSpace.single 0 1) = Sym.replicate Q 0) ∧
           (∀ (s : ℝ) (x : X), h (C (s,x)) = dlsCylBase h x) ∧
           ∀ U : Opens X, IsBounded (U : Set X) → IsDirMinimizing U (dlsCylBase h) :=
-  dls_lemma_3_24 hm hmin hc hh hD hz
+  dls_lemma_3_24 hmin hc hh hD hz
 
 assert_no_sorry LeanGeometry.QValued.dlsCylCons
 assert_no_sorry LeanGeometry.QValued.dlsCylinder

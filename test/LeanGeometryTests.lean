@@ -77,6 +77,9 @@ import LeanGeometryTests.QValuedLineInterpolation
 import LeanGeometryTests.QValuedLinePointwise
 import LeanGeometryTests.QValuedCubeFilling
 import LeanGeometryTests.QValuedCubeLine
+import LeanGeometryTests.QValuedMixedTrace
+import LeanGeometryTests.QValuedWeakTraceExponent
+import LeanGeometryTests.QValuedLineRigidity
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly

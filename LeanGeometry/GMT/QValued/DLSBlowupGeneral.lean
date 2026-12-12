@@ -1,9 +1,9 @@
 module
 
 public import LeanGeometry.GMT.QValued.DLSBlowup
-public import LeanGeometry.GMT.QValued.DLSInteriorRegularity
+public import LeanGeometry.GMT.QValued.DLSUniformComparison
 
-/-! # DLS Theorem 3.19 in every dimension m ≥ 2 -/
+/-! # DLS Theorem 3.19 in every positive source dimension -/
 
 public section
 noncomputable section
@@ -36,23 +36,23 @@ variable [NeZero m] [NeZero n] [NeZero Q]
 
 /-- Theorem 3.19 on any ball and for any positive scales tending to zero.
 The convergence is locally uniform on the entire rescaled space. -/
-theorem dls_theorem_3_19 (hm : 2 ≤ m)
+theorem dls_theorem_3_19
     (hmin : IsDirMinimizing V f) (hc : ContinuousOn f (ball x R))
     (hR : 0 < R) (hz : f x = Sym.replicate Q 0)
     (hD : ∀ r ∈ Ioo 0 R, 0 < dlsBallEnergy f x r) :
     ∃ α : ℝ, 0 < α ∧ HasDLSBlowupLimit f x α := by
-  obtain ⟨β,hβ,hd⟩ := dls_radial_exponent m n Q hm
-  obtain ⟨α,ha,_,h⟩ := dls_theorem_3_19_of_radial_inequality hm hβ hd hmin hc hR hz hD
+  obtain ⟨β,hβ,_,_,_,hd⟩ := dls_radial_exponent_uniform m Q
+  obtain ⟨α,ha,_,h⟩ := dls_theorem_3_19_of_radial_inequality hβ (hd n) hmin hc hR hz hD
   exact ⟨α,ha,h⟩
 
 /-- Theorem 3.19 for the canonical representative of a Sobolev map.
 No continuity hypothesis is imposed on the chosen pointwise version. -/
-theorem dls_representative_blowup (hm : 2 ≤ m)
+theorem dls_representative_blowup
     (hmin : IsDirMinimizing V f) (hR : 0 < R) (hz : dlsEssentialRep f x = Sym.replicate Q 0)
     (hD : ∀ r ∈ Ioo 0 R, 0 < dlsBallEnergy f x r) :
     ∃ α : ℝ, 0 < α ∧ HasDLSBlowupLimit (dlsEssentialRep f) x α := by
-  obtain ⟨β,hβ,hd⟩ := dls_radial_exponent m n Q hm
-  obtain ⟨α,ha,_,h⟩ := dls_representative_blowup_of_radial_inequality hm hβ hd hmin hR hz hD
+  obtain ⟨β,hβ,_,_,_,hd⟩ := dls_radial_exponent_uniform m Q
+  obtain ⟨α,ha,_,h⟩ := dls_representative_blowup_of_radial_inequality hβ (hd n) hmin hR hz hD
   exact ⟨α,ha,h⟩
 
 end LeanGeometry.QValued

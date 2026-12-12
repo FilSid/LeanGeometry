@@ -136,7 +136,7 @@ theorem dlsBlowup_eventually (hmin : IsDirMinimizing V f) (hc : ContinuousOn f (
     dlsBlowup_continuousOn hr.1 (hc.mono (ball_subset_ball ht.2.le))⟩
 
 /-- Local uniform subsequential compactness for any positive scales tending to zero. -/
-theorem dlsBlowup_compact [NeZero m] (hm : 2 ≤ m)
+theorem dlsBlowup_compact [NeZero m]
     (hmin : IsDirMinimizing V f) (hc : ContinuousOn f (ball x R))
     (hR : 0 < R) (hz : f x = Sym.replicate Q 0)
     (hD : ∀ r ∈ Ioo 0 R, 0 < dlsBallEnergy f x r)
@@ -154,7 +154,7 @@ theorem dlsBlowup_compact [NeZero m] (hm : 2 ≤ m)
   obtain ⟨C,hC,h⟩ := dlsBlowup_holder_estimate m hβ (lt_add_one s)
   let A := (s+1) ^ ((m:ℝ)-2+2*α)
   have ht : 0 < s+1 := by positivity
-  have he := (dlsBlowup_energy_tendsto hm hmin hc hR hD ha hi ht).comp hρ
+  have he := (dlsBlowup_energy_tendsto hmin hc hR hD ha hi ht).comp hρ
   refine ⟨C * Real.sqrt (A+1),by positivity,?_⟩
   filter_upwards [hρ.eventually (dlsBlowup_eventually hmin hc hR hD ht),
     he.eventually (gt_mem_nhds (lt_add_one A))] with j hj hj'

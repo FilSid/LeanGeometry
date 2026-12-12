@@ -267,6 +267,7 @@ public import LeanGeometry.GMT.QValued.DLSLineExtension
 public import LeanGeometry.GMT.QValued.DLSLineFilling
 public import LeanGeometry.GMT.QValued.DLSLineInterpolation
 public import LeanGeometry.GMT.QValued.DLSLinePointwise
+public import LeanGeometry.GMT.QValued.DLSLineRigidity
 public import LeanGeometry.GMT.QValued.DLSLineSphere
 public import LeanGeometry.GMT.QValued.DLSLipschitz
 public import LeanGeometry.GMT.QValued.DLSLipschitzDeficit
@@ -283,6 +284,7 @@ public import LeanGeometry.GMT.QValued.DLSMinCompactData
 public import LeanGeometry.GMT.QValued.DLSMinCompactLower
 public import LeanGeometry.GMT.QValued.DLSMinCompactShell
 public import LeanGeometry.GMT.QValued.DLSMinCompactUpper
+public import LeanGeometry.GMT.QValued.DLSMixedTrace
 public import LeanGeometry.GMT.QValued.DLSMorrey
 public import LeanGeometry.GMT.QValued.DLSMorreyCounterexample
 public import LeanGeometry.GMT.QValued.DLSMorreyExponent
@@ -460,6 +462,7 @@ public import LeanGeometry.GMT.QValued.DLSVectorGradient
 public import LeanGeometry.GMT.QValued.DLSWeakInterval
 public import LeanGeometry.GMT.QValued.DLSWeakProbe
 public import LeanGeometry.GMT.QValued.DLSWeakTrace
+public import LeanGeometry.GMT.QValued.DLSWeakTraceExponent
 public import LeanGeometry.GMT.QValued.DLSWhiteEmbedding
 public import LeanGeometry.GMT.QValued.DLSWhiteEnergy
 public import LeanGeometry.GMT.QValued.DLSWhitneyCover

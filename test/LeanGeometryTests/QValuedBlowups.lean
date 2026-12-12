@@ -18,7 +18,7 @@ variable {x y : Source m} {r R α : ℝ}
 
 variable [NeZero m] [NeZero n] [NeZero Q]
 
-example (hm : 2 ≤ m) (hmin : IsDirMinimizing ⟨ball x R,isOpen_ball⟩ f)
+example (hmin : IsDirMinimizing ⟨ball x R,isOpen_ball⟩ f)
     (hc : ContinuousOn f (ball x R)) (hR : 0 < R) (hz : f x = Sym.replicate Q 0)
     (hD : ∀ r ∈ Ioo 0 R, 0 < dlsBallEnergy f x r)
     {ρ : ℕ → ℝ} (ht : Tendsto ρ atTop (𝓝[>] (0 : ℝ))) :
@@ -28,15 +28,15 @@ example (hm : 2 ≤ m) (hmin : IsDirMinimizing ⟨ball x R,isOpen_ball⟩ f)
       Continuous g ∧ HasDirichletEnergy (ball (0 : Source m) 1) g 1 ∧
       (∀ U : Opens (Source m), IsBounded (U : Set (Source m)) → IsDirMinimizing U g) ∧
       ∀ y : Source m, g y = dilate (‖y‖ ^ α) (g (‖y‖⁻¹ • y)) := by
-  obtain ⟨a,ha,hi,h⟩ := dls_theorem_3_19 hm hmin hc hR hz hD
+  obtain ⟨a,ha,hi,h⟩ := dls_theorem_3_19 hmin hc hR hz hD
   obtain ⟨d,g,hd,hg,h⟩ := h ρ ht
   exact ⟨a,d,g,ha,hi,hd,hg,h.continuous,h.unit_energy,h.minimizing,h.ray⟩
 
-example (hm : 2 ≤ m) (hmin : IsDirMinimizing ⟨ball x R,isOpen_ball⟩ f)
+example (hmin : IsDirMinimizing ⟨ball x R,isOpen_ball⟩ f)
     (hR : 0 < R) (hz : dlsEssentialRep f x = Sym.replicate Q 0)
     (hD : ∀ r ∈ Ioo 0 R, 0 < dlsBallEnergy f x r) :
     ∃ α : ℝ, 0 < α ∧ HasDLSBlowupLimit (dlsEssentialRep f) x α :=
-  dls_representative_blowup hm hmin hR hz hD
+  dls_representative_blowup hmin hR hz hD
 
 example {n Q : ℕ} [NeZero n] [NeZero Q] {f : Source 2 → Sym (Source n) Q}
     {x : Source 2} (hmin : IsDirMinimizing ⟨ball x R,isOpen_ball⟩ f)
@@ -49,12 +49,12 @@ example (hr : 0 < r) (hD : 0 < dlsBallEnergy f x r) (hf : MemMetricSobolev (ball
     HasDirichletEnergy (ball (0 : Source m) 1) (dlsBlowup f x r) 1 :=
   dlsBlowup_unit_energy hr hD hf
 
-example (hm : 2 ≤ m) (hmin : IsDirMinimizing ⟨ball x R,isOpen_ball⟩ f)
+example (hmin : IsDirMinimizing ⟨ball x R,isOpen_ball⟩ f)
     (hc : ContinuousOn f (closedBall x R)) (hp : ∀ s ∈ Ioc 0 R, 0 < dlsHeight f x s)
     (hr : 0 < r) (hrR : r ≤ R) :
     (r/R) ^ (2*dlsFrequency f x R) * dlsNormalizedHeight f x R ≤ dlsNormalizedHeight f x r ∧
       dlsNormalizedHeight f x r ≤ (r/R) ^ (2*dlsFrequency f x r) * dlsNormalizedHeight f x R :=
-  (dls_corollary_3_18_endpoint hm isBounded_ball hmin (hc.mono ball_subset_closedBall)
+  (dls_corollary_3_18_endpoint isBounded_ball hmin (hc.mono ball_subset_closedBall)
     Subset.rfl hc hp hr hrR le_rfl).1
 
 assert_no_sorry LeanGeometry.QValued.IsSobolevBound.congr_ae

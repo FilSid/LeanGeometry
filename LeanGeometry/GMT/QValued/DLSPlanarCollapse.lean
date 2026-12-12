@@ -47,14 +47,14 @@ translation symmetry, contradicting two-ray rigidity. -/
 theorem IsDLSCenteredMinimizer.isolated_planar (h : IsDLSCenteredMinimizer Ω f)
     (hx : x ∈ (Ω : Set X)) : ∀ᶠ y in 𝓝[≠] x, f y ≠ o := by
   by_cases hz : f x = o
-  · obtain ⟨α,_,hb⟩ := h.blowup (by norm_num) hx hz
+  · obtain ⟨α,_,hb⟩ := h.blowup hx hz
     rw [eventually_nhdsWithin_iff]
     by_contra hacc
     have ha : x ∈ closure {y | y ≠ x ∧ f y = o} := by
       rw [mem_closure_iff_frequently]
       exact fun hn => hacc (hn.mono fun _ hy hne he => hy ⟨hne,he⟩)
     obtain ⟨g,w,hg,hc,hw,hz'⟩ := hb.unit_zero h.centered ha
-    obtain ⟨β,u,_,hu,hc',hi⟩ := hg.tangent_at_unit_zero (by norm_num) hc hw hz'
+    obtain ⟨β,u,_,hu,hc',hi⟩ := hg.tangent_at_unit_zero hc hw hz'
     exact hu.not_planar_invariant hc' (norm_ne_zero_iff.mp (hw ▸ one_ne_zero)) hi
   have hcont := h.continuousOn.continuousAt (Ω.isOpen.mem_nhds hx)
   exact (hcont.eventually (isOpen_ne_fun continuous_id continuous_const |>.mem_nhds hz)).filter_mono

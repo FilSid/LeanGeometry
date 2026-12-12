@@ -53,7 +53,7 @@ theorem dls_positive_frequency_limit
   refine ⟨a,ge_of_tendsto ha ?_,ha⟩
   filter_upwards [Ioo_mem_nhdsGT hR] with s hs using hl s hs
 
-private theorem small_ratio (hm : 2 ≤ m)
+private theorem small_ratio
     (hmin : IsDirMinimizing V f) (hc : ContinuousOn f (ball x R))
     (hR : 0 < R) (hD : ∀ r ∈ Ioo 0 R, 0 < dlsBallEnergy f x r)
     (ha : 0 < α) (hi : Tendsto (dlsFrequency f x) 𝓝₊ (𝓝 α))
@@ -65,12 +65,12 @@ private theorem small_ratio (hm : 2 ≤ m)
   have hp (t : ℝ) (ht : t ∈ Ioo 0 R) :=
     dls_height_pos_of_energy isBounded_ball hmin hc Subset.rfl ht (hD t ht)
   have hpos (r : ℝ) (hr : r ∈ Ioo 0 R) : 0 < D r :=
-    div_pos (hD r hr) (pow_pos hr.1 _)
+    div_pos (hD r hr) (Real.rpow_pos_of_pos hr.1 _)
   have hb : ∀ᶠ r in 𝓝₊, I (r*s) / I r * s ^ (2*I r) ≤ D (r*s) / D r ∧
       D (r*s) / D r ≤ s ^ (2*I (r*s)) := by
     filter_upwards [Ioo_mem_nhdsGT hR] with r hr
     have hI : 0 < I r := div_pos (mul_pos hr.1 (hD r hr)) (hp r hr)
-    have h := (dls_corollary_3_18 hm isBounded_ball hmin hc Subset.rfl hp
+    have h := (dls_corollary_3_18 isBounded_ball hmin hc Subset.rfl hp
       (mul_pos hr.1 hs) (mul_le_of_le_one_right hr.1.le hs') hr.2).2 hI
     rw [mul_div_cancel_left₀ s hr.1.ne'] at h
     exact ⟨(le_div_iff₀ (hpos r hr)).mpr h.1,(div_le_iff₀ (hpos r hr)).mpr h.2⟩
@@ -82,19 +82,20 @@ private theorem small_ratio (hm : 2 ≤ m)
     tendsto_const_nhds.rpow (hi'.const_mul 2) (Or.inl hs.ne')
   have h := tendsto_of_tendsto_of_tendsto_of_le_of_le' h₁ h₂ (hb.mono fun _ h => h.1)
     (hb.mono fun _ h => h.2)
-  rw [Real.rpow_add hs,← Nat.cast_ofNat (R := ℝ) (n := 2),
-    ← Nat.cast_sub hm,Real.rpow_natCast,Nat.cast_ofNat]
-  apply (h.const_mul (s^(m-2))).congr'
+  rw [Real.rpow_add hs]
+  apply (h.const_mul (s^((m:ℝ)-2))).congr'
   filter_upwards [Ioo_mem_nhdsGT hR] with r hr
   have hr' := hr.1
   unfold D dlsNormalizedEnergy
-  rw [mul_pow]
+  rw [Real.mul_rpow hr'.le hs.le]
+  have hrp := Real.rpow_pos_of_pos hr' ((m:ℝ)-2)
+  have hsp := Real.rpow_pos_of_pos hs ((m:ℝ)-2)
   field_simp
 
 
 /-- A two-sided use of (3.44) gives convergence of the energy on every
 fixed ball, stronger than the uniform bound needed for compactness. -/
-theorem dls_energy_ratio_tendsto (hm : 2 ≤ m)
+theorem dls_energy_ratio_tendsto
     (hmin : IsDirMinimizing V f) (hc : ContinuousOn f (ball x R))
     (hR : 0 < R) (hD : ∀ r ∈ Ioo 0 R, 0 < dlsBallEnergy f x r)
     (ha : 0 < α) (hi : Tendsto (dlsFrequency f x) 𝓝₊ (𝓝 α))
@@ -102,21 +103,21 @@ theorem dls_energy_ratio_tendsto (hm : 2 ≤ m)
     Tendsto (fun r => dlsBallEnergy f x (r*s) / dlsBallEnergy f x r) 𝓝₊
       (𝓝 (s ^ ((m:ℝ)-2 + 2*α))) := by
   rcases le_total s 1 with hs' | hs'
-  · exact small_ratio hm hmin hc hR hD ha hi hs hs'
-  have h := (small_ratio hm hmin hc hR hD ha hi (inv_pos.mpr hs)
+  · exact small_ratio hmin hc hR hD ha hi hs hs'
+  have h := (small_ratio hmin hc hR hD ha hi (inv_pos.mpr hs)
     (inv_le_one_of_one_le₀ hs')).comp (dls_tendsto_mul_zero_pos hs)
   rw [Real.inv_rpow hs.le] at h
   simpa only [Function.comp_apply,mul_inv_cancel_right₀ hs.ne',inv_div,inv_inv] using!
     h.inv₀ (inv_ne_zero (Real.rpow_pos_of_pos hs _).ne')
 
-theorem dlsBlowup_energy_tendsto (hm : 2 ≤ m)
+theorem dlsBlowup_energy_tendsto
     (hmin : IsDirMinimizing V f) (hc : ContinuousOn f (ball x R))
     (hR : 0 < R) (hD : ∀ r ∈ Ioo 0 R, 0 < dlsBallEnergy f x r)
     (ha : 0 < α) (hi : Tendsto (dlsFrequency f x) 𝓝₊ (𝓝 α))
     (hs : 0 < s) :
     Tendsto (fun r => dlsBallEnergy (dlsBlowup f x r) 0 s) 𝓝₊
       (𝓝 (s ^ ((m:ℝ)-2 + 2*α))) := by
-  apply (dls_energy_ratio_tendsto hm hmin hc hR hD ha hi hs).congr'
+  apply (dls_energy_ratio_tendsto hmin hc hR hD ha hi hs).congr'
   filter_upwards [Ioo_mem_nhdsGT hR,(dls_tendsto_mul_zero_pos hs).eventually
     (Ioo_mem_nhdsGT hR)] with r hr ht
   exact (dlsBlowup_energy hr.1 (hD r hr)

@@ -22,7 +22,7 @@ example [NeZero m] (hb : IsBounded (Ω : Set X)) (hmin : IsDirMinimizing Ω f)
     (hc : ContinuousOn f Ω) (hx : ball x R ⊆ (Ω : Set X)) (hz : f x = Sym.replicate Q 0)
     (hy : ∃ y ∈ ball x R, f y ≠ Sym.replicate Q 0) {r : ℝ} (hr : r ∈ Ioo 0 R) :
     0 < dlsBallEnergy f x r := dls_ball_energy_pos hb hmin hc hx hz hy hr
-example [NeZero m] [NeZero n] [NeZero Q] (hm : 2 ≤ m)
+example [NeZero m] [NeZero n] [NeZero Q]
     (hmin : IsDirMinimizing ⟨ball (0:X) R,isOpen_ball⟩ f) (hc : ContinuousOn f (ball (0:X) R))
     (hh : IsDLSHomogeneous f 0 R α) (hD : 0 < dlsBallEnergy f 0 R)
     (hz : z ∈ ball (0:X) R) (hf : f z = Sym.replicate Q 0) :
@@ -31,7 +31,7 @@ example [NeZero m] [NeZero n] [NeZero Q] (hm : 2 ≤ m)
         TendstoLocallyUniformly (fun j => dlsBlowup f z (ρ j)) g atTop →
         IsDLSTangent g β ∧ (∀ s : ℝ, g (s • z) = Sym.replicate Q 0) ∧
           ∀ (y : X) (s : ℝ), g (y + s • z) = g y :=
-  dls_cylindrical_blowup hm hmin hc hh hD hz hf
+  dls_cylindrical_blowup hmin hc hh hD hz hf
 
 assert_no_sorry LeanGeometry.QValued.dls_tendsto_dilate
 assert_no_sorry LeanGeometry.QValued.dls_blowup_invariant

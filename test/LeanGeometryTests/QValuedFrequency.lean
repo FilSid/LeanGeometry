@@ -46,7 +46,7 @@ example (hb : IsBounded (Ω : Set (Source m))) (hm : IsDirMinimizing Ω f)
         Tendsto (dlsFrequency f x) (𝓝[>] 0) (𝓝 α)) :=
   dls_theorem_3_15 hb hm hc hR hx
 
-example (hdim : 2 ≤ m) (hb : IsBounded (Ω : Set (Source m))) (hm : IsDirMinimizing Ω f)
+example (hb : IsBounded (Ω : Set (Source m))) (hm : IsDirMinimizing Ω f)
     (hc : ContinuousOn f Ω) (hx : ball x R ⊆ (Ω : Set (Source m)))
     (hp : ∀ t ∈ Ioo 0 R, 0 < dlsHeight f x t) {t : ℝ}
     (hr : 0 < r) (hrt : r ≤ t) (htR : t < R) :
@@ -56,7 +56,20 @@ example (hdim : 2 ≤ m) (hb : IsBounded (Ω : Set (Source m))) (hm : IsDirMinim
     ((r/t) ^ (2*I t) * H t ≤ H r ∧ H r ≤ (r/t) ^ (2*I r) * H t) ∧
     (0 < I t → I r / I t * (r/t) ^ (2*I t) * D t ≤ D r ∧
       D r ≤ (r/t) ^ (2*I r) * D t) :=
-  dls_corollary_3_18 hdim hb hm hc hx hp hr hrt htR
+  dls_corollary_3_18 hb hm hc hx hp hr hrt htR
+
+-- The exponent in (3.44) must be signed in dimension one.
+example (F : Source 1 → Sym (Source n) Q) (z : Source 1) (t : ℝ) :
+    dlsNormalizedEnergy F z t = t * dlsBallEnergy F z t := by
+  unfold dlsNormalizedEnergy
+  norm_num [show ((↑(1 : ℕ) : ℝ) - 2) = -1 by norm_num, Real.rpow_neg_one, mul_comm]
+
+example (s : ℝ) (h : s ∈ Ioo (1:ℝ) 2) :
+    deriv (fun z => Real.log (dlsNormalizedHeight dlsPlaneId 0 z)) s ≠
+      2 * dlsFrequency dlsPlaneId 0 1 / 1 :=
+  dls_formula_3_42_counterexample.2.2.2 s h
+
+assert_no_sorry LeanGeometry.QValued.dls_formula_3_42_counterexample
 
 example : dlsFrequency dlsPlaneId 0 1 = 1 := dlsPlaneId_frequency one_pos
 
