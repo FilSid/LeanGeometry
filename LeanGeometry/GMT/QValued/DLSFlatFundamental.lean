@@ -140,7 +140,7 @@ theorem dls_flat_test_vertical (φ : Test) (G : H → H) (y : E)
   have hsub : Ioc 0 t ⊆ I := Ioc_subset_Ioc_right ht.2
   have herr := (hi.sub hg).norm
   apply le_trans _ (add_le_add_right (setIntegral_mono_set herr
-    (.of_forall fun _ => norm_nonneg _) hsub.eventuallyLE) _)
+    (.of_forall fun _ => norm_nonneg _) hsub.eventuallySubset) _)
   erw [← integral_add (IntegrableOn.mono_set hg.norm hsub) (IntegrableOn.mono_set herr hsub)]
   apply integral_mono (hdc.norm.integrableOn_Icc.mono_set Ioc_subset_Icc_self)
     ((IntegrableOn.mono_set hg.norm hsub).add (IntegrableOn.mono_set herr hsub))

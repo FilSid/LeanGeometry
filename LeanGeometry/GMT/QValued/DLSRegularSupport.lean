@@ -97,7 +97,7 @@ theorem IsDirMinimizing.regular_of_support_locally_constant
     (h : ∀ᶠ y in 𝓝 x, dlsSupportCard (f y) = dlsSupportCard (f x)) :
     IsDLSRegularAt Ω f x := by
   induction Q using Nat.strong_induction_on generalizing Ω hQ with
-  | h Q ih =>
+  | ind Q ih =>
     by_cases hn : x ∈ dlsFullMultiplicity Ω f
     · have hσ := (dls_mem_fullMultiplicity_iff.mp hn).2
       obtain ⟨r,hr,hs⟩ := Metric.mem_nhds_iff.mp (inter_mem (Ω.isOpen.mem_nhds hx) h)

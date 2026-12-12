@@ -73,7 +73,7 @@ private theorem line_zero_trace {f : X → Z} {D : ℝ}
     suffices ‖W1p.gradient w‖ ^ 2 ≤ 0 by nlinarith [norm_nonneg (W1p.gradient w)]
     refine le_trans ?_ hD
     rw [← W1p.integral_norm_gradient_sq_eq_norm_gradient_sq,← dls_integral_sum_sq b]
-    apply integral_mono_ae (W1p.integrable_norm_gradient_sq w)
+    apply integral_mono_ae ((Lp.memLp (W1p.gradient w)).norm.integrable_sq)
       (integrable_finsetSum Finset.univ (fun j _ => (Lp.memLp (b j)).integrable_sq))
     filter_upwards [ae_all_iff.mpr hw',ae_all_iff.mpr hg'] with x hx hx'
     simp only [PiLp.norm_sq_eq_of_L2,Real.norm_eq_abs,sq_abs]

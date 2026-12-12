@@ -49,7 +49,7 @@ private noncomputable def geometricEdgesEquivInteriorOrFrontier
         (mem_geometricFacesOfCard.mp s.val.property).2,of_not_not s.property⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
-  exact (Equiv.sumCongr f g).trans (@Equiv.sumCompl _ P (Classical.decPred _))
+  exact (Equiv.sumCongr f g).trans (Equiv.Set.sumCompl P)
 
 private def geometricTriangleFacesEquiv
     (K : SimplicialComplex ℝ Param) [Finite K.faces] :

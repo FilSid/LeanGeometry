@@ -79,7 +79,7 @@ private theorem connected_induction
     (hΩ : IsPreconnected (Ω : Set X)) (hmin : IsDirMinimizing Ω f)
     (hc : ContinuousOn f Ω) : sizeBound d (dlsSingularSet Ω f) := by
   induction Q using Nat.strong_induction_on generalizing Ω hQ with
-  | h Q ih =>
+  | ind Q ih =>
     rcases hfull hΩ hmin hc with ⟨ζ,hζ,he⟩|hf
     · rw [dls_singularSet_replicate_eq_empty Ω.isOpen hζ he]
       exact sizeBound.empty

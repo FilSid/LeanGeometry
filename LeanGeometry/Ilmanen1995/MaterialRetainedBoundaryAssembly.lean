@@ -20,7 +20,7 @@ variable {M J S : Type*} [TopologicalSpace M] [T2Space M] {U : Set M}
   (data : MaterialIntervalSubdivision (Sum.elim α F.path) marks n p)
 
 local notation "Γ" => Sum.elim α F.path
-local notation "G" => (⋃ i, α i '' (I : Set ℝ)) ∪ F.prefixSlitCarrier depth
+local notation "G" => max (⋃ i, α i '' (I : Set ℝ)) (F.prefixSlitCarrier depth)
 local notation "A" => F.prefixFace f (depth f)
 local notation "B" => F.finalFace f
 

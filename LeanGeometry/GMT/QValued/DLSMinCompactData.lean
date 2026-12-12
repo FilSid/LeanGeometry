@@ -41,7 +41,7 @@ theorem IsSobolevBound.integrable_density (h : IsSobolevBound Ω 2 f b) :
 theorem IsSobolevBound.energy_mono (h : IsSobolevBound Ω 2 f b)
     (hs : A ⊆ (Ω : Set X)) : dlsEnergyOn b A ≤ dlsEnergyOn b Ω :=
   setIntegral_mono_set h.integrable_density (.of_forall fun _ =>
-    Finset.sum_nonneg fun _ _ => sq_nonneg _) hs.eventuallyLE
+    Finset.sum_nonneg fun _ _ => sq_nonneg _) (Eventually.of_forall fun _ h => hs h)
 
 theorem IsSobolevBound.energy_sdiff (h : IsSobolevBound Ω 2 f b)
     {B : Set X} (hA : MeasurableSet A) (hs : A ⊆ B) (hs' : B ⊆ (Ω : Set X)) :

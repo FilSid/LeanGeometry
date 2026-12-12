@@ -87,8 +87,6 @@ public theorem retainedBoundaryEndpoint_step_eq_iff_of_away (s t : Old × Bool)
       exact (F.embedding f k).isClosed_range
     filter_upwards [hClosed.isOpen_compl.mem_nhds (hProj.symm ▸ hAway)] with z hz
     rw [F.prefixFace_succ_eq_sdiff f k]
-    apply propext
-    change z ∈ A ↔ z ∈ A \ Cut
     simp [show z ∉ Cut from hz]
   have hEq := MaterialCutOpen.forgetCuts_eq_iff_of_eventuallyEq
     (F.prefixFace_mono f (Nat.le_succ k.val)) hAB x y hLocal

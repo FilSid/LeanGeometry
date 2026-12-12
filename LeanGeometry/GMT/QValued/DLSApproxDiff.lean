@@ -116,7 +116,7 @@ theorem dls_corollary_2_7 {k : ℕ} {Ω : TopologicalSpace.Opens (Source (k+1))}
       ae_restrict_of_ae (ae_hasQFDerivAt_of_lipschitzOnWith Ω.isOpen
         (hg i).lipschitzOnWith)] with x hx hxΩ hd hd' heq
     obtain ⟨a,L,H⟩ := hd' hxΩ
-    exact ⟨a,L,_,hd ⟨(iff_of_eq hx).mpr heq,hxΩ⟩,g i,fun _ hy => hS i hy.1,H⟩
+    exact ⟨a,L,_,hd ⟨hx.mpr heq,hxΩ⟩,g i,fun _ hy => hS i hy.1,H⟩
   filter_upwards [he,ae_all_iff.mpr H] with x hx hall
   obtain ⟨i,hi⟩ := hx
   exact hall i hi

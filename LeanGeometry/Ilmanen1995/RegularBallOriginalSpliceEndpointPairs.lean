@@ -107,7 +107,7 @@ private theorem cut_initial_or_terminal_child_readout
 
 local notation "depthA" => fun (dep : ConnectedComponents ↥U → ℕ) ↦ F.prefixFace f (dep f)
 local notation "retainedG" => fun (dep : ConnectedComponents ↥U → ℕ) ↦
-  (⋃ i, α i '' I) ∪ F.prefixSlitCarrier dep
+  max (⋃ i, α i '' I) (F.prefixSlitCarrier dep)
 set_option quotPrecheck false in
 local notation "retained" => fun dep ↦ F.RetainedBoundaryShore dep (fun s : Shore ↦ s.1)
 set_option quotPrecheck false in
@@ -270,7 +270,6 @@ public theorem exists_original_splice_normalized_endpoint_pairs
       (hMin f) k hDir hGraph d.val d.property hd
   have hLocal : depthA depth₁ =ᶠ[𝓝 x] B := by
     filter_upwards [hExcl.isOpen_compl.eventually_mem hxExcl] with a ha
-    apply propext
     constructor
     · rintro ⟨haC,haD⟩
       refine ⟨haC,fun haAll ↦ ?_⟩

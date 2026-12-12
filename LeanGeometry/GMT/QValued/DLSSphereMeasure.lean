@@ -1,7 +1,7 @@
 module
 
 public import LeanGeometry.GMT.QValued.Sobolev
-public import TauCeti.Geometry.Manifold.Riemannian.Sphere
+public import TauCeti.Geometry.Manifold.Riemannian.Sphere.Basic
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import TauCeti.Geometry.Manifold.Riemannian.Isometry.Sphere.Basic

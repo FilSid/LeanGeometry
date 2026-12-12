@@ -42,13 +42,13 @@ theorem boundaryMeasure_le_map :
   let C := μ.addHaarScalarFactor volume
   refine ⟨(c.K : ℝ≥0∞)^n * C,by finiteness,Measure.le_iff.mpr fun s hs => ?_⟩
   rw [c.boundaryMeasure_eq,Measure.restrict_apply hs,← image_preimage_eq_inter_range,
-    Measure.smul_apply,smul_eq_mul,Measure.map_apply c.measurableEmbedding_boundary.measurable hs]
+    smul_apply,smul_eq_mul,Measure.map_apply c.measurableEmbedding_boundary.measurable hs]
   refine (c.lip_boundary.hausdorffMeasure_image_le (Nat.cast_nonneg n) _).trans ?_
   rw [ENNReal.rpow_natCast,mul_assoc]
   have h : μ = C • (volume : Measure (Source n)) :=
     Measure.isAddLeftInvariant_eq_smul μ volume
   have hc : μ (c.boundary ⁻¹' s) = (C : ℝ≥0∞) * volume (c.boundary ⁻¹' s) := by
-    rw [h,Measure.smul_apply,Measure.nnreal_smul_coe_apply]
+    rw [h,smul_apply,Measure.nnreal_smul_coe_apply]
   exact le_of_eq (congrArg ((c.K : ℝ≥0∞)^n * ·) hc)
 
 /-- The projection onto tangential coordinates gives the reverse estimate. -/
@@ -58,11 +58,11 @@ theorem map_le_boundaryMeasure :
   have : μ.IsAddHaarMeasure := haar_tangential n
   let C := (volume : Measure (Source n)).addHaarScalarFactor μ
   refine ⟨(C : ℝ≥0∞) * (c.K : ℝ≥0∞)^n,by finiteness,Measure.le_iff.mpr fun s hs => ?_⟩
-  rw [Measure.map_apply c.measurableEmbedding_boundary.measurable hs,Measure.smul_apply,smul_eq_mul,
+  rw [Measure.map_apply c.measurableEmbedding_boundary.measurable hs,smul_apply,smul_eq_mul,
     c.boundaryMeasure_eq,Measure.restrict_apply hs,mul_assoc]
   have h : (volume : Measure (Source n)) = C • μ :=
     Measure.isAddLeftInvariant_eq_smul volume μ
-  rw [h,Measure.smul_apply,Measure.nnreal_smul_coe_apply]
+  rw [h,smul_apply,Measure.nnreal_smul_coe_apply]
   apply mul_le_mul_right
   have hi : c.boundary ⁻¹' s ⊆ c.project '' (s ∩ range c.boundary) :=
     fun x hx => ⟨c.boundary x,⟨hx,mem_range_self x⟩,c.project_boundary x⟩

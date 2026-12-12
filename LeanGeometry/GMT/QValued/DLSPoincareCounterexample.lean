@@ -50,7 +50,7 @@ private theorem radial_bound (y : domain) :
   have h1 : δ 1 = y := Subtype.ext ((he (right_mem_Icc.mpr zero_le_one)).trans
     (by simp [γ]))
   apply (_root_.Manifold.riemannianEDist_le_pathELength hδ h0 h1 zero_le_one).trans_eq
-  rw [TauCeti.Manifold.pathELength_subtypeVal_comp hδ,_root_.Manifold.pathELength_congr he]
+  rw [TauCeti.Manifold.pathELength_subtypeVal_comp,_root_.Manifold.pathELength_congr he]
   exact TauCeti.Manifold.pathELength_lineMap _ _
 
 /-- The diameter bound uses the induced intrinsic Riemannian distance. -/

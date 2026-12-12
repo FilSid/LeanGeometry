@@ -51,7 +51,7 @@ theorem MemMetricSobolev.ae_of_differentiable_coincidences
     ae_restrict_of_ae (dls_ae_density_one (hs.inter Ω.isOpen.measurableSet)),
     ae_restrict_of_ae hd,h u K hu] with x hx hxΩ ht hd' hp heq
   obtain ⟨a,L,H⟩ := hd' hxΩ
-  exact ⟨a,L,⟨_,ht ⟨(iff_of_eq hx).mpr heq,hxΩ⟩,u,fun _ hy => hU hy.1,H⟩,hp heq a L H⟩
+  exact ⟨a,L,⟨_,ht ⟨hx.mpr heq,hxΩ⟩,u,fun _ hy => hU hy.1,H⟩,hp heq a L H⟩
 
 /-- Corollary 2.7 holds on every open set, bounded or unbounded. -/
 theorem dls_corollary_2_7_open (hf : MemMetricSobolev Ω p f) :

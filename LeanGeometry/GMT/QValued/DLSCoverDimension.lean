@@ -51,11 +51,11 @@ private theorem cover_pre_le (hs : 0 < s) {R : ℝ}
         (dist_le_diam_of_mem' hfin hy.2 hx')⟩)
       exact mem_iUnion.mpr ⟨j,hy.1,hj⟩
     refine (measure_mono hsub).trans ((measure_iUnion_le _).trans ?_)
-    refine (ENNReal.tsum_le_tsum (g:=fun j => ediam (U j) ^ s) ?_).trans
+    refine (tsum_le_tsum (g:=fun j => ediam (U j) ^ s) ?_).trans
       (hu.trans (ENNReal.rpow_le_rpow ENNReal.half_le_self hs.le))
     intro j
     have hj : ediam (U j) ≤ ediam T / 2 := (ENNReal.rpow_le_rpow_iff hs).mp
-      ((ENNReal.le_tsum (f:=fun i => ediam (U i)^s) j).trans hu)
+      ((le_tsum (f:=fun i => ediam (U i)^s) j).trans hu)
     apply ih _ (hj.trans (ENNReal.half_le_self.trans hT))
     refine hj.trans ((ENNReal.div_le_iff' (by norm_num) (by norm_num)).mpr ?_)
     rw [pow_succ',mul_assoc] at hn

@@ -41,7 +41,7 @@ private theorem scale_cover {U : ℕ → Set X} {s r : ℝ} (hs : 0 < s) (hr : 0
     have he : F z = y := by simp only [F,z,smul_inv_smul₀ hr.ne',add_sub_cancel]
     obtain ⟨j,hj⟩ := mem_iUnion.mp (h z hz (show f (F z) = o by rw [he,hA _ hy.1]))
     exact mem_iUnion.mpr ⟨j,z,hj,he⟩
-  refine (ENNReal.tsum_le_tsum (fun j =>
+  refine (tsum_le_tsum (fun j =>
     ENNReal.rpow_le_rpow (hF.ediam_image_le (U j)) hs.le)).trans ?_
   simp_rw [ENNReal.mul_rpow_of_nonneg _ _ hs.le]
   rw [ENNReal.tsum_mul_left]

@@ -72,7 +72,7 @@ private theorem avg_limit {f : E → ℝ} (hf : IntegrableOn f (Ω : Set E) μ) 
   have hae : closedBall x r =ᵐ[μ] ball x r := by
     filter_upwards [show ∀ᵐ y ∂μ, y ∉ sphere x r from
       compl_mem_ae_iff.mpr (μ.addHaar_sphere_of_ne_zero x hr.1.ne')] with y hy
-    exact propext ((le_iff_lt_or_eq).trans (or_iff_left hy))
+    exact (le_iff_lt_or_eq).trans (or_iff_left hy)
   rw [inter_eq_self_of_subset_right (ball_subset_closedBall.trans hcb)]
   change (⨍ y in closedBall x r, (Ω : Set E).indicator f y ∂μ) = _
   rw [Measure.restrict_congr_set hae]
@@ -101,10 +101,10 @@ private theorem avg_gap {V : Opens E} (hc : Convex ℝ (V : Set E))
       μ.real (ball 0 1) * diam (V : Set E) ^ (finrank ℝ E + 1) / μ.real V *
         ∫ x in (V : Set E), ‖W1p.gradient v x‖ ∂μ := by
     rw [← ENNReal.ofReal_le_ofReal_iff (by positivity),
-      ofReal_integral_norm_eq_lintegral_enorm (f := fun x => W1p.value v x - c) (hi.sub (integrable_const c)),
-      ENNReal.ofReal_mul (by positivity),ofReal_integral_norm_eq_lintegral_enorm hi']
-    rw [Lp.enorm_def,eLpNorm_one_eq_lintegral_enorm (Lp.aestronglyMeasurable _),
-      eLpNorm_one_eq_lintegral_enorm (f := fun x => W1p.value v x - c) ((Lp.aestronglyMeasurable (W1p.value v)).sub
+      ofReal_integral_norm_eq_lintegral_eNorm (f := fun x => W1p.value v x - c) (hi.sub (integrable_const c)),
+      ENNReal.ofReal_mul (by positivity),ofReal_integral_norm_eq_lintegral_eNorm hi']
+    rw [Lp.eNorm_def,eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable _),
+      eLpNorm_one_eq_lintegral_eNorm (f := fun x => W1p.value v x - c) ((Lp.aestronglyMeasurable (W1p.value v)).sub
         aestronglyMeasurable_const)] at hP
     exact hP
   rw [← average_congr (hf.filter_mono (ae_mono (Measure.restrict_mono hsub le_rfl))),

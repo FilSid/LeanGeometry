@@ -49,8 +49,7 @@ private theorem subcritical_uniform_integrability {Y : Type*} [MeasurableSpace Y
   · have hfin : ENNReal.ofReal C * μ univ ^ d ≠ ∞ :=
       ENNReal.mul_ne_top ENNReal.ofReal_ne_top
         (ENNReal.rpow_ne_top_of_nonneg hd.le (measure_ne_top _ _))
-    refine ⟨(ENNReal.ofReal C * μ univ ^ d).toNNReal,fun i => ?_⟩
-    rw [ENNReal.coe_toNNReal hfin]
+    refine lt_of_le_of_lt (iSup_le fun i => ?_) (lt_top_iff_ne_top.mpr hfin)
     simpa only [Measure.restrict_univ] using hle i univ
 
 variable {n : ℕ} {Ω : Opens (Source (n+1))} {p q : ℝ≥0} [Fact (1 ≤ (p : ℝ≥0∞))]

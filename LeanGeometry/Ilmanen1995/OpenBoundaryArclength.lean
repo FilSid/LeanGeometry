@@ -130,7 +130,7 @@ public theorem restrict_sum_open_arclength_eq_coareaSlice_of_product_chart [Coun
     have hNull : (U \ (U ∩ P ⁻¹' N)) =ᵐ[volume] U :=
       sdiff_ae_eq_self.mpr (measure_mono_null inter_subset_right (hExceptional.measure_zero volume))
     filter_upwards [hNull] with s hs
-    exact propext ⟨fun h ↦ hInside h,fun h ↦ hFull (Eq.mpr hs h)⟩
+    exact ⟨fun h ↦ hInside h,fun h ↦ hFull (hs.mpr h)⟩
   ext B hB
   simp only [Measure.sum_apply _ hB, Measure.map_apply hP hB, ← Measure.sum_apply _ (hP hB),
     ← withDensity_sum, hUnionMeasure]

@@ -35,9 +35,9 @@ private theorem angles_subseq {u : ℕ → X → X}
   have hS (k : ℕ) : IntegrableOn (S k) (Ioo 0 R) := (dls_integrable_spheres (hu k).norm).2
   have he (k : ℕ) : eLpNorm (S k) 1 (volume.restrict (Ioo 0 R)) =
       eLpNorm (u k) 1 (volume.restrict (ball c R)) := by
-    rw [eLpNorm_one_eq_lintegral_enorm (hS k).aestronglyMeasurable,
-      eLpNorm_one_eq_lintegral_enorm (hu k).aestronglyMeasurable,
-      ← ofReal_integral_norm_eq_lintegral_enorm (hS k),← ofReal_integral_norm_eq_lintegral_enorm (hu k),
+    rw [eLpNorm_one_eq_lintegral_eNorm (hS k).aestronglyMeasurable,
+      eLpNorm_one_eq_lintegral_eNorm (hu k).aestronglyMeasurable,
+      ← ofReal_integral_norm_eq_lintegral_eNorm (hS k),← ofReal_integral_norm_eq_lintegral_eNorm (hu k),
       dls_integral_ball_spheres (hu k).norm]
     congr 1
     apply integral_congr_ae

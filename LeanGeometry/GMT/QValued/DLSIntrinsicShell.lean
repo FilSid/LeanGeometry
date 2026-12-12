@@ -40,7 +40,7 @@ private theorem weight_le (hd : 2 ≤ d+1) (ha : 0 < a) (hR : a < R) (hu : R ≤
       have hi : IntegrableOn (fun t : ℝ => t^d * (t⁻¹)^2) (Ioo a R) := by
         have h : ContinuousOn (fun t : ℝ => t^d * (t⁻¹)^2) (Icc a R) :=
           (continuous_pow d).continuousOn.mul
-            ((continuousOn_id.inv₀ (fun _ ht => (ha.trans_le ht.1).ne')).pow _)
+            ((continuousOn_id.inv₀ (fun t (ht : t ∈ Icc a R) => (ha.trans_le ht.1).ne')).pow _)
         exact (h.integrableOn_compact isCompact_Icc).mono_set Ioo_subset_Icc_self
       apply setIntegral_mono_on hi (integrableOn_const measure_Ioo_lt_top.ne) measurableSet_Ioo
       intro t ht

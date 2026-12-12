@@ -71,7 +71,7 @@ public theorem disjoint_interior_planarMesh_faces
     exact_mod_cast (by omega : (s ∩ t).card ≤ 2)
   have hAffine : affineSpan ℝ ((s ∩ t : Finset Plane) : Set Plane) ≠ ⊤ := by
     simpa only [id_eq,image_id'] using
-      affineSpan_image_ne_top_of_encard_le_finrank ℝ (s ∩ t).finite_toSet hCard (id : Plane → Plane)
+      affineSpan_image_ne_top_of_encard_le_finrank ℝ hCard (id : Plane → Plane)
   have hMeet := K.convexHull_inter_convexHull hs ht
   rw [← Finset.coe_inter] at hMeet
   have hz : z ∈ interior (convexHull ℝ ((s ∩ t : Finset Plane) : Set Plane)) := by

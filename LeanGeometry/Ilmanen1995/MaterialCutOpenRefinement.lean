@@ -72,7 +72,7 @@ public theorem eq_of_refines_of_eventuallyEq {g₁ g₂ : MaterialBankGerm B x}
     have hB : h.IsOn B := by
       obtain ⟨W,hW,hWo,hxW⟩ := eventually_nhds_iff.mp hEq
       exact isOn_mono ((isOn_inter_nhds_iff (hWo.mem_nhds hxW)).mpr h.isOn_face)
-        (fun z hz ↦ (iff_of_eq (hW z hz.2)).mp hz.1)
+        (fun z hz ↦ (hW z hz.2).mp hz.1)
     obtain ⟨j,hj,_⟩ := h.existsUnique_isOn_bank_of_refinement C.banks C.banks.mem_window hB
     have hi : ofBank C i = ofBank C j := (ofBank C i).eq_of_isOn_centered_bank C j (h₁ _ hj)
     exact hi.trans (g₂.eq_of_isOn_centered_bank C j (h₂ _ hj)).symm

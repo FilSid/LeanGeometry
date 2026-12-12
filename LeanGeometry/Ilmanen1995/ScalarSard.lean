@@ -85,7 +85,7 @@ public theorem norm_sub_le_mul_sq_of_fderiv_eq_zero {f : E → ℝ} {s : Set E} 
       _ ≤ M * ‖z - x‖ := hs.norm_image_sub_le_of_norm_fderiv_le hf' hbound hx hz.1
       _ ≤ M * ‖y - x‖ := mul_le_mul_of_nonneg_left hdist hM
   simpa only [pow_two, mul_assoc] using
-    hT.norm_image_sub_le_of_norm_fderiv_le (fun z hz ↦ hf z hz.1) hderiv hxT hyT
+    hT.norm_image_sub_le_of_norm_fderiv_le (fun z (hz : z ∈ T) ↦ hf z hz.1) hderiv hxT hyT
 
 private theorem volume_image_le_of_locally_quadratic {f : ℝ × ℝ → ℝ} {A : Set (ℝ × ℝ)}
     (hA : MeasurableSet A) (C : ℝ≥0)
@@ -111,7 +111,7 @@ private theorem volume_image_le_of_locally_quadratic {f : ℝ × ℝ → ℝ} {A
     volume (f '' A) = volume (⋃ n, f '' disjointed pieces n) := by
       rw [← image_iUnion, iUnion_disjointed, hpieces]
     _ ≤ ∑' n, volume (f '' disjointed pieces n) := measure_iUnion_le _
-    _ ≤ ∑' n, (C : ℝ≥0∞) * volume (disjointed pieces n) := ENNReal.tsum_le_tsum hbound
+    _ ≤ ∑' n, (C : ℝ≥0∞) * volume (disjointed pieces n) := tsum_le_tsum hbound
     _ = (C : ℝ≥0∞) * volume A := by
       rw [ENNReal.tsum_mul_left, ← measure_iUnion (disjoint_disjointed pieces)
         (MeasurableSet.disjointed fun n ↦ hA.inter (hU (i n)).measurableSet),

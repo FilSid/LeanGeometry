@@ -51,7 +51,7 @@ theorem dls_scalar_segment_rpow (hu : LipschitzWith K u) (z : Source m) {p : ℝ
     apply LipschitzWith.of_dist_le_mul
     intro a b
     dsimp only [γ]
-    rw [dist_add_left,dist_eq_norm,← sub_smul,norm_smul,dist_eq_norm,coe_nnnorm,mul_comm]
+    rw [dist_add_left,dist_eq_norm,← sub_smul,norm_smul,dist_eq_norm,coe_nnNorm,mul_comm]
   have hac : AbsolutelyContinuousOnInterval (u ∘ γ) 0 1 :=
     (hu.comp hγ).lipschitzOnWith.absolutelyContinuousOnInterval
   have he : (∫ t, deriv (u ∘ γ) t ∂μ) = u x - u z := by

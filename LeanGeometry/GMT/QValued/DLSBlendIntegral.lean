@@ -31,7 +31,7 @@ theorem IsDLSShell.integral_le [NeZero m] {x : Source m} {Ω : Set (Source m)}
   let v (t : ℝ) := dlsShellWeight a R t / t^(m-1)
   have hcont : ContinuousOn (dlsShellWeight a R) (Icc a R) :=
     (continuousOn_const.div (continuousOn_id.pow 2)
-      (fun _ ht => pow_ne_zero _ (ha.trans_le ht.1).ne')).add continuousOn_const
+      (fun t (ht : t ∈ Icc a R) => pow_ne_zero _ (ha.trans_le ht.1).ne')).add continuousOn_const
   have hi : IntegrableOn (fun t => t^(m-1) * v t) (Ioo a R) := by
     refine ((hcont.integrableOn_compact isCompact_Icc).mono_set Ioo_subset_Icc_self).congr_fun
       (fun t ht => ?_) measurableSet_Ioo

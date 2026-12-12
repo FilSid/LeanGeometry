@@ -83,12 +83,12 @@ theorem dls_homogeneous_measure (o : M) (hμ : ∀ x r, μ (ball x r) = μ (ball
     (hp : ∀ r > 0, 0 < μ (ball o r)) (hp' : ∀ r > 0, 0 < ν (ball o r)) :
     ν univ • μ = μ univ • ν := by
   let : IsFiniteMeasure (ν univ • μ) := ⟨by
-    rw [Measure.smul_apply,smul_eq_mul]
+    rw [smul_apply,smul_eq_mul]
     exact ENNReal.mul_lt_top (measure_lt_top _ _) (measure_lt_top _ _)⟩
   refine ext_of_generate_finite _ (BorelSpace.measurable_eq.trans borel_eq_generateFrom_isClosed)
     isPiSystem_isClosed ?_ ?_
   · intro s hs
     exact le_antisymm (closed_mass_le o hμ hν hp hs) (closed_mass_le o hν hμ hp' hs)
-  · simp [Measure.smul_apply,mul_comm]
+  · simp [smul_apply,mul_comm]
 
 end LeanGeometry.QValued

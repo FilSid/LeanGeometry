@@ -2,6 +2,8 @@
 
 The partial formalization of [arXiv:0803.0060v4](https://arxiv.org/abs/0803.0060v4)
 began with Yijie Miao’s [PR #6](https://github.com/FilSid/LeanGeometry/pull/6).
+Miao’s [PR #14](https://github.com/FilSid/LeanGeometry/pull/14) adds the interval and
+variational Dirichlet results, the corrected retraction and the compactness results.
 The original standalone Lean 4.36.0 package remains available at
 [its original commit](https://github.com/FilSid/LeanGeometry/tree/15e1086160807bea3b1d7f7a892d574411b3942e/papers/DeLellisSpadaro-QValuedFunctionsRevisited).
 
@@ -431,5 +433,6 @@ A constant collapsed map has full multiplicity everywhere and no singular
 points. The one-dimensional rigidity result supplies one step in the proof of
 Proposition 3.22. The planar classification and isolated singularity argument are tracked separately.
 
-[Public API tests](../../test/LeanGeometryTests/QValuedInterval.lean) ·
+[Interval tests](../../test/LeanGeometryTests/QValuedInterval.lean) ·
+[Variational and boundary tests](../../test/LeanGeometryTests/QValuedDirichlet.lean) ·
 [Research log](../../docs/research-progress.md)

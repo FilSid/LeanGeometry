@@ -500,7 +500,7 @@ variable {κ ι M : Type*} [TopologicalSpace M]
 /-- The full obstacle set consists of the prescribed material level and
 the material coordinate circles. The face ambient set is its complement
 within the open region under consideration. -/
-@[expose] public def mixedMaterialGraphComplement
+@[expose] public noncomputable def mixedMaterialGraphComplement
     (d : ι → OpenPartialHomeomorph M ℂ) (c : ι → ℂ) (r : ι → ℝ)
     (U : Set M) (f : M → ℝ) (t : ℝ) : Set M :=
   U \ ({y | f y = t} ∪ ⋃ j, coordinateCircleCarrier (d j) (c j) (r j))

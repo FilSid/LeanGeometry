@@ -1,7 +1,7 @@
 module
 
 public import LeanGeometry.GMT.QValued.DLSPoincareFrame
-public import TauCeti.Geometry.Manifold.Riemannian.Restriction
+public import TauCeti.Geometry.Manifold.Riemannian.Restriction.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.LocalFrame
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 
@@ -91,7 +91,7 @@ theorem dls_flat_volume [mE : MeasurableSpace E] [BorelSpace E] (σ : Measure E)
   refine ⟨d * k,mul_ne_zero hd.ne' hk.ne',
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.coe_ne_top,?_⟩
   ext s hs
-  rw [Measure.map_apply measurable_subtype_coe hs,Measure.smul_apply,smul_eq_mul,
+  rw [Measure.map_apply measurable_subtype_coe hs,smul_apply,smul_eq_mul,
     Measure.restrict_apply hs]
   have hsub : (Subtype.val : U → E) ⁻¹' s ⊆ (chartAt E a).source := fun y _ => by
     rw [show chartAt E a = chartAt E y from rfl]
@@ -108,7 +108,7 @@ theorem dls_flat_volume [mE : MeasurableSpace E] [BorelSpace E] (σ : Measure E)
     funext fun _ => congrArg ENNReal.ofReal (flat_density a _)
   rw [hconst,setLIntegral_const,mul_assoc]
   change d * ρ _ = _
-  rw [Measure.isAddLeftInvariant_eq_smul ρ σ,Measure.smul_apply]
+  rw [Measure.isAddLeftInvariant_eq_smul ρ σ,smul_apply]
   rfl
 
 /-- The Euclidean preferred chart sends each coordinate frame vector back

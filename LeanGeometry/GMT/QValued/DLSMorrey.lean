@@ -93,7 +93,7 @@ theorem IsSobolevBound.probe_energy {Ω : Opens (Source m)}
   obtain ⟨w,hw,hw'⟩ := dls_w1p_of_weak_partials (Ω := Ω) (hb.2 T).1 hg hd
   refine ⟨w,hw,fun s hs => ?_⟩
   have hi : IntegrableOn (fun x => ‖W1p.gradient w x‖ ^ 2) (Ω : Set (Source m)) :=
-    W1p.integrable_norm_gradient_sq w
+    (MeasureTheory.Lp.memLp (TauCeti.W1p.gradient w)).norm.integrable_sq
   have hi' : IntegrableOn (fun x => ∑ j, (b j x)^2) (Ω : Set (Source m)) :=
     integrable_finsetSum Finset.univ fun j _ => (hb.1 j).1.integrable_sq
   refine integral_mono_ae (hi.mono_set hs) (hi'.mono_set hs) ?_

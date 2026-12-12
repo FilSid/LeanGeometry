@@ -50,7 +50,7 @@ theorem SameSobolevTrace.paste (h : SameSobolevTrace U g f) (hU : U ≤ Ω) :
   obtain ⟨w,hw⟩ := h T
   refine ⟨W1p0.extendByZeroL hU w,?_⟩
   rw [W1p0.valueL_apply,W1p0.value_extendByZeroL]
-  apply (coeFn_extendByZeroLpₗᵢ ℝ U.isOpen.measurableSet
+  apply (coeFn_extendByZeroLpₗᵢ ℝ U.isOpen.measurableSet.nullMeasurableSet
     (SetLike.coe_subset_coe.mpr hU) (W1p.value (w : W1p volume U 2))).trans
   rw [W1p0.valueL_apply] at hw
   filter_upwards [paste_ae_in (Ω := Ω) hw] with x hx

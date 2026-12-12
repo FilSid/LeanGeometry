@@ -43,7 +43,7 @@ private theorem lp_estimate (hp : 1 ≤ p) (hμ : μ ≠ 0) {r a : ℝ} (hr : 0 
     simpa only [Real.norm_of_nonneg hr,Pi.add_apply,Pi.smul_apply,smul_eq_mul,
       Finset.sum_apply,Pi.abs_apply] using h x
   rw [lpNorm_const hp' hμ,lpNorm_const hp' hμ,Real.norm_of_nonneg hr,
-    Real.norm_of_nonneg ha,lpNorm_const_smul,coe_nnnorm,Real.norm_of_nonneg (by norm_num :
+    Real.norm_of_nonneg ha,lpNorm_const_smul,coe_nnNorm,Real.norm_of_nonneg (by norm_num :
       (0:ℝ) ≤ 1/4)] at hl
   refine hl.trans (add_le_add_right ?_ _)
   have hs : (∑ i, lpNorm |e i| p μ) ≤ ∑ _ : Fin N, E := by

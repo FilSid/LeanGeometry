@@ -39,7 +39,7 @@ private theorem cone_bound {k : ℝ} (hk : 0 < k) {c : ℝ} (hc : 0 ≤ c) :
   apply (eLpNorm_mono_measure _ Measure.restrict_le_self).trans
   rw [eLpNorm_indicator_const measurableSet_ball.nullMeasurableSet one_ne_zero ENNReal.one_ne_top,
     ENNReal.toReal_one,div_one,ENNReal.rpow_one,Measure.addHaar_ball_of_pos _ _ (by positivity),
-    hf,pow_one,Real.enorm_of_nonneg hc,ENNReal.ofReal_mul hc,mul_assoc]
+    hf,pow_one,Real.eNorm_of_nonneg hc,ENNReal.ofReal_mul hc,mul_assoc]
 
 private theorem cone_grad {k : ℝ} (hk : 0 < k) :
     ∃ b, IsLeastSobolevBound interval 1 (dlsConeTent 0 k) b ∧

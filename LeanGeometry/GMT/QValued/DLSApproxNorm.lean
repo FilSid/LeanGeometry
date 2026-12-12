@@ -20,7 +20,7 @@ theorem dlsOnNorm_le (S : Set X) {g : X → ℝ} (hg : MemLp g p μ) :
 private theorem dlsOnNorm_const (p : ℝ≥0∞) (μ : Measure X) (S : Set X) {c : ℝ} (hc : 0 ≤ c) :
     dlsOnNorm p μ S (fun _ => c) = c * dlsOnNorm p μ S (fun _ => 1) := by
   have he : (fun _ : X => c) = c • (fun _ : X => (1:ℝ)) := by ext; simp
-  rw [he,dlsOnNorm,dlsOnNorm,eLpNorm_const_smul,ENNReal.toReal_mul,toReal_enorm,
+  rw [he,dlsOnNorm,dlsOnNorm,eLpNorm_const_smul,ENNReal.toReal_mul,toReal_eNorm,
     Real.norm_of_nonneg hc]
 
 private theorem inv_exp_range (hp : 1 ≤ p) : 1/p.toReal ∈ Icc (0:ℝ) 1 := by
@@ -36,7 +36,7 @@ theorem dlsOnNorm_one_le (hp : 1 ≤ p) [IsFiniteMeasure μ] (S : Set X) :
   rcases eq_or_ne μ 0 with rfl|hμ
   · simp [dlsOnNorm]
   refine (dlsOnNorm_le S (memLp_const _)).trans ?_
-  rw [eLpNorm_const _ (zero_lt_one.trans_le hp).ne' hμ,enorm_one,one_mul,
+  rw [eLpNorm_const _ (zero_lt_one.trans_le hp).ne' hμ,eNorm_one,one_mul,
     ← ENNReal.toReal_rpow, measureReal_def]
   rcases le_total (μ univ).toReal 1 with h|h
   · exact (Real.rpow_le_one ENNReal.toReal_nonneg h (inv_exp_range hp).1).trans
@@ -60,7 +60,7 @@ private theorem dlsOnNorm_one_ge (hp : 1 ≤ p) [IsFiniteMeasure μ]
     simpa only [measureReal_def,ENNReal.toReal_div,ENNReal.toReal_ofNat] using
       ENNReal.toReal_mono ht h
   rw [dlsOnNorm,eLpNorm_const _ (zero_lt_one.trans_le hp).ne'
-    (mt Measure.restrict_eq_zero.mp hpos.ne'),enorm_one,one_mul,
+    (mt Measure.restrict_eq_zero.mp hpos.ne'),eNorm_one,one_mul,
     Measure.restrict_apply_univ,← ENNReal.toReal_rpow]
   rcases le_total (μ Sᶜ).toReal 1 with hle|hle
   · refine (min_le_right _ _).trans (h1.trans ?_)

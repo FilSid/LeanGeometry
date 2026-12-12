@@ -67,8 +67,9 @@ private theorem sector_measurable (i : I) : MeasurableSet (dlsCubeSector i) := b
   have hc (j : I) : Continuous (fun θ : S => |θ.val j|) :=
     ((EuclideanSpace.proj j : X →L[ℝ] ℝ).continuous.comp continuous_subtype_val).abs
   have hh : Continuous (fun θ : S => H θ) := dlsCubeGauge_lipschitz.continuous
+  change MeasurableSet ({θ : S | |θ.val i| = H θ} ∩
+    {θ : S | ∀ j : I, j < i → |θ.val j| < H θ})
   refine (isClosed_eq (hc i) hh).measurableSet.inter ?_
-  change MeasurableSet {θ : S | ∀ j : I, j < i → |θ.val j| < H θ}
   simp only [ofPred_forall]
   exact MeasurableSet.iInter fun j => MeasurableSet.iInter fun _ =>
     (isOpen_lt (hc j) hh).measurableSet

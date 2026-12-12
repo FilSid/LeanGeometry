@@ -60,7 +60,7 @@ theorem DLSOneLift.harmonic_iff (hw : DLSOneLift f w)
     let e := EuclideanSpace.basisFun (Fin n) ℝ
     let l (i : Fin n) := (ContinuousLinearMap.id ℝ ℝ).smulRight (e i)
     refine ⟨_,HarmonicOnNhd.sum (f := fun i => (l i) ∘ (v i))
-      Finset.univ (fun i _ => (hv i).comp_CLM (l i)),?_⟩
+      (u := Finset.univ) (fun i _ => (hv i).comp_CLM (l i)),?_⟩
     filter_upwards [ae_all_iff.mpr fun i => (hw i).symm.trans (he i)] with x hx
     have hs : ∑ i, dlsOne (f x) i • e i = dlsOne (f x) := e.sum_repr _
     simp only [Function.comp_apply,l,ContinuousLinearMap.smulRight_apply,

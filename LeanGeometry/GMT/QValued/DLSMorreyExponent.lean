@@ -33,13 +33,13 @@ private lemma radial_lip {α ε d : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) (hd : 
     {s : Set (Source 2)} (hs : ∀ x ∈ s, d ≤ max ‖x‖ ε) :
     LipschitzOnWith (α * d^(α-1)).toNNReal (radialPower α ε) s := by
   have h : LipschitzOnWith (α * d^(α-1)).toNNReal (fun x : ℝ => x^α) (Ici d) := by
-    apply (convex_Ici d).lipschitzOnWith_of_nnnorm_hasDerivWithin_le
+    apply (convex_Ici d).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
       (f' := fun x : ℝ => α * x^(α-1))
     · intro x hx
       exact (Real.hasDerivAt_rpow_const (.inl (hd.trans_le hx).ne')).hasDerivWithinAt
     intro x hx
     have hx0 := hd.trans_le hx
-    rw [← NNReal.coe_le_coe,coe_nnnorm,Real.norm_of_nonneg (by positivity),
+    rw [← NNReal.coe_le_coe,coe_nnNorm,Real.norm_of_nonneg (by positivity),
       Real.coe_toNNReal _ (by positivity)]
     exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos hd hx (by linarith)) hα.le
   have hnorm : LipschitzWith 1 (fun x : Source 2 => ‖x‖) := by
@@ -135,7 +135,7 @@ private lemma radial_kernel {α ε : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) (hε 
     exact radial_majorize hα1 hr hx
   have hle : (∫ x in ball y r ∩ ball 0 r, F x) ≤ ∫ x in ball 0 r, F x :=
     setIntegral_mono_set hi (.of_forall fun x => Real.rpow_nonneg (norm_nonneg x) _)
-      inter_subset_right.eventuallyLE
+      (Eventually.of_forall fun _ h => inter_subset_right h)
   simp only [Pi.add_apply]
   rw [integral_const_mul,integral_add hi' (integrableOn_const measure_ball_ne_top),
     setIntegral_indicator measurableSet_ball,setIntegral_const,smul_eq_mul,

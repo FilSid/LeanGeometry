@@ -39,7 +39,7 @@ private theorem probe_with_gradient_bound {f : X → Sym E Q} {d : ℝ}
   obtain ⟨w,hw,hw'⟩ := dls_w1p_of_weak_partials (Ω := Ω) hval hg hd
   refine ⟨w,hw,?_⟩
   rw [← W1p.integral_norm_gradient_sq_eq_norm_gradient_sq,← dls_integral_sum_sq b]
-  apply integral_mono_ae (W1p.integrable_norm_gradient_sq w)
+  apply integral_mono_ae ((MeasureTheory.Lp.memLp (TauCeti.W1p.gradient w)).norm.integrable_sq)
     (integrable_finsetSum Finset.univ (fun j _ => (Lp.memLp (b j)).integrable_sq))
   filter_upwards [ae_all_iff.mpr hw',ae_all_iff.mpr hg'] with x hx hx'
   simp only [PiLp.norm_sq_eq_of_L2,Real.norm_eq_abs,sq_abs]

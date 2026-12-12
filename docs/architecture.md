@@ -8,7 +8,7 @@
 
 | 入口 | 直接导入或职责 |
 | --- | --- |
-| `LeanGeometry.Imports.Riemannian` | `Mathlib.Geometry.Manifold.Riemannian.Basic`、`QinCompat.Geometry.Metric.Basic`、`TauCeti.Geometry.Manifold.Riemannian.Induced`、`TauCeti.Geometry.Manifold.Riemannian.FirstVariation` |
+| `LeanGeometry.Imports.Riemannian` | `Mathlib.Geometry.Manifold.Riemannian.Basic`、`QinCompat.Geometry.Metric.Basic`、`TauCeti.Geometry.Manifold.Riemannian.Induced`、`TauCeti.Geometry.Manifold.Riemannian.FirstVariation.Basic` |
 | `LeanGeometry.Imports.Bundles` | `Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita`、`QinCompat.Geometry.Connection.Trivial` |
 | `LeanGeometry.Imports.GMT` | `OpenGACompat.GeometricMeasureTheory.Varifold.Parametrization`、`Ch1Statements.BrunnMinkowski` |
 | `LeanGeometry.GMT.QValued` | 无序多值匹配度量、Sobolev 基础及 De Lellis–Spadaro 已形式化结果。使用根工具链；原论文目录保留来源索引。 |
@@ -32,20 +32,22 @@
 
 ## 版本选择与接入范围
 
-所有目标在 Lean 4.35.0、Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` 中编译。根锁含 13 个 Git 包和 2 个仓内相对路径包。原有 Git URL、revision 与 inputRev 全部保留。Qin 改为根项目显式依赖，使 OpenGA 自身所需的旧 Qin 版本与项目已验端点统一解析。[Lake 配置](../lakefile.toml) · [完整锁](../lake-manifest.json)
+项目使用 [Lean 4.36.0](../lean-toolchain)，[根锁](../lake-manifest.json) 固定 Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`、其余 12 个 Git 包和 2 个仓内相对路径包。[Lake 配置](../lakefile.toml) 直接固定 Qin，统一解析 OpenGA 与 QinCompat 所需的版本。迁移前的 Lean 4.35.0 与 Mathlib `56a00585` 基线、依赖变更和回归检查见[迁移记录](toolchain-migration-v4.36.0.md)。
 
 | 官方库与选定 revision | 上游环境与本项目实际选择 |
 | --- | --- |
-| Qin `13c41a632efb8fbf93101c8a20f2a9214ab33240` | 原 Lean 4.35.0-rc3。沿用 #2 的两个模块移植，度量与平凡联络样例参加回归。[原版失败与移植实验](qin-integration.md) |
-| OpenGA `91145620382c5e7d138ebaa77f921b316161b95d` | 原 Lean 4.33.1。原版参数化模块在同一 Mathlib 下能编译，`module` 消费者直接导入时报 ``cannot import non-`module` OpenGALib.GeometricMeasureTheory.Varifold.Parametrization from `module` ``。目标只传递依赖七个 OpenGA 文件及 Mathlib。构建时从官方 Git 对象提取这七个文件，应用模块与可见性补丁，保留声明、证明及 Apache-2.0 署名。[补丁与构建规则](../compat/openga/) |
-| TauCeti `040e460d13a512f97280ca701265d75f71114490` | 官方 `v4.35.0+patch1` 匹配项目的 Lean 和 Mathlib。直接导入诱导度量与曲线能量第一变分。具有外在平均曲率和 varifold 第一变分的 `main-2026-12-02` 用 Lean 4.37.0-rc1；共同前置模块 `TauCeti.Algebra.Star.PartialIsometry` 在本项目实际报缺少 `Mathlib.Algebra.Order.Star.Projection`。高维两个目标另候兼容版本。[版本、缺失路径与实验](upstreams.json) |
+| Qin `13c41a632efb8fbf93101c8a20f2a9214ab33240` | 上游使用 Lean 4.35.0-rc3。QinCompat 提供度量、平凡丛联络、Euler 特征与简单多边形三角剖分所需模块。[原版实验与适配范围](qin-integration.md) |
+| OpenGA `91145620382c5e7d138ebaa77f921b316161b95d` | 上游使用 Lean 4.33.1。OpenGACompat 从固定提交提取参数化 varifold 及其 6 个依赖文件，调整模块头、导入路径与可见性，并将证明中的 `Measure.add_apply` 换为 `add_apply`。保留数学声明与 Apache-2.0 署名。[补丁](../compat/openga/openga-9114562-module.patch) · [构建规则](../compat/openga/lakefile.lean) |
+| TauCeti `d91980bdc255e6e50506be147ad9bcb88eb9fcc0` | 官方标签 `v4.36.0` 与根项目使用相同的 Lean 及 Mathlib。直接导入诱导度量和曲线能量第一变分，后者现由 `FirstVariation.Basic` 提供。外在平均曲率与 varifold 第一变分仍未接入。[上游版本记录](upstreams.json) |
 | EllipticRegularityLean `1e29da02bcc6e3c2359a5b8e0559e76d02ec4002` | 原 Lean 4.35.0-rc2、Mathlib `065356127b1dc0016f66b7283ce0ce2c4055aa55`。直接使用两项未经修改的原版证明：Brunn–Minkowski 定理，以及高斯 Poincaré 命题 1.21 的完整提供者。Scott 的 A-free-measures 另行登记于候选索引。[上游声明及文献](knowledge-map.md) |
 
-Scott 的高斯 Poincaré 公共入口精确导入 `PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final`，保留原名 `PDE.GaussianPoincare.gaussian_poincare_full`。另行尝试的较宽 `Ch1Statements.GaussianPoincare` 在无关依赖 `PDEFoundation/Geometry/EuclideanBall/Topology.lean:26` 发生类型不匹配。Almgren 频率入口也未通过这套 Mathlib；其中 `PDEFoundation/Sobolev/Cutoff/Profile.lean:179` 的 `HasFDerivAtFilter.div` 缺失。两次失败均不在已选提供者的导入闭包。项目继续沿用 main 的 Lean CI 和 Skills 检查。[高斯估计及数学前提](knowledge-map.md) · [CI](../.github/workflows/lean.yml)
+Scott 的高斯 Poincaré 公共入口直接导入 `PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final`，保留原名 `PDE.GaussianPoincare.gaussian_poincare_full`。[高斯估计及数学前提](knowledge-map.md) · [CI](../.github/workflows/lean.yml)
+
+**历史兼容性实验（Lean 4.35.0）。** 当时使用 TauCeti `v4.35.0+patch1`（`040e460d`）。另测 `main-2026-12-02` 时，`TauCeti.Algebra.Star.PartialIsometry` 缺少 `Mathlib.Algebra.Order.Star.Projection`。OpenGA 的原版参数化模块可以编译，但无法直接被 `module` 文件导入。Scott 的 `Ch1Statements.GaussianPoincare` 和 Almgren 频率入口分别在 `EuclideanBall/Topology.lean:26` 和 `Cutoff/Profile.lean:179` 失败。这些实验仅说明当时的选型依据，详见[上游索引](upstreams.json)。
 
 ## Qin 的构建与导入边界
 
-Lake 从官方仓库获取固定 revision。`compat/qin/` 的构建目标 `prepareQin` 校验 HEAD，并用 `git cat-file` 从该提交直接读取 `DifferentialGeometry/Geometry/Metric/Basic.lean` 和 `DifferentialGeometry/Geometry/Connection/Trivial.lean`，把补丁应用到构建目录中的副本，再从 `compat/qin/.lake/build/qin-src/` 编译表中两个 `QinCompat.Geometry.*` 模块。模块名使生成文件与官方文件的路径可区分；原来的数学定义、定理名和证明体均沿用。一次普通的 `lake build --wfail` 会执行整个过程；接口测试由 `lake test` 执行。[仓内兼容包](../compat/qin/) · [版本和实验记录](qin-integration.md)
+Lake 从官方仓库获取固定提交。[生成器](../compat/qin/prepare.py) 校验 HEAD 后用 `git cat-file` 读取度量与平凡丛联络的两个叶模块，递归读取 Euler 和三角剖分所需的拓扑依赖，在构建目录中应用三份补丁。适配保留数学声明，调整模块可见性与证明写法。例如联络证明改用 `contMDiffAt_section_iff`。运行 `lake build --wfail` 时，`prepareQin` 生成的文件位于 `compat/qin/.lake/build/qin-src/`，`lake test` 检查公开调用。[构建规则](../compat/qin/lakefile.lean) · [版本和实验记录](qin-integration.md)
 
 一个导入闭包中，`DifferentialGeometry.metric_inner_self_nonneg`、`CovariantDerivative.trivial_apply` 及相关定义都只能有一个声明来源。以后引入其他 Qin 模块时，应检查其传递导入：若也载入这两个叶文件的原版或另一份实现，会与已导入的同名声明冲突。可在同一兼容包里迁移所需导入链，或在上游提供一致的模块版后统一切换。Qin 全库及深层 Levi-Civita、曲率或特征类结果仍需各自的端点验证。
 
@@ -67,15 +69,16 @@ Lake 从官方仓库获取固定 revision。`compat/qin/` 的构建目标 `prepa
 
 从 [.agents/INDEX.md](../.agents/INDEX.md) 的 `lean-workflow` 进入，先在锁定的本地 Mathlib、再在已锁定的其他上游源码中用 `rg` 查找模块和声明，最后查对应版本的在线文档。命中后读定义、用 `#check @声明` 展开参数，必要时 `#print` 看定义体。从根入口编译实际应用，用 `#print axioms` 与 `assert_no_sorry` 核查证明依赖。来源审阅、Lean 编译、公理核查在索引中各有记录；文献定理的确认仍按原有陈述审计流程办理。
 
-在仓库根目录运行以下命令。公理探针从测试中提取同一份完整声明名单，同时覆盖论文回归、上游端点和测试直接使用的辅助引理。
+在仓库根目录运行以下命令。公理探针提取测试入口与子模块中用 `assert_no_sorry` 检查的声明，覆盖论文回归、上游端点和测试直接使用的辅助引理。
 
 ```sh
+python3 scripts/check_dependency_lock.py
 lake exe cache get
 lake build --wfail
 lake test --wfail
 lake env lean test/LeanGeometryTests.lean
 ( printf 'module\nimport LeanGeometry\nimport Mathlib.Util.AssertNoSorry\n'
-  sed -n 's/^assert_no_sorry /#print axioms /p' test/LeanGeometryTests.lean
+  sed -n 's/^assert_no_sorry /#print axioms /p' test/LeanGeometryTests.lean test/LeanGeometryTests/*.lean
 ) | lake env lean --stdin
 python3 .agents/scripts/verify_repository.py
 ```

@@ -213,7 +213,7 @@ public theorem exists_final_crossing_inwardGraphs [T2Space M] (hr : 0 ≤ r)
     fun t ht s hs ↦ (hL.max hR) ⟨t,ht⟩ ⟨s,hs⟩
   refine ⟨L,a,b,φ,ψ,max K₁ K₂,lt_min ha₁ ha₂,lt_min hb₁ hb₂,hφ0,hψ0,
     hφ.mono (hIcc (min_le_left _ _)),hψ.mono (hIcc (min_le_right _ _)),hMax,
-    (hB₁.trans hSub₁).trans hWT,?_⟩
+    (fun _ hq ↦ hWT (hSub₁ (hB₁ hq))),?_⟩
   intro q hq
   have hPos := hBound q (hSub₁ (hB₁ hq))
   obtain ⟨h₁,h₂,_⟩ := hR₁ q (hB₁ hq)

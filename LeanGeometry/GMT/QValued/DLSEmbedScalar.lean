@@ -112,10 +112,10 @@ theorem dls_scalar_embedding (hb : Bornology.IsBounded (Ω : Set X))
     rw [← eLpNorm_congr_ae heq]
     exact (eLpNorm_mono_measure _ (Measure.restrict_mono_set volume
       (show (Ω : Set X) ⊆ V from hV))).trans (hk v hv)
-  have htop : K * ‖W1p.gradient v‖ₑ ≠ ∞ := ENNReal.mul_ne_top hK enorm_ne_top
+  have htop : K * ‖W1p.gradient v‖ₑ ≠ ∞ := ENNReal.mul_ne_top hK eNorm_ne_top
   refine ⟨hbound.trans_lt (lt_top_iff_ne_top.mpr htop),?_⟩
   apply le_trans (ENNReal.toReal_mono htop hbound)
-  rw [ENNReal.toReal_mul,toReal_enorm,mul_assoc]
+  rw [ENNReal.toReal_mul,toReal_eNorm,mul_assoc]
   exact mul_le_mul_of_nonneg_left ((W1p.norm_gradient_le v).trans hv') ENNReal.toReal_nonneg
 
 end LeanGeometry.QValued

@@ -115,8 +115,8 @@ theorem dls_weak_line_of_local_punctured (hu : MemLp u 2 μ) (hw : MemLp w 2 μ)
     (integrable_lineDeriv_smul_of_locallyIntegrableOn (Ω:=𝒰) (dls_ball_locallyIntegrable hu)
       ⟨φ,hφ,hc,hs⟩ v)
   have h₂ := strip_integral (fun i => (hcont i).continuous) hbound ht
-    (integrable_smul_of_locallyIntegrableOn (Ω:=𝒰) (dls_ball_locallyIntegrable hw)
-      ⟨φ,hφ,hc,hs⟩)
+    (TestFunction.integrable_smul (Ω:=𝒰) ⟨φ,hφ,hc,hs⟩
+      (dls_ball_locallyIntegrable hw))
   exact tendsto_nhds_unique h₁ (h₂.neg.congr' (Eventually.of_forall fun i => (hstep i).symm))
 
 end LeanGeometry.QValued

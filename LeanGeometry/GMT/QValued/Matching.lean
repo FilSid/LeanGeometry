@@ -79,10 +79,16 @@ theorem matchingDist_triangle (s t u : Sym E Q) :
     matchingDist s u ≤ matchingDist s t + matchingDist t u := by
   let p := optimal s t
   let q := optimal t u
+  -- Normalize the relabeling before applying the triangle inequality so kernel
+  -- replay need not unfold the product metric to compare the two compositions.
+  have triangle (a b c : Fin Q → E) : pairingCost a c ≤ pairingCost a b + pairingCost b c :=
+    dist_triangle _ _ _
   calc
     matchingDist s u ≤ pairingCost (sheets s) (sheets u ∘ p.trans q) := matchingDist_le _ _ _
     _ ≤ pairingCost (sheets s) (sheets t ∘ p) +
-        pairingCost (sheets t ∘ p) ((sheets u ∘ q) ∘ p) := dist_triangle _ _ _
+        pairingCost (sheets t ∘ p) ((sheets u ∘ q) ∘ p) := by
+          rw [Equiv.coe_trans, ← Function.comp_assoc]
+          exact triangle _ _ _
     _ = matchingDist s t + matchingDist t u := by rw [pairingCost_relabel]; rfl
 
 theorem eq_of_matchingDist_zero {s t : Sym E Q} (h : matchingDist s t = 0) : s = t := by

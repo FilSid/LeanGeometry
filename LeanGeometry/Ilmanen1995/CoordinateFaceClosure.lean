@@ -34,8 +34,10 @@ public theorem exists_coordinate_chart_of_closed_graph_face {ι M : Type*}
   have hx' : x ∈ U \ ⋃ i, frontier (D i) :=
     ⟨hx.1, fun h ↦ hx.2 ((iUnion_subset hFront) h)⟩
   obtain ⟨i, hi⟩ := connectedComponentIn_sdiff_frontiers_subset_cover D hD hCover hx'
-  have hCD : C ⊆ D i := (connectedComponentIn_mono x (fun y hy ↦
-    show y ∈ U \ ⋃ i, frontier (D i) from ⟨hy.1,fun hz ↦ hy.2 ((iUnion_subset hFront) hz)⟩)).trans hi
+  have hsub : U \ G ⊆ U \ ⋃ i, frontier (D i) := by
+    intro y hy
+    exact ⟨hy.1, fun hz ↦ hy.2 ((iUnion_subset hFront) hz)⟩
+  have hCD : C ⊆ D i := (connectedComponentIn_mono x hsub).trans hi
   let K := (e i).symm '' Metric.closedBall (c i) (r i)
   have hK : IsCompact K := (isCompact_closedBall _ _).image_of_continuousOn
     ((e i).continuousOn_symm.mono (hchart i))

@@ -304,7 +304,7 @@ private theorem exists_inscribed_prepolygon_height_graph
     rw [hRead,hRead] at h
     have he := (AddCircle.coe_eq_coe_iff_of_mem_Ico (a := 0)
       (by simpa only [zero_add] using hNode i) (by simpa only [zero_add] using hNode j)).mp h
-    have hc : (i.val : ℝ) = j.val := (div_left_inj' hNr.ne').mp he
+    have hc : (i.val : ℝ) = j.val := (div_left_inj₀ hNr.ne').mp he
     exact Fin.ext (by exact_mod_cast hc)
   have hEnd (i : Fin N) : γ (node (i.val+1)) = v (finiteBoundaryNext hN i) := by
     unfold finiteBoundaryNext

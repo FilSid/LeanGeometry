@@ -29,7 +29,7 @@ theorem dlsUnitCircle_norm (t : ℝ) : ‖dlsUnitCircle t‖ = 1 :=
 
 theorem dlsUnitCircle_lipschitz : LipschitzWith 1 dlsUnitCircle := by
   have hp : LipschitzWith 1 dlsPhase := by
-    apply lipschitzWith_of_nnnorm_deriv_le (fun x => (dlsPhase_deriv x).differentiableAt)
+    apply lipschitzWith_of_nnNorm_deriv_le (fun x => (dlsPhase_deriv x).differentiableAt)
     intro x
     rw [(dlsPhase_deriv x).deriv]
     exact_mod_cast (dlsTangent_norm x).le

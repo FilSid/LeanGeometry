@@ -81,7 +81,7 @@ theorem DLSOneLift.energy (hw : DLSOneLift f w) (hb : IsBounded (Ω : Set X)) :
     (fun x => ⟨1,zero_lt_one,fun y _ => hi.dist_eq x y⟩) hb' hG
   refine ⟨hf,b,hb',?_⟩
   simp_rw [← W1p.integral_norm_gradient_sq_eq_norm_gradient_sq]
-  rw [← integral_finsetSum _ (fun i _ => W1p.integrable_norm_gradient_sq (w i))]
+  rw [← integral_finsetSum _ (fun i _ => (MeasureTheory.Lp.memLp (TauCeti.W1p.gradient (w i))).norm.integrable_sq)]
   apply integral_congr_ae
   filter_upwards [ae_all_iff.mpr he] with x hx
   simp only [hx,PiLp.norm_sq_eq_of_L2]

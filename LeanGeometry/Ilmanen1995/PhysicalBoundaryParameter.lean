@@ -51,7 +51,7 @@ public theorem PhysicalBoundaryGraph.exists_boundaryParameter
   have hKCoord : Continuous (fun u : J ↦ (⟨f u.val,u.property.1,
       by change G.height u.val ≤ G.height u.val; rfl⟩ :
         ↥(G.window ∩ {w : ℝ × ℝ | G.height w.1 ≤ w.2}))) :=
-    (hF.mono (fun _ j ↦ j.2)).domRestrict.subtype_mk _
+    (hF.mono (show J ⊆ C from fun _ j ↦ j.2)).domRestrict.subtype_mk _
   let h : J ≃ₜ P :=
     { toFun := k
       invFun := kinv

@@ -33,8 +33,9 @@ private theorem regularEdge_continuousOn {γ ν : ℝ → Plane} {J : Set ℝ}
     (hγ : ContinuousOn γ J) (hν : ContinuousOn ν J) :
     ContinuousOn (planarEdgeOffset γ ν) (J ×ˢ (univ : Set ℝ)) := by
   unfold planarEdgeOffset
-  exact (hγ.comp continuous_fst.continuousOn (fun z hz ↦ hz.1)).add
-    (continuous_snd.continuousOn.smul (hν.comp continuous_fst.continuousOn (fun z hz ↦ hz.1)))
+  have hProj : MapsTo Prod.fst (J ×ˢ (univ : Set ℝ)) J := fun _ hz ↦ hz.1
+  exact (hγ.comp continuous_fst.continuousOn hProj).add
+    (continuous_snd.continuousOn.smul (hν.comp continuous_fst.continuousOn hProj))
 
 private theorem rect_subset_of_tiny_thickening {a b ε : ℝ} (hε : 0 < ε) :
     Icc a b ×ˢ Icc (-(ε / 2)) (ε / 2) ⊆ thickening ε (Icc a b ×ˢ ({0} : Set ℝ)) := by

@@ -44,7 +44,7 @@ private theorem flatEnergy_integral (φ : Test) :
     simp only [Opens.coe_top,Measure.restrict_univ] at h
     filter_upwards [h] with x hx
     simp only [w,W1p.gradient_ofTestFunctionₗ,hx,norm_gradient_eq_norm_fderiv]
-  have h := W1p.integrable_norm_gradient_sq w
+  have h := (MeasureTheory.Lp.memLp (TauCeti.W1p.gradient w)).norm.integrable_sq
   simp only [Opens.coe_top,Measure.restrict_univ] at h
   have hi := h.congr he
   have hp : Integrable (fun z : ℝ × E => ‖fderiv ℝ φ (WithLp.toLp 2 z)‖ ^ 2)
@@ -145,14 +145,14 @@ private theorem flat_approximation (w : W1p (volume : Measure H) ⊤ 2) :
       Tendsto (fun k => W1p.ofTestFunctionₗ volume ⊤ 2 (φ k)) atTop (𝓝 w) ∧
       (∀ᵐ z ∂volume, Tendsto (fun k => φ k z) atTop (𝓝 (W1p.valueL w z))) ∧
       ∀ᵐ y ∂volume, Tendsto (fun k => φ k (WithLp.toLp 2 (0,y)))
-        atTop (𝓝 (W1p.hyperplaneTrace 0 w y)) := by
+        atTop (𝓝 (W1p.hyperplaneTrace (by norm_num) 0 w y)) := by
   obtain ⟨u,hu,ht⟩ := mem_closure_iff_seq_limit.mp
     (W1p.denseRange_ofTestFunctionₗ_top (by simp) w)
   choose ψ hψ using hu
   obtain ⟨σ,hσ,hv⟩ := (tendstoInMeasure_of_tendsto_Lp
     ((W1p.valueL.continuous.tendsto w).comp ht)).exists_seq_tendsto_ae
   obtain ⟨τ,hτ,ha⟩ := (tendstoInMeasure_of_tendsto_Lp
-    (((W1p.hyperplaneTrace 0).continuous.tendsto w).comp
+    (((W1p.hyperplaneTrace (by norm_num) 0).continuous.tendsto w).comp
       (ht.comp hσ.tendsto_atTop))).exists_seq_tendsto_ae
   let φ (k : ℕ) := ψ (σ (τ k))
   have hφ (k : ℕ) : W1p.ofTestFunctionₗ volume ⊤ 2 (φ k) = u (σ (τ k)) := hψ _
@@ -167,7 +167,8 @@ private theorem flat_approximation (w : W1p (volume : Measure H) ⊤ 2) :
     simp only [Opens.coe_top,Measure.restrict_univ] at hv
     filter_upwards [hv,ae_all_iff.mpr he] with z hz hz'
     exact (hz.comp hτ.tendsto_atTop).congr' (Eventually.of_forall hz')
-  · filter_upwards [ha,ae_all_iff.mpr (fun k => W1p.hyperplaneTrace_ofTestFunction_apply_ae 0 (φ k))]
+  · filter_upwards [ha,ae_all_iff.mpr (fun k =>
+      W1p.hyperplaneTrace_ofTestFunction_apply_ae (p := 2) (by norm_num) 0 (φ k))]
       with y hy hy'
     apply hy.congr'
     refine Eventually.of_forall fun k => ?_
@@ -185,7 +186,8 @@ by the square root of the height. -/
 private theorem halfSpace_slices (w : W1p volume (normalHalfSpace (E := E) 0) 2) :
     ∃ F : E → ℝ, MemLp F 2 volume ∧
       ∀ᵐ z ∂volume.restrict (normalHalfSpace (E := E) 0 : Set H),
-        |W1p.valueL w z - W1p.halfSpaceTrace 0 w z.ofLp.2| ≤ Real.sqrt z.ofLp.1 * F z.ofLp.2 := by
+        |W1p.valueL w z - W1p.halfSpaceTrace (by norm_num) 0 w z.ofLp.2| ≤
+          Real.sqrt z.ofLp.1 * F z.ofLp.2 := by
   let U := normalHalfSpace (E := E) 0
   let v := W1p.extendByReflectionL 0 w
   obtain ⟨φ,hφ,hv,ha⟩ := flat_approximation v
@@ -211,7 +213,8 @@ almost every normal line with a square-integrable Hölder bound. -/
 theorem dls_flat_slices {n : ℕ} (w : W1p volume (normalHalfSpace (E := Source n) 0) 2) :
     ∃ F : Source n → ℝ, MemLp F 2 volume ∧
       ∀ᵐ z ∂volume.restrict (normalHalfSpace (E := Source n) 0 : Set (WithLp 2 (ℝ × Source n))),
-        |W1p.valueL w z - W1p.halfSpaceTrace 0 w z.ofLp.2| ≤ Real.sqrt z.ofLp.1 * F z.ofLp.2 :=
+        |W1p.valueL w z - W1p.halfSpaceTrace (by norm_num) 0 w z.ofLp.2| ≤
+          Real.sqrt z.ofLp.1 * F z.ofLp.2 :=
   halfSpace_slices w
 
 end LeanGeometry.QValued

@@ -143,6 +143,6 @@ theorem dls_flat_trace_all {n : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p �
   filter_upwards [h,ae_restrict_of_ae (lift_snd hi)] with z hz he ht
   apply (hz (ht.trans_le (hr k))).trans
   exact setIntegral_mono_set (he.mono_set (Ioc_subset_Ioc_right (hr k))).norm
-    (.of_forall fun _ => norm_nonneg _) (Ioc_subset_Ioc_right ht.le).eventuallyLE
+    (.of_forall fun _ => norm_nonneg _) (Ioc_subset_Ioc_right ht.le).eventuallySubset
 
 end LeanGeometry.QValued

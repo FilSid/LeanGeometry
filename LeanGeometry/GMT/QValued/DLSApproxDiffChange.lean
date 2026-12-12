@@ -30,7 +30,7 @@ private theorem volume_image_le {K : ℝ≥0} (h : LipschitzOnWith K φ S) :
         (μH[(Module.finrank ℝ (Source m) : ℝ)] : Measure (Source m)).IsAddHaarMeasure)
   have hm := h.hausdorffMeasure_image_le (Nat.cast_nonneg m)
   rw [ENNReal.rpow_natCast] at hm
-  rw [Measure.isAddLeftInvariant_eq_smul volume μ,Measure.smul_apply,Measure.smul_apply,
+  rw [Measure.isAddLeftInvariant_eq_smul volume μ,smul_apply,smul_apply,
     Measure.nnreal_smul_coe_apply,Measure.nnreal_smul_coe_apply,mul_left_comm]
   exact mul_le_mul_right hm _
 

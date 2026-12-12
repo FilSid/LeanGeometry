@@ -38,7 +38,7 @@ private theorem integrable_pullback (hP : 0 < P) {k : ℂ → ℝ} (hk : Integra
 theorem dlsPower_quasiMeasurePreserving (hP : 0 < P) :
     QuasiMeasurePreserving (fun z => z^P) μ μ := by
   have hm : Measurable (fun z : ℂ => z^P) := by fun_prop
-  refine ⟨hm,Measure.AbsolutelyContinuous.mk ?_⟩
+  refine ⟨hm.aemeasurable,Measure.AbsolutelyContinuous.mk ?_⟩
   intro s hs he
   let k := s.indicator (fun _ => (1:ℝ))
   have hk : k =ᵐ[μ] 0 := by

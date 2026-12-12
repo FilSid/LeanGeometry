@@ -85,7 +85,6 @@ private theorem polar_image :
       ((Measure.measurePreserving_neg volume).quasiMeasurePreserving.ae dls_ae_slitPlane)
   apply Measure.restrict_congr_set
   filter_upwards [hs] with p hp
-  apply propext
   change p ∈ polarCoord.symm '' 𝓡 ↔ e p ∈ 𝔻
   rw [mem_ball,dist_zero_right]
   constructor

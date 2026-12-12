@@ -187,7 +187,7 @@ public theorem exists_two_sided_neighborhood_of_coordinate_circle
   exact ⟨W,hWo,hxW,hsrc ▸ hWs,hA,hB,hAc,hBc,hSplit,hWall⟩
 
 /-- The actual carrier of a material coordinate circle. -/
-@[expose] public def coordinateCircleCarrier
+@[expose] public noncomputable def coordinateCircleCarrier
     (e : OpenPartialHomeomorph M ℂ) (c : ℂ) (r : ℝ) : Set M :=
   e.symm '' Metric.sphere c r
 

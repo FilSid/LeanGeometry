@@ -133,7 +133,7 @@ theorem dls_joint_energy_le (hb : IsBounded (Ω : Set (Source m))) {D : ℝ}
     integrable_finsetSum Finset.univ fun j _ => (hl.1.1 j).1.integrable_sq
   have hbi : Integrable (fun x => ∑ j, (b j x)^2) μ :=
     integrable_finsetSum Finset.univ fun j _ => (hb'.1.1 j).1.integrable_sq
-  have hwi := TauCeti.W1p.integrable_norm_gradient_sq w
+  have hwi := (MeasureTheory.Lp.memLp (TauCeti.W1p.gradient w)).norm.integrable_sq
   rw [← integral_add hci hwi]
   apply integral_mono_ae (hci.add hwi) hbi
   filter_upwards [ae_all_iff.mpr hw',ae_all_iff.mpr (hl.2 _ hc),

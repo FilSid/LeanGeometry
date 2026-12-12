@@ -40,7 +40,7 @@ private theorem weight_bound {a r : ℝ} (ha : 0 < a) (hr : a < r) :
   have hi : IntegrableOn (fun t : ℝ => t^d * (t⁻¹)^2) (Ioo a r) := by
     have h : ContinuousOn (fun t : ℝ => t^d * (t⁻¹)^2) (Icc a r) :=
       (continuous_pow d).continuousOn.mul
-        ((continuousOn_id.inv₀ (fun _ ht => (ha.trans_le ht.1).ne')).pow _)
+        ((continuousOn_id.inv₀ (fun t (ht : t ∈ Icc a r) => (ha.trans_le ht.1).ne')).pow _)
     exact (h.integrableOn_compact isCompact_Icc).mono_set Ioo_subset_Icc_self
   have hp := ha.trans hr
   calc

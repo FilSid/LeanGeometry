@@ -103,7 +103,10 @@ private theorem hull_inter_positive_halfspace (S : Set Plane) (f : Plane →ᵃ[
       ext x
       exact ⟨fun hx ↦ ⟨hx.1,le_antisymm (hT x hx.1) hx.2⟩,
         fun hx ↦ ⟨hx.1,show 0 ≤ f x by rw [hx.2]⟩⟩
-    rw [he (convexHull_min h ((convex_Iic (0 : ℝ)).affine_preimage f)), he h]
+    have hHull : convexHull ℝ S ⊆ {x | f x ≤ 0} :=
+      convexHull_min (show S ⊆ {x | f x ≤ 0} from h)
+        ((convex_Iic (0 : ℝ)).affine_preimage f)
+    rw [he (T := convexHull ℝ S) hHull, he (T := S) h]
     exact hull_zero_face_of_one_side S f (Or.inr h)
 
 private theorem hull_chord_face (S : Set Plane) {a b : Plane} (f g : Plane →ᵃ[ℝ] ℝ)

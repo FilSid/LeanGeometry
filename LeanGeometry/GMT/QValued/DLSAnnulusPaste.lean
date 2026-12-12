@@ -117,7 +117,7 @@ private theorem energy_split (ha : 0 < a) (hR : a < R)
     filter_upwards [compl_mem_ae_iff.mpr (volume.addHaar_sphere_of_ne_zero x ha.ne')]
       with y hy
     have hn : dist y x ≠ a := hy
-    exact propext (show dist y x ≤ a ↔ dist y x < a from
+    exact (show dist y x ≤ a ↔ dist y x < a from
       ⟨fun h => lt_of_le_of_ne h hn,le_of_lt⟩)
   have hi : dlsEnergyOn b (closedBall x a) = dlsEnergyOn b (ball x a) :=
     setIntegral_congr_set he

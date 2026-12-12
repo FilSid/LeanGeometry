@@ -37,10 +37,10 @@ private theorem lp_bound_by_finite_sum {N : ℕ} {u : M → ℝ} {e : Fin N → 
       exact hle x
     · rw [eLpNorm_const_smul]
       exact mul_le_mul_right (eLpNorm_sum_le hq) _
-  have ht : ‖R‖ₑ * ∑ i, eLpNorm (v i) q μ ≠ ∞ := ENNReal.mul_ne_top enorm_ne_top
+  have ht : ‖R‖ₑ * ∑ i, eLpNorm (v i) q μ ≠ ∞ := ENNReal.mul_ne_top eNorm_ne_top
     (ENNReal.sum_ne_top.mpr htop)
   refine ⟨hbound.trans_lt (lt_top_iff_ne_top.mpr ht),(ENNReal.toReal_mono ht hbound).trans ?_⟩
-  rw [ENNReal.toReal_mul,toReal_enorm,Real.norm_of_nonneg hR,ENNReal.toReal_sum htop,mul_assoc]
+  rw [ENNReal.toReal_mul,toReal_eNorm,Real.norm_of_nonneg hR,ENNReal.toReal_sum htop,mul_assoc]
   apply mul_le_mul_of_nonneg_left _ hR
   suffices ∑ i, (eLpNorm (v i) q μ).toReal ≤ ∑ _ : Fin N, B by simpa [v] using this
   exact Finset.sum_le_sum fun i _ => by

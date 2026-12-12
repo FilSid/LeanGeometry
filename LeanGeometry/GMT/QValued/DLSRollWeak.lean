@@ -45,8 +45,8 @@ private theorem identityAt.add (hu : MemLp u 2 μ) (hw : MemLp w 2 μ)
       (hs : tsupport f ⊆ 𝔻) :
       Integrable (fun z => lineDeriv ℝ f z v • u z) ∧ Integrable (fun z => f z • w z) :=
     ⟨integrable_lineDeriv_smul_of_locallyIntegrableOn (Ω:=𝒰) (dls_ball_locallyIntegrable hu)
-      ⟨f,h,hc,hs⟩ v,integrable_smul_of_locallyIntegrableOn (Ω:=𝒰)
-      (dls_ball_locallyIntegrable hw) ⟨f,h,hc,hs⟩⟩
+      ⟨f,h,hc,hs⟩ v,TestFunction.integrable_smul (Ω:=𝒰)
+      ⟨f,h,hc,hs⟩ (dls_ball_locallyIntegrable hw)⟩
   have h₁ := hi hφ hcφ hsφ
   have h₂ := hi hψ hcψ hsψ
   have he (z : ℂ) : lineDeriv ℝ (φ + ψ) z v = lineDeriv ℝ φ z v + lineDeriv ℝ ψ z v := by

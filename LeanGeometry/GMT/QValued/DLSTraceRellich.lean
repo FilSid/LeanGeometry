@@ -23,14 +23,14 @@ open scoped Topology
 /-- The embedding of the full scalar Sobolev space into Lᵖ (1 ≤ p < ∞) is compact on
 a bounded domain with boundary charts. In particular this applies to a
 bounded Lipschitz open set by `IsDLSLipschitzDomain.charts`. -/
-theorem dls_isCompactOperator_valueL_all {p : ENNReal} [Fact (1 ≤ p)] (hp : p ≠ ⊤)
+theorem dls_isCompactOperator_valueL_all {p : ENNReal} [Fact (1 ≤ p)] (_hp : p ≠ ⊤)
     {n : ℕ} {Ω : Opens (Source (n+1))}
     (hb : Bornology.IsBounded (Ω : Set (Source (n+1)))) (h : HasDLSBoundaryCharts Ω) :
     IsCompactOperator (W1p.valueL (mu := volume) (Omega := Ω) (p := p)) := by
   let R : W1p volume (⊤ : Opens (Source (n+1))) p →L[ℝ] W1p volume Ω p := W1p.restrictL le_top
   have ho : IsOpenMap R := R.isOpenMap (dls_w1p_extension_all hb h)
   have hc : IsCompactOperator (W1p.valueL.comp R) :=
-    W1p.isCompactOperator_valueL_restrictL (Omega := ⊤) (V := Ω) hp
+    W1p.isCompactOperator_valueL_restrictL (Omega := ⊤) (V := Ω)
       hb.isCompact_closure (by simp)
   obtain ⟨K,hK,hu⟩ := hc
   change R ⁻¹' (W1p.valueL ⁻¹' K) ∈ 𝓝 0 at hu

@@ -3,7 +3,7 @@ module
 public import LeanGeometry.GMT.QValued.DLSFrequencyData
 import LeanGeometry.GMT.QValued.DLSScalarCalculus
 import LeanGeometry.GMT.QValued.LipschitzSobolev
-import TauCeti.Analysis.Sobolev.WeakDeriv.Bilinear
+import TauCeti.Analysis.Sobolev.WeakDeriv.Bilinear.Basic
 import TauCeti.Analysis.Sobolev.W1p.LevelSet
 import TauCeti.Analysis.Sobolev.WeakDeriv.Lipschitz
 

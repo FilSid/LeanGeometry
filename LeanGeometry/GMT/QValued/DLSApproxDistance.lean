@@ -38,7 +38,7 @@ theorem RepresentsDLSMap.mismatch_measurable (hT : DenseRange T)
   refine (nullMeasurableSet_lt (aemeasurable_const (b := (0:ℝ)))
     (Lp.aestronglyMeasurable ((u none).gap (v none))).aemeasurable).congr ?_
   filter_upwards [hf.value_gap hg hT] with x hx
-  exact propext (hx ▸ (show 0 < dist (f x) (g x) ↔ f x ≠ g x from dist_pos))
+  exact (hx ▸ (show 0 < dist (f x) (g x) ↔ f x ≠ g x from dist_pos))
 
 /-- The collapsed map has zero derivative size in the metric model. -/
 theorem dls_size_zero (hb : Bornology.IsBounded (Ω : Set (Source m))) (hT : DenseRange T)

@@ -104,7 +104,7 @@ in W¹,². No lower bound on the degree other than positivity is needed. -/
 theorem IsCircleSobolev.cone (hf : IsCircleSobolev 2 f) (hQ : 0 < Q) (hα : 0 < α) :
     MemMetricSobolev 𝔹 2 (dlsAngularCone α f) := by
   induction Q using Nat.strong_induction_on with
-  | h Q ih =>
+  | ind Q ih =>
     by_cases hs : IsCircleReducible 2 f
     · obtain ⟨K,L,hK,hL,hc,g,h,hg,hh,he⟩ := hs
       obtain ⟨_,_,b,hb⟩ := ih K (by omega) hg hK

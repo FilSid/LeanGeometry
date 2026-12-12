@@ -122,7 +122,7 @@ theorem dls_local_gradient_of_maximal (hbd : Bornology.IsBounded (Ω : Set (Sour
     rw [← Measure.restrict_restrict Ω.isOpen.measurableSet,← lintegral_indicator
       Ω.isOpen.measurableSet]
     exact lintegral_congr fun y => by by_cases hy : y ∈ Ω <;> simp [hy]
-  rw [he,← ofReal_integral_norm_eq_lintegral_enorm hbi] at h
+  rw [he,← ofReal_integral_norm_eq_lintegral_eNorm hbi] at h
   refine (integral_mono_ae (hi.mono_measure (Measure.restrict_mono hs le_rfl)) hbi.norm
     ?_).trans ?_
   · filter_upwards [hgrad.filter_mono (ae_mono (Measure.restrict_mono hs le_rfl))] with y hy

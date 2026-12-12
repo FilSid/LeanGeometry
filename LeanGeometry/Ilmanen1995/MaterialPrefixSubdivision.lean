@@ -40,12 +40,12 @@ from the complete family on the retained labels. -/
   Sum.elim α F.path ∘ F.prefixArcEmbedding depth
 
 /-- The actual union removed by the selected slit prefixes. -/
-@[expose] public def prefixSlitCarrier : Set M :=
+@[expose] public noncomputable def prefixSlitCarrier : Set M :=
   ⋃ c : F.ActivePrefixCut depth, F.path c.val '' I
 
 /-- All remaining closed slit traces, including endpoint contacts with
 the retained original and previously inserted arcs. -/
-@[expose] public def inactiveSlitCarrier : Set M :=
+@[expose] public noncomputable def inactiveSlitCarrier : Set M :=
   ⋃ c : {c : F.Cut // ¬ c.2.val < depth c.1}, F.path c.val '' I
 
 /-- The inactive slit carrier is closed in the physical material

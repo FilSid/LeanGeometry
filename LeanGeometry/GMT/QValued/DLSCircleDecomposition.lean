@@ -45,7 +45,7 @@ theorem dls_circle_decomposition (hQ : 0 < Q) {f : ℝ → Sym E Q} (h : IsCircl
       (l.map Sigma.fst).sum = Q ∧
       ∀ x ∈ 𝓘, (l.map fun g => (g.2 x).val).sum = (f x).val := by
   induction Q using Nat.strong_induction_on with
-  | h Q ih =>
+  | ind Q ih =>
     by_cases hr : IsCircleReducible p f
     · obtain ⟨K,L,hK,hL,he,g,k,hg,hk,hu⟩ := hr
       obtain ⟨s,hs,hs',hs'',hsum⟩ := ih K (by omega) hK hg

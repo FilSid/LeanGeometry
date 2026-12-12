@@ -68,7 +68,7 @@ private theorem strict_materialFace_in_chart (i : C.Triangle) (j : ℕ) {z : Pla
   let L : Plane ≃L[ℝ] Plane := ContinuousLinearEquiv.ofBijective B
     (LinearMap.ker_eq_bot.mpr hB)
     (LinearMap.range_eq_top.mpr ((LinearMap.injective_iff_surjective (f := B.toLinearMap)).mp hB))
-  exact ⟨L,hJet.1.hasStrictFDerivAt one_ne_zero⟩
+  exact ⟨L,hJet.1.hasStrictFDerivAt_fderiv one_ne_zero⟩
 
 /-- In the chosen material chart, a strict interior ray lies in the
 actual open triangle at every sufficiently small positive parameter. -/

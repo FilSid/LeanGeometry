@@ -57,10 +57,10 @@ theorem dlsZoom_measure (c : Source m) (hr : 0 < r) (U : Set (Source m)) :
 theorem dlsZoom_quasiMeasurePreserving (c : Source m) (hr : 0 < r) (U : Set (Source m)) :
     QuasiMeasurePreserving (dlsZoom c hr) (volume.restrict (dlsZoom c hr ⁻¹' U))
       (volume.restrict U) := by
-  refine ⟨(dlsZoom c hr).measurable,?_⟩
+  refine ⟨(dlsZoom c hr).measurable.aemeasurable,?_⟩
   rw [dlsZoom_measure]
   intro s hs
-  rw [Measure.smul_apply,hs,smul_zero]
+  rw [smul_apply,hs,smul_zero]
 
 theorem dlsZoom_integral (c : Source m) (hr : 0 < r) (U : Set (Source m)) (g : Source m → ℝ) :
     (∫ y in dlsZoom c hr ⁻¹' U, g y) =

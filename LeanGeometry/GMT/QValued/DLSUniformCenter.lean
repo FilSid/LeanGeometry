@@ -50,7 +50,7 @@ private theorem bound_bad {A C t : ℝ≥0} {M : Set X} {b : Fin (d+1) → X →
     (t:ℝ)^2 * (ν).real M ≤ A*C^2*(eLpNorm (dlsGradientSize b) 2 ν).toReal^2 := by
   have hn : (eLpNorm (dlsGradientSize b) 2 ν)^(2:ℝ≥0∞).toReal =
       ∫⁻ x, ‖Real.sqrt (∑ j, (b j x)^2)‖ₑ^(2:ℝ≥0∞).toReal ∂ν := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
       hm.aestronglyMeasurable,one_div,ENNReal.rpow_inv_rpow (by norm_num)]
     rfl
   rw [← hn] at h

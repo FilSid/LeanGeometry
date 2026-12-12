@@ -84,7 +84,7 @@ theorem dls_riemannian_volume_comparison [mX : MeasurableSpace X] [BorelSpace X]
       rw [Set.image_domRestrict,extChartAt_source,inter_eq_self_of_subset_left hsub] at h'
       exact h'
     have hν : ρ (e '' (s ∩ U)) = k * ν s := by
-      rw [Measure.isAddLeftInvariant_eq_smul ρ σ,Measure.smul_apply,him]
+      rw [Measure.isAddLeftInvariant_eq_smul ρ σ,smul_apply,him]
       change _ = k * ((σ.restrict (e '' U)).map e.symm) s
       rw [Measure.map_apply_of_aemeasurable hem hsm,Measure.restrict_apply' heo.measurableSet]
       rfl
@@ -108,7 +108,7 @@ theorem dls_riemannian_volume_comparison [mX : MeasurableSpace X] [BorelSpace X]
     ENNReal.inv_ne_top.mpr hd,Measure.le_iff.mpr fun s hsm => (hcomp s hsm).2,?_⟩
   apply Measure.le_iff.mpr
   intro s hsm
-  rw [Measure.smul_apply,smul_eq_mul]
+  rw [smul_apply,smul_eq_mul]
   apply le_trans _ (mul_le_mul_right (hcomp s hsm).1 _)
   rw [← mul_assoc,ENNReal.inv_mul_cancel hd hd',one_mul]
 

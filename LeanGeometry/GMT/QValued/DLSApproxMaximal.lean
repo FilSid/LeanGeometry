@@ -35,7 +35,7 @@ private theorem cutoff_tail (g : E → ℝ≥0∞) (t : ℝ≥0∞) :
     (le_of_not_gt h)
   have h0 := (measure_ball_pos μ x hr).ne'
   have hfin := measure_ball_lt_top (μ := μ) (x := x) (r := r)
-  simp only [setLAverage_eq, enorm_eq_self, ENNReal.div_le_iff h0 hfin.ne] at hb ⊢
+  simp only [setLAverage_eq, eNorm_eq_self, ENNReal.div_le_iff h0 hfin.ne] at hb ⊢
   calc
     _ ≤ ∫⁻ y in ball x r, t/2 + {z | t/2 < g z}.indicator g y ∂μ := by
       apply lintegral_mono
@@ -77,7 +77,7 @@ theorem dls_maximal_little_o {g : E → ℝ≥0∞} (hg : AEMeasurable g μ)
       simpa only [zero_add] using h4.add h4) (fun _ => zero_le) ?_
   intro t
   have h := mul_measure_lt_maximalFunction_le μ (F t) (t/2)
-  simp only [enorm_eq_self] at h
+  simp only [eNorm_eq_self] at h
   have H := (mul_le_mul_right (measure_mono (cutoff_tail (μ := μ) g t)) _).trans h
   exact (congrArg (· * μ {x | t < maximalFunction μ g x}) (ENNReal.add_halves t)).symm.trans_le
     (by rw [add_mul]; exact add_le_add H H)
@@ -100,10 +100,10 @@ private theorem maximal_pow (hp : 1 ≤ p) (hpt : p ≠ ∞) (hg : MemLp g p μ)
   have hp' := ENNReal.toReal_pos hp0 hpt
   have hm := hg.aestronglyMeasurable.restrict (s := ball x r)
   have hh := (setLAverage_le_maximalFunction μ (fun y => ‖g y‖ₑ^p.toReal) x hr).trans hx
-  simp only [setLAverage_eq, enorm_eq_self, ENNReal.div_le_iff h0 ht] at hh ⊢
-  rw [← eLpNorm_one_eq_lintegral_enorm hm]
+  simp only [setLAverage_eq, eNorm_eq_self, ENNReal.div_le_iff h0 ht] at hh ⊢
+  rw [← eLpNorm_one_eq_lintegral_eNorm hm]
   refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp hm).trans ?_
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hm,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hm,
     Measure.restrict_apply_univ, ENNReal.toReal_one, div_one, one_div]
   refine (mul_le_mul_left (ENNReal.rpow_le_rpow hh (inv_nonneg.mpr hp'.le)) _).trans_eq ?_
   rw [ENNReal.mul_rpow_of_nonneg _ _ (inv_nonneg.mpr hp'.le), ENNReal.rpow_rpow_inv hp'.ne',
@@ -114,7 +114,7 @@ theorem dls_maximal_weak_p (hp : 1 ≤ p) (hpt : p ≠ ∞) (hg : MemLp g p μ) 
     t ^ p.toReal * μ {x | t < maximalFunction μ g x} ≤
       4 ^ finrank ℝ E * eLpNorm g p μ ^ p.toReal := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hg.aestronglyMeasurable, one_div,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hg.aestronglyMeasurable, one_div,
     ENNReal.rpow_inv_rpow (ENNReal.toReal_pos hp0 hpt).ne']
   exact (mul_le_mul_right (measure_mono (maximal_pow hp hpt hg t)) _).trans
     (mul_measure_lt_maximalFunction_le μ (fun y => ‖g y‖ₑ^p.toReal) (t^p.toReal))
@@ -131,8 +131,8 @@ theorem dls_maximal_little_o_p (hp : 1 ≤ p) (hpt : p ≠ ∞) (hg : MemLp g p 
     simpa only [Function.comp_def, id_eq, ← ENNReal.ofReal_rpow_of_nonneg (NNReal.coe_nonneg _) hp'.le,
       ENNReal.ofReal_coe_nnreal] using ht
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    ((dls_maximal_little_o (hg.aestronglyMeasurable.aemeasurable.enorm.pow_const p.toReal)
-      (lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp0 hpt hg.eLpNorm_lt_top).ne).comp h)
+    ((dls_maximal_little_o (hg.aestronglyMeasurable.aemeasurable.eNorm.pow_const p.toReal)
+      (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hpt hg.eLpNorm_lt_top).ne).comp h)
     (fun _ => zero_le) (fun t => mul_le_mul_right (measure_mono (maximal_pow hp hpt hg t)) _)
 
 end LeanGeometry.QValued

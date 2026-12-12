@@ -33,7 +33,7 @@ theorem dls_ae_slitPlane : ∀ᵐ z : ℂ, z ∈ Complex.slitPlane := by
 
 theorem dlsRootBranch_quasiMeasurePreserving (i : Fin Q) :
     QuasiMeasurePreserving (dlsRootBranch i) (volume.restrict 𝔻) (volume.restrict 𝔻) := by
-  refine ⟨dlsRootBranch_measurable i,?_⟩
+  refine ⟨(dlsRootBranch_measurable i).aemeasurable,?_⟩
   apply Measure.AbsolutelyContinuous.mk
   intro s hs he
   rw [Measure.restrict_apply hs] at he

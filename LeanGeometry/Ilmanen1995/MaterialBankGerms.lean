@@ -46,7 +46,7 @@ public def restrict (B : MaterialCenteredBankFamily A x ι) {V : Set M}
 
 /-- At an interior point, an arbitrarily small connected neighborhood in
 the open face represents the single available side. -/
-public def ofInterior [LocallyConnectedSpace M] (hA : IsOpen A) (hx : x ∈ A) :
+public noncomputable def ofInterior [LocallyConnectedSpace M] (hA : IsOpen A) (hx : x ∈ A) :
     MaterialCenteredBankFamily A x Unit := by
   let V := connectedComponentIn A x
   have hV : IsOpen V := hA.connectedComponentIn
@@ -91,7 +91,7 @@ open points agree on a sufficiently small common neighborhood. -/
 @[expose] public def materialBankGermSetoid {M : Type*} [TopologicalSpace M]
     (A : Set M) (x : M) : Setoid (MaterialBankGermRepresentative A x) where
   r s t := s.val =ᶠ[𝓝 x] t.val
-  iseqv := ⟨fun _ ↦ Filter.EventuallyEq.rfl,fun h ↦ h.symm,fun h k ↦ h.trans k⟩
+  iseqv := ⟨fun _ ↦ Filter.Eventually.of_forall (fun _ ↦ Iff.rfl),fun h ↦ h.symm,fun h k ↦ h.trans k⟩
 
 /-- The side germs of the actual cut face at a material point. -/
 @[expose] public def MaterialBankGerm {M : Type*} [TopologicalSpace M]
@@ -223,7 +223,7 @@ public theorem eq_of_isOn_centered_bank (g : MaterialBankGerm A x)
     change C.banks.bank j =ᶠ[𝓝 x] B.banks.bank i
     rw [isOn_ofBank_iff] at hi' hk
     filter_upwards [hi',hk] with z hz₁ hz₂
-    exact propext ⟨hz₁,hz₂⟩
+    exact ⟨hz₁,hz₂⟩
 
 /-- Equality of side germs is exactly equality of their actual open
 material points in one sufficiently small common open window. -/
@@ -240,12 +240,12 @@ public theorem ofBank_eq_iff_exists_open_inter_eq {J : Type}
     refine ⟨V,hW.inter (B.banks.isOpen_window.inter C.banks.isOpen_window),
       ⟨hxW,B.banks.mem_window,C.banks.mem_window⟩,inter_subset_right,?_⟩
     ext z
-    exact and_congr_right (fun hz : z ∈ V ↦ iff_of_eq (hAgree z hz.1))
+    exact and_congr_right (fun hz : z ∈ V ↦ hAgree z hz.1)
   · rintro ⟨W,hW,hxW,_,hEq⟩
     apply Quotient.sound
     change B.banks.bank i =ᶠ[𝓝 x] C.banks.bank j
     filter_upwards [hW.mem_nhds hxW] with z hz
-    exact propext ⟨fun hb ↦ (hEq ▸ (show z ∈ W ∩ B.banks.bank i from ⟨hz,hb⟩)).2,
+    exact ⟨fun hb ↦ (hEq ▸ (show z ∈ W ∩ B.banks.bank i from ⟨hz,hb⟩)).2,
       fun hc ↦ (hEq.symm ▸ (show z ∈ W ∩ C.banks.bank j from ⟨hz,hc⟩)).2⟩
 
 /-- Every centered family gives exactly the intrinsic side germs. In

@@ -38,7 +38,7 @@ theorem IsDLSShell.radial_weight (h : IsDLSShell x a R Ω) (ha : 3 ≤ m ∨ 0 <
       Ioo_subset_Icc_self).congr_fun
         (fun _ ht => (radial_weight_eq hm (h.nonneg.trans_lt ht.1)).symm) measurableSet_Ioo
   · have hi : ContinuousOn (fun t : ℝ => t⁻¹) (Icc a R) :=
-      continuousOn_id.inv₀ (fun _ ht => (ha.trans_le ht.1).ne')
+      continuousOn_id.inv₀ (fun t (ht : t ∈ Icc a R) => (ha.trans_le ht.1).ne')
     exact ((((continuous_pow _).continuousOn).mul (hi.pow _)).integrableOn_compact
       isCompact_Icc).mono_set Ioo_subset_Icc_self
 

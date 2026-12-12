@@ -31,12 +31,11 @@ theorem MemMetricSobolev.dls_pullback (hb : IsBounded (Ω : Set (Source m)))
   have hmap := map_restrict_le_smul_restrict_of_differentiableOn volume Ω.isOpen
     hΦ.differentiableOn hi.injOn hm hc hdet
   have hq : QuasiMeasurePreserving Φ μΩ μΩ :=
-    ⟨hΦ.continuous.measurable,Measure.absolutelyContinuous_of_le_smul hmap⟩
+    ⟨hΦ.continuous.aemeasurable,Measure.absolutelyContinuous_of_le_smul hmap⟩
   have ht : (ENNReal.ofReal c)⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.mpr (ENNReal.ofReal_pos.mpr hc).ne'
   obtain ⟨b,hb',hnn,hprobe⟩ := (dls_proposition_4_1 hb hf.1).mp hf
   have hmem : MemLp (b ∘ Φ) 2 μΩ := by
-    exact (eLpNorm_comp_le_of_map_le_smul hq.measurable.aemeasurable hmap
-      hb'.aestronglyMeasurable 2).trans_lt (ENNReal.mul_lt_top
+    exact (eLpNorm_comp_le_of_map_le_smul (g := b) hΦ.continuous.aemeasurable hmap 2).trans_lt (ENNReal.mul_lt_top
         (ENNReal.rpow_lt_top_of_nonneg ENNReal.toReal_nonneg ht) hb'.eLpNorm_lt_top)
   refine ⟨(dls_proposition_4_1 hb hf.1).mpr ⟨_,hmem.const_mul B,?_,?_⟩,hq⟩
   · filter_upwards [hq.ae hnn] with x hx using mul_nonneg hB hx

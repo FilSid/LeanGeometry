@@ -40,19 +40,19 @@ The separate growth condition on the value is unnecessary here. -/
 
 theorem DLSOuterField.lipschitz_right (h : DLSOuterField ψ C) (x : Source m) :
     LipschitzWith C (fun v => ψ (x,v)) :=
-  lipschitzWith_of_nnnorm_fderiv_le
+  lipschitzWith_of_nnNorm_fderiv_le
     (fun u => ((h.1.differentiable one_ne_zero _).hasFDerivAt.comp u
       (hasFDerivAt_prodMk_right x u)).differentiableAt)
     (fun u => NNReal.coe_le_coe.mp (h.2.2 x u))
 
 theorem DLSOuterField.lipschitz_left (h : DLSOuterField ψ C) (u : Source n) :
     LipschitzWith (C * (1 + ‖u‖₊)) (fun x => ψ (x,u)) := by
-  apply lipschitzWith_of_nnnorm_fderiv_le
+  apply lipschitzWith_of_nnNorm_fderiv_le
     (fun x => ((h.1.differentiable one_ne_zero _).hasFDerivAt.comp x
       (hasFDerivAt_prodMk_left x u)).differentiableAt)
   intro x
   exact NNReal.coe_le_coe.mp (by simpa only [NNReal.coe_mul,NNReal.coe_add,NNReal.coe_one,
-    coe_nnnorm] using! (h.2.1 x u))
+    coe_nnNorm] using! (h.2.1 x u))
 
 theorem DLSOuterField.sobolev (h : DLSOuterField ψ C) (hb : IsBounded (Ω : Set (Source m)))
     {p : ℝ≥0∞} (hf : MemMetricSobolev Ω p f) (t : ℝ) :

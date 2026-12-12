@@ -30,7 +30,7 @@ unchanged. -/
     (e : J ≃ ι) (j : J) : MaterialBankGerm.ofBank (B.reindex e) j =
       MaterialBankGerm.ofBank B (e j) := by
   apply Quotient.sound
-  exact Filter.EventuallyEq.rfl
+  exact Filter.Eventually.of_forall (fun _ ↦ Iff.rfl)
 
 end MaterialCenteredBankFamily
 

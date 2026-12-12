@@ -3,8 +3,7 @@ module
 import LeanGeometry
 import LeanGeometryTests.IlmanenSmoothImmersion
 import LeanGeometryTests.QValued
-import LeanGeometryTests.QValuedInterval
-import LeanGeometryTests.QValuedDirichlet
+import LeanGeometryTests.ToolchainMigration
 import LeanGeometryTests.QValuedTrace
 import LeanGeometryTests.QValuedGradients
 import LeanGeometryTests.QValuedCircle

@@ -60,7 +60,7 @@ private theorem median_scalar {Y : Type*} [MeasurableSpace Y] {μ : Measure Y}
         (norm_sub_rev _ _))
     have hle' := ENNReal.toReal_mono hmem.eLpNorm_ne_top hle
     rw [eLpNorm_const' _ hq₀ ht,Measure.restrict_apply_univ,ENNReal.toReal_mul,
-      toReal_enorm,Real.norm_of_nonneg hc.le,← ENNReal.toReal_rpow] at hle'
+      toReal_eNorm,Real.norm_of_nonneg hc.le,← ENNReal.toReal_rpow] at hle'
     rw [div_mul_eq_mul_div,le_div_iff₀ ha]
     exact (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by positivity) hgood hp) hc.le).trans
       (hle'.trans h)
@@ -69,7 +69,7 @@ private theorem median_scalar {Y : Type*} [MeasurableSpace Y] {μ : Measure Y}
   have hle := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hmem.eLpNorm_ne_top,hc⟩)
     (eLpNorm_add_le (f:=v) (g:=fun _ => c) hq)
   rw [← he,ENNReal.toReal_add hmem.eLpNorm_ne_top hc,eLpNorm_const' _ hq₀ ht,
-    ENNReal.toReal_mul,toReal_enorm,← ENNReal.toReal_rpow] at hle
+    ENNReal.toReal_mul,toReal_eNorm,← ENNReal.toReal_rpow] at hle
   exact hle.trans ((add_le_add h (mul_le_mul_of_nonneg_right hnorm hb)).trans_eq (by ring))
 
 /-- A subcritical or critical Lᵠ center estimate on the solid unit ball.

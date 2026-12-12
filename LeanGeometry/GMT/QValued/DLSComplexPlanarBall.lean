@@ -26,7 +26,7 @@ theorem dlsZoom_average (c : Source m) (hr : 0 < r) (U : Set (Source m)) (g : So
     (⨍ y in dlsZoom c hr ⁻¹' U, g (dlsZoom c hr y)) = ⨍ x in U, g x := by
   have he := dlsZoom_measure c hr U
   have hm := congrArg (fun μ : Measure (Source m) => μ univ) he
-  simp only [(dlsZoom c hr).measurableEmbedding.map_apply,preimage_univ,Measure.smul_apply,
+  simp only [(dlsZoom c hr).measurableEmbedding.map_apply,preimage_univ,smul_apply,
     smul_eq_mul] at hm
   rw [average_eq,average_eq,measureReal_def,measureReal_def,hm,ENNReal.toReal_mul,
     ENNReal.toReal_ofReal (by positivity),dlsZoom_integral]

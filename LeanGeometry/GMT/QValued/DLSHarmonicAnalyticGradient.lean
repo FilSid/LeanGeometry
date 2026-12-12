@@ -77,7 +77,7 @@ private theorem gradient_bound (hs : 0 < s)
   have h₂ : closedBall x s ⊆ closedBall x (2*s) := closedBall_subset_closedBall (by linarith)
   have he := (h.mono h₁).norm_sub_le_of_norm_le (h.mono h₂)
     (fun z hz => hb z (hz.elim (fun a => h₁ (ball_subset_closedBall a))
-      (fun a => h₂ (ball_subset_closedBall a)))) hs hy'.le
+      (fun a => h₂ (ball_subset_closedBall a)))) hs
   refine he.trans (le_of_eq ?_)
   rw [show Module.finrank ℝ X = m from finrank_euclideanSpace_fin,dist_eq_norm]
   ring

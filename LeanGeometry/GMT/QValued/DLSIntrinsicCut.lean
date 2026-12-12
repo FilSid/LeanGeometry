@@ -35,7 +35,6 @@ private theorem annulus_split (ha : a < r) (hr : 0 < r) (hR : r < R) :
   filter_upwards [compl_mem_ae_iff.mpr (volume.addHaar_sphere_of_ne_zero (0:X) hr.ne')]
     with y hy
   have hn : dist y 0 ≠ r := hy
-  apply propext
   change dist y 0 < R ∧ ¬ dist y 0 ≤ a ↔
     (dist y 0 < r ∧ ¬ dist y 0 ≤ a) ∨ dist y 0 < R ∧ ¬ dist y 0 ≤ r
   constructor

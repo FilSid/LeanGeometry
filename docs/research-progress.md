@@ -4,6 +4,10 @@
 
 **PR #3 交付的文献结果为 2 项**，分别是 Huisken（1990）的定理 3.1（普通流的单调公式）和推论 3.2（重标度流的单调公式）。第三条 Lean 声明 `rescaledArea_derivative_of_ordinary` 将 3.2 直接应用于按式 (3) 重标度的普通流，归入推论 3.2。
 
+## 工具链记录
+
+[Lean 4.36.0 迁移](toolchain-migration-v4.36.0.md)单独登记依赖、回归和公理证据；工具链升级不计入新证明的文献结果。下面的旧版构建记录保留原版本。
+
 ## 第一阶段 · 几何公共接口
 
 PR 基线为 `dec193a9667f12b12db1bf480d620c8570bd59ee`。开始时工作树干净，库内有两个建库样例；逐项检查未跟踪文件和项目目录，未发现 Huisken1990 文件。基础构建为 1151 jobs，测试为 1152 jobs，均通过。原有声明、Skills 及技术规范保留原版。
@@ -211,6 +215,21 @@ axioms outside `propext`, `Classical.choice`, and `Quot.sound`.
 **临界紧性订正。** 命题 2.11(iii) 和备注 4.7 写出的临界 Hölder 紧性在 m = Q = 1、p = 2 已有反例。取正整数 k，函数为 min(kx,1/k)。函数一致趋零，弱导数平方积分为 1，临界半范数恒为 1。`dls_endpoint_no_subsequence_open` 排除在 (0,1) 上按临界 Hölder 范数收敛的子列，闭区间版亦已证明。实值情形的 `dls_interval_subcritical_compact` 从函数和导数上界的一致 L² 界得到同一个子列，对每个 0 < β < 1/2 都在相应 Hölder 范数下收敛。端点的连续估计仍成立。高维变分存在性证明未使用临界 Hölder 紧性。
 
 **验证与复核。** 固定 Lean 4.35.0 和原依赖锁。新增 22 个模块，含 82 条公开定理、13 个定义。`lake build LeanGeometry.GMT.QValued --wfail`、`lake build --wfail`、`lake test --wfail` 依次通过 3,359、5,191、5,201 个作业。公共入口测试包括平面单位圆盘上的双值数据 x ↦ ⟦x₁⟧ + ⟦x₂⟧、原序列 liminf、不预设极限正则性、显式标量条件和端点修正。95 项 `assert_no_sorry` 及 `#print axioms` 逐项通过，均为 `[propext, Classical.choice, Quot.sound]`。临时 `Lean.collectAxioms` 探针对 71 个主题文件和总入口检查了 741 个声明，其中 300 个私有，未检出其他公理。两轮独立代理复核分别检查勘误的量词次序、能量比较类及边界重构、级数支配论证。联编时发现的局部实例重名已修复。仓库维护者尚未审阅，本记录保留上述条件与缺口。
+
+### 2026-12-12 · PR #14 合并核验
+
+Yijie Miao 的 [#14](https://github.com/FilSid/LeanGeometry/pull/14) 以 `5ffad9f7ffd6` 为基线。独立检查了 [`dc787845496c`](https://github.com/FilSid/LeanGeometry/commit/dc787845496c6f5eb01f174b62a6e38ef4df0e82)，[合并提交](https://github.com/FilSid/LeanGeometry/commit/6e2d99a161cc95397d7edd10a06c60618922a6a8) 与该提交的 Git 文件树均为 `742a38fd925c4a57473540e23e2492585aa8a842`。本次核验覆盖 Lean 声明、证明、依赖和[论文索引](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)中列明的范围。未能直接取得论文 v4 和勘误 PDF，原文逐条比对沿用上文贡献者记录。
+
+| 入口 | 独立核验结果 |
+| --- | --- |
+| [区间迹](../LeanGeometry/GMT/QValued/DLSIntervalTrace.lean#L92) | 竞争者可取任意同迹 Sobolev 代表。区间长度为正，允许两端相同。相同端点的极小能量为零。 |
+| [固定变分迹](../LeanGeometry/GMT/QValued/DLSDirichlet.lean#L93) | 正维欧氏空间、有界开集、任意重数、有限维实赋范目标和 W¹,² 数据。每个距离探针差须属 W¹,²₀。由 Sobolev 成员资格推出每个竞争者有唯一能量。弱极限的公共导数界在选探针前取得。 |
+| [边界比较](../LeanGeometry/GMT/QValued/DLSBoundaryCompactness.lean#L116) | 取到边界迹需要标量平均迹存在性。比较所有同边界值映射还需平均零迹推出 W¹,²₀。一般 Lipschitz 域上的这两步仍待证明。 |
+| [临界反例](../LeanGeometry/GMT/QValued/DLSEndpointCounterexample.lean#L79) | 逐项核对了单值距离探针的导数界、函数平方积分至多为 1、导数平方积分等于 1。固定迹变分证明只用强 L² 紧性。 |
+
+Lean 4.35.0 下 `lake build --wfail`、`lake test --wfail`、`lake test` 和 [PR CI](https://github.com/FilSid/LeanGeometry/actions/runs/48930559998) 通过。分别只导入 `LeanGeometry` 与 `LeanGeometry.GMT.QValued` 的独立调用通过。回归用例已纳入[区间测试](../test/LeanGeometryTests/QValuedInterval.lean)与[变分测试](../test/LeanGeometryTests/QValuedDirichlet.lean)。
+
+`lake env leanchecker -v LeanGeometry.GMT.QValued` 重放 72 个模块。逐项调用 `Lean.collectAxioms` 检查 741 条记录，其中 300 条私有。两个既有模块都生成了 `pairingCost.eq_1`，按名称去重后共 740 项。另在独立进程中遍历定义、证明和类型引用的 58,339 个不同常量，公理并集为 `propext`、`Classical.choice`、`Quot.sound`。
 
 ### 2026-12-12 · DLS 定理 0.8 在有界 Lipschitz 开集上的证明
 

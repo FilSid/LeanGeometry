@@ -56,7 +56,7 @@ private theorem switch_lipschitz {f g : ℝ → Source n} {σ : ℝ → ℝ} {C 
 private theorem phase_power_lipschitz (k : ℕ) :
     LipschitzWith k (fun t => dlsPhase t ^ k) := by
   have hp : LipschitzWith 1 dlsPhase := by
-    apply lipschitzWith_of_nnnorm_deriv_le (fun x => (dlsPhase_deriv x).differentiableAt)
+    apply lipschitzWith_of_nnNorm_deriv_le (fun x => (dlsPhase_deriv x).differentiableAt)
     intro x
     rw [(dlsPhase_deriv x).deriv]
     exact_mod_cast (dlsTangent_norm x).le

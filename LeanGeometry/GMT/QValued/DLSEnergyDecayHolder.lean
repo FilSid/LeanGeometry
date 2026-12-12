@@ -70,7 +70,7 @@ theorem dls_holder_of_radial_inequality (m : ℕ) [NeZero m] (hα : 0 < α)
     have hi : IntegrableOn (fun z => ∑ j, (b j z)^2) (ball c R) :=
       integrable_finsetSum _ fun j _ => (hb.1.1 j).1.integrable_sq
     exact setIntegral_mono_set hi (.of_forall fun z =>
-      Finset.sum_nonneg fun j _ => sq_nonneg (b j z)) hsx.eventuallyLE
+      Finset.sum_nonneg fun j _ => sq_nonneg (b j z)) (Eventually.of_forall fun _ h => hsx h)
   rw [energy_on_subball (U:=V) hb isBounded_ball _ _ hsr]
   refine (dls_energy_decay hf hd (hsx.trans hsub) hr hrs).trans
     ((mul_le_mul_of_nonneg_left hE (by positivity)).trans (le_of_eq ?_))

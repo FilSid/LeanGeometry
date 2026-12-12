@@ -103,7 +103,7 @@ theorem dls_planar_competitor (hQ : 0 < Q) (hg : HasCircleEnergy g D) :
     ∃ (F : Source 2 → Sym (Source n) Q) (e : ℝ), HasDirichletEnergy 𝔹 F e ∧
       HasSobolevTrace Ω F F ∧ (∀ t ∈ 𝓘, F (dlsUnitCircle t) = g t) ∧ e ≤ Q * D := by
   induction Q using Nat.strong_induction_on generalizing D with
-  | h Q ih =>
+  | ind Q ih =>
     by_cases hs : IsCircleReducible 2 g
     · obtain ⟨K,L,hK,hL,hc,u,v,hu,hv,he⟩ := hs
       obtain ⟨D₁,hD₁⟩ := hu.energy

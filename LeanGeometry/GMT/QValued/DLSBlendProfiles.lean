@@ -47,7 +47,7 @@ theorem dls_shellWeight_integral (ha : 0 < a) (hR : a < R) :
   have hc : ContinuousOn (dlsShellWeight a R) (uIcc a R) := by
     rw [uIcc_of_le hR.le]
     exact (continuousOn_const.div (continuousOn_id.pow 2)
-      (fun _ ht => pow_ne_zero _ (ha.trans_le ht.1).ne')).add continuousOn_const
+      (fun y (ht : y ∈ Icc a R) => pow_ne_zero _ (ha.trans_le ht.1).ne')).add continuousOn_const
   rw [← integral_Ioc_eq_integral_Ioo,← intervalIntegral.integral_of_le hR.le,
     intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable]
   unfold F

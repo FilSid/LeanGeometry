@@ -214,7 +214,7 @@ public theorem bounded_open_subset_of_frontier_subset_connected_complement
     intro z hz
     by_cases hzC : z ∈ closure V
     · refine Or.inl ?_
-      by_contra! hn
+      by_contra hn
       exact hz (hFront ⟨hzC,fun h ↦ hn (interior_subset h)⟩)
     · exact Or.inr hzC
   have hDis : Disjoint V (closure V)ᶜ :=
@@ -235,7 +235,7 @@ public theorem bounded_open_subset_of_frontier_subset_connected_complement
   rcases hConn.isPreconnected.subset_or_subset hVo isClosed_closure.isOpen_compl hDis hCover with h | h
   · exact (hzV (subset_closure (h hzU))).elim
   · intro x hx
-    by_contra! hn
+    by_contra hn
     exact h hn (subset_closure hx)
 
 end LeanGeometry.Ilmanen1995

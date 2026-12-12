@@ -62,7 +62,7 @@ public theorem slitDirectedEdgePath_refined_physical {E X : Type*}
 /-- The complete finite set of physical unit parameters to mark on one
 subedge. Each visit contributes its actual chord phases in the physical
 direction. -/
-@[expose] public def physicalChordMarks {V E : Type*}
+@[expose] public noncomputable def physicalChordMarks {V E : Type*}
     (key : V → E) (reverse : V → Bool) (phase : V → I ≃o I)
     (marks : V → Set I) (e : E) : Set I :=
   ⋃ v : {v : V // key v = e}, (shoreParameter (reverse v.val) ∘ phase v.val) '' marks v.val

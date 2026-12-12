@@ -76,7 +76,7 @@ private theorem spatial_lip {ψ : Source m → Source n → Source n} {C : ℝ�
     simp only [B,Z,mul_assoc]
   apply pow_le_pow_left₀ dist_nonneg
   refine ((hψ (sheets P i)).dist_le_mul x y).trans ?_
-  simp only [B,NNReal.coe_mul,NNReal.coe_add,NNReal.coe_one,coe_nnnorm]
+  simp only [B,NNReal.coe_mul,NNReal.coe_add,NNReal.coe_one,coe_nnNorm]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
     (add_le_add_right (dls_norm_sheet_le P i) _) C.coe_nonneg) dist_nonneg
 

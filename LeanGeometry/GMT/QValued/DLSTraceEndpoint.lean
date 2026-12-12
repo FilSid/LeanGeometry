@@ -69,7 +69,7 @@ theorem dls_mean_trace_essSup {Ω : Opens (Source (n+1))}
     (eLpNorm_exponent_top hm.aestronglyMeasurable).symm.trans_ne hm.eLpNorm_ne_top
   have he : ∀ᵐ x ∂μ, ‖u x‖ ≤ (eLpNormEssSup u μ).toReal := by
     filter_upwards [ae_le_eLpNormEssSup (f := u)] with x hx
-    simpa only [toReal_enorm] using ENNReal.toReal_mono hfin hx
+    simpa only [toReal_eNorm] using ENNReal.toReal_mono hfin hx
   rw [Lp.norm_def,eLpNorm_exponent_top hm.aestronglyMeasurable]
   filter_upwards [hu,dls_ae_frontier Ω] with y hy hfront
   have := dlsInteriorDensity_neBot hfront

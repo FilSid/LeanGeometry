@@ -38,7 +38,7 @@ private theorem distance_error (h : DLSWeakConvergence Ω 2 u f)
   refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left ?_ hL) hk
   have hi := ((h.1 k).memLp_distance h.2.1).integrable_sq
   refine le_trans (le_of_eq ?_) (setIntegral_mono_set hi (.of_forall fun _ =>
-    sq_nonneg _) hs.eventuallyLE)
+    sq_nonneg _) (Eventually.of_forall fun _ h => hs h))
   apply integral_congr_ae
   filter_upwards [ae_restrict_mem hA] with x hx
   rw [he x (hu x hx)]

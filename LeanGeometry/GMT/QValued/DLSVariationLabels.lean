@@ -155,7 +155,7 @@ theorem dls_aemeasurable_sheet_deriv (hf : MemMetricSobolev Ω 2 f)
       (IsDLSLipschitzDomain.ball y.1 (r y)) (NeZero.pos Q) hf'
     have he' : (⋃ j, {x | f x = g j x}) =ᵐ[volume.restrict (O : Set (Source (k+1)))] univ := by
       filter_upwards [he] with x hx
-      exact propext ⟨fun _ => mem_univ _,fun _ => mem_iUnion.mpr hx⟩
+      exact ⟨fun _ => mem_univ _,fun _ => mem_iUnion.mpr hx⟩
     have hh := AEMeasurable.iUnion (s := fun j => {x | f x = g j x})
       (fun j => measurable_on_piece hf' ha hd' (hg j) i)
     rw [Measure.restrict_congr_set he',Measure.restrict_univ] at hh

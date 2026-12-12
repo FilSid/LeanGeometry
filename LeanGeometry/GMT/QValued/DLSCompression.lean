@@ -84,7 +84,7 @@ theorem MemMetricSobolev.compress {u : X → Z} (hu : MemMetricSobolev 𝔹 2 u)
   apply LipschitzWith.of_dist_le_mul
   intro x y
   rw [dist_add_left,dist_eq_norm,← sub_smul,norm_smul,Real.norm_eq_abs]
-  simp only [NNReal.coe_mul,NNReal.coe_add,NNReal.coe_one,NNReal.coe_ofNat,coe_nnnorm]
+  simp only [NNReal.coe_mul,NNReal.coe_add,NNReal.coe_one,NNReal.coe_ofNat,coe_nnNorm]
   have hv : ‖v-P‖ ≤ (1+‖P‖)*(1+‖v‖) :=
     (norm_sub_le v P).trans (by nlinarith [mul_nonneg (norm_nonneg P) (norm_nonneg v)])
   exact (mul_le_mul (factor_dist hδ x y) hv (norm_nonneg _) (by positivity)).trans_eq (by ring)

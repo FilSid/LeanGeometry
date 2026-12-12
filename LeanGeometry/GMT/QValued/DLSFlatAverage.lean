@@ -73,18 +73,18 @@ theorem dls_flat_average_le (hp : p ≠ ∞) (hf : MemLp f p volume) :
     (eLpNorm_mono_measure _ normal_strip_measure).trans_eq
       (eLpNorm_comp_measurePreserving hf.aestronglyMeasurable (WithLp.volume_preserving_toLp ℝ E))
   apply le_trans _ hle
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp hm,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp hF,
-    lintegral_prod_symm _ (hF.enorm.pow_const _)]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hm,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hF,
+    lintegral_prod_symm _ (hF.eNorm.pow_const _)]
   apply ENNReal.rpow_le_rpow _ (by positivity)
   apply lintegral_mono_ae
   filter_upwards [hF.prodMk_right] with y hy
-  have h := (enorm_integral_le_lintegral_enorm (μ := volume.restrict I)
-    (fun t => ‖F (t,y)‖)).trans (lintegral_enorm_le_eLpNorm_one.trans
+  have h := (eNorm_integral_le_lintegral_eNorm (μ := volume.restrict I)
+    (fun t => ‖F (t,y)‖)).trans (lintegral_eNorm_le_eLpNorm_one.trans
       (eLpNorm_le_eLpNorm_of_exponent_le hp1))
   rw [eLpNorm_norm _ hy,eLpNorm_eq_eLpNorm' hp0 hp hy] at h
   change ‖dlsFlatAverage f y‖ₑ ^ p.toReal ≤ ∫⁻ t in I, ‖F (t,y)‖ₑ ^ p.toReal
-  rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' hp']
+  rw [lintegral_rpow_eNorm_eq_rpow_eLpNorm' hp']
   exact ENNReal.rpow_le_rpow h hp'.le
 
 /-- Strong convergence to zero yields L¹ convergence to zero along almost

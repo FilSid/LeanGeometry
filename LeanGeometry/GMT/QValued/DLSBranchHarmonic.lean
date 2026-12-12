@@ -55,7 +55,7 @@ private theorem harmonic_order {u : ℂ → ℝ} (hu : HarmonicOnNhd u 𝔻)
     have hp : 0 < t := ht
     rw [h₁,Complex.zero_re,hs w t hp] at h₂
     exact (mul_ne_zero (Real.rpow_pos_of_pos hp α).ne' hw) h₂.symm
-  obtain ⟨k,g,hg,hg0,hg'⟩ := hG.exists_eventuallyEq_pow_smul_nonzero_iff.mpr hn
+  obtain ⟨k,g,hg,hg0,hg'⟩ := hG.exists_eventuallyEq_pow_smul_ne_zero_iff.mpr hn
   have hk : 0 < k := by
     by_contra! h
     have he0 : G 0 = (0 - (0:ℂ)) ^ k • g 0 := hg'.self_of_nhds

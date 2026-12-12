@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Geometry.Manifold.Riemannian.Basic
 public import QinCompat.Geometry.Metric.Basic
-public import TauCeti.Geometry.Manifold.Riemannian.FirstVariation
+public import TauCeti.Geometry.Manifold.Riemannian.FirstVariation.Basic
 public import TauCeti.Geometry.Manifold.Riemannian.Induced
 
 /-!

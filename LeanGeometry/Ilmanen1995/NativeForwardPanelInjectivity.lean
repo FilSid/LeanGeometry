@@ -73,7 +73,7 @@ private theorem injOn_materialVisitPhase_of_short {n : ℕ} (i : Fin n) {l r : �
     linarith [hx.2]
   intro x hx y hy he
   have h := (AddCircle.coe_eq_coe_iff_of_mem_Ico (hLoc hx) (hLoc hy)).mp he
-  have hh := (div_left_inj' hn.ne').mp h
+  have hh := (div_left_inj₀ hn.ne').mp h
   linarith
 
 private theorem injOn_forwardPanelStrip_of_material_readout
@@ -117,7 +117,7 @@ private theorem injOn_forwardPanelStrip_of_material_readout
       have hX := injOn_materialVisitPhase_of_short i hShort hx hy (congrArg Prod.fst hEq)
       have hSTr : a-s/η = a-t/η := congrArg Prod.snd hEq
       have hDiv : s/η = t/η := by linarith
-      have hST : s = t := (div_left_inj' hη.ne').mp hDiv
+      have hST : s = t := (div_left_inj₀ hη.ne').mp hDiv
       exact Prod.ext hX hST
 
 namespace RegularBallCoordinateArrangement

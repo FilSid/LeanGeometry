@@ -1,7 +1,7 @@
 module
 
 public import LeanGeometry.GMT.QValued.DLSPoincareRiemannian
-public import TauCeti.Geometry.Manifold.Riemannian.Sphere
+public import TauCeti.Geometry.Manifold.Riemannian.Sphere.Basic
 import Mathlib.Analysis.Normed.Module.Connected
 
 /-! # The Poincaré inequality on the round sphere

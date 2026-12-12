@@ -112,7 +112,7 @@ theorem dlsDiskDirection_mem (hx : x ∈ 𝔓) : dlsDiskDirection x ∈ sphere (
     (by positivity),inv_mul_cancel₀ (norm_ne_zero_iff.mpr (show x ≠ 0 from hx.2))]
 
 theorem dlsDiskDirection_continuous : ContinuousOn dlsDiskDirection 𝔓 :=
-  (continuousOn_id.norm.inv₀ (fun _ hx => norm_ne_zero_iff.mpr hx.2)).smul continuousOn_id
+  (continuousOn_id.norm.inv₀ (fun y (hx : y ∈ 𝔓) => norm_ne_zero_iff.mpr hx.2)).smul continuousOn_id
 
 theorem dlsDiskDirection_orbit (i : Fin P) (x : X) :
     dlsDiskDirection (dlsOrbitPoint i x) = dlsOrbitPoint i (dlsDiskDirection x) := by

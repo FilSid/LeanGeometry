@@ -93,11 +93,11 @@ private theorem region_average (f : X → ℝ) (y : Source n) (r : ℝ) :
 
 /-- Pull the half-space trace back to physical coordinates. -/
 def traceValue (w : W1p volume c.domain 2) : X → ℝ :=
-  (W1p.halfSpaceTrace 0 (c.pull w) : Source n → ℝ) ∘ c.project
+  (W1p.halfSpaceTrace (by norm_num) 0 (c.pull w) : Source n → ℝ) ∘ c.project
 
 theorem traceValue_memLp (w : W1p volume c.domain 2) :
     MemLp (c.traceValue w) 2 (dlsBoundaryMeasure c.domain) :=
-  c.memLp_boundary (Lp.memLp (W1p.halfSpaceTrace 0 (c.pull w)))
+  c.memLp_boundary (Lp.memLp (W1p.halfSpaceTrace (by norm_num) 0 (c.pull w)))
 
 /-- Transfer a sequence of locally integrable normal error bounds in a chart
 to convergence in mean over physical balls. -/
@@ -135,7 +135,7 @@ theorem mean_of_normal_bounds {u : X → ℝ} {a : Source n → ℝ} {F : ℕ �
 theorem traceValue_mean (w : W1p volume c.domain 2) :
     HasMeanTrace c.domain (dlsBoundaryMeasure c.domain) (W1p.valueL w) (c.traceValue w) := by
   obtain ⟨F,hF,hb⟩ := dls_flat_slices (c.pull w)
-  refine c.mean_of_normal_bounds (a := W1p.halfSpaceTrace 0 (c.pull w))
+  refine c.mean_of_normal_bounds (a := W1p.halfSpaceTrace (by norm_num) 0 (c.pull w))
     (F := fun k x => Real.sqrt (1/((k : ℝ)+1)) * |F x|)
     ((Lp.memLp _).locallyIntegrable (by norm_num))
     (fun _ => (hF.abs.const_mul _).locallyIntegrable (by norm_num)) ?_
@@ -167,7 +167,7 @@ theorem zero_mem (w : W1p volume c.domain 2)
     have := dlsInteriorDensity_neBot hfr
     exact tendsto_nhds_unique (dlsInteriorDensity_tendsto_local hi hy)
       (dlsInteriorDensity_tendsto_local hi hy')
-  rw [← c.pull_mem_iff w,W1p.mem_w1p0Submodule_iff_halfSpaceTrace_eq_zero]
+  rw [← c.pull_mem_iff w,W1p.mem_w1p0Submodule_iff_halfSpaceTrace_eq_zero (by norm_num)]
   apply Lp.ext
   have hh := (c.ae_boundary_iff _).mp hzero
   filter_upwards [hh,Lp.coeFn_zero ℝ 2 (volume : Measure (Source n))] with y hy h0

@@ -79,7 +79,7 @@ theorem dls_riemannian_open_pos {s : Set M} (hs : IsOpen s) (hne : s.Nonempty) :
   obtain ⟨_,D,_,_,_,_,_,hd⟩ := dls_riemannian_volume_comparison volume x ho ⟨x,hv⟩ hk ha
   have h := hd univ
   rw [Measure.map_apply_of_aemeasurable hem MeasurableSet.univ,preimage_univ,
-    Measure.restrict_apply_univ,Measure.smul_apply,Measure.restrict_apply_univ,
+    Measure.restrict_apply_univ,smul_apply,Measure.restrict_apply_univ,
     smul_eq_mul,he] at h
   refine lt_of_lt_of_le ?_ (measure_mono hsub)
   by_contra! hz

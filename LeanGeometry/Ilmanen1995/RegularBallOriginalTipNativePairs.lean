@@ -54,7 +54,7 @@ set_option quotPrecheck false in
 local notation "Bdry" X => ↥(MaterialCutOpen.boundary X)
 set_option quotPrecheck false in
 local notation "Ret[" d "]" => F.RetainedBoundaryShore (fun _ ↦ d) (fun s : Shore ↦ s.1)
-local notation "G" k => (⋃ i, α i '' I) ∪ F.prefixSlitCarrier (fun _ ↦ k)
+local notation "G" k => max (⋃ i, α i '' I) (F.prefixSlitCarrier (fun _ ↦ k))
 
 include j hCharts hMin data in
 set_option maxHeartbeats 800000 in

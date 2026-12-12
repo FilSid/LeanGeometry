@@ -92,7 +92,7 @@ theorem dls_open_lip_family (hb : Bornology.IsBounded U) (h : IsDLSLipschitzDoma
         (mul_le_mul_of_nonneg_right (le_max_left _ _) t.coe_nonneg) dist_nonneg
     have hval (z : X) (hz : z ∈ A t) : dist (f z) (Sym.replicate Q 0) ≤ t := by
       have hv := ENNReal.toReal_mono ENNReal.coe_ne_top hz.2.2.2
-      rw [toReal_enorm, Real.norm_eq_abs,ENNReal.coe_toReal] at hv
+      rw [toReal_eNorm, Real.norm_eq_abs,ENNReal.coe_toReal] at hv
       exact (le_abs_self _).trans hv
     refine (dist_triangle_right (f x) (f y) (Sym.replicate Q 0)).trans
       ((add_le_add (hval x hx) (hval y hy)).trans ?_)
@@ -129,7 +129,7 @@ theorem dls_lipschitz_coincidences (hb : Bornology.IsBounded U) (h : IsDLSLipsch
   filter_upwards [he,ae_restrict_of_ae
     (ae_maximalFunction_lt_top volume G hG.hasFiniteIntegral.ne)] with x hx hmx
   let a := max (maximalFunction volume G x) ‖dlsValueSize f x‖ₑ
-  have ha : a ≠ ∞ := (max_lt hmx (enorm_lt_top)).ne
+  have ha : a ≠ ∞ := (max_lt hmx (eNorm_lt_top)).ne
   obtain ⟨j,hj⟩ := exists_nat_ge a.toNNReal
   have hja : a ≤ ((j : ℝ≥0) : ℝ≥0∞) := by
     rw [← ENNReal.coe_toNNReal ha]
@@ -169,15 +169,15 @@ theorem dls_proposition_2_5_open (hb : Bornology.IsBounded U)
     exact or_iff_not_imp_left.mpr fun hm' => le_of_not_gt fun hlt => hn (hx s hm' hlt.le)
   have hG := (dls_scaled_tail (A := 1) (u := u) (B := dlsMaximalBad u) Ω.isOpen hp ht
     (fun _ => by rw [ENNReal.coe_one,one_mul]; exact Measure.restrict_le_self _)).1 s
-  rw [ENNReal.coe_one,one_mul,Lp.enorm_def,eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ht
+  rw [ENNReal.coe_one,one_mul,Lp.eNorm_def,eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ht
     (Lp.aestronglyMeasurable _),one_div,ENNReal.rpow_inv_rpow hp'.ne'] at hG
   have hV := mul_meas_ge_le_pow_eLpNorm' ν hp0 ht (f := dlsValueSize f) s
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ht hu.valueSize_memLp.aestronglyMeasurable,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ht hu.valueSize_memLp.aestronglyMeasurable,
     one_div,ENNReal.rpow_inv_rpow hp'.ne'] at hV
   refine ⟨g s,(hl s).weaken hts.le,?_⟩
   have heq := hu.derivativeSize_eq Ω.isOpen hb hT hb'
   rw [← hts,ENNReal.coe_mul,ENNReal.mul_rpow_of_nonneg _ _ hp'.le,mul_assoc,
-    mul_assoc,lintegral_add_right' _ (hu.valueSize_memLp.aestronglyMeasurable.aemeasurable.enorm.pow_const _),
+    mul_assoc,lintegral_add_right' _ (hu.valueSize_memLp.aestronglyMeasurable.aemeasurable.eNorm.pow_const _),
     mul_add]
   apply mul_le_mul_right
   refine (mul_le_mul_right hm _).trans ?_

@@ -115,12 +115,12 @@ private theorem strong_limit_of_probe {p : ℝ≥0∞} (hone : 1 ≤ p) (htop : 
   have hd (n : ℕ) : AEStronglyMeasurable (d n) μ := ((hm n).dist hF).aestronglyMeasurable
   have hu := unifIntegrable_of_tendsto_Lp hone htop hP hFP hlim
   have hu' : UnifIntegrable d p μ := by
-    apply (hu.add (unifIntegrable_const hone htop hFP) hone).ae_mono hd
+    apply (hu.add (unifIntegrable_const hone htop hFP)).ae_mono hd
     intro n
     apply Eventually.of_forall
     intro x
     change ‖dist (z n x) (F x)‖ₑ ≤ ‖dist (z n x) P + dist (F x) P‖ₑ
-    rw [enorm_le_iff_norm_le,Real.norm_eq_abs,abs_of_nonneg dist_nonneg,Real.norm_eq_abs,
+    rw [eNorm_le_iff_norm_le,Real.norm_eq_abs,abs_of_nonneg dist_nonneg,Real.norm_eq_abs,
       abs_of_nonneg (add_nonneg dist_nonneg dist_nonneg)]
     exact dist_triangle_right _ _ _
   have hzero : ∀ᵐ x ∂μ, Tendsto (fun n => d n x) atTop (𝓝 ((0 : X → ℝ) x)) := by

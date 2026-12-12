@@ -79,7 +79,7 @@ theorem dls_shear_homeo {K : ℝ≥0} (h : LipschitzWith K ρ) {w : Source m}
     intro x _ y _
     change ‖(x + t • ρ x • w) - (y + t • ρ y • w) - (x - y)‖ ≤ _
     rw [add_sub_add_comm,add_sub_cancel_left,← smul_sub,← sub_smul,norm_smul,norm_smul,hw,
-      mul_one,NNReal.coe_mul,coe_nnnorm,mul_assoc]
+      mul_one,NNReal.coe_mul,coe_nnNorm,mul_assoc]
     exact mul_le_mul_of_nonneg_left (by
       simpa only [dist_eq_norm] using h.dist_le_mul x y) (norm_nonneg _)
   have hsmall : Subsingleton (Source m) ∨ ‖t‖₊ * K <
@@ -88,9 +88,9 @@ theorem dls_shear_homeo {K : ℝ≥0} (h : LipschitzWith K ρ) {w : Source m}
     · exact Or.inl h'
     right
     change _ < ‖ContinuousLinearMap.id ℝ (Source m)‖₊⁻¹
-    rw [ContinuousLinearMap.nnnorm_id,inv_one]
+    rw [ContinuousLinearMap.nnNorm_id,inv_one]
     exact NNReal.coe_lt_coe.mp (by simpa only [NNReal.coe_mul,NNReal.coe_one,
-      coe_nnnorm,Real.norm_eq_abs] using ht)
+      coe_nnNorm,Real.norm_eq_abs] using ht)
   exact ⟨H.toHomeomorph F hsmall,fun _ => rfl⟩
 
 end LeanGeometry.QValued

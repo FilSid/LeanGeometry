@@ -97,8 +97,8 @@ theorem DLSVectorGradient.blend (hu : DLSVectorGradient Ω 2 u G) (hv : DLSVecto
     {A B : X → ℝ} {V : Set X} (hV : IsOpen V) (hsub : closure (Ω : Set X) ⊆ V)
     (hA : ContDiffOn ℝ ∞ A V) (hB : ContDiffOn ℝ ∞ B V) :
     DLSVectorGradient Ω 2 (dlsBlend c A B u v) (dlsBlendGradient c A B u v G H) := by
-  obtain ⟨A',hA',_,_,ha⟩ := hA.exists_contDiff_eventuallyEq_on_isCompact hb.isCompact_closure hV hsub
-  obtain ⟨B',hB',_,_,hh⟩ := hB.exists_contDiff_eventuallyEq_on_isCompact hb.isCompact_closure hV hsub
+  obtain ⟨A',hA',_,_,_,ha⟩ := hA.exists_contDiff_eventuallyEq_on_isCompact hb.isCompact_closure hV hsub
+  obtain ⟨B',hB',_,_,_,hh⟩ := hB.exists_contDiff_eventuallyEq_on_isCompact hb.isCompact_closure hV hsub
   have hg := blend_global hu hv hb c hA' hB'
   have he : dlsBlend c A' B' u v =ᵐ[μ] dlsBlend c A B u v := by
     filter_upwards [ae_restrict_mem Ω.isOpen.measurableSet] with x hx

@@ -48,9 +48,9 @@ theorem dls_open_cover_of_hausdorff_null (hs : 0 < s) (hA : μH[s] A = 0)
     rcases (t j).eq_empty_or_nonempty with hj|hj
     · simp [hj,ENNReal.zero_rpow_of_pos hs]
     exact le_iSup_of_le hj le_rfl
-  refine (ENNReal.tsum_le_tsum he).trans ?_
-  rw [ENNReal.tsum_add]
-  exact (add_le_add ((ENNReal.tsum_le_tsum hle).trans hcost.le) hδ'.le).trans_eq
+  refine (tsum_le_tsum he).trans ?_
+  rw [tsum_add]
+  exact (add_le_add ((tsum_le_tsum hle).trans hcost.le) hδ'.le).trans_eq
     (ENNReal.add_halves c)
 
 end LeanGeometry.QValued

@@ -26,7 +26,7 @@ uniform subedge, and a child interval of the common marked subdivision. -/
 
 /-- The piece of the original periodic phase corresponding to a final
 synchronized inner chord. -/
-@[expose] public def panelArc (f : ConnectedComponents ↥U) (i : d.Panel f) : Set S¹ :=
+@[expose] public noncomputable def panelArc (f : ConnectedComponents ↥U) (i : d.Panel f) : Set S¹ :=
   let v : Σ f, Fin (d.length f) × Fin k := ⟨f,(i.1,i.2.1)⟩
   let q := ((d.C f).chord i.1 i.2.1).q
   materialVisitPhase i.1 '' Icc (q (d.nodes.inner v i.2.2.castSucc).val)

@@ -98,7 +98,7 @@ theorem matching_cone_homotopy (hQ : 0 < Q) (x₀ : X) (hD : ∀ x y : X, dist x
         4 * (Q:ℝ)^2 * K * (s * dist x y + D * |s-t|) := by
   have hd : 0 ≤ D := dist_nonneg.trans (hD x₀ x₀)
   induction Q using Nat.strong_induction_on with
-  | h Q ih =>
+  | ind Q ih =>
     have hosc (x y : X) : matchingDist (f x) (f y) ≤ K * D :=
       (hf x y).trans (mul_le_mul_of_nonneg_left (hD x y) hK)
     by_cases hsmall : ∀ i j, dist (sheets (f x₀) i) (sheets (f x₀) j) ≤ 3 * ((Q:ℝ)-1) * (K*D)

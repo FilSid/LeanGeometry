@@ -334,7 +334,7 @@ public theorem slitBankHeight_increase (θ : ℝ) (w v : ℂ) :
     slitBankHeight θ w + (v.re - |Real.cos θ / Real.sin θ| * |v.im|) ≤
       slitBankHeight θ (w+v) := by
   have h := (slitBankGraph_lipschitz θ).dist_le_mul (w.im+v.im) w.im
-  simp only [Real.dist_eq,add_sub_cancel_left,coe_nnnorm,Real.norm_eq_abs] at h
+  simp only [Real.dist_eq,add_sub_cancel_left,coe_nnNorm,Real.norm_eq_abs] at h
   have h' := (abs_le.mp h).2
   simp only [slitBankHeight,Complex.add_re,Complex.add_im]
   linarith

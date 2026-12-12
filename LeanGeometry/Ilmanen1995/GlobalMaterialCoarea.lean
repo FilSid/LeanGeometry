@@ -231,8 +231,10 @@ public theorem lintegral_coarea_regular_material_atlas {M E : Type*}
   have hSliceSupport (i : ℕ) (u : ℝ) {D : Set M} (hD : MeasurableSet D)
       (hInto : ∀ s : ℝ, (u, s) ∈ V i → p i (u, s) ∈ D) :
       (length i u).restrict D = length i u :=
-    map_withDensity_indicator_restrict_eq volume ((hp i).comp measurable_prodMk_left)
-      hD hInto _
+    map_withDensity_indicator_restrict_eq volume (p := fun s : ℝ ↦ p i (u, s))
+      ((hp i).comp measurable_prodMk_left) (V := {s | (u, s) ∈ V i})
+      hD (fun _ hs ↦ hInto _ hs)
+      (fun s ↦ ENNReal.ofReal ‖fderiv ℝ (F ∘ p i) (u, s) (0, 1)‖)
   have hLength (i : ℕ) (u : ℝ) : (length i u).restrict (U i) = length i u :=
     hSliceSupport i u (hU i) (fun _ hz ↦ hMap i hz)
   have hFiber (i : ℕ) (u : ℝ) : (length i u).restrict (f ⁻¹' {u}) = length i u := by

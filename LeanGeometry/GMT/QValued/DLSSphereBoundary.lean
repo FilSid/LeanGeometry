@@ -156,7 +156,7 @@ private theorem sphere_hausdorff_ne_zero : (μH[(n:ℝ)] : Measure S) ≠ 0 := b
     simpa [Source] using measure_ball_pos (μH[Module.finrank ℝ (Source n)]) (0:Source n) one_pos
   intro he
   have h := hl.hausdorffMeasure_image_le (Nat.cast_nonneg n) univ
-  rw [he,Measure.coe_zero,Pi.zero_apply,mul_zero] at h
+  rw [he,FunLike.coe_zero,Pi.zero_apply,mul_zero] at h
   exact hp.not_ge ((measure_mono hs).trans h)
 
 /-- Reverse absolute continuity, needed to read a Sobolev boundary value

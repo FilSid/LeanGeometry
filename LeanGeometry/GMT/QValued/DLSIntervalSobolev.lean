@@ -140,7 +140,7 @@ private theorem interval_integral_holder {a b x y : ℝ} (hx : a ≤ x) (hxy : x
     (ENNReal.rpow_ne_top_of_nonneg he ENNReal.ofReal_ne_top))
     (hLp.trans (mul_le_mul_of_nonneg_right (eLpNorm_mono_measure B hm) bot_le))
   rw [ENNReal.toReal_mul,← ENNReal.toReal_rpow,ENNReal.toReal_ofReal (sub_nonneg.mpr hxy),
-    eLpNorm_one_eq_lintegral_enorm hμ.aestronglyMeasurable,← integral_norm_eq_lintegral_enorm hμ.aestronglyMeasurable] at hbound
+    eLpNorm_one_eq_lintegral_eNorm hμ.aestronglyMeasurable,← integral_norm_eq_lintegral_eNorm hμ.aestronglyMeasurable] at hbound
   rw [intervalIntegral.integral_of_le hxy]
   exact (le_abs_self _).trans ((norm_integral_le_integral_norm (μ := ν) B).trans hbound)
 

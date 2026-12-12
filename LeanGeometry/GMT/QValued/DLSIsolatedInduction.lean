@@ -70,7 +70,7 @@ theorem dls_isolated_support_of_centered [NeZero Q] (hstep : DLSIsolatedCentered
     this Q le_rfl hmin hc hx
   intro q hq
   induction q using Nat.strong_induction_on generalizing hq with
-  | h q ih =>
+  | ind q ih =>
     intro hq' U v y hv cv hy
     by_cases h : y ∈ dlsFullMultiplicity U v
     · apply collapsed_case hstep hq' hv cv h

@@ -122,7 +122,6 @@ private theorem convex_halfspace (n : ℕ) :
   replace hx : 0 < x.fst := (mem_normalHalfSpace 0 x).mp hx
   replace hy : 0 < y.fst := (mem_normalHalfSpace 0 y).mp hy
   apply (mem_normalHalfSpace 0 (a • x + b • y)).mpr
-  change 0 < (a • x + b • y).fst
   rw [WithLp.add_fst,WithLp.smul_fst,WithLp.smul_fst,smul_eq_mul,smul_eq_mul]
   rcases ha.eq_or_lt with rfl|ha'
   · simpa [show b = 1 by linarith] using hy

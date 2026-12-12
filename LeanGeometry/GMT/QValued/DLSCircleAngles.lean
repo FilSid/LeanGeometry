@@ -94,7 +94,7 @@ private theorem sector_glue {u : ℝ → Fin Q → E} (hc : IsCyclicSelection u)
   · obtain rfl := Fin.ext he
     rw [(dlsRootAngle_strictMono _).injective h]
   have hL : 0 < 𝓛 := by positivity
-  have h' := (div_left_inj' (show (Q:ℝ) ≠ 0 by exact_mod_cast (Nat.zero_lt_of_lt i.isLt).ne')).mp h
+  have h' := (div_left_inj₀ (show (Q:ℝ) ≠ 0 by exact_mod_cast (Nat.zero_lt_of_lt i.isLt).ne')).mp h
   have hgap : 𝓛 * (i.val + 1 : ℝ) ≤ 𝓛 * j.val :=
     mul_le_mul_of_nonneg_left (by exact_mod_cast hlt : (i.val:ℝ) + 1 ≤ j.val) hL.le
   rw [mul_add,mul_one] at hgap

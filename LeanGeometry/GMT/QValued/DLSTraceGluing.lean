@@ -42,7 +42,7 @@ theorem dls_glue_mean_traces {m : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {Ω : O
       · exact ha.mono_measure (Measure.restrict_mono (Subset.refl u) Measure.restrict_le_self)
       · rw [Measure.restrict_restrict hu.measurableSet.compl]
         exact hb'.mono_measure (Measure.restrict_mono
-          (fun _ hx => hx.2.resolve_left hx.1) le_rfl)
+          (show uᶜ ∩ (u ∪ v) ⊆ v by intro x hx; exact hx.2.resolve_left hx.1) le_rfl)
     · unfold HasMeanTrace at *
       rw [ae_restrict_iff' hu.measurableSet] at htra
       rw [ae_restrict_iff' hv.measurableSet] at htrb

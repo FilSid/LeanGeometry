@@ -35,7 +35,7 @@ theorem dls_scaled_tail (ho : IsOpen Ω) (hp : 1 ≤ p) (ht : p ≠ ∞)
     exact mul_le_mul_right (hb t) _
   constructor
   · intro t
-    rw [Lp.enorm_def,← eLpNorm_indicator_eq_eLpNorm_restrict
+    rw [Lp.eNorm_def,← eLpNorm_indicator_eq_eLpNorm_restrict
       ho.measurableSet.nullMeasurableSet,mul_assoc]
     refine (H t).trans (mul_le_mul_right ?_ _)
     simpa only [Source,finrank_euclideanSpace_fin,dlsMaximalBad,G] using dls_maximal_weak_p hp ht hg t
@@ -53,7 +53,7 @@ theorem dls_tail_top {u : DLSProbeData Ω ∞} (ho : IsOpen Ω)
   let G := Ω.indicator (dlsDerivativeSize u)
   have hg : MemLp G ∞ volume := (memLp_indicator_iff_restrict
     ho.measurableSet.nullMeasurableSet).mpr (Lp.memLp _)
-  rw [Lp.enorm_def,← eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet.nullMeasurableSet,
+  rw [Lp.eNorm_def,← eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet.nullMeasurableSet,
     eLpNorm_exponent_top hg.aestronglyMeasurable] at ht
   have h : dlsMaximalBad u t = ∅ := eq_empty_of_forall_notMem fun x =>
     not_lt.mpr ((maximalFunction_le_eLpNormEssSup volume G x).trans ht)
@@ -106,7 +106,7 @@ theorem dls_truncation_tails (ho : IsOpen Ω) (hp : 1 ≤ p) (hA : 1 ≤ A)
   have he (t : ℝ≥0) :
       (F t ^ p.toReal⁻¹).toReal = (t : ℝ) * dlsOnNorm p ν (B t) (fun _ => 1) := by
     rw [dlsOnNorm,eLpNorm_const' _ hp0 ht,Measure.restrict_apply_univ,
-      enorm_one,one_mul,one_div]
+      eNorm_one,one_mul,one_div]
     unfold F
     rw [ENNReal.mul_rpow_of_nonneg _ _ (inv_nonneg.mpr hp'.le),
       ENNReal.rpow_rpow_inv hp'.ne', ENNReal.toReal_mul, ENNReal.coe_toReal]
@@ -119,7 +119,7 @@ theorem dls_truncation_tails (ho : IsOpen Ω) (hp : 1 ≤ p) (hA : 1 ≤ A)
       (by simpa using ENNReal.toReal_mono ht hp)
     have hC := (ENNReal.rpow_le_rpow_of_exponent_le h1 hq).trans_eq (ENNReal.rpow_one _)
     have hh' := hh.trans (mul_le_mul_left hC _)
-    simpa [F,Lp.norm_def,Lp.enorm_def] using ENNReal.toReal_mono (by finiteness) hh'
+    simpa [F,Lp.norm_def,Lp.eNorm_def] using ENNReal.toReal_mono (by finiteness) hh'
   · have hh := hl.ennrpow_const p.toReal⁻¹
     rw [ENNReal.zero_rpow_of_pos (inv_pos.mpr hp')] at hh
     simp_rw [← he]

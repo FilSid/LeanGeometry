@@ -46,7 +46,7 @@ theorem dls_cone_rational (hα : 0 < α) (hQ : 0 < Q)
     (hn : ∃ x, dlsAngularCone α f x ≠ Sym.replicate Q 0) :
     ∃ k P : ℕ, 0 < k ∧ 0 < P ∧ P ≤ Q ∧ k.Coprime P ∧ α = k / (P:ℝ) := by
   induction Q using Nat.strong_induction_on with
-  | h Q ih =>
+  | ind Q ih =>
     by_cases hr : IsCircleReducible 2 f
     · obtain ⟨K,L,hK,hL,he,g,k,hg,hk,hu⟩ := hr
       obtain ⟨hmg,hmk⟩ := dls_minimizing_cone_split hα hm hK hL he hg hk hu
@@ -76,7 +76,7 @@ theorem dls_cone_expansion (hα : 0 < α) (hP : 0 < P) (hco : k.Coprime P)
       ∀ x, Multiset.replicate s 0 + (l.map fun A => (dlsMonomial P k A x).val).sum =
         (dlsAngularCone α f x).val := by
   induction Q using Nat.strong_induction_on with
-  | h Q ih =>
+  | ind Q ih =>
     by_cases hn : ∃ x, dlsAngularCone α f x ≠ Sym.replicate Q 0
     case neg =>
       push Not at hn

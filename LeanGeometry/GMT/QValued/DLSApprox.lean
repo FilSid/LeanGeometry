@@ -100,7 +100,7 @@ theorem dls_proposition_2_5 (hb : Bornology.IsBounded U) (hc : IsConnected U)
   have hp' := ENNReal.toReal_pos (zero_lt_one.trans_le hp).ne' ht
   have hnorm : ‖dlsDerivativeSize u‖ₑ^p.toReal =
       ∫⁻ x, ‖Real.sqrt (∑ j, (b j x)^2)‖ₑ^p.toReal ∂ν := by
-    rw [Lp.enorm_def,eLpNorm_eq_lintegral_rpow_enorm_toReal
+    rw [Lp.eNorm_def,eLpNorm_eq_lintegral_rpow_eNorm_toReal
       (zero_lt_one.trans_le hp).ne' ht (Lp.aestronglyMeasurable _),one_div,
       ENNReal.rpow_inv_rpow hp'.ne']
     exact lintegral_congr_ae ((hu.derivativeSize_eq Ω.isOpen hb hT hb').mono

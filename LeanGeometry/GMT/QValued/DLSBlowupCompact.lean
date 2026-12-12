@@ -64,7 +64,7 @@ theorem dls_weak_of_uniform (hb : IsBounded (Ω : Set X)) (hg : Continuous g)
       ((hu j).1.2.1.dist hmeas).aestronglyMeasurable
     apply le_trans (eLpNorm_mono_ae_real (g := fun _ => δ) hm ?_)
     · rw [eLpNorm_const' _ (by norm_num) ENNReal.ofNat_ne_top,
-        Real.enorm_of_nonneg (show 0 ≤ δ from le_of_lt hδ)]
+        Real.eNorm_of_nonneg (show 0 ≤ δ from le_of_lt hδ)]
       exact he'
     filter_upwards [ae_restrict_mem Ω.isOpen.measurableSet] with z hz
     change ‖dist (u j z) (g z)‖ ≤ δ

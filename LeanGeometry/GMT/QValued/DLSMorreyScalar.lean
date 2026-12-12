@@ -57,7 +57,7 @@ private theorem morrey_L1 {α A : ℝ} (u : W1p volume U 2) (hA : 0 ≤ A)
       (Real.sqrt (volume.real (ball (0 : Source m) 1)) * Real.sqrt A) *
         r ^ ((Module.finrank ℝ (Source m) : ℝ) - 1 + α) := by
   have hi : IntegrableOn (fun x => ‖W1p.gradient u x‖ ^ 2) (U : Set (Source m)) :=
-    W1p.integrable_norm_gradient_sq u
+    (MeasureTheory.Lp.memLp (TauCeti.W1p.gradient u)).norm.integrable_sq
   have hmono : MonotoneOn (fun t => ∫ x in ball y t, ‖W1p.gradient u x‖ ^ 2)
       (Ioo (0 : ℝ) (1-‖y‖)) := by
     intro a ha b hb hab
