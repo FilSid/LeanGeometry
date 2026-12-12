@@ -145,6 +145,32 @@ The independent axiom audit covered 2,712 declarations in 220 modules
 with only the three standard axioms. Statement review and author sign-off
 are pending.
 
+## Stationarity, slicing and frequency on interior balls
+
+Version `7b96882` covers the following parts of arXiv:0803.0060v4.
+
+| Reference | Lean entry | Scope |
+| --- | --- | --- |
+| Proposition 3.1 | [dls_inner_variation](../../LeanGeometry/GMT/QValued/DLSVariationInner.lean), [dls_outer_variation](../../LeanGeometry/GMT/QValued/DLSVariationOuter.lean) | C¹ tests with compact spatial support and the growth bounds of (3.4). Coordinate shears give (3.3) by summation. [IsDirMinimizing.mono](../../LeanGeometry/GMT/QValued/DLSVariationLocal.lean) uses zero extension and pasting to localize minimality. |
+| Proposition 3.2 | [dls_proposition_3_2](../../LeanGeometry/GMT/QValued/DLSStationarity.lean) | Both identities hold for almost every radius up to any open ball contained in the bounded domain. Derivative labels can be chosen by [dls_memLp_derivative_labels](../../LeanGeometry/GMT/QValued/DLSVariationIntegrable.lean). Surface measure is the polar measure with factor $r^{m-1}$. |
+| Planar slicing | [dls_ae_planar_boundary_energy](../../LeanGeometry/GMT/QValued/DLSComplexSlicingEnergy.lean) | Almost every circle admits the boundary representative and arclength energy required by the comparison theorem. The identity in (3.22) is $D'=2D_{\rm tan}$ by equipartition. |
+| Definition 3.13 and Remark 3.14 | [dlsFrequency](../../LeanGeometry/GMT/QValued/DLSFrequencyData.lean), [dls_zero_of_height_eq_zero](../../LeanGeometry/GMT/QValued/DLSHeight.lean) | The squared scalar probe gives the weak height identity. Continuity upgrades (3.46) to every interior radius. Vanishing height forces the zero map in the ball. |
+| Theorem 3.15 | [dls_theorem_3_15](../../LeanGeometry/GMT/QValued/DLSFrequency.lean) | For a continuous minimizing representative, either the map vanishes near the center or the frequency is nonnegative, locally absolutely continuous and nondecreasing with a finite limit at zero. The derivative and equality case follow by completing a square, with the factor two from erratum (13). |
+| Corollary 3.18 | [dls_log_height_derivative, dls_corollary_3_18](../../LeanGeometry/GMT/QValued/DLSFrequencyGrowth.lean) | (3.42) uses $2I(s)/s$ as in erratum (12). Both (3.43) and (3.44) hold for $0<r\le t<R$ with positive height and, for the energy estimate, $I(t)>0$. A trace interpretation of the outer endpoint still needs verification. |
+
+[Explicit checks](../../LeanGeometry/GMT/QValued/DLSFrequencyExamples.lean)
+include a nonzero constant minimizer with zero frequency and the planar
+identity minimizer with frequency one. The latter disproves the printed
+half factor in (3.22) and the unnormalized scaling in (3.41) at radius two.
+The corrected boundary factor is $(|y|/\rho)^\alpha$. The equivalence
+in Corollary 3.16 and the passage to continuous representatives remain
+separate tasks.
+
+Strict build and tests passed. The 151 public checks and the independent
+audit of 3,248 declarations in 262 modules used only `propext`,
+`Classical.choice` and `Quot.sound`. Mathematical review and author sign-off
+are still pending.
+
 ## Theorem 0.8 in arbitrary positive source dimension
 
 [**dls_theorem_0_8**](../../LeanGeometry/GMT/QValued/DLSTheorem08.lean)

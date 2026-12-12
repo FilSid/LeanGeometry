@@ -292,6 +292,28 @@ $D(B_r)\le QrD(\partial B_r)$。输入含球内极小性、同一映射的能量
 含 1,343 个私有声明。只出现 `propext`、`Classical.choice`、`Quot.sound`。
 数学陈述独立审阅和作者确认尚待完成。
 
+## 2026-12-12 · DLS 一阶变分、球面积分与频率
+
+代码版本 `7b96882`。依据 arXiv:0803.0060v4 第 33–46 页及勘误第 9、12、13 项。
+`dls_inner_variation`、`dls_outer_variation` 和 `dls_proposition_3_2`
+从极小性证明命题 3.1、3.2。秩一剪切、目标变分、径向原函数测试与极坐标
+积分给出 (3.3)、(3.5)–(3.7)。`IsDirMinimizing.mono` 利用零延拓与拼接
+局部化。`dls_ae_planar_boundary_energy` 给出几乎处处圆周上的迹和切向能量。
+
+`dls_hasDerivAt_height` 和 `dls_zero_of_height_eq_zero` 在连续代表下逐半径成立。
+`dls_theorem_3_15` 给出零球或者频率非负、局部绝对连续、单调不减和有限零尺度极限。
+`dls_frequency_derivative` 保留勘误第 13 项的因子 2 并刻画等号。
+`dls_corollary_3_18` 和 `dls_log_height_derivative` 覆盖 (3.42)–(3.44)
+的内部半径，正高度假设下能量估计另需 $I(t)>0$。外端点的迹及定理 0.9
+的连续代表衔接待完成。非零常值极小映射给出严格正性的反例。单值恒等映射
+验证 (3.22) 应为切向能量的两倍，(3.41) 在半径 2 时缺少归一化因子。
+完整齐次性等价命题另行处理。
+
+`lake build --wfail`、`lake test --wfail`、151 个新增公开声明的
+`assert_no_sorry` 与 `#print axioms` 均通过。独立审计覆盖 262 个模块、
+3,248 个声明，含 1,692 个私有声明。只出现 `propext`、`Classical.choice`
+和 `Quot.sound`。独立数学陈述审阅与作者确认尚待完成。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。
