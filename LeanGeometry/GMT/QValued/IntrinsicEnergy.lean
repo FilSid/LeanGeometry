@@ -18,11 +18,15 @@ namespace LeanGeometry.QValued
 open MeasureTheory Filter Set
 open scoped ENNReal Topology
 
-private def Majorant {X I : Type*} [MeasurableSpace X] (μ : Measure X) (p : ℝ≥0∞)
+/-- A common a.e. nonnegative Lᵖ upper bound. Each member of the family may have its
+own exceptional set. -/
+@[expose] def Majorant {X I : Type*} [MeasurableSpace X] (μ : Measure X) (p : ℝ≥0∞)
     (F : I → X → ℝ) (b : X → ℝ) : Prop :=
   MemLp b p μ ∧ 0 ≤ᵐ[μ] b ∧ ∀ i, F i ≤ᵐ[μ] b
 
-private theorem exists_least_majorant {X I : Type*} [MeasurableSpace X] {μ : Measure X}
+/-- On a finite measure space, every family with a majorant admits a least majorant
+up to almost-everywhere equality, even for an uncountable index set. -/
+theorem exists_least_majorant {X I : Type*} [MeasurableSpace X] {μ : Measure X}
     [IsFiniteMeasure μ] {p : ℝ≥0∞} (hp : 1 ≤ p) {F : I → X → ℝ}
     (hex : ∃ b, Majorant μ p F b) :
     ∃ b, Majorant μ p F b ∧ ∀ c, Majorant μ p F c → b ≤ᵐ[μ] c := by

@@ -29,12 +29,14 @@ local notation "ν" => dlsBoundaryMeasure Ω
 
 /-- If two short factors reconstruct the boundary data, both are
 minimizers and their energies add up to the energy of the minimizer. -/
-theorem IsDirMinimizing.short_factors (hf : IsDirMinimizing Ω f)
+theorem IsDirMinimizing.short_reconstruction (hf : IsDirMinimizing Ω f)
     (hΩ : IsDLSLipschitzDomain Ω) (hb : IsBounded (Ω : Set X))
-    (ha : HasSobolevTrace Ω f a) (hc : K + L = Q)
+    (ha : HasSobolevTrace Ω f a) {R : Sym E K → Sym E L → Sym E Q}
+    (hR : ∀ A B A' B', matchingDist (R A B) (R A' B') ^ 2 ≤
+      matchingDist A A' ^ 2 + matchingDist B B' ^ 2)
     (hs : ∀ A B, matchingDist (G A) (G B)^2 +
       matchingDist (H A) (H B)^2 ≤ matchingDist A B ^ 2)
-    (he : ∀ᵐ x ∂ν, (G (a x)).val + (H (a x)).val = (a x).val) :
+    (he : ∀ᵐ x ∂ν, R (G (a x)) (H (a x)) = a x) :
     IsDirMinimizing Ω (G ∘ f) ∧ IsDirMinimizing Ω (H ∘ f) ∧
       ∃ D₁ D₂, HasDirichletEnergy Ω (G ∘ f) D₁ ∧ HasDirichletEnergy Ω (H ∘ f) D₂ ∧
         HasDirichletEnergy Ω f (D₁ + D₂) := by
@@ -48,10 +50,8 @@ theorem IsDirMinimizing.short_factors (hf : IsDirMinimizing Ω f)
       (hg : HasDirichletEnergy Ω g e₁) (hh : HasDirichletEnergy Ω h e₂)
       (hu₁ : HasSobolevTrace Ω g (G ∘ a)) (hu₂ : HasSobolevTrace Ω h (H ∘ a)) :
       D ≤ e₁ + e₂ := by
-    obtain ⟨e,hv,he'⟩ := hg.join_le (Ω := Ω) hh hb hc
-    refine (hu _ _ _ hv (hu₁.join hu₂ hΩ hb hg.1 hh.1 hc) ?_).trans he'
-    filter_upwards [he] with x hx
-    exact Subtype.ext hx
+    obtain ⟨e,hv,he'⟩ := hg.short_binary_le (Ω := Ω) hh hb hR
+    exact (hu _ _ _ hv (hu₁.short_binary hu₂ hΩ hb hg.1 hh.1 hR) he).trans he'
   have heq := le_antisymm (compare h₁ h₂ ha₁ ha₂) hle
   refine ⟨(hΩ.minimizing_iff hb h₁ ha₁).mpr ?_, (hΩ.minimizing_iff hb h₂ ha₂).mpr ?_,
     D₁,D₂,h₁,h₂,heq ▸ hD⟩
@@ -61,6 +61,57 @@ theorem IsDirMinimizing.short_factors (hf : IsDirMinimizing Ω f)
   · intro v b e hv ht he'
     have h := compare h₁ hv ha₁ (ht.congr_boundary he')
     linarith
+
+/-- If two short factors reconstruct the boundary data, both are
+minimizers and their energies add up to the energy of the minimizer. -/
+theorem IsDirMinimizing.short_factors (hf : IsDirMinimizing Ω f)
+    (hΩ : IsDLSLipschitzDomain Ω) (hb : IsBounded (Ω : Set X))
+    (ha : HasSobolevTrace Ω f a) (hc : K + L = Q)
+    (hs : ∀ A B, matchingDist (G A) (G B)^2 +
+      matchingDist (H A) (H B)^2 ≤ matchingDist A B ^ 2)
+    (he : ∀ᵐ x ∂ν, (G (a x)).val + (H (a x)).val = (a x).val) :
+    IsDirMinimizing Ω (G ∘ f) ∧ IsDirMinimizing Ω (H ∘ f) ∧
+      ∃ D₁ D₂, HasDirichletEnergy Ω (G ∘ f) D₁ ∧ HasDirichletEnergy Ω (H ∘ f) D₂ ∧
+        HasDirichletEnergy Ω f (D₁ + D₂) :=
+  hf.short_reconstruction hΩ hb ha (R := dlsJoin hc)
+    (fun A B A' B' => matchingDist_sq_le_add
+      (dlsJoin_val hc A B).symm (dlsJoin_val hc A' B').symm) hs
+    (he.mono fun _ hx => Subtype.ext hx)
+
+/-- An isometric decomposition with a short left inverse preserves
+minimality in both directions. Each component can be varied separately. -/
+theorem dls_minimizing_iff_factors
+    (hΩ : IsDLSLipschitzDomain Ω) (hb : IsBounded (Ω : Set X))
+    {R : Sym E K → Sym E L → Sym E Q}
+    (hR : ∀ A B A' B', matchingDist (R A B) (R A' B') ^ 2 ≤
+      matchingDist A A' ^ 2 + matchingDist B B' ^ 2)
+    (hs : ∀ A B, matchingDist (G A) (G B)^2 +
+      matchingDist (H A) (H B)^2 ≤ matchingDist A B ^ 2)
+    (he : ∀ T, R (G T) (H T) = T) :
+    IsDirMinimizing Ω f ↔ IsDirMinimizing Ω (G ∘ f) ∧ IsDirMinimizing Ω (H ∘ f) := by
+  constructor
+  · intro hf
+    obtain ⟨a,ha,_⟩ := hΩ.trace_exists hb hf.choose_spec.1.1
+    obtain ⟨h₁,h₂,_⟩ := hf.short_reconstruction hΩ hb ha hR hs
+      (Eventually.of_forall fun x => he (a x))
+    exact ⟨h₁,h₂⟩
+  rintro ⟨hg,hh⟩
+  have h₁ := hg.choose_spec.1
+  have h₂ := hh.choose_spec.1
+  obtain ⟨D,hD,hle⟩ := h₁.short_binary_le (Ω := Ω) h₂ hb hR
+  have heq : (fun x => R ((G ∘ f) x) ((H ∘ f) x)) = f := funext fun x => he _
+  rw [heq] at hD
+  obtain ⟨a,ha,_⟩ := hΩ.trace_exists hb hD.1
+  obtain ⟨hG,hH⟩ := dls_short_factors hs
+  apply (hΩ.minimizing_iff hb hD ha).mpr
+  intro v b e hv ht hba
+  obtain ⟨e₁,e₂,hv₁,hv₂,hsum⟩ := hv.short_pair (Ω := Ω) hb hs
+  have hv' := ht.congr_boundary hba
+  have hc₁ := (hΩ.minimizing_iff hb h₁ (ha.short_comp hΩ hb hD.1 hG)).mp hg
+    _ _ _ hv₁ (hv'.short_comp hΩ hb hv.1 hG) EventuallyEq.rfl
+  have hc₂ := (hΩ.minimizing_iff hb h₂ (ha.short_comp hΩ hb hD.1 hH)).mp hh
+    _ _ _ hv₂ (hv'.short_comp hΩ hb hv.1 hH) EventuallyEq.rfl
+  exact hle.trans ((add_le_add hc₁ hc₂).trans hsum)
 
 /-- **DLS Proposition 3.6** with the constant of §3.2.2. The two
 positive multiplicities add to Q. Both the a.e. multiset identity

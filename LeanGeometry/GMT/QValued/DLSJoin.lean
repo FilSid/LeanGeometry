@@ -66,10 +66,12 @@ theorem IsSobolevBound.short_comp (hf : IsSobolevBound Ω p f b)
   simp only [NNReal.coe_one,one_mul] at he
   exact he
 
-/-- A common directional bound for the union, for all Sobolev exponents. -/
-theorem IsSobolevBound.join (hg : IsSobolevBound Ω p g b) (hh : IsSobolevBound Ω p h c)
-    (hb : IsBounded (Ω : Set (Source m))) (hp : 1 ≤ p) (hc : K + L = Q) :
-    IsSobolevBound Ω p (fun x => dlsJoin hc (g x) (h x))
+/-- A short operation on the ℓ² product gives a common directional bound. -/
+theorem IsSobolevBound.short_binary (hg : IsSobolevBound Ω p g b) (hh : IsSobolevBound Ω p h c)
+    (hb : IsBounded (Ω : Set (Source m))) (hp : 1 ≤ p) {R : Sym E K → Sym E L → Sym E Q}
+    (hR : ∀ A B A' B', matchingDist (R A B) (R A' B') ^ 2 ≤
+      matchingDist A A' ^ 2 + matchingDist B B' ^ 2) :
+    IsSobolevBound Ω p (fun x => R (g x) (h x))
       (fun j x => Real.sqrt ((b j x)^2 + (c j x)^2)) := by
   let : ProperSpace (Sym E K) := matching_properSpace
   let : ProperSpace (Sym E L) := matching_properSpace
@@ -77,23 +79,34 @@ theorem IsSobolevBound.join (hg : IsSobolevBound Ω p g b) (hh : IsSobolevBound 
   let : Nonempty P := ⟨WithLp.toLp 2 (g 0,h 0)⟩
   have hm (j : Fin m) := dls_pair_bound_memLp (hg.1 j).1 (hh.1 j).1
   refine ⟨fun j => ⟨hm j,Eventually.of_forall fun x => Real.sqrt_nonneg _⟩,fun T => ?_⟩
-  have hl : LipschitzWith 1 (fun z : P => matchingDist (dlsJoin hc z.fst z.snd) T) := by
+  have hl : LipschitzWith 1 (fun z : P => matchingDist (R z.fst z.snd) T) := by
     apply LipschitzWith.of_dist_le_mul
     intro x y
-    exact (dist_dist_dist_le_left _ _ T).trans ((dlsJoin_short hc).dist_le_mul x y)
+    rw [NNReal.coe_one,one_mul,dls_product_dist]
+    exact (dist_dist_dist_le_left _ _ T).trans (Real.le_sqrt_of_sq_le (hR _ _ _ _))
   have he := dls_lipschitz_of_distance_bounds (Ω := Ω) hb hp hm
     (f := fun x => WithLp.toLp 2 (g x,h x)) (denseSeq P) (denseRange_denseSeq P)
     (fun i => dls_product_distance_bound hb hp hg hh _) hl
   simp only [NNReal.coe_one,one_mul] at he
   exact he
 
-/-- The energy of an unordered union is at most the sum of the energies. -/
-theorem HasDirichletEnergy.join_le {D₁ D₂ : ℝ} (hg : HasDirichletEnergy Ω g D₁)
-    (hh : HasDirichletEnergy Ω h D₂) (hb : IsBounded (Ω : Set (Source m))) (hc : K + L = Q) :
-    ∃ D, HasDirichletEnergy Ω (fun x => dlsJoin hc (g x) (h x)) D ∧ D ≤ D₁ + D₂ := by
+/-- A common directional bound for the union, for all Sobolev exponents. -/
+theorem IsSobolevBound.join (hg : IsSobolevBound Ω p g b) (hh : IsSobolevBound Ω p h c)
+    (hb : IsBounded (Ω : Set (Source m))) (hp : 1 ≤ p) (hc : K + L = Q) :
+    IsSobolevBound Ω p (fun x => dlsJoin hc (g x) (h x))
+      (fun j x => Real.sqrt ((b j x)^2 + (c j x)^2)) :=
+  hg.short_binary hh hb hp (fun A B A' B' =>
+    matchingDist_sq_le_add (dlsJoin_val hc A B).symm (dlsJoin_val hc A' B').symm)
+
+/-- Energy bound for a short operation on the ℓ² product. -/
+theorem HasDirichletEnergy.short_binary_le {D₁ D₂ : ℝ} (hg : HasDirichletEnergy Ω g D₁)
+    (hh : HasDirichletEnergy Ω h D₂) (hb : IsBounded (Ω : Set (Source m))) {R : Sym E K → Sym E L → Sym E Q}
+    (hR : ∀ A B A' B', matchingDist (R A B) (R A' B') ^ 2 ≤
+      matchingDist A A' ^ 2 + matchingDist B B' ^ 2) :
+    ∃ D, HasDirichletEnergy Ω (fun x => R (g x) (h x)) D ∧ D ≤ D₁ + D₂ := by
   obtain ⟨_,b,hb',rfl⟩ := hg
   obtain ⟨_,c,hc',rfl⟩ := hh
-  have hu := hb'.1.join (Ω := Ω) hc'.1 hb (by norm_num) hc
+  have hu := hb'.1.short_binary (Ω := Ω) hc'.1 hb (by norm_num) hR
   have hf := hu.memMetric (by norm_num)
   obtain ⟨d,hd⟩ := hf.exists_least_bound Ω.isOpen hb
   refine ⟨_,⟨hf,d,hd,rfl⟩,?_⟩
@@ -109,5 +122,12 @@ theorem HasDirichletEnergy.join_le {D₁ D₂ : ℝ} (hg : HasDirichletEnergy Ω
   apply Finset.sum_le_sum
   intro j _
   exact (pow_le_pow_left₀ (hy j) (hx j) 2).trans (Real.sq_sqrt (by positivity)).le
+
+/-- The energy of an unordered union is at most the sum of the energies. -/
+theorem HasDirichletEnergy.join_le {D₁ D₂ : ℝ} (hg : HasDirichletEnergy Ω g D₁)
+    (hh : HasDirichletEnergy Ω h D₂) (hb : IsBounded (Ω : Set (Source m))) (hc : K + L = Q) :
+    ∃ D, HasDirichletEnergy Ω (fun x => dlsJoin hc (g x) (h x)) D ∧ D ≤ D₁ + D₂ :=
+  hg.short_binary_le hh hb (fun A B A' B' =>
+    matchingDist_sq_le_add (dlsJoin_val hc A B).symm (dlsJoin_val hc A' B').symm)
 
 end LeanGeometry.QValued

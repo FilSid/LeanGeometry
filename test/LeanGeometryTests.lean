@@ -23,6 +23,12 @@ import LeanGeometryTests.QValuedCircleEnergy
 import LeanGeometryTests.QValuedComplexEnergy
 import LeanGeometryTests.QValuedFlatTrace
 import LeanGeometryTests.QValuedTraceAll
+import LeanGeometryTests.QValuedApproxDiff
+import LeanGeometryTests.QValuedPoincare
+import LeanGeometryTests.QValuedPoincareManifold
+import LeanGeometryTests.QValuedRootInterior
+import LeanGeometryTests.QValuedRootTrace
+import LeanGeometryTests.QValuedHarmonicCenter
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly

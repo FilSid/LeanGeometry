@@ -46,16 +46,18 @@ theorem HasSobolevTrace.short_comp (ha : HasSobolevTrace Ω f a)
     exact (dist_dist_dist_le_left _ _ T).trans (hG.dist_le_mul A B)
   exact (ha.lipschitz_trace hb (hΩ.scalarTraceExists hb) hf hl).2
 
-/-- Boundary values of a union are obtained by joining the two traces. -/
-theorem HasSobolevTrace.join (hu : HasSobolevTrace Ω g u) (hv : HasSobolevTrace Ω h v)
+/-- Short operations on the ℓ² product commute with traces. -/
+theorem HasSobolevTrace.short_binary (hu : HasSobolevTrace Ω g u) (hv : HasSobolevTrace Ω h v)
     (hΩ : IsDLSLipschitzDomain Ω) (hb : IsBounded (Ω : Set X))
-    (hg : MemMetricSobolev Ω 2 g) (hh : MemMetricSobolev Ω 2 h) (hc : K + L = Q) :
-    HasSobolevTrace Ω (fun x => dlsJoin hc (g x) (h x)) (fun x => dlsJoin hc (u x) (v x)) := by
+    (hg : MemMetricSobolev Ω 2 g) (hh : MemMetricSobolev Ω 2 h) {R : Sym E K → Sym E L → Sym E Q}
+    (hR : ∀ A B A' B', matchingDist (R A B) (R A' B') ^ 2 ≤
+      matchingDist A A' ^ 2 + matchingDist B B' ^ 2) :
+    HasSobolevTrace Ω (fun x => R (g x) (h x)) (fun x => R (u x) (v x)) := by
   let : IsFiniteMeasure (volume.restrict (Ω : Set X)) :=
     isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne
   obtain ⟨b,hb'⟩ := hg.2.2
   obtain ⟨c,hc'⟩ := hh.2.2
-  have hf := (hb'.join (Ω := Ω) hc' hb hg.1 hc).memMetric hg.1
+  have hf := (hb'.short_binary (Ω := Ω) hc' hb hg.1 hR).memMetric hg.1
   apply HasSobolevTrace.of_probe_averages hΩ hb hf
   intro T
   refine HasMeanTrace.ballAverage ?_ (dls_ae_frontier Ω) ((hf.probe_memLp T).integrable hf.1)
@@ -75,13 +77,20 @@ theorem HasSobolevTrace.join (hu : HasSobolevTrace Ω g u) (hv : HasSobolevTrace
   apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr measureReal_nonneg)
   apply integral_mono_of_nonneg (Eventually.of_forall fun _ => abs_nonneg _) (hi.add hi')
   filter_upwards with x
-  have he : dist (dlsJoin hc (g x) (h x)) (dlsJoin hc (u y) (v y)) ≤
+  have he : dist (R (g x) (h x)) (R (u y) (v y)) ≤
       dist (g x) (u y) + dist (h x) (v y) := by
-    refine le_of_sq_le_sq (le_trans (matchingDist_sq_le_add
-      (dlsJoin_val hc (g x) (h x)).symm (dlsJoin_val hc (u y) (v y)).symm) ?_)
+    refine le_of_sq_le_sq (le_trans (hR _ _ _ _) ?_)
       (add_nonneg dist_nonneg dist_nonneg)
     change dist (g x) (u y)^2 + dist (h x) (v y)^2 ≤ _
     nlinarith [mul_nonneg (dist_nonneg (x := g x) (y := u y)) (dist_nonneg (x := h x) (y := v y))]
   exact (dist_dist_dist_le_left _ _ T).trans he
+
+/-- Boundary values of a union are obtained by joining the two traces. -/
+theorem HasSobolevTrace.join (hu : HasSobolevTrace Ω g u) (hv : HasSobolevTrace Ω h v)
+    (hΩ : IsDLSLipschitzDomain Ω) (hb : IsBounded (Ω : Set X))
+    (hg : MemMetricSobolev Ω 2 g) (hh : MemMetricSobolev Ω 2 h) (hc : K + L = Q) :
+    HasSobolevTrace Ω (fun x => dlsJoin hc (g x) (h x)) (fun x => dlsJoin hc (u x) (v x)) :=
+  hu.short_binary hv hΩ hb hg hh (fun A B A' B' =>
+    matchingDist_sq_le_add (dlsJoin_val hc A B).symm (dlsJoin_val hc A' B').symm)
 
 end LeanGeometry.QValued
