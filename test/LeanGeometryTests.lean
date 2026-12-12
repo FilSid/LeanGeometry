@@ -63,6 +63,9 @@ import LeanGeometryTests.QValuedCollapseDimension
 import LeanGeometryTests.QValuedCubeWeights
 import LeanGeometryTests.QValuedHomogeneityTrace
 import LeanGeometryTests.QValuedCubeExtension
+import LeanGeometryTests.QValuedPlanarRate
+import LeanGeometryTests.QValuedIntrinsicCylinder
+import LeanGeometryTests.QValuedIntrinsicShell
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly
