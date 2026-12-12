@@ -302,6 +302,20 @@ For integral degree, taking two branches and subtracting their harmonic mean giv
 
 [HasDirichletEnergy.power and DLSBranchBound.minimizing](../../LeanGeometry/GMT/QValued/DLSRollReverse.lean) give the exact energy multiplier for a power pullback and the reverse inequality for separated lifts. The public tests are `QValuedRollReverse` and `QValuedBranchConformal`.
 
+## Unique planar tangents and isolated singularities
+
+Version `561252b` finishes the planar induction. The following statements use the matching metric.
+
+| Paper | Public Lean statement | Scope |
+| --- | --- | --- |
+| (3.61) | [dls_formula_3_61](../../LeanGeometry/GMT/QValued/DLSRegularSupport.lean) | For a continuous representative, regularity is equivalent to local constancy of the support cardinality. |
+| Proposition 5.1 | [dls_proposition_5_1_ae](../../LeanGeometry/GMT/QValued/DLSBranchRepresentative.lean) | A separate null set is permitted for each dilation. The expansion holds pointwise for the essential representative. |
+| Proposition 5.2, (5.5)–(5.6) | [dls_proposition_5_2_corrected](../../LeanGeometry/GMT/QValued/DLSRateZero.lean) | For positive energy and the outer circle interpreted by the trace, $D_0=αH_0$ is positive exactly at a zero configuration. Otherwise $α=D_0=0$, $H_0$ is the circle area times the squared central norm and all three errors are bounded by a constant times $r^{2/Q}$. |
+| Theorem 5.3 | [dls_theorem_5_3_of_energy](../../LeanGeometry/GMT/QValued/DLSRateTangent.lean) | Positive total energy and a zero central value suffice for locally uniform convergence along all positive scales tending to zero. The limit has unit energy on the unit disk. |
+| Theorem 0.12 | [dls_theorem_0_12](../../LeanGeometry/GMT/QValued/DLSIsolatedCentered.lean) | For any open planar domain and any Sobolev representative of a Dirichlet minimizer, the singular set is relatively closed and discrete, has Hausdorff dimension zero and meets each compact subset in a finite set. |
+
+The proof of uniqueness bounds the radial defect of scalar coordinates and uses weak tests to identify every subsequential limit. At a collapsed singular point the centered tangent separates into monomial blocks. After a power pullback the blocks admit continuous selections. The energy comparison transfers minimality, and induction on multiplicity gives local constancy of support cardinality on punctured neighborhoods.
+
 ## Theorem 0.8 in arbitrary positive source dimension
 
 [**dls_theorem_0_8**](../../LeanGeometry/GMT/QValued/DLSTheorem08.lean)
