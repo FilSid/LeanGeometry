@@ -105,7 +105,7 @@ Proof revision `2b9cedf` covers the following statements from arXiv:0803.0060v4.
 | Prop. 2.8 | [comp](../../LeanGeometry/GMT/QValued/DLSApproxDiffChange.lean), [map_iff, symmetric_comp, dls_proposition_2_8_counterexample](../../LeanGeometry/GMT/QValued/DLSApproxDiffChainRule.lean) | A local C¹ inverse preserves density. For target compositions the output jets must agree at collisions. The two constant sheets 0 and 1 composed with $(x,t) ↦ tx$ give crossing sheets with no approximate differential at zero. |
 | Prop. 2.17 and Remarks 2.18–19 | [dls_proposition_2_17](../../LeanGeometry/GMT/QValued/DLSApproxDiffEnergy.lean), [dls_dirichlet_of_frame](../../LeanGeometry/GMT/QValued/DLSApproxDiffOrthonormal.lean) | Minimal partial bounds squared are sums of squared branch derivatives. The integral formula is invariant under orthonormal changes of basis. |
 | Def. 2.9 and Props. 2.10, 4.5 | [DLSWeakConvergence.trace_closed](../../LeanGeometry/GMT/QValued/DLSWeakTrace.lean), [dls_weak_trace_counterexample](../../LeanGeometry/GMT/QValued/DLSTraceCounterexample.lean) | The fixed-trace class with matching exponent is sequentially closed for $1<p≤∞$, with Lᵖ norms and the essential supremum convention at infinity. A thin boundary layer controls the scalar traces in L¹. At p = 1 the one-sheet functions $\max(1-kx,0)$ on $(0,2)$ disprove closure even when all terms and the limit belong to W¹,². The printed W¹,² class is also checked independently at p = 2. |
-| Props. 2.12, 4.9 | [dls_proposition_2_12_euclidean](../../LeanGeometry/GMT/QValued/DLSPoincareDomain.lean), [dls_proposition_4_9](../../LeanGeometry/GMT/QValued/DLSPoincareRiemannian.lean), [dls_proposition_2_12](../../LeanGeometry/GMT/QValued/DLSPoincareProper.lean) | Connected Lipschitz domains with compact closure, including bounded domains in a proper metric. Local estimates glue across positive-volume overlaps. Riemannian volume and orthonormal frames are used. The constant is uniform in the frame. Boundedness alone in an incomplete ambient manifold needs separate treatment. |
+| Props. 2.12, 4.9 | [dls_proposition_2_12_euclidean](../../LeanGeometry/GMT/QValued/DLSPoincareDomain.lean), [dls_proposition_4_9](../../LeanGeometry/GMT/QValued/DLSPoincareRiemannian.lean), [dls_proposition_2_12](../../LeanGeometry/GMT/QValued/DLSPoincareProper.lean) | Connected Lipschitz domains with compact closure, including bounded domains in a proper metric. Local estimates glue across positive-volume overlaps. Riemannian volume and orthonormal frames are used. The constant is uniform in the frame. See the finite-diameter counterexample below. |
 | Lemma 3.12 | [dls_lemma_3_12](../../LeanGeometry/GMT/QValued/DLSComplexTrace.lean) | The disk identity for weak gradients, the actual trace of the rolled map and the $1/Q$ angular energy formula are joined in one theorem. The boundary representative is absolutely continuous with square-integrable angular derivative. |
 | Lemma 3.23 | [dls_lemma_3_23_a, dls_lemma_3_23_b](../../LeanGeometry/GMT/QValued/DLSBarycenter.lean), [dls_lemma_3_23_b_counterexample](../../LeanGeometry/GMT/QValued/DLSHarmonicCounterexample.lean) | The centered part and the scaled barycenter minimize independently. Weyl's lemma supplies a harmonic representative. Green's identity justifies translations by harmonic W¹,² maps. On the disk of center 1 and radius 1 the harmonic function $z^{-3}$ has nonintegrable norm, so arbitrary harmonic translations need not be admissible in the global problem. |
 
@@ -115,6 +115,35 @@ declarations in 205 modules. Only `propext`, `Classical.choice` and
 `Quot.sound` occurred. Independent statement review and author confirmation
 are pending. The next dependencies are the first variations and sphere
 identities, interpolation, and comparison on balls.
+
+## Planar comparison and the manifold domain hypothesis
+
+At `09cd1b6`, [dls_proposition_3_10_planar](../../LeanGeometry/GMT/QValued/DLSComplexPlanarBall.lean)
+proves (3.19) for every disk of positive radius in the plane, for
+positive multiplicity and positive target dimension. The boundary map
+is a Sobolev trace with finite [arclength energy](../../LeanGeometry/GMT/QValued/DLSComplexPlanarBall.lean).
+The conclusion is $D(B_r)\le QrD(\partial B_r)$.
+The [competitor](../../LeanGeometry/GMT/QValued/DLSComplexPlanar.lean) uses
+the circle decomposition, a radial extension of the mean-zero part of
+each unfolded loop, the sharp periodic Wirtinger inequality, and Lemma 3.12.
+Identifying boundary energy on almost all slices, localization of minimality,
+and the strict higher-dimensional improvement are separate steps.
+
+For Propositions 2.12 and 4.9, interpreting boundedness as finite intrinsic
+diameter and Lipschitz regularity as a relative boundary condition allows
+an [incomplete flat manifold](../../LeanGeometry/GMT/QValued/DLSPoincareCounterexample.lean)
+$0<x<1,\ |y|<x^3$. Its whole space has empty relative boundary and finite
+diameter. The one-sheet map $x^{-2}$ has integrable weak first derivatives
+and has infinite squared distance integral to every center. This distinguishes
+the compact-closure result above from the finite-diameter interpretation.
+[dls_toSphere_eq_smul_riemannianVolume](../../LeanGeometry/GMT/QValued/DLSSphereMeasure.lean)
+also proves proportionality by a positive finite factor, enough for null sets
+and $L^p$ membership.
+
+The strict build and tests passed, including 93 public declaration checks.
+The independent axiom audit covered 2,712 declarations in 220 modules
+with only the three standard axioms. Statement review and author sign-off
+are pending.
 
 ## Theorem 0.8 in arbitrary positive source dimension
 

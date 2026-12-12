@@ -272,6 +272,26 @@ axioms outside `propext`, `Classical.choice`, and `Quot.sound`.
 - 3.12 的弱导数、内部能量、实际边界迹与圆周能量已合并。3.23 的重心极小性来自正交分解，Weyl 引理给出调和代表，Green 恒等式证明 W¹,² 调和平移保持极小性。单位圆盘平移到圆心 1 后，$z^{-3}$ 的范数不可积，否定全局问题中无条件的调和平移。
 - `lake build --wfail`、`lake test --wfail`、153 条公开声明的 `assert_no_sorry` 和 `#print axioms` 通过。独立审计 205 个模块中 2,431 条声明，含 1,191 条私有声明，公理仅 `propext`、`Classical.choice`、`Quot.sound`。独立文献复核与作者冻结确认待办。下一步为变分、球面切片、插值和比较估计。
 
+## 2026-12-12 · DLS 二维圆盘比较与黎曼域假设
+
+代码版本 `09cd1b6`。按 arXiv:0803.0060v4 的命题 3.10 和式 (3.19)、(3.27)，
+`dls_proposition_3_10_planar` 在任意圆盘、正重数和正目标维数下给出
+$D(B_r)\le QrD(\partial B_r)$。输入含球内极小性、同一映射的能量、迹与弧长能量。
+`dls_planar_competitor` 分解圆周环路，对每个展开分量去平均后径向填充，
+由 Wirtinger 不等式和引理 3.12 控制能量。还需嵌入一般域的几乎处处球面切片，
+并处理高维严格改进。
+
+按命题 2.12、4.9 的有限内禀直径和相对边界局部图解释，
+`dls_poincare_bounded_counterexample` 在不完备的二维尖点流形上构造反例。
+坐标弱导数用相对紧坐标片，函数与导数取全局可积性。相对紧情形和 proper
+环境的证明见前项。`dls_toSphere_eq_smul_riemannianVolume` 给出极坐标方向
+测度与单位球面黎曼体积的正有限比例关系。
+
+`lake build --wfail`、`lake test --wfail`、93 个公开声明的占位与公理检查通过。
+`test/independent/QValuedAxioms.lean` 覆盖 220 个模块、2,712 个声明，
+含 1,343 个私有声明。只出现 `propext`、`Classical.choice`、`Quot.sound`。
+数学陈述独立审阅和作者确认尚待完成。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。
