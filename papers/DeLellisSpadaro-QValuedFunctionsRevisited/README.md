@@ -196,7 +196,7 @@ finite target dimension.
 | --- | --- | --- |
 | Corollary 2.16 | [dls_corollary_2_16](../../LeanGeometry/GMT/QValued/DLSFilling.lean) | Unit ball competitor in every dimension at least two with the prescribed trace and energy controlled by the angular energy and second moment. |
 | Proposition 3.10 | [dls_proposition_3_10_high](../../LeanGeometry/GMT/QValued/DLSComparison.lean) | For each fixed m, n, Q with m at least three the coefficient is strictly below $1/(m-2)$, uniformly over centers, radii, traces and minimizers. The proof combines [radial compression](../../LeanGeometry/GMT/QValued/DLSSmallFilling.lean), [angular splitting](../../LeanGeometry/GMT/QValued/DLSAngularSplit.lean) and [annular pasting](../../LeanGeometry/GMT/QValued/DLSAnnulusPaste.lean). The cost of correcting the boundary data fits within the induction gap. |
-| Theorems 3.9 and 0.9 | [dls_theorem_3_9_fixed_target and dls_theorem_0_9_fixed_target](../../LeanGeometry/GMT/QValued/DLSInteriorRegularity.lean) | Interior estimates in every source dimension at least two. At this stage the high-dimensional exponent may depend on n. Uniformity in n remains a separate issue. |
+| Theorems 3.9 and 0.9 | [dls_theorem_3_9_fixed_target and dls_theorem_0_9_fixed_target](../../LeanGeometry/GMT/QValued/DLSInteriorRegularity.lean) | Interior estimates in every source dimension at least two. At this stage the high-dimensional exponent may depend on n. A uniform refinement appears below. |
 | Proposition 3.20 | [dls_proposition_3_20](../../LeanGeometry/GMT/QValued/DLSMinCompact.lean) | Weakly converging minimizers have a minimizing limit on each relatively compact open subdomain and the energies on that subdomain converge. No null-boundary assumption is imposed. |
 
 The strict build and tests passed with 65 new public declaration checks.
@@ -219,8 +219,7 @@ energy positivity in connected domains for nontrivial minimizers at zeros.
 now includes the outer endpoint for representatives continuous up to that
 sphere with positive height. The endpoint for merely Sobolev trace data
 requires a separate argument. [Lemma 3.24](../../LeanGeometry/GMT/QValued/DLSCylindricalTangent.lean)
-includes the inherited translation symmetries of tangent maps. Minimality
-after restriction to the orthogonal complement is a further step.
+includes the inherited translation symmetries of tangent maps. The lower-dimensional minimality assertion is recorded below.
 
 [The good set](../../LeanGeometry/GMT/QValued/DLSUniformCenter.lean)
 from Proposition 2.5 and [scalar Poincaré](../../LeanGeometry/GMT/QValued/DLSUniformPoincare.lean)
@@ -230,6 +229,21 @@ bound and small-diameter competitor also have uniform constants.
 The strict build and tests passed. The 75 public checks and the audit of
 4,812 declarations in 342 modules used only `propext`, `Classical.choice`
 and `Quot.sound`. Mathematical review and author approval are pending.
+
+## Uniform Hölder regularity and reduction of symmetries
+
+Version `99914c5` establishes the following results of §§3.3 and 3.6.
+
+| Reference | Lean entry | Scope |
+| --- | --- | --- |
+| Proposition 3.10, (3.19) | [dls_proposition_3_10_uniform](../../LeanGeometry/GMT/QValued/DLSUniformComparison.lean) | For each m ≥ 3 and Q ≥ 1 there is a positive coefficient strictly below 1/(m−2) for every positive target dimension. The [annular competitor](../../LeanGeometry/GMT/QValued/DLSPinchEnergy.lean) uses the short splitting and only moves the tail of the angular datum. |
+| Theorems 0.9 and 3.9 | [dls_theorem_0_9 and dls_theorem_3_9](../../LeanGeometry/GMT/QValued/DLSUniformComparison.lean) | The exponent is fixed before n. It is 1/Q in dimension two. The printed open interval fails for m = 2, Q = 1 as shown by `dls_theorem_3_9_endpoint`. The estimate includes this Lipschitz endpoint. |
+| Lemma 3.24 | [dls_lemma_3_24](../../LeanGeometry/GMT/QValued/DLSCylinderMinimizing.lean) | The axial symmetry of a blow-up at a nonzero axial zero yields a lower-dimensional minimizer on every bounded open set. The comparison uses cylinder averaging and long cylinders with controlled end costs. |
+| Proposition 3.22, plane | [dls_proposition_3_22_planar](../../LeanGeometry/GMT/QValued/DLSPlanarCollapse.lean) | For a continuous representative on a connected open set, either the map is Q copies of a harmonic map or its full-multiplicity set is relatively closed and locally finite. The [two-ray argument](../../LeanGeometry/GMT/QValued/DLSTwoRayInvariance.lean) bounds translation symmetries without a change of coordinates. |
+
+The strict build and tests passed. The 117 public checks and independent audit
+of 5,482 declarations in 366 modules used only `propext`, `Classical.choice` and
+`Quot.sound`. Independent mathematical review and author approval are pending.
 
 ## Theorem 0.8 in arbitrary positive source dimension
 
@@ -333,11 +347,8 @@ uniform estimate works under 4r < s(T), including infinite separation.
 The full-multiplicity locus and the singular set are different objects.
 A constant collapsed map has full multiplicity everywhere and no singular
 points. The one-dimensional rigidity result supplies one step in the proof of
-Proposition 3.22. Construction and classification of planar blow-ups remain open.
-
-Higher-dimensional Hölder regularity of minimizers, bounds on the
-cardinality and dimension of the singular set, and the planar
-classification in Proposition 5.1 remain open here.
+Proposition 3.22. The estimates on the singular set and the complete planar
+classification in Proposition 5.1 require further arguments.
 
 [Public API tests](../../test/LeanGeometryTests/QValuedInterval.lean) ·
 [Research log](../../docs/research-progress.md)

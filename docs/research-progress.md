@@ -326,6 +326,14 @@ $D(B_r)\le QrD(\partial B_r)$。输入含球内极小性、同一映射的能量
 
 `7d35373` 证明了 3.19 的连续代表版及规范代表版，包含极限频率、局部一致收敛、齐次性、每个有界开集上极小性及单位球能量归一。3.18 覆盖闭球连续且高度正的外端点，3.24 已证平移对称性。球面高阶矩与小直径比较的常数已与目标维数无关。严格构建与测试通过，新增 75 项公开检查。独立审计覆盖 342 个模块的 4,812 个声明，只用三项标准公理。尚待独立数学审阅与作者确认。
 
+## Q 值函数的统一正则性、柱状降维及平面满重集
+
+提交 `99914c5` 对应 De Lellis–Spadaro v4 的定理 0.9、3.9、命题 3.10、引理 3.24 及命题 3.22 平面情形。公开入口见[论文对照表](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)。
+`dls_pinch_energy` 只在分裂失去恒等性的区域插值，结合球面尾部控制后，`dls_proposition_3_10_uniform` 的严格比较常数和 `dls_theorem_0_9` 的指数均先于目标维数选定。`dls_theorem_3_9_endpoint` 证明原文在 m=2、Q=1 时的两个要求矛盾，`dls_theorem_3_9` 包含指数 1。
+`dls_lemma_3_24` 由柱状能量和长柱比较证明降维后的极小性。`dls_proposition_3_22_planar` 用重心消去、两次放大与平移不变性维数界证明平面满重集二择一。一般维数的满重集估计及奇异集估计还需单独证明。
+
+已通过 `lake build --wfail`、`lake test --wfail`、117 项公开声明的占位证明及公理检查。独立检查包含 366 个模块的 5,482 项声明，含 3,410 个私有声明，公理仅有 `propext`、`Classical.choice`、`Quot.sound`。陈述已自查，独立数学复核及作者确认仍待完成。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。
