@@ -3,6 +3,7 @@ module
 public import LeanGeometry.GMT.QValued.DLSInteriorRegularity
 import LeanGeometry.GMT.QValued.DLSUniformStep
 import LeanGeometry.GMT.QValued.DLSSmallFilling
+import LeanGeometry.GMT.QValued.DLSVariationIntegrable
 
 /-! # Target-independent comparison and interior Hölder exponents -/
 
@@ -62,12 +63,28 @@ theorem dls_theorem_3_9_endpoint :
     ¬ ∃ α : ℝ, α ∈ Ioo (0:ℝ) 1 ∧ α = 1 / ((1:ℕ):ℝ) := by
   norm_num
 
-theorem dls_radial_exponent_uniform (m Q : ℕ) [NeZero m] [NeZero Q] (hm : 2 ≤ m) :
+theorem dls_radial_exponent_uniform (m Q : ℕ) [NeZero m] [NeZero Q] :
     ∃ α : ℝ, 0 < α ∧ α ≤ 1 ∧ (m = 2 → α = 1 / (Q:ℝ)) ∧
       (2 < m ∨ 1 < Q → α < 1) ∧
       ∀ (n : ℕ) [NeZero n] {c : Source m} {s : ℝ} {g : Source m → Sym (Source n) Q},
         IsDirMinimizing ⟨ball c s,isOpen_ball⟩ g →
           DLSRadialInequality ⟨ball c s,isOpen_ball⟩ g α := by
+  by_cases hm : 2 ≤ m
+  case neg =>
+    have hpos := NeZero.pos m
+    have he : m = 1 := by omega
+    subst m
+    -- For α = 1/2 the coefficient m - 2 + 2α vanishes. The derivative
+    -- of the energy is the integral of a nonnegative density on the two endpoints.
+    refine ⟨1/2, by norm_num, by norm_num, by simp, fun _ => by norm_num, ?_⟩
+    intro n _ c s g hg
+    obtain ⟨_,L,_,_,hd⟩ := dls_memLp_derivative_labels isBounded_ball hg.sobolev
+    intro x R hR hx
+    filter_upwards [ae_restrict_mem measurableSet_Ioo,
+      (dls_ball_energy_ac hg.sobolev hd hR.le hx).2] with r hr hder
+    rw [hder.deriv, show ((↑(1:ℕ):ℝ) - 2 + 2 * (1 / 2)) = 0 by norm_num, zero_mul]
+    exact mul_nonneg hr.1.le (mul_nonneg (pow_nonneg hr.1.le _)
+      (integral_nonneg fun _ => dlsSheetEnergy_nonneg _))
   rcases eq_or_lt_of_le hm with h|h
   · subst m
     have hq : (1:ℝ) ≤ Q := by exact_mod_cast NeZero.pos Q
@@ -88,7 +105,7 @@ theorem dls_radial_exponent_uniform (m Q : ℕ) [NeZero m] [NeZero Q] (hm : 2 �
 
 /-- Theorem 3.9 with the Lipschitz endpoint for Q = 1 on the plane.
 The estimate and the exponent are both uniform in the target dimension. -/
-theorem dls_theorem_3_9 (m Q : ℕ) [NeZero m] [NeZero Q] (hm : 2 ≤ m) :
+theorem dls_theorem_3_9 (m Q : ℕ) [NeZero m] [NeZero Q] :
     ∃ α : ℝ, 0 < α ∧ α ≤ 1 ∧ (m = 2 → α = 1 / (Q:ℝ)) ∧
       (2 < m ∨ 1 < Q → α < 1) ∧
       ∀ δ : ℝ, δ < 1 → ∃ C : ℝ, 0 ≤ C ∧
@@ -98,17 +115,17 @@ theorem dls_theorem_3_9 (m Q : ℕ) [NeZero m] [NeZero Q] (hm : 2 ≤ m) :
         ∀ x ∈ ball c δ, ∀ y ∈ ball c δ,
           matchingDist (dlsEssentialRep f x) (dlsEssentialRep f y) ≤
             C * Real.sqrt (dlsBallEnergy f c 1) * dist x y ^ α := by
-  obtain ⟨α,hα,hα',hp,hs,h⟩ := dls_radial_exponent_uniform m Q hm
+  obtain ⟨α,hα,hα',hp,hs,h⟩ := dls_radial_exponent_uniform m Q
   refine ⟨α,hα,hα',hp,hs,fun δ hδ => ?_⟩
   obtain ⟨C,hC,hc⟩ := dls_holder_of_radial_inequality m hα hδ
   exact ⟨C,hC,fun n _ {_ _} hf => hc hf.sobolev (h n hf) Subset.rfl⟩
 
-/-- Theorem 0.9 for all m ≥ 2. -/
-theorem dls_theorem_0_9 (m Q : ℕ) [NeZero m] [NeZero Q] (hm : 2 ≤ m) :
+/-- Theorem 0.9 in every positive source dimension. -/
+theorem dls_theorem_0_9 (m Q : ℕ) [NeZero m] [NeZero Q] :
     ∃ α : ℝ≥0, 0 < α ∧ (m = 2 → (α:ℝ) = 1 / (Q:ℝ)) ∧
       ∀ (n : ℕ) [NeZero n] {U : Opens (Source m)} {f : Source m → Sym (Source n) Q},
         IsDirMinimizing U f → DLSInteriorHolder U f α := by
-  obtain ⟨α,hα,_,hp,_,h⟩ := dls_radial_exponent_uniform m Q hm
+  obtain ⟨α,hα,_,hp,_,h⟩ := dls_radial_exponent_uniform m Q
   refine ⟨⟨α,hα.le⟩,hα,hp,fun n _ {U f} hf => dls_interior_holder_of_radial_inequality hα ?_⟩
   intro x R _ hx
   have ht := hf.mono_bounded (U := ⟨ball x R,isOpen_ball⟩) isBounded_ball hx

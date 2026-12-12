@@ -37,11 +37,11 @@ example {U : Opens (Source (m+1))} {g : Source (m+1) → Sym (Source n) Q}
   dls_theorem_0_8 h hb hg
 
 /- Theorem 0.9 -/
-example (d q : ℕ) [NeZero d] [NeZero q] (hd : 2 ≤ d) :
+example (d q : ℕ) [NeZero d] [NeZero q] :
     ∃ α : ℝ≥0, 0 < α ∧ (d = 2 → (α:ℝ) = 1 / (q:ℝ)) ∧
       ∀ (k : ℕ) [NeZero k] {U : Opens (Source d)} {f : Source d → Sym (Source k) q},
         IsDirMinimizing U f → DLSInteriorHolder U f α :=
-  dls_theorem_0_9 d q hd
+  dls_theorem_0_9 d q
 
 /- Theorem 0.11 -/
 example [NeZero n] [NeZero Q] {U : Opens (Source m)}

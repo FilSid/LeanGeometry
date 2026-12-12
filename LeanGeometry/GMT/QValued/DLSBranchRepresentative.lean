@@ -62,7 +62,7 @@ theorem dls_proposition_5_1_ae [NeZero n] [NeZero Q] {F : X → Sym Y Q}
     ∃ k P s S b, DLSMonomialExpansion (dlsEssentialRep F) α k P s S b ∧
       (P = 1 → 2 ≤ S.card ∨ 0 < s) ∧
       ∀ g ∈ S, ∃ A : ℂ →L[ℝ] Source n, Function.Injective A ∧ g = dlsMonomial P k A := by
-  obtain ⟨_,_,_,hr⟩ := dls_theorem_0_9 2 Q le_rfl
+  obtain ⟨_,_,_,hr⟩ := dls_theorem_0_9 2 Q
   obtain ⟨he,hc,_⟩ := hr n hm
   change F =ᵐ[volume.restrict 𝔹] dlsEssentialRep F at he
   change ContinuousOn (dlsEssentialRep F) 𝔹 at hc
