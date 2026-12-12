@@ -29,6 +29,10 @@ import LeanGeometryTests.QValuedPoincareManifold
 import LeanGeometryTests.QValuedRootInterior
 import LeanGeometryTests.QValuedRootTrace
 import LeanGeometryTests.QValuedHarmonicCenter
+import LeanGeometryTests.QValuedPlanar
+import LeanGeometryTests.QValuedPlanarBall
+import LeanGeometryTests.QValuedCusp
+import LeanGeometryTests.QValuedSphereMeasure
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly
