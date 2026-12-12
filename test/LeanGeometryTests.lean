@@ -13,6 +13,10 @@ import LeanGeometryTests.QValuedMorrey
 import LeanGeometryTests.QValuedHomotopy
 import LeanGeometryTests.QValuedEmbeddedTrace
 import LeanGeometryTests.QValuedMaximum
+import LeanGeometryTests.QValuedWhitney
+import LeanGeometryTests.QValuedRellich
+import LeanGeometryTests.QValuedCube
+import LeanGeometryTests.QValuedSplitting
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly

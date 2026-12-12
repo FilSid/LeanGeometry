@@ -2,7 +2,7 @@ module
 
 public import LeanGeometry.GMT.QValued.DLSProbeSobolev
 import TauCeti.Analysis.Sobolev.W1p.CompactSupport
-import TauCeti.Analysis.Sobolev.W1p.Localization
+import LeanGeometry.GMT.QValued.DLSEmbedExtension
 import Mathlib.Tactic.Ring
 
 /-! # Localization of the zero-trace condition
@@ -22,37 +22,11 @@ open scoped ContDiff Distributions Topology
 
 variable {m : ℕ} {Ω V : Opens (Source m)} {s : Set (Source m)} {ψ : Source m → ℝ}
 
-private theorem exists_cutoff_transfer
-    (he : ∀ x ∈ tsupport ψ, x ∈ Ω ↔ x ∈ V) (hψ : ContDiff ℝ ∞ ψ) (hc : HasCompactSupport ψ) :
-    ∃ L : W1p volume Ω 2 →L[ℝ] W1p volume V 2,
-      ∀ w, (W1p.valueL (L w) : Source m → ℝ) =ᵐ[volume.restrict (V : Set (Source m))]
-        (fun x => ψ x * W1p.valueL w x) := by
-  let U := Ω ⊓ V
-  have hΩ : U ≤ Ω := inf_le_left
-  have hV : U ≤ V := inf_le_right
-  have hsub : (V : Set (Source m)) ∩ tsupport ψ ⊆ U :=
-    fun x hx => ⟨(he x hx.2).mpr hx.1,hx.1⟩
-  obtain ⟨M,hM,hb,hg⟩ :=
-    (hψ.of_le (by simp)).exists_abs_le_and_norm_gradient_le hc
-  let A : W1p volume U 2 →L[ℝ] W1p volume V 2 :=
-    W1p.localizeL hV ψ hψ hM (fun x _ => hb x) (fun x _ => hg x) hsub
-  refine ⟨A.comp (W1p.restrictL hΩ),fun w => ?_⟩
-  rw [ContinuousLinearMap.comp_apply,W1p.valueL_apply]
-  have hu := (ae_restrict_iff' U.isOpen.measurableSet).mp (W1p.value_restrictL_ae hΩ w)
-  filter_upwards [W1p.value_localizeL_ae hV hψ hM (fun x _ => hb x) (fun x _ => hg x)
-    hsub (W1p.restrictL hΩ w),ae_restrict_of_ae hu,ae_restrict_mem V.isOpen.measurableSet]
-    with x hx hxu hxv
-  rw [hx]
-  by_cases h : x ∈ (U : Set (Source m))
-  · rw [indicator_of_mem h,hxu h,smul_eq_mul,W1p.valueL_apply]
-  · have hz : x ∉ tsupport ψ := fun ht => h (hsub ⟨hxv,ht⟩)
-    rw [indicator_of_notMem h,image_eq_zero_of_notMem_tsupport hz,zero_mul]
-
 private theorem transfer_zero_trace
     (he : ∀ x ∈ tsupport ψ, x ∈ Ω ↔ x ∈ V) (hψ : ContDiff ℝ ∞ ψ) (hc : HasCompactSupport ψ)
     {w : W1p volume Ω 2} (hw : w ∈ w1p0Submodule volume Ω 2) :
     HasZeroProbeTrace V (fun x => ψ x * W1p.valueL w x) := by
-  obtain ⟨L,hL⟩ := exists_cutoff_transfer he hψ hc
+  obtain ⟨L,hL⟩ := dls_cutoff_transfer_all (p := 2) he hψ hc
   have hclosed : IsClosed {u | L u ∈ w1p0Submodule volume V 2} :=
     (w1p0Submodule volume V 2).isClosed.preimage L.continuous
   have htest (φ : 𝓓(Ω, ℝ)) : L (W1p.ofTestFunctionₗ volume Ω 2 φ) ∈ w1p0Submodule volume V 2 := by
@@ -90,7 +64,7 @@ theorem dls_trace_localize (hs : IsOpen s) (he : ∀ x ∈ s, x ∈ Ω ↔ x ∈
       (W1p.valueL v : Source m → ℝ) =ᵐ[volume.restrict (V : Set (Source m))]
         (fun x => ψ x * W1p.valueL w x) ∧
       (v ∈ w1p0Submodule volume V 2 → HasZeroProbeTrace Ω (fun x => ψ x * W1p.valueL w x)) := by
-  obtain ⟨L,hL⟩ := exists_cutoff_transfer (fun x hx => he x (ht hx)) hψ hc
+  obtain ⟨L,hL⟩ := dls_cutoff_transfer_all (p := 2) (fun x hx => he x (ht hx)) hψ hc
   refine ⟨L w,hL w,fun hw => ?_⟩
   obtain ⟨χ,hχ,_,hχone,hχc,hχs⟩ := (show IsCompact (tsupport ψ) from hc).exists_contDiff_cutoff hs ht
   obtain ⟨u,hu⟩ := transfer_zero_trace (fun x hx => (he x (hχs hx)).symm) hχ hχc hw
