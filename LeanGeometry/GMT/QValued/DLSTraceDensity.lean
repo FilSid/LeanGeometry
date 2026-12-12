@@ -17,7 +17,7 @@ public section
 noncomputable section
 namespace LeanGeometry.QValued
 open TopologicalSpace MeasureTheory Filter TauCeti Set Metric
-open scoped ContDiff Topology Distributions
+open scoped ENNReal ContDiff Topology Distributions
 
 variable {n : ℕ} {Ω : Opens (Source (n+1))}
 
@@ -32,14 +32,15 @@ theorem dls_w1p_extension (hb : Bornology.IsBounded (Ω : Set X)) (h : HasDLSBou
 
 /-- Functions represented by globally continuous functions are dense
 for the full Sobolev norm, including the weak gradient component. -/
-theorem dls_dense_continuous_w1p (hb : Bornology.IsBounded (Ω : Set X))
+theorem dls_dense_continuous_w1p_all {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤)
+    (hb : Bornology.IsBounded (Ω : Set X))
     (h : HasDLSBoundaryCharts Ω) :
-    Dense {w : W1p volume Ω 2 | ∃ f : X → ℝ, Continuous f ∧
+    Dense {w : W1p volume Ω p | ∃ f : X → ℝ, Continuous f ∧
       (W1p.valueL w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] f} := by
   intro w
-  obtain ⟨u,rfl⟩ := dls_w1p_extension hb h w
-  let R : W1p volume (⊤ : Opens X) 2 →L[ℝ] W1p volume Ω 2 := W1p.restrictL le_top
-  have hd := W1p.denseRange_ofTestFunctionₗ_top (by simp) u
+  obtain ⟨u,rfl⟩ := dls_w1p_extension_all hb h w
+  let R : W1p volume (⊤ : Opens X) p →L[ℝ] W1p volume Ω p := W1p.restrictL le_top
+  have hd := W1p.denseRange_ofTestFunctionₗ_top hp u
   refine closure_mono ?_ (image_closure_subset_closure_image R.continuous
     (mem_image_of_mem R hd))
   rintro _ ⟨_,⟨φ,rfl⟩,rfl⟩
@@ -47,8 +48,16 @@ theorem dls_dense_continuous_w1p (hb : Bornology.IsBounded (Ω : Set X))
   rw [W1p.valueL_apply]
   refine (W1p.value_restrictL_ae le_top _).trans ?_
   rw [W1p.value_ofTestFunctionₗ]
-  have hφ := testFunctionLp_apply_ae (mu := volume) 2 φ
+  have hφ := testFunctionLp_apply_ae (mu := volume) p φ
   simp only [Opens.coe_top,Measure.restrict_univ] at hφ
   exact ae_restrict_of_ae hφ
+
+/-- Functions represented by globally continuous functions are dense
+for the full Sobolev norm, including the weak gradient component. -/
+theorem dls_dense_continuous_w1p (hb : Bornology.IsBounded (Ω : Set X))
+    (h : HasDLSBoundaryCharts Ω) :
+    Dense {w : W1p volume Ω 2 | ∃ f : X → ℝ, Continuous f ∧
+      (W1p.valueL w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] f} :=
+  dls_dense_continuous_w1p_all (p := 2) (by simp) hb h
 
 end LeanGeometry.QValued

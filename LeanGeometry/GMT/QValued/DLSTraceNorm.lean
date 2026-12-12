@@ -7,7 +7,7 @@ import Mathlib.MeasureTheory.Function.LpOrder
 /-! # Automatic boundedness of the scalar trace
 
 For the scalar trace used in De Lellis–Spadaro, *Q-valued functions
-revisited*, Definition 0.7 at exponent two, existence of traces in mean
+revisited*, Definition 0.7 at finite exponents, existence of traces in mean
 on a bounded domain already gives the norm estimate. A sequence with
 unbounded trace norms and sufficiently small Sobolev norms would have
 a common Sobolev majorant whose trace dominates all of them.
@@ -19,13 +19,18 @@ namespace LeanGeometry.QValued
 open TopologicalSpace MeasureTheory Filter Bornology Set Metric TauCeti
 open scoped Topology ENNReal
 
-variable {m : ℕ} {Ω : Opens (Source m)}
+variable {m : ℕ} {Ω : Opens (Source m)} {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
-/-- The mean trace relation on Sobolev and boundary L² classes is homogeneous. -/
-theorem dls_scalar_trace_smul (c : ℝ) {w : W1p volume Ω 2}
-    {a : Lp ℝ 2 (dlsBoundaryMeasure Ω)}
+/-- Scalar trace existence with the exponent recorded on both sides. -/
+@[expose] def ScalarTraceExistsAt (Ω : Opens (Source m)) (p : ℝ≥0∞) [Fact (1 ≤ p)] : Prop :=
+  ∀ w : W1p volume Ω p, ∃ u : Source m → ℝ, MemLp u p (dlsBoundaryMeasure Ω) ∧
+    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) u
+
+/-- The mean trace relation on Sobolev and boundary Lᵖ classes is homogeneous. -/
+theorem dls_scalar_trace_smul (c : ℝ) {w : W1p volume Ω p}
+    {a : Lp ℝ p (dlsBoundaryMeasure Ω)}
     (ha : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a) :
-    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL (c • w)) (c • a : Lp ℝ 2 _) := by
+    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL (c • w)) (c • a : Lp ℝ p _) := by
   rw [map_smul]
   refine HasMeanTrace.congr ?_ (Lp.coeFn_smul c (W1p.valueL w)).symm (Lp.coeFn_smul c a).symm
   filter_upwards [ha] with y hy
@@ -34,14 +39,14 @@ theorem dls_scalar_trace_smul (c : ℝ) {w : W1p volume Ω 2}
   simpa only [Pi.smul_apply,smul_eq_mul,← mul_sub,abs_mul,average_const_mul] using h
 
 private theorem scalar_trace_dominated (hΩ : IsBounded (Ω : Set (Source m)))
-    {u v : W1p volume Ω 2} {a b : Lp ℝ 2 (dlsBoundaryMeasure Ω)}
+    {u v : W1p volume Ω p} {a b : Lp ℝ p (dlsBoundaryMeasure Ω)}
     (ha : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL u) a)
     (hb : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL v) b)
     (huv : |W1p.valueL u| ≤ W1p.valueL v) : ‖a‖ ≤ ‖b‖ := by
   let : IsFiniteMeasure (volume.restrict (Ω : Set (Source m))) :=
     isFiniteMeasure_restrict.mpr hΩ.measure_lt_top.ne
-  have hi (w : W1p volume Ω 2) : IntegrableOn (W1p.valueL w) (Ω : Set (Source m)) :=
-    (Lp.memLp _).integrable (by norm_num)
+  have hi (w : W1p volume Ω p) : IntegrableOn (W1p.valueL w) (Ω : Set (Source m)) :=
+    (Lp.memLp _).integrable Fact.out
   apply Lp.norm_le_norm_of_ae_le
   filter_upwards [(ha.ballAverage (dls_ae_frontier Ω) (hi u)).2,
     (hb.ballAverage (dls_ae_frontier Ω) (hi v)).2] with y hy hy'
@@ -59,12 +64,12 @@ private theorem scalar_trace_dominated (hΩ : IsBounded (Ω : Set (Source m)))
   filter_upwards [(Lp.coeFn_le _ _).mpr huv,Lp.coeFn_abs (W1p.valueL u)] with x hx he
   exact he.symm.trans_le hx
 
-private theorem exists_sobolev_modulus (Ω : Opens (Source m)) :
-    ∃ A : W1p volume Ω 2 → W1p volume Ω 2, Continuous A ∧ A 0 = 0 ∧
+private theorem exists_sobolev_modulus (Ω : Opens (Source m)) (hp : p ≠ ∞) :
+    ∃ A : W1p volume Ω p → W1p volume Ω p, Continuous A ∧ A 0 = 0 ∧
       ∀ u, W1p.valueL (A u) = |W1p.valueL u| := by
-  let A (u : W1p volume Ω 2) := W1p.posPart (by simp) u + W1p.posPart (by simp) (-u)
-  have hc := W1p.continuous_posPart (mu := volume) (Omega := Ω) (p := 2) (by simp)
-  have hA (u : W1p volume Ω 2) : W1p.valueL (A u) = |W1p.valueL u| := by
+  let A (u : W1p volume Ω p) := W1p.posPart hp u + W1p.posPart hp (-u)
+  have hc := W1p.continuous_posPart (mu := volume) (Omega := Ω) (p := p) hp
+  have hA (u : W1p volume Ω p) : W1p.valueL (A u) = |W1p.valueL u| := by
     simp only [A,map_add,W1p.valueL_apply,W1p.value_posPart]
     apply Lp.ext
     filter_upwards [Lp.coeFn_add (Lp.posPart (W1p.value u)) (Lp.posPart (W1p.value (-u))),
@@ -76,15 +81,15 @@ private theorem exists_sobolev_modulus (Ω : Opens (Source m)) :
   apply W1p.ext_value
   rw [← W1p.valueL_apply,← W1p.valueL_apply,hA,map_zero,abs_zero]
 
-/-- The norm of every scalar L² trace in mean is controlled by a
-single multiple of the W¹,² norm, independent of the chosen function. -/
-theorem dls_scalar_trace_bound (hΩ : IsBounded (Ω : Set (Source m)))
-    (hex : ScalarTraceExists Ω) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (w : W1p volume Ω 2) (a : Lp ℝ 2 (dlsBoundaryMeasure Ω)),
+/-- The norm of every scalar Lᵖ trace in mean is controlled by a
+single multiple of the W¹,ᵖ norm, independent of the chosen function. -/
+theorem dls_scalar_trace_bound_finite (hp : p ≠ ∞) (hΩ : IsBounded (Ω : Set (Source m)))
+    (hex : ScalarTraceExistsAt Ω p) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (w : W1p volume Ω p) (a : Lp ℝ p (dlsBoundaryMeasure Ω)),
       HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a → ‖a‖ ≤ C * ‖w‖ := by
-  obtain ⟨A,hcont,hzero,hA⟩ := exists_sobolev_modulus Ω
+  obtain ⟨A,hcont,hzero,hA⟩ := exists_sobolev_modulus Ω hp
   by_contra! h
-  have hsmall (n : ℕ) : ∃ (w : W1p volume Ω 2) (a : Lp ℝ 2 (dlsBoundaryMeasure Ω)),
+  have hsmall (n : ℕ) : ∃ (w : W1p volume Ω p) (a : Lp ℝ p (dlsBoundaryMeasure Ω)),
       HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a ∧
       ‖A w‖ ≤ (1/2 : ℝ)^n ∧ ‖a‖ = (n : ℝ) := by
     obtain ⟨δ,hδ,hball⟩ := Metric.continuousAt_iff.mp (hcont.continuousAt (x := 0))
@@ -114,5 +119,12 @@ theorem dls_scalar_trace_bound (hΩ : IsBounded (Ω : Set (Source m)))
     change 0 ≤ W1p.valueL (A (w i))
     rw [hA]
     exact abs_nonneg _)
+
+/-- Specialization to the exponent of the Dirichlet problem. -/
+theorem dls_scalar_trace_bound (hΩ : IsBounded (Ω : Set (Source m)))
+    (hex : ScalarTraceExists Ω) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (w : W1p volume Ω 2) (a : Lp ℝ 2 (dlsBoundaryMeasure Ω)),
+      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a → ‖a‖ ≤ C * ‖w‖ :=
+  dls_scalar_trace_bound_finite (p := 2) (by simp) hΩ hex
 
 end LeanGeometry.QValued

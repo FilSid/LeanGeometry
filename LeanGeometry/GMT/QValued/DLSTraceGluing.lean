@@ -6,7 +6,7 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
 /-! # Gluing local boundary values in mean
 
 The frontier of a bounded Euclidean domain is compact. Combining local
-traces on a finite cover gives a global L² boundary value. On overlaps
+traces on a finite cover gives a global Lᵖ boundary value. On overlaps
 the piecewise choice retains the mean convergence from the selected patch.
 -/
 
@@ -14,21 +14,21 @@ public section
 noncomputable section
 namespace LeanGeometry.QValued
 open TopologicalSpace MeasureTheory Filter TauCeti Set
-open scoped Topology
+open scoped Topology ENNReal
 
 /-- Local existence on a neighborhood of each boundary point suffices
 for the scalar trace existence required in DLS Theorem 0.8. -/
-theorem dls_glue_mean_traces {m : ℕ} {Ω : Opens (Source m)}
-    (hb : Bornology.IsBounded (Ω : Set (Source m))) (w : W1p volume Ω 2)
+theorem dls_glue_mean_traces {m : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {Ω : Opens (Source m)}
+    (hb : Bornology.IsBounded (Ω : Set (Source m))) (w : W1p volume Ω p)
     (hloc : ∀ y ∈ frontier (Ω : Set (Source m)), ∃ (s : Set (Source m)) (a : Source m → ℝ),
-      IsOpen s ∧ y ∈ s ∧ MemLp a 2 ((dlsBoundaryMeasure Ω).restrict s) ∧
+      IsOpen s ∧ y ∈ s ∧ MemLp a p ((dlsBoundaryMeasure Ω).restrict s) ∧
         HasMeanTrace Ω ((dlsBoundaryMeasure Ω).restrict s) (W1p.valueL w) a) :
-    ∃ a : Source m → ℝ, MemLp a 2 (dlsBoundaryMeasure Ω) ∧
+    ∃ a : Source m → ℝ, MemLp a p (dlsBoundaryMeasure Ω) ∧
       HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a := by
   classical
   let ν := dlsBoundaryMeasure Ω
   let P (t : Set (Source m)) := ∃ (s : Set (Source m)) (a : Source m → ℝ),
-    IsOpen s ∧ t ⊆ s ∧ MemLp a 2 (ν.restrict s) ∧ HasMeanTrace Ω (ν.restrict s) (W1p.valueL w) a
+    IsOpen s ∧ t ⊆ s ∧ MemLp a p (ν.restrict s) ∧ HasMeanTrace Ω (ν.restrict s) (W1p.valueL w) a
   have he : P ∅ := by
     refine ⟨∅,0,isOpen_empty,Subset.rfl,MemLp.zero ..,?_⟩
     simp [HasMeanTrace]

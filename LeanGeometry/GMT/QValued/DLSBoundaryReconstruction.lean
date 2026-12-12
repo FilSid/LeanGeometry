@@ -62,18 +62,18 @@ attribute [local instance] matchingMetric
 local instance reconstructionMatchingBorel (Q : ℕ) (E : Type*) [NormedAddCommGroup E] :
     MeasurableSpace (Sym E Q) := borel _
 
-/-- Scalar probe limits in L² give a single measurable trace with
+/-- Scalar probe limits in Lᵖ give a single measurable trace with
 almost-everywhere convergence of the original Q-valued map. Each probe
 may have its own exceptional set. No countability of the filters or
 finiteness of the measure is required. -/
-theorem dls_boundary_reconstruction {m Q : ℕ} {E : Type*} [NormedAddCommGroup E]
+theorem dls_boundary_reconstruction {p : ENNReal} {m Q : ℕ} {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     (ν : Measure (Source m)) (L : Source m → Filter (Source m))
     (hL : ∀ᵐ y ∂ν, (L y).NeBot) (f : Source m → Sym E Q)
-    (hf : ∀ T : Sym E Q, ∃ a : Source m → ℝ, MemLp a 2 ν ∧
+    (hf : ∀ T : Sym E Q, ∃ a : Source m → ℝ, MemLp a p ν ∧
       ∀ᵐ y ∂ν, Tendsto (fun x => matchingDist (f x) T) (L y) (𝓝 (a y))) :
     ∃ g : Source m → Sym E Q, AEMeasurable g ν ∧
-      (∀ T : Sym E Q, MemLp (fun y => matchingDist (g y) T) 2 ν) ∧
+      (∀ T : Sym E Q, MemLp (fun y => matchingDist (g y) T) p ν) ∧
       ∀ᵐ y ∂ν, Tendsto f (L y) (𝓝 (g y)) := by
   classical
   let : BorelSpace (Sym E Q) := ⟨rfl⟩
@@ -89,7 +89,7 @@ theorem dls_boundary_reconstruction {m Q : ℕ} {E : Type*} [NormedAddCommGroup 
   choose! g hg using hp
   have hlim : ∀ᵐ y ∂ν, Tendsto f (L y) (𝓝 (g y)) := by
     filter_upwards [hL, ae_all_iff.mpr (fun i => ht (T i))] with y h hy using hg y h hy
-  have hmem (S : Sym E Q) : MemLp (fun y => matchingDist (g y) S) 2 ν := by
+  have hmem (S : Sym E Q) : MemLp (fun y => matchingDist (g y) S) p ν := by
     apply (ha S).ae_eq
     filter_upwards [hL, hlim, ht S] with y h hy hyS
     exact tendsto_nhds_unique hyS (hy.dist (tendsto_const_nhds (x := S)))

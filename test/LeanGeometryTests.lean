@@ -17,6 +17,12 @@ import LeanGeometryTests.QValuedWhitney
 import LeanGeometryTests.QValuedRellich
 import LeanGeometryTests.QValuedCube
 import LeanGeometryTests.QValuedSplitting
+import LeanGeometryTests.QValuedApprox
+import LeanGeometryTests.QValuedSupercritical
+import LeanGeometryTests.QValuedCircleEnergy
+import LeanGeometryTests.QValuedComplexEnergy
+import LeanGeometryTests.QValuedFlatTrace
+import LeanGeometryTests.QValuedTraceAll
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly

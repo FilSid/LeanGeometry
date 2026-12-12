@@ -2,7 +2,7 @@ module
 
 public import LeanGeometry.GMT.QValued.DLSSobolevTrace
 import LeanGeometry.GMT.QValued.DLSTraceDensity
-import LeanGeometry.GMT.QValued.DLSTraceNorm
+public import LeanGeometry.GMT.QValued.DLSTraceNorm
 
 /-! # Identification with the classical scalar Sobolev trace
 
@@ -16,37 +16,42 @@ public section
 noncomputable section
 namespace LeanGeometry.QValued
 open TopologicalSpace MeasureTheory Filter Bornology Set TauCeti
+open scoped ENNReal
 
 section Operator
 
-variable {m : ℕ} {Ω : Opens (Source m)}
+variable {m : ℕ} {Ω : Opens (Source m)} {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
 private theorem value_integrable (hb : IsBounded (Ω : Set (Source m)))
-    (w : W1p volume Ω 2) : IntegrableOn (W1p.valueL w) (Ω : Set (Source m)) := by
+    (w : W1p volume Ω p) : IntegrableOn (W1p.valueL w) (Ω : Set (Source m)) := by
   let : IsFiniteMeasure (volume.restrict (Ω : Set (Source m))) :=
     isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne
-  exact (Lp.memLp _).integrable (by norm_num)
+  exact (Lp.memLp _).integrable Fact.out
 
-private theorem exists_trace_operator (hb : IsBounded (Ω : Set (Source m)))
-    (hex : ScalarTraceExists Ω) :
-    ∃ L : W1p volume Ω 2 →L[ℝ] Lp ℝ 2 (dlsBoundaryMeasure Ω),
+/-- A norm estimate and scalar existence give a unique trace on each
+Sobolev class, assembled into a continuous linear operator. -/
+theorem dls_exists_trace_operator (hb : IsBounded (Ω : Set (Source m)))
+    (hex : ScalarTraceExistsAt Ω p)
+    (hbound : ∃ C : ℝ, 0 ≤ C ∧ ∀ (w : W1p volume Ω p) (a : Lp ℝ p (dlsBoundaryMeasure Ω)),
+      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a → ‖a‖ ≤ C * ‖w‖) :
+    ∃ L : W1p volume Ω p →L[ℝ] Lp ℝ p (dlsBoundaryMeasure Ω),
       ∀ w, HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) (L w) := by
-  let F (w : W1p volume Ω 2) := (hex w).choose_spec.1.toLp (hex w).choose
-  have ht (w : W1p volume Ω 2) :
+  let F (w : W1p volume Ω p) := (hex w).choose_spec.1.toLp (hex w).choose
+  have ht (w : W1p volume Ω p) :
       HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) (F w) :=
     (hex w).choose_spec.2.congr EventuallyEq.rfl (hex w).choose_spec.1.coeFn_toLp.symm
-  have he (w : W1p volume Ω 2) (a : Lp ℝ 2 (dlsBoundaryMeasure Ω))
+  have he (w : W1p volume Ω p) (a : Lp ℝ p (dlsBoundaryMeasure Ω))
       (ha : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a) : F w = a :=
     Lp.ext (((ht w).ballAverage (dls_ae_frontier Ω) (value_integrable hb w)).unique
       (ha.ballAverage (dls_ae_frontier Ω) (value_integrable hb w)))
-  have hsm (c : ℝ) (w : W1p volume Ω 2) : F (c • w) = c • F w :=
+  have hsm (c : ℝ) (w : W1p volume Ω p) : F (c • w) = c • F w :=
     he _ _ (dls_scalar_trace_smul c (ht w))
-  have hsub (u v : W1p volume Ω 2) : F (u - v) = F u - F v := by
+  have hsub (u v : W1p volume Ω p) : F (u - v) = F u - F v := by
     apply he
     rw [map_sub]
     exact ((ht u).sub (ht v) (value_integrable hb u) (value_integrable hb v)).congr
       (Lp.coeFn_sub _ _).symm (Lp.coeFn_sub _ _).symm
-  let L : W1p volume Ω 2 →ₗ[ℝ] Lp ℝ 2 (dlsBoundaryMeasure Ω) :=
+  let L : W1p volume Ω p →ₗ[ℝ] Lp ℝ p (dlsBoundaryMeasure Ω) :=
     { toFun := F
       map_add' := by
         intro u v
@@ -54,8 +59,14 @@ private theorem exists_trace_operator (hb : IsBounded (Ω : Set (Source m)))
         rw [add_sub_cancel_right] at huv
         exact (eq_sub_iff_add_eq.mp huv).symm
       map_smul' := hsm }
-  obtain ⟨C,_,hC⟩ := dls_scalar_trace_bound hb hex
+  obtain ⟨C,_,hC⟩ := hbound
   exact ⟨L.mkContinuous C (fun w => hC w _ (ht w)),ht⟩
+
+private theorem exists_trace_operator (hb : IsBounded (Ω : Set (Source m)))
+    (hex : ScalarTraceExists Ω) :
+    ∃ L : W1p volume Ω 2 →L[ℝ] Lp ℝ 2 (dlsBoundaryMeasure Ω),
+      ∀ w, HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) (L w) :=
+  dls_exists_trace_operator (p := 2) hb hex (dls_scalar_trace_bound hb hex)
 
 end Operator
 

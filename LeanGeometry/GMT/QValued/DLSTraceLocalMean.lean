@@ -53,12 +53,13 @@ private theorem transfer_mean_on_patch {u z : Source m → ℝ}
 
 /-- Transfer scalar trace existence from a model domain to an open
 patch where the domains and function values agree. -/
-theorem dls_local_mean_of_cutoff (hs : IsOpen s) (he : ∀ x ∈ s, x ∈ Ω ↔ x ∈ V)
+theorem dls_local_mean_of_cutoff {p : ℝ≥0∞} [Fact (1 ≤ p)]
+    {w : W1p volume Ω p} {v : W1p volume V p} (hs : IsOpen s) (he : ∀ x ∈ s, x ∈ Ω ↔ x ∈ V)
     (hv : (W1p.valueL v : Source m → ℝ) =ᵐ[volume.restrict (s ∩ (V : Set (Source m)))]
       (W1p.valueL w : Source m → ℝ))
-    (ha : MemLp a 2 (dlsBoundaryMeasure V))
+    (ha : MemLp a p (dlsBoundaryMeasure V))
     (ht : HasMeanTrace V (dlsBoundaryMeasure V) (W1p.valueL v) a) :
-    MemLp a 2 ((dlsBoundaryMeasure Ω).restrict s) ∧
+    MemLp a p ((dlsBoundaryMeasure Ω).restrict s) ∧
       HasMeanTrace Ω ((dlsBoundaryMeasure Ω).restrict s) (W1p.valueL w) a :=
   ⟨ha.mono_measure (local_surface_le hs he),transfer_mean_on_patch hs he hv ht⟩
 

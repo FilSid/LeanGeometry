@@ -99,21 +99,24 @@ theorem traceValue_memLp (w : W1p volume c.domain 2) :
     MemLp (c.traceValue w) 2 (dlsBoundaryMeasure c.domain) :=
   c.memLp_boundary (Lp.memLp (W1p.halfSpaceTrace 0 (c.pull w)))
 
-private theorem trace_from_cylinders {u : X → ℝ} {a F : Source n → ℝ}
-    (ha : MemLp a 2 volume) (hF : MemLp F 2 volume)
+/-- Transfer a sequence of locally integrable normal error bounds in a chart
+to convergence in mean over physical balls. -/
+theorem mean_of_normal_bounds {u : X → ℝ} {a : Source n → ℝ} {F : ℕ → Source n → ℝ}
+    (ha : LocallyIntegrable a volume) (hF : ∀ k, LocallyIntegrable (F k) volume)
+    (hf : ∀ᵐ y ∂volume, Tendsto (fun k => F k y) atTop (𝓝 0))
     (hu : AEStronglyMeasurable u (volume.restrict (c.domain : Set X)))
-    (hb : ∀ᵐ z ∂volume.restrict (U : Set H),
-      |u (c.e z) - a z.ofLp.2| ≤ Real.sqrt z.ofLp.1 * F z.ofLp.2) :
+    (hb : ∀ k : ℕ, ∀ᵐ z ∂volume.restrict (U : Set H),
+      z.ofLp.1 < 1 / ((k : ℝ)+1) → |u (c.e z) - a z.ofLp.2| ≤ F k z.ofLp.2) :
     HasMeanTrace c.domain (dlsBoundaryMeasure c.domain) u (a ∘ c.project) := by
   have hset : {z : ℝ × Source n | 0 < z.1} = WithLp.toLp 2 ⁻¹' (U : Set H) := by
     ext z
     exact (mem_normalHalfSpace 0 (WithLp.toLp 2 z)).symm
   have hp := (WithLp.volume_preserving_toLp ℝ (Source n)).restrict_preimage
     (U).isOpen.measurableSet
-  have he : ∀ᵐ z ∂volume.restrict {z : ℝ × Source n | 0 < z.1},
-      |u (c.coords z) - a z.2| ≤ Real.sqrt z.1 * F z.2 := by
+  have he (k : ℕ) : ∀ᵐ z ∂volume.restrict {z : ℝ × Source n | 0 < z.1},
+      z.1 < 1 / ((k : ℝ)+1) → |u (c.coords z) - a z.2| ≤ F k z.2 := by
     rw [hset]
-    exact hp.quasiMeasurePreserving.ae hb
+    exact hp.quasiMeasurePreserving.ae (hb k)
   have hm : AEStronglyMeasurable (fun z => u (c.coords z))
       (volume.restrict {z : ℝ × Source n | 0 < z.1}) := by
     have hm' := c.mp.restrict_preimage c.domain.isOpen.measurableSet
@@ -121,7 +124,7 @@ private theorem trace_from_cylinders {u : X → ℝ} {a F : Source n → ℝ}
     rw [hset]
     exact hu.comp_quasiMeasurePreserving (hm'.comp hp).quasiMeasurePreserving
   apply (c.ae_boundary_iff _).mpr
-  filter_upwards [dls_cylinder_differentiation ha hF hm he] with y hy
+  filter_upwards [dls_cylinder_differentiation_all ha hF hf hm he] with y hy
   obtain ⟨l,L,hl,hL,hs⟩ := c.region_bounds y
   apply (hy (c.region y) l L hl hL hs).congr'
   filter_upwards with r
@@ -132,11 +135,18 @@ private theorem trace_from_cylinders {u : X → ℝ} {a F : Source n → ℝ}
 theorem traceValue_mean (w : W1p volume c.domain 2) :
     HasMeanTrace c.domain (dlsBoundaryMeasure c.domain) (W1p.valueL w) (c.traceValue w) := by
   obtain ⟨F,hF,hb⟩ := dls_flat_slices (c.pull w)
-  apply c.trace_from_cylinders (Lp.memLp (W1p.halfSpaceTrace 0 (c.pull w))) hF
-    (Lp.memLp (W1p.valueL w)).aestronglyMeasurable
-  filter_upwards [hb,c.pull_value w] with z hz hval
-  rw [hval] at hz
-  exact hz
+  refine c.mean_of_normal_bounds (a := W1p.halfSpaceTrace 0 (c.pull w))
+    (F := fun k x => Real.sqrt (1/((k : ℝ)+1)) * |F x|)
+    ((Lp.memLp _).locallyIntegrable (by norm_num))
+    (fun _ => (hF.abs.const_mul _).locallyIntegrable (by norm_num)) ?_
+    (Lp.memLp (W1p.valueL w)).aestronglyMeasurable ?_
+  · filter_upwards with y
+    simpa using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).sqrt.mul_const |F y|
+  · intro k
+    filter_upwards [hb,c.pull_value w] with z hz hval h
+    rw [hval] at hz
+    exact hz.trans ((mul_le_mul_of_nonneg_left (le_abs_self _) (Real.sqrt_nonneg _)).trans
+      (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt h.le) (abs_nonneg _)))
 
 theorem scalarTraceExists : ScalarTraceExists c.domain :=
   fun w => ⟨c.traceValue w,c.traceValue_memLp w,c.traceValue_mean w⟩
