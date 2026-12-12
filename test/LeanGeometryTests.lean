@@ -60,6 +60,9 @@ import LeanGeometryTests.QValuedClassification
 import LeanGeometryTests.QValuedRateCounterexample
 import LeanGeometryTests.QValuedRadialTrace
 import LeanGeometryTests.QValuedCollapseDimension
+import LeanGeometryTests.QValuedCubeWeights
+import LeanGeometryTests.QValuedHomogeneityTrace
+import LeanGeometryTests.QValuedCubeExtension
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly
