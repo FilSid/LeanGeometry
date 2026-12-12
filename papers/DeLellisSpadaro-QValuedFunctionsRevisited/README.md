@@ -162,14 +162,30 @@ Version `7b96882` covers the following parts of arXiv:0803.0060v4.
 include a nonzero constant minimizer with zero frequency and the planar
 identity minimizer with frequency one. The latter disproves the printed
 half factor in (3.22) and the unnormalized scaling in (3.41) at radius two.
-The corrected boundary factor is $(|y|/\rho)^\alpha$. The equivalence
-in Corollary 3.16 and the passage to continuous representatives remain
-separate tasks.
+The corrected boundary factor is $(|y|/\rho)^\alpha$. Corollary 3.16 and the planar representative are treated below.
 
 Strict build and tests passed. The 151 public checks and the independent
 audit of 3,248 declarations in 262 modules used only `propext`,
 `Classical.choice` and `Quot.sound`. Mathematical review and author sign-off
 are still pending.
+
+## Spherical restrictions, interpolation and homogeneity
+
+Version `69c0521` proves these statements for the polar measure and the
+variational trace already used for Theorem 0.8.
+
+| Reference | Lean entry | Scope |
+| --- | --- | --- |
+| §§2.2 and 3.3 | [dls_sphere_slicing](../../LeanGeometry/GMT/QValued/DLSSphereSlicing.lean) | For a.e. radius, spherical Sobolev energy is bounded by the tangential part of the sheet energy. A single set of radii works for all distance probes. Projected coordinate vector fields define weak derivatives on the unit sphere, with physical energy factor $r^{m-1}/r^2$. |
+| Lemmas 2.15 and 4.12 | [dls_lemma_2_15 and dls_lemma_4_12](../../LeanGeometry/GMT/QValued/DLSInterpolation.lean) | Annular interpolation with both traces, both tangential energies and the squared mismatch, for the full range $0<\varepsilon<1$. The argument uses the Euclidean embedding and retraction. An independent intrinsic derivation following §3 of the erratum remains open. |
+| Proposition 3.10 | [IsDirMinimizing.radial_comparison](../../LeanGeometry/GMT/QValued/DLSRadialComparison.lean) | For $m>2$ this gives the preliminary coefficient $1/(m-2)$. Strict improvement requires another argument. |
+| Theorems 3.9 and 0.9 | [dls_theorem_3_9_planar](../../LeanGeometry/GMT/QValued/DLSEnergyDecayHolder.lean) and [dls_theorem_0_9_planar](../../LeanGeometry/GMT/QValued/DLSEnergyDecayRegularity.lean) | The planar representative is locally Hölder with exponent $1/Q$, including Lipschitz regularity for $Q=1$. The general dimensional implication from tangential comparison is also proved. |
+| Corollary 3.16 | [dls_corollary_3_16, dls_formula_3_41](../../LeanGeometry/GMT/QValued/DLSHomogeneity.lean) | For continuous representatives and positive height on interior spheres, constant frequency is equivalent to homogeneity about the center. The corrected boundary formula uses continuity on the closed ball and a nonnegative exponent. |
+
+The strict build and tests passed with 147 new public declaration checks.
+The independent audit of 4,004 declarations in 304 modules found only
+`propext`, `Classical.choice` and `Quot.sound`. Mathematical review and
+author approval are pending.
 
 ## Theorem 0.8 in arbitrary positive source dimension
 
