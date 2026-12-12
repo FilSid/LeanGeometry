@@ -20,7 +20,9 @@ noncomputable section
 namespace LeanGeometry.QValued
 open Filter MeasureTheory Set Metric Topology
 
-private theorem filter_limit_of_dense_probes {X Y : Type*} [MetricSpace Y] [ProperSpace Y]
+/-- If all distances to one dense family have finite limits along a
+nontrivial filter, properness gives convergence of the map itself. -/
+theorem dls_filter_limit_of_dense_probes {X Y : Type*} [MetricSpace Y] [ProperSpace Y]
     {L : Filter X} [L.NeBot] (T : ℕ → Y) (hT : DenseRange T) (f : X → Y) (a : ℕ → ℝ)
     (ha : ∀ i, Tendsto (fun x => dist (f x) (T i)) L (𝓝 (a i))) :
     ∃ y, Tendsto f L (𝓝 y) := by
@@ -39,7 +41,9 @@ private theorem filter_limit_of_dense_probes {X Y : Type*} [MetricSpace Y] [Prop
   filter_upwards [(ha i).eventually (gt_mem_nhds ((he i).trans_lt hi))] with x hx
   exact (dist_triangle_right (f x) y (T i)).trans_lt (by simpa using add_lt_add hx hi)
 
-private theorem aemeasurable_of_dense_probes {X Y : Type*} [MeasurableSpace X]
+/-- In a proper metric space, a countable dense family of measurable
+distance probes detects measurability up to null sets. -/
+theorem dls_aemeasurable_of_dense_probes {X Y : Type*} [MeasurableSpace X]
     [MetricSpace Y] [ProperSpace Y] [MeasurableSpace Y] [BorelSpace Y] {ν : Measure X}
     (T : ℕ → Y) (hT : DenseRange T) (g : X → Y)
     (hg : ∀ i, AEMeasurable (fun y => dist (g y) (T i)) ν) : AEMeasurable g ν := by
@@ -81,7 +85,7 @@ theorem dls_boundary_reconstruction {m Q : ℕ} {E : Type*} [NormedAddCommGroup 
   have hp (y : Source m) (h : (L y).NeBot)
       (hy : ∀ i, Tendsto (fun x => matchingDist (f x) (T i)) (L y) (𝓝 (a (T i) y))) :
       ∃ z, Tendsto f (L y) (𝓝 z) :=
-    filter_limit_of_dense_probes T hT f (fun i => a (T i) y) hy
+    dls_filter_limit_of_dense_probes T hT f (fun i => a (T i) y) hy
   choose! g hg using hp
   have hlim : ∀ᵐ y ∂ν, Tendsto f (L y) (𝓝 (g y)) := by
     filter_upwards [hL, ae_all_iff.mpr (fun i => ht (T i))] with y h hy using hg y h hy
@@ -89,6 +93,6 @@ theorem dls_boundary_reconstruction {m Q : ℕ} {E : Type*} [NormedAddCommGroup 
     apply (ha S).ae_eq
     filter_upwards [hL, hlim, ht S] with y h hy hyS
     exact tendsto_nhds_unique hyS (hy.dist (tendsto_const_nhds (x := S)))
-  exact ⟨g, aemeasurable_of_dense_probes T hT g (fun i => (hmem (T i)).aemeasurable), hmem, hlim⟩
+  exact ⟨g, dls_aemeasurable_of_dense_probes T hT g (fun i => (hmem (T i)).aemeasurable), hmem, hlim⟩
 
 end LeanGeometry.QValued

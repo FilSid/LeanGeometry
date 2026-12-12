@@ -6,6 +6,13 @@ import LeanGeometryTests.QValued
 import LeanGeometryTests.QValuedInterval
 import LeanGeometryTests.QValuedDirichlet
 import LeanGeometryTests.QValuedTrace
+import LeanGeometryTests.QValuedGradients
+import LeanGeometryTests.QValuedCircle
+import LeanGeometryTests.QValuedIntrinsicMetric
+import LeanGeometryTests.QValuedMorrey
+import LeanGeometryTests.QValuedHomotopy
+import LeanGeometryTests.QValuedEmbeddedTrace
+import LeanGeometryTests.QValuedMaximum
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly
