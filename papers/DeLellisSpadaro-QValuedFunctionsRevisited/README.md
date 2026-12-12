@@ -2,6 +2,8 @@
 
 The partial formalization of [arXiv:0803.0060v4](https://arxiv.org/abs/0803.0060v4)
 began with Yijie Miao’s [PR #6](https://github.com/FilSid/LeanGeometry/pull/6).
+Miao’s [PR #14](https://github.com/FilSid/LeanGeometry/pull/14) adds the interval and
+variational Dirichlet results, the corrected retraction and the compactness results.
 The original standalone Lean 4.36.0 package remains available at
 [its original commit](https://github.com/FilSid/LeanGeometry/tree/15e1086160807bea3b1d7f7a892d574411b3942e/papers/DeLellisSpadaro-QValuedFunctionsRevisited).
 
@@ -125,5 +127,6 @@ principle, singular-set cardinality and dimension bounds, and the planar
 classification in Proposition 5.1 remain open here. The full range of
 Sobolev embeddings in Propositions 2.11 and 4.6 is also open.
 
-[Public API tests](../../test/LeanGeometryTests/QValuedInterval.lean) ·
+[Interval tests](../../test/LeanGeometryTests/QValuedInterval.lean) ·
+[Variational and boundary tests](../../test/LeanGeometryTests/QValuedDirichlet.lean) ·
 [Research log](../../docs/research-progress.md)

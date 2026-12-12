@@ -81,6 +81,17 @@ example [NeZero Q] (hab : a < b) (hf : IsIntervalDirMinimizing a b f)
     (∫ t in Icc a b, (B t)^2) = 0 :=
   (dls_interval_centered_collapse_energy hab hf hmean hx hp hB).2
 
+-- Equal endpoints give zero energy for every multiplicity.
+example (hab : a < b) (A : Sym E Q) :
+    ∃ (g : ℝ → Sym E Q) (B : ℝ → ℝ), g a = A ∧ g b = A ∧
+      IsLeastIntervalSobolevBound a b 2 g B ∧ (∫ x in Icc a b, (B x)^2) = 0 ∧
+      dlsSingularSet (Ioo a b) g = ∅ := by
+  obtain ⟨g, hg, ha, hb⟩ := dls_interval_dirichlet_exists hab A A
+  obtain ⟨B, hB, _⟩ := hg.2
+  refine ⟨g, B, ha, hb, hB, ?_, dls_interval_singularSet_empty hab hg⟩
+  rw [(hg.energy hab hB).2, ha, hb, matchingDist_self]
+  simp
+
 -- Two sheets leave the same endpoint and finish at 0 and 1. The infimum
 -- of the energy is attained and equals 1, and no interior point is singular.
 example :

@@ -23,6 +23,21 @@ example (hΩ : Bornology.IsBounded (Ω : Set (Source m))) (hg : MemMetricSobolev
   obtain ⟨F,_,ht,D,hD,hm⟩ := dls_dirichlet_exists hΩ hg
   exact ⟨F,D,ht,hD,fun v e _ hv he => hm v e he (hv.trans ht.symm)⟩
 
+-- Derive the competitor's energy from membership for any finite-dimensional
+-- real normed target, without requiring an inner product or a supplied energy.
+example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {u : Source m → Sym E Q} (hb : Bornology.IsBounded (Ω : Set (Source m)))
+    (hu : MemMetricSobolev Ω 2 u) :
+    ∃ (F : Source m → Sym E Q) (d : ℝ), HasDirichletEnergy Ω F d ∧
+      SameSobolevTrace Ω F u ∧ ∀ v : Source m → Sym E Q,
+      MemMetricSobolev Ω 2 v → SameSobolevTrace Ω v u →
+      ∃ e : ℝ, HasDirichletEnergy Ω v e ∧ d ≤ e := by
+  obtain ⟨F, _, ht, d, hd, hcmp⟩ := dls_dirichlet_exists hb hu
+  refine ⟨F, d, hd, ht, ?_⟩
+  intro v hv htrace
+  obtain ⟨e, he, _⟩ := hv.existsUnique_dirichletEnergy Ω.isOpen hb
+  exact ⟨e, he, hcmp v e he (htrace.trans ht.symm)⟩
+
 -- Neither an L² bound on the maps nor a Sobolev limit is an input.
 example (hΩ : Bornology.IsBounded (Ω : Set (Source m))) (hg : MemMetricSobolev Ω 2 g)
     {u : ℕ → Source m → Sym (EuclideanSpace ℝ (Fin n)) Q} {d : ℕ → ℝ} {M : ℝ}
@@ -68,6 +83,15 @@ example (hΩ : Bornology.IsBounded (Ω : Set (Source m)))
       ∀ (v : Source m → Sym (EuclideanSpace ℝ (Fin n)) Q) (e : ℝ),
         HasDirichletEnergy Ω v e → HasSobolevTrace Ω v a → D ≤ e :=
   dls_dirichlet_of_zero_approximation hΩ hex hz hg
+
+-- The counterexample stays in a bounded Sobolev family.
+example (k : ℕ) :
+    let f := dlsEndpointRamp k
+    IsIntervalSobolevBound 0 1 2 (fun x => Sym.replicate 1 (f x)) (deriv f) ∧
+      (∫ x in Icc (0 : ℝ) 1, (f x)^2) ≤ 1 ∧
+      (∫ x in Icc (0 : ℝ) 1, (deriv f x)^2) = 1 := by
+  obtain ⟨_, _, hv, _, hp, hd⟩ := dls_endpoint_ramp_sobolev k
+  exact ⟨hp, hv, hd⟩
 
 -- Uniform convergence alone leaves the critical seminorm unchanged.
 example : TendstoUniformlyOn dlsEndpointRamp (fun _ => 0) atTop (Icc (0 : ℝ) 1) ∧
