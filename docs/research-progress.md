@@ -396,6 +396,16 @@ Lean 4.35.0 严格构建、测试及独立检查通过，覆盖 474 个模块、
 
 Lean 4.35.0 下严格构建和测试通过，新增 39 个公开声明的检查通过。独立检查覆盖 482 个模块、8476 个声明，包括 5838 个私有声明，仅有三项标准公理。人工复核及作者确认待完成。
 
+## 2026-12-12 · DLS 的 47 项核对表和 Lean 4.36.0 复验
+
+`6c02e45` 接入上游 `892ba9c` 的工具链和原有 15 个锁定包。与引言独立对读时发现 0.9 的测试限定源维数至少为 2。版本 `da62a93` 将 [0.9 与 3.9](../LeanGeometry/GMT/QValued/DLSUniformComparison.lean) 推广到全部正维。一维取指数 1/2，径向不等式左侧为零，右侧由 `dls_ball_energy_ac` 和 `dlsSheetEnergy_nonneg` 得到非负性，仍由内部球上的估计拼出连续代表。
+
+[47 项对照](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md)与 12 月 12 日清单编号逐一相符。[独立测试](../test/independent/DLSMain.lean)从公共入口按预期类型调用 0.4、0.8、0.9、0.11 和 0.12，对共 86 个声明执行 `assert_no_sorry` 与 `#print axioms`。其他条目在此文件中按声明名检查。另汇总常规 Q 值映射测试中的 1,845 个不同声明复核公理。
+
+`lake build --wfail`（12,652 个任务）、`lake test --wfail`、`lake test`、依赖锁和 12 个项目技能的检查均通过。[模块审计](../test/independent/QValuedAxioms.lean)遍历 482 个模块的 8,473 个声明，其中私有声明 5,838 个。依赖的公理合计只有 `propext`、`Classical.choice` 和 `Quot.sound`。此前 4.35.0 记录按原版本保留。
+
+审阅时请重点核对表中的订正、代表元的选取、球面和立方体边界的坐标约定及 5.1 的单射性论证。尚未另证与任意图册定义之间的等价性。人工逐条复核与作者确认仍待完成。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。

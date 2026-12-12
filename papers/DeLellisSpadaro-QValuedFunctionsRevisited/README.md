@@ -1,6 +1,6 @@
 # De Lellis–Spadaro: Q-valued functions revisited
 
-The partial formalization of [arXiv:0803.0060v4](https://arxiv.org/abs/0803.0060v4)
+The Lean formalization of [arXiv:0803.0060v4](https://arxiv.org/abs/0803.0060v4)
 began with Yijie Miao’s [PR #6](https://github.com/FilSid/LeanGeometry/pull/6).
 Miao’s [PR #14](https://github.com/FilSid/LeanGeometry/pull/14) adds the interval and
 variational Dirichlet results, the corrected retraction and the compactness results.
@@ -328,6 +328,14 @@ Version `ed99870` treats the zero-dimensional sphere explicitly. The two endpoin
 At `0c2c3ea`, [dls_lemma_E_2](../../LeanGeometry/GMT/QValued/DLSCubeFilling.lean) gives the cube extension from §3, (9) for source dimension at least two and arbitrary positive side length. The extension has the given trace, agrees everywhere on the boundary and has energy at most a fixed constant times the side length times the boundary energy. The [boundary space](../../LeanGeometry/GMT/QValued/DLSCubeBoundaryEnergy.lean) uses a global radial chart. The [Jacobian calculation](../../LeanGeometry/GMT/QValued/DLSCubeJacobian.lean) identifies the density in face directions. Equivalence with a separate atlas-based definition of the space is outside this verification.
 
 [dls_lemma_E_2_counterexample](../../LeanGeometry/GMT/QValued/DLSCubeLineCounterexample.lean) treats the omitted dimension restriction. On the unit interval unequal endpoint data have zero boundary energy but every extension with their trace has strictly positive energy.
+
+## Validation on Lean 4.36.0
+
+Commit `6c02e45` integrates the upstream toolchain and dependency pins from `892ba9c`. A separate comparison with the introduction identified the source dimension restriction in the original test of Theorem 0.9. At `da62a93`, Theorems 0.9 and 3.9 cover every positive dimension. On the line the coefficient $m-2+2α$ vanishes at $α=1/2$, and the derivative of the energy is nonnegative by the surface integral formula. This gives the same local estimates on arbitrary open sets.
+
+The library and tests passed `lake build --wfail`, `lake test --wfail` and `lake test` on this revision. The [standalone test](../../test/independent/DLSMain.lean) checks explicit types for Proposition 0.4 and Theorems 0.8, 0.9, 0.11 and 0.12, with 86 named checks across the introduction and the [47 rows](Checklist.md). The [module audit](../../test/independent/QValuedAxioms.lean) checked 8,473 declarations including 5,838 private declarations in 482 modules. The only axioms found were `propext`, `Classical.choice` and `Quot.sound`.
+
+These counts include auxiliary results. Comparison of the mathematical statements and their definitions with the source is still open for human review. In particular, the sphere and cube boundary constructions use specified angular coordinates. The earlier build records below and above refer to the revisions named there.
 
 ## Theorem 0.8 in arbitrary positive source dimension
 

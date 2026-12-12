@@ -15,7 +15,7 @@ lake env lean -DwarningAsError=true test/independent/QValuedAxioms.lean
 
 | Number | Lean declarations | Scope and corrections |
 | --- | --- | --- |
-| 0.9 | [`dls_theorem_0_9`](../../LeanGeometry/GMT/QValued/DLSUniformComparison.lean) | The exponent depends only on m and Q. It equals 1/Q in the plane, including Lipschitz continuity for Q = 1. |
+| 0.9 | [`dls_theorem_0_9`](../../LeanGeometry/GMT/QValued/DLSUniformComparison.lean) | For all positive source dimensions the exponent depends only on m and Q. It equals 1/Q in the plane, including Lipschitz continuity for Q = 1. |
 | 0.11 | [`dls_theorem_0_11`](../../LeanGeometry/GMT/QValued/DLSSingularInduction.lean)<br>[`dls_theorem_0_11_all`](../../LeanGeometry/GMT/QValued/DLSSingularAll.lean) | Relative closedness, planar countability and the Hausdorff dimension bound in dimensions at least two. |
 | 0.12 | [`dls_theorem_0_12`](../../LeanGeometry/GMT/QValued/DLSIsolatedCentered.lean) | Planar singular points are isolated and locally finite in the domain. |
 | 1.5 | [`dls_proposition_1_5`](../../LeanGeometry/GMT/QValued/DLSCircleIrreducible.lean) | Irreducible circle decomposition, full support and covering characterization, and the exact number of parametrizations. |
@@ -37,7 +37,7 @@ lake env lean -DwarningAsError=true test/independent/QValuedAxioms.lean
 | 3.2 | [`dls_proposition_3_2`](../../LeanGeometry/GMT/QValued/DLSStationarity.lean)<br>[`dls_ae_tangential_energy`](../../LeanGeometry/GMT/QValued/DLSStationarity.lean) | Both sphere identities on a common full-measure set of radii. |
 | 3.5 | [`dls_proposition_3_5`](../../LeanGeometry/GMT/QValued/DLSMaximumPrinciple.lean) | Maximum principle from the trace and the corrected contraction. |
 | 3.6 | [`dls_proposition_3_6`](../../LeanGeometry/GMT/QValued/DLSSobolevSplitting.lean) | Splitting into lower multiplicities with additivity and minimality for Q at least two. |
-| 3.9 | [`dls_theorem_3_9`](../../LeanGeometry/GMT/QValued/DLSUniformComparison.lean)<br>[`dls_theorem_3_9_endpoint`](../../LeanGeometry/GMT/QValued/DLSUniformComparison.lean) | Quantitative interior estimate including the exponent one in the planar single-valued case. |
+| 3.9 | [`dls_theorem_3_9`](../../LeanGeometry/GMT/QValued/DLSUniformComparison.lean)<br>[`dls_theorem_3_9_endpoint`](../../LeanGeometry/GMT/QValued/DLSUniformComparison.lean) | Quantitative interior estimate for every positive dimension including the exponent one in the planar single-valued case. |
 | 3.10 | [`dls_proposition_3_10_planar`](../../LeanGeometry/GMT/QValued/DLSComplexPlanarBall.lean)<br>[`dls_proposition_3_10_uniform`](../../LeanGeometry/GMT/QValued/DLSUniformComparison.lean)<br>[`dls_formula_3_22_counterexample`](../../LeanGeometry/GMT/QValued/DLSFrequencyExamples.lean) | Planar factor Q and a strict uniform improvement in higher dimensions. The identity map checks the factor in (3.22). |
 | 3.12 | [`dls_lemma_3_12`](../../LeanGeometry/GMT/QValued/DLSComplexTrace.lean)<br>[`dls_lemma_3_12_trace`](../../LeanGeometry/GMT/QValued/DLSComplexTrace.lean) | Complex power covering, interior energy, trace and circle energy. |
 | 3.15 | [`dls_theorem_3_15`](../../LeanGeometry/GMT/QValued/DLSFrequency.lean)<br>[`dls_theorem_3_15_counterexample`](../../LeanGeometry/GMT/QValued/DLSFrequencyExamples.lean) | Absolute continuity on compact positive-radius intervals, monotonicity and the limit. Nonzero constants have frequency zero. |
