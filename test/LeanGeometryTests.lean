@@ -5,6 +5,7 @@ import LeanGeometryTests.IlmanenSmoothImmersion
 import LeanGeometryTests.QValued
 import LeanGeometryTests.QValuedInterval
 import LeanGeometryTests.QValuedDirichlet
+import LeanGeometryTests.QValuedTrace
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly
