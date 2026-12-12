@@ -204,6 +204,33 @@ Independent audit covered 4,435 declarations in 326 modules using only
 `propext`, `Classical.choice` and `Quot.sound`. Mathematical review and
 author approval remain pending.
 
+## Blow-ups and uniform angular estimates
+
+Version `7d35373` proves [Theorem 3.19](../../LeanGeometry/GMT/QValued/DLSBlowupGeneral.lean)
+at zeros with positive energy at every interior scale, both for continuous
+minimizers and for their canonical representatives. Every sequence of
+positive scales tending to zero admits a locally uniformly convergent
+subsequence. Its limit is minimizing on every bounded open set, has unit
+energy on the unit ball, and is homogeneous of degree the limiting frequency.
+[Nonvanishing](../../LeanGeometry/GMT/QValued/DLSNonvanishing.lean) supplies
+energy positivity in connected domains for nontrivial minimizers at zeros.
+
+[Corollary 3.18](../../LeanGeometry/GMT/QValued/DLSFrequencyEndpoint.lean)
+now includes the outer endpoint for representatives continuous up to that
+sphere with positive height. The endpoint for merely Sobolev trace data
+requires a separate argument. [Lemma 3.24](../../LeanGeometry/GMT/QValued/DLSCylindricalTangent.lean)
+includes the inherited translation symmetries of tangent maps. Minimality
+after restriction to the orthogonal complement is a further step.
+
+[The good set](../../LeanGeometry/GMT/QValued/DLSUniformCenter.lean)
+from Proposition 2.5 and [scalar Poincaré](../../LeanGeometry/GMT/QValued/DLSUniformPoincare.lean)
+give a center with constants independent of n. The higher moment, tail
+bound and small-diameter competitor also have uniform constants.
+
+The strict build and tests passed. The 75 public checks and the audit of
+4,812 declarations in 342 modules used only `propext`, `Classical.choice`
+and `Quot.sound`. Mathematical review and author approval are pending.
+
 ## Theorem 0.8 in arbitrary positive source dimension
 
 [**dls_theorem_0_8**](../../LeanGeometry/GMT/QValued/DLSTheorem08.lean)
