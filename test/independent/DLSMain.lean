@@ -227,6 +227,8 @@ assert_no_sorry LeanGeometry.QValued.dls_lemma_3_12_interior
 -- 3.15
 assert_no_sorry LeanGeometry.QValued.dls_theorem_3_15
 #print axioms LeanGeometry.QValued.dls_theorem_3_15
+assert_no_sorry LeanGeometry.QValued.dls_theorem_3_15_closed
+#print axioms LeanGeometry.QValued.dls_theorem_3_15_closed
 assert_no_sorry LeanGeometry.QValued.dls_theorem_3_15_counterexample
 #print axioms LeanGeometry.QValued.dls_theorem_3_15_counterexample
 

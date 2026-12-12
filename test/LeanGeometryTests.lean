@@ -36,6 +36,7 @@ import LeanGeometryTests.QValuedVariation
 import LeanGeometryTests.QValuedSlices
 import LeanGeometryTests.QValuedSlicingEnergy
 import LeanGeometryTests.QValuedFrequency
+import LeanGeometryTests.QValuedFrequencyClosed
 import LeanGeometryTests.QValuedAngular
 import LeanGeometryTests.QValuedAnnulus
 import LeanGeometryTests.QValuedHomogeneity

@@ -193,6 +193,7 @@ public import LeanGeometry.GMT.QValued.DLSFlatTraceAll
 public import LeanGeometry.GMT.QValued.DLSFlux
 public import LeanGeometry.GMT.QValued.DLSFrequency
 public import LeanGeometry.GMT.QValued.DLSFrequencyAC
+public import LeanGeometry.GMT.QValued.DLSFrequencyClosed
 public import LeanGeometry.GMT.QValued.DLSFrequencyData
 public import LeanGeometry.GMT.QValued.DLSFrequencyEndpoint
 public import LeanGeometry.GMT.QValued.DLSFrequencyExamples

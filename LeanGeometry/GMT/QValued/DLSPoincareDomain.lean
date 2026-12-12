@@ -2,17 +2,18 @@ module
 
 public import LeanGeometry.GMT.QValued.DLSExtrinsic
 public import LeanGeometry.GMT.QValued.DLSTraceChartGeometry
-import LeanGeometry.GMT.QValued.DLSPoincareMetric
+import LeanGeometry.GMT.QValued.DLSIntrinsicPoincare
 import LeanGeometry.GMT.QValued.DLSPoincareScalar
 import LeanGeometry.GMT.QValued.DLSProbeSobolev
+import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 
 /-!
 # DLS 2.12 / 4.9 on bounded connected Lipschitz domains in Euclidean space
 
-This proves (2.11) and (4.16) with the intrinsic gradient and an actual
-point of the Q-valued space. The first estimate also works with arbitrary
-common Sobolev bounds. The last estimate selects the least bounds from
-Definition 0.5 and uses the exponent p* = mp/(m-p).
+Distance probes and a finite net in the target give (2.11) and (4.16)
+with the intrinsic gradient and a center in the Q-valued space. The first
+estimate also works with arbitrary common Sobolev bounds. The last
+estimate selects the least bounds from Definition 0.5 and uses the exponent p* = mp/(m-p).
 -/
 
 public section
@@ -80,18 +81,25 @@ theorem dls_poincare_domain (Q n : ℕ) [NeZero Q] [NeZero n]
         C * (eLpNorm (dlsGradientSize b) r μ).toReal := by
   let : Fact (1 ≤ (r : ℝ≥0∞)) := ⟨by exact_mod_cast hr⟩
   obtain ⟨D,hD,hd⟩ := dls_scalar_poincare hb hc h.charts hm hq hsub
-  obtain ⟨K,hK,hk⟩ := dls_poincare_of_lipschitz_tests Q n
-  refine ⟨K * D,mul_nonneg hK hD,fun f b hf => ?_⟩
-  simp only [mul_assoc K D]
-  refine hk μ q (by exact_mod_cast hq) f _ (fun T => (hf.2 T).1.aestronglyMeasurable)
-    (fun φ hφ => ?_)
-  obtain ⟨w,hw,hgrad⟩ := hf.lipschitz_w1p_estimate hb hφ
-  obtain ⟨c,hm',hl⟩ := hd w
-  have he : (fun x => W1p.value w x - c) =ᵐ[μ] fun x => φ (f x) - c :=
-    hw.mono (fun _ hx => congrArg (· - c) hx)
-  refine ⟨c,hm'.ae_eq he,?_⟩
-  rw [← eLpNorm_congr_ae he]
-  exact hl.trans (mul_le_mul_of_nonneg_left hgrad hD)
+  obtain ⟨K,hK,hnet⟩ := dls_intrinsic_poincare_of_probes n Q
+  let : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne
+  refine ⟨K * D,mul_nonneg hK.le hD,fun f b hf => ?_⟩
+  let B := D * (eLpNorm (dlsGradientSize b) r μ).toReal
+  have hp (T : Sym (Source n) Q) : MemLp (fun x => dist (f x) T) q μ ∧
+      ∃ c : ℝ, lpNorm (fun x => dist (f x) T - c) q μ ≤ B := by
+    obtain ⟨w,hw,hgrad⟩ := hf.lipschitz_w1p_estimate hb (LipschitzWith.dist_left T)
+    obtain ⟨c,hm',hl⟩ := hd w
+    have he : (fun x => W1p.value w x - c) =ᵐ[μ] fun x => dist (f x) T - c :=
+      hw.mono (fun _ hx => congrArg (· - c) hx)
+    refine ⟨?_,c,?_⟩
+    · exact ((hm'.ae_eq he).add (memLp_const c)).ae_eq
+        (.of_forall fun x => sub_add_cancel (dist (f x) T) c)
+    · rw [← toReal_eLpNorm,← eLpNorm_congr_ae he]
+      exact hl.trans (mul_le_mul_of_nonneg_left hgrad hD)
+  obtain ⟨T,hT⟩ := hnet μ q (by exact_mod_cast hq) f (fun T => (hp T).1) B
+    (mul_nonneg hD ENNReal.toReal_nonneg) (fun T => (hp T).2)
+  rw [← toReal_eLpNorm] at hT
+  exact ⟨T,(hp T).1,by rw [mul_assoc]; exact hT⟩
 
 
 /-- The critical exponent p* = mp/(m-p), to be used for 1 ≤ p < m. -/

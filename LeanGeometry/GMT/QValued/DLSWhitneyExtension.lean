@@ -2,7 +2,9 @@ module
 
 public import LeanGeometry.GMT.QValued.DLSWhitneyCover
 public import LeanGeometry.GMT.QValued.DLSWhitneyFilling
+import LeanGeometry.GMT.QValued.MatchingTopology
 import Mathlib.Topology.Instances.ENNReal.Lemmas
+import Mathlib.Topology.UniformSpace.UniformEmbedding
 import Mathlib.Tactic.Linarith
 
 /-! # The dimension dependence in the Lipschitz extension theorem
@@ -96,15 +98,34 @@ theorem dls_theorem_1_7 (m Q : ℕ) (hQ : 0 < Q) :
   refine ⟨C,hC,fun n B f K hf => ?_⟩
   rcases B.eq_empty_or_nonempty with rfl | hB
   · exact ⟨fun _ => Sym.replicate Q 0, LipschitzWith.const' _, by simp⟩
-  -- Only continuity of the auxiliary extension is used to pass to closure.
-  obtain ⟨_,haux⟩ := matching_bounded_lipschitz_extension Q n
-  obtain ⟨u,hu,hfu,_⟩ := haux (EuclideanSpace ℝ (Fin m)) B f K hB hf
+  -- Extend to the closure by completeness of the matching metric.
+  classical
+  let : ProperSpace (Sym (EuclideanSpace ℝ (Fin n)) Q) := matching_properSpace
+  let i := Set.inclusion (subset_closure : B ⊆ closure B)
+  have hi : IsUniformInducing i :=
+    (isUniformEmbedding_set_inclusion subset_closure).isUniformInducing
+  have hd : DenseRange i := (denseRange_inclusion_iff subset_closure).mpr subset_rfl
+  have hc : UniformContinuous (B.domRestrict f) :=
+    uniformContinuousOn_iff_restrict.mp hf.uniformContinuousOn
+  let F := (hi.isDenseInducing hd).extend (B.domRestrict f)
+  let u (x) := if h : x ∈ closure B then F ⟨x,h⟩ else f x
+  have hu : ContinuousOn u (closure B) := by
+    rw [continuousOn_iff_continuous_domRestrict]
+    have he : (closure B).domRestrict u = F := by
+      funext x
+      exact dite_eq_left x.2
+    rw [he]
+    exact (uniformContinuous_uniformly_extend hi hd hc).continuous
+  have hfu : EqOn f u B := by
+    intro x hx
+    rw [show u x = F (i ⟨x,hx⟩) from dite_eq_left (subset_closure hx)]
+    exact ((hi.isDenseInducing hd).extend_eq hc.continuous ⟨x,hx⟩).symm
   have hu' : LipschitzOnWith K u B := by
     intro x hx y hy
     rw [← hfu hx,← hfu hy]
     exact hf hx hy
   obtain ⟨v,hv,huv⟩ := he (EuclideanSpace ℝ (Fin n)) (closure B) u K isClosed_closure
-    (hB.mono subset_closure) (LipschitzOnWith.closure hu.continuous.continuousOn hu')
+    (hB.mono subset_closure) (LipschitzOnWith.closure hu hu')
   obtain ⟨r,hr,hfix,hbound⟩ := matching_retraction_preserving_bounds (f '' B) (hB.image f)
   refine ⟨r ∘ v,by simpa only [one_mul] using hr.comp hv,?_,?_⟩
   · intro x hx
