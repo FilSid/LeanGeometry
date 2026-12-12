@@ -1,6 +1,8 @@
 module
 
 import LeanGeometry
+import LeanGeometryTests.QValuedDirichlet
+import LeanGeometryTests.QValuedInterval
 import Mathlib.Util.AssertNoSorry
 
 /-! Tests of the public Q-valued API using only the root library's import. -/
@@ -48,6 +50,7 @@ assert_no_sorry LeanGeometry.QValued.measurable_selection
 assert_no_sorry LeanGeometry.QValued.dls_interval_sobolev_selection
 assert_no_sorry LeanGeometry.QValued.dls_interval_least_derivative
 assert_no_sorry LeanGeometry.QValued.lipschitz_decomposition
+assert_no_sorry LeanGeometry.QValued.lipschitz_decomposition_of_oscillation
 assert_no_sorry LeanGeometry.QValued.ae_hasQFDerivAt_of_lipschitzOnWith
 assert_no_sorry LeanGeometry.QValued.almgren_embedding_and_retraction
 assert_no_sorry LeanGeometry.QValued.white_bilipschitz_embedding
