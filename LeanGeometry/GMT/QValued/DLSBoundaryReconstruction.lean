@@ -66,7 +66,7 @@ local instance reconstructionMatchingBorel (Q : ℕ) (E : Type*) [NormedAddCommG
 almost-everywhere convergence of the original Q-valued map. Each probe
 may have its own exceptional set. No countability of the filters or
 finiteness of the measure is required. -/
-theorem dls_boundary_reconstruction {p : ENNReal} {m Q : ℕ} {E : Type*} [NormedAddCommGroup E]
+theorem dls_boundary_reconstruction_all {p : ENNReal} {m Q : ℕ} {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     (ν : Measure (Source m)) (L : Source m → Filter (Source m))
     (hL : ∀ᵐ y ∂ν, (L y).NeBot) (f : Source m → Sym E Q)
@@ -94,5 +94,17 @@ theorem dls_boundary_reconstruction {p : ENNReal} {m Q : ℕ} {E : Type*} [Norme
     filter_upwards [hL, hlim, ht S] with y h hy hyS
     exact tendsto_nhds_unique hyS (hy.dist (tendsto_const_nhds (x := S)))
   exact ⟨g, dls_aemeasurable_of_dense_probes T hT g (fun i => (hmem (T i)).aemeasurable), hmem, hlim⟩
+
+/-- The L² specialization for Dirichlet energy, with the original argument order. -/
+theorem dls_boundary_reconstruction {m Q : ℕ} {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (ν : Measure (Source m)) (L : Source m → Filter (Source m))
+    (hL : ∀ᵐ y ∂ν, (L y).NeBot) (f : Source m → Sym E Q)
+    (hf : ∀ T : Sym E Q, ∃ a : Source m → ℝ, MemLp a 2 ν ∧
+      ∀ᵐ y ∂ν, Tendsto (fun x => matchingDist (f x) T) (L y) (𝓝 (a y))) :
+    ∃ g : Source m → Sym E Q, AEMeasurable g ν ∧
+      (∀ T : Sym E Q, MemLp (fun y => matchingDist (g y) T) 2 ν) ∧
+      ∀ᵐ y ∂ν, Tendsto f (L y) (𝓝 (g y)) :=
+  dls_boundary_reconstruction_all (p := 2) ν L hL f hf
 
 end LeanGeometry.QValued

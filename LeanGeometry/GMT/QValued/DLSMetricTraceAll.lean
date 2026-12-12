@@ -75,7 +75,7 @@ theorem dls_sobolev_trace_exists_all (hΩ : IsBounded (Ω : Set (Source m)))
   have hlim (T : Sym E Q) : ∀ᵐ y ∂dlsBoundaryMeasure Ω,
       Tendsto (fun x => matchingDist (f x) T) (dlsInteriorDensity Ω y) (𝓝 (u T y)) :=
     (ht T).mono fun _ hy => dlsInteriorDensity_tendsto ((hb.2 T).1.integrable hf.1) hy
-  obtain ⟨a,hm,ha,hf'⟩ := dls_boundary_reconstruction (p := p) _ _ hn f
+  obtain ⟨a,hm,ha,hf'⟩ := dls_boundary_reconstruction_all (p := p) _ _ hn f
     (fun T => ⟨u T,hu T,hlim T⟩)
   refine ⟨a,⟨hm,ha,fun T => ?_⟩,hf'⟩
   have he : u T =ᵐ[dlsBoundaryMeasure Ω] fun y => matchingDist (a y) T := by

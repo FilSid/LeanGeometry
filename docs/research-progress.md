@@ -226,7 +226,7 @@ Yijie Miao 的 [#14](https://github.com/FilSid/LeanGeometry/pull/14) 以 `5ffad9
 | --- | --- |
 | [区间迹](../LeanGeometry/GMT/QValued/DLSIntervalTrace.lean#L92) | 竞争者可取任意同迹 Sobolev 代表。区间长度为正，允许两端相同。相同端点的极小能量为零。 |
 | [固定变分迹](../LeanGeometry/GMT/QValued/DLSDirichlet.lean#L93) | 正维欧氏空间、有界开集、任意重数、有限维实赋范目标和 W¹,² 数据。每个距离探针差须属 W¹,²₀。由 Sobolev 成员资格推出每个竞争者有唯一能量。弱极限的公共导数界在选探针前取得。 |
-| [边界比较](../LeanGeometry/GMT/QValued/DLSBoundaryCompactness.lean#L116) | 取到边界迹需要标量平均迹存在性。比较所有同边界值映射还需平均零迹推出 W¹,²₀。一般 Lipschitz 域上的这两步仍待证明。 |
+| [边界比较](../LeanGeometry/GMT/QValued/DLSBoundaryCompactness.lean#L116) | 取到边界迹需要标量平均迹存在性。比较所有同边界值映射还需平均零迹推出 W¹,²₀。#14 合并时这两步仍待证明，后续由 [#16 的标量迹定理](../LeanGeometry/GMT/QValued/DLSSobolevTrace.lean#L54-L76)补齐。 |
 | [临界反例](../LeanGeometry/GMT/QValued/DLSEndpointCounterexample.lean#L79) | 逐项核对了单值距离探针的导数界、函数平方积分至多为 1、导数平方积分等于 1。固定迹变分证明只用强 L² 紧性。 |
 
 Lean 4.35.0 下 `lake build --wfail`、`lake test --wfail`、`lake test` 和 [PR CI](https://github.com/FilSid/LeanGeometry/actions/runs/48930559998) 通过。分别只导入 `LeanGeometry` 与 `LeanGeometry.GMT.QValued` 的独立调用通过。回归用例已纳入[区间测试](../test/LeanGeometryTests/QValuedInterval.lean)与[变分测试](../test/LeanGeometryTests/QValuedDirichlet.lean)。
@@ -422,9 +422,32 @@ Lean 4.35.0 下严格构建和测试通过，新增 39 个公开声明的检查�
 
 [闭区间频率定理](../LeanGeometry/GMT/QValued/DLSFrequencyClosed.lean) `dls_theorem_3_15_closed` 保留 3.15 的零映射分支。另一分支中，从球内极小性得到 Sobolev 迹，经 `dls_corollary_3_18_trace` 确定外端极限。单调性给出导数的区间可积性，原函数与导数的积分相差常数，由此将频率绝对连续地延拓到 $[0,R]$。零端取极限频率，外端取 $R D(R)/H_{\rm tr}(R)$。[类型测试](../test/LeanGeometryTests/QValuedFrequencyClosed.lean)直接展开了外端值。频率一般仅非负，原文严格正的表述仍由非零常值例子排除。
 
-[1.7](../LeanGeometry/GMT/QValued/DLSWhitneyExtension.lean) 现在利用匹配度量的完备性延拓到数据的闭包，使 4.4 不再间接依赖单纯锥回缩。[2.12 与 4.9](../LeanGeometry/GMT/QValued/DLSPoincareDomain.lean) 对每个距离函数应用标量不等式，再用 `dls_intrinsic_poincare_of_probes` 的有限网论证。两项修改均保持公开陈述不变。[独立依赖测试](../test/independent/DLSIntrinsic.lean)在 Q 值模块内沿类型和证明项递归检查第 4 章与勘误的 14 个入口，含私有引理。它确认 4.9 用到了距离探针，且这些入口没有用到测试所列的五个嵌入和回缩模块。同一程序能识别 2.4 使用的 Almgren 嵌入。
+[1.7](../LeanGeometry/GMT/QValued/DLSWhitneyExtension.lean) 现在利用匹配度量的完备性延拓到数据的闭包，使 4.4 不再间接依赖单纯锥回缩。[2.12](../LeanGeometry/GMT/QValued/DLSPoincareProper.lean#L30) 与 [4.9](../LeanGeometry/GMT/QValued/DLSPoincareRiemannian.lean#L140) 对每个距离函数应用标量不等式，再用 `dls_intrinsic_poincare_of_probes` 的有限网论证。两项修改均保持公开陈述不变。[独立依赖测试](../test/independent/DLSIntrinsic.lean)在 Q 值模块内沿类型和证明项递归检查第 4 章与勘误的 14 个入口，含私有引理。它确认 4.9 用到了距离探针，且这些入口没有用到测试所列的五个嵌入和回缩模块。同一程序能识别 2.4 使用的 Almgren 嵌入。
 
 完整构建（Lean 4.36.0，12,660 个任务）、两种测试模式、依赖锁与项目技能校验均通过。[主定理检查](../test/independent/DLSMain.lean)覆盖引言五项完整类型和 97 个具名声明，另核查了常规测试的 1,854 个 Q 值声明。[模块审计](../test/independent/QValuedAxioms.lean)覆盖 486 个模块、8,532 个声明（含 5,886 个私有声明），仅用 `propext`、`Classical.choice`、`Quot.sound`。上述复核属于辅助检查，仍待数学同行审阅和作者确认。流形及边界的坐标约定同前。
+
+## 2026-12-12 · PR #16 的边界迹、正则性与平面奇点
+
+Yijie Miao 的 [#16](https://github.com/FilSid/LeanGeometry/pull/16) 在 #6、#14 的基础上推进了 Dirichlet 问题和奇异集的证明。整合保留截至 [`63b636e`](https://github.com/FilSid/LeanGeometry/commit/63b636e28eeb00a123a4b27de174a496d8d58773) 的全部 43 个原始提交，沿用 [#13 合并后](https://github.com/FilSid/LeanGeometry/commit/78e4a62e19a60a3b5507458d657141bb7fd056fb) 的 Lean 4.36.0、PaperLib 和 18 个锁定包。
+
+**陈述复核。** [47 项清单](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md)沿用贡献者的编号对应记录。本次另对照了 [v4 与作者勘误](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#source-map)的关键段落，页码按正文印刷页计。以下列出影响使用的条件和项目订正。
+
+| 原文位置 | 核对结果 |
+| --- | --- |
+| 第 4 页，0.7–0.12 | [`dls_theorem_0_8`](../LeanGeometry/GMT/QValued/DLSTheorem08.lean#L88) 对有界 Lipschitz 开集上的 W¹,² 数据给出同迹极小元。边界按余维一 Hausdorff 测度几乎处处比较。[综合用例](../test/LeanGeometryTests/QValuedIntegration.lean)对同一个平面极小元调用 0.9、0.11、0.12，得到 1/Q 阶内部 Hölder 正则性以及奇点的可数性、离散性与内部局部有限性。 |
+| 第 12、25、59 页，1.7、2.10 与 4.5 | [延拓常数](../LeanGeometry/GMT/QValued/DLSWhitneyExtension.lean#L88)在目标维数之前选取。固定迹的弱闭性须区分同指数 p > 1 与[固定二次能量类的 p ≥ 2 结论](../LeanGeometry/GMT/QValued/DLSWeakTraceExponent.lean#L53)。[p = 1](../LeanGeometry/GMT/QValued/DLSTraceCounterexample.lean) 的例子改变了迹，[p = 4/3](../LeanGeometry/GMT/QValued/DLSMixedTrace.lean) 的例子保留迹但极限的二次能量无穷。 |
+| 第 45、53 页，(3.42)、(3.61) | 按勘误 §4 (12)，积分变量为 s 时使用 2I(s)/s。闭区间频率在外端取[由内球平均定义的 Sobolev 迹](../LeanGeometry/GMT/QValued/DLSFrequencyTrace.lean)。[用支撑点数刻画奇点](../LeanGeometry/GMT/QValued/DLSRegularSupport.lean#L138)时取 Dirichlet 极小元的连续代表。 |
+| 第 69–71 页，5.1–5.3 | 正总能量不足以推出 D₀ > 0，见[平移恒等映射](../LeanGeometry/GMT/QValued/DLSRateCounterexample.lean#L64)。[项目对 5.2 的订正](../LeanGeometry/GMT/QValued/DLSRateZero.lean#L172)为 D₀ = αH₀ ≥ 0，严格为正当且仅当中心值是 Q 重零点。[5.3 的全尺度收敛](../LeanGeometry/GMT/QValued/DLSRateTangent.lean#L103)要求连续的平面 Dirichlet 极小元、正总能量和零中心值。 |
+
+**证明与接口。** 0.12 的证明使用 `dls_theorem_5_3` 和 [`dls_proposition_5_1_expansion`](../LeanGeometry/GMT/QValued/DLSBranchClassification.lean)。[5.1 的完整单射分类](../LeanGeometry/GMT/QValued/DLSPairConformal.lean#L107)另有证明。[边界重构](../LeanGeometry/GMT/QValued/DLSBoundaryReconstruction.lean#L69-L110)保留原来的 L² 名称和参数顺序，一般指数证明使用 `dls_boundary_reconstruction_all`。两种调用均有类型测试。[CI](../.github/workflows/lean.yml)在常规测试和 PaperLib 客户端检查后分别运行主定理、公理和内蕴证明依赖检查。
+
+**整合版本的本地验证。** 依赖锁和项目技能检查、`lake build --wfail`（12,824 个任务）、`lake test --wfail`、`lake test` 及[八份独立检查](../test/independent)均通过。与 `78e4a62` 相比，4,413 个非内部名称的来源模块、定理标记、宇宙参数、类型指纹和公理集合均相同。与未修订的整合版本相比，一般指数版仅改名，另补回旧接口。
+
+- [引言与清单](../test/independent/DLSMain.lean)覆盖 97 个不同名称。对常规测试中的 1,855 个不同 Q 值声明另行运行了 `#print axioms`。
+- [模块审计](../test/independent/QValuedAxioms.lean)检查 486 个模块中的 8,533 条声明记录（含 5,886 条私有记录）。独立遍历类型与证明的传递依赖共涉及 86,493 个常量，两种检查均只见 `propext`、`Classical.choice`、`Quot.sound`。
+- [内蕴依赖检查](../test/independent/DLSIntrinsic.lean)覆盖第 4 章与勘误的 14 个入口。另跨模块遍历得到 63,887 个常量，未触及所列的五个嵌入和回缩模块，且能检出 2.4 对 Almgren 嵌入的使用。
+
+**复核范围。** 尚未独立逐条复核全部 47 项或取得作者确认。球面及立方体边界采用指定参数化，流形估计使用局部标架。与独立图册定义的等价性仍待证明。
 
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 

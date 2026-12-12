@@ -41,6 +41,22 @@ Qin 的度量作为显式参数，Mathlib 的 Levi-Civita 构造从切丛度量�
 
 测试对这十条声明及上述三条联络声明逐项检查传递公理，只允许 `propext`、`Classical.choice`、`Quot.sound`。其中 Brakke 密度比的极限引理以单调性为前提。各声明的适用条件、来源及与本库接口的差异见[接入与审计记录](paperlib-integration.md)。
 
+## Q 值函数
+
+导入 [`LeanGeometry.GMT.QValued`](../LeanGeometry/GMT/QValued.lean)，在 `LeanGeometry.QValued` 中查找下列声明。源空间为 ℝᵐ，目标构型为 ℝⁿ 中计重的 Q 个点，距离取所有配对中最小的 ℓ² 代价。[同一极小元上的综合用例](../test/LeanGeometryTests/QValuedIntegration.lean) · [论文索引](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)
+
+| 数学目标 | 公开声明 | 条件与结论 |
+| --- | --- | --- |
+| 1.7 · Lipschitz 延拓 | [`dls_theorem_1_7`](../LeanGeometry/GMT/QValued/DLSWhitneyExtension.lean#L88) | Q > 0 时，任意子集上的 K-Lipschitz 映射可延拓到 ℝᵐ，常数至多 C(m,Q)K，与 n 无关。数据集非空时，同一延拓还保留所有以 Q 重单点构型为中心的闭球界。 |
+| 0.8 · 给定迹的极小元 | [`dls_theorem_0_8`](../LeanGeometry/GMT/QValued/DLSTheorem08.lean#L88)、[`dls_dirichlet_of_trace`](../LeanGeometry/GMT/QValued/DLSTheorem08.lean#L102) | 在有界的 [Lipschitz 开集](../LeanGeometry/GMT/QValued/DLSTraceChartGeometry.lean#L31)上给定 W¹,² 数据，或给定有 W¹,² 延拓的边界迹。比较所有同迹竞争者的能量，迹相等指对边界上的余维一 Hausdorff 测度几乎处处相等。 |
+| 0.9、3.9 · 内部 Hölder 正则性 | [`dls_theorem_0_9`](../LeanGeometry/GMT/QValued/DLSUniformComparison.lean#L124)、[`dls_theorem_3_9`](../LeanGeometry/GMT/QValued/DLSUniformComparison.lean#L108) | 指数 α(m,Q) 在目标维数 n 之前选定。极小元有[连续代表](../LeanGeometry/GMT/QValued/DLSEnergyDecayInterior.lean#L65)，每个内部紧集上满足 Hölder 估计。m = 2 时 α = 1/Q，包括 Q = 1 的 Lipschitz 情形。 |
+| 0.11、0.12 · 奇异集 | [`dls_theorem_0_11_all`](../LeanGeometry/GMT/QValued/DLSSingularAll.lean#L17)、[`dls_theorem_0_12`](../LeanGeometry/GMT/QValued/DLSIsolatedCentered.lean#L86) | [正则点](../LeanGeometry/GMT/QValued/DLSRegularity.lean#L26-L35)附近可用解析分支几乎处处重构映射，任意两支恒同或处处相异。奇异集相对闭，m ≥ 3 时 Hausdorff 维数至多 m−2，平面上可数且局部有限。 |
+| 5.1 · 平面齐次分类 | [`dls_proposition_5_1`](../LeanGeometry/GMT/QValued/DLSPairConformal.lean#L107)、[几乎处处版本](../LeanGeometry/GMT/QValued/DLSBranchRepresentative.lean#L56) | 单位圆盘上非平凡、重心为零、齐次次数为正的极小元具有[有理次数的单项式分解](../LeanGeometry/GMT/QValued/DLSBranchClassification.lean#L47-L62)。非零分支的实线性系数均为单射。 |
+| 5.2 · 平面收敛速率 | [`dls_proposition_5_2_corrected`](../LeanGeometry/GMT/QValued/DLSRateZero.lean#L172)、[平移恒等映射反例](../LeanGeometry/GMT/QValued/DLSRateCounterexample.lean#L64) | 对圆盘内连续、总能量为正的极小元，外圆取迹代表。[频率、归一化高度和能量](../LeanGeometry/GMT/QValued/DLSRateAsymptotics.lean#L39-L42)都有幂次误差界。按项目订正，归一化能量的极限 D₀ > 0 当且仅当中心值为 Q 重零点。 |
+| 5.3 · 平面切映射唯一性 | [`dls_theorem_5_3_of_energy`](../LeanGeometry/GMT/QValued/DLSRateTangent.lean#L103) | 连续极小元在圆盘上有正能量，且中心值为 Q 重零点。当半径从正侧趋于零时，归一化放大在每个紧集上一致收敛到唯一的齐次切映射。 |
+
+[47 项清单](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md)列出[原文](https://arxiv.org/abs/0803.0060v4)、[作者勘误](https://www.math.ias.edu/delellis/sites/math.ias.edu.delellis/files/Errata_memo3.pdf)及项目自行订正的适用范围。例如，命题 2.10 中固定 W¹,² 迹类的弱闭性已证于 [p ≥ 2](../LeanGeometry/GMT/QValued/DLSWeakTraceExponent.lean#L53)，[p = 4/3 时有反例](../LeanGeometry/GMT/QValued/DLSMixedTrace.lean#L288)。球面和立方体边界使用指定的角向参数化，流形估计使用局部标架，与独立图册定义的等价性尚未核验。文献对应关系仍待人工复核和作者确认。
+
 ## Huisken 1990 已冻结的本地结果
 
 Huisken，JDG 31 (1990)，原文第 288–289 页。作者确认的三个导出位于 `LeanGeometry.Huisken1990.SmoothHypersurfaceFlow`。普通速度为 −Hν 的流使用 `gaussianArea_derivative`（定理 3.1）；方程 (4) 的重标度流使用 `rescaledArea_derivative`（推论 3.2）；对普通流按式 (3) 重标度后可应用 `rescaledArea_derivative_of_ordinary`。三者是既有本地证明。曲率标量 H 按迹取值，面积取材料浸入的诱导测度，自交处按材料重数累计。TauCeti 的曲线能量、OpenGA 的二维参数面积和 Scott 的体积不等式各用自己的载体；本轮没有新增它们到 Huisken 接口的等价证明。[冻结声明及量词](../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87-L156) · [陈述与公理审阅记录](research-progress.md#huisken-单调公式-31-和-32-已冻结) · [合入记录](https://github.com/FilSid/LeanGeometry/pull/3)

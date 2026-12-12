@@ -8,9 +8,10 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 /-!
 # DLS Corollary 3.18 with a Sobolev trace at the outer sphere
 
-The nontangential trace is used only at radius R. The energy at that
-radius is the total interior energy. No continuous extension to the closed
-ball or extra positivity assumption on the outer trace is required.
+At radius R we use the Sobolev trace defined by interior ball averages
+of the scalar distance probes. The energy there is the total interior
+energy. No continuous extension to the closed ball or extra positivity
+assumption on the outer trace is required.
 -/
 
 public section

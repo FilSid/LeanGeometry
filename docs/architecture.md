@@ -11,7 +11,7 @@
 | `LeanGeometry.Imports.Riemannian` | `Mathlib.Geometry.Manifold.Riemannian.Basic`、`QinCompat.Geometry.Metric.Basic`、`TauCeti.Geometry.Manifold.Riemannian.FirstVariation.Basic`、`TauCeti.Geometry.Manifold.Riemannian.Induced` |
 | `LeanGeometry.Imports.Bundles` | `Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita`、`TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial`、`Mathlib.Geometry.Manifold.ContMDiffMFDeriv` |
 | `LeanGeometry.Imports.GMT` | `Ch1Statements.BrunnMinkowski`、`OpenGACompat.GeometricMeasureTheory.Varifold.Parametrization` |
-| `LeanGeometry.GMT.QValued` | 无序多值匹配度量、Sobolev 基础及 De Lellis–Spadaro 已形式化结果。使用根工具链；原论文目录保留来源索引。 |
+| `LeanGeometry.GMT.QValued` | 匹配度量、Lipschitz 延拓、Sobolev 迹、Dirichlet 极小元、内部正则性和奇异集。[声明与范围](knowledge-map.md#q-值函数) |
 | `LeanGeometry.Imports.PDE` | `PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final` |
 | `LeanGeometry.ClosedBall`、`LeanGeometry.Smoke` | 分别导入 `Mathlib.Topology.MetricSpace.Pseudo.Defs`、`Mathlib.Data.Int.Init` |
 | `LeanGeometry.MeanCurvatureFlow` | 光滑闭流的高斯单调性、重标度公式及端点密度；见下节的主题接口和来源。 |
@@ -31,6 +31,15 @@
 当前不拆 `ClassicalFlow → AtlasFlow → Monotonicity` 的历史内部依赖；一般向量流沿用 Ilmanen 模块中的向量第一变分。这些是现存的实现依赖，不是新的两套几何定义。旧导入和新入口分别由单独的模块客户端测试，避免根入口掩盖不完整的重导出。
 
 来源追溯：[Huisken (1990)](../papers/Huisken1990/README.md) · [GMT-stack 14.4.4](../papers/GMT-stack/README.md)。
+
+### Q 值函数的公共入口与依赖
+
+[`LeanGeometry.GMT.QValued`](../LeanGeometry/GMT/QValued.lean) 汇总 `LeanGeometry.QValued` 命名空间中的声明。单独使用[匹配距离](../LeanGeometry/GMT/QValued/Matching.lean)或[内蕴 Sobolev 定义](../LeanGeometry/GMT/QValued/Sobolev.lean)时可直接导入对应叶模块。需要在 `Sym E Q` 上使用匹配度量时，在本地启用 `attribute [local instance] LeanGeometry.QValued.matchingMetric`。
+
+- **边界迹。** 在有界 Lipschitz 开集上，实值 W¹,² 函数具有[标量平均迹](../LeanGeometry/GMT/QValued/DLSSobolevTrace.lean#L68-L76)，零迹函数可由[紧支光滑函数逼近](../LeanGeometry/GMT/QValued/DLSSobolevTrace.lean#L54-L64)。[定理 0.8](../LeanGeometry/GMT/QValued/DLSTheorem08.lean#L88-L97)通过 [`sameTrace_iff`](../LeanGeometry/GMT/QValued/DLSTheorem08.lean#L42-L46) 把变分迹比较转为边界迹比较。重建边界映射时，[`dls_boundary_reconstruction`](../LeanGeometry/GMT/QValued/DLSBoundaryReconstruction.lean#L99) 保留原 L² 参数顺序，一般 Lᵖ 版本使用 [`dls_boundary_reconstruction_all`](../LeanGeometry/GMT/QValued/DLSBoundaryReconstruction.lean#L69)。
+- **从正则性到奇异集。** [统一能量比较](../LeanGeometry/GMT/QValued/DLSUniformComparison.lean)给出局部 Hölder 代表。[奇异集维数估计](../LeanGeometry/GMT/QValued/DLSSingularInduction.lean)用满重集估计和局部分裂对 Q 归纳。[平面孤立性](../LeanGeometry/GMT/QValued/DLSIsolatedCentered.lean)另用齐次分类与切映射唯一性。
+
+[综合调用](../test/LeanGeometryTests/QValuedIntegration.lean)随常规测试运行。独立检查分为三项。[DLSMain](../test/independent/DLSMain.lean) 从根入口按预期类型调用引言的五项结果，[QValuedAxioms](../test/independent/QValuedAxioms.lean) 遍历 Q 值模块的公开和私有声明，[DLSIntrinsic](../test/independent/DLSIntrinsic.lean) 追踪第 4 章和勘误所选证明的依赖，以定理 2.4 检验能否识别嵌入的使用。
 
 ## 版本选择与接入范围
 
@@ -89,6 +98,9 @@ lake exe mathlib/cache get
 lake build --wfail
 lake test --wfail
 lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
+lake env lean -DwarningAsError=true test/independent/DLSMain.lean
+lake env lean -DwarningAsError=true test/independent/QValuedAxioms.lean
+lake env lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
 lake env lean test/LeanGeometryTests.lean
 lake env lean test/LeanGeometryTests/PaperLibSmoke.lean
 ( printf 'module\nimport LeanGeometry\nimport Mathlib.Util.AssertNoSorry\n'

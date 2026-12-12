@@ -51,3 +51,12 @@ jobs:
 
       - name: Check imports from a non-module Lean client
         run: lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
+
+      - name: Check the DLS statements through the public API
+        run: lake env lean -DwarningAsError=true test/independent/DLSMain.lean
+
+      - name: Audit axioms in all Q-valued modules
+        run: lake env lean -DwarningAsError=true test/independent/QValuedAxioms.lean
+
+      - name: Check the intrinsic DLS proof dependencies
+        run: lake env lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
