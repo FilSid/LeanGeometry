@@ -1,6 +1,6 @@
 # Qin 的兼容模块
 
-本项目使用官方 Qin `13c41a632efb8fbf93101c8a20f2a9214ab33240` 的度量、平凡丛联络、奇异同调 Euler 特征和简单多边形三角剖分源码。在 Lean 4.35.0 的单一 Mathlib 环境中，普通 `lake build --wfail` 会生成并编译所需模块。项目公开的度量、联络和 Ilmanen 修正版定理 3 可通过 `import LeanGeometry` 使用。[度量入口](../LeanGeometry/Imports/Riemannian.lean) · [联络入口](../LeanGeometry/Imports/Bundles.lean) · [真实调用](../test/LeanGeometryTests.lean)
+本项目使用官方 Qin `13c41a632efb8fbf93101c8a20f2a9214ab33240` 的度量、平凡丛联络、奇异同调 Euler 特征和简单多边形三角剖分源码。在当前 Lean 4.36.0 的单一 Mathlib 环境中，普通 `lake build --wfail` 会生成并编译所需模块。项目公开的度量、联络和 Ilmanen 修正版定理 3 可通过 `import LeanGeometry` 使用。[度量入口](../LeanGeometry/Imports/Riemannian.lean) · [联络入口](../LeanGeometry/Imports/Bundles.lean) · [真实调用](../test/LeanGeometryTests.lean)
 
 ## 度量与联络
 
@@ -26,7 +26,7 @@
 
 ## 构建与来源
 
-1. 根 manifest 固定官方 Qin Git 提交和实际解析的 Mathlib 提交 `56a005855ea17e0b0958f73ec801ae140b0a1679`。仓内 `QinCompat` 通过相对路径引入，随 LeanGeometry 的 Git 版本复现。[主锁](../lake-manifest.json) · [适配包配置](../compat/qin/lakefile.lean)
+1. 根 manifest 固定官方 Qin Git 提交和实际解析的 Mathlib 提交 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`。仓内 `QinCompat` 通过相对路径引入，随 LeanGeometry 的 Git 版本复现。[主锁](../lake-manifest.json) · [适配包配置](../compat/qin/lakefile.lean)
 2. Lake 在编译前执行 `prepareQin`。生成器检查实际检出的 HEAD，从固定 Git 对象读取两个几何叶模块及两个拓扑根的递归导入闭包，在隔离目录应用三份已提交的补丁。拓扑闭包统一改为 `module`，将 Qin 内部导入改指 `QinCompat`，并为跨模块使用的声明调整可见性。每个生成文件注明原始路径、上游提交和变更出处。文件内容变化时才原子替换构建目录下的对应文件。[生成器](../compat/qin/prepare.py)
    - 度量与联络补丁调整模块头、导入可见性及 section。[模块补丁](../compat/qin/qin-13c41a6-module.patch)
    - Euler 补丁适配锁定版 Mathlib。链复形的端态射通过 `CategoryTheory.End.asHom` 显式转成可复合的态射，幂运算的证明使用 `End.mul_asHom` 和 `End.one_asHom`。补丁也调整若干辅助声明的可见性和定义展开，并补足部分类型归约步骤。[Euler 补丁](../compat/qin/qin-13c41a6-euler.patch)
@@ -42,7 +42,7 @@
 
 独立复核枚举了当日 Git 可见的 48 个分支与 6 个标签，共 50 个不同的 tip commit。没有 tip 固定 Lean `v4.35.0` 正式版。扫描这些树中 `DifferentialGeometry*.lean` 的 68,246 个不同 Git blob，跳过空白及普通注释后，只有 8 个 blob 以 `module` 起始，均在 `External/RiemannMapping` 或 `External/TauCeti`。这些文件未提供所选 Qin 端点。历史中间提交未穷举。
 
-## 未改动的官方源码为何需要适配
+## 未改动的官方源码为何需要适配（历史 v4.35.0 对照）
 
 以下命令从 LeanGeometry 根目录运行，在新的临时目录中用 Lake 的 Git dependency 获取秦库。取修改前基线 manifest 的九个固定版本，将项目名改为探针名。两行下游文件已经足以触发导入检查。
 

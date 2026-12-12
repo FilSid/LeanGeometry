@@ -31,7 +31,7 @@ variable (α : ι → ℝ → M) {marks : Set M}
 local notation "Γ" => Sum.elim α F.path
 local notation "γ₀" => MaterialFaceSlitFamily.prefixArcs F depth α
 local notation "p₀" => fun i : ι ⊕ MaterialFaceSlitFamily.ActivePrefixCut F depth ↦ p (j₀ i)
-local notation "G" => (⋃ i, α i '' I) ∪ MaterialFaceSlitFamily.prefixSlitCarrier F depth
+local notation "G" => max (⋃ i, α i '' I) (MaterialFaceSlitFamily.prefixSlitCarrier F depth)
 
 include data in
 /-- Every closed parameter of a retained edge lies on the active graph. -/
@@ -73,7 +73,7 @@ public theorem eventuallyEq_prefixFace_finalFace_at_retained_openParameter
     disjoint_left.mp (F.prefix_openEdge_disjoint_inactiveSlitCarrier depth α data k) hOpen
   filter_upwards [(F.isClosed_inactiveSlitCarrier depth).isOpen_compl.mem_nhds hW] with y hy
   have eq := F.compl_inactiveSlitCarrier_inter_prefixFace_eq_finalFace depth f
-  exact propext ⟨fun h ↦ (show y ∈ W ∩ B from eq ▸ ⟨hy,h⟩).2,
+  exact ⟨fun h ↦ (show y ∈ W ∩ B from eq ▸ ⟨hy,h⟩).2,
     fun h ↦ (show y ∈ W ∩ A from eq.symm ▸ ⟨hy,h⟩).2⟩
 
 variable (P : MaterialCutOpen.RetainedBoundaryPresentation (F.prefixFace f (depth f)) (F.finalFace f)

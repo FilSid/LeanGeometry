@@ -29,7 +29,7 @@ private theorem side_eq_at_interior (hA : IsOpen A) {x : M} (hx : x ∈ A)
   exact g.eq_of_isOn_centered_bank B () hi
 
 /-- An original material point reads as its unique interior side. -/
-@[expose] public def ofInterior (hA : IsOpen A) (x : A) : MaterialCutOpen A :=
+@[expose] public noncomputable def ofInterior (hA : IsOpen A) (x : A) : MaterialCutOpen A :=
   ⟨⟨x.val, subset_closure x.property⟩,
     MaterialBankGerm.ofBank (MaterialCenteredBankFamily.ofInterior hA x.property) ()⟩
 
@@ -112,7 +112,7 @@ public theorem denseRange_ofInterior (hA : IsOpen A) :
 
 /-- The open image is homeomorphic to the original face through the
 physical projection. -/
-public def interiorHomeomorph (hA : IsOpen A) :
+public noncomputable def interiorHomeomorph (hA : IsOpen A) :
     A ≃ₜ {p : MaterialCutOpen A // p.project.val ∈ A} where
   toFun x := ⟨ofInterior hA x, x.property⟩
   invFun p := ⟨p.val.project.val, p.property⟩

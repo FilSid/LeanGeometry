@@ -265,7 +265,7 @@ private theorem exists_tangentFan_of_directional_cover
   have hFD (i : A) :
       HasStrictFDerivAt (F i.val) (L i : Plane →L[ℝ] Plane) (referenceTriangleCorner (k i)) := by
     rw [hL]
-    exact (hRegular i.val (k i) (hk i)).1.hasStrictFDerivAt one_ne_zero
+    exact (hRegular i.val (k i) (hk i)).1.hasStrictFDerivAt_fderiv one_ne_zero
   have hSmall (i : A) {u : Plane} (hu : (L i).symm u ∈ referenceTriangleCornerSector (k i)) :
       ∀ᶠ t in 𝓝[>] (0 : ℝ), y+t • u ∈ F i.val '' interior Δ := by
     simpa only [hk i] using eventually_mem_interior_image_of_mem_triangleCornerSector (k i) (hFD i) hu

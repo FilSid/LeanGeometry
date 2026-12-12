@@ -112,7 +112,7 @@ public theorem exists_global_inward_collar_of_local_products
     exact Prod.ext hFst (inwardDepth_injective ht hSnd)
   let Q := (univ : Set B) ×ˢ Iio t
   have hQ : Q ⊆ ⋃ b, W b :=
-    (prod_mono_right (fun _ hx ↦ hx.le.trans (min_le_right _ _))).trans hCover
+    (prod_mono_right (fun _ (hx : _ ∈ Iio t) ↦ hx.le.trans (min_le_right _ _))).trans hCover
   have hQO : IsOpen Q := isOpen_univ.prod isOpen_Iio
   have hO (b : B) : IsOpen (track '' (Q ∩ W b)) := by
     have hImage : (fun z : ↥(W b) ↦ track z.val) '' ((↑) ⁻¹' Q : Set ↥(W b)) =

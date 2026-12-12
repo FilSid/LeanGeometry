@@ -38,7 +38,7 @@ public theorem compl_inactiveSlitCarrier_inter_prefixFace_eq_finalFace
 
 /-- Only the original endpoint positions of the inactive slits can
 obstruct comparison on the retained closed graph. -/
-@[expose] public def inactiveSlitEndpoints : Set M :=
+@[expose] public noncomputable def inactiveSlitEndpoints : Set M :=
   range fun d : {c : F.Cut // ¬ c.2.val < depth c.1} × Bool ↦
     F.path d.1.val (if d.2 then 1 else 0)
 

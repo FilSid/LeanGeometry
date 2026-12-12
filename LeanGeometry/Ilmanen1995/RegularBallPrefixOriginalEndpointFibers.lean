@@ -88,7 +88,7 @@ local notation "Edge" => Σ i : ι ⊕ F.Cut, Fin (n i)
 local notation "Shore" => F.RefinedBoundaryOpenShore α p f
 local notation "A" => F.prefixFace f (depth f)
 local notation "B" => F.finalFace f
-local notation "G" => (⋃ i, α i '' I) ∪ F.prefixSlitCarrier depth
+local notation "G" => max (⋃ i, α i '' I) (F.prefixSlitCarrier depth)
 local notation "includedEdge" => MaterialIntervalSubdivision.retainedEdge (F.prefixArcEmbedding (ι := ι) depth) n
 set_option quotPrecheck false in
 local notation "Keep" => fun (s : Shore) ↦ s.1 ∈ range includedEdge
@@ -331,7 +331,6 @@ public theorem exists_retained_originalVertex_endpoint_equiv (hr : 0 ≤ r)
       exact hInactive ⟨k.val,k.property,hk⟩
     have hLocal : A =ᶠ[𝓝 x] B := by
       filter_upwards [hCut.isOpen_compl.eventually_mem hxCut] with t ht
-      apply propext
       constructor
       · intro h
         exact ⟨h.1,fun ht' ↦ by

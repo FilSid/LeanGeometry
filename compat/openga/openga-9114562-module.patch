@@ -164,3 +164,15 @@
 +@[expose] public section
 
  noncomputable section
+@@ -90,3 +94,3 @@
+   haveI : IsFiniteMeasureOnCompacts (V.measure + W.measure) := ⟨fun K hK => by
+-    rw [Measure.add_apply]
++    rw [add_apply]
+     exact ENNReal.add_lt_top.mpr ⟨hK.measure_lt_top, hK.measure_lt_top⟩⟩
+@@ -108,5 +112,5 @@
+ @[simp] theorem mass_zero : (0 : Varifold E k).mass = 0 := by simp [mass]
+ @[simp] theorem mass_add (V W : Varifold E k) : (V + W).mass = V.mass + W.mass :=
+-  Measure.add_apply _ _ _
++  add_apply _ _ _
+
+ /-- Pairing with a continuous, compactly supported test function on positions and planes. -/

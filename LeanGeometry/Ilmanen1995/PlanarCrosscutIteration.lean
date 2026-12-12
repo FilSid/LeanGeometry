@@ -12,7 +12,7 @@ namespace LeanGeometry.Ilmanen1995
 open Set Function
 
 /-- Remove the closed material segments in the specified order. -/
-@[expose] public def planarCrosscutDomain (U : Set ℂ) : List (ℂ × ℂ) → Set ℂ
+@[expose] public noncomputable def planarCrosscutDomain (U : Set ℂ) : List (ℂ × ℂ) → Set ℂ
   | [] => U
   | e :: rest => planarCrosscutDomain (U \ segment ℝ e.1 e.2) rest
 

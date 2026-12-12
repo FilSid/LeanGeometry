@@ -20,10 +20,10 @@ variable {M : Type*} [TopologicalSpace M] {U : Set M}
   (F : MaterialFaceSlitFamily U)
 
 /-- The common open region after removing all closed physical slits. -/
-@[expose] public def finalRegion : Set M := U \ ⋃ d : F.Cut, F.path d '' I
+@[expose] public noncomputable def finalRegion : Set M := U \ ⋃ d : F.Cut, F.path d '' I
 
 /-- The open part of a given original material face after all the cuts. -/
-@[expose] public def finalFace (f : ConnectedComponents ↥U) : Set M :=
+@[expose] public noncomputable def finalFace (f : ConnectedComponents ↥U) : Set M :=
   connectedComponentIn U (F.representative f).val \
     ⋃ j : Fin (F.cuts f).length, F.path ⟨f,j⟩ '' I
 

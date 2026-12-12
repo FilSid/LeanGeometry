@@ -51,7 +51,7 @@ public theorem connectedComponent_subset_preimage_ball_of_disjoint_sphere
     (hS : Disjoint (connectedComponent x) (S.position ⁻¹' Metric.sphere y r)) :
     connectedComponent x ⊆ S.position ⁻¹' Metric.ball y r := by
   intro v hv
-  by_contra! hn
+  by_contra hn
   let g (z : M) := dist (S.position z) y
   have hC : Continuous g := (S.proper.continuous.dist continuous_const)
   have hx' : g x < r := hx

@@ -200,7 +200,7 @@ public theorem native_referenceConormal_neg_of_disjoint_faces
   exact planarImmersionPathConormal_neg_of_disjoint_material_faces e S.position r s hu hv hPoint hSrc
     (native_face_continuousAt S i (hMap₁ hz) (hQ₁ z hz).continuousAt)
     (native_face_continuousAt S j (hMap₂ hw) (hQ₂ w hw).continuousAt)
-    A B hA.differentiableAt_one.hasFDerivAt (hB.hasStrictFDerivAt one_ne_zero) hDis hF hFI hρ hSpeed
+    A B hA.differentiableAt_one.hasFDerivAt (hB.hasStrictFDerivAt_fderiv one_ne_zero) hDis hF hFI hρ hSpeed
 
 /-- The physical geodesic-curvature integrals of two genuine regular
 material faces cancel along the same closed edge. The statement allows

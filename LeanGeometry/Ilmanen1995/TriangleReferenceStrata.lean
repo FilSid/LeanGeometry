@@ -52,8 +52,10 @@ private theorem mem_referenceTriangleInterior_iff (z : Plane) :
     (isOpen_lt continuous_const continuous_fst).inter
       ((isOpen_lt continuous_const continuous_snd).inter
         (isOpen_lt (continuous_fst.add continuous_snd) continuous_const))
-  exact interior_maximal (fun x h ↦ (mem_referenceTriangle_iff x).mpr
-    ⟨le_of_lt h.1,le_of_lt h.2.1,le_of_lt h.2.2⟩) hO h
+  have hSub : {w : Plane | 0 < w.1 ∧ 0 < w.2 ∧ w.1+w.2 < 1} ⊆ Δ := by
+    intro x hx
+    exact (mem_referenceTriangle_iff x).mpr ⟨le_of_lt hx.1,le_of_lt hx.2.1,le_of_lt hx.2.2⟩
+  exact interior_maximal hSub hO h
 
 /-- A face parameter is either a corner, a point strictly within a side,
 or a point in the open triangle. -/

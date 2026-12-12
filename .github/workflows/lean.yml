@@ -20,6 +20,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Verify toolchain and dependency pins
+        run: python3 scripts/check_dependency_lock.py
+
       - name: Verify project skills
         run: python3 .agents/scripts/verify_repository.py
 

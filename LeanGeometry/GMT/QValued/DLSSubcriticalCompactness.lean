@@ -154,8 +154,8 @@ private theorem exists_le_unit_L2 {u : ℝ → ℝ} (hc : ContinuousOn u (Icc 0 
   have h1 := eLpNorm_le_eLpNorm_of_exponent_le (f := u) (μ := volume.restrict I)
     (show (1 : ℝ≥0∞) ≤ 2 by norm_num)
   have hi := ENNReal.toReal_mono hu.eLpNorm_ne_top h1
-  rw [eLpNorm_one_eq_lintegral_enorm hu.aestronglyMeasurable,
-    ← integral_norm_eq_lintegral_enorm hu.aestronglyMeasurable] at hi
+  rw [eLpNorm_one_eq_lintegral_eNorm hu.aestronglyMeasurable,
+    ← integral_norm_eq_lintegral_eNorm hu.aestronglyMeasurable] at hi
   have hi' : IntegrableOn (fun x => ‖u x‖) I := (hu.integrable (by norm_num)).norm
   obtain ⟨y,hy,hval⟩ := exists_le_setAverage (by simp [hI] : volume I ≠ 0) (by simp [hI]) hi'
   rw [Real.norm_eq_abs, setAverage_eq, measureReal_def, hI, ENNReal.toReal_one, inv_one,

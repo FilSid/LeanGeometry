@@ -90,15 +90,14 @@ public theorem frontier_prefixFace_subset_final (n : ℕ) (hC : IsOpen C) :
 
 variable {ι : Type*} (depth : ConnectedComponents ↥U → ℕ) (α : ι → ℝ → M)
 
-local notation "G" => (⋃ i, α i '' I) ∪ F.prefixSlitCarrier depth
-
 /-- For a selected face, the prefix frontier is exactly the part of the
 final frontier belonging to the retained physical carrier. Inactive
 endpoint contacts on retained traces are included in this equality. -/
 public theorem frontier_prefixFace_eq_final_inter_selectedCarrier
     (hC : IsOpen C) (hOutside : ∀ i, Disjoint (α i '' I) U)
     (hOriginal : frontier C ⊆ ⋃ i, α i '' I) :
-    frontier (F.prefixFace f (depth f)) = frontier (F.finalFace f) ∩ G := by
+    frontier (F.prefixFace f (depth f)) = frontier (F.finalFace f) ∩
+      ((⋃ i, α i '' I) ∪ F.prefixSlitCarrier depth) := by
   refine subset_antisymm ?_ ?_
   · intro x hx
     refine ⟨F.frontier_prefixFace_subset_final f (depth f) hC hx,?_⟩

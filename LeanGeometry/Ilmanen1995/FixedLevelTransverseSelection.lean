@@ -126,7 +126,7 @@ public theorem exists_transverse_levels_with_fixed_level
       intro hzero
       have hv := congrArg (fun μ : Measure ℝ ↦ μ univ) hzero
       have hv' : ENNReal.ofReal (hi k - lo k) = 0 := by
-        simpa only [Measure.restrict_apply_univ, Real.volume_Ioo, Measure.coe_zero, Pi.zero_apply] using hv
+        simpa only [Measure.restrict_apply_univ, Real.volume_Ioo, FunLike.coe_zero, Pi.zero_apply] using hv
       exact (ENNReal.ofReal_pos.mpr (sub_pos.mpr (hInterval k))).ne' hv')
     let : (ae (volume.restrict (Ioo (lo k) (hi k)))).NeBot := hμ
     obtain ⟨u, hu, hRu,hBu,hPu,hAu,hTu⟩ :=

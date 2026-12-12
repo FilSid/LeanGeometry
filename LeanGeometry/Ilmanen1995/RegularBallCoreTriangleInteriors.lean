@@ -20,7 +20,7 @@ private theorem interior_planar_segment_eq_empty (a b : Plane) :
   have h : ({a,b} : Set Plane).encard ≤ Module.finrank ℝ Plane := by
     simpa [Module.finrank_prod,one_add_one_eq_two] using (encard_insert_le ({b} : Set Plane) a)
   simpa only [id_eq,image_id'] using
-    affineSpan_image_ne_top_of_encard_le_finrank ℝ (finite_singleton b |>.insert a) h (id : Plane → Plane)
+    affineSpan_image_ne_top_of_encard_le_finrank ℝ h (id : Plane → Plane)
 
 namespace NativeCoreMarkedSubdivision
 

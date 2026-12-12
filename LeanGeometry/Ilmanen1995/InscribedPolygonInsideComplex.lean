@@ -99,7 +99,7 @@ public theorem exists_uniform_mesh_inscribed_polygon_inside_complex
     have he := (AddCircle.coe_eq_coe_iff_of_mem_Ico (a:=0)
       (by simpa only [zero_add] using hNode i) (by simpa only [zero_add] using hNode j)).mp h
     apply Fin.ext
-    have hc : (i.val : ℝ) = j.val := (div_left_inj' hNr.ne').mp he
+    have hc : (i.val : ℝ) = j.val := (div_left_inj₀ hNr.ne').mp he
     exact_mod_cast hc
   have hEnd (i : Fin N) : γ (node (i.val+1)) = v (finiteBoundaryNext hN i) := by
     unfold finiteBoundaryNext

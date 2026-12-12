@@ -40,7 +40,7 @@ public theorem IndexedRegularBallCut.isOpen_materialFace_image_interior (i : C.T
       (LinearMap.ker_eq_bot.mpr hL)
       (LinearMap.range_eq_top.mpr ((LinearMap.injective_iff_surjective (f := L.toLinearMap)).mp hL))
     have hD : HasStrictFDerivAt q (B : Plane →L[ℝ] Plane) z :=
-      (((C.pieces i.1).smooth i.2).contDiffAt.of_le (by decide : (1 : ℕ∞ω) ≤ 2)).hasStrictFDerivAt one_ne_zero
+      (((C.pieces i.1).smooth i.2).contDiffAt.of_le (by decide : (1 : ℕ∞ω) ≤ 2)).hasStrictFDerivAt_fderiv one_ne_zero
     rw [← hD.map_nhds_eq_of_equiv,Filter.mem_map]
     exact mem_of_superset (isOpen_interior.mem_nhds hz) (fun u hu ↦ mem_image_of_mem q hu)
   change IsOpen ((S.inverse (C.idx i.1) ∘ q) '' interior Δ)

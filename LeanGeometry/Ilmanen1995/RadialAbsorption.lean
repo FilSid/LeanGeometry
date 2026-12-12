@@ -78,7 +78,7 @@ public theorem lintegral_radial_cutoff_error_le {P : Type*} [MeasurableSpace P]
   have hwBound : (∫⁻ x in A, w x ∂μ) ≤ ENNReal.ofReal (Real.pi * D * R * d) :=
     lintegral_annulus_radial_weight_le μ ρ hρ hR (mul_nonneg Real.pi_pos.le hD) hArea
   have hMass : μ A ≤ ENNReal.ofReal (Real.pi * D * R ^ 2) :=
-    (measure_mono (fun _ hx ↦ hx.2)).trans (hArea R hR₀ le_rfl)
+    (measure_mono (fun _ (hx : _ ∈ A) ↦ hx.2)).trans (hArea R hR₀ le_rfl)
   have hbEq : b * (Real.pi * D * R * d) = 8 * Real.pi * D * R / d := by
     unfold b
     field_simp [hd.ne']
