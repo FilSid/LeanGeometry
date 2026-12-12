@@ -66,6 +66,8 @@ import LeanGeometryTests.QValuedCubeExtension
 import LeanGeometryTests.QValuedPlanarRate
 import LeanGeometryTests.QValuedIntrinsicCylinder
 import LeanGeometryTests.QValuedIntrinsicShell
+import LeanGeometryTests.QValuedRollReverse
+import LeanGeometryTests.QValuedBranchConformal
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly
