@@ -19,31 +19,3 @@ diff --git a/DifferentialGeometry/Geometry/Metric/Basic.lean b/DifferentialGeome
  end DifferentialGeometry
 +
 +end
-diff --git a/DifferentialGeometry/Geometry/Connection/Trivial.lean b/DifferentialGeometry/Geometry/Connection/Trivial.lean
---- a/DifferentialGeometry/Geometry/Connection/Trivial.lean
-+++ b/DifferentialGeometry/Geometry/Connection/Trivial.lean
-@@ -1,7 +1,9 @@
--import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
--import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
-+module
-
--noncomputable section
-+public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
-+public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
-+
-+@[expose] public noncomputable section
-
- open Bundle
- open scoped Manifold ContDiff Topology
-@@ -44,4 +46,4 @@
-     refine ⟨contMDiffAt_id, ?_⟩
-     have hσ' : ContMDiffAt I 𝓘(𝕜, F) (n + 1) σ x₀ :=
--      (contMDiffAt_section (F := F) (E := Bundle.Trivial M F) x₀).mp (hσ x₀)
-+      (contMDiffAt_section_iff (F := F) (E := Bundle.Trivial M F) x₀).mp (hσ x₀)
-     have h := hσ'.mfderiv_const (m := n) (le_refl _)
-@@ -56,3 +58,5 @@
-     rfl
-
- end CovariantDerivative
-+
-+end

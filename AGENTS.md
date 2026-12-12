@@ -21,6 +21,6 @@
 
 ## 依赖与研究记录
 
-- `lean-toolchain` 固定 Lean 版本，`lakefile.toml` 固定 Mathlib 提交，`lake-manifest.json` 固定整个依赖图。日常构建使用 `lake exe cache get` 复用官方缓存。升级依赖须单独提出，说明动机、版本差异、受影响的结果和验证命令。
+- `lean-toolchain` 固定 Lean 版本，`lakefile.toml` 固定 Mathlib 提交，`lake-manifest.json` 固定整个依赖图。首次构建可先用 `python3 scripts/prepare_paperlib_checkout.py` 按测试范围检出 PaperLib。日常构建使用 `lake exe mathlib/cache get`，避免与 FormalPapers 的同名工具混淆。升级依赖须单独提出，说明动机、版本差异、受影响的结果和验证命令。
 - 项目级 Skills 的上游版本、许可证和第三方声明保存在 `.agents/`。更新时保留完整目录，核对上游提交，运行 `python3 .agents/scripts/verify_repository.py`。[上游记录](.agents/UPSTREAM.md)
 - 每个研究 PR 同步更新进度文档。记录来源、Lean 导出名、所用引理、陈述审计、证明状态、公理输出、审阅证据和下一步。未解决的数学缺口及偏离原文之处写入同一条记录。[研究进度](docs/research-progress.md)

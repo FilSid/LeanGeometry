@@ -32,10 +32,10 @@ target prepareQin pkg : Unit := do
 @[default_target]
 lean_lib QinCompat where
   srcDir := qinSourceDir
-  roots := #[`QinCompat.Geometry.Metric.Basic, `QinCompat.Geometry.Connection.Trivial,
+  roots := #[`QinCompat.Geometry.Metric.Basic,
     `QinCompat.Topology.SimplicialComplex.GeometricEulerCharacteristic,
     `QinCompat.External.ClassificationOfSurfaces.PrePolygonTriangulation]
-  globs := #[.one `QinCompat.Geometry.Metric.Basic, .one `QinCompat.Geometry.Connection.Trivial,
+  globs := #[.one `QinCompat.Geometry.Metric.Basic,
     .one `QinCompat.Topology.SimplicialComplex.GeometricEulerCharacteristic, .submodules `QinCompat.Topology,
     .one `QinCompat.External.ClassificationOfSurfaces.PrePolygonTriangulation,
     .submodules `QinCompat.External]

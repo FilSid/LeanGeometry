@@ -58,4 +58,15 @@ for provider in upstreams["adopted"]:
         or provider["mathlib_revision"] != packages["mathlib"]["rev"]
     ):
         raise SystemExit(f"{name}: inconsistent Lean or Mathlib version in docs/upstreams.json")
+
+# FormalPapers pins the cslib packages by release tag. Compare their resolved
+# commits without requiring those inherited inputRev values to be commit IDs.
+paperlib = upstreams["project"]["paperlib_integration"]
+pins = paperlib["locked_upstreams"]
+check_git("FormalPapers", paperlib["repo"], pins["FormalPapers"], "docs/upstreams.json")
+for name, revision in pins.items():
+    actual = packages.get(name, {})
+    if actual.get("type") != "git" or actual.get("rev") != revision:
+        raise SystemExit(f"{name}: PaperLib dependency differs from docs/upstreams.json")
+
 print(f"{toolchain} with {len(packages)} locked Lake packages")

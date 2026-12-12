@@ -11,20 +11,21 @@
 
 两个 Mathlib 用例均为匿名 `example`。[应用和断言](../test/LeanGeometryTests.lean)
 
-## Qin 的度量与平凡丛联络
+## Qin 度量与 TauCeti 平凡丛联络
 
-`QinCompat` 在构建目录从官方 Git pin 生成两个经过模块可见性补丁的叶模块。类型、名称与证明取自下面链接的 Qin 源码。两个例子只导入项目根入口和测试工具；正式库构建和公共测试均通过。两条 Qin 声明及配合使用的 `Real.sq_sqrt` 均通过 `assert_no_sorry`，各自的 `#print axioms` 为 `propext`、`Classical.choice`、`Quot.sound`。[版本与实验](qin-integration.md) · [下游测试](../test/LeanGeometryTests.lean)
+`QinCompat` 继续从固定的 Qin 源码生成度量模块。旧版的 `QinCompat.Geometry.Connection.Trivial` 与 TauCeti 声明了同名联络。为与 PaperLib 联合导入，现由 [`LeanGeometry.Imports.Bundles`](../LeanGeometry/Imports/Bundles.lean) 公开 TauCeti 的联络和求值公式，显式调用从 `CovariantDerivative.trivial I M F` 改为 `CovariantDerivative.trivial (I := I) (M := M) F`。[兼容模块与历史实验](qin-integration.md) · [下游测试](../test/LeanGeometryTests.lean)
 
 | 数学目标与上游声明 | 完整数学前提与约定 | 公共入口中的实际使用 |
 | --- | --- | --- |
 | 由纤维二次型计算切向量长度的平方。`DifferentialGeometry.metric_inner_self_nonneg`。[Qin 度量及声明](https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/DifferentialGeometry/Geometry/Metric/Basic.lean#L9-L41) | 实赋范模型 `E`、拓扑图模型 `H`、带角模型 `I`、带相应图册的 C∞ 流形 `M`。`SmoothRiemannianMetric I M` 即 Mathlib 的显式光滑纤维度量。其连续对称双线性形式在非零向量上正定，单位次水平集 von Neumann 有界，随底点光滑。对所有 `x`、`v`（含零），`g.inner x v v ≥ 0`。允许无限维。[度量结构](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/Riemannian.lean#L245-L252) | `Imports.Riemannian` 公开 `QinCompat.Geometry.Metric.Basic`。测试把该定理的非负结论传给 Mathlib 的 `Real.sq_sqrt`，得到 `(Real.sqrt (g.inner x v v)) ^ 2 = g.inner x v v`。[平方根引理](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Real/Sqrt.lean#L176-L177) |
-| 将平凡丛联络作用于给定方向。`CovariantDerivative.trivial_apply`。[Qin 的构造与求值公式](https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/DifferentialGeometry/Geometry/Connection/Trivial.lean#L11-L35) | 非平凡赋范域 `𝕜`、其上的赋范模型 `E` 与纤维 `F`，带角模型 `I`，底空间 `M` 具相应图册。对任意截面 `σ : M → F` 和点 `x`，`∇σ(x)` 与 `mvfderiv σ x` 是同一个 `TangentSpace I x →L[𝕜] F`。使用上游的全域导数约定，求值公式无需额外正则性。`mvfderiv` 取流形导数并将靶切空间自然识别为 `F`。[导数定义](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/MFDeriv/NormedSpace.lean#L583-L594) | `Imports.Bundles` 公开 `QinCompat.Geometry.Connection.Trivial`。测试以该声明重写联络，再在任意 `v : TangentSpace I x` 上求值。 |
+| 将平凡丛联络作用于给定方向。`CovariantDerivative.trivial_apply`。[TauCeti 的构造与求值公式](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/Trivial.lean#L32-L57) | 非平凡赋范域 `𝕜`、其上的赋范模型 `E` 与纤维 `F`，带角模型 `I`，底空间 `M` 具相应图册。对任意截面 `σ : M → F` 和点 `x`，`∇σ(x)` 与 `mvfderiv I σ x` 是同一个 `TangentSpace I x →L[𝕜] F`。使用 Mathlib 的[全域导数](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/MFDeriv/NormedSpace.lean#L583-L594)，求值公式无需额外正则性。 | 测试以 `trivial_apply` 重写联络，再在任意 `v : TangentSpace I x` 上求值。 |
+| 取得同一联络的任意阶光滑性。`CovariantDerivative.trivial_contMDiff`。[Qin 原证明](https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/DifferentialGeometry/Geometry/Connection/Trivial.lean#L35-L56) | 在上行条件下增加 `IsManifold I 1 M`，阶数为任意 `n : ℕ∞ω`。[TauCeti 自带的实例](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/Trivial.lean#L63-L75) 适用于实域、C² 流形。 | 本库在 `Imports.Bundles` 改编 Qin 的证明，提供较低优先级的实例。测试在一般域、C¹ 流形上用 `inferInstance` 取得结论。 |
 
-本轮直接使用上游声明，没有新增数学桥接。Qin 的度量作为显式参数，Mathlib 的 Levi-Civita 构造从切丛度量实例取值。今后确有跨库调用时，应指定同一纤维内积并核对其所需的底点正则性。
+Qin 的度量作为显式参数，Mathlib 的 Levi-Civita 构造从切丛度量实例取值。跨库调用时应指定同一纤维内积并核对其所需的底点正则性。
 
 ## 曲线能量、参数面积与分析端点
 
-下列各项均直接使用上游数学声明。主题入口由根模块公开导出，测试只导入根入口和审计工具。每项声明的完整 Lean 类型、实际环境、构建与公理检查可按声明名检索。[Riemannian 入口](../LeanGeometry/Imports/Riemannian.lean) · [GMT 入口](../LeanGeometry/Imports/GMT.lean) · [PDE 入口](../LeanGeometry/Imports/PDE.lean) · [测试](../test/LeanGeometryTests.lean) · [验证索引](upstreams.json)
+下列各项均直接使用上游数学声明。根模块公开导出相应的主题入口。每项声明的完整 Lean 类型、实际环境、构建与公理检查可按声明名检索。[Riemannian 入口](../LeanGeometry/Imports/Riemannian.lean) · [GMT 入口](../LeanGeometry/Imports/GMT.lean) · [PDE 入口](../LeanGeometry/Imports/PDE.lean) · [测试](../test/LeanGeometryTests.lean) · [验证索引](upstreams.json)
 
 | 入口与目标 | 数学前提及归一化 | 上游端点与实际调用 |
 | --- | --- | --- |
@@ -34,6 +35,11 @@
 | GMT · EllipticRegularityLean，Minkowski 和的体积。Armstrong、Kuusi、Loher，*Elliptic Regularity*，手稿第 7 页定理 1.3 式 (1.5)。 | 正整数 d，`A,B ⊂ PDE.Vec d` 均非空紧致。坐标为 `Fin d → ℝ`，取乘积 Lebesgue 测度，量值在 ℝ≥0∞，幂指数是实数 1/d。凸性和正体积均非前提。 | `PDE.brunn_minkowski` 给出 vol(A)^(1/d) + vol(B)^(1/d) ≤ vol(A+B)^(1/d)。测试令 B=A，得到 vol(A+A)^(1/d) ≥ 2·vol(A)^(1/d)。这里 A+A 是逐点 Minkowski 和。[声明](https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/Ch1Statements/BrunnMinkowski.lean#L12-L16) · [手稿](https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/manuscript/ellipticregularity.pdf) |
 | PDE · EllipticRegularityLean，高斯 Poincaré 不等式。Armstrong、Kuusi、Loher，*Elliptic Regularity* 第 22 页命题 1.21。 | 正整数 d，t>0，实值紧支光滑函数 u 定义在 `PDE.Vec d` 上。以乘积 Lebesgue 测度和热核 Φₜ(x)=(4πt)^(−d/2)exp(−Σxᵢ²/(4t)) 积分，梯度取经典坐标梯度的欧氏范数。完整上游结论为 ∫u²Φₜ−(∫uΦₜ)² ≤ 2t∫‖∇u‖²Φₜ。 | `PDE.GaussianPoincare.gaussian_poincare_full`。测试调用完整方差估计，再用附加的零高斯均值条件消去均值平方，得到 u 的加权 L² 能量上界。用于 Huisken 移动面积测度还需单独建立几何估计。[实际使用的声明](https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/PDEFoundation/Analysis/Inequalities/GaussianPoincare/Final.lean#L80-L92) · [手稿](https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/manuscript/ellipticregularity.pdf) |
 
+## PaperLib 联合导入
+
+使用 [`FormalPapers` 固定版本的 PaperLib](https://github.com/google-deepmind/formal-papers/tree/91adefe6461210c45db016e24d90cbff62062886/PaperLib) 时，需在 `import LeanGeometry` 之外显式导入所用模块。[联合测试](../test/LeanGeometryTests/PaperLibSmoke.lean) 导入七个模块，调用十条声明，涵盖投影 Grassmannian、varifold 权重与单调性、平面高斯面积、Brakke 流、缩球解、无权体积第一变分和第二基本形式的对称性。
+
+测试对这十条声明及上述三条联络声明逐项检查传递公理，只允许 `propext`、`Classical.choice`、`Quot.sound`。其中 Brakke 密度比的极限引理以单调性为前提。各声明的适用条件、来源及与本库接口的差异见[接入与审计记录](paperlib-integration.md)。
 
 ## Huisken 1990 已冻结的本地结果
 
@@ -59,6 +65,6 @@ Huisken，JDG 31 (1990)，原文第 288–289 页。作者确认的三个导出�
 
 | 目标 | 下一处可查的固定源码 | 验证状态 |
 | --- | --- | --- |
-| 特征类 | TauCeti `firstChernClass_trivial` 给平凡复丛的第一陈类为零。[声明](https://github.com/TauCetiProject/TauCeti/blob/f84473ed07d942eadb7c03b49f24256837200ab6/TauCeti/Topology/VectorBundle/Orientation/Complex/FirstChernClass.lean#L237-L242) | 匹配基线 tag 缺目标路径。 |
-| 椭圆估计与流的质量 | Scott 的 `PDE.almgren_monotonicity` 采用显式欧氏球，`AFree.absolutelyContinuous_of_isAKMass` 的目标是顶维 metric current 的质量对体积绝对连续。[调和函数频率](https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/Ch2Statements/AlmgrenMonotonicity.lean) · [质量测度](https://github.com/scottnarmstrong/A-free-measures/blob/353dcb64de5c35eee96d73c6d752e0e1b34cfaa5/AFreeStatements/MetricCurrentAC.lean) | Almgren 的导入链在本项目基线编译失败。A-free-measures 仅作源码定位。EllipticRegularityLean 已复用上表的体积和高斯能量估计。 |
+| 特征类 | TauCeti `firstChernClass_trivial` 给平凡复丛的第一陈类为零。[声明](https://github.com/TauCetiProject/TauCeti/blob/f84473ed07d942eadb7c03b49f24256837200ab6/TauCeti/Topology/VectorBundle/Orientation/Complex/FirstChernClass.lean#L237-L242) | 当时使用的 TauCeti 标签 `v4.35.0+patch1` 缺少目标路径。 |
+| 椭圆估计与流的质量 | Scott 的 `PDE.almgren_monotonicity` 采用显式欧氏球，`AFree.absolutelyContinuous_of_isAKMass` 的目标是顶维 metric current 的质量对体积绝对连续。[调和函数频率](https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/Ch2Statements/AlmgrenMonotonicity.lean) · [质量测度](https://github.com/scottnarmstrong/A-free-measures/blob/353dcb64de5c35eee96d73c6d752e0e1b34cfaa5/AFreeStatements/MetricCurrentAC.lean) | Almgren 的导入链在 4.35.0 基线编译失败。A-free-measures 仅作源码定位。EllipticRegularityLean 已复用上表的体积和高斯能量估计。 |
 | 曲率、测地线、比较定理 | 先按所选文献的曲率符号、测地线参数和全局假设检索已锁定 Mathlib，再检索 Qin 对应 revision。 | 待选具体定理。 |

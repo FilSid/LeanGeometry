@@ -26,14 +26,28 @@ jobs:
       - name: Verify project skills
         run: python3 .agents/scripts/verify_repository.py
 
-      - name: Build the library and test its public interface
+      - name: Prepare the locked PaperLib dependency
+        run: python3 scripts/prepare_paperlib_checkout.py
+
+      - name: Set up the Lean toolchain
         uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
-        env:
-          # Let the pinned Mathlib cache client select its official endpoint.
-          MATHLIB_CACHE_GET_URL: ""
         with:
-          use-mathlib-cache: "true"
-          build: "true"
-          build-args: "--wfail"
-          test: "true"
-          test-args: "--wfail"
+          auto-config: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+
+      - name: Fetch the official Mathlib cache
+        run: lake exe mathlib/cache get
+
+      - name: Build the library and test its public interface
+        run: |
+          lean --version
+          lake --version
+          lake build --wfail
+          lake test --wfail
+
+      - name: Check imports from a non-module Lean client
+        run: lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean

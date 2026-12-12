@@ -37,6 +37,12 @@ name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
+# Audited PaperLib imports remain outside the default public entry point.
+[[require]]
+name = "FormalPapers"
+git = "https://github.com/google-deepmind/formal-papers.git"
+rev = "91adefe6461210c45db016e24d90cbff62062886"
+
 [[lean_lib]]
 name = "LeanGeometry"
 globs = ["LeanGeometry.*"]
