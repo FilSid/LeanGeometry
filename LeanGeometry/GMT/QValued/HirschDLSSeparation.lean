@@ -75,6 +75,25 @@ def dlsSeparation {E : Type*} [MetricSpace E] {Q : ℕ} (T : Sym E Q) : ℝ≥0�
   classical
   exact if ∃ a ∈ T, ∃ b ∈ T, a ≠ b then ENNReal.ofReal (hirschSeparation T) else ⊤
 
+/-- DLS Definition 3.4 gives finite separation exactly for noncollapsed supports. -/
+theorem dlsSeparation_lt_top_iff {E : Type*} [MetricSpace E] {Q : ℕ} (T : Sym E Q) :
+    dlsSeparation T < ⊤ ↔ ∃ a ∈ T, ∃ b ∈ T, a ≠ b := by
+  classical
+  by_cases h : ∃ a ∈ T, ∃ b ∈ T, a ≠ b <;> simp [dlsSeparation, h]
+
+/-- Translate DLS separation into a bound on distinct support points. At a
+collapsed center the right side is vacuous, in agreement with s(T) = ∞. -/
+theorem ofReal_lt_dlsSeparation_iff {E : Type*} [MetricSpace E] {Q : ℕ} {r : ℝ}
+    (T : Sym E Q) :
+    ENNReal.ofReal r < dlsSeparation T ↔ ∀ a ∈ T, ∀ b ∈ T, a ≠ b → r < dist a b := by
+  classical
+  by_cases h : ∃ a ∈ T, ∃ b ∈ T, a ≠ b
+  · rw [dlsSeparation, ite_eq_left h, ENNReal.ofReal_lt_ofReal_iff ((hirschSeparation_pos_iff T).2 h)]
+    exact ⟨fun hr _ ha _ hb hn => hr.trans_le (hirschSeparation_le_dist ha hb hn),
+      lt_hirschSeparation_of_pairwise h⟩
+  · rw [dlsSeparation, ite_eq_right h]
+    exact ⟨fun _ a ha b hb hn => (h ⟨a,ha,b,hb,hn⟩).elim, fun _ => ENNReal.ofReal_lt_top⟩
+
 /-- De Lellis–Spadaro, Lemma 3.8, equations (3.12)–(3.13), in the extended reals.
 The witness keeps the precise paper coefficient and has finite separation. -/
 theorem dls_lemma_3_8 {E : Type*} [NormedAddCommGroup E] {Q : ℕ} {ε : ℝ}
