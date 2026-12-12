@@ -170,6 +170,23 @@ changed. On Lean 4.35.0, `lake build LeanGeometry.GMT.QValued --wfail` passed
 and a transitive audit of all 335 package declarations (155 private) found no
 axioms outside `propext`, `Classical.choice`, and `Quot.sound`.
 
+### 2026-12-12 · DLS 区间极小解与小球收缩
+
+基线 `5ffad9f7ffd6`，证明和测试版本 `83d3b94a9d55`。沿用 Lean 4.35.0 与原有依赖锁定。对照 [arXiv:0803.0060v4](https://arxiv.org/abs/0803.0060v4) 及[作者勘误](https://www.math.ias.edu/delellis/sites/math.ias.edu.delellis/files/Errata_memo3.pdf) §2.1 和第 (14) 条。声明位于 `LeanGeometry.QValued`，见[逐条索引](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)和[公共入口测试](../test/LeanGeometryTests/QValuedInterval.lean)。
+
+| 原文范围 | 证明及陈述核对 |
+| --- | --- |
+| 定义 0.5–0.7、定理 0.8–0.9，pp. 3–4 | 有界实区间，a < b。对所有距离探针取连续代表的端点迹。由命题 1.2 得到子区间的积分控制，再由 `interval_energy_gap` 配方得到精确能量。以 `isIntervalDirMinimizing_iff_trace_comparison` 核实比较类覆盖所有同迹 Sobolev 代表。任意两个端点的最小能量是 G²/(b−a)，允许两端相同。 |
+| 定理 1.7，p. 12 | 有序乘积空间中取所有包含给定像集的塌缩中心闭球的逆像之交。最近点投影保持置换对称性，从而同一延拓对每个中心都保留公式 (1.8) 的半径界。数据集非空。实直线上精确保留原 Lipschitz 常数，一般源的延拓系数仍依赖目标维数。 |
+| 引理 3.7，pp. 36–37、勘误 §2.1 | 从已有的 Hirsch 径向收缩证明移植并加强。同点严格不等式导致 0 < 0。即使分开两点，原环带公式在 5/4 与 7/4 也保持距离。`dls_lemma_3_7_uniform_of_separation` 在 0 < r 且 4r < s(T) 时先选一个收缩映射，对每个 ε > 0 再选 δ > 0。勘误使用 8r < s(T)。没有从逐对严格缩短直接推断逐点严格梯度下降。 |
+| 命题 3.5、3.6，pp. 36–37 | 区间最大值原理由测地线三角等式与校正收缩推出。由 `dls_double_separation_constant_le` 和严格聚类估计，在原 α(Q) 下取得 8r < s(S)，补足 (3.12)–(3.13) 单独不能推出的正余量。小球内分块的匹配距离平方精确相加，故区间上的两个因子都极小。Q ≥ 2 时包括塌缩中心。Q = 1 的常值例排除了两个正重数的拆分。 |
+| 定义 0.10、定理 0.11、命题 3.22 的一维步骤，pp. 4、49–52 | 任意维数得到奇点集相对闭性及连续映射的 (3.55) 下半连续性。区间上利用最优配对的换位不等式，证明仿射分支在内点相遇则恒同，端点允许相遇。若均值为零且存在内部全重数点，则能量为零。未证明二维吹起极限的存在或分类。 |
+| 引理 3.23，pp. 49–50、勘误第 (14) 条 | 用 Mathlib 的 `HarmonicOnNhd` 表述调和性。实区间上拉普拉斯算子为二阶导数，调和函数是仿射函数，故在有界区间上自动具有有限能量。按连续端点极限取代表后，逐支加上调和函数仍极小。 |
+
+**验证与审阅。** `lake build LeanGeometry.GMT.QValued --wfail`、`lake build --wfail`、`lake test --wfail` 均通过。测试从 `import LeanGeometry` 调用，含双值端点 2⟦0⟧ 和 ⟦0⟧+⟦1⟧ 的单位区间例，验证能量为 1 且无内部奇点。本次新增或公开的 113 个接口含 103 条定理和 10 个定义，包括辅助结果与移植。另复查命题 1.6 的两个入口和引理 3.8。116 项 `assert_no_sorry` 和 `#print axioms` 的公理均为 `propext`、`Classical.choice`、`Quot.sound`。独立临时探针对全部 49 个主题文件和总入口运行 `Lean.collectAxioms`，共检查 535 个声明，其中 233 个私有，未发现其他公理。
+
+本轮由独立代理交叉核对声明与原文，复核后补入任意同迹竞争者的比较及内部碰撞的端点限制。证明由 Lean 检查。合作仓库维护者尚未审阅该版本。下一步为一般有界 Lipschitz 域上的迹、紧性和 Dirichlet 极小解存在性。定理 0.11 的奇点计数与维数界、定理 0.12 和命题 5.1 仍待完成。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。
