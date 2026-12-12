@@ -37,6 +37,11 @@ import LeanGeometryTests.QValuedVariation
 import LeanGeometryTests.QValuedSlices
 import LeanGeometryTests.QValuedSlicingEnergy
 import LeanGeometryTests.QValuedFrequency
+import LeanGeometryTests.QValuedAngular
+import LeanGeometryTests.QValuedAnnulus
+import LeanGeometryTests.QValuedHomogeneity
+import LeanGeometryTests.QValuedEnergyDecay
+import LeanGeometryTests.QValuedSphereSlicing
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly
