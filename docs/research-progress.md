@@ -414,6 +414,16 @@ Lean 4.35.0 下严格构建和测试通过，新增 39 个公开声明的检查�
 
 [清单](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md)仍对应 47 个编号。[引言测试](../test/independent/DLSMain.lean)按类型验证五个结论，对共 96 个不同名称检查证明和公理。另对常规测试中的 1,853 个 Q 值声明执行 `assert_no_sorry` 和 `#print axioms`。Lean 4.36.0 上 `lake build --wfail`（12,658 个任务）、`lake test --wfail`、`lake test`、依赖和技能检查通过。[模块审计](../test/independent/QValuedAxioms.lean)覆盖 485 个模块、8,530 个声明（含 5,885 个私有声明），仅用三项标准公理。上述对读属于辅助复核，尚待数学同行审核与作者确认。
 
+## 2026-12-12 · DLS 3.15 的端点与第 4 章的证明依赖
+
+版本 `30e22ee` 继续对照 arXiv v4 第 12–14、45、55–68 页和勘误 §3。引言复核检查了 0.8 的同迹竞争者、0.9 的指数量词顺序、0.11 与 0.12 的奇异集定义。第 3、5 章复核确认了 3.19 的全空间极小性和单位能量、5.1 的单射与支撑条件、5.2 的订正及 5.3 的全尺度收敛，同时指出 3.15 只写出了局部绝对连续性。第 1、2、4 章复核查出了 4.9 对外在嵌入的间接依赖。
+
+[闭区间频率定理](../LeanGeometry/GMT/QValued/DLSFrequencyClosed.lean) `dls_theorem_3_15_closed` 保留 3.15 的零映射分支。另一分支中，从球内极小性得到 Sobolev 迹，经 `dls_corollary_3_18_trace` 确定外端极限。单调性给出导数的区间可积性，原函数与导数的积分相差常数，由此将频率绝对连续地延拓到 $[0,R]$。零端取极限频率，外端取 $R D(R)/H_{\rm tr}(R)$。[类型测试](../test/LeanGeometryTests/QValuedFrequencyClosed.lean)直接展开了外端值。频率一般仅非负，原文严格正的表述仍由非零常值例子排除。
+
+[1.7](../LeanGeometry/GMT/QValued/DLSWhitneyExtension.lean) 现在利用匹配度量的完备性延拓到数据的闭包，使 4.4 不再间接依赖单纯锥回缩。[2.12 与 4.9](../LeanGeometry/GMT/QValued/DLSPoincareDomain.lean) 对每个距离函数应用标量不等式，再用 `dls_intrinsic_poincare_of_probes` 的有限网论证。两项修改均保持公开陈述不变。[独立依赖测试](../test/independent/DLSIntrinsic.lean)在 Q 值模块内沿类型和证明项递归检查第 4 章与勘误的 14 个入口，含私有引理。它确认 4.9 用到了距离探针，且这些入口没有用到测试所列的五个嵌入和回缩模块。同一程序能识别 2.4 使用的 Almgren 嵌入。
+
+完整构建（Lean 4.36.0，12,660 个任务）、两种测试模式、依赖锁与项目技能校验均通过。[主定理检查](../test/independent/DLSMain.lean)覆盖引言五项完整类型和 97 个具名声明，另核查了常规测试的 1,854 个 Q 值声明。[模块审计](../test/independent/QValuedAxioms.lean)覆盖 486 个模块、8,532 个声明（含 5,886 个私有声明），仅用 `propext`、`Classical.choice`、`Quot.sound`。上述复核属于辅助检查，仍待数学同行审阅和作者确认。流形及边界的坐标约定同前。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。
