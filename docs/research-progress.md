@@ -341,6 +341,12 @@ $D(B_r)\le QrD(\partial B_r)$。输入含球内极小性、同一映射的能量
 
 严格构建与测试通过，90 项公开检查和 394 个模块的 6,009 项声明（含 3,818 项私有声明）只使用三项标准公理。独立代理复核 `99914c5` 的 0.9、3.9 及本批 3.22 维数递推，核实指数先于 n 选择、外测度迭代无需预设局部有限性。原文及代码的完整独立复核和作者确认仍待完成。
 
+## Q 值函数的欧氏立方体延拓与多值卷绕
+
+提交 `124076c` 的 `dls_lemma_1_8` 给出与定义域、目标维数都无关的延拓常数，式 (1.9) 同时对所有重合中心成立且因子可取 1。面投影权重由截断后平方和确定，变化上界与面数无关。对每张选取避开所有点对距离的加权半径，消除参考面的不连续选择。`dls_formula_3_41_trace` 补全推论 3.16 的迹版本。`dlsRoll_energy_trace` 把引理 3.12 推广到多值输入，按可数个局部等距集比较展平前后的能量并由密度极限传递迹，为定理 0.12 准备竞争映射。见[论文对照表](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)。
+
+整库构建、测试、71 项公开声明检查通过，独立审计覆盖 409 个模块的 6,270 项声明，含 3,992 项私有声明，只发现三项标准公理。陈述已自查，独立数学复核及作者确认仍待完成。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。

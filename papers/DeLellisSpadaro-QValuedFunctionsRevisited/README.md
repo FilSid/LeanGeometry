@@ -66,7 +66,7 @@ Three points about the printed formulas have separate Lean proofs.
 | Source | Lean statement | Scope |
 | --- | --- | --- |
 | Thm. 1.7 | [dls_theorem_1_7](../../LeanGeometry/GMT/QValued/DLSWhitneyExtension.lean) | The constant is fixed before the target dimension. A bounded-overlap cover and fillings of the associated finite-dimensional simplices give C(m,Q). All collapsed-center bounds are preserved with factor one for nonempty data. |
-| Lem. 1.8 | [dls_homotopy_euclidean_cube](../../LeanGeometry/GMT/QValued/DLSCubeEuclidean.lean) | On the actual Euclidean cube frontier, the factor proved so far is 16Q²√m. The independence of m in the Euclidean norm remains open. |
+| Lem. 1.8 | [dls_homotopy_euclidean_cube](../../LeanGeometry/GMT/QValued/DLSCubeEuclidean.lean) | This preliminary Euclidean estimate has factor 16Q²√m. The uniform estimate is given below. |
 | Props. 2.11(i–ii), 4.6 | [dls_proposition_4_6](../../LeanGeometry/GMT/QValued/DLSRellichGeneral.lean) | On bounded Lipschitz open sets the continuous embedding holds for 1 ≤ p ≤ m and 1 ≤ q < ∞ with 1/p − 1/m ≤ 1/q. A strict inequality gives strong Lᵠ convergence along a subsequence. |
 | Prop. 3.6 | [dls_proposition_3_6](../../LeanGeometry/GMT/QValued/DLSSobolevSplitting.lean) | For Q ≥ 2 the boundary hypothesis with the paper’s α(Q) implies an a.e. decomposition into two positive multiplicities. Both factors minimize, and their energies add up to the original energy. |
 
@@ -260,6 +260,29 @@ Strict build, tests and 90 public checks passed. The independent audit of
 6,009 declarations in 394 modules found only `propext`, `Classical.choice`
 and `Quot.sound`. A second agent reviewed the dimension reduction and the
 quantifier order in Theorems 0.9 and 3.9. Author approval remains pending.
+
+## Euclidean cube extension and multi-valued power maps
+
+Version `124076c` proves [Lemma 1.8](../../LeanGeometry/GMT/QValued/DLSCubeExtension.lean)
+on closed cubes of positive side length in Euclidean coordinates. The
+Lipschitz multiplier is fixed before either dimension. Weighted face
+projections, a gap among the pairwise distances of the sheets, and a
+[stable local averaging operation](../../LeanGeometry/GMT/QValued/DLSCubeSmooth.lean)
+give the extension. A short projection preserves every collapsed-center
+radius at once, improving the factor in (1.9) to one.
+
+[The trace form of (3.41)](../../LeanGeometry/GMT/QValued/DLSHomogeneityTrace.lean)
+uses almost every radial direction and an independently supplied trace.
+[The multi-valued form of Lemma 3.12](../../LeanGeometry/GMT/QValued/DLSRollEnergy.lean)
+pushes K-valued data through the power map of degree P. The resulting
+PK-valued map has the corresponding trace and energy bounded by the
+original energy. The comparison uses White's embedding and countably
+many restrictions on which flattening is short.
+
+Strict build, tests and 71 public checks passed. The independent audit
+of 6,270 declarations in 409 modules found only `propext`, `Classical.choice`
+and `Quot.sound`. Independent mathematical review and author approval
+are pending.
 
 ## Theorem 0.8 in arbitrary positive source dimension
 
