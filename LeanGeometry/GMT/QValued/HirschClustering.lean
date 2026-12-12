@@ -80,7 +80,8 @@ private theorem exists_clusters {E : Type*} [MetricSpace E] [Nonempty E] (A : Se
   linarith [within x hx, dist_triangle x (P x) y, dist_triangle (P x) (P y) y,
     mul_le_mul_of_nonneg_right hc hr.le]
 
-private theorem sheets_range {E : Type*} {Q : ℕ} (T : Sym E Q) (x : E) :
+/-- A sheet occurs in the multiset exactly when one of its labels has that value. -/
+theorem sheets_range {E : Type*} {Q : ℕ} (T : Sym E Q) (x : E) :
     x ∈ T ↔ ∃ i, sheets T i = x := by
   change x ∈ T.val ↔ _
   rw [← ofFn_sheets T]

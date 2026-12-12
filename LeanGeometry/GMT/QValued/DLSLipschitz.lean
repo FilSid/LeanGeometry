@@ -2,6 +2,8 @@ module
 
 public import LeanGeometry.GMT.QValued.MatchingTopology
 import Mathlib.Data.Finset.Max
+import Mathlib.Data.List.OfFn
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Linarith
 
 /-! # Lipschitz decomposition of separated unordered maps
@@ -70,20 +72,22 @@ private theorem enumerate_part {s : Finset (Fin Q)} (e : Fin s.card ≃ s) (a : 
       rw [hmap]
       simpa [part, Subtype.restrict_def] using (Finset.univ_val_map_subtype_restrict a (· ∈ s))
 
-private theorem part_cost_le {s : Finset (Fin Q)} (a b : Fin Q → E) (p : Equiv.Perm (Fin Q))
+attribute [local instance] matchingMetric
+
+private theorem part_cost_sq_le {s : Finset (Fin Q)} (a b : Fin Q → E) (p : Equiv.Perm (Fin Q))
     (hp : ∀ i, p i ∈ s ↔ i ∈ s) :
-    matchingDist (part s a) (part s b) ≤ pairingCost a (b ∘ p) := by
+    matchingDist (part s a) (part s b) ^ 2 ≤ ∑ i ∈ s, dist (a i) (b (p i)) ^ 2 := by
   classical
   let e := (Fintype.equivFinOfCardEq (Fintype.card_coe s)).symm
   let q := p.subtypePerm hp
-  refine (matchingDist_le_pairingCost _ _ (enumerate_part e a) (enumerate_part (e.trans q) b)).trans ?_
-  rw [pairingCost_eq, pairingCost_eq]
-  apply Real.sqrt_le_sqrt
+  have h := matchingDist_le_pairingCost _ _ (enumerate_part e a) (enumerate_part (e.trans q) b)
+  have hnn : 0 ≤ matchingDist (part s a) (part s b) := by
+    exact (show 0 ≤ dist (part s a) (part s b) from dist_nonneg)
+  apply (pow_le_pow_left₀ hnn h 2).trans
+  rw [pairingCost_eq, Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)]
   let c (i : Fin Q) := dist (a i) (b (p i)) ^ 2
-  change (∑ i, c (e i)) ≤ ∑ i, c i
-  rw [Equiv.sum_comp e (fun i : s => c i)]
-  rw [Finset.sum_coe_sort]
-  exact Finset.sum_le_univ_sum_of_nonneg fun _ => sq_nonneg _
+  change (∑ i, c (e i)) ≤ ∑ i ∈ s, c i
+  rw [Equiv.sum_comp e (fun i : s => c i), Finset.sum_coe_sort]
 
 private theorem cost_coordinate_le (a b : Fin Q → E) (i : Fin Q) :
     dist (a i) (b i) ≤ pairingCost a b :=
@@ -93,6 +97,100 @@ private theorem optimal_cost (s t : Sym E Q) :
     ∃ p : Equiv.Perm (Fin Q), pairingCost (sheets s) (sheets t ∘ p) = matchingDist s t := by
   obtain ⟨p,h⟩ := matchingDist_attained s t
   exact ⟨p,(pairingCost_eq _ _).trans h.symm⟩
+
+private theorem pairingCost_sq (a b : Fin Q → E) :
+    pairingCost a b ^ 2 = ∑ i, dist (a i) (b i) ^ 2 := by
+  rw [pairingCost_eq, Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)]
+
+/-- Concatenating optimal matchings gives an upper bound for the cost of a union.
+The two summands may have common support, and multiplicities are retained. -/
+theorem matchingDist_sq_le_add {K L : ℕ} {A B : Sym E Q} {g g' : Sym E K} {h h' : Sym E L}
+    (ha : g.val + h.val = A.val) (hb : g'.val + h'.val = B.val) :
+    matchingDist A B ^ 2 ≤ matchingDist g g' ^ 2 + matchingDist h h' ^ 2 := by
+  have hc : K + L = Q := by
+    simpa only [Multiset.card_add, g.property, h.property, A.property]
+      using congrArg Multiset.card ha
+  subst Q
+  obtain ⟨p,hp⟩ := optimal_cost g g'
+  obtain ⟨q,hq⟩ := optimal_cost h h'
+  have he (u : Sym E K) (v : Sym E L) (σ : Equiv.Perm (Fin K)) (τ : Equiv.Perm (Fin L)) :
+      (List.ofFn (Fin.append (sheets u ∘ σ) (sheets v ∘ τ)) : Multiset E) = u.val + v.val := by
+    rw [List.ofFn_fin_append, ← Multiset.coe_add]
+    exact congrArg₂ (· + ·)
+      ((Multiset.coe_eq_coe.mpr (σ.ofFn_comp_perm _)).trans (ofFn_sheets u))
+      ((Multiset.coe_eq_coe.mpr (τ.ofFn_comp_perm _)).trans (ofFn_sheets v))
+  have hle := matchingDist_le_pairingCost A B
+    ((he g h (Equiv.refl _) (Equiv.refl _)).trans ha) ((he g' h' p q).trans hb)
+  refine (pow_le_pow_left₀ (show 0 ≤ dist A B from dist_nonneg) hle 2).trans ?_
+  rw [← hp, ← hq, pairingCost_sq, pairingCost_sq, pairingCost_sq, Fin.sum_univ_add]
+  simp only [Fin.append_left, Fin.append_right, Function.comp_apply, Equiv.refl_apply, le_refl]
+
+/-- Split along a partition of a reference tuple. The cost of crossing the partition
+exceeds the diameter bound, so the two projected costs add in squares. -/
+theorem matching_split_of_partition (f : X → Sym E Q) (T : Sym E Q) {R D : ℝ}
+    (hf : ∀ x, matchingDist T (f x) ≤ R) (hdiam : ∀ x y, matchingDist (f x) (f y) ≤ D)
+    (s : Finset (Fin Q)) (hs : s.Nonempty) (hcs : sᶜ.Nonempty)
+    (hsep : ∀ i ∈ s, ∀ j ∉ s, 2*R + D < dist (sheets T i) (sheets T j)) :
+    ∃ K L : ℕ, 0 < K ∧ 0 < L ∧ K + L = Q ∧
+      ∃ g : X → Sym E K, ∃ h : X → Sym E L,
+        (∀ x, (g x).val + (h x).val = (f x).val) ∧
+        (∀ x y, ∀ v ∈ g x, ∀ w ∈ h y, D < dist v w) ∧
+        ∀ x y, matchingDist (f x) (f y) ^ 2 =
+          matchingDist (g x) (g y) ^ 2 + matchingDist (h x) (h y) ^ 2 := by
+  classical
+  let a := sheets T
+  choose p hp using fun x => optimal_cost T (f x)
+  let b (x : X) := sheets (f x) ∘ p x
+  have href (x : X) (k : Fin Q) : dist (a k) (b x k) ≤ R :=
+    (cost_coordinate_le a (b x) k).trans ((hp x).le.trans (hf _))
+  have hval (x : X) : (part s (b x)).val + (part sᶜ (b x)).val = (f x).val := by
+    change s.val.map (b x) + sᶜ.val.map (b x) = _
+    rw [← Multiset.map_add]
+    have huniv : s.val + sᶜ.val = Finset.univ.val := by
+      change (s.disjUnion sᶜ (Finset.disjoint_left.mpr (fun _ hi hc => (Finset.mem_compl.mp hc) hi))).val = _
+      rw [Finset.disjUnion_eq_union, Finset.union_compl]
+    rw [huniv, Fin.univ_val_map]
+    exact (Multiset.coe_eq_coe.mpr ((p x).ofFn_comp_perm _)).trans (ofFn_sheets _)
+  refine ⟨s.card, sᶜ.card, Finset.card_pos.mpr hs, Finset.card_pos.mpr hcs, by simp,
+    fun x => part s (b x), fun x => part sᶜ (b x), hval, ?_, ?_⟩
+  · intro x y v hv w hw
+    obtain ⟨k,hk,rfl⟩ := Multiset.mem_map.mp (show v ∈ s.val.map (b x) from hv)
+    obtain ⟨l,hl,rfl⟩ := Multiset.mem_map.mp (show w ∈ sᶜ.val.map (b y) from hw)
+    have hfar : 2*R + D < dist (a k) (a l) := hsep k hk l (Finset.mem_compl.mp hl)
+    have ht := dist_triangle4 (a k) (b x k) (b y l) (a l)
+    have h₁ := href x k
+    have h₂ := href y l
+    rw [dist_comm] at h₂
+    linarith
+  intro x y
+  apply le_antisymm (matchingDist_sq_le_add (hval x) (hval y))
+  obtain ⟨π, hπ⟩ := optimal_cost (f x) (f y)
+  let q := (p x).trans (π.trans (p y).symm)
+  have hq : pairingCost (b x) (b y ∘ q) = matchingDist (f x) (f y) := by
+    rw [← hπ, ← pairingCost_relabel (sheets (f x)) (sheets (f y) ∘ π) (p x)]
+    congr 1
+    funext k
+    simp [b, q]
+  have hmem (k : Fin Q) : q k ∈ s ↔ k ∈ s := by
+    have h1 : dist (b x k) (b y (q k)) ≤ D :=
+      (cost_coordinate_le (b x) (b y ∘ q) k).trans (hq.le.trans (hdiam x y))
+    have h2 : dist (a k) (a (q k)) ≤ 2*R + D := by
+      have ht := dist_triangle4 (a k) (b x k) (b y (q k)) (a (q k))
+      have h₁ := href x k
+      have h₂ := href y (q k)
+      rw [dist_comm] at h₂
+      linarith
+    constructor
+    · intro hk
+      by_contra hn
+      exact (hsep _ hk _ hn).not_ge ((dist_comm _ _).trans_le h2)
+    · intro hk
+      by_contra hn
+      exact (hsep _ hk _ hn).not_ge h2
+  apply (add_le_add (part_cost_sq_le _ _ q hmem)
+    (part_cost_sq_le _ _ q (s := sᶜ) (fun k => by simpa using not_congr (hmem k)))).trans
+  rw [Finset.sum_add_sum_compl, ← hq, pairingCost_sq]
+  exact le_rfl
 
 /-- DLS Proposition 1.6 in terms of an upper bound R on the oscillation in the
 matching metric. The two output maps have no common sheet at any point and
@@ -106,61 +204,20 @@ theorem lipschitz_decomposition_of_oscillation (f : X → Sym E Q) (x₀ : X) {R
       (∀ x v, v ∈ (g x).val → v ∉ (h x).val) ∧
       ∀ x y, matchingDist (g x) (g y) ≤ matchingDist (f x) (f y) ∧
         matchingDist (h x) (h y) ≤ matchingDist (f x) (f y) := by
-  classical
-  let a := sheets (f x₀)
-  obtain ⟨s, hs, hcs, hsep⟩ := separated_partition a (d := 3*R) (by positivity)
-    (u := i) (v := j) (by dsimp [a]; linarith)
-  choose p hp using fun x => optimal_cost (f x₀) (f x)
-  let b (x : X) := sheets (f x) ∘ p x
-  have href (x : X) (k : Fin Q) : dist (a k) (b x k) ≤ R :=
-    (cost_coordinate_le a (b x) k).trans ((hp x).le.trans (hf _ _))
-  have near (x y : X) (k l : Fin Q) (hkl : dist (b x k) (b y l) ≤ R) :
-      dist (a k) (a l) ≤ 3*R := by
-    have h := dist_triangle4 (a k) (b x k) (b y l) (a l)
-    have h₁ := href x k
-    have h₂ := href y l
-    rw [dist_comm] at h₂
-    linarith
-  refine ⟨s.card, sᶜ.card, Finset.card_pos.mpr hs, Finset.card_pos.mpr hcs, ?_,
-    fun x => part s (b x), fun x => part sᶜ (b x), ?_, ?_, ?_⟩
-  · simp
-  · intro x
-    change s.val.map (b x) + sᶜ.val.map (b x) = _
-    rw [← Multiset.map_add]
-    have huniv : s.val + sᶜ.val = Finset.univ.val := by
-      change (s.disjUnion sᶜ (Finset.disjoint_left.mpr (fun _ hi hc => (Finset.mem_compl.mp hc) hi))).val = _
-      rw [Finset.disjUnion_eq_union, Finset.union_compl]
-    rw [huniv, Fin.univ_val_map]
-    exact (Multiset.coe_eq_coe.mpr ((p x).ofFn_comp_perm _)).trans (ofFn_sheets _)
-  · intro x v
-    change v ∈ s.val.map (b x) → v ∉ sᶜ.val.map (b x)
-    intro hv hw
-    obtain ⟨k,hk,hkv⟩ := Multiset.mem_map.mp hv
-    obtain ⟨l,hl,hlv⟩ := Multiset.mem_map.mp hw
-    exact (hsep _ hk _ (Finset.mem_compl.mp hl)).not_ge (near x x k l (by simpa [hkv,hlv] using hR))
-  · intro x y
-    obtain ⟨π, hπ⟩ := optimal_cost (f x) (f y)
-    let q := (p x).trans (π.trans (p y).symm)
-    have hq : pairingCost (b x) (b y ∘ q) = matchingDist (f x) (f y) := by
-      rw [← hπ, ← pairingCost_relabel (sheets (f x)) (sheets (f y) ∘ π) (p x)]
-      congr 1
-      funext k
-      simp [b, q]
-    have hmem (k : Fin Q) : q k ∈ s ↔ k ∈ s := by
-      have h1 : dist (b x k) (b y (q k)) ≤ R :=
-        (cost_coordinate_le (b x) (b y ∘ q) k).trans (hq.le.trans (hf x y))
-      have h2 := near x y k (q k) h1
-      constructor
-      · intro hk
-        by_contra hn
-        exact (hsep _ hk _ hn).not_ge ((dist_comm _ _).trans_le h2)
-      · intro hk
-        by_contra hn
-        exact (hsep _ hk _ hn).not_ge h2
-    exact ⟨(part_cost_le _ _ q hmem).trans_eq hq,
-      (part_cost_le _ _ q (fun k => by simpa using not_congr (hmem k))).trans_eq hq⟩
-
-attribute [local instance] matchingMetric
+  obtain ⟨s, hs, hcs, hsep⟩ := separated_partition (sheets (f x₀)) (d := 3*R)
+    (by positivity) (u := i) (v := j) (by linarith)
+  obtain ⟨K,L,hK,hL,hcard,g,h,hval,hdis,hsq⟩ :=
+    matching_split_of_partition f (f x₀) (hf x₀) hf s hs hcs
+      (fun k hk l hl => by linarith [hsep k hk l hl])
+  refine ⟨K,L,hK,hL,hcard,g,h,hval,?_,?_⟩
+  · intro x v hv hw
+    have := hdis x x v hv v hw
+    rw [dist_self] at this
+    exact this.not_ge hR
+  intro x y
+  have hn : 0 ≤ matchingDist (f x) (f y) := (show 0 ≤ dist (f x) (f y) from dist_nonneg)
+  constructor <;> nlinarith [hsq x y, sq_nonneg (matchingDist (g x) (g y)),
+    sq_nonneg (matchingDist (h x) (h y))]
 
 /-- DLS Proposition 1.6. The domain X may be any metric subspace. Using the extended
 diameter also covers a constant map on an unbounded domain. -/
