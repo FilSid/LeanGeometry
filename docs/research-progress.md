@@ -347,6 +347,12 @@ $D(B_r)\le QrD(\partial B_r)$。输入含球内极小性、同一映射的能量
 
 整库构建、测试、71 项公开声明检查通过，独立审计覆盖 409 个模块的 6,270 项声明，含 3,992 项私有声明，只发现三项标准公理。陈述已自查，独立数学复核及作者确认仍待完成。
 
+## 多值映射的内蕴插值与二维收敛速度
+
+提交 `12364fc` 在柱体上证明勘误命题 E.1 的插值估计，再由角向 Poincaré 估计和两种环层构造证明 4.12 的内蕴版本。此证明避开勘误指出的剖分问题，无需另用 E.2。命题 5.2 在中心值为重数 Q 的零点、能量为正时，给出频率、归一化高度和能量的幂次误差，并处理了外圈的迹。此前已证明平移恒等映射反驳仅要求正能量的版本。
+
+通过整库严格构建、测试及 79 个公开声明的公理检查。独立审计覆盖 434 个模块的 6886 个声明，其中私有 4502 个。人工逐条复核及作者确认仍待完成。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。

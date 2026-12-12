@@ -177,7 +177,7 @@ variational trace already used for Theorem 0.8.
 | Reference | Lean entry | Scope |
 | --- | --- | --- |
 | §§2.2 and 3.3 | [dls_sphere_slicing](../../LeanGeometry/GMT/QValued/DLSSphereSlicing.lean) | For a.e. radius, spherical Sobolev energy is bounded by the tangential part of the sheet energy. A single set of radii works for all distance probes. Projected coordinate vector fields define weak derivatives on the unit sphere, with physical energy factor $r^{m-1}/r^2$. |
-| Lemmas 2.15 and 4.12 | [dls_lemma_2_15 and dls_lemma_4_12](../../LeanGeometry/GMT/QValued/DLSInterpolation.lean) | Annular interpolation with both traces, both tangential energies and the squared mismatch, for the full range $0<\varepsilon<1$. The argument uses the Euclidean embedding and retraction. An independent intrinsic derivation following §3 of the erratum remains open. |
+| Lemmas 2.15 and 4.12 | [dls_lemma_2_15 and dls_lemma_4_12](../../LeanGeometry/GMT/QValued/DLSInterpolation.lean) | Annular interpolation with both traces, both tangential energies and the squared mismatch, for the full range $0<\varepsilon<1$. The argument uses the Euclidean embedding and retraction. The intrinsic proof is recorded below. |
 | Proposition 3.10 | [IsDirMinimizing.radial_comparison](../../LeanGeometry/GMT/QValued/DLSRadialComparison.lean) | For $m>2$ this gives the preliminary coefficient $1/(m-2)$. The strict improvement for fixed target dimension is recorded below. |
 | Theorems 3.9 and 0.9 | [dls_theorem_3_9_planar](../../LeanGeometry/GMT/QValued/DLSEnergyDecayHolder.lean) and [dls_theorem_0_9_planar](../../LeanGeometry/GMT/QValued/DLSEnergyDecayRegularity.lean) | The planar representative is locally Hölder with exponent $1/Q$, including Lipschitz regularity for $Q=1$. The general dimensional implication from tangential comparison is also proved. |
 | Corollary 3.16 | [dls_corollary_3_16, dls_formula_3_41](../../LeanGeometry/GMT/QValued/DLSHomogeneity.lean) | For continuous representatives and positive height on interior spheres, constant frequency is equivalent to homogeneity about the center. The corrected boundary formula uses continuity on the closed ball and a nonnegative exponent. |
@@ -283,6 +283,16 @@ Strict build, tests and 71 public checks passed. The independent audit
 of 6,270 declarations in 409 modules found only `propext`, `Classical.choice`
 and `Quot.sound`. Independent mathematical review and author approval
 are pending.
+
+## Intrinsic annular interpolation and planar convergence rates
+
+Version `12364fc` supplies the following independent arguments.
+
+* [dls_proposition_E_1](../../LeanGeometry/GMT/QValued/DLSIntrinsicCylinder.lean) constructs a path on a cylinder with the endpoint values and a Dirichlet energy bound. It uses moving centers and distance probes. The target dimension is arbitrary.
+* [dls_lemma_4_12_intrinsic](../../LeanGeometry/GMT/QValued/DLSIntrinsicInterpolation.lean) obtains both Sobolev traces and the annular bound for $0<\varepsilon<1$ by angular Poincaré estimates and two shell constructions. This route avoids the disputed extensions on the cells of the original proof. It does not require the auxiliary cube lemma E.2.
+* [dls_proposition_5_2](../../LeanGeometry/GMT/QValued/DLSRateAsymptotics.lean) and its [trace endpoint](../../LeanGeometry/GMT/QValued/DLSRateEndpoint.lean) give all three power estimates with one exponent and one constant. At a zero of a continuous planar minimizer with positive energy, the limiting frequency is positive and the energy limit equals the frequency limit times the positive height limit. At the outer radius we require a representative of the trace.
+
+The public tests are `QValuedIntrinsicCylinder`, `QValuedIntrinsicShell` and `QValuedPlanarRate`.
 
 ## Theorem 0.8 in arbitrary positive source dimension
 
