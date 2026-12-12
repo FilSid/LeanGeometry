@@ -17,6 +17,8 @@ infrastructure; the DLS statement modules depend on these definitions rather
 than defining a separate copy. `matchingMetric` remains opt-in so importing
 the main library does not install a global metric on all `Sym E Q`.
 
+[47-result checklist](Checklist.md) · [Standalone checks of the introductory results](../../test/independent/DLSMain.lean)
+
 ## Source map
 
 Source: Camillo De Lellis and Emanuele Nunzio Spadaro, *Q-valued functions
@@ -315,6 +317,10 @@ Version `561252b` finishes the planar induction. The following statements use th
 | Theorem 0.12 | [dls_theorem_0_12](../../LeanGeometry/GMT/QValued/DLSIsolatedCentered.lean) | For any open planar domain and any Sobolev representative of a Dirichlet minimizer, the singular set is relatively closed and discrete, has Hausdorff dimension zero and meets each compact subset in a finite set. |
 
 The proof of uniqueness bounds the radial defect of scalar coordinates and uses weak tests to identify every subsequential limit. At a collapsed singular point the centered tangent separates into monomial blocks. After a power pullback the blocks admit continuous selections. The energy comparison transfers minimality, and induction on multiplicity gives local constancy of support cardinality on punctured neighborhoods.
+
+## All source dimensions and the public check
+
+Version `ed99870` treats the zero-dimensional sphere explicitly. The two endpoints have zero tangential energy. Interpolating along the two components and filling along a diameter gives [2.15, 2.16 and 4.12 for every positive source dimension](../../LeanGeometry/GMT/QValued/DLSLineAndHigher.lean). The [pointwise version of 4.12](../../LeanGeometry/GMT/QValued/DLSLinePointwise.lean) selects a representative attaining both boundary maps at every angle, in addition to the Sobolev trace. [Theorem 0.11](../../LeanGeometry/GMT/QValued/DLSSingularAll.lean) includes relative closedness in every dimension and the appropriate conclusions in the plane and in higher dimensions.
 
 ## Theorem 0.8 in arbitrary positive source dimension
 
