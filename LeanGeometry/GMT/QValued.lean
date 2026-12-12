@@ -1,9 +1,13 @@
 module
 
 public import LeanGeometry.GMT.QValued.AlmgrenDirections
+public import LeanGeometry.GMT.QValued.DLSAngularMoment
+public import LeanGeometry.GMT.QValued.DLSAngularSplit
+public import LeanGeometry.GMT.QValued.DLSAngularTails
 public import LeanGeometry.GMT.QValued.DLSAnnulus
 public import LeanGeometry.GMT.QValued.DLSAnnulusBlend
 public import LeanGeometry.GMT.QValued.DLSAnnulusInterpolation
+public import LeanGeometry.GMT.QValued.DLSAnnulusPaste
 public import LeanGeometry.GMT.QValued.DLSAnnulusPoincare
 public import LeanGeometry.GMT.QValued.DLSAnnulusTrace
 public import LeanGeometry.GMT.QValued.DLSApprox
@@ -58,6 +62,7 @@ public import LeanGeometry.GMT.QValued.DLSCircleMonodromy
 public import LeanGeometry.GMT.QValued.DLSCircleParametrization
 public import LeanGeometry.GMT.QValued.DLSCircleRolling
 public import LeanGeometry.GMT.QValued.DLSCircleSobolev
+public import LeanGeometry.GMT.QValued.DLSComparison
 public import LeanGeometry.GMT.QValued.DLSComplexApproximation
 public import LeanGeometry.GMT.QValued.DLSComplexArc
 public import LeanGeometry.GMT.QValued.DLSComplexCircleWhite
@@ -86,6 +91,9 @@ public import LeanGeometry.GMT.QValued.DLSComplexTransfer
 public import LeanGeometry.GMT.QValued.DLSComplexVectorArc
 public import LeanGeometry.GMT.QValued.DLSComplexWeak
 public import LeanGeometry.GMT.QValued.DLSComplexWirtinger
+public import LeanGeometry.GMT.QValued.DLSCompression
+public import LeanGeometry.GMT.QValued.DLSCompressionEnergy
+public import LeanGeometry.GMT.QValued.DLSCompressionSheet
 public import LeanGeometry.GMT.QValued.DLSContinuousBoundary
 public import LeanGeometry.GMT.QValued.DLSCubeCone
 public import LeanGeometry.GMT.QValued.DLSCubeEuclidean
@@ -115,6 +123,9 @@ public import LeanGeometry.GMT.QValued.DLSEnergyDecayPlanar
 public import LeanGeometry.GMT.QValued.DLSEnergyDecayRegularity
 public import LeanGeometry.GMT.QValued.DLSErrataWeakLimit
 public import LeanGeometry.GMT.QValued.DLSExtrinsic
+public import LeanGeometry.GMT.QValued.DLSFilling
+public import LeanGeometry.GMT.QValued.DLSFillingInduction
+public import LeanGeometry.GMT.QValued.DLSFillingScale
 public import LeanGeometry.GMT.QValued.DLSFixedTrace
 public import LeanGeometry.GMT.QValued.DLSFixedTraceClass
 public import LeanGeometry.GMT.QValued.DLSFlatApproximation
@@ -147,6 +158,7 @@ public import LeanGeometry.GMT.QValued.DLSHomogeneityScalar
 public import LeanGeometry.GMT.QValued.DLSHomogeneityWeak
 public import LeanGeometry.GMT.QValued.DLSHomogeneousMeasure
 public import LeanGeometry.GMT.QValued.DLSInteriorDensity
+public import LeanGeometry.GMT.QValued.DLSInteriorRegularity
 public import LeanGeometry.GMT.QValued.DLSInterpolation
 public import LeanGeometry.GMT.QValued.DLSIntervalAffine
 public import LeanGeometry.GMT.QValued.DLSIntervalBarycenter
@@ -178,6 +190,12 @@ public import LeanGeometry.GMT.QValued.DLSMeanTrace
 public import LeanGeometry.GMT.QValued.DLSMetricCompactness
 public import LeanGeometry.GMT.QValued.DLSMetricMeanTrace
 public import LeanGeometry.GMT.QValued.DLSMetricTraceAll
+public import LeanGeometry.GMT.QValued.DLSMinCompact
+public import LeanGeometry.GMT.QValued.DLSMinCompactBlend
+public import LeanGeometry.GMT.QValued.DLSMinCompactData
+public import LeanGeometry.GMT.QValued.DLSMinCompactLower
+public import LeanGeometry.GMT.QValued.DLSMinCompactShell
+public import LeanGeometry.GMT.QValued.DLSMinCompactUpper
 public import LeanGeometry.GMT.QValued.DLSMorrey
 public import LeanGeometry.GMT.QValued.DLSMorreyCounterexample
 public import LeanGeometry.GMT.QValued.DLSMorreyExponent
@@ -206,13 +224,16 @@ public import LeanGeometry.GMT.QValued.DLSProbeGradient
 public import LeanGeometry.GMT.QValued.DLSProbeRellich
 public import LeanGeometry.GMT.QValued.DLSProbeSobolev
 public import LeanGeometry.GMT.QValued.DLSProductGeodesic
+public import LeanGeometry.GMT.QValued.DLSQuadraticFilling
 public import LeanGeometry.GMT.QValued.DLSRademacher
 public import LeanGeometry.GMT.QValued.DLSRadialComparison
 public import LeanGeometry.GMT.QValued.DLSRadialDefect
 public import LeanGeometry.GMT.QValued.DLSRadialDensity
 public import LeanGeometry.GMT.QValued.DLSRadialEnergy
+public import LeanGeometry.GMT.QValued.DLSRadialExact
 public import LeanGeometry.GMT.QValued.DLSRadialLebesgue
 public import LeanGeometry.GMT.QValued.DLSRadialMeasure
+public import LeanGeometry.GMT.QValued.DLSRadialNormal
 public import LeanGeometry.GMT.QValued.DLSRadialTesting
 public import LeanGeometry.GMT.QValued.DLSRadialWeak
 public import LeanGeometry.GMT.QValued.DLSRealOrdering
@@ -229,6 +250,7 @@ public import LeanGeometry.GMT.QValued.DLSSliceFrame
 public import LeanGeometry.GMT.QValued.DLSSliceIdentity
 public import LeanGeometry.GMT.QValued.DLSSliceProbeGradient
 public import LeanGeometry.GMT.QValued.DLSSliceScalar
+public import LeanGeometry.GMT.QValued.DLSSmallFilling
 public import LeanGeometry.GMT.QValued.DLSSobolevSplitting
 public import LeanGeometry.GMT.QValued.DLSSobolevTrace
 public import LeanGeometry.GMT.QValued.DLSSphereBoundary

@@ -41,38 +41,41 @@ theorem dlsZoom_symm_lipschitz (c : Source m) (hr : 0 < r) :
     Real.norm_eq_abs,abs_of_pos hr,dist_eq_norm]
   exact le_rfl
 
-theorem dlsZoom_boundary_ae (c : Source 2) (hr : 0 < r) {P : Source 2 → Prop}
-    (hp : ∀ᵐ x ∂dlsBoundaryMeasure (dlsUnitBall (Source 2)), P x) :
+section Similarity
+
+theorem dlsZoom_boundary_ae (c : Source (m+1)) (hr : 0 < r) {P : Source (m+1) → Prop}
+    (hp : ∀ᵐ x ∂dlsBoundaryMeasure (dlsUnitBall (Source (m+1))), P x) :
     ∀ᵐ x ∂dlsBoundaryMeasure ⟨ball c r,isOpen_ball⟩, P (dlsZoom c hr x) := by
-  let S := {x | ¬ P x} ∩ frontier 𝔹
-  have hd : (0:ℝ) ≤ (2:ℕ) - (1:ℝ) := by norm_num
-  change ∀ᵐ x ∂(μH[(2:ℕ)-(1:ℝ)]).restrict (frontier 𝔹), P x at hp
-  change ∀ᵐ x ∂(μH[(2:ℕ)-(1:ℝ)]).restrict (frontier (ball c r)), P (dlsZoom c hr x)
+  let S := {x | ¬ P x} ∩ frontier (ball (0:Source (m+1)) 1)
+  have hd : (0:ℝ) ≤ (m+1:ℕ) - (1:ℝ) := by simp
+  change ∀ᵐ x ∂(μH[(m+1:ℕ)-(1:ℝ)]).restrict (frontier (ball (0:Source (m+1)) 1)), P x at hp
+  change ∀ᵐ x ∂(μH[(m+1:ℕ)-(1:ℝ)]).restrict (frontier (ball c r)), P (dlsZoom c hr x)
   rw [ae_iff,Measure.restrict_apply' isClosed_frontier.measurableSet] at hp ⊢
   have hi := (dlsZoom_symm_lipschitz c hr).hausdorffMeasure_image_le hd S
-  change μH[(2:ℕ)-(1:ℝ)] S = 0 at hp
+  change μH[(m+1:ℕ)-(1:ℝ)] S = 0 at hp
   rw [hp,mul_zero] at hi
   refine measure_mono_null ?_ (nonpos_iff_eq_zero.mp hi)
   intro x hx
   refine ⟨dlsZoom c hr x,⟨hx.1,?_⟩,(dlsZoom c hr).symm_apply_apply x⟩
-  change x ∈ dlsZoom c hr ⁻¹' frontier 𝔹
+  change x ∈ dlsZoom c hr ⁻¹' frontier (ball (0:Source (m+1)) 1)
   rw [Homeomorph.preimage_frontier,dlsZoom_preimage_unit]
   exact hx.2
 
-theorem dlsZoom_ball_average (c x : Source 2) (hr : 0 < r) (s : ℝ) (g : Source 2 → ℝ) :
+theorem dlsZoom_ball_average (c x : Source (m+1)) (hr : 0 < r) (s : ℝ) (g : Source (m+1) → ℝ) :
     (⨍ y in ball x s ∩ ball c r, g (dlsZoom c hr y)) =
-      ⨍ y in ball (dlsZoom c hr x) (s/r) ∩ 𝔹, g y := by
-  rw [← dlsZoom_average c hr (ball (dlsZoom c hr x) (s/r) ∩ 𝔹) g,preimage_inter,dlsZoom_preimage_ball,dlsZoom_preimage_unit]
+      ⨍ y in ball (dlsZoom c hr x) (s/r) ∩ (ball (0:Source (m+1)) 1), g y := by
+  rw [← dlsZoom_average c hr (ball (dlsZoom c hr x) (s/r) ∩ (ball (0:Source (m+1)) 1)) g,preimage_inter,dlsZoom_preimage_ball,dlsZoom_preimage_unit]
 
-variable {f a : Source 2 → Sym E Q}
+variable {f a : Source (m+1) → Sym E Q}
 
-/-- Sobolev traces on a disk transform by the same similarity. -/
+/-- Sobolev traces on any positive-dimensional ball transform by the same similarity. -/
 theorem HasSobolevTrace.zoom_disk [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    (ht : HasSobolevTrace (dlsUnitBall (Source 2)) f a)
-    {D : ℝ} (hf : HasDirichletEnergy 𝔹 f D) (c : Source 2) (hr : 0 < r) :
+    (ht : HasSobolevTrace (dlsUnitBall (Source (m+1))) f a)
+    {D : ℝ} (hf : HasDirichletEnergy (ball (0:Source (m+1)) 1) f D) (c : Source (m+1)) (hr : 0 < r) :
     HasSobolevTrace ⟨ball c r,isOpen_ball⟩ (f ∘ dlsZoom c hr) (a ∘ dlsZoom c hr) := by
-  have he := (hf.zoom_disk c hr).1
-  apply HasSobolevTrace.of_probe_averages (IsDLSLipschitzDomain.ball (n:=1) c r) isBounded_ball he
+  have he := (hf.zoom c hr).1
+  rw [dlsZoom_preimage_unit] at he
+  apply HasSobolevTrace.of_probe_averages (IsDLSLipschitzDomain.ball (n:=m) c r) isBounded_ball he
   intro T
   constructor
   · intro z ρ _
@@ -87,6 +90,10 @@ theorem HasSobolevTrace.zoom_disk [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     apply (hx.comp hs).congr'
     exact Eventually.of_forall fun s =>
       (dlsZoom_ball_average c x hr s (fun y => matchingDist (f y) T)).symm
+
+end Similarity
+
+variable {f a : Source 2 → Sym E Q}
 
 /-- Intrinsic circle energy in arclength coordinates on ∂B(c,r).
 The least angular speed is divided by r before squaring and integrated

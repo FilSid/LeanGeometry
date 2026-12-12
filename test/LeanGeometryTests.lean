@@ -42,6 +42,11 @@ import LeanGeometryTests.QValuedAnnulus
 import LeanGeometryTests.QValuedHomogeneity
 import LeanGeometryTests.QValuedEnergyDecay
 import LeanGeometryTests.QValuedSphereSlicing
+import LeanGeometryTests.QValuedMinCompact
+import LeanGeometryTests.QValuedSphereFilling
+import LeanGeometryTests.QValuedAnnulusPaste
+import LeanGeometryTests.QValuedSmallFilling
+import LeanGeometryTests.QValuedHighComparison
 import LeanGeometryTests.GaussianChartRegularity
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly
