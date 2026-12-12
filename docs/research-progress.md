@@ -187,6 +187,31 @@ axioms outside `propext`, `Classical.choice`, and `Quot.sound`.
 
 本轮由独立代理交叉核对声明与原文，复核后补入任意同迹竞争者的比较及内部碰撞的端点限制。证明由 Lean 检查。合作仓库维护者尚未审阅该版本。下一步为一般有界 Lipschitz 域上的迹、紧性和 Dirichlet 极小解存在性。定理 0.11 的奇点计数与维数界、定理 0.12 和命题 5.1 仍待完成。
 
+### 2026-12-12 · DLS 定理 0.8 的高维变分迹、紧性与边界值
+
+基线 `9790520c72ca`，证明与测试版本 `2f89bf246a4f`。依据 [De Lellis–Spadaro, arXiv:0803.0060v4](https://arxiv.org/abs/0803.0060v4) 第 3–4、25、30–31、59–60 页和[作者勘误 §1](https://www.math.ias.edu/delellis/sites/math.ias.edu.delellis/files/Errata_memo3.pdf)。[原文与 Lean 对照表](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#theorem-08-in-arbitrary-positive-source-dimension) · [公共入口测试](../test/LeanGeometryTests/QValuedDirichlet.lean)
+
+**已经证明的高维结论。** 任意正维欧氏空间的有界开集、任意重数、有限维实赋范目标空间，给定任意内蕴 W¹,² 映射 g。`dls_dirichlet_exists` 给出同一变分迹类中的极小元。对每个构型 T，要求 G(f,T) − G(g,T) 属于 W¹,²₀，即在 W¹,² 范数下能由光滑紧支函数逼近。每个 T 可有自己的例外零测集。所有 W¹,² 竞争者都有唯一能量，能量按原文取各坐标最小导数上界的平方积分之和，无 1/2 因子。定义和比较类分别见 [DLSFixedTrace](../LeanGeometry/GMT/QValued/DLSFixedTrace.lean) 与 [DLSDirichlet](../LeanGeometry/GMT/QValued/DLSDirichlet.lean)。
+
+| 核对项 | 证明和范围 |
+| --- | --- |
+| 定义 0.5–0.7、2.9 | `dls_probe_w1p` 把分布偏导数组装成 TauCeti 的实值 W¹,² 元素。`hasZeroProbeTrace_sub_iff` 利用弱导数唯一性识别值和梯度。`sameSobolevTrace_of_continuousOn_closure` 证明闭包连续代表若边界逐点相同，就在同一变分迹类。 |
+| 命题 2.10、2.11 与 4.6 中存在性证明所需的紧性 | `dls_probe_norm_bound` 用零迹 Poincaré 不等式控制范数。`dls_zero_trace_ball_compact` 用 Hilbert 对偶、弱紧性和 TauCeti 的零迹 Rellich 定理得到紧像。`dls_metric_compactness` 对可数稠密探针作对角抽取，再由闭球紧性及一致可积性得到匹配距离的强 L² 收敛。`dls_fixed_trace_closed` 保持变分迹。`dls_fixed_trace_compactness` 仅需同一变分迹和一致能量上界，极限能量至多为原序列的下极限。 |
+| 勘误 §1 和公式 (2.21) | `dls_energy_lsc` 先沿逼近能量下极限的子列，同时抽取所有坐标的 L² 弱极限界。固定 T 后才用 `dls_weak_probe_closed` 对偏导再次抽取。由 `dls_errata_weak_limit_bound` 得到与 T 无关的共同上界。再用 `dls_weak_sum_sq_le` 得下半连续性。极限的 Sobolev 正则性由证明得到。 |
+| 定义 0.7、命题 2.10 和公式 (4.11) 的边界值层面 | 取 ∂Ω 上的 (m−1) 维 Hausdorff 测度。实值迹用内球交集上的平均极限表示，另以 `HasMeanTrace` 表达绝对偏差均值趋零。`HasSobolevTrace.unique` 证明几乎处处唯一。`dls_boundary_reconstruction` 在可数稠密族上同时取内侧极限，得到可测的 Q 值边界映射。假设实值迹存在后，`HasSobolevTrace.metric_mean` 和 `HasSobolevTrace.lipschitz_trace` 给出匹配距离平均收敛和实值 Lipschitz 测试函数的平均迹。 |
+| 定理 0.8 的边界值形式 | [dls_zero_mean_trace](../LeanGeometry/GMT/QValued/DLSZeroBoundary.lean) 只需实值迹存在。对 w ∈ W¹,²₀，选择紧支逼近 φₙ 使 n·abs(w−φₙ) 的 W¹,² 范数至多为 2⁻ⁿ。级数和在边界的有限平均极限迫使 w 的平均迹为零。由此 `dls_dirichlet_attains_trace` 保证变分极小元取给定边界值。加入下述反向逼近后，[DLSBoundaryCompactness](../LeanGeometry/GMT/QValued/DLSBoundaryCompactness.lean) 中的 `isDirMinimizing_iff_trace_comparison`、`dls_boundary_trace_closed`、`dls_boundary_compactness` 和 `dls_dirichlet_of_zero_approximation` 对原文边界比较类成立。 |
+
+**仍需在有界 Lipschitz 域上证明的两个标量命题。**
+
+1. `ScalarTraceExists Ω` 要求每个实值 W¹,² 函数具有 L² 边界值，且在几乎每个边界点 y，Ω ∩ B(y,r) 上相对该边界值的绝对偏差均值随 r 下降到零而趋零。
+2. 每个满足上述平均零迹的实值 W¹,² 函数都属于 W¹,²₀。反方向已经在第 1 项条件下证明。TauCeti 的半空间与全局 Lipschitz 上图域迹核结果还需局部化并与此平均值定义对接。
+
+这两项在 Lean 声明和测试中都是显式前提。一般 Lipschitz 域的原文定理 0.8 尚未无条件完成。命题 2.10 关于 ξ 的嵌入刻画、一般 p 的迹理论、命题 2.11 与 4.6 的全套嵌入、定理 0.9 及后续高维正则性仍待推进。
+
+**临界紧性订正。** 命题 2.11(iii) 和备注 4.7 写出的临界 Hölder 紧性在 m = Q = 1、p = 2 已有反例。取正整数 k，函数为 min(kx,1/k)。函数一致趋零，弱导数平方积分为 1，临界半范数恒为 1。`dls_endpoint_no_subsequence_open` 排除在 (0,1) 上按临界 Hölder 范数收敛的子列，闭区间版亦已证明。实值情形的 `dls_interval_subcritical_compact` 从函数和导数上界的一致 L² 界得到同一个子列，对每个 0 < β < 1/2 都在相应 Hölder 范数下收敛。端点的连续估计仍成立。高维变分存在性证明未使用临界 Hölder 紧性。
+
+**验证与复核。** 固定 Lean 4.35.0 和原依赖锁。新增 22 个模块，含 82 条公开定理、13 个定义。`lake build LeanGeometry.GMT.QValued --wfail`、`lake build --wfail`、`lake test --wfail` 依次通过 3,359、5,191、5,201 个作业。公共入口测试包括平面单位圆盘上的双值数据 x ↦ ⟦x₁⟧ + ⟦x₂⟧、原序列 liminf、不预设极限正则性、显式标量条件和端点修正。95 项 `assert_no_sorry` 及 `#print axioms` 逐项通过，均为 `[propext, Classical.choice, Quot.sound]`。临时 `Lean.collectAxioms` 探针对 71 个主题文件和总入口检查了 741 个声明，其中 300 个私有，未检出其他公理。两轮独立代理复核分别检查勘误的量词次序、能量比较类及边界重构、级数支配论证。联编时发现的局部实例重名已修复。仓库维护者尚未审阅，本记录保留上述条件与缺口。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。
