@@ -76,6 +76,25 @@ uses pairs of scalar distance probes with the Euclidean norm. The
 [trace calculation](../../LeanGeometry/GMT/QValued/DLSJoinTrace.lean)
 handles coinciding values. The decomposition includes a collapsed center.
 
+## All exponents, approximation and circle energy
+
+Local proof revision `2c46395`, arXiv:0803.0060v4. The statements below
+are checked in Lean. Independent comparison with the paper and author
+confirmation of the final statements remain pending.
+
+| Paper | Lean entry points | Scope |
+| --- | --- | --- |
+| Props. 2.5 and 4.4, (2.9), (4.6) | [dls_proposition_2_5_open](../../LeanGeometry/GMT/QValued/DLSApproxOpen.lean), [dls_proposition_4_4](../../LeanGeometry/GMT/QValued/DLSApprox.lean) | With Lipschitz bound λ the factor in (2.9) is $4^m C^p$ for finite p. On connected bounded Lipschitz domains, the bound $Cλ$ allows uniform constants, convergence in the intrinsic metric and the little-o estimate. At infinity the family agrees a.e. with the original map for sufficiently large thresholds. |
+| Dependence on p and connectedness | [dls_proposition_2_5_counterexample, dls_proposition_4_4_counterexample](../../LeanGeometry/GMT/QValued/DLSApproxCounterexample.lean) | Two short separated intervals, with one constant on each, have zero derivative. They rule out a uniform factor in (2.9) for all p and an estimate based only on the derivative in (4.6) without connectedness. |
+| Def. 0.7, Props. 2.10 and 4.5, (4.11) | [dlsScalarTraceAt](../../LeanGeometry/GMT/QValued/DLSTraceAll.lean), [trace_exists_at, dls_proposition_2_10_embedding, dls_proposition_4_5_iff](../../LeanGeometry/GMT/QValued/DLSMetricTraceAll.lean) | For $1 ≤ p ≤ ∞$ on bounded Lipschitz domains, the unique a.e. boundary value is recovered by the interior density limit. The classical operator is constructed via half-space slices and charts for finite p. At infinity its essential bound follows from the density limit. The exponent-two operator agrees with that of Theorem 0.8. |
+| Prop. 2.11(iii), Remark 4.7 | [dls_supercritical_embedding, dls_proposition_2_11_iii_corrected](../../LeanGeometry/GMT/QValued/DLSEmbedCompact.lean) | For $p>m$, including infinity, essential representatives satisfy the critical Hölder bound. A single subsequence converges uniformly and at every smaller positive Hölder exponent by Ascoli and interpolation. See the endpoint counterexample below. |
+| Lemma 3.12, (3.25)–(3.26) | [dls_lemma_3_12_boundary](../../LeanGeometry/GMT/QValued/DLSCircleRolling.lean), [dls_complex_branch_energy](../../LeanGeometry/GMT/QValued/DLSComplexEnergy.lean) | The circle energy of the rolled loop is the original energy divided by Q. The root sectors and Jacobian identity give the interior change of variables for classical derivatives. Identification of the weak interior derivative requires a further argument. |
+
+The strict library build, public tests and all 146 selected declaration
+checks passed. The independent audit counted 1,896 declarations including
+894 private declarations across 167 modules. The axiom set was
+`propext`, `Classical.choice`, `Quot.sound`.
+
 ## Theorem 0.8 in arbitrary positive source dimension
 
 [**dls_theorem_0_8**](../../LeanGeometry/GMT/QValued/DLSTheorem08.lean)
@@ -180,11 +199,9 @@ A constant collapsed map has full multiplicity everywhere and no singular
 points. The one-dimensional rigidity result supplies one step in the proof of
 Proposition 3.22. Construction and classification of planar blow-ups remain open.
 
-For Proposition 2.10 the general p trace
-theory remains open. Higher-dimensional Hölder regularity, bounds on the
+Higher-dimensional Hölder regularity of minimizers, bounds on the
 cardinality and dimension of the singular set, and the planar
-classification in Proposition 5.1 remain open here. The supercritical case of
-Proposition 2.11 still requires a general subcritical compactness theorem.
+classification in Proposition 5.1 remain open here.
 
 [Public API tests](../../test/LeanGeometryTests/QValuedInterval.lean) ·
 [Research log](../../docs/research-progress.md)

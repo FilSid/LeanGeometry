@@ -252,6 +252,16 @@ axioms outside `propext`, `Classical.choice`, and `Quot.sound`.
 
 `lake build --wfail`、`lake test --wfail` 通过，新增 54 个公开声明从入口检查预期类型或依赖，均通过 `assert_no_sorry` 与 `#print axioms`。独立审计 `test/independent/QValuedAxioms.lean` 在 138 个模块中检查 1,517 个声明，含 707 个私有声明，仅出现三项标准公理。
 
+## De Lellis–Spadaro 的全指数迹、逼近与圆周能量
+
+代码版本 `2c46395`，对应 arXiv:0803.0060v4 第 2.2 节、第 3 章引理 3.12、第 4.2 节。[声明及源码链接](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#all-exponents-approximation-and-circle-energy)。
+
+- 命题 2.5 和 4.4 使用极大函数截断、延拓及内蕴度量。两区间反例说明，若要求 Lipschitz 常数不超过 λ，则一般有界 Lipschitz 开集上的式 (2.9) 需保留 p 依赖。已证系数为 $4^m C^p$。式 (4.6) 的纯梯度估计在不连通域上失效，已证连通域上的订正版和例外集衰减。
+- 命题 2.10 和 4.5 的迹存在唯一性、嵌入刻画、式 (4.11) 已覆盖 $1≤p≤∞$。有限指数用半空间切片、图册及稠密性，无穷指数用本质上界。已核对与原有定理 0.8 的算子一致。弱闭性需按指数另核。
+- 命题 2.11(iii) 与备注 4.7 的订正版包含所有 $p>m$。保留临界 Hölder 估计，借助 Ascoli 定理和插值在每个较小正指数得到同一收敛子列，临界紧性反例仍适用。
+- 引理 3.12 已证圆周能量的 $1/Q$ 因子、复幂根分支及 Jacobian 换元。圆盘内部的弱导数识别继续进行。
+- `lake build --wfail`、`lake test --wfail`、146 项公开声明的 `assert_no_sorry` 和 `#print axioms` 通过。`test/independent/QValuedAxioms.lean` 检查 167 个模块的 1,896 条声明，含 894 条私有声明，公理仅 `propext`、`Classical.choice`、`Quot.sound`。形式证明已由 Lean 检查，独立对照原文及作者冻结确认待办。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。
