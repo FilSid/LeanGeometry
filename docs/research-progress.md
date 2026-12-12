@@ -262,6 +262,16 @@ axioms outside `propext`, `Classical.choice`, and `Quot.sound`.
 - 引理 3.12 已证圆周能量的 $1/Q$ 因子、复幂根分支及 Jacobian 换元。圆盘内部的弱导数识别继续进行。
 - `lake build --wfail`、`lake test --wfail`、146 项公开声明的 `assert_no_sorry` 和 `#print axioms` 通过。`test/independent/QValuedAxioms.lean` 检查 167 个模块的 1,896 条声明，含 894 条私有声明，公理仅 `propext`、`Classical.choice`、`Quot.sound`。形式证明已由 Lean 检查，独立对照原文及作者冻结确认待办。
 
+## De Lellis–Spadaro 的近似微分、弱闭性、流形估计与调和重心
+
+代码版本 `2b9cedf`，对应 arXiv:0803.0060v4 第 2.2、3.3、3.6、4.2 节。[定理名、常数和源码](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#approximate-differentials-trace-closure-and-harmonic-splitting)。
+
+- 2.7、2.8、2.17 及备注 2.18–19 已通过。密度一点上的近似微分按标记唯一，给出分支能量和正交基不变性。2.8 中复合后两张重合的分支需有相同微分，交叉分支反例已证。
+- 定义 2.9 用匹配距离的强 Lᵖ 收敛和最小梯度的 Lᵖ 范数一致有界表述。2.10、4.5 中同指数固定迹类的弱闭性在 $1<p≤∞$ 已证，使用薄边界层的梯度 L¹ 估计。p = 1 的分段线性函数列反例同时覆盖印刷的 W¹,² 类和同指数类。
+- 2.12 和 4.9 在连通、闭包紧的 Lipschitz 黎曼域上，使用图册、黎曼体积、正交标架及有限覆盖拼接。另有 proper 度量下的有界版本。一般不完备流形仅度量有界的反例在处理。
+- 3.12 的弱导数、内部能量、实际边界迹与圆周能量已合并。3.23 的重心极小性来自正交分解，Weyl 引理给出调和代表，Green 恒等式证明 W¹,² 调和平移保持极小性。单位圆盘平移到圆心 1 后，$z^{-3}$ 的范数不可积，否定全局问题中无条件的调和平移。
+- `lake build --wfail`、`lake test --wfail`、153 条公开声明的 `assert_no_sorry` 和 `#print axioms` 通过。独立审计 205 个模块中 2,431 条声明，含 1,191 条私有声明，公理仅 `propext`、`Classical.choice`、`Quot.sound`。独立文献复核与作者冻结确认待办。下一步为变分、球面切片、插值和比较估计。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。

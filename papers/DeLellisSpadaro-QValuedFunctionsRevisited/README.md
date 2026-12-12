@@ -95,6 +95,27 @@ checks passed. The independent audit counted 1,896 declarations including
 894 private declarations across 167 modules. The axiom set was
 `propext`, `Classical.choice`, `Quot.sound`.
 
+## Approximate differentials, trace closure and harmonic splitting
+
+Proof revision `2b9cedf` covers the following statements from arXiv:0803.0060v4.
+
+| Paper | Lean entry points | Scope and corrections |
+| --- | --- | --- |
+| Def. 2.6, Cor. 2.7 | [HasApproxQFDerivAt](../../LeanGeometry/GMT/QValued/DLSApproxDiff.lean), [dls_corollary_2_7_open](../../LeanGeometry/GMT/QValued/DLSApproxDiffEnergy.lean) | Agreement on a density-one set, uniqueness up to labels, and almost-everywhere existence on arbitrary open sets. |
+| Prop. 2.8 | [comp](../../LeanGeometry/GMT/QValued/DLSApproxDiffChange.lean), [map_iff, symmetric_comp, dls_proposition_2_8_counterexample](../../LeanGeometry/GMT/QValued/DLSApproxDiffChainRule.lean) | A local C¹ inverse preserves density. For target compositions the output jets must agree at collisions. The two constant sheets 0 and 1 composed with $(x,t) ↦ tx$ give crossing sheets with no approximate differential at zero. |
+| Prop. 2.17 and Remarks 2.18–19 | [dls_proposition_2_17](../../LeanGeometry/GMT/QValued/DLSApproxDiffEnergy.lean), [dls_dirichlet_of_frame](../../LeanGeometry/GMT/QValued/DLSApproxDiffOrthonormal.lean) | Minimal partial bounds squared are sums of squared branch derivatives. The integral formula is invariant under orthonormal changes of basis. |
+| Def. 2.9 and Props. 2.10, 4.5 | [DLSWeakConvergence.trace_closed](../../LeanGeometry/GMT/QValued/DLSWeakTrace.lean), [dls_weak_trace_counterexample](../../LeanGeometry/GMT/QValued/DLSTraceCounterexample.lean) | The fixed-trace class with matching exponent is sequentially closed for $1<p≤∞$, with Lᵖ norms and the essential supremum convention at infinity. A thin boundary layer controls the scalar traces in L¹. At p = 1 the one-sheet functions $\max(1-kx,0)$ on $(0,2)$ disprove closure even when all terms and the limit belong to W¹,². The printed W¹,² class is also checked independently at p = 2. |
+| Props. 2.12, 4.9 | [dls_proposition_2_12_euclidean](../../LeanGeometry/GMT/QValued/DLSPoincareDomain.lean), [dls_proposition_4_9](../../LeanGeometry/GMT/QValued/DLSPoincareRiemannian.lean), [dls_proposition_2_12](../../LeanGeometry/GMT/QValued/DLSPoincareProper.lean) | Connected Lipschitz domains with compact closure, including bounded domains in a proper metric. Local estimates glue across positive-volume overlaps. Riemannian volume and orthonormal frames are used. The constant is uniform in the frame. Boundedness alone in an incomplete ambient manifold needs separate treatment. |
+| Lemma 3.12 | [dls_lemma_3_12](../../LeanGeometry/GMT/QValued/DLSComplexTrace.lean) | The disk identity for weak gradients, the actual trace of the rolled map and the $1/Q$ angular energy formula are joined in one theorem. The boundary representative is absolutely continuous with square-integrable angular derivative. |
+| Lemma 3.23 | [dls_lemma_3_23_a, dls_lemma_3_23_b](../../LeanGeometry/GMT/QValued/DLSBarycenter.lean), [dls_lemma_3_23_b_counterexample](../../LeanGeometry/GMT/QValued/DLSHarmonicCounterexample.lean) | The centered part and the scaled barycenter minimize independently. Weyl's lemma supplies a harmonic representative. Green's identity justifies translations by harmonic W¹,² maps. On the disk of center 1 and radius 1 the harmonic function $z^{-3}$ has nonintegrable norm, so arbitrary harmonic translations need not be admissible in the global problem. |
+
+Both strict Lake commands and 153 public declaration checks passed.
+The independent audit covered 2,431 declarations including 1,191 private
+declarations in 205 modules. Only `propext`, `Classical.choice` and
+`Quot.sound` occurred. Independent statement review and author confirmation
+are pending. The next dependencies are the first variations and sphere
+identities, interpolation, and comparison on balls.
+
 ## Theorem 0.8 in arbitrary positive source dimension
 
 [**dls_theorem_0_8**](../../LeanGeometry/GMT/QValued/DLSTheorem08.lean)
