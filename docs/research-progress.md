@@ -242,6 +242,16 @@ axioms outside `propext`, `Classical.choice`, and `Quot.sound`.
 
 验证时使用当前工作区与原依赖锁，`lake build --wfail` 和 `lake test --wfail` 通过。公共入口 148 个断言均通过 `assert_no_sorry` 与 `#print axioms`。同期工作区包含正在推广的一般 p 标量辅助结果，`lake env lean test/independent/QValuedAxioms.lean` 在 124 个模块内检查了 1,377 个声明，含 635 个私有声明，仅依赖 `propext`、`Classical.choice`、`Quot.sound`。定理 0.8 再次通过。后续需处理 3.6 的能量分解、一般 p 及正则性与奇异集的其余步骤。
 
+### 2026-12-12 · 延拓、紧嵌入和极小映射分裂
+
+代码与测试 `16ab560`，[逐项声明和范围](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#uniform-extension-compactness-and-decomposition)。来源仍为 arXiv:0803.0060v4。以下项目均经 Lean 核验，尚待独立审阅与作者确认。
+
+- 定理 1.7 的 `dls_theorem_1_7` 用有界重叠球覆盖和单纯形延拓得到 C(m,Q)，在选目标维数前固定常数。非空数据下同时保持所有塌缩中心球界，系数为 1。引理 1.8 的欧氏立方体版本已经覆盖拓扑边界，尚有 √m 因子。
+- 命题 2.11(i–ii)、4.6 的 `dls_proposition_4_6` 在 1 ≤ p ≤ m、1 ≤ q < ∞、1/p − 1/m ≤ 1/q 时给出连续嵌入，严格不等式时给出强收敛子列。标量推广保留原 p = 2 入口。p > m 的连续与次临界紧嵌入另行处理。
+- 命题 3.6 的 `dls_proposition_3_6` 使用原分解常数与 3.5，将边界小球估计传到域内。分裂能量界由双探针和 4.2 得到。合并的竞争者允许支撑重合。由比较得到分别极小和能量等式，结论对 Q ≥ 2 成立，Q = 1 的正重数障碍已在区间部分说明。
+
+`lake build --wfail`、`lake test --wfail` 通过，新增 54 个公开声明从入口检查预期类型或依赖，均通过 `assert_no_sorry` 与 `#print axioms`。独立审计 `test/independent/QValuedAxioms.lean` 在 138 个模块中检查 1,517 个声明，含 707 个私有声明，仅出现三项标准公理。
+
 ## GMT-stack 14.4.4：终点高斯密度（本地初验）
 
 来源固定为 GMT-stack 提交 `6d830a85434f518f8bd2530f71eeeea850a550eb`：[定义 14.1.1](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10)、[核与定理 14.4.3](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L52)、[推论 14.4.4](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L54-L64)。基线 `52ec66ab5804641ad639c48a3a669b42d657a81f`，基线树 `70b997516d3f43fdeba91cd12a06f1805faa8f52`，初始工作树干净。UTC 开始时间 2026-12-05 16:15:12；检出 `research/gmt-stack-gaussian-density`；沿用 Lean 4.35.0 和现有锁文件。

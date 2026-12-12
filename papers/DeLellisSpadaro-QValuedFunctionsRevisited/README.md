@@ -29,7 +29,7 @@ revisited*, arXiv v4. Names below are in `LeanGeometry.QValued`.
 | Def. 0.10, Thm. 0.11 (first assertion) | [IsDLSRegularAt, dlsSingularSet, dls_singularSet_relatively_closed](../../LeanGeometry/GMT/QValued/DLSRegularity.lean) | Analytic sheets with a.e. reconstruction. The singular set is invariant under a.e. equality and relatively closed. |
 | Prop. 1.2 | [dls_interval_sobolev_selection, dls_interval_least_derivative](../../LeanGeometry/GMT/QValued/DLSIntervalSobolev.lean) | A continuous representative on the closed interval and Sobolev selections from weak scalar distance tests on that interval, including the endpoint exponents. |
 | Prop. 1.6 | [lipschitz_decomposition](../../LeanGeometry/GMT/QValued/DLSLipschitz.lean) | Splits configurations with the original quantitative separation into disjoint smaller families with the same Lipschitz bound. |
-| Thm. 1.7, (1.8) | [matching_bounded_lipschitz_extension, matching_line_lipschitz_extension](../../LeanGeometry/GMT/QValued/DLSBoundedExtension.lean) | For nonempty data, one extension preserves every collapsed-ball radius. On the real line it preserves the Lipschitz constant. The general estimate still depends on the target dimension. |
+| Thm. 1.7, (1.8) | [matching_bounded_lipschitz_extension, matching_line_lipschitz_extension](../../LeanGeometry/GMT/QValued/DLSBoundedExtension.lean) | For nonempty data, one extension preserves every collapsed-ball radius. On the real line it preserves the Lipschitz constant. The uniform estimate is given below. |
 | Prop. 1.12 | [HasQFDerivAt.comp, map, map_iff, symmetric_comp](../../LeanGeometry/GMT/QValued/DLSChainRule.lean) | Chain rules; part (ii) requires compatibility of the resulting slopes at collided image values. The unqualified part (ii) has a formal counterexample. |
 | Thm. 1.13 | [ae_hasQFDerivAt_of_lipschitzOnWith](../../LeanGeometry/GMT/QValued/DLSRademacher.lean) | Strong affine approximation a.e., including equal derivative at coincident sheets. |
 | Thm. 2.1 | [almgren_embedding_and_retraction](../../LeanGeometry/GMT/QValued/DLSGlobalRetraction.lean) | Injective 1-Lipschitz embedding, Lipschitz inverse on its image, and global Lipschitz retraction onto the image. |
@@ -60,6 +60,21 @@ Three points about the printed formulas have separate Lean proofs.
 * In [2.14](../../LeanGeometry/GMT/QValued/DLSMorreyExponent.lean) a truncated radial power rules out a constant uniform in α as α tends to zero.
 * In [4.8](../../LeanGeometry/GMT/QValued/DLSMorreyCounterexample.lean) the reading with concentric balls alone fails for a cone supported away from the origin. Both counterexamples allow arbitrary a.e. representatives.
 * In [(4.5)](../../LeanGeometry/GMT/QValued/DLSIntrinsicMetricPartition.lean) summing the norms on pieces fails already for two points at p = 2. The corrected supremum takes the Lᵖ norm of the assembled function.
+
+## Uniform extension, compactness and decomposition
+
+| Source | Lean statement | Scope |
+| --- | --- | --- |
+| Thm. 1.7 | [dls_theorem_1_7](../../LeanGeometry/GMT/QValued/DLSWhitneyExtension.lean) | The constant is fixed before the target dimension. A bounded-overlap cover and fillings of the associated finite-dimensional simplices give C(m,Q). All collapsed-center bounds are preserved with factor one for nonempty data. |
+| Lem. 1.8 | [dls_homotopy_euclidean_cube](../../LeanGeometry/GMT/QValued/DLSCubeEuclidean.lean) | On the actual Euclidean cube frontier, the factor proved so far is 16Q²√m. The independence of m in the Euclidean norm remains open. |
+| Props. 2.11(i–ii), 4.6 | [dls_proposition_4_6](../../LeanGeometry/GMT/QValued/DLSRellichGeneral.lean) | On bounded Lipschitz open sets the continuous embedding holds for 1 ≤ p ≤ m and 1 ≤ q < ∞ with 1/p − 1/m ≤ 1/q. A strict inequality gives strong Lᵠ convergence along a subsequence. |
+| Prop. 3.6 | [dls_proposition_3_6](../../LeanGeometry/GMT/QValued/DLSSobolevSplitting.lean) | For Q ≥ 2 the boundary hypothesis with the paper’s α(Q) implies an a.e. decomposition into two positive multiplicities. Both factors minimize, and their energies add up to the original energy. |
+
+For 3.6 the [upper bound for a union](../../LeanGeometry/GMT/QValued/DLSJoin.lean)
+applies to arbitrary competitors. The [reverse bound](../../LeanGeometry/GMT/QValued/DLSSplitEnergy.lean)
+uses pairs of scalar distance probes with the Euclidean norm. The
+[trace calculation](../../LeanGeometry/GMT/QValued/DLSJoinTrace.lean)
+handles coinciding values. The decomposition includes a collapsed center.
 
 ## Theorem 0.8 in arbitrary positive source dimension
 
@@ -165,12 +180,11 @@ A constant collapsed map has full multiplicity everywhere and no singular
 points. The one-dimensional rigidity result supplies one step in the proof of
 Proposition 3.22. Construction and classification of planar blow-ups remain open.
 
-For Theorem 1.7 in higher source dimensions the present extension factor is
-C(Q,n). The paper requires C(m,Q) independent of n. For Proposition 2.10 the general p trace
+For Proposition 2.10 the general p trace
 theory remains open. Higher-dimensional Hölder regularity, bounds on the
 cardinality and dimension of the singular set, and the planar
-classification in Proposition 5.1 remain open here. The full range of
-Sobolev embeddings in Propositions 2.11 and 4.6 is also open.
+classification in Proposition 5.1 remain open here. The supercritical case of
+Proposition 2.11 still requires a general subcritical compactness theorem.
 
 [Public API tests](../../test/LeanGeometryTests/QValuedInterval.lean) ·
 [Research log](../../docs/research-progress.md)
