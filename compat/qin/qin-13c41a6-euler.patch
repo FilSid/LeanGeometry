@@ -383,6 +383,25 @@ diff --git a/DifferentialGeometry/Topology/Simplex/BoundaryRetraction.lean b/Dif
      (boundaryInclusion.comp radialRetraction) {x | x.val ∈ boundary I} where
    toFun tx := radialHomotopyPoint tx.1 tx.2
    continuous_toFun := by
+diff --git a/DifferentialGeometry/Topology/Simplex/Coordinates.lean b/DifferentialGeometry/Topology/Simplex/Coordinates.lean
+--- a/DifferentialGeometry/Topology/Simplex/Coordinates.lean
++++ b/DifferentialGeometry/Topology/Simplex/Coordinates.lean
+@@ -221,5 +221,6 @@
+     fin_cases i <;> fun_prop
+
+-instance contractibleSpace [Finite I] [Nonempty I] : ContractibleSpace (StdSimplex ℝ I) := by
++instance (priority := 900) qinContractibleSpaceOfFinite [Finite I] [Nonempty I] :
++    ContractibleSpace (StdSimplex ℝ I) := by
+   let := Fintype.ofFinite I
+   have hne : (coordinateSet ℝ I).Nonempty :=
+@@ -229,5 +230,6 @@
+     ((convex_coordinateSet ℝ I).contractibleSpace hne)
+
+-instance locallyPathConnectedSpace [Finite I] : LocallyPathConnectedSpace (StdSimplex ℝ I) := by
++instance (priority := 900) qinLocallyPathConnectedSpaceOfFinite [Finite I] :
++    LocallyPathConnectedSpace (StdSimplex ℝ I) := by
+   let := Fintype.ofFinite I
+   let := (convex_coordinateSet ℝ I).locallyPathConnectedSpace
 diff --git a/DifferentialGeometry/Topology/SimplicialSet/BoundaryHomeomorphism.lean b/DifferentialGeometry/Topology/SimplicialSet/BoundaryHomeomorphism.lean
 --- a/DifferentialGeometry/Topology/SimplicialSet/BoundaryHomeomorphism.lean
 +++ b/DifferentialGeometry/Topology/SimplicialSet/BoundaryHomeomorphism.lean

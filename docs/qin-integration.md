@@ -1,19 +1,19 @@
 # Qin 的兼容模块
 
-本项目使用官方 Qin `13c41a632efb8fbf93101c8a20f2a9214ab33240` 的度量、平凡丛联络、奇异同调 Euler 特征和简单多边形三角剖分源码。在当前 Lean 4.36.0 的单一 Mathlib 环境中，普通 `lake build --wfail` 会生成并编译所需模块。项目公开的度量、联络和 Ilmanen 修正版定理 3 可通过 `import LeanGeometry` 使用。[度量入口](../LeanGeometry/Imports/Riemannian.lean) · [联络入口](../LeanGeometry/Imports/Bundles.lean) · [真实调用](../test/LeanGeometryTests.lean)
+本项目使用官方 Qin `13c41a632efb8fbf93101c8a20f2a9214ab33240` 的度量、奇异同调 Euler 特征和简单多边形三角剖分源码。在当前 Lean 4.36.0 的单一 Mathlib 环境中，普通 `lake build --wfail` 会生成并编译所需模块。项目公开的度量、联络和 Ilmanen 修正版定理 3 可通过 `import LeanGeometry` 使用。[度量入口](../LeanGeometry/Imports/Riemannian.lean) · [联络入口](../LeanGeometry/Imports/Bundles.lean) · [真实调用](../test/LeanGeometryTests.lean)
 
 ## 度量与联络
 
 | 数学用途 | 官方文件 | 构建生成的模块 | 测试中的用法 |
 | --- | --- | --- | --- |
 | 显式光滑度量的平方长度 | `DifferentialGeometry/Geometry/Metric/Basic.lean` | `QinCompat.Geometry.Metric.Basic` | `Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)` 给出平方根的平方等于原二次型，包括零向量。 |
-| 平凡丛的协变导数 | `DifferentialGeometry/Geometry/Connection/Trivial.lean` | `QinCompat.Geometry.Connection.Trivial` | 用 `CovariantDerivative.trivial_apply` 重写联络，在给定切向量处得到截面的流形导数。 |
+| 平凡丛的协变导数 | `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial` | 不生成 Qin 叶；从 `LeanGeometry.Imports.Bundles` 导入 TauCeti | 用 `CovariantDerivative.trivial_apply` 计算；另保留 Qin 的一般域、C¹ 流形光滑性实例。 |
 
 度量端点需要实赋范模型、带角图模型、C∞ 流形及一个光滑正定度量；无需有限维。联络端点允许一般非平凡赋范域、赋范模型和赋范纤维、带图册底空间，以及任意截面和点，采用 Mathlib 的全域导数定义。两个端点的完整类型、定义与具体调用见[上游索引](upstreams.json)与[知识图](knowledge-map.md)。
 
 ## Ilmanen 定理 3 的拓扑依赖
 
-生成目录共含 **120 个 Lean 模块**。度量和联络各占一个，Euler 特征与多边形三角剖分两个根在 Qin 内的递归导入闭包合计 118 个，其中 `QinCompat.Topology` 下有 78 个，`QinCompat.External` 下有 40 个。后两组的外部 Mathlib 导入由根锁提供。[生成器](../compat/qin/prepare.py) · [Lake 根与模块配置](../compat/qin/lakefile.lean)
+生成目录共含 **119 个 Lean 模块**。度量占一个，Euler 特征与多边形三角剖分两个根在 Qin 内的递归导入闭包合计 118 个，其中 `QinCompat.Topology` 下有 78 个，`QinCompat.External` 下有 40 个。后两组的外部 Mathlib 导入由根锁提供。[生成器](../compat/qin/prepare.py) · [Lake 根与模块配置](../compat/qin/lakefile.lean)
 
 | 生成入口 | 实际使用 |
 | --- | --- |
@@ -27,12 +27,12 @@
 ## 构建与来源
 
 1. 根 manifest 固定官方 Qin Git 提交和实际解析的 Mathlib 提交 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`。仓内 `QinCompat` 通过相对路径引入，随 LeanGeometry 的 Git 版本复现。[主锁](../lake-manifest.json) · [适配包配置](../compat/qin/lakefile.lean)
-2. Lake 在编译前执行 `prepareQin`。生成器检查实际检出的 HEAD，从固定 Git 对象读取两个几何叶模块及两个拓扑根的递归导入闭包，在隔离目录应用三份已提交的补丁。拓扑闭包统一改为 `module`，将 Qin 内部导入改指 `QinCompat`，并为跨模块使用的声明调整可见性。每个生成文件注明原始路径、上游提交和变更出处。文件内容变化时才原子替换构建目录下的对应文件。[生成器](../compat/qin/prepare.py)
-   - 度量与联络补丁调整模块头、导入可见性及 section。[模块补丁](../compat/qin/qin-13c41a6-module.patch)
+2. Lake 在编译前执行 `prepareQin`。生成器检查实际检出的 HEAD，从固定 Git 对象读取一个度量叶模块及两个拓扑根的递归导入闭包，在隔离目录应用三份已提交的补丁。拓扑闭包统一改为 `module`，将 Qin 内部导入改指 `QinCompat`，并为跨模块使用的声明调整可见性。每个生成文件注明原始路径、上游提交和变更出处。文件内容变化时才原子替换构建目录下的对应文件。[生成器](../compat/qin/prepare.py)
+   - 度量补丁调整模块头、导入可见性及 section。[模块补丁](../compat/qin/qin-13c41a6-module.patch)
    - Euler 补丁适配锁定版 Mathlib。链复形的端态射通过 `CategoryTheory.End.asHom` 显式转成可复合的态射，幂运算的证明使用 `End.mul_asHom` 和 `End.one_asHom`。补丁也调整若干辅助声明的可见性和定义展开，并补足部分类型归约步骤。[Euler 补丁](../compat/qin/qin-13c41a6-euler.patch)
    - 多边形补丁删除两处已被前一行 `simp` 关闭目标之后的 `rfl`。[多边形补丁](../compat/qin/qin-13c41a6-polygon.patch)
 3. 生成目录在 `compat/qin/.lake/build/qin-src/`；官方 Git checkout 保持干净。带项目共同分发的上游许可证和 NOTICE 与锁定原文一致。[Apache-2.0](../compat/qin/LICENSE) · [NOTICE](../compat/qin/NOTICE)
-4. 新模块名用于区分编译单元。声明仍使用 Qin 的原名，因此一个导入闭包只应选择同一声明的一种提供方式。上游将这些文件正式迁移到 `module` 后，验证原生导入、替换主题入口并移除对应适配。扩大到秦库曲率或 Levi-Civita 构造时需单独检查其传递依赖。
+4. 新模块名用于区分编译单元。多数声明沿用 Qin 原名。标准单纯形的两个实例在 TauCeti 中也有同名声明，故 [Euler 补丁](../compat/qin/qin-13c41a6-euler.patch)将 Qin 的有限指标版本分别命名为 `Convexity.StdSimplex.qinContractibleSpaceOfFinite` 和 `Convexity.StdSimplex.qinLocallyPathConnectedSpaceOfFinite`。直接按名调用 Qin 证明时用这两个名称。实例优先级为 900，单独导入 QinCompat 仍可自动推断，联合导入时优先采用 TauCeti 的实例。可缩性仍要求指标非空，局部道路连通性允许空指标。[联合导入测试](../test/independent/PaperLibImports.lean)
 
 项目内验收覆盖上述生成闭包及其在 LeanGeometry 中的消费者。构建、测试和定理 3 根入口的公理输出见[进度记录](research-progress.md#证明与验证范围)。
 

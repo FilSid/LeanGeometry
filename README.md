@@ -73,13 +73,17 @@ import LeanGeometry.GMT.QValued
 
 ## 验证与贡献
 
-安装 Git、Python 3 和 Elan，在仓库根目录运行：
+安装 Git、Python 3.11 或更新版本和 Elan，在仓库根目录运行以下命令。第一步按[联合测试](test/LeanGeometryTests/PaperLibSmoke.lean)的导入范围准备 PaperLib，节省磁盘空间。需要完整上游源码时可跳过这一步，由 Lake 检出。
 
 ```sh
-lake exe cache get
+python3 scripts/prepare_paperlib_checkout.py
+lake exe mathlib/cache get
 lake build --wfail
 lake test --wfail
+lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
 ```
+
+Mathlib 和 FormalPapers 都提供 `cache`，请用 `mathlib/cache` 指定 Mathlib 的官方缓存。`import LeanGeometry` 不会自动导入 PaperLib。按需使用的七个模块和公理检查见 [PaperLib 接入记录](docs/paperlib-integration.md)。
 
 `#print axioms` 可查看声明的传递公理。入库结果不允许含 `sorryAx` 或未经批准的公理；常规 Mathlib 证明使用 `propext`、`Classical.choice`、`Quot.sound` 或其子集。Lean 通过检查的是代码中的声明，陈述仍须对照原文。
 
