@@ -536,3 +536,48 @@ lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
 ```
 
 基线严格构建通过 12,824 个作业，移植后严格构建通过 13,146 个作业。两次普通和严格测试、单导入使用端检查均通过。测试套件为 28 个流相关声明执行 `assert_no_sorry`。[独立公理检查](../test/independent/IlmanenFlowAxioms.lean)逐项打印其公理并检查整个 Ilmanen 导入链。`sheetSide` 无公理依赖，其余 27 项仅使用 `propext`、`Classical.choice`、`Quot.sound`。新模块单独检查了 1,660 个编译常量，全部 Ilmanen 模块检查了 724 个模块的 11,526 项声明（含 6,278 个私有声明），均在此三项以内。这些统计包含辅助证明和编译器生成项。迁移后的独立文献复核待进行。
+
+## 2026-12-13 · Ilmanen 的局部耗散、投影图及接触比较
+
+本阶段从 `e5193b7f2cea1d15e5dc74c5c9a7c43f769710fd` 继续。下列结果推进定理 1、2、4。三个完整文献结论均待证明。
+
+### 定理 4 之前的局部可积性
+
+[初稿第 6 页](https://arxiv.org/pdf/2601.21133v1#page=6) 写的是光滑且适当浸入，没有在该行明定时空映射的适当性。为处理非紧材料面，先独立证明一个适用于任意光滑浸入流的预算。令 0 ≤ t < T，材料速度恰为平均曲率向量 H，取
+w(s,x) = exp(−‖F(s,x)−y‖²/(4(T−s)))。若初始面积在每个同心开球 Bᵣ(y) 中不超过 Dπr²，则
+
+```text
+∫ w(t) dμₜ + (1/2) ∫₀ᵗ ∫ w(s) |H|² dμₛ ds ≤ 4πTD.
+```
+
+[公共入口](../LeanGeometry/Ilmanen1995/NativeParticleDissipation.lean) `meanCurvature_dissipation_of_initial_area_ratio` 取原流、开时间邻域的光滑性、浸入、速度方程及初始面积比。无需亏格、逐片适当性、时空适当性或正时间的面积估计。材料可空。结论同时给出任一固定开球内时空 |H|² 非负积分有限。
+
+- [逐点证明](../LeanGeometry/Ilmanen1995/ParticleGaussianDissipation.lean)使用实际 Gram 因子 J 的导数 J′ = −|H|²J。设 τ = T−s，用 ‖F−y+τH‖² ≥ 0 控制交叉项，得到 (wJ)′ ≤ −wJ|H|²/2。
+- [材料积分](../LeanGeometry/Ilmanen1995/MaterialParticleDissipation.lean)用固定的可数可测分割处理图重叠，再用 Tonelli 交换时间和材料积分。不同材料点投到同一像点时仍分别计入。
+- [初始和球内估计](../LeanGeometry/Ilmanen1995/ParticleGaussianBounds.lean)在初始时刻调用二维高斯面积界，并在固定球柱上用 w 的正下界去掉权重。T 的因子随整个时间窗变化，尚不足以在任意小尺度得到式 (11)。下一步需在只有逐片适当性时证明归一化高斯的时间积分公式并消去每片上的散度项。已验证的式 (11) 仍以时空适当为前提。
+
+### 定理 1 的局部图和联合标记
+
+对照[初稿第 20–22 页](https://arxiv.org/pdf/2601.21133v1#page=20)的选片与层分解。[投影图证明](../LeanGeometry/Ilmanen1995/ProjectionDiskGraphs.lean)中，`HasSelectedGaussProjectionCovers.diskGraphs` 直接使用给定缩放序列选片结论的最后一项。对避开全部接缝圆盘及裁剪球面投影的任一开底盘，按中心纤维编号提升，得到穷尽该材料原像的 m 张互不相交的 C² 参数片和 C² 法向高度。每张图都覆盖整个底盘，m 倍盘面积不超过相应的诱导面积。允许 m = 0 或 m > 1。这里的互不相交指材料原像。尚缺统一尺度的底盘、孔洞周围的延拓和极限正则性。
+
+[标记识别](../LeanGeometry/Ilmanen1995/PlanarStationaryMarks.lean)中，`mark_gradient_eq_zero` 分别作用于平稳联合测度与弱静态收缩子。若 C² 函数在开集内的质量支撑上为零，则每个相应联合支撑点的平面投影消去其梯度。对平稳测度，已知质量支撑包含于给定二维仿射平面时，`IsStationarySurfaceVarifold.eq_map_of_support_subset_affinePlane` 识别完整联合测度。尚缺支撑的平坦性、极限整数可整流性及分支浸入。
+
+### 定理 2 的相域与强比较
+
+[初稿第 27–28 页](https://arxiv.org/pdf/2601.21133v1#page=27)的局部接触论证分两种坐标情形。
+
+- [不同坐标中的图](../LeanGeometry/Ilmanen1995/MaterialSheetPhases.lean)由图高几乎处处收敛推出有限体积开窗内下图相域的对称差体积趋零。对同一嵌入的两个不交连通材料片，若在连通窗内分别恰好表示两张图，则 `tangent_eq_of_embedded_graph_limits` 证明正则接触点的切平面相同。
+- [共同坐标中的比较原理](../LeanGeometry/Ilmanen1995/ShrinkerGraphMaximum.lean)从 t = −1 的方程 Δu − D²u[Du,Du]/(1+|Du|²) + (u−Du·x)/2 = 0 出发，用指数屏障及二阶极小值判别证明有序 C² 解在预连通开域内一点接触即处处重合。[嵌入片极限](../LeanGeometry/Ilmanen1995/EmbeddedShrinkerGraphLimits.lean)的 `eqOn_of_ae_embedded_shrinker_graph_limits` 还从近似嵌入的材料片不交和图高几乎处处收敛推出极限有序，允许各时上下次序变化。
+
+仍需从实际吹起得到这些图、共同正交坐标和收敛，推出经典图方程，处理分支点并证明整个支撑的光滑性。
+
+### 验证与复核
+
+沿用上一节的 Lean 4.36.0、18 个锁定包和验证命令。严格构建通过 13,166 个作业，普通和严格测试均通过。[新增的使用端测试](../test/LeanGeometryTests/IlmanenFlowLocal.lean)只导入 `LeanGeometry`。可单独运行下列命令复核使用端和传递公理。
+
+```sh
+lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/IlmanenFlowLocal.lean
+lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
+```
+
+新增 30 项 `assert_no_sorry` 及相应 `#print axioms` 均通过。9 个新增模块单独检查了 132 个编译常量。完整检查覆盖 733 个 Ilmanen 模块的 11,658 项声明，其中 6,366 项为私有声明。传递公理仅有 `propext`、`Classical.choice`、`Quot.sound`。上述检查包含编译器生成项。独立文献复核待进行。
