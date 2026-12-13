@@ -1,0 +1,56 @@
+import LeanGeometry
+import Lean
+
+/-! Run with `lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean`.
+Check the flow results individually, then inspect the entire imported Ilmanen
+library, including the geometric prerequisites and private declarations. -/
+
+#print axioms LeanGeometry.Ilmanen1995.IsWeakAreaBlowupAt.exists_radon_weakStaticSurfaceShrinker
+#print axioms LeanGeometry.Ilmanen1995.exists_concentrating_slices_with_projection_covers_of_convergent_zoom
+#print axioms LeanGeometry.Ilmanen1995.integral_curvature_of_smooth_proper_flow
+#print axioms LeanGeometry.Ilmanen1995.integral_curvature_of_compact_flow
+#print axioms LeanGeometry.Ilmanen1995.isProperMap_closed_flow_window_of_annular_meanCurvature
+#print axioms LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.annular_curvatureEstimate
+#print axioms LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.annular_curvatureEstimate_radius
+#print axioms LeanGeometry.Ilmanen1995.exists_integral_curvature_cylinder_of_spacetime_proper_mcf
+#print axioms LeanGeometry.Ilmanen1995.smoothFlowArea
+#print axioms LeanGeometry.Ilmanen1995.smoothFlowArea_spec
+#print axioms LeanGeometry.Ilmanen1995.smoothFlowBallEnergy
+#print axioms LeanGeometry.Ilmanen1995.exists_nativeFlowCharts
+#print axioms LeanGeometry.Ilmanen1995.contMDiff_nativeFlowSlice
+#print axioms LeanGeometry.Ilmanen1995.exists_quadratic_concentration_of_smooth_low_defect_slices
+#print axioms LeanGeometry.Ilmanen1995.exists_weakShrinker_quadratic_concentration_of_smooth_low_defect_slices
+#print axioms LeanGeometry.Ilmanen1995.HasSelectedGaussProjectionCovers
+#print axioms LeanGeometry.Ilmanen1995.exists_gauss_patch_projection_covers_on_selected_smallCurvature_slices
+#print axioms LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.curvatureEnergyMeasure_ball_le_unit_defect_add_quadratic
+#print axioms LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.curvatureEnergyMeasure_ball_le_radial_defect_add_quadratic
+#print axioms LeanGeometry.Ilmanen1995.sheetSide
+#print axioms LeanGeometry.Ilmanen1995.exists_empty_sheetSide_inter_of_disjoint_frontiers
+#print axioms LeanGeometry.Ilmanen1995.sheetSide_subset_of_null_inter
+#print axioms LeanGeometry.Ilmanen1995.exists_null_sheetSide_inter_of_embedded_disk_limits
+#print axioms LeanGeometry.Ilmanen1995.isLocalExtr_of_null_sheetSide_inter
+#print axioms LeanGeometry.Ilmanen1995.tangent_eq_of_embedded_disk_limits
+#print axioms LeanGeometry.Ilmanen1995.surfaceVarifoldFirstVariation_eq_half_drift_of_punctured
+#print axioms LeanGeometry.Ilmanen1995.surfaceVarifoldFirstVariation_eq_half_drift_of_dominated_sheet
+#print axioms LeanGeometry.Ilmanen1995.isWeakStaticSurfaceShrinker_of_punctured
+
+open Lean Elab Command
+
+run_cmd do
+  let env ← getEnv
+  let mut modules : Nat := 0
+  let mut total : Nat := 0
+  let mut priv : Nat := 0
+  let mut axioms : NameSet := {}
+  for name in env.header.moduleNames, data in env.header.moduleData do
+    unless (`LeanGeometry.Ilmanen1995).isPrefixOf name do continue
+    modules := modules + 1
+    for decl in data.constNames do
+      for ax in ← Lean.collectAxioms decl do
+        unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+          throwError "Unexpected axiom {ax} in {decl} ({name})"
+        axioms := axioms.insert ax
+      total := total + 1
+      if isPrivateName decl then priv := priv + 1
+  if total == 0 then throwError "No Ilmanen declarations found"
+  logInfo m!"Checked {total} declarations ({priv} private) in {modules} modules. Axioms {axioms.toList}"

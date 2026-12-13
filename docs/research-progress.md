@@ -496,3 +496,43 @@ UTC 工作开始 `2026-12-05 16:59:31`；基线为 C1，基线树 `c269d322b39d1
 以 PR #10 后主分支为基线。公开导入拆为 `LeanGeometry.MeanCurvatureFlow` 及 `Monotonicity`、`Density`、`Gaussian` 三个主题模块。Gaussian 叶模块的原定义和证明原样迁移，旧路径转发；完全限定名与证明范围不变。其他 Lean 源码仅调整直接导入。此变更不登记任何新的文献定理。
 
 单独的模块客户端分别检查主题导入下的任意空间极点精确导数、半开流最大半径及旧导入下的投影、点记号和高斯核展开。[导入说明](architecture.md#mcf-的公共入口与依赖) · [公开测试](../test/LeanGeometryTests.lean)
+
+## 2026-12-13 · Ilmanen 定理 1、2、4 的阶段证明
+
+基线为 `3c10786a2b51eedcb78de251fd66b17dc396a35d`。沿用 Lean 4.36.0 和该提交的依赖锁。复用已合入的材料面积、曲率与正规球切片。原有定理 3 的文件保持不变。[环带估计的两条中间结论](../LeanGeometry/Ilmanen1995/ProperAnnularKernel.lean)分别在正规截面完成几何估计并按原 coarea 核加权。这使时间切片可以仅在环带吸收混合项。下列结果均为阶段证明，三条文献定理仍在进行中。
+
+### 定理 4 的式 (11)
+
+对照 [初稿第 6 页](https://arxiv.org/pdf/2601.21133v1#page=6) 和[第 9–10 页](https://arxiv.org/pdf/2601.21133v1#page=9)。[原生流入口](../LeanGeometry/Ilmanen1995/NativeIntegralCurvature.lean)的 `integral_curvature_of_smooth_proper_flow` 取同一材料面上、在含闭时间窗的开集内联合光滑且各时浸入的映射。闭窗内时间导数等于由诱导度量计算的平均曲率向量。初始同心开球面积比有有限上界 D。假设整个闭窗到环境的映射适当，初始材料面的两倍封帽亏格有限。亏格 g 取 `materialTwiceCappedGenus ∞ univ` 的一半，沿用紧子面上的 Euler 亏格上确界约定。
+
+令 E 为从 t−r² 至 t 的开球 Bᵣ(y) 内实际 |A|² 材料积分的时间积分再除以 r²。证明 E ≤ 8πg + CD，并得到对每个 ε > 0 有 (1−ε)E ≤ 8πg + CD/ε。C = 16π exp(1) + 416π exp(1/4)，与 ε 无关。[空间估计](../LeanGeometry/Ilmanen1995/ProperAnnularCurvature.lean)只在过渡环带吸收混合项，保留内球完整系数。这是对印刷证明的改进。半径缩放后面积项为 24r⁻²μ(B₂ᵣ)。在 [时空证明](../LeanGeometry/Ilmanen1995/SpacetimeIntegralCurvature.lean) 中，平均曲率项和面积项分别使用 8 和 96 倍的高斯球增长常数。真实曲率来自[同一面积核](../LeanGeometry/Ilmanen1995/ProperGaussianCurvature.lean)，与时空开球柱积分相等，时间采用 (t−r²,t]，两端对时间积分均为零测。未要求调用方提供正规切片剖分、时刻面积比或耗散界。
+
+`integral_curvature_of_compact_flow` 对紧材料面自动消去适当性。两个原生入口均允许空面，且仅在给定光滑域内使用原流。[环带判据](../LeanGeometry/Ilmanen1995/AnnularFlowProper.lean)说明逐片适当加局部时间一致的环带 |H| 界也足够。一般非紧流的逐片适当是否足够尚未证明。当前结论保留开时间邻域内的光滑浸入、固定材料面和有限亏格，未据此登记原文全范围。
+
+### 定理 1 的给定吹起与共同选片
+
+对照[初稿第 20–22 页](https://arxiv.org/pdf/2601.21133v1#page=20)。[任意弱面积吹起](../LeanGeometry/Ilmanen1995/EveryWeakAreaBlowup.lean)的 `IsWeakAreaBlowupAt.exists_radon_weakStaticSurfaceShrinker` 识别给定的 ν。存在 Radon 联合测度 W 满足弱静态收缩子方程，质量为 ν₋₁，所有负时刻 νₜ 均为 ν₋₁ 的 √(−t) 面积膨胀。
+
+[共同选片入口](../LeanGeometry/Ilmanen1995/WeakBlowupConcentration.lean)的 `exists_concentrating_slices_with_projection_covers_of_convergent_zoom` 对任意给定的正缩放序列及其所有负时刻的弱面积收敛，给出严格递增 σ 与实际缩放 scales ∘ σ。在 τⱼ → −1 的物理切片上再按 1/√(−τⱼ) 归一化，同一子列实现联合极限、局部收缩缺陷趋零、|H|² 与 |A|² 两种曲率测度收敛。从初始所有中心面积比界 D 取 C = 4π exp(1/4)D，若 G 控制两倍封帽亏格，则 |A|² 极限在闭球 B̄ᵣ(0) 上至多 4πG + 96C + 18Cr²，给出大原子数界。低于原子阈值的支撑点具有[有限分片投影覆盖](../LeanGeometry/Ilmanen1995/SelectedGaussProjectionCovers.lean)。基底排除了接缝圆盘和裁剪球面投影，底域分支上的覆盖数可以大于一。
+
+上述入口用时空适当、非空材料面的相容可数图册，全域可测代表和原图上的光滑流条件。整数近似片、正密度与非零静止切极限均不足以推出极限整数可整流性。仍缺整数闭性、图分解、共形分支浸入和去掉例外集的微分同胚。第 21 页 (iii) 的大球为开球，删去的小球为闭球，右侧材料域由原像等号定义。印刷的 +1 与第 22 页选片窗冲突，沿用 −1。二维密度按 πr² 归一化。此处的再次归一化切片与 (iii) 的原缩放流切片仍须作半径对应。
+
+### 定理 2 的局部接触和穿孔方程
+
+对照[初稿第 27–28 页](https://arxiv.org/pdf/2601.21133v1#page=27)。[嵌入圆盘接触](../LeanGeometry/Ilmanen1995/EmbeddedSheetContact.lean)从两张不交连通圆盘作为相域边界、相域按体积收敛推出一个缺失的交叠象限。正则开侧可局部嵌套，`tangent_eq_of_embedded_disk_limits` 识别接触处切平面。[穿孔方程延拓](../LeanGeometry/Ilmanen1995/WeakShrinkerPointRemoval.lean)由二次质量界消去孤立点的截断误差。`surfaceVarifoldFirstVariation_eq_half_drift_of_dominated_sheet` 可用完整极限的有限密度及单片质量支配导出所需增长控制。仍需从嵌入初值构造这些片和相域、证明共同选侧与收敛、质量支配及穿孔方程，并完成强最大值原理和正则性。目标是支撑光滑，不含单重性或光滑收敛。
+
+### Lean 4.36 迁移与验证
+
+从第 50 轮的 4.35 证明移植了 145 个独立库模块，并将两个未公开的中间步骤集中到一个新模块。原研究记录中的声明名称、常数及量词保留，更新了平面投影空间紧性的类型推断、可数不交并的求和、严格导数和扩展范数等调用。[使用端测试](../test/LeanGeometryTests/IlmanenFlow.lean)仅导入 `LeanGeometry`，含任意给定弱面积吹起、同一子列的结论、接触条件、空材料及紧材料的实例。
+
+```sh
+python3 scripts/check_dependency_lock.py
+lake build --wfail
+lake test
+lake test --wfail
+lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/IlmanenSmoothImmersion.lean
+lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/IlmanenFlow.lean
+lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
+```
+
+基线严格构建通过 12,824 个作业，移植后严格构建通过 13,146 个作业。两次普通和严格测试、单导入使用端检查均通过。测试套件为 28 个流相关声明执行 `assert_no_sorry`。[独立公理检查](../test/independent/IlmanenFlowAxioms.lean)逐项打印其公理并检查整个 Ilmanen 导入链。`sheetSide` 无公理依赖，其余 27 项仅使用 `propext`、`Classical.choice`、`Quot.sound`。新模块单独检查了 1,660 个编译常量，全部 Ilmanen 模块检查了 724 个模块的 11,526 项声明（含 6,278 个私有声明），均在此三项以内。这些统计包含辅助证明和编译器生成项。迁移后的独立文献复核待进行。

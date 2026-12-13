@@ -8,6 +8,14 @@ public import LeanGeometry.Imports.PDE
 public import LeanGeometry.Imports.Riemannian
 public import LeanGeometry.MeanCurvatureFlow
 public import LeanGeometry.Ilmanen1995.SmoothMaterialLocalCurvatureEstimate
+public import LeanGeometry.Ilmanen1995.AnnularFlowProper
+public import LeanGeometry.Ilmanen1995.EmbeddedSheetContact
+public import LeanGeometry.Ilmanen1995.NativeIntegralCurvature
+public import LeanGeometry.Ilmanen1995.PrescribedZoomSpatialTangents
+public import LeanGeometry.Ilmanen1995.SpacetimeIntegralCurvature
+public import LeanGeometry.Ilmanen1995.WeakBlowupConcentration
+public import LeanGeometry.Ilmanen1995.WeakDilationTimeIntegral
+public import LeanGeometry.Ilmanen1995.WeakShrinkerPointRemoval
 public import LeanGeometry.Smoke
 
 /-! # Public entry point for LeanGeometry -/
