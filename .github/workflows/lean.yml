@@ -3,7 +3,9 @@ name: Lean CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches:
+      - main
+      - research/ilmanen-1995-flow-r51
 
 permissions:
   contents: read
@@ -54,6 +56,9 @@ jobs:
 
       - name: Check the DLS statements through the public API
         run: lake env lean -DwarningAsError=true test/independent/DLSMain.lean
+
+      - name: Audit axioms in all Ilmanen modules
+        run: lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
 
       - name: Audit axioms in all Q-valued modules
         run: lake env lean -DwarningAsError=true test/independent/QValuedAxioms.lean
