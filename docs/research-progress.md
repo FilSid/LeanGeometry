@@ -503,7 +503,7 @@ UTC 工作开始 `2026-12-05 16:59:31`；基线为 C1，基线树 `c269d322b39d1
 
 ### 定理 4 的式 (11)
 
-对照 [初稿第 6 页](https://arxiv.org/pdf/2601.21133v1#page=6) 和[第 9–10 页](https://arxiv.org/pdf/2601.21133v1#page=9)。[原生流入口](../LeanGeometry/Ilmanen1995/NativeIntegralCurvature.lean)的 `integral_curvature_of_smooth_proper_flow` 取同一材料面上、在含闭时间窗的开集内联合光滑且各时浸入的映射。闭窗内时间导数等于由诱导度量计算的平均曲率向量。初始同心开球面积比有有限上界 D。假设整个闭窗到环境的映射适当，初始材料面的两倍封帽亏格有限。亏格 g 取 `materialTwiceCappedGenus ∞ univ` 的一半，沿用紧子面上的 Euler 亏格上确界约定。
+对照 [初稿第 6 页](https://arxiv.org/pdf/2601.21133v1#page=6) 和[第 11 页的直接证明](https://arxiv.org/pdf/2601.21133v1#page=11)。[原生流入口](../LeanGeometry/Ilmanen1995/NativeIntegralCurvature.lean)的 `integral_curvature_of_smooth_proper_flow` 取同一材料面上、在含闭时间窗的开集内联合光滑且各时浸入的映射。闭窗内时间导数等于由诱导度量计算的平均曲率向量。初始同心开球面积比有有限上界 D。假设整个闭窗到环境的映射适当，初始材料面的两倍封帽亏格有限。亏格 g 取 `materialTwiceCappedGenus ∞ univ` 的一半，沿用紧子面上的 Euler 亏格上确界约定。
 
 令 E 为从 t−r² 至 t 的开球 Bᵣ(y) 内实际 |A|² 材料积分的时间积分再除以 r²。证明 E ≤ 8πg + CD，并得到对每个 ε > 0 有 (1−ε)E ≤ 8πg + CD/ε。C = 16π exp(1) + 416π exp(1/4)，与 ε 无关。[空间估计](../LeanGeometry/Ilmanen1995/ProperAnnularCurvature.lean)只在过渡环带吸收混合项，保留内球完整系数。这是对印刷证明的改进。半径缩放后面积项为 24r⁻²μ(B₂ᵣ)。在 [时空证明](../LeanGeometry/Ilmanen1995/SpacetimeIntegralCurvature.lean) 中，平均曲率项和面积项分别使用 8 和 96 倍的高斯球增长常数。真实曲率来自[同一面积核](../LeanGeometry/Ilmanen1995/ProperGaussianCurvature.lean)，与时空开球柱积分相等，时间采用 (t−r²,t]，两端对时间积分均为零测。未要求调用方提供正规切片剖分、时刻面积比或耗散界。
 
@@ -523,7 +523,7 @@ UTC 工作开始 `2026-12-05 16:59:31`；基线为 C1，基线树 `c269d322b39d1
 
 ### Lean 4.36 迁移与验证
 
-从第 50 轮的 4.35 证明移植了 145 个独立库模块，并将两个未公开的中间步骤集中到一个新模块。原研究记录中的声明名称、常数及量词保留，更新了平面投影空间紧性的类型推断、可数不交并的求和、严格导数和扩展范数等调用。[使用端测试](../test/LeanGeometryTests/IlmanenFlow.lean)仅导入 `LeanGeometry`，含任意给定弱面积吹起、同一子列的结论、接触条件、空材料及紧材料的实例。
+从第 50 轮的 4.35 证明移植了 145 个独立库模块，并将两个公开的中间引理移至一个新模块。名称、常数、量词和直接导入路径的逐项复核见 [S51-M1 移植核对](ilmanen-migration.md)。移植时更新了平面投影空间紧性的类型推断、可数不交并的求和、严格导数和扩展范数等调用。[使用端测试](../test/LeanGeometryTests/IlmanenFlow.lean)仅导入 `LeanGeometry`，含任意给定弱面积吹起、同一子列的结论、接触条件、空材料及紧材料的实例。
 
 ```sh
 python3 scripts/check_dependency_lock.py
@@ -581,3 +581,13 @@ lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
 ```
 
 新增 30 项 `assert_no_sorry` 及相应 `#print axioms` 均通过。9 个新增模块单独检查了 132 个编译常量。完整检查覆盖 733 个 Ilmanen 模块的 11,658 项声明，其中 6,366 项为私有声明。传递公理仅有 `propext`、`Classical.choice`、`Quot.sound`。上述检查包含编译器生成项。独立文献复核待进行。
+
+## 2026-12-14 · Ilmanen R53，移植复核与定理 4 的逐时刻适当性
+
+基线为 [R52](https://github.com/FilSid/LeanGeometry/commit/f033c9db3ead20591d95fa4820be4c47d3771b08)。本轮沿用 Lean 4.36.0（`611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`）及 18 个锁定依赖，Mathlib 为 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`。核对的是署有 1995 Preliminary Version 的 37 页扫描件，SHA-256 为 `1b073f62d053297751be7bccc9da768fb29d717bd941f4773870b0ef22fcaf06`。页号沿用原文页码。定理 4 的直接证明在第 11 页，已更正 R51 的引用（S51-D1）。
+
+### S51-M1 · 声明、假设与适用范围
+
+已从交接备份在 C2 上恢复 R50，核对 128 个文件散列及 9 段补丁的合并散列，得到树 `cf9457abaefe8c218223a21763122ad5551f5ecf`。原作者 R50 的提交号仍无独立证据。详见[复原边界、28 项验收声明和复跑命令](ilmanen-migration.md)及[992 行对照](ilmanen-migration.tsv)。三版源码按各自锁定环境构建、测试并复跑公理客户端。独立重新导出所得清单与存档逐字节相同。
+
+在追踪的项目定义和锁定上游接口范围内，未发现迁移新增数学前提或缩小结论适用范围。R50 两条**公开**引理保留全名和总入口可见性，但直接导入原定理 3 文件的客户端需补 `ProperAnnularKernel`。本轮没有修改定理 3。此处记录作者复核，独立审查另计。
