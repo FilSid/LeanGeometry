@@ -30,18 +30,30 @@ public theorem contMDiff_nativeFlowSlice {I : Set ℝ} {F : ℝ × M → E}
     contMDiff_const.prodMk contMDiff_id
   exact hF.comp_contMDiff hIn (fun x ↦ ⟨hs,mem_univ x⟩)
 
+/-- Chart regularity also holds on a one-sided time set. -/
+private theorem contDiffOn_nativeFlowChart {I : Set ℝ} (F : ℝ × M → E)
+    (hF : ContMDiffOn ((IR).prod IP) 𝓘(ℝ, E) ∞ F (I ×ˢ univ))
+    (a : OpenPartialHomeomorph M Plane) (ha : ContMDiffOn IP IP ∞ a.symm a.target)
+    (p : Plane → M) (hp : EqOn p a.symm a.target) :
+    ContDiffOn ℝ 2 (fun z : ℝ × Plane ↦ F (z.1,p z.2)) (I ×ˢ a.target) := by
+  have hP : ContMDiffOn 𝓘(ℝ, ℝ × Plane) IP ∞ (a.symm ∘ Prod.snd) (I ×ˢ a.target) :=
+    ha.comp contDiff_snd.contMDiff.contMDiffOn (fun _ hz ↦ hz.2)
+  have hIn : ContMDiffOn 𝓘(ℝ, ℝ × Plane) ((IR).prod IP) ∞
+      (fun z ↦ (z.1,a.symm z.2)) (I ×ˢ a.target) :=
+    contDiff_fst.contMDiff.contMDiffOn.prodMk hP
+  have h := hF.comp hIn (fun _ hz ↦ ⟨hz.1,mem_univ _⟩)
+  exact (h.of_le (by simp : (2 : ℕ∞ω) ≤ ∞)).contDiffOn.congr
+    (fun z hz ↦ congrArg (fun x ↦ F (z.1,x)) (hp hz.2))
+
 set_option maxHeartbeats 600000 in
-/-- A single countable atlas works for the whole time window. The
-spatial frame comes from the injective manifold derivative. The velocity
-is the mean curvature in those same coordinates, by chart invariance. -/
-public theorem exists_nativeFlowCharts
+private theorem exists_nativeFlowCharts_on
     [IsManifold IP ∞ M] [SecondCountableTopology M] [Nonempty M]
     [MeasurableSpace M] [BorelSpace M] [FiniteDimensional ℝ E]
     (F : ℝ × M → E) (I : Set ℝ) (hI : IsOpen I)
     (hF : ContMDiffOn ((IR).prod IP) 𝓘(ℝ, E) ∞ F (I ×ˢ univ))
     (hImm : ∀ s ∈ I, ∀ x, Injective (mfderiv IP 𝓘(ℝ, E) (fun w ↦ F (s,w)) x))
-    {t : ℝ} (hWin : Icc 0 t ⊆ I)
-    (hFlow : ∀ s ∈ Icc 0 t, ∀ x, HasDerivAt (fun u ↦ F (u,x))
+    {K : Set ℝ} (hWin : K ⊆ I)
+    (hFlow : ∀ s ∈ K, ∀ x, HasDerivAt (fun u ↦ F (u,x))
       (materialImmersionMeanCurvature (fun w ↦ F (s,w)) x) s) :
     (∀ s ∈ I, ContMDiff IP 𝓘(ℝ, E) ∞ (fun x ↦ F (s,x))) ∧
     ∃ (center : ℕ → M) (p : ℕ → Plane → M),
@@ -54,7 +66,7 @@ public theorem exists_nativeFlowCharts
       (∀ l, ContDiffOn ℝ 2 (fun z : ℝ × Plane ↦ F (z.1,p l z.2)) (I ×ˢ (a l).target)) ∧
       (∀ l z, z ∈ I ×ˢ (a l).target →
         LinearIndependent ℝ (fun i ↦ fderiv ℝ (fun z : ℝ × Plane ↦ F (z.1,p l z.2)) z (0,frame i))) ∧
-      (∀ l z, z ∈ Icc 0 t ×ˢ (a l).target →
+      (∀ l z, z ∈ K ×ˢ (a l).target →
         fderiv ℝ (fun z : ℝ × Plane ↦ F (z.1,p l z.2)) z (1,0) =
           chartMeanCurvatureVector (fun w ↦ F (z.1,p l w)) frame z.2) := by
   obtain ⟨center,p,hCover,hChart,hp,hInv,ha⟩ := exists_countable_nativeMaterialCharts M
@@ -63,15 +75,8 @@ public theorem exists_nativeFlowCharts
   have hSpace := contMDiff_nativeFlowSlice hF
   have hSlice (s : ℝ) (hs : s ∈ I) : ContMDiff IP 𝓘(ℝ, E) 3 (fun x ↦ F (s,x)) :=
     (hSpace s hs).of_le (by simp)
-  have hLocal (l : ℕ) : ContDiffOn ℝ 2 (f l) (I ×ˢ (a l).target) := by
-    have hP : ContMDiffOn 𝓘(ℝ, ℝ × Plane) IP ∞ ((a l).symm ∘ Prod.snd) (I ×ˢ (a l).target) :=
-      (hChart l).comp contDiff_snd.contMDiff.contMDiffOn (fun _ hz ↦ hz.2)
-    have hIn : ContMDiffOn 𝓘(ℝ, ℝ × Plane) ((IR).prod IP) ∞
-        (fun z ↦ (z.1,(a l).symm z.2)) (I ×ˢ (a l).target) :=
-      contDiff_fst.contMDiff.contMDiffOn.prodMk hP
-    have h := hF.comp hIn (fun _ hz ↦ ⟨hz.1,mem_univ _⟩)
-    exact (h.of_le (by simp : (2 : ℕ∞ω) ≤ ∞)).contDiffOn.congr
-      (fun z hz ↦ congrArg (fun x ↦ F (z.1,x)) (hInv l hz.2))
+  have hLocal (l : ℕ) : ContDiffOn ℝ 2 (f l) (I ×ˢ (a l).target) :=
+    contDiffOn_nativeFlowChart F hF (a l) (hChart l) (p l) (hInv l)
   have hAt (l : ℕ) (s : ℝ) (hs : s ∈ I) (w : Plane) (hw : w ∈ (a l).target) :
       DifferentiableAt ℝ (f l) (s,w) :=
     ((hLocal l).differentiableOn (by decide)).differentiableAt
@@ -117,5 +122,33 @@ public theorem exists_nativeFlowCharts
       ⟨hX.1,mem_chart_source Plane x⟩ hC hRank
     rw [hX.2] at hH
     exact (hD.unique (hFlow s hs x)).trans hH.symm
+
+/-- A single countable atlas works for the whole time window. The
+spatial frame comes from the injective manifold derivative. The velocity
+is the mean curvature in those same coordinates, by chart invariance. -/
+public theorem exists_nativeFlowCharts
+    [IsManifold IP ∞ M] [SecondCountableTopology M] [Nonempty M]
+    [MeasurableSpace M] [BorelSpace M] [FiniteDimensional ℝ E]
+    (F : ℝ × M → E) (I : Set ℝ) (hI : IsOpen I)
+    (hF : ContMDiffOn ((IR).prod IP) 𝓘(ℝ, E) ∞ F (I ×ˢ univ))
+    (hImm : ∀ s ∈ I, ∀ x, Injective (mfderiv IP 𝓘(ℝ, E) (fun w ↦ F (s,w)) x))
+    {t : ℝ} (hWin : Icc 0 t ⊆ I)
+    (hFlow : ∀ s ∈ Icc 0 t, ∀ x, HasDerivAt (fun u ↦ F (u,x))
+      (materialImmersionMeanCurvature (fun w ↦ F (s,w)) x) s) :
+    (∀ s ∈ I, ContMDiff IP 𝓘(ℝ, E) ∞ (fun x ↦ F (s,x))) ∧
+    ∃ (center : ℕ → M) (p : ℕ → Plane → M),
+      let a := fun i ↦ chartAt Plane (center i)
+      (⋃ j, (a j).source) = univ ∧
+      (∀ j, ContMDiffOn IP IP ∞ (a j).symm (a j).target) ∧
+      (∀ j l, ContDiffOn ℝ 2 ((a j).symm.trans (a l)) ((a j).symm.trans (a l)).source) ∧
+      (∀ j, Measurable (p j)) ∧
+      (∀ j, EqOn (p j) (a j).symm (a j).target) ∧
+      (∀ l, ContDiffOn ℝ 2 (fun z : ℝ × Plane ↦ F (z.1,p l z.2)) (I ×ˢ (a l).target)) ∧
+      (∀ l z, z ∈ I ×ˢ (a l).target →
+        LinearIndependent ℝ (fun i ↦ fderiv ℝ (fun z : ℝ × Plane ↦ F (z.1,p l z.2)) z (0,frame i))) ∧
+      (∀ l z, z ∈ Icc 0 t ×ˢ (a l).target →
+        fderiv ℝ (fun z : ℝ × Plane ↦ F (z.1,p l z.2)) z (1,0) =
+          chartMeanCurvatureVector (fun w ↦ F (z.1,p l w)) frame z.2) :=
+  exists_nativeFlowCharts_on F I hI hF hImm hWin hFlow
 
 end LeanGeometry.Ilmanen1995

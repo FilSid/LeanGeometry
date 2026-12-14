@@ -591,3 +591,51 @@ lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
 已从交接备份在 C2 上恢复 R50，核对 128 个文件散列及 9 段补丁的合并散列，得到树 `cf9457abaefe8c218223a21763122ad5551f5ecf`。原作者 R50 的提交号仍无独立证据。详见[复原边界、28 项验收声明和复跑命令](ilmanen-migration.md)及[992 行对照](ilmanen-migration.tsv)。三版源码按各自锁定环境构建、测试并复跑公理客户端。独立重新导出所得清单与存档逐字节相同。
 
 在追踪的项目定义和锁定上游接口范围内，未发现迁移新增数学前提或缩小结论适用范围。R50 两条**公开**引理保留全名和总入口可见性，但直接导入原定理 3 文件的客户端需补 `ProperAnnularKernel`。本轮没有修改定理 3。此处记录作者复核，独立审查另计。
+
+### I4-01 · 从逐片适当性得到尺度一致的曲率估计
+
+原文第 1 页 (1)、第 2 页 (2)、第 3 页 (6)、第 5 页 (7)–(9)、第 6 页定理 4 的 (11)，以及第 11 页的证明。第 6 页的圆柱时间区间确为 **[t−r²,t)**。以下各名称的共同前缀是 `LeanGeometry.Ilmanen1995`，从 `import LeanGeometry` 调用。
+
+**对象与量词。** 取固定的无边界光滑二维材料流形 M，Hausdorff、第二可数，模型空间 ℝ × ℝ。E 是任意有限维实内积空间，M、E 取 Borel 可测结构。给定 F ∶ ℝ × M → E，在 [0,T) × M 上联合 `ContMDiffOn … ∞`。在每个 s ∈ [0,T)，空间映射 Fₛ 的流形微分单射且 Fₛ 适当。每个材料点的时间导数在 0 < s < T 满足 ∂ₛF = H，H 为第二基本形式的全迹。本轮结论不需要闭时间窗上的联合适当性、材料紧性、统一的曲率界、正时间面积增长或预给的时间可积性。
+
+令 μₛ 为 `smoothFlowArea F hF s`，用原生图册的 Gram 密度计量。球的积分在 Fₛ 的原像上做。原文第 2 页取诱导度量的面积。对一个中心 y，初值输入是 D ≥ 0 且每个 q > 0 均有 μ₀(F₀⁻¹B_q(y)) ≤ Dπq²。由 (6) 取当前中心即可，多张材料片重合时保留重数。Cₐ = 4π exp(1/4)，C = 16π exp(1) + 104 Cₐ，与流、中心、半径、时间、亏格、ε 和环境维数无关。
+
+| 公开声明与原文 | 结论 |
+| --- | --- |
+| [`smoothFlowArea_eq_lintegral_fiber_card`](../LeanGeometry/Ilmanen1995/SlicewiseArea.lean) · 第 2–3 页 | 对光滑域内任一适当浸入切片，每个纤维有限，其基数可测。在任意 Borel 集 B 上，μₛ(Fₛ⁻¹B) 等于归一化二维 Hausdorff 测度对材料原像数的积分。用到 `ProperImmersedSurfaceSlice.surfaceVarifoldMass_eq_withDensity_fiber_card`。本项不要求速度方程。 |
+| [`gaussian_mass_and_dissipation_of_slicewise_proper_flow`](../LeanGeometry/Ilmanen1995/SlicewiseFlowDissipation.lean) · (2)、(6) 的估计后果 | 0 ≤ a ≤ b < T，极点时间 τ > b。写 wₛ = exp(−‖Fₛ−y‖²/(4(τ−s)))。则 ∫ w_b/(4π(τ−b)) dμ_b ≤ D，且 ∫ w_b dμ_b + ½ ∫_{(a,b]} ∫ wₛ‖H‖² dμₛ ds ≤ 4π(τ−a)D。只证所用不等式，不宣称完整的 (2) 求导恒等式。 |
+| [`area_and_meanCurvature_of_slicewise_proper_flow`](../LeanGeometry/Ilmanen1995/SlicewiseCylinderBounds.lean) · 二维 (7)、(8) | 0 < r，0 ≤ t−r²，t ≤ T。每个 s ∈ [0,T)、R > 0 的 B_R(y) 面积 ≤ CₐDR²。对每个 0 < R ≤ 2r，在 B_R(y) × [t−r²,t) 上 ∫∫ ‖H‖² ≤ 16π exp(1)Dr²。取 R = r 得二维 (8)。这两项都无需亏格界。 |
+| [`integral_curvature_of_slicewise_proper_flow`](../LeanGeometry/Ilmanen1995/SlicewiseIntegralCurvature.lean) · (11) | 加上材料面两倍封帽亏格有限，g 为该数除以 2。对上述任意圆柱，`smoothFlowBallEnergy F hF y r` 在 [t−r²,t] 时间可积。记 Q 为其时间积分乘 r⁻²，则 Q ≤ 8πg + CD，且每个 ε > 0 均有 (1−ε)Q ≤ 8πg + CD/ε。 |
+
+**非紧性和端点。** [原生几何](../LeanGeometry/Ilmanen1995/SlicewiseNativeGeometry.lean)把逐片的面积、H、|A|² 与同一材料映射对应。时间可测性由图册表示和可分解为可数个有限核之和的面积核推出。下面三步解释为何可以去掉 R51 的时空适当性。
+
+1. 在材料图中令 z = Fₛ−y，u = τ−s，ρ = wₛ/(4πu)，J 为 Gram 面积密度。用 J′ = −‖H‖²J 得 (ρJ)′ = (ρ/u − ρL)J，其中 L = ⟨z,H⟩/(2u) + ‖z‖²/(4u²) + ‖H‖² ≥ 0。[公共图册的积分分解](../LeanGeometry/Ilmanen1995/MaterialParticleDissipation.lean)在端点和两个非负时间积分中使用同一个可数不交细分，经 Tonelli 得[归一化平衡式](../LeanGeometry/Ilmanen1995/NormalizedParticleBalance.lean)。
+2. [逐片第一变分](../LeanGeometry/Ilmanen1995/SlicewiseGaussianVariation.lean)只在固定 s 使用紧支撑径向场 max(0,1−δ‖z‖²)³ ρz/(2u)。由 H 的法向性配方，再令 δ 从正侧趋于零，得到 ∫ρ/u ≤ ∫ρL。右端可以无穷大。先以 R52 的无归一化粒子耗散控制左端的时间积分有限，再从平衡式[消去有限项](../LeanGeometry/Ilmanen1995/SlicewiseGaussianMass.lean)，避免对两个无穷量作减法。
+3. [零时刻的右极限](../LeanGeometry/Ilmanen1995/OneSidedParticleMass.lean)用 s = v² 的复合证明空间 Gram 密度的连续性。粒子不等式只对原时间的正子区间应用。由此控制从 0 到 c 的无归一化质量，在 c > 0 起算的归一化估计中令 c ↓ 0，τD/(τ−c) 趋于 D。取固定极点 t+r²，双倍球中 w ≥ exp(−1)，下端为 t−r² 时剩余极点时间恰为 2r²。取上端 b ↑ t 得 (8)，不使用终时切片。再在[单片空间可积性及平均估计](../LeanGeometry/Ilmanen1995/SlicewiseCylinderEnergy.lean)中使用 `ProperImmersedSurfaceSlice.annular_curvatureEstimate_radius`。其中双倍球面积项为 24/r² 倍，贡献至多 96 CₐD。保留原公共常数 C。先有非负积分的有限上界及可测性，才转为实积分。时间端点是零测集。
+
+**适用范围与剩余问题。** I4-02 的初始单侧光滑性、终时圆柱已覆盖。`F` 在域外可以任意取值。原文第 6 页未明定有限亏格。实值 (11) 使用 `materialTwiceCappedGenus ∞ univ ≠ ⊤`，即对所有紧光滑子曲面 S，取 [2c(S)−h(S)−χ(S) 的正部之上确界](../LeanGeometry/Ilmanen1995/CompactSurfaceGenus.lean)作为两倍亏格。c、h 分别计连通分支与边界分支，χ 由模 2 奇异同调计算，对应第 5 页 (9) 的 Euler 关系。在该有限约定之外，本轮没有证明 |A|² 的时间可积性，也没有用 ∞ 的自然数截断解释原文。亏格的不同拓扑定义之间的一般等价性未在这里另立定理。定理 1 的整数可整流性、分支浸入与穿孔耗竭，定理 2 从实际吹起到经典图及支撑正则性的连接仍待证明。这些均不在本轮验收范围内。
+
+### R53 复验
+
+可在固定提交的仓库根目录依次运行
+
+```sh
+git rev-parse HEAD
+lean --version
+lake --version
+python3 scripts/check_dependency_lock.py
+python3 .agents/scripts/verify_repository.py
+lake build --wfail
+lake test --wfail
+lake test
+for test in IlmanenFlow IlmanenFlowLocal IlmanenSlicewise IlmanenStationaryPlane; do
+  lake env lean -DautoImplicit=false -DwarningAsError=true "test/LeanGeometryTests/$test.lean"
+done
+lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
+```
+
+[总入口客户端](../test/LeanGeometryTests/IlmanenSlicewise.lean)只导入 `LeanGeometry`，核对四条完整结论、t = T = r² 的端点调用以及由所有中心的带重数 Hausdorff 面积界调用 (11)。[非空非紧例子](../test/LeanGeometryTests/IlmanenStationaryPlane.lean)另用 Mathlib 的复平面保体积等价。在 [0,1) 内取静止平面，域外令位置恒零。证明空间满秩、逐片适当、速度方程、μₛ = volume 和初始球面积恰为 πq²，实调高斯估计取得归一化质量 ≤ 1。此例未假定平面的封帽亏格，也未声称由它验证 (11) 的亏格条件。
+
+锁定工具链下严格构建 13,186 个作业，两种测试与四个客户端通过。四项新增 `assert_no_sorry` 和各自的 `#print axioms` 通过。62 个显式根声明中 `sheetSide` 无公理依赖，其他 61 个均为 `propext`、`Classical.choice`、`Quot.sound`。[独立公理客户端](../test/independent/IlmanenFlowAxioms.lean)遍历 743 个模块的 11,800 项声明（其中 6,504 项私有，含编译器生成项），传递依赖没有超出该白名单。
+
+[与 R52 的兼容性复查](ilmanen-migration.md#r52-之后的兼容性复查)覆盖 5,256 个既有非私有常量，类型与定义指纹保持不变，新增上述四条定理。`exists_nativeFlowCharts`、`material_particle_gaussian_dissipation`、`meanCurvature_dissipation_of_initial_area_ratio` 均沿用原公开接口。S51-M1 的 634 条总入口调用再测通过。上述为作者工作区的检查，独立文献复核和远端 CI 按固定提交另行记录。

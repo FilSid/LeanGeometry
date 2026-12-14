@@ -64,6 +64,10 @@ library, including the geometric prerequisites and private declarations. -/
 #print axioms LeanGeometry.Ilmanen1995.lintegral_backwardGaussian_zero_le_of_area_ratio
 #print axioms LeanGeometry.Ilmanen1995.lintegral_ball_velocity_sq_lt_top_of_particle_gaussian
 #print axioms LeanGeometry.Ilmanen1995.meanCurvature_dissipation_of_initial_area_ratio
+#print axioms LeanGeometry.Ilmanen1995.smoothFlowArea_eq_lintegral_fiber_card
+#print axioms LeanGeometry.Ilmanen1995.gaussian_mass_and_dissipation_of_slicewise_proper_flow
+#print axioms LeanGeometry.Ilmanen1995.area_and_meanCurvature_of_slicewise_proper_flow
+#print axioms LeanGeometry.Ilmanen1995.integral_curvature_of_slicewise_proper_flow
 
 open Lean Elab Command
 

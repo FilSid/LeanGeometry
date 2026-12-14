@@ -18,6 +18,8 @@ public import LeanGeometry.Ilmanen1995.PlanarStationaryMarks
 public import LeanGeometry.Ilmanen1995.ProjectionDiskGraphs
 public import LeanGeometry.Ilmanen1995.ShrinkerGraphMaximum
 public import LeanGeometry.Ilmanen1995.PrescribedZoomSpatialTangents
+public import LeanGeometry.Ilmanen1995.SlicewiseArea
+public import LeanGeometry.Ilmanen1995.SlicewiseIntegralCurvature
 public import LeanGeometry.Ilmanen1995.SpacetimeIntegralCurvature
 public import LeanGeometry.Ilmanen1995.WeakBlowupConcentration
 public import LeanGeometry.Ilmanen1995.WeakDilationTimeIntegral

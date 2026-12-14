@@ -161,3 +161,34 @@ sha256sum "$OUT/check.tsv"
 | R52 | 13166 | 58 | 11658（6366） | 733 |
 
 各版本的 `sheetSide` 无公理依赖，其余显式检查项均只依赖 `propext`、`Classical.choice`、`Quot.sound`，全量传递检查的并集相同。三版的项目常量总数含编译器生成项，不能据计数差推断手写声明有增减。复跑表的 SHA-256 为 `da2b221bc1e7e8015d1d9bdf3ae8406defa4afef8c3b3d7d0518d56d6dce6764`。
+
+### R52 之后的兼容性复查
+
+以下独立于三版清单，只检查当前检出对 R52 既有公开常量的兼容性。在上面已提取 `52.jsonl` 的条件下，从当前仓库根目录执行
+
+```sh
+export OUT
+ILMANEN_DUMP="$OUT/current.jsonl" lake env lean -DwarningAsError=true scripts/ilmanen_migration/Export.lean
+PYTHONPATH=scripts/ilmanen_migration python3 -B - <<'PY'
+from pathlib import Path
+from audit import Dump
+import os
+
+base = Path(os.environ["OUT"])
+r52 = Dump(base / "52.jsonl")
+now = Dump(base / "current.jsonl")
+def exported(d):
+    return {name: d.fingerprint(name) for name, decl in d.decls.items()
+            if decl.module.startswith("LeanGeometry.Ilmanen1995.") and not decl.private}
+
+old, new = exported(r52), exported(now)
+assert len(old) == 5256
+assert old.items() <= new.items()
+print(len(old), len(new), sorted(new.keys() - old.keys()))
+PY
+NAMES="$OUT/names52.txt" VISIBLE="$OUT/current.txt" lake env lean -DwarningAsError=true "$OUT/LeanGeometry52.lean"
+cmp "$OUT/LeanGeometry52.txt" "$OUT/current.txt"
+lake env lean -DautoImplicit=false -DwarningAsError=true "$OUT/root52.lean"
+```
+
+这里统计 `LeanGeometry.Ilmanen1995` 所有已导入模块的非私有常量，包括生成项。此口径不同于上面只跟踪 R50 迁移部分的源码声明。最后三行另测 R50 所涉公开名称在 R52 和当前总入口下是否仍然可见、可调用。
