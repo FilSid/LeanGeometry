@@ -229,7 +229,9 @@ variable [BorelSpace E]
 
 private theorem integral (T U : ℂ →ₗᵢ[ℝ] E) :
     IsIntegralSurfaceVarifold (S T U).varifold ∧
-      ∃ θ, HasIntegralPlaneTangents (S T U).varifold θ := by
+      IsWeakStaticSurfaceShrinker (S T U).varifold ∧
+      ∃ θ, HasIntegralPlaneTangents (S T U).varifold θ ∧
+        ∃ A τ, HasSurfaceTangentGraph (S T U).varifold A θ τ := by
   let X := S T U
   let := X.isFiniteMeasureOnCompacts_varifold
   have hv : VagueMeasureTendsto (fun _ : ℕ ↦ X.varifold) atTop X.varifold :=
@@ -248,9 +250,9 @@ private theorem integral (T U : ℂ →ₗᵢ[ℝ] E) :
     change ContDiffOn ℝ 3 (F T U ∘ I i) _
     rw [chart]
     exact (G _).contDiff.contDiffOn
-  obtain ⟨_,θ,_,_,hi,ht⟩ := exists_integral_tangent_graph_of_vague_unit_defect
+  obtain ⟨A,θ,τ,hg,hi,ht⟩ := exists_integral_tangent_graph_of_vague_unit_defect
     (fun _ ↦ X) h3 hv he hd hw
-  exact ⟨hi,θ,ht⟩
+  exact ⟨hi,hw,θ,ht,A,τ,hg⟩
 
 private theorem ball (T U : ℂ →ₗᵢ[ℝ] E) (r : ℝ) (hr : 0 < r) :
     surfaceVarifoldMass (S T U).varifold (Metric.ball 0 r) =
@@ -421,7 +423,7 @@ example :
           StrictMono φ ∧ V.Regular ∧
           VagueMeasureTendsto (fun i ↦ parabolicSurfaceVarifoldRescale 0 (r (φ i)) W) atTop V ∧
           IsIntegralPlaneSum V 2 ∧ ∀ (P : SurfacePlane Z) (c : ℝ≥0∞), V ≠ c • P.markedArea := by
-  obtain ⟨hi,θ,ht⟩ := integral T U
+  obtain ⟨hi,_,θ,ht,_⟩ := integral T U
   obtain ⟨_,hl,ha⟩ := ht 0 origin
   have he : θ 0 = 2 := by
     refine tendsto_nhds_unique hl (tendsto_const_nhds.congr' ?_)
@@ -434,6 +436,113 @@ example :
   obtain ⟨φ,V,hφ,hV,hv,hplanes⟩ := (ha r hr hz).1
   rw [he] at hplanes
   exact ⟨φ,V,hφ,hV,hv,hplanes,notSingle (fun i ↦ hr (φ i)) hv⟩
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+private theorem disk (A : ℂ →ₗᵢ[ℝ] E) (y : E) :
+    ∀ᶠ r in 𝓝[>] (0:ℝ), volume (G A ⁻¹' Metric.ball y r) =
+      ENNReal.ofReal ((range A).indicator (fun _ ↦ (1:ℝ)) y * (Real.pi*r^2)) := by
+  by_cases hy : y ∈ range A
+  · rw [show (range A).indicator (fun _ ↦ (1:ℝ)) y = 1 from indicator_of_mem hy _]
+    obtain ⟨x,rfl⟩ := hy
+    filter_upwards [self_mem_nhdsWithin] with r hr
+    have hr' : 0 < r := hr
+    have he : G A ⁻¹' Metric.ball (A x) r = L ⁻¹' Metric.ball x r := by
+      ext z
+      change A (L z) ∈ Metric.ball (A x) r ↔ L z ∈ Metric.ball x r
+      rw [Metric.mem_ball,Metric.mem_ball,A.isometry.dist_eq]
+    have h := Complex.volume_preserving_equiv_real_prod.symm.measure_preimage
+      (Metric.isOpen_ball (x := x) (ε := r)).measurableSet.nullMeasurableSet
+    rw [he,one_mul]
+    change volume (Complex.measurableEquivRealProd.symm ⁻¹' Metric.ball x r) = _
+    rw [h,Complex.volume_ball,ENNReal.ofReal_mul Real.pi_nonneg,ENNReal.ofReal_pow hr'.le,
+      ← NNReal.coe_real_pi,ENNReal.ofReal_coe_nnreal,mul_comm]
+  · obtain ⟨s,hs,h⟩ := Metric.mem_nhds_iff.mp
+      (A.isometry.isClosedEmbedding.isClosed_range.isOpen_compl.mem_nhds hy)
+    filter_upwards [Ioo_mem_nhdsGT hs] with r hr
+    have he : G A ⁻¹' Metric.ball y r = ∅ := eq_empty_of_forall_notMem fun z hz ↦
+      h (Metric.ball_subset_ball hr.2.le hz) ⟨L z,rfl⟩
+    rw [he,measure_empty,indicator_of_notMem hy,zero_mul,ENNReal.ofReal_zero]
+
+open Classical in
+private theorem sheets (A B : ℂ →ₗᵢ[ℝ] E) {θ : E → ℝ}
+    (ht : HasIntegralPlaneTangents (S A B).varifold θ) (y : E)
+    (hy : y ∈ (surfaceVarifoldMass (S A B).varifold).support) :
+    θ y = (range A).indicator (fun _ ↦ (1:ℝ)) y + (range B).indicator (fun _ ↦ (1:ℝ)) y := by
+  refine tendsto_nhds_unique (ht y hy).2.1 (tendsto_const_nhds.congr' ?_)
+  filter_upwards [disk A y,disk B y,self_mem_nhdsWithin] with r ha hb hr
+  have hr' : 0 < r := hr
+  rw [measureReal_def,ProperImmersedSurfaceSlice.surfaceVarifoldMass_eq,
+    Measure.map_apply (S A B).proper.continuous.measurable Metric.isOpen_ball.measurableSet]
+  have hm : MeasurableSet (F A B ⁻¹' Metric.ball y r) :=
+    (S A B).proper.continuous.measurable Metric.isOpen_ball.measurableSet
+  change _ = (area (F A B ⁻¹' Metric.ball y r)).toReal / _
+  rw [area,add_apply,Measure.map_apply measurable_inl hm,Measure.map_apply measurable_inr hm]
+  change _ = (volume (G A ⁻¹' Metric.ball y r) + volume (G B ⁻¹' Metric.ball y r)).toReal / _
+  have hp (L : ℂ →ₗᵢ[ℝ] E) : 0 ≤ (range L).indicator (fun _ ↦ (1:ℝ)) y :=
+    indicator_nonneg (fun _ _ ↦ zero_le_one) _
+  have ha' := hp A
+  have hb' := hp B
+  rw [ha,hb,← ENNReal.ofReal_add (by positivity) (by positivity),← add_mul,
+    ENNReal.toReal_ofReal (by positivity),mul_div_cancel_right₀ _ (by positivity)]
+
+-- With two coincident sheets the multiplicity is everywhere two on
+-- the support, and the chart describes the whole weighted patch.
+example :
+    let W := (S T T).varifold
+    (0:Z) ∈ (surfaceVarifoldMass W).support ∧
+    ∃ θ, HasIntegralPlaneTangents W θ ∧
+      ∀ x ∈ (surfaceVarifoldMass W).support, θ x = 2 ∧ HasWeakShrinkerGraphAt W θ x := by
+  obtain ⟨_,hw,θ,ht,A,τ,hg⟩ := integral T T
+  have he (y : Z) (hy : y ∈ (surfaceVarifoldMass (S T T).varifold).support) : θ y = 2 := by
+    rw [sheets T T ht y hy]
+    rw [(S T T).support_surfaceVarifoldMass_eq_range] at hy
+    have hm : y ∈ range T := by
+      obtain ⟨z,rfl⟩ := hy
+      cases z with
+      | inl z => exact ⟨L z,rfl⟩
+      | inr z => exact ⟨L z,rfl⟩
+    rw [indicator_of_mem hm]
+    norm_num
+  refine ⟨?_,θ,ht,fun x hx ↦ ⟨he x hx,
+    hw.exists_weak_graph_of_local_min hg ht hx ?_⟩⟩
+  · rw [(S T T).support_surfaceVarifoldMass_eq_range]
+    exact ⟨Sum.inl 0, (G T).map_zero⟩
+  · exact Eventually.of_forall fun y hy ↦ le_of_eq ((he x hx).trans (he y hy).symm)
+
+-- Crossing sheets have the same central density, but no such graph
+-- at the origin. Both punctured planes are covered by the theorem.
+example :
+    let W := (S T U).varifold
+    ∃ θ, HasIntegralPlaneTangents W θ ∧ θ 0 = 2 ∧ ¬HasWeakShrinkerGraphAt W θ 0 ∧
+      ∀ x ∈ (surfaceVarifoldMass W).support, x ≠ 0 → θ x = 1 ∧ HasWeakShrinkerGraphAt W θ x := by
+  obtain ⟨_,hw,θ,ht,A,τ,hg⟩ := integral T U
+  let := (S T U).isFiniteMeasureOnCompacts_varifold
+  refine ⟨θ,ht,?_,?_,?_⟩
+  · rw [sheets T U ht 0 origin,indicator_of_mem (show 0 ∈ range T from ⟨0,T.map_zero⟩),
+      indicator_of_mem (show 0 ∈ range U from ⟨0,U.map_zero⟩)]
+    norm_num
+  · intro h
+    obtain ⟨P,hP,_⟩ := h.unique_tangent hw ht
+    exact noPlane P ((hP _).mpr rfl)
+  · intro x hx hx0
+    have h1 : θ x = 1 := by
+      rw [sheets T U ht x hx]
+      have he (hT : x ∈ range T) (hU : x ∈ range U) : False := by
+        obtain ⟨z,rfl⟩ := hT
+        obtain ⟨w,hw⟩ := hU
+        have hz : (0:ℂ) = z := congrArg (fun y : Z ↦ y.fst) hw
+        exact hx0 (by rw [← hz,T.map_zero])
+      rw [(S T U).support_surfaceVarifoldMass_eq_range] at hx
+      obtain ⟨z,rfl⟩ := hx
+      cases z with
+      | inl z =>
+        have hT : (S T U).position (Sum.inl z) ∈ range T := ⟨L z,rfl⟩
+        rw [indicator_of_mem hT,indicator_of_notMem (he hT),add_zero]
+      | inr z =>
+        have hU : (S T U).position (Sum.inr z) ∈ range U := ⟨L z,rfl⟩
+        rw [indicator_of_notMem (fun hT ↦ he hT hU),indicator_of_mem hU,zero_add]
+    obtain ⟨_,_,_,hg'⟩ := hw.dense_weak_graphs hg ht
+    exact ⟨h1,(hg' x hx).2.2.mp ((hg' x hx).1 h1)⟩
 
 end TwoPlanes
 
