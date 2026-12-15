@@ -746,3 +746,58 @@ lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
 [`IlmanenIntegralBlowup`](../test/LeanGeometryTests/IlmanenIntegralBlowup.lean) 从总入口展开任意负时间、每个支撑点、任意收敛子列的结论，检查同列选片、有限亏格形式的计数和 (22)、单位密度平面逼近，并排除重数 3/2 的平面。[`IlmanenCrossing`](../test/LeanGeometryTests/IlmanenCrossing.lean) 在 ℂ² 中构造不交并材料面，像为两张垂直复坐标平面。常值片列有实际面积、零曲率和零残量。调用 `exists_integral_tangent_graph_of_vague_unit_defect` 并验证原点密度为 2、无单个强切平面，任意尺度列都有整数平面和的子列极限，无法用一个带权平面表示。这个例子验证联合片列入口，没有为该材料面的全部紧子曲面另证封帽亏格界。
 
 作者工作区通过依赖锁和 12 个 Skills 核验、13,286 个作业的严格构建、严格与普通测试和上述七个独立总入口调用。113 项新增公开声明均有 `assert_no_sorry` 及 `#print axioms`。198 项显式根中 `sheetSide` 不依赖公理，其余 197 项均只依赖 `propext`、`Classical.choice`、`Quot.sound`。传递审计含私有项和编译器生成项，覆盖 793 个模块的 12,177 项声明，其中 6,705 项私有，未超出同一白名单。独立数学审查和远端 CI 按本轮固定提交另行记录。
+
+## 2026-12-15 · Ilmanen R56，定理 1 的源流、负时间吹起和加权选片
+
+基线为 [R55 合并提交](https://github.com/FilSid/LeanGeometry/commit/44d1454ec155d1f7c9edbd079689d444e5cd8b4e)。[R55 研究提交](https://github.com/FilSid/LeanGeometry/commit/4a6dc8d7a93dd28cad2756dfb702d903888c7316) 通过了独立数学复核、[研究分支 CI](https://github.com/FilSid/LeanGeometry/actions/runs/49456689548) 和 [PR #20](https://github.com/FilSid/LeanGeometry/pull/20) 的 [CI](https://github.com/FilSid/LeanGeometry/actions/runs/49464681223)。复核接受整数密度和切平面和这一阶段，独立读取内核声明，113 项公开增量的依赖闭包为 82,172 项。S55-01 指出源流延拓、整体可测及闭窗联合适当性，S55-03 指出 (21) 的权和选片方向。本轮处理这两处相接的源流到实际切片的缺口，保留原接口。S55-02 的排印疑点与 S55-04 的光滑正则性和参数化仍有未决内容。定理 2、3、4 没有改动。
+
+### 原文和主入口
+
+沿用 R53 所记的 37 页 Preliminary Version。参照印刷页 1–5 的 (1)、(3)、(5)、(6)，11–12 的 (15)、(16) 与引理 7，14–17 的引理 8、(18)–(20)，20–22 的定理 1 精确版及证明第 1、2 步。以下均在 `LeanGeometry.Ilmanen1995` 下。
+
+* [SlicewiseIntegralBlowup](../LeanGeometry/Ilmanen1995/SlicewiseIntegralBlowup.lean) 的 `exists_integral_blowup_of_slicewise_proper_flow` 从**任意**正尺度列趋零出发，返回严格递增子列和全部负时间的同一面积极限族。量词为先选子列，再对每个 t < 0 收敛。进入合法物理时间的下标允许依赖 t。
+* 同文件的 `exists_integral_slices_of_slicewise_convergent_zoom` 固定已经给定的共同尺度列和每个负时间的正则面积极限。返回的 W 在 −1 时刻有这个指定质量，选片使用给定列的子列。`IsWeakAreaBlowupAt.exists_integral_slices_of_slicewise_proper_flow` 从原有弱吹起谓词恢复见证和上述结论。二者都没有假定 W、极限的自相似性、整数性、任一正则点或切锥分类。
+* [SlicewiseAreaBlowup](../LeanGeometry/Ilmanen1995/SlicewiseAreaBlowup.lean) 的 `weak_area_blowup_of_reference_limit_of_slicewise_proper_flow` 与 [SlicewiseIntegralReference](../LeanGeometry/Ilmanen1995/SlicewiseIntegralReference.lean) 的 `exists_integral_slices_of_slicewise_reference_limit` 说明只给 −1 时刻的面积极限也足以构造其余负时间及同列选片。前者和 `exists_weak_area_blowup_of_slicewise_proper_flow` 只需一个中心的初始面积界，不需亏格。
+
+### 适用范围和参数
+
+|项目|核对结果|
+|---|---|
+|流形与正则性|M 是非空、Hausdorff、第二可数、以 ℝ × ℝ 为无边界模型的光滑曲面，E 是有限维实内积空间。两者使用 Borel 结构。非空用于选图和给出一个实际平面。允许非紧、多分支和自交，结论容许空极限。|
+|源流|T > 0。全函数 F 在 [0,T) × M 上 `ContMDiffOn ∞`，这包括 0 处的单侧光滑性。每个合法时间的空间微分单射且该片适当。(1) 使用材料速度等于全迹平均曲率向量，只在 (0,T) 需要。没有窗口外光滑、可测、浸入或逐闭窗联合适当的参数，也没有证明它们会自动成立。|
+|面积与常数|`smoothFlowArea F hF` 按材料 Gram 面积定义，在每个时刻按位置推前，重合片保留重数。D ≥ 0 且初始所有中心、所有正半径的开球质量 ≤ Dπr²。G 是自然数，控制 `materialTwiceCappedGenus ∞ univ`，按 R53 约定控制所有紧光滑子曲面的封帽 Euler 亏损。C = 4π exp(1/4) D，B(R) = 4πG + 96C + 18CR²。|
+|吹起|y 任意。k > 0 时物理时间 T + k²t，空间坐标 (F−y)/k，材料面积乘 k⁻²。第 11 页切测度及第 21 页密度沿用 R55 说明，分别用 x + rA 和除以 πr²。第 15 页 (c) 的显示式写 −1 并标 t < 0，按同页证明末行将核与 νₜ 同在 t 求值。尤其有 −1 与 ν₋₁ 的公式。第 21 页的选片极限按相邻论证取 −1。这些读法未获作者勘误确认。|
+
+### 实际结论和证明链
+
+1. [SlicewiseGaussianDefect](../LeanGeometry/Ilmanen1995/SlicewiseGaussianDefect.lean) 的 `gaussian_window_of_slicewise_proper_flow` 对 0 ≤ a ≤ b < T、任意极点时间 τ > b 给出 Z(b) 加全空间高斯平方亏损的时间积分 ≤ Z(a)。`gaussian_defect_of_slicewise_proper_flow` 另给 τ = T 时 (0,T) 的有限总积分。证明沿材料点做非负积分平衡，逐片用紧支撑第一变分和截断极限，单独还原零时刻。`tangentPlane_val_eq_native` 比较图微分的像，`measurable_gaussianDefectLIntegral_of_native_slices` 由原生材料场和面积核证明时间可测性。无穷积分没有通过取实部变成零来取得上界。
+2. [SlicewiseMassOscillation](../LeanGeometry/Ilmanen1995/SlicewiseMassOscillation.lean) 对高斯加正、负两个紧扰动。用归一化紧测试除以固定高斯，在常数项中吸收梯度。任给 ε > 0，归一化测试振幅由 c(Z(a)−Z(b)) + εD(b−a)/(T−b) 控制。`normalized_area_moving_of_slicewise_proper_flow` 对最终留在任意紧负时间窗的移动时刻给出同一归一化极限，不需要先抽取逐时子列。
+3. [GaussianBlowupDensity](../LeanGeometry/Ilmanen1995/GaussianBlowupDensity.lean) 的 `HasGaussianBlowupDensity` 把原流趋向 T 的左极限 d ∈ [0,D] 与每个 νₜ 的中心高斯积分联系起来。对所有 t < 0、所有 z、所有 s > t，∫ρ_{z,s}(·,t) dνₜ ≤ d。用较宽高斯控制无穷远的尾项，再比较移动极点在固定早期片的积分。[GaussianAreaDensity](../LeanGeometry/Ilmanen1995/GaussianAreaDensity.lean) 对开球质量作层饼积分，得到微观高斯极限等于面积密度，不需方向唯一。
+4. `HasIntegralGaussianBlowup` 包含 R55 的整数带标记平面和与 R54 的几何切向图和演化。所有负时刻的面积族可测，对每个正尺度再作抛物伸缩都不变。支撑上**每点**的正整数密度介于 1 和 d 之间。[ShrinkerFirstVariationMeasure](../LeanGeometry/Ilmanen1995/ShrinkerFirstVariationMeasure.lean) 在相对紧 Borel 局部给出向量测度 −Hνₜ，其全变差为同一 Radon 测度 |H|νₜ 的限制。[ShrinkerBrakkeEquality](../LeanGeometry/Ilmanen1995/ShrinkerBrakkeEquality.lean) 的 `positive_test_domain` 验证 (16) 后正值域的切测度、绝对连续性和带权平方可积条件，`brakke_equality` 给出带法向投影的 (16) 等式，适用于所有紧支撑 C¹ 空间测试。这里的 H 是由切平面决定的 −x⊥/(2(−t))。
+5. [GaussianBlowupSelection](../LeanGeometry/Ilmanen1995/GaussianBlowupSelection.lean) 的 `HasGaussianBlowupSelection` 给出同一列实际切片 Sⱼ。以 eⱼ = 1/(j+1) 记误差，uⱼ ∈ (−1−eⱼ,−1]。原尺度 Sⱼ 的 (21) 全空间高斯平方亏损 < eⱼ，趋于零。所有 0 ≤ R ≤ j+1 的原点闭球曲率能量同时 < B(R)+eⱼ。这里先取极限曲率测度 Λ，再借半径变量上的紧性和连续上界回到选片，得到显式误差，未复现作者的 δ(j)/τⱼ 取法。面积、带切平面测度、曲率能量、像集的局部 Hausdorff 极限以及远离大原子的投影覆盖都保留在同一列。对每个 ε > 0 分别取 Λ 单点质量 ≥ ε² 的 Qε。先取极限、选片，再选择阈值。
+
+### 验收与尚缺内容
+
+```bash
+lean --version
+lake --version
+python3 scripts/check_dependency_lock.py
+python3 .agents/scripts/verify_repository.py
+lake build --wfail
+lake test --wfail
+lake test
+for test in IlmanenFlow IlmanenFlowLocal IlmanenSlicewise IlmanenStationaryPlane \
+  IlmanenRectifiable IlmanenIntegralBlowup IlmanenCrossing IlmanenSlicewiseBlowup; do
+  lake env lean -DautoImplicit=false -DwarningAsError=true "test/LeanGeometryTests/$test.lean"
+done
+lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
+for test in PaperLibImports DLSMain QValuedAxioms DLSIntrinsic; do
+  lake env lean -DwarningAsError=true "test/independent/$test.lean"
+done
+```
+
+[调用测试](../test/LeanGeometryTests/IlmanenSlicewiseBlowup.lean) 从原始输入取出同列收敛、逐点整数、投影等式和加权窗估计。[静止复平面](../test/LeanGeometryTests/IlmanenStationaryPlane.lean) 在 [0,1) 外取零，直接构造全负时间非零面积吹起、d = 1 和原尺度 (21) 选片。另保留规范的有限亏格前提，验证总入口在此例上返回每点密度 1 和所有阈值下的空集中集。没有把平面上所有紧子曲面的封帽亏格上界登记为已证。
+
+本地严格构建 13,346 项作业，严格与普通测试、8 个总入口客户端、四份额外独立检查均通过。42 个新增公开声明全部加入 `assert_no_sorry` 与显式公理检查。240 个显式根中 `sheetSide` 无公理依赖，其余 239 项及 823 个模块共 12,512 项声明（含 6,989 项私有）通过传递公理审计，仅见 `propext`、`Classical.choice`、`Quot.sound`。本轮独立复核及 GitHub CI 按固定 SHA 另记。
+
+**界限。** 本轮完成上述光滑、逐片适当的半开流从 (1)、(6) 到负时间极限和 (21)–(22) 选片的部分。未处理任意 Brakke 源流的全实轴紧性，也未把一般流的 −∞ 约定定义成全域算子。Qε 的计数和闭离散性仍只针对集中集。第 23–27 页的盘分解、(23) 光滑图、(24) 相容拼接、跨穿孔延拓、极限 proper 满射共形分支浸入、(ii) 的纤维计数与 (iii) 的微分同胚及亏格传递仍缺失。定理 1、2、4 仍未完整形式化。
