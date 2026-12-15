@@ -255,6 +255,7 @@ library, including the geometric prerequisites and private declarations. -/
 #print axioms LeanGeometry.Ilmanen1995.IsStationarySurfaceVarifold.mark_fixes_sub_of_disk_mass
 #print axioms LeanGeometry.Ilmanen1995.IsStationarySurfaceVarifold.eq_markedArea_of_uniform_disks
 #print axioms LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.stationary_of_moving_limit
+#print axioms LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.integrable_stationary_of_moving_limit
 #print axioms LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.flat_of_moving_limit
 #print axioms LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.exists_moving_plane_subseq
 #print axioms LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.uniformly_flat_of_local_min

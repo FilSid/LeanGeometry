@@ -835,6 +835,13 @@ lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/
 
 [总入口调用](../test/LeanGeometryTests/IlmanenGraphLocus.lean) 直接从 R56 的逐片适当半开流及指定尺度列获得共同极限、开稠密图、秩二、面积和弱方程，完整保留初始全中心面积比和规范有限亏格假设。[双平面测试](../test/LeanGeometryTests/IlmanenCrossing.lean) 从实际切片构造两例。重合的两张平面处处给出重数二的图。两张正交平面在原点也有密度二却没有这种单图，去掉原点后处处给出重数一的图。两例的曲率能量都为零。这也解释仅凭远离集中原子不能推出**整个**支撑的一张图。
 
-本地锁与项目 Skills 核对通过。严格构建共 13,404 项作业，严格与普通测试、9 个总入口客户端和四项额外独立检查均通过。38 项本轮公开声明均已作 `assert_no_sorry` 和 `#print axioms` 检查。278 个显式根中 `sheetSide` 无公理依赖，另有 277 项及 851 个模块的 12,777 项声明（含 7,210 项私有声明）通过传递审计，公理限于 `propext`、`Classical.choice`、`Quot.sound`。独立数学复核与 GitHub CI 按固定 SHA 另记。
+### 首版独立复核及修正
+
+[首版](https://github.com/FilSid/LeanGeometry/commit/992883f9d7c38a0740fbd5f7c65926970dad44dc) 由新 GPT‑6.3 Astra Ultra 审查对话在独立检出中核对原文、38 项手写导出的 559 个外层参数、实现与入口测试。S57-01、S57-02 接受上述局部图和弱方程的证明范围。S57-05 的附加探针从指定弱吹起接入同一 ν(−1)，同时保留了源面的非空条件和有限属约定。S57-06 报告严格构建、严格与普通测试、九个客户端及 12,777 项声明的独立检查均通过，38 个新声明的依赖闭包含 56,990 项常量，公理均在白名单内。
+
+* **S57-03。** `stationary_of_moving_limit` 只承诺实值测试等式，不能从这种 `VagueMeasureTendsto` 本身推出任意目标测度局部有限。独立 Lean 反例取 W = 0 和无穷点质量，实 Bochner 积分在不可积时总化为零。保留原等式接口并注明限制，新增 `IsWeakStaticSurfaceShrinker.integrable_stationary_of_moving_limit`。对紧集有限的 V、收敛的中心与正趋零尺度，结论同时含全部紧支撑 C¹ 场的散度可积和零第一变分。`flat_of_moving_limit` 使用这一版，所需局部有限性由原有的 V.Regular 给出。抽列时已构造正则极限。没有给源流增加任何条件。公开客户端直接调用并验证两项结论。
+* **S57-04。** 已注明 `surfaceHeightCutoff` 的圆盘归一化要求正半径。零半径在 Lean 中给出常数一，所有用到积分估计的证明均在正半径下进行。
+
+本地锁与项目 Skills 核对通过。严格构建共 13,404 项作业，严格与普通测试、9 个总入口客户端和四项额外独立检查均通过。39 项本轮公开声明均已作 `assert_no_sorry` 和 `#print axioms` 检查。279 个显式根中 `sheetSide` 无公理依赖，另有 278 项及 851 个模块的 12,778 项声明（含 7,210 项私有声明）通过传递审计，公理限于 `propext`、`Classical.choice`、`Quot.sound`。独立数学复核与 GitHub CI 按固定 SHA 另记。
 
 **界限。** 本轮没有证明图补集为零测集或离散集。尚缺一般点的盘分解和单张极限、从弱方程到光滑 (5)、(23) 的定量估计和 (24) 的相容拼接、跨穿孔的共形延拓、极限 proper 满射分支浸入、(ii) 的纤维计数以及 (iii) 的穿孔耗竭和亏格传递。定理 1、2、4 仍未完整形式化。

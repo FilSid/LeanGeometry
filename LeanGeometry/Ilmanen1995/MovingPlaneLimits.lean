@@ -17,8 +17,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 variable {W : Measure (SurfaceVarifoldPoint E)} [IsFiniteMeasureOnCompacts W]
   {θ : E → ℝ} {x : E} {p : ℕ → E} {r : ℕ → ℝ}
 
-/-- Every convergent sequence of rescalings at moving centers has
-stationary limit, without a condition on the center-to-scale ratio. -/
+/-- The real-valued first-variation test identities pass to a moving
+limit. In isolation this does not imply local finiteness or even test
+integrability for an arbitrary target of `VagueMeasureTendsto`. Use
+`integrable_stationary_of_moving_limit` for the geometric statement. -/
 public theorem IsWeakStaticSurfaceShrinker.stationary_of_moving_limit
     (h : IsWeakStaticSurfaceShrinker W) (hp : Tendsto p atTop (𝓝 x))
     (hr : ∀ i, 0 < r i) (hz : Tendsto r atTop (𝓝 0))
@@ -55,6 +57,20 @@ public theorem IsWeakStaticSurfaceShrinker.stationary_of_moving_limit
   exact (h.abs_firstVariation_spatialRescale_le (p i) hi hY hYS hB').trans
     (mul_le_mul_of_nonneg_left ha (by positivity))
 
+/-- For a locally finite moving-center limit the divergence tests are
+integrable and their integrals vanish. No bound on the ratio of the
+center displacement to the scale is required. -/
+public theorem IsWeakStaticSurfaceShrinker.integrable_stationary_of_moving_limit
+    (h : IsWeakStaticSurfaceShrinker W) (hp : Tendsto p atTop (𝓝 x))
+    (hr : ∀ i, 0 < r i) (hz : Tendsto r atTop (𝓝 0))
+    {V : Measure (SurfaceVarifoldPoint E)} [IsFiniteMeasureOnCompacts V]
+    (hv : VagueMeasureTendsto (fun i ↦ parabolicSurfaceVarifoldRescale (p i) (r i) W) atTop V) :
+    IsStationarySurfaceVarifold V ∧ ∀ Y : E → E, ContDiff ℝ 1 Y → HasCompactSupport Y →
+      Integrable (surfaceVarifoldDivergence Y) V := by
+  refine ⟨h.stationary_of_moving_limit hp hr hz hv,fun _ hY hc ↦ ?_⟩
+  exact (continuous_surfaceVarifoldDivergence hY).integrable_of_hasCompactSupport
+    (hasCompactSupport_surfaceVarifoldDivergence hc)
+
 /-- At a relative density minimum every moving-center tangent with
 centers in the support is a single plane with the original multiplicity.
 The same plane describes the local Hausdorff limit. -/
@@ -86,7 +102,7 @@ public theorem IsWeakStaticSurfaceShrinker.flat_of_moving_limit
     have hb := hl R hR
     rw [measureReal_def,nonpos_iff_eq_zero.mp hbad,ENNReal.toReal_zero,zero_div] at hb
     exact hd.not_ge hb
-  obtain ⟨P,hP,hS⟩ := (h.stationary_of_moving_limit hp hr hz hv).eq_markedArea_of_uniform_disks
+  obtain ⟨P,hP,hS⟩ := (h.integrable_stationary_of_moving_limit hp hr hz hv).1.eq_markedArea_of_uniform_disks
     h0 hd (fun _ hy _ hR ↦ h.ball_eq_of_moving_limit hθ hx hmin hp hr hz hm hy hR)
   refine ⟨P,hP,?_⟩
   have ht := h.tendstoLocallyHausdorff_spatial hθ hp hr hz hm

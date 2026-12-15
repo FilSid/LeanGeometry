@@ -16,8 +16,8 @@ open scoped ContDiff ENNReal InnerProductSpace Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- A radial weight on the disk. On any plane through its center the
-integral is one third of the disk area. -/
+/-- For positive radius, a radial weight on the disk. On every two-plane
+through its center the integral is one third of the disk area. -/
 @[expose] public noncomputable def surfaceHeightCutoff (y : E) (r : ℝ) (x : E) : ℝ :=
   (max 0 (1 - ‖x-y‖^2/r^2))^2
 

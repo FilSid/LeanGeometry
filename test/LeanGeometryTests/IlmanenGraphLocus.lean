@@ -20,6 +20,16 @@ variable {M : Type*} [TopologicalSpace M] [T2Space M] [SecondCountableTopology M
     [ChartedSpace Plane M] [IsManifold IP ∞ M] [MeasurableSpace M] [BorelSpace M]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
+-- The geometric conclusion includes integrability, beyond the real-valued test identity.
+example {W V : Measure (SurfaceVarifoldPoint E)} [IsFiniteMeasureOnCompacts W] [V.Regular]
+    {p : ℕ → E} {x : E} {r : ℕ → ℝ} (h : IsWeakStaticSurfaceShrinker W)
+    (hp : Tendsto p atTop (𝓝 x)) (hr : ∀ i, 0 < r i) (hz : Tendsto r atTop (𝓝 0))
+    (hv : VagueMeasureTendsto (fun i ↦ parabolicSurfaceVarifoldRescale (p i) (r i) W) atTop V)
+    (Y : E → E) (hY : ContDiff ℝ 1 Y) (hc : HasCompactSupport Y) :
+    Integrable (surfaceVarifoldDivergence Y) V ∧ (∫ q, surfaceVarifoldDivergence Y q ∂V) = 0 := by
+  obtain ⟨hs,hi⟩ := h.integrable_stationary_of_moving_limit hp hr hz hv
+  exact ⟨hi Y hY hc,hs Y hY hc⟩
+
 -- The graph locus and its weights are outputs of the flow construction.
 set_option maxHeartbeats 950000 in
 example [Nonempty M]
