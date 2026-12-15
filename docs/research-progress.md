@@ -1014,6 +1014,8 @@ lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/
 
 [公开客户端](../test/LeanGeometryTests/IlmanenUnitComponents.lean) 从逐片 proper 半开流、初始全中心面积比界、规范有限属界及指定尺度列获得上述结果，另检验内部双向集合收敛和两个可积测试。[双平面测试](../test/LeanGeometryTests/IlmanenCrossing.lean) 在无总支撑单图的正交交点仍得到两张单位密度极限，重合例则在球内每个支撑点恰好计两张。
 
+**S62-02 补验。** [首次检查点](https://github.com/FilSid/LeanGeometry/commit/a03ebdb020678164088c98936a64463327b716ff) 的主声明直接给出标记模糊收敛。修订后的声明注释指明无权面积与双向局部 Hausdorff 收敛使用 `IsComponentLabeling.image_limits`。新增客户端从给定同一 ν 的弱吹起和原流出发，明确保留相同 k、W、S、Λ，在每个合格尺度的一条严格子列和同一套分支标签上同时读回这三种收敛、嵌入和面积比界。四项新客户端也在结论中保留 Λ.Regular。没有改变公开声明及其证明。
+
 本地锁与项目 Skills 核对通过。严格构建共 13,610 项作业，严格与普通测试、14 个总入口客户端和四项额外独立检查均通过。59 项本轮公开声明均已作 `assert_no_sorry` 和 `#print axioms` 检查。349 个显式根中 `sheetSide` 无公理依赖，另有 348 项及 953 个模块的 14,451 项声明（含 8,794 项私有声明）通过传递审计，公理限于 `propext`、`Classical.choice`、`Quot.sound`。独立数学复核与 GitHub CI 按固定 SHA 另记。
 
 **仍缺。** 下一步需把 R57–58 的作图与内点正则性局部化到各 Vⱼ。还有闭盘微分同胚、指定尺度的 (23) 估计、跨球的共同子列和 (24) 兼容性、从标签构造全局曲面、跨穿孔的共形延拓、proper 满射分支浸入、(ii) 全局纤维数、(iii) 穿孔耗竭和亏格传递。定理 1、2、4 仍未完整形式化。定理 3 未改动。

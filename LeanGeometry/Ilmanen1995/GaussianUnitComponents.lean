@@ -42,8 +42,9 @@ public theorem HasLocalUnitComponents.count
   simp [hz0]
 
 /-- Separate unit-density weak limits near every point outside the
-concentration set. Along a further strict subsequence the component
-images converge on compact windows inside the limiting ball. -/
+concentration set. The sequence records marked vague convergence.
+For these same witnesses, `IsComponentLabeling.image_limits` gives
+unweighted image measures and both local Hausdorff inclusions. -/
 public theorem HasIntegralGaussianBlowup.unit_component_limits
     (h : HasIntegralGaussianBlowup μ y T ν W A θ τ P d)
     (hsel : HasGaussianBlowupSelection F σ y T k t S W (ν (-1)) Λ C B) :

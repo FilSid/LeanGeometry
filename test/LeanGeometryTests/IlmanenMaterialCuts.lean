@@ -40,7 +40,7 @@ example [Nonempty M]
     ∃ (σ : ℕ → ℕ) (ν : ℝ → Measure E) (W : Measure (SurfaceVarifoldPoint E))
         (A : Set E) (θ : E → ℝ) (τ : A → SurfacePlane E) (P : ℝ → E → SurfacePlane E)
         (d : ℝ) (Λ : Measure E) (u : ℕ → ℝ) (S : ℕ → ProperImmersedSurfaceSlice M E),
-      StrictMono σ ∧ d ∈ Icc 0 D ∧ HasIntegralGaussianBlowup μ y T ν W A θ τ P d ∧
+      StrictMono σ ∧ Λ.Regular ∧ d ∈ Icc 0 D ∧ HasIntegralGaussianBlowup μ y T ν W A θ τ P d ∧
       (∀ t < 0, VagueMeasureTendsto (fun j ↦ parabolicAreaFlowRescale y T (k (σ j)) μ t)
         atTop (ν t)) ∧
       HasGaussianBlowupSelection F (smoothFlowArea F hF) y T (k ∘ σ) u S W (ν (-1)) Λ C B ∧
@@ -55,7 +55,7 @@ example [Nonempty M]
   intro μ C B
   obtain ⟨σ,ν,W,A,θ,τ,P,d,Λ,u,S,hσ,hd,h,hΛ,hV,hS⟩ :=
     exists_integral_blowup_of_slicewise_proper_flow F hF hImm hProper hFlow y hD hInitial hG hT k hp hz
-  exact ⟨σ,ν,W,A,θ,τ,P,d,Λ,u,S,hσ,hd,h,hV,hS,h.regular_material_cuts hS⟩
+  exact ⟨σ,ν,W,A,θ,τ,P,d,Λ,u,S,hσ,hΛ,hd,h,hV,hS,h.regular_material_cuts hS⟩
 
 example {A B : Set M} {m : ℕ} (h : HasMaterialCutTopology A B m) :
     cappedGenusDefect (Nat.card (ConnectedComponents A)) (Nat.card (ConnectedComponents B))
