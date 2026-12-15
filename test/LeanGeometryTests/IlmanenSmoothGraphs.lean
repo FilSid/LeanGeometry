@@ -42,7 +42,8 @@ example [Nonempty M]
       StrictMono σ ∧ IsWeakAreaBlowupAt (Ico 0 T) m y T ν ∧
       (∀ t < 0, VagueMeasureTendsto
         (fun j ↦ parabolicAreaFlowRescale y T (k (σ j)) m t) atTop (ν t)) ∧
-      surfaceVarifoldMass W = ν (-1) ∧ d ≤ D ∧
+      surfaceVarifoldMass W = ν (-1) ∧ d ≤ D ∧ HasGaussianBlowupDensity m y T ν d ∧
+      (∃ (A : Set E) (τ : A → SurfacePlane E), HasSurfaceTangentGraph W A θ τ) ∧
       IsOpen O ∧ (ν (-1)).support ⊆ closure ((ν (-1)).support ∩ O) ∧
       ∀ x ∈ (ν (-1)).support, (d < 2 → θ x = 1 ∧ HasSmoothShrinkerGraphAt W θ x) ∧
         (θ x = 1 → x ∈ O) ∧ (x ∈ O ↔ HasSmoothShrinkerGraphAt W θ x) ∧
@@ -66,7 +67,8 @@ example [Nonempty M]
   obtain ⟨σ,ν,W,A,θ,τ,P,d,_,_,_,hσ,hd,h,_,hV,_⟩ :=
     exists_integral_blowup_of_slicewise_proper_flow F hF hImm hProper hFlow y hD hInitial hG hT k hp hz
   obtain ⟨O,ho,hc,hO⟩ := h.dense_smooth_graphs
-  refine ⟨σ,ν,W,θ,O,d,hσ,h.1,hV,h.2.2.2.1,hd.2,ho,hc,?_⟩
+  refine ⟨σ,ν,W,θ,O,d,hσ,h.1,hV,h.2.2.2.1,hd.2,h.2.2.2.2.2.2.2.2.2.1,
+    ⟨A,τ,h.2.2.2.2.1⟩,ho,hc,?_⟩
   intro x hx
   obtain ⟨h1,h2,_⟩ := hO x hx
   refine ⟨fun hlt ↦ h.smooth_graphs_of_mass_lt_two hlt hx,h1,h2,?_⟩

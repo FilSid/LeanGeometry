@@ -880,3 +880,9 @@ lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/
 本地锁与项目 Skills 核对通过。严格构建共 13,480 项作业，严格与普通测试、10 个总入口客户端和四项额外独立检查均通过。11 项本轮公开声明均已作 `assert_no_sorry` 和 `#print axioms` 检查。290 个显式根中 `sheetSide` 无公理依赖，另有 289 项及 888 个模块的 13,429 项声明（含 7,840 项私有声明）通过传递审计，公理限于 `propext`、`Classical.choice`、`Quot.sound`。独立数学复核与 GitHub CI 按固定 SHA 另记。
 
 **界限。** 未证明 N 的这一开稠密部分具有满测度，也未从一般 (22) 小能量切片分离各张材料盘。高密度交叉点仍需分别处理不同单张极限。第 23 页指定尺度的 (23)、第 24 页 (24) 的相容拼接、第 25–27 页的穿孔和共形延拓、全局 proper 满射分支浸入、(ii) 的纤维计数和 (iii) 的耗竭微分同胚与亏格传递仍需证明。定理 1、2、4 均未完整形式化。
+
+### 首版独立复核与 S58-04
+
+[首版](https://github.com/FilSid/LeanGeometry/commit/c3310a50638f62d8823d654694c0981aef7bdad3) 的独立 GPT‑6.3 Astra Ultra 审查先核对原文和 11 项公开声明的 142 个外层参数，并在分离检出中重跑严格构建、两种测试、十个客户端及公理审计。S58-01 至 S58-03、S58-05 和 S58-06 接受上述阶段范围，独立探针还从任给弱极限取回同一个 ν、d 和 θ。独立审查覆盖本轮 37 个模块中 651 项含辅助项的声明，直接遍历全目录的传递依赖共 93,985 项，只见三项白名单公理。
+
+**S58-04。** 首版 `IlmanenSmoothGraphs` 的首例实际使用了同一极限的高斯质量和密度，但其结论仅保留 d ≤ D 和局部图等性质，单看类型无法排除 D ≥ 2 时任选 d = D 导致小质量前提不成立。现将 `HasGaussianBlowupDensity m y T ν d` 和同一 W、θ 的 `HasSurfaceTangentGraph W A θ τ` 都列在测试结论内。公开定理和证明未变。本修正按新提交全量复核。
