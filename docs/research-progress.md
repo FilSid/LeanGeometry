@@ -886,3 +886,136 @@ lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/
 [首版](https://github.com/FilSid/LeanGeometry/commit/c3310a50638f62d8823d654694c0981aef7bdad3) 的独立 GPT‑6.3 Astra Ultra 审查先核对原文和 11 项公开声明的 142 个外层参数，并在分离检出中重跑严格构建、两种测试、十个客户端及公理审计。S58-01 至 S58-03、S58-05 和 S58-06 接受上述阶段范围，独立探针还从任给弱极限取回同一个 ν、d 和 θ。独立审查覆盖本轮 37 个模块中 651 项含辅助项的声明，直接遍历全目录的传递依赖共 93,985 项，只见三项白名单公理。
 
 **S58-04。** 首版 `IlmanenSmoothGraphs` 的首例实际使用了同一极限的高斯质量和密度，但其结论仅保留 d ≤ D 和局部图等性质，单看类型无法排除 D ≥ 2 时任选 d = D 导致小质量前提不成立。现将 `HasGaussianBlowupDensity m y T ν d` 和同一 W、θ 的 `HasSurfaceTangentGraph W A θ τ` 都列在测试结论内。公开定理和证明未变。本修正按新提交全量复核。
+
+## 2026-12-15 · Ilmanen R59–R62，定理 1 的材料分支嵌入与各单张极限
+
+基线为 [R58 合并提交](https://github.com/FilSid/LeanGeometry/commit/c40563b9f6907f20db4fece463f3e2858ca047ad)。[研究提交](https://github.com/FilSid/LeanGeometry/commit/4810e68d6e32c821b1a9965ae65e49738898e8da) 的独立复核、[分支 CI](https://github.com/FilSid/LeanGeometry/actions/runs/49524829156) 与 [PR #23](https://github.com/FilSid/LeanGeometry/pull/23) 的 [CI](https://github.com/FilSid/LeanGeometry/actions/runs/49535596447) 见相应记录。S58-04 已在修订 SHA 复核关闭。独立审查还将修订后的首个客户端原样改名，单从其类型证明了对给定 ν 的 d、θ 的唯一性以及真正的高斯质量小于 2 时的光滑性。37 个源码模块与首版逐文件相同，11 项接口和另写的 6 项探针全部重跑通过，888 个模块、13,429 个声明的直接审计闭包共 93,985 项，公理仅三项白名单。单图之外仍需处理不同极限片。
+
+本次研究检查点从 R58 继续。R59 至 R62 是同一个数学问题的连续证明步骤，按步骤记录预检时能得到的结论与局限。全部增量以同一个提交作正式验收、独立审查和交付。各步骤所列命令均在最终树上复验，最终范围以 R62 为准。
+
+### R59，定理 1 的正则截面与材料分支计数
+
+#### 原文位置与量词
+
+沿用 R53 所记的 Preliminary Version，对应第 18 页推论 11、第 20–21 页定理 1 精确版、第 22–23 页证明第 2 步从 (22) 到选取 sₖ 及分解材料分支的环节。这里直接用材料拓扑、曲率和通量计数。定理 2、3、4 没有改动。
+
+* [GaussianBlowupCuts](../LeanGeometry/Ilmanen1995/GaussianBlowupCuts.lean) 的 `HasIntegralGaussianBlowup.regular_material_cuts` 接受 R56 同一次构造给出的极限与 `HasGaussianBlowupSelection`，包括曲率测度弱极限 Λ 的正则性。对每个充分小的 ε > 0，取同一 (22) 集 Qε（按 R55 采用 ε² 原子阈值）。对任意 p ∈ spt ν(−1) ∖ Qε，存在正整数 m = θ(p)，使得对每个充分小的 a > 0、每个充分靠后的 i，存在 rᵢ ∈ (a,2a) 满足平方距离的正则值条件及下列精确计数。对应原文尺度 R = 4a。序号下限可依赖 a，半径可依赖 i。p 无需是密度的局部极小点。
+* [RegularAnnularCuts](../LeanGeometry/Ilmanen1995/RegularAnnularCuts.lean) 的 `ProperImmersedSurfaceSlice.HasMaterialCutTopology` 对 A = Fᵢ⁻¹(闭球)、B = Fᵢ⁻¹(球面) 给出实际光滑紧子曲面及恰为 B 的边界，A 和 B 的连通分支集有限且基数均为 m，χ(A) = m，边界包含诱导分支双射。这里 Fᵢ 是第 i 个材料近似的位置映射，χ 是仓库的模二同调欧拉示性数。因此总 `cappedGenusDefect` 为零。所有计数均在参数曲面上进行，容许像重合或相交。
+* [MaterialCutsAtDensity](../LeanGeometry/Ilmanen1995/MaterialCutsAtDensity.lean) 的 `regular_cuts_of_vague_density` 适用于一般光滑 proper 近似，只用 varifold 与曲率测度的 vague 收敛、空间质量在 p 的全半径 πr² 归一化极限 m > 0 为整数、L ≥ 16(m+1) 及 Λ{p} < π/(16L³)。[MaterialCutMass](../LeanGeometry/Ilmanen1995/MaterialCutMass.lean) 用紧区间与单调性给出对所有中间半径一致的面积下界。[ScaledRegularCut](../LeanGeometry/Ilmanen1995/ScaledRegularCut.lean) 把结果从单位尺度搬回同一材料子集。流的应用以共同高斯质量 d 控制 m，取 L = 16(max(d,0)+1)。
+
+#### 计数证明
+
+1. [CompactOpenCurvatureEnergy](../LeanGeometry/Ilmanen1995/CompactOpenCurvatureEnergy.lean) 的 `pi_le_two_integral_secondFundamentalSq_of_compact_open` 将浸入限制到任一非空紧开材料部分，运送真实面积和第二基本形式，再让质量与曲率估计的半径趋于无穷，得 π ≤ 2∫|A|²。下文 |A| 指第二基本形式的范数。
+2. 设 c,b 为闭截面和球面分支数。[RegularBallComponentEuler](../LeanGeometry/Ilmanen1995/RegularBallComponentEuler.lean) 的 `euler_le_components_of_regular_ball_of_small_energy` 在开球曲率能量小于 π/2 时给出 χ ≤ c。具体地，若三角片子族的每条边都有配对，则由边接触分类及二维去有限点的局部连通性得到非空紧开部分，矛盾。逐次去掉自由边，用剩余边两端的模二差和每个分支一处的值恢复顶点染色，从而得到欧拉上界。同一能量排除完全不触及球面的分支，故边界分支到截面分支满射，c ≤ b。
+3. 记 ρ = |F−p|，g = |∇ρ|。[RegularBallEulerFlux](../LeanGeometry/Ilmanen1995/RegularBallEulerFlux.lean) 从有向测地曲率估计 |gκ_g−1/r| ≤ |A| 和 Gauss–Bonnet 得 ∫球面 g/r ≤ 2πχ + ∫闭球 |A|²/2 + ∫球面 |A|/g。[RegularBallFluxIdentity](../LeanGeometry/Ilmanen1995/RegularBallFluxIdentity.lean) 用径向原函数乘 F−p 做第一变分测试，经 Fubini 与 coarea 得几乎处处 r∫球面 g = ∫闭球(2+⟨H,F−p⟩)。
+4. `exists_regular_cut_of_annular_bounds` 在 1 < ρ < 2 的面积小于 π(3m+1)、L ≥ 16(m+1)、L³∫闭球₂ |A|² < π/16、每个 1 < r < 2 的闭球面积至少 π(m−1/4)r² 时，选取同时满足正则性、通量恒等式及边界积分小的 r。[SmallBoundaryCostSelection](../LeanGeometry/Ilmanen1995/SmallBoundaryCostSelection.lean) 使用带 r 权重的 coarea 平均。Fenchel 给出 b ≤ m，通量下界与有向曲率估计给出 m ≤ χ，故 m = χ = c = b，且满射是双射。
+
+#### 验收与边界
+
+沿用 R56–58 的锁、构建、测试、公开客户端和传递公理审计，增加
+
+```bash
+lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/IlmanenMaterialCuts.lean
+```
+
+[公开客户端](../test/LeanGeometryTests/IlmanenMaterialCuts.lean) 从原流和给定尺度列直接提取同一选片的结论，另检查零亏格缺陷与分支双射。[双平面测试](../test/LeanGeometryTests/IlmanenCrossing.lean) 在重合和横截两种情形都给出原点处两个材料分支。
+
+**此步留下的问题。** 计数尚未构造各分支的盘微分同胚，也未证明每支的嵌入性、近单位面积界、各自不消失的弱极限及光滑图。第 23 页 (23) 在指定尺度的统一估计、第 24 页 (24) 相容拼接、穿孔延拓、全局共形分支浸入、(ii) 纤维数及 (iii) 耗竭与亏格传递仍待证明。定理 1、2、4 均未完整形式化。
+
+### R60，定理 1 的材料面积比、局部重数及密度一点的嵌入截面
+
+#### 对应原文与结论
+
+沿用 R53 所记的 Preliminary Version，针对第 18 页推论 11、第 20–21 页定理 1 精确版、第 22 页 (21)–(22)、第 23 页第 2 步首个面积界和选取嵌入分支的问题。θ 继续用 πr² 归一化。第 23 页首个不等式的右边按原件写作 (1+Cε^γ)ρ²，这里写清通常欧氏面积的 π 因子。定理 2、3、4 的结论和调用方式没有改动。
+
+* [EmbeddedUnitCuts](../LeanGeometry/Ilmanen1995/EmbeddedUnitCuts.lean) 的 `HasIntegralGaussianBlowup.approximation_interior` 从同一个 R56 极限与选片出发。任取 p ∈ spt ν(−1) 及 η > 0，有正整数 m = θ(p)。对每个充分小的 a > 0，所有充分靠后的 i，所有 z ∈ 闭球ₐ(p)，同一材料切片的 **全部** 原像数 ≤ m，对每个 0 < s ≤ a 均有 μᵢ(Bₛ(z)) < π(m+η)s²。此处 μᵢ 是实际位置推前的 Gram 面积，包含重数。若 m = 1，位置映射在闭球逆像上是闭嵌入。这个结论也适用于曲率原子。没有要求 z 属于支撑或小球包含在闭球内。
+* 同文件的 `HasIntegralGaussianBlowup.embedded_material_cuts` 取 R59 的同一个 Qε。在 Qε 外 **且 θ(p) = 1** 的点，任给 δ > 0，对充分小的 a 和其后充分靠后的 i，存在 rᵢ ∈ (a,2a) 同时给出正则值、`HasMaterialCutTopology` 的一分支一边界 χ = 1、闭嵌入以及所有 z ∈ 闭球ᵣᵢ(p)、0 < s ≤ rᵢ 的全切片面积界 π(1+δ)s²。δ 给定后可以继续缩小尺度。这里没有把 ε 与指定半径上的幂律误差等同。
+
+#### 证明与声明核对
+
+1. [MaterialVarifoldFirstVariation](../LeanGeometry/Ilmanen1995/MaterialVarifoldFirstVariation.lean) 提取 `firstVariation_immersedMaterialSurfaceVarifold_of_compact_preimage`。原证明只需要 F 连续和当前测试场支撑的逆像紧。原 proper 版本由此直接推出。通过 R59 的开集图册与面积限制，[OpenMaterialVariation](../LeanGeometry/Ilmanen1995/OpenMaterialVariation.lean) 的 `firstVariation_on_open` 将等式限制到材料开集 U，要求 U ∩ F⁻¹(tsupport Y) 紧。切平面和平均曲率逐图核对，允许 U 内外的像相交。
+2. [ImmersedSurfaceAreaMultiplicity](../LeanGeometry/Ilmanen1995/ImmersedSurfaceAreaMultiplicity.lean) 的 `tendsto_normalized_mass_on_open` 在 U ∩ F⁻¹(闭球ᴿ(y)) 紧、R > 0 时，将原局部单张密度证明限制到 U 内的有限个原像。由紧性，充分小球看不到这些图以外的部分。得到极限恰为 U 内原像基数。两个底层文件的原定理保留完整旧类型。
+3. [TruncatedReciprocalTest](../LeanGeometry/Ilmanen1995/TruncatedReciprocalTest.lean)、[ReciprocalDivergence](../LeanGeometry/Ilmanen1995/ReciprocalDivergence.lean) 将截断倒数场光滑到 C¹，在内球获得常数项，在外球边界场与一阶导数均为零。用法向性与配方吸收曲率误差。[OpenMaterialMassRatio](../LeanGeometry/Ilmanen1995/OpenMaterialMassRatio.lean) 的 `mass_ratio_on_open` 对 0 < s ≤ R、0 < η ≤ 1 给出
+   (1−η) μᵁ(Bₛ)/s² ≤ μᵁ(Bᴿ)/R² + ∫ᵁ_{Bᴿ}|H|²/(16η)，两球同心，全迹曲率和面积均限制到该材料开集。令 s ↓ 0，[LocalMultiplicityCriterion](../LeanGeometry/Ilmanen1995/LocalMultiplicityCriterion.lean) 的 `local_multiplicity_bound` 在左边得到 (1−η)π 乘 U 内的原像数，`injOn_of_local_mass_bound` 得到低于两张时的单射判据。
+4. [FixedResidualComparison](../LeanGeometry/Ilmanen1995/FixedResidualComparison.lean) 的 `HasConvergingMaterialSlices.unit_defect` 用时刻趋于 −1 和固定球上的面积上界将 (21) 换到固定剩余时间 1，保留同一列材料映射。[ApproximationInteriorMass](../LeanGeometry/Ilmanen1995/ApproximationInteriorMass.lean) 的 `uniform_interior_mass_of_defect` 利用全半径密度和 vague 收敛取得稍大外球的面积上界，用局部缺陷与外球面积控制 ∫|H|²。选择内外半径的固定小比例，在所有移动中心上应用第 3 步。以严格小于 m+1 的归一化上界和整数性排除额外原像，最后用紧性得到闭嵌入。
+
+#### 验收与界限
+
+沿用 R56–59 的锁、构建、测试、公开入口和传递公理审计，增加
+
+```bash
+lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/IlmanenEmbeddedCuts.lean
+```
+
+[公开客户端](../test/LeanGeometryTests/IlmanenEmbeddedCuts.lean) 由逐片 proper 的实际流提取上述结论，并单独检验材料部分的局部重数界。[双平面测试](../test/LeanGeometryTests/IlmanenCrossing.lean) 在完全重合两张平面上验证同一中心限制到左张时密度一，全体材料密度二。
+
+**此步留下的问题。** m > 1 时整体面积界带系数 m，还没有分解为 m 个各有近单位上界的分支。需证明选定分支向内延伸、取极限时不消失、各自解弱 (5) 及形成光滑图。当前结果也未构造盘微分同胚、给出指定尺度的 (23) 或 (24) 相容拼接。跨穿孔的共形延拓、全局 proper 满射分支浸入、(ii) 的纤维数和 (iii) 的耗竭及亏格传递仍未完成。定理 1、2、4 均未完整形式化。
+
+### R61，定理 1 的嵌套截面与任意重数下的逐分支嵌入
+
+#### 原文和数学结论
+
+对应 Preliminary Version 印刷页 20–21 定理 1 精确版，页 22–23 证明第 2 步，从 (22) 到 (23) 之前的分支分解、嵌入和小球面积上界。继续使用 R56 的同一原始逼近列，R59 的模二拓扑结论和 R60 的局部质量比较。只推进定理 1。下述符号均属于 `LeanGeometry.Ilmanen1995`，材料切片结果在 `ProperImmersedSurfaceSlice` 下。
+
+[GaussianBlowupComponents](../LeanGeometry/Ilmanen1995/GaussianBlowupComponents.lean) 中 `HasIntegralGaussianBlowup.embedded_components` 同时接受 R56 的极限和选片结果、曲率极限 Λ 的正则性。每个充分小的 ε > 0 对应同一集中集 Qε = {x ∈ spt ν(−1) | Λ{x} ≥ ε²}。对每个 p ∈ spt ν(−1) ∖ Qε，有 m = θ(p) 为正整数和以下结论。
+
+* 任给 η > 0，对所有充分小的 a > 0，所有充分晚的 i，至少有一个合格半径 a < r < 2a。对于**每一个**这样的合格半径，记 X 为第 i 片的位置映射，Dᵣ = X⁻¹(B̅ᵣ(p))。Dᵣ 具有 R59 的 `HasMaterialCutTopology`，特别有恰好 m 个连通分支。每个分支 c 在材料面上的点集 C = `materialComponent c` 满足 X|C 是闭嵌入。它对任意 z ∈ B̅ᵣ(p)、0 < s ≤ r 都满足
+  area(C ∩ X⁻¹(Bₛ(z))) < π(1+η)s²。
+  两个不同 C 的像可以相交或重合。η 之后才选择小尺度，不能固定 (22) 中的尺度后再任意降低误差。
+* [CoveringMaterialCut](../LeanGeometry/Ilmanen1995/CoveringMaterialCut.lean) 的 `IsCoveringMaterialCut` 定义合格性。除半径范围、正则性与拓扑外，若 0 < s ≤ a 且全片 Bₛ(p) 面积 ≥ π(m−1/8)s²，则从 X⁻¹(Bₛ(p)) 到 Dᵣ 的包含在连通分支上满射。它由 `covering_cuts_of_vague_density` 在小原子条件下构造，不作为源流假设。对每个固定 s 该覆盖在尾列上成立，尾列允许依赖 s。
+* [NestedMaterialCuts](../LeanGeometry/Ilmanen1995/NestedMaterialCuts.lean) 的 `HasNestedMaterialCuts` 另给出任意第二尺度 0 < b ≤ a/2 的结论。对充分晚的同一 i，两尺度各有合格半径，任意一对合格截面的包含诱导连通分支双射。由 [GaussianBlowupNestedCuts](../LeanGeometry/Ilmanen1995/GaussianBlowupNestedCuts.lean) 的 `nested_cuts_of_vague_density` 及 `HasIntegralGaussianBlowup.nested_material_cuts` 得到。前者只需光滑切片、标记及曲率测度的模糊收敛、正整数中心球密度和 L ≥ 16(m+1)、Λ{p} < π/(16L³)，不要求自收缩。后者取 L = 16(max(d,0)+1)，使用 R56 中 m ≤ d。
+* [CenterComponentDensity](../LeanGeometry/Ilmanen1995/CenterComponentDensity.lean) 的 `HasNestedMaterialCuts.component_mass` 还使用固定剩余时间 1 的局部亏损平方积分趋零。对每个充分小的固定外尺度 a，任给 u < π < v，对每个充分小的 R > 0，充分晚的 i 上的所有合格 r 和所有 C 的 B_R(p) 内面积在 (uR²,vR²) 内。这里所取的内球半径为 R，外截面半径为 r。没有互换 R → 0 与 i → ∞ 两个极限。
+
+#### 证明要点
+
+1. 在外尺度归一到 1 的切片上，R59 的选半径证明给出正则 1 < r < 2 且曲率上界函数 κ = (|A|+1/r)/|∇ρ| 的整圈积分 < 2π(m+1/2)，ρ 为径向距离。需能在未知分支上分别使用通量公式。[CountableMaterialPatches](../LeanGeometry/Ilmanen1995/CountableMaterialPatches.lean) 用可数基有限并和适当性，把任意闭截面的紧开闭分拆延伸至略大的有理半径。[SimultaneousMaterialFlux](../LeanGeometry/Ilmanen1995/SimultaneousMaterialFlux.lean) 对这些可数种材料开片同时用 R60 的第一变分及余面积公式。因此对几乎处处 r 和**所有**这种分拆，片内 ∫(2+⟨H,X−p⟩) 等于边界的 r∫|∇ρ|。
+2. 若某分支漏掉达到上述面积门槛的内球，去掉它后的其余部分 仍含整个内球。[CoreMaterialWork](../LeanGeometry/Ilmanen1995/CoreMaterialWork.lean) 用 η = 1/L 的质量比较和 |H|² ≤ 2|A|² 推出该部分面积 ≥ π(m−1/4)r²，径向通量严格大于 (2πm−π)r²。其边界已消耗超过 2πm−π 的 κ 积分。漏掉的分支按 R59 含有整条边界分支。[BoundaryComponentFenchel](../LeanGeometry/Ilmanen1995/BoundaryComponentFenchel.lean) 的 `RadialCoareaKernel.two_pi_le_integral_majorant_on` 在可测部分上再给出至少 2π，矛盾。由此得到内球覆盖。相同有限基数把嵌套截面之间的满射提升为双射。
+3. 任取小 δ > 0，在每个外分支中用覆盖选取像落在 B_{δR}(p) 的材料点。由 R60 的局部重数界及趋零亏损给出 B_R(p) 上接近 πR² 的逐分支下界。各分支在这个内球上严格分割材料面积，总质量又接近 mπR²，故同时得到上界。[EmbeddedCutComponents](../LeanGeometry/Ilmanen1995/EmbeddedCutComponents.lean) 的 `HasNestedMaterialCuts.embedded_interior` 用变中心比较得到任意 b > π 的 `IsEmbeddedMaterialPart`。将比较系数同时控制在 2π 以内排除同分支双点，紧性给出闭嵌入。再固定较大外尺度，限制到其中的较小截面分支，得到 `HasNestedMaterialCuts.embedded_components`。
+
+#### 复验与缺口
+
+沿用 R60 的锁、构建、测试、总入口调用及传递公理检查，另执行
+
+```bash
+lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/IlmanenComponents.lean
+```
+
+[总入口](../test/LeanGeometryTests/IlmanenComponents.lean) 从逐片 proper 源流、全中心初始面积比界、规范有限属及指定尺度列得到完整的分支命题。[双平面调用](../test/LeanGeometryTests/IlmanenCrossing.lean) 在重合和正交相交两例均从实际切片得到两个材料分支分别嵌入和小球面积上界。
+
+**此步留下的问题。** 此处尚未构造闭盘微分同胚，也未取各分支的联合极限。仍须证明极限单张的非消失、弱 (5) 与正则性、(23) 指定尺度的定量结论、(24) 相容拼接、穿孔延拓、全局 proper 满射共形分支浸入、(ii) 的纤维计数和 (iii) 的耗竭及亏格传递。定理 1、2、4 均未完成。
+
+### R62，定理 1 的单张极限、弱 (5) 和局部重数计数
+
+#### 对应原文
+
+原件印刷页 20–21 定理 1 精确版，页 23 证明第 2 步的分支列、半径和逐张测度收敛、弱 (5)、面积上界及支撑覆盖，页 24 开头的集合收敛。仍只推进定理 1。这里 θ 采用 R53 说明的 πr² 归一化。原文页 23 的小球上界省略 π，Lean 使用单位重数平面的实际面积 πr²。下列名称位于 `LeanGeometry.Ilmanen1995`，涉及材料切片的引理多在 `ProperImmersedSurfaceSlice`。
+
+[GaussianUnitComponents](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean) 的 `HasIntegralGaussianBlowup.unit_component_limits` 采用 R56 同一极限 W、ν 和原始选片 S、Λ 及 Λ 正则性。对每个充分小的 ε > 0 给出集中集 Qε = {x ∈ N | Λ{x} ≥ ε²}，其中 N = spt ν(−1)。对每个 p ∈ N ∖ Qε，令 m = θ(p)，这是正整数。任给 η > 0，对每个充分小的 a > 0，存在 s ∈ [a,2a] 和 m 个正则带标记测度 Vⱼ。取 r = 4a 则截面半径区间对应页 23 的 [r/4,r/2]。**没有固定原文 (22) 已选的 r**，a 仍可依 p 和 η 缩小。
+
+* [UnitComponentLimits](../LeanGeometry/Ilmanen1995/UnitComponentLimits.lean) 的 `HasEmbeddedComponentSequence S p a s η V` 给出同一严格子列 φ、正则半径 tᵢ ∈ (a,2a) 且 tᵢ → s，以及每片按 Fin m 标号的实际材料闭分支 Aᵢⱼ。这些是 Xᵢ⁻¹(B̅_{tᵢ}(p)) 的**全部**连通分支，Xᵢ 是 S_{φ(i)} 的位置映射。每张在整片上闭嵌入，具有 R61 的逐张小球界。每个标记测度 `partVarifold` 先限制 Gram 面积，再按真实位置和切平面推前。它们沿 φ 同时模糊收敛至 Vⱼ。选取可依赖 p、η、a，尚未对一族球同时对角化。
+* `HasLocalUnitComponents W θ p s V` 令 μⱼ = `surfaceVarifoldMass (V j)`，Nⱼ = spt μⱼ。每个 Nⱼ 都含 p，且 Nⱼ ⊆ B̅ₛ(p)。对每个 z ∈ Bₛ(p) ∩ Nⱼ，μⱼ(Bᵣ(z))/(πr²) 的全半径极限为 1。对每个 z ∈ Bₛ(p) 及 0 < ρ ≤ s，有 μⱼ(B_ρ(z)) ≤ π(1+η)ρ²，见 [LimitComponentBalls](../LeanGeometry/Ilmanen1995/LimitComponentBalls.lean) 的 `support_subset`、`mass_le`。这里闭球支撑和上界使用上述两个结论包中的序列数据。
+* [WeakComponentLimit](../LeanGeometry/Ilmanen1995/WeakComponentLimit.lean) 的 `IsWeakStaticSurfaceShrinkerOn` 要求紧集有限。各 Vⱼ 对支撑紧含于 Bₛ(p) 的所有环境 C¹ 向量场 Y，满足 δVⱼ(Y) = (1/2)∫⟨x⊥,Y(x)⟩ dVⱼ(x,P)。`integrable` 明证两项可积。[UnitComponentArea](../LeanGeometry/Ilmanen1995/UnitComponentArea.lean) 的 `HasLocalUnitComponents.area` 给出 μⱼ|Bₛ = H²|(Nⱼ ∩ Bₛ)，`marked_area` 给出同一区域在 R54 原有可测切平面场 τ 上的精确推前。
+* [LocalComponentSum](../LeanGeometry/Ilmanen1995/LocalComponentSum.lean) 的 `IsLocalComponentSum` 给出 W = ∑ⱼ Vⱼ + R，其中 R 为正测度且在 Bₛ(p) 上为零。特别地，限制到**开球**的带标记测度精确相加，支撑在开球内恰好相并，且每个 z ∈ Bₛ(p) 满足 θ(z) = #{j | z ∈ Nⱼ}，包括交叉、重合及支撑外点。该等式只数这组局部标签。若 ν(−1) 不给极限球面质量，`HasEmbeddedComponentSequence.sum_of_sphere_null` 还给出 ∑ⱼ Vⱼ = W|{q | q.1 ∈ Bₛ(p)}。总入口未要求此零球面条件，当前不借此声称闭球边界无质量。
+
+#### 证明和原流接入
+
+1. [LabeledMaterialCuts](../LeanGeometry/Ilmanen1995/LabeledMaterialCuts.lean) 与 [ComponentCompactness](../LeanGeometry/Ilmanen1995/ComponentCompactness.lean) 在每片上按连通分支精确分解标记测度。用总测度的紧集上一致界，对 m 个标签和截面外余项共同抽列。极限开球中任意紧集最终落在截面内部，故余项在那里消失。由 [MaterialPartVariation](../LeanGeometry/Ilmanen1995/MaterialPartVariation.lean) 的内部第一变分，标记测试误差由总亏损平方积分与 Y 的二次矩的平方根之积控制。通过 R60 固定剩余时间 1 的亏损趋零，得到逐张弱方程。
+2. R61 的中心质量下界在每个固定内球上给出所有分支的正质量，用紧内球传到极限，故没有标签消失。对任一内部支撑点 z，每个固定小球最终遇到相应材料分支。在离 z 小于 δρ 的像点应用 R60 的局部重数界及小球内 ∫|H|² < δ²，得该分支在 B_ρ(z) 上的下界 ((1−δ)π−δ/16)(1−δ)²ρ²。[ComponentDensityLower](../LeanGeometry/Ilmanen1995/ComponentDensityLower.lean) 先令片序趋于无穷，再缩小观察半径，对任意小 δ 得下密度至少一。
+3. [NestedUnitLimits](../LeanGeometry/Ilmanen1995/NestedUnitLimits.lean) 中 `HasNestedMaterialCuts.exists_unit_limits` 实际采用 d = min(η,1/(m+1))，使 md < 1。固定 z，若 k 个支撑经过它，总极限球密度是整数 n，于是 k ≤ n ≤ k(1+d) < k+1。[IntegerWeightBalance](../LeanGeometry/Ilmanen1995/IntegerWeightBalance.lean) 将每项归一化球质量截到其目标指示函数的值，总余差趋零，遂逐项得到完整极限。借 Besicovitch 微分和 R54 的单位 Hausdorff 面积密度识别每张的权。每个 Vⱼ ≤ W，所以标记也来自同一切平面场。
+4. [EmbeddedPartArea](../LeanGeometry/Ilmanen1995/EmbeddedPartArea.lean) 在每个嵌入闭分支上用可数原生图分割，证明其推前面积就是 H²|Dᵢⱼ，其中 Dᵢⱼ = Xᵢ(Aᵢⱼ)。[LabeledImageLimits](../LeanGeometry/Ilmanen1995/LabeledImageLimits.lean) 的 `IsComponentLabeling.image_limits` 对上述任意一组见证同时给出这种面积的模糊收敛以及开球内紧窗的双向 Hausdorff 收敛。具体地，任给紧集 K ⊆ Bₛ(p) 和 δ > 0，充分晚时 K ∩ Dᵢⱼ 落入 Nⱼ 的 δ 邻域，K ∩ Nⱼ 也落入 Dᵢⱼ 的 δ 邻域。上极限方向用实际材料点的序列与面积下界，下极限方向用正极限质量。未对整个闭球边界作 Hausdorff 断言。
+
+#### 验收和后续
+
+沿用 R61 的依赖锁、严格构建、严格和普通测试、公开客户端、传递公理检查，新增
+
+```bash
+lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/IlmanenUnitComponents.lean
+```
+
+[公开客户端](../test/LeanGeometryTests/IlmanenUnitComponents.lean) 从逐片 proper 半开流、初始全中心面积比界、规范有限属界及指定尺度列获得上述结果，另检验内部双向集合收敛和两个可积测试。[双平面测试](../test/LeanGeometryTests/IlmanenCrossing.lean) 在无总支撑单图的正交交点仍得到两张单位密度极限，重合例则在球内每个支撑点恰好计两张。
+
+**S62-02 补验。** [首次检查点](https://github.com/FilSid/LeanGeometry/commit/a03ebdb020678164088c98936a64463327b716ff) 的主声明直接给出标记模糊收敛。修订后的声明注释指明无权面积与双向局部 Hausdorff 收敛使用 `IsComponentLabeling.image_limits`。新增客户端从给定同一 ν 的弱吹起和原流出发，明确保留相同 k、W、S、Λ，在每个合格尺度的一条严格子列和同一套分支标签上同时读回这三种收敛、嵌入和面积比界。四项新客户端也在结论中保留 Λ.Regular。没有改变公开声明及其证明。
+
+本地锁与项目 Skills 核对通过。严格构建共 13,610 项作业，严格与普通测试、14 个总入口客户端和四项额外独立检查均通过。59 项本轮公开声明均已作 `assert_no_sorry` 和 `#print axioms` 检查。349 个显式根中 `sheetSide` 无公理依赖，另有 348 项及 953 个模块的 14,451 项声明（含 8,794 项私有声明）通过传递审计，公理限于 `propext`、`Classical.choice`、`Quot.sound`。独立数学复核与 GitHub CI 按固定 SHA 另记。
+
+**仍缺。** 下一步需把 R57–58 的作图与内点正则性局部化到各 Vⱼ。还有闭盘微分同胚、指定尺度的 (23) 估计、跨球的共同子列和 (24) 兼容性、从标签构造全局曲面、跨穿孔的共形延拓、proper 满射分支浸入、(ii) 全局纤维数、(iii) 穿孔耗竭和亏格传递。定理 1、2、4 仍未完整形式化。定理 3 未改动。
