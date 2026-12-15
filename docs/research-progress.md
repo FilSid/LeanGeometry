@@ -845,3 +845,44 @@ lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/
 本地锁与项目 Skills 核对通过。严格构建共 13,404 项作业，严格与普通测试、9 个总入口客户端和四项额外独立检查均通过。39 项本轮公开声明均已作 `assert_no_sorry` 和 `#print axioms` 检查。279 个显式根中 `sheetSide` 无公理依赖，另有 278 项及 851 个模块的 12,778 项声明（含 7,210 项私有声明）通过传递审计，公理限于 `propext`、`Classical.choice`、`Quot.sound`。独立数学复核与 GitHub CI 按固定 SHA 另记。
 
 **界限。** 本轮没有证明图补集为零测集或离散集。尚缺一般点的盘分解和单张极限、从弱方程到光滑 (5)、(23) 的定量估计和 (24) 的相容拼接、跨穿孔的共形延拓、极限 proper 满射分支浸入、(ii) 的纤维计数以及 (iii) 的穿孔耗竭和亏格传递。定理 1、2、4 仍未完整形式化。
+
+## 2026-12-15 · Ilmanen R58，定理 1 的弱图内点正则性及逐点自收缩方程
+
+基线为 [R57 合并提交](https://github.com/FilSid/LeanGeometry/commit/5fa05de83a293a9819ba6cd8df293cd668a400d7)。[研究提交](https://github.com/FilSid/LeanGeometry/commit/473ae04e12803429a5bb8ef717ef6f530de08426) 的独立复核、[分支 CI](https://github.com/FilSid/LeanGeometry/actions/runs/49494086862) 与 [PR #22](https://github.com/FilSid/LeanGeometry/pull/22) 的 [CI](https://github.com/FilSid/LeanGeometry/actions/runs/49504184335) 见相应记录。独立对话在首版提出的 S57-03、S57-04 已按上述修订 SHA 复核通过，原 38 项类型兼容，累计 39 项公开声明、577 个外层参数已检查。新可积版本排除了无穷标记原子反例，独立复验还沿编译后证明体追到两个高斯入口。审查者核验 851 个模块、12,778 个声明的内核依赖闭包包含 92,998 项常量，公理仅为三项白名单。沿 S57-02 更正一处文字，R57 从参数测试场构造环境场时在 `WeakShrinkerChart.lean` 第 72 行取得的截断为 C¹，足以保证环境场 C¹。R57 记录中「光滑截断」应据此理解。本轮补齐 S57-05 中单张弱图的内点正则性。
+
+### 对应原文与公开结论
+
+沿用 R53 所记的 Preliminary Version，对应开篇的 (1)、(5)、印刷第 11 页的 (15)、第 20–21 页的定理 1 精确版及第 23 页证明第 2 步。推进从图上弱 (5) 到光滑 (5) 的环节，并检验 (23) 中各项在小尺度上的行为。下述图仍限于 R57 的相对密度极小点。定理 2、3、4 没有改动。
+
+* [SmoothShrinkerChart](../LeanGeometry/Ilmanen1995/SmoothShrinkerChart.lean) 的 `IsWeakShrinkerChartOn.smooth_of_projected` 在任意有限维实内积空间中，输入开集 V 上的 C¹ 投影图 G、导数一致的半 Hölder 界以及对所有紧支撑 C¹ 参数向量场的弱恒等式。输出同一个 G 在 V 上 `ContDiffOn ℝ ∞`，且**每个** z ∈ V 都有 `chartShrinkerResidual 1 G frame 0 z = 0`，即全迹平均曲率向量加 G 的法向分量的一半等于零。左逆投影是秩二和椭圆性控制的来源。未假定存在二阶导数或强方程。
+* [SmoothGraphLocus](../LeanGeometry/Ilmanen1995/SmoothGraphLocus.lean) 的 `HasWeakShrinkerGraphAt.smooth`、`IsWeakStaticSurfaceShrinker.exists_smooth_graph_of_local_min` 保留 R57 的同一常正整数权、支撑交开集、参数面积、位置与切平面联合测度、弱方程，增加上述光滑性和逐点方程。`HasIntegralGaussianBlowup.dense_smooth_graphs` 把这一结论用于 R56 的实际 ν(−1)。在其支撑 N 上具有这种图当且仅当邻域内没有密度更低的支撑点，得到相对开稠密集，包含所有密度一点。由 `smooth_graphs_of_mass_lt_two`，共同高斯质量 d < 2 时覆盖整个 N。
+* [SmallTangentGraphs](../LeanGeometry/Ilmanen1995/SmallTangentGraphs.lean) 的 `HasSmoothShrinkerGraphAt.tangent_graph` 在实际切平面 L = range DG(px) 上给出同一法向高度 H，H(0)=DH(0)=0。任给 η > 0，所有充分小的 r > 0 和每个 s ∈ [r/4,r/2] 都有开域 Bᴸ_{s/2} ⊆ Ω ⊆ Bᴸ_s，x + a + H(a) 的像恰为 N ∩ B_s(x)，包含在原来的常权图内。对独立的 a,b,c ∈ Ω，有 |H(a)|/r + ‖DH(b)‖ + r‖DH(c)‖² ≤ η，另有 r‖D²H(c)[v,w]‖ ≤ η‖v‖‖w‖。这里分别检查了原件 (23) 印出的平方项和第 26 页使用的二阶控制。证明使用局部逆函数、切空间恒等式及两次中值估计。**可用半径依赖点和 η**，没有从指定的 (22) 半径推出 C(n,D)ε^γ₁ 的一致估计。
+* [SmoothShrinkerEvolution](../LeanGeometry/Ilmanen1995/SmoothShrinkerEvolution.lean) 的 `HasIntegralGaussianBlowup.smooth_patch_evolution` 给出同一图在 t < 0 的时空光滑演化 Fₜ = √(−t) G。逐时有实际支撑及面积限制等式、正整数权、剩余时间 −t 的自收缩方程以及 ∂ₜFₜ 的法向投影等于平均曲率。这个自相似参数一般带切向速度，源流采用的材料方程仍按 R56 的约定。
+
+### 证明路线
+
+1. 写 L = DG，J = √det(LᵀL)，g⁻¹ = (LᵀL)⁻¹，A = Jg⁻¹。对固定 x 和常向量 v，取弱测试 φ(v − (L(x)p)ᵀv)，其中 pG = id。[CenteredShrinkerVariation](../LeanGeometry/Ilmanen1995/CenteredShrinkerVariation.lean) 给出标量 u = ⟨v,G⟩ 的通量 A(y)(Du(y)−Du(x))，源项是 J(y)⟨v,N(y)−L(x)pN(y)⟩/2，其中 N 为位置的法向分量。冻结系数后，误差为两个增量的乘积，避免在 C¹ 阶段微分 A。
+2. [SurfaceSmoothingProfiles](../LeanGeometry/Ilmanen1995/SurfaceSmoothingProfiles.lean) 构造光滑径向核 K 和势 ψ，满足 ψ′=b/2 和 2b+2sb′=K(s)−4K(4s)。[FrozenChartVariation](../LeanGeometry/Ilmanen1995/FrozenChartVariation.lean) 在二次型 ‖L(x)z‖² 下用势做紧支撑测试，将相邻二进尺度平均之差写为冻结方程的积分。[InteriorChartDifferences](../LeanGeometry/Ilmanen1995/InteriorChartDifferences.lean) 分大、小尺度求和。半径 ρ 上通量误差为 O(ρ^(s−1))、源项减常量为 O(ρ^(s−2)) 时，得到 k 阶混合差分的 O(ρ^s) 控制，k−1 < s < k，k 取 2 或 3。核质量严格正，积分和极限在局部统一控制。
+3. [InteriorChartRegularity](../LeanGeometry/Ilmanen1995/InteriorChartRegularity.lean) 用差商的可求和余项恢复一阶或二阶 Fréchet 导数及 Hölder 界。[ShrinkerGraphSecondDerivatives](../LeanGeometry/Ilmanen1995/ShrinkerGraphSecondDerivatives.lean) 先取 s=7/4，后取 s=5/2，逐坐标把原图从 C¹,¹ᐟ² 提升到 C¹,³ᐟ⁴ 再到 C²,¹ᐟ²。
+4. [StrongChartEquation](../LeanGeometry/Ilmanen1995/StrongChartEquation.lean) 分部积分后用连续性由几乎处处推到每点。中心通量中的一阶差在中心为零，消去正 J 得到 gⁱʲDᵢⱼG = −(G−DG·x)/2。[PointwiseShrinkerEquation](../LeanGeometry/Ilmanen1995/PointwiseShrinkerEquation.lean) 对该向量式取正交法向投影，得到 (5)。
+5. [MixedSurfaceVariation](../LeanGeometry/Ilmanen1995/MixedSurfaceVariation.lean) 通过平移、分部积分及在参数积分下求导，证明 ∫Dᵢφ Dᵥg = ∫Dᵥφ Dᵢg，只需两个 C¹ 函数且测试紧支撑在开集内。[WeakChartDerivative](../LeanGeometry/Ilmanen1995/WeakChartDerivative.lean) 将其用于系数乘测试和一阶偏导，得到导数满足的弱方程。由同一冻结估计取得三阶导数。此后 [HigherChartRegularity](../LeanGeometry/Ilmanen1995/HigherChartRegularity.lean) 逐点微分，用线性方程的逐阶估计与对 G、DG 的光滑复合归纳到任意阶。
+
+### 验收与未完成部分
+
+沿用 R56、R57 的所有锁定检查、构建、测试、客户端和传递公理审计，另运行
+
+```bash
+lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/IlmanenSmoothGraphs.lean
+```
+
+[公开客户端](../test/LeanGeometryTests/IlmanenSmoothGraphs.lean) 从原流和给定尺度列直接提取负时间光滑图、真实支撑与重数、面积、秩和法向速度，另检查切平面估计。[双平面测试](../test/LeanGeometryTests/IlmanenCrossing.lean) 保留重合和交叉两例的弱图检查，并验证对应的光滑图断言。两张正交平面在原点没有整支撑单图，去掉原点后局部有光滑单图。
+
+本地锁与项目 Skills 核对通过。严格构建共 13,480 项作业，严格与普通测试、10 个总入口客户端和四项额外独立检查均通过。11 项本轮公开声明均已作 `assert_no_sorry` 和 `#print axioms` 检查。290 个显式根中 `sheetSide` 无公理依赖，另有 289 项及 888 个模块的 13,429 项声明（含 7,840 项私有声明）通过传递审计，公理限于 `propext`、`Classical.choice`、`Quot.sound`。独立数学复核与 GitHub CI 按固定 SHA 另记。
+
+**界限。** 未证明 N 的这一开稠密部分具有满测度，也未从一般 (22) 小能量切片分离各张材料盘。高密度交叉点仍需分别处理不同单张极限。第 23 页指定尺度的 (23)、第 24 页 (24) 的相容拼接、第 25–27 页的穿孔和共形延拓、全局 proper 满射分支浸入、(ii) 的纤维计数和 (iii) 的耗竭微分同胚与亏格传递仍需证明。定理 1、2、4 均未完整形式化。
+
+### 首版独立复核与 S58-04
+
+[首版](https://github.com/FilSid/LeanGeometry/commit/c3310a50638f62d8823d654694c0981aef7bdad3) 的独立 GPT‑6.3 Astra Ultra 审查先核对原文和 11 项公开声明的 142 个外层参数，并在分离检出中重跑严格构建、两种测试、十个客户端及公理审计。S58-01 至 S58-03、S58-05 和 S58-06 接受上述阶段范围，独立探针还从任给弱极限取回同一个 ν、d 和 θ。独立审查覆盖本轮 37 个模块中 651 项含辅助项的声明，直接遍历全目录的传递依赖共 93,985 项，只见三项白名单公理。
+
+**S58-04。** 首版 `IlmanenSmoothGraphs` 的首例实际使用了同一极限的高斯质量和密度，但其结论仅保留 d ≤ D 和局部图等性质，单看类型无法排除 D ≥ 2 时任选 d = D 导致小质量前提不成立。现将 `HasGaussianBlowupDensity m y T ν d` 和同一 W、θ 的 `HasSurfaceTangentGraph W A θ τ` 都列在测试结论内。公开定理和证明未变。本修正按新提交全量复核。

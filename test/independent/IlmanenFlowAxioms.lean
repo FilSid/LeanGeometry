@@ -286,6 +286,17 @@ library, including the geometric prerequisites and private declarations. -/
 #print axioms LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.dense_weak_graphs
 #print axioms LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup.dense_weak_graphs
 #print axioms LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup.weak_graphs_of_mass_lt_two
+#print axioms LeanGeometry.Ilmanen1995.IsWeakShrinkerChartOn.smooth_of_projected
+#print axioms LeanGeometry.Ilmanen1995.HasSmoothShrinkerGraphAt
+#print axioms LeanGeometry.Ilmanen1995.HasWeakShrinkerGraphAt.smooth
+#print axioms LeanGeometry.Ilmanen1995.HasSmoothShrinkerGraphAt.weak
+#print axioms LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.exists_smooth_graph_of_local_min
+#print axioms LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup.dense_smooth_graphs
+#print axioms LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup.smooth_graphs_of_mass_lt_two
+#print axioms LeanGeometry.Ilmanen1995.HasTangentGraphBounds
+#print axioms LeanGeometry.Ilmanen1995.IsProjectedSurfaceChart.tangent_graph
+#print axioms LeanGeometry.Ilmanen1995.HasSmoothShrinkerGraphAt.tangent_graph
+#print axioms LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup.smooth_patch_evolution
 
 open Lean Elab Command
 

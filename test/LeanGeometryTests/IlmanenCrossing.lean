@@ -491,7 +491,7 @@ example :
     let W := (S T T).varifold
     (0:Z) ∈ (surfaceVarifoldMass W).support ∧
     ∃ θ, HasIntegralPlaneTangents W θ ∧
-      ∀ x ∈ (surfaceVarifoldMass W).support, θ x = 2 ∧ HasWeakShrinkerGraphAt W θ x := by
+      ∀ x ∈ (surfaceVarifoldMass W).support, θ x = 2 ∧ HasWeakShrinkerGraphAt W θ x ∧ HasSmoothShrinkerGraphAt W θ x := by
   obtain ⟨_,hw,θ,ht,A,τ,hg⟩ := integral T T
   have he (y : Z) (hy : y ∈ (surfaceVarifoldMass (S T T).varifold).support) : θ y = 2 := by
     rw [sheets T T ht y hy]
@@ -503,27 +503,31 @@ example :
       | inr z => exact ⟨L z,rfl⟩
     rw [indicator_of_mem hm]
     norm_num
-  refine ⟨?_,θ,ht,fun x hx ↦ ⟨he x hx,
-    hw.exists_weak_graph_of_local_min hg ht hx ?_⟩⟩
+  refine ⟨?_,θ,ht,fun x hx ↦ ⟨he x hx,?_⟩⟩
   · rw [(S T T).support_surfaceVarifoldMass_eq_range]
     exact ⟨Sum.inl 0, (G T).map_zero⟩
-  · exact Eventually.of_forall fun y hy ↦ le_of_eq ((he x hx).trans (he y hy).symm)
+  · have h := hw.exists_weak_graph_of_local_min hg ht hx
+      (Eventually.of_forall fun y hy ↦ le_of_eq ((he x hx).trans (he y hy).symm))
+    exact ⟨h,h.smooth⟩
 
 -- Crossing sheets have the same central density, but no such graph
 -- at the origin. Both punctured planes are covered by the theorem.
 example :
     let W := (S T U).varifold
     ∃ θ, HasIntegralPlaneTangents W θ ∧ θ 0 = 2 ∧ ¬HasWeakShrinkerGraphAt W θ 0 ∧
-      ∀ x ∈ (surfaceVarifoldMass W).support, x ≠ 0 → θ x = 1 ∧ HasWeakShrinkerGraphAt W θ x := by
+      ¬HasSmoothShrinkerGraphAt W θ 0 ∧
+      ∀ x ∈ (surfaceVarifoldMass W).support, x ≠ 0 → θ x = 1 ∧
+        HasWeakShrinkerGraphAt W θ x ∧ HasSmoothShrinkerGraphAt W θ x := by
   obtain ⟨_,hw,θ,ht,A,τ,hg⟩ := integral T U
   let := (S T U).isFiniteMeasureOnCompacts_varifold
-  refine ⟨θ,ht,?_,?_,?_⟩
+  have h0 : ¬HasWeakShrinkerGraphAt (S T U).varifold θ 0 := by
+    intro h
+    obtain ⟨P,hP,_⟩ := h.unique_tangent hw ht
+    exact noPlane P ((hP _).mpr rfl)
+  refine ⟨θ,ht,?_,h0,fun h ↦ h0 h.weak,?_⟩
   · rw [sheets T U ht 0 origin,indicator_of_mem (show 0 ∈ range T from ⟨0,T.map_zero⟩),
       indicator_of_mem (show 0 ∈ range U from ⟨0,U.map_zero⟩)]
     norm_num
-  · intro h
-    obtain ⟨P,hP,_⟩ := h.unique_tangent hw ht
-    exact noPlane P ((hP _).mpr rfl)
   · intro x hx hx0
     have h1 : θ x = 1 := by
       rw [sheets T U ht x hx]
@@ -542,7 +546,8 @@ example :
         have hU : (S T U).position (Sum.inr z) ∈ range U := ⟨L z,rfl⟩
         rw [indicator_of_notMem (fun hT ↦ he hT hU),indicator_of_mem hU,zero_add]
     obtain ⟨_,_,_,hg'⟩ := hw.dense_weak_graphs hg ht
-    exact ⟨h1,(hg' x hx).2.2.mp ((hg' x hx).1 h1)⟩
+    have hs := (hg' x hx).2.2.mp ((hg' x hx).1 h1)
+    exact ⟨h1,hs,hs.smooth⟩
 
 end TwoPlanes
 
