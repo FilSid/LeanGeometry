@@ -104,6 +104,34 @@ public import LeanGeometry.Ilmanen1995.ShrinkerSelfSimilarity
 public import LeanGeometry.Ilmanen1995.ShrinkerFirstVariationMeasure
 public import LeanGeometry.Ilmanen1995.ShrinkerBrakkeEquality
 public import LeanGeometry.Ilmanen1995.SlicewiseIntegralBlowup
+public import LeanGeometry.Ilmanen1995.MovingBallRatios
+public import LeanGeometry.Ilmanen1995.UniformStationaryDisks
+public import LeanGeometry.Ilmanen1995.MovingPlaneLimits
+public import LeanGeometry.Ilmanen1995.UniformPlaneApproximation
+public import LeanGeometry.Ilmanen1995.SurfaceHeightCutoff
+public import LeanGeometry.Ilmanen1995.HeightRadialDerivative
+public import LeanGeometry.Ilmanen1995.AffineHeightTest
+public import LeanGeometry.Ilmanen1995.AffineHeightMonotonicity
+public import LeanGeometry.Ilmanen1995.HeightCutoffMass
+public import LeanGeometry.Ilmanen1995.AffineHeightMeanValue
+public import LeanGeometry.Ilmanen1995.HeightCutoffTaylor
+public import LeanGeometry.Ilmanen1995.HeightAverageTaylor
+public import LeanGeometry.Ilmanen1995.ScalarHeightImprovement
+public import LeanGeometry.Ilmanen1995.ScalarHeightIteration
+public import LeanGeometry.Ilmanen1995.UniformHeightDisks
+public import LeanGeometry.Ilmanen1995.LocalNormalControl
+public import LeanGeometry.Ilmanen1995.PositiveSurfaceDirections
+public import LeanGeometry.Ilmanen1995.TangentPlaneLift
+public import LeanGeometry.Ilmanen1995.OpenSurfaceProjection
+public import LeanGeometry.Ilmanen1995.GraphTaylorRegularity
+public import LeanGeometry.Ilmanen1995.OrthogonalSurfaceGraph
+public import LeanGeometry.Ilmanen1995.LocalC1HalfGraph
+public import LeanGeometry.Ilmanen1995.ProjectedSurfaceChart
+public import LeanGeometry.Ilmanen1995.ProjectedGraphArea
+public import LeanGeometry.Ilmanen1995.MarkedProjectedGraph
+public import LeanGeometry.Ilmanen1995.WeakShrinkerChart
+public import LeanGeometry.Ilmanen1995.DenseShrinkerGraphs
+public import LeanGeometry.Ilmanen1995.GaussianBlowupGraphs
 public import LeanGeometry.Smoke
 
 /-! # Public entry point for LeanGeometry -/

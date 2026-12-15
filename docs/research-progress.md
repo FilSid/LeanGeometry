@@ -801,3 +801,40 @@ done
 本地严格构建 13,346 项作业，严格与普通测试、8 个总入口客户端、四份额外独立检查均通过。42 个新增公开声明全部加入 `assert_no_sorry` 与显式公理检查。240 个显式根中 `sheetSide` 无公理依赖，其余 239 项及 823 个模块共 12,512 项声明（含 6,989 项私有）通过传递公理审计，仅见 `propext`、`Classical.choice`、`Quot.sound`。本轮独立复核及 GitHub CI 按固定 SHA 另记。
 
 **界限。** 本轮完成上述光滑、逐片适当的半开流从 (1)、(6) 到负时间极限和 (21)–(22) 选片的部分。未处理任意 Brakke 源流的全实轴紧性，也未把一般流的 −∞ 约定定义成全域算子。Qε 的计数和闭离散性仍只针对集中集。第 23–27 页的盘分解、(23) 光滑图、(24) 相容拼接、跨穿孔延拓、极限 proper 满射共形分支浸入、(ii) 的纤维计数与 (iii) 的微分同胚及亏格传递仍缺失。定理 1、2、4 仍未完整形式化。
+
+## 2026-12-15 · Ilmanen R57，定理 1 的相对密度极小点与弱图方程
+
+基线为 [R56 合并提交](https://github.com/FilSid/LeanGeometry/commit/4bc3016ebf15122ac4edd2afcaee5a2f28ccdce6)。[研究提交](https://github.com/FilSid/LeanGeometry/commit/0561f1f109c61f7424cae30c736e95fc568482d7) 的独立复核、[分支 CI](https://github.com/FilSid/LeanGeometry/actions/runs/49473392976) 与 [PR #21](https://github.com/FilSid/LeanGeometry/pull/21) 的 [CI](https://github.com/FilSid/LeanGeometry/actions/runs/49481665227) 见相应记录。新 GPT‑6.3 Astra Ultra 审查对话在研究 SHA 独立核对原文、42 项公开增量的 901 个外层参数、内核依赖闭包 82,216 项常量及两项额外调用，阶段通过。S56-01 至 S56-04 分别保留非空源面和属约定、负时间光滑来源、高斯和局部变分范围、同阈值选片的界限。S56-05 要求补上从完整极限到局部图的几何连接，本轮处理其中相对极小点的部分。按 S56-06 校正 R56 的两处记录，第 14–17 页为 (18)–(19)，(20) 在第 19 页。R56 的总出口将 d ∈ [0,D] 与 `HasGaussianBlowupDensity` 并列给出，单独的谓词没有 D 参数。独立复验附带的 (20) 全开窗探针未计入 R56 的公开出口。
+
+### 原文和证明范围
+
+原件为 R53 所记的 Preliminary Version。对应印刷页 20–21 定理 1 精确版，页 22–23 证明第 2 步，尤其 (23) 前的弱 (5)、图表示与正则性。沿 S55-04 只推进参考切片上的局部图。这里直接处理**整个支撑**在相对密度极小点附近的图，允许重数大于一。原文先拆开逼近曲面上的盘，再分别研究它们的极限。因此下面的集合不能径直换成原文 N ∖ Q。定理 2、3、4 没有改动。
+
+下列声明均在 `LeanGeometry.Ilmanen1995`。写 μ = `surfaceVarifoldMass W`，N = spt μ，θ(x) = lim μ(Bᵣ(x))/(πr²)。一般入口采用局部有限的弱静态自收缩子 W 及 R55 的 `HasIntegralPlaneTangents W θ`。后者包含每个支撑点的正整数密度、全半径密度极限与带标记平面和的子列断言。作图部分不需要对原始流另加界。将曲面面积和标记写回 W 时使用 R54 已证的 `HasSurfaceTangentGraph W A θ τ`。
+
+* [LocalC1HalfGraph](../LeanGeometry/Ilmanen1995/LocalC1HalfGraph.lean) 的 `IsWeakStaticSurfaceShrinker.exists_c1_half_graph_of_local_min` 对每个 x ∈ N 假定某个邻域内 N 上 θ ≥ θ(x)。得到一个二维线性子空间 L、x 的环境开邻域 U、以 πₗx 为心的开圆盘 Ω 和 F : L → E。F 在 Ω 上为正交投影 πₗ 的右逆，F(Ω) **等于** N ∩ U，密度恒为 θ(x)，F 是 2-Lipschitz 的 C¹ 浸入。导数有统一的 1/2-Hölder 界，线性近似的余项 ≤ K‖b−a‖³ᐟ²。邻域半径与 K 未按 (23) 的 ε、r 量化。
+* [DenseShrinkerGraphs](../LeanGeometry/Ilmanen1995/DenseShrinkerGraphs.lean) 的 `IsWeakStaticSurfaceShrinker.exists_weak_graph_of_local_min`、`dense_weak_graphs` 给出 `HasWeakShrinkerGraphAt W θ x`。在实数对坐标中，它包含实际参数图 G、左逆 p、常正整数权、半 Hölder 导数、弱向量方程和两个测度等式。`HasWeakShrinkerGraphAt.unique_tangent` 给出每个这样的点的唯一强切平面与全尺度带标记和平面面积收敛。相对极小、局部常密度与这种带权图的存在在 N 上等价。
+* [GaussianBlowupGraphs](../LeanGeometry/Ilmanen1995/GaussianBlowupGraphs.lean) 的 `HasIntegralGaussianBlowup.dense_weak_graphs` 接受 R56 同一组数据，μ = ν(−1)。存在环境开集 O，N ∩ O 在 N 中稠密且包含所有密度一点；对 x ∈ N，x ∈ O 当且仅当上述图存在，x ∉ O 当且仅当任意小球里都有密度更低的支撑点。`weak_graphs_of_mass_lt_two` 另证若共同高斯质量 d < 2 则 N 上处处有图且密度为 1。没有将 d < 2 用作一般入口的条件。
+* [WeakShrinkerChart](../LeanGeometry/Ilmanen1995/WeakShrinkerChart.lean) 的 `IsWeakStaticSurfaceShrinker.weak_shrinker_chart` 在 V 上对**任意**紧支撑 C¹ 参数向量场 Z，tsupport Z ⊆ V，证明
+  ∫ div_G Z dρ = (1/2)∫ ⟨G⊥,Z⟩ dρ，
+  其中 ρ 为 Gram 面积元在 V 上的限制，两侧被积函数分别可积。散度用 `chartTangentDivergence`，法向用 `chartNormalPosition`。由投影 p 和在 G(tsupport Z) 上恒一的光滑截断构造环境场，在整片 V 上拉回等于 Z，故切向导数也相等。用 [ProjectedGraphArea](../LeanGeometry/Ilmanen1995/ProjectedGraphArea.lean)、[MarkedProjectedGraph](../LeanGeometry/Ilmanen1995/MarkedProjectedGraph.lean) 将 μ|U 与 W|{q | q.1 ∈ U} 精确写成 θ(x) 乘以 G 和位置–切平面图的面积推前，消去同一正因子。没有将参数域外的任意延拓当成正则图。
+
+### 作图证明路线
+
+1. [MovingBallRatios](../LeanGeometry/Ilmanen1995/MovingBallRatios.lean) 与 [MovingPlaneLimits](../LeanGeometry/Ilmanen1995/MovingPlaneLimits.lean) 同时移动支撑中心和正尺度并取极限。相对极小与修正单调比给出每个极限支撑中心的精确二次球质量。缩放的漂移消失，极限平稳。[UniformStationaryDisks](../LeanGeometry/Ilmanen1995/UniformStationaryDisks.lean) 用单调等号迫使平面标记固定支撑点之差，再用平移不变性和 Haar 唯一性识别平面面积。[UniformPlaneApproximation](../LeanGeometry/Ilmanen1995/UniformPlaneApproximation.lean) 给出紧窗的双侧逼近和有限组联合测试。
+2. [AffineHeightTest](../LeanGeometry/Ilmanen1995/AffineHeightTest.lean) 在径向场上加梯度修正，抵消仿射高度的一阶交叉项。对 φ = (1−‖z−y‖²/R²)₊²，用层积分算出中心极限中的 1/3。由 [AffineHeightMeanValue](../LeanGeometry/Ilmanen1995/AffineHeightMeanValue.lean) 的 `affine_mean_value` 及正负两侧平移，控制仿射高度与截断平均的误差。[ScalarHeightImprovement](../LeanGeometry/Ilmanen1995/ScalarHeightImprovement.lean)、[ScalarHeightIteration](../LeanGeometry/Ilmanen1995/ScalarHeightIteration.lean) 将半径按 s² 缩小、相对高度按 s 改进，求和得到修正法向与所有中间尺度的 3/2 次余项。
+3. [LocalNormalControl](../LeanGeometry/Ilmanen1995/LocalNormalControl.lean) 与 [PositiveSurfaceDirections](../LeanGeometry/Ilmanen1995/PositiveSurfaceDirections.lean) 同时控制割线与正切锥。[TangentPlaneLift](../LeanGeometry/Ilmanen1995/TangentPlaneLift.lean) 从二维切方向构造投影的线性逆。[OpenSurfaceProjection](../LeanGeometry/Ilmanen1995/OpenSurfaceProjection.lean) 在紧局部片上最小化投影距离平方，若极小值非零则存在严格下降的正切方向，由此得到整个开盘。[GraphTaylorRegularity](../LeanGeometry/Ilmanen1995/GraphTaylorRegularity.lean) 从统一余项推出导数的半 Hölder 界。
+
+### 验收与尚缺内容
+
+沿用 R56 的锁、严格构建、严格测试、普通测试、八个总入口客户端与传递公理审计命令。另运行
+
+```bash
+lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/IlmanenGraphLocus.lean
+```
+
+[总入口调用](../test/LeanGeometryTests/IlmanenGraphLocus.lean) 直接从 R56 的逐片适当半开流及指定尺度列获得共同极限、开稠密图、秩二、面积和弱方程，完整保留初始全中心面积比和规范有限亏格假设。[双平面测试](../test/LeanGeometryTests/IlmanenCrossing.lean) 从实际切片构造两例。重合的两张平面处处给出重数二的图。两张正交平面在原点也有密度二却没有这种单图，去掉原点后处处给出重数一的图。两例的曲率能量都为零。这也解释仅凭远离集中原子不能推出**整个**支撑的一张图。
+
+本地锁与项目 Skills 核对通过。严格构建共 13,404 项作业，严格与普通测试、9 个总入口客户端和四项额外独立检查均通过。38 项本轮公开声明均已作 `assert_no_sorry` 和 `#print axioms` 检查。278 个显式根中 `sheetSide` 无公理依赖，另有 277 项及 851 个模块的 12,777 项声明（含 7,210 项私有声明）通过传递审计，公理限于 `propext`、`Classical.choice`、`Quot.sound`。独立数学复核与 GitHub CI 按固定 SHA 另记。
+
+**界限。** 本轮没有证明图补集为零测集或离散集。尚缺一般点的盘分解和单张极限、从弱方程到光滑 (5)、(23) 的定量估计和 (24) 的相容拼接、跨穿孔的共形延拓、极限 proper 满射分支浸入、(ii) 的纤维计数以及 (iii) 的穿孔耗竭和亏格传递。定理 1、2、4 仍未完整形式化。
