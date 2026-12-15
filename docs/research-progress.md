@@ -639,3 +639,58 @@ lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
 锁定工具链下严格构建 13,186 个作业，两种测试与四个客户端通过。四项新增 `assert_no_sorry` 和各自的 `#print axioms` 通过。62 个显式根声明中 `sheetSide` 无公理依赖，其他 61 个均为 `propext`、`Classical.choice`、`Quot.sound`。[独立公理客户端](../test/independent/IlmanenFlowAxioms.lean)遍历 743 个模块的 11,800 项声明（其中 6,504 项私有，含编译器生成项），传递依赖没有超出该白名单。
 
 [与 R52 的兼容性复查](ilmanen-migration.md#r52-之后的兼容性复查)覆盖 5,256 个既有非私有常量，类型与定义指纹保持不变，新增上述四条定理。`exists_nativeFlowCharts`、`material_particle_gaussian_dissipation`、`meanCurvature_dissipation_of_initial_area_ratio` 均沿用原公开接口。S51-M1 的 634 条总入口调用再测通过。上述为作者工作区的检查，独立文献复核和远端 CI 按固定提交另行记录。
+
+## 2026-12-15 · Ilmanen R54，定理 1 的可整流切平面与空间第一变分
+
+基线为 [R53 合并提交](https://github.com/FilSid/LeanGeometry/commit/7aa492605e31baf0dd695fd102c39222d966473a)。沿用 R53 记录的 37 页 1995 Preliminary Version 扫描件、Lean 4.36.0 和全部 18 个依赖锁。对应第 2–3 页 (3)–(6) 和第 3–4 页定理 1，第 11–12 页 §2 的局部可整流性及 (15)–(16)，第 14–15 页的重标度与引理 8，第 20–23 页 §4 的定理 1 和 (21) 取极限的步骤。本轮只处理弱极限的几何识别。下表和正文中的模块、声明均在 `LeanGeometry.Ilmanen1995` 下。
+
+**原文与约定。** 第 11 页的切测度公式印作 λ⁻ᵏ μ(x + A)，第 14 页的重标度有 λA。本库沿用第 2、14 页的变换，在二维取 r⁻² μ(x + rA)，收敛按连续紧支撑实函数测试。第 21 页首行印作 lim ν(Bᵣ(x)) 且 tₖ → 1。本轮按第 3 页的单位球体积、第 11 页的切平面倍数和第 22 页 tⱼ ∈ [−1−τⱼ,−1]，取开球比 ν(Bᵣ(x))/(πr²) 及时间 −1。这是本文的解释，未取得作者勘误。正尺度极限指 r ↓ 0 的整个滤子，不对任意 Borel 集主张逐集收敛。
+
+### 从给定吹起识别实际的切平面
+
+[`IsWeakAreaBlowupAt.exists_rectifiable_weakStaticSurfaceShrinker`](../LeanGeometry/Ilmanen1995/EveryWeakAreaBlowup.lean) 的源流条件与原来的 `IsWeakAreaBlowupAt.exists_radon_weakStaticSurfaceShrinker` 相同，后者现由前者推出。量词如下。
+
+* M 为以 ℝ × ℝ 为模型的无边界光滑二维材料流形，Hausdorff、局部紧、第二可数。E 为第二可数有限维实内积空间。两者取 Borel 结构。给定可数开图覆盖，逆图光滑且有全域可测代表，过渡映射 C²。T > 0，开时间域 I 含 [0,T)。联合可测的 F 在这些图中于 I 上联合 C²、空间秩为 2，在 [0,T) 含 0 满足材料速度等于平均曲率向量。对每个 0 ≤ b < T 要求 [0,b] 上的时空映射 (s,m) ↦ (s,F(s,m)) 适当。
+* 在 [0,T) 上 μₛ 为图中的 Gram 面积，D ≥ 0，所有中心、所有 q > 0 的初始材料球面积 ≤ Dπq²。任取 y 和任一 `IsWeakAreaBlowupAt` 给出的 ν，同一列正尺度趋于零，在每个 t < 0 的源时刻最终落入 [0,T)，空间面积弱收敛到给定的 Radon 测度 νₜ。这个输入不含切平面、自相似性、曲率或可整流性。
+* 由原有 `exists_radon_weakStaticSurfaceShrinker_of_prescribed_zoom_with_unit_defect` 对该列抽取实际归一化浸入切片。逐时用弱极限唯一性识别 νₜ。得到联合位置与平面测度 W，满足弱静态方程，空间质量 μ = ν₋₁，所有 t < 0 有 νₜ = (√(−t))² (x ↦ √(−t)x)₊ μ。下面两个几何结论对同一个 W、同一组 νₜ 成立。此步不要求亏格界，也没有把平面存在性加到源流假设中。
+
+[**`HasSurfaceTangentGraph`**](../LeanGeometry/Ilmanen1995/RectifiableLowDefectLimit.lean) 给出 Borel 集 A ⊆ spt μ、可测实密度 θ 和可测平面场 τ ∶ A → G(E,2)。A 具有满 μ 测度。A 与 spt μ 均可数二维可整流。记 σ = ℋ²⌞A = ℋ²⌞spt μ，它在紧集上有限。每个 x 的归一化开球极限为 θ(x) ≥ 0，恰在 spt μ 上为正。μ = θσ，W 是 μ 在 x ↦ (x,τ(x)) 下的图测度。每个 x ∈ A 有唯一的支撑强切平面 τ(x)。空间和带平面标记的重标度分别弱收敛到 θ(x) 倍的该平面面积和其固定标记提升。σ 几乎处处的面积密度为 1，且 τ 给出原有定义 `HasApproximateSurfaceTangent` 的近似切平面。`exists_surfaceTangentGraph_of_vague_unit_defect` 也可独立应用于实际适当浸入切片序列，只需联合弱收敛到紧集上有限的弱静态 W，且每个 R > 0 上 `defectLIntegral 1 R` 趋零。
+
+[**`HasRectifiableShrinkerEvolution`**](../LeanGeometry/Ilmanen1995/SpatialShrinkerEvolution.lean) 给出联合可测场 P(t,x)。每一 t < 0 的膨胀联合测度恰为 νₜ 的平面图，νₜ 几乎每点处的空间和联合切测度系数均为 θ(x/√(−t)) > 0。令 Hₜ(x) = −(x−P(t,x)x)/(2(−t))，则 Hₜ 可测、法向、局部平方可积。对每个 C¹ 紧支撑向量场 Y 有 ∫ div_P Y dνₜ = −∫ ⟨Hₜ,Y⟩ dνₜ。对每个有符号 C¹ 紧支撑空间函数 φ，令 A(t) = ∫φ dνₜ，R(t) = ∫ (Dφ[Hₜ] − φ‖Hₜ‖²) dνₜ。逐时证明可积性和 A′(t) = R(t)。`HasRectifiableShrinkerEvolution.intervalIntegral_mass` 在每个 u ≤ v < 0 给出 R 连续、区间可积及 A(v) = A(u) + ∫ᵤᵛ R(t) dt。由法向性得到 (16) 的空间测试项，对非负测试也成立。这里没有形式化任意退化 Brakke 流的 −∞ 约定。
+
+### 证明路径和公开辅助结果
+
+| 模块 | 公开声明和关键步骤 |
+| --- | --- |
+| [StrongTangentOfLowDefect](../LeanGeometry/Ilmanen1995/StrongTangentOfLowDefect.lean) | `HasStrongSurfaceTangent` 要求邻近支撑点的所有割线都有任意小的相对法向分量。`ae_strongSurfaceTangent_of_vague_unit_defect` 对 W 几乎处处证明它。对平面可数基的每个元素，取限制后的空间质量，按 Radon–Nikodym 导数的正下界分层。Besicovitch 微分控制余集。坏割线会在移动球心产生正的重标度质量，与静态切极限的径向性矛盾。 |
+| [MeasurableStrongTangent](../LeanGeometry/Ilmanen1995/MeasurableStrongTangent.lean) | `HasStrongSurfaceTangent.projection_eq_of_vague_rescale`、`HasStrongSurfaceTangent.unique_of_weakStaticShrinker` 将支撑锥约束传给非零平稳切极限，再由平面支撑识别标记。`exists_measurable_strongTangent_of_vague_unit_defect` 在满测度 Borel 子集上对第一投影取可测逆，得到实际联合测度的图表示。 |
+| [StrongTangentProjectionPatches](../LeanGeometry/Ilmanen1995/StrongTangentProjectionPatches.lean) | `exists_countable_projection_patches_of_strong_tangent` 对任意 K > 1 给出可数 Borel 分片，每片有正交投影且逆映射 K-Lipschitz。`isCountablySurfaceRectifiable_of_strong_tangent` 应用已有的参数平面定义。 |
+| [FlatStationaryTangent](../LeanGeometry/Ilmanen1995/FlatStationaryTangent.lean) | `IsStationarySurfaceVarifold.mass_eq_plane_of_support_subset` 从平面内各中心的齐次性推出平移不变性，再用 Haar 唯一性。`SurfacePlane.area`、`SurfacePlane.area_ball`、`SurfacePlane.isFiniteMeasureOnCompacts_area` 校准面积。`HasStrongSurfaceTangent.vague_tendsto_plane_of_weakStaticShrinker`、`HasStrongSurfaceTangent.vague_tendsto_area_of_weakStaticShrinker` 由任意尺度序列的子列识别得到全极限。 |
+| [WeakLimitHausdorffArea](../LeanGeometry/Ilmanen1995/WeakLimitHausdorffArea.lean) | `support_area_of_vague_unit_defect` 由移动中心下界和 Vitali 覆盖给出支撑面积局部有限及 σ ≪ μ。`IsWeakStaticSurfaceShrinker.mass_absolutelyContinuous_area` 用修正单调性在有界中心得统一上界，从而 μ ≪ ℋ²。 |
+| [StrongTangentAreaDensity](../LeanGeometry/Ilmanen1995/StrongTangentAreaDensity.lean) | `ae_unit_area_density_of_strong_tangent` 分别在投影平面和环境空间微分，得到 K⁻² 与 K² 的夹逼，令 K ↓ 1。再用测度微分识别 θ 为 Radon–Nikodym 导数。 |
+| [DilatedTangentGraph](../LeanGeometry/Ilmanen1995/DilatedTangentGraph.lean) 和 [SpatialShrinkerEvolution](../LeanGeometry/Ilmanen1995/SpatialShrinkerEvolution.lean) | `HasSurfaceTangentGraph.exists_dilated_tangent_field`、`HasSurfaceTangentGraph.exists_rectifiableShrinkerEvolution` 对正尺度作变量代换，沿图拉回积分。所需的域外默认平面在源流端由实际归一化切片提供。区间公式复用 `continuousOn_weakShrinkerDilatedVarifold_mass_rate` 和微积分基本定理。 |
+
+**剩余桥梁。** 本轮的实值 θ 尚未证明为几乎处处正整数。尚需把第 22–23 页的曲率集中、局部片层与极限正则性连到同一 W，构造离散例外集及适当满射共形分支浸入，证明参数式 (5)、例外集外逐点的纤维计数、穿孔耗竭与亏格结论。当前源流端还保留开时间域、零时刻速度和联合适当性，未从 R53 的单侧逐片条件推出它们。本条以已给吹起为输入，未将它登记为一般 Brakke 紧性或定理 1 全文的证明。定理 2、3、4 未作修改。
+
+### R54 复验
+
+从仓库根目录运行 R53 的复验命令，在五个总入口客户端中加入 [IlmanenRectifiable](../test/LeanGeometryTests/IlmanenRectifiable.lean)。
+
+```sh
+git rev-parse HEAD
+lean --version
+lake --version
+python3 scripts/check_dependency_lock.py
+python3 .agents/scripts/verify_repository.py
+lake build --wfail
+lake test --wfail
+lake test
+for test in IlmanenFlow IlmanenFlowLocal IlmanenSlicewise IlmanenStationaryPlane IlmanenRectifiable; do
+  lake env lean -DautoImplicit=false -DwarningAsError=true "test/LeanGeometryTests/$test.lean"
+done
+lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
+```
+
+新客户端核对总入口的源流调用、两个切测度极限、支撑与面积、图表示、第一变分和区间公式。另对 ℝ × ℝ 到 ℂ 的静止平面，取 T = 1、D = 1、中心 0，构造所有前提和实际吹起见证，证明返回的 W ≠ 0 且 θ 处处为 1。此例检验非真空性，一般结论没有限制为平面。
+
+锁定环境的 `lake build --wfail` 通过 13,204 个作业。两种测试和五个总入口客户端通过。23 项新增公开声明均有 `assert_no_sorry`，逐项 `#print axioms` 均为 `propext`、`Classical.choice`、`Quot.sound`。[传递审计](../test/independent/IlmanenFlowAxioms.lean)覆盖 752 个模块共 11,905 项声明，其中私有 6,576 项，含编译器生成项，结果未超出该白名单。以上是本地作者检查，独立复核和远端 CI 按本轮固定提交另行记录。
