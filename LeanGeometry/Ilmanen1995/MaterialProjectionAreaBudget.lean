@@ -78,19 +78,20 @@ namespace ProperImmersedSurfaceSlice
 
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace Plane M] [MeasurableSpace M] [BorelSpace M]
 
-set_option maxHeartbeats 1600000 in
-/-- Integrating the full material fiber count of orthogonal projection
-over the plane costs at most the Gram area of the actual measurable
-material set. A disjoint refinement of the atlas counts each material
-point once, even when spatial sheets overlap. -/
-public theorem lintegral_projected_fiber_card_le_area
+set_option maxHeartbeats 1800000 in
+/-- Two-sided control of the total projected count when the
+intrinsic Jacobian has a lower bound in every source chart. -/
+public theorem lintegral_projected_fiber_card_bounds
     (S : ProperImmersedSurfaceSlice M E) (P : Submodule ℝ E) (e : P ≃ₗᵢ[ℝ] ℂ)
-    {K : Set M} (hK : MeasurableSet K) :
+    {K : Set M} (hK : MeasurableSet K) (c : ℝ)
+    (hc : ∀ i z, z ∈ (S.charts i).target → S.inverse i z ∈ K →
+      c ≤ tangentProjectionJacobian P (fderiv ℝ (S.position ∘ S.inverse i) z).toLinearMap.range) :
     let p (x : M) := e (P.orthogonalProjectionOnto (S.position x))
-    AEMeasurable (fun y ↦ (ENat.card ↥{x ∈ K | p x = y} : ℝ≥0∞)) volume ∧
-      (∫⁻ y : ℂ, (ENat.card ↥{x ∈ K | p x = y} : ℝ≥0∞)) ≤ S.area K := by
+    let N (y : ℂ) := (ENat.card ↥{x ∈ K | p x = y} : ℝ≥0∞)
+    AEMeasurable N volume ∧ ENNReal.ofReal c * S.area K ≤ (∫⁻ y, N y) ∧
+      (∫⁻ y, N y) ≤ S.area K := by
   classical
-  intro p
+  intro p N
   let U (i : ℕ) := (S.charts i).source
   let V (i : ℕ) := (S.charts i).target
   let A (i : ℕ) := K ∩ disjointed U i
@@ -107,7 +108,8 @@ public theorem lintegral_projected_fiber_card_le_area
   have hDisj : Pairwise (Disjoint on A) :=
     pairwise_disjoint_mono (disjoint_disjointed U) (fun _ ↦ inter_subset_right)
   have hB (i : ℕ) : MeasurableSet (B i) := ((S.inverseMeasurable i) (hA i)).inter (hV i).measurableSet
-  have hLocal (i : ℕ) : AEMeasurable (m i) volume ∧ (∫⁻ y : ℂ, m i y) ≤ S.area (A i) := by
+  have hLocal (i : ℕ) : AEMeasurable (m i) volume ∧
+      ENNReal.ofReal c * S.area (A i) ≤ (∫⁻ y, m i y) ∧ (∫⁻ y, m i y) ≤ S.area (A i) := by
     let F := S.position ∘ S.inverse i
     let ν := (volume : Measure Plane).withDensity (coareaAreaDensity F (V i))
     obtain ⟨hM,hBound⟩ := lintegral_orthogonalProjection_fiber_card_le_coareaArea F P e
@@ -115,9 +117,22 @@ public theorem lintegral_projected_fiber_card_le_area
     have hArea := congrArg (fun μ : Measure M ↦ μ (A i)) (S.area_chart i)
     rw [Measure.restrict_apply (hA i), inter_eq_left.mpr (hSub i),
       Measure.map_apply (S.inverseMeasurable i) (hA i)] at hArea
-    have hAreaB : ν (B i) ≤ S.area (A i) :=
-      (measure_mono inter_subset_left).trans_eq hArea.symm
-    exact ⟨hM,hBound.trans hAreaB⟩
+    have hAreaB : ν (B i) = S.area (A i) := by
+      have hν : ν.restrict (V i) = ν := by
+        unfold ν coareaAreaDensity
+        rw [withDensity_indicator (hV i).measurableSet, restrict_withDensity (hV i).measurableSet,
+          Measure.restrict_restrict_of_subset Subset.rfl]
+      exact (Measure.restrict_apply' (μ := ν) (hV i).measurableSet).symm.trans
+        ((congrArg (fun ρ : Measure Plane ↦ ρ (S.inverse i ⁻¹' A i)) hν).trans hArea.symm)
+    refine ⟨hM,?_,hBound.trans_eq hAreaB⟩
+    have he := (lintegral_orthogonalProjection_coareaArea_eq_extended_fiber_card F P e
+      (hV i) ((S.smooth i).of_le (by norm_num)) (hB i) inter_subset_right).2
+        (1 : ℂ → ℝ≥0∞) measurable_const
+    simp only [Pi.one_apply,mul_one] at he
+    rw [← hAreaB, ← setLIntegral_const, ← show
+      (∫⁻ z in B i, ENNReal.ofReal (tangentProjectionJacobian P
+        (fderiv ℝ F z).toLinearMap.range) ∂ν) = (∫⁻ y, m i y) from he]
+    exact setLIntegral_mono' (hB i) fun z hz ↦ ENNReal.ofReal_le_ofReal (hc i z hz.2 hz.1.1)
   have hCard (i : ℕ) (y : ℂ) : γ i y = ENat.card ↥{x ∈ A i | p x = y} := by
     let a := S.charts i
     have hInv (x : M) (hx : x ∈ A i) : S.inverse i (a x) = x :=
@@ -143,9 +158,27 @@ public theorem lintegral_projected_fiber_card_le_area
       (fun i _ j _ hij ↦ hDD hij)
   have hM (i : ℕ) : AEMeasurable (m i) volume := (hLocal i).1
   refine ⟨(AEMeasurable.tsum hM).congr (.of_forall fun y ↦ (hSum y).symm),?_⟩
-  simp_rw [hSum]
-  rw [lintegral_tsum hM]
-  exact (tsum_le_tsum fun i ↦ (hLocal i).2).trans_eq (by rw [← measure_iUnion hDisj hA,hAll])
+  have hsum : (∫⁻ y, N y) = ∑' i, ∫⁻ y, m i y := by
+    unfold N
+    simp_rw [hSum]
+    rw [lintegral_tsum hM]
+  have ht : S.area K = ∑' i, S.area (A i) := by rw [← measure_iUnion hDisj hA,hAll]
+  rw [hsum,ht,← ENNReal.tsum_mul_left]
+  exact ⟨tsum_le_tsum fun i ↦ (hLocal i).2.1,tsum_le_tsum fun i ↦ (hLocal i).2.2⟩
+
+/-- Integrating the full material fiber count of orthogonal projection
+over the plane costs at most the Gram area of the actual measurable
+material set. A disjoint refinement of the atlas counts each material
+point once, even when spatial sheets overlap. -/
+public theorem lintegral_projected_fiber_card_le_area
+    (S : ProperImmersedSurfaceSlice M E) (P : Submodule ℝ E) (e : P ≃ₗᵢ[ℝ] ℂ)
+    {K : Set M} (hK : MeasurableSet K) :
+    let p (x : M) := e (P.orthogonalProjectionOnto (S.position x))
+    AEMeasurable (fun y ↦ (ENat.card ↥{x ∈ K | p x = y} : ℝ≥0∞)) volume ∧
+      (∫⁻ y : ℂ, (ENat.card ↥{x ∈ K | p x = y} : ℝ≥0∞)) ≤ S.area K := by
+  obtain ⟨hm,_,hb⟩ := S.lintegral_projected_fiber_card_bounds P e hK 0
+    (fun _ _ _ _ ↦ LinearMap.normDet_nonneg _)
+  exact ⟨hm,hb⟩
 
 /-- Each sheet of an actual orthogonal projection covering of a
 preconnected measurable base costs at least that base's Euclidean
@@ -243,4 +276,5 @@ public theorem covering_disk_fiber_finite_and_natCard_le_area_div
     ENat.toENNReal_coe, ENNReal.toReal_natCast, Nat.card_eq_fintype_card] using hReal
 
 end ProperImmersedSurfaceSlice
+
 end LeanGeometry.Ilmanen1995

@@ -15,8 +15,10 @@ open scoped ContDiff ENNReal NNReal Topology
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-omit [NormedSpace ℝ E] in
-private theorem integral_sub_abs_le_of_continuous_compact_control
+/-- Uniform perturbation of a compactly supported continuous test, with
+explicit control by the mass of a common compact window. -/
+public theorem integral_sub_abs_le_of_continuous_compact_control
+    {E : Type*} [TopologicalSpace E] [T2Space E] [MeasurableSpace E] [BorelSpace E]
     {f g : E → ℝ} (hf : Continuous f) (hg : Continuous g)
     {K : Set E} (hK : IsCompact K) (hfs : support f ⊆ K) (hgs : support g ⊆ K)
     {μ : Measure E} {C : ℝ≥0} (hMass : μ K ≤ C) {ε : ℝ} (hε : 0 ≤ ε)

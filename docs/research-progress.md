@@ -694,3 +694,55 @@ lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
 新客户端核对总入口的源流调用、两个切测度极限、支撑与面积、图表示、第一变分和区间公式。另对 ℝ × ℝ 到 ℂ 的静止平面，取 T = 1、D = 1、中心 0，构造所有前提和实际吹起见证，证明返回的 W ≠ 0 且 θ 处处为 1。此例检验非真空性，一般结论没有限制为平面。
 
 锁定环境的 `lake build --wfail` 通过 13,204 个作业。两种测试和五个总入口客户端通过。23 项新增公开声明均有 `assert_no_sorry`，逐项 `#print axioms` 均为 `propext`、`Classical.choice`、`Quot.sound`。[传递审计](../test/independent/IlmanenFlowAxioms.lean)覆盖 752 个模块共 11,905 项声明，其中私有 6,576 项，含编译器生成项，结果未超出该白名单。以上是本地作者检查，独立复核和远端 CI 按本轮固定提交另行记录。
+
+## 2026-12-15 · Ilmanen R55，定理 1 的逐点整数密度和空间切极限
+
+基线为 [R54 合并提交](https://github.com/FilSid/LeanGeometry/commit/f97389c789d1268180ca3b391d428f4a82c1ec71)。[R54 研究提交](https://github.com/FilSid/LeanGeometry/commit/c07d24e1dc70a64eec544a95f4eef0211604fbcf) 经独立审查、[研究分支 CI](https://github.com/FilSid/LeanGeometry/actions/runs/49440245047) 和 [PR #19](https://github.com/FilSid/LeanGeometry/pull/19) 的 [CI](https://github.com/FilSid/LeanGeometry/actions/runs/49448498304) 复核。审查接受了 R54 的实值密度、切平面和质量等式，另列 S54-01 源流适用范围、S54-02 整数性与纤维数、S54-03 极限正则性及 S54-04 弱流框架。本轮集中处理 **S54-02 的整数性**。沿用 R53 的扫描件、工具链与依赖锁，未改动定理 2、3、4。
+
+### 数学陈述与文献范围
+
+1995 Preliminary Version 第 2–3 页 (3)–(6)、第 11–12 页 §2 的局部可整流性、第 14–15 页引理 8、第 20–21 页定理 1 精确版 (i)–(iii)、第 21–25 页证明的 (21)–(24)。以下声明共同前缀为 `LeanGeometry.Ilmanen1995`。采用 R54 记载的二维密度和负时间约定。第 22 页以 ε₃ 为原子阈值，(22) 要求球能量严格小于 ε²。单凭原子质量 < ε₃、ε ≤ ε₃ 无法对任意这类 ε 推出 (22)。本轮给出对每个 ε > 0 都可用的集合 Qε，原子阈值与球估计均用 ε²。没有假定 ε₃ 的值，也未得到作者对这些印刷问题的澄清。
+
+[**`exists_integral_slices_of_convergent_zoom`**](../LeanGeometry/Ilmanen1995/IntegralWeakAreaBlowup.lean) 取 R54 相同的材料流、图册、测度、D、终时 T 和中心 y，另取第 3 页的逐片光滑性和有限亏格。具体地说，M 是以 ℝ × ℝ 为模型的 Hausdorff、局部紧、第二可数无边界光滑流形，E 是第二可数有限维实内积空间，二者均取 Borel 结构。图册有可数开覆盖、光滑逆图和全域可测逆图代表、C² 过渡。F 联合可测，在含 [0,T) 的开时间域 I 上图中联合 C² 且空间微分秩 2。在 [0,T) 上逐片光滑，材料速度等于平均曲率全迹向量，μₛ 是材料域 Gram 面积，(s,m) ↦ (s,F(s,m)) 在各 [0,b] 上适当，0 ≤ b < T。初始面积在任意中心任意半径 q > 0 的开球内 ≤ Dπq²，D ≥ 0。G 是两倍材料封帽亏格的任意自然数上界。可取 `materialTwiceCappedGenus ∞ univ` 本身的有限值。
+
+给定任意正尺度列趋于零和沿它的面积弱吹起 ν。对每个 t < 0 要求 νₜ 正则、紧集上有限，相应源时刻最终在 [0,T)，且 (3) 的面积推前弱收敛到 νₜ。结果沿给定列抽取。另一个入口 `IsWeakAreaBlowupAt.exists_integral_weakStaticSurfaceShrinker` 直接接受 `IsWeakAreaBlowupAt` 的存在见证，返回相同的几何结论。两个入口都未预设联合极限、曲率界、亏损趋零、整性或局部片层。
+
+* 同一个 W 满足弱静态方程，空间质量是 ν₋₁，保持 R54 的 `HasSurfaceTangentGraph` 和 `HasRectifiableShrinkerEvolution`。W 满足原有的 `IsIntegralSurfaceVarifold`。每个 t < 0，νₜ 是以 √(−t) 膨胀的联合测度的空间质量，膨胀后的联合测度也是整数可整流的。
+* [`HasIntegralPlaneTangents`](../LeanGeometry/Ilmanen1995/IntegralPlaneTangents.lean) 适用于 W 和所有这些膨胀。写 θ 为 −1 的密度，θₜ(x) = θ(x/√(−t))。对每个 x ∈ spt νₜ，**整个** r ↓ 0 极限 νₜ(Bᵣ(x))/(πr²) 为 θₜ(x)，它是正整数。任一正尺度列趋零，都有严格子列使带平面标记的空间放大弱收敛到正则测度 V。任一这样的极限都满足 `IsIntegralPlaneSum V (θₜ x)`。存在有限个互异的过零二维线性平面 P，各有正整数 nₚ，V = ∑ nₚ P.markedArea，θₜ(x) = ∑ nₚ。这里 [`SurfacePlane.markedArea`](../LeanGeometry/Ilmanen1995/MarkedPlaneDisk.lean) 为平面上的归一化 ℋ² 在 z ↦ (z,P) 下的推前。此结论包括曲率原子所在的点。没有得到跨子列的方向唯一性。
+* 在 −1，[上半连续性](../LeanGeometry/Ilmanen1995/IntegerDensityNeighborhoods.lean)和整数性给出支撑中相对开稠密的局部常密度点集。密度 1 的点均在其中。[`planes_of_spatial_limit`](../LeanGeometry/Ilmanen1995/SpatialLimitPlanes.lean) 在同一收敛列上得到支撑到这些平面之并的双向局部 Hausdorff 收敛。密度取相对局部最小值时，`flat_spatial_limit_of_local_min` 和 `eventually_flat_of_local_min` 给出每个切极限为单张全重数平面，并且每个足够小的尺度都有一个平面同时逼近紧窗内两侧的支撑及任意预先给定的有限组联合测试。该平面可随尺度变化。
+
+### 选片与集中
+
+[`HasConvergingMaterialSlices`](../LeanGeometry/Ilmanen1995/ConvergingMaterialSlices.lean) 记录同一严格子列 σ，令 kⱼ = scales(σ(j))。返回 sⱼ < 0 趋于 −1，uⱼ = T + kⱼ² sⱼ ∈ (0,T)。切片 Sⱼ 的位置恰为 (F(uⱼ,·)−y)/kⱼ，面积恰为 kⱼ⁻² μ_{uⱼ}。不再附加归一到 −1 的空间伸缩。它们有统一的球面积界 Cr²，其中 C = `gaussianBallGrowthConstant` D。联合测度、空间质量和 |A|² 面积测度分别弱收敛到 W、ν₋₁ 和正则 Λ。材料像在每个紧窗中双向逼近 N = spt ν₋₁，即每一侧与窗的交最终包含在另一侧整个集合的任意给定开邻域厚度内。各固定球上以剩余时间 −sⱼ 计的无权平方残量积分趋零。本条未断言 (21) 的全空间高斯加权收敛。
+
+[`HasCurvatureConcentrationSet`](../LeanGeometry/Ilmanen1995/ClosedDiscreteConcentration.lean) 给出 spt Λ ⊆ N，Qε = {x ∣ Λ{x} ≥ ε²} 是 N 中的闭离散集。先选定 σ、s、S、Λ，再任取 ε > 0。对 R ≥ 0，Λ 的半径 R 闭球质量和其中集中点个数乘 ε² 均 ≤ 4πG + 96C + 18CR²。令 g = G/2，`HasCurvatureConcentrationSet.ncard_ball` 推得 R > 0 时开球内个数 ≤ ((96C+1)/ε²)(R²+1+16πg)。对只依赖 n、D 的固定正容差，前因子也只依赖 n、D。对每个紧集 K ⊆ B_R ∖ Qε，有统一的 0 < r ≤ ε/R 和 b < ε²，对所有 x ∈ K，闭球仍在该差集内，且球上的 Λ 质量与最终所有 Sⱼ 的曲率能量都严格小于 b。对每个 x ∈ N ∖ Qε，在 δ > 0、0 < a < b、2√(b²+2δb) < 1 下还得到 R52 的 `HasSelectedGaussProjectionCovers`，现用于这些未归一化的 Sⱼ。
+### 证明和适用范围核对
+
+1. [材料投影](../LeanGeometry/Ilmanen1995/WeightedProjectionGradient.lean)在位置范数 ≤ 5、与固定平面 P 的投影算子距离 ≤ ρ ≤ 1/8 的紧片上工作。正交投影的雅可比下界为 (1−ρ)²。在投影纤维上对光滑截断求和。适当性和局部逆给出有限性与 C¹ 正则性，分支上的 Gauss 映射导数受第二基本形式控制。半径 3 投影盘上梯度的 L¹ 范数至多为过渡区上 Cχ(2·𝟙_{‖x‖≥4} + 16|A|) 的面积积分。非整数区域的投影面积也由过渡区面积控制。[盘上振荡](../LeanGeometry/Ilmanen1995/DiskSheetOscillation.lean)用线段积分、换元和 Fubini 给出单位盘的 L¹ 估计。`exists_nat_of_vague_flat_limit_of_bounded_curvature` 用这组估计和上下两个面积界，排除有曲率预算的光滑片列趋于非整数重数的平面。
+2. [`exists_immersed_family_of_vague_tangent`](../LeanGeometry/Ilmanen1995/IntegralFlatTangent.lean) 在每个给定空间切极限处再放大实际材料片。先在固定半径令逼近指标趋于无穷，再令半径趋零。二维 |A|² 能量尺度不变。半径 5 闭球上总能量有界，远离零点的任一紧集上的能量趋零。在小中心球内用面积趋小、在球外用能量趋小，两次 Cauchy–Schwarz 得 |A| 的 L¹ 范数趋零。这里允许 Λ{x} > 0。
+3. 切极限平稳且中心球质量精确为 πθ(x)R²，所以几乎每个标记 (z,P) 满足 Pz = z，中心球面零测。这排除了投影靠近中心而位置处于外截断区的质量。[径向投影计数](../LeanGeometry/Ilmanen1995/RadialProjectionCount.lean)的梯度趋零。单位开球中出现的每种方向，其任意小角邻域在固定柱中至少有 π 的质量，故只有有限种。逐一隔离标记后，[投影盘计数](../LeanGeometry/Ilmanen1995/IsolatedMarkDisk.lean)在单位盘上给出整倍 Lebesgue 测度，径向性将其提升为带标记的整倍平面盘。对任意半径重做并比较重叠部分，[拼成整平面之和](../LeanGeometry/Ilmanen1995/FinitePlaneSum.lean)。`isIntegralPlaneSum_of_vague_spatial_tangent` 以中心球的精确质量计算重数和。再在满测 Borel 载体上用这些整数和 R54 的近似切平面建立 `IsIntegralSurfaceVarifold`，由正伸缩的换元传给所有负时间。
+4. 由 R52 的 `exists_concentrating_slices_with_projection_covers_of_convergent_zoom` 取得同列归一化极限。对趋于 1 的因子 √(−sⱼ) 作[逆变换](../LeanGeometry/Ilmanen1995/UndoTimeNormalization.lean)，紧支撑上控制移动测试函数。支撑收敛的一侧用开球的正质量，另一侧用[移动材料点处的低亏损面积下界](../LeanGeometry/Ilmanen1995/LowDefectHausdorff.lean)。集中球的统一半径与严格余量由紧性和闭集弱收敛上界给出。另对 W 的[移动中心空间放大](../LeanGeometry/Ilmanen1995/MovingCenterDensity.lean)用修正面积比传递下界。若中心是密度的局部最小点，则每个极限支撑点处的小球都必须看到全部重数和，排除了不同的平面。
+5. `ProperImmersedSurfaceSlice.lintegral_projected_fiber_card_bounds` 提取上下界并保留原调用。`parabolicSurfaceVarifoldRescale_dilated` 和 `integral_sub_abs_le_of_continuous_compact_control` 从私有辅助引理移为公共接口，后者的空间条件放宽为 Hausdorff 的 Borel 空间。原有公开结论无需新增前提。
+
+**尚缺的几何连接。** (i) 目前约束的是给定正阈值的曲率集中点。尚未构造分支浸入，无法认定上述集合包含所需的分支值。(ii) 的右边已经逐点得到正整数，左边要求极限浸入在 N ∖ Q 上的原像数。投影纤维数和整平面重数都不能替代它。还需第 23 页 (23) 的局部光滑图、(24) 的片层粘合、参数式 (5)、穿孔延拓、(iii) 的微分同胚及亏格传递。R54 的源流条件和弱解适用范围仍然保留。本轮未完成定理 1。
+
+### R55 复验
+
+```sh
+git rev-parse HEAD
+lean --version
+lake --version
+python3 scripts/check_dependency_lock.py
+python3 .agents/scripts/verify_repository.py
+lake build --wfail
+lake test --wfail
+lake test
+for test in IlmanenFlow IlmanenFlowLocal IlmanenSlicewise IlmanenStationaryPlane IlmanenRectifiable IlmanenIntegralBlowup IlmanenCrossing; do
+  lake env lean -DautoImplicit=false -DwarningAsError=true "test/LeanGeometryTests/$test.lean"
+done
+lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
+```
+
+[`IlmanenIntegralBlowup`](../test/LeanGeometryTests/IlmanenIntegralBlowup.lean) 从总入口展开任意负时间、每个支撑点、任意收敛子列的结论，检查同列选片、有限亏格形式的计数和 (22)、单位密度平面逼近，并排除重数 3/2 的平面。[`IlmanenCrossing`](../test/LeanGeometryTests/IlmanenCrossing.lean) 在 ℂ² 中构造不交并材料面，像为两张垂直复坐标平面。常值片列有实际面积、零曲率和零残量。调用 `exists_integral_tangent_graph_of_vague_unit_defect` 并验证原点密度为 2、无单个强切平面，任意尺度列都有整数平面和的子列极限，无法用一个带权平面表示。这个例子验证联合片列入口，没有为该材料面的全部紧子曲面另证封帽亏格界。
+
+作者工作区通过依赖锁和 12 个 Skills 核验、13,286 个作业的严格构建、严格与普通测试和上述七个独立总入口调用。113 项新增公开声明均有 `assert_no_sorry` 及 `#print axioms`。198 项显式根中 `sheetSide` 不依赖公理，其余 197 项均只依赖 `propext`、`Classical.choice`、`Quot.sound`。传递审计含私有项和编译器生成项，覆盖 793 个模块的 12,177 项声明，其中 6,705 项私有，未超出同一白名单。独立数学审查和远端 CI 按本轮固定提交另行记录。

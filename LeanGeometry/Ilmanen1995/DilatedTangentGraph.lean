@@ -19,7 +19,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
     [MeasurableSpace E] [BorelSpace E]
 
 
-private theorem parabolicSurfaceVarifoldRescale_dilated
+/-- A spatial zoom at the transported center rescales the original radius. -/
+public theorem parabolicSurfaceVarifoldRescale_dilated
     (W : Measure (SurfaceVarifoldPoint E)) (x : E) (r t : ℝ) :
     let a := Real.sqrt (-t)
     parabolicSurfaceVarifoldRescale (a • x) r (weakShrinkerDilatedVarifold W t) =
