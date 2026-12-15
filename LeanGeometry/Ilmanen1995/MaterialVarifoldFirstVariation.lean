@@ -78,17 +78,14 @@ public theorem surfaceVarifoldDivergence_eq_zero_of_notMem_tsupport {Y : E → E
   rw [surfaceVarifoldDivergence, fderiv_of_notMem_tsupport ℝ hq]
   simp
 
-/-- The varifold of a proper smooth material immersion satisfies the
-global first-variation identity on all compactly supported `C¹` ambient
-fields. The right-hand side integrates the actual continuous material
-mean curvature. Taking the position-and-plane pushforward on the left
-retains all sheets and allows self-intersections. -/
-public theorem firstVariation_immersedMaterialSurfaceVarifold
+/-- First variation only needs compactness over the support of the given
+field. In particular the immersion may be an open material restriction. -/
+public theorem firstVariation_immersedMaterialSurfaceVarifold_of_compact_preimage
     {M : Type*} [TopologicalSpace M] [T2Space M] [SecondCountableTopology M]
     [ChartedSpace Plane M] [IsManifold planeModel ∞ M]
     [MeasurableSpace M] [BorelSpace M] [MeasurableSpace E] [BorelSpace E]
     (a : ℕ → OpenPartialHomeomorph M Plane) (p : ℕ → Plane → M)
-    (hCover : ∀ x, ∃ i, x ∈ (a i).source) (F : M → E) (hProper : IsProperMap F)
+    (hCover : ∀ x, ∃ i, x ∈ (a i).source) (F : M → E) (hc : Continuous F)
     (hChart : ∀ i, ContMDiffOn planeModel planeModel ∞ (a i).symm (a i).target)
     (hp : ∀ i, Measurable (p i)) (hInv : ∀ i, EqOn (p i) (a i).symm (a i).target)
     (ha : ∀ i j, ContDiffOn ℝ 2 ((a i).symm.trans (a j)) ((a i).symm.trans (a j)).source)
@@ -98,7 +95,7 @@ public theorem firstVariation_immersedMaterialSurfaceVarifold
     (μ : Measure M) [IsFiniteMeasureOnCompacts μ]
     (hμ : ∀ i, μ.restrict (a i).source =
       (volume.withDensity (coareaAreaDensity (F ∘ p i) (a i).target)).map (p i))
-    (Y : E → E) (hY : ContDiff ℝ 1 Y) (hYSupp : HasCompactSupport Y) :
+    (Y : E → E) (hY : ContDiff ℝ 1 Y) (hYSupp : IsCompact (F ⁻¹' tsupport Y)) :
     let V := immersedMaterialSurfaceVarifold a p hCover F hFrame μ
     let H := materialMeanCurvature a p hCover F
     Integrable (surfaceVarifoldDivergence Y) V ∧
@@ -112,7 +109,7 @@ public theorem firstVariation_immersedMaterialSurfaceVarifold
   let k (x : M) := ⟪H x, Y (F x)⟫_ℝ
   let w (x : M) := d x + k x
   let L := F ⁻¹' tsupport Y
-  have hL : IsCompact L := hProper.isCompact_preimage hYSupp
+  have hL : IsCompact L := hYSupp
   have ha₁ : ∀ i j, ContDiffOn ℝ 1 ((a i).symm.trans (a j)) ((a i).symm.trans (a j)).source :=
     fun _ _ ↦ (ha _ _).of_le (by norm_num)
   have hF₁ (i : ℕ) : ContDiffOn ℝ 1 (F ∘ p i) (a i).target := (hF i).of_le (by norm_num)
@@ -124,11 +121,11 @@ public theorem firstVariation_immersedMaterialSurfaceVarifold
     LinearMap.injective_of_linearIndependent (f := (fderiv ℝ (F ∘ p i) z).toLinearMap)
       (by rw [hBasis, (Module.Basis.finTwoProd ℝ).span_eq]) (hFrame i z hz)
   have hGc : Continuous G := continuous_materialSurfacePlane a p hCover F hFrame hInv ha₁ hF
-  have hGraph : Continuous graph := hProper.continuous.prodMk hGc
+  have hGraph : Continuous graph := hc.prodMk hGc
   have hHc : Continuous H := continuous_materialMeanCurvature a p hCover F hInv ha hF hFrame
   have hD : Continuous (surfaceVarifoldDivergence Y) := continuous_surfaceVarifoldDivergence hY
   have hdc : Continuous d := hD.comp hGraph
-  have hYc : Continuous (Y ∘ F) := hY.continuous.comp hProper.continuous
+  have hYc : Continuous (Y ∘ F) := hY.continuous.comp hc
   have hkc : Continuous k := hHc.inner hYc
   have hwc : Continuous w := hdc.add hkc
   have hS (x : M) (hx : x ∉ L) : d x = 0 ∧ k x = 0 ∧ (Y ∘ F) x = 0 := by
@@ -241,5 +238,34 @@ public theorem firstVariation_immersedMaterialSurfaceVarifold
   change (∫ x, d x + k x ∂μ) = 0 at hZero
   rw [integral_add hdInt hkInt] at hZero
   exact eq_neg_of_add_eq_zero_left hZero
+
+/-- The varifold of a proper smooth material immersion satisfies the
+global first-variation identity on all compactly supported `C¹` ambient
+fields. The right-hand side integrates the actual continuous material
+mean curvature. Taking the position-and-plane pushforward on the left
+retains all sheets and allows self-intersections. -/
+public theorem firstVariation_immersedMaterialSurfaceVarifold
+    {M : Type*} [TopologicalSpace M] [T2Space M] [SecondCountableTopology M]
+    [ChartedSpace Plane M] [IsManifold planeModel ∞ M]
+    [MeasurableSpace M] [BorelSpace M] [MeasurableSpace E] [BorelSpace E]
+    (a : ℕ → OpenPartialHomeomorph M Plane) (p : ℕ → Plane → M)
+    (hCover : ∀ x, ∃ i, x ∈ (a i).source) (F : M → E) (hProper : IsProperMap F)
+    (hChart : ∀ i, ContMDiffOn planeModel planeModel ∞ (a i).symm (a i).target)
+    (hp : ∀ i, Measurable (p i)) (hInv : ∀ i, EqOn (p i) (a i).symm (a i).target)
+    (ha : ∀ i j, ContDiffOn ℝ 2 ((a i).symm.trans (a j)) ((a i).symm.trans (a j)).source)
+    (hF : ∀ i, ContDiffOn ℝ 2 (F ∘ p i) (a i).target)
+    (hFrame : ∀ i z, z ∈ (a i).target →
+      LinearIndependent ℝ (fun j ↦ fderiv ℝ (F ∘ p i) z (frame j)))
+    (μ : Measure M) [IsFiniteMeasureOnCompacts μ]
+    (hμ : ∀ i, μ.restrict (a i).source =
+      (volume.withDensity (coareaAreaDensity (F ∘ p i) (a i).target)).map (p i))
+    (Y : E → E) (hY : ContDiff ℝ 1 Y) (hYSupp : HasCompactSupport Y) :
+    let V := immersedMaterialSurfaceVarifold a p hCover F hFrame μ
+    let H := materialMeanCurvature a p hCover F
+    Integrable (surfaceVarifoldDivergence Y) V ∧
+      Integrable (fun x ↦ ⟪H x, Y (F x)⟫_ℝ) μ ∧
+      (∫ q, surfaceVarifoldDivergence Y q ∂V) = -(∫ x, ⟪H x, Y (F x)⟫_ℝ ∂μ) := by
+  exact firstVariation_immersedMaterialSurfaceVarifold_of_compact_preimage a p hCover F hProper.continuous
+    hChart hp hInv ha hF hFrame μ hμ Y hY (hProper.isCompact_preimage hYSupp)
 
 end LeanGeometry.Ilmanen1995

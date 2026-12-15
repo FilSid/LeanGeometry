@@ -210,16 +210,24 @@ public theorem surfaceVarifoldMass_eq_withDensity_fiber_card
     S.position P hPair hCover hInj S.finite_position_fiber hImage)
 
 set_option maxHeartbeats 1000000 in
-/-- The standard two-dimensional density of the actual weight of a proper
-immersion exists at every point and equals its number of material preimages. -/
-public theorem tendsto_normalized_varifoldMass_ball
-    [T2Space M] (S : ProperImmersedSurfaceSlice M E) (y : E) :
-    Tendsto (fun r : ℝ ↦ ((surfaceVarifoldMass S.varifold) (Metric.ball y r)).toReal /
-      (Real.pi * r^2)) (𝓝[>] 0) (𝓝 (Nat.card ↥(S.position ⁻¹' {y}) : ℝ)) := by
+/-- At a point over which an open material portion is proper on a
+neighborhood, its normalized density counts precisely the preimages
+in that portion. Other sheets of the same immersion may meet it. -/
+public theorem tendsto_normalized_mass_on_open
+    [T2Space M] (S : ProperImmersedSurfaceSlice M E) (y : E)
+    {O : Set M} (hO : IsOpen O) {R : ℝ} (hR : 0 < R)
+    (hK : IsCompact (O ∩ S.position ⁻¹' Metric.closedBall y R)) :
+    Tendsto (fun r : ℝ ↦ S.area.real (O ∩ S.position ⁻¹' Metric.ball y r) /
+      (Real.pi * r^2)) (𝓝[>] 0) (𝓝 (Nat.card ↥(O ∩ S.position ⁻¹' {y}) : ℝ)) := by
   classical
-  let P := S.position ⁻¹' {y}
-  obtain ⟨hFin, _, i, _, e, _, hDisj, hSheet, _, _⟩ :=
+  let P := O ∩ S.position ⁻¹' {y}
+  let f := inclusion (show P ⊆ S.position ⁻¹' {y} from inter_subset_right)
+  obtain ⟨hFin', _, i', _, e', _, hDisj, he', _, _⟩ :=
     S.exists_finite_local_sheets_preimage_ball y
+  have hFin : P.Finite := hFin'.subset inter_subset_right
+  let e := e' ∘ f
+  let i := i' ∘ f
+  have hSheet := fun x ↦ he' (f x)
   let a (x : P) := S.charts (i x)
   let z (x : P) := a x x
   let F (x : P) := S.position ∘ S.inverse (i x)
@@ -233,21 +241,21 @@ public theorem tendsto_normalized_varifoldMass_ball
     LinearMap.injective_of_linearIndependent (f := (fderiv ℝ (F x) (z x)).toLinearMap)
       (by rw [hBasis, (Module.Basis.finTwoProd ℝ).span_eq])
       (S.frameIndependent _ _ ((a x).map_source ((hSheet x).2.1 (hSheet x).1)))
-  have hO (x : P) : IsOpen (a x '' (e x).source) :=
-    (a x).isOpen_image_of_subset_source (e x).open_source (hSheet x).2.1
-  have hN (x : P) : a x '' (e x).source ∈ 𝓝 (z x) :=
-    (hO x).mem_nhds (mem_image_of_mem _ (hSheet x).1)
+  have hO (x : P) : IsOpen (a x '' ((e x).source ∩ O)) :=
+    (a x).isOpen_image_of_subset_source ((e x).open_source.inter hO) (inter_subset_left.trans (hSheet x).2.1)
+  have hN (x : P) : a x '' ((e x).source ∩ O) ∈ 𝓝 (z x) :=
+    (hO x).mem_nhds (mem_image_of_mem _ (show (x:M) ∈ (e x).source ∩ O from ⟨(hSheet x).1,x.property.1⟩))
   have hDim : Module.finrank ℝ Plane = 2 := by simp
   choose W hWO hWz hWS hWI hDensity using fun x : P ↦
     exists_local_sheet_with_unit_euclideanHausdorff_density hDim (hAt x) (hRank x) (hN x)
   have hWT (x : P) : W x ⊆ (a x).target :=
-    (hWS x).trans (image_subset_iff.mpr (fun m hm ↦ (a x).map_source ((hSheet x).2.1 hm)))
+    (hWS x).trans (image_subset_iff.mpr (fun m hm ↦ (a x).map_source ((hSheet x).2.1 hm.1)))
   let V (x : P) := (a x).symm '' W x
   have hVSub (x : P) : V x ⊆ (e x).source := by
     rintro m ⟨w,hw,rfl⟩
     obtain ⟨l,hl,rfl⟩ := hWS x hw
-    rw [(a x).left_inv ((hSheet x).2.1 hl)]
-    exact hl
+    rw [(a x).left_inv ((hSheet x).2.1 hl.1)]
+    exact hl.1
   have hVOpen (x : P) : IsOpen (V x) := (a x).isOpen_image_symm_of_subset_target (hWO x) (hWT x)
   have hVx (x : P) : (x : M) ∈ V x :=
     ⟨z x,hWz x,(a x).left_inv ((hSheet x).2.1 (hSheet x).1)⟩
@@ -259,7 +267,7 @@ public theorem tendsto_normalized_varifoldMass_ball
     change S.position (S.inverse (i x) (a x x)) = y
     rw [S.inverse_eq _ ((a x).map_source ((hSheet x).2.1 (hSheet x).1)),
       (a x).left_inv ((hSheet x).2.1 (hSheet x).1)]
-    exact x.property
+    exact x.property.2
   have hImage (x : P) : F x '' W x = S.position '' V x := by
     rw [show F x = S.position ∘ S.inverse (i x) from rfl, image_comp]
     congr 1
@@ -280,22 +288,33 @@ public theorem tendsto_normalized_varifoldMass_ball
     simpa only [hId] using h
   let U : Set M := ⋃ x : P, V x
   have hU : IsOpen U := isOpen_iUnion hVOpen
-  have hY : y ∉ S.position '' Uᶜ := by
+  have hsub : U ⊆ O := by
+    refine iUnion_subset fun x m hm ↦ ?_
+    obtain ⟨w,hw,rfl⟩ := hm
+    obtain ⟨l,hl,rfl⟩ := hWS x hw
+    rw [(a x).left_inv ((hSheet x).2.1 hl.1)]
+    exact hl.2
+  let Z := (O ∩ S.position ⁻¹' Metric.closedBall y R) ∩ Uᶜ
+  have hY : y ∉ S.position '' Z := by
     rintro ⟨m,hm,hy⟩
-    have hx : m ∈ P := hy
-    exact hm (mem_iUnion.mpr ⟨⟨m,hx⟩,hVx ⟨m,hx⟩⟩)
+    exact hm.2 (mem_iUnion.mpr ⟨⟨m,hm.1.1,hy⟩,hVx ⟨m,hm.1.1,hy⟩⟩)
+  have hZ : IsCompact Z := hK.inter_right hU.isClosed_compl
   obtain ⟨δ,hδ,hδsub⟩ :=
-    Metric.mem_nhds_iff.mp ((S.proper.isClosedMap _ hU.isClosed_compl).isOpen_compl.mem_nhds hY)
-  have hDU (r : ℝ) (hr : r < δ) : (⋃ x : P, D r x) = B r := by
+    Metric.mem_nhds_iff.mp ((hZ.image S.proper.continuous).isClosed.isOpen_compl.mem_nhds hY)
+  have hDU (r : ℝ) (hr : r < min δ R) : (⋃ x : P, D r x) = O ∩ B r := by
     rw [show (⋃ x : P, D r x) = U ∩ B r by simp only [D,U,iUnion_inter]]
-    refine inter_eq_right.mpr ?_
-    intro m hm
-    have hInside : S.position m ∈ Metric.ball y δ := Metric.ball_subset_ball hr.le hm
+    refine Subset.antisymm (inter_subset_inter_left _ hsub) ?_
+    rintro m ⟨hm,hm'⟩
+    refine ⟨?_,hm'⟩
     by_contra h
-    exact hδsub hInside ⟨m,h,rfl⟩
+    have hi : S.position m ∈ Metric.ball y δ := Metric.ball_subset_ball (lt_min_iff.mp hr).1.le hm'
+    have hi' : S.position m ∈ Metric.closedBall y R :=
+      Metric.ball_subset_closedBall (Metric.ball_subset_ball (lt_min_iff.mp hr).2.le hm')
+    exact hδsub hi ⟨m,⟨⟨hm,hi'⟩,h⟩,rfl⟩
   have hDD (r : ℝ) : Pairwise (Disjoint on D r) := by
     intro m n hmn
-    exact (hDisj hmn).mono ((inter_subset_left : D r m ⊆ V m).trans (hVSub m))
+    have he : f m ≠ f n := fun h ↦ hmn (inclusion_injective _ h)
+    exact (hDisj he).mono ((inter_subset_left : D r m ⊆ V m).trans (hVSub m))
       ((inter_subset_left : D r n ⊆ V n).trans (hVSub n))
   let : Fintype P := hFin.fintype
   let : IsFiniteMeasureOnCompacts S.area := S.area_compact_finite
@@ -304,12 +323,10 @@ public theorem tendsto_normalized_varifoldMass_ball
     refine lt_of_le_of_lt (measure_mono (s := D r x) (t := S.position ⁻¹' Metric.closedBall y r)
       (inter_subset_right.trans (preimage_mono Metric.ball_subset_closedBall))) ?_
     exact (S.proper.isCompact_preimage (isCompact_closedBall y r)).measure_lt_top
-  have hSum (r : ℝ) (hr : r < δ) :
-      ((surfaceVarifoldMass S.varifold) (Metric.ball y r)).toReal / (Real.pi * r^2) =
+  have hSum (r : ℝ) (hr : r < min δ R) :
+      S.area.real (O ∩ B r) / (Real.pi * r^2) =
         ∑ x : P, (S.area (D r x)).toReal / (Real.pi * r^2) := by
-    rw [S.surfaceVarifoldMass_eq, Measure.map_apply S.proper.continuous.measurable
-      Metric.isOpen_ball.measurableSet]
-    change (S.area (B r)).toReal / (Real.pi * r^2) = _
+    unfold Measure.real
     rw [← hDU r hr, measure_iUnion (hDD r) (hDMeas r), tsum_fintype,
       ENNReal.toReal_sum (fun x _ ↦ hFinite r x), Finset.sum_div]
   have hL := tendsto_finsetSum (s := (Finset.univ : Finset P)) (fun x _ ↦ hLocal x)
@@ -318,7 +335,23 @@ public theorem tendsto_normalized_varifoldMass_ball
     simp
   rw [hEq] at hL
   refine hL.congr' ?_
-  filter_upwards [Ioo_mem_nhdsGT hδ] with r hr
+  filter_upwards [Ioo_mem_nhdsGT (lt_min hδ hR)] with r hr
   exact (hSum r hr.2).symm
+
+set_option maxHeartbeats 1000000 in
+/-- The standard two-dimensional density of the actual weight of a proper
+immersion exists at every point and equals its number of material preimages. -/
+public theorem tendsto_normalized_varifoldMass_ball
+    [T2Space M] (S : ProperImmersedSurfaceSlice M E) (y : E) :
+    Tendsto (fun r : ℝ ↦ ((surfaceVarifoldMass S.varifold) (Metric.ball y r)).toReal /
+      (Real.pi * r^2)) (𝓝[>] 0) (𝓝 (Nat.card ↥(S.position ⁻¹' {y}) : ℝ)) := by
+  have h := S.tendsto_normalized_mass_on_open y isOpen_univ (by norm_num : (0:ℝ) < 1)
+    (by rw [univ_inter]; exact S.proper.isCompact_preimage (isCompact_closedBall y 1))
+  simp only [univ_inter] at h
+  apply h.congr
+  intro r
+  rw [S.surfaceVarifoldMass_eq, Measure.map_apply S.proper.continuous.measurable
+    Metric.isOpen_ball.measurableSet]
+  rfl
 
 end LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice

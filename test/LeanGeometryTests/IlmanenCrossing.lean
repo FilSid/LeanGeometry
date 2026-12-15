@@ -549,6 +549,208 @@ example :
     have hs := (hg' x hx).2.2.mp ((hg' x hx).1 h1)
     exact ⟨h1,hs,hs.smooth⟩
 
+open ProperImmersedSurfaceSlice
+
+private theorem cuts (A B : ℂ →ₗᵢ[ℝ] E) :
+    ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ r ∈ Ioo a (a*2),
+      HasMaterialCutTopology ((S A B).position ⁻¹' Metric.closedBall 0 r)
+        ((S A B).position ⁻¹' Metric.sphere 0 r) 2 := by
+  let X := S A B
+  let := X.isFiniteMeasureOnCompacts_varifold
+  have hsm : ContMDiff mod 𝓘(ℝ, E) ∞ X.position :=
+    (G A).contDiff.contMDiff.sumElim (G B).contDiff.contMDiff
+  have hv : VagueMeasureTendsto (fun _ : ℕ ↦ X.varifold) atTop X.varifold :=
+    fun _ _ _ ↦ tendsto_const_nhds
+  have he : VagueMeasureTendsto (fun _ : ℕ ↦ X.curvatureEnergyMeasure) atTop 0 := by
+    simp only [X,hEnergy]
+    exact fun _ _ _ ↦ tendsto_const_nhds
+  have hd : Tendsto (fun r ↦ (surfaceVarifoldMass X.varifold).real (Metric.ball 0 r) /
+      (Real.pi*r^2)) (𝓝[>] 0) (𝓝 ((2:ℕ):ℝ)) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with r hr
+    have hr' : 0 < r := hr
+    dsimp [X]
+    rw [Measure.real,ball A B r hr',ENNReal.toReal_ofReal (by positivity),
+      mul_div_cancel_right₀ _ (by positivity)]
+  have hh := regular_cuts_of_vague_density (S := fun _ ↦ X) (fun _ ↦ hsm) hv he
+    (by decide : 0 < (2:ℕ)) hd (L := 48) (by norm_num) (by simp; positivity)
+  filter_upwards [hh] with a h
+  obtain ⟨_,r,hr,_,ht⟩ := h.exists
+  exact ⟨r,hr,ht⟩
+
+-- This also counts the two material components when their images agree.
+example : ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ r ∈ Ioo a (a*2),
+    HasMaterialCutTopology ((S T T).position ⁻¹' Metric.closedBall 0 r)
+      ((S T T).position ⁻¹' Metric.sphere 0 r) 2 := cuts T T
+
+-- At the crossing, a single support graph is impossible.
+example : ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ r ∈ Ioo a (a*2),
+    HasMaterialCutTopology ((S T U).position ⁻¹' Metric.closedBall 0 r)
+      ((S T U).position ⁻¹' Metric.sphere 0 r) 2 := cuts T U
+
+-- The left sheet of an exactly doubled plane still has density one.
+example :
+    let X := S T T
+    let O := range (Sum.inl : Plane → Sheets)
+    Tendsto (fun r : ℝ ↦ X.area.real (O ∩ X.position ⁻¹' Metric.ball 0 r) / (Real.pi*r^2))
+      (𝓝[>] 0) (𝓝 1) ∧
+    Tendsto (fun r : ℝ ↦ (surfaceVarifoldMass X.varifold).real (Metric.ball 0 r) / (Real.pi*r^2))
+      (𝓝[>] 0) (𝓝 2) := by
+  intro X O
+  have ho : IsOpen O := IsOpenEmbedding.inl.isOpen_range
+  have hc : IsClosed O := IsClosedEmbedding.inl.isClosed_range
+  have hf : O ∩ X.position ⁻¹' {0} = {Sum.inl 0} := by
+    ext w
+    constructor
+    · rintro ⟨⟨v,rfl⟩,h⟩
+      have hv : T (L v) = 0 := h
+      have h0 : v = 0 := L.injective (T.injective (by rw [hv,L.map_zero,T.map_zero]))
+      rw [h0]
+      rfl
+    · rintro rfl
+      exact ⟨⟨0,rfl⟩,show T (L 0) = 0 by simp⟩
+  have h := X.tendsto_normalized_mass_on_open 0 ho zero_lt_one
+    ((X.proper.isCompact_preimage (isCompact_closedBall _ _)).inter_left hc)
+  rw [hf] at h
+  refine ⟨by simpa using h,?_⟩
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with r hr
+  have hr' : 0 < r := hr
+  dsimp [X]
+  rw [Measure.real,ball T T r hr',ENNReal.toReal_ofReal (by positivity),
+    mul_div_cancel_right₀ _ (by positivity)]
+
+private theorem prepared (A B : ℂ →ₗᵢ[ℝ] E) :
+    let X := S A B
+    HasNestedMaterialCuts (fun _ ↦ X) 0 2 ∧
+    Tendsto (fun r ↦ (surfaceVarifoldMass X.varifold).real (Metric.ball 0 r) /
+      (Real.pi*r^2)) (𝓝[>] 0) (𝓝 ((2:ℕ):ℝ)) ∧
+    ∀ R, 0 < R → Tendsto (fun _ : ℕ ↦ X.defectEnergy 1 R) atTop (𝓝 0) := by
+  let X := S A B
+  let := X.isFiniteMeasureOnCompacts_varifold
+  have hsm : ContMDiff mod 𝓘(ℝ, E) ∞ X.position :=
+    (G A).contDiff.contMDiff.sumElim (G B).contDiff.contMDiff
+  have hv : VagueMeasureTendsto (fun _ : ℕ ↦ X.varifold) atTop X.varifold :=
+    fun _ _ _ ↦ tendsto_const_nhds
+  have he : VagueMeasureTendsto (fun _ : ℕ ↦ X.curvatureEnergyMeasure) atTop 0 := by
+    simp only [X,hEnergy]
+    exact fun _ _ _ ↦ tendsto_const_nhds
+  have hd : Tendsto (fun r ↦ (surfaceVarifoldMass X.varifold).real (Metric.ball 0 r) /
+      (Real.pi*r^2)) (𝓝[>] 0) (𝓝 ((2:ℕ):ℝ)) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with r hr
+    have hr' : 0 < r := hr
+    dsimp [X]
+    rw [Measure.real,ball A B r hr',ENNReal.toReal_ofReal (by positivity),
+      mul_div_cancel_right₀ _ (by positivity)]
+  have hh := nested_cuts_of_vague_density (S := fun _ ↦ X) (fun _ ↦ hsm) hv he
+    (by decide : 0 < (2:ℕ)) hd (L := 48) (by norm_num) (by simp; positivity)
+  have hE : ∀ R, 0 < R → Tendsto (fun _ : ℕ ↦ X.defectEnergy 1 R) atTop (𝓝 0) := by
+    intro R _
+    apply tendsto_defectEnergy_of_lintegral (fun _ ↦ X) 1 R
+    simp only [X,hDef]
+    exact tendsto_const_nhds
+  exact ⟨hh,hd,hE⟩
+
+-- Arbitrary error, both at a crossing and for coinciding images.
+private theorem parts (A B : ℂ →ₗᵢ[ℝ] E) :
+    ∀ b > Real.pi, ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ r, (S A B).IsCoveringMaterialCut 0 a r 2 ∧
+      ∀ c : ConnectedComponents ↥((S A B).position ⁻¹' Metric.closedBall 0 r),
+        IsClosedEmbedding ((materialComponent c).domRestrict (S A B).position) ∧
+        ∀ z ∈ Metric.closedBall (0:E) r, ∀ s ∈ Ioc (0:ℝ) r,
+          (S A B).area.real (materialComponent c ∩ (S A B).position ⁻¹' Metric.ball z s) < b*s^2 := by
+  let X := S A B
+  let := X.isFiniteMeasureOnCompacts_varifold
+  have hv : VagueMeasureTendsto (fun _ : ℕ ↦ X.varifold) atTop X.varifold :=
+    fun _ _ _ ↦ tendsto_const_nhds
+  obtain ⟨hh,hd,hE⟩ := prepared A B
+  intro b hb
+  filter_upwards [hh.embedded_components hv hd hE hb] with a ha
+  obtain ⟨_,⟨r,hr⟩,hall⟩ := ha.exists
+  exact ⟨r,hr,hall r hr⟩
+
+example :
+    ∀ b > Real.pi, ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ r, (S T T).IsCoveringMaterialCut 0 a r 2 ∧
+      ∀ c : ConnectedComponents ↥((S T T).position ⁻¹' Metric.closedBall 0 r),
+        IsClosedEmbedding ((materialComponent c).domRestrict (S T T).position) ∧
+        ∀ z ∈ Metric.closedBall (0:Z) r, ∀ s ∈ Ioc (0:ℝ) r,
+          (S T T).area.real (materialComponent c ∩ (S T T).position ⁻¹' Metric.ball z s) < b*s^2 := parts T T
+
+example :
+    ∀ b > Real.pi, ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ r, (S T U).IsCoveringMaterialCut 0 a r 2 ∧
+      ∀ c : ConnectedComponents ↥((S T U).position ⁻¹' Metric.closedBall 0 r),
+        IsClosedEmbedding ((materialComponent c).domRestrict (S T U).position) ∧
+        ∀ z ∈ Metric.closedBall (0:Z) r, ∀ s ∈ Ioc (0:ℝ) r,
+          (S T U).area.real (materialComponent c ∩ (S T U).position ⁻¹' Metric.ball z s) < b*s^2 := parts T U
+
+private theorem limits (A B : ℂ →ₗᵢ[ℝ] E) :
+    let W := (S A B).varifold
+    ∃ θ, HasIntegralPlaneTangents W θ ∧ θ 0 = 2 ∧ ∀ η > 0,
+      ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ s ∈ Icc a (a*2), ∃ V : Fin 2 → Measure (SurfaceVarifoldPoint E),
+        HasEmbeddedComponentSequence (fun _ ↦ S A B) 0 a s η V ∧
+        HasLocalUnitComponents W θ 0 s V := by
+  intro W
+  let X := S A B
+  let := X.isFiniteMeasureOnCompacts_varifold
+  have hv : VagueMeasureTendsto (fun _ : ℕ ↦ X.varifold) atTop X.varifold :=
+    fun _ _ _ ↦ tendsto_const_nhds
+  obtain ⟨hh,hd,hE⟩ := prepared A B
+  obtain ⟨_,_,θ,ht,_⟩ := integral A B
+  have hp : (0:E) ∈ (surfaceVarifoldMass W).support := by
+    unfold W
+    rw [(S A B).support_surfaceVarifoldMass_eq_range]
+    exact ⟨Sum.inl 0,(G A).map_zero⟩
+  have hm := tendsto_nhds_unique (ht 0 hp).2.1 hd
+  exact ⟨θ,ht,by simpa using hm,fun _ hη ↦ hh.exists_unit_limits hv hE ht hp hm hη⟩
+
+-- There is no single graph at the crossing. Both separate limits
+-- pass through it with unit density.
+example :
+    let W := (S T U).varifold
+    ∃ θ, θ 0 = 2 ∧ ¬HasWeakShrinkerGraphAt W θ 0 ∧
+      ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ s ∈ Icc a (a*2), ∃ V : Fin 2 → Measure (SurfaceVarifoldPoint Z),
+        HasLocalUnitComponents W θ 0 s V ∧
+        ∀ j, Tendsto (fun r ↦ (surfaceVarifoldMass (V j)).real (Metric.ball 0 r) /
+          (Real.pi*r^2)) (𝓝[>] 0) (𝓝 1) := by
+  intro W
+  obtain ⟨θ,ht,he,hv⟩ := limits T U
+  let := (S T U).isFiniteMeasureOnCompacts_varifold
+  refine ⟨θ,he,?_,?_⟩
+  · intro h
+    obtain ⟨P,hP,_⟩ := h.unique_tangent (integral T U).2.1 ht
+    exact noPlane P ((hP _).mpr rfl)
+  filter_upwards [hv 1 zero_lt_one] with a ha
+  obtain ⟨s,hs,V,_,hc⟩ := ha
+  refine ⟨s,hs,V,hc,fun j ↦ ?_⟩
+  exact (hc.2.2.1 j).2.2 _ (Metric.mem_ball_self hc.1) (hc.2.2.1 j).1
+
+-- Coincident images must count twice throughout the inner ball.
+example :
+    let W := (S T T).varifold
+    ∃ θ, θ 0 = 2 ∧ ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ s ∈ Icc a (a*2),
+      ∃ V : Fin 2 → Measure (SurfaceVarifoldPoint Z),
+        HasLocalUnitComponents W θ 0 s V ∧
+        ∀ z ∈ Metric.ball (0:Z) s, z ∈ (surfaceVarifoldMass W).support →
+          Nat.card {j // z ∈ (surfaceVarifoldMass (V j)).support} = 2 := by
+  intro W
+  obtain ⟨θ,ht,he,hv⟩ := limits T T
+  refine ⟨θ,he,?_⟩
+  filter_upwards [hv 1 zero_lt_one] with a ha
+  obtain ⟨s,hs,V,_,hc⟩ := ha
+  refine ⟨s,hs,V,hc,fun z hz hz' ↦ ?_⟩
+  have hm := (hc.2.2.2 z hz).2 hz'
+  rw [sheets T T ht z hz'] at hm
+  have hmem : z ∈ range T := by
+    unfold W at hz'
+    rw [(S T T).support_surfaceVarifoldMass_eq_range] at hz'
+    obtain ⟨w,rfl⟩ := hz'
+    cases w with
+    | inl x => exact ⟨L x,rfl⟩
+    | inr x => exact ⟨L x,rfl⟩
+  rw [indicator_of_mem hmem] at hm
+  norm_num at hm
+  exact_mod_cast hm.symm
+
 end TwoPlanes
 
 end LeanGeometry.Ilmanen1995
