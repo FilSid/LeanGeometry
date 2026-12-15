@@ -74,6 +74,36 @@ public import LeanGeometry.Ilmanen1995.PlaneSumSupport
 public import LeanGeometry.Ilmanen1995.MovingCenterDensity
 public import LeanGeometry.Ilmanen1995.SpatialLimitPlanes
 public import LeanGeometry.Ilmanen1995.IntegralWeakAreaBlowup
+public import LeanGeometry.Ilmanen1995.SlicewiseGaussianFlux
+public import LeanGeometry.Ilmanen1995.GaussianTestCorrection
+public import LeanGeometry.Ilmanen1995.PerturbedGaussianSlice
+public import LeanGeometry.Ilmanen1995.PerturbedParticleBalance
+public import LeanGeometry.Ilmanen1995.PerturbedGaussianWindow
+public import LeanGeometry.Ilmanen1995.NativeGaussianWindow
+public import LeanGeometry.Ilmanen1995.SlicewiseGaussianDefect
+public import LeanGeometry.Ilmanen1995.InverseGaussianTest
+public import LeanGeometry.Ilmanen1995.SlicewiseMassOscillation
+public import LeanGeometry.Ilmanen1995.MovingWindowOscillation
+public import LeanGeometry.Ilmanen1995.SlicewiseMovingArea
+public import LeanGeometry.Ilmanen1995.SlicewiseAreaBlowup
+public import LeanGeometry.Ilmanen1995.NativeTangentProjection
+public import LeanGeometry.Ilmanen1995.NativeGaussianMeasurability
+public import LeanGeometry.Ilmanen1995.GaussianDefectZoom
+public import LeanGeometry.Ilmanen1995.SlicewiseDefectSelection
+public import LeanGeometry.Ilmanen1995.IntegralGaussianSlices
+public import LeanGeometry.Ilmanen1995.UniformClosedBallBudget
+public import LeanGeometry.Ilmanen1995.GaussianBlowupSelection
+public import LeanGeometry.Ilmanen1995.GaussianVagueLimit
+public import LeanGeometry.Ilmanen1995.GaussianMassScaling
+public import LeanGeometry.Ilmanen1995.SlicewiseGaussianDensity
+public import LeanGeometry.Ilmanen1995.GaussianPoleContinuity
+public import LeanGeometry.Ilmanen1995.GaussianBlowupDensity
+public import LeanGeometry.Ilmanen1995.SlicewiseIntegralReference
+public import LeanGeometry.Ilmanen1995.GaussianAreaDensity
+public import LeanGeometry.Ilmanen1995.ShrinkerSelfSimilarity
+public import LeanGeometry.Ilmanen1995.ShrinkerFirstVariationMeasure
+public import LeanGeometry.Ilmanen1995.ShrinkerBrakkeEquality
+public import LeanGeometry.Ilmanen1995.SlicewiseIntegralBlowup
 public import LeanGeometry.Smoke
 
 /-! # Public entry point for LeanGeometry -/
