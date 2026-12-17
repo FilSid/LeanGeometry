@@ -41,6 +41,9 @@ jobs:
           test: "false"
           lint: "false"
 
+      - name: Check import boundaries and test registration
+        run: python3 scripts/check_imports.py
+
       - name: Fetch the official Mathlib cache
         run: lake exe mathlib/cache get
 
@@ -50,6 +53,12 @@ jobs:
           lake --version
           lake build --wfail
           lake test --wfail
+
+      - name: Audit every main library module, including private declarations
+        run: lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
+
+      - name: Check the starter source against the main workspace
+        run: lake env lean -DautoImplicit=false -DwarningAsError=true examples/starter/GeometryStarter.lean
 
       - name: Check imports from a non-module Lean client
         run: lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
