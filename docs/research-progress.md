@@ -1019,3 +1019,13 @@ lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/
 本地锁与项目 Skills 核对通过。严格构建共 13,610 项作业，严格与普通测试、14 个总入口客户端和四项额外独立检查均通过。59 项本轮公开声明均已作 `assert_no_sorry` 和 `#print axioms` 检查。349 个显式根中 `sheetSide` 无公理依赖，另有 348 项及 953 个模块的 14,451 项声明（含 8,794 项私有声明）通过传递审计，公理限于 `propext`、`Classical.choice`、`Quot.sound`。独立数学复核与 GitHub CI 按固定 SHA 另记。
 
 **仍缺。** 下一步需把 R57–58 的作图与内点正则性局部化到各 Vⱼ。还有闭盘微分同胚、指定尺度的 (23) 估计、跨球的共同子列和 (24) 兼容性、从标签构造全局曲面、跨穿孔的共形延拓、proper 满射分支浸入、(ii) 全局纤维数、(iii) 穿孔耗竭和亏格传递。定理 1、2、4 仍未完整形式化。定理 3 未改动。
+
+## Tosatti 的 KAWA 讲义
+
+[独立子包](../papers/Tosatti-KAWA/)使用 Lean 4.36.0 和 KAWA 命名空间。根库使用 Lean 4.35.0。子包与 [QinBridge 扩展](../papers/Tosatti-KAWA/QinBridge/)有各自的 Lake 入口、依赖锁和测试。
+
+[逐项清单](../papers/Tosatti-KAWA/docs/Checklist.md)覆盖 52 项编号证明性命题，15 项原结论已证，1 项有反例和完整订正，17 项部分完成，19 项尚未完成。引理 2.1 的[存在性、唯一性和连通性条件](../papers/Tosatti-KAWA/QinBridge/KawaQin/Potential.lean)以及[命题 6.4 的两个方向](../papers/Tosatti-KAWA/QinBridge/KawaQin/CalabiYau.lean)均有公开调用测试。单常数唯一性的连通性差异按反例及订正计一次。
+
+[验证报告](../papers/Tosatti-KAWA/docs/Verification.md)列出构建、独立调用和传递公理核查。一般短时存在、独立于终时的局部高阶估计以及流的延拓仍是定理 3.1 的主要缺口。另见[勘误审阅](../papers/Tosatti-KAWA/docs/Errata.md)。
+
+[后续证明](../papers/Tosatti-KAWA/docs/NewResults.md)在不假设丰沛性的前提下，证明了体积增长次数等于典范类的数值维数。猜想 6.3 仍缺与 Kodaira 维数的等式。定理 3.1 在正阶导数界下得到终时正定性，定理 5.2 的收敛部分已归约到正阶中点估计。[扩展库核查](../papers/Tosatti-KAWA/scripts/ExternalReplay/)分开记录了分段内核重放和源码重新编译。
