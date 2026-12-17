@@ -1,6 +1,11 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.Trace
+import LeanGeometry.GMT.QValued.DLSChartTraceAll
+import LeanGeometry.GMT.QValued.DLSTraceCylinder
+import LeanGeometry.GMT.QValued.DLSTraceDensity
+import LeanGeometry.GMT.QValued.DLSTraceGluing
+import LeanGeometry.GMT.QValued.DLSTraceLocalMean
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

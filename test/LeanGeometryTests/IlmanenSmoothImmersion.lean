@@ -1,6 +1,6 @@
 module
 
-import LeanGeometry
+import LeanGeometry.Geometry.Submanifold.CurvatureEstimate
 
 /-! # The corrected estimate on actual smooth material immersions -/
 

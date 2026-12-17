@@ -1,6 +1,7 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.DLSBlowupGeneral
+import LeanGeometry.GMT.QValued.DLSFrequencyEndpoint
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

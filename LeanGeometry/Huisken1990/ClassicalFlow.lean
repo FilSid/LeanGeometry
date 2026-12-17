@@ -1,7 +1,7 @@
 module
 
 public import LeanGeometry.Huisken1990.AtlasFlow
-public import LeanGeometry.Huisken1990.ManifoldCoordinates
+public import LeanGeometry.Geometry.Submanifold.MaterialCover
 public import LeanGeometry.Huisken1990.MaterialGradient
 public import Mathlib.Geometry.Manifold.Immersion
 import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
@@ -165,25 +165,6 @@ public theorem SmoothHypersurfaceFlow.chart_geometry (A : SmoothHypersurfaceFlow
       change Dc ((Pi.basisFun ℝ (Fin n)) i) = _
       rw [Pi.basisFun_apply]
     simpa only [hb, spatialChartMeanCurvature, dF, dN] using A.trace_mean t ht (c x) B
-
-/-- A finite smooth coordinate cover of the material manifold. Its construction
-is independent of the immersion, time, and choice of reference measure. -/
-public structure SmoothMaterialCover (n : ℕ) (P : Type*) [TopologicalSpace P]
-    [ChartedSpace V(n) P] [MeasurableSpace P] where
-  count : ℕ
-  coords : MaterialCoordinates count n P
-  open_chart : ∀ i, IsOpenEmbedding (coords.chart i)
-  smooth_chart : ∀ i, ContMDiff D(n) I(n) ∞ (coords.chart i)
-  smooth_inverse : ∀ i, ∃ z : P → X(n), LeftInverse z (coords.chart i) ∧
-    ContMDiffOn I(n) D(n) ∞ z (range (coords.chart i))
-
-/-- Choose one material cover, once for every slice of every flow on P. -/
-public def classicalMaterialCover (n : ℕ) (P : Type*) [TopologicalSpace P]
-    [ChartedSpace V(n) P] [IsManifold I(n) ∞ P] [CompactSpace P]
-    [MeasurableSpace P] [BorelSpace P] : SmoothMaterialCover n P := by
-  let h := exists_materialCoordinates (n := n) (P := P)
-  exact ⟨h.choose, h.choose_spec.choose, h.choose_spec.choose_spec.1,
-    h.choose_spec.choose_spec.2.1, h.choose_spec.choose_spec.2.2⟩
 
 namespace SmoothHypersurfaceFlow
 

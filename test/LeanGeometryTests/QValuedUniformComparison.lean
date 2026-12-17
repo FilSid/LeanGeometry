@@ -1,6 +1,7 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.Regularity
+import LeanGeometry.GMT.QValued.DLSUniformStep
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

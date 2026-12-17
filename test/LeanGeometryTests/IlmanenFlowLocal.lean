@@ -1,6 +1,6 @@
 module
 
-import LeanGeometry
+import LeanGeometry.Ilmanen1995
 
 /-! Public clients of the disk graph, contact and mean curvature estimates. -/
 

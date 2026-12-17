@@ -1,6 +1,8 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.DLSApproxDiffChainRule
+import LeanGeometry.GMT.QValued.DLSApproxDiffChange
+import LeanGeometry.GMT.QValued.DLSApproxDiffOrthonormal
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

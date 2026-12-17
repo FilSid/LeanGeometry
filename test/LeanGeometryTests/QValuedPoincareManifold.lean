@@ -1,6 +1,9 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.DLSPoincareChart
+import LeanGeometry.GMT.QValued.DLSPoincareGlue
+import LeanGeometry.GMT.QValued.DLSPoincareProper
+import LeanGeometry.GMT.QValued.DLSPoincareSphere
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

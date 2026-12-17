@@ -1,6 +1,8 @@
 module
 
-import LeanGeometry
+import LeanGeometry.Ilmanen1995.MaterialCutsAtDensity
+import LeanGeometry.Ilmanen1995.NestedUnitLimits
+import LeanGeometry.Ilmanen1995.SmoothGraphLocus
 import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 import Mathlib.Geometry.Manifold.ContMDiff.Constructions
 import Mathlib.Tactic.Positivity

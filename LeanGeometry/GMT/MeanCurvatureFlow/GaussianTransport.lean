@@ -1,6 +1,6 @@
 module
 
-public import LeanGeometry.GMT.MeanCurvatureFlow.MaterialVariation
+public import LeanGeometry.Geometry.Submanifold.Variation.MaterialVariation
 public import LeanGeometry.GMT.MeanCurvatureFlow.GaussianRegularity
 import Mathlib.Tactic
 open Filter Function MeasureTheory Set

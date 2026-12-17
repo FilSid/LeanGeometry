@@ -1,6 +1,7 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.DLSCubeExtension
+import LeanGeometry.GMT.QValued.DLSRollEnergy
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

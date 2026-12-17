@@ -1,6 +1,7 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.DLSAnnulusPoincare
+import LeanGeometry.GMT.QValued.DLSInterpolation
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

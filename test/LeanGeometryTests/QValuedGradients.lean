@@ -1,6 +1,6 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued
 import Mathlib.Util.AssertNoSorry
 
 /-! Tests for DLS Theorem 2.4 and Propositions 2.20, 4.1 and 4.2.

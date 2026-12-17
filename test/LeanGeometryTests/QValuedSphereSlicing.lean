@@ -1,6 +1,7 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.DLSSliceProbeGradient
+import LeanGeometry.GMT.QValued.DLSSphereSlicing
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

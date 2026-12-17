@@ -1,6 +1,8 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.DLSPairArea
+import LeanGeometry.GMT.QValued.DLSPairComparison
+import LeanGeometry.GMT.QValued.DLSPairConformal
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

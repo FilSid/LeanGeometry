@@ -1,6 +1,6 @@
 module
 
-import LeanGeometry
+import LeanGeometry.Ilmanen1995.SmoothShrinkerEvolution
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring

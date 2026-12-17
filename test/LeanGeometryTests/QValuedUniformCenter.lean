@@ -1,6 +1,8 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.DLSAngularTails
+import LeanGeometry.GMT.QValued.DLSSmallFilling
+import LeanGeometry.GMT.QValued.DLSUniformPoincare
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

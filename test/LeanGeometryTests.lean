@@ -98,6 +98,12 @@ import LeanGeometryTests.QValuedWeakTraceExponent
 import LeanGeometryTests.QValuedLineRigidity
 import LeanGeometryTests.QValuedIntegration
 import LeanGeometryTests.GaussianChartRegularity
+import LeanGeometryTests.MCFBasicOnly
+import LeanGeometryTests.MaterialLegacy
+import LeanGeometryTests.SubmanifoldVariation
+import LeanGeometryTests.VarifoldSurface
+import LeanGeometryTests.BrakkeShrinker
+import LeanGeometryTests.QValuedDirichletOnly
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly
 import LeanGeometryTests.MCFMonotonicityOnly

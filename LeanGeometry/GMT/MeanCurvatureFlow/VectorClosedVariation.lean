@@ -1,6 +1,6 @@
 module
 public import LeanGeometry.Huisken1990.SliceAtlas
-public import LeanGeometry.GMT.MeanCurvatureFlow.MaterialVariation
+public import LeanGeometry.Geometry.Submanifold.Variation.MaterialVariation
 
 namespace LeanGeometry.GMT.MeanCurvatureFlow
 open Set Filter Function Topology MeasureTheory

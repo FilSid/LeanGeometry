@@ -1,6 +1,6 @@
 module
 
-import LeanGeometry
+import LeanGeometry.Ilmanen1995.SlicewiseIntegralBlowup
 import Mathlib.Tactic.Positivity
 
 /-! # A common sequence for parabolic limits, weighted defects and discrete concentration -/

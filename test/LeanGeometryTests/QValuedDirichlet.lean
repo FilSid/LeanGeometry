@@ -1,9 +1,12 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.Dirichlet
+import LeanGeometry.GMT.QValued.Compactness
+import LeanGeometry.GMT.QValued.DLSEndpointCounterexample
+import LeanGeometry.GMT.QValued.LipschitzSobolev
 import Mathlib.Util.AssertNoSorry
 
-/-! DLS Theorem 0.8 and compactness, using only the root API. -/
+/-! Variational Dirichlet problems, compactness and the critical Hölder counterexample. -/
 
 noncomputable section
 namespace LeanGeometryTests.QValuedDirichlet

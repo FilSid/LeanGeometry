@@ -1,6 +1,6 @@
 module
 
-import LeanGeometry
+import LeanGeometry.Ilmanen1995.GaussianBlowupGraphs
 import Mathlib.Tactic.Positivity
 
 /-! # Weak graphs on the reference slice of a genuine parabolic limit -/
