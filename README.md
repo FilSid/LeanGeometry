@@ -1,6 +1,35 @@
 # LeanGeometry
 
-LeanGeometry 是一个 Lean 4 几何分析库，当前重点是平均曲率流（MCF）与几何测度论（GMT）。项目用可复用的几何和分析基础支撑文献定理，也把形式化定理时建立的通用工具回收到基础层。
+LeanGeometry is a Lean 4 library that aims to make classical geometry a
+reusable foundation for new research. Current work focuses on mean curvature
+flow and geometric measure theory.
+
+## Long-term vision
+
+We are building a library of standard textbook results and established
+theorems from papers and preprints. Our long-term scope includes differential
+geometry, geometric analysis, geometric PDEs and geometric measure theory.
+We welcome contributions that extend these foundations into other areas of
+geometry.
+
+- **Open contributions.** You can start with a single definition, lemma or
+  theorem in your area of expertise. Our goal is to give each subject enough
+  examples and guidance for contributors to work on it without first learning
+  the entire codebase.
+- **Organization by mathematical subject.** Definitions and theorems belong
+  with the mathematical objects they describe. For example, you can use
+  [Huisken's monotonicity formula](test/LeanGeometryTests/MCFMonotonicityOnly.lean)
+  through the [mean curvature flow module](LeanGeometry/MeanCurvatureFlow/Monotonicity.lean).
+  The [paper index](papers/Huisken1990/README.md) relates those same declarations
+  to the theorem and corollary in Huisken's 1990 paper.
+- **Support for new research.** Authors can build on the library to formalize
+  their own results. Research projects can develop independently while their
+  proofs are in progress. As useful definitions and lemmas emerge, contributors
+  can submit them for review and inclusion in the stable library.
+- **Easy adoption.** We want researchers to be able to pin a version in a
+  Lake project or fork the repository and run a first example with minimal
+  setup. The [pinned Lean toolchain](lean-toolchain), [dependency manifest](lake-manifest.json)
+  and [working examples](test/LeanGeometryTests/) provide a starting point.
 
 ## 使用
 
