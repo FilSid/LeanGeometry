@@ -3,8 +3,11 @@
 ## 工作区与模块
 
 - 云任务使用现有 checkout。云环境已提供隔离的工作区，仅在用户明确要求时创建 Git worktree。
-- 在仓库根目录运行 Lake。把可复用的定义和引理放在 `LeanGeometry/` 下对应的主题模块，将公开模块加入 `LeanGeometry.lean`。测试从 `test/LeanGeometryTests.lean` 导入公共入口。
-- 使用 Lean 的 `module` 语法和 `LeanGeometry` 命名空间。公开接口需要的模块用 `public import`，仅证明需要的模块用 `import`。优先检索固定版本的 Mathlib，沿用已有对象、记号和命名。
+- Run Lake from the repository root. Keep one main library package. Follow the [subject layout and import rules](docs/architecture.md). Use `module` and the `LeanGeometry` namespace. Reserve `public import` for public dependencies and use `import` for proof tools.
+- Accept work from papers, textbooks and lecture notes. Look for existing definitions first in the pinned Mathlib, then compatible upstream modules and the local library. Use the [roadmap](roadmap/README.md) to coordinate ongoing work. A standalone contribution can start without a roadmap item.
+- As you develop a proof, place reusable results in the subject where their hypotheses naturally belong. Retain genuine dimension, regularity and normalization constraints. Generalize when the proof, source or a concrete application justifies it. Keep local proof steps private.
+- Keep the main library independent of separate research packages and drafts. Existing verified results under historical names remain usable. Preserve public names and old import paths during migration. Record source locations, corrections and completion status in the paper or subject index.
+- Add a narrow client under `test/LeanGeometryTests/` and make it reachable from `test/LeanGeometryTests.lean`. Keep root compatibility tests separate. Check registration with `python3 scripts/check_imports.py`. After a full build, run `lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean` to include private and unexported declarations.
 - 文献形式化可从 `$lean-workflow` 开始。模块设计与陈述审核分别参考 `lean-project-architecture` 和 `lean-statement-audit`。[Skills 索引](.agents/INDEX.md)
 
 ## 数学陈述审计

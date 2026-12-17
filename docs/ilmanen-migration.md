@@ -1,5 +1,10 @@
 # Ilmanen 1995 · S51-M1 移植复核
 
+> **Next migration.** Formalization remains in progress. Resume research after
+> the architecture work. Follow the [six-step plan](../roadmap/README.md#gradual-ilmanen-migration)
+> for subject imports, compatibility, extraction, migration, testing and naming.
+> The historical comparison below remains tied to its original commits.
+
 本页固定 R50 复原树、R51 移植提交和 R52 交接提交。核对对象是三者之间的声明与适用范围。论文定理 1、2、4 各自还缺哪些数学步骤，见[研究记录](research-progress.md)。核对移植不构成对完整文献定理的认证。
 
 ## 来源与复原边界

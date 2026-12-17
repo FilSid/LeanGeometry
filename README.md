@@ -31,6 +31,23 @@ geometry.
   setup. The [pinned Lean toolchain](lean-toolchain), [dependency manifest](lake-manifest.json)
   and [working examples](test/LeanGeometryTests/) provide a starting point.
 
+## Start here
+
+Try the [starter project](examples/starter/README.md) in a checkout or fork.
+Choose the smallest import that exposes the results you need.
+
+| Scope | Example |
+| --- | --- |
+| Library | `import LeanGeometry` |
+| Subject | `import LeanGeometry.GMT` |
+| Topic | `import LeanGeometry.GMT.QValued.Dirichlet` |
+| Individual module | `import LeanGeometry.GMT.QValued.Matching` |
+
+We welcome contributions from papers, textbooks and lecture notes.
+The [architecture guide](docs/architecture.md) explains where to place a result.
+The [roadmap](roadmap/README.md) tracks our current work on GMT, mean curvature
+flow and Brakke flow following [Ao Sun’s GMT-stack](https://github.com/aosunmath/GMT-stack).
+
 ## 使用
 
 下游项目使用与本库相同的 [Lean 工具链](lean-toolchain)，在 `lakefile.toml` 中固定一个已验收的 LeanGeometry 提交：
@@ -112,8 +129,10 @@ open LeanGeometry.QValued
 ```sh
 python3 scripts/prepare_paperlib_checkout.py
 lake exe mathlib/cache get
+python3 scripts/check_imports.py
 lake build --wfail
 lake test --wfail
+lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
 lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
 lake env lean -DwarningAsError=true test/independent/DLSMain.lean
 lake env lean -DwarningAsError=true test/independent/QValuedAxioms.lean

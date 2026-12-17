@@ -1,25 +1,106 @@
-# 公共入口与上游依赖
+# Library architecture
 
-下游可用 `import LeanGeometry` 取得已验证的几何、测度与分析端点，也可只导入一个主题。主题入口公开所需的上游模块，声明保有原名；上游类型或实例的变化仍可能要求调整调用方。[公共入口](../LeanGeometry.lean) · [下游用例](../test/LeanGeometryTests.lean)
+LeanGeometry has one main Lake package. It accepts direct contributions
+from textbooks and lecture notes alongside results developed in paper
+formalizations. Each result has one implementation and can appear under
+several subjects and sources in the [knowledge map](knowledge-map.md).
 
-## 当前导入图
+## Where a result belongs
 
-下表逐项对应 [`LeanGeometry.lean`](../LeanGeometry.lean) 的直接 `public import`。按主题挑选入口不要求导入聚合了全部成果的根模块。
+Place a theorem with the mathematical objects needed to state and reuse
+it. A proof of a flow estimate may yield a lemma about an arbitrary
+immersion. Put that lemma in submanifold geometry and let the flow argument
+import it. Review the lemma on its own merits while the paper is still
+in progress. Keep technique-specific helpers private.
 
-| 入口 | 直接导入或职责 |
+Preserve the hypotheses that carry mathematical meaning. For example,
+weighted transport on a chart works for arbitrary material velocities.
+An exact signed Gaussian dissipation formula needs more structure.
+Generalize a result when supported by the source, the proof or a concrete
+second use. Avoid delaying a proof to design speculative abstractions.
+
+| Responsibility | Location and convention |
 | --- | --- |
-| `LeanGeometry.Imports.Riemannian` | `Mathlib.Geometry.Manifold.Riemannian.Basic`、`QinCompat.Geometry.Metric.Basic`、`TauCeti.Geometry.Manifold.Riemannian.FirstVariation.Basic`、`TauCeti.Geometry.Manifold.Riemannian.Induced` |
-| `LeanGeometry.Imports.Bundles` | `Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita`、`TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial`、`Mathlib.Geometry.Manifold.ContMDiffMFDeriv` |
-| `LeanGeometry.Imports.GMT` | `Ch1Statements.BrunnMinkowski`、`OpenGACompat.GeometricMeasureTheory.Varifold.Parametrization` |
-| `LeanGeometry.GMT.QValued` | 匹配度量、Lipschitz 延拓、Sobolev 迹、Dirichlet 极小元、内部正则性和奇异集。[声明与范围](knowledge-map.md#q-值函数) |
-| `LeanGeometry.Imports.PDE` | `PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final` |
-| `LeanGeometry.ClosedBall`、`LeanGeometry.Smoke` | 分别导入 `Mathlib.Topology.MetricSpace.Pseudo.Defs`、`Mathlib.Data.Int.Init` |
-| `LeanGeometry.MeanCurvatureFlow` | 光滑闭流的高斯单调性、重标度公式及端点密度；见下节的主题接口和来源。 |
-| `LeanGeometry.Ilmanen1995.SmoothMaterialLocalCurvatureEstimate` | Ilmanen 修正版定理 3：相对于开外球适当的二维光滑浸入，参数 `0 < ε ≤ 1`。[论文索引](../papers/Ilmanen1995/README.md) |
+| Upstream APIs | Use standard Mathlib objects first, then compatible pinned upstream APIs, then shared local definitions. Put curated re-exports in [Imports](../LeanGeometry/Imports/). |
+| Comparison of mathematical models | Use `LeanGeometry/Compat/` when a conversion is needed. Prove its domain, direction and any equivalence. Reserve [compat/](../compat/) for build compatibility with specific upstream revisions. |
+| Shared foundations | Follow Mathlib and Tau Ceti subject names where practical, such as `Geometry/Submanifold`, `Analysis` and `Algebra`. Create directories as results arrive. |
+| Established fields | [GMT](../LeanGeometry/GMT.lean) and [MeanCurvatureFlow](../LeanGeometry/MeanCurvatureFlow.lean) have their own top-level entries. Further fields can follow the same pattern as they mature. |
+| Independent projects | Separate Lake packages can use the library or pin their own dependencies. Keep the main package independent of them. [Tosatti–KAWA](../papers/Tosatti-KAWA/README.md) and QinBridge are in progress and retain their own builds. |
+| Sources and research plans | Keep bibliographic records, corrections and proof status in [paper indexes](../papers/) and the [knowledge map](knowledge-map.md). Track unfinished work and its prerequisites on the [roadmap](../roadmap/README.md). |
 
-`Imports/` 各入口公开上游声明。[Bundles](../LeanGeometry/Imports/Bundles.lean) 还提供平凡联络的通用光滑性实例。`GMT/QValued/` 与论文模块包含本库定义和证明。早期三库扩展以 `e8367c7ddc15fb73f74bdcc9293b9f5e4f796b31` 为回归基线，覆盖 #2 的 Qin 接口和 #3 的 17 个 Huisken 源文件。
+## Public imports and compatibility
 
-根入口不重导出 PaperLib。[联合测试](../test/LeanGeometryTests/PaperLibSmoke.lean) 在 `import LeanGeometry` 之外显式导入 7 个 PaperLib 模块，检查 10 条上游声明、平凡联络的定义来源及相关公理。下游按需导入相应模块，详见 [PaperLib 接入与审计](paperlib-integration.md)。
+`import LeanGeometry` preserves the existing broad API. A subject import
+such as `LeanGeometry.GMT` or a more focused client can avoid loading
+unrelated theories. Reserve `public import` for modules needed by the
+public API. Use ordinary `import` for proof dependencies. Both count
+toward the build graph. Use the [starter](../examples/starter/README.md)
+to try a single module.
+
+| Import below `LeanGeometry` | Use it for |
+| --- | --- |
+| [GMT.Varifold.Surface](../LeanGeometry/GMT/Varifold/Surface.lean) | The two-plane model and the mass of a material pushforward |
+| [GMT.Varifold](../LeanGeometry/GMT/Varifold.lean) | Integrality for proper immersed surfaces |
+| [Geometry.Submanifold.Variation](../LeanGeometry/Geometry/Submanifold/Variation.lean) | Cutoff first variation and weighted transport for material fields |
+| [Geometry.Submanifold.CurvatureEstimate](../LeanGeometry/Geometry/Submanifold/CurvatureEstimate.lean) | The corrected local estimate for a proper immersion into an open ball |
+| [MeanCurvatureFlow.Basic](../LeanGeometry/MeanCurvatureFlow/Basic.lean) | The normal-velocity equation with arbitrary tangential velocity |
+| [MeanCurvatureFlow.Material](../LeanGeometry/MeanCurvatureFlow/Material.lean) | Smooth charts and induced area for that equation |
+| [MeanCurvatureFlow.Brakke.Shrinker](../LeanGeometry/MeanCurvatureFlow/Brakke/Shrinker.lean) | Brakke equality for the specified shrinker evolution |
+| [MeanCurvatureFlow.TangentFlow.UnitComponents](../LeanGeometry/MeanCurvatureFlow/TangentFlow/UnitComponents.lean) | Intermediate sheet limits in the Ilmanen development |
+
+For [Q-valued functions](../LeanGeometry/GMT/QValued.lean), append
+`Matching`, `Lipschitz`, `Sobolev`, `Trace`, `Dirichlet`, `Compactness`,
+`Frequency`, `Regularity` or `SingularSet` to `LeanGeometry.GMT.QValued`.
+The [Dirichlet client](../test/LeanGeometryTests/QValuedDirichletOnly.lean)
+uses Theorem 0.8 with a normed target and no other geometry import.
+
+The [Ilmanen compatibility entry](../LeanGeometry/Ilmanen1995.lean)
+preserves access to earlier results, including progress toward open goals.
+Checked modules under historical author names belong to the main package.
+They can supply prerequisites if the dependency graph stays acyclic.
+For example, `MeanCurvatureFlow.Basic` still uses the curvature vector from
+[VectorFirstVariation](../LeanGeometry/Ilmanen1995/VectorFirstVariation.lean).
+The signed and general flows now share a [material cover](../LeanGeometry/Geometry/Submanifold/MaterialCover.lean).
+The [migration plan](../roadmap/README.md#gradual-ilmanen-migration) keeps
+old names usable as more definitions move to subject modules.
+
+PaperLib remains an explicit opt-in import. The [integration test](../test/LeanGeometryTests/PaperLibSmoke.lean)
+checks seven pinned modules alongside the root. See [PaperLib integration](paperlib-integration.md)
+for the scope of the joint checks. Keep Lean and Tau Ceti at 4.36 for this
+work. Handle future upgrades separately with an interface comparison and
+a fresh audit.
+
+## Import checks and verification
+
+Run these checks from the repository root. The import check uses Lean's
+parser. It catches missing modules, cycles, imports from the test suite
+or independent paper packages, and tests missing from the test driver.
+Pass module names to see the size of their local import graph and which
+tests depend on them.
+
+```sh
+python3 scripts/check_imports.py
+python3 scripts/check_imports.py LeanGeometry.GMT.QValued.Dirichlet
+lake build --wfail
+lake test --wfail
+lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
+```
+
+The Lake glob covers the main source tree. The [whole-library audit](../test/independent/LibraryAxioms.lean)
+enumerates the root and all source modules independently, including
+private declarations and modules outside the public import graph. It
+checks the transitive dependencies of each local declaration against
+`propext`, `Classical.choice` and `Quot.sound`. Rebuild before running
+it so the object files reflect the sources. The separate Ilmanen and
+Q-valued checks retain named results and subject-level diagnostics.
+
+The [test driver](../test/LeanGeometryTests.lean) combines narrow clients
+with tests of the root and prior imports. A new topic should have a
+standalone client that applies a result with its expected type. The source
+index and the [collaboration guide](../AGENTS.md) record the separate
+mathematical review requirements.
+
+## Existing interfaces and pinned dependencies
 
 ### MCF 的公共入口与依赖
 
@@ -69,20 +150,6 @@ TauCeti 为实数域上的 `C²` 流形提供光滑性实例。[Bundles](../Lean
 
 普通 Lean 文件还会载入间接依赖中的私有声明。[标准单纯形的两个 Qin 实例](qin-integration.md)使用独立名称，与 TauCeti 一同载入时优先采用上游的实例。后续引入其他 Qin 模块时，仍须检查其传递依赖，避免把旧联络或另一份度量实现重新带入。Qin 全库及深层 Levi-Civita、曲率或特征类结果仍需各自的端点验证。
 
-## 下一条研究结果放在哪里
-
-叶模块直接导入其所用的较低层模块。根入口汇总公开模块，供项目外的下游与接口测试使用。叶模块反向导入根入口会形成环。
-
-| 工作 | 放置条件与允许的依赖 |
-| --- | --- |
-| 精选上游声明 | 在 `Imports/` 按主题 `public import` 提供该声明的上游模块，保留原名称。仅证明需要的工具用普通 `import`。 |
-| 两库对象或约定之间的转换 | 有实际需求时在 `LeanGeometry/Compat/` 写明映射和一致性证明，并在知识图注明两边的约定。仓库根的 `compat/` 只放上游构建兼容规则和补丁，二者不混用。 |
-| 跨论文的通用结果 | 上游和本地检索确有缺口后，分别进入 `Riemannian/` 或 `Bundles/`，依赖相关入口和已有桥接。 |
-| GMT 或光滑 MCF 的新结果 | `GMT/` 和 `MeanCurvatureFlow/` 各自导入所需通用定理。两者需要互通时，先固定浸入、面积测度或第一变分的具体接口。光滑流可以先开展，characteristic classes 可以独立发展。 |
-| 单篇论文的专用结果 | 保留论文原路径、公开名和审计记录，向下依赖通用层。提取共用引理时，在原路径保留公开接口或登记迁移。 |
-
-`LeanGeometry/GMT/QValued/` 是主题化的现成例子；[De Lellis–Spadaro 论文索引](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md) 不另带 Lean 源码、工具链或 Lake 工程。`papers/` 只维护来源、声明和范围索引，另外两篇见 [Huisken](../papers/Huisken1990/README.md) 与 [Ilmanen](../papers/Ilmanen1995/README.md)。保留 `LeanGeometry/Huisken1990/`、`LeanGeometry/Ilmanen1995/` 的已验收路径与名称。待实际出现跨论文调用，再提取相应引理到主题模块，让原入口继续可用；通用模块不反向依赖论文模块。不为将来规划建立空目录。默认库的 `LeanGeometry.*` glob 会编译库内子模块；尚有占位证明的草稿放在正式库目录和公共导入链之外。新增可公开使用的模块时，在根入口登记，从 `test/LeanGeometryTests.lean` 写实际调用并加 `assert_no_sorry`。[协作规范](../AGENTS.md) · [测试入口](../test/LeanGeometryTests.lean)
-
 ## 检索与验收
 
 从 [.agents/INDEX.md](../.agents/INDEX.md) 的 `lean-workflow` 进入，先在锁定的本地 Mathlib、再在已锁定的其他上游源码中用 `rg` 查找模块和声明，最后查对应版本的在线文档。命中后读定义、用 `#check @声明` 展开参数，必要时 `#print` 看定义体。从根入口编译实际应用，用 `#print axioms` 与 `assert_no_sorry` 核查证明依赖。来源审阅、Lean 编译、公理核查在索引中各有记录；文献定理的确认仍按原有陈述审计流程办理。
@@ -93,12 +160,15 @@ TauCeti 为实数域上的 `C²` 流形提供光滑性实例。[Bundles](../Lean
 
 ```sh
 python3 scripts/check_dependency_lock.py
+python3 scripts/check_imports.py
 python3 scripts/prepare_paperlib_checkout.py
 lake exe mathlib/cache get
 lake build --wfail
 lake test --wfail
 lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
 lake env lean -DwarningAsError=true test/independent/DLSMain.lean
+lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
+lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
 lake env lean -DwarningAsError=true test/independent/QValuedAxioms.lean
 lake env lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
 lake env lean test/LeanGeometryTests.lean

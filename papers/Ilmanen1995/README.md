@@ -1,5 +1,11 @@
 # Ilmanen (1995): 修正版定理 3
 
+**In progress.** This page records the corrected Theorem 3. Theorems 1, 2
+and 4 remain open in the formalization. See the [roadmap](../../roadmap/README.md)
+for the next steps. Import `LeanGeometry.Geometry.Submanifold.CurvatureEstimate`
+for the estimate or `LeanGeometry.MeanCurvatureFlow.TangentFlow.UnitComponents`
+for the intermediate component limits.
+
 Tom Ilmanen, [*Singularities of Mean Curvature Flow of Surfaces*（1995，Preliminary Version）](https://arxiv.org/pdf/2601.21133v1#page=6)，第 6 页定理 3，式 (10)。
 
 本库在 **`0 < ε ≤ 1`** 下形式化式 (10)，保留原常数与连通分支修正项。印刷版的任意 `ε > 0` 不成立：半径参数 `R = 2` 的平坦开圆盘取 `ε = 13` 就是反例。主入口允许空材料面，积分按浸入的诱导面积在材料面上计重；适当性针对开外球，而不是整个环境空间。

@@ -2,6 +2,22 @@
 
 下表的“已调用”指测试从 `import LeanGeometry` 应用该声明并通过公理检查。已接入的 Mathlib 和 TauCeti 声明链接指向[根锁](../lake-manifest.json)固定的 4.36.0 源码。候选声明保留当时查阅的版本。完整 Lean 参数、许可证和验证记录见 [upstreams.json](upstreams.json)，从 4.35.0 升级的细节见[迁移记录](toolchain-migration-v4.36.0.md)。
 
+## Topic and source index
+
+Each row pairs a public import with its existing Lean declaration. Follow
+the source link for assumptions, corrections or outstanding work. Several
+topics and references may point to the same declaration.
+
+| Public import below `LeanGeometry` | Declaration below `LeanGeometry` | Source and scope |
+| --- | --- | --- |
+| [GMT.QValued.Dirichlet](../LeanGeometry/GMT/QValued/Dirichlet.lean) | `QValued.dls_theorem_0_8` | [De Lellis–Spadaro](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md), Theorem 0.8 on bounded Lipschitz domains |
+| [Geometry.Submanifold.CurvatureEstimate](../LeanGeometry/Geometry/Submanifold/CurvatureEstimate.lean) | `Ilmanen1995.correctedLocalCurvatureEstimate_of_smoothImmersion` | [Ilmanen (1995)](../papers/Ilmanen1995/README.md), Theorem 3 with the correction `0 < ε ≤ 1` |
+| [GMT.Varifold.Surface](../LeanGeometry/GMT/Varifold/Surface.lean) | `Ilmanen1995.surfaceVarifoldMass_materialSurfaceVarifold` | [Surface varifolds](../LeanGeometry/Ilmanen1995/SurfaceVarifold.lean), spatial mass with multiplicity |
+| [MeanCurvatureFlow.Monotonicity](../LeanGeometry/MeanCurvatureFlow/Monotonicity.lean) | `Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative_centered` | [Huisken (1990)](../papers/Huisken1990/README.md), signed smooth hypersurface flows |
+| [MeanCurvatureFlow.Density](../LeanGeometry/MeanCurvatureFlow/Density.lean) | `GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity` | [GMT-stack](../papers/GMT-stack/README.md), Corollary 14.4.4 with the documented initial regularity |
+| [MeanCurvatureFlow.Brakke.Shrinker](../LeanGeometry/MeanCurvatureFlow/Brakke/Shrinker.lean) | `Ilmanen1995.HasRectifiableShrinkerEvolution.brakke_equality` | [Shrinker case](../LeanGeometry/Ilmanen1995/ShrinkerBrakkeEquality.lean) for negative times. The [general program](../roadmap/README.md) remains open. |
+| [MeanCurvatureFlow.TangentFlow.UnitComponents](../LeanGeometry/MeanCurvatureFlow/TangentFlow/UnitComponents.lean) | `Ilmanen1995.HasIntegralGaussianBlowup.unit_component_limits` | [Ilmanen progress](research-progress.md), an intermediate result toward Theorem 1 |
+
 ## Mathlib 几何端点
 
 | 数学目标 | 固定来源与上游声明 | 条件、调用与状态 |
