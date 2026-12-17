@@ -47,9 +47,9 @@ class GateCase(unittest.TestCase):
 
     def reap(self):
         for p in self.procs:
-            if p.poll() is None:
-                p.kill()
-            p.wait()
+            with p:
+                if p.poll() is None:
+                    p.kill()
 
     def worktree(self, name):
         d = os.path.join(self.tmp.name, name)
@@ -204,12 +204,14 @@ class TestScheduling(GateCase):
 
 class TestRunBehaviour(GateCase):
     def test_output_exit_code_and_log(self):
-        p = self.launch("wt", "mod", sleep=0.05, FAKE_EXIT="3")
+        p = self.launch("wt", "mod", sleep=0.05, FAKE_EXIT="3",
+                        PYTHONWARNINGS="always::ResourceWarning")
         out, err = p.communicate(timeout=10)
         self.assertEqual((out, err, p.returncode), ("out mod\n", "err mod\n", 3))  # no gate noise
         files = os.listdir(os.path.join(self.gdir, "log"))
         self.assertEqual(len(files), 1)
-        rec = json.loads(open(os.path.join(self.gdir, "log", files[0])).read())
+        with open(os.path.join(self.gdir, "log", files[0])) as f:
+            rec = json.load(f)
         for k in ("time", "worktree", "class", "module", "file", "source_sha256", "wait_s",
                   "run_s", "cpu_s", "max_rss_mb", "exit", "key"):
             self.assertIn(k, rec)
@@ -252,12 +254,14 @@ class TestRunBehaviour(GateCase):
         os.chmod(orig, 0o755)
         subprocess.run([sys.executable, GATE, "install", "--toolchain", self.tc], check=True,
                        stdout=subprocess.DEVNULL)
-        self.assertIn("lean-gate wrapper", open(orig).read())
+        with open(orig) as f:
+            self.assertIn("lean-gate wrapper", f.read())
         subprocess.run([sys.executable, GATE, "install", "--toolchain", self.tc], check=True,
                        stdout=subprocess.DEVNULL)  # idempotent: keeps the original backup
         subprocess.run([sys.executable, GATE, "uninstall", "--toolchain", self.tc], check=True,
                        stdout=subprocess.DEVNULL)
-        self.assertIn("# original", open(orig).read())
+        with open(orig) as f:
+            self.assertIn("# original", f.read())
 
     def test_status_lists_running_and_waiting(self):
         self.launch("wt", "a", sleep=1.0)

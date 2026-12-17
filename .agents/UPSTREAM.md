@@ -2,8 +2,15 @@
 
 LeanAutoformalizationSkills by Scott Armstrong. The original collection is
 licensed under CC BY 4.0. Third-party materials retain their stated licenses.
-The files here are an unchanged export of upstream commit
+This collection is based on upstream commit
 `ad66167fc8997111c3e227a50bdbca622ce69d20`.
+
+LeanGeometry updated the [compile gate](skills/lean-orchestrator/scripts/pipeline/compile_gate.py)
+to record the child status returned by `wait4` on the Python subprocess object.
+The [compile gate tests](skills/lean-orchestrator/tests/pipeline/test_compile_gate.py)
+close files and subprocess pipes and check for resource warnings in the gate's output.
+The [landing test fixtures](skills/lean-orchestrator/tests/pipeline/test_land.py)
+close their input files so resource warnings cannot affect error attribution.
 
 - [Upstream repository and revision](https://github.com/scottnarmstrong/LeanAutoformalizationSkills/tree/ad66167fc8997111c3e227a50bdbca622ce69d20)
 - [Collection license](LICENSE)
