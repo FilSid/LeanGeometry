@@ -23,7 +23,8 @@ Use this skill when the next bottleneck is not proving a statement from scratch,
 4. Verify every hit before using it.
    - confirm the statement shape
    - confirm the namespace and import path
-   - confirm the lemma is at the right level of generality
+   - try specializing the candidate to the intended statement with the original assumptions
+   - if two definitions look similar, look for an example that separates them and check which implications are proved
 5. Only after two or more search strategies fail should you assume the theorem is missing and start proving it yourself.
 
 ## Local Search Rules

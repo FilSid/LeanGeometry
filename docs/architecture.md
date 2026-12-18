@@ -16,8 +16,6 @@ in progress. Keep technique-specific helpers private.
 Preserve the hypotheses that carry mathematical meaning. For example,
 weighted transport on a chart works for arbitrary material velocities.
 An exact signed Gaussian dissipation formula needs more structure.
-Generalize a result when supported by the source, the proof or a concrete
-second use. Avoid delaying a proof to design speculative abstractions.
 
 | Responsibility | Location and convention |
 | --- | --- |
@@ -28,10 +26,11 @@ second use. Avoid delaying a proof to design speculative abstractions.
 | Independent projects | Separate Lake packages can use the library or pin their own dependencies. Keep the main package independent of them. [Tosatti–KAWA](../papers/Tosatti-KAWA/README.md) and QinBridge are in progress and retain their own builds. |
 | Sources and research plans | Keep bibliographic records, corrections and proof status in [paper indexes](../papers/) and the [knowledge map](knowledge-map.md). Track unfinished work and its prerequisites on the [roadmap](../roadmap/README.md). |
 
-### How general should a definition be? (discussion draft)
+### Mathematical generality
 
-Start from the exact statement a contributor wants to use. An agent can
-decide how far to generalize by asking three questions.
+Apply the [project rules](../AGENTS.md#mathematical-generality) to the
+exact statement a contributor wants to use. Search existing definitions
+and results first, then ask three questions.
 
 1. **What stays the same?** Reuse an existing object if its meaning fits.
    If a parameter varies in the source, the proof or a concrete application,
@@ -40,15 +39,18 @@ decide how far to generalize by asking three questions.
    is one example. Keep an extra hypothesis such as integrality on the
    theorems that need it.
 2. **What can an example distinguish?** Keep distinct properties separate.
-   Prove the implication with its hypotheses. A [half-plane at its edge](../test/LeanGeometryTests/TangentConeCompat.lean)
+   Prove each implication under its actual hypotheses. A [half-plane at its edge](../test/LeanGeometryTests/TangentConeCompat.lean)
    satisfies the cone criterion and fails the unit blow-up test.
-3. **Does the extension need a new mathematical argument?** If the current
-   goal does not need it, finish the current theorem and defer that argument.
+3. **Does the extension require new mathematics?** If that work is
+   substantial and the current proof can proceed without it,
+   finish the theorem and record the extension on the [roadmap](../roadmap/README.md).
    A future generalization of Brakke flow should recover the [local Brakke results](../papers/GMT-stack/README.md#local-brakke-flow)
    as corollaries.
 
 When unsure, try the source case and a distinguishing example as Lean clients.
-A failed specialization is a reason to recheck assumptions before proceeding.
+A failed specialization is a reason to recheck the assumptions. One
+mathematical justification suffices. Neither a second use nor a separate
+report for each helper lemma is required.
 
 ## Naming
 
@@ -56,7 +58,7 @@ Apply these conventions to new work and to the subject modules introduced
 during extraction. Keep existing import paths and fully qualified names
 usable. Leave unrelated historical names in place.
 
-The examples below illustrate how to name a future first variation API.
+The examples below illustrate naming in a first variation API.
 
 | Choice | How to decide | Example |
 | --- | --- | --- |
@@ -101,10 +103,22 @@ public API. Use ordinary `import` for proof dependencies. Both count
 toward the build graph. Use the [starter](../examples/starter/README.md)
 to try a single module.
 
+The root and subject entries preserve existing imports. For newer
+topics, import the module listed in the
+[knowledge map](knowledge-map.md#topic-and-source-index) directly. In
+particular, `MeanCurvatureFlow` covers smooth flows, and `GMT.Varifold`
+still covers the historical surface model. Import the general interfaces
+below for other dimensions or weak flows.
+
 | Import below `LeanGeometry` | Use it for |
 | --- | --- |
 | [GMT.Varifold.Surface](../LeanGeometry/GMT/Varifold/Surface.lean) | The two-plane model and the mass of a material pushforward |
 | [GMT.Varifold](../LeanGeometry/GMT/Varifold.lean) | Integrality for proper immersed surfaces |
+| [GMT.Rectifiable.Density](../LeanGeometry/GMT/Rectifiable/Density.lean) | Density from a unit tangent blow-up |
+| [GMT.Varifold.Integral](../LeanGeometry/GMT/Varifold/Integral.lean) | Rectifiable and integral varifolds on open sets |
+| [GMT.Varifold.FirstVariation](../LeanGeometry/GMT/Varifold/FirstVariation.lean) | First variation, stationarity and curvature |
+| [MeanCurvatureFlow.Brakke](../LeanGeometry/MeanCurvatureFlow/Brakke.lean) | Local integral Brakke flows and mass drops |
+| [Compat.Brakke.PaperLib](../LeanGeometry/Compat/Brakke/PaperLib.lean) | Whole-space comparison with PaperLib |
 | [Geometry.Submanifold.Variation](../LeanGeometry/Geometry/Submanifold/Variation.lean) | Cutoff first variation and weighted transport for material fields |
 | [Geometry.Submanifold.CurvatureEstimate](../LeanGeometry/Geometry/Submanifold/CurvatureEstimate.lean) | The corrected local estimate for a proper immersion into an open ball |
 | [MeanCurvatureFlow.Basic](../LeanGeometry/MeanCurvatureFlow/Basic.lean) | The normal-velocity equation with arbitrary tangential velocity |
@@ -218,18 +232,24 @@ TauCeti 为实数域上的 `C²` 流形提供光滑性实例。[Bundles](../Lean
 
 普通 Lean 文件还会载入间接依赖中的私有声明。[标准单纯形的两个 Qin 实例](qin-integration.md)使用独立名称，与 TauCeti 一同载入时优先采用上游的实例。后续引入其他 Qin 模块时，仍须检查其传递依赖，避免把旧联络或另一份度量实现重新带入。Qin 全库及深层 Levi-Civita、曲率或特征类结果仍需各自的端点验证。
 
-## 检索与验收
+## Search and verification
 
-从 [.agents/INDEX.md](../.agents/INDEX.md) 的 `lean-workflow` 进入，先在锁定的本地 Mathlib、再在已锁定的其他上游源码中用 `rg` 查找模块和声明，最后查对应版本的在线文档。命中后读定义、用 `#check @声明` 展开参数，必要时 `#print` 看定义体。从根入口编译实际应用，用 `#print axioms` 与 `assert_no_sorry` 核查证明依赖。来源审阅、Lean 编译、公理核查在索引中各有记录；文献定理的确认仍按原有陈述审计流程办理。
+Start with [lean-workflow](../.agents/INDEX.md). Search the pinned Mathlib,
+other pinned libraries and local modules. Check the exact declaration with
+`#check @name` and inspect definitions with `#print`. Test the statement
+through the import a client will use. Keep `assert_no_sorry` in that client.
 
-在仓库根目录运行以下命令。CI 用[稀疏检出脚本](../scripts/prepare_paperlib_checkout.py) 准备测试需要的 PaperLib 源码，本地也可跳过该步，由 Lake 完整检出。Mathlib 和 FormalPapers 都提供名为 `cache` 的可执行文件，获取官方 Mathlib 缓存时须指定 `mathlib/cache`。
-
-根入口的公理检查从测试中提取 `assert_no_sorry` 对应的声明。单独运行 `PaperLibSmoke.lean` 会打印联合测试的公理，并检查 10 条上游声明及 3 条联络声明的公理是否限于 `propext`、`Classical.choice` 和 `Quot.sound`。
+Run the following checks from the repository root. CI uses a
+[sparse PaperLib checkout](../scripts/prepare_paperlib_checkout.py).
+For a full checkout, Lake can fetch the package directly. Qualify the
+Mathlib cache executable because FormalPapers also supplies one.
+The PaperLib smoke test prints and checks the axioms of ten upstream
+results and three connection declarations.
 
 ```sh
 python3 scripts/check_dependency_lock.py
-python3 scripts/check_imports.py
 python3 scripts/prepare_paperlib_checkout.py
+python3 scripts/check_imports.py
 lake exe mathlib/cache get
 lake build --wfail
 lake test --wfail
@@ -241,14 +261,21 @@ lake env lean -DwarningAsError=true test/independent/QValuedAxioms.lean
 lake env lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
 lake env lean test/LeanGeometryTests.lean
 lake env lean test/LeanGeometryTests/PaperLibSmoke.lean
-( printf 'module\nimport LeanGeometry\nimport Mathlib.Util.AssertNoSorry\n'
-  for file in test/LeanGeometryTests.lean test/LeanGeometryTests/*.lean
-  do
-    [ "$file" = test/LeanGeometryTests/PaperLibSmoke.lean ] && continue
-    sed -n 's/^assert_no_sorry /#print axioms /p' "$file"
-  done
-) | lake env lean --stdin
 python3 .agents/scripts/verify_repository.py
 ```
 
-按声明名可查到完整类型、来源、固定版本和验证结果；各接口使用的度量、归一化与尚缺的等价证明按主题记录。[上游索引](upstreams.json) · [知识图](knowledge-map.md)
+The library audit above covers all local modules. To print the axioms
+of an individual theorem, use its own import. For example, this probe
+checks the mass drop theorem through the local Brakke interface.
+
+```sh
+lake env lean -DwarningAsError=true --stdin <<'LEAN'
+import LeanGeometry.MeanCurvatureFlow.Brakke
+#print axioms LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.drop
+LEAN
+```
+
+Use the [upstream index](upstreams.json) for pinned versions and types
+and the [knowledge map](knowledge-map.md) for source conventions, checks
+and open comparisons. Follow the [project review rules](../AGENTS.md)
+when assessing the correspondence with a source.

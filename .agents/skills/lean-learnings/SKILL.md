@@ -22,6 +22,9 @@ performance intervention.
 
 ## Working principles
 
+- Reuse a suitable carrier. Generalize when the source, proof or an
+  application justifies it and check the original case. Keep distinct
+  notions separate. Record costly unrelated extensions for later.
 - Treat the dependency set and quantifier order of every public constant as part
   of the theorem. Audit types and instance arguments as well as named binders.
 - Keep source statements, source dependency topology, Lean declarations, and

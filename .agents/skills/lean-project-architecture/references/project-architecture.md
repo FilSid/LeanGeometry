@@ -13,7 +13,9 @@
 2. Map the intermediate dependency chain.
 3. Survey Mathlib coverage for every concept in the chain.
 4. If targeting Mathlib, post your plan on Zulip early.
-5. Choose the right generality: `CommMonoid` when possible, `Field` only when needed.
+5. Apply the [generality rules](../SKILL.md#mathematical-generality). For
+   example, use `CommMonoid` for a product identity when its proof only
+   uses a commutative product and unit.
 
 ### Faithfulness Gate For Formalizing A Paper Argument
 
@@ -61,7 +63,9 @@ audit must reject:
   merely the object's codomain. The existence/uniqueness theorem may not assume
   its proof steps. A choice from the proved `∃!` is permitted; a fallback or
   non-unique choice is not.
-- **Use Mathlib's definitions.** Prove equivalence if yours differs.
+- **Reuse Mathlib definitions** when their meanings agree with the target.
+  For different definitions, prove the applicable directions and state the
+  assumptions each needs. Claim equivalence only after proving both.
 - **Typeclasses for structure:** `[CommRing R] [TopologicalSpace R] [TopologicalRing R]`
 - **Bundled morphisms:** `R →+* S` (RingHom), not bare functions.
 - **Prop-valued classes:** `[IsNoetherian R M]`, `Is*` prefix for nouns.
@@ -95,7 +99,9 @@ Analysis:    NormedAddCommGroup → NormedSpace → CompleteSpace (Banach)
 Morphisms:   OneHom → MonoidHom (→*) → RingHom (→+*) → AlgHom (→ₐ)
 ```
 
-Use the weakest structure that suffices.
+Keep the assumptions needed for the mathematics. Generalize a reusable
+lemma when its proof works under weaker assumptions, and retain the
+original source statement as a specialization.
 
 ## Elaboration
 

@@ -6,12 +6,20 @@
 - Use UpperCamelCase module paths. Follow Mathlib for declarations. Keep established mathematical names such as Brakke. Avoid author codes and proof-stage suffixes for new reusable results. Apply this incrementally and preserve existing imports and fully qualified names.
 - Before handing off, run `python3 scripts/check_imports.py`. Review each new public name from a client's perspective and check the source index. For extraction, test old and new imports separately. For Ilmanen, follow the [three migration phases and stopping criteria](roadmap/README.md#gradual-ilmanen-migration).
 
+## Mathematical generality
+
+Generalize when justified by the mathematical source, the proof itself, or a concrete application. Prefer parameterized definitions when specialization recovers the intended statement with its original hypotheses.
+
+Keep mathematically distinct notions separate and prove their relationships under explicit assumptions.
+
+When further generalization requires substantial new mathematics unrelated to the current goal, complete the current result first and record the possible extension for future work.
+
 ## 工作区与模块
 
 - 云任务使用现有 checkout。云环境已提供隔离的工作区，仅在用户明确要求时创建 Git worktree。
 - Run Lake from the repository root. Keep one main library package. Follow the [subject layout and import rules](docs/architecture.md). Use `module` and the `LeanGeometry` namespace. Reserve `public import` for public dependencies and use `import` for proof tools.
 - Accept work from papers, textbooks and lecture notes. Look for existing definitions first in the pinned Mathlib, then compatible upstream modules and the local library. Use the [roadmap](roadmap/README.md) to coordinate ongoing work. A standalone contribution can start without a roadmap item.
-- As you develop a proof, place reusable results in the subject where their hypotheses naturally belong. Retain genuine dimension, regularity and normalization constraints. Generalize when the proof, source or a concrete application justifies it. Keep local proof steps private.
+- As you develop a proof, place reusable results in the subject where their hypotheses naturally belong. Retain genuine dimension, regularity and normalization constraints. See [generality examples](docs/architecture.md#mathematical-generality) when choosing the scope. Keep local proof steps private.
 - Keep the main library independent of separate research packages and drafts. Existing verified results under historical names remain usable. Preserve public names and old import paths during migration. Record source locations, corrections and completion status in the paper or subject index.
 - Add a narrow client under `test/LeanGeometryTests/` and make it reachable from `test/LeanGeometryTests.lean`. Keep root compatibility tests separate. Check registration with `python3 scripts/check_imports.py`. After a full build, run `lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean` to include private and unexported declarations.
 - 文献形式化可从 `$lean-workflow` 开始。模块设计与陈述审核分别参考 `lean-project-architecture` 和 `lean-statement-audit`。[Skills 索引](.agents/INDEX.md)
