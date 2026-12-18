@@ -2,6 +2,17 @@ module
 
 import LeanGeometry
 import LeanGeometryTests.PaperLibSmoke
+import LeanGeometryTests.GrassmannianCompat
+import LeanGeometryTests.RectifiableCompat
+import LeanGeometryTests.TangentPlane
+import LeanGeometryTests.TangentConeCompat
+import LeanGeometryTests.HalfPlaneTangent
+import LeanGeometryTests.VarifoldVariation
+import LeanGeometryTests.DensityCompat
+import LeanGeometryTests.LocalBrakke
+import LeanGeometryTests.BrakkeCompat
+import LeanGeometryTests.PlaneVarifold
+import LeanGeometryTests.BrakkePlane
 import LeanGeometryTests.IlmanenSmoothImmersion
 import LeanGeometryTests.IlmanenFlow
 import LeanGeometryTests.IlmanenFlowLocal
