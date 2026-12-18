@@ -1,4 +1,85 @@
-# GMT-stack: Gaussian density at an endpoint
+# GMT-stack
+
+## Local GMT
+
+The following comparisons use GMT-stack revision `6d830a85434f518f8bd2530f71eeeea850a550eb`.
+Use the [topic index](../../docs/knowledge-map.md#topic-and-source-index)
+for narrow imports. Names below are relative to `LeanGeometry`.
+
+- [Rectifiability and tangents](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/rectifiability.tex#L24-L35).
+  [`GMT.HasFlatTangentAt`](../../LeanGeometry/GMT/Rectifiable/TangentPlane.lean)
+  tests all positive scales tending to zero against continuous compactly
+  supported functions. It requires finite mass in a neighborhood of the
+  point and a positive finite limiting multiplicity. The plane and
+  multiplicity are unique. `GMT.HasUnitTangentAt` specializes to normalized
+  Hausdorff measure on a set and multiplicity one. It gives density one
+  for both [open and closed balls](../../LeanGeometry/GMT/Rectifiable/Density.lean).
+  In positive dimension it implies PaperLib's cone criterion. At the
+  [edge of a half-plane](../../test/LeanGeometryTests/TangentConeCompat.lean)
+  that criterion holds and unit blow-up fails. The density there is one half.
+  [`Compat.isCountablySurfaceRectifiable_iff`](../../LeanGeometry/Compat/Rectifiable/Surface.lean)
+  compares the two-dimensional Lipschitz covers with Tau Ceti. It makes
+  no claim about existence of tangents.
+- [Varifolds and first variation](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/varifolds.tex#L4-L34).
+  In a finite-dimensional real inner product space with Borel sets,
+  [`GMT.Varifold.IsOn`](../../LeanGeometry/GMT/Varifold/Basic.lean) uses a
+  joint measure on positions and OpenGA planes. Its weight vanishes off
+  the open domain and is finite on compact subsets inside it.
+  [`RepresentsOn`](../../LeanGeometry/GMT/Varifold/Integral.lean) uses a
+  Borel, countably rectifiable carrier of locally finite area, positive
+  multiplicity extended by zero and a measurable plane field on the
+  ambient space. The unit tangent condition refers to the carrier almost
+  everywhere. Integer multiplicity is a separate requirement.
+- [`GMT.Varifold.HasFirstVariationDecompositionOn`](../../LeanGeometry/GMT/Varifold/FirstVariation.lean)
+  uses the sign convention $\delta V=-H\,\|V\|+\nu\,\sigma$ with
+  positive singular variation $\sigma$ and a $\sigma$-almost everywhere
+  unit field $\nu$. This implies local boundedness. Existence of the
+  decomposition from local boundedness is open. Setting $\sigma=0$
+  recovers the full curvature identity. Normality is independent of this
+  specialization. [Stationarity and density](../../LeanGeometry/Compat/Varifold/Density.lean)
+  use PaperLib's mass ratio theorem without requiring integral multiplicity.
+
+## Local Brakke flow
+
+[Definition 14.6.1, tag E7CE50A27004](https://aosunmath.github.io/GMT-stack/tag/E7CE50A27004/)
+and the [source at the same revision](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/brakke-flow.tex#L4-L37)
+guide [`MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn`](../../LeanGeometry/MeanCurvatureFlow/Brakke/Basic.lean).
+The dimension is positive and the ambient dimension is one higher.
+The family retains every time slice on an interval, with zero mass outside
+the open spatial domain. Each compact time interval has a uniform mass
+bound on every interior compact set and finite local curvature energy.
+Only almost every time must admit an integral varifold with the full
+first variation identity and normal curvature.
+
+The Lean formulation uses weak measurability for scalar tests with respect
+to completed Lebesgue measure on the interval, a jointly Borel curvature
+representative and explicit integrability of endpoint and iterated
+integrals. Test functions are ambient representatives that are C¹ near
+each point of the slab, nonnegative on the slab and supported there in
+a common interior compact spatial set. These choices specify the working
+formulation. Equivalence with other regularity conventions remains open.
+
+[`Compat.toPaperLib_brakke`](../../LeanGeometry/Compat/Brakke/PaperLib.lean)
+specializes the domain to the whole space. It uses
+[PaperLib's weight formulation](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean#L643-L655)
+through the locked dependency. Projection transport preserves first
+variation and the weight. Uniform mass and energy bounds give the
+time-integrated bound. Every global test restricts to an admissible slab
+test. The theorem gives one direction only. Extension across an arbitrary
+spatial boundary can add a singular term.
+
+[`stationary_flow`](../../LeanGeometry/MeanCurvatureFlow/Brakke/Stationary.lean)
+uses a stationary integral varifold on the whole space.
+[`IsIntegralBrakkeFlowOn.drop`](../../LeanGeometry/MeanCurvatureFlow/Brakke/MassDrop.lean)
+sets any local flow to zero at and after a chosen time. Conversely, if
+all weights vanish on $[a,b)$, no admissible test detects positive mass at
+$b$. Together these verify [disappearance, tag DE579F937CAC](https://aosunmath.github.io/GMT-stack/tag/DE579F937CAC/)
+and [exclude creation](../../LeanGeometry/MeanCurvatureFlow/Brakke/Examples/Plane.lean)
+for a unit linear hyperplane. Positive integer multiplicities on general
+affine planes and [Proposition 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/)
+remain [research targets](../../roadmap/gmt-and-mcf.md#first-joint-theorem).
+
+## Gaussian density at an endpoint
 
 Source: [Corollary 14.4.4, tag EDEB2CF33691](https://aosunmath.github.io/GMT-stack/tag/EDEB2CF33691/), [Huisken monotonicity, Theorem 14.4.3](https://aosunmath.github.io/GMT-stack/tag/09F92AB39467/), and [smooth mean curvature flow, Definition 14.1.1](https://aosunmath.github.io/GMT-stack/tag/3FFB3EED5409/). The source repository's HEAD checked on 2026-12-05 was `6d830a85434f518f8bd2530f71eeeea850a550eb`: [flow definition](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L4-L10), [kernel, monotonicity and density](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L16-L64).
 

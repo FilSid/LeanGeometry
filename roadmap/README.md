@@ -11,9 +11,8 @@ We also plan to resume the unfinished proofs in [Ilmanen (1995)](../papers/Ilman
 Our first joint goal is [Proposition 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/).
 Show that a smooth closed embedded MCF gives an
 integral Brakke flow. This connects the geometry of a single time slice to
-the evolution of its area measure. The smooth case gives equality. A second
-example, a stationary plane that suddenly disappears, tests whether the weak
-formulation allows mass loss.
+the evolution of its area measure. The smooth case gives equality. The [plane examples](../test/LeanGeometryTests/BrakkePlane.lean)
+already distinguish mass loss from spontaneous creation at a time endpoint.
 
 ## Existing results and proposed work
 
@@ -23,9 +22,9 @@ the next proposed mathematical task.
 
 | Topic | Available now | Next target and prerequisites |
 | --- | --- | --- |
-| GMT | [Surface varifolds](../LeanGeometry/Ilmanen1995/SurfaceVarifold.lean) and [integrality for proper immersed surfaces](../LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean) in dimension two | Develop [rectifiability, tangent planes and area](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/rectifiability.tex) for general dimensions. Use them to relate the area of a smooth embedded slice to the weight and [first variation of its varifold](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/varifolds.tex). |
+| GMT | [Flat tangents, density, varifolds and first variation](../papers/GMT-stack/README.md#local-gmt) in general dimension and [proper immersed surfaces](../LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean) in dimension two | Prove unit blow-up almost everywhere for rectifiable carriers, identify smooth embedded area and prove the general first variation decomposition. |
 | Smooth MCF | [Huisken monotonicity](../LeanGeometry/MeanCurvatureFlow/Monotonicity.lean), [endpoint Gaussian density](../LeanGeometry/MeanCurvatureFlow/Density.lean) and [local weighted transport](../LeanGeometry/Geometry/Submanifold/Variation/VectorTransport.lean) | Derive the [transport identity](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L4-L14) for time-dependent test functions on closed flows, then integrate it over compact time intervals. |
-| Brakke flow | A [Brakke equality for a particular shrinker evolution](../LeanGeometry/Ilmanen1995/ShrinkerBrakkeEquality.lean) | Formalize the [boundaryless integral definition and both examples](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/brakke-flow.tex#L4-L37). The smooth case needs both rows above. Check the inequality on every compact subinterval, including those crossing a mass drop. |
+| Brakke flow | [Local integral flows](../papers/GMT-stack/README.md#local-brakke-flow), whole-space transfer to PaperLib, stationary flows, mass drops and [a shrinker identity](../LeanGeometry/Ilmanen1995/ShrinkerBrakkeEquality.lean) | Combine the smooth and static results above to prove the closed embedded case. Extend the unit linear plane example to arbitrary affine planes with integer multiplicity. |
 | Ilmanen (1995) | [Corrected Theorem 3](../papers/Ilmanen1995/README.md) for `0 < ε ≤ 1` and [individual sheet limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean) toward Theorem 1 | Resume Theorem 1 by applying the local graph and interior regularity arguments to each limiting sheet. A common subsequence across balls and global assembly remain open. See [R59–R62](../docs/research-progress.md) for the other gaps. Theorems 1, 2 and 4 remain incomplete. |
 
 The GMT and smooth MCF tasks can advance in parallel. Ilmanen work can

@@ -6,12 +6,19 @@
 
 Each row pairs a public import with its existing Lean declaration. Follow
 the source link for assumptions, corrections or outstanding work. Several
-topics and references may point to the same declaration.
+topics and references may point to the same declaration. Import the listed
+modules directly for local GMT, Brakke flow and upstream comparisons.
 
 | Public import below `LeanGeometry` | Declaration below `LeanGeometry` | Source and scope |
 | --- | --- | --- |
 | [GMT.QValued.Dirichlet](../LeanGeometry/GMT/QValued/Dirichlet.lean) | `QValued.dls_theorem_0_8` | [De Lellis–Spadaro](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md), Theorem 0.8 on bounded Lipschitz domains |
 | [Geometry.Submanifold.CurvatureEstimate](../LeanGeometry/Geometry/Submanifold/CurvatureEstimate.lean) | `Ilmanen1995.correctedLocalCurvatureEstimate_of_smoothImmersion` | [Ilmanen (1995)](../papers/Ilmanen1995/README.md), Theorem 3 with the correction `0 < ε ≤ 1` |
+| [GMT.Rectifiable.Density](../LeanGeometry/GMT/Rectifiable/Density.lean) | `GMT.HasUnitTangentAt.hasDensityAt` | [Unit blow-up](../papers/GMT-stack/README.md#local-gmt) gives density one |
+| [Compat.Rectifiable.Cone](../LeanGeometry/Compat/Rectifiable/Cone.lean) | `Compat.approximateTangentPlaneAt_of_unit` | [PaperLib cone criterion](../test/LeanGeometryTests/TangentConeCompat.lean) in positive dimension, with a counterexample to the converse |
+| [GMT.Varifold.Integral](../LeanGeometry/GMT/Varifold/Integral.lean) | `GMT.Varifold.RepresentsOn.weight_eq` | [Weight of a rectifiable varifold](../papers/GMT-stack/README.md#local-gmt) including multiplicity |
+| [GMT.Varifold.FirstVariation](../LeanGeometry/GMT/Varifold/FirstVariation.lean) | `GMT.Varifold.HasFirstVariationDecompositionOn.locallyBounded` | [First variation](../papers/GMT-stack/README.md#local-gmt) given the decomposition |
+| [MeanCurvatureFlow.Brakke](../LeanGeometry/MeanCurvatureFlow/Brakke.lean) | `MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.drop` | [Local Brakke flows](../papers/GMT-stack/README.md#local-brakke-flow) permit an abrupt loss of mass |
+| [Compat.Brakke.PaperLib](../LeanGeometry/Compat/Brakke/PaperLib.lean) | `Compat.toPaperLib_brakke` | [Whole-space comparison](../papers/GMT-stack/README.md#local-brakke-flow) from LeanGeometry to PaperLib |
 | [GMT.Varifold.Surface](../LeanGeometry/GMT/Varifold/Surface.lean) | `Ilmanen1995.surfaceVarifoldMass_materialSurfaceVarifold` | [Surface varifolds](../LeanGeometry/Ilmanen1995/SurfaceVarifold.lean), spatial mass with multiplicity |
 | [MeanCurvatureFlow.Monotonicity](../LeanGeometry/MeanCurvatureFlow/Monotonicity.lean) | `Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative_centered` | [Huisken (1990)](../papers/Huisken1990/README.md), signed smooth hypersurface flows |
 | [MeanCurvatureFlow.Density](../LeanGeometry/MeanCurvatureFlow/Density.lean) | `GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity` | [GMT-stack](../papers/GMT-stack/README.md), Corollary 14.4.4 with the documented initial regularity |

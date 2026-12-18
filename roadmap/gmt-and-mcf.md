@@ -4,8 +4,8 @@
 
 Use [GMT-stack at 6d830a85](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/collection.json)
 to locate statements and prerequisites. Cite stable tags with the revision.
-The targets below guide future proofs. The choice of Lean types and the
-precise comparison theorems remain open for the next design review.
+See the [source index](../papers/GMT-stack/README.md#local-gmt) for the
+implemented definitions, proved comparisons and remaining hypotheses.
 
 ## Three lines of work
 
@@ -44,17 +44,17 @@ Create a directory when it has a result to host.
   and coarea formulas, density theorem and measurable tangent projections
   where their hypotheses apply.
 - Work with unoriented $m$-planes in a finite-dimensional real inner
-  product space $E$. Compare [OpenGA subspaces](https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Grassmannian.lean#L28-L73),
-  [PaperLib projections](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/MeasureTheory/Geometric/ProjectionGrassmannian.lean#L434)
-  and [the existing two-plane model](../LeanGeometry/Ilmanen1995/SurfaceVarifold.lean).
-  Check the inverse maps, topology, Borel structure and transport of
-  measures before choosing a shared representation.
+  product space $E$. Use `OpenGA.Grassmannian E m` for the plane and
+  `Measure (E × OpenGA.Grassmannian E m)` for the joint measure. The
+  [PaperLib](../LeanGeometry/Compat/Grassmannian/PaperLib.lean) and
+  [surface](../LeanGeometry/Compat/Grassmannian/Surface.lean) isometries
+  preserve orthogonal projections. Use them when changing representations.
 - On an open set $U$, a [varifold](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/varifolds.tex#L4-L34)
   is a Radon measure on position and plane. Its weight is the first
   marginal. Require finiteness on compact subsets inside $U$. Separate
   rectifiability, integer multiplicity, stationarity and curvature.
-  Investigate PaperLib's stationary mass ratio theorem without adding an
-  integrality hypothesis.
+  [Stationary mass ratios and finite density](../LeanGeometry/Compat/Varifold/Density.lean)
+  already follow from PaperLib without an integrality hypothesis.
 
 ### Tangents and multiplicity
 
@@ -74,10 +74,12 @@ outside cones and the strong secant condition separately expressible.
 Preserve [Ilmanen's two-sided density bounds](../LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean)
 and [PaperLib's positive upper density](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/MeasureTheory/Geometric/Varifold.lean#L416-L423)
 when translating cone criteria. A half-plane at its edge satisfies both
-cone conditions but has density one half. Aim to identify the planes
-almost everywhere on measurable countably rectifiable sets with locally
-finite Hausdorff measure. Establish the blow-up theorem and uniqueness
-under their actual hypotheses before transferring an integral varifold.
+cone conditions but has density one half. The [pointwise implication](../LeanGeometry/Compat/Rectifiable/Cone.lean)
+from unit blow-up to PaperLib's cone condition in positive dimension
+suffices to [transfer integral varifolds](../LeanGeometry/Compat/Varifold/Integral.lean).
+Uniqueness of a positive flat blow-up is proved. The next step is existence
+and agreement with the cone description almost everywhere on measurable
+countably rectifiable sets with locally finite Hausdorff measure.
 
 ### First variation
 
@@ -93,6 +95,10 @@ Here $H$ is locally integrable against the weight and unique up to weight-null
 sets. Keep vanishing singular part and normality separate. A flat disk has
 zero interior curvature and a nonzero boundary contribution. The boundaryless
 Brakke case requires the full identity with $σ=0$.
+The [current interface](../LeanGeometry/GMT/Varifold/FirstVariation.lean)
+writes the singular vector measure as a unit field times its variation.
+It proves that such a decomposition implies local boundedness. Existence
+from local boundedness and uniqueness still need proofs.
 
 ## First joint theorem
 
@@ -143,16 +149,20 @@ are separate properties.
 [PaperLib's flow](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean#L643-L655)
 uses the whole space, time-integrated mass and globally nonnegative
 compactly supported tests. Reuse its open-domain static results where
-applicable. For $U=E$, first try to derive PaperLib's predicate from
-the local formulation, checking the tangent convention and integrability.
-Extending by zero across a spatial boundary can introduce a singular
+applicable. For $U=E$, [the forward comparison](../LeanGeometry/Compat/Brakke/PaperLib.lean)
+derives PaperLib's predicate from the local formulation. The converse
+is open. Extending by zero across a spatial boundary can introduce a singular
 first variation. Keep comparison imports opt-in. Record the scope of
 every proved direction. If adapting PaperLib source, cite the revision,
 mark modified files, retain applicable notices and include the
 [Apache 2.0 license](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/LICENSE#L90-L113)
 when redistributing it.
 
-Start with examples, then cutoffs, local mass and energy estimates,
+Keep the local hypersurface definition as the working interface. If a
+specific application requires a more general flow, recover these local
+results as corollaries with the same endpoint and test conventions.
+
+After the plane examples, develop cutoffs, local mass and energy estimates,
 one-sided limits, convergence and compactness. Weak Gaussian monotonicity
 can proceed independently under the source's uniform entropy bound on
 compact time intervals. Develop density, tangent flows and regularity
@@ -161,13 +171,13 @@ proofs. Use Mathlib and EllipticRegularity for PDE tools as needed.
 Audit transitive axioms declaration by declaration. Track results that
 depend on extra mathematical axioms as open proof obligations.
 
-## Examples to verify
+## Examples and remaining checks
 
 | Model | Expected check |
 | --- | --- |
-| Unit plane and double plane | Weight, stationarity, integer multiplicity and cancellation modulo two |
-| Flat disk and half-plane edge | Singular boundary contribution and failure of unit-plane blow-up at the edge |
+| Unit plane and double plane | Unit linear plane weight, stationarity and integrality proved. Double-plane blow-up checked. Mod-two cancellation remains open. |
+| Flat disk and half-plane edge | [Half-plane edge](../test/LeanGeometryTests/TangentConeCompat.lean) checked. The disk boundary term remains open. |
 | Shrinking sphere | Trace sign and $R(t)^2 = R(0)^2 - 2nt$ |
-| [Disappearing plane](https://aosunmath.github.io/GMT-stack/tag/DE579F937CAC/) | Allow a drop, including at a subinterval endpoint. Density one alone cannot imply unit regularity. |
-| Suddenly appearing stationary plane | Exclude spontaneous creation from zero by a nonnegative test |
+| [Disappearing plane](https://aosunmath.github.io/GMT-stack/tag/DE579F937CAC/) | Proved for a unit linear plane at any jump time. Extend to affine planes of positive integer multiplicity and check unit regularity separately. |
+| Suddenly appearing stationary plane | [Excluded for the same unit linear plane](../test/LeanGeometryTests/BrakkePlane.lean) by a nonnegative test at the jump endpoint. |
 | Balanced triple junction of unit sheets | Stationarity can coexist with a nonzero mod-two boundary |

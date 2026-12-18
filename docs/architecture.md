@@ -28,6 +28,28 @@ second use. Avoid delaying a proof to design speculative abstractions.
 | Independent projects | Separate Lake packages can use the library or pin their own dependencies. Keep the main package independent of them. [Tosatti–KAWA](../papers/Tosatti-KAWA/README.md) and QinBridge are in progress and retain their own builds. |
 | Sources and research plans | Keep bibliographic records, corrections and proof status in [paper indexes](../papers/) and the [knowledge map](knowledge-map.md). Track unfinished work and its prerequisites on the [roadmap](../roadmap/README.md). |
 
+### How general should a definition be? (discussion draft)
+
+Start from the exact statement a contributor wants to use. An agent can
+decide how far to generalize by asking three questions.
+
+1. **What stays the same?** Reuse an existing object if its meaning fits.
+   If a parameter varies in the source, the proof or a concrete application,
+   expose it and check that specializing recovers the original statement
+   with the same hypotheses. [Plane multiplicity](../test/LeanGeometryTests/TangentPlane.lean)
+   is one example. Keep an extra hypothesis such as integrality on the
+   theorems that need it.
+2. **What can an example distinguish?** Keep distinct properties separate.
+   Prove the implication with its hypotheses. A [half-plane at its edge](../test/LeanGeometryTests/TangentConeCompat.lean)
+   satisfies the cone criterion and fails the unit blow-up test.
+3. **Does the extension need a new mathematical argument?** If the current
+   goal does not need it, finish the current theorem and defer that argument.
+   A future generalization of Brakke flow should recover the [local Brakke results](../papers/GMT-stack/README.md#local-brakke-flow)
+   as corollaries.
+
+When unsure, try the source case and a distinguishing example as Lean clients.
+A failed specialization is a reason to recheck assumptions before proceeding.
+
 ## Naming
 
 Apply these conventions to new work and to the subject modules introduced

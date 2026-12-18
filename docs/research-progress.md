@@ -4,6 +4,35 @@
 
 **PR #3 交付的文献结果为 2 项**，分别是 Huisken（1990）的定理 3.1（普通流的单调公式）和推论 3.2（重标度流的单调公式）。第三条 Lean 声明 `rescaledArea_derivative_of_ordinary` 将 3.2 直接应用于按式 (3) 重标度的普通流，归入推论 3.2。
 
+## P1.2 · Local GMT and Brakke flow
+
+The [source comparison](../papers/GMT-stack/README.md#local-gmt) records
+the working conventions, Lean declarations, proof directions and open
+questions. The [implementation and tests](https://github.com/FilSid/LeanGeometry/commit/38a18a57cb7302696ceb62136a5ed9ebf26cf32f)
+use narrow imports. The root interface and historical Ilmanen declarations are unchanged.
+
+- **Statement review.** A separate review against GMT-stack at `6d830a85`
+  and PaperLib at `91adefe6` checked the sign of first variation, tangent
+  normalization and the quantifiers on slices, slabs and endpoints. The
+  source comparison records representative and integrability choices.
+  The review covers these interfaces. Proposition 14.6.2 remains open.
+- **Proof checks.** Tau Ceti vague convergence on continuity sets connects
+  unit blow-ups to PaperLib cones. Tests cover [double planes](../test/LeanGeometryTests/TangentPlane.lean),
+  the [half-plane edge](../test/LeanGeometryTests/TangentConeCompat.lean)
+  and [mass jumps in both directions](../test/LeanGeometryTests/BrakkePlane.lean).
+  Lean 4.36.0 passed `lake build --wfail`, `lake test --wfail`, the starter,
+  PaperLib import test, DLS checks and the Ilmanen and Q-valued audits.
+- **Axioms.** Each of the 69 new public theorems returned
+  `[propext, Classical.choice, Quot.sound]` under `#print axioms`.
+  The [library audit](../test/independent/LibraryAxioms.lean) found only
+  these axioms across 23,901 declarations including 14,947 private
+  declarations in 1,534 modules.
+- **Next.** Prove existence of unit tangents almost everywhere for
+  rectifiable carriers under the required measure hypotheses. The
+  [smooth comparison](../roadmap/gmt-and-mcf.md#first-joint-theorem)
+  also needs the area identification and the time-dependent transport
+  formula. Existence of the singular decomposition is a separate goal.
+
 ## 工具链记录
 
 [Lean 4.36.0 迁移](toolchain-migration-v4.36.0.md)单独登记依赖、回归和公理证据；工具链升级不计入新证明的文献结果。下面的旧版构建记录保留原版本。
