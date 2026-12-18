@@ -81,6 +81,40 @@ Uniqueness of a positive flat blow-up is proved. The next step is existence
 and agreement with the cone description almost everywhere on measurable
 countably rectifiable sets with locally finite Hausdorff measure.
 
+#### Resuming the tangent-plane problem
+
+**Open goal.** For a measurable countably $m$-rectifiable carrier $M$ with
+locally finite $\mathcal H^m$, first prove that for almost every $x\in M$
+there exists a plane $P$ with [unit blow-up](../LeanGeometry/GMT/Rectifiable/TangentPlane.lean).
+For [`LeanGeometry.GMT.Varifold.RepresentsOn`](../LeanGeometry/GMT/Varifold/Integral.lean),
+then build a measurable plane field on the ambient space and localize the
+argument to an open domain. A default plane off the carrier requires
+$m\leq\dim E$. The application only assumes local finiteness inside the domain.
+
+**Available at [5d58514](https://github.com/FilSid/LeanGeometry/commit/5d58514a86dbfcc08eda4eb906f0dc36d5e5fd1f).**
+The pinned Tau Ceti [measurable projection theorem](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/MeasureTheory/Rectifiable/MeasurableTangent.lean#L116-L129)
+gives a cone estimate almost everywhere. Locally,
+`LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt` gives density one and
+`LeanGeometry.Compat.approximateTangentPlaneAt_of_unit` gives the cone
+condition for $m>0$. The [half-plane edge test](../test/LeanGeometryTests/TangentConeCompat.lean)
+rules out the pointwise converse from the cone condition alone. It leaves
+the almost-everywhere question open. Recheck the local implications and
+counterexample from the root with
+
+```sh
+lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/TangentConeCompat.lean
+```
+
+**Next proposed lemma.** For measurable $N\subseteq M$ with locally finite
+area at $x$, transfer unit blow-up at $x$ from $N$ to $M$ when
+$\mathcal H^m((M\setminus N)\cap B_r(x))=o(r^m)$ as $r\downarrow 0$.
+For a test supported in $B_R(0)$, bound the error by its supremum norm
+times the omitted area in $B_{Rr}(x)$ divided by $r^m$. Test with a plane
+and an extra set at positive distance from $x$. For the application, prove
+blow-up on the chart pieces inside $M$ and adapt Tau Ceti's
+[closed-ball estimate for the omitted area](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/MeasureTheory/Rectifiable/MeasurableTangent.lean#L141-L154)
+to this normalization.
+
 ### First variation
 
 Define first variation on compactly supported C¹ fields by integrating
@@ -99,6 +133,13 @@ The [current interface](../LeanGeometry/GMT/Varifold/FirstVariation.lean)
 writes the singular vector measure as a unit field times its variation.
 It proves that such a decomposition implies local boundedness. Existence
 from local boundedness and uniqueness still need proofs.
+
+**Upstream candidate.** Tau Ceti at `29f3df2` has a
+[decomposition theorem](https://github.com/TauCetiProject/TauCeti/blob/29f3df25f8ea30b06c34d3f8eeb97136f1b83b55/TauCeti/Geometry/MeasureTheory/Varifold/FirstVariation/MeanCurvature.lean#L221-L231).
+Our [pinned version](../lake-manifest.json) at `d91980b` lacks this module.
+Before adapting the proof, compare the open-set subtype, plane model,
+weight measure and compactly supported test fields with our ambient
+formulation. The boundary term and the sign of the curvature must agree.
 
 ## First joint theorem
 

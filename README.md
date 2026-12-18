@@ -34,6 +34,9 @@ geometry.
 ## Start here
 
 Try the [starter project](examples/starter/README.md) in a checkout or fork.
+The [example prompts](examples/starter/README.md#working-with-an-agent)
+show how to build a topic, formalize a major theorem, fix a local issue
+or review a milestone with an AI agent.
 Choose the smallest import that exposes the results you need.
 
 | Scope | Example |

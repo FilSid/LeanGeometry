@@ -1,5 +1,15 @@
 # LeanGeometry 研究协作规范
 
+## Working modes
+
+Choose the mode from the requested outcome. See the [starter prompts](examples/starter/README.md#working-with-an-agent).
+
+- **Continuous research** is the default for sustained work in any area of geometry. Build a topic or formalize a major theorem toward a clear mathematical milestone. Check existing results and work in progress first. Test each step locally and continue through the next dependency within scope. If blocked, record the precise gap, evidence and next useful step on the topic roadmap.
+- **Routine development** covers a bounded repair, supporting lemma or focused test. Use the smallest relevant import and check the affected client. Keep the task local.
+- **Formal acceptance** applies at a milestone, for a key source result or before a PR. Check the exact claim, outstanding hypotheses, source review where applicable, public clients, build, tests and transitive axioms. Record what was verified and what remains open.
+
+The same proof standards and pre-commit checks apply in all three modes.
+
 ## Naming and migration
 
 - Before adding, extracting or moving Lean code, apply the [naming rules](docs/architecture.md#naming) and [Lean naming skill](.agents/skills/lean-naming-style/SKILL.md). Search the pinned dependencies and nearby declarations. Choose the mathematical subject, the narrowest useful import, the object namespace and the conclusion-based name. Put source numbers in the index.

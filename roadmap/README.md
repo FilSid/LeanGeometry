@@ -22,13 +22,14 @@ the next proposed mathematical task.
 
 | Topic | Available now | Next target and prerequisites |
 | --- | --- | --- |
-| GMT | [Flat tangents, density, varifolds and first variation](../papers/GMT-stack/README.md#local-gmt) in general dimension and [proper immersed surfaces](../LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean) in dimension two | Prove unit blow-up almost everywhere for rectifiable carriers, identify smooth embedded area and prove the general first variation decomposition. |
+| GMT | [Flat tangents, density, varifolds and first variation](../papers/GMT-stack/README.md#local-gmt) in general dimension and [proper immersed surfaces](../LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean) in dimension two | [Prove unit blow-up almost everywhere](gmt-and-mcf.md#resuming-the-tangent-plane-problem) for rectifiable carriers, identify smooth embedded area and prove the general first variation decomposition. |
 | Smooth MCF | [Huisken monotonicity](../LeanGeometry/MeanCurvatureFlow/Monotonicity.lean), [endpoint Gaussian density](../LeanGeometry/MeanCurvatureFlow/Density.lean) and [local weighted transport](../LeanGeometry/Geometry/Submanifold/Variation/VectorTransport.lean) | Derive the [transport identity](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L4-L14) for time-dependent test functions on closed flows, then integrate it over compact time intervals. |
 | Brakke flow | [Local integral flows](../papers/GMT-stack/README.md#local-brakke-flow), whole-space transfer to PaperLib, stationary flows, mass drops and [a shrinker identity](../LeanGeometry/Ilmanen1995/ShrinkerBrakkeEquality.lean) | Combine the smooth and static results above to prove the closed embedded case. Extend the unit linear plane example to arbitrary affine planes with integer multiplicity. |
 | Ilmanen (1995) | [Corrected Theorem 3](../papers/Ilmanen1995/README.md) for `0 < ε ≤ 1` and [individual sheet limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean) toward Theorem 1 | Resume Theorem 1 by applying the local graph and interior regularity arguments to each limiting sheet. A common subsequence across balls and global assembly remain open. See [R59–R62](../docs/research-progress.md) for the other gaps. Theorems 1, 2 and 4 remain incomplete. |
 
-The GMT and smooth MCF tasks can advance in parallel. Ilmanen work can
-resume from the existing sheet limits while the general Brakke theory develops.
+The GMT and smooth MCF tasks can advance in parallel. Once the
+[first migration phase](#gradual-ilmanen-migration) is complete, Ilmanen
+work can resume from the existing sheet limits while Brakke theory develops.
 
 [Tosatti–KAWA](../papers/Tosatti-KAWA/README.md) and its
 [QinBridge extension](../papers/Tosatti-KAWA/QinBridge/README.md) remain in
@@ -38,12 +39,43 @@ which statements are complete.
 
 ## Tracking a project
 
+See [research modes and the P2 proposal](agent-workflow.md) for how to
+start a topic, coordinate contributions and hand off an unfinished proof.
+
 Record the source edition and locations (including stable GMT-stack tags
 and the source revision when available), prerequisites, open questions,
 and an independently testable next result. Link each finished step to its
 Lean declaration and its review record. A verified step can enter the
 library while its parent project remains in progress. Update the source
 index when the status or interpretation changes.
+
+## Architecture follow-up
+
+These three implementation tasks remain open after the P1 design review.
+Only the first is a prerequisite for resuming the Ilmanen proofs.
+
+1. **Extract the shared Ilmanen foundations.** Start with the dependency of
+   [smooth MCF](../LeanGeometry/MeanCurvatureFlow/Basic.lean) on
+   [VectorFirstVariation](../LeanGeometry/Ilmanen1995/VectorFirstVariation.lean).
+   Follow [phase 1 and its stopping criteria](#gradual-ilmanen-migration)
+   below. Preserve the old imports and names while testing the new ones
+   independently. Leave the paper-specific arguments for later phases.
+2. **Separate the PaperLib curvature comparison.** The upstream
+   [orthogonality predicate](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean#L406-L418)
+   lives in the Brakke module. Isolate the conversion that needs it
+   (`LeanGeometry.Compat.toPaperLib_curvature`) from the
+   [static first variation comparison](../LeanGeometry/Compat/Varifold/FirstVariation.lean).
+   Keep existing clients working through a compatibility import. Check
+   that the [stationary density proofs](../LeanGeometry/Compat/Varifold/Density.lean)
+   can use the narrower dependency and that the Brakke comparison still builds.
+3. **Review topic imports as the interfaces mature.** Revisit
+   [GMT.Varifold](../LeanGeometry/GMT/Varifold.lean) and
+   [MeanCurvatureFlow](../LeanGeometry/MeanCurvatureFlow.lean) first.
+   Compare the imports and downstream clients with `scripts/check_imports.py`
+   before and after each change. Test root compatibility and narrow imports
+   separately, keep PaperLib opt-in, and update the
+   [public import table](../docs/architecture.md#public-imports-and-compatibility)
+   and [knowledge map](../docs/knowledge-map.md#topic-and-source-index).
 
 ## Gradual Ilmanen migration
 
