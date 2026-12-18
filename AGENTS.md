@@ -1,5 +1,11 @@
 # LeanGeometry 研究协作规范
 
+## Naming and migration
+
+- Before adding, extracting or moving Lean code, apply the [naming rules](docs/architecture.md#naming) and [Lean naming skill](.agents/skills/lean-naming-style/SKILL.md). Search the pinned dependencies and nearby declarations. Choose the mathematical subject, the narrowest useful import, the object namespace and the conclusion-based name. Put source numbers in the index.
+- Use UpperCamelCase module paths. Follow Mathlib for declarations. Keep established mathematical names such as Brakke. Avoid author codes and proof-stage suffixes for new reusable results. Apply this incrementally and preserve existing imports and fully qualified names.
+- Before handing off, run `python3 scripts/check_imports.py`. Review each new public name from a client's perspective and check the source index. For extraction, test old and new imports separately. For Ilmanen, follow the [three migration phases and stopping criteria](roadmap/README.md#gradual-ilmanen-migration).
+
 ## 工作区与模块
 
 - 云任务使用现有 checkout。云环境已提供隔离的工作区，仅在用户明确要求时创建 Git worktree。

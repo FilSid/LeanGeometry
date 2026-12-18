@@ -2,10 +2,14 @@
 
 After the architecture work, our priority is a systematic development of
 geometric measure theory (GMT), smooth mean curvature flow (MCF) and Brakke
-flow, guided by [Ao Sun's GMT-stack](https://github.com/aosunmath/GMT-stack).
+flow. [Ao Sun's GMT-stack](https://github.com/aosunmath/GMT-stack) is our
+primary guide and source index for this work. Follow the
+[GMT and flow roadmap](gmt-and-mcf.md) for mathematical conventions,
+upstream comparisons, examples and open design decisions.
 We also plan to resume the unfinished proofs in [Ilmanen (1995)](../papers/Ilmanen1995/README.md).
 
-A proposed first joint goal is to show that a smooth closed embedded MCF gives an
+Our first joint goal is [Proposition 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/).
+Show that a smooth closed embedded MCF gives an
 integral Brakke flow. This connects the geometry of a single time slice to
 the evolution of its area measure. The smooth case gives equality. A second
 example, a stationary plane that suddenly disappears, tests whether the weak
@@ -35,7 +39,8 @@ which statements are complete.
 
 ## Tracking a project
 
-Record the source edition and locations, prerequisites, open questions,
+Record the source edition and locations (including stable GMT-stack tags
+and the source revision when available), prerequisites, open questions,
 and an independently testable next result. Link each finished step to its
 Lean declaration and its review record. A verified step can enter the
 library while its parent project remains in progress. Update the source
@@ -43,19 +48,81 @@ index when the status or interpretation changes.
 
 ## Gradual Ilmanen migration
 
-The [smooth flow equation](../LeanGeometry/MeanCurvatureFlow/Basic.lean)
-already uses the chart mean curvature vector from
-[VectorFirstVariation](../LeanGeometry/Ilmanen1995/VectorFirstVariation.lean).
-The next extraction should separate that definition and general first
-variation from the special area evolution law for MCF. Check the private
-lemmas used through `import all` before moving them.
+Keep Ilmanen in the main package. This plan covers future extractions.
+The [R50–R52 comparison](../docs/ilmanen-migration.md) records an earlier
+migration. Check the [paper index](../papers/Ilmanen1995/README.md) and
+[research log](../docs/research-progress.md) before selecting a batch.
 
-1. Introduce a topic entry point for a coherent set of results.
-2. Preserve existing import paths and fully qualified declaration names.
-3. Identify reusable definitions and lemmas, including any restrictions on dimension or multiplicity.
-4. Move small groups in dependency order, retaining the old modules as import paths.
-5. Test both entry points against the same expected types and run the [whole-library audit](../test/independent/LibraryAxioms.lean) after each move, alongside the [Ilmanen checks](../test/independent/IlmanenFlowAxioms.lean).
-6. Consider name changes separately once clients have migrated. Keep the [paper index](../papers/Ilmanen1995/README.md) current throughout.
+### 1. Extract shared foundations before resuming research
+
+Start with the chart curvature used by the [smooth flow equation](../LeanGeometry/MeanCurvatureFlow/Basic.lean).
+The table gives target subjects under `LeanGeometry/`. Some already expose
+historical results through imports. Track where each implementation lives.
+Apply the [naming rules](../docs/architecture.md#naming) to new modules.
+
+| Source under `Ilmanen1995/` | Extract and preserve | Target subject |
+| --- | --- | --- |
+| [MaterialSecondFundamental](../LeanGeometry/Ilmanen1995/MaterialSecondFundamental.lean) | The second derivative chain rule `fderiv₂_chart_comp` used by [ChartCurvature](../LeanGeometry/GMT/MeanCurvatureFlow/ChartCurvature.lean) | `Analysis/Calculus` |
+| [VectorFirstVariation](../LeanGeometry/Ilmanen1995/VectorFirstVariation.lean) | `chartMeanCurvatureVector`, `chartTangentDivergence`, cutoff first variation, area evolution for arbitrary velocity and chart area regularity. Keep the two vector MCF corollaries with the flow equation. | `Geometry/Submanifold/MeanCurvature` and `Variation` |
+| [SurfaceVarifold](../LeanGeometry/Ilmanen1995/SurfaceVarifold.lean) | `SurfacePlane`, `SurfaceVarifoldPoint`, `surfaceVarifoldMass` and `materialSurfaceVarifold`. Retain dimension two and sheet multiplicity. | `GMT/Varifold` under `Grassmannian`, `Basic`, `Weight` and `Smooth` |
+| [MaterialVarifoldFirstVariation](../LeanGeometry/Ilmanen1995/MaterialVarifoldFirstVariation.lean), [WeakVarifoldFirstVariation](../LeanGeometry/Ilmanen1995/WeakVarifoldFirstVariation.lean), [StaticShrinkerSpatialTangents](../LeanGeometry/Ilmanen1995/StaticShrinkerSpatialTangents.lean) | `surfaceVarifoldDivergence`, `surfaceVarifoldFirstVariation` and `IsStationarySurfaceVarifold` with compactly supported test fields | `GMT/Varifold/FirstVariation` and `Stationary` |
+| [IntegralSurfaceVarifold](../LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean), [StrongTangentOfLowDefect](../LeanGeometry/Ilmanen1995/StrongTangentOfLowDefect.lean), [StrongTangentProjectionPatches](../LeanGeometry/Ilmanen1995/StrongTangentProjectionPatches.lean) | `IsCountablySurfaceRectifiable`, `HasApproximateSurfaceTangent` and `HasStrongSurfaceTangent`, then the projection patches and Lipschitz cover from strong tangents. Preserve each density and cone condition. | `GMT/Rectifiable` |
+| [BrakkeTestSlope](../LeanGeometry/Ilmanen1995/BrakkeTestSlope.lean) | The pointwise estimate `squaredCutoff_firstVariation_le`. Keep derivative assumptions explicit in its applications. | `MeanCurvatureFlow/Brakke` |
+
+**For each batch**
+
+1. Identify the smallest coherent group and its subject entry point. Run
+   `python3 scripts/check_imports.py LeanGeometry.Ilmanen1995.VectorFirstVariation`
+   with the relevant module names. Inspect direct imports and private
+   declarations reached via `import all`. At `4554103`, `VectorFirstVariation`
+   had 20 direct library importers, including eight using `import all`,
+   and affected 684 downstream library modules and 29 tests. Recompute
+   the graph for the revision under review. For example, `MixedSurfaceVariation`
+   uses `integral_cutoff_divergence_on_open` and `StrongTangentAreaDensity`
+   uses `inverse_projection_patch`. Account for those callers in the same batch.
+2. Move prerequisites first. Keep one implementation, preserve fully
+   qualified public names and re-export them from the old paths. Check
+   that the new entry point can stand alone without importing its legacy
+   wrapper. Consider renaming separately after clients migrate.
+3. Register separate clients for the old and new imports in
+   [the test driver](../test/LeanGeometryTests.lean). Check the same expected
+   types and `assert_no_sorry` from each. Test root visibility separately.
+   Run the import check, `lake build --wfail`, `lake test --wfail` and both
+   transitive axiom audits from the repository root.
+
+   ```sh
+   lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
+   lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
+   ```
+
+4. Update the paper index and research log with the old and new modules,
+   declarations, revision, checks, outstanding gaps and next proof step.
+
+**Stop and hand off** once the shared first variation, varifold and
+rectifiability interfaces above work independently, general MCF no longer
+imports paper-specific proofs for these prerequisites, and the compatibility
+checks and audits pass. Preserve the corrected Theorem 3 range
+`0 < ε ≤ 1` and the open status of Theorems 1, 2 and 4. Research can
+resume while the remaining extractions proceed.
+
+### 2. Migrate as the corresponding theory becomes available
+
+| Prerequisite | Move when ready |
+| --- | --- |
+| General integral varifolds and tangent comparison | Integrality of proper immersed surfaces and identification of image tangents |
+| Area formula and the smooth submanifold comparison | Multiplicity and local area estimates |
+| Varifold convergence | Continuity of first variation on fixed test fields |
+| Spacetime rescaling and blow-ups | Parabolic rescaling, tangent cones and tangent flows |
+| General Brakke and Gaussian interfaces | Shrinker Brakke equality with its original test class, and local Gaussian estimates |
+
+### 3. Keep unfinished paper arguments with the research
+
+Resume from the [individual sheet limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean).
+Retain the local graph estimates, sheet separation, Gaussian unit components,
+limit extraction and singularity exclusions in their current proof context.
+For Theorem 1, apply interior regularity on individual sheets, find a common
+subsequence across balls and assemble the global result. Keep the remaining
+Theorem 2 and 4 arguments with the paper until reusable statements emerge.
 
 ## Contributing
 

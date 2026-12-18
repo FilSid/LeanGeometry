@@ -28,6 +28,48 @@ second use. Avoid delaying a proof to design speculative abstractions.
 | Independent projects | Separate Lake packages can use the library or pin their own dependencies. Keep the main package independent of them. [Tosatti–KAWA](../papers/Tosatti-KAWA/README.md) and QinBridge are in progress and retain their own builds. |
 | Sources and research plans | Keep bibliographic records, corrections and proof status in [paper indexes](../papers/) and the [knowledge map](knowledge-map.md). Track unfinished work and its prerequisites on the [roadmap](../roadmap/README.md). |
 
+## Naming
+
+Apply these conventions to new work and to the subject modules introduced
+during extraction. Keep existing import paths and fully qualified names
+usable. Leave unrelated historical names in place.
+
+The examples below illustrate how to name a future first variation API.
+
+| Choice | How to decide | Example |
+| --- | --- | --- |
+| File path | Choose the mathematical object and one focused topic. | `LeanGeometry/GMT/Varifold/FirstVariation.lean` |
+| Lean module | The path from the source root determines the dotted import. Minimize the dependencies a client needs. | `LeanGeometry.GMT.Varifold.FirstVariation` |
+| Namespace | Choose where a user of the object would look for a result. Keep related operations together across files. | `LeanGeometry.GMT.Varifold` |
+| Declaration | State the conclusion, adding distinguishing hypotheses in order with `_of_`. | `firstVariation_add` |
+| Source index | Link each edition, tag or theorem number to the same fully qualified declaration and record its scope. | Simon, Allard, Ilmanen and GMT-stack can share an entry in the [knowledge map](knowledge-map.md). |
+
+1. Search neighboring modules and pinned upstream APIs before introducing
+   a name. Use UpperCamelCase for directories and Lean files. A parent
+   directory supplies context, as in `QValued/Dirichlet/Compactness.lean`.
+   Reserve `Basic.lean` for definitions and their immediate properties.
+2. Use recognized mathematical names such as Allard, Huisken, Brakke
+   and Sobolev. Prefer `Rectifiable/TangentPlane.lean` or
+   `MeanCurvatureFlow/Smooth/Transport.lean` to author codes, lemma
+   numbers or workflow labels such as `Aux`, `Part1`, `Step2`, `New` and `Final`.
+3. Follow [Mathlib naming conventions](https://leanprover-community.github.io/contribute/naming.html).
+   Use UpperCamelCase for types, structures, classes and predicates such
+   as `IsStationary`, lowerCamelCase for data and operations such as
+   `firstVariation`, and snake_case for proofs, preserving the spelling
+   of embedded operations and lowercasing the initial of embedded type
+   names, as in `isCompact_preimage`. Use an object's namespace when that
+   enables natural dot notation. An extraction can retain the original
+   namespace even when the module path changes.
+4. Check the proposed import and name in a small client. When moving an
+   API, test the old path independently so that another import cannot
+   mask a missing re-export. Update the subject and source indexes.
+
+The existing CI command `python3 scripts/check_imports.py` checks the
+main library and its registered test tree. Every module path component
+must start with an uppercase letter and contain only letters and digits.
+The script flags possible proof-stage suffixes for review. Agents and
+reviewers check mathematical meaning, word boundaries and namespace choice.
+
 ## Public imports and compatibility
 
 `import LeanGeometry` preserves the existing broad API. A subject import
@@ -69,6 +111,10 @@ checks seven pinned modules alongside the root. See [PaperLib integration](paper
 for the scope of the joint checks. Keep Lean and Tau Ceti at 4.36 for this
 work. Handle future upgrades separately with an interface comparison and
 a fresh audit.
+
+For planned work in GMT and mean curvature flow, consult the
+[mathematical roadmap](../roadmap/gmt-and-mcf.md) before choosing carriers
+or importing a proof from another library.
 
 ## Import checks and verification
 

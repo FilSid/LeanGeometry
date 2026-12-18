@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check package boundaries and test coverage with Lean's import parser.
+"""Check module paths, package boundaries and test coverage with Lean's import parser.
 
 Run from the repository root. Pass module names to show their transitive
 local dependencies and the clients affected by an edit, without a build.
@@ -10,7 +10,9 @@ import argparse
 from graphlib import CycleError, TopologicalSorter
 import json
 from pathlib import Path
+import re
 import subprocess
+import sys
 import tomllib
 
 LIB = "LeanGeometry"
@@ -18,10 +20,21 @@ TEST = "LeanGeometryTests"
 
 
 def sources(root: Path) -> dict[str, Path]:
-    return {
-        ".".join(path.relative_to(root.parent).with_suffix("").parts): path
-        for path in [root.with_suffix(".lean"), *sorted(root.rglob("*.lean"))]
-    }
+    files = {}
+    for path in [root.with_suffix(".lean"), *sorted(root.rglob("*.lean"))]:
+        parts = path.relative_to(root.parent).with_suffix("").parts
+        for part in parts:
+            if not part[0].isupper() or not part.isalnum():
+                raise SystemExit(
+                    f"{path}: expected an UpperCamelCase module component, got {part!r}. "
+                    "See docs/architecture.md#naming."
+                )
+        # Only the author can decide whether a suffix has mathematical meaning.
+        if re.search(r"(?:Aux|Part[0-9]+|Step[0-9]+|New|Final)$", parts[-1]):
+            print(f"{path}: review the suffix. Prefer the mathematical topic to a proof stage.",
+                  file=sys.stderr)
+        files[".".join(parts)] = path
+    return files
 
 
 def imports(files: dict[str, Path]) -> dict[str, set[str]]:
