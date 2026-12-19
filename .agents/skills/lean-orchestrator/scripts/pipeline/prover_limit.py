@@ -20,14 +20,15 @@ memory: a per-user limit can be full, with the page cache squeezed out and tasks
 the time, while `free` shows tens of gigabytes available. A level that asks for memory does not
 hold when the cgroup cannot be read or no ancestor has a finite limit (fail low, `floor`).
 
-The first level whose three bounds all hold wins; otherwise `floor`. An unreadable report, or
-one with fewer than `min_compiles` compiles in the window (default 20: gate not installed, log
-not written, nothing measured yet), gives `floor` (fail low). Load per core is the 5-minute load average over the core count unless --load
-is given. Prints one integer. The launcher counts running provers (by exact session prefix, never
-by substring) and refuses to start one at or above this number.
+The first level whose bounds all hold wins. Return `floor` for an unreadable report, fewer
+than `min_compiles` compiles in the window (default 20), missing or invalid wait measurements,
+or a report showing no successful compiles. Load per core is the 5-minute load average over
+the core count unless --load is given. Prints one integer. The launcher counts running provers
+by exact session prefix and refuses to start one at or above this number.
 """
 import argparse
 import json
+import math
 import os
 import sys
 
@@ -74,12 +75,51 @@ def memory(cgroup: str | None) -> dict | None:
         return None
 
 
+def _nonnegative(value: object) -> bool:
+    """Accept finite JSON numbers, excluding booleans."""
+    return (type(value) is int and value >= 0
+            or type(value) is float and math.isfinite(value) and value >= 0)
+
+
+def _usable_report(report: dict, minimum: int) -> bool:
+    n = report.get("compiles")
+    if type(n) is not int or n < max(1, minimum):
+        return False
+    if not all(_nonnegative(report.get(k)) for k in ("wait_p90_s", "wait_over_run")):
+        return False
+    # Older callers supply just the count and two waits. Check the extra evidence
+    # when present in compile_report.py output, including all-failure windows.
+    failed = report.get("failed", 0)
+    if type(failed) is not int or not 0 <= failed < n:
+        return False
+    if "unique_successful_keys" in report:
+        keys = report["unique_successful_keys"]
+        if type(keys) is not int or not 1 <= keys <= n - failed:
+            return False
+    if "run_s" in report and (not _nonnegative(report["run_s"]) or report["run_s"] == 0):
+        return False
+    if "wait_s" in report and not _nonnegative(report["wait_s"]):
+        return False
+    if "failed_share" in report:
+        share = report["failed_share"]
+        if not _nonnegative(share) or share >= 1:
+            return False
+        # compile_report rounds this fraction to four decimal places.
+        if "failed" in report and round(share, 4) != round(failed / n, 4):
+            return False
+    return True
+
+
 def limit(cfg: dict, report: dict | None, load_per_core: float, mem: dict | None = None) -> int:
     floor = int(cfg["floor"])
-    if not report or (report.get("compiles") or 0) < int(cfg.get("min_compiles", 20)):
+    if not isinstance(report, dict) or not _usable_report(report, int(cfg.get("min_compiles", 20))):
         return floor
-    p90 = report.get("wait_p90_s") or 0.0
-    ratio = report.get("wait_over_run") or 0.0
+    if not _nonnegative(load_per_core):
+        return floor
+    p90, ratio = report["wait_p90_s"], report["wait_over_run"]
+    if (not isinstance(mem, dict) or not all(_nonnegative(mem.get(k)) for k in ("used", "pressure"))
+            or mem["pressure"] > 100):
+        mem = None
     for level in cfg.get("levels", []):
         bounds_memory = "max_memory_used" in level or "max_memory_pressure" in level
         if bounds_memory and mem is None:
@@ -104,7 +144,7 @@ def main(argv=None) -> int:
     with open(a.config, encoding="utf-8") as f:
         cfg = json.load(f)
     try:
-        text = sys.stdin.read() if a.report == "-" else open(a.report, encoding="utf-8").read()
+        text = sys.stdin.read() if a.report == "-" else _read(a.report)
         report = json.loads(text)
     except (OSError, ValueError):
         report = None

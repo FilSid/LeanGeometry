@@ -39,6 +39,10 @@ def diagnostics(text):
     found = []
     if stale():
         found.append((0, 0, 1, "Imports are out of date and must be rebuilt; restart."))
+    if "STALE" in text:
+        found.append((0, 0, 3, "Imports are out of date and should be rebuilt."))
+    if "QUOTE" in text:
+        found.append((0, 0, 3, '"Imports are out of date"'))
     if Path("missing").exists():
         found.append((0, 0, 1, "missing data file for module "
                       + Path("missing").read_text()))
@@ -51,13 +55,21 @@ def diagnostics(text):
 
 command = sys.argv[1]
 if command == "env":
-    print(os.getcwd())
+    print(Path("sources").read_text() if Path("sources").is_file() else os.getcwd())
 elif command == "build":
     for module in stale():
         print("- " + module)
     sys.exit(3 if stale() else 0)
 elif command == "lean":
-    text = Path(sys.argv[2]).read_text()
+    args = sys.argv[2:]
+    if args[0] == "--no-build":
+        args.pop(0)
+        if stale():
+            sys.exit(3)
+    text = Path(args[0]).read_text()
+    if "STDERR" in text:
+        print("warning: from Lake", file=sys.stderr)
+        print("A.lean:1:0: warning(linter.unusedVariables): unused variable", file=sys.stderr)
     if "BROKEN" in text:
         sys.exit("lake: import failed to build")
     found = diagnostics(text)
@@ -244,6 +256,26 @@ class PureTests(unittest.TestCase):
 
 
 class DaemonTests(Package):
+    def test_generated_dependency_trace_reopens_client(self):
+        package = self.root / "local/lib"
+        source = package / ".lake/build/generated"
+        self.write(package / "lakefile.toml", "")
+        self.write(source / "Lib/B.lean", "def b := 1\n")
+        self.write("sources", str(source))
+        self.write("A.lean", "import Lib.B\n")
+        file = self.write("Client.lean", "import A\n")
+        trace = ".lake/build/lib/lean/Lib/B.trace"
+        self.write(package / trace, "{}")
+        self.start()
+        self.assertEqual(self.check(file)[0], 0)
+        # Neither a workspace trace nor one below srcDir belongs to Lib.B.
+        self.write(trace, "unrelated")
+        self.write(source / trace, "unrelated")
+        self.assertEqual(self.check(file)[1]["notes"], [])
+        self.write(package / trace, "rebuilt")
+        self.assertIn("imported modules changed", self.check(file)[1]["notes"][0])
+        self.assertEqual(self.events().count("didOpen Client.lean never"), 2)
+
     def test_diagnostics_output(self):
         file = self.write("A.lean", "x\n𝔸 ERROR\nINFO\nWARN\n")
         self.start()
@@ -346,12 +378,13 @@ class DaemonTests(Package):
         self.assertEqual(self.events().count("serve"), before + 1)  # one retry only
         file.write_text("DIE_IDLE\n")
         # The fake reports the dead worker just after its reply; under load the daemon sees it
-        # either during this check (restart and retry) or at the next one (reopen).
+        # either during this check (reopen and retry) or at the next one (reopen).
         first = self.check(file)[1]["notes"]
         time.sleep(0.1)
         second = self.check(file)[1]["notes"]
-        self.assertTrue(any("worker had failed" in n or "restarted it and retried" in n
+        self.assertTrue(any("worker had failed" in n or "reopened the file and retried" in n
                             for n in first + second), (first, second))
+        self.assertEqual(self.events().count("serve"), before + 2)  # one server after CRASH_ALWAYS
 
     def test_workers_check_files_at_once(self):
         # the shared prover tree: one file hangs, another prover's file is still checked
@@ -453,6 +486,42 @@ class DaemonTests(Package):
         self.assertFalse((self.mail / "heartbeat.json").exists())
 
 
+class StrictTests(Package):
+    def check_policy(self, mode):
+        file = self.write("A.lean", "WARN\n")
+        code, result = self.check(file)
+        self.assertEqual((code, result["ok"], result["warnings"]), (0, True, 1))
+        for command in ("check", "restart"):
+            code, result = self.check(file, "--strict", command=command)
+            self.assertEqual((code, result["ok"], result["mode"]), (1, False, mode))
+            self.assertEqual((result["errors"], result["warnings"]), (0, 1))
+        file.write_text("STALE\n")
+        code, result = self.check(file, "--strict")
+        self.assertEqual((code, result["ok"], result["diagnostics"]), (1, False, []))
+        self.assertTrue(result["stale_imports"])
+        self.assertIn("STALE IMPORTS", " ".join(result["notes"]))
+        file.write_text("INFO\nQUOTE\n")
+        code, result = self.check(file, "--strict", "--info")
+        self.assertEqual((code, result["ok"]), (0, True))
+        self.assertFalse(result["stale_imports"])
+
+    def test_daemon(self):
+        self.start()
+        self.check_policy("daemon")
+
+    def test_fallback(self):
+        self.check_policy("full")
+        file = self.write("A.lean", "STDERR\n")
+        code, result = self.check(file, "--strict")
+        self.assertEqual((code, result["ok"], result["warnings"]), (1, False, 2))
+        self.write("stale", "B")
+        file.write_text("import B\n")
+        code, result = self.check(file, "--strict")
+        self.assertEqual((code, result["ok"]), (1, False))
+        self.assertIn("exit status 3", result["diagnostics"][0]["message"])
+        self.assertIn("STALE IMPORTS", " ".join(result["notes"]))
+
+
 class FallbackTests(Package):
     def test_no_daemon(self):
         file = self.write("A.lean", "ERROR\n")
@@ -517,6 +586,18 @@ class RealLeanTest(Package):
 
     def artifact(self, module, extension):
         return self.root / ".lake/build/lib/lean/Toy" / f"{module}.{extension}"
+
+    def test_strict_fallback_does_not_rebuild_imports(self):
+        dep = self.write("Toy/A.lean", "def a : Nat := 1\n")
+        file = self.write("Toy/B.lean", "import Toy.A\nexample : Nat := a\n")
+        self.build("Toy.A")
+        code, result = self.check(file, "--strict")
+        self.assertEqual((code, result["mode"]), (0, "full"), result)
+        dep.write_text("def a : Nat := 2\n")
+        code, result = self.check(file, "--strict")
+        self.assertEqual((code, result["ok"]), (1, False), result)
+        self.assertTrue(result["stale_imports"])
+        self.assertIn("STALE IMPORTS", " ".join(result["notes"]), result)
 
     def test_artifacts_only_in_cache(self):
         self.write("Toy/A.lean", "module\n\npublic def a : Nat := 1\n")
@@ -600,6 +681,16 @@ class PrecheckTest(unittest.TestCase):
 
     def test_no_marker_lets_the_check_proceed(self):
         lc.precheck(self.tree / "lean", self.file)
+
+    def test_package_marker_requires_opt_in_and_cannot_override_parent(self):
+        package = self.tree / "lean"
+        self.hook(2, "package guard")
+        (self.tree / ".lean-check-precheck").rename(package / ".lean-check-precheck")
+        lc.precheck(package, self.file)
+        with self.assertRaisesRegex(lc.CheckError, "package guard"):
+            lc.precheck(package, self.file, package_precheck=True)
+        (self.tree / ".lean-check-precheck").write_text(str(self.tree / "missing.sh"))
+        lc.precheck(package, self.file, package_precheck=True)
 
     def test_exit_two_refuses_with_the_reason(self):
         self.hook(2, "imports an unlanded module")

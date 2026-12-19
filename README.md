@@ -36,7 +36,9 @@ geometry.
 Try the [starter project](examples/starter/README.md) in a checkout or fork.
 The [example prompts](examples/starter/README.md#working-with-an-agent)
 show how to build a topic, formalize a major theorem, fix a local issue
-or review a milestone with an AI agent.
+or review a milestone with an AI agent. Give the agent a goal or source.
+It plans the next steps and returns a [review report](docs/acceptance.md)
+for each delivered formalization.
 Choose the smallest import that exposes the results you need.
 
 | Scope | Example |

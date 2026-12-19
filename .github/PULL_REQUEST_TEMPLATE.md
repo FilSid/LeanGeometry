@@ -5,7 +5,7 @@
 - Main results or changes:
 - Remaining work:
 
-Link existing reports instead of copying them here. For documentation or other non-mathematical changes, mark any sections that do not apply as N/A.
+Link the [formalization certificate or pending report](../docs/acceptance.md) for the reviewed commit once. Reference its evidence below without copying it. For documentation or other non-mathematical changes, mark any sections that do not apply as N/A.
 
 ## 2. Statement fidelity
 

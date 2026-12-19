@@ -2,67 +2,61 @@
 
 [Research roadmap](README.md) · [Starter prompts](../examples/starter/README.md#working-with-an-agent) · [Project instructions](../AGENTS.md)
 
-The three working modes and short topic handoffs are in use. The rest of
-P2.2–P2.6 is a proposal for discussion. The knowledge map check is an
-optional tool. Existing proof, review and pre-commit requirements still apply.
+## P2.1 Continuous research with two supporting modes
 
-## P2.1 Choose a mode by the intended result
+A user can supply a goal, paper, textbook, lecture notes or a Stack entry.
+The [research skill](../.agents/skills/geometry-research/SKILL.md) uses
+that input to plan and work in any area of geometry. For a request to
+plan or discuss only, stop at the requested plan or discussion.
 
-| Request | Mode | When to move on |
-| --- | --- | --- |
-| Build a theory from notes or formalize a major theorem | Continuous research | Work through the dependencies of a testable milestone. At the milestone, switch to acceptance. |
-| Repair an import, fill a small gap or add a regression test | Routine development | Check the change and its direct users. Return to the parent goal if there is one. |
-| Review a key theorem, a milestone or a PR | Formal acceptance | Report the exact scope verified. Return unresolved claims to research. |
+### Roadmap and automatic task selection
 
-Continuous research is the default for ongoing work anywhere in geometry.
-The unit of progress is a mathematical result a reader can use. For a
-textbook topic, start with a definition and an example or theorem that
-needs it. For a major theorem, start with its precise conclusion and work
-backwards. A standalone contribution can start without a roadmap entry.
+The agent finds or creates a short roadmap and starts work in the same
+session. No separate instruction or user-prepared roadmap is needed.
+For a book or topic, choose a useful definition and a result that uses it.
+For a major theorem, work backwards from its exact conclusion.
 
-During research, check a changed file against up-to-date dependencies,
-then build the affected target and test its users as the interface settles.
-Keep the cache. Work on independent steps while longer checks run. A failed
-prerequisite blocks the results that rely on it. If the goal cannot be
-reached within scope, hand off the best proved result and the exact gap.
+1. Find the next testable milestone and identify which prerequisites
+   are missing. Follow one back to a useful step with available inputs.
+   Check current proofs, source corrections and work in progress.
+2. Try the intended client first. Prefer direct reuse. If a bridge or
+   proof is needed, settle the interface before distributing work.
+   Use **routine development** for bounded proofs, repairs and tests.
+3. Verify the step and its clients. Select the next necessary step. A
+   failed prerequisite blocks its users. Work on independent steps when
+   possible. Reconsider a failed route only with new evidence or a new idea.
+4. Invoke **formal acceptance** at a delivered milestone. Return its
+   [certificate or pending report](../docs/acceptance.md), address gaps
+   and continue if the requested scope extends further. Stop at the goal
+   or budget, a substantive decision for the researcher or an evidenced
+   impasse. State the gap if a claim remains open.
 
-### Why acceptance has a separate mode
+Both supporting modes are available directly. A small fix needs no
+roadmap. A standalone formalization still receives a report. A review may
+be read-only. This workflow runs inside an authorized agent session.
+A roadmap file cannot launch jobs, change pins or authorize merges.
 
-A researcher can make progress while the main theorem is open. For example,
-the [unit component limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean)
-are useful even though Theorem 1 still needs a common subsequence and
-global assembly. During research, pursue the next missing step. During
-acceptance, fix the revision and decide which claim a reader can rely on.
-Here the component result can pass while Theorem 1 stays open.
-
-Acceptance can also be a standalone review of someone else's PR. The
-reviewer can return evidence or a precise objection without editing the
-proof. Identify a mismatch, the smallest failing example or the missing
-check and send it back for repair. An acceptance request alone carries no
-merge authority.
-
-A local lemma can go directly from development to a focused client test.
-Do the relevant acceptance work once for the milestone or PR. A key source
-statement still needs early review before a long proof effort. If its
-meaning changes, revisit that review.
+For example, the [unit component limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean)
+can be reviewed on their own. Ilmanen Theorem 1 still needs a common
+subsequence and global assembly. Select the missing step from the roadmap
+while keeping the two claims distinct.
 
 ## P2.2 Keep project rules short and load procedures on demand
 
-Keep modes, mathematical standards, package boundaries and required checks
-in [AGENTS.md](../AGENTS.md). Use the [skill index](../.agents/INDEX.md)
-at the point of need. A small repair might use only search or elaboration.
-For a major source theorem, use statement audit early. Add a source
-dependency graph when competing proof routes or shared prerequisites make
-it useful. Load orchestration when several contributors need coordination.
-
-Place each decision where a contributor will use it.
-
-| Question | Where the answer belongs |
+| Decision | Owner |
 | --- | --- |
-| What applies on every task? | Project instructions give the proof standards, allowed scope, draft boundary and handoff rule. |
-| Which procedure helps now? | The skill index routes to an existing skill. For Scott's [frozen declaration procedure](../.agents/skills/lean-orchestrator/SKILL.md), flag the draft exception at selection. Placeholder proofs stay outside the library and its imports. |
-| What can a program decide? | Check import boundaries, visible names, tests and transitive axioms from the actual checkout. Link to the result. |
-| What needs mathematical judgment? | Authors and reviewers use the same criteria for fidelity, useful generality and reuse. The reviewer checks the evidence independently. |
+| Scope, proof standards and required checks | [Project instructions](../AGENTS.md) |
+| Next mathematical step and handoff | Agent with the current topic roadmap |
+| Search, statement audit, source dependencies, proofs and coordination | [Existing skills](../.agents/INDEX.md) selected by the research skill |
+| Import boundaries, visible names, builds, tests and axiom dependencies | [Executable checks](../.github/workflows/lean.yml) and [local tools](../docs/agent-feedback.md) |
+| Fidelity, useful generality and reuse | [Shared criteria and independent verdict](../docs/acceptance.md) |
+
+Use a program whenever it can reliably decide a question. Keep mathematical
+judgment with the reviewer. Project draft rules apply when following Scott's
+[frozen declaration procedure](../.agents/skills/lean-orchestrator/SKILL.md).
+Use the [statement comparison criteria](../.agents/skills/lean-statement-audit/SKILL.md)
+early for key results. Only use the full manifest procedure for claims with
+a frozen manifest. Draw a source dependency graph only when the proof needs it.
 
 [Tau Ceti's agent instructions](https://github.com/TauCetiProject/TauCeti/blob/29f3df25f8ea30b06c34d3f8eeb97136f1b83b55/AGENTS.md#L1-L21)
 separate project rules from the [worker prompt](https://github.com/TauCetiProject/TauCetiWorker/blob/0a537b46fbb44056370a0534cfc8ecfa13920c15/prompts/roadmap.md#L16-L25)
@@ -71,30 +65,6 @@ is to ask whether the mathematics needs each one. A failed build after
 removing it establishes only that this proof used it. Try to derive it,
 find a counterexample or record the conditional result. Reviewers who find
 duplication should point to a replacement and show how to use it.
-
-### Optional research from a roadmap
-
-This proposed feature would choose the next task within an explicitly
-selected roadmap. It would use continuous research and the existing skills.
-A roadmap alone would start nothing. Ordinary contributions from papers,
-books and lecture notes would remain open without one.
-
-1. Given a selected goal and a work limit, read its current handoff.
-   Follow a missing prerequisite back to a step with available inputs.
-   Check the pinned code, active tasks and open PRs for overlap.
-2. Use `lean-workflow` for routing and `lean-search-discovery` to verify
-   reuse. Call `lean-statement-audit` for a key claim. Use
-   `build-proof-dependency-graph` for a source whose proof needs it and
-   `lean-orchestrator` only for authorized parallel work.
-3. Check the resulting proof and its client. Update the handoff with
-   evidence. A partial proof leaves its parent open. Move to acceptance at
-   the requested milestone. Stop if no justified next step remains, the
-   limit is reached or the target needs a mathematical decision.
-
-Try a read-only selection first. For the tangent problem, a good output
-would name the small-remainder lemma, the consumer and the half-plane
-counterexample. Someone asking for a local repair should see none of this
-coordination overhead.
 
 ## P2.3 Search, compare and prove the missing step
 
@@ -132,23 +102,18 @@ Agree on the ball convention and normalization first. The integrator tests
 their composition, updates shared imports and records remaining gaps. An
 independent reviewer compares the final statement with the source.
 
-## P2.5 Separate evidence for the statement, proof and integration
+## P2.5 Verify the exact claim
 
-| Question | Evidence at the revision under review |
-| --- | --- |
-| Does the claim express the intended mathematics? | Source comparison, full quantifiers and definitions, a meaningful example for new predicates and independent review for key claims. Check boundary cases and Lean defaults such as a zero integral without integrability. |
-| Was it proved under the stated assumptions? | A client exercising the intended type, `assert_no_sorry`, `#print axioms` and a check that no hypothesis hides the conclusion. Keep drafts, conditional results and corrected statements distinct. |
-| Does it work in the library? | Affected clients, required build and tests, [library-wide audit](../test/independent/LibraryAxioms.lean) and separate evidence for any affected independent package. |
-
-Link the evidence in the [PR template](../.github/PULL_REQUEST_TEMPLATE.md).
-When a statement, dependency or source changes, identify the affected claims
-and refresh their evidence. Record checks that were skipped or interrupted.
-A passing test on one package leaves other packages unverified.
+Follow the [common review and acceptance procedure](../docs/acceptance.md)
+at delivery. Point to the same evidence in a PR. A report about one
+package or subclaim says nothing about the rest.
 
 ## P2.6 Leave a short, usable handoff
 
-Keep one current handoff on the topic roadmap. Replace it when the next
-step changes. Answer five questions in a few lines. What is the goal and
+Keep each fact in one place. Link to it elsewhere. At a milestone, blocker
+or transfer update only changed facts on the current topic roadmap. Skip
+the update if the next contributor would learn nothing new. Five questions
+guide the handoff without requiring a form. What is the goal and
 who needs it? What can we reuse? What has been ruled out and why? Where
 is the gap? Which lemma or test should come next? Link to the details.
 
@@ -214,13 +179,13 @@ three times per unchanged file in the same workspace.
 | [Starter example](../examples/starter/GeometryStarter.lean) | 4.05 s | 3.90–6.36 s |
 | [Tangent-plane client](../test/LeanGeometryTests/TangentConeCompat.lean) | 4.53 s | 4.28–5.52 s |
 
-These runs measure local feedback only. The next experiment should include
-an actual edit, affected clients and rework through acceptance. A first
+These runs measure local feedback only. The [follow-up](../docs/agent-feedback.md)
+includes edits to actual proofs and controls for diagnostic failures. A first
 handoff trial found the half-plane obstruction and the next lemma from
 the roadmap without the original conversation. It also exposed the need to
 separate almost-everywhere existence from measurable choice.
 
-## Sources for the proposal
+## Sources for the workflow
 
 - **Scott Armstrong.** [Proof tasks and handoffs](https://github.com/scottnarmstrong/LeanAutoformalizationSkills/blob/ad66167fc8997111c3e227a50bdbca622ce69d20/skills/lean-orchestrator/references/packets.md#L7-L59)
   give each worker a bounded problem. The [build pipeline](https://github.com/scottnarmstrong/LeanAutoformalizationSkills/blob/ad66167fc8997111c3e227a50bdbca622ce69d20/skills/lean-orchestrator/references/build-and-landing-pipeline.md#L289-L365)

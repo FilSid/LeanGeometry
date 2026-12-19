@@ -160,6 +160,47 @@ class Parsing(unittest.TestCase):
                 base_rev.dir = None
                 sc.check_dependencies(prod, base_rev, manifest)
 
+    def test_escaped_checkout_names_and_overlapping_dependencies(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            checkout = root / ".lake/packages/cslib-frontier"
+            checkout.mkdir(parents=True)
+            def git_dep(name):
+                return json.dumps({"packages": [{"type": "git", "name": name}]}).encode()
+            self.assertEqual(sc.dependency_dirs(root, git_dep("«cslib-frontier»")),
+                             [".lake/packages/cslib-frontier"])
+            for name in ("«../x»", "«..»", "«.", ".", "/elsewhere"):
+                with self.assertRaises(sc.ToolError):
+                    sc.dependency_dirs(root, git_dep(name))
+            for dirs in (["."], [".lake"], [".lake/build/dep"], [".lake/config"], ["compat", "compat/dep"]):
+                manifest = json.dumps({"packages": [{"type": "path", "dir": d} for d in dirs]}).encode()
+                with self.assertRaisesRegex(sc.ToolError, "overlapping"):
+                    sc.dependency_dirs(root, manifest)
+
+    def test_nested_snapshot_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            nested = root / "snapshot"
+            nested.mkdir()
+            for prod, base in ((root, nested), (nested, root)):
+                with self.assertRaisesRegex(sc.ToolError, "separate directory trees"):
+                    sc.check_config(prod, sc.Base(directory=base))
+
+    def test_generator_changes_private_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            copy, source = Path(tmp) / "copy", Path(tmp) / "source"
+            for d in (copy, source):
+                d.mkdir()
+                (d / "generated.lean").write_text("def n := 1")
+
+            def lake(*args):
+                (copy / "generated.lean").write_text("def n := 2")
+                return types.SimpleNamespace(returncode=0)
+
+            side = types.SimpleNamespace(path_copies={str(copy): str(source)}, lake=lake)
+            with self.assertRaisesRegex(sc.ToolError, "staged dependency changed"):
+                sc.LeanSide.stale(side, ["M"])
+
     def test_config_files_not_regular(self):
         # A symbolic link to identical bytes, a FIFO and a directory are refused, at the
         # candidate's root and at the base's; a FIFO is never opened for reading (no hang).
@@ -774,6 +815,21 @@ class ToyPackage(unittest.TestCase):
         self.assertEqual((cand / "lakefile.lean").read_bytes(), (base / "lakefile.lean").read_bytes())
         self.refused(cand, "dependency directories", "dep (", draft_root=base)
         self.assertFalse(marker.exists(), "the candidate's dependency lakefile ran")
+
+    def test_read_only_snapshot(self):
+        base = self.candidate("snapshot", self.path_dep_base())
+        cand = self.candidate("copy", base)
+        # Lake -R writes its configuration cache. A private staging directory must
+        # suffice even when the reference cache does not exist and cannot be created.
+        shutil.rmtree(base / ".lake/config", ignore_errors=True)
+        for directory in (base / ".lake", base / "dep"):
+            directory.chmod(0o555)
+            self.addCleanup(directory.chmod, 0o755)
+        p = subprocess.run([sys.executable, "-B", str(AXIOM_CHECK), "--root", str(cand),
+                            "--trusted-base", str(base), "Toy.Defs"], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("AXIOM_CHECK: PASS", p.stdout)
+        self.assertFalse((base / ".lake/config").exists())
 
     def test_fifo_dependency_lakefile(self):
         # REVIEW-4 F1: a FIFO where the base has the dependency's lakefile. It used to be

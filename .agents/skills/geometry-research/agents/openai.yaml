@@ -1,0 +1,4 @@
+interface:
+  display_name: "LeanGeometry Research"
+  short_description: "Plan, prove and check geometry results in Lean"
+  default_prompt: "Use $geometry-research to formalize this result in LeanGeometry, building on existing proofs and checking each milestone."

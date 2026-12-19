@@ -39,7 +39,7 @@ which statements are complete.
 
 ## Tracking a project
 
-See [research modes and the P2 proposal](agent-workflow.md) for how to
+See [continuous research and its supporting procedures](agent-workflow.md) for how to
 start a topic, coordinate contributions and hand off an unfinished proof.
 
 Record the source edition and locations (including stable GMT-stack tags

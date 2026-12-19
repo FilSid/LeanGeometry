@@ -45,9 +45,15 @@ Use your fork's URL if the commit is only on your fork. Run
 
 Two kinds of work drive large formalizations here. You can build a subject
 from textbooks and lecture notes, or work backwards from a major theorem
-and contribute the reusable results along the way. Both use continuous
-research and move to formal acceptance at a milestone. Routine development
-keeps small repairs and tests focused.
+and contribute the reusable results along the way. Give the agent your
+goal and the source, such as a paper, chapter or Stack entry. In continuous
+research the agent creates or resumes a short roadmap and starts the
+next useful step. Ask for planning only if you want to discuss it first.
+
+The agent calls on routine development for local work and formal acceptance
+for each delivered result. You can request either separately. Expect a
+[certificate or a report of missing evidence](../../docs/acceptance.md)
+for each completed formalization task or milestone, including in a fork.
 
 In a checkout or fork, start from the repository root. Adapt any prompt
 below to your geometry problem. The agent can infer the mode from your goal.

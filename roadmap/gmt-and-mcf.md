@@ -143,8 +143,13 @@ formulation. The boundary term and the sign of the curvature must agree.
 
 **Temporary backport option.** Keep the current pins. A direct copy of
 [`MeanCurvature.lean`](https://github.com/TauCetiProject/TauCeti/blob/29f3df25f8ea30b06c34d3f8eeb97136f1b83b55/TauCeti/Geometry/MeasureTheory/Varifold/FirstVariation/MeanCurvature.lean#L1-L18)
-would lack three direct Tau Ceti imports. If this blocks research before
-an upgrade, first try adapting the [vector representation argument](https://github.com/TauCetiProject/TauCeti/blob/46fa192d0b4b90fff4019e1acb9c7e739fa4e64c/TauCeti/Analysis/Distribution/Mass/Polar/Vector.lean#L91-L227)
+would lack `TauCeti.Geometry.MeasureTheory.Varifold.FirstVariation.Measure`,
+`TauCeti.MeasureTheory.Integral.Bochner.WithDensity` and
+`TauCeti.MeasureTheory.Measure.Decomposition.RNDeriv` on the current pin.
+By module path the recursive difference includes the target and totals
+15 files (4,735 lines) between the 4.36 and 4.37 snapshots. The minimal
+port could be much smaller. If this blocks research before an upgrade,
+first try adapting the 137-line [vector representation argument](https://github.com/TauCetiProject/TauCeti/blob/46fa192d0b4b90fff4019e1acb9c7e739fa4e64c/TauCeti/Analysis/Distribution/Mass/Polar/Vector.lean#L91-L227)
 to the pinned [polar density](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/Distribution/Mass/PolarDensity.lean#L211-L271).
 Check approximation on a common compact set for C¹ tests, integrability of
 both terms, singularity and the unit field. Test a flat disk with boundary.

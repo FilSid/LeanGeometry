@@ -10,8 +10,8 @@ resident minus shared pages, so the `.olean` files every worker maps are not cou
 a measurement: the index, plus a few hundred MB per open file.
 
     lean_check.py daemon --root PKG [--mail DIR] [--workers N]   # start the server side
-    lean_check.py check FILE [--goals LINE:COL]    # re-elaborate FILE
-    lean_check.py restart FILE                     # reopen FILE (rebuilt imports)
+    lean_check.py check FILE [--strict] [--goals LINE:COL]    # re-elaborate FILE
+    lean_check.py restart FILE [--strict]                     # reopen FILE (rebuilt imports)
     lean_check.py status | stop
 
 Client and daemon talk only through files, so the client may run in a sandbox
@@ -19,11 +19,12 @@ without sockets that can reach nothing but the worktree and the mail directory:
 requests are `<mail>/req/<id>.json`, replies `<mail>/resp/<id>.json` (both
 written under a temporary name, then renamed), and `<mail>/heartbeat.json`
 shows that the daemon is alive.  Without a live daemon, `check` runs
-`lake lean FILE` instead.
+`lake lean FILE` instead. With `--strict`, this fallback passes `--no-build`
+so that stale imports are reported before Lake can rebuild them.
 
 Positions are printed like those of `lean`: 1-based line, 0-based column in
-code points; `--goals` uses the same convention.  Exit status: 0 no errors,
-1 errors, 2 the check could not be carried out.
+code points; `--goals` uses the same convention.  Exit status: 0 success,
+1 errors (also warnings or stale imports with `--strict`), 2 incomplete check.
 
 Security: elaborating a Lean file runs arbitrary code as the daemon's user.
 Whoever can write to the worktree and the mail directory can therefore do
@@ -87,6 +88,10 @@ class ServerLost(CheckError):
 
 class CheckTimeout(CheckError):
     pass
+
+
+def stale_imports(message: str) -> bool:
+    return message.startswith((STALE_TEXT, "STALE IMPORTS"))
 
 
 # ---------------------------------------------------------------- Lean source
@@ -164,10 +169,14 @@ class Imports:
 
     def __init__(self, root: Path, source_dirs: list[Path]):
         self.root = root
-        packages = root / ".lake"
-        self.dirs = [root] + [d for d in source_dirs
+        lake = root / ".lake"
+        self.dirs = [root] + [d for d in dict.fromkeys(source_dirs)
                               if d != root and d.is_relative_to(root)
-                              and not d.is_relative_to(packages)]
+                              and (not d.is_relative_to(lake) or d.is_relative_to(lake / "build"))]
+        # A local dependency can generate its sources under its own .lake/build.
+        # Find the owning package once per srcDir, outside the hot import walk.
+        self.trace_dirs = {d: find_root(d, boundary=root) / ".lake/build/lib/lean"
+                           for d in self.dirs}
         self.cache: dict[Path, tuple] = {}
 
     def source(self, module: str):
@@ -191,12 +200,9 @@ class Imports:
                 result.append((module, None, None))
                 continue
             directory, parts, path = found
-            traces = tuple(
-                stat_key(base.joinpath(".lake", "build", "lib", "lean", *parts)
-                         .with_suffix(".trace"))
-                for base in dict.fromkeys((self.root, directory)))
+            trace = self.trace_dirs[directory].joinpath(*parts).with_suffix(".trace")
             key = stat_key(path)
-            result.append((module, key, traces))
+            result.append((module, key, (stat_key(trace),)))
             if self.cache.get(path, (None,))[0] != key:
                 try:
                     imported = header_of(path.read_text("utf-8", "replace"))[1]
@@ -593,7 +599,7 @@ class Session:
                              "character": to_utf16(source, column)}}, deadline)
             result["goals"] = {"line": line, "column": column,
                                "goals": None if reply is None else reply["goals"]}
-        if any(STALE_TEXT in d["message"] for d in diagnostics):
+        if any(stale_imports(d["message"]) for d in diagnostics):
             notes.append(self.stale_advice(modules, deadline))
             with self.lock:
                 self.close_document(path)    # this worker cannot recover
@@ -936,11 +942,12 @@ def ask(mail: Path, request: dict, timeout: float) -> dict:
                 pass
 
 
-def full_check(lake: str, root: Path, file: Path, timeout: float) -> dict:
+def full_check(lake: str, root: Path, file: Path, timeout: float, *, strict=False) -> dict:
     """Fallback without a daemon: `lake lean FILE`."""
+    options = ["--no-build"] if strict else []
     try:
         process = subprocess.Popen(
-            [lake, "lean", str(file), "--", "--json"], cwd=root, env=lean_env(),
+            [lake, "lean", *options, str(file), "--", "--json"], cwd=root, env=lean_env(),
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
             errors="replace", start_new_session=True)
     except OSError as error:
@@ -953,7 +960,7 @@ def full_check(lake: str, root: Path, file: Path, timeout: float) -> dict:
             raise CheckTimeout(f"`lake lean` exceeded {timeout:g} s") from None
         raise
     diagnostics, other = [], []
-    for line in out.splitlines():
+    for line in out.splitlines() + err.splitlines():
         try:
             item = json.loads(line)
             diagnostics.append({
@@ -963,18 +970,27 @@ def full_check(lake: str, root: Path, file: Path, timeout: float) -> dict:
                 "silent": bool(item.get("isSilent")), "message": item["data"]})
         except (ValueError, KeyError, TypeError):
             other.append(line)
+            # Lake can emit plain text diagnostics even when Lean uses JSON.
+            if strict and re.match(r"^(?:.*:\d+:\d+: )?warning(?:\([^)]*\))?:", line):
+                diagnostics.append({"line": 1, "column": 0, "severity": "warning",
+                                    "silent": False, "message": line})
     diagnostics.sort(key=lambda d: (d["line"], d["column"]))
     if process.returncode and not any(d["severity"] == "error" for d in diagnostics):
-        tail = "\n".join((other + err.splitlines())[-40:])
+        tail = "\n".join(other[-40:])
         diagnostics.insert(0, {
             "line": 1, "column": 0, "severity": "error", "silent": False,
             "message": f"`lake lean` failed with exit status {process.returncode}\n{tail}"})
-    return {"ok": True, "diagnostics": diagnostics, "goals": None, "notes": []}
+    notes = []
+    # Lake exits 3 when --no-build prevented a required rebuild.
+    if ((strict and process.returncode == 3) or any(stale_imports(line) for line in other)
+            or any(stale_imports(d["message"]) for d in diagnostics)):
+        notes.append("STALE IMPORTS: build the affected imports and retry the check")
+    return {"ok": True, "diagnostics": diagnostics, "goals": None, "notes": notes}
 
 
-def find_root(start: Path) -> Path:
+def find_root(start: Path, *, boundary: Path | None = None) -> Path:
     for directory in (start, *start.parents):
-        if any((directory / name).is_file() for name in CONFIG_FILES[:2]):
+        if directory == boundary or any((directory / name).is_file() for name in CONFIG_FILES[:2]):
             return directory
     raise CheckError(f"no lakefile above {start}; pass --root")
 
@@ -983,13 +999,16 @@ def mail_dir(args, root: Path) -> Path:
     return Path(os.path.abspath(args.mail)) if args.mail else root / ".lake" / "lean-check"
 
 
-def precheck(root: Path, file: Path) -> None:
-    """Run the tree's pre-check command, if it has one: the file `.lean-check-precheck` in the worktree root (the parent of the
-    Lake package) names an executable called with the checked file. Exit 2 refuses the check with its output as the reason;
+def precheck(root: Path, file: Path, *, package_precheck=False) -> None:
+    """Run the tree's pre-check command, if it has one. The file `.lean-check-precheck` in the parent of the Lake
+    package names an executable called with the checked file. Only trust a marker in the package itself on request,
+    and only when the parent has none. Exit 2 refuses the check with its output as the reason;
     anything else lets the check proceed. A shared prover tree uses it to refuse imports of other provers' unlanded files
     (references/build-and-landing-pipeline.md, "Imports in the shared tree")."""
     marker = root.parent / ".lean-check-precheck"
     try:
+        if package_precheck and not marker.is_file():
+            marker = root / marker.name
         command = marker.read_text(encoding="utf-8").strip() if marker.is_file() else ""
     except OSError:
         command = ""
@@ -1012,7 +1031,7 @@ def run_check(args) -> int:
         if not file.is_file():
             raise CheckError(f"no such file: {args.file}")
         root = Path(os.path.realpath(args.root)) if args.root else find_root(file.parent)
-        precheck(root, file)
+        precheck(root, file, package_precheck=args.package_precheck)
         request = {"cmd": args.command, "file": str(file),
                    "goals": getattr(args, "goals", None)}
         try:
@@ -1020,7 +1039,7 @@ def run_check(args) -> int:
         except NoDaemon:
             mode = "full"
             remaining = max(1.0, args.timeout - (time.time() - started))
-            reply = full_check(args.lake, root, file, remaining)
+            reply = full_check(args.lake, root, file, remaining, strict=args.strict)
             if request["goals"]:
                 reply["notes"].append("--goals needs a daemon; not shown")
         if not reply.get("ok"):
@@ -1032,11 +1051,14 @@ def run_check(args) -> int:
              if d["severity"] != "info" or (args.info and not d["silent"])]
     errors = sum(d["severity"] == "error" for d in shown)
     warnings = sum(d["severity"] == "warning" for d in shown)
-    ok = failure is None and errors == 0
+    # Lean can report stale imports as information, hidden unless --info is set.
+    stale = any(stale_imports(note) for note in result["notes"])
+    ok = failure is None and errors == 0 and not (args.strict and (warnings or stale))
     elapsed = time.time() - started
     if args.json:
         print(json.dumps({
             "file": args.file, "ok": ok, "errors": errors, "warnings": warnings,
+            "stale_imports": stale,
             "time": round(elapsed, 3), "mode": mode, "failure": failure,
             "diagnostics": shown, "goals": result["goals"], "notes": result["notes"]}))
     else:
@@ -1129,6 +1151,10 @@ def parser() -> argparse.ArgumentParser:
                          help="also print the tactic goals at this position")
         sub.add_argument("--info", action="store_true",
                          help="also print information messages (#check, #print, ...)")
+        sub.add_argument("--strict", action="store_true",
+                         help="fail on warnings or stale imports and skip dependency builds")
+        sub.add_argument("--package-precheck", action="store_true",
+                         help="trust .lean-check-precheck in the package if the parent has none")
         sub.add_argument("--json", action="store_true", help="print one JSON object")
     commands.add_parser("status", allow_abbrev=False, parents=[common], help="describe the daemon")
     commands.add_parser("stop", allow_abbrev=False, parents=[common], help="stop the daemon")

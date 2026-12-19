@@ -1,11 +1,60 @@
 # How quickly can an agent check a proof edit?
 
-[P2 proposal](../roadmap/agent-workflow.md) · [Skill sources](../.agents/UPSTREAM.md)
+[Research workflow](../roadmap/agent-workflow.md) · [Skill sources](../.agents/UPSTREAM.md)
 
-For repeated work on one proof, keeping Lean open saved more time than
-starting a fresh process for each edit. For a one-off check, the cost of
-opening a file can outweigh the benefit. This was a local experiment.
-No persistent service or automatic integration was enabled.
+## Choosing a check
+
+For one edit with current imports, use
+`lake env lean -DautoImplicit=false -DwarningAsError=true "$file"`.
+For repeated edits in a trusted Linux checkout, agents should use the
+[shared checker](../.agents/skills/lean-orchestrator/scripts/pipeline/lean_check.py).
+It runs Lean as the operator. Restrict the checkout and mailbox to the
+same trusted team. Check for an existing service first.
+
+```sh
+checker=.agents/skills/lean-orchestrator/scripts/pipeline/lean_check.py
+python3 "$checker" status --root .
+# If absent, start once in a separate managed terminal in this checkout.
+python3 "$checker" daemon --root . --workers 1 --max-open 2 --idle-timeout 300
+```
+
+In the editing terminal, after saving the file, run
+
+```sh
+checker=.agents/skills/lean-orchestrator/scripts/pipeline/lean_check.py
+file=examples/starter/GeometryStarter.lean
+python3 "$checker" check --strict --json --root . "$file"
+```
+
+Use `--strict` on every call. Require exit 0 and `ok`. Exit 1 includes
+warnings and stale imports. Exit 2 means the check was incomplete. Without
+a daemon the client falls back to Lake with `--no-build`. For an unavailable
+service, use the one-shot command after building current dependencies.
+Stop a daemon you started once its users finish with
+`python3 "$checker" stop --root .`. Stop it before switching revisions or
+changing the toolchain, package layout or dependency pins.
+
+### Where a fresh check matters
+
+- **Editing a proof.** Check small candidate proofs together as independent
+  examples when they share imports. Keep failed candidates out of the
+  library. Test the eventual use and a distinguishing example early.
+- **Before another result depends on it.** Build the changed module with
+  `lake build --wfail +LeanGeometry.GMT.Rectifiable.Density`, substituting
+  the relevant module. Reopen affected clients with
+  `python3 "$checker" restart --strict --json --root . "$file"` and
+  check the intended types from disk. Do this after a stale-import
+  diagnostic as well. The checker tracks local source and trace metadata.
+  Preserved timestamps, custom build layouts or edits during a check can
+  defeat this signal. Never rely on an old success for a new dependency.
+- **Changing an interface or integrating work.** Rebuild affected users,
+  check narrow and legacy imports and revisit reviews that depend on the
+  changed meaning. Stop dependent work on a failed check. Continue independent
+  steps. Run the [required checks](../AGENTS.md#verification) before each
+  commit and [formal acceptance](acceptance.md) for delivered results.
+
+This limits propagation at points where an error could spread. Repeating a
+local check cannot establish source fidelity or cover other clients.
 
 ## What we measured
 
@@ -42,26 +91,80 @@ ratios were about 14× and 97×. These samples cover
 small edits late in a file. They do not measure a changed public definition,
 a proof search, parallel throughput or time to an accepted result.
 
-## What is available today
+## Follow-up with strict diagnostics
 
-| Component | What the checked-in code provides | What remains to do |
-| --- | --- | --- |
-| Task coordination | [Task descriptions](../.agents/skills/lean-orchestrator/references/packets.md) and a [capacity estimate](../.agents/skills/lean-orchestrator/scripts/pipeline/prover_limit.py) | A host would have to implement [launch, ownership, quotas and recovery](../.agents/skills/lean-orchestrator/references/build-and-landing-pipeline.md#L338-L365). |
-| Interactive checks | [One Lean language server per checkout](../.agents/skills/lean-orchestrator/scripts/pipeline/lean_check.py#L533-L590) with a shared index and per-file workers | Bound the lifetime to trusted work, refresh built imports, and report errors, warnings and stale dependencies separately. |
-| Build concurrency | [Compile gate](../.agents/skills/lean-orchestrator/scripts/pipeline/compile_gate.py) limits concurrent compiler processes | Measure contention first. It does not schedule agents or limit language-server workers. |
-| Integration | [Landing script](../.agents/skills/lean-orchestrator/scripts/pipeline/land.py#L695-L736) tests candidate changes in sequence on an integration branch | Its [sample configuration](../.agents/skills/lean-orchestrator/scripts/pipeline/pipeline.example.json) assumes a different layout. Adapt the trusted dependency check for the two local compatibility packages. Retain project tests, full audits, review and branch protection. |
+On the same toolchain with built dependencies, we repeated the two-client
+experiment above with `--strict`. Across ten warm edits, the median was
+4.756 s for a fresh `lake env lean` and 0.102 s for the shared client
+(about 47×). The twelve checks including both first loads took 54.92 s
+and 18.15 s respectively (3.0×). Both methods rejected the two type errors,
+accepted their repairs and rejected a separate unused-parameter warning.
+The earlier client reported success on that warning. The updated import
+walk found build traces for all 119 Qin and 7 OpenGA compatibility modules
+reachable from the root. Each generated source now uses its owning package.
 
-Two controls explain why the fast path cannot grant acceptance.
+In a separate 100-edit run on the tangent-plane client, we changed a
+definition near the start and a proof at the end. In each block of ten,
+edit 5 introduced a type mismatch and edit 8 an unused parameter. The
+checker rejected all 20 bad versions and accepted the other 80. Fresh
+strict Lean processes agreed on edits 5, 8 and 10 of the first, sixth and
+last blocks. This checks recovery in one file. It gives no estimate of
+the probability of missing an arbitrary mathematical or cross-file error.
 
-- An unused parameter produced `ok: true` and one warning in the daemon.
-  The same file failed with `-DwarningAsError=true`. Separate checks on
-  the saved, integrated revision are still needed.
-- The [import fingerprint](../.agents/skills/lean-orchestrator/scripts/pipeline/lean_check.py#L165-L207)
-  tracked generated sources but missed existing build traces for 119 Qin
-  and 7 OpenGA compatibility modules reachable from the root. Their build
-  directories live at the package roots. One affected module was used by
-  the tangent-plane client. Rebuild affected imports and reopen clients
-  after such changes. Test this behavior before wider use.
+## Which infrastructure is useful?
+
+| Component | Value and current use |
+| --- | --- |
+| `lean_check.py` | Use a bounded session for repeated edits. Separate files have separate workers and share the server index. |
+| `compile_gate.py` | Limits active compiler processes under contention. It adds overhead to light work and does not limit language-server workers. Keep it off for isolated checks. |
+| `compile_report.py` | Summarizes wait, failures and repeated work in gate logs. Compare wall time as well. Logs omit ungated jobs and can be missing. |
+| `prover_limit.py` | Estimates a worker count using waits, load and optionally cgroup memory. Insufficient, invalid or wholly failed samples now select the configured floor. The host must enforce the limit. |
+| `land.py` | Serializes integration of reviewed, independent changes. Consider it for several concurrent writers after provisioning an isolated integration environment. Use one integrator for a small team. |
+| `cache_gc.py` | Estimates reclaimable space in a shared artifact cache. Inspect the dry run and include all live trees. Leave normal local Lake caches intact. |
+| Agent launcher | The research skill selects the next ready problem within the session. Persistent launching, ownership, budgets and recovery need host support and measured demand. No background scheduler is installed. |
+
+### Concurrency and cache experiments
+
+On four CPUs and 16 GiB, we ran the starter and tangent clients with
+one Lean thread each inside one Lake environment. Median wall time for the
+pair over three rounds was 3.52 s serial, 2.05 s parallel, 3.35 s with one
+gate slot and 1.99 s with two. The gate reported p90 waits of 1.65 s and
+0 s respectively over six jobs per configuration. Other tests were running.
+The small difference between the two parallel variants is inconclusive.
+Use two independent jobs as a trial when resources permit. Parallelism
+explains the gain. A limit helps when work competes for resources.
+
+A separate four-job simulation with 250 ms processes and five rounds
+confirmed that the per-tree cap can serialize work despite spare global
+slots. The median was 0.32 s at four slots and 0.67 s at a cap of two.
+With a trial floor of one and a ceiling of two, 20 successful low-wait
+samples allowed two. Bad or all-failed reports fell back to one.
+
+An isolated Lean 4.36 package wrote shared artifacts with
+`LAKE_ARTIFACT_CACHE=true`. A cache hit in another checkout could leave
+no local `.olean` until a build with `LAKE_RESTORE_ARTIFACTS=true`.
+A garbage collection dry run found no reclaimable bytes among seven
+hard-linked artifacts. Omitting the live tree would have dropped its index.
+No cache cleanup or global compiler replacement is part of this workflow.
+
+### Integration rehearsal
+
+The [optional configuration](../scripts/lean-geometry-pipeline.example.json)
+uses the root package and disables pushing. The static checker compares
+configuration with the reviewed commit and a separately protected,
+prebuilt read-only snapshot. Both local path packages must match, including
+generated files. During audit, temporary copies let their generators run
+without changing the snapshot. Allow about 191 MiB for these copies on
+this pin, in addition to the checkout and normal build space.
+
+We checked the real manifest's 18 package paths and rehearsed queue
+verification on a small fixture with two local packages. Missing review
+blocked the candidate. An approved revision passed static checks, build
+and axiom checks. A changed generator failed the snapshot comparison even
+with policy approval. No branch was integrated. A live rollout would
+still require a protected snapshot and checker installation, approved
+guard configuration, an integration checkout and verification against the
+actual library. Keep PR checks, independent review and package audits.
 
 ## Next experiments
 
