@@ -10,6 +10,8 @@ Choose the mode from the requested outcome. See the [starter prompts](examples/s
 
 The same proof standards and pre-commit checks apply in all three modes.
 
+Keep a [short handoff](roadmap/agent-workflow.md#p26-leave-a-short-usable-handoff) for ongoing work. State the goal and its use, what can be reused, which routes the evidence rules out, the remaining obstacle and the next testable step. Update it when the answer changes. Link to tests and review records instead of copying the history.
+
 ## Naming and migration
 
 - Before adding, extracting or moving Lean code, apply the [naming rules](docs/architecture.md#naming) and [Lean naming skill](.agents/skills/lean-naming-style/SKILL.md). Search the pinned dependencies and nearby declarations. Choose the mathematical subject, the narrowest useful import, the object namespace and the conclusion-based name. Put source numbers in the index.

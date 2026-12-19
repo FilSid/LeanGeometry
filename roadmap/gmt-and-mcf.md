@@ -141,6 +141,18 @@ Before adapting the proof, compare the open-set subtype, plane model,
 weight measure and compactly supported test fields with our ambient
 formulation. The boundary term and the sign of the curvature must agree.
 
+**Temporary backport option.** Keep the current pins. A direct copy of
+[`MeanCurvature.lean`](https://github.com/TauCetiProject/TauCeti/blob/29f3df25f8ea30b06c34d3f8eeb97136f1b83b55/TauCeti/Geometry/MeasureTheory/Varifold/FirstVariation/MeanCurvature.lean#L1-L18)
+would lack three direct Tau Ceti imports. If this blocks research before
+an upgrade, first try adapting the [vector representation argument](https://github.com/TauCetiProject/TauCeti/blob/46fa192d0b4b90fff4019e1acb9c7e739fa4e64c/TauCeti/Analysis/Distribution/Mass/Polar/Vector.lean#L91-L227)
+to the pinned [polar density](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/Distribution/Mass/PolarDensity.lean#L211-L271).
+Check approximation on a common compact set for C¹ tests, integrability of
+both terms, singularity and the unit field. Test a flat disk with boundary.
+This option is unproved here. For any copied code, record the source paths
+and revision, retain the relevant notices, mark modifications and include
+the [Apache 2.0 license](https://github.com/TauCetiProject/TauCeti/blob/29f3df25f8ea30b06c34d3f8eeb97136f1b83b55/LICENSE#L89-L128).
+Replace the adaptation once an upstream version passes the same client tests.
+
 ## First joint theorem
 
 Prove [GMT-stack 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/)

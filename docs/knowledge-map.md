@@ -8,6 +8,10 @@ Each row pairs a public import with its existing Lean declaration. Follow
 the source link for assumptions, corrections or outstanding work. Several
 topics and references may point to the same declaration. Import the listed
 modules directly for local GMT, Brakke flow and upstream comparisons.
+After building the library, run
+[`lake env python3 scripts/check_knowledge_map.py`](../scripts/check_knowledge_map.py)
+from the repository root to check visibility through each listed import in
+isolation. The source comparisons and client tests cover the intended types.
 
 | Public import below `LeanGeometry` | Declaration below `LeanGeometry` | Source and scope |
 | --- | --- | --- |
