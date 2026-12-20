@@ -115,6 +115,15 @@ blow-up on the chart pieces inside $M$ and adapt Tau Ceti's
 [closed-ball estimate for the omitted area](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/MeasureTheory/Rectifiable/MeasurableTangent.lean#L141-L154)
 to this normalization.
 
+**Prior attempt to inspect before proving the transfer.** [Tau Ceti
+PR #58039](https://github.com/TauCetiProject/TauCeti/pull/58039) closed
+without merging. Its [remainder estimate and patch lemma](https://github.com/TauCetiProject/TauCeti/blob/097e09d2cdd55889380f62f15a1ad3b6e73136b0/TauCeti/Geometry/MeasureTheory/Rectifiable/Tangent/BlowUp.lean#L256-L331)
+use the closed-ball volume ratio and assume local finiteness throughout
+the ambient space. The module is absent at our pin. Compare the argument
+with our [localization to a finite neighborhood](../LeanGeometry/GMT/Rectifiable/Density.lean#L37-L69)
+to preserve the pointwise hypothesis. Check the plane representation and
+normalization first. This is a proof idea awaiting verification.
+
 ### First variation
 
 Define first variation on compactly supported C¹ fields by integrating

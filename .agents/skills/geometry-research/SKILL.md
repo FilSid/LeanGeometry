@@ -9,7 +9,10 @@ Follow the checkout's root `AGENTS.md`. **Continuous research** is the
 default. A goal or source is enough. Find the relevant work, plan and
 proceed within the request without waiting for a roadmap or a separate
 start signal. For planning or discussion alone, answer without editing.
-On resumption, check the last handoff against the current checkout.
+On resumption, start from the topic handoff. Check what changed in the
+checkout, pins and overlapping work. Run the nearest relevant client or
+reproduce the reported blocker. If the gap has closed, follow its next
+unmet use. Consult older logs only for missing context.
 This skill operates within an active session. It cannot start another one.
 
 Two parts of this workflow can also be requested on their own.
@@ -28,14 +31,17 @@ Two parts of this workflow can also be requested on their own.
 1. **Identify a useful result.** For a topic, choose a definition and a
    theorem or example that uses it. For a major theorem, work backwards
    from the exact conclusion. For source claims, locate the edition or
-   revision, passage or Stack tag, and corrections. Obtain independent
+   revision, passage or Stack tag, and corrections. For a long source, use
+   labels and proof spans to locate claims. Check the argument itself for
+   implicit steps and the role of each citation. Obtain independent
    statement review and author confirmation before freezing key claims.
    While review is pending, pursue independent prerequisites.
 2. **Check what exists.** Read the topic handoff, knowledge map and source
    index where available. Check overlapping work and accessible open PRs.
    Search pinned Mathlib, compatible dependencies and local modules by
-   object and conclusion. Try the candidate at the intended type through
-   a narrow import. Distinguish direct reuse, a conversion and a new proof.
+   object, type and underlying operation. Try the candidate at the intended
+   type through a narrow import. Distinguish direct reuse, a conversion
+   and a new proof.
 3. **Plan and act.** Mark [mathematical milestones](../../../docs/acceptance.md#choosing-milestones)
    on the topic roadmap, including important intermediate results. Start
    with a needed step whose inputs are ready. Keep statements that require
@@ -45,7 +51,9 @@ Two parts of this workflow can also be requested on their own.
    One integrator checks the combined result.
 4. **Check each step before relying on it.** For repeated edits use the
    [shared strict checker](../../../docs/agent-feedback.md) with current
-   imports, then test the intended client. Repair a failed
+   imports, then test the intended client. Keep build products across
+   sessions. [Restore a missing cached import](../../../docs/agent-feedback.md#recovering-a-cached-import)
+   on demand and retry the client. Repair a failed
    prerequisite or work on an independent step. Recheck affected proofs
    and reviews when definitions or assumptions change. Prove auxiliary
    estimates instead of assuming them. A conditional result leaves the

@@ -31,10 +31,10 @@ or sources change. Final review covers the actual delivered revision.
 
 ## Choosing milestones
 
-Use a mathematical result with its own statement and a way to check it.
-Mark the important intermediate lemmas, propositions and theorems on the
-roadmap when they settle a substantial step or give another argument an
-interface it needs. Include every explicitly requested deliverable.
+Include every explicitly requested deliverable. Within a larger proof,
+mark an intermediate lemma, proposition or theorem as a separate milestone
+when its mathematical significance or independent reuse value warrants
+review in its own right. Give it a precise statement and a way to check it.
 Bundle routine estimates and proof helpers with the result they support.
 File boundaries, commit counts and the end of a session carry no
 mathematical significance.

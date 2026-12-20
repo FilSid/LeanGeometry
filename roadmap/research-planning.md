@@ -6,6 +6,104 @@ The [milestone rule](../docs/acceptance.md#choosing-milestones) already
 applies. The examples here explore how to select and revise tasks. They
 introduce no required form, database, scheduler or new mathematical result.
 
+## Which dependencies answer the question?
+
+Consider the [Kähler cone example](../papers/Tosatti-KAWA/docs/Checklist.md#L34-L40).
+The lecture notes index lists finite dimensionality of the cohomology
+space as a prerequisite for openness. That prerequisite is still partial.
+The [Lean proof](../papers/Tosatti-KAWA/LeanWorkspace/KAWA/Nef.lean#L19-L41)
+uses the real module topology and an open quotient map. A separate result
+compares topologies in finite dimension. Across the [local index](../papers/Tosatti-KAWA/docs/progress.tsv)
+at [1b10a1c](https://github.com/FilSid/LeanGeometry/commit/1b10a1c46969b0fafa69e7b95d17b615bff53489),
+16 of 52 entries marked as proved in the original form have a direct
+source prerequisite marked partial or open. Each needs interpretation.
+
+| Question | Evidence | What changes it? |
+| --- | --- | --- |
+| How does the source argue? | Source passages, direct steps, citations, gaps and alternatives. Open the [lecture browser](../papers/Tosatti-KAWA/docs/Dependencies.html) locally and select `U2.open`. | A revised source or a correction to the reading. |
+| How does the implemented proof work? | The actual statement, constants used by its proof, imports and axiom audit at a revision. The [KAWA extractor](../papers/Tosatti-KAWA/checks/edges.txt#L7-L13) reads constant references. | A different proof, interface or dependency revision. |
+| What is worth doing next? | The requested scope, roadmap milestones, available results, open work and blockers. | A change of goal, a newly verified result, a failed route or a competing claim. |
+
+If the request concerns openness, check the topology and try the existing
+result. If it asks for the original argument, keep the finite-dimensional
+step. If it covers the whole section, reuse openness and keep that step
+as a separate goal. This comparison uses the existing index and source.
+It makes no new acceptance claim for the independent package.
+
+### How the source graph could fit
+
+A short roadmap can start before any formal statement exists. For a
+complex source proof, the [LeanAFskills graph procedure](../.agents/skills/build-proof-dependency-graph/SKILL.md#phase-0-author-freeze-anchors-before-graph-extraction)
+requires exact author-approved declarations and a frozen manifest. Its
+reader studies the source independently of the implementation. Keep the
+reviewed graph intact. A roadmap milestone could link to one or more
+versioned source nodes and their actual Lean clients. Several milestones
+can use the same result. Avoid a second manually maintained status list.
+
+In a six-node fixture the target needs a common lemma and one of two
+routes. One route has an explicit source gap. The other cites an external
+result. The graph checker includes both routes in the root closure and
+reports the gap even when the structural review queue is empty.
+
+```text
+Target
+  requires  Common lemma
+  and one   Route A → missing argument in the source
+            Route B → cited result to check at the current pin
+```
+
+Here arrows point to prerequisites. Keep [joint needs and alternatives](../.agents/skills/build-proof-dependency-graph/SKILL.md#L198-L213)
+distinct. A checked source gap still needs mathematics if that route is
+chosen. A citation still needs a usable proof. Taking every reachable
+leaf as a job would assign both routes and might even assign a standing
+assumption. The export can support navigation. Keep edge justifications
+and the revision of the underlying source record available for review.
+
+### What could a task selector safely infer?
+
+Tau Ceti has two mechanisms. Its [ordinary instructions](https://github.com/TauCetiProject/TauCetiWorker/blob/fba0044bd65a699c72f35781ee01d09091f5d6cf/prompts/roadmap.md#L3-L16)
+ask the worker to trace a missing step to a specific milestone and check
+overlap by mathematical content. With an explicit target list the
+[assignment code](https://github.com/TauCetiProject/TauCetiWorker/blob/fba0044bd65a699c72f35781ee01d09091f5d6cf/tauceti_worker/work_units.py#L4417-L4442)
+applies live status, filters eligible items, checks PRs again and attempts
+a claim when configured.
+
+An offline trial used [two real target rows](https://github.com/TauCetiProject/TauCetiRoadmap/blob/408140bf4234f572a49b4f84b1d32c2d8cf43b2f/goals/GRH-items.md#L80-L82),
+the pinned worker functions and simulated PR records. The second item
+needs the first. With no PR the first was eligible. An open PR on the
+first left neither eligible. A [partial merge](https://github.com/TauCetiProject/TauCetiWorker/blob/fba0044bd65a699c72f35781ee01d09091f5d6cf/tauceti_worker/targets.py#L373-L405)
+left the first item incomplete and eligible again. A complete merge with
+the matching marker made the second eligible.
+
+Within one working branch, a validated local prerequisite can
+already support the next proof. Waiting for a PR per lemma would lose
+that benefit. A possible trial would show a short list of ready tasks
+with a reason for each exclusion. Check current ownership again before
+assigning work. Leave route choices, conflicting evidence and mathematical
+priority to the coordinator. An accepted subclaim never closes its parent
+by itself. No selector or claim service is enabled here.
+
+### What Lean Blueprint can tell us
+
+[Lean Blueprint's four flags](https://github.com/PatrickMassot/leanblueprint/blob/56e066d30fb7b608a63f4241fee80982d7eae3ef/leanblueprint/Packages/blueprint.py#L217-L238)
+answer different questions about an annotated graph. In an isolated
+test of the status logic, a dependency with only its statement marked
+complete allowed `can_prove` on a downstream proof. Marking that proof
+complete gave `proved` while `fully_proved` stayed false. The latter checks
+the node and all its ancestors for proof markers, exempting definitions.
+The companion
+[declaration check](https://github.com/PatrickMassot/checkdecls/blob/3d425859e73fcfbef85b9638c2a91708ef4a22d4/Main.lean#L17-L26)
+only looks up names.
+
+Two practical questions suffice for discussion. Can a reviewer already
+inspect the exact type and the proposed use? Does this proof route have
+verified inputs in the current checkout? For the slice below, one agent
+can test the general weight identity while another studies measurability
+of the actual slice. Until the latter is proved, the specialized application
+remains open. A draft stays isolated. Recheck affected clients on interface
+changes and use the existing acceptance procedure at delivery. This needs
+no Blueprint installation or four-state workflow.
+
 ## How much to plan
 
 Start with a goal and an example of what a successful user could do with it.
@@ -160,14 +258,6 @@ statement at our pin.
   two general [PaperLib results](https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib/Combinatorics/SetFamily/JohnsonIncidence.lean#L310-L348)
   support a specialized inequality. The process and paper links refer
   to separate revisions. Neither changes our dependencies.
-- **Lean Blueprint, PFR and Carleson.** [Lean Blueprint](https://github.com/PatrickMassot/leanblueprint/blob/56e066d30fb7b608a63f4241fee80982d7eae3ef/leanblueprint/Packages/blueprint.py#L217-L238)
-  derives statement and proof readiness separately from annotations.
-  [PFR](https://github.com/teorth/pfr/blob/f494b1178185ae80757f60a08276e1b2fbdbc66f/PFR/WeakPFR.lean#L1052-L1079)
-  uses a conversion from sumsets to difference sets and tracks the changed
-  constants. Carleson records an [independent route](https://github.com/fpvandoorn/carleson/blob/1424949aa8a324f12a35c8a8540bcdd4adae1fce/Carleson/Classical/ClassicalCarleson.lean#L120-L145)
-  and a [route via a stronger theorem](https://github.com/fpvandoorn/carleson/blob/1424949aa8a324f12a35c8a8540bcdd4adae1fce/Carleson/Classical/CarlesonHunt.lean#L161-L170).
-  Matching conclusions tell us which theorem to inspect. The actual
-  dependencies determine which proof we may use.
 
 ## First handoff trial
 

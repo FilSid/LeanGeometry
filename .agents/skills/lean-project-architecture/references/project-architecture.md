@@ -82,10 +82,11 @@ audit must reject:
 
 ## The Blueprint Model
 
-For projects with 20+ interconnected lemmas, use Patrick Massot's
-[leanblueprint](https://github.com/leanprover-community/leanblueprint):
-LaTeX proof sketches linked to Lean declarations, dependency graph, status tracking.
-See Tao's PFR project for the model workflow.
+For a project maintaining LaTeX proof sketches, Patrick Massot's
+[Lean Blueprint](https://github.com/PatrickMassot/leanblueprint) can link
+statements and proofs to declarations and display their dependencies.
+Its completion labels reflect annotations. Verify readiness against the
+actual Lean environment before relying on a declaration.
 
 ## Mathlib Type Hierarchies
 

@@ -94,8 +94,11 @@ available. A decision to upgrade dependencies belongs in a separate change.
 
 ## P2.4 Coordinate around mathematical statements
 
-One contributor coordinates the interfaces and integrates the work. Give
-each parallel task a goal with precise hypotheses, known inputs, a consumer
+One contributor coordinates the interfaces and integrates the work. The
+coordinator can prove a serial step directly. Add workers for independent
+tasks and bring in a separate reviewer when needed. There is no standing
+team size. See [parallel work and integration](../docs/agent-feedback.md#parallel-work).
+Give each parallel task a goal with precise hypotheses, known inputs, a consumer
 and disjoint files to edit. Compare the mathematics as well as names and
 paths. If two tasks need the same helper, assign it once. If an interface
 changes, notify its users and recheck affected proofs before integration.
@@ -136,18 +139,34 @@ searched and what would justify retrying it. Check the current declaration
 and relevant pins before relying on an old status. A new contributor should
 be able to resume from the roadmap without rereading the entire history.
 
-Three practices help keep the records small.
+Two practices help keep the records small.
 
 - [Mathlib checks indexed names](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/scripts/check-yaml.lean#L27-L55)
   in a compiled environment. Our [optional check](../scripts/check_knowledge_map.py)
   tests the local topic table with each advertised import in isolation.
-- [Lean Blueprint](https://github.com/PatrickMassot/leanblueprint/blob/56e066d30fb7b608a63f4241fee80982d7eae3ef/README.md#L128-L193)
-  distinguishes prerequisites needed to state a theorem from those used by
-  its proof. Capture that distinction when alternative proofs are possible.
-- [PFR's source table](https://github.com/teorth/pfr/blob/f494b1178185ae80757f60a08276e1b2fbdbc66f/formalization.yaml#L298-L383)
-  records differences from the original result. Keep corrections such as
+- Keep corrections such as
   [Ilmanen Theorem 3](../papers/Ilmanen1995/README.md) with the source claim.
   Use the knowledge map to locate the result and link to the correction.
+
+### Returning to a topic
+
+On a new request to continue, check the latest handoff against the current
+sources, dependency pins and work in progress. Try its next test. If the
+result already exists, verify it and move to the next unmet use. If the
+test fails, distinguish a [missing build product](../docs/agent-feedback.md#recovering-a-cached-import)
+from a changed statement or an open mathematical problem. Revisit only
+the evidence affected by the change. Continue within the current request.
+
+When inspecting a partial clone, search the pinned files first. For a
+local-only Git object lookup, use `GIT_NO_LAZY_FETCH=1` to avoid fetching
+unrelated history. A missing local object says nothing about other revisions.
+
+**Deferred until the roadmap is reliable across sessions.** Revisit
+unattended launches after fresh agents can consistently recover a useful
+task, avoid duplicate work and stop at the agreed boundary. A future host
+would need explicit scope and budgets, a way to claim and release work,
+recovery from interruption and a stop control. A handoff grants no
+permission to start a job, publish work or merge a branch.
 
 ## Measuring the 100× goal
 

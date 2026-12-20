@@ -56,6 +56,29 @@ changing the toolchain, package layout or dependency pins.
 This limits propagation at points where an error could spread. Repeating a
 local check cannot establish source fidelity or cover other clients.
 
+### Recovering a cached import
+
+Keep `.lake/build` and dependency builds between sessions. Lake normally
+reuses matching results. If a direct Lean client or the shared checker
+reports a missing artifact after a cache hit, first check the module name
+and source at the current pin. From the package root restore the affected
+import and rerun the client. This example assumes the [tangent test](../test/LeanGeometryTests/TangentConeCompat.lean)
+is missing its density dependency. Substitute the actual missing module.
+
+```sh
+LAKE_RESTORE_ARTIFACTS=true lake build --wfail +LeanGeometry.GMT.Rectifiable.Density
+lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/TangentConeCompat.lean
+```
+
+With the shared checker, also restart the affected client as above. For
+many missing main-library modules, omit the `+Module` target. Lake can
+rebuild stale inputs. `lake build --no-build --wfail` checks freshness
+without permitting a rebuild. A direct import can still fail until the
+artifacts are local. If it fails again, inspect the import path, package
+and original diagnostic. If a large combined import reports a read failure
+on a file that exists, check process limits including `vm.max_map_count`
+on Linux. Avoid clearing caches or changing pins.
+
 ## What we measured
 
 We used [b22f375](https://github.com/FilSid/LeanGeometry/commit/b22f375133528fb309797bba795d33e906e29ebf)
@@ -161,17 +184,21 @@ slots. The median was 0.32 s at four slots and 0.67 s at a cap of two.
 With a trial floor of one and a ceiling of two, 20 successful low-wait
 samples allowed two. Bad or all-failed reports fell back to one.
 
-Keep the local `.lake/build` products. A `.olean` lets Lean import the
-compiled module. A shared artifact cache can supply a matching build to
-another checkout, while the running language server can reuse an open
-document in memory. Closing the server leaves the disk cache intact.
+At [1b10a1c](https://github.com/FilSid/LeanGeometry/commit/1b10a1c46969b0fafa69e7b95d17b615bff53489)
+Lake reported all targets current with rebuilding disabled. All 1,534
+library modules had local `.olean` files. In an isolated Lean 4.36 trial,
+two copies of a tiny package shared a cache with `LAKE_ARTIFACT_CACHE=true`.
+The second build succeeded but a direct Lean import failed. The
+[targeted restore](#recovering-a-cached-import) made the client pass
+without recompilation. After a definition changed, Lake refused a
+no-build check. Rebuilding changed `.olean.private` even though the public
+`.olean` bytes stayed identical. The old client failed and the updated one
+passed. Checking one file's existence or hash would miss that difference.
 
-An isolated Lean 4.36 package wrote shared artifacts with
-`LAKE_ARTIFACT_CACHE=true`. A cache hit in another checkout could leave
-no local `.olean` until a build with `LAKE_RESTORE_ARTIFACTS=true`.
-A garbage collection dry run found no reclaimable bytes among seven
-hard-linked artifacts. Omitting the live tree would have dropped its index.
-No cache cleanup or global compiler replacement is part of this workflow.
+Stopping the language server releases open documents and preserves disk
+artifacts. A garbage collection dry run found no reclaimable bytes among
+seven hard-linked artifacts. Omitting the live tree would have dropped
+its index. Leave automatic cleanup off.
 
 ### Integration rehearsal
 
@@ -183,10 +210,22 @@ the updated interface. Return a failing client for repair. Approval is
 specific to a commit. The queue does not select research goals, certify
 fidelity or merge the public PR.
 
-Revisit deployment when independent workers repeatedly wait for integration,
-repeat builds or discover conflicts late. Compare time to an accepted result,
-rework and resource use on similar batches with one integrator and with a
-queue. Adopt it only if the gain justifies maintaining the protected setup.
+Independent writers maintain separate changes over successive integration
+rounds, so one writer's base can fall behind another's. A burst of readers
+or short-lived helpers rarely creates that problem. The coordinator can
+propose a trial before starting such a campaign, or when existing build
+logs and integration history reveal repeated waits, redundant builds or
+late conflicts. Do not wait for the user to diagnose them. Compare time
+to an accepted result, rework and resource use on similar batches with
+one integrator and with a queue. Keep deployment a separate decision.
+
+A production integrator needs a separate checkout to combine and discard
+candidates without disturbing ongoing work. Workers must be unable to edit
+the reference dependencies, checker, policy or approval records. Review
+attaches to the submitted commit. A replacement commit needs a matching
+review. The [landing script](../.agents/skills/lean-orchestrator/scripts/pipeline/land.py#L863-L909)
+then records integration in another commit. Apply [formal acceptance](acceptance.md)
+to the exact revision being delivered.
 
 The [optional configuration](../scripts/lean-geometry-pipeline.example.json)
 uses the root package and disables pushing. The static checker compares
@@ -204,6 +243,16 @@ with policy approval. No branch was integrated. A live rollout would
 still require a protected snapshot and checker installation, approved
 guard configuration, an integration checkout and verification against the
 actual library. Keep PR checks, independent review and package audits.
+
+**Before a trial**, review the guard policy against existing Lean code.
+At the same revision as the cache trial, applying the default
+[scanner](../.agents/skills/lean-orchestrator/scripts/static_checks.py#L378-L403)
+without exceptions to all 1,534 files flagged 1,020 files. There were
+1,018 `notation` reports, including [local notation](../LeanGeometry/GMT/MeanCurvatureFlow/GaussianDensity.lean#L17),
+and five `docstring_brace` reports. Some files triggered both. These are
+policy matches. The queue scans the whole text of changed Lean files,
+so an unrelated edit can trigger a pre-existing match. Rehearse typical
+changes and review any narrowly scoped exceptions before rollout.
 
 ## Next experiments
 

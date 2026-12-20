@@ -9,7 +9,12 @@ LeanGeometry adapted the [architecture guidance](skills/lean-project-architectur
 and the [workflow](skills/lean-workflow/SKILL.md), [search](skills/lean-search-discovery/SKILL.md),
 [analysis](skills/lean-learnings/SKILL.md) and [statement audit](skills/lean-statement-audit/SKILL.md)
 skills to cover justified generalization, specialization to the source
-case and comparisons between distinct definitions.
+case and comparisons between distinct definitions. The architecture and
+search references link to the maintained Lean Blueprint repository and
+describe its optional role in presenting annotated proof sketches.
+The [source graph checker](skills/build-proof-dependency-graph/scripts/proof_depgraph.py)
+now reports dangling dependencies and routes without crashing during
+reachability analysis. Invalid graphs still fail validation.
 
 LeanGeometry updated the [compile gate](skills/lean-orchestrator/scripts/pipeline/compile_gate.py)
 to record the child status returned by `wait4` on the Python subprocess object.
