@@ -7,8 +7,9 @@ formalization in this checkout or a fork. Use the existing checkout unless
 the user requests a worktree. Respect planning-only and read-only requests.
 
 - **Continuous research** is the default across geometry. From a goal, paper,
-  book, notes or Stack entry, reuse or make a short roadmap. Start the next
-  necessary step with ready inputs and continue within scope. Stop at the
+  book, notes or Stack entry, reuse or make a short [roadmap in plain
+  language](examples/starter/README.md#working-from-a-roadmap). Choose the
+  next necessary step with verified inputs and continue within scope. Stop at the
   requested goal or limit, a decision requiring the researcher or an evidenced
   impasse. Continue independent work while a dependency is blocked.
 - Invoke **routine development** for focused repairs, lemmas and tests.

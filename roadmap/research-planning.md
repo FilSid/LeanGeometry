@@ -2,9 +2,40 @@
 
 **P2.3 discussion draft.** This proposal extends the [active research
 workflow](agent-workflow.md#p21-continuous-research-with-two-supporting-modes).
-The [milestone rule](../docs/acceptance.md#choosing-milestones) already
-applies. The examples here explore how to select and revise tasks. They
-introduce no required form, database, scheduler or new mathematical result.
+The [milestone rule](../docs/acceptance.md#choosing-milestones) and
+[working from prose](../examples/starter/README.md#working-from-a-roadmap)
+already apply. The navigation design and candidate filter below remain
+proposals. No required form, database or scheduler is introduced.
+
+## Could the roadmap be the research entry point?
+
+Try a short [subject index](README.md#existing-results-and-proposed-work)
+with a link to the current mathematical question for each subject. A
+reader coming from a paper can reach the same question through its
+source tag. Keep the evolving account in one topic, even when several
+papers need the result. A topic can start with just a paragraph.
+
+Consider [GMT-stack 14.6.2](gmt-and-mcf.md#first-joint-theorem).
+
+- **For a mathematician**, explain how the [weight calculation](#weight-of-a-smooth-slice)
+  contributes to identifying the measure on a time slice. Identifying
+  the curvature and proving the transport identity remain separate steps.
+- **For a contributor**, start at the same calculation. Check almost
+  everywhere measurability of both the position and tangent plane maps
+  for the induced area measure. If both are available, apply the marginal
+  identity and move on to the next missing input.
+- **For a reviewer**, follow the source tag to the requested statement.
+  When an independently reviewed proof graph exists, link the relevant
+  nodes alongside the Lean declarations and tests. A newly chosen Lean
+  proof should leave the historical argument readable.
+
+This design would let a program collect explicit headings, links, source
+tags and declaration names. A link to another topic might indicate a
+prerequisite, an alternative or context. Only an explicit relation can
+support automatic filtering. An ambiguous link requires judgment.
+An open question for a trial is whether contributors can locate the
+same next obligation from both the subject and the source without
+maintaining a second progress table.
 
 ## Which dependencies answer the question?
 
@@ -16,7 +47,9 @@ uses the real module topology and an open quotient map. A separate result
 compares topologies in finite dimension. Across the [local index](../papers/Tosatti-KAWA/docs/progress.tsv)
 at [1b10a1c](https://github.com/FilSid/LeanGeometry/commit/1b10a1c46969b0fafa69e7b95d17b615bff53489),
 16 of 52 entries marked as proved in the original form have a direct
-source prerequisite marked partial or open. Each needs interpretation.
+source prerequisite marked partial or open. Work on the lecture notes
+continues. These counts describe coverage of the source. They cannot
+establish whether a particular Lean proof is missing an input.
 
 | Question | Evidence | What changes it? |
 | --- | --- | --- |
@@ -29,6 +62,23 @@ result. If it asks for the original argument, keep the finite-dimensional
 step. If it covers the whole section, reuse openness and keep that step
 as a separate goal. This comparison uses the existing index and source.
 It makes no new acceptance claim for the independent package.
+
+### Who uses Lean dependencies?
+
+For an interface change, maintainers and agents can run
+`python3 scripts/check_imports.py LeanGeometry.GMT.Varifold.Basic`.
+The [import check](../scripts/check_imports.py) counts downstream modules
+and names affected tests. Lake tracks build dependencies for incremental
+rebuilds. Importing a module makes results available without implying
+that a particular proof uses them.
+
+For a particular theorem, inspect its compiled constant references with
+`getUsedConstantsAsSet`. For instance, `weight_apply` directly uses
+`Measure.map_apply` in its [proof](../LeanGeometry/GMT/Varifold/Basic.lean#L31-L33).
+Use `#print axioms` for the theorem's transitive axioms. The
+[library audit](../test/independent/LibraryAxioms.lean) follows references
+from all local declarations, including private ones, and reports aggregate
+results. Derive this evidence from the revision under review.
 
 ### How the source graph could fit
 
@@ -75,13 +125,16 @@ first left neither eligible. A [partial merge](https://github.com/TauCetiProject
 left the first item incomplete and eligible again. A complete merge with
 the matching marker made the second eligible.
 
-Within one working branch, a validated local prerequisite can
-already support the next proof. Waiting for a PR per lemma would lose
-that benefit. A possible trial would show a short list of ready tasks
-with a reason for each exclusion. Check current ownership again before
-assigning work. Leave route choices, conflicting evidence and mathematical
-priority to the coordinator. An accepted subclaim never closes its parent
-by itself. No selector or claim service is enabled here.
+For a possible read-only filter, consider only prerequisites of the
+chosen route. Exclude completed or already claimed work and report why
+a dependent task is waiting. Flag unclear inputs for review. The agent
+would rank eligible steps by the user's goal and mathematical value.
+Selecting a candidate would neither reserve it nor certify its proof.
+
+For a trial on a single working branch, consider a prerequisite usable
+once its proof and intended client pass local checks. Recheck ownership
+before assigning work. Delivery would still require independent review
+and full verification. No selector or claim service is enabled here.
 
 ### What Lean Blueprint can tell us
 
@@ -95,7 +148,8 @@ The companion
 [declaration check](https://github.com/PatrickMassot/checkdecls/blob/3d425859e73fcfbef85b9638c2a91708ef4a22d4/Main.lean#L17-L26)
 only looks up names.
 
-Two practical questions suffice for discussion. Can a reviewer already
+The [research workflow](agent-workflow.md#p23-search-compare-and-prove-the-missing-step)
+uses two practical questions. Can a reviewer already
 inspect the exact type and the proposed use? Does this proof route have
 verified inputs in the current checkout? For the slice below, one agent
 can test the general weight identity while another studies measurability

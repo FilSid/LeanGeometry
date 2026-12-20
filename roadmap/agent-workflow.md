@@ -11,14 +11,19 @@ plan or discuss only, stop at the requested plan or discussion.
 
 ### Roadmap and automatic task selection
 
-The agent finds or creates a short roadmap and starts work in the same
-session. No separate instruction or user-prepared roadmap is needed.
+Use the [user's own words](../examples/starter/README.md#working-from-a-roadmap)
+as a roadmap if they already describe a direction and a useful outcome.
+Otherwise find or sketch a short plan and start work in the same session.
 For a book or topic, choose a useful definition and a result that uses it.
-For a major theorem, work backwards from its exact conclusion.
+For a major theorem, work backwards from its exact conclusion. A few
+sentences can name the goal, what we know and the next gap. Refine just
+the part in play. No task table or separate start command is needed.
 
 1. Find the next testable milestone and identify which prerequisites
    are missing. Follow one back to a useful step with available inputs.
-   Check current proofs, source corrections and work in progress.
+   Check current proofs, source corrections and work in progress. Follow
+   links to shared work in other topics. Explain which requested result
+   needs the step before spending time on it.
 2. Try the intended client first. Prefer direct reuse. If a bridge or
    proof is needed, settle the interface before distributing work.
    Use **routine development** for bounded proofs, repairs and tests.
@@ -70,8 +75,14 @@ duplication should point to a replacement and show how to use it.
 
 ## P2.3 Search, compare and prove the missing step
 
-See the [planning proposal and worked examples](research-planning.md)
-for a discussion of source analysis, task selection and reuse.
+The roadmap guides the next proof. For a complex argument, link to the
+reviewed source graph by revision and node when available. Distinguish
+steps required together from alternative routes. If only the conclusion
+is requested, another proof may establish the same statement under the
+same hypotheses. If the assignment includes the original argument,
+account for that argument separately. Keep any source gaps visible.
+The [research entry point and candidate filter](research-planning.md)
+are still under discussion.
 
 1. **Specify the goal.** Identify the source edition and location where
    applicable, the exact assumptions, and a theorem or example that will use
@@ -87,17 +98,29 @@ for a discussion of source analysis, task selection and reuse.
    counterexample when it explains why similar definitions differ. If a
    proof needs an extra hypothesis, keep the original claim open.
 
-For example, the [path-length exercise](../examples/starter/README.md#continuous-research)
+A reviewer can check a precise statement and its intended use while a
+proof input is missing. For example, [the first marginal formula](research-planning.md#weight-of-a-smooth-slice)
+can be tested with measurability hypotheses. Its application to a smooth
+slice still needs those hypotheses for the actual maps. Verify each input
+before relying on it and test the assembled conclusion separately. No
+extra status fields are needed.
+
+The [path-length exercise](../examples/starter/README.md#continuous-research)
 reduces to a pinned Mathlib lemma. The [first variation decomposition](gmt-and-mcf.md#first-variation)
 has a candidate in a newer Tau Ceti revision. Only the first is immediately
 available. A decision to upgrade dependencies belongs in a separate change.
 
 ## P2.4 Coordinate around mathematical statements
 
-One contributor coordinates the interfaces and integrates the work. The
-coordinator can prove a serial step directly. Add workers for independent
-tasks and bring in a separate reviewer when needed. There is no standing
-team size. See [parallel work and integration](../docs/agent-feedback.md#parallel-work).
+An individual using Codex or Claude Code can work from one checkout.
+One agent coordinates and can handle a serial proof directly. There is
+no fixed team size. Add a temporary helper for an independent question
+when the saved time warrants the extra usage. Consider the user's budget, available
+sessions and hardware separately. Release helpers when the question is
+settled. A single session can prepare work for a later independent human
+or agent review. Until that review, return a pending report at delivery.
+See [parallel work and integration](../docs/agent-feedback.md#parallel-work).
+
 Give each parallel task a goal with precise hypotheses, known inputs, a consumer
 and disjoint files to edit. Compare the mathematics as well as names and
 paths. If two tasks need the same helper, assign it once. If an interface

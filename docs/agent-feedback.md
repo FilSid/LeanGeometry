@@ -136,12 +136,18 @@ the probability of missing an arbitrary mathematical or cross-file error.
 
 ## Parallel work
 
+For a personal checkout, start with the agent doing the work. A focused
+search or review can run alongside a proof if the host and budget allow
+it. Count overlapping assignments separately from the total number of
+helpers used over a session. Waiting for a review can extend elapsed
+time even when nobody is compiling.
+
 **Keep the compile gate off by default.** On the current four-CPU,
 16 GiB setup, try two independent checks when capacity permits. Reduce to
 one if the next step depends on the first or resource pressure rises.
 Increase concurrency only with independent tasks, memory headroom and
-evidence that the total wait falls. A worker recommendation is an upper
-bound for the coordinator to consider. It cannot launch agents. The trial
+evidence that the total wait falls. Treat the output of `prover_limit.py`
+as a suggested upper bound. It cannot launch agents. The trial
 below ran separate Lean processes. The daemon example uses one worker
 and keeps two files open. To test simultaneous checks on distinct files
 in that daemon, start it with `--workers 2` when resources allow.
@@ -152,8 +158,10 @@ them in the active session is insufficient. Compare time to finish the same
 work before retaining it. Compiler slots, Lean server workers and proof
 agents are separate limits. Keep the installed toolchain unchanged.
 
-Use one integrator for now. Leave the production queue, cross-session
-launcher and automatic cache removal disabled.
+Use one integrator for now. Applying the upstream coordination advice
+does not enable a machine-wide gate, extra worktrees or publication.
+Leave the production queue, cross-session launcher and automatic cache
+removal disabled.
 
 ## Which infrastructure is useful?
 

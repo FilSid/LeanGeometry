@@ -55,8 +55,13 @@ for each delivered result. You can request either separately. Expect a
 [certificate or a report of missing evidence](../../docs/acceptance.md)
 for each completed formalization task or milestone, including in a fork.
 
-In a checkout or fork, start from the repository root. Adapt any prompt
-below to your geometry problem. The agent can infer the mode from your goal.
+Open the repository root in Codex or Claude Code. If your client does
+not discover project instructions, start your prompt with this line.
+
+> Read AGENTS.md and .agents/skills/geometry-research/SKILL.md before starting.
+
+Adapt any prompt below to your problem. The agent can infer the mode
+from your goal.
 
 ### Continuous research
 
@@ -74,13 +79,47 @@ To check the agent's answer, compare it with Mathlib's
 With path length expressed as total variation, the inequality already
 holds for arbitrary maps on the interval.
 
-You can also start from [a specific theorem](../../roadmap/README.md).
+### Working from a roadmap
+
+Give the agent a goal, a few sentences of your own or a link to an
+existing topic. No task table or separate start command is required.
+For example, ask the agent
+to plan from a [specific theorem](../../roadmap/gmt-and-mcf.md#first-joint-theorem)
+and begin work.
 
 > Work towards GMT-stack Proposition 14.6.2 on smooth closed embedded
 > mean curvature flows. Check the source and the local Brakke definition.
-> Start with the weight of the varifold of one smooth time slice. Identify
-> what we can reuse, prove the missing step if possible and test it from a
-> narrow import. Keep the time-dependent equality open until proved.
+> Sketch or reuse a short roadmap. Start with the weight of the varifold
+> of one smooth time slice. Test the first marginal identity with the
+> actual maps. If an input is missing, work on that input. Keep the
+> time-dependent equality open until proved.
+
+You can supply the roadmap directly in prose. This example specifies
+the desired inequality and leaves the choice of lemmas to the agent.
+
+> My aim is to compare intrinsic and ambient distances on a subset of a
+> metric space. First show that every path in the subset has length at
+> least the ambient distance between its endpoints. Then pass to the
+> infimum over paths. Include the case of no connecting path. Choose the
+> next missing step, reuse the pinned library and continue through the
+> inequality. Leave equality for later.
+
+One way to check the answer is to take points in the subtype and use
+[`TauCeti.edist_le_intrinsicEDist`](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Topology/MetricSpace/Intrinsic/Basic.lean#L65-L96).
+The extended distance allows infinity. With no connecting path, the
+infimum is over an empty type. No connectedness assumption is needed.
+
+To resume [an existing topic](../../roadmap/gmt-and-mcf.md#resuming-the-tangent-plane-problem)
+in a fresh session, try this prompt.
+
+> Continue the tangent-plane problem in roadmap/gmt-and-mcf.md. Check
+> the handoff against the current code and work in progress. Pick an
+> unmet prerequisite of the almost-everywhere result and explain where
+> it is used. Verify it in Lean and continue to the next milestone.
+> Keep measurable choice separate.
+
+To discuss the plan first, add “Only propose the roadmap and the first
+test. Leave the checkout unchanged.”
 
 ### Routine development
 

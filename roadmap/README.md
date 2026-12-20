@@ -1,5 +1,10 @@
 # LeanGeometry research roadmap
 
+Start with a mathematical goal or pick a topic below. You can give an
+agent a [roadmap in plain language](../examples/starter/README.md#working-from-a-roadmap)
+or ask it to resume from a linked gap. Check the [knowledge map](../docs/knowledge-map.md#topic-and-source-index)
+for the import and declaration to try first.
+
 After the architecture work, our priority is a systematic development of
 geometric measure theory (GMT), smooth mean curvature flow (MCF) and Brakke
 flow. [Ao Sun's GMT-stack](https://github.com/aosunmath/GMT-stack) is our

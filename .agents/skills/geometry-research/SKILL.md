@@ -1,6 +1,6 @@
 ---
 name: geometry-research
-description: Use in LeanGeometry or a fork to start or resume formalization from a mathematical goal, paper, textbook, lecture notes or Stack entry, or to develop or review a specific result.
+description: Use in LeanGeometry or a fork to start or resume formalization from a goal, plain-language roadmap, paper, textbook, lecture notes or Stack entry, or to develop or review a specific result.
 ---
 
 # Geometry research in LeanGeometry
@@ -42,13 +42,14 @@ Two parts of this workflow can also be requested on their own.
    object, type and underlying operation. Try the candidate at the intended
    type through a narrow import. Distinguish direct reuse, a conversion
    and a new proof.
-3. **Plan and act.** Mark [mathematical milestones](../../../docs/acceptance.md#choosing-milestones)
-   on the topic roadmap, including important intermediate results. Start
-   with a needed step whose inputs are ready. Keep statements that require
-   the same witness together. Agree on conventions, assign shared lemmas
-   once and give parallel workers disjoint files. Adjust concurrency to
-   independent work and [available resources](../../../docs/agent-feedback.md#parallel-work).
-   One integrator checks the combined result.
+3. **Choose the next step.** Start from the user's prose or the current
+   topic roadmap. Sketch any missing [milestones](../../../docs/acceptance.md#choosing-milestones),
+   including significant intermediate results, in a few sentences.
+   Trace the next unmet goal back to a necessary step. Name the result
+   that needs it. Check other topics for shared
+   work. A precise statement and intended use can be reviewed while a
+   prerequisite is open. Rely on that prerequisite only after checking
+   the actual proof and its use. Keep shared witnesses together.
 4. **Check each step before relying on it.** For repeated edits use the
    [shared strict checker](../../../docs/agent-feedback.md) with current
    imports, then test the intended client. Keep build products across
@@ -56,9 +57,10 @@ Two parts of this workflow can also be requested on their own.
    on demand and retry the client. Repair a failed
    prerequisite or work on an independent step. Recheck affected proofs
    and reviews when definitions or assumptions change. Prove auxiliary
-   estimates instead of assuming them. A conditional result leaves the
-   original claim open. Keep placeholder proofs outside the library and
-   its import chain.
+   estimates instead of assuming them. Check the full conclusion, including
+   any common choices or assembly step, before closing a goal. A conditional
+   result leaves the original claim open. Keep placeholder proofs outside
+   the library and its import chain.
 5. **Continue.** Take the next justified step immediately. At a milestone,
    run formal acceptance, repair gaps within scope and resume if the
    requested goal extends further. Stop when the goal is met, a work limit
@@ -71,11 +73,21 @@ the goal and its use, verified imports and results, rejected
 routes, the exact gap and the next test. Link to evidence. Retry failed
 searches or proofs when the inputs or approach change.
 
+## Coordination and source proofs
+
+One agent can plan, prove and integrate. Delegate independent work when
+the expected benefit justifies the time and [resources](../../../docs/agent-feedback.md#parallel-work).
+Agree on interfaces, give shared lemmas one owner and assign disjoint
+files. Check the combined result. An independent reviewer can work later
+if simultaneous agents are unavailable. Keep acceptance pending until review.
+
 Use the [LeanAutoformalizationSkills entries](../../INDEX.md) on demand.
 Use `lean-search-discovery` for reuse. Apply the comparison criteria
 from `lean-statement-audit` under the project's shared review standard.
 Reserve its full audit procedure for claims covered by a frozen manifest.
-For a complex source use `build-proof-dependency-graph` only with approved
-frozen Lean declarations and their manifest. Otherwise use the short roadmap.
-Check Lean proof status separately. Use `lean-orchestrator` only for
-authorized coordination. Project draft rules apply throughout.
+For a complex source, use `build-proof-dependency-graph` only with approved
+frozen Lean declarations and their manifest. Link a milestone to reviewed
+source nodes by revision and ID when available. Preserve alternatives
+there. Select a route within scope and check its Lean inputs separately.
+Use `lean-orchestrator` for authorized coordination within the project's
+checkout and integration rules. Project draft rules apply throughout.
