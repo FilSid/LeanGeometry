@@ -71,7 +71,7 @@ detected both errors and accepted both repairs.
 | --- | ---: | ---: | ---: |
 | Start `lake env lean` each time | 3.764 s | 8.26 s, 4.15 s | 50.15 s |
 | Resolve `lake env` once, start Lean per check | 1.480 s | 1.36 s, 1.64 s | 17.60 s |
-| Scott's `lean_check.py check --json` with a local daemon | 0.105 s | 9.00 s, 6.10 s | 16.28 s |
+| LeanAFskills `lean_check.py check --json` with a local daemon | 0.105 s | 9.00 s, 6.10 s | 16.28 s |
 | Experimental direct calls to the same checker's `Session.check` | 0.0152 s | 8.82 s, 5.46 s | 14.42 s |
 
 The last column sums time from each check request to diagnostics. It
@@ -111,6 +111,27 @@ strict Lean processes agreed on edits 5, 8 and 10 of the first, sixth and
 last blocks. This checks recovery in one file. It gives no estimate of
 the probability of missing an arbitrary mathematical or cross-file error.
 
+## Parallel work
+
+**Keep the compile gate off by default.** On the current four-CPU,
+16 GiB setup, try two independent checks when capacity permits. Reduce to
+one if the next step depends on the first or resource pressure rises.
+Increase concurrency only with independent tasks, memory headroom and
+evidence that the total wait falls. A worker recommendation is an upper
+bound for the coordinator to consider. It cannot launch agents. The trial
+below ran separate Lean processes. The daemon example uses one worker
+and keeps two files open. To test simultaneous checks on distinct files
+in that daemon, start it with `--workers 2` when resources allow.
+
+Consider a temporary [compile gate](../.agents/skills/lean-orchestrator/scripts/pipeline/compile_gate.py)
+only when independent builds compete for the same resources and scheduling
+them in the active session is insufficient. Compare time to finish the same
+work before retaining it. Compiler slots, Lean server workers and proof
+agents are separate limits. Keep the installed toolchain unchanged.
+
+Use one integrator for now. Leave the production queue, cross-session
+launcher and automatic cache removal disabled.
+
 ## Which infrastructure is useful?
 
 | Component | Value and current use |
@@ -140,6 +161,11 @@ slots. The median was 0.32 s at four slots and 0.67 s at a cap of two.
 With a trial floor of one and a ceiling of two, 20 successful low-wait
 samples allowed two. Bad or all-failed reports fell back to one.
 
+Keep the local `.lake/build` products. A `.olean` lets Lean import the
+compiled module. A shared artifact cache can supply a matching build to
+another checkout, while the running language server can reuse an open
+document in memory. Closing the server leaves the disk cache intact.
+
 An isolated Lean 4.36 package wrote shared artifacts with
 `LAKE_ARTIFACT_CACHE=true`. A cache hit in another checkout could leave
 no local `.olean` until a build with `LAKE_RESTORE_ARTIFACTS=true`.
@@ -148,6 +174,19 @@ hard-linked artifacts. Omitting the live tree would have dropped its index.
 No cache cleanup or global compiler replacement is part of this workflow.
 
 ### Integration rehearsal
+
+An integration queue collects reviewed commits from separate workers.
+For instance, a change to a tangent-plane interface and a new varifold
+client may each pass against yesterday's code. The integrator tests the
+interface change on an isolated branch, then checks the client against
+the updated interface. Return a failing client for repair. Approval is
+specific to a commit. The queue does not select research goals, certify
+fidelity or merge the public PR.
+
+Revisit deployment when independent workers repeatedly wait for integration,
+repeat builds or discover conflicts late. Compare time to an accepted result,
+rework and resource use on similar batches with one integrator and with a
+queue. Adopt it only if the gain justifies maintaining the protected setup.
 
 The [optional configuration](../scripts/lean-geometry-pipeline.example.json)
 uses the root package and disables pushing. The static checker compares

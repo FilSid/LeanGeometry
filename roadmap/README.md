@@ -42,12 +42,25 @@ which statements are complete.
 See [continuous research and its supporting procedures](agent-workflow.md) for how to
 start a topic, coordinate contributions and hand off an unfinished proof.
 
-Record the source edition and locations (including stable GMT-stack tags
-and the source revision when available), prerequisites, open questions,
-and an independently testable next result. Link each finished step to its
-Lean declaration and its review record. A verified step can enter the
-library while its parent project remains in progress. Update the source
-index when the status or interpretation changes.
+Link the source edition and locations (including stable GMT-stack tags
+and the source revision when available). Identify prerequisites, gaps and
+the next independently testable result. Link each [delivered milestone](../docs/acceptance.md#choosing-milestones)
+to its declaration and review evidence. Update the source index when the
+status or interpretation changes.
+
+### Ilmanen milestones
+
+The example sequence **Theorem 3 → Theorem 4 → Theorem 1 → Theorem 2**
+illustrates four separate milestones. It establishes no implication
+between them and leaves the current resumption plan above unchanged.
+See the [source index](../papers/Ilmanen1995/README.md) for the exact
+correction to Theorem 3 and the current status of each theorem.
+
+Within Theorem 1, [individual component limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean#L44-L62)
+can be reviewed separately. The [subsequence](../LeanGeometry/Ilmanen1995/UnitComponentLimits.lean#L45-L56)
+may depend on the ball. The proof still needs one choice across balls. Keep
+that common choice and the global argument visible as open work. Follow
+the [migration boundary](#gradual-ilmanen-migration) before resuming.
 
 ## Architecture follow-up
 

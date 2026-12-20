@@ -29,6 +29,21 @@ Get an independent statement check and author confirmation before freezing
 key source claims. Revisit affected decisions when definitions, assumptions
 or sources change. Final review covers the actual delivered revision.
 
+## Choosing milestones
+
+Use a mathematical result with its own statement and a way to check it.
+Mark the important intermediate lemmas, propositions and theorems on the
+roadmap when they settle a substantial step or give another argument an
+interface it needs. Include every explicitly requested deliverable.
+Bundle routine estimates and proof helpers with the result they support.
+File boundaries, commit counts and the end of a session carry no
+mathematical significance.
+
+A major source theorem can also be a milestone. Give that result one
+independent verdict for the reviewed revision. Keep its parent open until
+the entire parent statement is proved. A milestone does not force a PR
+or end a longer assignment. See the [Ilmanen example](../roadmap/README.md#ilmanen-milestones).
+
 ## Issue the result automatically
 
 At every completed formalization milestone or explicitly assigned result,

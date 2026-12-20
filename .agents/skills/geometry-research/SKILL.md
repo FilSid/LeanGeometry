@@ -9,6 +9,8 @@ Follow the checkout's root `AGENTS.md`. **Continuous research** is the
 default. A goal or source is enough. Find the relevant work, plan and
 proceed within the request without waiting for a roadmap or a separate
 start signal. For planning or discussion alone, answer without editing.
+On resumption, check the last handoff against the current checkout.
+This skill operates within an active session. It cannot start another one.
 
 Two parts of this workflow can also be requested on their own.
 
@@ -34,11 +36,13 @@ Two parts of this workflow can also be requested on their own.
    Search pinned Mathlib, compatible dependencies and local modules by
    object and conclusion. Try the candidate at the intended type through
    a narrow import. Distinguish direct reuse, a conversion and a new proof.
-3. **Plan and act.** Reuse or make a short roadmap with a testable
-   milestone, its prerequisites and the next result a client needs. Start
-   with a missing step whose inputs are ready. If working in parallel,
-   agree on hypotheses and conventions, assign shared lemmas once and
-   give workers disjoint files. One integrator checks the combined result.
+3. **Plan and act.** Mark [mathematical milestones](../../../docs/acceptance.md#choosing-milestones)
+   on the topic roadmap, including important intermediate results. Start
+   with a needed step whose inputs are ready. Keep statements that require
+   the same witness together. Agree on conventions, assign shared lemmas
+   once and give parallel workers disjoint files. Adjust concurrency to
+   independent work and [available resources](../../../docs/agent-feedback.md#parallel-work).
+   One integrator checks the combined result.
 4. **Check each step before relying on it.** For repeated edits use the
    [shared strict checker](../../../docs/agent-feedback.md) with current
    imports, then test the intended client. Repair a failed
@@ -54,14 +58,16 @@ Two parts of this workflow can also be requested on their own.
    or missing evidence that blocks further progress.
 
 At a milestone, blocker or transfer, update only changed facts in
-[one short topic handoff](../../../roadmap/agent-workflow.md). State the goal and its use, verified imports and results, rejected
+[one short topic handoff](../../../roadmap/agent-workflow.md). State
+the goal and its use, verified imports and results, rejected
 routes, the exact gap and the next test. Link to evidence. Retry failed
 searches or proofs when the inputs or approach change.
 
-Use the [skill index](../../INDEX.md) on demand. Use `lean-search-discovery`
-for reuse. Apply the comparison criteria from `lean-statement-audit` under
-the project's shared review standard. Reserve its full audit procedure for
-claims covered by a frozen manifest. For a complex source use
-`build-proof-dependency-graph` after statement approval. Check Lean proof
-status separately. Use `lean-orchestrator` only for authorized coordination.
-Project draft rules apply throughout.
+Use the [LeanAutoformalizationSkills entries](../../INDEX.md) on demand.
+Use `lean-search-discovery` for reuse. Apply the comparison criteria
+from `lean-statement-audit` under the project's shared review standard.
+Reserve its full audit procedure for claims covered by a frozen manifest.
+For a complex source use `build-proof-dependency-graph` only with approved
+frozen Lean declarations and their manifest. Otherwise use the short roadmap.
+Check Lean proof status separately. Use `lean-orchestrator` only for
+authorized coordination. Project draft rules apply throughout.

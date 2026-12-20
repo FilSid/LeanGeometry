@@ -164,8 +164,10 @@ Prove [GMT-stack 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/
 for smooth closed embedded Euclidean hypersurface flows.
 
 1. In `GMT/Varifold/Smooth`, push induced area forward by position and
-   tangent plane. Identify its weight, prove rectifiability using chart
-   covers, and compare smooth and approximate tangents. For embeddings
+   tangent plane. Check measurability for the slice and reuse
+   [Mathlib's first marginal identity](research-planning.md#weight-of-a-smooth-slice).
+   Prove rectifiability using chart covers and compare smooth and
+   approximate tangents. For embeddings
    prove equality with Hausdorff area on the image and multiplicity one.
    Retain sheet multiplicity for immersions. Check separately when their
    curvature descends to a field on the image.

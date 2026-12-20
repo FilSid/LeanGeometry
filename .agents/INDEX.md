@@ -4,6 +4,10 @@ All editable skill sources live under `skills/`. Each directory is a complete
 shared skill for Codex and Claude Code; `agents/openai.yaml` supplies Codex UI
 metadata. Supporting Python files, tests, references, and assets are retained.
 
+LeanGeometry adds `geometry-research` to the twelve skills from
+[LeanAutoformalizationSkills (LeanAFskills)](UPSTREAM.md). It coordinates
+the other skills during an active task. It does not start background jobs.
+
 | Skill | Entry point |
 | --- | --- |
 | `geometry-research` | [LeanGeometry research and acceptance](skills/geometry-research/SKILL.md) |

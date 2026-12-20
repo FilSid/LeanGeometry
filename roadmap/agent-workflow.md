@@ -52,11 +52,13 @@ while keeping the two claims distinct.
 | Fidelity, useful generality and reuse | [Shared criteria and independent verdict](../docs/acceptance.md) |
 
 Use a program whenever it can reliably decide a question. Keep mathematical
-judgment with the reviewer. Project draft rules apply when following Scott's
+judgment with the reviewer. Project draft rules apply when following the
+[LeanAutoformalizationSkills (LeanAFskills)](../.agents/UPSTREAM.md)
 [frozen declaration procedure](../.agents/skills/lean-orchestrator/SKILL.md).
 Use the [statement comparison criteria](../.agents/skills/lean-statement-audit/SKILL.md)
 early for key results. Only use the full manifest procedure for claims with
-a frozen manifest. Draw a source dependency graph only when the proof needs it.
+a frozen manifest. The graph skill needs approved frozen Lean declarations
+and their manifest. The ordinary topic roadmap needs neither.
 
 [Tau Ceti's agent instructions](https://github.com/TauCetiProject/TauCeti/blob/29f3df25f8ea30b06c34d3f8eeb97136f1b83b55/AGENTS.md#L1-L21)
 separate project rules from the [worker prompt](https://github.com/TauCetiProject/TauCetiWorker/blob/0a537b46fbb44056370a0534cfc8ecfa13920c15/prompts/roadmap.md#L16-L25)
@@ -67,6 +69,9 @@ find a counterexample or record the conditional result. Reviewers who find
 duplication should point to a replacement and show how to use it.
 
 ## P2.3 Search, compare and prove the missing step
+
+See the [planning proposal and worked examples](research-planning.md)
+for a discussion of source analysis, task selection and reuse.
 
 1. **Specify the goal.** Identify the source edition and location where
    applicable, the exact assumptions, and a theorem or example that will use
@@ -187,7 +192,7 @@ separate almost-everywhere existence from measurable choice.
 
 ## Sources for the workflow
 
-- **Scott Armstrong.** [Proof tasks and handoffs](https://github.com/scottnarmstrong/LeanAutoformalizationSkills/blob/ad66167fc8997111c3e227a50bdbca622ce69d20/skills/lean-orchestrator/references/packets.md#L7-L59)
+- **LeanAutoformalizationSkills by Scott Armstrong.** [Proof tasks and handoffs](https://github.com/scottnarmstrong/LeanAutoformalizationSkills/blob/ad66167fc8997111c3e227a50bdbca622ce69d20/skills/lean-orchestrator/references/packets.md#L7-L59)
   give each worker a bounded problem. The [build pipeline](https://github.com/scottnarmstrong/LeanAutoformalizationSkills/blob/ad66167fc8997111c3e227a50bdbca622ce69d20/skills/lean-orchestrator/references/build-and-landing-pipeline.md#L289-L365)
   needs separate setup. Our [CI](../.github/workflows/lean.yml) checks the
   skill collection. It does not deploy a scheduler or a shared compiler.
