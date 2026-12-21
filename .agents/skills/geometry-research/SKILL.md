@@ -16,6 +16,12 @@ reproduce the reported blocker. If the gap has closed, follow its next
 unmet use. Consult older logs only for missing context.
 This skill operates within an active session. It cannot start another one.
 
+When preparing an upstream contribution, follow the [contribution guide](../../../CONTRIBUTING.md).
+Identify the first reviewable claim, its intended client and independent
+review needs early. Preview the proposed files with `--plan`. Before a PR,
+check the whole branch against the intended base with `--base`. Keep the
+rest of the user's goal on the roadmap and continue in scope.
+
 Two parts of this workflow can also be requested on their own.
 
 - **Routine development** handles a bounded lemma, repair or test directly.
@@ -86,7 +92,10 @@ Work alone by default. A large goal, a roadmap or an idle compiler
 does not authorize parallel agents. On explicit opt-in, follow the
 [team sizing and assignment rules](../../../roadmap/agent-workflow.md#p24-coordinate-around-mathematical-statements).
 Coordinate [compiler capacity and integration](../../../docs/agent-feedback.md#parallel-work)
-before dispatch. In solo mode leave independent review to a human or a
+before dispatch. Keep short related proofs together. Test the common
+interface once, give each shared fact one owner and send affected helpers
+the checked use and its limits as soon as they can benefit. Recheck after
+interface changes. In solo mode leave independent review to a human or a
 later independent session. Return NOT READY if the review is still missing.
 
 Use the [LeanAutoformalizationSkills entries](../../INDEX.md) on demand.

@@ -122,42 +122,51 @@ available. A decision to upgrade dependencies belongs in a separate change.
 
 ## P2.4 Coordinate around mathematical statements
 
-**Default.** One lead works in one checkout. It can plan, search, prove,
-check and integrate in sequence. The user decides whether to use parallel
-agents. An independent review can follow in a separate session or come
-from another researcher. Keep delivery pending until the review passes.
+**One lead works in one checkout by default.** Use parallel agents only
+on request. For substantial parallel work, aim for seven helpers alongside
+the lead unless the user specifies another number. Count the lead in a
+team total. Limit assignments to useful, independent work within available
+slots and the user's budget. If fewer helpers can run, say how many and
+why. Keep short proofs and tightly coupled steps together. Start further
+helpers only as work becomes ready and capacity allows.
 
-**When the user requests parallel agents**, start seven helpers in addition
-to the lead unless the user specifies a different number. Honor smaller
-and larger requests. Count the lead if the user specifies a team total.
-Use only independent, useful assignments within the user's budget and
-the host's available slots. If fewer can run, state the actual count and
-why. Run remaining work in waves as capacity and dependencies permit.
-Use the same roadmap. Changing team size never changes the goal.
+1. **Try the shared part once.** Before splitting similar proofs, run a
+   small representative client with the common imports and strict checks.
+   Check the hypotheses, quantifier order and conclusion against the
+   intended use. Split where each part can advance and be tested on its
+   own. If two conclusions need the same subsequence, give its construction
+   one owner and pass it explicitly to both proofs, or keep them together.
+2. **Give each missing fact one owner.** Compare open work by goal,
+   declaration and file. Agree on the statement, verified inputs, client, files and
+   budget, or assign a specific read-only question. Helpers test their
+   own steps in disjoint files and return evidence or the precise gap.
+3. **Share what changes another proof.** As soon as a result checks, send
+   its narrow import, exact typed use and limitations to just the helpers
+   who need it. Label tentative leads and verify them before use. Share
+   evidence of a failed route if it will spare someone the same attempt.
+   If a client needs a stronger lemma, show its owner the failing use
+   before starting a second proof. The lead coordinates any interface change.
+   When an import, definition, assumption or pin changes, alert affected
+   helpers and recheck those uses before relying on them again.
+4. **Check the whole claim.** The lead [integrates the proofs](../docs/agent-feedback.md#parallel-work)
+   and tests the original client with all shared choices. Keep routine
+   exchanges in the session. Update the [existing handoff](#p26-leave-a-short-usable-handoff)
+   only with findings needed to resume. A reviewer who took no part in
+   the proof checks the combined result. This can happen in a later session.
+   Acceptance stays pending until the review passes.
 
-1. **Test the proposed split.** Check the definitions, hypotheses,
-   quantifier order and conclusion against the intended use. Preserve
-   shared witnesses. If two conclusions need the same subsequence,
-   construct it once and pass it to both proofs, or keep the claim together.
-2. **Assign each gap once.** Compare needed results with existing and
-   ongoing work by mathematical content. Give each helper a necessary
-   result with verified inputs, its client, a check and disjoint files,
-   or a specific read-only question. While an input is unproved, review
-   its statement or pursue another prerequisite. Never assume it in the
-   target. Keep drafts outside the library and its imports.
-3. **Set a budget for each assignment.** Helpers choose and test local
-   proof steps independently and return the result with evidence. If
-   blocked or out of budget, they identify the exact gap. The lead owns
-   shared changes, [coordinates checks and integration](../docs/agent-feedback.md#parallel-work)
-   and assigns the next ready step or releases the helper. Keep the
-   final reviewer independent of the work reviewed.
+For example, in the [varifold trial](#first-parallel-proof-trial) one
+message from the lead could have helped three proofs.
 
-For [the tangent-plane problem](gmt-and-mcf.md#resuming-the-tangent-plane-problem),
-agree on the ball convention and normalization first. One helper can
-prove that a negligible remainder preserves unit blow-up. Another can
-check whether Tau Ceti's closed-ball estimate gives that remainder on
-chart pieces. The lead tests the two steps together. Blow-up on the
-pieces still needs its own proof.
+> With [`LeanGeometry.GMT.Varifold.Basic`](../LeanGeometry/GMT/Varifold/Basic.lean)
+> imported, `Measure.map_add V W measurable_fst` proves the weight formula
+> for a sum. The projection needs no Borel assumption. Check for an
+> unused section variable in the other weight formulas too. Restriction
+> to an open set still needs a way to prove that set measurable.
+
+This goes to the affected helpers immediately. A routine warning needs no
+permanent entry. If a reusable result emerges, publish its checked import
+and application once in the [knowledge map](../docs/knowledge-map.md).
 
 ## P2.5 Verify the exact claim
 
@@ -234,11 +243,13 @@ See the [proof editing experiment and deployment assessment](../docs/agent-feedb
 for repeated edits, first loads and the difference between diagnostics
 and acceptance.
 
-Compare the time to the same accepted mathematical outcome under the same
-review standard. Include failed attempts and rework. Track waiting for
-verification separately from time spent rediscovering work, coordinating
-and proving new mathematics. Count overlapping waits only once. Report
-total agent time alongside elapsed time when using parallel workers.
+Measure elapsed time from setup through acceptance of the same mathematical
+result under the same review standard. Include dispatch, failed attempts,
+integration, review and repairs. Track verification waits, coordination,
+repeated searches and duplicate fixes separately from new proof work.
+Count overlapping waits once. When comparing one lead with a team, keep
+the compiler limit fixed. Report total agent time, compiler CPU time and
+any available subscription usage separately.
 
 Start with a local repair, a topic handoff and a theorem review. Use
 comparable tasks, the same hardware and dependency pins, and separate cold
@@ -280,10 +291,19 @@ the main library.
 | Total gate wait | 0.006 s | 0.007 s |
 | Total compiler CPU time | 10.30 s | 11.34 s |
 
-Workers started 16.40 s apart from first to last. Each parallel worker
-repaired a warning involving the same projection measurability argument.
-Test common imports and a representative client once before splitting
-similar tasks. More compile slots would have saved little here.
+Workers started 16.40 s apart from first to last. With only 0.007 s of
+gate wait, there was little time to recover by adding compile slots.
+All three workers repaired the same unused `BorelSpace E` warning.
+
+We replayed those proofs separately from the timing experiment. Using
+`measurable_fst` with the original section variables reproduced three
+warnings. One common proof via `continuous_fst.measurable` preserved the
+fixed signatures. With the interface open to revision, the three weight
+formulas and addition of local varifolds needed only `MeasurableSpace E`
+for the ambient measurable structure. The other three results used
+`OpensMeasurableSpace E`. The original Borel client still passed. This
+shows why [sharing a checked use](#p24-coordinate-around-mathematical-statements)
+can also prompt a review of the assumptions. We did not time that change.
 
 These times exclude common setup, dispatch before first start, separate
 review and formal delivery. Worker windows include waiting and are not
@@ -312,21 +332,25 @@ separate almost-everywhere existence from measurable choice.
 ## Sources for the workflow
 
 - **LeanAutoformalizationSkills by Scott Armstrong.** [Proof tasks and handoffs](https://github.com/scottnarmstrong/LeanAutoformalizationSkills/blob/ad66167fc8997111c3e227a50bdbca622ce69d20/skills/lean-orchestrator/references/packets.md#L7-L59)
-  give each worker a bounded problem. The [build pipeline](https://github.com/scottnarmstrong/LeanAutoformalizationSkills/blob/ad66167fc8997111c3e227a50bdbca622ce69d20/skills/lean-orchestrator/references/build-and-landing-pipeline.md#L289-L365)
+  give each worker a bounded problem. [Interface amendments](https://github.com/scottnarmstrong/LeanAutoformalizationSkills/blob/ad66167fc8997111c3e227a50bdbca622ce69d20/skills/lean-orchestrator/references/packets.md#L61-L71)
+  go back to the producer with the missing conclusion. The [build pipeline](https://github.com/scottnarmstrong/LeanAutoformalizationSkills/blob/ad66167fc8997111c3e227a50bdbca622ce69d20/skills/lean-orchestrator/references/build-and-landing-pipeline.md#L289-L365)
   needs separate setup. Our [CI](../.github/workflows/lean.yml) checks the
   skill collection. It does not deploy a scheduler or a shared compiler.
 - **DeepMind Formal Papers and PaperLib.** [Search and separation of reusable results](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/AGENTS.md#L13-L30)
   support handing off a standalone mathematical statement. A [worked source index](https://github.com/google-deepmind/formal-papers-2024/blob/ddfd8d4fc6153b3db68d4d48a269a10cba85e6a3/arxiv/2407.14091/README.md#L55-L81)
   connects one paper to both shared and paper-specific proofs. The
   [overlap check](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/scripts/pre_commit.py#L1899-L1921)
-  warns about paths in a snapshot of open PRs. It cannot reserve a theorem.
+  warns about paths in a snapshot of open PRs. [Name and file matches](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/scripts/open_claims.py#L262-L278)
+  suggest where to check the mathematics for overlap.
   The
   [formalization skill](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/.agents/skills/formalize/SKILL.md#L39-L64)
   checks for vacuous hypotheses and default values. The [annotation validator](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/scripts/check_annotations.py#L16-L25)
   checks references and declaration locations. Mathematical agreement still
   needs review.
 - **Tau Ceti.** The [worker prompt](https://github.com/TauCetiProject/TauCetiWorker/blob/0a537b46fbb44056370a0534cfc8ecfa13920c15/prompts/roadmap.md#L3-L26)
-  connects prerequisites to a milestone. Its optional [target selection](https://github.com/TauCetiProject/TauCetiWorker/blob/0a537b46fbb44056370a0534cfc8ecfa13920c15/tauceti_worker/targets.py#L470-L477)
+  connects prerequisites to a milestone. Its [target claims](https://github.com/TauCetiProject/TauCetiWorker/blob/0a537b46fbb44056370a0534cfc8ecfa13920c15/prompts/roadmap.md#L28-L40)
+  avoid duplicate work. In one session the lead can assign each gap directly.
+  Its optional [target selection](https://github.com/TauCetiProject/TauCetiWorker/blob/0a537b46fbb44056370a0534cfc8ecfa13920c15/tauceti_worker/targets.py#L470-L477)
   requires completed prerequisites and [excludes partial work](https://github.com/TauCetiProject/TauCetiWorker/blob/0a537b46fbb44056370a0534cfc8ecfa13920c15/tauceti_worker/targets.py#L253-L280)
   from completion. The [review rubric](https://github.com/TauCetiProject/TauCetiReview/blob/eeddcfde3c314377cd57a589244165f45d5cb51e/rubrics/reuse.md#L8-L39)
   asks reviewers to find actual substitutes for duplicated work. The

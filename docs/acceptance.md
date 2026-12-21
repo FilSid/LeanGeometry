@@ -106,6 +106,11 @@ This job records the PR head, the base and the tested merge commit.
 For documentation, tests and tooling alone the CI record suffices.
 It carries no verdict on mathematical fidelity.
 
+Use the [local contribution checks](../CONTRIBUTING.md) when planning a
+change and before publishing a PR. They reuse the CI scope and certificate
+checks. The upstream CI run remains necessary, as does independent
+review of every mathematical contribution.
+
 1. **The independent reviewer** compares each delivered result with its
    source at this revision. One report can cover several declarations
    under one import. Preserve the limits of partial or corrected results.
@@ -172,6 +177,12 @@ The job uses `pull_request` with read permissions. No signing keys or
 write token are supplied. A passing check alone cannot authenticate a
 human or agent. For a staffed repository, requiring a separate GitHub
 approval of the latest changes can reinforce the maintainer's check.
+
+If we sign verification records, a protected LeanGeometry workflow will
+attest to the checked artifact and its head, base and tested merge.
+Keep signing authority out of jobs running contributor code. A signature
+would establish provenance of the machine record. The mathematical verdict
+still belongs to the independent reviewer. Signing is not enabled.
 
 ## Reading a certificate alongside a proof
 

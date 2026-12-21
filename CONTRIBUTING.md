@@ -1,0 +1,61 @@
+# Contributing to LeanGeometry
+
+Start with one result that someone else can state, import and check.
+If you are formalizing a paper, keep the whole goal on the [roadmap](roadmap/README.md).
+Choose a useful first milestone with its definitions, proofs and tests.
+Keep steps that require the same witness together. Separate unrelated
+changes so a reviewer can tell exactly what each contribution establishes.
+
+## Before writing the proof
+
+Open the repository root. Codex can read [AGENTS.md](AGENTS.md), Claude
+Code can import it through [CLAUDE.md](CLAUDE.md), and supported Copilot
+clients have [repository instructions](.github/copilot-instructions.md).
+Check what your client loaded. If needed, give it this prompt.
+
+> Read AGENTS.md and .agents/skills/geometry-research/SKILL.md. I want
+> to contribute [result and source]. Check existing work and review
+> requirements first. Identify the first claim, its public import and a
+> small test. Continue through that milestone. Return the evidence or
+> identify what still needs review. Leave publication to me.
+
+Look for a matching declaration or ongoing contribution. Try the proposed
+interface on a concrete client before extending it across many files.
+Check that the package builds and audits any new module. For a new
+subject or a large change to shared definitions, an early draft
+or discussion can save both sides work. Obtain permission before posting.
+Preview the expected evidence locally, even for files that do not exist yet.
+
+```sh
+python3 scripts/check_contribution.py --plan LeanGeometry/GMT/Varifold/Basic.lean
+```
+
+## Before opening a PR
+
+Follow [review and formal acceptance](docs/acceptance.md). Arrange a
+reviewer independent of the proof author. Keep the report outside Git so
+its revision stays current. Check the committed branch against an up-to-date
+local reference to the **destination** repository's `main`. For example,
+if that remote is called `upstream`, run from a clean checkout
+
+```sh
+python3 scripts/check_contribution.py --base upstream/main --report "$report"
+```
+
+Repeat `--report` for additional certificates. Omit it for a documentation
+or tooling change with no mathematical claims. This local preview uses
+Git history and the checkout's copy of the CI rules. GitHub's file list
+and the destination's rules govern the PR. The command publishes nothing
+and issues no certificate. Reviewers still check **every** claim.
+
+With authorization, attach the reports to [the PR](docs/acceptance.md#before-merging-into-main).
+Keep incomplete work in draft. A new head needs current evidence.
+
+## Working from a fork
+
+A fork carries the files at the chosen revision. [Sync an older fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/syncing-a-fork)
+before relying on new instructions. Check your client's settings and your
+own repository's rules separately. [Actions on forks](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflows-in-forked-repositories)
+are disabled by default. When you open a PR back to LeanGeometry, the
+upstream repository runs its checks and may require approval to start
+them. Permission to run checks grants no approval of the mathematics.

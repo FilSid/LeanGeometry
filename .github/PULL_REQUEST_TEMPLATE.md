@@ -1,5 +1,8 @@
 ## 1. Summary
 
+<!-- See CONTRIBUTING.md. Run scripts/check_contribution.py --base with
+the current destination ref and the reports for this head. -->
+
 - Research topic and source:
 - Affected directories:
 - Main results or changes:

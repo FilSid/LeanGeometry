@@ -14,6 +14,10 @@ else:
     import acceptance
 
 
+# GitHub's list-pull-request-files endpoint returns at most this many files.
+MAX_PR_FILES = 3000
+
+
 def required_scopes(files):
     """Conservative path check. Reviewers still check coverage by mathematical content."""
     scopes = set()
@@ -66,7 +70,7 @@ def collect(repo, number, head, base, fetch=api):
             or pr["base"]["repo"]["full_name"] != repo or pr["state"] != "open"):
         raise ValueError("PR revision changed or no longer open against main.")
     count = pr["changed_files"]
-    if not 0 < count <= 3000:
+    if not 0 < count <= MAX_PR_FILES:
         raise ValueError("Cannot verify the whole PR file list. Split the change.")
     files = []
     for page in range(1, (count + 99) // 100 + 1):

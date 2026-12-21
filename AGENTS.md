@@ -6,6 +6,11 @@ Start with [geometry-research](.agents/skills/geometry-research/SKILL.md) for
 formalization in this checkout or a fork. Use the existing checkout unless
 the user requests a worktree. Respect planning-only and read-only requests.
 
+For an intended [contribution](CONTRIBUTING.md), start with one reviewable
+claim, its source and a client. Check the expected evidence before scaling
+up. Keep unrelated work separate. Use the local contribution checker before
+opening a PR. Preparing a contribution does not authorize publishing it.
+
 Use one lead agent by default. Start parallel agents only when the user
 requests them. Follow the [parallel workflow](roadmap/agent-workflow.md#p24-coordinate-around-mathematical-statements)
 for team size, compilation and integration. Independent review can take

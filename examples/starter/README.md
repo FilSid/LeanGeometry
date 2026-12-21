@@ -54,6 +54,8 @@ The agent calls on routine development for local work and formal acceptance
 for each delivered result. You can request either separately. Expect a
 [certificate or a report of missing evidence](../../docs/acceptance.md)
 for each completed formalization task or milestone, including in a fork.
+If you intend to contribute upstream, [preview the evidence](../../CONTRIBUTING.md)
+for one reviewable result before extending the proof across many files.
 
 Open the repository root in Codex or Claude Code. If your client does
 not discover project instructions, start your prompt with this line.
@@ -137,8 +139,9 @@ for comparing a source with an existing Lean implementation.
 
 One agent works by default. To opt in, add “Use parallel agents” to
 any research prompt. The [parallel workflow](../../roadmap/agent-workflow.md#p24-coordinate-around-mathematical-statements)
-aims for seven helpers plus the lead, subject to available work and
-resources. You can request a different number. For example,
+aims for seven helpers plus the lead on substantial work, subject to
+independent tasks and resources. Keep short proofs that share context
+together. You can request a different number. For example,
 
 > Use two helpers alongside the lead. One should check the source
 > assumptions and one should look for existing Lean results. Let the

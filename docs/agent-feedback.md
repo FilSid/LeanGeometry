@@ -136,29 +136,28 @@ the probability of missing an arbitrary mathematical or cross-file error.
 
 ## Parallel work
 
-Default to one agent. When the user [opts into parallel work](../roadmap/agent-workflow.md#p24-coordinate-around-mathematical-statements),
-the lead sets two limits and revisits them as work returns.
+When the user [opts into parallel work](../roadmap/agent-workflow.md#p24-coordinate-around-mathematical-statements),
+the lead sets two limits independently. Several helpers can search or
+review while one Lean check runs.
 
-- **Active proof tasks.** Count simultaneous assignments separately from
-  all helpers used during the session. Check ready work, available slots,
-  rate limits and the remaining subscription budget. Reserve capacity for
+- **Active helpers.** Count concurrent assignments separately from the
+  total number of helpers used. Check available agent slots, rate limits
+  and any visible subscription usage. Reserve time and budget for
   integration and review. If checks queue up, proofs need repeated repairs
-  or usage approaches a limit, start fewer proofs. Independent search and
-  review can continue within budget. Treat `prover_limit.py` as advice
-  on the number of provers. It cannot launch agents or enforce limits.
-- **Simultaneous compilations.** Share one checker for repeated edits.
-  Check CPU load and memory pressure against the session's actual limits.
-  On the four-CPU, 16 GiB setup [tested below](#concurrency-and-cache-experiments),
-  try two independent checks if resources permit. Use one for dependent
-  steps or under pressure. The trial used separate Lean processes. The
-  daemon example keeps two files open with one worker. Use `--workers 2`
-  for concurrent checks on distinct files when capacity permits.
+  or usage approaches a limit, start fewer proofs. Release helpers as
+  they finish unless another independent task is ready.
+- **Simultaneous Lean checks.** Use the session's CPU and memory limits
+  and current load. Share one checker for repeated edits. The example
+  above keeps two files open but checks one at a time. Use `--workers 2`
+  for independent files if resources permit. The [four-CPU, 16 GiB trial](#concurrency-and-cache-experiments)
+  used two separate Lean processes. Serialize dependent checks and
+  reduce concurrency under pressure.
 
-Adjust one limit at a time. Increase it only when independent work is
-ready and resources allow. Compare queue waits and elapsed time to the
-same accepted result, including failed attempts, integration, review and
-rework. Count overlapping time once. Compare total agent time and usage
-separately. Revert an increase if it adds cost without saving time.
+Adjust one limit at a time. Check where time went before adding capacity.
+In the [varifold trial](../roadmap/agent-workflow.md#first-parallel-proof-trial)
+three provers shared two compiler slots with almost no queueing. Compare
+[elapsed time and resource use](../roadmap/agent-workflow.md#measuring-the-100-goal)
+and reverse an increase if it adds cost without saving time.
 
 **Keep the compile gate off by default.** If several helpers need file
 checks beyond the compile budget, use the
@@ -187,7 +186,8 @@ checks at the lead when the gate is unavailable or unreliable.
 imports and test registrations, runs shared builds and integrates changes.
 Inspect each change, rebuild in prerequisite order and retest affected
 clients together. On a failure or interface change, pause dependent work
-until the affected checks pass. Continue independent work.
+until [fresh checks](#where-a-fresh-check-matters) pass. Revisit reviews
+affected by the change. Continue independent work.
 Use a [dedicated queue](#integration-rehearsal)
 only for independent branches with a separately provisioned and authorized
 integration environment. A parallel request alone does not install wrappers,
