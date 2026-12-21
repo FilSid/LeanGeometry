@@ -136,11 +136,12 @@ the probability of missing an arbitrary mathematical or cross-file error.
 
 ## Parallel work
 
-For a personal checkout, start with the agent doing the work. A focused
-search or review can run alongside a proof if the host and budget allow
-it. Count overlapping assignments separately from the total number of
-helpers used over a session. Waiting for a review can extend elapsed
-time even when nobody is compiling.
+Default to one agent. When the user [opts into parallel work](../roadmap/agent-workflow.md#p24-coordinate-around-mathematical-statements),
+the lead checks available slots and memory, shares one checker for repeated
+edits and assigns a separate budget for simultaneous compilations. The
+lead alone runs shared builds and integrates changes. Reading and search
+can continue while compiles wait. Count overlapping assignments separately
+from the total number of helpers used over a session.
 
 **Keep the compile gate off by default.** On the current four-CPU,
 16 GiB setup, try two independent checks when capacity permits. Reduce to
@@ -152,16 +153,35 @@ below ran separate Lean processes. The daemon example uses one worker
 and keeps two files open. To test simultaneous checks on distinct files
 in that daemon, start it with `--workers 2` when resources allow.
 
-Consider a temporary [compile gate](../.agents/skills/lean-orchestrator/scripts/pipeline/compile_gate.py)
-only when independent builds compete for the same resources and scheduling
-them in the active session is insufficient. Compare time to finish the same
-work before retaining it. Compiler slots, Lean server workers and proof
-agents are separate limits. Keep the installed toolchain unchanged.
+If several helpers need simultaneous file checks beyond that budget,
+use the [compile gate](../.agents/skills/lean-orchestrator/scripts/pipeline/compile_gate.py)
+for those checks on Linux. The lead creates one private directory per
+session and passes the same absolute path and limits to every participant.
+Here is a one-slot example from the checkout root.
 
-Use one integrator for now. Applying the upstream coordination advice
-does not enable a machine-wide gate, extra worktrees or publication.
-Leave the production queue, cross-session launcher and automatic cache
-removal disabled.
+```sh
+LEAN_GATE_DIR=$(mktemp -d "$PWD/.lake/session-gate.XXXXXXXX") || exit 1
+export LEAN_GATE_DIR
+export LEAN_GATE_SLOTS=1 LEAN_GATE_PER_WORKTREE=1 LEAN_GATE_INTEGRATOR_RESERVED=0
+export LEAN_GATE_CLASS=worker
+gate=.agents/skills/lean-orchestrator/scripts/pipeline/compile_gate.py
+file=examples/starter/GeometryStarter.lean
+lake env python3 "$gate" run --real "$(lean --print-prefix)/bin/lean" -- \
+  -DautoImplicit=false -DwarningAsError=true "$file"
+```
+
+Only checks sent through this command share its limit. Account for Lake
+and language server workers separately. The gate can run unthrottled if
+bookkeeping fails. Check the log in `$LEAN_GATE_DIR/log` and serialize
+checks at the lead when the gate is unavailable or unreliable.
+
+**Integration in one checkout.** The lead keeps a short list of returned
+changes, checks them in prerequisite order and retests affected clients
+together. Hold dependents of a failed change. Keep edits to shared imports
+and registrations with the lead. Use a [dedicated queue](#integration-rehearsal)
+only for independent branches with a separately provisioned and authorized
+integration environment. A parallel request alone does not install wrappers,
+create worktrees, publish commits or start persistent services.
 
 ## Which infrastructure is useful?
 

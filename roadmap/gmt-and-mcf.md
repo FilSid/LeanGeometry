@@ -169,27 +169,36 @@ Replace the adaptation once an upstream version passes the same client tests.
 
 ## First joint theorem
 
-Prove [GMT-stack 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/)
-for smooth closed embedded Euclidean hypersurface flows.
+**Open goal.** [GMT-stack 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/)
+asks how the classical evolution law for a smooth closed embedded
+Euclidean hypersurface appears in the weak theory. Prove that its area
+measures give an [integral Brakke flow](#local-integral-brakke-flow)
+and that the inequality is an equality on every compact time interval.
+The [source proof](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/brakke-flow.tex#L24-L29)
+is short. The following milestones spell out the mathematical work.
 
-1. In `GMT/Varifold/Smooth`, push induced area forward by position and
-   tangent plane. Check measurability for the slice and reuse
-   [Mathlib's first marginal identity](research-planning.md#weight-of-a-smooth-slice).
-   Prove rectifiability using chart covers and compare smooth and
-   approximate tangents. For embeddings
-   prove equality with Hausdorff area on the image and multiplicity one.
-   Retain sheet multiplicity for immersions. Check separately when their
-   curvature descends to a field on the image.
-2. Identify the trace mean curvature vector with the weak one and show
-   that closed slices have zero singular first variation. Use Mathlib,
-   Tau Ceti and Qin for compatible smooth geometry. Use the full trace
-   without dividing by dimension.
-3. In smooth MCF use the [normal velocity equation](../LeanGeometry/MeanCurvatureFlow/Basic.lean).
-   Allow tangential velocity. Derive transport for time-dependent C¹
-   tests, cancelling tangential terms by closed first variation.
-4. Establish the mass and curvature bounds on compact time intervals.
-   Integrate transport to prove equality for every pair of endpoints.
-   Only this last comparison needs both smooth and Brakke interfaces.
+| Milestone | What would establish it? |
+| --- | --- |
+| Area of a slice | Push induced area forward by position and tangent plane. Use chart covers to prove rectifiability and compare smooth and approximate tangents. For an embedding identify the weight with Hausdorff area on the image and prove multiplicity one. |
+| Curvature of a slice | Identify the full trace mean curvature with the normal weak curvature. Prove the first variation identity with no boundary term. The smooth argument can do this directly without the general [decomposition theorem](#first-variation). |
+| Transport | Starting from the [normal velocity equation](../LeanGeometry/MeanCurvatureFlow/Basic.lean), prove the formula for time-dependent C¹ tests. Allow tangential motion and cancel its terms by closed first variation. |
+| Full comparison | Use common measurable witnesses, verify the local mass and curvature energy bounds on compact time intervals, justify integrability and integrate transport between arbitrary endpoints. Check every condition of the definition as well as equality. |
+
+**Where to resume.** Fix a time $t$. Write $F_t$ for position, $T_t$
+for the tangent plane and $dA_t$ for [induced area](../LeanGeometry/MeanCurvatureFlow/Material.lean).
+For $V_t=(F_t,T_t)_{\#}dA_t$, forgetting the plane gives
+$\lVert V_t\rVert=(F_t)_{\#}dA_t$. The [Lean example](research-planning.md#weight-of-a-smooth-slice)
+gets position measurability from smoothness. It assumes the plane map
+is almost everywhere measurable for $dA_t$.
+
+**Next test.** Construct the tangent plane from the image of the slice
+differential. Check independence of charts and supply the measurability
+proof to that example. Look first at the [two-dimensional construction](../LeanGeometry/Ilmanen1995/MaterialSurfaceVarifold.lean#L159)
+and [continuity of the normal projection applied to a vector](../LeanGeometry/GMT/MeanCurvatureFlow/GaussianDissipationContinuity.lean).
+Test on an embedded sphere. The marginal identity alone cannot detect
+multiple covers. For immersions retain the sheet count and check separately
+when curvature descends to the image. Keep reusable static results under
+`GMT/Varifold/Smooth`.
 
 ## Local integral Brakke flow
 

@@ -6,17 +6,23 @@ Start with [geometry-research](.agents/skills/geometry-research/SKILL.md) for
 formalization in this checkout or a fork. Use the existing checkout unless
 the user requests a worktree. Respect planning-only and read-only requests.
 
+Use one lead agent by default. Start parallel agents only when the user
+requests them. Follow the [parallel workflow](roadmap/agent-workflow.md#p24-coordinate-around-mathematical-statements)
+for team size, compilation and integration. Independent review can take
+place later. Never certify your own work.
+
 - **Continuous research** is the default across geometry. From a goal, paper,
-  book, notes or Stack entry, reuse or make a short [roadmap in plain
-  language](examples/starter/README.md#working-from-a-roadmap). Choose the
-  next necessary step with verified inputs and continue within scope. Stop at the
-  requested goal or limit, a decision requiring the researcher or an evidenced
-  impasse. Continue independent work while a dependency is blocked.
+  book, notes or Stack entry, reuse or make a short [roadmap](roadmap/README.md)
+  in plain language. Respect the requested milestones and order. Choose
+  the next necessary step with verified inputs and continue within scope.
+  Stop at the requested goal or limit, a decision requiring the researcher
+  or an evidenced impasse. Continue independent work within the agreed order
+  while a dependency is blocked.
 - Invoke **routine development** for focused repairs, lemmas and tests.
   It also works alone without a roadmap.
 - Invoke **formal acceptance** at every delivered formalization milestone
-  or assigned result, including standalone work. Automatically obtain an
-  independent review and return the [certificate or pending report](docs/acceptance.md).
+  or assigned result, including standalone work. Check for independent
+  review and automatically return the [certificate or pending report](docs/acceptance.md).
   This also supports standalone PR review. Neither review nor research
   authorizes a merge.
 

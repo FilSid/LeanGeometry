@@ -77,7 +77,8 @@ $b$. Together these verify [disappearance, tag DE579F937CAC](https://aosunmath.g
 and [exclude creation](../../LeanGeometry/MeanCurvatureFlow/Brakke/Examples/Plane.lean)
 for a unit linear hyperplane. Positive integer multiplicities on general
 affine planes and [Proposition 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/)
-remain [research targets](../../roadmap/gmt-and-mcf.md#first-joint-theorem).
+remain open. Follow the [smooth-to-Brakke roadmap](../../roadmap/gmt-and-mcf.md#first-joint-theorem)
+for the proposed proof steps and the next test on a smooth time slice.
 
 ## Gaussian density at an endpoint
 

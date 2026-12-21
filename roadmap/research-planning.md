@@ -1,41 +1,28 @@
 # From a mathematical source to the next proof
 
-**P2.3 discussion draft.** This proposal extends the [active research
-workflow](agent-workflow.md#p21-continuous-research-with-two-supporting-modes).
-The [milestone rule](../docs/acceptance.md#choosing-milestones) and
-[working from prose](../examples/starter/README.md#working-from-a-roadmap)
-already apply. The navigation design and candidate filter below remain
-proposals. No required form, database or scheduler is introduced.
+The [research workflow](agent-workflow.md#p21-continuous-research-with-two-supporting-modes)
+already uses a [short roadmap](README.md), [milestones](../docs/acceptance.md#choosing-milestones)
+and [plain language](../examples/starter/README.md#working-from-a-roadmap).
+Two P2.3 proposals remain open for discussion here. Could one view connect
+a source proof to its Lean implementation? Would an optional program help
+find the next step?
 
-## Could the roadmap be the research entry point?
+## How much structure earns its keep?
 
-Try a short [subject index](README.md#existing-results-and-proposed-work)
-with a link to the current mathematical question for each subject. A
-reader coming from a paper can reach the same question through its
-source tag. Keep the evolving account in one topic, even when several
-papers need the result. A topic can start with just a paragraph.
+Follow [Brakke flow by subject](README.md#existing-results-and-proposed-work)
+or [GMT-stack by source](../papers/GMT-stack/README.md#local-brakke-flow).
+Both lead to [the same open problem](gmt-and-mcf.md#first-joint-theorem).
+A researcher can read the four milestones and stop there. A contributor
+can try the [slice calculation](#weight-of-a-smooth-slice) and see exactly
+what input is missing. A reviewer can compare the proposed endpoint with
+the cited proof and the actual local flow definition.
 
-Consider [GMT-stack 14.6.2](gmt-and-mcf.md#first-joint-theorem).
-
-- **For a mathematician**, explain how the [weight calculation](#weight-of-a-smooth-slice)
-  contributes to identifying the measure on a time slice. Identifying
-  the curvature and proving the transport identity remain separate steps.
-- **For a contributor**, start at the same calculation. Check almost
-  everywhere measurability of both the position and tangent plane maps
-  for the induced area measure. If both are available, apply the marginal
-  identity and move on to the next missing input.
-- **For a reviewer**, follow the source tag to the requested statement.
-  When an independently reviewed proof graph exists, link the relevant
-  nodes alongside the Lean declarations and tests. A newly chosen Lean
-  proof should leave the historical argument readable.
-
-This design would let a program collect explicit headings, links, source
-tags and declaration names. A link to another topic might indicate a
-prerequisite, an alternative or context. Only an explicit relation can
-support automatic filtering. An ambiguous link requires judgment.
-An open question for a trial is whether contributors can locate the
-same next obligation from both the subject and the source without
-maintaining a second progress table.
+Start with a few sentences on the goal, available evidence and next test.
+When a second project needs the same result, link to it. If one milestone
+grows into a theory, give it a topic page and leave a link in the parent.
+If the index becomes hard to navigate, first try generating an index from
+existing links and headings. Keep decisions about mathematical necessity
+with the reader. A citation alone might indicate context or an alternative.
 
 ## Which dependencies answer the question?
 
@@ -90,6 +77,32 @@ reviewed graph intact. A roadmap milestone could link to one or more
 versioned source nodes and their actual Lean clients. Several milestones
 can use the same result. Avoid a second manually maintained status list.
 
+**Proposed joint view.** From a milestone, open a source step alongside
+the Lean declarations that address it. A single source sentence about a
+multiplicity-one slice can require several results on tangent planes,
+rectifiability and area. One Lean lemma can serve many source steps.
+
+- Keep versioned source nodes, alternatives and gaps in the reviewed graph.
+- Derive declaration references at the selected Lean revision. Show module
+  imports separately for build and test impact.
+- Link the two by reviewed correspondences. Distinguish an implementation
+  of a source step, a partial result and a different argument. An unmatched
+  step is unassessed. After a change, recheck the affected links and clients.
+  Preserve the original argument even when the Lean route changes.
+
+At delivery a reader could inspect both versions and follow links to tests
+and acceptance evidence. A correspondence alone cannot verify a proof.
+
+Try reading [14.6.2](gmt-and-mcf.md#first-joint-theorem) this way. The
+following links identify obligations in the [local definition](../LeanGeometry/MeanCurvatureFlow/Brakke/Basic.lean#L40-L74).
+This comparison is provisional. It has not undergone source graph review.
+
+| What the source uses | Where to look in Lean | What needs checking |
+| --- | --- | --- |
+| Multiplicity one and the first variation of each slice | `WithCurvature.slices` | The [first marginal](#weight-of-a-smooth-slice) covers only the weight component, conditionally. Integrality and normal curvature require separate arguments. |
+| Compactness bounds | `WithCurvature.mass` and `.energy` | The mass bound must hold at every time in the slab. The energy bound concerns a spacetime integral. |
+| Integrate transport with equality | `WithCurvature.test` uses `SatisfiesInequality` | Its final relation is `≤`. Prove equality for each admissible test and interval with the same curvature witness, then recover the inequality. |
+
 In a six-node fixture the target needs a common lemma and one of two
 routes. One route has an explicit source gap. The other cites an external
 result. The graph checker includes both routes in the root closure and
@@ -125,16 +138,30 @@ first left neither eligible. A [partial merge](https://github.com/TauCetiProject
 left the first item incomplete and eligible again. A complete merge with
 the matching marker made the second eligible.
 
-For a possible read-only filter, consider only prerequisites of the
-chosen route. Exclude completed or already claimed work and report why
-a dependent task is waiting. Flag unclear inputs for review. The agent
-would rank eligible steps by the user's goal and mathematical value.
-Selecting a candidate would neither reserve it nor certify its proof.
+**In this checkout**, follow the requested milestones in the agreed order.
+An ordered plan may leave no choice of milestone. Within one milestone
+there can still be a choice of proof step. If the proof is fully specified
+and all inputs work, just follow it. Where the order is open, prefer a
+decisive test of a route or a shared input to several milestones.
 
-For a trial on a single working branch, consider a prerequisite usable
-once its proof and intended client pass local checks. Recheck ownership
-before assigning work. Delivery would still require independent review
-and full verification. No selector or claim service is enabled here.
+For instance, when asked to settle the slice first, try the plane map.
+If someone else is proving its measurability, check the chart cover needed
+for rectifiability. Do not move to transport outside the requested scope.
+If the whole proposition is in scope with no fixed order, transport may
+also be useful while waiting. One lead can make these decisions from prose.
+
+**Possible tools, both deferred.** A read-only filter could list tasks
+whose explicit prerequisites on the chosen route have been checked,
+exclude completed or claimed tasks and explain why others are waiting.
+Unknown inputs or partial proofs require follow-up before downstream use.
+An intermediate lemma on the working branch can support a local client
+after verification. Formal delivery still needs independent review and full
+checks. The agent judges mathematical priority among eligible steps.
+
+A claim service would let independent sessions reserve a task for one
+owner at a time, release it at handoff or let a stale reservation expire.
+A claim only records who is working. A single lead can coordinate assignments
+directly and recheck ownership before handing work out.
 
 ### What Lean Blueprint can tell us
 
@@ -151,9 +178,9 @@ only looks up names.
 The [research workflow](agent-workflow.md#p23-search-compare-and-prove-the-missing-step)
 uses two practical questions. Can a reviewer already
 inspect the exact type and the proposed use? Does this proof route have
-verified inputs in the current checkout? For the slice below, one agent
-can test the general weight identity while another studies measurability
-of the actual slice. Until the latter is proved, the specialized application
+verified inputs in the current checkout? For the slice below, testing
+the general weight identity can precede proving measurability of the
+actual tangent plane. Until the latter is proved, the specialized application
 remains open. A draft stays isolated. Recheck affected clients on interface
 changes and use the existing acceptance procedure at delivery. This needs
 no Blueprint installation or four-state workflow.
@@ -191,11 +218,12 @@ that cannot be checked remains an explicit limit on fidelity.
 3. **Choose a ready step.** Respect explicit priorities. Follow the next
    unmet milestone back to a missing prerequisite with usable inputs.
    Among comparable steps prefer the one that decides whether the route
-   works, then one that unblocks several users. Work on another
-   independent step while waiting. Leave an unrelated easy lemma aside.
-4. **Split at usable statements.** Give a worker the hypotheses,
-   conclusion, available declarations, intended client and files they
-   own. Keep the same conventions and witnesses throughout. For example,
+   works, then one that unblocks several users. While waiting, stay
+   within the agreed scope and order. Leave an unrelated easy lemma aside.
+4. **Split at usable statements.** In [opt-in parallel work](agent-workflow.md#p24-coordinate-around-mathematical-statements),
+   give each worker the hypotheses, conclusion, available declarations,
+   intended client and files they own. Keep the same conventions and
+   witnesses throughout. For example,
    proving ∀ i, ∃ s, P i s does not produce ∃ s, ∀ i, P i s. Pass a common
    subsequence explicitly or keep its construction in one task.
 5. **Check before reuse.** Validate the dependency and its client. The
@@ -262,14 +290,47 @@ example (hF : AEMeasurable F μ) (hT : AEMeasurable T μ) :
 #print axioms MeasureTheory.Measure.fst_map_prodMk₀
 ```
 
-**Decision.** Reuse the first marginal identity. For the actual slice, seek
-the weakest sufficient measurability result for the position and plane maps
-under the induced area measure. Check whether the available chart results
-already supply it. Equality of the induced area with Hausdorff measure on
-an embedded image and identification of weak curvature remain separate
-obligations. A multiply covered immersion can have the same image with
-different weight. The time-dependent transport argument can proceed in
-parallel once the shared conventions are fixed.
+Now run the following block in its own file. This uses the actual position
+and area measure of `GeneralSmoothFlow`. Smoothness gives continuity of
+position at any fixed time in the domain, including any endpoints.
+
+```lean
+module
+
+import LeanGeometry.MeanCurvatureFlow.Material
+import LeanGeometry.GMT.Varifold.Basic
+
+open LeanGeometry.GMT.MeanCurvatureFlow LeanGeometry.GMT.Varifold MeasureTheory
+open scoped Manifold ContDiff
+
+local notation "V(" n ")" => EuclideanSpace ℝ (Fin n)
+variable {n : ℕ} {P : Type*} [TopologicalSpace P] [ChartedSpace V(n) P]
+  [IsManifold 𝓘(ℝ, V(n)) ∞ P] [CompactSpace P] [MeasurableSpace P] [BorelSpace P]
+  {I : Set ℝ} (A : GeneralSmoothFlow n P I) {t : ℝ} (ht : t ∈ I)
+  {T : P → OpenGA.Grassmannian V(n+1) n}
+
+include ht in
+theorem weight_map_position_of_aemeasurable (hT : AEMeasurable T (A.inducedArea t)) :
+    weight ((A.inducedArea t).map (fun p ↦ (A.position (t, p), T p))) =
+      (A.inducedArea t).map (fun p ↦ A.position (t, p)) := by
+  have hc : Continuous (fun p ↦ A.position (t, p)) :=
+    A.smooth_position.continuousOn.comp_continuous
+      (continuous_const.prodMk continuous_id) (fun _ ↦ ⟨ht, Set.mem_univ _⟩)
+  exact Measure.fst_map_prodMk₀ hc.measurable.aemeasurable hT
+
+#print axioms weight_map_position_of_aemeasurable
+```
+
+In this example [the direct references](#who-uses-lean-dependencies)
+include `GeneralSmoothFlow.smooth_position` and `Measure.fst_map_prodMk₀`.
+The import also provides `Measure.fst_map_prodMk`. It does not occur
+directly in this proof.
+
+The formula holds for **any** almost everywhere measurable plane map
+`T`. In particular it cannot certify that `T` is tangent. Return to the
+[next test](gmt-and-mcf.md#first-joint-theorem) to supply that map. A
+multiple covering also satisfies this calculation, so identifying the
+weight with unweighted Hausdorff area still needs a separate argument.
 
 ### A tempting shortcut fails
 

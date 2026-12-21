@@ -121,6 +121,20 @@ in a fresh session, try this prompt.
 To discuss the plan first, add “Only propose the roadmap and the first
 test. Leave the checkout unchanged.”
 
+### Choosing how many agents work
+
+One agent works by default. To opt in, add “Use parallel agents” to
+any research prompt. The [parallel workflow](../../roadmap/agent-workflow.md#p24-coordinate-around-mathematical-statements)
+aims for seven helpers plus the lead, subject to available work and
+resources. You can request a different number. For example,
+
+> Use two helpers alongside the lead. One should check the source
+> assumptions and one should look for existing Lean results. Let the
+> lead own the edits and run the combined checks.
+
+For a single session, you can ask for a later independent review.
+Until it is complete, the formalization remains pending.
+
 ### Routine development
 
 Try a small extension of the example you just ran.

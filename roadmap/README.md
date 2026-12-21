@@ -1,17 +1,18 @@
 # LeanGeometry research roadmap
 
-Start with a mathematical goal or pick a topic below. You can give an
-agent a [roadmap in plain language](../examples/starter/README.md#working-from-a-roadmap)
-or ask it to resume from a linked gap. Check the [knowledge map](../docs/knowledge-map.md#topic-and-source-index)
-for the import and declaration to try first.
+Browse by [subject](#existing-results-and-proposed-work) or start from
+a [paper or set of notes](#start-from-a-source). Both paths lead to the same
+mathematical work. For instance, follow the Brakke flow row or the
+[GMT-stack entry](../papers/GMT-stack/README.md#local-brakke-flow) to the
+[smooth-to-Brakke problem](gmt-and-mcf.md#first-joint-theorem).
 
-After the architecture work, our priority is a systematic development of
-geometric measure theory (GMT), smooth mean curvature flow (MCF) and Brakke
-flow. [Ao Sun's GMT-stack](https://github.com/aosunmath/GMT-stack) is our
-primary guide and source index for this work. Follow the
-[GMT and flow roadmap](gmt-and-mcf.md) for mathematical conventions,
-upstream comparisons, examples and open design decisions.
-We also plan to resume the unfinished proofs in [Ilmanen (1995)](../papers/Ilmanen1995/README.md).
+Give an agent [a goal in your own words](../examples/starter/README.md#working-from-a-roadmap)
+or ask it to resume from a linked gap. The [knowledge map](../docs/knowledge-map.md#topic-and-source-index)
+gives imports and declarations to try.
+
+Our current priorities are geometric measure theory (GMT), smooth mean
+curvature flow (MCF) and Brakke flow. The [GMT and flow roadmap](gmt-and-mcf.md)
+records the mathematical conventions and next steps.
 
 Our first joint goal is [Proposition 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/).
 Show that a smooth closed embedded MCF gives an
@@ -29,12 +30,22 @@ the next proposed mathematical task.
 | --- | --- | --- |
 | GMT | [Flat tangents, density, varifolds and first variation](../papers/GMT-stack/README.md#local-gmt) in general dimension and [proper immersed surfaces](../LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean) in dimension two | [Prove unit blow-up almost everywhere](gmt-and-mcf.md#resuming-the-tangent-plane-problem) for rectifiable carriers, identify smooth embedded area and prove the general first variation decomposition. |
 | Smooth MCF | [Huisken monotonicity](../LeanGeometry/MeanCurvatureFlow/Monotonicity.lean), [endpoint Gaussian density](../LeanGeometry/MeanCurvatureFlow/Density.lean) and [local weighted transport](../LeanGeometry/Geometry/Submanifold/Variation/VectorTransport.lean) | Derive the [transport identity](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L4-L14) for time-dependent test functions on closed flows, then integrate it over compact time intervals. |
-| Brakke flow | [Local integral flows](../papers/GMT-stack/README.md#local-brakke-flow), whole-space transfer to PaperLib, stationary flows, mass drops and [a shrinker identity](../LeanGeometry/Ilmanen1995/ShrinkerBrakkeEquality.lean) | Combine the smooth and static results above to prove the closed embedded case. Extend the unit linear plane example to arbitrary affine planes with integer multiplicity. |
+| Brakke flow | [Local integral flows](../papers/GMT-stack/README.md#local-brakke-flow), whole-space transfer to PaperLib, stationary flows, mass drops and [a shrinker identity](../LeanGeometry/Ilmanen1995/ShrinkerBrakkeEquality.lean) | [Combine the smooth and static results](gmt-and-mcf.md#first-joint-theorem) for closed embedded flows. Extend the unit linear plane example to arbitrary affine planes with integer multiplicity. |
 | Ilmanen (1995) | [Corrected Theorem 3](../papers/Ilmanen1995/README.md) for `0 < ε ≤ 1` and [individual sheet limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean) toward Theorem 1 | Resume Theorem 1 by applying the local graph and interior regularity arguments to each limiting sheet. A common subsequence across balls and global assembly remain open. See [R59–R62](../docs/research-progress.md) for the other gaps. Theorems 1, 2 and 4 remain incomplete. |
 
 The GMT and smooth MCF tasks can advance in parallel. Once the
 [first migration phase](#gradual-ilmanen-migration) is complete, Ilmanen
 work can resume from the existing sheet limits while Brakke theory develops.
+
+## Start from a source
+
+- [Ao Sun's GMT-stack](../papers/GMT-stack/README.md) is the main guide
+  for GMT and flows. Follow the links from the definitions to the open
+  [comparison theorem](gmt-and-mcf.md#first-joint-theorem).
+- [Ilmanen (1995)](../papers/Ilmanen1995/README.md) leads to the
+  [milestones and remaining work](#ilmanen-milestones).
+- For previous results, see [Huisken (1990)](../papers/Huisken1990/README.md)
+  and [De Lellis and Spadaro](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md).
 
 [Tosatti–KAWA](../papers/Tosatti-KAWA/README.md) and its
 [QinBridge extension](../papers/Tosatti-KAWA/QinBridge/README.md) remain in
@@ -46,6 +57,12 @@ which statements are complete.
 
 See [continuous research and its supporting procedures](agent-workflow.md) for how to
 start a topic, coordinate contributions and hand off an unfinished proof.
+
+Keep one short Markdown account of each goal under its subject. Link to
+it from the relevant sources and other topics. A paragraph explaining
+the goal, what is available and the next gap is often enough. Include
+formulas and examples where they clarify the mathematics. Add detail
+only as the work needs it. No form or separate task list is required.
 
 Link the source edition and locations (including stable GMT-stack tags
 and the source revision when available). Identify prerequisites, gaps and

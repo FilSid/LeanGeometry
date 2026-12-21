@@ -45,10 +45,11 @@ Two parts of this workflow can also be requested on their own.
 3. **Choose the next step.** Start from the user's prose or the current
    topic roadmap. Sketch any missing [milestones](../../../docs/acceptance.md#choosing-milestones),
    including significant intermediate results, in a few sentences.
-   Trace the next unmet goal back to a necessary step. Name the result
-   that needs it. Check other topics for shared
-   work. A precise statement and intended use can be reviewed while a
-   prerequisite is open. Rely on that prerequisite only after checking
+   Keep the requested milestones and order. Trace a missing input to
+   the result that needs it. Check other topics for shared work and
+   link to the same target from subject and source. A precise statement
+   and intended use can be reviewed while a prerequisite is open.
+   Rely on that prerequisite only after checking
    the actual proof and its use. Keep shared witnesses together.
 4. **Check each step before relying on it.** For repeated edits use the
    [shared strict checker](../../../docs/agent-feedback.md) with current
@@ -75,11 +76,12 @@ searches or proofs when the inputs or approach change.
 
 ## Coordination and source proofs
 
-One agent can plan, prove and integrate. Delegate independent work when
-the expected benefit justifies the time and [resources](../../../docs/agent-feedback.md#parallel-work).
-Agree on interfaces, give shared lemmas one owner and assign disjoint
-files. Check the combined result. An independent reviewer can work later
-if simultaneous agents are unavailable. Keep acceptance pending until review.
+Work alone by default. A large goal, a roadmap or an idle compiler
+does not authorize parallel agents. On explicit opt-in, follow the
+[team sizing and assignment rules](../../../roadmap/agent-workflow.md#p24-coordinate-around-mathematical-statements).
+Coordinate [compiler capacity and integration](../../../docs/agent-feedback.md#parallel-work)
+before dispatch. In solo mode leave independent review to a human or a
+later independent session. Return NOT READY if the review is still missing.
 
 Use the [LeanAutoformalizationSkills entries](../../INDEX.md) on demand.
 Use `lean-search-discovery` for reuse. Apply the comparison criteria

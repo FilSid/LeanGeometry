@@ -52,6 +52,11 @@ verdict, runs the checks and returns the certificate with the result. Group
 internal steps in their milestone. Skip this process for prose, tooling
 and exploratory attempts. A request to review alone does not authorize edits.
 
+In a single-agent session, use an independent human review or a later
+independent review session. If neither is available, report **NOT READY**
+with the missing review. A helper who authored the result cannot issue
+its independent verdict, even in a parallel session.
+
 The reviewer returns one small record per public import. Use existing
 review evidence and a temporary file outside the checkout. The agent
 handles the file. The contributor need not fill out another form.

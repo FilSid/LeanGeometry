@@ -9,7 +9,7 @@ The [research skill](../.agents/skills/geometry-research/SKILL.md) uses
 that input to plan and work in any area of geometry. For a request to
 plan or discuss only, stop at the requested plan or discussion.
 
-### Roadmap and automatic task selection
+### Choosing the next proof step
 
 Use the [user's own words](../examples/starter/README.md#working-from-a-roadmap)
 as a roadmap if they already describe a direction and a useful outcome.
@@ -19,17 +19,18 @@ For a major theorem, work backwards from its exact conclusion. A few
 sentences can name the goal, what we know and the next gap. Refine just
 the part in play. No task table or separate start command is needed.
 
-1. Find the next testable milestone and identify which prerequisites
-   are missing. Follow one back to a useful step with available inputs.
-   Check current proofs, source corrections and work in progress. Follow
-   links to shared work in other topics. Explain which requested result
-   needs the step before spending time on it.
+1. Follow the user's milestones and order. For a fixed milestone, trace
+   its first gap back to a step with usable inputs. If there is a choice,
+   prefer a step that tests the route or unlocks several results. Check
+   proofs, source corrections and overlapping work. Explain which goal
+   needs the step. If an explicit order is blocked, work on its prerequisites
+   and flag any decision that would change scope.
 2. Try the intended client first. Prefer direct reuse. If a bridge or
    proof is needed, settle the interface before distributing work.
    Use **routine development** for bounded proofs, repairs and tests.
 3. Verify the step and its clients. Select the next necessary step. A
-   failed prerequisite blocks its users. Work on independent steps when
-   possible. Reconsider a failed route only with new evidence or a new idea.
+   failed prerequisite blocks its users. Continue independent steps within
+   scope and order. Reconsider a failed route only with new evidence or a new idea.
 4. Invoke **formal acceptance** at a delivered milestone. Return its
    [certificate or pending report](../docs/acceptance.md), address gaps
    and continue if the requested scope extends further. Stop at the goal
@@ -81,8 +82,8 @@ steps required together from alternative routes. If only the conclusion
 is requested, another proof may establish the same statement under the
 same hypotheses. If the assignment includes the original argument,
 account for that argument separately. Keep any source gaps visible.
-The [research entry point and candidate filter](research-planning.md)
-are still under discussion.
+See the [worked roadmap](gmt-and-mcf.md#first-joint-theorem). A combined
+dependency view and a program for filtering tasks are [proposals](research-planning.md).
 
 1. **Specify the goal.** Identify the source edition and location where
    applicable, the exact assumptions, and a theorem or example that will use
@@ -100,10 +101,10 @@ are still under discussion.
 
 A reviewer can check a precise statement and its intended use while a
 proof input is missing. For example, [the first marginal formula](research-planning.md#weight-of-a-smooth-slice)
-can be tested with measurability hypotheses. Its application to a smooth
-slice still needs those hypotheses for the actual maps. Verify each input
-before relying on it and test the assembled conclusion separately. No
-extra status fields are needed.
+works for a smooth slice if the plane map is almost everywhere measurable
+with respect to induced area. Position measurability follows from smoothness.
+The actual tangent map still needs verification. Test the assembled conclusion
+separately. No extra status fields are needed.
 
 The [path-length exercise](../examples/starter/README.md#continuous-research)
 reduces to a pinned Mathlib lemma. The [first variation decomposition](gmt-and-mcf.md#first-variation)
@@ -112,19 +113,26 @@ available. A decision to upgrade dependencies belongs in a separate change.
 
 ## P2.4 Coordinate around mathematical statements
 
-An individual using Codex or Claude Code can work from one checkout.
-One agent coordinates and can handle a serial proof directly. There is
-no fixed team size. Add a temporary helper for an independent question
-when the saved time warrants the extra usage. Consider the user's budget, available
-sessions and hardware separately. Release helpers when the question is
-settled. A single session can prepare work for a later independent human
-or agent review. Until that review, return a pending report at delivery.
-See [parallel work and integration](../docs/agent-feedback.md#parallel-work).
+**Default.** One lead works in one checkout. It can plan, search, prove,
+check and integrate in sequence. The user decides whether to use parallel
+agents. An independent review can follow in a separate session or come
+from another researcher. Keep delivery pending until the review passes.
 
-Give each parallel task a goal with precise hypotheses, known inputs, a consumer
-and disjoint files to edit. Compare the mathematics as well as names and
-paths. If two tasks need the same helper, assign it once. If an interface
-changes, notify its users and recheck affected proofs before integration.
+**When the user requests parallel agents**, start seven helpers in addition
+to the lead unless the user specifies a different number. Honor smaller
+and larger requests. Count the lead if the user specifies a team total.
+Use only independent, useful assignments within the user's budget and
+the host's available slots. If fewer can run, state the actual count and
+why. Run remaining work in waves as capacity and dependencies permit.
+Use the same roadmap. Changing team size never changes the goal.
+
+Agree on hypotheses, shared witnesses and interfaces first. Give each
+helper a result, its intended use and disjoint files, or a read-only
+question. Assign each shared lemma once. The lead manages the
+[compile budget and integration order](../docs/agent-feedback.md#parallel-work),
+checks the combined result and releases helpers when done. Recheck
+affected work after an interface change. Keep the final reviewer
+independent of the work under review.
 
 For [the tangent-plane problem](gmt-and-mcf.md#resuming-the-tangent-plane-problem),
 one contributor could prove the small-remainder estimate while another
