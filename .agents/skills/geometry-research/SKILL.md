@@ -38,7 +38,9 @@ Two parts of this workflow can also be requested on their own.
   that distinguishes plausible definitions. Check combined assumptions,
   shared witnesses and the [limits of the result](../../../docs/acceptance.md#limits-of-a-result).
   When [reusing analysis](../../../docs/acceptance.md#reusing-a-review),
-  follow changes through definitions and callers. Obtain a fresh verdict
+  start with the diff and the existing client. If needed, [trace definitions
+  behind a theorem](../../../docs/acceptance.md#locating-a-changed-definition)
+  on trusted builds. Obtain a fresh verdict
   for a new head. An outside report can help locate evidence, but cannot
   establish its own independence or coverage.
 

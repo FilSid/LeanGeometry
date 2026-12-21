@@ -82,15 +82,16 @@ def check(base, reports, claims, logs, replay):
             raise ValueError("The GitHub PR file list would be incomplete. Split the change.")
     print(f"Checking {head} against {base} ({target}).")
     required = preview(paths, claims)
-    main, packages = pr_certificate.check_coverage(
+    reviews = pr_certificate.check_coverage(
         required, claims, (path.read_text(encoding="utf-8").strip() for path in reports), head)
     digests = set()
     for path in logs:
         with path.open("rb") as stream:
             digests.add(hashlib.file_digest(stream, "sha256").hexdigest())
-    for review in packages:
-        if review["log_sha256"] not in digests:
+    for review in reviews:
+        if "package" in review and review["log_sha256"] not in digests:
             raise ValueError(f"Missing or mismatched --log for {review['package']}.")
+    main = [review for review in reviews if "package" not in review]
     if replay:
         replay_clients(main, head)
     elif main:

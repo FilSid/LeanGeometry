@@ -89,6 +89,36 @@ obtain a current independent verdict and rerun the checks before reissuing.
 | Assumptions, source version or errata | Reconstruct the affected claims and check their uses. |
 | Definition, instance or dependency pin | Follow the change into downstream results and clients, even when printed statements match. |
 
+### Locating a changed definition
+
+Start with the diff from the **reviewed commit** and the existing client.
+If the meaning of a familiar statement is in doubt, compare its inputs
+on two trusted, clean builds. For a definition choose a theorem whose
+statement uses it. For example, on each revision run
+
+```sh
+python3 -B scripts/review_inputs.py LeanGeometry.GMT.Varifold.Basic \
+  LeanGeometry.GMT.Varifold.weight_apply > "$out"
+```
+
+Set `out` to a different temporary path outside the checkout each time.
+After both commands succeed, compare the files with `diff -u "$old" "$new"`.
+Each file lists the revision, import, pins, a digest of the theorem type
+and digests of the local declarations reached through it. A changed row
+locates a comparison to make. Use `python3 scripts/check_imports.py MODULE`
+to find potentially affected clients. Skip this step if the diff and the
+existing evidence already settle the question.
+
+The [local helper](../scripts/review_inputs.py) reuses the
+[LeanAFskills driver](../.agents/skills/lean-orchestrator/scripts/StmtCheckDriver.lean).
+It hashes normalized expressions, including local definition bodies and
+constructor types. It ignores proof terms, metadata and binder names.
+External references stop at names and owning modules. Check actual
+dependencies, changes to the proof, public visibility, intended use and
+source revisions separately. A match grants no approval. A difference
+can be mathematically harmless. See the [projection example](../roadmap/mathematical-review.md#what-does-an-executable-property-check).
+No snapshot is required for a PR.
+
 ## Issue the result automatically
 
 At every completed formalization milestone or explicitly assigned result,
@@ -191,7 +221,8 @@ review of every mathematical contribution.
    order. They reject reported extra axioms. The collector checks the
    submitted text. It does not replay the client or compare its type
    with the source theorem.
-   Its summary lists the targets and links the submitted evidence. The run
+   Its summary links each report to the main targets matched by name
+   and import reported, or to the package and reported log digest. The run
    artifact preserves the checked text and its digest. Editing the PR
    description or retargeting the PR restarts CI. Add all links in one
    edit. Editing a comment alone does not
@@ -202,6 +233,14 @@ review of every mathematical contribution.
    every delivered claim is covered. Compare the review trail with the
    archived evidence if a comment changed. Require fresh evidence when the
    comparison changes. Withhold the merge on any discrepancy.
+
+Keep the two responsibilities in the existing PR. The contributor's
+certificate states the independent judgment and its limits. The project's
+record consists of the CI summary and artifacts together with the scope
+decision on the PR. Use the existing report links. If a question arises,
+explain just the decisive check or remaining gap in the PR discussion.
+A narrower claim needs matching evidence. No second certificate or
+transcription of the same finding is required.
 
 Neither the path check nor the name check can detect omitted claims or
 establish that a definition matches the mathematical source. Include all

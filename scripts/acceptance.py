@@ -46,9 +46,9 @@ def run(*args, source=None):
 
 def check_revision(revision):
     if run("git", "rev-parse", "HEAD") != revision:
-        raise ValueError("The independent review must cover the current commit.")
+        raise ValueError("The requested revision must match the current commit.")
     if run("git", "status", "--porcelain", "--untracked-files=all"):
-        raise ValueError("The working tree differs from the reviewed commit.")
+        raise ValueError("Expected a clean working tree at this revision.")
 
 
 def validate_review(review):

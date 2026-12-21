@@ -137,14 +137,29 @@ class CollectorTests(unittest.TestCase):
             summary = Path(temp) / "summary"
             env = dict(GITHUB_REPOSITORY=REPO, PR_NUMBER="7", PR_HEAD=HEAD, PR_BASE=BASE,
                        GITHUB_SHA="f"*40, RUNNER_TEMP=temp, GITHUB_STEP_SUMMARY=str(summary))
+            records = {"22": self.report, "23": separate(declarations=[OTHER_TARGET]),
+                       "24": self.report.replace(TARGET, OTHER_TARGET),
+                       "25": separate(package="[spoof](https:evil)")}
+            claims = [OTHER_TARGET, TARGET]
+            parsed = pr_certificate.check_coverage({"main", BRIDGE}, claims, records.values(), HEAD)
             with patch.dict(os.environ, env), patch.object(pr_certificate, "collect",
-                                                            return_value=({"22": self.report}, [TARGET])):
+                                                            return_value=(records, claims, parsed)):
                 self.assertEqual(pr_certificate.main(), 0)
             receipt = summary.read_text()
             for value in [HEAD, BASE, "f"*40, "#issuecomment-22"]:
                 self.assertIn(value, receipt)
             self.assertNotIn(REVIEW["claim"], receipt)
-            self.assertIn(TARGET, receipt)
+            _, first, package, second, unusual = receipt.split("[Record ")
+            self.assertIn(TARGET, first)
+            self.assertNotIn(OTHER_TARGET, first)
+            self.assertIn(BRIDGE, package)
+            self.assertIn(parsed[1]["log_sha256"], package)
+            self.assertNotIn(OTHER_TARGET, package)
+            self.assertIn(OTHER_TARGET, second)
+            self.assertNotIn(TARGET, second)
+            self.assertNotIn("spoof", unusual)
+            self.assertNotIn("https:evil", receipt)
+            self.assertNotIn("Writer", receipt)
             folder = Path(temp) / "pr-evidence"
             self.assertEqual((folder / "verification.md").read_text(), receipt)
             self.assertEqual((folder / "22.txt").read_text(), self.report)

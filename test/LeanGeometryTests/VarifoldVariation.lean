@@ -3,13 +3,23 @@ module
 import LeanGeometry.Compat.Varifold.FirstVariation
 import Mathlib.Util.AssertNoSorry
 
-/-! The zero singular part, stationarity, and the PaperLib curvature interface. -/
+/-! Spatial weight, the zero singular part, stationarity and the PaperLib curvature interface. -/
 
 open LeanGeometry LeanGeometry.GMT.Varifold MeasureTheory
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] {m : ℕ} {U : Set E}
+  [MeasurableSpace E] {m : ℕ} {U : Set E}
   {V : Measure (E × OpenGA.Grassmannian E m)} {H X : E → E}
+
+-- Forget the plane and keep the position. Checking total mass alone misses a reflection.
+example (μ : Measure E) :
+    μ = weight V ↔ ∀ A : Set E, MeasurableSet A → μ A = V (Prod.fst ⁻¹' A) := by
+  constructor
+  · rintro rfl A hA
+    exact weight_apply V hA
+  · exact fun h ↦ Measure.ext fun A hA ↦ (h A hA).trans (weight_apply V hA).symm
+
+variable [BorelSpace E]
 
 example (hV : IsOn U V) (hX : IsTestFieldOn U X) :
     Integrable (GMT.Varifold.tangentialDivergence X) V :=

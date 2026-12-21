@@ -47,27 +47,27 @@ def required_scopes(files):
 
 
 def check_coverage(required, claims, reports, head):
-    """Match independent targets against the union of current, in-scope records."""
+    """Return checked records in input order so CI can link each target to its evidence."""
     if claims:
         acceptance.validate_declarations(claims)
-    main, packages = [], []
+    reviews, scopes, covered = [], set(), set()
     for report in reports:
         if report.startswith("# LeanGeometry formalization certificate"):
-            main.append(acceptance.parse_certificate(report, head))
+            review = acceptance.parse_certificate(report, head)
+            covered.update(review["declarations"])
+            scopes.add("main")
         else:
-            packages.append(package_evidence.parse(report, head))
-    scopes = {review["package"] for review in packages}
-    if main:
-        scopes.add("main")
+            review = package_evidence.parse(report, head)
+            scopes.add(review["package"])
+        reviews.append(review)
     if required - scopes:
         raise ValueError("Missing current evidence for " + ", ".join(sorted(required - scopes)))
     if "main" in required and not claims:
         raise ValueError("List the delivered main declarations with --expect locally and Claim: on the PR.")
-    covered = {name for review in main for name in review["declarations"]}
     missing = set(claims) - covered
     if missing:
         raise ValueError("No current certificate for " + ", ".join(sorted(missing)))
-    return main, packages
+    return reviews
 
 
 def api(path):
@@ -108,13 +108,13 @@ def collect(repo, number, head, base, fetch=api):
             raise ValueError("Certificate belongs to another PR.")
         report = comment["body"].replace("\r\n", "\n").strip()
         reports[cid] = report
-    check_coverage(required, claims, reports.values(), head)
+    reviews = check_coverage(required, claims, reports.values(), head)
     current = fetch(endpoint)
     if (current["head"]["sha"] != head or current["base"]["sha"] != base or
             current["base"]["ref"] != "main" or current["base"]["repo"]["full_name"] != repo or
             current["body"] != pr["body"] or current["state"] != "open"):
         raise ValueError("PR changed while collecting evidence.")
-    return reports, claims
+    return reports, claims, reviews
 
 
 def main():
@@ -122,7 +122,7 @@ def main():
     repo, number = env["GITHUB_REPOSITORY"], int(env["PR_NUMBER"])
     head, base, merge = env["PR_HEAD"], env["PR_BASE"], env["GITHUB_SHA"]
     try:
-        reports, claims = collect(repo, number, head, base)
+        reports, claims, reviews = collect(repo, number, head, base)
     except (KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
         # Avoid interpreting untrusted report text as runner commands.
         print("PR certificate unavailable.", ascii(str(error)), file=sys.stderr)
@@ -132,18 +132,28 @@ def main():
     lines = ["## LeanGeometry PR verification certificate", "",
              f"{repo} #{number} · head `{head}`", "",
              f"Lean CI passed on test merge `{merge}` against base `{base}`.", "",
-             "The maintainer checks scope, independence and package logs before merge. "
-             "Only the attached mathematical verdicts cover claims."]
-    if claims:
-        lines.append("\nDeclared main targets matched by name in the submitted evidence")
-        lines.extend(f"- `{name}`" for name in claims)
+             "CI checks report structure, revision and declared coverage. "
+             "The maintainer checks the diff, review independence and package logs. "
+             "CI makes no mathematical verdict."]
     if not reports:
         lines.append("\nChecks only. No mathematical claim certified.")
-    for cid, report in reports.items():
+    targets = set(claims)
+    for (cid, report), review in zip(reports.items(), reviews, strict=True):
         data = report.encode()
         (directory / f"{cid}.txt").write_bytes(data)
         lines.append(f"\n[Record {cid}](https://github.com/{repo}/pull/{number}#issuecomment-{cid})"
                      f" · SHA-256 `{hashlib.sha256(data).hexdigest()}`")
+        # Never render submitted prose, commands or arbitrary path markup in Actions.
+        if "package" in review:
+            package = review["package"]
+            scope = f"`{package}`" if re.fullmatch(r"[\w./-]+", package) else "see archived record"
+            lines.append(f"- Separate package {scope} · reported log SHA-256 `{review['log_sha256']}`")
+        else:
+            lines.append(f"- Submitted import `{review['module']}`")
+            matched = targets.intersection(review["declarations"])
+            lines.extend(f"- Matched by name `{name}`" for name in sorted(matched))
+            if not matched:
+                lines.append("- No declared main target matched this record.")
     summary = "\n".join(lines) + "\n"
     (directory / "verification.md").write_text(summary)
     with open(env["GITHUB_STEP_SUMMARY"], "a") as stream:

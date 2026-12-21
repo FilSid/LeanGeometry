@@ -8,25 +8,44 @@ independent review by their own agent.
 
 ## How much of an outside review should we repeat?
 
-**Proposal for discussion.** Decide by the mathematical impact and the
-evidence available. Apply the same standard to project members and forks.
-Use the existing comparison and client. No second GitHub approval or
-standing review panel is needed.
+**P2.5.7 remains open.** An independent mathematical judgment is required.
+The open question is when the receiving team needs to repeat work. Consider
+three distinct questions about an outside review.
 
-| What the receiving reviewer finds | Suggested action |
-| --- | --- |
-| Routine result using familiar definitions, traceable independent review and a working client | Reconstruct the intended use. Replay that client and check the diff against the evidence. Reuse the matching analysis. |
-| New foundation, changed meaning, a major theorem or a correction to the source | Have an independent project-side reader reconstruct the relevant definitions and target before reading the submitted comparison. Check the decisive example and affected uses. Reuse other verified parts. |
-| A disagreement confined to a hypothesis or one implication | Isolate the first disputed point and recheck the conclusions that depend on it. Keep unrelated findings. |
-| Missing evidence, uncertain independence or unbounded impact | Keep acceptance pending. Obtain the missing review or reconstruct the affected result in full. |
+1. Who published the evidence? A GitHub account can post a report for an
+   entire team. Even a signed CI artifact would identify a machine run.
+2. Who actually reviewed the result? An author renaming a session or asking
+   it to defend its own proof is still self-review. A fresh agent on
+   the same account can reconstruct the target independently if it did
+   not help produce the result. Account names and model choices alone
+   cannot show who participated in the proof.
+3. What can we check? Use the source, revision, comparison and client
+   already provided. A reviewer who derived the expected endpoint from
+   the source and checked it against the implementation leaves useful
+   evidence. That detail alone cannot authenticate the reviewer.
 
-For each decision distinguish what the submitted report says, what the
-receiver reproduced and what remains uncertain. A different agent label
-alone cannot establish independence. A reproducible trace can be a link
-to the reviewed revision, the independent comparison and the actual client.
-A private conversation transcript is unnecessary.
+**A low-cost option to try.** Check the actual change against the
+[existing PR evidence](../docs/acceptance.md#before-merging-into-main).
+When scope, independence and the relevant checks are clear, reuse the
+review. If one point matters, identify the smallest question that would
+change acceptance. For example, must a single subsequence work
+simultaneously on every ball? Recheck that point and its consequences. A new public
+foundation may warrant a fresh source comparison even with good evidence.
+If independence is unresolved, keep the affected result pending and
+seek a genuinely independent review. This proposal requires no private
+chat transcripts, legal names, second GitHub account or additional form.
 
-## A test of the proposal
+Before adopting a rule, compare how much receiver time a repeated review
+takes and what it finds beyond the submitted evidence on the same revision.
+Keep the existing review standard in force. Use ordinary PRs and existing
+logs when available.
+
+## What does an executable property check?
+
+The test is a mathematical statement that Lean checks again when its inputs
+change. It can use a noncomputable definition. For spatial weight, forget
+the plane but keep the position. For every measurable region `A` the answer
+must be the mass of all pairs whose position belongs to `A`.
 
 Consider two candidates for the spatial weight of a measure on positions
 and planes over the real line. Both are additive and preserve total mass.
@@ -34,17 +53,34 @@ and planes over the real line. Both are additive and preserve total mass.
 - Push forward by `(x, P) ↦ x`.
 - Push forward by `(x, P) ↦ -x`.
 
-Two isolated Lean 4.36 runs gave identical printed types and axiom lists
+Isolated Lean 4.36 runs gave identical printed types and axiom lists
 for both laws. An independent reader who saw the specification and the two
 implementations suggested testing a unit atom at `(1, P)` against the
 singleton `{1}`. Lean verified mass one in the first case and zero in the
-second. This distinguishes the two candidates. To establish the definition
-in general, check its value on every measurable set, as in
-[`weight_apply`](../LeanGeometry/GMT/Varifold/Basic.lean).
+second. This distinguishes the two candidates. A candidate that is right at
+`1` could still be wrong elsewhere.
 
-A single failed proof by `rfl` would only show that this direct check
-failed. The measured discrepancy proves the mathematical difference.
-This was a controlled comparison with no acceptance verdict.
+The [existing client](../test/LeanGeometryTests/VarifoldVariation.lean#L14-L20)
+uses [`weight_apply`](../LeanGeometry/GMT/Varifold/Basic.lean) in one
+direction and Mathlib's [`Measure.ext`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean#L143-L146)
+in the other. A measure satisfying this law on every measurable set
+is uniquely determined. Once the law itself matches the mathematical
+source, further point tests for that same question are unnecessary.
+
+## When to reopen a comparison
+
+The [optional local comparison](../docs/acceptance.md#locating-a-changed-definition)
+uses the existing LeanAFskills driver. In a four-way trial the additivity
+and total-mass statements and their axiom lists stayed fixed.
+
+| Change from the projection `x` | Change to local statement inputs | What settles the issue |
+| --- | --- | --- |
+| Rewrite the additivity proof only | None detected | Check the changed proof. Keep unaffected statement analysis. |
+| Use `-x` | Definition body changed | The unit atom witnesses a different measure. |
+| Use `-(-x)` | Definition body changed | Lean proved equality with the projection for every input measure by double negation. |
+
+These were isolated experiments. A change calls attention to the affected
+definition. The mathematical check determines its significance.
 
 ## Four tests that change a decision
 
@@ -91,14 +127,21 @@ including the definition of the tangent and normalization of density.
 - [LeanAFskills](../.agents/skills/lean-statement-audit/SKILL.md) reconstructs
   the target from the source and inspects definitions. Reserve the full
   procedure for frozen claims under the [project workflow](agent-workflow.md).
+- [Mathlib's review guidance](https://github.com/leanprover-community/mathlib-landing/blob/cbc15149f0efd02010e23883950fad2bb53420ed/community/templates/contribute/values.md#L69-L85)
+  gives definitions special attention. Its [real volume theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean#L53-L71)
+  identifies two constructions via translation invariance, normalization
+  and uniqueness.
 - [Formal Papers](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/AGENTS.md#L39-L42)
   checks joint witnesses and guards on totalized operations.
   [PaperLib](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/GeometricFlow/AllardRegularity.lean#L745-L800)
-  tests unit density on planes of two multiplicities.
-- [Tau Ceti](https://github.com/TauCetiProject/TauCetiReview/blob/eeddcfde3c314377cd57a589244165f45d5cb51e/REVIEWING.md#L112)
-  reuses complete reviews at the same head. Its
-  [review rubric](https://github.com/TauCetiProject/TauCetiReview/blob/eeddcfde3c314377cd57a589244165f45d5cb51e/rubrics/_common.md#L41-L74)
-  focuses comments on actionable findings.
+  tests unit density on planes of two multiplicities. Its [projection examples](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/MeasureTheory/Geometric/ProjectionGrassmannian.lean#L657-L726)
+  accept a coordinate projection and exclude the identity in dimension two
+  when rank one is required.
+- [Tau Ceti Review](https://github.com/TauCetiProject/TauCetiReview/blob/c4fad1e9b1139dd19b49cd283e8b612834a227dc/REVIEWING.md#L162-L190)
+  records distinct author and publisher accounts as coverage metadata.
+  It [tracks where an earlier decision came from](https://github.com/TauCetiProject/TauCetiReview/blob/c4fad1e9b1139dd19b49cd283e8b612834a227dc/runner/casefile.py#L45-L117)
+  and can carry some approvals across revisions. LeanGeometry retains
+  [a fresh verdict for each new head](../docs/acceptance.md#reusing-a-review).
 - [Lean 4.36](https://github.com/leanprover/lean4/blob/v4.36.0/src/lake/Lake/Check/Compare.lean#L67-L87)
   follows constants referenced in types during structural comparison.
   That principle helps identify review scope. Source fidelity still
