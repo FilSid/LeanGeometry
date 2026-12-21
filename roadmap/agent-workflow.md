@@ -135,20 +135,29 @@ the host's available slots. If fewer can run, state the actual count and
 why. Run remaining work in waves as capacity and dependencies permit.
 Use the same roadmap. Changing team size never changes the goal.
 
-Agree on hypotheses, shared witnesses and interfaces first. Give each
-helper a result, its intended use and disjoint files, or a read-only
-question. Assign each shared lemma once. The lead manages the
-[compile budget and integration order](../docs/agent-feedback.md#parallel-work),
-checks the combined result and releases helpers when done. Recheck
-affected work after an interface change. Keep the final reviewer
-independent of the work under review.
+1. **Test the proposed split.** Check the definitions, hypotheses,
+   quantifier order and conclusion against the intended use. Preserve
+   shared witnesses. If two conclusions need the same subsequence,
+   construct it once and pass it to both proofs, or keep the claim together.
+2. **Assign each gap once.** Compare needed results with existing and
+   ongoing work by mathematical content. Give each helper a necessary
+   result with verified inputs, its client, a check and disjoint files,
+   or a specific read-only question. While an input is unproved, review
+   its statement or pursue another prerequisite. Never assume it in the
+   target. Keep drafts outside the library and its imports.
+3. **Set a budget for each assignment.** Helpers choose and test local
+   proof steps independently and return the result with evidence. If
+   blocked or out of budget, they identify the exact gap. The lead owns
+   shared changes, [coordinates checks and integration](../docs/agent-feedback.md#parallel-work)
+   and assigns the next ready step or releases the helper. Keep the
+   final reviewer independent of the work reviewed.
 
 For [the tangent-plane problem](gmt-and-mcf.md#resuming-the-tangent-plane-problem),
-one contributor could prove the small-remainder estimate while another
-checks how to get the required estimate on chart pieces from Tau Ceti.
-Agree on the ball convention and normalization first. The integrator tests
-their composition, updates shared imports and records remaining gaps. An
-independent reviewer compares the final statement with the source.
+agree on the ball convention and normalization first. One helper can
+prove that a negligible remainder preserves unit blow-up. Another can
+check whether Tau Ceti's closed-ball estimate gives that remainder on
+chart pieces. The lead tests the two steps together. Blow-up on the
+pieces still needs its own proof.
 
 ## P2.5 Verify the exact claim
 
@@ -241,6 +250,46 @@ A 100× reduction in elapsed time requires removing 99% of the baseline
 time. If verification accounts for half of it, eliminating all verification
 waits could at most double throughput at fixed resources. Compare full
 acceptance with full acceptance and local feedback with local feedback.
+
+### First parallel proof trial
+
+At [508ac15](https://github.com/FilSid/LeanGeometry/commit/508ac1576473d212e32b95106320dfc66216407e)
+we tested three independent pairs of lemmas over
+[varifold weight and local finiteness](../LeanGeometry/GMT/Varifold/Basic.lean).
+Show how weight behaves under restriction to a smaller open set,
+addition, and mapping a finite measure to positions and planes. For
+each operation prove the corresponding `IsOn` property. The one shared
+client adds the mapped measure to a local varifold, then restricts the
+sum. Its position and plane maps are almost everywhere measurable,
+and positions lie in the original open set almost everywhere.
+
+One fresh agent solved all three pairs first. Then three fresh agents
+each solved one pair without reading other solutions. The arms used the
+same signatures, prebuilt imports, two compilation slots and final
+client. Independent review reran both files with warnings fatal and
+checked the seven statements and standard axioms. Neither trial entered
+the main library.
+
+| One warm run per arm | One prover | Three provers |
+| --- | ---: | ---: |
+| First worker start to passing joint client | 61.68 s | 56.37 s |
+| Sum of worker windows before joint check | 60.16 s | 110.85 s |
+| Joint check including assembly | 1.49 s | 1.54 s |
+| Lean invocations including retries and client | 6 | 7 |
+| Failed invocations | 2 | 3 |
+| Total gate wait | 0.006 s | 0.007 s |
+| Total compiler CPU time | 10.30 s | 11.34 s |
+
+Workers started 16.40 s apart from first to last. Each parallel worker
+repaired a warning involving the same projection measurability argument.
+Test common imports and a representative client once before splitting
+similar tasks. More compile slots would have saved little here.
+
+These times exclude common setup, dispatch before first start, separate
+review and formal delivery. Worker windows include waiting and are not
+billed usage. The single observation, fixed order and warm caches leave
+the effect of varying agent count uncertain. Repeat in alternating order
+on larger independent tasks before choosing a higher concurrency limit.
 
 ### First local observations
 

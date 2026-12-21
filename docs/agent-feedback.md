@@ -137,24 +137,32 @@ the probability of missing an arbitrary mathematical or cross-file error.
 ## Parallel work
 
 Default to one agent. When the user [opts into parallel work](../roadmap/agent-workflow.md#p24-coordinate-around-mathematical-statements),
-the lead checks available slots and memory, shares one checker for repeated
-edits and assigns a separate budget for simultaneous compilations. The
-lead alone runs shared builds and integrates changes. Reading and search
-can continue while compiles wait. Count overlapping assignments separately
-from the total number of helpers used over a session.
+the lead sets two limits and revisits them as work returns.
 
-**Keep the compile gate off by default.** On the current four-CPU,
-16 GiB setup, try two independent checks when capacity permits. Reduce to
-one if the next step depends on the first or resource pressure rises.
-Increase concurrency only with independent tasks, memory headroom and
-evidence that the total wait falls. Treat the output of `prover_limit.py`
-as a suggested upper bound. It cannot launch agents. The trial
-below ran separate Lean processes. The daemon example uses one worker
-and keeps two files open. To test simultaneous checks on distinct files
-in that daemon, start it with `--workers 2` when resources allow.
+- **Active proof tasks.** Count simultaneous assignments separately from
+  all helpers used during the session. Check ready work, available slots,
+  rate limits and the remaining subscription budget. Reserve capacity for
+  integration and review. If checks queue up, proofs need repeated repairs
+  or usage approaches a limit, start fewer proofs. Independent search and
+  review can continue within budget. Treat `prover_limit.py` as advice
+  on the number of provers. It cannot launch agents or enforce limits.
+- **Simultaneous compilations.** Share one checker for repeated edits.
+  Check CPU load and memory pressure against the session's actual limits.
+  On the four-CPU, 16 GiB setup [tested below](#concurrency-and-cache-experiments),
+  try two independent checks if resources permit. Use one for dependent
+  steps or under pressure. The trial used separate Lean processes. The
+  daemon example keeps two files open with one worker. Use `--workers 2`
+  for concurrent checks on distinct files when capacity permits.
 
-If several helpers need simultaneous file checks beyond that budget,
-use the [compile gate](../.agents/skills/lean-orchestrator/scripts/pipeline/compile_gate.py)
+Adjust one limit at a time. Increase it only when independent work is
+ready and resources allow. Compare queue waits and elapsed time to the
+same accepted result, including failed attempts, integration, review and
+rework. Count overlapping time once. Compare total agent time and usage
+separately. Revert an increase if it adds cost without saving time.
+
+**Keep the compile gate off by default.** If several helpers need file
+checks beyond the compile budget, use the
+[compile gate](../.agents/skills/lean-orchestrator/scripts/pipeline/compile_gate.py)
 for those checks on Linux. The lead creates one private directory per
 session and passes the same absolute path and limits to every participant.
 Here is a one-slot example from the checkout root.
@@ -175,10 +183,12 @@ and language server workers separately. The gate can run unthrottled if
 bookkeeping fails. Check the log in `$LEAN_GATE_DIR/log` and serialize
 checks at the lead when the gate is unavailable or unreliable.
 
-**Integration in one checkout.** The lead keeps a short list of returned
-changes, checks them in prerequisite order and retests affected clients
-together. Hold dependents of a failed change. Keep edits to shared imports
-and registrations with the lead. Use a [dedicated queue](#integration-rehearsal)
+**Integration in one checkout.** The lead alone edits shared interfaces,
+imports and test registrations, runs shared builds and integrates changes.
+Inspect each change, rebuild in prerequisite order and retest affected
+clients together. On a failure or interface change, pause dependent work
+until the affected checks pass. Continue independent work.
+Use a [dedicated queue](#integration-rehearsal)
 only for independent branches with a separately provisioned and authorized
 integration environment. A parallel request alone does not install wrappers,
 create worktrees, publish commits or start persistent services.

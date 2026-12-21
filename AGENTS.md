@@ -26,6 +26,11 @@ place later. Never certify your own work.
   This also supports standalone PR review. Neither review nor research
   authorizes a merge.
 
+Every PR to `main` needs a [PR certificate](docs/acceptance.md#before-merging-into-main),
+including maintainer and fork contributions. The lead prepares the
+current head's evidence. CI records verification. The maintainer checks
+independent review and scope before merging.
+
 Keep one [short handoff](roadmap/agent-workflow.md#p26-leave-a-short-usable-handoff)
 per active topic. At a milestone, blocker or transfer, update only what changed.
 Link to existing evidence. Avoid per-lemma reports.

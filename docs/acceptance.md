@@ -96,8 +96,82 @@ Do not commit just to issue a certificate without authorization. For a
 separate package or a client outside the main library, use the same review
 standard and issue the report with its own revision, strict build, tests,
 client and axiom audit. The root script covers only the main library.
-Link evidence in the [PR](../.github/PULL_REQUEST_TEMPLATE.md) once.
 A certificate grants no merge authority and leaves required CI in force.
+
+## Before merging into main
+
+Every PR into `main` needs a verification certificate in the required
+`check` job, including contributions from maintainers, agents and forks.
+This job records the PR head, the base and the tested merge commit.
+For documentation, tests and tooling alone the CI record suffices.
+It carries no verdict on mathematical fidelity.
+
+1. **The independent reviewer** compares each delivered result with its
+   source at this revision. One report can cover several declarations
+   under one import. Preserve the limits of partial or corrected results.
+   Use a pending report for unfinished work. It cannot clear the check.
+2. **The author or lead agent** gathers the independent reviews and runs
+   the issuer above on the clean PR head. Post each complete main-library
+   certificate as the sole text of a comment on this PR. Use the PR's
+   head SHA, even when working on a fork. Keep evidence outside the Git
+   tree so attaching it leaves the reviewed commit unchanged. An agent
+   needs the user's authorization to publish comments or edit a PR.
+3. **The lead** links each comment once in the
+   [PR description](../.github/PULL_REQUEST_TEMPLATE.md) on a plain line
+   in this format, replacing the example with the actual URL.
+
+   ```text
+   Certificate: https://github.com/OWNER/REPOSITORY/pull/NUMBER#issuecomment-ID
+   ```
+
+4. **CI** runs Lean on the proposed merge. On a separate read-only runner
+   the [collector](../scripts/pr_certificate.py) reads the live PR and
+   checks revision, comment origin, report structure and package coverage.
+   For the main library it also matches each printed axiom list with the
+   submitted declarations and checks the recorded audit for extra axioms.
+   Its summary links the submitted evidence. The run artifact preserves the
+   checked text and its digest. Retargeting the PR or editing its description
+   restarts CI. Add all links in one edit. Editing a comment alone does not
+   trigger CI, so rerun the check after changing evidence. A push requires
+   review and reports for the new head.
+5. **The maintainer** checks the head, the CI artifact and the actual diff
+   before merging. Verify who supplied the independent judgment and that
+   every delivered claim is covered. Compare the review trail with the
+   archived evidence if a comment changed. Require fresh evidence when the
+   comparison changes. Withhold the merge on any discrepancy.
+
+The path check sets a minimum. A matching report for one theorem cannot
+establish coverage of another theorem in the same package. Include all
+mathematical contributions even in paths classified as tools. Keep durable
+links to the reviews, since Actions artifacts expire. The records are
+unsigned. A digest identifies the checked text and cannot establish
+the reviewer's identity. No contributor signing key is required.
+
+### Separate packages
+
+For each affected subproject use a separate comment containing just one
+`json` code block. Reuse the independent review's `revision`, `claim`,
+`source`, `author`, `reviewer`, `comparison` and `verdict` fields. Give the
+repository-relative `package` directory and four strings with passing
+evidence for `client`, `build`, `tests` and `axioms`. Include commands,
+results and stable log references. The maintainer verifies those logs.
+The main build only covers its own targets.
+
+The checker distinguishes `papers/Tosatti-KAWA` and its `QinBridge`
+subproject, `examples/starter`, and each generated library under `compat/`.
+Check both paths of a move. For a new package, confirm the scope mapping
+before relying on the check.
+
+### Repository setup
+
+Require the GitHub Actions status `check` and a PR on `main`. The workflow
+uses the base branch's checker once present. On first installation, review
+the proposed checker itself and verify the roll-out PR manually. Treat
+changes to the workflow and its trust settings as requiring special review.
+The job uses `pull_request` with read permissions. No signing keys or
+write token are supplied. A passing check alone cannot authenticate a
+human or agent. For a staffed repository, requiring a separate GitHub
+approval of the latest changes can reinforce the maintainer's check.
 
 ## Reading a certificate alongside a proof
 

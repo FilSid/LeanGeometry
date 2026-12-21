@@ -1,0 +1,173 @@
+"""Offline tests of PR certificate collection. No GitHub or Lean processes."""
+
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+if __package__:
+    from . import acceptance, pr_certificate
+else:
+    import acceptance
+    import pr_certificate
+
+
+REPO = "owner/geometry"
+HEAD, BASE = "a" * 40, "b" * 40
+PULL = f"repos/{REPO}/pulls/7"
+FILES = PULL + "/files?per_page=100&page="
+MAIN = dict(filename="LeanGeometry/GMT/Rectifiable/Density.lean", status="modified")
+BRIDGE = "papers/Tosatti-KAWA/QinBridge"
+OTHER = dict(filename=f"{BRIDGE}/KawaQin.lean", status="modified")
+REVIEW = dict(revision=HEAD, claim="Fixture claim", source="Test specification",
+              author="Writer", reviewer="Reader", comparison="Fixture comparison", verdict="pass")
+
+
+def separate(**changes):
+    record = dict(REVIEW, package=BRIDGE, client="import KawaQin", build="lake build --wfail",
+                  tests="lake test --wfail", axioms="Standard axioms only")
+    return "```json\n" + json.dumps({**record, **changes}) + "\n```"
+
+
+class CollectorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        review = dict(REVIEW, module="LeanGeometry.GMT.Rectifiable.Density",
+                      declarations=["LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt"])
+        name = review["declarations"][0]
+        evidence = ["fixture"] * (len(acceptance.CHECKS) - 1) + [
+            "Checked 5 declarations (2 private) in 1 modules. Axioms [propext]",
+            f"theorem {name} : True\n'{name}' depends on axioms: [propext]"]
+        with patch("sys.stderr"), patch.object(acceptance, "run", side_effect=evidence), \
+                patch.object(acceptance, "check_revision"):
+            cls.report = acceptance.certificate(review).strip()
+
+    def setUp(self):
+        self.pr = dict(head=dict(sha=HEAD), state="open", changed_files=1, body="",
+                       base=dict(sha=BASE, ref="main", repo=dict(full_name=REPO)))
+        self.responses = {FILES + "1": [MAIN]}
+
+    def attach(self, cid, report):
+        self.pr["body"] += f"Certificate: https://github.com/{REPO}/pull/7#issuecomment-{cid}\n"
+        comment = dict(body=report, issue_url=f"https://api.github.com/repos/{REPO}/issues/7")
+        self.responses[f"repos/{REPO}/issues/comments/{cid}"] = comment
+        return comment
+
+    def collect(self, **updates):
+        snapshots = iter((self.pr, {**self.pr, **updates}))
+
+        def fetch(path):
+            return next(snapshots) if path == PULL else self.responses[path]
+
+        return pr_certificate.collect(REPO, 7, HEAD, BASE, fetch=fetch)
+
+    def test_tooling_only(self):
+        self.pr["body"] = None
+        self.responses[FILES + "1"] = [dict(filename="scripts/ProofDependencies.lean", status="added")]
+        self.assertEqual(self.collect(), {})
+        self.pr["body"] = (acceptance.ROOT / ".github/PULL_REQUEST_TEMPLATE.md").read_text()
+        self.assertEqual(self.collect(), {})
+
+    def test_mixed_packages(self):
+        self.pr["changed_files"] = 2
+        self.responses[FILES + "1"] = [MAIN, OTHER]
+        self.attach(11, self.report.replace("\n", "\r\n"))
+        with self.assertRaisesRegex(ValueError, BRIDGE):
+            self.collect()
+        self.attach(12, separate())
+        self.assertEqual(self.collect(), {"11": self.report, "12": separate()})
+
+    def test_rename_needs_both_packages(self):
+        rename = dict(OTHER, status="renamed", previous_filename=MAIN["filename"])
+        self.responses[FILES + "1"] = [rename]
+        self.attach(12, separate())
+        with self.assertRaisesRegex(ValueError, "main"):
+            self.collect()
+
+    def test_metadata_drift(self):
+        self.attach(11, self.report)
+        for change in (dict(head=dict(sha=BASE)), dict(base=dict(self.pr["base"], sha=HEAD)),
+                       dict(base=dict(self.pr["base"], ref="other")),
+                       dict(state="closed"), dict(body="Edited")):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.collect(**change)
+
+    def test_repeated_comment(self):
+        self.attach(11, self.report)
+        self.pr["body"] *= 2
+        with self.assertRaisesRegex(ValueError, "once"):
+            self.collect()
+
+    def test_receipt_keeps_original_and_separates_revisions(self):
+        with tempfile.TemporaryDirectory() as temp:
+            summary = Path(temp) / "summary"
+            env = dict(GITHUB_REPOSITORY=REPO, PR_NUMBER="7", PR_HEAD=HEAD, PR_BASE=BASE,
+                       GITHUB_SHA="f"*40, RUNNER_TEMP=temp, GITHUB_STEP_SUMMARY=str(summary))
+            with patch.dict(os.environ, env), patch.object(pr_certificate, "collect",
+                                                            return_value={"22": self.report}):
+                self.assertEqual(pr_certificate.main(), 0)
+            receipt = summary.read_text()
+            for value in [HEAD, BASE, "f"*40, "#issuecomment-22"]:
+                self.assertIn(value, receipt)
+            self.assertNotIn(REVIEW["claim"], receipt)
+            folder = Path(temp) / "pr-evidence"
+            self.assertEqual((folder / "verification.md").read_text(), receipt)
+            self.assertEqual((folder / "22.txt").read_text(), self.report)
+
+    def test_missing_or_foreign_link(self):
+        with self.assertRaisesRegex(ValueError, "main"):
+            self.collect()
+        comment = self.attach(11, self.report)
+        comment["issue_url"] += "0"
+        with self.assertRaisesRegex(ValueError, "another PR"):
+            self.collect()
+        self.pr["body"] = self.pr["body"].replace("github.com", "example.org")
+        with self.assertRaisesRegex(ValueError, "this PR"):
+            self.collect()
+
+    def test_stale_malformed_or_partial_report(self):
+        comment = self.attach(11, "")
+        for report in (self.report.replace(HEAD, BASE), "NOT READY", self.report.partition("```text")[0],
+                       self.report + "\n" + self.report, separate(package="main")):
+            comment["body"] = report
+            with self.subTest(report=report[:60]), self.assertRaises(ValueError):
+                self.collect()
+
+    def test_mismatched_or_unexpected_axioms(self):
+        comment = self.attach(11, "")
+        for change in (("Checked 5 declarations", "No audit"),
+                       ("hasDensityAt' depends", "other' depends"),
+                       ("Axioms [propext]", "Axioms [sorryAx]"),
+                       ("axioms: [propext]", "axioms: [extra]")):
+            comment["body"] = self.report.replace(*change)
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "axiom"):
+                self.collect()
+
+    def test_invalid_separate_evidence(self):
+        self.responses[FILES + "1"] = [OTHER]
+        comment = self.attach(12, "")
+        for change in (dict(revision=BASE), dict(verdict="pending"), dict(reviewer="writer"),
+                       dict(client=""), dict(build="failed"), dict(tests="not run"), dict(axioms="N/A")):
+            comment["body"] = separate(**change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.collect()
+
+    def test_paginated_files(self):
+        self.pr["changed_files"] = 101
+        docs = [dict(filename=f"docs/{i}.md", status="added") for i in range(100)]
+        self.responses[FILES + "1"] = docs
+        for invalid in ([], docs[:1]):
+            self.responses[FILES + "2"] = invalid
+            with self.assertRaisesRegex(ValueError, "Incomplete"):
+                self.collect()
+        self.responses[FILES + "2"] = [MAIN]
+        with self.assertRaisesRegex(ValueError, "main"):
+            self.collect()
+        self.attach(11, self.report)
+        self.assertEqual(self.collect(), {"11": self.report})
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -7,8 +7,11 @@ import sys
 import unittest
 from unittest.mock import patch
 
-import proof_view as view
-import acceptance
+if __package__:
+    from . import acceptance, proof_view as view
+else:
+    import acceptance
+    import proof_view as view
 
 
 class ReaderTests(unittest.TestCase):
@@ -65,7 +68,10 @@ class ReaderTests(unittest.TestCase):
                       author="Writer", reviewer="Reader", verdict="pass", source="Fixture",
                       claim="A disappearing linear plane\nwith multiplicity one.",
                       comparison="Uses stationarity and drop.\n\nThe affine case remains open.")
-        with patch("sys.stderr"), patch.object(acceptance, "run", return_value="fixture"), \
+        evidence = ["fixture"] * (len(acceptance.CHECKS) - 1) + [
+            "Checked 4 declarations (0 private) in 2 modules. Axioms []",
+            f"theorem {name} : True\n'{name}' does not depend on any axioms"]
+        with patch("sys.stderr"), patch.object(acceptance, "run", side_effect=evidence), \
                 patch.object(acceptance, "check_revision"):
             report = acceptance.certificate(review)
         return report, rev, name
@@ -75,21 +81,60 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(view.attached_review(report, rev, False, self.case)[0], [name])
         for invalid, dirty in [(report, True), (report.replace(rev, "b"*40), False),
                                (report.replace(name, self.case["compare"][0]), False),
+                               (report.replace(self.case["module"], "LeanGeometry"), False),
                                (report.replace(self.case["module"], "Other.Import"), False),
                                ("NOT READY", False)]:
             with self.assertRaises(ValueError):
                 view.attached_review(invalid, rev, dirty, self.case)
+
+    def test_intake_can_read_a_new_module_before_checkout(self):
+        report, rev, name = self.certificate()
+        module = "LeanGeometry.NewModuleInPR"
+        report = report.replace(self.case["module"], module)
+        with patch.object(acceptance.Path, "is_file", side_effect=AssertionError):
+            review = acceptance.parse_certificate(report, rev)
+        self.assertEqual(review["revision"], rev)
+        self.assertEqual(review["module"], module)
+        self.assertEqual(review["declarations"], [name])
+        self.assertEqual(review["claim"], "A disappearing linear plane\nwith multiplicity one.")
+        self.assertTrue(review["summary"].startswith("Claim       " + review["claim"]))
+        with self.assertRaisesRegex(ValueError, "no current library source"):
+            acceptance.validate(review)
+        with patch.object(acceptance, "run") as run:
+            with self.assertRaisesRegex(ValueError, "no current library source"):
+                acceptance.certificate(review)
+            run.assert_not_called()
+        with self.assertRaisesRegex(ValueError, "no current library source"):
+            view.attached_review(report, rev, False, dict(self.case, module=module))
+
+    def test_independent_review_can_belong_to_another_package(self):
+        report, rev, _ = self.certificate()
+        parsed = acceptance.parse_certificate(report, rev)
+        review = {key: parsed[key] for key in ("revision", *acceptance.REVIEW_FIELDS)}
+        acceptance.validate_review(review)
+        for bad in (dict(reviewer="writer"), dict(verdict="pending"), dict(source="<source>")):
+            with self.assertRaises(ValueError):
+                acceptance.validate_review(dict(review, **bad))
+
+    def test_declarations_come_only_from_the_public_client(self):
+        report, rev, name = self.certificate()
+        report = report.replace("Source      Fixture",
+                                "Source      Fixture\n    assert_no_sorry LeanGeometry.Prose")
+        report = report.replace("```text\n", "```text\nassert_no_sorry LeanGeometry.Output\n")
+        self.assertEqual(acceptance.parse_certificate(report, rev)["declarations"], [name])
 
     def test_incomplete_certificate(self):
         report, rev, name = self.certificate()
         for invalid in (report.replace("Verdict     pass", "Verdict     pending"),
                         report.replace("Reader", "Writer"),
                         report.replace("    Source      Fixture\n", ""),
+                        report.replace(self.case["module"], "Other.Import"),
+                        report.replace(name, "Other.name"),
                         report.replace("#print sig " + name, "#print sig Other.name"),
                         report.partition("```text")[0], report.partition("require separate")[0],
                         report + report):
             with self.assertRaises(ValueError):
-                view.attached_review(invalid, rev, False, self.case)
+                acceptance.parse_certificate(invalid, rev)
 
     def test_certificate_scope_is_separate_from_the_source_claim(self):
         report, rev, name = self.certificate()

@@ -5,7 +5,12 @@
 - Main results or changes:
 - Remaining work:
 
-Link the [formalization certificate or pending report](../docs/acceptance.md) for the reviewed commit once. Reference its evidence below without copying it. For documentation or other non-mathematical changes, mark any sections that do not apply as N/A.
+Every PR to main needs the [PR certificate](../docs/acceptance.md#before-merging-into-main) in the required `check` job. CI records checks automatically for prose and tooling. For mathematical changes, post each complete independent certificate for the latest PR head in its own PR comment and add one line per link below. A pending report can explain a draft only.
+
+<!-- Example line to copy for each mathematical certificate -->
+`Certificate: https://github.com/OWNER/REPOSITORY/pull/NUMBER#issuecomment-ID`
+
+Reference the same evidence below. Mark inapplicable sections N/A.
 
 ## 2. Statement fidelity
 
@@ -72,4 +77,4 @@ The standard axioms are `propext`, `Classical.choice` and `Quot.sound`. List any
 - Research progress entry:
 - Statement comparison:
 - Build, test and audit records:
-- Independent review, if available:
+- Independent mathematical review and scope, if applicable:

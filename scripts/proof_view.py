@@ -8,9 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import shlex
 import subprocess
-from textwrap import dedent
 from urllib.parse import urlsplit
 
 if __package__:
@@ -141,35 +139,16 @@ def repository():
 
 def attached_review(report, revision, dirty, case):
     """Read the existing unsigned record without inferring what its claim covers."""
-    prefix = acceptance.HEADER.format(revision=revision) + "\n\n"
-    if dirty or not report.startswith(prefix):
+    if dirty:
         raise ValueError("Expected a certificate for this clean revision")
-    summary, _, evidence = report[len(prefix):].partition("\n\n## Passed checks\n\n")
-    # Split only on the printer's field labels. Keep multiline prose and limits.
-    summary = dedent(summary)
-    fields = acceptance.REVIEW_FIELDS
-    labels = [f"{key.title():12}" for key in fields]
-    parts = re.split("^(" + "|".join(labels) + ")", summary, flags=re.MULTILINE)
-    if parts[0] or parts[1::2] != labels:
-        raise ValueError("Incomplete or ambiguous certificate review")
-    review = {key: value.removesuffix("\n") for key, value in zip(fields, parts[2::2], strict=True)}
-
-    checks = "\n".join(f"- `{shlex.join(command)}`" for command in acceptance.CHECKS)
-    audit, _, client = evidence.partition(f"\n\n{acceptance.CLIENT_HEADING}\n\n```lean\n")
-    probe, _, output = client.partition("\n```\n\n```text\n")
-    result, end, extra = output.partition("\n```\n\n" + acceptance.LIMITS)
-    if (not audit.startswith(checks + "\n\n") or not audit[len(checks):].strip()
-            or not result.strip() or not end or extra.strip()):
-        raise ValueError("Incomplete certificate evidence")
-    names = re.findall(r"^assert_no_sorry (\S+)$", probe, re.MULTILINE)
-    module = case["module"]
-    acceptance.validate(dict(review, revision=revision, module=module, declarations=names))
-    if probe != acceptance.public_client(module, names).rstrip():
-        raise ValueError("Certificate import or client mismatch")
-    linked = sorted(set(names) & {n for step in case["steps"] for n in step["lean"]})
+    review = acceptance.parse_certificate(report, revision)
+    if review["module"] != case["module"]:
+        raise ValueError("Certificate import mismatch")
+    acceptance.validate(review)
+    linked = sorted(set(review["declarations"]) & {n for step in case["steps"] for n in step["lean"]})
     if not linked:
         raise ValueError("Certificate has no listed client in this comparison")
-    return linked, summary
+    return linked, review["summary"]
 
 
 def render(case, graph=None, certificate=None):

@@ -49,6 +49,8 @@ Choose the smallest import that exposes the results you need.
 | Individual module | `import LeanGeometry.GMT.QValued.Matching` |
 
 We welcome contributions from papers, textbooks and lecture notes.
+Every PR into `main` needs a [verification certificate](docs/acceptance.md#before-merging-into-main).
+Mathematical claims also require independent review at the submitted revision.
 The [architecture guide](docs/architecture.md) explains where to place a result.
 The [roadmap](roadmap/README.md) tracks our current work on GMT, mean curvature
 flow and Brakke flow following [Ao Sun’s GMT-stack](https://github.com/aosunmath/GMT-stack).
@@ -148,5 +150,5 @@ Mathlib 和 FormalPapers 都提供 `cache`，请用 `mathlib/cache` 指定 Mathl
 
 `#print axioms` 可查看声明的传递公理。入库结果不允许含 `sorryAx` 或未经批准的公理；常规 Mathlib 证明使用 `propext`、`Classical.choice`、`Quot.sound` 或其子集。Lean 通过检查的是代码中的声明，陈述仍须对照原文。
 
-贡献可从可复用的基础引理或独立论文结果开始。每个 PR 应记录来源、准确陈述、公开调用与验证证据；合并前需要通过主库 CI。见[协作规范](AGENTS.md)、[形式化 Skills](.agents/INDEX.md)及[第三方来源及署名](.agents/UPSTREAM.md)。
+贡献可从可复用的基础引理或独立论文结果开始。所有并入 `main` 的 PR 均需通过 CI 并附有[验证证书](docs/acceptance.md#before-merging-into-main)。数学成果还需提供对应提交的独立忠实性审阅记录。见[协作规范](AGENTS.md)、[形式化 Skills](.agents/INDEX.md)及[第三方来源及署名](.agents/UPSTREAM.md)。
 另有独立的 [Tosatti · KAWA 讲义形式化](papers/Tosatti-KAWA/)，使用 Lean 4.36.0。请在子目录中构建，逐项证明状态见[清单](papers/Tosatti-KAWA/docs/Checklist.md)。
