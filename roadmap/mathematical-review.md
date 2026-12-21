@@ -2,43 +2,44 @@
 
 The [review standard](../docs/acceptance.md#one-standard-for-both-readers)
 covers the mathematics. The [PR procedure](../docs/acceptance.md#before-merging-into-main)
-covers submission and evidence. The question below concerns how much work
-the receiving project should repeat when a contributor supplies an
-independent review by their own agent.
+covers submission and evidence.
 
 ## How much of an outside review should we repeat?
 
-**P2.5.7 remains open.** An independent mathematical judgment is required.
-The open question is when the receiving team needs to repeat work. Consider
-three distinct questions about an outside review.
+Under [P2.5.7](../docs/acceptance.md#receiving-a-contribution), a contributor's
+independent review can suffice. Distinguish the account that posted it from
+the person or agent that examined the mathematics. A contributor can relay
+a review from a fresh agent on the same account. A second account copying a
+verdict adds no mathematical evidence. Look for what the reviewer derived
+from the source, tried as a caller and found about the actual scope.
 
-1. Who published the evidence? A GitHub account can post a report for an
-   entire team. Even a signed CI artifact would identify a machine run.
-2. Who actually reviewed the result? An author renaming a session or asking
-   it to defend its own proof is still self-review. A fresh agent on
-   the same account can reconstruct the target independently if it did
-   not help produce the result. Account names and model choices alone
-   cannot show who participated in the proof.
-3. What can we check? Use the source, revision, comparison and client
-   already provided. A reviewer who derived the expected endpoint from
-   the source and checked it against the implementation leaves useful
-   evidence. That detail alone cannot authenticate the reviewer.
+### Restricting a varifold
 
-**A low-cost option to try.** Check the actual change against the
-[existing PR evidence](../docs/acceptance.md#before-merging-into-main).
-When scope, independence and the relevant checks are clear, reuse the
-review. If one point matters, identify the smallest question that would
-change acceptance. For example, must a single subsequence work
-simultaneously on every ball? Recheck that point and its consequences. A new public
-foundation may warrant a fresh source comparison even with good evidence.
-If independence is unresolved, keep the affected result pending and
-seek a genuinely independent review. This proposal requires no private
-chat transcripts, legal names, second GitHub account or additional form.
+Suppose a PR promises that for every measurable region `U` we can restrict
+the measure on position-plane pairs and then take its spatial weight, or
+take the weight first and restrict it to `U`. Both must give the same measure.
 
-Before adopting a rule, compare how much receiver time a repeated review
-takes and what it finds beyond the submitted evidence on the same revision.
-Keep the existing review standard in force. Use ordinary PRs and existing
-logs when available.
+In a local exercise the contributor and independent reviewer used the same
+declaration name, `weight_restrict`, throughout. The reviewer wrote a client
+from the specification before seeing either implementation. Its key line was
+`weight_restrict V hU` with `hU : MeasurableSet U`.
+
+1. The first version required `IsOpen U` and `OpensMeasurableSpace E`. Its
+   certificate correctly covered only that special case. Local replay and
+   the offline PR collector succeeded. The intended client exposed both
+   extra requirements. A separate call on the real line isolated one of
+   them, since `{0}` is measurable but not open. The receiver returned
+   this failed call to the contributor.
+2. The contributor passed `hU` in place of `hU.measurableSet` to Mathlib's
+   [`Measure.restrict_map`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Restrict.lean#L329-L334)
+   for the first projection, keeping the same reversal of the equality.
+   Both extra assumptions disappeared. The original client and the singleton
+   call passed. The reviewer can reuse the projection analysis and focus on
+   the changed assumptions and proof. The new head needs its own independent
+   verdict, verification and certificate.
+
+The statement concerns restriction of measures. It makes no claim about
+regularity of the restricted varifold or openness of a geometric domain.
 
 ## What does an executable property check?
 
@@ -140,7 +141,13 @@ including the definition of the tangent and normalization of density.
 - [Tau Ceti Review](https://github.com/TauCetiProject/TauCetiReview/blob/c4fad1e9b1139dd19b49cd283e8b612834a227dc/REVIEWING.md#L162-L190)
   records distinct author and publisher accounts as coverage metadata.
   It [tracks where an earlier decision came from](https://github.com/TauCetiProject/TauCetiReview/blob/c4fad1e9b1139dd19b49cd283e8b612834a227dc/runner/casefile.py#L45-L117)
-  and can carry some approvals across revisions. LeanGeometry retains
+  and separates two optimizations. A reviewer taking over can defer
+  repeating earlier positive checks while another issue blocks the PR.
+  Stale checks must run before approval. A green check on the same head
+  and merge base can be reused if there is no conflicting local finding.
+  Separately, the original reviewer can carry an approval across commits
+  for the same patch digest and rubric version. LeanGeometry borrows the
+  scheduling idea, keeps the original review reference and requires
   [a fresh verdict for each new head](../docs/acceptance.md#reusing-a-review).
 - [Lean 4.36](https://github.com/leanprover/lean4/blob/v4.36.0/src/lake/Lake/Check/Compare.lean#L67-L87)
   follows constants referenced in types during structural comparison.

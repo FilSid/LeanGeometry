@@ -188,9 +188,10 @@ and application once in the [knowledge map](../docs/knowledge-map.md).
 Apply the [shared criteria](../docs/acceptance.md#one-standard-for-both-readers)
 from the first statement. Check foundational definitions early. Review
 each deliverable at its actual scope and reuse [unaffected analysis](../docs/acceptance.md#reusing-a-review)
-when the revision changes. See [worked cases and the external review
-proposal](mathematical-review.md). Link the same evidence at delivery
-and on the PR.
+when the revision changes. Link the same evidence at delivery and on
+the PR. [At intake](../docs/acceptance.md#receiving-a-contribution),
+check coverage and resolve specific doubts. See the [worked example
+of a change in scope](mathematical-review.md#restricting-a-varifold).
 
 ## P2.6 Leave a short, usable handoff
 

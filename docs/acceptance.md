@@ -44,10 +44,15 @@ or sources change. Final review covers the actual delivered revision.
 
 ## Choosing milestones
 
-Review new public foundations first. For an important definition, prefer
-an example or boundary case that distinguishes plausible alternatives.
-Reuse existing [mathematical tests](../roadmap/mathematical-review.md)
-where sufficient. Independently review changes to mathematical meaning,
+Review new public foundations first. Match the intended meaning against
+an existing characterization, uniqueness theorem or equivalence with an
+established definition. Check the hypotheses and the direction needed by
+callers. If that settles the question, stop. Otherwise reuse a
+[distinguishing example](../roadmap/mathematical-review.md#what-does-an-executable-property-check)
+or add the smallest useful property for the remaining doubt. An example
+only rules out the alternatives it separates. There is no example quota.
+
+Independently review changes to mathematical meaning,
 including affected uses of public interfaces and substantive revisions
 of accepted results. Pure prose and tooling require no new mathematical
 analysis. Check changed mathematical claims regardless of file location.
@@ -79,8 +84,12 @@ See the [Ilmanen example](../roadmap/README.md#ilmanen-milestones).
 
 Reuse a complete independent verdict for the same commit, source and
 scope if its evidence still holds. Reopen disputed points and their
-consequences. For a new head, cite unaffected analysis in the comparison,
-obtain a current independent verdict and rerun the checks before reissuing.
+consequences. For a new head, cite the original reviewed revision and the
+analysis still applicable in the existing `comparison`. If a blocking
+change is in progress, defer repeat work on unaffected points until the
+fix is ready. Keep the result pending. Before reissuing, check the changes
+since the actual review, obtain a current independent verdict and rerun
+the checks. Never move an old certificate to a new commit.
 
 | Change | Focus of the new review |
 | --- | --- |
@@ -228,11 +237,41 @@ review of every mathematical contribution.
    edit. Editing a comment alone does not
    trigger CI, so rerun the check after changing evidence. A push requires
    review and reports for the new head.
-5. **The maintainer** checks the head, the CI artifact and the actual diff
-   before merging. Verify who supplied the independent judgment and that
-   every delivered claim is covered. Compare the review trail with the
-   archived evidence if a comment changed. Require fresh evidence when the
-   comparison changes. Withhold the merge on any discrepancy.
+5. **The maintainer** [checks the actual scope](#receiving-a-contribution)
+   against the diff and evidence at the current head. Compare the review
+   trail with the archived evidence if a comment changed. Require fresh
+   evidence when the comparison changes. Withhold the merge on any
+   unresolved discrepancy.
+
+### Receiving a contribution
+
+Use the same standard for a fork and for the maintainers' own work.
+Start with the promised mathematics and actual diff, including changes
+outside the named claims. Match them to the reviewed source, assumptions,
+conclusions, working client and CI evidence at this head. An independent
+review supplied by the contributor can satisfy the review requirement.
+When it covers the contribution and the evidence checks out, reuse it
+directly. The maintainer decides if the result fits the public library.
+
+The PR shows which account posted the report. The report records the
+revision, author, reviewer and grounds for the judgment. The poster may
+relay a review. A reviewer must have had no part in producing the
+result and must form their own judgment. A fresh
+agent can do this under the same account, subscription and model. Use
+the concrete comparison and review trail. Do not request legal identity,
+private transcripts, separate accounts or an independence label.
+
+For a new or changed public foundation, check its mathematical meaning
+first. For a dispute, isolate the decisive question and follow its effects
+into callers. If independence is in doubt, keep the result pending until
+clarification or a fresh independent review resolves it. Pointing out
+a gap is review work. Writing the fix makes that reviewer a contributor
+to the revised result. For a failed check, scope mismatch or missing evidence,
+keep acceptance pending. Point to the affected declaration or log, the
+failed use or mathematical gap and what would resolve it. Ask the
+contributor to repair, verify and update the same PR. Recheck affected
+points under the [reuse rules](#reusing-a-review). See the
+[restriction example](../roadmap/mathematical-review.md#restricting-a-varifold).
 
 Keep the two responsibilities in the existing PR. The contributor's
 certificate states the independent judgment and its limits. The project's
@@ -246,9 +285,8 @@ Neither the path check nor the name check can detect omitted claims or
 establish that a definition matches the mathematical source. Include all
 mathematical contributions even in paths classified as tools. Keep durable
 links to the reviews, since Actions artifacts expire. The records are
-unsigned. Name normalization catches some obvious self-reviews. Check
-independence through the review trail. If it cannot be established,
-obtain a fresh independent review. No contributor signing key is required.
+unsigned. Name normalization catches some obvious self-reviews. No
+contributor signing key is required.
 
 On a trusted checkout, [local replay](../CONTRIBUTING.md#before-opening-a-pr)
 checks current build products and runs a client regenerated from validated

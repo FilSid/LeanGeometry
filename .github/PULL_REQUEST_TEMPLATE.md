@@ -10,11 +10,9 @@ the current destination ref and the reports for this head. -->
 
 Every PR to main needs the [PR certificate](../docs/acceptance.md#before-merging-into-main) in the required `check` job. For mathematical changes and packages flagged by `--plan`, post each complete independent certificate for the latest PR head in its own PR comment and add one line per link below. A pending report can explain a draft only.
 
-<!-- Copy the checker's Claim lines for each main-library deliverable.
-Then link each certificate comment. Keep both markers on plain lines. -->
-`Claim: LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt`
-
-`Certificate: https://github.com/OWNER/REPOSITORY/pull/NUMBER#issuecomment-ID`
+<!-- Paste the checker's plain Claim lines here for each main-library
+deliverable. For each report add a plain line starting with Certificate:
+followed by the PR comment link. Omit backticks. See docs/acceptance.md. -->
 
 Reference the same evidence below. Mark inapplicable sections N/A.
 
@@ -28,7 +26,7 @@ Reference the same evidence below. Mark inapplicable sections N/A.
 | --- | --- | --- | --- |
 | | | | |
 
-Use one row per main result or link an existing table. Distinguish proved, conditional, corrected and open statements. List only delivered main results on `Claim:` lines. Cite the independent review trail in the comparison.
+Link the certificate comparison or an existing table if it covers these points, or give one row per main result. Distinguish proved, conditional, corrected and open statements. List only delivered main results on `Claim:` lines. When reusing analysis, link the comparison that cites the original reviewed revision.
 
 ### Author's checks
 
@@ -81,6 +79,4 @@ The standard axioms are `propext`, `Classical.choice` and `Quot.sound`. List any
 ## 4. Supporting material
 
 - Research progress entry:
-- Statement comparison:
-- Build, test and audit records:
-- Independent mathematical review and scope, if applicable:
+- Additional comparison, verification or independent review evidence, if missing above:

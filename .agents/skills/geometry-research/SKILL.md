@@ -34,15 +34,17 @@ Two parts of this workflow can also be requested on their own.
   completed formalization milestone or assigned result, even a standalone
   proof in a fork. Follow the procedure above for a NOT READY report
   whenever evidence is missing. Keep internal lemmas in the same review.
-  As reviewer, reconstruct the target from the source first. Test a use
-  that distinguishes plausible definitions. Check combined assumptions,
-  shared witnesses and the [limits of the result](../../../docs/acceptance.md#limits-of-a-result).
+  As reviewer, reconstruct the target from the source first. Look for a
+  characterization or equivalence before adding a distinguishing test.
+  Check combined assumptions, shared witnesses and the
+  [limits of the result](../../../docs/acceptance.md#limits-of-a-result).
   When [reusing analysis](../../../docs/acceptance.md#reusing-a-review),
   start with the diff and the existing client. If needed, [trace definitions
   behind a theorem](../../../docs/acceptance.md#locating-a-changed-definition)
-  on trusted builds. Obtain a fresh verdict
-  for a new head. An outside report can help locate evidence, but cannot
-  establish its own independence or coverage.
+  on trusted builds. Cite the original review and obtain a current verdict
+  for a new head. [At intake](../../../docs/acceptance.md#receiving-a-contribution),
+  reuse a sound independent review from the contributor. Check foundations
+  and unresolved points in context. Return concrete gaps to the contributor.
 
 ## Continuous research
 
@@ -106,7 +108,11 @@ Coordinate [compiler capacity and integration](../../../docs/agent-feedback.md#p
 before dispatch. Keep short related proofs together. Test the common
 interface once, give each shared fact one owner and send affected helpers
 the checked use and its limits as soon as they can benefit. Recheck after
-interface changes. In solo mode leave independent review to a human or a
+interface changes. When dispatching an independent reviewer, choose an
+uninvolved agent with a fresh context (in Codex, `fork_turns="none"`).
+Send the source version, passage or specification and scope first. Let
+the reviewer derive the expected statement before sharing the implementation
+and earlier verdicts. In solo mode leave independent review to a human or a
 later independent session. Return NOT READY if the review is still missing.
 
 Use the [LeanAutoformalizationSkills entries](../../INDEX.md) on demand.

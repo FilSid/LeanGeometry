@@ -19,6 +19,16 @@ Check what your client loaded. If needed, give it this prompt.
 > small test. Continue through that milestone. Return the evidence or
 > identify what still needs review. Leave publication to me.
 
+A fork carries the instructions. Starting a fresh reviewer also depends
+on client support and your permission. To authorize just that step, add
+
+> Use one separate agent with a fresh context for independent review.
+> Give it the source and goal first. Let it derive the expected use before
+> it reads the implementation or earlier reviews.
+
+If that is unavailable, use an independent human or a later independent
+session. Keep the result pending until reviewed.
+
 Look for a matching declaration or ongoing contribution. Try the proposed
 interface on a concrete client before extending it across many files.
 Check that the package builds and audits any new module. For a new
@@ -64,7 +74,12 @@ With authorization, attach the reports to [the PR](docs/acceptance.md#before-mer
 Keep incomplete work in draft. A new head needs current evidence.
 LeanGeometry requires independent review of the mathematics. The reviewer
 can be a separate agent and does not need a GitHub account with approval
-rights.
+rights. The [receiving team](docs/acceptance.md#receiving-a-contribution)
+can use your independent review directly after checking the scope and
+evidence. If a gap is identified, fix it on the same PR, recheck affected
+uses and supply current evidence. When reusing prior analysis the independent
+reviewer cites the original commit and what still applies in the comparison.
+The receiving team needs no second certificate.
 
 ## Working from a fork
 
