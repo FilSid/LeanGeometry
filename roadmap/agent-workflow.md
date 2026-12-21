@@ -127,8 +127,17 @@ on request. For substantial parallel work, aim for seven helpers alongside
 the lead unless the user specifies another number. Count the lead in a
 team total. Limit assignments to useful, independent work within available
 slots and the user's budget. If fewer helpers can run, say how many and
-why. Keep short proofs and tightly coupled steps together. Start further
-helpers only as work becomes ready and capacity allows.
+why. Keep short proofs and tightly coupled steps together. Add helpers
+only for ready work. When a task ends or proves redundant, reassign its
+helper to another ready step or release them.
+Adjust [helper and compiler limits](../docs/agent-feedback.md#parallel-work)
+separately.
+
+Base assignments on [LeanAFskills](../.agents/skills/lean-orchestrator/references/packets.md#cutting-a-packet).
+Before dispatch, check active and queued work and any accessible open
+or recently merged PRs. Following [Tau Ceti and Formal Papers](#sources-for-the-workflow),
+check who owns the target and search by declaration name and file path.
+Compare the actual statements even when the names differ.
 
 1. **Try the shared part once.** Before splitting similar proofs, run a
    small representative client with the common imports and strict checks.
@@ -136,14 +145,15 @@ helpers only as work becomes ready and capacity allows.
    intended use. Split where each part can advance and be tested on its
    own. If two conclusions need the same subsequence, give its construction
    one owner and pass it explicitly to both proofs, or keep them together.
-2. **Give each missing fact one owner.** Compare open work by goal,
-   declaration and file. Agree on the statement, verified inputs, client, files and
-   budget, or assign a specific read-only question. Helpers test their
-   own steps in disjoint files and return evidence or the precise gap.
+2. **Give each missing fact one owner.** Agree on the statement,
+   verified inputs, client, files and budget, or assign a specific
+   read-only question. Helpers test their own steps in disjoint files
+   and return evidence or the precise gap.
 3. **Share what changes another proof.** As soon as a result checks, send
-   its narrow import, exact typed use and limitations to just the helpers
-   who need it. Label tentative leads and verify them before use. Share
-   evidence of a failed route if it will spare someone the same attempt.
+   its narrow import and exact typed use to the helpers who need it.
+   Explain why it applies and what remains unproved. Label tentative
+   leads and verify them before use. Share evidence of a failed route
+   if it will spare someone the same attempt.
    If a client needs a stronger lemma, show its owner the failing use
    before starting a second proof. The lead coordinates any interface change.
    When an import, definition, assumption or pin changes, alert affected
@@ -155,12 +165,17 @@ helpers only as work becomes ready and capacity allows.
    the proof checks the combined result. This can happen in a later session.
    Acceptance stays pending until the review passes.
 
+For parallel work, use existing logs to include available [timing and
+resource data](#measuring-the-100-goal) in the milestone update. Note
+what caused rework and how to avoid it next time. No extra form is needed.
+
 For example, in the [varifold trial](#first-parallel-proof-trial) one
 message from the lead could have helped three proofs.
 
 > With [`LeanGeometry.GMT.Varifold.Basic`](../LeanGeometry/GMT/Varifold/Basic.lean)
 > imported, `Measure.map_add V W measurable_fst` proves the weight formula
-> for a sum. The projection needs no Borel assumption. Check for an
+> for a sum because weight is the pushforward by the first projection.
+> That projection needs no Borel assumption. Check for an
 > unused section variable in the other weight formulas too. Restriction
 > to an open set still needs a way to prove that set measurable.
 
@@ -172,7 +187,8 @@ and application once in the [knowledge map](../docs/knowledge-map.md).
 
 Follow the [common review and acceptance procedure](../docs/acceptance.md)
 at delivery. Point to the same evidence in a PR. A report about one
-package or subclaim says nothing about the rest.
+package or subclaim says nothing about the rest. The [P2.5 discussion](mathematical-review.md)
+compares ways to focus independent review on the mathematics that changed.
 
 ## P2.6 Leave a short, usable handoff
 

@@ -92,17 +92,40 @@ def public_client(module, names):
     return probe
 
 
-def _check_axiom_records(audit, client, names):
-    """Match the library audit and each printed axiom list to the submitted client."""
-    summary = re.search(r"^Checked [1-9]\d* declarations \(\d+ private\) in [1-9]\d* modules\. "
-                        r"Axioms \[([^\]\n]*)\]$", audit, re.MULTILINE)
-    records = re.findall(r"^'(\S+)' (?:does not depend on any axioms|depends on axioms: "
-                         r"\[([^\]\n]*)\])$", client, re.MULTILINE)
-    if not summary or [name for name, _ in records] != names:
+def _check_lean_output(audit, client, names):
+    """Check the shape and order of Lean's output. Only replay can verify the types."""
+    summary = re.fullmatch(r"Checked [1-9]\d* declarations \(\d+ private\) in [1-9]\d* modules\. "
+                           r"Axioms \[([^\]\n]*)\]", audit)
+    # Lean wraps long lists after commas, especially for long declaration names.
+    records = list(re.finditer(r"^'(\S+)' (?:does not depend on any axioms|depends on axioms: "
+                               r"\[([\w.]+(?:,\s+[\w.]+)*)\])$", client, re.MULTILINE))
+    if (not summary or [record[1] for record in records] != names
+            or len(re.findall(r"^'\S+' ", client, re.MULTILINE)) != len(names)):
         raise ValueError("Incomplete or mismatched axiom evidence.")
-    for entries in [summary[1], *(proof for _, proof in records)]:
-        if entries and set(entries.split(", ")) - {"Quot.sound", "Classical.choice", "propext"}:
+    for entries in [summary[1], *(record[2] for record in records)]:
+        if entries and set(re.split(r",\s+", entries)) - {"Quot.sound", "Classical.choice", "propext"}:
             raise ValueError("Unexpected axiom in certificate.")
+
+    # Each #print sig precedes its own #print axioms. Structures can print
+    # binders before the type, and levels and attributes appear in real output.
+    header = re.compile(
+        r"^(?:@\[[^\]\n]+\] )?(?:(?:unsafe|partial|protected|meta) )*"
+        r"(theorem|def|opaque|structure|class|inductive|constructor|recursor) "
+        r"([\w'.]+?)(?:\.\{[^}\n]+\})?(?=\s|$)", re.MULTILINE)
+    start = 0
+    for record in records:
+        block = client[start:record.start()]
+        printed = list(header.finditer(block))
+        if len(printed) != 1 or printed[0][2] != record[1]:
+            raise ValueError(f"Missing or mismatched signature for {record[1]}.")
+        signature = printed[0]
+        typed = block[signature.end():].split("\nnumber of parameters:", 1)[0]
+        has_binders = signature[1] in {"class", "structure", "recursor"}
+        if not re.search(r"\s:\s+\S" if has_binders else r"^\s+:\s+\S", typed):
+            raise ValueError(f"Missing type for {record[1]}.")
+        start = record.end()
+    if client[start:].strip():
+        raise ValueError("Unexpected trailing client evidence.")
 
 
 def parse_certificate(report, revision):
@@ -134,7 +157,7 @@ def parse_certificate(report, revision):
         raise ValueError("Certificate import or client mismatch.")
     review.update(revision=revision, module=imported[1], declarations=names, summary=summary)
     _validate_main_review(review)
-    _check_axiom_records(audit, result, names)
+    _check_lean_output(audit.removeprefix(CHECKLIST + "\n\n"), result, names)
     return review
 
 
@@ -151,7 +174,7 @@ def certificate(review):
                  "--stdin", source=probe)
     check_revision(rev)
     summary = "\n".join(indent(f"{k.title():12}{review[k]}", "    ") for k in REVIEW_FIELDS)
-    return f"""{HEADER.format(revision=rev)}
+    report = f"""{HEADER.format(revision=rev)}
 
 {summary}
 
@@ -173,6 +196,10 @@ def certificate(review):
 
 {LIMITS}
 """
+    # A successful process can still produce truncated or unexpected output.
+    # Enforce the same format here, at PR intake and in the proof reader.
+    parse_certificate(report, rev)
+    return report
 
 
 def main(args):

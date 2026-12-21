@@ -132,8 +132,11 @@ review of every mathematical contribution.
 4. **CI** runs Lean on the proposed merge. On a separate read-only runner
    the [collector](../scripts/pr_certificate.py) reads the live PR and
    checks revision, comment origin, report structure and package coverage.
-   For the main library it also matches each printed axiom list with the
-   submitted declarations and checks the recorded audit for extra axioms.
+   For the main library the issuer and collector both require one library
+   audit and a printed type and axiom list for each named declaration in
+   order. They reject reported extra axioms. The collector checks the
+   submitted text. It does not replay the client or compare its type
+   with the source theorem.
    Its summary links the submitted evidence. The run artifact preserves the
    checked text and its digest. Retargeting the PR or editing its description
    restarts CI. Add all links in one edit. Editing a comment alone does not
@@ -169,14 +172,21 @@ before relying on the check.
 
 ### Repository setup
 
-Require the GitHub Actions status `check` and a PR on `main`. The workflow
-uses the base branch's checker once present. On first installation, review
-the proposed checker itself and verify the roll-out PR manually. Treat
+Require a PR and GitHub Actions status `check` for everyone, including
+maintainers. Keep deletion and force pushes to `main` blocked and allow
+no bypass. Set required GitHub approvals to zero and leave last-push
+approval off. The maintainer can merge their own PR after the checks and
+scope review. A mathematical contribution still needs an independent
+verdict on that revision. Permission to run CI for an unfamiliar fork is
+a separate GitHub permission.
+
+The [workflow](../.github/workflows/lean.yml) uses the base branch's
+checker once present. On first installation, review the proposed checker
+itself and verify the rollout PR manually. Treat
 changes to the workflow and its trust settings as requiring special review.
 The job uses `pull_request` with read permissions. No signing keys or
 write token are supplied. A passing check alone cannot authenticate a
-human or agent. For a staffed repository, requiring a separate GitHub
-approval of the latest changes can reinforce the maintainer's check.
+human or agent.
 
 If we sign verification records, a protected LeanGeometry workflow will
 attest to the checked artifact and its head, base and tested merge.

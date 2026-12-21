@@ -145,6 +145,17 @@ class CollectorTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaisesRegex(ValueError, "axiom"):
                 self.collect()
 
+    def test_missing_signature_or_multiple_audits(self):
+        comment = self.attach(11, "")
+        signature = "theorem LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt : True\n"
+        audit = "Checked 5 declarations (2 private) in 1 modules. Axioms [propext]"
+        for report in (self.report.replace(signature, ""),
+                       self.report.replace(audit, audit + "\n" + audit.replace("propext", "sorryAx"))):
+            self.assertNotEqual(report, self.report)
+            comment["body"] = report
+            with self.subTest(report=report), self.assertRaises(ValueError):
+                self.collect()
+
     def test_invalid_separate_evidence(self):
         self.responses[FILES + "1"] = [OTHER]
         comment = self.attach(12, "")

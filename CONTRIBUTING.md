@@ -50,6 +50,9 @@ and issues no certificate. Reviewers still check **every** claim.
 
 With authorization, attach the reports to [the PR](docs/acceptance.md#before-merging-into-main).
 Keep incomplete work in draft. A new head needs current evidence.
+LeanGeometry requires independent review of the mathematics. The reviewer
+can be a separate agent and does not need a GitHub account with approval
+rights.
 
 ## Working from a fork
 
