@@ -19,7 +19,7 @@ isolation. The source comparisons and client tests cover the intended types.
 | [Geometry.Submanifold.CurvatureEstimate](../LeanGeometry/Geometry/Submanifold/CurvatureEstimate.lean) | `Ilmanen1995.correctedLocalCurvatureEstimate_of_smoothImmersion` | [Ilmanen (1995)](../papers/Ilmanen1995/README.md), Theorem 3 with the correction `0 < ε ≤ 1` |
 | [GMT.Rectifiable.Density](../LeanGeometry/GMT/Rectifiable/Density.lean) | `GMT.HasUnitTangentAt.hasDensityAt` | [Unit blow-up](../papers/GMT-stack/README.md#local-gmt) gives density one |
 | [Compat.Rectifiable.Cone](../LeanGeometry/Compat/Rectifiable/Cone.lean) | `Compat.approximateTangentPlaneAt_of_unit` | [PaperLib cone criterion](../test/LeanGeometryTests/TangentConeCompat.lean) in positive dimension, with a counterexample to the converse |
-| [GMT.Varifold.Basic](../LeanGeometry/GMT/Varifold/Basic.lean) | `GMT.Varifold.weight_apply` | [Spatial weight on every measurable set](../test/LeanGeometryTests/VarifoldVariation.lean#L14-L20) determines the measure uniquely |
+| [GMT.Varifold.Basic](../LeanGeometry/GMT/Varifold/Basic.lean) | `GMT.Varifold.weight_apply` | [Spatial weight on every measurable set](../test/LeanGeometryTests/VarifoldVariation.lean#L14-L20) determines the measure uniquely. [Restriction via Mathlib](#varifold-restriction) |
 | [GMT.Varifold.Integral](../LeanGeometry/GMT/Varifold/Integral.lean) | `GMT.Varifold.RepresentsOn.weight_eq` | [Weight of a rectifiable varifold](../papers/GMT-stack/README.md#local-gmt) including multiplicity |
 | [GMT.Varifold.FirstVariation](../LeanGeometry/GMT/Varifold/FirstVariation.lean) | `GMT.Varifold.HasFirstVariationDecompositionOn.locallyBounded` | [First variation](../papers/GMT-stack/README.md#local-gmt) given the decomposition |
 | [MeanCurvatureFlow.Brakke](../LeanGeometry/MeanCurvatureFlow/Brakke.lean) | `MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.drop` | [Local Brakke flows](../papers/GMT-stack/README.md#local-brakke-flow) permit an abrupt loss of mass |
@@ -38,6 +38,27 @@ isolation. The source comparisons and client tests cover the intended types.
 | 求 Levi-Civita 联络在两个切向量上的挠率 | Mathlib `CovariantDerivative.torsion_leviCivitaConnection_eq_zero`。[构造及定理](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean#L355-L405) | 有限维实赋范模型空间 `E`、拓扑图模型 `H` 和带角模型 `I`；`M` 为带相应图册的拓扑空间且是 C² 流形，切丛带与拓扑相容的 RiemannianBundle 度量，其对底点的依赖为 C¹。定理给整个挠率张量场等于零；在可微场上的符号为 ∇ₓY − ∇ᵧX − [X,Y]。测试重写张量后在任意点及任意两向量处取值。上游复用，已调用。 |
 
 两个 Mathlib 用例均为匿名 `example`。[应用和断言](../test/LeanGeometryTests.lean)
+
+### Varifold restriction
+
+按位置将 Varifold 限制到可测集 `U`，再取权测度，等于把权测度限制到 `U`。
+将 [Mathlib 的 `Measure.restrict_map`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Restrict.lean#L329-L334)
+用于第一投影，反向使用等式即可。
+
+```lean
+import LeanGeometry.GMT.Varifold.Basic
+
+open MeasureTheory LeanGeometry.GMT.Varifold
+
+example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [MeasurableSpace E] {m : ℕ} (V : Measure (E × OpenGA.Grassmannian E m))
+    {U : Set E} (hU : MeasurableSet U) :
+    weight (V.restrict (Prod.fst ⁻¹' U)) = (weight V).restrict U :=
+  (Measure.restrict_map (μ := V) measurable_fst hU).symm
+```
+
+这里无需 `IsOpen U` 或 `OpensMeasurableSpace E`。若目标是
+[`IsOn U`](../LeanGeometry/GMT/Varifold/Basic.lean#L25-L29)，还需核对开性、补集零质量和紧子集上的有限性。
 
 ## Qin 度量与 TauCeti 平凡丛联络
 

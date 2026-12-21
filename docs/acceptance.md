@@ -32,7 +32,10 @@ frozen claims with a manifest.
    checks and transitive axiom audit for the reviewed revision.
 4. **Library value.** Check the [generality](../AGENTS.md#mathematical-generality),
    intended use and compatibility with existing definitions. To object to
-   duplication, name a replacement and show how it applies.
+   duplication, name a replacement and show how it applies. When the
+   existing call already meets the intended use, prefer direct reuse.
+   A passing fidelity review alone does not justify adding a public
+   synonym. See the [restriction example](../roadmap/mathematical-review.md#restricting-a-varifold).
 
 Compare earlier findings before giving a verdict. Locate each material
 objection, give a passage, failed use or mathematical reason and explain
@@ -135,6 +138,14 @@ including a standalone lemma, the delivering agent obtains the independent
 verdict, runs the checks and returns the certificate with the result. Group
 internal steps in their milestone. Skip this process for prose, tooling
 and exploratory attempts. A request to review alone does not authorize edits.
+
+For [direct upstream reuse](knowledge-map.md#varifold-restriction), cite the
+pinned theorem, import, checked application and axiom evidence in the existing
+source or milestone record. Include the match to the source in the independent
+review for any assigned result. The issuer below covers `LeanGeometry.*`
+declarations. Never create an alias just to obtain a certificate or list an
+upstream name as a new main-library claim. An anonymous example documents
+the application. It cannot replace a required verdict or certificate.
 
 In a single-agent session, use an independent human review or a later
 independent review session. If neither is available, report **NOT READY**

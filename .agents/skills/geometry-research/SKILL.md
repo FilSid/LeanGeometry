@@ -60,8 +60,10 @@ Two parts of this workflow can also be requested on their own.
    index where available. Check overlapping work and accessible open PRs.
    Search pinned Mathlib, compatible dependencies and local modules by
    object, type and underlying operation. Try the candidate at the intended
-   type through a narrow import. Distinguish direct reuse, a conversion
-   and a new proof.
+   type through a narrow import. If an existing result covers the goal,
+   use it directly and [remove the duplicate proof task](../../../roadmap/research-planning.md#when-new-evidence-changes-the-plan).
+   Keep any requested source coverage visible. A hard-to-find call can
+   go in the knowledge map. Plan only the missing conversion or proof.
 3. **Choose the next step.** Use the user's prose or one short topic
    roadmap. Link to it from the sources. Plan just far enough to choose
    a [first test](../../../roadmap/research-planning.md#how-much-to-plan).

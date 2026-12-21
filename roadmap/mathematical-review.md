@@ -41,6 +41,66 @@ from the specification before seeing either implementation. Its key line was
 The statement concerns restriction of measures. It makes no claim about
 regularity of the restricted varifold or openness of a geometric domain.
 
+**Library decision.** The corrected statement passes the mathematical
+comparison. Use [Mathlib directly](../docs/knowledge-map.md#varifold-restriction)
+in the library. The same goals, including evaluation on an arbitrary set,
+retaining both atoms over an included point and restriction to a non-open
+singleton, passed with just the basic varifold import. The demonstration
+declaration stays outside the library. A roadmap covering this identity
+can cite the application and move on to the missing geometry.
+
+For example, when `U` is measurable, the restricted measure satisfies
+[`IsOn U`](../LeanGeometry/GMT/Varifold/Basic.lean#L25-L29) exactly when
+`U` is open and the original weight is finite on every compact subset of
+`U`. The restriction gives zero mass to the complement and preserves the
+weight of each such compact set. The singleton in the exercise satisfies
+the weight identity and fails the openness condition. This distinction
+was checked in an isolated Lean client. A reusable domain lemma would
+need a geometric use of its own.
+
+## P2.5.11 · What earns a public name?
+
+Discussion cases for new contributions. No extra review form or numerical
+threshold is proposed. Compare the best existing call with the proposed
+one under the caller's actual hypotheses. What would the caller lose if
+the proposed declaration were omitted?
+
+- **Finding a result.** If only the search vocabulary changes, a subject
+  link and a tested call may suffice, as for restriction above.
+- **Using a definition.** The existing [`weight_apply`](../LeanGeometry/GMT/Varifold/Basic.lean#L31-L33)
+  also has a one-line proof. It lets [first variation](../LeanGeometry/GMT/Varifold/FirstVariation.lean#L103)
+  and [comparison with PaperLib](../LeanGeometry/Compat/Varifold/Basic.lean#L47)
+  rewrite spatial mass without unfolding its implementation. A real
+  rewrite pattern and compatibility may justify keeping such an interface.
+  Try unfolding and applying the upstream theorem before adding a similar one.
+- **Removing a mathematical obligation.** The one-line
+  [`IsDLSLipschitzDomain.sameTrace_iff`](../LeanGeometry/GMT/QValued/DLSTheorem08.lean#L42-L46)
+  obtains the [two required scalar trace results](../LeanGeometry/GMT/QValued/DLSBoundaryDirichlet.lean#L107-L113)
+  from bounded Lipschitz geometry. For Sobolev maps at exponent two with
+  given traces, [pasting on a ball and annulus](../LeanGeometry/GMT/QValued/DLSAnnulusPaste.lean#L151-L181)
+  uses both directions of the equivalence. The geometric assumptions now
+  suffice at each call.
+- **Sharing a construction.** [`SmoothMaterialCover`](../LeanGeometry/Geometry/Submanifold/MaterialCover.lean#L21-L38)
+  fixes the charts independently of the immersion and time. It serves
+  [classical flow](../LeanGeometry/Huisken1990/ClassicalFlow.lean#L211-L231)
+  and [general smooth flow](../LeanGeometry/MeanCurvatureFlow/Material.lean#L26-L41).
+  Their evolution equations can stay separate. Look for such a common
+  choice or invariant, and check that each application retains its full
+  hypotheses and conclusion.
+
+Repeated code is a reason to search again. In a local trial, four modules
+contained the same [cutoff continuity proof](../LeanGeometry/Geometry/Submanifold/Variation/MaterialVariation.lean#L23-L36).
+In separate copies the private proof body was replaced by `ContinuousOn.mul` followed by
+`ContinuousOn.continuous_of_tsupport_subset` and `tsupport_mul_subset_left`.
+The existing callers still elaborated. This establishes an option for
+simplifying the proofs. Whether to expose a shared theorem depends on what
+it adds for a caller. Keep one-off constructions local, and avoid counting
+uses as a substitute for [mathematical justification](../docs/architecture.md#mathematical-generality).
+
+For comparison, Mathlib checks for [more general existing theorems](https://github.com/leanprover-community/mathlib-landing/blob/cbc15149f0efd02010e23883950fad2bb53420ed/community/templates/contribute/pr-review.md#L489-L503)
+and values [useful rewrites and known applications](https://github.com/leanprover-community/mathlib-landing/blob/cbc15149f0efd02010e23883950fad2bb53420ed/community/templates/contribute/pr-review.md#L694-L705).
+Formal Papers [keeps paper-specific helpers local](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/AGENTS.md#L25-L29).
+
 ## What does an executable property check?
 
 The test is a mathematical statement that Lean checks again when its inputs
@@ -153,6 +213,23 @@ including the definition of the tangent and normalization of density.
   follows constants referenced in types during structural comparison.
   That principle helps identify review scope. Source fidelity still
   needs mathematical judgment.
+
+## Evaluating review reuse after rollout
+
+Use real PR discussions, CI artifacts and later corrections. For a fixed
+intake period and equal follow-up time, report how many merged mathematical
+PRs relying on contributor review later needed a confirmed correction to
+their accepted scope or mathematics, out of all such PRs observed for that
+long. Separate foundational changes from routine results and distinguish
+defects already present at merge from later dependency changes. Record
+issues caught before merge separately. Count a PR once per measure.
+
+Where available, compare actual receiver effort for similar contributions
+and note what a further review caught. Treat missing time as unknown.
+Undiscovered errors and the choice of which PRs to recheck limit inference.
+This is an observed correction rate. It cannot establish the true error
+rate or the causal effect of reuse. Exclude simulations and require no
+additional contributor report.
 
 After rollout, test a fresh fork with Codex, Claude Code and Copilot.
 Check what each actually loads, preview a mixed-package change offline

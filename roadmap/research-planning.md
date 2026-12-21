@@ -321,12 +321,22 @@ checked remains an explicit limit on fidelity.
 
 | Evidence | Action |
 | --- | --- |
-| An existing declaration passes the typed client and axiom check | Cite it, remove the redundant proof task and reconsider its users. |
+| An existing declaration passes the typed client and axiom check | Use it directly. Cite the import and application, remove the redundant proof task and reconsider its users. |
 | A result would work after a change of representation | Prove the needed implication with explicit hypotheses. Test the original client again. |
 | A promising declaration occurs only on another revision, or uses an extra axiom | Keep a candidate link. Preserve the current pins and leave the obligation open. |
 | A counterexample defeats one route | Keep the counterexample and try a remaining route. A counterexample to the target itself requires a mathematical decision. |
 | A declaration or source assumption changes | Rebuild affected clients and revisit comparisons that used that assumption. Keep unrelated work moving. |
 | Another contributor has the same task | Coordinate reuse or work on an independent prerequisite. Test the integrated version before relying on it. |
+
+For an assigned source result, retain its place in the coverage record.
+Show how the existing theorem gives the exact conclusion under the original
+hypotheses. Credit the upstream proof. Do not plan a second formalization
+or a new public name solely to mark progress. Keep the
+[review evidence](../docs/acceptance.md#issue-the-result-automatically) with
+the result. For example,
+[restricting spatial weight](../docs/knowledge-map.md#varifold-restriction)
+is a call to Mathlib. Any geometric conclusions about the restricted
+measure still need their own justification.
 
 A circular list of needs calls for a closer look at the proof. Separate
 the common definition or weaker intermediate statement, or use a different
