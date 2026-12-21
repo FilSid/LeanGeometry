@@ -57,22 +57,58 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(root["deps"], ["base"])
         self.assertEqual(root["routes"], ["root#one", "root#two"])
 
-    def test_certificate_is_scoped_to_selected_clients(self):
+    def certificate(self):
         # Synthetic output exercises the real printer, never an actual verdict.
         rev = "a" * 40
-        name = self.case["steps"][0]["lean"][0]
-        review = dict.fromkeys(acceptance.FIELDS, "fixture")
-        review.update(revision=rev, module=self.case["module"], declarations=[name])
-        with patch.object(acceptance, "run", return_value="fixture"), \
-                patch.object(acceptance, "validate"), patch.object(acceptance, "check_revision"):
+        name = self.case["steps"][-1]["lean"][0]
+        review = dict(revision=rev, module=self.case["module"], declarations=[name],
+                      author="Writer", reviewer="Reader", verdict="pass", source="Fixture",
+                      claim="A disappearing linear plane\nwith multiplicity one.",
+                      comparison="Uses stationarity and drop.\n\nThe affine case remains open.")
+        with patch("sys.stderr"), patch.object(acceptance, "run", return_value="fixture"), \
+                patch.object(acceptance, "check_revision"):
             report = acceptance.certificate(review)
-        self.assertEqual(view.attached_names(report, rev, False, self.case), [name])
+        return report, rev, name
+
+    def test_certificate_is_scoped_to_selected_clients(self):
+        report, rev, name = self.certificate()
+        self.assertEqual(view.attached_review(report, rev, False, self.case)[0], [name])
         for invalid, dirty in [(report, True), (report.replace(rev, "b"*40), False),
                                (report.replace(name, self.case["compare"][0]), False),
                                (report.replace(self.case["module"], "Other.Import"), False),
                                ("NOT READY", False)]:
             with self.assertRaises(ValueError):
-                view.attached_names(invalid, rev, dirty, self.case)
+                view.attached_review(invalid, rev, dirty, self.case)
+
+    def test_incomplete_certificate(self):
+        report, rev, name = self.certificate()
+        for invalid in (report.replace("Verdict     pass", "Verdict     pending"),
+                        report.replace("Reader", "Writer"),
+                        report.replace("    Source      Fixture\n", ""),
+                        report.replace("#print sig " + name, "#print sig Other.name"),
+                        report.partition("```text")[0], report.partition("require separate")[0],
+                        report + report):
+            with self.assertRaises(ValueError):
+                view.attached_review(invalid, rev, False, self.case)
+
+    def test_certificate_scope_is_separate_from_the_source_claim(self):
+        report, rev, name = self.certificate()
+        del self.case["steps"][0]["nodes"]
+
+        def snapshot(certificate):
+            with patch.object(view, "run"), patch.object(view, "inspect", return_value={}), \
+                    patch.object(view, "repository", return_value=None), \
+                    patch.object(view, "snapshot", return_value=(rev, False)):
+                html = view.render(self.case, certificate=certificate)
+            return json.loads(html.split('id="snapshot">', 1)[1].split("</script>", 1)[0])
+
+        data = snapshot(report)
+        self.assertEqual(data["case"]["claim"], self.case["claim"])
+        self.assertEqual(data["certificate"], report)
+        self.assertEqual(data["covered"], [name])
+        self.assertIn("A disappearing linear plane\nwith multiplicity one.", data["review"])
+        self.assertIn("Uses stationarity and drop.\n\nThe affine case remains open.", data["review"])
+        self.assertIsNone(snapshot(None)["review"])
 
     def test_version_mismatch_or_omission(self):
         self.linked()
@@ -98,7 +134,7 @@ class ReaderTests(unittest.TestCase):
             self.linked()
 
     def test_names_and_paths(self):
-        for key, value in [("module", "Mathlib"), ("source", "javascript:alert(0)"),
+        for key, value in [("idea", {}), ("module", "Mathlib"), ("source", "javascript:alert(0)"),
                            ("test", "test/../AGENTS.md"), ("compare", ["A.B\n#eval 1"])]:
             with self.assertRaises(ValueError):
                 view.validate(dict(self.case, **{key: value}))

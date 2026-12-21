@@ -3,7 +3,7 @@
 The [research workflow](agent-workflow.md#p21-continuous-research-with-two-supporting-modes)
 already uses a [short roadmap](README.md), [milestones](../docs/acceptance.md#choosing-milestones)
 and [plain language](../examples/starter/README.md#working-from-a-roadmap).
-The [first reader](../examples/proof-view/README.md) links a source argument
+The [proof reader](../examples/proof-view/README.md) links a source argument
 to compiled evidence. Task selection uses the [research skill](../.agents/skills/geometry-research/SKILL.md).
 The [automation memo](#automation-memo) records two deferred tools.
 
@@ -17,35 +17,32 @@ can try the [slice calculation](#weight-of-a-smooth-slice) and see exactly
 what input is missing. A reviewer can compare the proposed endpoint with
 the cited proof and the actual local flow definition.
 
-Start with a few sentences on the goal, available evidence and next test.
-When a second project needs the same result, link to it. If one milestone
-grows into a theory, give it a topic page and leave a link in the parent.
 If the index becomes hard to navigate, first try generating an index from
 existing links and headings. Keep decisions about mathematical necessity
 with the reader. A citation alone might indicate context or an alternative.
 
 ### P2.3.1 From the source to a first test
 
-Use the requested endpoint to decide what belongs on the roadmap. With
-a paper, retain the assigned main results. With a whole chapter, retain
-its assigned statements even when a later proof bypasses them. For an
-evolving Stack, record the revision and stable tags. A personal conjecture
-can start with a precise formulation and a test for a missing hypothesis.
+Start from the researcher's own words or an existing topic roadmap.
+Preserve the requested [coverage](#how-much-to-plan), order and proof
+requirements. A few sentences on the goal and available evidence can
+suffice. Start work as soon as you can name a test and what it will settle.
 
-One paragraph can suffice. For example, aim for unit tangent planes almost
-everywhere on a measurable, countably rectifiable set of locally finite
-Hausdorff measure. The cone condition alone fails at a half-plane edge.
+For example, aim to prove that blow-ups converge to a plane of multiplicity
+one almost everywhere on a measurable, countably rectifiable set of locally
+finite Hausdorff measure. At a
+half-plane edge the cone condition holds but the density is only one half.
 Try the [small-remainder transfer](gmt-and-mcf.md#resuming-the-tangent-plane-problem)
 from a chart piece first. This leaves measurable selection for a separate step.
 
-For a larger project, sketch the main results and detail only the one in
-play. The agent may promote a necessary intermediate result when its
-importance or independent use warrants [separate review](../docs/acceptance.md#choosing-milestones).
-This preserves the assigned goals and order. In 14.6.2 a general transport
-theorem could merit its own review. A one-line application of the marginal
-identity usually belongs to the slice proof. The open design question is
-when such a reusable result deserves its own topic page. Start with a link
-when another topic actually needs it.
+For a larger project, sketch the main results and detail only the current
+milestone. The agent may promote a necessary intermediate result to a
+[milestone](../docs/acceptance.md#choosing-milestones) for its mathematical
+significance or independent reuse. In 14.6.2 a general transport theorem
+could merit its own review. A one-line application of the marginal identity
+usually belongs with the slice proof. Link shared results from other topics.
+[Close the roadmap](agent-workflow.md#closing-a-roadmap) once all its
+goals pass independent acceptance.
 
 ## Which dependencies answer the question?
 
@@ -100,18 +97,22 @@ reviewed graph intact. A roadmap milestone could link to one or more
 versioned source nodes and their actual Lean clients. Several milestones
 can use the same result. Avoid a second manually maintained status list.
 
-**P2.3.2 Joint view.** From a milestone, open a source step alongside
-the Lean declarations that address it. A single source sentence about a
-multiplicity-one slice can require several results on tangent planes,
+**P2.3.2 Joint view.** Generate a page on demand for an important result
+or teaching example. Begin with the claim, idea and scope. Explain the
+mathematical steps, then let readers expand the corresponding Lean
+proofs. Keep routine helpers reachable from those proofs. A single
+sentence about a multiplicity-one slice can require results on tangent planes,
 rectifiability and area. One Lean lemma can serve many source steps.
 
 - Keep versioned source nodes, alternatives and gaps in the reviewed graph.
 - Derive declaration references at the selected Lean revision. Show module
   imports separately for build and test impact.
-- Link the two by reviewed correspondences. Distinguish an implementation
-  of a source step, a partial result and a different argument. An unmatched
-  step is unassessed. After a change, recheck the affected links and clients.
-  Preserve the original argument even when the Lean route changes.
+- An agent can propose links by mathematical step. A reviewer checks them
+  against the cited version. Explain in prose whether Lean proves the same
+  result, a generalization with a tested specialization, or a restricted
+  case. Describe any change of argument separately. Distinguish an
+  unresolved correspondence from a gap in the source. Recheck affected
+  links and clients after changes.
 
 The [disappearing plane](../examples/proof-view/README.md) exercises this
 design with real theorems. Search the source notes, compare the available
@@ -119,9 +120,9 @@ declarations and inspect separate lists of constants in types and proof
 terms. The selected Lean proof calls a general mass-drop result. Its source
 argues by time intervals. The page keeps the difference in generality visible.
 The optional export link preserves AND/OR edges and gaps from LeanAFskills.
-There is no approved frozen graph for this example. The next design question
-is how to show reviewed correspondences and versioned certificates without
-making a reading note look like independent evidence.
+There is no approved frozen graph for this example. A linked
+[certificate](../docs/acceptance.md#reading-a-certificate-alongside-a-proof)
+speaks only for the claim it names.
 
 Try reading [14.6.2](gmt-and-mcf.md#first-joint-theorem) this way. The
 following links identify obligations in the [local definition](../LeanGeometry/MeanCurvatureFlow/Brakke/Basic.lean#L40-L74).
@@ -272,23 +273,22 @@ no Blueprint installation or four-state workflow.
 
 ## How much to plan
 
-Start with a goal and an example of what a successful user could do with it.
-Sketch the significant results between here and that goal. Detail only the
-next milestone and the prerequisites needed to choose the next proof.
-Extend the sketch when the proof reveals more. Reuse the existing topic
-roadmap and link the source once.
+Let the requested outcome guide the first test.
 
 | Input | First decision | Example of a first useful result |
 | --- | --- | --- |
 | Paper | Pin the edition, corrections and requested claims. Work backwards from the precise conclusions. | An important intermediate proposition under its original assumptions. |
-| Book or lecture notes | Identify the concepts and results the reader wants to learn or reuse. Include a worked use of each new interface. | A comparison theorem with a model space where equality holds. |
+| Book | Identify the assigned chapters or results and their conventions. | A comparison theorem with a model space where equality holds. |
+| Lecture notes | Locate the requested argument and check which steps the lecturer left implicit. | A proof of an omitted step under the stated hypotheses. |
 | Stack or other evolving reference | Pin the revision and stable tags. Follow relevant references and check conventions at each transition. | A local definition and an example distinguishing it from a competing definition. |
-| A new research question | Fix the proposed statement. Probe examples and counterexamples before committing to a proof route. | A necessary special case or a counterexample identifying a missing hypothesis. |
+| Personal conjecture | Make the proposed statement precise and probe examples and counterexamples. | A necessary special case or a counterexample identifying a missing hypothesis. |
+| Systematic development of a theory | Choose the central definitions and the first results that will use them. | The weight of a varifold and a calculation on a plane. |
 
-Scope matters. If the user asks for a whole chapter, each requested result
-stays in scope even if the last theorem never calls it. If the assignment is
-one theorem, a cited chapter is a source of candidates. A source passage
-that cannot be checked remains an explicit limit on fidelity.
+For a whole book or chapter, a link to the chosen edition's statement
+index can specify the coverage. Each assigned result stays in scope even
+if the last theorem never calls it. If the assignment is one theorem, a
+cited chapter is a source of candidates. A source passage that cannot be
+checked remains an explicit limit on fidelity.
 
 ## How to select and split work
 

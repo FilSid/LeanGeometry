@@ -10,7 +10,8 @@ default. A goal or source is enough. Find the relevant work, plan and
 proceed within the request without waiting for a roadmap or a separate
 start signal. For planning or discussion alone, answer without editing.
 On resumption, start from the topic handoff. Check what changed in the
-checkout, pins and overlapping work. Run the nearest relevant client or
+checkout, pins and overlapping work. If a closed goal still holds, return
+its evidence. For open work, run the nearest relevant client or
 reproduce the reported blocker. If the gap has closed, follow its next
 unmet use. Consult older logs only for missing context.
 This skill operates within an active session. It cannot start another one.
@@ -43,8 +44,11 @@ Two parts of this workflow can also be requested on their own.
    type through a narrow import. Distinguish direct reuse, a conversion
    and a new proof.
 3. **Choose the next step.** Use the user's prose or one short topic
-   roadmap. Link to it from the sources. Keep explicit deliverables,
-   order and proof requirements. Fill in only missing [milestones](../../../docs/acceptance.md#choosing-milestones).
+   roadmap. Link to it from the sources. Plan just far enough to choose
+   a [first test](../../../roadmap/research-planning.md#how-much-to-plan).
+   Preserve the requested coverage, order and proof requirements. You may
+   promote a necessary intermediate result to a [milestone](../../../docs/acceptance.md#choosing-milestones)
+   for its mathematical significance or independent reuse.
    When the next step is fixed, try it directly. Otherwise
    [work backwards](../../../roadmap/agent-workflow.md#choosing-the-next-proof-step)
    from its intended use along one viable route. Find the first missing
@@ -64,14 +68,14 @@ Two parts of this workflow can also be requested on their own.
    the library and its import chain.
 5. **Continue.** After reuse, a failed test or a change of ownership,
    revisit only affected choices. Continue with a needed step in scope.
-   At a milestone,
-   run formal acceptance, repair gaps within scope and resume if the
-   requested goal extends further. Stop when the goal is met, a work limit
-   is reached or no authorized, useful step remains. Identify any decision
-   or missing evidence that blocks further progress.
+   At a milestone, run formal acceptance, repair gaps within scope and
+   continue if the requested goal extends further. At the agreed endpoint,
+   [close only the accepted scope](../../../roadmap/agent-workflow.md#closing-a-roadmap)
+   and stop. If a work limit is reached or no authorized, useful step
+   remains, stop and identify any decision or missing evidence.
 
-At a milestone, blocker or transfer, update only changed facts in
-[one short topic handoff](../../../roadmap/agent-workflow.md). State
+Update [one short handoff](../../../roadmap/agent-workflow.md) only when
+facts change at a milestone, blocker or transfer. For ongoing work, state
 the goal and its use, verified imports and results, rejected
 routes, the exact gap and the next test. Link to evidence. Retry failed
 searches or proofs when the inputs or approach change.
@@ -93,9 +97,11 @@ For a complex source, use `build-proof-dependency-graph` only with approved
 frozen Lean declarations and their manifest. Link a milestone to reviewed
 source nodes by revision and ID when available. Preserve alternatives
 there. Select a route within scope and check its Lean inputs separately.
-For a side-by-side comparison after extraction, the optional
-[proof reader](../../../examples/proof-view/README.md) keeps source citations,
-import visibility and compiled references distinct. Never feed implementation
-evidence back into source extraction or treat the comparison as a verdict.
+Use the [proof reader](../../../examples/proof-view/README.md) on demand
+for a significant result or teaching example. Compare meaningful steps
+and keep the [reviewed scope](../../../docs/acceptance.md#reading-a-certificate-alongside-a-proof)
+visible. Distinguish citations, available imports and actual Lean
+dependencies. Never feed implementation evidence back into source
+extraction or treat the comparison as a verdict.
 Use `lean-orchestrator` for authorized coordination within the project's
 checkout and integration rules. Project draft rules apply throughout.

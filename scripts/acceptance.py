@@ -18,6 +18,18 @@ CHECKS = (
     ("lake", "env", "lean", "-DwarningAsError=true", "--run", "test/independent/LibraryAxioms.lean"),
 )
 
+# Keep the reader and the issuer on the same Markdown format.
+REVIEW_FIELDS = ("claim", "source", "author", "reviewer", "verdict", "comparison")
+HEADER = """# LeanGeometry formalization certificate
+
+**READY FOR FORMAL ACCEPTANCE** at `{revision}` for the following main-library claim only.
+
+## Independent fidelity review"""
+CLIENT_HEADING = "Public client with `assert_no_sorry`, signatures and transitive axioms"
+LIMITS = """The reviewer supplied the mathematical judgment. This unsigned record covers
+the stated claim only. Other packages, parent claims and merge decisions
+require separate evidence."""
+
 
 def run(*args, source=None):
     print("Checking", shlex.join(args), file=sys.stderr, flush=True)
@@ -61,14 +73,18 @@ def validate(review):
         raise ValueError("Expected fully qualified LeanGeometry declarations.")
 
 
+def public_client(module, names):
+    probe = f"module\nimport {module}\nimport Mathlib.Util.AssertNoSorry\n"
+    for name in names:
+        probe += f"#print sig {name}\nassert_no_sorry {name}\n#print axioms {name}\n"
+    return probe
+
+
 def certificate(review):
     validate(review)
     rev = review["revision"]
     check_revision(rev)
-    module = review["module"]
-    probe = f"module\nimport {module}\nimport Mathlib.Util.AssertNoSorry\n"
-    for name in review["declarations"]:
-        probe += f"#print sig {name}\nassert_no_sorry {name}\n#print axioms {name}\n"
+    probe = public_client(review["module"], review["declarations"])
     for command in CHECKS[:-1]:
         print(run(*command), file=sys.stderr)
     audit = run(*CHECKS[-1])
@@ -77,13 +93,8 @@ def certificate(review):
                  "--stdin", source=probe)
     check_revision(rev)
     evidence = "\n".join(f"- `{shlex.join(c)}`" for c in CHECKS)
-    fields = ("claim", "source", "author", "reviewer", "verdict", "comparison")
-    summary = "\n".join(indent(f"{k.title():12}{review[k]}", "    ") for k in fields)
-    return f"""# LeanGeometry formalization certificate
-
-**READY FOR FORMAL ACCEPTANCE** at `{rev}` for the following main-library claim only.
-
-## Independent fidelity review
+    summary = "\n".join(indent(f"{k.title():12}{review[k]}", "    ") for k in REVIEW_FIELDS)
+    return f"""{HEADER.format(revision=rev)}
 
 {summary}
 
@@ -93,7 +104,7 @@ def certificate(review):
 
 {audit}
 
-Public client with `assert_no_sorry`, signatures and transitive axioms
+{CLIENT_HEADING}
 
 ```lean
 {probe.rstrip()}
@@ -103,9 +114,7 @@ Public client with `assert_no_sorry`, signatures and transitive axioms
 {client}
 ```
 
-The reviewer supplied the mathematical judgment. This unsigned record covers
-the stated claim only. Other packages, parent claims and merge decisions
-require separate evidence.
+{LIMITS}
 """
 
 

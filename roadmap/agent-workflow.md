@@ -14,10 +14,10 @@ plan or discuss only, stop at the requested plan or discussion.
 Use the [user's own words](../examples/starter/README.md#working-from-a-roadmap)
 as a roadmap if they already describe a direction and a useful outcome.
 Otherwise find or sketch a short plan and start work in the same session.
-For a book or topic, choose a useful definition and a result that uses it.
-For a major theorem, work backwards from its exact conclusion. A few
-sentences can name the goal, what we know and the next gap. Refine just
-the part in play. No task table or separate start command is needed.
+For a new theory, choose a useful definition and a result that uses it.
+For a major theorem, work backwards from its exact conclusion. Plan just
+far enough to choose a [first test](research-planning.md#how-much-to-plan).
+No task table or separate start command is needed.
 
 1. **Keep the destination fixed.** Respect the requested results, order,
    methods and exclusions. If the next proof is specified, try it. When
@@ -40,8 +40,9 @@ the part in play. No task table or separate start command is needed.
    affected choices when a test, assumption or ownership changes.
 4. Invoke **formal acceptance** at a delivered milestone. Return its
    [certificate or pending report](../docs/acceptance.md), address gaps
-   and continue if the requested scope extends further. Stop at the goal
-   or budget, a substantive decision for the researcher or an evidenced
+   and continue if the requested scope extends further. After acceptance,
+   [close only the completed scope](#closing-a-roadmap). Stop at a budget
+   limit, a substantive decision for the researcher or an evidenced
    impasse. State the gap if a claim remains open.
 
 Both supporting modes are available directly. A small fix needs no
@@ -187,10 +188,21 @@ Two practices help keep the records small.
   [Ilmanen Theorem 3](../papers/Ilmanen1995/README.md) with the source claim.
   Use the knowledge map to locate the result and link to the correction.
 
+### Closing a roadmap
+
+Link the final declarations and [independent acceptance](../docs/acceptance.md)
+certificates in the existing handoff. If assigned only the first milestone,
+stop there and leave later milestones open. Close the roadmap only when
+all its goals have passed acceptance. Stop adding steps to completed goals.
+Link any requested extension as a separate goal. Reopen only the affected
+work if new evidence invalidates an accepted claim or its verification.
+
 ### Returning to a topic
 
 On a new request to continue, check the latest handoff against the current
-sources, dependency pins and work in progress. Try its next test. If the
+sources, dependency pins and work in progress. If the assigned goal is
+already closed and the evidence holds, return the result. Otherwise try
+the next test within scope. If the
 result already exists, verify it and move to the next unmet use. If the
 test fails, distinguish a [missing build product](../docs/agent-feedback.md#recovering-a-cached-import)
 from a changed statement or an open mathematical problem. Revisit only

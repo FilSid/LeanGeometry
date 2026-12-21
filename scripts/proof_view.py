@@ -8,8 +8,15 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shlex
 import subprocess
+from textwrap import dedent
 from urllib.parse import urlsplit
+
+if __package__:
+    from . import acceptance
+else:
+    import acceptance
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+")
@@ -30,6 +37,8 @@ def validate(case):
     for key in ("title", "claim", "reference", "scope", "module", "source", "roadmap", "test"):
         if not isinstance(case[key], str) or not case[key].strip():
             raise ValueError(f"Missing {key}")
+    if "idea" in case and not isinstance(case["idea"], str):
+        raise ValueError("The optional idea must be a sentence")
     module = case["module"]
     if not NAME.fullmatch(module) or not module.startswith("LeanGeometry."):
         raise ValueError("Expected a LeanGeometry module")
@@ -130,35 +139,53 @@ def repository():
     return f"https://github.com/{match[1]}" if match else None
 
 
-def attached_names(report, revision, dirty, case):
-    """Limit an optional unsigned certificate to its listed public clients."""
-    prefix = ("# LeanGeometry formalization certificate\n\n"
-              f"**READY FOR FORMAL ACCEPTANCE** at `{revision}` for the following main-library claim only.")
-    if dirty or not report.startswith(prefix + "\n"):
+def attached_review(report, revision, dirty, case):
+    """Read the existing unsigned record without inferring what its claim covers."""
+    prefix = acceptance.HEADER.format(revision=revision) + "\n\n"
+    if dirty or not report.startswith(prefix):
         raise ValueError("Expected a certificate for this clean revision")
-    block = re.search(r"^```lean\nmodule\nimport (\S+)\nimport Mathlib.Util.AssertNoSorry\n"
-                      r"([\s\S]*?)\n```$", report, re.MULTILINE)
-    if not block or block[1] != case["module"]:
-        raise ValueError("Certificate import mismatch")
-    checked = set(re.findall(r"^assert_no_sorry (\S+)$", block[2], re.MULTILINE))
-    linked = sorted(checked & {n for step in case["steps"] for n in step["lean"]})
+    summary, _, evidence = report[len(prefix):].partition("\n\n## Passed checks\n\n")
+    # Split only on the printer's field labels. Keep multiline prose and limits.
+    summary = dedent(summary)
+    fields = acceptance.REVIEW_FIELDS
+    labels = [f"{key.title():12}" for key in fields]
+    parts = re.split("^(" + "|".join(labels) + ")", summary, flags=re.MULTILINE)
+    if parts[0] or parts[1::2] != labels:
+        raise ValueError("Incomplete or ambiguous certificate review")
+    review = {key: value.removesuffix("\n") for key, value in zip(fields, parts[2::2], strict=True)}
+
+    checks = "\n".join(f"- `{shlex.join(command)}`" for command in acceptance.CHECKS)
+    audit, _, client = evidence.partition(f"\n\n{acceptance.CLIENT_HEADING}\n\n```lean\n")
+    probe, _, output = client.partition("\n```\n\n```text\n")
+    result, end, extra = output.partition("\n```\n\n" + acceptance.LIMITS)
+    if (not audit.startswith(checks + "\n\n") or not audit[len(checks):].strip()
+            or not result.strip() or not end or extra.strip()):
+        raise ValueError("Incomplete certificate evidence")
+    names = re.findall(r"^assert_no_sorry (\S+)$", probe, re.MULTILINE)
+    module = case["module"]
+    acceptance.validate(dict(review, revision=revision, module=module, declarations=names))
+    if probe != acceptance.public_client(module, names).rstrip():
+        raise ValueError("Certificate import or client mismatch")
+    linked = sorted(set(names) & {n for step in case["steps"] for n in step["lean"]})
     if not linked:
         raise ValueError("Certificate has no listed client in this comparison")
-    return linked
+    return linked, summary
 
 
 def render(case, graph=None, certificate=None):
     names = validate(case)
     nodes = source_nodes(case, graph)
     rev, dirty = snapshot()
-    covered = attached_names(certificate, rev, dirty, case) if certificate is not None else []
+    covered, review = [], None
+    if certificate is not None:
+        covered, review = attached_review(certificate, rev, dirty, case)
     run("lake", "--no-cache", "build", "--no-build", "--wfail", "+" + case["module"])
     found = inspect(case["module"], names)
     run("lake", "env", "lean", *FLAGS, case["test"])
     if snapshot() != (rev, dirty):
         raise ValueError("Checkout changed while reading")
     data = dict(case=case, nodes=nodes, found=found, revision=rev, dirty=dirty, repo=repository(),
-                certificate=certificate, covered=covered,
+                certificate=certificate, covered=covered, review=review,
                 toolchain=(ROOT / "lean-toolchain").read_text().strip())
     # All external strings are data. The reader uses textContent.
     payload = json.dumps(data, ensure_ascii=False).replace("<", r"\u003c")

@@ -98,3 +98,18 @@ standard and issue the report with its own revision, strict build, tests,
 client and axiom audit. The root script covers only the main library.
 Link evidence in the [PR](../.github/PULL_REQUEST_TEMPLATE.md) once.
 A certificate grants no merge authority and leaves required CI in force.
+
+## Reading a certificate alongside a proof
+
+The optional [reader](../examples/proof-view/README.md) helps a reviewer
+inspect the argument. Its links are editorial. The certificate records
+the independent verdict on a specific claim, source and commit, together
+with the program checks. Only the stated scope carries that verdict.
+For example, a review of the disappearing plane through the origin with
+multiplicity one leaves translations and larger multiplicities open.
+Sharing a declaration with a reviewed result cannot transfer its verdict.
+
+Use the existing comparison to explain limits. If a reader is helpful,
+attach that same certificate without issuing a second one. A changed
+reading note needs its own correspondence check. It cannot amend an
+earlier verdict. Acceptance never requires a reader page.

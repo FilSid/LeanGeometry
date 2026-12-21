@@ -65,9 +65,10 @@ formulas and examples where they clarify the mathematics. Add detail
 only as the work needs it. No form or separate task list is required.
 
 Link the source edition and locations (including stable GMT-stack tags
-and the source revision when available). Identify prerequisites, gaps and
-the next independently testable result. Link each [delivered milestone](../docs/acceptance.md#choosing-milestones)
-to its declaration and review evidence. Update the source index when the
+and the source revision when available). For active goals, identify gaps
+and the next test. Link each [delivered milestone](../docs/acceptance.md#choosing-milestones)
+to its declaration and review evidence. [Close completed work](agent-workflow.md#closing-a-roadmap)
+there. Give new goals their own scope. Update the source index when the
 status or interpretation changes.
 
 ### Ilmanen milestones
