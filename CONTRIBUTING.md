@@ -27,7 +27,8 @@ or discussion can save both sides work. Obtain permission before posting.
 Preview the expected evidence locally, even for files that do not exist yet.
 
 ```sh
-python3 scripts/check_contribution.py --plan LeanGeometry/GMT/Varifold/Basic.lean
+python3 scripts/check_contribution.py --plan LeanGeometry/GMT/Varifold/Basic.lean \
+  --expect LeanGeometry.GMT.Varifold.weight_apply
 ```
 
 ## Before opening a PR
@@ -39,14 +40,25 @@ local reference to the **destination** repository's `main`. For example,
 if that remote is called `upstream`, run from a clean checkout
 
 ```sh
-python3 scripts/check_contribution.py --base upstream/main --report "$report"
+python3 scripts/check_contribution.py --base upstream/main --report "$report" \
+  --expect LeanGeometry.GMT.Varifold.weight_apply --replay
 ```
 
-Repeat `--report` for additional certificates. Omit it for a documentation
-or tooling change with no mathematical claims. This local preview uses
-Git history and the checkout's copy of the CI rules. GitHub's file list
-and the destination's rules govern the PR. The command publishes nothing
-and issues no certificate. Reviewers still check **every** claim.
+Replace the example with the main results promised by the contribution.
+Repeat `--expect` for each delivered public name and `--report` for each
+certificate. Copy the printed `Claim:` lines into the PR body. Pick the
+targets from the task and diff independently of the submitted reports.
+Group internal helpers with their caller.
+
+Use `--replay` only with a trusted checkout and current build products.
+It runs Lake and Lean locally. Omit that flag to check records without
+running the checkout's Lean code. For [separate packages](docs/acceptance.md#separate-packages)
+pass `--report` and the corresponding `--log` for each package. Use
+just `--base upstream/main` for pure tooling or documentation changes
+outside paths flagged by `--plan`. Even a comment edit inside a library
+module can trigger the [review reuse procedure](docs/acceptance.md#reusing-a-review).
+The preview issues no certificate and publishes nothing. GitHub's file
+list and the destination's rules govern the PR.
 
 With authorization, attach the reports to [the PR](docs/acceptance.md#before-merging-into-main).
 Keep incomplete work in draft. A new head needs current evidence.

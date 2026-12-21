@@ -62,7 +62,9 @@ class CertificateTests(unittest.TestCase):
             self.assertIn(check + self.review["declarations"][0], self.calls[-3][1])
 
     def test_incomplete_evidence(self):
-        for bad in (dict(reviewer="writer"), dict(revision="b" * 40), dict(verdict="pending"),
+        for bad in (dict(reviewer="writer"), dict(reviewer="Ｗｒｉｔｅｒ"), dict(reviewer="Wri\u200bter"),
+                    dict(author="Alice Smith", reviewer="Alice  Smith"),
+                    dict(revision="b" * 40), dict(verdict="pending"),
                     dict(source="<source>"), dict(comparison=""), dict(declarations=[]),
                     dict(declarations=["LeanGeometry.a\n#eval 1"]), dict(module="Mathlib"),
                     dict(module="LeanGeometry.MissingSource"), dict(dirty=True)):

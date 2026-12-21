@@ -9,13 +9,15 @@ import subprocess
 import sys
 
 if __package__:
-    from . import acceptance
+    from . import acceptance, package_evidence
 else:
     import acceptance
+    import package_evidence
 
 
 # GitHub's list-pull-request-files endpoint returns at most this many files.
 MAX_PR_FILES = 3000
+PACKAGE_INPUTS = {"lakefile.toml", "lakefile.lean", "lean-toolchain", "lake-manifest.json"}
 
 
 def required_scopes(files):
@@ -26,7 +28,13 @@ def required_scopes(files):
         if change["status"] == "renamed":
             paths.append(change["previous_filename"])
         for path in paths:
-            if path.startswith("compat/") and path.endswith((".patch", ".py", ".lean")):
+            directory, _, name = path.rpartition("/")
+            if name in PACKAGE_INPUTS and directory in {
+                "examples/starter", "papers/Tosatti-KAWA", "papers/Tosatti-KAWA/QinBridge",
+                "compat/qin", "compat/openga",
+            }:
+                scopes.add(directory)
+            elif path.startswith("compat/") and path.endswith((".patch", ".py", ".lean")):
                 scopes.add("/".join(path.split("/")[:2]))
             elif path.endswith(".lean"):
                 if path == "LeanGeometry.lean" or path.startswith("LeanGeometry/"):
@@ -38,23 +46,28 @@ def required_scopes(files):
     return scopes
 
 
-def scope_of(report, head):
-    """Main-library certificates come from acceptance.py. Other packages have their own logs."""
-    if report.startswith("# LeanGeometry formalization certificate"):
-        acceptance.parse_certificate(report, head)
-        return "main"
-    if not (report.startswith("```json\n") and report.endswith("\n```")):
-        raise ValueError("Expected one complete certificate per referenced comment.")
-    review = json.loads(report[8:-4])
-    acceptance.validate_review(review)
-    if review["revision"] != head or review.get("package") in (None, "", "main"):
-        raise ValueError("Wrong package or revision for a separate package.")
-    for field in ("package", "client", "build", "tests", "axioms"):
-        value = review.get(field)
-        if (not isinstance(value, str) or not value.strip() or
-                value.strip().lower() in {"failed", "pending", "todo", "tbd", "n/a", "not run"}):
-            raise ValueError(f"Missing separate package evidence for {field}.")
-    return review["package"]
+def check_coverage(required, claims, reports, head):
+    """Match independent targets against the union of current, in-scope records."""
+    if claims:
+        acceptance.validate_declarations(claims)
+    main, packages = [], []
+    for report in reports:
+        if report.startswith("# LeanGeometry formalization certificate"):
+            main.append(acceptance.parse_certificate(report, head))
+        else:
+            packages.append(package_evidence.parse(report, head))
+    scopes = {review["package"] for review in packages}
+    if main:
+        scopes.add("main")
+    if required - scopes:
+        raise ValueError("Missing current evidence for " + ", ".join(sorted(required - scopes)))
+    if "main" in required and not claims:
+        raise ValueError("List the delivered main declarations with --expect locally and Claim: on the PR.")
+    covered = {name for review in main for name in review["declarations"]}
+    missing = set(claims) - covered
+    if missing:
+        raise ValueError("No current certificate for " + ", ".join(sorted(missing)))
+    return main, packages
 
 
 def api(path):
@@ -78,10 +91,10 @@ def collect(repo, number, head, base, fetch=api):
     if len(files) != count or len({c["filename"] for c in files}) != count:
         raise ValueError("Incomplete PR file list.")
     required = required_scopes(files)
-    links = [line.removeprefix("Certificate: ").strip() for line in (pr["body"] or "").splitlines()
-             if line.startswith("Certificate: ")]
+    body = [line.strip() for line in (pr["body"] or "").splitlines()]
+    links = [line.removeprefix("Certificate:").strip() for line in body if line.startswith("Certificate:")]
+    claims = [line.removeprefix("Claim:").strip() for line in body if line.startswith("Claim:")]
     reports = {}
-    scopes = set()
     for link in links:
         match = re.fullmatch(re.escape(f"https://github.com/{repo}/pull/{number}#issuecomment-")
                              + r"([0-9]+)", link)
@@ -94,16 +107,14 @@ def collect(repo, number, head, base, fetch=api):
         if comment["issue_url"] != f"https://api.github.com/{root}/issues/{number}":
             raise ValueError("Certificate belongs to another PR.")
         report = comment["body"].replace("\r\n", "\n").strip()
-        scopes.add(scope_of(report, head))
         reports[cid] = report
-    if required - scopes:
-        raise ValueError("Missing current evidence for " + ", ".join(sorted(required - scopes)))
+    check_coverage(required, claims, reports.values(), head)
     current = fetch(endpoint)
     if (current["head"]["sha"] != head or current["base"]["sha"] != base or
             current["base"]["ref"] != "main" or current["base"]["repo"]["full_name"] != repo or
             current["body"] != pr["body"] or current["state"] != "open"):
         raise ValueError("PR changed while collecting evidence.")
-    return reports
+    return reports, claims
 
 
 def main():
@@ -111,7 +122,7 @@ def main():
     repo, number = env["GITHUB_REPOSITORY"], int(env["PR_NUMBER"])
     head, base, merge = env["PR_HEAD"], env["PR_BASE"], env["GITHUB_SHA"]
     try:
-        reports = collect(repo, number, head, base)
+        reports, claims = collect(repo, number, head, base)
     except (KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
         # Avoid interpreting untrusted report text as runner commands.
         print("PR certificate unavailable.", ascii(str(error)), file=sys.stderr)
@@ -121,8 +132,11 @@ def main():
     lines = ["## LeanGeometry PR verification certificate", "",
              f"{repo} #{number} · head `{head}`", "",
              f"Lean CI passed on test merge `{merge}` against base `{base}`.", "",
-             "The maintainer checks scope and reviewer identity before merge. "
+             "The maintainer checks scope, independence and package logs before merge. "
              "Only the attached mathematical verdicts cover claims."]
+    if claims:
+        lines.append("\nDeclared main targets matched by name in the submitted evidence")
+        lines.extend(f"- `{name}`" for name in claims)
     if not reports:
         lines.append("\nChecks only. No mathematical claim certified.")
     for cid, report in reports.items():

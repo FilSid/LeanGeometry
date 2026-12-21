@@ -1,12 +1,21 @@
 """Exercise the local contribution checker without GitHub or Lean."""
 
-import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+
+if __package__:
+    from . import check_contribution
+    from .test_package_evidence import make_report
+    from .test_pr_certificate import HEAD, TARGET, main_report
+else:
+    import check_contribution
+    from test_package_evidence import make_report
+    from test_pr_certificate import HEAD, TARGET, main_report
 
 
 SCRIPT = Path(__file__).resolve().with_name("check_contribution.py")
@@ -21,6 +30,8 @@ class ContributionTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.repo = Path(temp.name) / "repo"
         self.repo.mkdir()
+        self.log = self.repo.parent / "log.txt"
+        self.log.write_bytes(b"fixture")
         # Do not inherit a caller's Git directory, index, hooks or signing settings.
         self.env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         self.env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
@@ -45,11 +56,10 @@ class ContributionTests(unittest.TestCase):
         return self.git("rev-parse", "HEAD")
 
     def report(self, revision, package=BRIDGE, **changes):
-        record = dict(revision=revision, package=package, claim="Fixture claim", source="Spec",
-                      author="Writer", reviewer="Reader", comparison="Checked", verdict="pass",
-                      client="import Example", build="Built", tests="Passed", axioms="Standard")
+        record = dict(revision=revision, claim="Fixture claim", source="Spec",
+                      author="Writer", reviewer="Reader", comparison="Checked", verdict="pass")
         path = self.repo.parent / (Path(package).name + ".md")
-        path.write_text("```json\n" + json.dumps({**record, **changes}) + "\n```\n")
+        path.write_text(make_report(record, package, **changes) + "\n")
         return path
 
     def test_plan_without_git(self):
@@ -60,6 +70,10 @@ class ContributionTests(unittest.TestCase):
         # The common instructions also mention the target branch main.
         self.assertGreater(plan.count("main"), docs.count("main"))
         self.assertIn(BRIDGE, plan)
+        target = "LeanGeometry.GMT.Varifold.weight_apply"
+        self.assertIn("Claim: " + target, self.check("--plan", MAIN, "--expect", target))
+        self.check("--plan", MAIN, "--expect", "broken", ok=False)
+        self.check("--plan", MAIN, "--replay", ok=False)
         (self.repo / "LeanGeometry").mkdir()
         for path in (self.repo / MAIN, "../Example.lean", "C:/Test.lean", "LeanGeometry"):
             with self.subTest(path=path):
@@ -98,7 +112,38 @@ class ContributionTests(unittest.TestCase):
         self.check("--base", base, "--report", self.report(base), ok=False)
         self.check("--base", base, "--report", self.report(head, tests="failed"), ok=False)
         self.check("--base", base, "--report", "missing.md", ok=False)
-        self.check("--base", base, "--report", self.report(head))
+        report = self.report(head)
+        self.check("--base", base, "--report", report, ok=False)
+        self.check("--base", base, "--report", report, "--log", self.log)
+        self.log.write_bytes(b"changed")
+        self.check("--base", base, "--report", report, "--log", self.log, ok=False)
+
+    def test_expected_results_in_branch_check(self):
+        self.git("init", "-q")
+        base = self.commit("README.md")
+        head = self.commit(MAIN)
+        report = self.repo.parent / "main.md"
+        report.write_text(main_report().replace(HEAD, head))
+        args = ("--base", base, "--report", report)
+        self.check(*args, ok=False)
+        self.check(*args, "--expect", TARGET + "_extra", ok=False)
+        self.check(*args, "--expect", TARGET, "--expect", TARGET + "_extra", ok=False)
+        self.assertIn("Claim: " + TARGET, self.check(*args, "--expect", TARGET))
+
+    def test_replay_compares_actual_output(self):
+        module = "LeanGeometry.GMT.Varifold.Basic"
+        name = "LeanGeometry.GMT.Varifold.weight_apply"
+        review = dict(revision="a" * 40, claim="Result", source="Spec", author="Writer", reviewer="Reader",
+                      comparison="Checked", verdict="pass", module=module, declarations=[name],
+                      client_output="expected", command="never run this")
+        api = check_contribution.acceptance
+        with patch.object(api, "check_revision"), patch.object(api, "run", return_value="expected") as run:
+            check_contribution.replay_clients([review], review["revision"])
+            self.assertIn("--no-build", run.call_args_list[0].args)
+            self.assertEqual(run.call_args.kwargs["source"], api.public_client(module, [name]))
+            run.return_value = "changed"
+            with self.assertRaisesRegex(ValueError, "output differs"):
+                check_contribution.replay_clients([review], review["revision"])
 
     def test_move_requires_both_packages(self):
         self.git("init", "-q")
@@ -109,8 +154,8 @@ class ContributionTests(unittest.TestCase):
         new = self.report(head, "papers/Other")
         for report in (old, new):
             with self.subTest(report=report):
-                self.check("--base", base, "--report", report, ok=False)
-        self.check("--base", base, "--report", old, "--report", new)
+                self.check("--base", base, "--report", report, "--log", self.log, ok=False)
+        self.check("--base", base, "--report", old, "--report", new, "--log", self.log)
 
 
 if __name__ == "__main__":

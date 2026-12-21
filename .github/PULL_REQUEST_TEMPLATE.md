@@ -8,9 +8,12 @@ the current destination ref and the reports for this head. -->
 - Main results or changes:
 - Remaining work:
 
-Every PR to main needs the [PR certificate](../docs/acceptance.md#before-merging-into-main) in the required `check` job. CI records checks automatically for prose and tooling. For mathematical changes, post each complete independent certificate for the latest PR head in its own PR comment and add one line per link below. A pending report can explain a draft only.
+Every PR to main needs the [PR certificate](../docs/acceptance.md#before-merging-into-main) in the required `check` job. For mathematical changes and packages flagged by `--plan`, post each complete independent certificate for the latest PR head in its own PR comment and add one line per link below. A pending report can explain a draft only.
 
-<!-- Example line to copy for each mathematical certificate -->
+<!-- Copy the checker's Claim lines for each main-library deliverable.
+Then link each certificate comment. Keep both markers on plain lines. -->
+`Claim: LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt`
+
 `Certificate: https://github.com/OWNER/REPOSITORY/pull/NUMBER#issuecomment-ID`
 
 Reference the same evidence below. Mark inapplicable sections N/A.
@@ -25,7 +28,7 @@ Reference the same evidence below. Mark inapplicable sections N/A.
 | --- | --- | --- | --- |
 | | | | |
 
-Use one row per main result or link an existing table. Indicate whether each result is proved as stated, partially proved, proved under additional assumptions, corrected with a counterexample, or still open.
+Use one row per main result or link an existing table. Distinguish proved, conditional, corrected and open statements. List only delivered main results on `Claim:` lines. Cite the independent review trail in the comparison.
 
 ### Author's checks
 
@@ -52,7 +55,7 @@ List each affected Lean package, including any subproject with its own Lake conf
 Check all that apply.
 
 - [ ] CI covers all affected packages and checks.
-- [ ] I included local results for checks outside CI coverage.
+- [ ] I linked the exact logs matching separate package reports for checks outside CI coverage.
 - [ ] I explained any failed, pending or skipped checks below.
 
 **Local verification, if needed**

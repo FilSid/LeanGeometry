@@ -18,9 +18,11 @@ This skill operates within an active session. It cannot start another one.
 
 When preparing an upstream contribution, follow the [contribution guide](../../../CONTRIBUTING.md).
 Identify the first reviewable claim, its intended client and independent
-review needs early. Preview the proposed files with `--plan`. Before a PR,
-check the whole branch against the intended base with `--base`. Keep the
-rest of the user's goal on the roadmap and continue in scope.
+review needs early. Preview files with `--plan`. Choose the delivered main
+names from the mathematical goal and actual diff before reading certificates.
+Use `--expect` for those names, `--base` for the full branch and `--log`
+for separate packages. Replay main clients only in a trusted checkout.
+Keep the rest of the user's goal on the roadmap and continue in scope.
 
 Two parts of this workflow can also be requested on their own.
 
@@ -32,6 +34,13 @@ Two parts of this workflow can also be requested on their own.
   completed formalization milestone or assigned result, even a standalone
   proof in a fork. Follow the procedure above for a NOT READY report
   whenever evidence is missing. Keep internal lemmas in the same review.
+  As reviewer, reconstruct the target from the source first. Test a use
+  that distinguishes plausible definitions. Check combined assumptions,
+  shared witnesses and the [limits of the result](../../../docs/acceptance.md#limits-of-a-result).
+  When [reusing analysis](../../../docs/acceptance.md#reusing-a-review),
+  follow changes through definitions and callers. Obtain a fresh verdict
+  for a new head. An outside report can help locate evidence, but cannot
+  establish its own independence or coverage.
 
 ## Continuous research
 

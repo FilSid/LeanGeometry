@@ -1,47 +1,50 @@
 # P2.5 · Reviewing a mathematical contribution
 
-Discussion draft. [Review and formal acceptance](../docs/acceptance.md)
-sets the current requirements. The ideas below can use the existing
-comparison, tests and PR evidence. They introduce no new form or service.
+The [review standard](../docs/acceptance.md#one-standard-for-both-readers)
+covers the mathematics. The [PR procedure](../docs/acceptance.md#before-merging-into-main)
+covers submission and evidence. The question below concerns how much work
+the receiving project should repeat when a contributor supplies an
+independent review by their own agent.
 
-## What exactly is being accepted?
+## How much of an outside review should we repeat?
 
-Start from the cited version or the user's specification. Independently
-write down the conclusion an ordinary caller should get, with only the
-inputs available at that point. Then compare the submission and the prior
-review. An independently typed `example` can catch an extra hypothesis
-that `#print sig` and `assert_no_sorry` alone would leave to the reader.
-Inspect the definitions on both sides. A client written entirely in terms
-of the contributor's new predicates can share the same mistake.
+**Proposal for discussion.** Decide by the mathematical impact and the
+evidence available. Apply the same standard to project members and forks.
+Use the existing comparison and client. No second GitHub approval or
+standing review panel is needed.
 
-Compare the actual diff with the claims in the reports. Follow changed
-definitions, instances and exports into the affected uses, including
-other packages. CI can establish that a package has a report. One report
-for one result cannot vouch for an unrelated theorem in that package.
-For a separate package, read its build, test, client and axiom logs.
-The root build of the starter file, for instance, uses the root environment.
-
-An author can arrange a review by another agent. The maintainer should
-be able to trace the review to a separate participant, its inputs, the
-comparison and the exact head. If independence or coverage is unclear,
-obtain an independent review of the unresolved scope before merging.
-Different names in unsigned text give insufficient evidence by themselves.
-The same test applies to maintainers and outside contributors.
-
-## Where should review time go?
-
-| Contribution | Suggested use of independent review |
+| What the receiving reviewer finds | Suggested action |
 | --- | --- |
-| New foundational definition, changed instance or convention | Check meaning first. Try an instance that separates plausible definitions. Retest affected callers. |
-| Requested theorem, standalone lemma, major intermediate result or correction | Check the exact claim, including every deviation, and its proof and use. For key source statements retain early review and author confirmation before freezing. |
-| Routine lemmas supporting the same claim | Examine them with their caller. Give each shared construction one review within the milestone. |
-| Proof rewrite or module move | Confirm the interface and reachable definitions still agree. Inspect the changed proof or exports, replay clients and renew the verdict for the head. |
-| Pure tooling, tests or prose | Use CI verification. Recheck any actual change to a mathematical claim, even if it appears only in a source index. |
+| Routine result using familiar definitions, traceable independent review and a working client | Reconstruct the intended use. Replay that client and check the diff against the evidence. Reuse the matching analysis. |
+| New foundation, changed meaning, a major theorem or a correction to the source | Have an independent project-side reader reconstruct the relevant definitions and target before reading the submitted comparison. Check the decisive example and affected uses. Reuse other verified parts. |
+| A disagreement confined to a hypothesis or one implication | Isolate the first disputed point and recheck the conclusions that depend on it. Keep unrelated findings. |
+| Missing evidence, uncertain independence or unbounded impact | Keep acceptance pending. Obtain the missing review or reconstruct the affected result in full. |
 
-Resolve a wrong definition, missing source hypothesis or broken client
-before polishing proofs. For each material objection give the location,
-the first failing use or mathematical reason and what would resolve it.
-Group repeated consequences of one issue. Link existing evidence.
+For each decision distinguish what the submitted report says, what the
+receiver reproduced and what remains uncertain. A different agent label
+alone cannot establish independence. A reproducible trace can be a link
+to the reviewed revision, the independent comparison and the actual client.
+A private conversation transcript is unnecessary.
+
+## A test of the proposal
+
+Consider two candidates for the spatial weight of a measure on positions
+and planes over the real line. Both are additive and preserve total mass.
+
+- Push forward by `(x, P) ↦ x`.
+- Push forward by `(x, P) ↦ -x`.
+
+Two isolated Lean 4.36 runs gave identical printed types and axiom lists
+for both laws. An independent reader who saw the specification and the two
+implementations suggested testing a unit atom at `(1, P)` against the
+singleton `{1}`. Lean verified mass one in the first case and zero in the
+second. This distinguishes the two candidates. To establish the definition
+in general, check its value on every measurable set, as in
+[`weight_apply`](../LeanGeometry/GMT/Varifold/Basic.lean).
+
+A single failed proof by `rfl` would only show that this direct check
+failed. The measured discrepancy proves the mathematical difference.
+This was a controlled comparison with no acceptance verdict.
 
 ## Four tests that change a decision
 
@@ -75,21 +78,13 @@ For [Ilmanen Theorem 3](../papers/Ilmanen1995/README.md), the disk at
 `ε = 13` refutes unrestricted positivity. The proof for `0 < ε ≤ 1`
 does not establish that this range is sharp.
 
-## What can be reused?
+## An example of review reuse
 
-On the same revision, check the source, target, evidence and scope before
-reusing a complete independent verdict. Reopen a disputed point and its
-consequences. A source correction can matter even if the code is unchanged.
-
-On a new revision, cite the earlier comparison in the existing review.
-Check the source passage, dependencies, definitions, instances, pins,
-proof and intended client for drift. Reuse unaffected reasoning. Recheck
-the changed parts and their consumers. If the impact is uncertain,
-reconstruct the affected claim from the source. Always require a current
-independent verdict and rerun the checks for a new head. For example,
-replaying [the pointwise density client](../test/LeanGeometryTests/TangentConeCompat.lean#L15)
-can confirm the old use. It cannot renew an old certificate or establish
-almost-everywhere existence.
+The [pointwise density client](../test/LeanGeometryTests/TangentConeCompat.lean#L15)
+can reproduce the invocation in an earlier review. It cannot renew an old
+certificate or establish almost-everywhere existence. For a new revision
+[review the changed inputs](../docs/acceptance.md#reusing-a-review),
+including the definition of the tangent and normalization of density.
 
 ## Precedents and a trial
 

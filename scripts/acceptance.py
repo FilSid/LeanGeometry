@@ -6,9 +6,11 @@ import re
 import shlex
 import subprocess
 import sys
+import unicodedata
 from textwrap import dedent, indent
 
 ROOT = Path(__file__).resolve().parents[1]
+STANDARD_AXIOMS = frozenset({"Quot.sound", "Classical.choice", "propext"})
 CHECKS = (
     ("python3", "scripts/check_dependency_lock.py"),
     ("python3", "scripts/check_imports.py"),
@@ -61,8 +63,21 @@ def validate_review(review):
             raise ValueError(f"Missing or malformed review field `{key}`.")
     if review["verdict"] != "pass":
         raise ValueError("Independent review has not passed.")
-    if review["author"].casefold() == review["reviewer"].casefold():
+    # Catch spelling variants of a self-review, without inferring real identities.
+    def label(value):
+        if any(unicodedata.category(c) in {"Cc", "Cf"} for c in value):
+            raise ValueError("Use visible, single-line author and reviewer names.")
+        return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+
+    if label(review["author"]) == label(review["reviewer"]):
         raise ValueError("The author cannot issue the independent verdict.")
+
+
+def validate_declarations(names):
+    if not isinstance(names, list) or not names or not all(
+        isinstance(n, str) and re.fullmatch(r"LeanGeometry(?:\.[^\W\d][\w']*)+", n) for n in names
+    ):
+        raise ValueError("Expected fully qualified LeanGeometry declarations.")
 
 
 def _validate_main_review(review):
@@ -71,11 +86,7 @@ def _validate_main_review(review):
     if (not isinstance(module, str)
             or not re.fullmatch(r"LeanGeometry(?:\.[A-Za-z][A-Za-z0-9_]*)*", module)):
         raise ValueError("Expected a main-library module.")
-    names = review.get("declarations")
-    if not isinstance(names, list) or not names or not all(
-        isinstance(n, str) and re.fullmatch(r"LeanGeometry(?:\.[^\W\d][\w']*)+", n) for n in names
-    ):
-        raise ValueError("Expected fully qualified LeanGeometry declarations.")
+    validate_declarations(review.get("declarations"))
 
 
 def validate(review):
@@ -103,7 +114,7 @@ def _check_lean_output(audit, client, names):
             or len(re.findall(r"^'\S+' ", client, re.MULTILINE)) != len(names)):
         raise ValueError("Incomplete or mismatched axiom evidence.")
     for entries in [summary[1], *(record[2] for record in records)]:
-        if entries and set(re.split(r",\s+", entries)) - {"Quot.sound", "Classical.choice", "propext"}:
+        if entries and set(re.split(r",\s+", entries)) - STANDARD_AXIOMS:
             raise ValueError("Unexpected axiom in certificate.")
 
     # Each #print sig precedes its own #print axioms. Structures can print
@@ -155,10 +166,18 @@ def parse_certificate(report, revision):
     names = re.findall(r"^assert_no_sorry (\S+)$", probe, re.MULTILINE)
     if not imported or probe != public_client(imported[1], names).rstrip():
         raise ValueError("Certificate import or client mismatch.")
-    review.update(revision=revision, module=imported[1], declarations=names, summary=summary)
+    review.update(revision=revision, module=imported[1], declarations=names, summary=summary,
+                  client_output=result)
     _validate_main_review(review)
     _check_lean_output(audit.removeprefix(CHECKLIST + "\n\n"), result, names)
     return review
+
+
+def run_client(review):
+    """Regenerate the probe from checked identifiers. Never run submitted text."""
+    validate(review)
+    return run("lake", "env", "lean", "-DautoImplicit=false", "-DwarningAsError=true",
+               "--stdin", source=public_client(review["module"], review["declarations"]))
 
 
 def certificate(review):
@@ -170,8 +189,7 @@ def certificate(review):
         print(run(*command), file=sys.stderr)
     audit = run(*CHECKS[-1])
     print(audit, file=sys.stderr)
-    client = run("lake", "env", "lean", "-DautoImplicit=false", "-DwarningAsError=true",
-                 "--stdin", source=probe)
+    client = run_client(review)
     check_revision(rev)
     summary = "\n".join(indent(f"{k.title():12}{review[k]}", "    ") for k in REVIEW_FIELDS)
     report = f"""{HEADER.format(revision=rev)}

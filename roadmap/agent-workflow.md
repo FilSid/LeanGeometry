@@ -185,10 +185,12 @@ and application once in the [knowledge map](../docs/knowledge-map.md).
 
 ## P2.5 Verify the exact claim
 
-Follow the [common review and acceptance procedure](../docs/acceptance.md)
-at delivery. Point to the same evidence in a PR. A report about one
-package or subclaim says nothing about the rest. The [P2.5 discussion](mathematical-review.md)
-compares ways to focus independent review on the mathematics that changed.
+Apply the [shared criteria](../docs/acceptance.md#one-standard-for-both-readers)
+from the first statement. Check foundational definitions early. Review
+each deliverable at its actual scope and reuse [unaffected analysis](../docs/acceptance.md#reusing-a-review)
+when the revision changes. See [worked cases and the external review
+proposal](mathematical-review.md). Link the same evidence at delivery
+and on the PR.
 
 ## P2.6 Leave a short, usable handoff
 

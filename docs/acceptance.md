@@ -8,22 +8,35 @@ only. A successful build establishes what Lean proved.
 
 ## One standard for both readers
 
-- **Meaning.** Locate the exact edition, tag or requested claim. Compare
-  the definitions, domains, implicit and typeclass arguments, quantifiers,
-  dependencies of constants, signs, normalization and conclusion. Test
-  nontrivial examples and boundary cases. Check for vacuity and hidden
-  conclusions, including defaults for undefined integrals.
-- **Assumptions.** If an assumption cannot be removed from a proof, only
-  that proof is known to use it. Derive the assumption, justify it from
-  the source or identify a gap. A counterexample should specify what fails.
-  A corrected or conditional theorem may qualify under its own explicit
-  target. Leave the stronger claim open.
-- **Proof and reuse.** Inspect the proof, test the advertised import at
-  the intended type and check transitive axioms. Cite the typed client or
-  give its exact use in the comparison. Apply the
-  [generality principles](../AGENTS.md#mathematical-generality). To object
-  to duplication, name a replacement and show how it applies. Give a
-  source passage, failed client or mathematical reason for each objection.
+For a fresh review, [reconstruct the target independently](../.agents/skills/lean-statement-audit/SKILL.md#reconstruct-the-mathematics-independently).
+Use the source passage and applicable errata or the user's specification.
+Determine what a caller can assume and must obtain before consulting the
+submission or earlier reviews. Reserve the full LeanAFskills audit for
+frozen claims with a manifest.
+
+1. **Fidelity.** Compare that target with the Lean statement. Check
+   domains, endpoints, signs, normalization and the entire conclusion.
+   Preserve quantifier order and which parameters a constant or shared
+   witness may depend on.
+2. **Definitions and assumptions.** Trace definitions, bundled fields and
+   predicates to their bodies or a matching review. Check implicit and
+   instance arguments for hidden restrictions or a disguised conclusion.
+   Can all premises hold together? If doubtful, seek a nondegenerate joint
+   example or derive them from the source inputs. Failure to find a
+   witness alone does not establish inconsistency. Check integrability,
+   finiteness, differentiability and nonzero denominators where Lean's
+   default values could change the meaning.
+3. **Proof.** Inspect the argument. Run a client at the independently
+   expected type through the advertised import. Cite it or give its exact
+   use in the comparison. Use the automated build, tests, placeholder
+   checks and transitive axiom audit for the reviewed revision.
+4. **Library value.** Check the [generality](../AGENTS.md#mathematical-generality),
+   intended use and compatibility with existing definitions. To object to
+   duplication, name a replacement and show how it applies.
+
+Compare earlier findings before giving a verdict. Locate each material
+objection, give a passage, failed use or mathematical reason and explain
+what would resolve it. Group consequences of the same issue.
 
 Get an independent statement check and author confirmation before freezing
 key source claims. Revisit affected decisions when definitions, assumptions
@@ -31,18 +44,50 @@ or sources change. Final review covers the actual delivered revision.
 
 ## Choosing milestones
 
-Include every explicitly requested deliverable. Within a larger proof,
-mark an intermediate lemma, proposition or theorem as a separate milestone
-when its mathematical significance or independent reuse value warrants
-review in its own right. Give it a precise statement and a way to check it.
-Bundle routine estimates and proof helpers with the result they support.
-File boundaries, commit counts and the end of a session carry no
-mathematical significance.
+Review new public foundations first. For an important definition, prefer
+an example or boundary case that distinguishes plausible alternatives.
+Reuse existing [mathematical tests](../roadmap/mathematical-review.md)
+where sufficient. Independently review changes to mathematical meaning,
+including affected uses of public interfaces and substantive revisions
+of accepted results. Pure prose and tooling require no new mathematical
+analysis. Check changed mathematical claims regardless of file location.
 
-A major source theorem can also be a milestone. Give that result one
-independent verdict for the reviewed revision. Keep its parent open until
-the entire parent statement is proved. A milestone does not force a PR
-or end a longer assignment. See the [Ilmanen example](../roadmap/README.md#ilmanen-milestones).
+Independently review every requested deliverable, standalone contribution,
+major source result, correction and milestone. Within a larger proof,
+mark an intermediate result as a milestone when its mathematical importance
+or independent reuse value warrants a verdict of its own. Give it a precise
+statement and a way to check it. Bundle routine helpers with their caller.
+One verdict per scope and revision suffices even if several categories
+apply. A milestone does not force a PR or end a longer assignment.
+See the [Ilmanen example](../roadmap/README.md#ilmanen-milestones).
+
+## Limits of a result
+
+- Keep unfinished proofs and placeholders in isolated drafts. Review
+  completed parts on their merits and leave missing conclusions open.
+- Derive extra premises or justify them from the source. A failed rebuild
+  after removing a premise shows only that the current proof uses it.
+  A useful conditional result can qualify under its own explicit target.
+- For a correction, link the source statement and counterexample in the
+  source index. State exactly what fails and what the correction proves.
+  A counterexample to the original range need not prove sharpness.
+- For a generalization, check that specialization recovers the full source
+  result with the original assumptions. Keep the parent open until all
+  conclusions hold together with the required shared choices.
+
+## Reusing a review
+
+Reuse a complete independent verdict for the same commit, source and
+scope if its evidence still holds. Reopen disputed points and their
+consequences. For a new head, cite unaffected analysis in the comparison,
+obtain a current independent verdict and rerun the checks before reissuing.
+
+| Change | Focus of the new review |
+| --- | --- |
+| Unrelated edits or a file move | Confirm the mathematics is unchanged. Retest moved imports and callers. |
+| Proof rewrite | Verify the statement and its definitions still agree. Inspect the changed argument. |
+| Assumptions, source version or errata | Reconstruct the affected claims and check their uses. |
+| Definition, instance or dependency pin | Follow the change into downstream results and clients, even when printed statements match. |
 
 ## Issue the result automatically
 
@@ -103,8 +148,12 @@ A certificate grants no merge authority and leaves required CI in force.
 Every PR into `main` needs a verification certificate in the required
 `check` job, including contributions from maintainers, agents and forks.
 This job records the PR head, the base and the tested merge commit.
-For documentation, tests and tooling alone the CI record suffices.
-It carries no verdict on mathematical fidelity.
+For documentation, tests and tooling alone outside the package paths
+flagged by `--plan`, the CI record suffices. It carries no verdict on
+mathematical fidelity. The path check is conservative. Even a comment
+edit inside a library module triggers evidence checks. Identify the
+affected public result, confirm the meaning is unchanged and apply the
+[reuse rules](#reusing-a-review) at the new head.
 
 Use the [local contribution checks](../CONTRIBUTING.md) when planning a
 change and before publishing a PR. They reuse the CI scope and certificate
@@ -121,25 +170,31 @@ review of every mathematical contribution.
    head SHA, even when working on a fork. Keep evidence outside the Git
    tree so attaching it leaves the reviewed commit unchanged. An agent
    needs the user's authorization to publish comments or edit a PR.
-3. **The lead** links each comment once in the
-   [PR description](../.github/PULL_REQUEST_TEMPLATE.md) on a plain line
-   in this format, replacing the example with the actual URL.
+3. **The lead** lists each delivered main declaration and links each
+   certificate comment once in the [PR description](../.github/PULL_REQUEST_TEMPLATE.md).
+   Copy the plain `Claim:` lines from the local check. Choose the names
+   from the task and diff before comparing reports. Include public
+   definitions delivered in their own right. Keep ordinary helpers in
+   the review of their caller.
 
    ```text
+   Claim: LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt
    Certificate: https://github.com/OWNER/REPOSITORY/pull/NUMBER#issuecomment-ID
    ```
 
 4. **CI** runs Lean on the proposed merge. On a separate read-only runner
    the [collector](../scripts/pr_certificate.py) reads the live PR and
    checks revision, comment origin, report structure and package coverage.
-   For the main library the issuer and collector both require one library
+   A main-library change requires named targets. Each must appear in a
+   current main certificate. The issuer and collector require one library
    audit and a printed type and axiom list for each named declaration in
    order. They reject reported extra axioms. The collector checks the
    submitted text. It does not replay the client or compare its type
    with the source theorem.
-   Its summary links the submitted evidence. The run artifact preserves the
-   checked text and its digest. Retargeting the PR or editing its description
-   restarts CI. Add all links in one edit. Editing a comment alone does not
+   Its summary lists the targets and links the submitted evidence. The run
+   artifact preserves the checked text and its digest. Editing the PR
+   description or retargeting the PR restarts CI. Add all links in one
+   edit. Editing a comment alone does not
    trigger CI, so rerun the check after changing evidence. A push requires
    review and reports for the new head.
 5. **The maintainer** checks the head, the CI artifact and the actual diff
@@ -148,26 +203,47 @@ review of every mathematical contribution.
    archived evidence if a comment changed. Require fresh evidence when the
    comparison changes. Withhold the merge on any discrepancy.
 
-The path check sets a minimum. A matching report for one theorem cannot
-establish coverage of another theorem in the same package. Include all
+Neither the path check nor the name check can detect omitted claims or
+establish that a definition matches the mathematical source. Include all
 mathematical contributions even in paths classified as tools. Keep durable
 links to the reviews, since Actions artifacts expire. The records are
-unsigned. A digest identifies the checked text and cannot establish
-the reviewer's identity. No contributor signing key is required.
+unsigned. Name normalization catches some obvious self-reviews. Check
+independence through the review trail. If it cannot be established,
+obtain a fresh independent review. No contributor signing key is required.
+
+On a trusted checkout, [local replay](../CONTRIBUTING.md#before-opening-a-pr)
+checks current build products and runs a client regenerated from validated
+identifiers. It compares the complete printed types and axiom lists to
+the submitted output. Rebuild stale imports first. Replay cannot detect
+every definition change or replace a client written from the source.
+Never run Lake or Lean on an untrusted contribution in a privileged job.
 
 ### Separate packages
 
 For each affected subproject use a separate comment containing just one
 `json` code block. Reuse the independent review's `revision`, `claim`,
 `source`, `author`, `reviewer`, `comparison` and `verdict` fields. Give the
-repository-relative `package` directory and four strings with passing
-evidence for `client`, `build`, `tests` and `axioms`. Include commands,
-results and stable log references. The maintainer verifies those logs.
-The main build only covers its own targets.
+repository-relative `package` directory. Have the agent capture the actual
+commands and integer exit codes for `build`, `tests`, `client` and `axioms`.
+Each field is an object like `{"command":"lake build --wfail","exit":0}`.
+For `axioms` include `"used"` with the exact list of reported axiom names.
+Only successful checks and standard axioms qualify. Use an independent
+probe if there is no package test driver. The starter source checked
+in the root environment still needs a downstream build and client.
+
+Keep one combined log of the four checks per report, including the package
+and revision. Record `log_sha256` as the lowercase digest of its original
+bytes (`sha256sum "$log"`). Supply the file to `--log` locally and link the
+same evidence in the PR. Earlier free-text package summaries need these
+details before submission. The collector validates the record without
+running commands or fetching files. The reviewer checks the linked log,
+digest, revision, commands and actual results. A matching digest alone
+does not prove that any command ran.
 
 The checker distinguishes `papers/Tosatti-KAWA` and its `QinBridge`
 subproject, `examples/starter`, and each generated library under `compat/`.
-Check both paths of a move. For a new package, confirm the scope mapping
+Check both paths of a move and changes to package configuration and pins.
+For a new package, confirm the scope mapping
 before relying on the check.
 
 ### Repository setup

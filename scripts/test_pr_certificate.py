@@ -1,6 +1,5 @@
 """Offline tests of PR certificate collection. No GitHub or Lean processes."""
 
-import json
 import os
 from pathlib import Path
 import tempfile
@@ -9,9 +8,11 @@ from unittest.mock import patch
 
 if __package__:
     from . import acceptance, pr_certificate
+    from .test_package_evidence import make_report
 else:
     import acceptance
     import pr_certificate
+    from test_package_evidence import make_report
 
 
 REPO = "owner/geometry"
@@ -23,29 +24,33 @@ BRIDGE = "papers/Tosatti-KAWA/QinBridge"
 OTHER = dict(filename=f"{BRIDGE}/KawaQin.lean", status="modified")
 REVIEW = dict(revision=HEAD, claim="Fixture claim", source="Test specification",
               author="Writer", reviewer="Reader", comparison="Fixture comparison", verdict="pass")
+TARGET = "LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt"
+OTHER_TARGET = "LeanGeometry.GMT.Varifold.weight_apply"
 
 
 def separate(**changes):
-    record = dict(REVIEW, package=BRIDGE, client="import KawaQin", build="lake build --wfail",
-                  tests="lake test --wfail", axioms="Standard axioms only")
-    return "```json\n" + json.dumps({**record, **changes}) + "\n```"
+    return make_report(REVIEW, changes.pop("package", BRIDGE), **changes)
+
+
+def main_report():
+    review = dict(REVIEW, module="LeanGeometry.GMT.Rectifiable.Density",
+                  declarations=[TARGET])
+    name = review["declarations"][0]
+    evidence = ["fixture"] * (len(acceptance.CHECKS) - 1) + [
+        "Checked 5 declarations (2 private) in 1 modules. Axioms [propext]",
+        f"theorem {name} : True\n'{name}' depends on axioms: [propext]"]
+    with patch("sys.stderr"), patch.object(acceptance, "run", side_effect=evidence), \
+            patch.object(acceptance, "check_revision"):
+        return acceptance.certificate(review).strip()
 
 
 class CollectorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        review = dict(REVIEW, module="LeanGeometry.GMT.Rectifiable.Density",
-                      declarations=["LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt"])
-        name = review["declarations"][0]
-        evidence = ["fixture"] * (len(acceptance.CHECKS) - 1) + [
-            "Checked 5 declarations (2 private) in 1 modules. Axioms [propext]",
-            f"theorem {name} : True\n'{name}' depends on axioms: [propext]"]
-        with patch("sys.stderr"), patch.object(acceptance, "run", side_effect=evidence), \
-                patch.object(acceptance, "check_revision"):
-            cls.report = acceptance.certificate(review).strip()
+        cls.report = main_report()
 
     def setUp(self):
-        self.pr = dict(head=dict(sha=HEAD), state="open", changed_files=1, body="",
+        self.pr = dict(head=dict(sha=HEAD), state="open", changed_files=1, body=f"Claim: {TARGET}\n",
                        base=dict(sha=BASE, ref="main", repo=dict(full_name=REPO)))
         self.responses = {FILES + "1": [MAIN]}
 
@@ -61,7 +66,7 @@ class CollectorTests(unittest.TestCase):
         def fetch(path):
             return next(snapshots) if path == PULL else self.responses[path]
 
-        return pr_certificate.collect(REPO, 7, HEAD, BASE, fetch=fetch)
+        return pr_certificate.collect(REPO, 7, HEAD, BASE, fetch=fetch)[0]
 
     def test_tooling_only(self):
         self.pr["body"] = None
@@ -69,6 +74,11 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(self.collect(), {})
         self.pr["body"] = (acceptance.ROOT / ".github/PULL_REQUEST_TEMPLATE.md").read_text()
         self.assertEqual(self.collect(), {})
+
+    def test_runner_reads_github_json(self):
+        with patch.object(pr_certificate.subprocess, "check_output", return_value='{"state":"open"}') as gh:
+            self.assertEqual(pr_certificate.api(PULL), {"state": "open"})
+            gh.assert_called_once_with(["gh", "api", PULL], text=True)
 
     def test_mixed_packages(self):
         self.pr["changed_files"] = 2
@@ -78,6 +88,28 @@ class CollectorTests(unittest.TestCase):
             self.collect()
         self.attach(12, separate())
         self.assertEqual(self.collect(), {"11": self.report, "12": separate()})
+
+    def test_delivered_names_need_matching_reports(self):
+        self.attach(11, self.report)
+        body = self.pr["body"]
+        for target in (OTHER_TARGET, TARGET + "_more", "Other.name", "", TARGET + " extra"):
+            self.pr["body"] = body.replace(TARGET, target)
+            with self.subTest(target=target), self.assertRaises(ValueError):
+                self.collect()
+        self.pr["body"] = body.split("\n", 1)[1]
+        with self.assertRaisesRegex(ValueError, "Claim:"):
+            self.collect()
+        self.pr["body"] = body + f"  Claim: {OTHER_TARGET}\n"
+        self.attach(12, separate(declarations=[OTHER_TARGET]))
+        with self.assertRaisesRegex(ValueError, OTHER_TARGET):
+            self.collect()
+        self.attach(13, self.report.replace(TARGET, OTHER_TARGET))
+        self.assertEqual(len(self.collect()), 3)
+
+    def test_package_configuration_alone(self):
+        for package in ("examples/starter", "papers/Tosatti-KAWA", BRIDGE, "compat/qin", "compat/openga"):
+            files = [dict(filename=package + "/lake-manifest.json", status="modified")]
+            self.assertEqual(pr_certificate.required_scopes(files), {package})
 
     def test_rename_needs_both_packages(self):
         rename = dict(OTHER, status="renamed", previous_filename=MAIN["filename"])
@@ -106,12 +138,13 @@ class CollectorTests(unittest.TestCase):
             env = dict(GITHUB_REPOSITORY=REPO, PR_NUMBER="7", PR_HEAD=HEAD, PR_BASE=BASE,
                        GITHUB_SHA="f"*40, RUNNER_TEMP=temp, GITHUB_STEP_SUMMARY=str(summary))
             with patch.dict(os.environ, env), patch.object(pr_certificate, "collect",
-                                                            return_value={"22": self.report}):
+                                                            return_value=({"22": self.report}, [TARGET])):
                 self.assertEqual(pr_certificate.main(), 0)
             receipt = summary.read_text()
             for value in [HEAD, BASE, "f"*40, "#issuecomment-22"]:
                 self.assertIn(value, receipt)
             self.assertNotIn(REVIEW["claim"], receipt)
+            self.assertIn(TARGET, receipt)
             folder = Path(temp) / "pr-evidence"
             self.assertEqual((folder / "verification.md").read_text(), receipt)
             self.assertEqual((folder / "22.txt").read_text(), self.report)
