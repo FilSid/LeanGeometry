@@ -79,6 +79,8 @@ for a unit linear hyperplane. Positive integer multiplicities on general
 affine planes and [Proposition 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/)
 remain open. Follow the [smooth-to-Brakke roadmap](../../roadmap/gmt-and-mcf.md#first-joint-theorem)
 for the proposed proof steps and the next test on a smooth time slice.
+The [disappearing plane reader](../../examples/proof-view/README.md)
+compares the argument by intervals with the implementation via mass drop.
 
 ## Gaussian density at an endpoint
 

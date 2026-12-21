@@ -251,6 +251,9 @@ depend on extra mathematical axioms as open proof obligations.
 
 ## Examples and remaining checks
 
+Compare [the source argument and compiled proofs for the disappearing plane](../examples/proof-view/README.md).
+The example keeps the remaining generalization visible.
+
 | Model | Expected check |
 | --- | --- |
 | Unit plane and double plane | Unit linear plane weight, stationarity and integrality proved. Double-plane blow-up checked. Mod-two cancellation remains open. |

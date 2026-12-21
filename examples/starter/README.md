@@ -121,6 +121,18 @@ in a fresh session, try this prompt.
 To discuss the plan first, add “Only propose the roadmap and the first
 test. Leave the checkout unchanged.”
 
+To check a research decision without changing files, try
+
+> I want the smooth-to-Brakke comparison, starting with the area of one
+> slice. A colleague is already proving measurability of the tangent map.
+> Find a different necessary step in the same milestone. Show where it
+> will be used and give one test. Only plan, leaving the checkout unchanged.
+
+For example, a countable Lipschitz cover would help establish rectifiability.
+If the claimed proof arrives, check the actual map and measure before
+using the result. See also the [proof reader example](../proof-view/README.md)
+for comparing a source with an existing Lean implementation.
+
 ### Choosing how many agents work
 
 One agent works by default. To opt in, add “Use parallel agents” to

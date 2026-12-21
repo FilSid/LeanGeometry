@@ -42,15 +42,15 @@ Two parts of this workflow can also be requested on their own.
    object, type and underlying operation. Try the candidate at the intended
    type through a narrow import. Distinguish direct reuse, a conversion
    and a new proof.
-3. **Choose the next step.** Start from the user's prose or the current
-   topic roadmap. Sketch any missing [milestones](../../../docs/acceptance.md#choosing-milestones),
-   including significant intermediate results, in a few sentences.
-   Keep the requested milestones and order. Trace a missing input to
-   the result that needs it. Check other topics for shared work and
-   link to the same target from subject and source. A precise statement
-   and intended use can be reviewed while a prerequisite is open.
-   Rely on that prerequisite only after checking
-   the actual proof and its use. Keep shared witnesses together.
+3. **Choose the next step.** Use the user's prose or one short topic
+   roadmap. Link to it from the sources. Keep explicit deliverables,
+   order and proof requirements. Fill in only missing [milestones](../../../docs/acceptance.md#choosing-milestones).
+   When the next step is fixed, try it directly. Otherwise
+   [work backwards](../../../roadmap/agent-workflow.md#choosing-the-next-proof-step)
+   from its intended use along one viable route. Find the first missing
+   input whose own prerequisites work. Prefer a test that could rule out
+   the route, then a shared result. Review a statement early, use a proof
+   only after testing it. Keep witnesses shared across all required conclusions.
 4. **Check each step before relying on it.** For repeated edits use the
    [shared strict checker](../../../docs/agent-feedback.md) with current
    imports, then test the intended client. Keep build products across
@@ -62,7 +62,9 @@ Two parts of this workflow can also be requested on their own.
    any common choices or assembly step, before closing a goal. A conditional
    result leaves the original claim open. Keep placeholder proofs outside
    the library and its import chain.
-5. **Continue.** Take the next justified step immediately. At a milestone,
+5. **Continue.** After reuse, a failed test or a change of ownership,
+   revisit only affected choices. Continue with a needed step in scope.
+   At a milestone,
    run formal acceptance, repair gaps within scope and resume if the
    requested goal extends further. Stop when the goal is met, a work limit
    is reached or no authorized, useful step remains. Identify any decision
@@ -91,5 +93,9 @@ For a complex source, use `build-proof-dependency-graph` only with approved
 frozen Lean declarations and their manifest. Link a milestone to reviewed
 source nodes by revision and ID when available. Preserve alternatives
 there. Select a route within scope and check its Lean inputs separately.
+For a side-by-side comparison after extraction, the optional
+[proof reader](../../../examples/proof-view/README.md) keeps source citations,
+import visibility and compiled references distinct. Never feed implementation
+evidence back into source extraction or treat the comparison as a verdict.
 Use `lean-orchestrator` for authorized coordination within the project's
 checkout and integration rules. Project draft rules apply throughout.

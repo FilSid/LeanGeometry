@@ -1,0 +1,65 @@
+# Read a mathematical argument beside Lean
+
+Try [the disappearing plane](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/brakke-flow.tex#L31-L37).
+The source splits the time interval into cases. The
+[Lean proof](../../LeanGeometry/MeanCurvatureFlow/Brakke/Examples/Plane.lean#L21-L28)
+combines a stationary flow with a general operation that drops its mass.
+It covers the unit linear plane. The [roadmap](../../roadmap/gmt-and-mcf.md#examples-and-remaining-checks)
+keeps the affine case and integer multiplicities open.
+
+Run from the root of a trusted, built checkout. Choose a fresh output path.
+
+```sh
+python3 scripts/proof_view.py examples/proof-view/plane.json ../plane.html
+```
+
+Open `../plane.html` locally. Search for `stationary_flow` to find both
+its statement and the proof that calls it. Try `not_appearing_plane`.
+The same import exposes it, yet it is absent from the three mapped proof
+bodies' direct references. An indirect dependency would require a further
+walk. Search for `weight_planeVarifold` to find a call inside a proof.
+
+## Reading the evidence
+
+- **What does the source use?** The [note](plane.json) links one pinned
+  source and compares its steps with selected theorems. It is a reading
+  aid. This example has no frozen source graph or independent verdict.
+- **What can I import?** A strict Lean client prints each selected signature
+  and its transitive axioms through the specified module. This is a sample
+  of names, not an exhaustive inventory.
+- **What did Lean use?** A [separate reader](../../scripts/ProofDependencies.lean)
+  reads compiled types and proof terms with private data. Open either list
+  to inspect direct references, including implicit arguments and instances.
+  For local declarations with source ranges it also shows the Lean code.
+- The [generator](../../scripts/proof_view.py) checks Lake freshness for the
+  selected module and runs the indicated test. Rebuild stale modules first.
+  Regenerate after changes. The report identifies the checkout and marks
+  local edits. It does not certify correspondence, review or a clean axiom
+  footprint. Use [formal acceptance](../../docs/acceptance.md) separately.
+
+Optionally pass `--certificate path/to/report.md` to include an existing
+unsigned certificate from `scripts/acceptance.py`. The reader checks for a
+matching clean revision, import and at least one linked public client.
+Read the claim and comparison in the attached record to determine its
+scope. The reader cannot authenticate a verdict. Only share reports whose
+full contents, including reviewer information, may be shared.
+
+## Optional comparisons
+
+Only prepare a note when the comparison helps a reader. Ordinary roadmap
+work needs no JSON. Copy the small example, keeping one public import,
+a test and a roadmap link. Each step can link zero or more qualified theorem
+names. Several steps can share a theorem. An empty list leaves coverage
+unknown. `compare` selects extra visible theorems. All are checked, including
+the comparison theorems. Only use trusted local modules and tests.
+
+For a complex proof, finish [the source-only review](../../.agents/skills/build-proof-dependency-graph/SKILL.md#phase-7-validate-and-publish)
+first. Retain its publication checks, then export with the same inputs and
+strict flags using `--json` in place of `--check`. Put the SHA-256 of the
+exact export bytes in `graph_sha256` in the note. List source IDs in the
+corresponding step's `nodes` array and pass `--graph path/to/export.json`
+to the reader. Required edges, alternative routes and source gaps stay
+separate. The digest binds the note to that export. The reader cannot
+authenticate its origin or reconstruct the independent reviews. Keep the
+reviewed source files and their evidence available. A new export requires
+rechecking the links. Never modify the original graph to fit the Lean proof.

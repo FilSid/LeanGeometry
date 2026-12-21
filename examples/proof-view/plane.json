@@ -1,0 +1,31 @@
+{
+  "title": "A plane that suddenly disappears",
+  "source": "https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/brakke-flow.tex#L31-L37",
+  "reference": "GMT-stack · DE579F937CAC",
+  "claim": "An affine hyperplane of positive integer multiplicity carries a stationary area measure before a chosen time. Setting the measure to zero at and after that time gives an integral Brakke flow.",
+  "scope": "Partial correspondence. Lean treats a linear hyperplane with multiplicity one. The affine case and general integer multiplicity remain open here.",
+  "roadmap": "roadmap/gmt-and-mcf.md#examples-and-remaining-checks",
+  "test": "test/LeanGeometryTests/BrakkePlane.lean",
+  "module": "LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane",
+  "steps": [
+    {
+      "title": "Before the jump",
+      "argument": "The curvature vanishes on the plane. Integrating the time derivative of the test gives the endpoint difference before disappearance.",
+      "comparison": "Lean proves a stationary flow result for any stationary integral varifold in the whole space. The plane supplies its geometric hypotheses.",
+      "lean": ["LeanGeometry.MeanCurvatureFlow.Brakke.stationary_flow"]
+    },
+    {
+      "title": "An interval crossing the jump",
+      "argument": "The time integral retains the test integral on the plane at the jump. The actual measure there is already zero. The extra term is nonnegative.",
+      "comparison": "The Lean proof uses a more general route. It first proves that any local integral Brakke flow may be dropped at a chosen time, including a test interval endpoint.",
+      "lean": ["LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.drop"]
+    },
+    {
+      "title": "Putting the two steps together",
+      "argument": "After the jump both sides vanish. Together the interval cases give the Brakke inequality.",
+      "comparison": "Lean combines stationarity and the drop theorem for the unit linear plane. The converse experiment with a suddenly appearing plane is a separate test.",
+      "lean": ["LeanGeometry.MeanCurvatureFlow.Brakke.disappearing_plane"]
+    }
+  ],
+  "compare": ["LeanGeometry.MeanCurvatureFlow.Brakke.not_appearing_plane"]
+}

@@ -3,9 +3,9 @@
 The [research workflow](agent-workflow.md#p21-continuous-research-with-two-supporting-modes)
 already uses a [short roadmap](README.md), [milestones](../docs/acceptance.md#choosing-milestones)
 and [plain language](../examples/starter/README.md#working-from-a-roadmap).
-Two P2.3 proposals remain open for discussion here. Could one view connect
-a source proof to its Lean implementation? Would an optional program help
-find the next step?
+The [first reader](../examples/proof-view/README.md) links a source argument
+to compiled evidence. Task selection uses the [research skill](../.agents/skills/geometry-research/SKILL.md).
+The [automation memo](#automation-memo) records two deferred tools.
 
 ## How much structure earns its keep?
 
@@ -23,6 +23,29 @@ grows into a theory, give it a topic page and leave a link in the parent.
 If the index becomes hard to navigate, first try generating an index from
 existing links and headings. Keep decisions about mathematical necessity
 with the reader. A citation alone might indicate context or an alternative.
+
+### P2.3.1 From the source to a first test
+
+Use the requested endpoint to decide what belongs on the roadmap. With
+a paper, retain the assigned main results. With a whole chapter, retain
+its assigned statements even when a later proof bypasses them. For an
+evolving Stack, record the revision and stable tags. A personal conjecture
+can start with a precise formulation and a test for a missing hypothesis.
+
+One paragraph can suffice. For example, aim for unit tangent planes almost
+everywhere on a measurable, countably rectifiable set of locally finite
+Hausdorff measure. The cone condition alone fails at a half-plane edge.
+Try the [small-remainder transfer](gmt-and-mcf.md#resuming-the-tangent-plane-problem)
+from a chart piece first. This leaves measurable selection for a separate step.
+
+For a larger project, sketch the main results and detail only the one in
+play. The agent may promote a necessary intermediate result when its
+importance or independent use warrants [separate review](../docs/acceptance.md#choosing-milestones).
+This preserves the assigned goals and order. In 14.6.2 a general transport
+theorem could merit its own review. A one-line application of the marginal
+identity usually belongs to the slice proof. The open design question is
+when such a reusable result deserves its own topic page. Start with a link
+when another topic actually needs it.
 
 ## Which dependencies answer the question?
 
@@ -77,7 +100,7 @@ reviewed graph intact. A roadmap milestone could link to one or more
 versioned source nodes and their actual Lean clients. Several milestones
 can use the same result. Avoid a second manually maintained status list.
 
-**Proposed joint view.** From a milestone, open a source step alongside
+**P2.3.2 Joint view.** From a milestone, open a source step alongside
 the Lean declarations that address it. A single source sentence about a
 multiplicity-one slice can require several results on tangent planes,
 rectifiability and area. One Lean lemma can serve many source steps.
@@ -90,8 +113,15 @@ rectifiability and area. One Lean lemma can serve many source steps.
   step is unassessed. After a change, recheck the affected links and clients.
   Preserve the original argument even when the Lean route changes.
 
-At delivery a reader could inspect both versions and follow links to tests
-and acceptance evidence. A correspondence alone cannot verify a proof.
+The [disappearing plane](../examples/proof-view/README.md) exercises this
+design with real theorems. Search the source notes, compare the available
+declarations and inspect separate lists of constants in types and proof
+terms. The selected Lean proof calls a general mass-drop result. Its source
+argues by time intervals. The page keeps the difference in generality visible.
+The optional export link preserves AND/OR edges and gaps from LeanAFskills.
+There is no approved frozen graph for this example. The next design question
+is how to show reviewed correspondences and versioned certificates without
+making a reading note look like independent evidence.
 
 Try reading [14.6.2](gmt-and-mcf.md#first-joint-theorem) this way. The
 following links identify obligations in the [local definition](../LeanGeometry/MeanCurvatureFlow/Brakke/Basic.lean#L40-L74).
@@ -150,7 +180,60 @@ for rectifiability. Do not move to transport outside the requested scope.
 If the whole proposition is in scope with no fixed order, transport may
 also be useful while waiting. One lead can make these decisions from prose.
 
-**Possible tools, both deferred.** A read-only filter could list tasks
+### What we learned from existing workflows
+
+- [Tau Ceti's planner](https://github.com/TauCetiProject/TauCetiRoadmapWorker/blob/d8b1cdc02d1394cd4635bb118808bf2c9c8fa958/prompts/design.md#L56-L82)
+  works backwards to pinned results or explicit gaps. Its
+  [worker](https://github.com/TauCetiProject/TauCetiWorker/blob/81e473cd098ef62a6adb7c579857e58d40ad26b2/prompts/roadmap.md#L3-L16)
+  follows shared prerequisites and compares work by content. Its
+  [search memory](https://github.com/TauCetiProject/TauCetiWorker/blob/81e473cd098ef62a6adb7c579857e58d40ad26b2/tauceti_worker/targets.py#L469-L476)
+  depends on the target fingerprint and source. Here, revisit a failed
+  search when the assumptions, representation, pin or available sources
+  change. A failed search does not establish nonexistence.
+- [Formal Papers](https://github.com/google-deepmind/formal-papers/blob/7f25530861ff70bbdf0eaaf1e2710275dd63c378/CONTRIBUTING.md#L116-L123)
+  checks the scope of the compiled document, prior results and actual
+  declarations. Use this to distinguish a request for the last theorem
+  from one for every result in a chapter. [LeanAFskills](../.agents/skills/lean-orchestrator/references/packets.md#L22-L33)
+  compares assignments with queued and active work before dispatch.
+- [Verso Blueprint](https://github.com/leanprover/verso-blueprint/blob/a50858e2aea28aa720bcaae0426e06d3f75ef3c1/src/VersoBlueprint/Realizations/Frontier.lean#L12-L41)
+  separates ready statement, implementation and proof work. It
+  [checks prerequisite completion](https://github.com/leanprover/verso-blueprint/blob/a50858e2aea28aa720bcaae0426e06d3f75ef3c1/src/VersoBlueprint/Realizations/Frontier.lean#L62-L74)
+  and [separates type and body references](https://github.com/leanprover/verso-blueprint/blob/a50858e2aea28aa720bcaae0426e06d3f75ef3c1/src/VersoBlueprint/DependencyAnalysis/Core.lean#L122-L165).
+  [FLT](https://github.com/ImperialCollegeLondon/FLT/blob/c507a322670425d83dfe50d92647a4a3a6e35812/blueprint-verso/README.md#L54-L72)
+  can show informal steps with no linked declarations. Keep such steps
+  visible. The inspected Verso revision [uses Lean 4.37.1](https://github.com/leanprover/verso-blueprint/blob/a50858e2aea28aa720bcaae0426e06d3f75ef3c1/lean-toolchain).
+  This trial uses Lean 4.36.0 without adding a package.
+
+**Eligibility trial.** We ran Tau Ceti's
+[eligible_items](https://github.com/TauCetiProject/TauCetiWorker/blob/81e473cd098ef62a6adb7c579857e58d40ad26b2/tauceti_worker/targets.py#L756-L763)
+in isolation with its target classes. The seven inputs below are simulations,
+not status reports. Start with position measurability verified. The slice
+application needs position and plane measurability. Rectifiability needs a
+chart cover on this route.
+
+| Input | Eligible work |
+| --- | --- |
+| Plane map and cover open | Plane map, cover |
+| Plane map in flight | Cover |
+| Plane map partially proved and still open | Plane map, cover |
+| Plane map verified | Slice application, cover |
+| Alternative A done, B open, both listed as required | B only, target incorrectly held |
+| Only A required, B still in the list | B and target |
+| Only A required, unused B outside the scope | Target only |
+
+The selector correctly implements conjunction. Getting useful candidates
+also requires choosing a route **and** restricting the work to its needs.
+If the assignment includes B independently, it must remain in scope.
+
+### Automation memo
+
+**Defer a separate eligibility filter.** Our four roadmap documents are
+prose. They supply neither a definitive list of prerequisite edges nor
+live ownership. Revisit when repeatedly finding the next step takes
+substantial time and stable inputs are available without a second ledger.
+First compare against the seven cases above and a real handoff. Check
+missed obligations, duplicate work and time to a usable proof.
+A read-only filter could list tasks
 whose explicit prerequisites on the chosen route have been checked,
 exclude completed or claimed tasks and explain why others are waiting.
 Unknown inputs or partial proofs require follow-up before downstream use.
@@ -158,7 +241,9 @@ An intermediate lemma on the working branch can support a local client
 after verification. Formal delivery still needs independent review and full
 checks. The agent judges mathematical priority among eligible steps.
 
-A claim service would let independent sessions reserve a task for one
+**Defer a claim service.** Revisit if independent sessions repeatedly
+duplicate work despite checking issues and PRs. [FLT's issue process](https://github.com/ImperialCollegeLondon/FLT/blob/c507a322670425d83dfe50d92647a4a3a6e35812/CONTRIBUTING.md#L14-L23)
+illustrates assignment and release. A service could reserve a task for one
 owner at a time, release it at handoff or let a stale reservation expire.
 A claim only records who is working. A single lead can coordinate assignments
 directly and recheck ownership before handing work out.

@@ -19,18 +19,25 @@ For a major theorem, work backwards from its exact conclusion. A few
 sentences can name the goal, what we know and the next gap. Refine just
 the part in play. No task table or separate start command is needed.
 
-1. Follow the user's milestones and order. For a fixed milestone, trace
-   its first gap back to a step with usable inputs. If there is a choice,
-   prefer a step that tests the route or unlocks several results. Check
-   proofs, source corrections and overlapping work. Explain which goal
-   needs the step. If an explicit order is blocked, work on its prerequisites
-   and flag any decision that would change scope.
-2. Try the intended client first. Prefer direct reuse. If a bridge or
-   proof is needed, settle the interface before distributing work.
-   Use **routine development** for bounded proofs, repairs and tests.
-3. Verify the step and its clients. Select the next necessary step. A
-   failed prerequisite blocks its users. Continue independent steps within
-   scope and order. Reconsider a failed route only with new evidence or a new idea.
+1. **Keep the destination fixed.** Respect the requested results, order,
+   methods and exclusions. If the next proof is specified, try it. When
+   the order is open, start with an unmet milestone that tests feasibility
+   or supplies several others. Retain every assigned result, even if a
+   shortcut finishes the last theorem first.
+2. **Try the intended use.** Check the pinned statement, definitions and
+   shared witnesses. If a verified result works, use it and continue.
+   Otherwise identify the first missing input on one viable route. Follow
+   prerequisites into another subject only as needed within scope. Keep
+   alternatives separate. Review an exact statement while a proof is
+   pending, but never use it as a proved premise.
+3. **Choose work that can advance now.** Check overlap by mathematical
+   content. A partial result, a proposed change or an unverified reference
+   cannot discharge an obligation. Prefer a small test that could invalidate
+   the route, then a shared prerequisite, then a short step the milestone
+   needs. Name its consumer and the check that would let work proceed.
+   Use **routine development** to do it. If blocked, check a different
+   prerequisite within scope or explain the blocker. Reconsider only
+   affected choices when a test, assumption or ownership changes.
 4. Invoke **formal acceptance** at a delivered milestone. Return its
    [certificate or pending report](../docs/acceptance.md), address gaps
    and continue if the requested scope extends further. Stop at the goal
@@ -82,8 +89,9 @@ steps required together from alternative routes. If only the conclusion
 is requested, another proof may establish the same statement under the
 same hypotheses. If the assignment includes the original argument,
 account for that argument separately. Keep any source gaps visible.
-See the [worked roadmap](gmt-and-mcf.md#first-joint-theorem). A combined
-dependency view and a program for filtering tasks are [proposals](research-planning.md).
+See the [worked roadmap](gmt-and-mcf.md#first-joint-theorem) and the
+[proof reader](../examples/proof-view/README.md). The [design notes](research-planning.md)
+explain why a separate task filter and claim service remain deferred.
 
 1. **Specify the goal.** Identify the source edition and location where
    applicable, the exact assumptions, and a theorem or example that will use
