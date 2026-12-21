@@ -115,10 +115,28 @@ with respect to induced area. Position measurability follows from smoothness.
 The actual tangent map still needs verification. Test the assembled conclusion
 separately. No extra status fields are needed.
 
+### When a newer dependency might help
+
 The [path-length exercise](../examples/starter/README.md#continuous-research)
 reduces to a pinned Mathlib lemma. The [first variation decomposition](gmt-and-mcf.md#first-variation)
 has a candidate in a newer Tau Ceti revision. Only the first is immediately
 available. A decision to upgrade dependencies belongs in a separate change.
+
+For discussion, identify the work saved and the smallest caller that
+could decide the question. Compare the candidate's Lean version, resolved
+Mathlib commit, shared packages and required imports with the current
+ones. A missing path calls for a search for the actual declarations.
+This comparison can stop early, with the working pins intact.
+
+If an upgrade is requested and the shared pins still fit, start by changing
+just the provider in a separate trial. If Lean or Mathlib must move,
+choose a compatible set of fixed revisions and isolate the
+[new build products](../docs/toolchain-migration-v4.36.0.md).
+In either case retest [joint imports](../test/independent/PaperLibImports.lean)
+and the intended use. Preserve [public callers](../docs/architecture.md#when-a-public-name-helps).
+Before adoption, run the [existing checks](../.github/workflows/lean.yml)
+on the proposed lock and [revisit affected mathematics](../docs/acceptance.md#reusing-a-review).
+Keep the previous working revision available for rollback.
 
 ## P2.4 Coordinate around mathematical statements
 
@@ -191,7 +209,8 @@ each deliverable at its actual scope and reuse [unaffected analysis](../docs/acc
 when the revision changes. Link the same evidence at delivery and on
 the PR. [At intake](../docs/acceptance.md#receiving-a-contribution),
 check coverage and resolve specific doubts. See the [worked example
-of a change in scope](mathematical-review.md#restricting-a-varifold).
+of a change in scope](mathematical-review.md#restricting-a-varifold)
+and [P6 integration tasks](mathematical-review.md#p6-follow-up).
 
 ## P2.6 Leave a short, usable handoff
 

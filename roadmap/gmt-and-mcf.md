@@ -150,6 +150,22 @@ Before adapting the proof, compare the open-set subtype, plane model,
 weight measure and compactly supported test fields with our ambient
 formulation. The boundary term and the sign of the curvature must agree.
 
+**Version comparison.** The same file is in
+[Tau Ceti v4.37.0](https://github.com/TauCetiProject/TauCeti/blob/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/Geometry/MeasureTheory/Varifold/FirstVariation/MeanCurvature.lean#L221-L231),
+the revision [PaperLib used with Mathlib v4.37.0](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/lake-manifest.json).
+Before a [migration trial](agent-workflow.md#when-a-newer-dependency-might-help),
+locate replacements for the Brakke flow, smooth MCF and submanifold
+variation imports in the [joint client](../test/LeanGeometryTests/PaperLibSmoke.lean#L5-L11).
+Those paths are absent from that PaperLib tree and were already absent
+[just before its move to 4.37](https://github.com/google-deepmind/formal-papers/tree/a3e4347d2b7bb56d2ce731b661b1faa28e080304/PaperLib/Geometry).
+The Brakke import also supports the [local comparison](../LeanGeometry/Compat/Varifold/FirstVariation.lean#L5).
+The [new package name](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/lakefile.toml#L1)
+`PaperLib` affects our [checkout](../scripts/prepare_paperlib_checkout.py#L39-L40)
+and [lock checks](../scripts/check_dependency_lock.py#L62-L70).
+For [trace charts](../LeanGeometry/GMT/QValued/DLSTraceChart.lean#L123-L142),
+try [`GraphFlattening.Basic`](https://github.com/TauCetiProject/TauCeti/blob/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/Analysis/Calculus/GraphFlattening/Basic.lean)
+in place of the old Tau Ceti path. These are source checks only.
+
 **Temporary backport option.** Keep the current pins. A direct copy of
 [`MeanCurvature.lean`](https://github.com/TauCetiProject/TauCeti/blob/29f3df25f8ea30b06c34d3f8eeb97136f1b83b55/TauCeti/Geometry/MeasureTheory/Varifold/FirstVariation/MeanCurvature.lean#L1-L18)
 would lack `TauCeti.Geometry.MeasureTheory.Varifold.FirstVariation.Measure`,

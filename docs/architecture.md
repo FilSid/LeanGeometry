@@ -66,9 +66,14 @@ Compare the best existing call with the proposed one at the intended
 type. If only the name or a parameter value would change, call the existing
 theorem directly. If finding it is the difficulty,
 [index a working example](knowledge-map.md#varifold-restriction).
-A short lemma can earn its name by discharging mathematical assumptions,
-supporting rewrites in the language of the subject or keeping callers
-independent of a representation. Preserve established callers.
+A short lemma can earn its name by discharging mathematical assumptions
+or connecting two models. When the upstream formulation repeatedly gets
+in the way of a geometric argument, test a rule in the language of the
+subject that lets callers work without unfolding the representation.
+Prefer one natural result from which clients can recover the desired
+consequences under their original assumptions. For example, equality of
+measures supports evaluation, integration and almost-everywhere reasoning.
+Try rewriting with it before naming separate corollaries.
 
 If a step repeats, try composing existing results before extracting it.
 Use a local `have` within a proof or a private helper for nearby proofs.
@@ -76,6 +81,13 @@ Revisit a public interface when independent callers repeatedly need the
 same conversion. Check that they use the same objects and assumptions
 and that the interface actually removes the work. See the
 [worked comparisons](../roadmap/mathematical-review.md#p2511--what-earns-a-public-name).
+
+When upstream later covers an existing result, first check the old uses
+against the new statement, including implicit assumptions and rewrite
+direction. Where possible, reuse upstream in the proof and keep the
+published import, name and type working. Consider migrating callers
+separately if the upstream interface serves them equally well. Retain
+a useful geometric interface even if its proof becomes a single call.
 
 ## Naming
 

@@ -245,7 +245,19 @@ including the definition of the tangent and normalization of density.
   That principle helps identify review scope. Source fidelity still
   needs mathematical judgment.
 
-## Evaluating review reuse after rollout
+## P6 follow-up
+
+- [ ] Before integrating the development branch, check the full diff
+  against the then-current upstream `main`. At `5d7be8b` the comparison
+  with `2b22c85` spanned 244 files. The cutoff review covered only the
+  four private rewrites and five named callers. Check the remaining
+  mathematical scope and obtain current evidence for the final head,
+  including the missing [separate report and log](../docs/acceptance.md#separate-packages)
+  for `examples/starter`. Reuse [unaffected analysis](../docs/acceptance.md#reusing-a-review).
+- [ ] After rollout, test real fork contributions and [evaluate review reuse](#evaluating-review-reuse-after-rollout)
+  using the records below.
+
+### Evaluating review reuse after rollout
 
 Use real PR discussions, CI artifacts and later corrections. For a fixed
 intake period and equal follow-up time, report how many merged mathematical

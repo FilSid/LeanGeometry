@@ -64,6 +64,9 @@ Two parts of this workflow can also be requested on their own.
    use it directly and [remove the duplicate proof task](../../../roadmap/research-planning.md#when-new-evidence-changes-the-plan).
    Keep any requested source coverage visible. A hard-to-find call can
    go in the knowledge map. Plan only the missing conversion or proof.
+   If upstream now covers a public result, [test its existing callers](../../../docs/architecture.md#when-a-public-name-helps)
+   and preserve compatibility. Treat a result found only in a newer
+   revision as a [candidate](../../../roadmap/agent-workflow.md#when-a-newer-dependency-might-help).
 3. **Choose the next step.** Use the user's prose or one short topic
    roadmap. Link to it from the sources. Plan just far enough to choose
    a [first test](../../../roadmap/research-planning.md#how-much-to-plan).
