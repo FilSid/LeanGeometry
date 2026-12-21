@@ -34,8 +34,9 @@ frozen claims with a manifest.
    intended use and compatibility with existing definitions. To object to
    duplication, name a replacement and show how it applies. When the
    existing call already meets the intended use, prefer direct reuse.
-   A passing fidelity review alone does not justify adding a public
-   synonym. See the [restriction example](../roadmap/mathematical-review.md#restricting-a-varifold).
+   Judge [the value of a public name](architecture.md#when-a-public-name-helps)
+   by what the caller gains, regardless of proof length. See the
+   [restriction example](../roadmap/mathematical-review.md#restricting-a-varifold).
 
 Compare earlier findings before giving a verdict. Locate each material
 objection, give a passage, failed use or mathematical reason and explain

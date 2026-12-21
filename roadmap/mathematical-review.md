@@ -60,19 +60,19 @@ need a geometric use of its own.
 
 ## P2.5.11 · What earns a public name?
 
-Discussion cases for new contributions. No extra review form or numerical
-threshold is proposed. Compare the best existing call with the proposed
-one under the caller's actual hypotheses. What would the caller lose if
-the proposed declaration were omitted?
+Apply the [library criteria](../docs/architecture.md#when-a-public-name-helps)
+when planning and reviewing a result. Compare calls under the same
+hypotheses. The following decisions illustrate different benefits.
 
 - **Finding a result.** If only the search vocabulary changes, a subject
   link and a tested call may suffice, as for restriction above.
 - **Using a definition.** The existing [`weight_apply`](../LeanGeometry/GMT/Varifold/Basic.lean#L31-L33)
   also has a one-line proof. It lets [first variation](../LeanGeometry/GMT/Varifold/FirstVariation.lean#L103)
   and [comparison with PaperLib](../LeanGeometry/Compat/Varifold/Basic.lean#L47)
-  rewrite spatial mass without unfolding its implementation. A real
-  rewrite pattern and compatibility may justify keeping such an interface.
-  Try unfolding and applying the upstream theorem before adding a similar one.
+  rewrite spatial mass without unfolding its implementation. Given
+  `h : weight V A = 0` and `hA : MeasurableSet A`, the command
+  `rw [Measure.map_apply measurable_fst hA] at h` needs `weight` unfolded
+  first. Keep `rw [weight_apply V hA] at h` available to these callers.
 - **Removing a mathematical obligation.** The one-line
   [`IsDLSLipschitzDomain.sameTrace_iff`](../LeanGeometry/GMT/QValued/DLSTheorem08.lean#L42-L46)
   obtains the [two required scalar trace results](../LeanGeometry/GMT/QValued/DLSBoundaryDirichlet.lean#L107-L113)
@@ -88,14 +88,45 @@ the proposed declaration were omitted?
   choice or invariant, and check that each application retains its full
   hypotheses and conclusion.
 
-Repeated code is a reason to search again. In a local trial, four modules
-contained the same [cutoff continuity proof](../LeanGeometry/Geometry/Submanifold/Variation/MaterialVariation.lean#L23-L36).
-In separate copies the private proof body was replaced by `ContinuousOn.mul` followed by
-`ContinuousOn.continuous_of_tsupport_subset` and `tsupport_mul_subset_left`.
-The existing callers still elaborated. This establishes an option for
-simplifying the proofs. Whether to expose a shared theorem depends on what
-it adds for a caller. Keep one-off constructions local, and avoid counting
-uses as a substitute for [mathematical justification](../docs/architecture.md#mathematical-generality).
+### Simplifying a repeated step
+
+In [material variation](../LeanGeometry/Geometry/Submanifold/Variation/MaterialVariation.lean#L23-L27),
+[vector transport](../LeanGeometry/Geometry/Submanifold/Variation/VectorTransport.lean#L29-L33)
+and Ilmanen's [first variation](../LeanGeometry/Ilmanen1995/VectorFirstVariation.lean#L155-L159)
+and [Gaussian variation](../LeanGeometry/Ilmanen1995/FixedGaussianChartVariation.lean#L202-L206),
+the same argument split into cases inside and outside an open set.
+Searching by the two mathematical steps sufficed. `ContinuousOn.mul` gives
+continuity of the product on the open set. By `tsupport_mul_subset_left`
+the topological support of the product lies in that of the cutoff, so
+`ContinuousOn.continuous_of_tsupport_subset` gives global continuity.
+The four private statements and imports stay in place, including the
+[use from a fifth module](../LeanGeometry/Ilmanen1995/FrozenChartVariation.lean#L48).
+The shortened proofs and callers build together.
+
+### When to revisit a short interface
+
+Consider `weight_restrict` again if geometric arguments repeatedly have to
+unfold `weight`. First compare with a local equality. In the `IsOn` example
+above, one `have` using `Measure.restrict_map` serves both the complement
+and compact-set arguments. If separate callers eventually need a shared
+rule, try equality of measures before adding more specialized corollaries.
+The same equality lets one evaluate on any set and transfer an almost
+everywhere assertion. Only the restricting set needs to be measurable.
+
+Even similar calls can concern different objects. The
+[ball](../LeanGeometry/Ilmanen1995/UnitComponentArea.lean#L114-L122) and
+[chart](../LeanGeometry/Ilmanen1995/MarkedProjectedGraph.lean#L93-L96)
+proofs use [surface planes](../LeanGeometry/Ilmanen1995/SurfaceVarifold.lean#L17-L23).
+Mathlib's projection formula applies to both plane models. A lemma for
+`OpenGA.Grassmannian E 2` alone cannot be applied directly to the surface
+model.
+
+[`toPaperLib_weight`](../LeanGeometry/Compat/Varifold/Basic.lean#L35-L38)
+identifies spatial measures before and after converting planes to
+orthogonal projections.
+Both [density](../LeanGeometry/Compat/Varifold/Density.lean#L20-L25) and
+[Brakke flow](../LeanGeometry/Compat/Brakke/PaperLib.lean#L42-L44)
+use that equality without repeating the comparison.
 
 For comparison, Mathlib checks for [more general existing theorems](https://github.com/leanprover-community/mathlib-landing/blob/cbc15149f0efd02010e23883950fad2bb53420ed/community/templates/contribute/pr-review.md#L489-L503)
 and values [useful rewrites and known applications](https://github.com/leanprover-community/mathlib-landing/blob/cbc15149f0efd02010e23883950fad2bb53420ed/community/templates/contribute/pr-review.md#L694-L705).

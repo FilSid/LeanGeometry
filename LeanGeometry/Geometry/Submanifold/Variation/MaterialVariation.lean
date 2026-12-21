@@ -22,18 +22,9 @@ variable [FiniteDimensional ℝ E]
 omit [FiniteDimensional ℝ E] [NormedSpace ℝ X] in
 private theorem continuous_mul_of_tsupport_subset {U : Set X} (hU : IsOpen U)
     {f g : X → ℝ} (hf : Continuous f) (hg : ContinuousOn g U)
-    (hSupport : tsupport f ⊆ U) : Continuous (fun x ↦ f x * g x) := by
-  apply continuous_iff_continuousAt.mpr
-  intro x
-  by_cases hx : x ∈ U
-  · exact hf.continuousAt.mul (hg.continuousAt (hU.mem_nhds hx))
-  · have hOpen : IsOpen (tsupport f)ᶜ := (isClosed_tsupport f).isOpen_compl
-    have hOutside : ∀ᶠ y in 𝓝 x, y ∉ tsupport f :=
-      hOpen.eventually_mem (fun h ↦ hx (hSupport h))
-    apply continuousAt_const.congr_of_eventuallyEq
-    filter_upwards [hOutside] with y hy
-    have hy0 : f y = 0 := notMem_support.mp (fun h ↦ hy (subset_tsupport f h))
-    rw [hy0, zero_mul]
+    (hSupport : tsupport f ⊆ U) : Continuous (fun x ↦ f x * g x) :=
+  (hf.continuousOn.mul hg).continuous_of_tsupport_subset hU
+    (tsupport_mul_subset_left.trans hSupport)
 
 omit [DecidableEq ι] [FiniteDimensional ℝ E] in
 private theorem integral_cutoff_divergence_on_open [FiniteDimensional ℝ X]

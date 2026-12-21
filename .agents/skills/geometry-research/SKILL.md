@@ -83,10 +83,15 @@ Two parts of this workflow can also be requested on their own.
    on demand and retry the client. Repair a failed
    prerequisite or work on an independent step. Recheck affected proofs
    and reviews when definitions or assumptions change. Prove auxiliary
-   estimates instead of assuming them. Check the full conclusion, including
-   any common choices or assembly step, before closing a goal. A conditional
-   result leaves the original claim open. Keep placeholder proofs outside
-   the library and its import chain.
+   estimates instead of assuming them. When a step recurs in new or existing
+   proofs, search again for its underlying operations and try composing
+   pinned results. Simplify within scope. Factor any remaining repetition
+   with `lean-proof-patterns` at the [narrowest useful scope](../../../docs/architecture.md#when-a-public-name-helps).
+   Check the original hypotheses and rebuild the affected callers together.
+   Before closing a goal, verify the full conclusion, including any
+   common choices or assembly step. A conditional result leaves the
+   original claim open. Keep placeholder proofs outside the library
+   and its import chain.
 5. **Continue.** After reuse, a failed test or a change of ownership,
    revisit only affected choices. Continue with a needed step in scope.
    At a milestone, run formal acceptance, repair gaps within scope and

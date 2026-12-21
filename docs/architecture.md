@@ -52,6 +52,31 @@ A failed specialization is a reason to recheck the assumptions. One
 mathematical justification suffices. Neither a second use nor a separate
 report for each helper lemma is required.
 
+### When a public name helps
+
+Apply the [LeanAFskills guidance on reusable interfaces](../.agents/skills/lean-project-architecture/SKILL.md)
+to the mathematical object. Ask what a caller would lose without the
+declaration. A missing theorem, a useful definition or an equivalence
+between models can stand on its own, even before a second application.
+For a construction extracted from a proof, consider its independent
+meaning, likely uses, stability under natural changes of hypotheses and
+the work it saves. Weigh the relevant considerations case by case.
+
+Compare the best existing call with the proposed one at the intended
+type. If only the name or a parameter value would change, call the existing
+theorem directly. If finding it is the difficulty,
+[index a working example](knowledge-map.md#varifold-restriction).
+A short lemma can earn its name by discharging mathematical assumptions,
+supporting rewrites in the language of the subject or keeping callers
+independent of a representation. Preserve established callers.
+
+If a step repeats, try composing existing results before extracting it.
+Use a local `have` within a proof or a private helper for nearby proofs.
+Revisit a public interface when independent callers repeatedly need the
+same conversion. Check that they use the same objects and assumptions
+and that the interface actually removes the work. See the
+[worked comparisons](../roadmap/mathematical-review.md#p2511--what-earns-a-public-name).
+
 ## Naming
 
 Apply these conventions to new work and to the subject modules introduced
