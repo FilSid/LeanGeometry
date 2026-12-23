@@ -145,6 +145,16 @@ also build the cache executable itself.
 
 ### Recovering a cached import
 
+For a trusted directory from `lake cache stage`, register the mapping
+under the package that produced it. For example, in a fresh local cache
+with artifact reads enabled, `lake cache unstage "$dir" TauCeti` makes a
+Tau Ceti export available to Lake. Omitting the
+[package argument in Lake 4.36](https://github.com/leanprover/lean4/blob/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/lake/Lake/CLI/Main.lean#L806-L817)
+registers it under the workspace root. The command can succeed while
+the dependency still needs a rebuild. Use the actual package name at
+the current pin. Check [provenance and strict diagnostics](acceptance.md#issue-the-result-automatically)
+separately for delivery.
+
 Keep `.lake/build` and dependency builds between sessions. Lake normally
 reuses matching results. If a direct Lean client or the shared checker
 reports a missing artifact after a cache hit, first check the module name
