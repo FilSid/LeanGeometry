@@ -3,14 +3,15 @@
 import io
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
 if __package__:
-    from . import check_imports as ci, check_knowledge_map as km
+    from . import check_imports as ci, check_knowledge_map as km, prepare_paperlib_checkout as paperlib
 else:
-    import check_imports as ci, check_knowledge_map as km
+    import check_imports as ci, check_knowledge_map as km, prepare_paperlib_checkout as paperlib
 
 BASE, TOPIC = "LeanGeometry.Base", "LeanGeometry.Topic"
 DIRECT, VIA = "LeanGeometryTests.Direct", "LeanGeometryTests.Via"
@@ -18,6 +19,26 @@ CLIENT = "test/independent/Example.lean"
 
 
 class ClientTests(unittest.TestCase):
+    def test_paperlib_checkout_covers_direct_clients_after_an_upstream_split(self):
+        with TemporaryDirectory() as tmp, patch.object(paperlib, "ROOT", Path(tmp)):
+            root = Path(tmp)
+            smoke = root / "test/LeanGeometryTests/PaperLibSmoke.lean"
+            for path, line in {
+                smoke: "import PaperLib.Flow",
+                root / "LeanGeometry/Compat/Plane.lean": "public import PaperLib.Plane",
+                root / "test/independent/Check.lean": "import all PaperLib.Area",
+                root / "examples/starter/.lake/packages/Test.lean": "import PaperLib.Unrelated",
+            }.items():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(line, encoding="utf-8")
+            expected = ["/PaperLib/" + m + ".lean" for m in ("Area", "Base", "Flow", "Plane")]
+            for flow in ("import PaperLib.Plane", ""):
+                sources = {"pin:PaperLib/Flow.lean": flow, "pin:PaperLib/Plane.lean": "import PaperLib.Base",
+                           "pin:PaperLib/Area.lean": "", "pin:PaperLib/Base.lean": ""}
+                with patch.object(paperlib, "git", side_effect=lambda repo, cmd, spec: sources[spec]) as git:
+                    self.assertEqual(paperlib.closure(root, "pin", smoke), expected)
+                    self.assertEqual(git.call_count, len(expected))
+
     def test_lean_batch_checks_every_header(self):
         with self.assertRaisesRegex(SystemExit, "one line"):
             ci.imports({BASE: Path("A\nB.lean")})

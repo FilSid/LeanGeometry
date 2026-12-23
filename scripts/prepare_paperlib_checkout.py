@@ -8,7 +8,7 @@ import tempfile
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
-IMPORT = re.compile(r"^\s*(?:(?:public|private|meta)\s+)*import\s+(PaperLib(?:\.[\w]+)+)", re.M)
+IMPORT = re.compile(r"^\s*(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?(PaperLib(?:\.\w+)+)", re.M)
 
 
 def git(repo: Path, *args: str, stdin: str | None = None) -> str:
@@ -22,6 +22,13 @@ def closure(repo: Path, rev: str, smoke: Path) -> list[str]:
     todo = IMPORT.findall(smoke.read_text(encoding="utf-8"))
     if not todo:
         raise SystemExit("No PaperLib imports found in downstream smoke test")
+    # CI prepares this checkout before installing Lean. Other clients can need
+    # modules that a later PaperLib revision stops importing transitively.
+    for pattern in ("LeanGeometry.lean", "LeanGeometry/**/*.lean", "test/**/*.lean", "examples/starter/*.lean"):
+        for path in ROOT.glob(pattern):
+            source = path.read_text(encoding="utf-8")
+            if "PaperLib" in source:
+                todo.extend(IMPORT.findall(source))
     seen: set[str] = set()
     while todo:
         module = todo.pop()

@@ -11,7 +11,8 @@
 
 升级时先核对[七个入口及实际调用](../test/LeanGeometryTests/PaperLibSmoke.lean)。
 主库还直接导入 `MinimalSurface.SubmanifoldMeanCurvature` 和
-`Geometric.VarifoldExcess`，当前由这七个入口的依赖闭包一同检出。
+`Geometric.VarifoldExcess`。[检出脚本](../scripts/prepare_paperlib_checkout.py)从主库、测试、独立客户端和入门示例收集直接导入。
+即使上游不再间接导入这两个模块，仍会按本库实际需要检出它们。
 更换锁时应以所有实际调用为准，重新核对九条路径及稀疏检出范围。
 可在上游使用 `git --no-lazy-fetch ls-tree -r --name-only <rev> -- PaperLib`
 检查已在本机的树。部分克隆缺少 Git 对象时，先在单独目录获取候选提交，
@@ -35,8 +36,8 @@ PaperLib 在 [4.36 期间精简公开导出](https://github.com/google-deepmind/
   `«cslib-frontier» = 3edaa3ebf95cb6efbcf06b44c874b0aa74d90b6c`。
 - 原有 15 个锁项不变，共 18 个；Mathlib 和 TauCeti 各只保留一份，分别为
   `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 和 `d91980bdc255e6e50506be147ad9bcb88eb9fcc0`。
-- CI 使用可选的 Git sparse checkout，按测试入口递归取 48 个原始模块；Lake 仍读取原生依赖和固定 manifest。
-  脚本不覆盖已经存在的 checkout。需要导入更多上游模块时可使用完整 checkout，或按新增模块扩大 sparse 规则。
+- CI 使用可选的 Git sparse checkout，从九个直接入口递归取 48 个原始模块；Lake 仍读取原生依赖和固定 manifest。
+  脚本不覆盖已经存在的 checkout。需要导入更多上游模块时可使用完整 checkout，或在已有稀疏检出中展开缺少的模块。
   该工具是磁盘优化，不改变已编译模块，不是独立包或源码镜像。
 
 ```sh

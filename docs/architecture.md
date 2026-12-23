@@ -290,7 +290,7 @@ These comparisons are from source only. Keep the current pins.
   [already absent](https://github.com/google-deepmind/formal-papers/tree/a3e4347d2b7bb56d2ce731b661b1faa28e080304/PaperLib/Geometry) before 4.37.
   Check the [Brakke comparison](../LeanGeometry/Compat/Varifold/FirstVariation.lean#L5), the
   [package rename](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/lakefile.toml#L1) to `PaperLib`
-  with the [repository-based lookup](../scripts/prepare_paperlib_checkout.py#L36),
+  with the [repository-based lookup](../scripts/prepare_paperlib_checkout.py#L43),
   and try [GraphFlattening.Basic](https://github.com/TauCetiProject/TauCeti/blob/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/Analysis/Calculus/GraphFlattening/Basic.lean)
   for [trace charts](../LeanGeometry/GMT/QValued/DLSTraceChart.lean#L123-L142).
 - [Copying the theorem alone](https://github.com/TauCetiProject/TauCeti/blob/29f3df25f8ea30b06c34d3f8eeb97136f1b83b55/TauCeti/Geometry/MeasureTheory/Varifold/FirstVariation/MeanCurvature.lean#L1-L18) misses
