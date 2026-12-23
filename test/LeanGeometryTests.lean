@@ -13,6 +13,7 @@ import LeanGeometryTests.DensityCompat
 import LeanGeometryTests.LocalBrakke
 import LeanGeometryTests.BrakkeCompat
 import LeanGeometryTests.FixedTimeSlice
+import LeanGeometryTests.SliceRectifiability
 import LeanGeometryTests.PlaneVarifold
 import LeanGeometryTests.BrakkePlane
 import LeanGeometryTests.BrakkeMultiplicity
