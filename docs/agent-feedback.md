@@ -20,6 +20,13 @@ separate. Skip the extra invocation if the full run already gives timely feedbac
 lake build --wfail +LeanGeometryTests.BrakkePlane
 ```
 
+When you want both libraries during research, one invocation suffices with
+the [current library test driver](../lakefile.toml):
+`lake build --wfail LeanGeometry LeanGeometryTests`. If the driver becomes
+a script or executable, use `lake test` to run it. The
+[acceptance issuer](acceptance.md#issue-the-result-automatically) runs its
+own recorded checks.
+
 For one saved proof, `lake --no-build lean "$file" -- -DautoImplicit=false -DwarningAsError=true`
 checks the source against current imports. If Lake needs a rebuild, refresh the
 affected dependencies first. With imports already verified,
@@ -28,6 +35,11 @@ affected dependencies first. With imports already verified,
 For alternatives in one proof, reuse an existing [Beam session](https://github.com/leanprover/lean-beam/blob/10c7238efd7915bba2a7cca951c32b8485b8fa2e/skills/lean-beam/SKILL.md).
 Use `update` for a document version and scope `todo` to the relevant lines.
 Try `run-at` or share a common step with `run-at-handle` and `run-with`.
+For a batch, pin the document version from `update` and keep the parent
+open. After the last reply, call `update` again in the same session and
+check that the file, version and target still match. Discard stale replies
+even if every tactic succeeded. After a reopen or a dependency rebuild,
+refresh the importer and query the goal again before reusing any conclusions.
 Release handles after all branches finish.
 A successful tactic may leave goals. Write back the chosen proof, inspect
 `sync` diagnostics and check the source strictly, including for unsupported probes.
