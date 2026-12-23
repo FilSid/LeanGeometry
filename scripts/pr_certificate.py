@@ -9,9 +9,10 @@ import subprocess
 import sys
 
 if __package__:
-    from . import acceptance, package_evidence
+    from . import acceptance, ci_scope, package_evidence
 else:
     import acceptance
+    import ci_scope
     import package_evidence
 
 
@@ -20,14 +21,17 @@ MAX_PR_FILES = 3000
 PACKAGE_INPUTS = {"lakefile.toml", "lakefile.lean", "lean-toolchain", "lake-manifest.json"}
 
 
+def paths_of(change):
+    yield change["filename"]
+    if change["status"] == "renamed":
+        yield change["previous_filename"]
+
+
 def required_scopes(files):
     """Conservative path check. Reviewers still check coverage by mathematical content."""
     scopes = set()
     for change in files:
-        paths = [change["filename"]]
-        if change["status"] == "renamed":
-            paths.append(change["previous_filename"])
-        for path in paths:
+        for path in paths_of(change):
             directory, _, name = path.rpartition("/")
             if name in PACKAGE_INPUTS and directory in {
                 "examples/starter", "papers/Tosatti-KAWA", "papers/Tosatti-KAWA/QinBridge",
@@ -75,7 +79,7 @@ def api(path):
     return json.loads(subprocess.check_output(["gh", "api", path], text=True))
 
 
-def collect(repo, number, head, base, fetch=api):
+def collect(repo, number, head, base, fetch=api, *, docs_only=False):
     root = f"repos/{repo}"
     endpoint = f"{root}/pulls/{number}"
     pr = fetch(endpoint)
@@ -90,6 +94,8 @@ def collect(repo, number, head, base, fetch=api):
         files.extend(fetch(f"{endpoint}/files?per_page=100&page={page}"))
     if len(files) != count or len({c["filename"] for c in files}) != count:
         raise ValueError("Incomplete PR file list.")
+    if docs_only and not all(ci_scope.prose(p) for change in files for p in paths_of(change)):
+        raise ValueError("PR file list requires full Lean verification.")
     required = required_scopes(files)
     body = [line.strip() for line in (pr["body"] or "").splitlines()]
     links = [line.removeprefix("Certificate:").strip() for line in body if line.startswith("Certificate:")]
@@ -122,16 +128,21 @@ def main():
     repo, number = env["GITHUB_REPOSITORY"], int(env["PR_NUMBER"])
     head, base, merge = env["PR_HEAD"], env["PR_BASE"], env["GITHUB_SHA"]
     try:
-        reports, claims, reviews = collect(repo, number, head, base)
+        scope = env["CI_SCOPE"]
+        if scope not in {"docs", "full"}:
+            raise ValueError("Missing CI scope.")
+        reports, claims, reviews = collect(repo, number, head, base, docs_only=scope == "docs")
     except (KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
         # Avoid interpreting untrusted report text as runner commands.
         print("PR certificate unavailable.", ascii(str(error)), file=sys.stderr)
         return 1
     directory = Path(env["RUNNER_TEMP"]) / "pr-evidence"
     directory.mkdir()
+    result = ("Documentation checks passed. Lean build and audits were skipped"
+              if scope == "docs" else "Lean build, tests and audits passed")
     lines = ["## LeanGeometry PR verification certificate", "",
              f"{repo} #{number} · head `{head}`", "",
-             f"Lean CI passed on test merge `{merge}` against base `{base}`.", "",
+             f"{result} on test merge `{merge}` against base `{base}`.", "",
              "CI checks report structure, revision and declared coverage. "
              "The maintainer checks the diff, review independence and package logs. "
              "CI makes no mathematical verdict."]

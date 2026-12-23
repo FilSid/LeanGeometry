@@ -60,13 +60,34 @@ class CollectorTests(unittest.TestCase):
         self.responses[f"repos/{REPO}/issues/comments/{cid}"] = comment
         return comment
 
-    def collect(self, **updates):
+    def collect(self, *, docs_only=False, **updates):
         snapshots = iter((self.pr, {**self.pr, **updates}))
 
         def fetch(path):
             return next(snapshots) if path == PULL else self.responses[path]
 
-        return pr_certificate.collect(REPO, 7, HEAD, BASE, fetch=fetch)[0]
+        return pr_certificate.collect(REPO, 7, HEAD, BASE, fetch=fetch, docs_only=docs_only)[0]
+
+    def test_documentation_scope_rechecks_the_live_file_list(self):
+        self.pr["body"] = None
+        self.responses[FILES + "1"] = [dict(filename="README.md", status="modified")]
+        self.assertEqual(self.collect(docs_only=True), {})
+        for path in ["test/Check.lean", "docs/knowledge-map.md", "lake-manifest.json"]:
+            self.responses[FILES + "1"] = [dict(filename="README.md", previous_filename=path,
+                                                status="renamed")]
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "full Lean"):
+                self.collect(docs_only=True)
+
+    def test_docs_receipt_never_claims_a_lean_build(self):
+        with tempfile.TemporaryDirectory() as temp:
+            summary = Path(temp) / "summary"
+            env = dict(GITHUB_REPOSITORY=REPO, PR_NUMBER="7", PR_HEAD=HEAD, PR_BASE=BASE,
+                       GITHUB_SHA="f"*40, RUNNER_TEMP=temp, GITHUB_STEP_SUMMARY=str(summary),
+                       CI_SCOPE="docs")
+            with patch.dict(os.environ, env), patch.object(pr_certificate, "collect",
+                                                            return_value=({}, [], [])):
+                self.assertEqual(pr_certificate.main(), 0)
+            self.assertIn("Lean build and audits were skipped", summary.read_text())
 
     def test_tooling_only(self):
         self.pr["body"] = None
@@ -136,7 +157,7 @@ class CollectorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             summary = Path(temp) / "summary"
             env = dict(GITHUB_REPOSITORY=REPO, PR_NUMBER="7", PR_HEAD=HEAD, PR_BASE=BASE,
-                       GITHUB_SHA="f"*40, RUNNER_TEMP=temp, GITHUB_STEP_SUMMARY=str(summary))
+                       GITHUB_SHA="f"*40, RUNNER_TEMP=temp, GITHUB_STEP_SUMMARY=str(summary), CI_SCOPE="full")
             records = {"22": self.report, "23": separate(declarations=[OTHER_TARGET]),
                        "24": self.report.replace(TARGET, OTHER_TARGET),
                        "25": separate(package="[spoof](https:evil)")}

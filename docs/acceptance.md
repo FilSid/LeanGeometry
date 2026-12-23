@@ -309,9 +309,24 @@ and independent review of every mathematical contribution remain required.
    Certificate: https://github.com/OWNER/REPOSITORY/pull/NUMBER#issuecomment-ID
    ```
 
-4. **CI** runs Lean on the proposed merge. On a separate read-only runner
-   the [collector](../scripts/pr_certificate.py) reads the live PR and
-   checks revision, comment origin, report structure and package coverage.
+4. **CI** checks the pins, skills and Python tools on every proposed merge.
+   The full run builds the main and test libraries together with warnings
+   fatal. Independent clients, the audits and each indexed import run in
+   separate Lean processes sharing one Lake environment. The library test
+   driver is [checked](../scripts/test_ci.py) before using the joint build.
+
+   Only [recognized prose](../scripts/ci_scope.py) can omit Lean. Both the
+   PR diff from its merge base and the actual merge against its first
+   parent must qualify under the base revision's policy. The knowledge map,
+   mixed changes and uncertain history get a full run. The required `check`
+   job verifies the expected step outcomes in either case. A documentation
+   summary explicitly records the omitted checks.
+
+   On a separate read-only runner the [collector](../scripts/pr_certificate.py)
+   reads the live PR and checks revision, comment origin, report structure
+   and package coverage.
+   For a documentation run it also checks the live file list, including
+   paths before renames, against the same policy.
    A main-library change requires named targets. Each must appear in a
    current main certificate. The issuer and collector require one library
    audit and a printed type and axiom list for each named declaration in
