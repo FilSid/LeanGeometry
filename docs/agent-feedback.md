@@ -4,9 +4,54 @@
 
 ## Choosing a check
 
-For one edit with current imports, use
-`lake env lean -DautoImplicit=false -DwarningAsError=true "$file"`.
-For repeated edits in a trusted Linux checkout, agents should use the
+Start with the mathematical question most likely to change the next step.
+For example, the [Brakke endpoint test](../test/LeanGeometryTests/BrakkePlane.lean#L13-L23)
+puts positive dimension and codimension one inside the disappearance claim.
+This exposes either assumption leaking into the no-creation claim. When in
+doubt, try weakening the interface in an isolated copy and see if the
+intended client catches it.
+
+If the client is already a test module, a focused build gives early feedback
+and lets Lake reuse current work in a later `lake test --wfail`. Group related
+`+Module` targets in one build to share dependencies while keeping imports
+separate. Skip the extra invocation if the full run already gives timely feedback.
+
+```sh
+lake build --wfail +LeanGeometryTests.BrakkePlane
+```
+
+For one saved proof, `lake --no-build lean "$file" -- -DautoImplicit=false -DwarningAsError=true`
+checks the source against current imports. If Lake needs a rebuild, refresh the
+affected dependencies first. With imports already verified,
+`lake env lean -DautoImplicit=false -DwarningAsError=true "$file"` also works.
+
+For alternatives in one proof, reuse an existing [Beam session](https://github.com/leanprover/lean-beam/blob/10c7238efd7915bba2a7cca951c32b8485b8fa2e/skills/lean-beam/SKILL.md).
+Use `update` for a document version and scope `todo` to the relevant lines.
+Try `run-at` or share a common step with `run-at-handle` and `run-with`.
+Release handles after all branches finish.
+A successful tactic may leave goals. Write back the chosen proof, inspect
+`sync` diagnostics and check the source strictly, including for unsupported probes.
+
+Optional [Codex CLI setup](https://github.com/leanprover/lean-beam/blob/10c7238efd7915bba2a7cca951c32b8485b8fa2e/docs/SETUP.md#codex)
+uses the current Elan toolchain for one session in a trusted checkout.
+
+```sh
+beam=$(elan which lean-beam-mcp) &&
+  codex -c "mcp_servers.beam.command=\"$beam\"" \
+        -c 'mcp_servers.beam.supports_parallel_tool_calls=true' \
+        -c 'mcp_servers.beam.disabled_tools=["lean_save","lean_close_save"]'
+```
+
+This setup omits explicit checkpoints. Beam can still build imports and
+run Lean IO. Parallel calls suit independent branches on a stable parent.
+Serialize edits and cleanup. Separate Codex threads may have independent
+sessions. Share candidate proofs with the session owner or use one CLI
+`serve` instance. Refresh importers after a checkpoint. Before
+external builds stop affected owners or drop their MCP workspaces and confirm
+cleanup. See [batch evidence](acceptance.md#issue-the-result-automatically).
+
+For repeated strict checks without building imports in a trusted Linux
+checkout, agents can use the
 [shared checker](../.agents/skills/lean-orchestrator/scripts/pipeline/lean_check.py).
 It runs Lean as the operator. Restrict the checkout and mailbox to the
 same trusted team. Check for an existing service first.
@@ -26,7 +71,7 @@ file=examples/starter/GeometryStarter.lean
 python3 "$checker" check --strict --json --root . "$file"
 ```
 
-Use `--strict` on every call. Require exit 0 and `ok`. Exit 1 includes
+Use `--strict` for shared checks. Require exit 0 and `ok`. Exit 1 includes
 warnings and stale imports. Exit 2 means the check was incomplete. Without
 a daemon the client falls back to Lake with `--no-build`. For an unavailable
 service, use the one-shot command after building current dependencies.
@@ -38,23 +83,33 @@ changing the toolchain, package layout or dependency pins.
 
 - **Editing a proof.** Check small candidate proofs together as independent
   examples when they share imports. Keep failed candidates out of the
-  library. Test the eventual use and a distinguishing example early.
+  library. Test the intended use. A [distinguishing example](acceptance.md#choosing-milestones)
+  can help resolve doubts about a definition.
 - **Before another result depends on it.** Build the changed module with
   `lake build --wfail +LeanGeometry.GMT.Rectifiable.Density`, substituting
-  the relevant module. Reopen affected clients with
-  `python3 "$checker" restart --strict --json --root . "$file"` and
-  check the intended types from disk. Do this after a stale-import
-  diagnostic as well. The checker tracks local source and trace metadata.
-  Preserved timestamps, custom build layouts or edits during a check can
-  defeat this signal. Never rely on an old success for a new dependency.
-- **Changing an interface or integrating work.** Rebuild affected users,
-  check narrow and legacy imports and revisit reviews that depend on the
-  changed meaning. Stop dependent work on a failed check. Continue independent
-  steps. Run the [required checks](../AGENTS.md#verification) before each
-  commit and [formal acceptance](acceptance.md) for delivered results.
+  the relevant module. Check affected clients against fresh imports.
+  For a client already open in the shared checker, use
+  `python3 "$checker" restart --strict --json --root . "$file"`.
+  The daemon rechecks the text, root configuration and local dependency
+  metadata before replying. Retry an interrupted check on stable inputs.
+  External packages, unusual layouts and concurrent builds need separate care.
+- **Changing an interface or integrating work.** Use the
+  [import query](architecture.md#import-checks-and-verification) to locate
+  clients and [compare statements and definitions](acceptance.md#locating-a-changed-definition)
+  when useful. Rebuild affected users, check narrow and legacy imports and
+  revisit reviews that depend on the changed meaning. Stop dependent work
+  on a failed check. Continue independent steps.
+  At delivery follow [formal acceptance](acceptance.md#when-to-start-acceptance).
 
 This limits propagation at points where an error could spread. Repeating a
 local check cannot establish source fidelity or cover other clients.
+
+For slow edits, `lake --no-build lean "$file" -- --profile` separates import
+time from proof work. Inspect actual imports with `lean --deps` in the Lake
+environment or [query a module](architecture.md#import-checks-and-verification).
+Lake already tracks the artifacts relevant to each import. Rewriting a proof
+may leave callers untouched, while a `simp` attribute can invalidate them
+even with an identical statement.
 
 ### Recovering a cached import
 
@@ -136,28 +191,11 @@ the probability of missing an arbitrary mathematical or cross-file error.
 
 ## Parallel work
 
-When the user [opts into parallel work](../roadmap/agent-workflow.md#p24-coordinate-around-mathematical-statements),
-the lead sets two limits independently. Several helpers can search or
-review while one Lean check runs.
-
-- **Active helpers.** Count concurrent assignments separately from the
-  total number of helpers used. Check available agent slots, rate limits
-  and any visible subscription usage. Reserve time and budget for
-  integration and review. If checks queue up, proofs need repeated repairs
-  or usage approaches a limit, start fewer proofs. Release helpers as
-  they finish unless another independent task is ready.
-- **Simultaneous Lean checks.** Use the session's CPU and memory limits
-  and current load. Share one checker for repeated edits. The example
-  above keeps two files open but checks one at a time. Use `--workers 2`
-  for independent files if resources permit. The [four-CPU, 16 GiB trial](#concurrency-and-cache-experiments)
-  used two separate Lean processes. Serialize dependent checks and
-  reduce concurrency under pressure.
-
-Adjust one limit at a time. Check where time went before adding capacity.
-In the [varifold trial](../roadmap/agent-workflow.md#first-parallel-proof-trial)
-three provers shared two compiler slots with almost no queueing. Compare
-[elapsed time and resource use](../roadmap/agent-workflow.md#measuring-the-100-goal)
-and reverse an increase if it adds cost without saving time.
+Choose Lean concurrency independently of [team size](../roadmap/agent-workflow.md#p24-coordinate-around-mathematical-statements).
+Serialize dependent checks. For independent files the shared checker can
+use `--workers 2` if CPU, memory and load allow it. In the
+[varifold trial](../roadmap/agent-workflow.md#first-parallel-proof-trial)
+three provers shared two compiler slots with almost no queueing.
 
 **Keep the compile gate off by default.** If several helpers need file
 checks beyond the compile budget, use the
@@ -293,6 +331,12 @@ so an unrelated edit can trigger a pre-existing match. Rehearse typical
 changes and review any narrowly scoped exceptions before rollout.
 
 ## Next experiments
+
+Lake 4.36 can reuse ordinary imports after a proof edit while rebuilding
+`import all` clients. A changed `[simp]` attribute can invalidate both even
+with identical theorem types. Investigate [Lake's import traces](https://github.com/leanprover/lean4/blob/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/lake/Lake/Build/Module.lean#L342-L368)
+before adding caches. Separately account for runtime inputs such as the
+source tree and private declarations read by the whole-library audit.
 
 1. Compare edits near the start and end of a proof file, a changed import
    and a shared definition with downstream clients. Include a stale-import
