@@ -214,12 +214,18 @@ A clean Git status does not establish the origin of ignored build products.
 [Beam checkpoints](https://github.com/leanprover/lean-beam/blob/10c7238efd7915bba2a7cca951c32b8485b8fa2e/docs/SYNC_AND_DIAGNOSTICS.md#L337-L366)
 and restored artifacts can leave `lake build --wfail` without the original
 warning log. Even byte-identical `.olean` files can differ in this respect.
-Reuse trusted batch products. If origin is uncertain, use a separate clean
-checkout with empty build directories for the library, its local packages
-and any affected dependencies. Set `LAKE_CACHE_DIR` to a fresh private
-directory before building. `--no-cache` alone still permits local reuse.
-Trusted pinned upstream builds may stay in place. Run from the root of
-the trusted, clean checkout.
+For pinned upstream products, check the producer, exact inputs, toolchain
+distribution, strict job result and corresponding logs. Even a failed
+strict build can leave a usable archive. A successful transfer or signature
+alone cannot establish that the build passed.
+
+If origin is uncertain, use a separate clean checkout with empty build
+directories for the library, its local packages and any affected dependencies.
+Use a fresh private `LAKE_CACHE_DIR` and isolate `MATHLIB_CACHE_DIR` when
+fetching Mathlib from a different source. Changing the remote or overwriting
+a cache mapping can leave earlier local outputs in use. `--no-cache` alone
+still permits local reuse. Trusted pinned upstream builds may stay in place.
+Run from the root of the trusted, clean checkout.
 
 ```sh
 python3 scripts/acceptance.py "$review" > "$report" 2> "$log"
