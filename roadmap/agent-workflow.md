@@ -101,11 +101,18 @@ Verify completed parts separately from unfinished goals. Interrupted
 checks are pending. See the [recovery exercise](research-planning.md#p267-interrupted-work).
 
 For a requested transfer, include the base, pins, relevant edits, selected
-new drafts and last check or open goal. `git diff HEAD` misses untracked
-files. Exclude private data, unrelated files and caches. Use an authorized
-durable destination and test the restored work. A local commit alone
-cannot survive loss of the machine. For an offline transfer, `git bundle`
-can carry committed work. A truncated pack can pass `git bundle verify`.
+new drafts, the last check and the remaining goal. For a standalone draft,
+include the cold-start command too. For example, build its import with
+`lake build --wfail +LeanGeometry.GMT.Rectifiable.TangentPlane` before
+replaying `lake env lean`. When importing a draft compiled in the project
+root, append `.` after Lake's search paths so the source directory cannot
+shadow built modules.
+
+`git diff HEAD` misses untracked files. Exclude private data, unrelated
+files and caches. Use an authorized durable destination and test the
+restored work. A local commit alone cannot survive loss of the machine.
+For an offline transfer, `git bundle` can carry committed work.
+A truncated pack can pass `git bundle verify`.
 Check a separately retained digest, clone into a fresh directory, run
 `git fsck --full --strict`, match the expected commit and base, and replay
 the last mathematical check. Uncommitted edits require separate transfer.
