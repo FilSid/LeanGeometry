@@ -170,6 +170,14 @@ class CollectorTests(unittest.TestCase):
         logs = [dict(filename=paper + "/docs/KernelReplay.txt", status="added")]
         self.assertFalse(pr_certificate.required_scopes(logs))
 
+    def test_nested_paper_sources_follow_the_closest_lakefile(self):
+        child = "papers/Tosatti-KAWA/Extra"
+        changes = [dict(filename=f"{child}/{f}", status="added") for f in
+                   ("Lib/Nested.lean", "lean-toolchain", "lakefile.toml")]
+        self.assertEqual(pr_certificate.required_scopes(changes), {child})
+        changes.append(dict(filename="papers/Tosatti-KAWA/KAWANegative.lean", status="modified"))
+        self.assertEqual(pr_certificate.required_scopes(changes), {child, "papers/Tosatti-KAWA"})
+
     def test_rename_needs_both_packages(self):
         rename = dict(OTHER, status="renamed", previous_filename=MAIN["filename"])
         self.responses[FILES + "1"] = [rename]

@@ -36,28 +36,26 @@ def paper_config(path):
 
 def required_scopes(files):
     """Conservative path check. Reviewers still check coverage by mathematical content."""
+    paths = [p for change in files for p in paths_of(change)]
+    packages = (ci_scope.ALL - {ci_scope.ROOT}) | {"examples/starter", "compat/qin", "compat/openga"}
+    packages |= {pkg for p in paths if (pkg := paper_config(p))}
     scopes = set()
-    for change in files:
-        for path in paths_of(change):
-            directory, _, name = path.rpartition("/")
-            if path == "examples/starter/mathlib.toml" or paper_config(path):
-                scopes.add(directory)
-            elif name in PACKAGE_INPUTS and directory in {
-                "examples/starter", ci_scope.KAWA, ci_scope.BRIDGE,
-                "compat/qin", "compat/openga",
-            }:
-                scopes.add(directory)
-            elif client := ci_scope.paper_client(path):
-                scopes.add(client)
-            elif path.startswith("compat/") and path.endswith((".patch", ".py", ".lean")):
-                scopes.add("/".join(path.split("/")[:2]))
-            elif path.endswith(".lean"):
-                if path == "LeanGeometry.lean" or path.startswith("LeanGeometry/"):
-                    scopes.add("main")
-                elif path.startswith(ci_scope.BRIDGE + "/"):
-                    scopes.add(ci_scope.BRIDGE)
-                elif not path.startswith(("test/", "scripts/", ".agents/")):
-                    scopes.add("/".join(path.split("/")[:2]) if path.count("/") >= 2 else ".")
+    for path in paths:
+        directory, _, name = path.rpartition("/")
+        if path == "examples/starter/mathlib.toml" or (name in PACKAGE_INPUTS and directory in packages):
+            scopes.add(directory)
+        elif client := ci_scope.paper_client(path):
+            scopes.add(client)
+        elif path.startswith("compat/") and path.endswith((".patch", ".py", ".lean")):
+            scopes.add("/".join(path.split("/")[:2]))
+        elif path.endswith(".lean"):
+            if path == "LeanGeometry.lean" or path.startswith("LeanGeometry/"):
+                scopes.add("main")
+            elif not path.startswith(("test/", "scripts/", ".agents/")):
+                # A bridge can have its own Lake project inside a parent paper.
+                owners = (p for p in packages if path.startswith(p + "/"))
+                fallback = "/".join(path.split("/")[:2]) if path.count("/") >= 2 else "."
+                scopes.add(max(owners, key=len, default=fallback))
     return scopes
 
 
