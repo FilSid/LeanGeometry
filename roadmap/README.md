@@ -81,13 +81,15 @@ Can a new researcher recover a mathematical argument, its limits and its
 evidence without the original chat, machine or model? Use this sequence
 for the current refactor. Preserve work and evidence alongside review.
 
-1. **P6.1.** Start with first variation (14), density (11) and tangent
-   planes (8). Compare the [same weighted plane](../test/LeanGeometryTests/PlaneVarifold.lean)
-   across all three and test a [localized atom](../test/LeanGeometryTests/VarifoldVariation.lean).
-2. **P6.1–3.** Of the 91 candidates pending at `0a5a969`, the other 58
-   concern blow-ups and cones (10), models and conversions (20), integral
-   varifolds and planes (13), and Brakke flow (15). Review the full diff too,
-   including 32 library files outside the initial name inventory. Check changed
+1. **P6.1.** Of the 91 candidates pending at `0a5a969`, the first 33 cover
+   first variation, density and tangent planes. Carry the [weighted plane](../test/LeanGeometryTests/PlaneVarifold.lean)
+   and [localized atom](../test/LeanGeometryTests/VarifoldVariation.lean) through
+   [blow-ups and cones (10), models and conversions (20)](../papers/GMT-stack/README.md#local-gmt).
+   Keep the [half-plane obstruction](../test/LeanGeometryTests/TangentConeCompat.lean)
+   distinct from almost-everywhere claims.
+2. **P6.1–3.** Continue with integral varifolds and planes (13), then Brakke
+   flow (15). Reconcile the full diff with the evidence, including the 32
+   library files outside the initial name inventory. Recheck changed
    definitions, hypotheses, generated declarations, attributes, private proofs,
    moves and re-exports against the indices, source texts and actual callers.
 3. **P6.2.** Keep reusable proofs in Lean, as for the [fixed-time slice](research-planning.md#fixed-time-slice).

@@ -14,12 +14,19 @@ for narrow imports. Names below are relative to `LeanGeometry`.
   multiplicity are unique. `GMT.HasUnitTangentAt` specializes to normalized
   Hausdorff measure on a set and multiplicity one. It gives density one
   for both [open and closed balls](../../LeanGeometry/GMT/Rectifiable/Density.lean).
-  In positive dimension it implies PaperLib's cone criterion. At the
-  [edge of a half-plane](../../test/LeanGeometryTests/TangentConeCompat.lean)
-  that criterion holds and unit blow-up fails. The density there is one half.
+  In positive dimension it implies [PaperLib's cone criterion](../../LeanGeometry/Compat/Rectifiable/Cone.lean).
+  This uses closed balls and a strict exterior inequality. The
+  [general Radon measure statement](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/rectifiable-cone-characterization.tex#L64-L77)
+  uses open balls and a non-strict inequality. The [client](../../test/LeanGeometryTests/TangentConeCompat.lean)
+  handles dimension zero separately by local counting, since the strict
+  inequality excludes the apex. At the [edge of a half-plane](../../LeanGeometry/GMT/Rectifiable/HalfPlane.lean)
+  PaperLib's criterion holds with density one half, yet no positive finite
+  multiplicity gives a flat tangent there.
   [`Compat.isCountablySurfaceRectifiable_iff`](../../LeanGeometry/Compat/Rectifiable/Surface.lean)
-  compares the two-dimensional Lipschitz covers with Tau Ceti. It makes
-  no claim about existence of tangents.
+  compares two-dimensional Lipschitz covers with Tau Ceti in any Borel
+  normed additive commutative group. The change of parameter norm is
+  bi-Lipschitz. Each patch can keep its image on the corresponding domain.
+  Existence of tangents is a separate question.
 - [Varifolds and first variation](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/varifolds.tex#L4-L34).
   In a finite-dimensional real inner product space with Borel sets,
   [`GMT.Varifold.IsOn`](../../LeanGeometry/GMT/Varifold/Basic.lean) uses a
@@ -36,8 +43,13 @@ for narrow imports. Names below are relative to `LeanGeometry`.
   unit field $\nu$. This implies local boundedness. Existence of the
   decomposition from local boundedness is open. Setting $\sigma=0$
   recovers the full curvature identity. Normality is independent of this
-  specialization. [Stationarity and density](../../LeanGeometry/Compat/Varifold/Stationary.lean)
-  use PaperLib's mass ratio theorem without requiring integral multiplicity.
+  specialization. The [projection map](../../LeanGeometry/Compat/Varifold/Basic.lean)
+  retains the joint measure. Two [atoms over one position](../../test/LeanGeometryTests/VarifoldVariation.lean)
+  with different planes have identical spatial weights. For measurable
+  opens, [stationarity](../../LeanGeometry/Compat/Varifold/Stationary.lean)
+  transfers in both directions on the image and [orthogonal curvature](../../LeanGeometry/Compat/Varifold/FirstVariation.lean)
+  transfers to PaperLib. The Borel-space density results use PaperLib's
+  mass ratio theorem without requiring integral multiplicity.
 
 ## Local Brakke flow
 
