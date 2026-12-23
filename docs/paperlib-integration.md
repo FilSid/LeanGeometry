@@ -57,6 +57,32 @@ lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
 避免给本次 48 模块探针下载整库。
 实测定向命令 `lake exe mathlib/cache get Mathlib.Analysis.Calculus.Gradient.Basic` 从官方端点补取并解包 1 项，复用 2,518 项已有缓存。
 
+## 上游缩减公开范围时
+
+优先在候选提交及其锁定的 Tau Ceti、Mathlib 中找等价定理。
+用原有的[窄导入调用](../test/LeanGeometryTests/PaperLibSmoke.lean)区分下列数学要求。
+
+| 旧入口 | 需要保留的调用 | 在所查新树中缺失的旧模块数（含入口） |
+|---|---|---:|
+| `IntegralBrakkeFlow` | 从 `I` 限制到 `J ⊆ I`，保留时间量词和整性 | 3 |
+| `MeanCurvatureFlows` | 收缩球只在消失时刻之前演化，半径满足 `r² = R² − 2nt` | 8 |
+| `SubmanifoldVariation.FirstVariation` | 一般变分下诱导总体积的导数，保留积分前负号 | 1 |
+
+对照当前锁与 [4.36 精简后的提交](https://github.com/google-deepmind/formal-papers/tree/a3e4347d2b7bb56d2ce731b661b1faa28e080304)
+及 [4.37 提交](https://github.com/google-deepmind/formal-papers/tree/147a587fa6107c25dde3dc9ec88d9af9872530c8)，
+三个旧导入闭包中缺失的文件互不重叠。这是恢复完整旧模块所需的集合，单条定理可能只涉及其中一部分。
+
+复现实验时，在独立目录对候选树和旧锁逐路径取差集，先核对完整 Git 树和文件对象。
+只对确认已缺失的文件用 `git archive <旧锁> -- <路径…>` 导出到空目录，保留来源和许可。
+合并到候选副本时保留所有仍存在的新文件，重新解析导入并核对依赖锁。
+用新构建目录严格编译，排除旧 PaperLib 及旧调用者的产物，重验兼容层、独立导入、实际调用和传递公理。
+该方法仅用于迁移研究。日常稀疏检出仍然只认一个锁，缺失入口即报错。
+
+4.36 的副本用 36 个候选模块加 12 个旧模块通过了上述核对。
+4.37 的包名已变为 `PaperLib`，缺失源码还需适配 Tau Ceti 的模块拆分。
+找到新路径后仍须逐项验证数学内容。只有新接口能承接原有调用及全部适用条件时，才移除对应的旧依赖。
+正式切换依赖仍需独立验收。
+
 ## 范围与储存测量
 
 固定上游有 168,082 个 Git blob，总逻辑数据 5,297,518,517 字节；本地浅克隆 pack 约
