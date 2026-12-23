@@ -281,18 +281,24 @@ Scott 的高斯 Poincaré 公共入口直接导入 `PDEFoundation.Analysis.Inequ
 
 [First variation](../roadmap/gmt-and-mcf.md#first-variation) is a reason to
 [test a future upgrade](../roadmap/agent-workflow.md#when-a-newer-dependency-might-help).
-These comparisons are from source only. Keep the current pins.
+Keep the current pins. The varifold decomposition below was compared from source.
 
 - [Tau Ceti v4.37.0](https://github.com/TauCetiProject/TauCeti/blob/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/Geometry/MeasureTheory/Varifold/FirstVariation/MeanCurvature.lean#L221-L231) has the decomposition.
   The [matching PaperLib version](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/lake-manifest.json)
   lacks paths used by the [joint client](../test/LeanGeometryTests/PaperLibSmoke.lean#L5-L11)
   for Brakke flow, smooth MCF and submanifold variation. The paths were
   [already absent](https://github.com/google-deepmind/formal-papers/tree/a3e4347d2b7bb56d2ce731b661b1faa28e080304/PaperLib/Geometry) before 4.37.
-  Check the [Brakke comparison](../LeanGeometry/Compat/Varifold/FirstVariation.lean#L5), the
-  [package rename](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/lakefile.toml#L1) to `PaperLib`
-  with the [repository-based lookup](../scripts/prepare_paperlib_checkout.py#L43),
-  and try [GraphFlattening.Basic](https://github.com/TauCetiProject/TauCeti/blob/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/Analysis/Calculus/GraphFlattening/Basic.lean)
-  for [trace charts](../LeanGeometry/GMT/QValued/DLSTraceChart.lean#L123-L142).
+  Check the [Brakke comparison](../LeanGeometry/Compat/Varifold/FirstVariation.lean#L5)
+  and the [package rename](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/lakefile.toml#L1) to `PaperLib`
+  with the [repository-based lookup](../scripts/prepare_paperlib_checkout.py#L43).
+  See the [three original calls and recovery limits](paperlib-integration.md#上游缩减公开范围时).
+- For [trace charts](../LeanGeometry/GMT/QValued/DLSTraceChart.lean), the isolated
+  4.37 trial built [QValuedTrace](../test/LeanGeometryTests/QValuedTrace.lean)
+  and its 74 main modules using [GraphFlattening.Basic](https://github.com/TauCetiProject/TauCeti/blob/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/Analysis/Calculus/GraphFlattening/Basic.lean).
+  Use the new continuous linear maps [`W1p.value` and `W1p.gradient`](https://github.com/TauCetiProject/TauCeti/blob/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/Analysis/Sobolev/W1p/Basic.lean#L406-L412).
+  Keep `W1p0.valueL` for the zero boundary space. Recheck both directions
+  of `pull_mem_iff`, the strict inequality in `mem_ofGraph_domain` and all
+  the client's axiom checks when carrying these edits to a new version.
 - [Copying the theorem alone](https://github.com/TauCetiProject/TauCeti/blob/29f3df25f8ea30b06c34d3f8eeb97136f1b83b55/TauCeti/Geometry/MeasureTheory/Varifold/FirstVariation/MeanCurvature.lean#L1-L18) misses
   `FirstVariation.Measure`, `Bochner.WithDensity` and `Decomposition.RNDeriv`.
   The import difference spans 15 modules (4,735 lines). A minimal port
