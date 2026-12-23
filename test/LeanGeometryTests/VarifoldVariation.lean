@@ -1,6 +1,7 @@
 module
 
 import LeanGeometry.Compat.Varifold.FirstVariation
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Util.AssertNoSorry
 
 /-! Spatial weight, the zero singular part, stationarity and the PaperLib curvature interface. -/
@@ -20,6 +21,26 @@ example (μ : Measure E) :
   · exact fun h ↦ Measure.ext fun A hA ↦ (h A hA).trans (weight_apply V hA).symm
 
 variable [BorelSpace E]
+
+-- The identity has the right derivative but need not have compact support.
+-- Localize it inside U so that the variation really tests stationarity.
+example (hm : 0 < m) (hU : IsOpen U) {x : E} (hx : x ∈ U)
+    (P : OpenGA.Grassmannian E m) : ¬ IsStationaryOn U (Measure.dirac (x, P)) := by
+  obtain ⟨r, hr, hrU⟩ := Metric.nhds_basis_closedBall.mem_iff.mp (hU.mem_nhds hx)
+  let b : ContDiffBump x := ⟨r/2, r, half_pos hr, half_lt_self hr⟩
+  let Y (y : E) := b y • y
+  have hY : IsTestFieldOn U Y := by
+    refine ⟨b.contDiff.smul contDiff_id, b.hasCompactSupport.smul_right, ?_⟩
+    exact (tsupport_smul_subset_left b id).trans (by rw [b.tsupport_eq]; exact hrU)
+  have he : Y =ᶠ[nhds x] id := by
+    filter_upwards [b.eventuallyEq_one] with y hy
+    simp [Y, show b y = 1 from hy]
+  have hv : firstVariation (Measure.dirac (x, P)) Y = (m : ℝ) := by
+    rw [firstVariation, integral_dirac]
+    simpa only [GMT.Varifold.tangentialDivergence, he.fderiv_eq, fderiv_id,
+      ContinuousLinearMap.comp_id] using P.trace_projection
+  intro h
+  exact (Nat.cast_pos (α := ℝ) |>.mpr hm).ne' (hv.symm.trans (h.2 hY))
 
 example (hV : IsOn U V) (hX : IsTestFieldOn U X) :
     Integrable (GMT.Varifold.tangentialDivergence X) V :=
