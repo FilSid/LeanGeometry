@@ -326,7 +326,10 @@ and independent review of every mathematical contribution remain required.
    projects affected by the PR from its merge base and by the tested merge
    against its first parent. Renames include the previous path. Only
    recognized prose can omit Lean. Uncertain history, unfamiliar locations
-   and changes to the selection policy or workflow select all three projects.
+   and changes to the selection policy or workflow select all projects.
+   If the base policy is missing or changes, Git lists the tracked paper
+   Lake files alongside the root project. A newly registered paper needs
+   its own runner coverage and report along with checks of all existing projects.
 
    | Change | CI builds and tests |
    | --- | --- |

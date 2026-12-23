@@ -145,6 +145,19 @@ class CollectorTests(unittest.TestCase):
                        dict(filename="README.md", previous_filename=config, status="renamed")):
             self.assertEqual(pr_certificate.required_scopes([change]), {"examples/starter"})
 
+    def test_new_paper_rollout_needs_full_matrix_and_own_report(self):
+        paper = "papers/Fourth.1"
+        old = pr_certificate.ci_scope.ALL
+        self.pr["body"] = ""
+        self.responses[FILES + "1"] = [dict(filename=paper + "/lakefile.toml", status="copied")]
+        with self.assertRaisesRegex(ValueError, "Missing current evidence"):
+            self.collect(checked=old | {paper})
+        self.attach(11, separate(package=paper))
+        for incomplete in (old, {paper}, old | {paper, "papers/Other"}):
+            with self.subTest(checked=incomplete), self.assertRaises(ValueError):
+                self.collect(checked=incomplete)
+        self.assertEqual(len(self.collect(checked=old | {paper})), 1)
+
     def test_paper_stdin_clients_are_lean_inputs(self):
         paper = "papers/Tosatti-KAWA"
         for package in (paper, BRIDGE):

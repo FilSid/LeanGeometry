@@ -27,13 +27,20 @@ def paths_of(change):
         yield change["previous_filename"]
 
 
+def paper_config(path):
+    directory, _, name = path.rpartition("/")
+    if directory.startswith("papers/") and name in {"lakefile.toml", "lakefile.lean"}:
+        return directory
+    return None
+
+
 def required_scopes(files):
     """Conservative path check. Reviewers still check coverage by mathematical content."""
     scopes = set()
     for change in files:
         for path in paths_of(change):
             directory, _, name = path.rpartition("/")
-            if path == "examples/starter/mathlib.toml":
+            if path == "examples/starter/mathlib.toml" or paper_config(path):
                 scopes.add(directory)
             elif name in PACKAGE_INPUTS and directory in {
                 "examples/starter", ci_scope.KAWA, ci_scope.BRIDGE,
@@ -98,6 +105,12 @@ def collect(repo, number, head, base, fetch=api, *, checked=ci_scope.ALL):
         files.extend(fetch(f"{endpoint}/files?per_page=100&page={page}"))
     if len(files) != count or len({c["filename"] for c in files}) != count:
         raise ValueError("Incomplete PR file list.")
+    # During registration the base policy knows only the old projects. Match
+    # every extra runner to an actual paper configuration on this PR.
+    new = {p for c in files if c["status"] != "removed"
+           if (p := paper_config(c["filename"]))} - ci_scope.ALL
+    if checked - ci_scope.ALL != new or (new and not ci_scope.ALL <= checked):
+        raise ValueError("Invalid CI scope for paper registration.")
     if any(not ci_scope.projects(p) <= checked for change in files for p in paths_of(change)):
         raise ValueError("PR file list requires additional Lean verification.")
     required = required_scopes(files)
@@ -133,7 +146,7 @@ def main():
     head, base, merge = env["PR_HEAD"], env["PR_BASE"], env["GITHUB_SHA"]
     try:
         targets = json.loads(env["CI_SCOPE"])
-        if not isinstance(targets, list) or not set(targets) <= ci_scope.ALL:
+        if not isinstance(targets, list) or not all(re.fullmatch(r"[\w./ -]+", t) for t in targets):
             raise ValueError("Invalid CI scope.")
         reports, claims, reviews = collect(repo, number, head, base, checked=set(targets))
     except (KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:

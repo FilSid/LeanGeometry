@@ -7,7 +7,6 @@ on:
   push:
     branches:
       - main
-      - research/ilmanen-1995-flow-r51
 
 permissions:
   contents: read
@@ -35,15 +34,16 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          scope='[".","papers/Tosatti-KAWA","papers/Tosatti-KAWA/QinBridge"]'
+          set -o pipefail
           if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] &&
-             git cat-file blob "$BASE_SHA:scripts/ci_scope.py" > "$RUNNER_TEMP/ci_scope.py" 2>/dev/null; then
-            proposed=$(python3 -I "$RUNNER_TEMP/ci_scope.py")
-            # An older full/docs policy cannot select individual projects.
-            case "$proposed" in
-              full|docs) ;;
-              *) scope=$proposed ;;
-            esac
+             git cat-file blob "$BASE_SHA:scripts/ci_scope.py" > "$RUNNER_TEMP/ci_scope.py" 2>/dev/null &&
+             cmp -s "$RUNNER_TEMP/ci_scope.py" scripts/ci_scope.py; then
+            scope=$(python3 -I "$RUNNER_TEMP/ci_scope.py")
+          else
+            # The base cannot name a newly registered paper. Build every tracked
+            # project on rollout without executing the replacement selector.
+            scope=$(git ls-files -z -- ':(glob)papers/**/lakefile.toml' ':(glob)papers/**/lakefile.lean' |
+              jq -Rsc '["."] + (split("\u0000") | map(select(length > 0) | split("/")[:-1] | join("/"))) | unique')
           fi
           echo "scope=$scope" >> "$GITHUB_OUTPUT"
           if [[ "$scope" == '[]' ]]; then
