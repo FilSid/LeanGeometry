@@ -261,8 +261,10 @@ including the definition of the tangent and normalization of density.
   with `2b22c85` spanned 244 files. The cutoff review covered only the
   four private rewrites and five named callers. Check the remaining
   mathematical scope and obtain current evidence for the final head,
-  including the missing [separate report and log](../docs/acceptance.md#separate-packages)
-  for `examples/starter`. Reuse [unaffected analysis](../docs/acceptance.md#reusing-a-review).
+  including the [separate report and log](../docs/acceptance.md#separate-packages)
+  for `examples/starter`. The initial report covers `0a5a969` only.
+  Reuse [unaffected analysis](../docs/acceptance.md#reusing-a-review).
+  See the [P6 sequence](README.md#p6-integration-and-recovery).
 - [x] Support independent review of
   [an instance in another namespace](../LeanGeometry/Imports/Bundles.lean#L42)
   or [upstream imports](../LeanGeometry/Imports/Riemannian.lean).

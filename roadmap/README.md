@@ -14,6 +14,8 @@ Our current priorities are geometric measure theory (GMT), smooth mean
 curvature flow (MCF) and Brakke flow. The [GMT and flow roadmap](gmt-and-mcf.md)
 records the mathematical conventions and next steps.
 
+For the infrastructure review before merging, resume [P6](#p6-integration-and-recovery).
+
 Our first joint goal is [Proposition 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/).
 Show that a smooth closed embedded MCF gives an
 integral Brakke flow. This connects the geometry of a single time slice to
@@ -72,6 +74,44 @@ can be reviewed separately. The [subsequence](../LeanGeometry/Ilmanen1995/UnitCo
 may depend on the ball. The proof still needs one choice across balls. Keep
 that common choice and the global argument visible as open work. Follow
 the [migration boundary](#gradual-ilmanen-migration) before resuming.
+
+## P6 integration and recovery
+
+Can a new researcher recover a mathematical argument, its limits and its
+evidence without the original chat, machine or model? Use this sequence
+for the current refactor. Preserve work and evidence alongside review.
+
+1. **P6.1.** Start with first variation (14), density (11) and tangent
+   planes (8). Compare the [same weighted plane](../test/LeanGeometryTests/PlaneVarifold.lean)
+   across all three and test a [localized atom](../test/LeanGeometryTests/VarifoldVariation.lean).
+2. **P6.1–3.** Of the 91 candidates pending at `0a5a969`, the other 58
+   concern blow-ups and cones (10), models and conversions (20), integral
+   varifolds and planes (13), and Brakke flow (15). Review the full diff too,
+   including 32 library files outside the initial name inventory. Check changed
+   definitions, hypotheses, generated declarations, attributes, private proofs,
+   moves and re-exports against the indices, source texts and actual callers.
+3. **P6.2.** Keep reusable proofs in Lean, as for the [fixed-time slice](research-planning.md#fixed-time-slice).
+   Preserve useful partial proofs, counterexamples and migration trials.
+   Use the existing research notes to identify the next genuine gap.
+4. **P6.4 with P6.2.** Try [unit tangent transfer under negligible area loss](gmt-and-mcf.md#resuming-the-tangent-plane-problem).
+   Compare ordinary Lean/Lake with the full research workflow at equal scope,
+   resources and acceptance criteria. Interrupt both, then resume on fresh
+   machines with new contexts and durable inputs only. Require a new proof
+   step. Separate end-to-end time, setup, waiting, recovery, rework and cost
+   when [assessing the 100× goal](agent-workflow.md#measuring-the-100-goal).
+5. **P6.3.** Replay the [revision-specific records](https://github.com/FilSid/LeanGeometry/tree/evidence/p6)
+   independently. Check build provenance, logs, source pins and the whole
+   claim-to-certificate chain. Retain release evidence and an independent
+   copy beyond PR edits and artifact expiry.
+6. **P6.5.** Check Apache-2.0 coverage and third-party rights early. Use
+   Hong-Rui for that contributor's commits (formerly Huang). Polish README,
+   citations, versions and onboarding. Link author errata separately from
+   project findings and formalization limits. Retire redundant mechanisms
+   after testing equivalent safeguards.
+7. **P6.6.** Freeze a commit, repeat [formal acceptance](../docs/acceptance.md)
+   including audits, Starter and affected papers, and reissue exact evidence.
+   With authorization, [verify actual PR runs](mathematical-review.md#p6-follow-up)
+   on the head, base and test merge, merge and verify `main`. Update LG4 separately after merge.
 
 ## Architecture follow-up
 
