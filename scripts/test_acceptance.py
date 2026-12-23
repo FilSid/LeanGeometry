@@ -28,22 +28,36 @@ class CertificateTests(unittest.TestCase):
         self.signature = f"theorem {self.name}.{{u_1}} : ∀ {{X : Type u_1}} (x : X),\n  x = x"
         self.axioms = f"'{self.name}' does not depend on any axioms"
         self.client = self.signature + "\n" + self.axioms
+        other = "LeanGeometry.GMT.Varifold.weight_apply"
+        second = dict(self.review, claim="Weight on a set", reviewer="Reader B",
+                      comparison="Checked weight evaluation.", module="LeanGeometry.GMT.Varifold.Basic",
+                      declarations=[other])
+        self.reviews = [self.review, second]
+        self.clients = [self.client, self.client.replace(self.name, other)]
 
-    def issue(self, fail=None, dirty=False, audit=None, client=None, **changes):
+    def runner(self, clients=None, *, fail=None, dirty=False, moved=False, audit=None,
+               change_with_remaining=0):
+        remaining = list(self.clients if clients is None else clients)
+        self.calls.clear()
+
         def run(*command, source=None):
             self.calls.append((command, source))
             if command == fail or (fail == "client" and source is not None):
                 raise ValueError("failed")
             if command[:2] == ("git", "rev-parse"):
-                return "a" * 40
+                return "b" * 40 if moved and len(remaining) == change_with_remaining else "a" * 40
             if command[:2] == ("git", "status"):
-                return " M changed.lean" if dirty and len(self.calls) > 2 else ""
+                return " M changed.lean" if dirty and len(remaining) == change_with_remaining else ""
             if command == acceptance.CHECKS[-1]:
                 return self.audit if audit is None else audit
             if source is not None:
-                return self.client if client is None else client
+                return remaining.pop(0)
             return "sample output"
 
+        return run
+
+    def issue(self, fail=None, dirty=False, audit=None, client=None, **changes):
+        run = self.runner([self.client if client is None else client], fail=fail, dirty=dirty, audit=audit)
         with tempfile.TemporaryDirectory() as d, patch.object(acceptance, "run", run):
             path = Path(d) / "review.json"
             path.write_text(json.dumps({**self.review, **changes}))
@@ -53,6 +67,101 @@ class CertificateTests(unittest.TestCase):
             self.assertEqual(code == 0, "**READY FOR FORMAL ACCEPTANCE**" in out.getvalue())
             self.assertEqual(code != 0, "**NOT READY**" in out.getvalue())
             return code
+
+    def issue_batch(self, output, documents=None, **options):
+        args = ["--batch", str(output)]
+        if documents is None:
+            documents = map(json.dumps, self.reviews)
+        for index, document in enumerate(documents, 1):
+            path = output.parent / f"review-{index}.json"
+            path.write_text(document)
+            args.append(str(path))
+        with patch.object(acceptance, "run", self.runner(**options)), redirect_stdout(StringIO()) as out, \
+                redirect_stderr(StringIO()):
+            code = acceptance.main(args)
+        if code:
+            self.assertIn("**NOT READY**", out.getvalue())
+            self.assertNotIn("**READY FOR FORMAL ACCEPTANCE**", out.getvalue())
+        return code
+
+    def assert_batch_calls(self):
+        self.assertEqual([cmd for cmd, _ in self.calls if cmd in acceptance.CHECKS],
+                         list(acceptance.CHECKS))
+        self.assertEqual([src for _, src in self.calls if src is not None],
+                         [acceptance.public_client(r["module"], r["declarations"]) for r in self.reviews])
+
+    def test_batch_shares_only_repository_checks(self):
+        with patch.object(acceptance, "run", self.runner()), redirect_stderr(StringIO()):
+            reports = acceptance.certificates(self.reviews)
+        self.assert_batch_calls()
+        for review, client, report in zip(self.reviews, self.clients, reports, strict=True):
+            parsed = acceptance.parse_certificate(report, review["revision"])
+            self.assertEqual({key: parsed[key] for key in review}, review)
+            self.assertEqual(parsed["client_output"], client)
+
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "reports"
+            self.assertEqual(self.issue_batch(output), 0)
+            self.assert_batch_calls()
+            self.assertEqual({p.name: p.read_text() for p in output.iterdir()},
+                             {"1.md": reports[0] + "\n", "2.md": reports[1] + "\n"})
+
+    def test_batch_preflight(self):
+        for reviews in ([], [self.review, dict(self.reviews[1], verdict="pending")],
+                        [self.review, dict(self.reviews[1], package="examples/starter")],
+                        [self.review, dict(self.reviews[1], revision="b" * 40)]):
+            with self.subTest(reviews=reviews), patch.object(acceptance, "run", self.runner()):
+                with self.assertRaises(ValueError):
+                    acceptance.certificates(reviews)
+                self.assertFalse(any(cmd in acceptance.CHECKS or src for cmd, src in self.calls))
+
+    def test_batch_rejects_partial_results(self):
+        for failure in (dict(fail=acceptance.CHECKS[2]), dict(clients=[self.client, "truncated"]),
+                        dict(moved=True), dict(dirty=True)):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as temp:
+                output = Path(temp) / "reports"
+                self.assertNotEqual(self.issue_batch(output, **failure), 0)
+                self.assertFalse(output.exists())
+
+    def test_batch_stops_between_clients_if_checkout_changes(self):
+        for change in (dict(moved=True), dict(dirty=True)):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as temp:
+                output = Path(temp) / "reports"
+                self.assertNotEqual(self.issue_batch(output, change_with_remaining=1, **change), 0)
+                self.assertFalse(output.exists())
+                self.assertEqual(sum(src is not None for _, src in self.calls), 1)
+
+    def test_batch_rejects_duplicate_verdict(self):
+        first, second = map(json.dumps, self.reviews)
+        ambiguous = '{"verdict": "pending", ' + second[1:]
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "reports"
+            self.assertNotEqual(self.issue_batch(output, [first, ambiguous]), 0)
+            self.assertFalse(output.exists())
+            self.assertFalse(self.calls)
+
+    def test_batch_second_write_failure(self):
+        write = Path.write_text
+
+        def fail_second(path, *args, **kwargs):
+            if path.name == "2.md":
+                self.assertFalse(output.exists())
+                raise OSError("disk full")
+            return write(path, *args, **kwargs)
+
+        with tempfile.TemporaryDirectory() as temp, patch.object(Path, "write_text", fail_second):
+            output = Path(temp) / "reports"
+            self.assertNotEqual(self.issue_batch(output), 0)
+            self.assert_batch_calls()
+            self.assertFalse(output.exists())
+
+    def test_batch_preserves_existing_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "reports"
+            output.mkdir()
+            (output / "1.md").write_text("previous report")
+            self.assertNotEqual(self.issue_batch(output), 0)
+            self.assertEqual({p.name: p.read_text() for p in output.iterdir()}, {"1.md": "previous report"})
 
     def test_complete_review(self):
         self.assertEqual(self.issue(), 0)

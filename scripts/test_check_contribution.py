@@ -62,6 +62,11 @@ class ContributionTests(unittest.TestCase):
         path.write_text(make_report(record, package, **changes) + "\n")
         return path
 
+    def test_unsupported_main_names_report_not_ready(self):
+        for name in ("CovariantDerivative.trivial_contMDiff", "norm_tangentSpace_vectorSpace"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "NOT READY"):
+                check_contribution.acceptance.validate_declarations([TARGET, name])
+
     def test_plan_without_git(self):
         (self.repo / "README.md").touch()
         docs = self.check("--plan", "README.md")

@@ -11,18 +11,11 @@ else:
     import acceptance
 
 
-def _unique_fields(pairs):
-    record = dict(pairs)
-    if len(record) != len(pairs):
-        raise ValueError("Duplicate JSON field in separate package report.")
-    return record
-
-
 def parse(report, head):
     """Read a single unsigned record. The reviewer still checks the actual log."""
     if not (report.startswith("```json\n") and report.endswith("\n```")):
         raise ValueError("Expected one JSON block for a separate package.")
-    review = json.loads(report[8:-4], object_pairs_hook=_unique_fields)
+    review = json.loads(report[8:-4], object_pairs_hook=acceptance.unique_fields)
     acceptance.validate_review(review)
     if review["revision"] != head:
         raise ValueError("Wrong revision for a separate package.")

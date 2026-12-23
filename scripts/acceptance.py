@@ -1,4 +1,8 @@
-"""Produce a revision-specific main-library acceptance report from an independent review."""
+"""Issue main-library reports from independent reviews at one clean revision.
+
+    python3 scripts/acceptance.py REVIEW.json > REPORT.md
+    python3 scripts/acceptance.py --batch NEW_DIR REVIEW1.json REVIEW2.json ...
+"""
 
 import json
 from pathlib import Path
@@ -6,6 +10,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 import unicodedata
 from textwrap import dedent, indent
 
@@ -77,11 +82,18 @@ def validate_declarations(names):
     if not isinstance(names, list) or not names or not all(
         isinstance(n, str) and re.fullmatch(r"LeanGeometry(?:\.[^\W\d][\w']*)+", n) for n in names
     ):
-        raise ValueError("Expected fully qualified LeanGeometry declarations.")
+        raise ValueError(
+            "Expected fully qualified LeanGeometry declarations. "
+            "This issuer covers only LeanGeometry.* targets. If a change only re-exports "
+            "upstream results or uses other namespaces, report NOT READY with the import "
+            "and intended use. Do not add an alias or substitute an unrelated claim."
+        )
 
 
 def _validate_main_review(review):
     validate_review(review)
+    if review.get("package", "main") != "main":
+        raise ValueError("Use separate evidence for a different package.")
     module = review.get("module")
     if (not isinstance(module, str)
             or not re.fullmatch(r"LeanGeometry(?:\.[A-Za-z][A-Za-z0-9_]*)*", module)):
@@ -180,17 +192,9 @@ def run_client(review):
                "--stdin", source=public_client(review["module"], review["declarations"]))
 
 
-def certificate(review):
-    validate(review)
+def _report(review, audit, client):
     rev = review["revision"]
-    check_revision(rev)
     probe = public_client(review["module"], review["declarations"])
-    for command in CHECKS[:-1]:
-        print(run(*command), file=sys.stderr)
-    audit = run(*CHECKS[-1])
-    print(audit, file=sys.stderr)
-    client = run_client(review)
-    check_revision(rev)
     summary = "\n".join(indent(f"{k.title():12}{review[k]}", "    ") for k in REVIEW_FIELDS)
     report = f"""{HEADER.format(revision=rev)}
 
@@ -220,12 +224,87 @@ def certificate(review):
     return report
 
 
+def certificates(reviews):
+    """Share only this run's repository checks. Return all reports or raise."""
+    if not reviews:
+        raise ValueError("Supply at least one independent review.")
+    for i, review in enumerate(reviews, 1):
+        try:
+            validate(review)
+            if review["revision"] != reviews[0]["revision"]:
+                raise ValueError("All reviews must cover the same revision.")
+        except ValueError as error:
+            raise ValueError(f"Review {i}: {error}") from error
+
+    rev = reviews[0]["revision"]
+    check_revision(rev)
+    for command in CHECKS[:-1]:
+        print(run(*command), file=sys.stderr)
+    audit = run(*CHECKS[-1])
+    print(audit, file=sys.stderr)
+
+    reports = []
+    for i, review in enumerate(reviews, 1):
+        if len(reviews) > 1:
+            check_revision(rev)
+        try:
+            reports.append(_report(review, audit, run_client(review)))
+        except ValueError as error:
+            raise ValueError(f"Review {i} ({review['module']}): {error}") from error
+    check_revision(rev)
+    return reports
+
+
+def certificate(review):
+    return certificates([review])[0]
+
+
+def unique_fields(pairs):
+    record = dict(pairs)
+    if len(record) != len(pairs):
+        raise ValueError("Duplicate JSON field in review evidence.")
+    return record
+
+
+def _read_review(name):
+    try:
+        return json.loads(Path(name).read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+    except ValueError as error:
+        raise ValueError(f"{name}: {error}") from error
+
+
+def _issue_batch(output, inputs):
+    if output.resolve().is_relative_to(ROOT.resolve()):
+        raise ValueError("Keep the batch output outside the checkout.")
+    if output.exists() or output.is_symlink():
+        raise ValueError("Choose a new output directory for the batch.")
+    reviews = [_read_review(name) for name in inputs]
+    # Stage beside the destination so a failed write cannot publish a subset.
+    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        reports = certificates(reviews)
+        staged = Path(tmp) / "reports"
+        staged.mkdir(mode=0o700)
+        for i, report in enumerate(reports, 1):
+            # Match the single-report CLI's print(report), including the final newline.
+            (staged / f"{i}.md").write_text(report + "\n", encoding="utf-8")
+        check_revision(reviews[0]["revision"])
+        if output.exists() or output.is_symlink():
+            raise ValueError("Batch destination appeared during verification.")
+        staged.rename(output)
+
+
 def main(args):
     review = None
     try:
-        if len(args) != 1:
-            raise ValueError("Supply one file with the independent review.")
-        review = json.loads(Path(args[0]).read_text(encoding="utf-8"))
+        if args in (["-h"], ["--help"]):
+            print(__doc__)
+            return 0
+        if args[:1] == ["--batch"] and len(args) >= 4:
+            _issue_batch(Path(args[1]), args[2:])
+            return 0
+        if len(args) != 1 or args[0] == "--batch":
+            raise ValueError(__doc__)
+        review = _read_review(args[0])
         report = certificate(review)
     except (OSError, ValueError) as error:
         print("# LeanGeometry formalization report\n\n**NOT READY**\n")

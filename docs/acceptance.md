@@ -1,7 +1,9 @@
 # Review and formal acceptance
 
-Apply this standard in LeanGeometry and forks. Read it before committing
-to a proof strategy. Authors self-check. A different reviewer, human or
+Apply the [mathematical criteria](#one-standard-for-both-readers) from
+the first statement in LeanGeometry and forks. Use the [delivery](#issue-the-result-automatically)
+and [PR](#before-merging-into-main) procedures when those tasks arise.
+Authors self-check. A different reviewer, human or
 agent, examines the original source or requested statement and the final
 Lean code independently. A complete PR form establishes reporting coverage
 only. A successful build establishes what Lean proved.
@@ -46,6 +48,33 @@ Get an independent statement check and author confirmation before freezing
 key source claims. Revisit affected decisions when definitions, assumptions
 or sources change. Final review covers the actual delivered revision.
 
+## When to start acceptance
+
+Infer the intended use from the request, the ongoing goal and any agreed
+deliverables. Use the same rule in a fork. Carry that purpose through
+“continue” and related lemmas. A successful check, a new file or the end
+of a session alone does not trigger acceptance.
+
+- **Exploring.** For a conjecture, trial proof, exercise or intermediate
+  lemma, run [focused checks](agent-feedback.md#choosing-a-check).
+  Report what was checked, under which hypotheses and what remains open.
+  A locally verified result can support further work. No certificate,
+  pending report or separate reviewer is needed for each experiment.
+- **Delivering.** When the user wants a final formal result, an agreed
+  delivery milestone, certification or a contribution, start the
+  [procedure below](#issue-the-result-automatically) automatically for
+  the promised scope, even for one lemma. Include its earlier exploratory
+  steps and affected callers. Group internal lemmas with their result.
+- **Reviewing.** Give feedback on a requested argument without changing
+  files. For a formal verdict apply the full standard to the exact revision.
+
+For a bare “prove this lemma” with no delivery context, do the proof and
+report the local checks. Reassess when its use changes. Ask only when a
+material ambiguity affects scope or a commitment. A request to defer
+review can leave work in draft. Every mathematical contribution to
+[main](#before-merging-into-main) still needs current independent review
+and evidence. No inferred purpose authorizes delegation or publication.
+
 ## Choosing milestones
 
 Review new public foundations first. Match the intended meaning against
@@ -56,18 +85,18 @@ callers. If that settles the question, stop. Otherwise reuse a
 or add the smallest useful property for the remaining doubt. An example
 only rules out the alternatives it separates. There is no example quota.
 
-Independently review changes to mathematical meaning,
+For formal delivery independently review changes to mathematical meaning,
 including affected uses of public interfaces and substantive revisions
 of accepted results. Pure prose and tooling require no new mathematical
 analysis. Check changed mathematical claims regardless of file location.
 
-Independently review every requested deliverable, standalone contribution,
-major source result, correction and milestone. Within a larger proof,
+Cover every promised result, standalone contribution, major source
+result, correction and delivery milestone. Within a larger proof,
 mark an intermediate result as a milestone when its mathematical importance
 or independent reuse value warrants a verdict of its own. Give it a precise
 statement and a way to check it. Bundle routine helpers with their caller.
 One verdict per scope and revision suffices even if several categories
-apply. A milestone does not force a PR or end a longer assignment.
+apply. A planning milestone alone does not turn a trial into a delivery.
 See the [Ilmanen example](../roadmap/README.md#ilmanen-milestones).
 
 ## Limits of a result
@@ -130,28 +159,37 @@ External references stop at names and owning modules. Check actual
 dependencies, changes to the proof, public visibility, intended use and
 source revisions separately. A match grants no approval. A difference
 can be mathematically harmless. See the [projection example](../roadmap/mathematical-review.md#what-does-an-executable-property-check).
-No snapshot is required for a PR.
+For a frozen challenge, `lake comparator` compares selected declarations
+and their dependencies. Entries in `definition_names` are solution holes,
+so leave fixed definitions out of that list. For independent replay,
+`leanexport` and `lake check` (optionally `--paranoid`) can check selected
+exports. The library audit also catches unused local axioms. These tools
+are optional diagnostics. No snapshot is required for a PR.
 
 ## Issue the result automatically
 
-At every completed formalization milestone or explicitly assigned result,
-including a standalone lemma, the delivering agent obtains the independent
-verdict, runs the checks and returns the certificate with the result. Group
-internal steps in their milestone. Skip this process for prose, tooling
-and exploratory attempts. A request to review alone does not authorize edits.
+At [formal delivery](#when-to-start-acceptance), the lead collects the
+independent verdict, runs the checks and returns the certificate or a
+**NOT READY** report with the missing evidence and next step. Keep other
+authorized work moving. Local checks alone cannot establish acceptance.
 
 For [direct upstream reuse](knowledge-map.md#varifold-restriction), cite the
 pinned theorem, import, checked application and axiom evidence in the existing
 source or milestone record. Include the match to the source in the independent
-review for any assigned result. The issuer below covers `LeanGeometry.*`
+review at delivery. The issuer below covers `LeanGeometry.*`
 declarations. Never create an alias just to obtain a certificate or list an
 upstream name as a new main-library claim. An anonymous example documents
 the application. It cannot replace a required verdict or certificate.
+If a main-library change has only re-exports or names outside the issuer's
+scope, identify the actual import and call and report **NOT READY**.
+See the [coverage issue](../roadmap/mathematical-review.md#p6-follow-up).
 
-In a single-agent session, use an independent human review or a later
-independent review session. If neither is available, report **NOT READY**
-with the missing review. A helper who authored the result cannot issue
-its independent verdict, even in a parallel session.
+With user authorization, start the independent reviewer in a fresh context
+(Codex `fork_turns="none"`). Give them the source and scope first so they can
+[derive the expected use](#one-standard-for-both-readers) independently.
+In solo work use an independent human or later independent session.
+Anyone who produced the result cannot give its independent verdict.
+Without a review, report **NOT READY**.
 
 The reviewer returns one small record per public import. Use existing
 review evidence and a temporary file outside the checkout. The agent
@@ -172,7 +210,16 @@ handles the file. The contributor need not fill out another form.
 ```
 
 Use `pass` only for a positive independent verdict on this exact scope.
-On a trusted, clean checkout run from the root
+A clean Git status does not establish the origin of ignored build products.
+[Beam checkpoints](https://github.com/leanprover/lean-beam/blob/10c7238efd7915bba2a7cca951c32b8485b8fa2e/docs/SYNC_AND_DIAGNOSTICS.md#L337-L366)
+and restored artifacts can leave `lake build --wfail` without the original
+warning log. Even byte-identical `.olean` files can differ in this respect.
+Reuse trusted batch products. If origin is uncertain, use a separate clean
+checkout with empty build directories for the library, its local packages
+and any affected dependencies. Set `LAKE_CACHE_DIR` to a fresh private
+directory before building. `--no-cache` alone still permits local reuse.
+Trusted pinned upstream builds may stay in place. Run from the root of
+the trusted, clean checkout.
 
 ```sh
 python3 scripts/acceptance.py "$review" > "$report" 2> "$log"
@@ -182,8 +229,10 @@ Use fresh output paths outside the checkout. Return the report and link the
 log if needed. The [script](../scripts/acceptance.py) checks the revision,
 builds and tests the main package with warnings fatal, runs the library
 audit and probes the listed declarations from the advertised import. It
-checks for a recorded verdict and distinct names. It cannot authenticate
-identities or decide mathematical fidelity. Never compose a review on
+checks for a recorded verdict and distinct names. When two agents share
+an account, identify the actual author and reviewer by their distinct
+agent or session labels. The script cannot authenticate identities or
+decide mathematical fidelity. Never compose a review on
 someone else's behalf. Only a zero exit with a complete certificate counts.
 
 If the review, revision or checks are unavailable, interrupted or fail,
@@ -193,6 +242,27 @@ separate package or a client outside the main library, use the same review
 standard and issue the report with its own revision, strict build, tests,
 client and axiom audit. The root script covers only the main library.
 A certificate grants no merge authority and leaves required CI in force.
+
+### Several reviews at one revision
+
+Group declarations with the same scope, review and public import in one
+record. For separate ready records at one clean main-library commit,
+the lead can run the shared checks once. Use a new output directory
+outside the checkout, with an existing parent. For example, with two
+review files and a private working directory outside the repository,
+
+```sh
+python3 scripts/acceptance.py --batch "$work/reports" "$review1" "$review2" 2> "$work/checks.log"
+```
+
+Each input keeps its independent judgment and runs its own Lean client.
+The command checks the head and clean tree before shared verification,
+between clients and before publication. Keep the checkout idle throughout.
+On success, `1.md` and `2.md` follow input order and work individually
+with `--report`, the proof reader and the PR collector. Keep one comment
+per certificate. A failed run publishes no batch. Correct the problem
+and rerun, or issue ready records separately. No cached approval carries
+over to another run, commit or package.
 
 ## Before merging into main
 
@@ -206,10 +276,9 @@ edit inside a library module triggers evidence checks. Identify the
 affected public result, confirm the meaning is unchanged and apply the
 [reuse rules](#reusing-a-review) at the new head.
 
-Use the [local contribution checks](../CONTRIBUTING.md) when planning a
-change and before publishing a PR. They reuse the CI scope and certificate
-checks. The upstream CI run remains necessary, as does independent
-review of every mathematical contribution.
+Before opening a PR, [check the whole branch and its reports](../CONTRIBUTING.md#before-opening-a-pr).
+The local check reuses the CI scope and certificate checks. Upstream CI
+and independent review of every mathematical contribution remain required.
 
 1. **The independent reviewer** compares each delivered result with its
    source at this revision. One report can cover several declarations
@@ -219,8 +288,9 @@ review of every mathematical contribution.
    the issuer above on the clean PR head. Post each complete main-library
    certificate as the sole text of a comment on this PR. Use the PR's
    head SHA, even when working on a fork. Keep evidence outside the Git
-   tree so attaching it leaves the reviewed commit unchanged. An agent
-   needs the user's authorization to publish comments or edit a PR.
+   tree so attaching it leaves the reviewed commit unchanged. Record
+   closure in the PR or delivery report for that revision. An agent needs
+   the user's authorization to publish comments or edit a PR.
 3. **The lead** lists each delivered main declaration and links each
    certificate comment once in the [PR description](../.github/PULL_REQUEST_TEMPLATE.md).
    Copy the plain `Claim:` lines from the local check. Choose the names
