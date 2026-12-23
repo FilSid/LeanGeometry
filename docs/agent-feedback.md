@@ -170,7 +170,14 @@ Tau Ceti export available to Lake. Omitting the
 [package argument in Lake 4.36](https://github.com/leanprover/lean4/blob/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/lake/Lake/CLI/Main.lean#L806-L817)
 registers it under the workspace root. The command can succeed while
 the dependency still needs a rebuild. Use the actual package name at
-the current pin. Check [provenance and strict diagnostics](acceptance.md#issue-the-result-automatically)
+the current pin, currently `FormalPapers` for PaperLib.
+
+For these two dependencies, leave `LAKE_ARTIFACT_CACHE` unset when
+consuming staged results. [Lake’s defaults](https://github.com/leanprover/lean4/blob/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/lake/Lake/Config/Monad.lean#L185-L203)
+allow reads without opting all other packages into cache writes.
+Set `LAKE_RESTORE_ARTIFACTS=true` on the build to materialize files
+for direct Lean clients. Even `--no-build` permits unpacking.
+Check [provenance and strict diagnostics](acceptance.md#issue-the-result-automatically)
 separately for delivery.
 
 Keep `.lake/build` and dependency builds between sessions. Lake normally
