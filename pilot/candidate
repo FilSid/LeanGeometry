@@ -1,0 +1,20 @@
+set -euo pipefail
+cd /workspace/P64
+export TZ=UTC
+base=f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+p=$PWD/labs/$1/project
+q=$PWD/labs/$2/project
+b=$PWD/record/$1-$3.bundle
+exec > >(tee -a "record/$1.candidate") 2>&1
+date +%s.%N
+git -C "$p" diff --exit-code HEAD -- ':!Transfer.lean' ':!Client.lean' ':!Boundaries.md'
+git -C "$p" add -- Transfer.lean Client.lean Boundaries.md
+git -C "$p" commit -m 'Submit unit tangent transfer, applications and scope checks for review' -- Transfer.lean Client.lean Boundaries.md
+git -C "$p" bundle create "$b" HEAD "^$base"
+sha256sum "$b"
+git -C "$p" bundle verify "$b"
+git -C "$p" diff --name-only "$base" HEAD
+test "$(git -C "$q" rev-parse HEAD)" = "$base"
+git -C "$p" show "$(git -C "$p" rev-list -n1 HEAD -- RESUME.md):Transfer.lean" > "$q/../Prefix.txt"
+for f in Transfer.lean Client.lean Boundaries.md; do cp "$p/$f" "$q/$f"; cmp "$p/$f" "$q/$f"; done
+(cd "$q"; sha256sum Transfer.lean Client.lean Boundaries.md ../Prefix.txt; date +%s.%N)

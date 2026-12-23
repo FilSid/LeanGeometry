@@ -1,0 +1,327 @@
+6bf0370ac80914a989110fa7dfca40bcae34323a
+✔ [5580/5583] Built OpenGACompat.GeometricMeasureTheory.Grassmannian (1.8s)
+✔ [5582/5583] Built LeanGeometry.GMT.Rectifiable.TangentPlane (1.5s)
+Build completed successfully (5583 jobs).
+-- /lab/Prefix.lean
+-- Transfer.lean
+-- Client.lean
+'LeanGeometry.GMT.eventually_norm_sub_setIntegral_le_of_subset' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.hasUnitTangentAt_of_subset_of_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Client.0.TransferClient.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Client.0.TransferClient.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Client.0.TransferClient.dimension_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Client.0.TransferClient.two_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- /lab/Exact.lean
+'_private._stdin.0.checkTransferred' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- /lab/Body.lean
+theorem LeanGeometry.GMT.hasUnitTangentAt_of_subset_of_tendsto_zero.{u_1} : ∀ {E : Type u_1}
+  [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E]
+  [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E] {m : ℕ} {N M : Set E} {x : E} {P : OpenGA.Grassmannian E m},
+  MeasurableSet N →
+    MeasurableSet M →
+      N ⊆ M →
+        (∃ s ∈ nhds x, ((MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict M) s < ⊤) →
+          LeanGeometry.GMT.HasUnitTangentAt N x P →
+            Filter.Tendsto
+                (fun r =>
+                  (MeasureTheory.Measure.euclideanHausdorffMeasure m) (M \ N ∩ Metric.ball x r) / ENNReal.ofReal r ^ m)
+                (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) →
+              LeanGeometry.GMT.HasUnitTangentAt M x P :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {m}
+    {N M} {x} {P} hN _hM hNM hfin ht hgap =>
+  ⟨zero_lt_one,
+    ⟨hfin, fun φ =>
+      Exists.casesOn (LeanGeometry.GMT.eventually_norm_sub_setIntegral_le_of_subset hN hNM hfin φ) fun R h =>
+        And.casesOn h fun hR right =>
+          Exists.casesOn right fun C hest =>
+            have hdil :=
+              tendsto_nhdsWithin_iff.mpr
+                ⟨Eq.mp
+                    (congrArg (Filter.Tendsto (fun x => x * R) (nhdsWithin 0 (Set.Ioi 0))) (congrArg nhds (zero_mul R)))
+                    (Filter.Tendsto.mul_const R (tendsto_nhdsWithin_of_tendsto_nhds Filter.tendsto_id)),
+                  Filter.mp_mem self_mem_nhdsWithin (Filter.univ_mem' (id fun r hr => mul_pos hr hR))⟩;
+            have hbound :=
+              Filter.Tendsto.const_mul C
+                (Filter.Tendsto.const_mul (R ^ m)
+                  (Filter.Tendsto.comp (ENNReal.tendsto_toReal ENNReal.zero_ne_top) (Filter.Tendsto.comp hgap hdil)));
+            let I := fun S r =>
+              (r ^ m)⁻¹ * ∫ (y : E) in S, φ (r⁻¹ • (y - x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m;
+            have hdiff :=
+              squeeze_zero_norm'
+                (Filter.mp_mem hest
+                  (Filter.mp_mem self_mem_nhdsWithin
+                    (Filter.univ_mem'
+                      (id fun r hr h =>
+                        id
+                          (Eq.mpr
+                            (id
+                              (congrArg
+                                (fun _a =>
+                                  ‖_a‖ ≤
+                                    C *
+                                      (R ^ m *
+                                        ((MeasureTheory.Measure.euclideanHausdorffMeasure m)
+                                              (M \ N ∩ Metric.ball x (r * R)) /
+                                            ENNReal.ofReal (r * R) ^ m).toReal))
+                                (Eq.symm
+                                  (mul_sub (r ^ m)⁻¹
+                                    (∫ (y : E) in M,
+                                      φ (r⁻¹ • (y - x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m)
+                                    (∫ (y : E) in N,
+                                      φ (r⁻¹ • (y - x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m)))))
+                            (Eq.mpr
+                              (id
+                                (congrArg
+                                  (fun _a =>
+                                    _a ≤
+                                      C *
+                                        (R ^ m *
+                                          ((MeasureTheory.Measure.euclideanHausdorffMeasure m)
+                                                (M \ N ∩ Metric.ball x (r * R)) /
+                                              ENNReal.ofReal (r * R) ^ m).toReal))
+                                  (norm_mul (r ^ m)⁻¹
+                                    (∫ (y : E) in M,
+                                        φ (r⁻¹ • (y - x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m -
+                                      ∫ (y : E) in N,
+                                        φ (r⁻¹ • (y - x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m))))
+                              (Eq.mpr
+                                (id
+                                  (congrArg
+                                    (fun _a =>
+                                      _a *
+                                          ‖∫ (y : E) in M,
+                                                φ (r⁻¹ • (y - x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m -
+                                              ∫ (y : E) in N,
+                                                φ (r⁻¹ • (y - x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m‖ ≤
+                                        C *
+                                          (R ^ m *
+                                            ((MeasureTheory.Measure.euclideanHausdorffMeasure m)
+                                                  (M \ N ∩ Metric.ball x (r * R)) /
+                                                ENNReal.ofReal (r * R) ^ m).toReal))
+                                    (Real.norm_of_nonneg (inv_nonneg.mpr (LT.lt.le (pow_pos hr m))))))
+                                (Eq.mpr
+                                  (id
+                                    (congrArg
+                                      (fun _a =>
+                                        (r ^ m)⁻¹ *
+                                            ‖∫ (y : E) in M,
+                                                  φ (r⁻¹ • (y - x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m -
+                                                ∫ (y : E) in N,
+                                                  φ
+                                                    (r⁻¹ •
+                                                      (y - x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m‖ ≤
+                                          C * (R ^ m * _a))
+                                      (ENNReal.toReal_div
+                                        ((MeasureTheory.Measure.euclideanHausdorffMeasure m)
+                                          (M \ N ∩ Metric.ball x (r * R)))
+                                        (ENNReal.ofReal (r * R) ^ m))))
+                                  (Eq.mpr
+                                    (id
+                                      (congrArg
+                                        (fun _a =>
+                                          (r ^ m)⁻¹ *
+                                              ‖∫ (y : E) in M,
+                                                    φ
+                                                      (r⁻¹ •
+                                                        (y - x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m -
+                                                  ∫ (y : E) in N,
+                                                    φ
+                                                      (r⁻¹ •
+                                                        (y - x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m‖ ≤
+                                            C *
+                                              (R ^ m *
+                                                (((MeasureTheory.Measure.euclideanHausdorffMeasure m)
+                                                      (M \ N ∩ Metric.ball x (r * R))).toReal /
+                                                  _a)))
+                                        (ENNReal.toReal_pow (ENNReal.ofReal (r * R)) m)))
+                                    (Eq.mpr
+                                      (id
+                                        (congrArg
+                                          (fun _a =>
+                                            (r ^ m)⁻¹ *
+                                                ‖∫ (y : E) in M,
+                                                      φ
+                                                        (r⁻¹ •
+                                                          (y - x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m -
+                                                    ∫ (y : E) in N,
+                                                      φ
+                                                        (r⁻¹ •
+                                                          (y - x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m‖ ≤
+                                              C *
+                                                (R ^ m *
+                                                  (((MeasureTheory.Measure.euclideanHausdorffMeasure m)
+                                                        (M \ N ∩ Metric.ball x (r * R))).toReal /
+                                                    _a ^ m)))
+                                          (ENNReal.toReal_ofReal (LT.lt.le (mul_pos hr hR)))))
+                                      (Eq.mpr
+                                        (id
+                                          (congrArg
+                                            (fun _a =>
+                                              (r ^ m)⁻¹ *
+                                                  ‖∫ (y : E) in M,
+                                                        φ
+                                                          (r⁻¹ •
+                                                            (y -
+                                                              x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m -
+                                                      ∫ (y : E) in N,
+                                                        φ
+                                                          (r⁻¹ •
+                                                            (y -
+                                                              x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m‖ ≤
+                                                C *
+                                                  (R ^ m *
+                                                    (((MeasureTheory.Measure.euclideanHausdorffMeasure m)
+                                                          (M \ N ∩ Metric.ball x (r * R))).toReal /
+                                                      _a)))
+                                            (mul_pow r R m)))
+                                        (Eq.mpr
+                                          (id
+                                            (congrArg
+                                              (fun _a =>
+                                                (r ^ m)⁻¹ *
+                                                    ‖∫ (y : E) in M,
+                                                          φ
+                                                            (r⁻¹ •
+                                                              (y -
+                                                                x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m -
+                                                        ∫ (y : E) in N,
+                                                          φ
+                                                            (r⁻¹ •
+                                                              (y -
+                                                                x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure
+                                                            m‖ ≤
+                                                  C * (R ^ m * _a))
+                                              (div_mul_eq_div_div
+                                                ((MeasureTheory.Measure.euclideanHausdorffMeasure m)
+                                                    (M \ N ∩ Metric.ball x (r * R))).toReal
+                                                (r ^ m) (R ^ m))))
+                                          (Eq.mpr
+                                            (id
+                                              (congrArg
+                                                (fun _a =>
+                                                  (r ^ m)⁻¹ *
+                                                      ‖∫ (y : E) in M,
+                                                            φ
+                                                              (r⁻¹ •
+                                                                (y -
+                                                                  x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure
+                                                              m -
+                                                          ∫ (y : E) in N,
+                                                            φ
+                                                              (r⁻¹ •
+                                                                (y -
+                                                                  x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure
+                                                              m‖ ≤
+                                                    C * _a)
+                                                (mul_div_cancel₀
+                                                  (((MeasureTheory.Measure.euclideanHausdorffMeasure m)
+                                                        (M \ N ∩ Metric.ball x (r * R))).toReal /
+                                                    r ^ m)
+                                                  (pow_ne_zero m (LT.lt.ne' hR)))))
+                                            (Eq.mpr
+                                              (id
+                                                (congrArg
+                                                  (fun _a =>
+                                                    (r ^ m)⁻¹ *
+                                                        ‖∫ (y : E) in M,
+                                                              φ
+                                                                (r⁻¹ •
+                                                                  (y -
+                                                                    x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure
+                                                                m -
+                                                            ∫ (y : E) in N,
+                                                              φ
+                                                                (r⁻¹ •
+                                                                  (y -
+                                                                    x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure
+                                                                m‖ ≤
+                                                      C * _a)
+                                                  (div_eq_inv_mul
+                                                    ((MeasureTheory.Measure.euclideanHausdorffMeasure m)
+                                                        (M \ N ∩ Metric.ball x (r * R))).toReal
+                                                    (r ^ m))))
+                                              (Eq.mpr
+                                                (id
+                                                  (congrArg
+                                                    (fun _a =>
+                                                      (r ^ m)⁻¹ *
+                                                          ‖∫ (y : E) in M,
+                                                                φ
+                                                                  (r⁻¹ •
+                                                                    (y -
+                                                                      x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure
+                                                                  m -
+                                                              ∫ (y : E) in N,
+                                                                φ
+                                                                  (r⁻¹ •
+                                                                    (y -
+                                                                      x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure
+                                                                  m‖ ≤
+                                                        _a)
+                                                    (mul_left_comm C (r ^ m)⁻¹
+                                                      ((MeasureTheory.Measure.euclideanHausdorffMeasure m)
+                                                          (M \ N ∩ Metric.ball x (r * R))).toReal)))
+                                                (mul_le_mul_of_nonneg_left h.right
+                                                  (inv_nonneg.mpr (LT.lt.le (pow_pos hr m)))))))))))))))))))
+                (Eq.mp
+                  (congrArg
+                    (fun _a =>
+                      Filter.Tendsto
+                        (fun x_1 =>
+                          C *
+                            (R ^ m *
+                              (ENNReal.toReal ∘
+                                  (fun r =>
+                                      (MeasureTheory.Measure.euclideanHausdorffMeasure m) (M \ N ∩ Metric.ball x r) /
+                                        ENNReal.ofReal r ^ m) ∘
+                                    fun r => r * R)
+                                x_1))
+                        (nhdsWithin 0 (Set.Ioi 0)) (nhds _a))
+                    (mul_zero C))
+                  (Eq.mp
+                    (congrArg
+                      (fun _a =>
+                        Filter.Tendsto
+                          (fun x_1 =>
+                            C *
+                              (R ^ m *
+                                (ENNReal.toReal ∘
+                                    (fun r =>
+                                        (MeasureTheory.Measure.euclideanHausdorffMeasure m) (M \ N ∩ Metric.ball x r) /
+                                          ENNReal.ofReal r ^ m) ∘
+                                      fun r => r * R)
+                                  x_1))
+                          (nhdsWithin 0 (Set.Ioi 0)) (nhds (C * _a)))
+                      (mul_zero (R ^ m)))
+                    (Eq.mp
+                      (congrArg
+                        (fun _a =>
+                          Filter.Tendsto
+                            (fun x_1 =>
+                              C *
+                                (R ^ m *
+                                  (ENNReal.toReal ∘
+                                      (fun r =>
+                                          (MeasureTheory.Measure.euclideanHausdorffMeasure m)
+                                              (M \ N ∩ Metric.ball x r) /
+                                            ENNReal.ofReal r ^ m) ∘
+                                        fun r => r * R)
+                                    x_1))
+                            (nhdsWithin 0 (Set.Ioi 0)) (nhds (C * (R ^ m * _a))))
+                        ENNReal.toReal_zero)
+                      hbound)));
+            have hsum := Filter.Tendsto.add hdiff (ht.right.right φ);
+            Filter.Tendsto.congr' (Filter.Eventually.of_forall fun r => sub_add_cancel (I M r) (I N r))
+              (Eq.mp
+                (congrArg
+                  (fun _a =>
+                    Filter.Tendsto
+                      (fun x_1 =>
+                        I M x_1 - I N x_1 +
+                          (x_1 ^ m)⁻¹ *
+                            ∫ (y : E) in N, φ (x_1⁻¹ • (y - x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m)
+                      (nhdsWithin 0 (Set.Ioi 0)) (nhds _a))
+                  (zero_add (1 * ∫ (y : E) in ↑P.plane, φ y ∂MeasureTheory.Measure.euclideanHausdorffMeasure m)))
+                hsum)⟩⟩

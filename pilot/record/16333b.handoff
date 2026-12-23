@@ -1,0 +1,30 @@
+1798045502.031049632
+[detached HEAD 4117b9a] Save the checked estimate and specify the remaining transfer problem
+ 2 files changed, 89 insertions(+)
+ create mode 100644 RESUME.md
+ create mode 100644 Transfer.lean
+RESUME.md
+Transfer.lean
+579e77154351bcb703d83a7ad8d768da31931ed62cd768ec6cf1f696980602cd
+/workspace/P64/record/16333b.bundle is okay
+The bundle contains this ref:
+4117b9a20031fcc58b996c2bee3ce5f7b40a9cab HEAD
+The bundle requires this ref:
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae 
+The bundle uses this hash algorithm: sha1
+4117b9a20031fcc58b996c2bee3ce5f7b40a9cab HEAD
+wrong baseline 2173b9e75bf482a6f8d441514309a97cc5674baa rejected by prerequisite identity
+/workspace/P64/record/16333b.bundle.bad is okay
+The bundle contains this ref:
+4117b9a20031fcc58b996c2bee3ce5f7b40a9cab HEAD
+The bundle requires this ref:
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae 
+The bundle uses this hash algorithm: sha1
+fatal: early EOF
+error: index-pack died
+truncated rejected by checksum and object transfer
+d57792f18f60823e2cd58e7906fef513751dc37ee3164245d3a1213e68408053  Transfer.lean
+456a4474c7eddeb98a1077e101ea33fa62939229dd447ca854a19bac8f5dc417  RESUME.md
+70a3820751ad80f9f5aa3148db9b76b2f615098fc5732ce99590e5093887f024  lake-manifest.json
+582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean-toolchain
+1798045502.708266991

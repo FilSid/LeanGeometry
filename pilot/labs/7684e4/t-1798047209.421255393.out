@@ -1,0 +1,39 @@
+    ∫ x in s \ t, f x ∂μ = ∫ x in s, f x ∂μ - ∫ x in t, f x ∂μ := by
+  rw [eq_sub_iff_add_eq, ← setIntegral_union₀, sdiff_union_of_subset hts]
+  exacts [disjoint_sdiff_self_left.aedisjoint, ht, hfs.mono_set sdiff_subset, hfs.mono_set hts]
+
+@[deprecated (since := "2026-06-03")] alias setIntegral_diff₀ := setIntegral_sdiff₀
+
+theorem setIntegral_sdiff (ht : MeasurableSet t) (hfs : IntegrableOn f s μ) (hts : t ⊆ s) :
+    ∫ x in s \ t, f x ∂μ = ∫ x in s, f x ∂μ - ∫ x in t, f x ∂μ :=
+  setIntegral_sdiff₀ ht.nullMeasurableSet hfs hts
+
+@[deprecated (since := "2026-06-03")] alias setIntegral_diff := setIntegral_sdiff
+  symm
+  nth_rw 1 [← setIntegral_univ]
+  apply setIntegral_eq_of_subset_of_ae_sdiff_eq_zero nullMeasurableSet_univ (subset_univ _)
+  filter_upwards [h] with x hx h'x using hx h'x.2
+
+/-- If a function vanishes on `sᶜ`, then its integral on `s` coincides with its integral on the
+whole space. -/
+theorem setIntegral_eq_integral_of_forall_compl_eq_zero (h : ∀ x, x ∉ s → f x = 0) :
+    ∫ x in s, f x ∂μ = ∫ x, f x ∂μ :=
+  setIntegral_eq_integral_of_ae_compl_eq_zero (Eventually.of_forall h)
+
+theorem setIntegral_neg_eq_setIntegral_nonpos [PartialOrder E] {f : X → E}
+    (hf : AEStronglyMeasurable f μ) :
+    ∫ x in {x | f x < 0}, f x ∂μ = ∫ x in {x | f x ≤ 0}, f x ∂μ := by
+  have h_union : {x | f x ≤ 0} = {x | f x < 0} ∪ {x | f x = 0} := by
+    have : 0 ≤ C := (norm_nonneg _).trans (h'x hx)
+    simp only [norm_zero, ge_iff_le]
+    positivity
+
+theorem norm_setIntegral_le_of_norm_le_const {C : ℝ} (hs : μ s < ∞) (hC : ∀ x ∈ s, ‖f x‖ ≤ C) :
+    ‖∫ x in s, f x ∂μ‖ ≤ C * μ.real s :=
+  norm_setIntegral_le_of_norm_le_const_ae' hs (Eventually.of_forall hC)
+
+theorem norm_integral_sub_setIntegral_le [IsFiniteMeasure μ] {C : ℝ}
+    (hf : ∀ᵐ (x : X) ∂μ, ‖f x‖ ≤ C) {s : Set X} (hs : MeasurableSet s) (hf1 : Integrable f μ) :
+    ‖∫ (x : X), f x ∂μ - ∫ x in s, f x ∂μ‖ ≤ μ.real sᶜ * C := by
+  have h0 : ∫ (x : X), f x ∂μ - ∫ x in s, f x ∂μ = ∫ x in sᶜ, f x ∂μ := by
+    rw [sub_eq_iff_eq_add, add_comm, integral_add_compl hs hf1]

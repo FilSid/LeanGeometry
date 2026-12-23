@@ -1,0 +1,22 @@
+export LEAN_NUM_THREADS=3 LAKE_ARTIFACT_CACHE=false MATHLIB_NO_CACHE_ON_UPDATE=1 PYTHONDONTWRITEBYTECODE=1 XDG_CACHE_HOME=/lab/home/.cache MATHLIB_CACHE_DIR=/lab/home/.cache/mathlib LAKE_CACHE_DIR=/lab/home/.cache/lake
+stty -echo
+set +o history
+PS1="READY> "
+PS2=""
+bind 'set enable-bracketed-paste off'
+bench(){
+  local st end rc
+  st=$(date +%s.%N)
+  local log=/lab/t-$st
+  printf '%s %q\n' "$st" "$*" >> /lab/commands
+  TIMEFORMAT='cpu_user=%3U cpu_sys=%3S real=%3R'
+  { time "$@" > "$log.out" 2>&1; } 2>"$log.cost"
+  rc=$?
+  end=$(date +%s.%N)
+  echo "$st $end $rc $(cat "$log.cost")" >> /lab/timing
+  cat "$log.out"
+  echo "exit $rc $(cat "$log.cost")"
+  return $rc
+}
+date -u
+test ! -e /workspace || echo Unexpected_workspace_visible

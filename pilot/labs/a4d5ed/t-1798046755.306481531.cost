@@ -1,0 +1,2 @@
+[1]+  Done                    bench python3 "$checker" daemon --root . --workers 1 --max-open 2 --idle-timeout 300
+cpu_user=2.736 cpu_sys=6.394 real=0.193

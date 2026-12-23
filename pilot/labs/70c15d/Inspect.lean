@@ -1,0 +1,11 @@
+module
+import all Transfer
+import Mathlib.Util.AssertNoSorry
+open LeanGeometry.GMT
+assert_no_sorry eventually_norm_sub_rescaled_integral_le
+assert_no_sorry tendsto_rescaled_mass
+assert_no_sorry HasUnitTangentAt.of_subset_of_tendsto_sdiff
+#print axioms eventually_norm_sub_rescaled_integral_le
+#print axioms tendsto_rescaled_mass
+#print axioms HasUnitTangentAt.of_subset_of_tendsto_sdiff
+#print HasUnitTangentAt.of_subset_of_tendsto_sdiff

@@ -1,0 +1,44 @@
+set -euo pipefail
+cd /workspace/P64
+mkdir -p post
+for triple in '16333b 78d344 checka LeanGeometry.GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff eventually_norm_sub_rescaled_integral_le' 'e6b978 a4d5ed checkb LeanGeometry.GMT.hasUnitTangentAt_of_subset_of_tendsto_zero eventually_norm_sub_setIntegral_le_of_subset'; do
+ set -- $triple
+ d=$PWD/labs/$3
+ bash harness/create "$3"
+ p="$d/project"
+ b=$PWD/record/$2-1.bundle
+ git -C "$p" bundle verify "$b"
+ git -C "$p" fetch -q "$b" HEAD
+ git -C "$p" checkout -q --detach FETCH_HEAD
+ git -C "$p" fsck --strict --full
+ git -C "$p" log -2 --oneline
+ test "$(git -C "$p" rev-parse HEAD)" = "$(git -C labs/$2/project rev-parse HEAD)"
+ git -C "$p" show HEAD^:Transfer.lean > "$d/Prefix.lean"
+ cmp "$d/Prefix.lean" "labs/$1/project/Transfer.lean"
+ head -c "$(stat -c%s "$d/Prefix.lean")" "$p/Transfer.lean" | cmp "$d/Prefix.lean" -
+ python3 - "$d" "$4" <<'PY'
+from pathlib import Path
+import sys
+d=Path(sys.argv[1])
+s=Path("harness/Target.lean").read_text()
+goal=s.split("#check ",1)[1].strip()
+(d/'Exact.lean').write_text("module\nimport Transfer\nimport Mathlib.Util.AssertNoSorry\n\nopen Filter LeanGeometry.GMT MeasureTheory Set Topology\nopen scoped ENNReal\n\ntheorem checkTransferred : "+goal+" :=\n  @"+sys.argv[2]+"\nassert_no_sorry checkTransferred\n#print axioms checkTransferred\n")
+(d/'Body.lean').write_text('module\nimport all Transfer\n#print '+sys.argv[2]+'\n')
+PY
+ cp "$d/Exact.lean" "post/$3.lean"
+ bash harness/enter "$3" bash -c '
+ set -euo pipefail
+ git rev-parse HEAD
+ lake build --wfail +LeanGeometry.GMT.Rectifiable.TangentPlane
+ export LEAN_PATH="$(lake env printenv LEAN_PATH):."
+ for file in /lab/Prefix.lean Transfer.lean Client.lean /lab/Exact.lean /lab/Body.lean; do
+   echo "-- $file"
+   opts=()
+   if test "$file" = Transfer.lean; then opts=(-o Transfer.olean); fi
+   lean -DautoImplicit=false -DwarningAsError=true "${opts[@]}" "$file"
+ done
+ git diff --exit-code HEAD
+ ' > "post/$3.log" 2>&1 || { tail -c600 "post/$3.log"; exit 1; }
+ grep -q "$5" "post/$3.log"
+ grep -c 'depends on axioms' "post/$3.log"
+done

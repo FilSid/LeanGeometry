@@ -1,0 +1,10 @@
+set -eu
+date -u
+test ! -e /workspace
+git status --short
+git rev-parse HEAD
+lean --version
+sha256sum /trial/Target.lean
+lake build --wfail +LeanGeometry.GMT.Rectifiable.TangentPlane
+lake env lean -DautoImplicit=false -DwarningAsError=true /trial/Target.lean
+date -u

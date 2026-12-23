@@ -1,0 +1,43 @@
+'LeanGeometry.GMT.eventually_norm_sub_rescaled_integral_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Transfer.0.LeanGeometry.GMT.tendsto_rescaled_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+theorem LeanGeometry.GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff.{u_1} : ∀ {E : Type u_1}
+  [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E]
+  [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E] {m : ℕ} {N M : Set E} {x : E} {P : OpenGA.Grassmannian E m},
+  MeasurableSet N →
+    MeasurableSet M →
+      N ⊆ M →
+        (∃ s ∈ nhds x, ((MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict M) s < ⊤) →
+          HasUnitTangentAt N x P →
+            Filter.Tendsto
+                (fun r =>
+                  (MeasureTheory.Measure.euclideanHausdorffMeasure m) (M \ N ∩ Metric.ball x r) / ENNReal.ofReal r ^ m)
+                (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) →
+              HasUnitTangentAt M x P :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {m}
+    {N M} {x} {P} hN hM hNM hfin ht hD =>
+  ⟨zero_lt_one,
+    ⟨hfin, fun φ =>
+      Exists.casesOn (eventually_norm_sub_rescaled_integral_le m hN hM hNM hfin φ) fun R h =>
+        And.casesOn h fun hR right =>
+          Exists.casesOn right fun C h =>
+            And.casesOn h fun left hb =>
+              have hlim := tendsto_rescaled_mass hR C hD;
+              let F := fun S r =>
+                (r ^ m)⁻¹ * ∫ (y : E) in S, φ (r⁻¹ • (y - x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m;
+              have hdiff := squeeze_zero_norm' (Filter.Eventually.mono hb fun x_1 h => h.right) hlim;
+              have hsum := Filter.Tendsto.add hdiff (ht.right.right φ);
+              Filter.Tendsto.congr (fun r => sub_add_cancel (F M r) (F N r))
+                (Eq.mp
+                  (congrArg
+                    (fun _a =>
+                      Filter.Tendsto
+                        (fun x_1 =>
+                          F M x_1 - F N x_1 +
+                            (x_1 ^ m)⁻¹ *
+                              ∫ (y : E) in N, φ (x_1⁻¹ • (y - x)) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m)
+                        (nhdsWithin 0 (Set.Ioi 0)) (nhds _a))
+                    (zero_add (1 * ∫ (y : E) in ↑P.plane, φ y ∂MeasureTheory.Measure.euclideanHausdorffMeasure m)))
+                  hsum)⟩⟩

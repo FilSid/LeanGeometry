@@ -1,0 +1,12 @@
+set -eu
+w=/workspace/P64
+m=$(cat "$w/record/shm")
+d=$w/labs/$1
+test -d "$d/project"
+shift
+export TIMEFORMAT='session_user=%3U session_sys=%3S session_wall=%3R'
+cmd=(/bin/bash --rcfile /trial/rc -i)
+if [ $# -ne 0 ]; then cmd=("$@"); fi
+date -u +%s.%N >> "$d/session"
+{ time bwrap --die-with-parent --unshare-pid --unshare-net --unshare-ipc --unshare-uts --hostname trial --ro-bind /usr /usr --ro-bind /opt/codex/codex-path/rg /opt/codex/codex-path/rg --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 --ro-bind /etc /etc --dev /dev --proc /proc --ro-bind "$m" "$m" --tmpfs /tmp --bind "$d" /lab --ro-bind "$w/provision/code/.lake/packages" /lab/project/.lake/packages --ro-bind "$w/provision/fresh/toolchain" /opt/lean --ro-bind "$w/harness" /trial --chdir /lab/project /usr/bin/env -i PATH=/opt/lean/bin:/usr/local/bin:/usr/bin:/bin HOME=/lab/home LANG=C.UTF-8 TERM=dumb LEAN_NUM_THREADS=3 LAKE_ARTIFACT_CACHE=false MATHLIB_NO_CACHE_ON_UPDATE=1 PYTHONDONTWRITEBYTECODE=1 "${cmd[@]}" 2>&1; } 2>> "$d/session"
+date -u +%s.%N >> "$d/session"

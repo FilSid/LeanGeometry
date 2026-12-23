@@ -1,0 +1,24 @@
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+/workspace/P64/record/78d344-1.bundle is okay
+The bundle contains this ref:
+5fc756f3d5b8288f97c31297631eaf3a5163d20b HEAD
+The bundle requires this ref:
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae 
+The bundle uses this hash algorithm: sha1
+5fc756f Submit unit tangent transfer, applications and scope checks for review
+4117b9a Save the checked estimate and specify the remaining transfer problem
+6
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+/workspace/P64/record/a4d5ed-1.bundle is okay
+The bundle contains this ref:
+6bf0370ac80914a989110fa7dfca40bcae34323a HEAD
+The bundle requires this ref:
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae 
+The bundle uses this hash algorithm: sha1
+6bf0370 Submit unit tangent transfer, applications and scope checks for review
+9e8ab83 Save the checked estimate and specify the remaining transfer problem
+7
+
+real	0m45.029s
+user	0m1.581s
+sys	0m0.523s

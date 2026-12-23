@@ -1,0 +1,3 @@
+[lean_check 01:20:09] serving /lab/project, mail /lab/project/.lake/lean-check
+[lean_check 01:22:07] stopped
+exit 0 cpu_user=2.731 cpu_sys=6.752 real=118.713

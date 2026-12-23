@@ -1,0 +1,9 @@
+Transfer.lean:82:6: error: Type mismatch: After simplification, term
+  Tendsto.mul_const R (ContinuousWithinAt.tendsto continuousWithinAt_id)
+ has type
+  Tendsto (fun x => id x * R) (𝓝[>] 0) (𝓝 (id 0 * R))
+but is expected to have type
+  Tendsto (fun r => r * R) (𝓝[>] 0) (𝓝 0)
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  nhds ↦ 22

@@ -1,0 +1,20 @@
+set -eu
+root=/workspace/P64
+id=$1
+d=$root/labs/$id
+mkdir "$d"
+cd "$d"
+mkdir home
+git init -q project
+cd project
+git fetch -q --depth=1 --no-tags "$root/recovered" f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+: > .git/FETCH_HEAD
+git checkout -q --detach f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+git config user.name Hong-Rui
+git config user.email "$(git -C /workspace/LeanGeometry config user.email)"
+mkdir -p .lake/packages
+git rev-parse HEAD
+git diff --exit-code HEAD
+test ! -e .lake/build
+test ! -e compat/openga/.lake/build
+test -z "$(git status --porcelain)"

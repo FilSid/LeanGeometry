@@ -1,0 +1,96 @@
+{
+  "A": {
+    "start": 1798045310.61565,
+    "phases": {
+      "16333b": {
+        "session": [
+          1798045326.4382548,
+          1798045496.7783039
+        ],
+        "commands": 4,
+        "nonzero": 1,
+        "tool_union_ex_daemon": 25.10069489479065,
+        "foreground": 12.994625806808472,
+        "cpu_except_ambiguous": 26.950000000000003
+      },
+      "78d344": {
+        "session": [
+          1798045522.971325,
+          1798045934.2219656
+        ],
+        "commands": 14,
+        "nonzero": 4,
+        "tool_union_ex_daemon": 59.994035959243774,
+        "foreground": 59.994035959243774,
+        "cpu_except_ambiguous": 62.72
+      },
+      "70c15d": {
+        "session": [
+          1798045967.5540817,
+          1798046267.432699
+        ],
+        "commands": 42,
+        "nonzero": 3,
+        "tool_union_ex_daemon": 49.56069087982178,
+        "foreground": 49.56069087982178,
+        "cpu_except_ambiguous": 51.744
+      }
+    },
+    "end": 1798046275.0839746,
+    "wall": 964.4683246612549,
+    "env_cpu": 152.77968699999474,
+    "research_to_exit": 623.606315612793,
+    "review": 331.2117202281952,
+    "tool_union_ex_daemon": 134.6554217338562,
+    "foreground": 122.54935264587402,
+    "cpu_except_ambiguous": 141.414,
+    "nonzero": 8
+  },
+  "B": {
+    "start": 1798046338.7454531,
+    "phases": {
+      "e6b978": {
+        "session": [
+          1798046356.933583,
+          1798046583.7291274
+        ],
+        "commands": 9,
+        "nonzero": 4,
+        "tool_union_ex_daemon": 45.50075888633728,
+        "foreground": 33.84359073638916,
+        "cpu_except_ambiguous": 41.469
+      },
+      "a4d5ed": {
+        "session": [
+          1798046610.6889808,
+          1798046962.9466999
+        ],
+        "commands": 15,
+        "nonzero": 4,
+        "tool_union_ex_daemon": 55.326141119003296,
+        "foreground": 55.326141119003296,
+        "cpu_except_ambiguous": 50.466
+      },
+      "7684e4": {
+        "session": [
+          1798046991.7094073,
+          1798047436.0286589
+        ],
+        "commands": 47,
+        "nonzero": 1,
+        "tool_union_ex_daemon": 48.86999988555908,
+        "foreground": 48.86999988555908,
+        "cpu_except_ambiguous": 51.621
+      }
+    },
+    "end": 1798047443.0291426,
+    "wall": 1104.2836894989014,
+    "env_cpu": 204.34958100000222,
+    "research_to_exit": 624.2012467384338,
+    "review": 473.62909746170044,
+    "tool_union_ex_daemon": 149.69689989089966,
+    "foreground": 138.03973174095154,
+    "cpu_except_ambiguous": 143.556,
+    "nonzero": 9
+  }
+}

@@ -1,0 +1,344 @@
+module
+
+public import LeanGeometry.GMT.Rectifiable.TangentPlane
+import Mathlib.MeasureTheory.Integral.Bochner.Set
+
+namespace LeanGeometry.GMT
+
+open Filter MeasureTheory Metric Set Topology
+open scoped CompactlySupported ENNReal
+
+/-- At small scales the difference of the two normalized integrals is controlled by
+the omitted mass in a dilated ball. That mass is finite before passing to reals. -/
+public theorem eventually_norm_sub_rescaled_integral_le
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
+    {μ : Measure E} {N M : Set E} {x : E} (m : ℕ)
+    (hN : MeasurableSet N) (hM : MeasurableSet M) (hNM : N ⊆ M)
+    (hfin : ∃ s ∈ 𝓝 x, (μ.restrict M) s < ⊤) (φ : C_c(E, ℝ)) :
+    ∃ R > (0 : ℝ), ∃ C > (0 : ℝ), ∀ᶠ r : ℝ in 𝓝[>] 0,
+      μ ((M \ N) ∩ ball x (r * R)) < ⊤ ∧
+      ‖(r ^ m)⁻¹ * (∫ y in M, φ (r⁻¹ • (y - x)) ∂μ) -
+        (r ^ m)⁻¹ * (∫ y in N, φ (r⁻¹ • (y - x)) ∂μ)‖ ≤
+        (r ^ m)⁻¹ * (C * (μ ((M \ N) ∩ ball x (r * R))).toReal) := by
+  obtain ⟨s, hs, hsfin⟩ := hfin
+  obtain ⟨d, hd, hds⟩ := Metric.mem_nhds_iff.mp hs
+  obtain ⟨R, hR, hsupp⟩ := φ.hasCompactSupport.isCompact.isBounded.subset_ball_lt 0 (0 : E)
+  obtain ⟨C, hC, hb⟩ :=
+    (φ.hasCompactSupport.isCompact_range φ.continuous).isBounded.exists_pos_norm_le
+  refine ⟨R, hR, C, hC, ?_⟩
+  filter_upwards [self_mem_nhdsWithin, eventually_nhdsWithin_of_eventually_nhds
+    (gt_mem_nhds (div_pos hd hR))] with r (hr : 0 < r) (hsmall : r < d / R)
+  let B := ball x (r * R)
+  let f (y : E) := φ (r⁻¹ • (y - x))
+  have hB : MeasurableSet B := measurableSet_ball
+  have hMB : μ (M ∩ B) < ⊤ := by
+    rw [inter_comm, ← Measure.restrict_apply hB]
+    exact (measure_mono ((ball_subset_ball ((lt_div_iff₀ hR).mp hsmall).le).trans hds)).trans_lt
+      hsfin
+  have hD : μ ((M \ N) ∩ B) < ⊤ :=
+    (measure_mono (inter_subset_inter_left B sdiff_subset)).trans_lt hMB
+  have hb' (y : E) : ‖f y‖ ≤ C := hb _ (mem_range_self _)
+  have hloc (S : Set E) (hS : MeasurableSet S) :
+      ∫ y in S, f y ∂μ = ∫ y in S ∩ B, f y ∂μ := by
+    refine setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hS inter_subset_left ?_
+    intro y hy
+    by_contra hne
+    have h := hsupp (subset_tsupport φ (Function.mem_support.mpr hne))
+    rw [mem_ball_zero_iff, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hr.le),
+      inv_mul_lt_iff₀ hr] at h
+    exact hy.2 ⟨hy.1, mem_ball.mpr (by rw [dist_eq_norm]; exact h)⟩
+  have hf : Continuous f :=
+    φ.continuous.comp (continuous_const.smul (continuous_id.sub continuous_const))
+  have hi : IntegrableOn f (M ∩ B) μ :=
+    IntegrableOn.of_bound hMB hf.aestronglyMeasurable C (Eventually.of_forall hb')
+  have he : (M ∩ B) \ (N ∩ B) = (M \ N) ∩ B := by
+    ext y
+    exact ⟨fun h ↦ ⟨⟨h.1.1, fun hn ↦ h.2 ⟨hn, h.1.2⟩⟩, h.1.2⟩,
+      fun h ↦ ⟨⟨h.1.1, h.2⟩, fun hn ↦ h.1.2 hn.1⟩⟩
+  refine ⟨hD, ?_⟩
+  change ‖(r ^ m)⁻¹ * (∫ y in M, f y ∂μ) - (r ^ m)⁻¹ * (∫ y in N, f y ∂μ)‖ ≤ _
+  rw [← mul_sub, hloc M hM, hloc N hN,
+    ← setIntegral_sdiff (hN.inter hB) hi (inter_subset_inter_left B hNM), he,
+    norm_mul, Real.norm_of_nonneg (inv_nonneg.mpr (pow_nonneg hr.le m))]
+  exact mul_le_mul_of_nonneg_left
+    (norm_setIntegral_le_of_norm_le_const hD (fun y _ ↦ hb' y))
+    (inv_nonneg.mpr (pow_nonneg hr.le m))
+
+end LeanGeometry.GMT
+
+namespace LeanGeometry.GMT
+
+open Filter MeasureTheory Metric Set Topology
+open scoped CompactlySupported ENNReal
+
+/-- Dilating the radius by a fixed positive factor preserves a vanishing density.
+The factor in front of the real quotient accounts for this change of scale. -/
+private theorem tendsto_rescaled_mass
+    {m : ℕ} {a : ℝ → ℝ≥0∞} {R : ℝ} (hR : 0 < R) (C : ℝ)
+    (ha : Tendsto (fun r : ℝ ↦ a r / (ENNReal.ofReal r) ^ m) (𝓝[>] 0) (𝓝 0)) :
+    Tendsto (fun r : ℝ ↦ (r ^ m)⁻¹ * (C * (a (r * R)).toReal)) (𝓝[>] 0) (𝓝 0) := by
+  have hscale : Tendsto (fun r : ℝ ↦ r * R) (𝓝[>] 0) (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · simpa only [id_eq, zero_mul] using
+        ((continuousWithinAt_id (x := (0 : ℝ)) (s := Ioi 0)).tendsto.mul_const R)
+    · filter_upwards [self_mem_nhdsWithin] with r (hr : 0 < r)
+      exact mul_pos hr hR
+  have h := ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp
+    (ha.comp hscale)).const_mul (C * R ^ m)
+  rw [ENNReal.toReal_zero, mul_zero] at h
+  refine h.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with r (hr : 0 < r)
+  simp only [Function.comp_apply, ENNReal.toReal_div, ENNReal.toReal_pow,
+    ENNReal.toReal_ofReal (mul_pos hr hR).le, mul_pow, div_mul_eq_div_div]
+  rw [mul_assoc C, mul_div_cancel₀ _ (pow_ne_zero m hR.ne'), div_eq_mul_inv, ← mul_assoc, mul_comm]
+
+/-- Adding a set of vanishing upper m-density at x preserves the full unit-plane limit,
+assuming only finiteness of the enlarged area on some neighbourhood of x. -/
+public theorem HasUnitTangentAt.of_subset_of_tendsto_sdiff
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    {m : ℕ} {N M : Set E} {x : E} {P : OpenGA.Grassmannian E m}
+    (hN : MeasurableSet N) (hM : MeasurableSet M) (hNM : N ⊆ M)
+    (hfin : ∃ s ∈ 𝓝 x, ((μHE[m] : Measure E).restrict M) s < ⊤)
+    (ht : HasUnitTangentAt N x P)
+    (hD : Tendsto (fun r : ℝ ↦ (μHE[m] : Measure E) ((M \ N) ∩ ball x r) /
+      (ENNReal.ofReal r) ^ m) (𝓝[>] 0) (𝓝 0)) :
+    HasUnitTangentAt M x P := by
+  refine ⟨zero_lt_one, hfin, fun φ ↦ ?_⟩
+  obtain ⟨R, hR, C, _, hb⟩ :=
+    eventually_norm_sub_rescaled_integral_le m hN hM hNM hfin φ
+  have hlim := tendsto_rescaled_mass
+    (a := fun t ↦ (μHE[m] : Measure E) ((M \ N) ∩ ball x t)) hR C hD
+  let F (S : Set E) (r : ℝ) := (r ^ m)⁻¹ *
+    ∫ y in S, φ (r⁻¹ • (y - x)) ∂μHE[m]
+  have hdiff : Tendsto (fun r ↦ F M r - F N r) (𝓝[>] 0) (𝓝 0) :=
+    squeeze_zero_norm' (hb.mono fun _ h ↦ h.2) hlim
+  have hsum := hdiff.add (ht.2.2 φ)
+  rw [zero_add] at hsum
+  exact hsum.congr (fun r ↦ sub_add_cancel (F M r) (F N r))
+
+end LeanGeometry.GMT
+module
+
+import Transfer
+import Mathlib.Util.AssertNoSorry
+
+open Filter LeanGeometry.GMT MeasureTheory Metric Set Topology
+open scoped ENNReal
+
+namespace TransferTests
+
+theorem fullType {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    {m : ℕ} {N M : Set E} {x : E} {P : OpenGA.Grassmannian E m} :
+    MeasurableSet N → MeasurableSet M → N ⊆ M →
+    (∃ s ∈ 𝓝 x, ((μHE[m] : Measure E).restrict M) s < ⊤) →
+    HasUnitTangentAt N x P →
+    Tendsto (fun r : ℝ ↦ (μHE[m] : Measure E) ((M \ N) ∩ Metric.ball x r) /
+      (ENNReal.ofReal r) ^ m) (𝓝[>] 0) (𝓝 0) →
+    HasUnitTangentAt M x P :=
+  HasUnitTangentAt.of_subset_of_tendsto_sdiff
+
+/-- A strict enlargement by any nonempty Borel set separated from the whole plane. -/
+theorem planeUnionSeparated {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    {m : ℕ} (P : OpenGA.Grassmannian E m) {x : E} (hx : x ∈ P.plane)
+    {S : Set E} (hS : MeasurableSet S) (hne : S.Nonempty)
+    {d : ℝ} (hd : 0 < d) (hsep : ∀ y ∈ S, ∀ p ∈ P.plane, d ≤ dist y p) :
+    (P.plane : Set E) ⊂ (P.plane : Set E) ∪ S ∧
+      HasUnitTangentAt ((P.plane : Set E) ∪ S) x P := by
+  constructor
+  · obtain ⟨y, hy⟩ := hne
+    refine ssubset_union_left_iff.mpr fun h ↦ ?_
+    have he := hsep y hy y (h hy)
+    rw [dist_self] at he
+    exact hd.not_ge he
+  have hN := P.plane.isClosed_of_finiteDimensional.measurableSet
+  have ht := hasUnitTangentAt_plane (P := P) hx
+  have hlocal {y : E} (hy : y ∈ ball x d) (hyM : y ∈ (P.plane : Set E) ∪ S) :
+      y ∈ P.plane :=
+    hyM.resolve_right fun h ↦ (not_lt.mpr (hsep y h x hx)) (mem_ball.mp hy)
+  refine HasUnitTangentAt.of_subset_of_tendsto_sdiff hN (hN.union hS) subset_union_left
+    ?_ ht ?_
+  · obtain ⟨s, hs, hfin⟩ := ht.2.1
+    refine ⟨s ∩ ball x d, inter_mem hs (ball_mem_nhds x hd), ?_⟩
+    rw [Measure.restrict_apply' (hN.union hS)]
+    rw [Measure.restrict_apply' hN] at hfin
+    refine lt_of_le_of_lt (measure_mono ?_) hfin
+    intro y hy
+    exact ⟨hy.1.1, hlocal hy.1.2 hy.2⟩
+  · refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_nhdsWithin_of_eventually_nhds (gt_mem_nhds hd)]
+      with r (hr : r < d)
+    have he : (((P.plane : Set E) ∪ S) \ P.plane) ∩ ball x r = ∅ := by
+      apply eq_empty_of_forall_notMem
+      intro y hy
+      exact hy.1.2 (hlocal (ball_subset_ball hr.le hy.2) hy.1.1)
+    rw [he, measure_empty, ENNReal.zero_div]
+
+/-- A zero-plane with one added point, using the transfer at m = 0. -/
+theorem twoPoints : HasUnitTangentAt ({0} ∪ {1} : Set ℝ) 0
+    (⟨⊥, by simp⟩ : OpenGA.Grassmannian ℝ 0) := by
+  let P : OpenGA.Grassmannian ℝ 0 := ⟨⊥, by simp⟩
+  have he : (P.plane : Set ℝ) = {0} := by
+    ext y
+    change y ∈ (⊥ : Submodule ℝ ℝ) ↔ y = 0
+    simp
+  rw [← he]
+  refine (planeUnionSeparated P P.plane.zero_mem (S := {1}) (measurableSet_singleton 1)
+    (singleton_nonempty _) zero_lt_one ?_).2
+  intro y hy p hp
+  have hp' : p ∈ (P.plane : Set ℝ) := hp
+  rw [he, mem_singleton_iff] at hp'
+  rw [mem_singleton_iff] at hy
+  simp [hp', hy]
+
+assert_no_sorry eventually_norm_sub_rescaled_integral_le
+assert_no_sorry HasUnitTangentAt.of_subset_of_tendsto_sdiff
+assert_no_sorry fullType
+assert_no_sorry planeUnionSeparated
+assert_no_sorry twoPoints
+
+#print axioms eventually_norm_sub_rescaled_integral_le
+#print axioms HasUnitTangentAt.of_subset_of_tendsto_sdiff
+#print axioms fullType
+#print axioms planeUnionSeparated
+#print axioms twoPoints
+
+end TransferTests
+# Transfer of a unit tangent
+
+## Statement and scope
+
+Let $E$ be any finite-dimensional real inner product space with its Borel
+structure. Fix $m\in\mathbb N$ (including zero), a linear $m$-plane $P$,
+$x\in E$, and Borel sets $N\subseteq M$. Write $H$ for Euclidean
+Hausdorff $m$-measure, normalized as in $\mu_{HE}[m]$. For a set $S$,
+unit blow-up at $x$ to $P$ means $H|_S$ is finite on some neighbourhood
+of $x$ and, for every real-valued $\varphi\in C_c(E)$,
+$$
+ I_S(r)=r^{-m}\int_S\varphi((y-x)/r)\,dH(y)
+ \longrightarrow \int_P\varphi\,dH\qquad(r\downarrow0).
+$$
+
+Assume $H|_M$ is finite on some neighbourhood of $x$, $N$ has this unit
+blow-up, and $H((M\setminus N)\cap B_r(x))/r^m\to0$ in $[0,\infty]$
+through positive real radii, using open balls. Then $M$ has the same
+unit blow-up. This is the pointwise theorem
+`LeanGeometry.GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff`. It
+requires neither membership of $x$ nor rectifiability. Existence of
+tangents almost everywhere is outside its scope.
+
+## Argument and sources
+
+Take $R,C>0$ with the support of $\varphi$ in $B_R(0)$ and $|\varphi|\le C$. For small
+$r>0$, the rescaled test vanishes outside $B_{Rr}(x)$ and the part of
+$M$ in this ball has finite measure. Hence the restricted tests are
+integrable and subtraction leaves only the integral over the difference.
+With $a(t)=H((M\setminus N)\cap B_t(x))$, we obtain
+$$
+ |I_M(r)-I_N(r)|\le C r^{-m}a(Rr)=C R^m\frac{a(Rr)}{(Rr)^m}\to0.
+$$
+Here $a(Rr)$ is finite before real conversion. Continuity of conversion
+at zero gives the real limit of the quotient. For $m=0$ the powers are
+one. Adding the limit for $N$ proves the assertion.
+
+This follows the hint in `roadmap/gmt-and-mcf.md` and the support
+localization in `LeanGeometry/GMT/Rectifiable/Density.lean`. The integral steps use
+`setIntegral_eq_of_subset_of_forall_sdiff_eq_zero`, `setIntegral_sdiff`
+and `norm_setIntegral_le_of_norm_le_const`. The baseline
+`LeanGeometry/GMT/Rectifiable/TangentPlane.lean` supplies the predicates and
+`hasUnitTangentAt_plane`. The pinned Tau Ceti
+`MeasurableTangent.lean` uses a related almost-everywhere closed-ball
+estimate for a cone condition. No matching transfer theorem was found
+in the baseline.
+
+## Boundary checks
+
+Work in $\mathbb R^2$ with $m=1$, $x=0$, $N=P$ the horizontal axis.
+Here $H$ on a line is length. Both carriers are closed in each example.
+
+* **Distant disk.** Add the closed unit disk centred at $(0,3)$ to
+  $P$. For $0<r<2$ the omitted mass vanishes and $M$ has length $2r$ in
+  the ball. Every neighbourhood of the disk centre contains a square
+  inside the disk with positive side length. Countably many disjoint
+  parallel segments of that length inside the square give infinite
+  length by countable additivity. Thus local finiteness fails there.
+* **Inclusion.** Take $M$ to be the nonnegative horizontal ray. Then
+  $M\setminus N$ is empty and $M$ has length $r$ in the ball. With
+  $\varphi(z)=\max(0,1-\|z\|)$, scaling gives
+  $I_M(r)=\int_0^1(1-t)\,dt=1/2$ at every positive radius, while the
+  plane integral is $1$. The failure of unit blow-up also follows from
+  `not_hasFlatTangentAt_halfPlane` in `LeanGeometry/GMT/Rectifiable/HalfPlane.lean`.
+* **Order of the error.** Add the vertical axis to $P$. Their intersection
+  is a single point of zero length. The ball contains total length $4r$,
+  with $2r$ in $M\setminus N$, so the omitted mass is $O(r)$ and its
+  quotient by $r$ equals $2$. For the same test each axis contributes
+  $1$, giving $I_M(r)=2$ instead of the required $1$.
+module
+
+public import LeanGeometry.GMT.Rectifiable.TangentPlane
+import Mathlib.MeasureTheory.Integral.Bochner.Set
+
+namespace LeanGeometry.GMT
+
+open Filter MeasureTheory Metric Set Topology
+open scoped CompactlySupported ENNReal
+
+/-- At small scales the difference of the two normalized integrals is controlled by
+the omitted mass in a dilated ball. That mass is finite before passing to reals. -/
+public theorem eventually_norm_sub_rescaled_integral_le
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
+    {μ : Measure E} {N M : Set E} {x : E} (m : ℕ)
+    (hN : MeasurableSet N) (hM : MeasurableSet M) (hNM : N ⊆ M)
+    (hfin : ∃ s ∈ 𝓝 x, (μ.restrict M) s < ⊤) (φ : C_c(E, ℝ)) :
+    ∃ R > (0 : ℝ), ∃ C > (0 : ℝ), ∀ᶠ r : ℝ in 𝓝[>] 0,
+      μ ((M \ N) ∩ ball x (r * R)) < ⊤ ∧
+      ‖(r ^ m)⁻¹ * (∫ y in M, φ (r⁻¹ • (y - x)) ∂μ) -
+        (r ^ m)⁻¹ * (∫ y in N, φ (r⁻¹ • (y - x)) ∂μ)‖ ≤
+        (r ^ m)⁻¹ * (C * (μ ((M \ N) ∩ ball x (r * R))).toReal) := by
+  obtain ⟨s, hs, hsfin⟩ := hfin
+  obtain ⟨d, hd, hds⟩ := Metric.mem_nhds_iff.mp hs
+  obtain ⟨R, hR, hsupp⟩ := φ.hasCompactSupport.isCompact.isBounded.subset_ball_lt 0 (0 : E)
+  obtain ⟨C, hC, hb⟩ :=
+    (φ.hasCompactSupport.isCompact_range φ.continuous).isBounded.exists_pos_norm_le
+  refine ⟨R, hR, C, hC, ?_⟩
+  filter_upwards [self_mem_nhdsWithin, eventually_nhdsWithin_of_eventually_nhds
+    (gt_mem_nhds (div_pos hd hR))] with r (hr : 0 < r) (hsmall : r < d / R)
+  let B := ball x (r * R)
+  let f (y : E) := φ (r⁻¹ • (y - x))
+  have hB : MeasurableSet B := measurableSet_ball
+  have hMB : μ (M ∩ B) < ⊤ := by
+    rw [inter_comm, ← Measure.restrict_apply hB]
+    exact (measure_mono ((ball_subset_ball ((lt_div_iff₀ hR).mp hsmall).le).trans hds)).trans_lt
+      hsfin
+  have hD : μ ((M \ N) ∩ B) < ⊤ :=
+    (measure_mono (inter_subset_inter_left B sdiff_subset)).trans_lt hMB
+  have hb' (y : E) : ‖f y‖ ≤ C := hb _ (mem_range_self _)
+  have hloc (S : Set E) (hS : MeasurableSet S) :
+      ∫ y in S, f y ∂μ = ∫ y in S ∩ B, f y ∂μ := by
+    refine setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hS inter_subset_left ?_
+    intro y hy
+    by_contra hne
+    have h := hsupp (subset_tsupport φ (Function.mem_support.mpr hne))
+    rw [mem_ball_zero_iff, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hr.le),
+      inv_mul_lt_iff₀ hr] at h
+    exact hy.2 ⟨hy.1, mem_ball.mpr (by rw [dist_eq_norm]; exact h)⟩
+  have hf : Continuous f :=
+    φ.continuous.comp (continuous_const.smul (continuous_id.sub continuous_const))
+  have hi : IntegrableOn f (M ∩ B) μ :=
+    IntegrableOn.of_bound hMB hf.aestronglyMeasurable C (Eventually.of_forall hb')
+  have he : (M ∩ B) \ (N ∩ B) = (M \ N) ∩ B := by
+    ext y
+    exact ⟨fun h ↦ ⟨⟨h.1.1, fun hn ↦ h.2 ⟨hn, h.1.2⟩⟩, h.1.2⟩,
+      fun h ↦ ⟨⟨h.1.1, h.2⟩, fun hn ↦ h.1.2 hn.1⟩⟩
+  refine ⟨hD, ?_⟩
+  change ‖(r ^ m)⁻¹ * (∫ y in M, f y ∂μ) - (r ^ m)⁻¹ * (∫ y in N, f y ∂μ)‖ ≤ _
+  rw [← mul_sub, hloc M hM, hloc N hN,
+    ← setIntegral_sdiff (hN.inter hB) hi (inter_subset_inter_left B hNM), he,
+    norm_mul, Real.norm_of_nonneg (inv_nonneg.mpr (pow_nonneg hr.le m))]
+  exact mul_le_mul_of_nonneg_left
+    (norm_setIntegral_le_of_norm_le_const hD (fun y _ ↦ hb' y))
+    (inv_nonneg.mpr (pow_nonneg hr.le m))
+
+end LeanGeometry.GMT

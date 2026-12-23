@@ -1,0 +1,4 @@
+1798045340.496211612 lake\ build\ LeanGeometry.GMT.Rectifiable.TangentPlane
+1798045347.594517742 sha256sum\ lean-toolchain\ lake-manifest.json\ lakefile.toml\ /trial/Target.lean
+1798045384.857577840 lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ /lab/Probe.lean
+1798045470.706968783 lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ -o\ Transfer.olean\ Transfer.lean

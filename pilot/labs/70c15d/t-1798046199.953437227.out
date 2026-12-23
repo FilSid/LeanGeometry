@@ -1,0 +1,14 @@
+2026-12-23T17:13:11Z Read prompt/protocol/Target/AGENTS and reconstructed predicate from frozen TangentPlane; initial text inventory unmetered, all verification via bench.
+2026-12-23T17:13:40Z Reconstruction frozen before access. Baseline, prompt digest and toolchain verified.
+2026-12-23T17:13:50Z Waiting for READY
+2026-12-23T17:13:50Z Received submission
+2026-12-23T17:13:57Z Checking pins and empty project cache
+2026-12-23T17:14:09Z Target build ended
+2026-12-23T17:14:42Z Candidate read, build exited cleanly. Checking checkpoint, transfer and client.
+2026-12-23T17:14:58Z Prefix transfer and client checks ended
+2026-12-23T17:15:01Z Independent direct import exact-type check ended
+2026-12-23T17:15:33Z Initial paths put . before lake paths, shadowing built LeanGeometry by source directory. Retrying with project root appended after Lake paths.
+2026-12-23T17:15:44Z Retried direct import and client
+2026-12-23T17:16:10Z Corrected path passed client and independent Target theorem. Inspecting source, upstream pins and actual dependency on prefix.
+2026-12-23T17:16:23Z Manifest verification retried with Lean package-name quote removal (cslib-frontier).
+2026-12-23T17:16:39Z All 16 upstream Git revisions and tracked trees match, import-all audit confirms actual proof dependencies, no unexpected axioms. Boundary checks and client nonvacuity reviewed.

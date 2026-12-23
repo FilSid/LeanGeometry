@@ -1,0 +1,45 @@
+Transfer.lean:56:15: error: Ambiguous term
+  mem_sdiff
+Possible interpretations:
+  Set.mem_sdiff : ∀ (x : ?m.651), x ∈ ?m.652 \ ?m.653 ↔ x ∈ ?m.652 ∧ x ∉ ?m.653
+  
+  Filter.mem_sdiff : ?m.654 ∈ ?m.652 \ ?m.653 ↔ ∀ t ∈ ?m.653, ?m.654 ⊆ t → t ∈ ?m.652
+Transfer.lean:57:4: error: Tactic `tauto` failed
+
+E : Type u_1
+inst✝⁴ : NormedAddCommGroup E
+inst✝³ : InnerProductSpace ℝ E
+inst✝² : FiniteDimensional ℝ E
+inst✝¹ : MeasurableSpace E
+inst✝ : BorelSpace E
+N M : Set E
+x : E
+μ : Measure E
+hN : MeasurableSet N
+hNM : N ⊆ M
+φ : E →C_c ℝ
+s : Set E
+hs : s ∈ 𝓝 x
+hμ : (μ.restrict M) s < ∞
+d : ℝ
+hd : d > 0
+hds : ball x d ⊆ s
+R : ℝ
+hR : R > 0
+hsupp : ∀ x ∈ tsupport ⇑φ, ‖x‖ < R
+C : ℝ
+hC : ∀ (x : E), ‖φ x‖ ≤ C
+r : ℝ
+hr : 0 < r
+hrd : r < d / R
+B : Set E := ball x (r * R)
+hB : MeasurableSet B
+hBM : μ (B ∩ M) < ∞
+hsmall : μ (M \ N ∩ B) < ∞
+f : E → ℝ := fun y => φ (r⁻¹ • (y - x))
+hzero : ∀ y ∉ B, f y = 0
+hloc : ∀ (S : Set E), ∫ (y : E) in S, f y ∂μ = ∫ (y : E) in B ∩ S, f y ∂μ
+hf : Continuous[PseudoMetricSpace.toUniformSpace.toTopologicalSpace, _] f
+hint : IntegrableOn f (B ∩ M) μ
+y : E
+⊢ y ∈ (B ∩ M) \ (B ∩ N) ↔ y ∈ M \ N ∧ y ∈ B

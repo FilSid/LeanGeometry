@@ -1,0 +1,32 @@
+A
+localization 36.384
+build 41.992
+checkpoint 166.85
+rechecked 259.597
+new step 383.775
+complete proof 414.787
+client 532.502
+exit before review 623.606
+end reviewer tty 956.817
+start-to-first-session 15.822604894638062 checkpoint to exit 19.3123037815094
+from localized to estimate 130.46600008010864
+restart gap 26.193021059036255 restart to recheck 47.24167513847351 recheck to new 124.17799997329712 restart to new 171.41967511177063 recheck to full 155.19000005722046 exit to recheck 73.43469619750977
+full to client 117.71499991416931 client to research exit 91.10396552085876 handover 33.33211612701416 review session 299.87861728668213 review with allocation to exit 323.56044459342957
+research foreground 72.98866176605225 sum tool excl daemon 85.09473085403442
+session only to exit 940.9944441318512
+B
+localization 54.322
+build 47.705
+checkpoint 227.247
+rechecked 321.632
+new step 416.555
+complete proof 421.633
+client 542.566
+exit before review 624.201
+end reviewer tty 1097.283
+start-to-first-session 18.188129901885986 checkpoint to exit 17.73712730407715
+from localized to estimate 172.92500019073486
+restart gap 26.959853410720825 restart to recheck 49.68801927566528 recheck to new 94.9229998588562 restart to new 144.61101913452148 recheck to full 100.00099992752075 exit to recheck 76.64787268638611
+full to client 120.93300008773804 client to research exit 81.63569974899292 handover 28.762707471847534 review session 444.319251537323 review with allocation to exit 466.62861371040344
+research foreground 89.16973185539246 sum tool excl daemon 100.82690000534058
+session only to exit 1079.0950758457184

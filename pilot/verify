@@ -1,0 +1,15 @@
+set -euo pipefail
+cd /workspace/P64
+for triplet in '16333b 78d344 70c15d' 'e6b978 a4d5ed 7684e4'; do
+ set -- $triplet
+ p=labs/$2/project
+ q=labs/$3/project
+ git -C "$p" diff --exit-code HEAD -- Transfer.lean Client.lean Boundaries.md
+ git -C "$p" fsck --strict
+ git -C "$p" diff --name-status f919e7f HEAD
+ git -C "$p" log -2 --format='%H %an %s'
+ for f in Transfer.lean Client.lean Boundaries.md; do cmp "$p/$f" "$q/$f"; done
+ cmp "$q/../Prefix.txt" "labs/$1/project/Transfer.lean"
+ test -z "$(git -C "$q" diff HEAD --name-only)"
+ sha256sum "$q/../reconstructed.md" "$q/../verdict.md"
+done

@@ -1,0 +1,24 @@
+Transfer.lean:1:0: error: unknown module prefix 'LeanGeometry'
+
+No directory 'LeanGeometry' or file 'LeanGeometry.olean' in the search path entries:
+/lab/project/.lake/packages/Cli/.lake/build/lib/lean
+/lab/project/.lake/packages/OpenGALib/.lake/build/lib/lean
+/lab/project/.lake/packages/batteries/.lake/build/lib/lean
+/lab/project/.lake/packages/Qq/.lake/build/lib/lean
+/lab/project/.lake/packages/aesop/.lake/build/lib/lean
+/lab/project/.lake/packages/proofwidgets/.lake/build/lib/lean
+/lab/project/.lake/packages/importGraph/.lake/build/lib/lean
+/lab/project/.lake/packages/LeanSearchClient/.lake/build/lib/lean
+/lab/project/.lake/packages/plausible/.lake/build/lib/lean
+/lab/project/.lake/packages/cslib/.lake/build/lib/lean
+/lab/project/.lake/packages/cslib-frontier/.lake/build/lib/lean
+/lab/project/compat/openga/.lake/build/lib/lean
+/lab/project/.lake/packages/TauCeti/.lake/build/lib/lean
+/lab/project/.lake/packages/elliptic_regularity/.lake/build/lib/lean
+/lab/project/compat/qin/.lake/build/lib/lean
+/lab/project/.lake/packages/DifferentialGeometry/.lake/build/lib/lean
+/lab/project/.lake/packages/mathlib/.lake/build/lib/lean
+/lab/project/.lake/packages/FormalPapers/.lake/build/lib/lean
+/lab/project/.lake/build/lib/lean
+/opt/lean/lib/lean
+/opt/lean/lib/lean

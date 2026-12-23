@@ -1,0 +1,15 @@
+@hasUnitTangentAt_of_subset_of_tendsto_zero : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {N M : Set E} {x : E} {P : OpenGA.Grassmannian E m},
+  MeasurableSet N →
+    MeasurableSet M →
+      N ⊆ M →
+        (∃ s ∈ 𝓝 x, (μHE[m].restrict M) s < ∞) →
+          HasUnitTangentAt N x P →
+            Tendsto (fun r => μHE[m] (M \ N ∩ Metric.ball x r) / ENNReal.ofReal r ^ m) (𝓝[>] 0) (𝓝 0) →
+              HasUnitTangentAt M x P
+'_private._stdin.0.reviewFull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasUnitTangentAt_of_subset_of_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.eventually_norm_sub_setIntegral_le_of_subset' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

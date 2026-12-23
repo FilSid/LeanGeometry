@@ -1,0 +1,40 @@
+Set.inter_subset_inter_left.{u} {α : Type u} {s t : Set α} (u : Set α) (H : s ⊆ t) : s ∩ u ⊆ t ∩ u
+MeasureTheory.setIntegral_sdiff.{u_1, u_3} {X : Type u_1} {E : Type u_3} {mX : MeasurableSpace X} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] {f : X → E} {s t : Set X} {μ : Measure X} (ht : MeasurableSet t) (hfs : IntegrableOn f s μ)
+  (hts : t ⊆ s) : ∫ (x : X) in s \ t, f x ∂μ = ∫ (x : X) in s, f x ∂μ - ∫ (x : X) in t, f x ∂μ
+MeasureTheory.norm_setIntegral_le_of_norm_le_const.{u_1, u_3} {X : Type u_1} {E : Type u_3} {mX : MeasurableSpace X}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] {f : X → E} {s : Set X} {μ : Measure X} {C : ℝ} (hs : μ s < ∞)
+  (hC : ∀ x ∈ s, ‖f x‖ ≤ C) : ‖∫ (x : X) in s, f x ∂μ‖ ≤ C * μ.real s
+MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero.{u_1, u_3} {X : Type u_1} {E : Type u_3}
+  {mX : MeasurableSpace X} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : X → E} {s : Set X} {μ : Measure X}
+  (h : ∀ x ∉ s, f x = 0) : ∫ (x : X) in s, f x ∂μ = ∫ (x : X), f x ∂μ
+MeasureTheory.IntegrableOn.of_bound.{u_1, u_5} {α : Type u_1} {E : Type u_5} {mα : MeasurableSpace α}
+  [NormedAddCommGroup E] {s : Set α} {μ : Measure α} (hs : μ s < ∞) {f : α → E}
+  (hf : AEStronglyMeasurable f (μ.restrict s)) (C : ℝ) (hfC : ∀ᵐ (x : α) ∂μ.restrict s, ‖f x‖ ≤ C) : IntegrableOn f s μ
+MeasureTheory.integrableOn_iff_integrable_of_support_subset.{u_1, u_6} {α : Type u_1} {mα : MeasurableSpace α}
+  {s : Set α} {μ : Measure α} {ε' : Type u_6} [TopologicalSpace ε'] [ENormedAddMonoid ε']
+  [TopologicalSpace.PseudoMetrizableSpace ε'] {f : α → ε'} (h1s : Function.support f ⊆ s) :
+  IntegrableOn f s μ ↔ Integrable f μ
+MeasureTheory.Measure.restrict_apply.{u_2} {α : Type u_2} {m0 : MeasurableSpace α} {μ : Measure α} {s t : Set α}
+  (ht : MeasurableSet t) : (μ.restrict s) t = μ (t ∩ s)
+MeasureTheory.Measure.restrict_restrict.{u_2} {α : Type u_2} {m0 : MeasurableSpace α} {μ : Measure α} {s t : Set α}
+  (hs : MeasurableSet s) : (μ.restrict t).restrict s = μ.restrict (s ∩ t)
+Metric.isBounded_iff_subset_ball.{u} {α : Type u} {s : Set α} [PseudoMetricSpace α] (c : α) :
+  Bornology.IsBounded s ↔ ∃ r, s ⊆ ball c r
+Bornology.IsBounded.subset_ball_lt.{u} {α : Type u} {s : Set α} [PseudoMetricSpace α] (h : Bornology.IsBounded s)
+  (a : ℝ) (c : α) : ∃ r, a < r ∧ s ⊆ ball c r
+Bornology.IsBounded.exists_pos_norm_le.{u_2} {E : Type u_2} [SeminormedAddGroup E] {s : Set E}
+  (hs : Bornology.IsBounded s) : ∃ R > 0, ∀ x ∈ s, ‖x‖ ≤ R
+HasCompactSupport.isCompact.{u_2, u_4} {α : Type u_2} {β : Type u_4} [TopologicalSpace α] [Zero β] {f : α → β}
+  (hf : HasCompactSupport f) : IsCompact (tsupport f)
+/lab/Probe.lean:18:7: error(lean.unknownIdentifier): Unknown constant `HasCompactSupport.isBounded_range`
+/lab/Probe.lean:19:7: error(lean.unknownIdentifier): Unknown constant `CompactlySupportedContinuousMap.norm_coe_le_norm`
+CompactlySupportedContinuousMap.toBoundedContinuousFunction.{u_2, u_6} {α : Type u_2} [TopologicalSpace α]
+  {β : Type u_6} [PseudoMetricSpace β] [Zero β] (f : α →C_c β) : BoundedContinuousFunction α β
+mul_sub.{u} {α : Type u} [NonUnitalNonAssocRing α] (a b c : α) : a * (b - c) = a * b - a * c
+MeasureTheory.measureReal_def.{u_5} {α : Type u_5} {m : MeasurableSpace α} (μ : Measure α) (s : Set α) :
+  μ.real s = (μ s).toReal
+inv_mul_lt_iff₀.{u_3} {G₀ : Type u_3} [GroupWithZero G₀] [PartialOrder G₀] [PosMulReflectLT G₀] {a b c : G₀}
+  (hc : 0 < c) : c⁻¹ * b < a ↔ b < c * a
+subset_tsupport.{u_1, u_2} {X : Type u_1} {α : Type u_2} [Zero α] [TopologicalSpace X] (f : X → α) :
+  Function.support f ⊆ tsupport f

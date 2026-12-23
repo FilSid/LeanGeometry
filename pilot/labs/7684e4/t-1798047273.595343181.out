@@ -1,0 +1,11 @@
+2026-12-23T17:29:59Z reconstruction begins
+2026-12-23T17:30:22Z baseline reviewed, Grassmannian path first search under compat failed
+2026-12-23T17:31:11Z reconstructed target and rubric complete, waiting for submission
+2026-12-23T17:31:19Z submission ready, review starts
+2026-12-23T17:31:56Z .lake only packages, starting strict targeted build
+2026-12-23T17:32:20Z targeted strict build passed, confirming checkpoint and checking raw prefix
+2026-12-23T17:32:33Z strict checkpoint and transfer commands finished
+2026-12-23T17:32:52Z raw checkpoint and Transfer passed separately, running full client
+2026-12-23T17:33:22Z direct import, exact target assignment, client, all six assert_no_sorry and #print axioms passed
+2026-12-23T17:34:07Z checking concrete applications using a scratch copy of unchanged client
+2026-12-23T17:34:27Z positive-dimensional and zero-dimensional unconditional witnesses passed with transitive axiom and placeholder checks

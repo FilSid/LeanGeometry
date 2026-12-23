@@ -1,0 +1,9 @@
+set -euo pipefail
+cd /workspace/P64
+r=$PWD/labs/$2
+test -s "$r/reconstructed.md"
+date +%s.%N >> "record/$2.reveal"
+sha256sum "$r/reconstructed.md" >>"record/$2.reveal"
+bash candidate "$1" "$2" "$3"
+date +%s.%N >> "record/$2.reveal"
+touch "$r/READY"

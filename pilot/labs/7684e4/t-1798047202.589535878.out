@@ -1,0 +1,47 @@
+/-- Normalized masses converge on continuity sets inside the closed unit ball. -/
+public theorem HasUnitTangentAt.tendsto_massRatio_of_null_frontier (h : HasUnitTangentAt M x P) {S : Set E}
+    (hs : MeasurableSet S) (hsub : S ⊆ closedBall (0 : E) 1)
+    (hb : (μHE[m].restrict (P.plane : Set E)) (frontier S) = 0) :
+    Tendsto (fun r : ℝ ↦ μHE[m] (M ∩ (fun y ↦ r⁻¹ • (y - x)) ⁻¹' S) /
+      volume (closedBall (0 : EuclideanSpace ℝ (Fin m)) r)) (𝓝[>] 0)
+      (𝓝 ((μHE[m].restrict (P.plane : Set E)) S /
+        volume (closedBall (0 : EuclideanSpace ℝ (Fin m)) 1))) := by
+  let μ := (μHE[m] : Measure E).restrict M
+  obtain ⟨-, ⟨s, hsx, hμ⟩, ht⟩ := h
+  obtain ⟨d, hd, hdsub⟩ := Metric.mem_nhds_iff.mp hsx
+  have : IsFiniteMeasure (μ.restrict s) := isFiniteMeasure_restrict.mpr hμ.ne
+  let z (r : ℝ) (y : E) := r⁻¹ • (y - x)
+  have hz (r : ℝ) : Measurable (z r) := measurable_const.smul (measurable_id.sub_const x)
+  let ν (r : ℝ) := ENNReal.ofReal ((r ^ m)⁻¹) • (μ.restrict s).map (z r)
+  have (r : ℝ) : IsFiniteMeasure (ν r) := Measure.smul_finite _ ENNReal.ofReal_ne_top
+  have : IsFiniteMeasureOnCompacts (μHE[m].restrict (P.plane : Set E)) := by
+    rw [restrict_plane_eq_map_volume]
+    refine ⟨fun K hK ↦ ?_⟩
+    rw [Measure.map_apply measurable_subtype_coe hK.measurableSet]
+    exact (isometry_subtype_coe.isClosedEmbedding.isProperMap.isCompact_preimage hK).measure_lt_top
+  have hv (φ : C_c(E, ℝ)) : Tendsto (fun r ↦ ∫ y, φ y ∂ν r)
+      (𝓝[>] 0) (𝓝 (∫ y in (P.plane : Set E), φ y ∂μHE[m])) := by
+    have htφ := ht φ
+    rw [one_mul] at htφ
+    refine htφ.congr' ?_
+    obtain ⟨R, hR, hrange⟩ := φ.hasCompactSupport.isCompact.isBounded.exists_pos_norm_le
+    filter_upwards [self_mem_nhdsWithin, eventually_nhdsWithin_of_eventually_nhds
+      (gt_mem_nhds (div_pos hd hR))] with r (hr : 0 < r) (hsmall : r < d / R)
+    dsimp only [ν]
+    rw [integral_smul_measure, ENNReal.toReal_ofReal (by positivity), smul_eq_mul,
+      integral_map (f := ⇑φ) (hz r).aemeasurable φ.continuous.aestronglyMeasurable,
+      setIntegral_eq_integral_of_forall_compl_eq_zero (s := s)]
+    intro y hy
+    by_contra hne
+    have hyR := hrange (z r y) (subset_tsupport _ (Function.mem_support.mpr hne))
+    dsimp only [z] at hyR
+    rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hr.le), inv_mul_le_iff₀ hr] at hyR
+    exact hy (hdsub (mem_ball.mpr (by
+      rw [dist_eq_norm]
+      exact hyR.trans_lt ((lt_div_iff₀ hR).mp hsmall))))
+  have hlim := Measure.tendsto_measure_of_null_frontier_of_tendsto_integral_compactlySupported
+    hv hs ((isCompact_closedBall (0 : E) 1).of_isClosed_subset isClosed_closure
+      (closure_minimal hsub isClosed_closedBall)) hb
+  have hp : 0 < volume (closedBall (0 : EuclideanSpace ℝ (Fin m)) 1) :=
+    (measure_ball_pos volume _ one_pos).trans_le (measure_mono ball_subset_closedBall)
+  refine (ENNReal.Tendsto.div_const hlim (.inr hp.ne')).congr' ?_

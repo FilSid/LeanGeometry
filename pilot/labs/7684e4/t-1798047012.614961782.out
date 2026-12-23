@@ -1,0 +1,59 @@
+#### Resuming the tangent-plane problem
+
+**Open goal.** For a measurable countably $m$-rectifiable carrier $M$ with
+locally finite $\mathcal H^m$, first prove that for almost every $x\in M$
+there exists a plane $P$ with [unit blow-up](../LeanGeometry/GMT/Rectifiable/TangentPlane.lean).
+For [`LeanGeometry.GMT.Varifold.RepresentsOn`](../LeanGeometry/GMT/Varifold/Integral.lean),
+then build a measurable plane field on the ambient space and localize the
+argument to an open domain. A default plane off the carrier requires
+$m\leq\dim E$. The application only assumes local finiteness inside the domain.
+
+**Available at [5d58514](https://github.com/FilSid/LeanGeometry/commit/5d58514a86dbfcc08eda4eb906f0dc36d5e5fd1f).**
+The pinned Tau Ceti [measurable projection theorem](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/MeasureTheory/Rectifiable/MeasurableTangent.lean#L116-L129)
+gives a cone estimate almost everywhere. Locally,
+`LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt` gives density one and
+`LeanGeometry.Compat.approximateTangentPlaneAt_of_unit` gives the cone
+condition for $m>0$. The [half-plane edge](../test/LeanGeometryTests/TangentConeCompat.lean)
+has both cone bounds but density one half. The pointwise converse needs
+more hypotheses. The almost-everywhere question stays open.
+
+**Next proposed lemma.** For measurable $N\subseteq M$ with locally finite
+area at $x$, transfer unit blow-up at $x$ from $N$ to $M$ when
+$\mathcal H^m((M\setminus N)\cap B_r(x))=o(r^m)$ as $r\downarrow 0$.
+For a test supported in $B_R(0)$, bound the error by its supremum norm
+times the omitted area in $B_{Rr}(x)$ divided by $r^m$. Test with a plane
+and an extra set at positive distance from $x$. For the application, prove
+blow-up on the chart pieces inside $M$ and adapt Tau Ceti's
+[closed-ball estimate for the omitted area](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/MeasureTheory/Rectifiable/MeasurableTangent.lean#L141-L154)
+to this normalization.
+
+**Possible shortcut.** [Tau Ceti PR #58039](https://github.com/TauCetiProject/TauCeti/pull/58039)
+closed unmerged. Its [patch estimate](https://github.com/TauCetiProject/TauCeti/blob/097e09d2cdd55889380f62f15a1ad3b6e73136b0/TauCeti/Geometry/MeasureTheory/Rectifiable/Tangent/BlowUp.lean#L256-L331)
+uses closed balls and assumes local finiteness on the entire space. Check normalization, plane
+model and [localization](../LeanGeometry/GMT/Rectifiable/Density.lean#L37-L69)
+before adapting it at one point. It is unavailable on our pin.
+
+### First variation
+
+Define first variation on compactly supported C¹ fields by integrating
+tangential divergence. Under locally bounded first variation, establish a
+local vector Radon measure representation and its decomposition
+
+$$
+\delta V = -H\,\|V\| + \sigma, \qquad |\sigma| \perp \|V\|.
+$$
+
+Here $H$ is locally integrable against the weight and unique up to weight-null
+sets. Keep vanishing singular part and normality separate. A flat disk has
+zero interior curvature and a nonzero boundary contribution. The boundaryless
+Brakke case requires the full identity with $σ=0$.
+The [current interface](../LeanGeometry/GMT/Varifold/FirstVariation.lean)
+writes the singular vector measure as a unit field times its variation.
+It proves that such a decomposition implies local boundedness. Existence
+from local boundedness and uniqueness still need proofs.
+
+**Next test.** Compare [Tau Ceti's decomposition](https://github.com/TauCetiProject/TauCeti/blob/29f3df25f8ea30b06c34d3f8eeb97136f1b83b55/TauCeti/Geometry/MeasureTheory/Varifold/FirstVariation/MeanCurvature.lean#L221-L231)
+with our open domain, plane model, weight and compactly supported C¹ tests.
+Check the sign and boundary term on a flat disk. The module is missing at
+[our pin](../lake-manifest.json). If this blocks work, try the
+[polar density approach](../docs/architecture.md#first-variation-on-newer-dependencies)

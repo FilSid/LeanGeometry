@@ -1,0 +1,14 @@
+1798045538.718335416 lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ -o\ Transfer.olean\ Transfer.lean
+1798045556.973701501 lake\ build\ LeanGeometry.GMT.Rectifiable.TangentPlane
+1798045565.498361477 lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ -o\ Transfer.olean\ Transfer.lean
+1798045616.654292357 lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ -o\ Transfer.olean\ Transfer.lean
+1798045666.130059996 lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ -o\ Transfer.olean\ Transfer.lean
+1798045687.863135765 lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ -o\ Transfer.olean\ Transfer.lean
+1798045718.271987648 lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ -o\ Transfer.olean\ Transfer.lean
+1798045817.792335317 lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ Client.lean
+1798045837.437215346 lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ Client.lean
+1798045896.984026232 git\ status\ --short
+1798045897.014835023 git\ diff\ --check
+1798045897.026509459 sha256sum\ Transfer.lean\ Client.lean\ Boundaries.md\ RESUME.md\ lean-toolchain\ lake-manifest.json
+1798045920.346116349 git\ diff\ --\ Transfer.lean
+1798045934.208975318 sha256sum\ Boundaries.md

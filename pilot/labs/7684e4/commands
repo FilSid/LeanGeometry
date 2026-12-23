@@ -1,0 +1,47 @@
+1798047012.614961782 sed\ -n\ 81\,139p\ roadmap/gmt-and-mcf.md
+1798047012.624306257 sed\ -n\ 1\,61p\ papers/GMT-stack/README.md
+1798047012.765920395 git\ rev-parse\ HEAD
+1798047012.775258622 sha256sum\ /trial/Target.lean\ lean-toolchain\ lake-manifest.json\ lakefile.toml
+1798047019.565294754 sed\ -n\ 56\,94p\ .lake/packages/mathlib/Mathlib/Geometry/Euclidean/Volume/Measure.lean
+1798047032.531405322 sed\ -n\ 27\,48p\ .lake/packages/OpenGALib/OpenGALib/GeometricMeasureTheory/Grassmannian.lean
+1798047032.540383723 sed\ -n\ 135\,158p\ .lake/packages/TauCeti/TauCeti/Geometry/MeasureTheory/Rectifiable/MeasurableTangent.lean
+1798047032.549269187 cat\ lean-toolchain
+1798047032.557332580 ls\ -la\ compat
+1798047071.456452365 sed\ -n\ /\^#check\ /\,\$p\ /trial/Target.lean
+1798047071.475367734 sha256sum\ /lab/reconstructed.md
+1798047096.386758653 ls\ -la\ .lake
+1798047096.399402197 git\ status\ --short
+1798047096.415829324 sha256sum\ Transfer.lean\ Client.lean\ Boundaries.md\ /lab/Prefix.txt
+1798047096.425318835 cat\ Transfer.lean\ Client.lean\ Boundaries.md\ /lab/Prefix.txt
+1798047116.469042025 cmp\ -n\ 3213\ /lab/Prefix.txt\ Transfer.lean
+1798047116.477665063 lake\ build\ --wfail\ +LeanGeometry.GMT.Rectifiable.TangentPlane
+1798047140.070550033 python3\ -c\ from\ pathlib\ import\ Path\;\ p=Path\(\"/lab/Prefix.txt\"\).read_bytes\(\)\;\ t=Path\(\"Transfer.lean\"\).read_bytes\(\)\;\ print\(len\(p\)\,len\(t\)\)\;\ assert\ t.startswith\(p\)\ and\ len\(t\)\>len\(p\)\;\ Path\(\"/lab/PrefixReview.lean\"\).write_bytes\(p\)
+1798047140.116417309 lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ /lab/PrefixReview.lean
+1798047146.377548465 lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ -o\ Transfer.olean\ Transfer.lean
+1798047150.712388586 lake\ env\ lean\ --version
+1798047172.007649288 env\ LEAN_PATH=.\ lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ Client.lean
+1798047178.312886401 python3\ -c\ from\ pathlib\ import\ Path\;\ target=Path\(\"/trial/Target.lean\"\).read_text\(\)\;\ head\,prop=target.split\(\"#check\ \"\,1\)\;\ txt=head.replace\(\"import\ LeanGeometry.GMT.Rectifiable.TangentPlane\"\,\"import\ Transfer\"\).split\(\"--\"\)\[0\]+\"theorem\ reviewFull\ :\ \"+prop.rstrip\(\)+\"\ :=\\n\ \ @LeanGeometry.GMT.hasUnitTangentAt_of_subset_of_tendsto_zero\\n#check\ @LeanGeometry.GMT.hasUnitTangentAt_of_subset_of_tendsto_zero\\n#print\ axioms\ reviewFull\\n#print\ axioms\ LeanGeometry.GMT.hasUnitTangentAt_of_subset_of_tendsto_zero\\n#print\ axioms\ LeanGeometry.GMT.eventually_norm_sub_setIntegral_le_of_subset\\n\"\;\ Path\(\"/lab/Direct.lean\"\).write_text\(txt\)\;\ print\(txt\)
+1798047178.343778319 env\ LEAN_PATH=.\ lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ /lab/Direct.lean
+1798047202.589535878 sed\ -n\ 29\,75p\ LeanGeometry/GMT/Rectifiable/Density.lean
+1798047202.662764895 cat\ /lab/events
+1798047202.670811640 cat\ /lab/timing
+1798047209.421255393 sed\ -n\ 90\,100p\;475\,489p\;605\,617p\ .lake/packages/mathlib/Mathlib/MeasureTheory/Integral/Bochner/Set.lean
+1798047209.431791879 cat\ /lab/reconstructed.md
+1798047217.503189423 sed\ -n\ 515\,545p\ .lake/packages/mathlib/Mathlib/LinearAlgebra/FiniteDimensional/Basic.lean
+1798047247.490947555 cp\ Client.lean\ /lab/Witness.lean
+1798047247.507450262 env\ LEAN_PATH=.\ lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ /lab/Witness.lean
+1798047267.207905539 cp\ Transfer.lean\ /lab/Dependency.lean
+1798047267.222146570 lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ /lab/Dependency.lean
+1798047273.561596845 git\ diff\ --exit-code\ HEAD
+1798047273.573138016 sha256sum\ Transfer.lean\ Client.lean\ Boundaries.md\ /lab/Prefix.txt\ /lab/PrefixReview.lean\ /lab/Direct.lean\ /lab/Witness.lean\ /lab/reconstructed.md\ /trial/Target.lean\ lean-toolchain\ lake-manifest.json\ lakefile.toml
+1798047273.584066255 git\ status\ --short
+1798047273.595343181 cat\ /lab/events
+1798047290.128707236 cat\ /lab/commands
+1798047290.145845334 cat\ lakefile.toml
+1798047290.153255798 ls\ -la\ compat/openga
+1798047299.897259332 python3\ -c\ import\ json\,subprocess\,pathlib\;\ pins=json.loads\(pathlib.Path\(\"lake-manifest.json\"\).read_bytes\(\)\)\[\"packages\"\]\;\ pairs=\[\(p\[\"name\"\]\,p\[\"rev\"\]\,subprocess.check_output\(\[\"git\"\,\"-C\"\,\".lake/packages/\"+p\[\"name\"\]\,\"rev-parse\"\,\"HEAD\"\]\,text=True\).strip\(\)\)\ for\ p\ in\ pins\ if\ \"rev\"\ in\ p\]\;\ print\(\*\[\(k\,h\,h==x\)\ for\ k\,h\,x\ in\ pairs\]\,sep=\"\\n\"\)\;\ assert\ all\(h==x\ for\ k\,h\,x\ in\ pairs\)
+1798047299.977842479 cat\ compat/openga/lakefile.lean
+1798047310.449847087 python3\ -c\ import\ json\,subprocess\,pathlib\;\ pins=json.loads\(pathlib.Path\(\"lake-manifest.json\"\).read_bytes\(\)\)\[\"packages\"\]\;\ pairs=\[\(p\[\"name\"\]\,p\[\"rev\"\]\,subprocess.check_output\(\[\"git\"\,\"-C\"\,\".lake/packages/\"+p\[\"name\"\].strip\(\"«»\"\)\,\"rev-parse\"\,\"HEAD\"\]\,text=True\).strip\(\)\)\ for\ p\ in\ pins\ if\ \"rev\"\ in\ p\]\;\ print\(\*\[\(k\,h\,h==x\)\ for\ k\,h\,x\ in\ pairs\]\,sep=\"\\n\"\)\;\ assert\ all\(h==x\ for\ k\,h\,x\ in\ pairs\)
+1798047310.510837012 sed\ -n\ 27\,45p\ compat/openga/.lake/build/openga-src/OpenGACompat/GeometricMeasureTheory/Grassmannian.lean
+1798047427.541328339 sha256sum\ /lab/verdict.md
+1798047427.549426741 python3\ -c\ from\ pathlib\ import\ Path\;\ t=\[line.split\(\)\ for\ line\ in\ Path\(\"/lab/timing\"\).read_text\(\).splitlines\(\)\]\;\ print\(\"bench\ cpu\"\,sum\(float\(it.split\(\"=\"\)\[1\]\)\ for\ row\ in\ t\ for\ it\ in\ row\ if\ it.startswith\(\"cpu_\"\)\)\,\"real\"\,sum\(float\(it.split\(\"=\"\)\[1\]\)\ for\ row\ in\ t\ for\ it\ in\ row\ if\ it.startswith\(\"real=\"\)\)\,\"fail\ count\"\,sum\(row\[2\]\!=\"0\"\ for\ row\ in\ t\)\)\;\ s=Path\(\"/lab/verdict.md\"\).read_text\(\)\;\ print\(len\(s\)\,s\[:248\]\,s\[-244:\]\)\;\ assert\ len\(s\)\>6400

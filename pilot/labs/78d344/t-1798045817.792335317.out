@@ -1,0 +1,15 @@
+Client.lean:47:35: error: Invalid `⟨...⟩` notation: The expected type `?m.265.1 y` is not an inductive type
+
+Note: This notation can only be used when the expected type is an inductive type with a single constructor
+Client.lean:77:0: error: planeUnionSeparated contains sorry
+Client.lean:78:0: error: twoPoints contains sorry
+'LeanGeometry.GMT.eventually_norm_sub_rescaled_integral_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.Client.0.TransferTests.fullType' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Client.0.TransferTests.planeUnionSeparated' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'_private.Client.0.TransferTests.twoPoints' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

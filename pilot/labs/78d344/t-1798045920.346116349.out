@@ -1,0 +1,61 @@
+diff --git a/Transfer.lean b/Transfer.lean
+index 98594fd..78c7223 100644
+--- a/Transfer.lean
++++ b/Transfer.lean
+@@ -65,3 +65,56 @@ public theorem eventually_norm_sub_rescaled_integral_le
+     (inv_nonneg.mpr (pow_nonneg hr.le m))
+ 
+ end LeanGeometry.GMT
++
++namespace LeanGeometry.GMT
++
++open Filter MeasureTheory Metric Set Topology
++open scoped CompactlySupported ENNReal
++
++/-- Dilating the radius by a fixed positive factor preserves a vanishing density.
++The factor in front of the real quotient accounts for this change of scale. -/
++private theorem tendsto_rescaled_mass
++    {m : ℕ} {a : ℝ → ℝ≥0∞} {R : ℝ} (hR : 0 < R) (C : ℝ)
++    (ha : Tendsto (fun r : ℝ ↦ a r / (ENNReal.ofReal r) ^ m) (𝓝[>] 0) (𝓝 0)) :
++    Tendsto (fun r : ℝ ↦ (r ^ m)⁻¹ * (C * (a (r * R)).toReal)) (𝓝[>] 0) (𝓝 0) := by
++  have hscale : Tendsto (fun r : ℝ ↦ r * R) (𝓝[>] 0) (𝓝[>] 0) := by
++    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
++    · simpa only [id_eq, zero_mul] using
++        ((continuousWithinAt_id (x := (0 : ℝ)) (s := Ioi 0)).tendsto.mul_const R)
++    · filter_upwards [self_mem_nhdsWithin] with r (hr : 0 < r)
++      exact mul_pos hr hR
++  have h := ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp
++    (ha.comp hscale)).const_mul (C * R ^ m)
++  rw [ENNReal.toReal_zero, mul_zero] at h
++  refine h.congr' ?_
++  filter_upwards [self_mem_nhdsWithin] with r (hr : 0 < r)
++  simp only [Function.comp_apply, ENNReal.toReal_div, ENNReal.toReal_pow,
++    ENNReal.toReal_ofReal (mul_pos hr hR).le, mul_pow, div_mul_eq_div_div]
++  rw [mul_assoc C, mul_div_cancel₀ _ (pow_ne_zero m hR.ne'), div_eq_mul_inv, ← mul_assoc, mul_comm]
++
++/-- Adding a set of vanishing upper m-density at x preserves the full unit-plane limit,
++assuming only finiteness of the enlarged area on some neighbourhood of x. -/
++public theorem HasUnitTangentAt.of_subset_of_tendsto_sdiff
++    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
++    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
++    {m : ℕ} {N M : Set E} {x : E} {P : OpenGA.Grassmannian E m}
++    (hN : MeasurableSet N) (hM : MeasurableSet M) (hNM : N ⊆ M)
++    (hfin : ∃ s ∈ 𝓝 x, ((μHE[m] : Measure E).restrict M) s < ⊤)
++    (ht : HasUnitTangentAt N x P)
++    (hD : Tendsto (fun r : ℝ ↦ (μHE[m] : Measure E) ((M \ N) ∩ ball x r) /
++      (ENNReal.ofReal r) ^ m) (𝓝[>] 0) (𝓝 0)) :
++    HasUnitTangentAt M x P := by
++  refine ⟨zero_lt_one, hfin, fun φ ↦ ?_⟩
++  obtain ⟨R, hR, C, _, hb⟩ :=
++    eventually_norm_sub_rescaled_integral_le m hN hM hNM hfin φ
++  have hlim := tendsto_rescaled_mass
++    (a := fun t ↦ (μHE[m] : Measure E) ((M \ N) ∩ ball x t)) hR C hD
++  let F (S : Set E) (r : ℝ) := (r ^ m)⁻¹ *
++    ∫ y in S, φ (r⁻¹ • (y - x)) ∂μHE[m]
++  have hdiff : Tendsto (fun r ↦ F M r - F N r) (𝓝[>] 0) (𝓝 0) :=
++    squeeze_zero_norm' (hb.mono fun _ h ↦ h.2) hlim
++  have hsum := hdiff.add (ht.2.2 φ)
++  rw [zero_add] at hsum
++  exact hsum.congr (fun r ↦ sub_add_cancel (F M r) (F N r))
++
++end LeanGeometry.GMT

@@ -1,6 +1,7 @@
 # LeanGeometry · P6 验收与研究资料
 
 [从远端恢复和重放的结果](pilot/recovery.md)
+[单位切平面转移的配对可行性实验](pilot/README.md)
 **P6.1 已按当前数学范围收束。P6.2、P6.3 继续，合并状态仍为 NOT READY。**
 这是独立于开发树的历史快照，按受审提交定位。请从本批源码的 `roadmap/README.md` 中 P6 integration and recovery 一节继续。这里不维护第二份计划。
 

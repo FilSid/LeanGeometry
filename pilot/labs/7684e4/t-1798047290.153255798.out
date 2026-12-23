@@ -1,0 +1,8 @@
+total 40
+drwx------ 3 agent agent  4096 Dec 24 01:32 .
+drwx------ 4 agent agent  4096 Dec 24 00:59 ..
+drwx------ 3 agent agent  4096 Dec 24 01:32 .lake
+-rw------- 1 agent agent 11295 Dec 24 00:59 LICENSE
+-rw------- 1 agent agent  1319 Dec 24 00:59 lakefile.lean
+-rw------- 1 agent agent  6172 Dec 24 00:59 openga-9114562-module.patch
+-rw------- 1 agent agent  2223 Dec 24 00:59 prepare.py

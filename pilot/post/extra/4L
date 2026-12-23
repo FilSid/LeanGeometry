@@ -1,0 +1,10 @@
+Probe.lean:118:28: error: Type mismatch
+  add_sub_cancel (F M r) (F N r)
+has type
+  F M r + (F N r - F M r) = F N r
+but is expected to have type
+  F M r - F N r + (r ^ m)⁻¹ * ∫ (y : E) in N, φ (r⁻¹ • (y - x)) ∂μHE[m] =
+    (r ^ m)⁻¹ * ∫ (y : E) in M, φ (r⁻¹ • (y - x)) ∂μHE[m]
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instAdd ↦ 1

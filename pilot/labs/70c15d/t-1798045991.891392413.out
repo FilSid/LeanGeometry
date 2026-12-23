@@ -1,0 +1,52 @@
+# GMT-stack
+
+## Local GMT
+
+The following comparisons use GMT-stack revision `6d830a85434f518f8bd2530f71eeeea850a550eb`.
+Use the [topic index](../../docs/knowledge-map.md#topic-and-source-index)
+for narrow imports. Names below are relative to `LeanGeometry`.
+
+- [Rectifiability and tangents](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/rectifiability.tex#L24-L35).
+  [`GMT.HasFlatTangentAt`](../../LeanGeometry/GMT/Rectifiable/TangentPlane.lean)
+  tests all positive scales tending to zero against continuous compactly
+  supported functions. It requires finite mass in a neighborhood of the
+  point and a positive finite limiting multiplicity. The plane and
+  multiplicity are unique. `GMT.HasUnitTangentAt` specializes to normalized
+  Hausdorff measure on a set and multiplicity one. It gives density one
+  for both [open and closed balls](../../LeanGeometry/GMT/Rectifiable/Density.lean).
+  In positive dimension it implies [PaperLib's cone criterion](../../LeanGeometry/Compat/Rectifiable/Cone.lean).
+  This uses closed balls and a strict exterior inequality. The
+  [general Radon measure statement](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/rectifiable-cone-characterization.tex#L64-L77)
+  uses open balls and a non-strict inequality. The [client](../../test/LeanGeometryTests/TangentConeCompat.lean)
+  handles dimension zero separately by local counting, since the strict
+  inequality excludes the apex. At the [edge of a half-plane](../../LeanGeometry/GMT/Rectifiable/HalfPlane.lean)
+  PaperLib's criterion holds with density one half, yet no positive finite
+  multiplicity gives a flat tangent there.
+  [`Compat.isCountablySurfaceRectifiable_iff`](../../LeanGeometry/Compat/Rectifiable/Surface.lean)
+  compares two-dimensional Lipschitz covers with Tau Ceti in any Borel
+  normed additive commutative group. The change of parameter norm is
+  bi-Lipschitz. Each patch can keep its image on the corresponding domain.
+  Existence of tangents is a separate question.
+- [Varifolds and first variation](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/varifolds.tex#L4-L34).
+  In a finite-dimensional real inner product space with Borel sets,
+  [`GMT.Varifold.IsOn`](../../LeanGeometry/GMT/Varifold/Basic.lean) uses a
+  joint measure on positions and OpenGA planes. Its weight vanishes off
+  the open domain and is finite on compact subsets inside it.
+  [`RepresentsOn`](../../LeanGeometry/GMT/Varifold/Integral.lean) uses a
+  Borel, countably rectifiable carrier of locally finite area, positive
+  multiplicity extended by zero and a measurable plane field on the
+  ambient space. The unit tangent condition refers to the carrier almost
+  everywhere, independently of the density. Integrality asks for integer
+  multiplicity almost everywhere on that carrier. Changing the plane label
+  on a set of positive weight can preserve mass while invalidating the
+  tangent condition. In positive dimension the [PaperLib conversion](../../LeanGeometry/Compat/Varifold/Integral.lean)
+  keeps the same carrier and multiplicity and sends planes to projections.
+  Zero mass outside the open set still allows boundary points in the support.
+- [`GMT.Varifold.HasFirstVariationDecompositionOn`](../../LeanGeometry/GMT/Varifold/FirstVariation.lean)
+  uses the sign convention $\delta V=-H\,\|V\|+\nu\,\sigma$ with
+  positive singular variation $\sigma$ and a $\sigma$-almost everywhere
+  unit field $\nu$. This implies local boundedness. Existence of the
+  decomposition from local boundedness is open. Setting $\sigma=0$
+  recovers the full curvature identity. Normality is independent of this
+  specialization. The [projection map](../../LeanGeometry/Compat/Varifold/Basic.lean)
+  retains the joint measure. Two [atoms over one position](../../test/LeanGeometryTests/VarifoldVariation.lean)

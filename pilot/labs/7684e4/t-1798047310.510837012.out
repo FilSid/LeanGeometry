@@ -1,0 +1,19 @@
+@[expose] public section
+
+noncomputable section
+
+open Set Topology
+
+namespace OpenGA
+
+/-- Unoriented `k`-planes in a finite-dimensional real inner product space. -/
+def Grassmannian (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] (k : ℕ) :=
+  {S : Submodule ℝ E // Module.finrank ℝ S = k}
+
+namespace Grassmannian
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {k : ℕ}
+
+/-- The underlying plane. Its dimension is part of the definition. -/

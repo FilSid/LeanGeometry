@@ -1,0 +1,2 @@
+22:@[expose] public def halfPlane (P : OpenGA.Grassmannian E m) (v : E) : Set E :=
+66:public theorem not_hasFlatTangentAt_halfPlane (hv : v ∈ P.plane) (hne : v ≠ 0) :

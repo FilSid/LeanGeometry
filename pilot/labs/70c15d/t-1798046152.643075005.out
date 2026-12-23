@@ -1,0 +1,6 @@
+.lake/packages/mathlib/Mathlib/MeasureTheory/Integral/Bochner/Set.lean:89:theorem setIntegral_sdiff₀ (ht : NullMeasurableSet t μ) (hfs : IntegrableOn f s μ) (hts : t ⊆ s) :
+.lake/packages/mathlib/Mathlib/MeasureTheory/Integral/Bochner/Set.lean:96:theorem setIntegral_sdiff (ht : MeasurableSet t) (hfs : IntegrableOn f s μ) (hts : t ⊆ s) :
+.lake/packages/mathlib/Mathlib/MeasureTheory/Integral/Bochner/Set.lean:462:theorem setIntegral_eq_of_subset_of_forall_sdiff_eq_zero (ht : MeasurableSet t) (hts : s ⊆ t)
+.lake/packages/mathlib/Mathlib/MeasureTheory/Integral/Bochner/Set.lean:581:theorem norm_setIntegral_le_of_norm_le_const_ae {C : ℝ} (hs : μ s < ∞)
+.lake/packages/mathlib/Mathlib/MeasureTheory/Integral/Bochner/Set.lean:587:theorem norm_setIntegral_le_of_norm_le_const_ae' {C : ℝ} (hs : μ s < ∞)
+.lake/packages/mathlib/Mathlib/MeasureTheory/Integral/Bochner/Set.lean:609:theorem norm_setIntegral_le_of_norm_le_const {C : ℝ} (hs : μ s < ∞) (hC : ∀ x ∈ s, ‖f x‖ ≤ C) :

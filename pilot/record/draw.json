@@ -1,0 +1,21 @@
+{
+  "timestamp": "2026-12-23T16:58:15.535872+00:00",
+  "source": "secrets.token_bytes(8), first byte even A first, odd B first",
+  "bytes": "da55d6dd12bd509d",
+  "order": [
+    "A",
+    "B"
+  ],
+  "ids": [
+    [
+      "16333b",
+      "78d344",
+      "70c15d"
+    ],
+    [
+      "e6b978",
+      "a4d5ed",
+      "7684e4"
+    ]
+  ]
+}

@@ -1,0 +1,7 @@
+'LeanGeometry.GMT.eventually_norm_sub_rescaled_integral_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.Client.0.TransferTests.fullType' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Client.0.TransferTests.planeUnionSeparated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Client.0.TransferTests.twoPoints' depends on axioms: [propext, Classical.choice, Quot.sound]

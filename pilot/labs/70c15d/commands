@@ -1,0 +1,42 @@
+1798045983.586958529 cat\ /trial/rc\ LeanGeometry/GMT/Rectifiable/TangentPlane.lean
+1798045991.881256322 sed\ -n\ 50\,126p\ roadmap/gmt-and-mcf.md
+1798045991.891392413 sed\ -n\ 1\,52p\ papers/GMT-stack/README.md
+1798045991.899930743 cat\ lean-toolchain
+1798045991.907567098 sha256sum\ /trial/Target.lean
+1798045991.917538821 git\ rev-parse\ HEAD
+1798045991.926598541 git\ status\ --short
+1798046020.284409559 sha256sum\ /lab/reconstructed.md
+1798046037.765601520 git\ status\ --short
+1798046037.779300063 git\ diff\ --exit-code\ HEAD
+1798046037.788763263 sha256sum\ lean-toolchain\ lakefile.toml\ lake-manifest.json\ Transfer.lean\ Client.lean\ Boundaries.md\ /lab/Prefix.txt
+1798046037.797406102 ls\ -al\ .lake
+1798046037.805927049 lean\ --version
+1798046037.865941296 lake\ build\ --wfail\ +LeanGeometry.GMT.Rectifiable.TangentPlane
+1798046049.863090111 cat\ Transfer.lean\ Client.lean\ Boundaries.md\ /lab/Prefix.txt
+1798046082.841676573 python3\ -c\ from\ pathlib\ import\ Path\;\ p=Path\(\'/lab/Prefix.txt\'\).read_bytes\(\)\;\ t=Path\(\'Transfer.lean\'\).read_bytes\(\)\;\ print\(\'prefix\'\,len\(p\)\,\'final\'\,len\(t\)\,\'suffix\'\,len\(t\)-len\(p\)\)\;\ assert\ t.startswith\(p\)\;\ Path\(\'/lab/Prefix.lean\'\).write_bytes\(p\)
+1798046082.891721860 lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ /lab/Prefix.lean
+1798046090.082534169 lake\ env\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ -o\ Transfer.olean\ Transfer.lean
+1798046095.341507791 lake\ env\ bash\ -c\ export\ LEAN_PATH=.:\"\$LEAN_PATH\"\;\ exec\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ Client.lean
+1798046098.225423778 python3\ -
+1798046098.249853554 lake\ env\ bash\ -c\ export\ LEAN_PATH=.:\"\$LEAN_PATH\"\;\ exec\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ /lab/Check.lean
+1798046101.356071950 cat\ lakefile.toml
+1798046101.362382150 sed\ -n\ 1\,100p\ LeanGeometry/GMT/Rectifiable/Density.lean
+1798046133.540408649 lake\ env\ bash\ -c\ export\ LEAN_PATH=\"\$LEAN_PATH\":.\;\ exec\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ Client.lean
+1798046139.923348300 lake\ env\ bash\ -c\ export\ LEAN_PATH=\"\$LEAN_PATH\":.\;\ exec\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ /lab/Check.lean
+1798046144.857394267 cat\ /lab/timing
+1798046152.615629140 rg\ -n\ not_hasFlatTangentAt_halfPlane\|def\ halfPlane\ LeanGeometry/GMT/Rectifiable/HalfPlane.lean
+1798046152.632499816 sed\ -n\ 110\,156p\ .lake/packages/TauCeti/TauCeti/Geometry/MeasureTheory/Rectifiable/MeasurableTangent.lean
+1798046152.643075005 rg\ -n\ theorem\ \(setIntegral_eq_of_subset_of_forall_sdiff_eq_zero\|setIntegral_sdiff\|norm_setIntegral_le_of_norm_le_const\)\ .lake/packages/mathlib/Mathlib/MeasureTheory/Integral
+1798046152.661528496 rg\ -n\ HasUnitTangentAt\|HasFlatTangentAt\|\[Tt\]angent.\*\[Bb\]low\[Uu\]p\ LeanGeometry\ .lake/packages/TauCeti/TauCeti/Geometry/MeasureTheory/Rectifiable
+1798046152.687246767 cat\ .lake/packages/mathlib/Mathlib/Util/AssertNoSorry.lean
+1798046170.868901485 python3\ -
+1798046170.921722853 sed\ -n\ 16\,32p\;62\,80p\ LeanGeometry/GMT/Rectifiable/HalfPlane.lean
+1798046170.931310252 lake\ env\ bash\ -c\ export\ LEAN_PATH=\"\$LEAN_PATH\":.\;\ exec\ lean\ -DautoImplicit=false\ -DwarningAsError=true\ /lab/Inspect.lean
+1798046183.005925231 python3\ -
+1798046183.820340706 git\ status\ --short
+1798046183.833974552 sha256sum\ Transfer.lean\ Client.lean\ Boundaries.md\ /lab/Prefix.txt
+1798046199.953437227 cat\ /lab/events
+1798046199.962584860 cat\ /lab/session
+1798046199.970927614 awk\ \{s+=substr\(\$4\,10\)+substr\(\$5\,9\)\;\ w+=substr\(\$6\,6\)\;\ if\(\$3\)f+=1\}END\{print\ NR\,\"commands\"\,f\,\"failures\"\,s\,\"cpu\"\,w\,\"bench\ wall\"\}\ /lab/timing
+1798046267.407668944 wc\ -c\ /lab/reconstructed.md\ /lab/verdict.md\ /lab/events
+1798046267.420238593 awk\ \{s+=substr\(\$4\,10\)+substr\(\$5\,9\)\;\ w+=substr\(\$6\,6\)\;\ if\(\$3\)f+=1\}END\{print\ NR\,\"commands\"\,f\,\"failures\"\,s\,\"cpu\"\,w\,\"bench\ wall\"\}\ /lab/timing

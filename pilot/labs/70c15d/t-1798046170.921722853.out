@@ -1,0 +1,36 @@
+open scoped CompactlySupported InnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] {m : ℕ}
+
+/-- The closed half of a plane selected by the direction `v`. -/
+@[expose] public def halfPlane (P : OpenGA.Grassmannian E m) (v : E) : Set E :=
+  {y | y ∈ P.plane ∧ 0 ≤ ⟪y, v⟫_ℝ}
+
+public theorem isClosed_halfPlane (P : OpenGA.Grassmannian E m) (v : E) :
+    IsClosed (halfPlane P v) :=
+  P.plane.isClosed_of_finiteDimensional.inter
+    (isClosed_le (f := fun _ : E ↦ (0 : ℝ)) (g := fun y ↦ ⟪y, v⟫_ℝ)
+      continuous_const (continuous_id.inner continuous_const))
+
+/-- The set outside any positive aperture cone about the supporting plane is empty. -/
+public theorem halfPlane_outsideCone_eq_empty (P : OpenGA.Grassmannian E m) (v : E)
+  exact hz (hzc r⁻¹ (inv_pos.mpr hr))
+
+/-- At the origin the closed half-plane has no flat tangent of any positive
+multiplicity, even if a different plane of the same dimension is proposed. -/
+public theorem not_hasFlatTangentAt_halfPlane (hv : v ∈ P.plane) (hne : v ≠ 0) :
+    ¬ HasFlatTangentAt ((μHE[m] : Measure E).restrict (halfPlane P v)) 0 Q θ := by
+  intro h
+  have hs := isClosed_halfPlane P v
+  have hsub : (Q.plane : Set E) ⊆ halfPlane P v := by
+    apply h.plane_subset hs
+    filter_upwards [ae_restrict_mem hs.measurableSet] with y hy
+    intro t ht
+    rw [sub_zero]
+    exact ⟨P.plane.smul_mem t hy.1, by
+      rw [real_inner_smul_left]
+      exact mul_nonneg ht.le hy.2⟩
+  have hle : Q.plane ≤ P.plane := fun _ hy ↦ (hsub hy).1
+  have heq := Submodule.eq_of_le_of_finrank_eq hle (Q.finrank_plane.trans P.finrank_plane.symm)
+  have hneg := (hsub (show -v ∈ Q.plane by rw [heq]; exact P.plane.neg_mem hv)).2

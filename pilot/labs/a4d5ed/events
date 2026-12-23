@@ -1,0 +1,26 @@
+1798046625.772925846 Restart entered 1798046610. Prefix and requirements read at 1798046618. Rechecking unchanged prefix.
+1798046632.846930369 Restored prefix check exit 1
+1798046646.379198268 Initial prefix check failed (7.063s, waiting) missing imports on cold environment. Re-read TangentPlane and project skills geometry-research, lean-workflow. Building narrow dependency then rechecking.
+1798046660.381913483 Dependency build + unchanged prefix exit 0
+1798046678.689893117 Repeat search HasUnitTangentAt, Density; no matching result. lean-search-discovery, lean-naming-style consulted. Narrow build and recheck (8.894s + 5.092s) overlapped search. Shared checker status absent (exit 1) as expected. Starting daemon for iteration.
+1798046690.568559033 lean-proof-patterns consulted. Using ENNReal.tendsto_toReal at zero, positive dilation, squeeze_zero_norm' and Tendsto.add.
+1798046690.589607768 Start strict iteration
+1798046706.403809719 Strict iteration exit 0
+1798046745.459155831 Strict prefix in daemon 15.807s success overlapped test lookup. Writing new step.
+1798046745.466297940 Start strict iteration
+1798046745.800192850 Strict iteration exit 1
+1798046754.960899943 Failure dilation simplification id x vs x. Recording 0.326s first strict iteration blocked.
+1798046754.964787175 Start strict iteration
+1798046755.304018531 Strict iteration exit 0
+1798046755.505941710 Shared checker stopped, daemon exit 0. Starting fresh proof build.
+1798046760.383336277 Strict fresh proof exit 0
+1798046770.213335519 1798046755.304018531 first new checked progress after restart: full transfer via positive dilation and squeezing estimate then adding limit, reused restored estimate (daemon strict 0.332s waiting).
+1798046855.376536937 Fresh Transfer exit 0 4.869s overlapped client planning. Client uses separated Borel nonempty set, strict enlargement, dimension-zero simplification and a two-point example. Initial guessed compat source path missed, using exported P.finrank_plane.
+1798046855.384522917 Start client strict build
+1798046862.100657599 Client exit 1
+1798046875.503687070 Client failure 6.708s waiting, measure_mono had insufficient target information. Refine first to constrain subset.
+1798046875.512538992 Start client strict build
+1798046881.316257301 Client exit 0
+1798046913.696329055 Client strict exit 0 (5.795s, in background while planning text). All assertions and transitive axiom checks pass with propext, Classical.choice, Quot.sound only.
+1798046954.852855582 Written mathematical scope, source attribution and all three boundary checks ready. Reviewing sources, hashes and pin identity. No Beam used on restart. Daemon stopped.
+1798046962.941845120 Hash check and source scan exit 0 at ~1798046954.9, pins and exact goal match. Overheads include observed transport waits (~21.7s status call, ~36.8s client submission, ~31s source scan round trip) overlapping commands, not additional bench CPU. All checks complete for reviewer. No service left.

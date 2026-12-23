@@ -1,0 +1,12 @@
+{
+  "pid": 703,
+  "root": "/lab/project",
+  "uptime": 41.34774923324585,
+  "busy": false,
+  "queued": 0,
+  "documents": [
+    "/lab/project/Transfer.lean"
+  ],
+  "rss_mb": 814,
+  "max_rss_mb": 6000
+}

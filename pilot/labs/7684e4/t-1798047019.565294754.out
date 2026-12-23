@@ -1,0 +1,39 @@
+
+variable {X Y : Type*}
+variable [EMetricSpace X] [MeasurableSpace X] [BorelSpace X]
+variable [EMetricSpace Y] [MeasurableSpace Y] [BorelSpace Y]
+
+/--
+Euclidean Hausdorff measure `μHE[d]`, defined as `μH[d]` scaled to agree with Lebesgue measure
+on a `d`-dimensional Euclidean space. While this is defined on any (e)metric space, it is intended
+to be used for affine space associated with an inner product space, where it agrees with the volume
+measure on the inner product space.
+-/
+noncomputable
+def MeasureTheory.Measure.euclideanHausdorffMeasure (d : ℕ) : Measure X :=
+  addHaarScalarFactor (volume : Measure (EuclideanSpace ℝ (Fin d))) μH[d] • μH[d]
+
+@[inherit_doc]
+scoped[MeasureTheory] notation "μHE[" d "]" => MeasureTheory.Measure.euclideanHausdorffMeasure d
+
+theorem MeasureTheory.Measure.euclideanHausdorffMeasure_def (d : ℕ) :
+    (μHE[d] : Measure X) =
+    addHaarScalarFactor (volume : Measure (EuclideanSpace ℝ (Fin d))) μH[d] • μH[d] := by
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in -- needed by simplifying `1 • _`
+/-- `μHE[0]` and `μH[0]` are equal. -/
+@[simp]
+theorem MeasureTheory.Measure.euclideanHausdorffMeasure_zero :
+    (μHE[0] : Measure X) = (μH[0] : Measure X) := by
+  let basis : OrthonormalBasis (Fin 0) ℝ (EuclideanSpace ℝ (Fin 0)) :=
+    EuclideanSpace.basisFun (Fin 0) ℝ
+  have heq : ({0} : Set (EuclideanSpace ℝ (Fin 0))) = parallelepiped basis := by
+    simp [parallelepiped]
+  obtain h := isAddLeftInvariant_eq_smul (volume : Measure (EuclideanSpace ℝ (Fin 0))) μH[(0 : ℕ)]
+  obtain h := congr($h.symm {0})
+  conv_rhs at h => rw [heq, OrthonormalBasis.volume_parallelepiped]
+  simp_rw [CharP.cast_eq_zero, smul_apply, hausdorffMeasure_zero_singleton, ENNReal.smul_def,
+    smul_eq_mul, mul_one, ENNReal.coe_eq_one] at h
+  simp [euclideanHausdorffMeasure_def, h]
+

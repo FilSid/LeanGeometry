@@ -1,0 +1,10 @@
+1798047443.029142684
+usage_usec 50334165894
+user_usec 39296014264
+system_usec 11038151630
+nice_usec 718242591
+nr_periods 241779
+nr_throttled 86001
+throttled_usec 6875754692
+nr_bursts 0
+burst_usec 0

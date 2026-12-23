@@ -1,0 +1,21 @@
+1798046025.579164179
+[detached HEAD 5fc756f] Submit unit tangent transfer, applications and scope checks for review
+ 3 files changed, 210 insertions(+)
+ create mode 100644 Boundaries.md
+ create mode 100644 Client.lean
+afbbd89baf9b0ca2d299c9aad588f60374261aa180e9bcd143057d48bbcdd4fb  /workspace/P64/record/78d344-1.bundle
+/workspace/P64/record/78d344-1.bundle is okay
+The bundle contains this ref:
+5fc756f3d5b8288f97c31297631eaf3a5163d20b HEAD
+The bundle requires this ref:
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae 
+The bundle uses this hash algorithm: sha1
+Boundaries.md
+Client.lean
+RESUME.md
+Transfer.lean
+8202f4576bda854e8613cd33a4ec64181f59c87cb5c703f776506e7b266eeb0a  Transfer.lean
+642afec88290d929a599f13f5f02d8bca283cffe5e70271280586fe4799a18a2  Client.lean
+d03f4b13225d6f0877ff0094dd00a54fbab1a4741a9511f2280eecc2b43beea2  Boundaries.md
+d57792f18f60823e2cd58e7906fef513751dc37ee3164245d3a1213e68408053  ../Prefix.txt
+1798046025.641927819

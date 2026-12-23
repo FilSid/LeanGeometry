@@ -1,0 +1,22 @@
+
+/-- Unoriented `k`-planes in a finite-dimensional real inner product space. -/
+def Grassmannian (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] (k : ℕ) :=
+  {S : Submodule ℝ E // Module.finrank ℝ S = k}
+
+namespace Grassmannian
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {k : ℕ}
+
+/-- The underlying plane. Its dimension is part of the definition. -/
+def plane (P : Grassmannian E k) : Submodule ℝ E := P.val
+
+@[simp] theorem finrank_plane (P : Grassmannian E k) :
+    Module.finrank ℝ P.plane = k := P.property
+
+@[ext] theorem ext {P Q : Grassmannian E k} (h : P.plane = Q.plane) : P = Q :=
+  Subtype.ext h
+
+/-- Orthogonal projection onto the plane, with values in the ambient space. -/
+def projection (P : Grassmannian E k) : E →L[ℝ] E := P.plane.starProjection

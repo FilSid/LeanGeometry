@@ -1,0 +1,4 @@
+✔ [5580/5583] Built OpenGACompat.GeometricMeasureTheory.Grassmannian (1.9s)
+✔ [5582/5583] Built LeanGeometry.GMT.Rectifiable.TangentPlane (1.8s)
+Build completed successfully (5583 jobs).
+exit 0 cpu_user=8.159 cpu_sys=5.607 real=11.655

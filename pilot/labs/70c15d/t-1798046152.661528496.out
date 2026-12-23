@@ -1,0 +1,18 @@
+LeanGeometry/GMT/Varifold/Integral.lean:38:  tangent : ∀ᵐ x ∂μHE[m], x ∈ M → HasUnitTangentAt M x (P x)
+LeanGeometry/GMT/Rectifiable/Density.lean:30:public theorem HasUnitTangentAt.tendsto_massRatio_of_null_frontier (h : HasUnitTangentAt M x P) {S : Set E}
+LeanGeometry/GMT/Rectifiable/Density.lean:116:public theorem HasUnitTangentAt.closedBall_density_one (h : HasUnitTangentAt M x P) :
+LeanGeometry/GMT/Rectifiable/Density.lean:128:public theorem HasUnitTangentAt.hasDensityAt (h : HasUnitTangentAt M x P) :
+LeanGeometry/GMT/Rectifiable/TangentPlane.lean:26:@[expose] public def HasFlatTangentAt (μ : Measure E) (x : E) (P : OpenGA.Grassmannian E m)
+LeanGeometry/GMT/Rectifiable/TangentPlane.lean:35:@[expose] public def HasUnitTangentAt (M : Set E) (x : E) (P : OpenGA.Grassmannian E m) : Prop :=
+LeanGeometry/GMT/Rectifiable/TangentPlane.lean:36:  HasFlatTangentAt ((μHE[m] : Measure E).restrict M) x P 1
+LeanGeometry/GMT/Rectifiable/TangentPlane.lean:41:public theorem HasFlatTangentAt.smul (h : HasFlatTangentAt μ x P θ) (hc : 0 < c) :
+LeanGeometry/GMT/Rectifiable/TangentPlane.lean:42:    HasFlatTangentAt (ENNReal.ofReal c • μ) x P (c * θ) := by
+LeanGeometry/GMT/Rectifiable/TangentPlane.lean:77:    HasUnitTangentAt (P.plane : Set E) x P := by
+LeanGeometry/GMT/Rectifiable/TangentPlane.lean:117:private theorem plane_le_of_flat_tangent (h : HasFlatTangentAt μ x P θ)
+LeanGeometry/GMT/Rectifiable/TangentPlane.lean:118:    (h' : HasFlatTangentAt μ x Q c) : P.plane ≤ Q.plane := by
+LeanGeometry/GMT/Rectifiable/TangentPlane.lean:132:public theorem HasFlatTangentAt.unique (h : HasFlatTangentAt μ x P θ)
+LeanGeometry/GMT/Rectifiable/TangentPlane.lean:133:    (h' : HasFlatTangentAt μ x Q c) : P = Q ∧ θ = c := by
+LeanGeometry/GMT/Rectifiable/HalfPlane.lean:44:public theorem HasFlatTangentAt.plane_subset (h : HasFlatTangentAt μ x P θ)
+LeanGeometry/GMT/Rectifiable/HalfPlane.lean:67:    ¬ HasFlatTangentAt ((μHE[m] : Measure E).restrict (halfPlane P v)) 0 Q θ := by
+LeanGeometry/Compat/Rectifiable/Cone.lean:38:public theorem approximateTangentPlaneAt_of_unit (hm : 0 < m) (h : HasUnitTangentAt M x P) :
+LeanGeometry/GMT/QValued/DLSCylindricalTangent.lean:33:theorem HasDLSBlowupLimit.tangent (h : HasDLSBlowupLimit f z β) (hρ : Tendsto ρ atTop 𝓝₊)
