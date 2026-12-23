@@ -107,11 +107,8 @@ for the current refactor. Preserve work and evidence alongside review.
    Preserve useful partial proofs, counterexamples and migration trials.
    Use the existing research notes to identify the next genuine gap.
 4. **P6.4 with P6.2.** Try [unit tangent transfer under negligible area loss](gmt-and-mcf.md#resuming-the-tangent-plane-problem).
-   Compare ordinary Lean/Lake with the full research workflow at equal scope,
-   resources and acceptance criteria. Interrupt both, then resume on fresh
-   machines with new contexts and durable inputs only. Require a new proof
-   step. Separate end-to-end time, setup, waiting, recovery, rework and cost
-   when [assessing the 100× goal](agent-workflow.md#measuring-the-100-goal).
+   Follow the [paired trial](agent-workflow.md#p64-unit-tangent-transfer-trial)
+   for equal acceptance standards and independent interruption and recovery.
 5. **P6.3.** Replay the [revision-specific records](https://github.com/FilSid/LeanGeometry/tree/evidence/p6)
    independently. Check build provenance, logs, source pins and the whole
    claim-to-certificate chain. Retain release evidence and an independent
