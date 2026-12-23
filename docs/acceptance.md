@@ -219,6 +219,14 @@ distribution, strict job result and corresponding logs. Even a failed
 strict build can leave a usable archive. A successful transfer or signature
 alone cannot establish that the build passed.
 
+For [GitHub attestations](https://cli.github.com/manual/gh_attestation_verify),
+verify the exact file before unpacking. Match its digest, repository, source
+commit and signer workflow to the expected release. Compare the signed
+run and attempt with the successful production job and its strict logs.
+A signing job can run on a different machine. A signature on a CLI release
+does not cover a package cache from the same run unless that file is
+also a verified subject.
+
 If origin is uncertain, use a separate clean checkout with empty build
 directories for the library, its local packages and any affected dependencies.
 Use a fresh private `LAKE_CACHE_DIR` and isolate `MATHLIB_CACHE_DIR` when
