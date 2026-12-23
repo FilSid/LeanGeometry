@@ -33,7 +33,9 @@ def required_scopes(files):
     for change in files:
         for path in paths_of(change):
             directory, _, name = path.rpartition("/")
-            if name in PACKAGE_INPUTS and directory in {
+            if path == "examples/starter/mathlib.toml":
+                scopes.add(directory)
+            elif name in PACKAGE_INPUTS and directory in {
                 "examples/starter", ci_scope.KAWA, ci_scope.BRIDGE,
                 "compat/qin", "compat/openga",
             }:

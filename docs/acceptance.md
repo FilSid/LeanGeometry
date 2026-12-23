@@ -340,7 +340,9 @@ and independent review of every mathematical contribution remain required.
    library together. [Tests](../scripts/test_ci.py) check that tracked papers
    have CI coverage, and validate the library drivers and local dependencies.
    The root has a separate runner. Its clients, audits and indexed imports
-   use separate Lean processes in one Lake environment.
+   use separate Lean processes in one Lake environment. CI also checks
+   the Starter with its [Mathlib-only configuration](../examples/starter/mathlib.toml)
+   outside that environment and verifies that the root manifest stayed pinned.
 
    When both papers are selected, they can share a clean runner if the
    toolchain files match and the child lock contains every parent dependency
@@ -441,8 +443,9 @@ commands and integer exit codes for `build`, `tests`, `client` and `axioms`.
 Each field is an object like `{"command":"lake build --wfail","exit":0}`.
 For `axioms` include `"used"` with the exact list of reported axiom names.
 Only successful checks and standard axioms qualify. Use an independent
-probe if there is no package test driver. The starter source checked
-in the root environment still needs a downstream build and client.
+probe if there is no package test driver. Changes to the Starter source
+or its alternate `mathlib.toml` require a downstream build and client
+under that configuration, even when the root check passes.
 
 Keep one combined log of the four checks per report, including the package
 and revision. Record `log_sha256` as the lowercase digest of its original

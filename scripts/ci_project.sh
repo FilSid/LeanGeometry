@@ -32,6 +32,10 @@ lean -DwarningAsError=true test/independent/QValuedAxioms.lean
 lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
 python3 scripts/check_knowledge_map.py
 LEAN_CHECKS
+    # Also run the documented Mathlib-only entry without the root's LEAN_PATH.
+    lake -f examples/starter/mathlib.toml --wfail lean examples/starter/GeometryStarter.lean -- \
+      -DautoImplicit=false -DwarningAsError=true
+    git diff --exit-code HEAD -- lake-manifest.json
     ;;
   papers/Tosatti-KAWA)
     lake env python3 scripts/check.py --jobs 2

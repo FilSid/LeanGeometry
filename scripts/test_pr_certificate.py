@@ -139,6 +139,12 @@ class CollectorTests(unittest.TestCase):
             files = [dict(filename=package + "/lake-manifest.json", status="modified")]
             self.assertEqual(pr_certificate.required_scopes(files), {package})
 
+    def test_starter_alternative_lakefile_also_requires_evidence(self):
+        config = "examples/starter/mathlib.toml"
+        for change in (dict(filename=config, status="modified"),
+                       dict(filename="README.md", previous_filename=config, status="renamed")):
+            self.assertEqual(pr_certificate.required_scopes([change]), {"examples/starter"})
+
     def test_paper_stdin_clients_are_lean_inputs(self):
         paper = "papers/Tosatti-KAWA"
         for package in (paper, BRIDGE):
