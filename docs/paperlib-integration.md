@@ -60,7 +60,7 @@ lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
 ## 上游缩减公开范围时
 
 优先在候选提交及其锁定的 Tau Ceti、Mathlib 中找等价定理。
-用原有的[窄导入调用](../test/LeanGeometryTests/PaperLibSmoke.lean)区分下列数学要求。
+从[原有联合测试](../test/LeanGeometryTests/PaperLibSmoke.lean)逐项提取窄导入调用，区分下列数学要求。
 
 | 旧入口 | 需要保留的调用 | 在所查新树中缺失的旧模块数（含入口） |
 |---|---|---:|
@@ -79,7 +79,21 @@ lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
 该方法仅用于迁移研究。日常稀疏检出仍然只认一个锁，缺失入口即报错。
 
 4.36 的副本用 36 个候选模块加 12 个旧模块通过了上述核对。
-4.37 的包名已变为 `PaperLib`，缺失源码还需适配 Tau Ceti 的模块拆分。
+
+4.37 的包名已变为 `PaperLib`。在上述 `147a587` 的独立副本中保留 36 个新模块，
+恢复 12 个旧模块，其中 11 个需要改动。只换导入路径仍无法通过。试编时直接采用
+Tau Ceti 4.37 的 [Jacobi 场初值存在定理](https://github.com/TauCetiProject/TauCeti/blob/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/Geometry/Manifold/Riemannian/Jacobi/Existence.lean#L101)
+和[双线性映射的迹公式](https://github.com/TauCetiProject/TauCeti/blob/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/Analysis/InnerProductSpace/Trace/Basic.lean#L105)，
+用逐点的诱导度量等式提供联络公式需要的邻域等式，保留一般变分。
+三个原调用均通过。反转时间包含、加入消失时刻、删去积分前负号时，原证明分别失败。
+将联合测试的根导入收窄到 `LeanGeometry.Imports.Bundles` 后，声明来源和公理检查也通过。
+此项试编未覆盖 4.37 的完整根入口。
+
+另需复查[平均曲率转换的原始客户端](../test/LeanGeometryTests/ImmersionMeanCurvature.lean)。
+4.37 下，私有导入引入的 `IsManifold.one_of_two` 可能只在定义端可用。
+零维分支直接用 `tangentSpaceCastModel` 的线性等价计算维数，避免额外导出实例。
+该写法在 4.36 和 4.37 均通过原测试。
+
 找到新路径后仍须逐项验证数学内容。只有新接口能承接原有调用及全部适用条件时，才移除对应的旧依赖。
 正式切换依赖仍需独立验收。
 
