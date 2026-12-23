@@ -53,7 +53,7 @@ Create a directory when it has a result to host.
   is a Radon measure on position and plane. Its weight is the first
   marginal. Require finiteness on compact subsets inside $U$. Separate
   rectifiability, integer multiplicity, stationarity and curvature.
-  [Stationary mass ratios and finite density](../LeanGeometry/Compat/Varifold/Density.lean)
+  [Stationary mass ratios and finite density](../LeanGeometry/Compat/Varifold/Stationary.lean)
   already follow from PaperLib without an integrality hypothesis.
 
 ### Tangents and multiplicity

@@ -22,3 +22,6 @@ assert_no_sorry LeanGeometry.Compat.planeVarifold_ne_zero
 assert_no_sorry LeanGeometry.Compat.weight_planeVarifold
 assert_no_sorry LeanGeometry.Compat.isIntegralOn_planeVarifold
 assert_no_sorry LeanGeometry.Compat.isStationaryOn_planeVarifold
+
+-- The original Plane → Density path still exports the curvature comparison.
+assert_no_sorry LeanGeometry.Compat.toPaperLib_curvature

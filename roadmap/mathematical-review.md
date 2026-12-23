@@ -124,7 +124,7 @@ model.
 [`toPaperLib_weight`](../LeanGeometry/Compat/Varifold/Basic.lean#L35-L38)
 identifies spatial measures before and after converting planes to
 orthogonal projections.
-Both [density](../LeanGeometry/Compat/Varifold/Density.lean#L20-L25) and
+Both [density](../LeanGeometry/Compat/Varifold/Stationary.lean#L20-L25) and
 [Brakke flow](../LeanGeometry/Compat/Brakke/PaperLib.lean#L42-L44)
 use that equality without repeating the comparison.
 

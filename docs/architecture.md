@@ -156,6 +156,8 @@ below for other dimensions or weak flows.
 | [GMT.Varifold.Integral](../LeanGeometry/GMT/Varifold/Integral.lean) | Rectifiable and integral varifolds on open sets |
 | [GMT.Varifold.FirstVariation](../LeanGeometry/GMT/Varifold/FirstVariation.lean) | First variation, stationarity and curvature |
 | [MeanCurvatureFlow.Brakke](../LeanGeometry/MeanCurvatureFlow/Brakke.lean) | Local integral Brakke flows and mass drops |
+| [Compat.Varifold.FirstVariation.Basic](../LeanGeometry/Compat/Varifold/FirstVariation/Basic.lean) | First variation in PaperLib's projection model |
+| [Compat.Varifold.Stationary](../LeanGeometry/Compat/Varifold/Stationary.lean) | Stationary density and mass ratios without Brakke flow |
 | [Compat.Brakke.PaperLib](../LeanGeometry/Compat/Brakke/PaperLib.lean) | Whole-space comparison with PaperLib |
 | [Geometry.Submanifold.Variation](../LeanGeometry/Geometry/Submanifold/Variation.lean) | Cutoff first variation and weighted transport for material fields |
 | [Geometry.Submanifold.CurvatureEstimate](../LeanGeometry/Geometry/Submanifold/CurvatureEstimate.lean) | The corrected local estimate for a proper immersion into an open ball |
@@ -204,8 +206,10 @@ python3 scripts/check_imports.py LeanGeometry.GMT.Varifold.Basic LeanGeometry.GM
 
 For the forward graph use `lake --json --no-build query +LeanGeometry.GMT.Varifold.Basic:transImports`.
 For pruning, try `lake shake --keep-public --explain MODULE` on current builds.
-Recheck proposed removals after splitting imports. The stationary density proof
-needs `VarifoldMonotonicity` once the Brakke re-export is gone.
+Recheck proposed removals after splitting imports. The [stationary density proof](../LeanGeometry/Compat/Varifold/Stationary.lean)
+uses `VarifoldMonotonicity` directly. The original [FirstVariation](../LeanGeometry/Compat/Varifold/FirstVariation.lean)
+and [Density](../LeanGeometry/Compat/Varifold/Density.lean) imports still expose
+`toPaperLib_curvature` and its Brakke dependency.
 
 The project query groups concrete [Lake test targets](agent-feedback.md#choosing-a-check)
 across inputs and follows static imports into `test/independent/*.lean`,
@@ -288,7 +292,7 @@ Keep the current pins. The varifold decomposition below was compared from source
   lacks paths used by the [joint client](../test/LeanGeometryTests/PaperLibSmoke.lean#L5-L11)
   for Brakke flow, smooth MCF and submanifold variation. The paths were
   [already absent](https://github.com/google-deepmind/formal-papers/tree/a3e4347d2b7bb56d2ce731b661b1faa28e080304/PaperLib/Geometry) before 4.37.
-  Check the [Brakke comparison](../LeanGeometry/Compat/Varifold/FirstVariation.lean#L5)
+  Check the [Brakke comparison](../LeanGeometry/Compat/Varifold/FirstVariation.lean#L4)
   and the [package rename](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/lakefile.toml#L1) to `PaperLib`
   with the [repository-based lookup](../scripts/prepare_paperlib_checkout.py).
   See the [three original calls and recovery limits](paperlib-integration.md#上游缩减公开范围时).

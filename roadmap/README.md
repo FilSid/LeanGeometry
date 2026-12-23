@@ -75,7 +75,7 @@ the [migration boundary](#gradual-ilmanen-migration) before resuming.
 
 ## Architecture follow-up
 
-These three implementation tasks remain open after the P1 design review.
+Two implementation tasks remain open after the P1 design review.
 Only the first is a prerequisite for resuming the Ilmanen proofs.
 
 1. **Extract the shared Ilmanen foundations.** Start with the dependency of
@@ -84,15 +84,7 @@ Only the first is a prerequisite for resuming the Ilmanen proofs.
    Follow [phase 1 and its stopping criteria](#gradual-ilmanen-migration)
    below. Preserve the old imports and names while testing the new ones
    independently. Leave the paper-specific arguments for later phases.
-2. **Separate the PaperLib curvature comparison.** Only
-   [`toPaperLib_curvature`](../LeanGeometry/Compat/Varifold/FirstVariation.lean)
-   needs the [Brakke predicate](../docs/paperlib-integration.md#依赖与复现) in this module.
-   On the current pins, an isolated split passed the variation, stationary
-   density and Brakke clients under temporary imports. Keep the explicit
-   `VarifoldMonotonicity` import in [Density](../LeanGeometry/Compat/Varifold/Density.lean)
-   when narrowing its dependencies. The old graph makes it look redundant.
-   The in-library split and verification of the legacy paths remain open.
-3. **Review topic imports as the interfaces mature.** Revisit
+2. **Review topic imports as the interfaces mature.** Revisit
    [GMT.Varifold](../LeanGeometry/GMT/Varifold.lean) and
    [MeanCurvatureFlow](../LeanGeometry/MeanCurvatureFlow.lean) first.
    Compare the imports and downstream clients with `scripts/check_imports.py`

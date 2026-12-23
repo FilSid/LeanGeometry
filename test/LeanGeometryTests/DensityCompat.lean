@@ -1,9 +1,11 @@
 module
 
-import LeanGeometry.Compat.Varifold.Density
+import LeanGeometry.Compat.Varifold.Stationary
 import Mathlib.Util.AssertNoSorry
 
 /-! # Normalization and stationary density tests -/
+
+assert_not_imported PaperLib.Geometry.BrakkeFlow.IntegralBrakkeFlow
 
 open LeanGeometry.Compat LeanGeometry.GMT LeanGeometry.GMT.Varifold MeasureTheory Metric Set
 

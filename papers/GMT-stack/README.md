@@ -36,7 +36,7 @@ for narrow imports. Names below are relative to `LeanGeometry`.
   unit field $\nu$. This implies local boundedness. Existence of the
   decomposition from local boundedness is open. Setting $\sigma=0$
   recovers the full curvature identity. Normality is independent of this
-  specialization. [Stationarity and density](../../LeanGeometry/Compat/Varifold/Density.lean)
+  specialization. [Stationarity and density](../../LeanGeometry/Compat/Varifold/Stationary.lean)
   use PaperLib's mass ratio theorem without requiring integral multiplicity.
 
 ## Local Brakke flow
