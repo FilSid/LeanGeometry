@@ -50,7 +50,7 @@ Mathematical claims also need independent review at the submitted revision.
 
 ## 使用
 
-**Brakke 流中的超平面能在最后时刻消失吗？** 可以。[端点用例](test/LeanGeometryTests/BrakkePlane.lean#L13-L22)表明，重数为一、过原点的正维超平面可以在最后时刻消失，反向跳跃则不可能。消失时间也可以提前。[一般仿射超平面及任意正整数重数的情形](papers/GMT-stack/README.md#local-brakke-flow)仍待完成。
+**Brakke 流中的超平面能在最后时刻消失吗？** 可以。[端点用例](test/LeanGeometryTests/BrakkePlane.lean#L13-L22)表明，重数为一、过原点的正维超平面可以在最后时刻消失，反向跳跃则不可能。消失时间也可以提前。[重数测试](test/LeanGeometryTests/BrakkeMultiplicity.lean#L121-L127)已将消失结论推广到过原点的正维超平面和任意正整数重数。[平移后的仿射超平面](papers/GMT-stack/README.md#local-brakke-flow)仍待完成。
 
 查已有结论可浏览[数学知识索引](docs/knowledge-map.md)。也可以像[这些例子](examples/starter/README.md#working-with-an-agent)一样，直接用数学语言提问。在个人 fork 中探索猜想时，Agent 只在本地检查相关步骤，说明适用范围和未解决的问题。定稿、交付约定成果或准备向主库贡献时，Agent 会主动[组织验收](docs/acceptance.md#when-to-start-acceptance)。
 

@@ -4,7 +4,7 @@
   "source": "https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/brakke-flow.tex#L31-L37",
   "reference": "GMT-stack · DE579F937CAC",
   "claim": "Take an affine hyperplane with any positive integer multiplicity. Keep its area measure fixed before a chosen time and set it to zero at and after that time. This gives an integral Brakke flow.",
-  "scope": "Partial correspondence. Lean covers a hyperplane through the origin with multiplicity one. Translated planes and higher multiplicities remain open here.",
+  "scope": "Partial correspondence. The displayed theorem uses multiplicity one on a positive-dimensional hyperplane through the origin. A separate test covers every positive integer multiplicity there. Translated planes remain open.",
   "roadmap": "roadmap/gmt-and-mcf.md#examples-and-remaining-checks",
   "test": "test/LeanGeometryTests/BrakkePlane.lean",
   "module": "LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane",

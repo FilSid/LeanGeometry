@@ -4,8 +4,11 @@ Try [the disappearing plane](https://github.com/aosunmath/GMT-stack/blob/6d830a8
 The source splits the time interval into cases. The
 [Lean proof](../../LeanGeometry/MeanCurvatureFlow/Brakke/Examples/Plane.lean#L21-L28)
 combines a stationary flow with a general operation that drops its mass.
-It covers the unit linear plane. The [roadmap](../../roadmap/gmt-and-mcf.md#examples-and-remaining-checks)
-keeps translations and higher integer multiplicities open.
+The displayed theorem covers the unit linear plane. A separate
+[client](../../test/LeanGeometryTests/BrakkeMultiplicity.lean#L121-L127)
+proves disappearance for every positive integer multiplicity on the same
+positive-dimensional linear hyperplane. [Translations](../../roadmap/gmt-and-mcf.md#examples-and-remaining-checks)
+remain open.
 
 Run from the root of a trusted, built checkout. Choose a fresh output path.
 
