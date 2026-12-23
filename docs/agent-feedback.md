@@ -123,6 +123,26 @@ Lake already tracks the artifacts relevant to each import. Rewriting a proof
 may leave callers untouched, while a `simp` attribute can invalidate them
 even with an identical statement.
 
+### Starting with a single topic
+
+With the pinned package sources in place, Mathlib's cache accepts module
+names and includes their imports. For the [Gaussian formula and positivity
+test](../test/LeanGeometryTests/MCFLegacyGaussian.lean), these two roots
+cover the required Mathlib files at the current pin.
+
+```sh
+lake exe mathlib/cache --cache-from=master get \
+  Mathlib.Analysis.InnerProductSpace.Calculus Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+lake build --wfail +LeanGeometryTests.MCFLegacyGaussian
+```
+
+Keep the package qualifier because [PaperLib also has a cache executable](paperlib-integration.md).
+For a different target or pin, inspect its imports with
+`lake --json --no-build query +LeanGeometryTests.MCFLegacyGaussian:transImports`,
+substituting the actual module. Add the relevant Mathlib roots as needed.
+Lake still builds the other required packages. The first invocation can
+also build the cache executable itself.
+
 ### Recovering a cached import
 
 Keep `.lake/build` and dependency builds between sessions. Lake normally
