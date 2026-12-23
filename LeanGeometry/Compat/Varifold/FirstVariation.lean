@@ -13,7 +13,7 @@ namespace LeanGeometry.Compat
 open MeasureTheory GMT.Varifold
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] {m : ℕ}
+  [MeasurableSpace E] [OpensMeasurableSpace E] {m : ℕ}
 
 /-- For the boundaryless identity, normality and first variation transfer together. -/
 public theorem toPaperLib_curvature {U : Set E} {V : Measure (E × OpenGA.Grassmannian E m)}

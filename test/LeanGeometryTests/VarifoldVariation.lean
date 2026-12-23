@@ -20,6 +20,7 @@ example (μ : Measure E) :
     exact weight_apply V hA
   · exact fun h ↦ Measure.ext fun A hA ↦ (h A hA).trans (weight_apply V hA).symm
 
+section
 variable [BorelSpace E]
 
 -- The identity has the right derivative but need not have compact support.
@@ -58,9 +59,33 @@ example (hU : IsOpen U) :
     GMT.Varifold.HasOrthogonalMeanCurvatureOn U (0 : Measure (E × OpenGA.Grassmannian E m)) 0 :=
   GMT.Varifold.hasOrthogonalMeanCurvatureOn_zero_iff.mpr (isStationaryOn_zero hU)
 
-example (h : GMT.Varifold.HasOrthogonalMeanCurvatureOn U V H) :
+end
+
+example [OpensMeasurableSpace E] (h : GMT.Varifold.HasOrthogonalMeanCurvatureOn U V H) :
     MeasureTheory.HasOrthogonalMeanCurvatureOn m U (Compat.toPaperLib V) H :=
   Compat.toPaperLib_curvature h
+
+open LeanGeometry.Compat
+
+-- Recording the projection retains the joint measure. Its spatial weight alone
+-- cannot distinguish two different planes above the very same point.
+example {V W : Measure (E × OpenGA.Grassmannian E m)} :
+    toPaperLib V = toPaperLib W ↔ V = W :=
+  measurableEmbedding_position_projection.map_injective.eq_iff
+
+example [BorelSpace E] (x : E) {P Q : OpenGA.Grassmannian E m} (hne : P ≠ Q) :
+    let V := Measure.dirac (x, P)
+    let W := Measure.dirac (x, Q)
+    varifoldWeight m (toPaperLib V) = varifoldWeight m (toPaperLib W) ∧
+      toPaperLib V ≠ toPaperLib W := by
+  intro V W
+  constructor
+  · rw [toPaperLib_weight, toPaperLib_weight, weight, weight,
+      Measure.map_dirac' measurable_fst, Measure.map_dirac' measurable_fst]
+  · intro he
+    have hd : V = W := measurableEmbedding_position_projection.map_injective he
+    have hh := congrArg (fun μ : Measure (E × OpenGA.Grassmannian E m) ↦ μ {(x, P)}) hd
+    simp [V, W, hne.symm] at hh
 
 assert_no_sorry LeanGeometry.GMT.Varifold.weight_apply
 assert_no_sorry LeanGeometry.GMT.Varifold.isStationaryOn_zero
