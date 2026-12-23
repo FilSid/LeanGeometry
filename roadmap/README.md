@@ -81,18 +81,28 @@ Can a new researcher recover a mathematical argument, its limits and its
 evidence without the original chat, machine or model? Use this sequence
 for the current refactor. Preserve work and evidence alongside review.
 
-1. **P6.1.** Review scope covers the 91 candidates left at `0a5a969`.
-   Follow first variation, density and tangent planes (33), then
-   [blow-ups and cones (10), models and conversions (20)](../papers/GMT-stack/README.md#local-gmt),
-   integral varifolds and planes (13) and [Brakke flow (15)](../papers/GMT-stack/README.md#local-brakke-flow).
-   The [half-plane edge](../test/LeanGeometryTests/TangentConeCompat.lean) and
-   [half-weight plane](../test/LeanGeometryTests/BrakkeMultiplicity.lean)
-   separate a boundary effect from noninteger multiplicity.
-2. **P6.1–3.** Reconcile the 101 named changes (including the earlier ten)
-   with the [scope and history records](https://github.com/FilSid/LeanGeometry/tree/evidence/p6).
-   Include the five additional ownership and reuse checks and the 32 other
-   changed library files. Revisit affected conclusions if the diff changes.
-   Keep the original mathematical limits distinct from release readiness.
+1. **P6.1 closed for the reviewed scope.** The [106 claims](https://github.com/FilSid/LeanGeometry/tree/b69f52c3292e2a958bca31bde1a04c6713e31c1b/f919e7f61f1fae4f7d07147ffc618a57dd9202ae)
+   include the original ten, 91 candidates and five extra ownership or
+   reuse checks. The review also accounted for 32 other changed library
+   files. Keep the [half-plane edge](../test/LeanGeometryTests/TangentConeCompat.lean)
+   distinct from the [half-weight plane](../test/LeanGeometryTests/BrakkeMultiplicity.lean).
+2. **P6.2–3.** Restore these three commits together for historical replay.
+   The 26 certificates and Starter report apply only to that source.
+   Revisit affected conclusions and reissue evidence for a new revision.
+
+   | Role | Commit |
+   | --- | --- |
+   | Comparison base | `2b22c85444be823e052204b37bd1d9298de13c69` |
+   | Reviewed source | `f919e7f61f1fae4f7d07147ffc618a57dd9202ae` |
+   | [Evidence](https://github.com/FilSid/LeanGeometry/tree/b69f52c3292e2a958bca31bde1a04c6713e31c1b) | `b69f52c3292e2a958bca31bde1a04c6713e31c1b` |
+
+   Fetch `evidence/p6` or use a verified bundle. Export the **pinned**
+   evidence commit with `git archive` into an empty directory. Check
+   `sha256sum -c SHA256SUMS` before using the snapshot. Check the source
+   and locks in the reviewed checkout. Use its matching evidence folder's
+   `claims.txt` as the expected scope even if a review and its certificate
+   are both missing. The [research archive](https://github.com/FilSid/LeanGeometry/tree/b69f52c3292e2a958bca31bde1a04c6713e31c1b/research)
+   has separate reproduction instructions and pins.
 3. **P6.2.** Keep reusable proofs in Lean, as for the [fixed-time slice](research-planning.md#fixed-time-slice).
    Preserve useful partial proofs, counterexamples and migration trials.
    Use the existing research notes to identify the next genuine gap.

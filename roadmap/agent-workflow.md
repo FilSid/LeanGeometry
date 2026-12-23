@@ -104,7 +104,11 @@ For a requested transfer, include the base, pins, relevant edits, selected
 new drafts and last check or open goal. `git diff HEAD` misses untracked
 files. Exclude private data, unrelated files and caches. Use an authorized
 durable destination and test the restored work. A local commit alone
-cannot survive loss of the machine.
+cannot survive loss of the machine. For an offline transfer, `git bundle`
+can carry committed work. Verify the bundle, expected commit and base on
+the receiving side, then recheck a clean checkout. A valid bundle alone
+does not identify the intended revision or include a dirty working tree.
+See the [reviewed source and evidence pair](README.md#p6-integration-and-recovery).
 
 ### P2.6.8 Share and revise methods
 
