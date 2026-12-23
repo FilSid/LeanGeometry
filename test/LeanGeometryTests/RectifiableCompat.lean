@@ -7,7 +7,7 @@ import Mathlib.Util.AssertNoSorry
 
 open LeanGeometry.Compat LeanGeometry.Ilmanen1995
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type*} [NormedAddCommGroup E]
   [MeasurableSpace E] [BorelSpace E] {A : Set E}
 
 example (h : IsCountablySurfaceRectifiable A) : TauCeti.CountablyRectifiable 2 A :=
