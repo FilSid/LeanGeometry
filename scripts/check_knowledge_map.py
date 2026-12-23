@@ -1,12 +1,14 @@
 """Check the topic index against built Lean modules, one import at a time.
 
-From the repository root, build the library first, then run
-    lake env python3 scripts/check_knowledge_map.py
+From the repository root, build the relevant modules first, then run
+    lake env python3 scripts/check_knowledge_map.py [LeanGeometry.MODULE ...]
 
-This checks visibility through the documented import. It cannot establish
+Omit the names to check the whole index. This checks visibility through
+the documented import in the built environment. It cannot establish
 that the type or proof matches a paper or that the import is minimal.
 """
 
+import argparse
 from pathlib import Path
 import re
 import subprocess
@@ -58,16 +60,28 @@ def entries(text: str) -> dict[str, list[str]]:
     return groups
 
 
-def main() -> None:
+def indexed_imports() -> dict[str, list[str]]:
     try:
         groups = entries(INDEX.read_text(encoding="utf-8"))
-    except ValueError as error:
+    except (OSError, ValueError) as error:
         raise SystemExit(str(error)) from error
+    return {f"LeanGeometry.{module}": names for module, names in groups.items()}
+
+
+def main() -> None:
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("modules", nargs="*", help="fully qualified public import in the index")
+    selected = set(cli.parse_args().modules)
+    groups = indexed_imports()
+    if unknown := selected - groups.keys():
+        cli.error("no index entry for " + ", ".join(sorted(unknown)))
+    if selected:
+        groups = {module: groups[module] for module in sorted(selected)}
     failed = False
     for module, names in groups.items():
         # Combining imports could hide a declaration missing from one of them.
         # Resolve a global declaration, not an expression using dot notation.
-        source = f"module\nimport LeanGeometry.{module}\n" + "".join(
+        source = f"module\nimport {module}\n" + "".join(
             f"#print sig LeanGeometry.{name}\n" for name in names
         )
         result = subprocess.run(
@@ -75,12 +89,14 @@ def main() -> None:
             input=source, text=True, capture_output=True,
         )
         if result.returncode:
-            print(f"Failed with import LeanGeometry.{module}", file=sys.stderr)
+            print(f"Failed with import {module}", file=sys.stderr)
             print(result.stdout + result.stderr, file=sys.stderr)
             failed = True
     if failed:
         raise SystemExit(1)
-    print(f"Checked {sum(map(len, groups.values()))} topic entries through {len(groups)} imports.")
+    count = sum(map(len, groups.values()))
+    print(f"Checked {count} topic {'entry' if count == 1 else 'entries'} "
+          f"through {len(groups)} built {'import' if len(groups) == 1 else 'imports'}.")
 
 
 if __name__ == "__main__":

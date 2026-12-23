@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Check module paths, package boundaries and test coverage with Lean's import parser.
 
-Run from the repository root. Pass module names to show their transitive
-local dependencies and the clients affected by an edit, without a build.
+Run from the repository root. Pass module names to find candidate clients
+via static imports, including independent examples and the topic index.
+This does not build or run the clients.
 """
 from __future__ import annotations
 
@@ -14,6 +15,11 @@ import re
 import subprocess
 import sys
 import tomllib
+
+if __package__:
+    from . import check_knowledge_map
+else:
+    import check_knowledge_map
 
 LIB = "LeanGeometry"
 TEST = "LeanGeometryTests"
@@ -38,17 +44,17 @@ def sources(root: Path) -> dict[str, Path]:
 
 
 def imports(files: dict[str, Path]) -> dict[str, set[str]]:
-    # Use Lean's parser for public, private, meta and import-all edges.
-    paths = json.dumps([str(path) for path in files.values()], ensure_ascii=False)
-    code = f"""import Lean.Elab.ParseImportsFast
-open Lean
-#eval show IO Unit from do
-  for file in ({paths} : List String) do
-    let hdr ← parseImports' (← IO.FS.readFile file) file
-    IO.println (toJson (hdr.imports.map (·.module))).compress
-"""
-    lines = subprocess.check_output(["lean", "--stdin"], input=code, text=True).splitlines()
-    return {name: set(json.loads(line)) for name, line in zip(files, lines, strict=True)}
+    # Lean reports header errors per file even when the batch exits successfully.
+    if any("\n" in str(p) or "\r" in str(p) for p in files.values()):
+        raise SystemExit("Lean batch paths must fit on one line")
+    paths = "".join(f"{path}\n" for path in files.values())
+    raw = subprocess.check_output(["lean", "--deps-json", "--stdin"], input=paths, encoding="utf-8")
+    graph = {}
+    for (name, path), row in zip(files.items(), json.loads(raw)["imports"], strict=True):
+        if row["errors"]:
+            raise SystemExit(f"{path}: {' '.join(row['errors'])}")
+        graph[name] = {imp["module"] for imp in row["result"]["imports"]}
+    return graph
 
 
 def independent_roots() -> set[str]:
@@ -72,6 +78,39 @@ def closure(graph: dict[str, set[str]], start: str) -> set[str]:
     return seen
 
 
+def show_clients(graph: dict[str, set[str]], library: set[str], tests: set[str],
+                 extra: set[str], modules: list[str]) -> None:
+    """Show the union of reachable clients while keeping their imports separate."""
+    reverse = {name: set() for name in graph}
+    for name, deps in graph.items():
+        for dep in deps:
+            reverse[dep].add(name)
+    # Leave the aggregate out of both the counts and the focused Lake targets.
+    tests = tests - {TEST}
+    affected = set()
+    for name in dict.fromkeys(modules):
+        related = closure(reverse, name)
+        affected.update(related)
+        print(f"{name}  local modules={len(closure(graph, name) & library)}  "
+              f"downstream modules={len((related & library) - {name})}  "
+              f"test targets={len(related & tests)}")
+
+    targets = affected & tests
+    direct = {t for t in targets if graph[t].intersection(modules) or t in modules}
+    clients = affected & extra
+    print("Static candidates only. No clients run. Dynamic audits and other packages may apply.")
+    for label, names in (("Direct tests", direct), ("Other reachable tests", targets - direct)):
+        if names:
+            print(label + ":", *("+" + t for t in sorted(names)))
+    for path in sorted(clients):
+        print("Independent client:", path)
+    indexed = affected & check_knowledge_map.indexed_imports().keys()
+    if indexed:
+        print("Indexed imports:", *sorted(indexed))
+    if not (targets or clients or indexed):
+        print("No static client found in the queried scope.")
+
+
 def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("modules", nargs="*", help="fully qualified library or test module")
@@ -79,7 +118,15 @@ def main() -> None:
     library = sources(Path(LIB))
     tests = sources(Path("test") / TEST)
     files = library | tests
-    graph = imports(files)
+    extra = {}
+    if args.modules:
+        for name in args.modules:
+            if name not in files:
+                cli.error(f"unknown module {name}")
+        paths = sorted(Path("test/independent").glob("*.lean"))
+        paths.append(Path("examples/starter/GeometryStarter.lean"))
+        extra = {str(path): path for path in paths}
+    graph = imports(files | extra)
     excluded = independent_roots()
     for name, deps in graph.items():
         for dep in sorted(deps):
@@ -99,19 +146,8 @@ def main() -> None:
         raise SystemExit("Unregistered test modules: " + ", ".join(sorted(missing)))
 
     print(f"Checked {len(library)} library modules and {len(tests)} test modules.")
-    reverse = {name: set() for name in graph}
-    for name, deps in graph.items():
-        for dep in deps:
-            reverse[dep].add(name)
-    for name in args.modules:
-        if name not in graph:
-            cli.error(f"unknown module {name}")
-        related = closure(reverse, name) - {name}
-        clients = sorted(related.intersection(tests))
-        print(f"{name}  local modules={len(closure(graph, name) & library.keys())}  "
-              f"downstream modules={len(related) - len(clients)}  tests={len(clients)}")
-        for client in clients:
-            print(f"  {client}")
+    if args.modules:
+        show_clients(graph, set(library), set(tests), set(extra), args.modules)
 
 
 if __name__ == "__main__":
