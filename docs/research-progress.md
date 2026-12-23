@@ -1040,7 +1040,7 @@ lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/
 
 ## Tosatti 的 KAWA 讲义
 
-[独立子包](../papers/Tosatti-KAWA/)使用 Lean 4.36.0 和 KAWA 命名空间。根库使用 Lean 4.35.0。子包与 [QinBridge 扩展](../papers/Tosatti-KAWA/QinBridge/)有各自的 Lake 入口、依赖锁和测试。
+[独立子包](../papers/Tosatti-KAWA/)使用 KAWA 命名空间。请分别查阅[根库](../lean-toolchain)、[讲义](../papers/Tosatti-KAWA/lean-toolchain)和 [QinBridge 扩展](../papers/Tosatti-KAWA/QinBridge/lean-toolchain)锁定的工具链。各工程有独立的 Lake 入口、依赖锁和测试。
 
 [逐项清单](../papers/Tosatti-KAWA/docs/Checklist.md)覆盖 52 项编号证明性命题，15 项原结论已证，1 项有反例和完整订正，17 项部分完成，19 项尚未完成。引理 2.1 的[存在性、唯一性和连通性条件](../papers/Tosatti-KAWA/QinBridge/KawaQin/Potential.lean)以及[命题 6.4 的两个方向](../papers/Tosatti-KAWA/QinBridge/KawaQin/CalabiYau.lean)均有公开调用测试。单常数唯一性的连通性差异按反例及订正计一次。
 

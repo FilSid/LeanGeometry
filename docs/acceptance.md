@@ -446,9 +446,11 @@ commands and integer exit codes for `build`, `tests`, `client` and `axioms`.
 Each field is an object like `{"command":"lake build --wfail","exit":0}`.
 For `axioms` include `"used"` with the exact list of reported axiom names.
 Only successful checks and standard axioms qualify. Use an independent
-probe if there is no package test driver. Changes to the Starter source
-or its alternate `mathlib.toml` require a downstream build and client
-under that configuration, even when the root check passes.
+probe if there is no package test driver. For Starter changes, build and
+check the client in its [downstream project](../examples/starter/lakefile.toml).
+Also run the [Mathlib-only example](../examples/starter/README.md) from the
+repository root with `-f examples/starter/mathlib.toml`, including for
+configuration-only changes. The root check alone cannot cover both entries.
 
 Keep one combined log of the four checks per report, including the package
 and revision. Record `log_sha256` as the lowercase digest of its original

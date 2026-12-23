@@ -247,11 +247,15 @@ including the definition of the tangent and normalization of density.
 
 ## P6 follow-up
 
-- [ ] Test whether editing a PR to link certificates repeats a full
-  [CI build](../.github/workflows/lean.yml). Compare the two topic axiom
-  scans with the [library audit](../docs/architecture.md#import-checks-and-verification)
-  before consolidating any traversal. Preserve independent imports, named
-  outputs, topic diagnostics and the intrinsic DLS dependency test.
+- [ ] Confirm on GitHub what reruns when a PR is edited to link certificates.
+  The [workflow](../.github/workflows/lean.yml) handles `edited` and recomputes
+  the scope even for the same head. Local plan replay cannot confirm a hosted run.
+  Keep the [library audit](../docs/architecture.md#import-checks-and-verification)
+  and the two independent topic checks. The Ilmanen and Q-valued scans each
+  reached every source in their topic through their own imports and printed
+  named axiom dependencies. The library audit discovers sources independently,
+  including modules outside the root import. The DLS intrinsic check tests a
+  different restriction on proof dependencies.
 - [ ] Before integrating the development branch, check the full diff
   against the then-current upstream `main`. At `5d7be8b` the comparison
   with `2b22c85` spanned 244 files. The cutoff review covered only the
@@ -263,9 +267,11 @@ including the definition of the tangent and normalization of density.
   [an instance in another namespace](../LeanGeometry/Imports/Bundles.lean#L42)
   or [upstream imports](../LeanGeometry/Imports/Riemannian.lean).
   Both paths require main evidence. The issuer accepts only `LeanGeometry.*`.
-  Test ownership of a local declaration separately from import visibility
-  and an exact client for upstream reuse. Keep the current gate until a
-  reviewed solution covers both without aliases or unrelated claims.
+  Separate clients confirmed that `CovariantDerivative.trivial_contMDiff`
+  belongs to `LeanGeometry.Imports.Bundles` while `norm_tangentSpace_vectorSpace`
+  comes from Mathlib. Check module ownership independently of name prefixes
+  and test upstream reuse through the advertised import. Keep the current
+  gate until a reviewed solution covers both without aliases or unrelated claims.
 - [ ] After rollout, test real fork contributions and [evaluate review reuse](#evaluating-review-reuse-after-rollout)
   using the records below.
 
