@@ -2,6 +2,7 @@ module
 
 import LeanGeometry
 import LeanGeometryTests.PaperLibSmoke
+import LeanGeometryTests.ImmersionMeanCurvature
 import LeanGeometryTests.GrassmannianCompat
 import LeanGeometryTests.RectifiableCompat
 import LeanGeometryTests.TangentPlane
