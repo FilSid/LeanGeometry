@@ -36,6 +36,23 @@ check [joint imports](../test/independent/PaperLibImports.lean), clients,
 [CI](../.github/workflows/lean.yml) and [affected results](../docs/acceptance.md#reusing-a-review).
 Keep the working revision available for rollback.
 
+Follow [Tau Ceti’s RC migration](https://github.com/TauCetiProject/TauCeti/commit/9bc04eba2fc4248303d6f111f401d70a2af8c23c)
+by carrying source fixes forward from a candidate checkout. Use separate build
+and artifact directories per toolchain. Compare `lean --githash` with the
+chosen revision, then try [the starter](../examples/starter/README.md)
+against a matching Mathlib lock. This can expose import and deprecation
+changes before all geometry upstreams are ready. Recheck actual package
+paths in the [PaperLib tree](../docs/paperlib-integration.md#依赖与复现)
+and run the full projects at their respective pins before switching.
+
+Lean [4.38.0-rc2](https://github.com/leanprover/lean4/blob/f0762daa887268d43a6198ba4c4eed7f8e3ad59b/src/Lean/Util/CollectAxioms.lean#L228-L270)
+can reject `assert_no_sorry` when ordinary module imports omit proof bodies.
+First retest the pinned Mathlib command. If it still fails, preserve narrow
+client imports and check the same names independently with their full proofs
+loaded. Exercise a failing control and keep the [library audit](../test/independent/LibraryAxioms.lean).
+Ignoring unresolved declarations or accepting a printed axiom list can lose a
+proof dependency. Keep the checks in the original clients on 4.36.
+
 ## P2.4 Coordinate around mathematical statements
 
 When the user opts in, honor their preferred team size within available

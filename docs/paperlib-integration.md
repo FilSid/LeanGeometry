@@ -10,6 +10,12 @@
 ## 依赖与复现
 
 升级时先核对[七个入口及实际调用](../test/LeanGeometryTests/PaperLibSmoke.lean)。
+主库还直接导入 `MinimalSurface.SubmanifoldMeanCurvature` 和
+`Geometric.VarifoldExcess`，当前由这七个入口的依赖闭包一同检出。
+更换锁时应以所有实际调用为准，重新核对九条路径及稀疏检出范围。
+可在上游使用 `git --no-lazy-fetch ls-tree -r --name-only <rev> -- PaperLib`
+检查已在本机的树。部分克隆缺少 Git 对象时，先在单独目录获取候选提交，
+再判断路径是否存在，避免按文件逐次触发下载。
 PaperLib 在 [4.36 期间精简公开导出](https://github.com/google-deepmind/formal-papers/commit/658b2fbcb57f796710fef90180ea45e5f169d282)，
 [4.37 的公开版本](https://github.com/google-deepmind/formal-papers/tree/7f25530861ff70bbdf0eaaf1e2710275dd63c378/PaperLib/Geometry)
 已缺少 `BrakkeFlow.IntegralBrakkeFlow`、`GeometricFlow.MeanCurvatureFlows` 和
