@@ -110,7 +110,7 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(ci_scope.projects(paper + "/docs/qin-axioms.tsv"), {bridge})
         self.assertEqual(ci_scope.projects("compat/qin/prepare.py"), {"."})
         self.assertEqual(ci_scope.projects("examples/starter/GeometryStarter.lean"), {"."})
-        for path in (".github/workflows/lean.yml", "scripts/ci_scope.py", "unknown"):
+        for path in (".github/workflows/lean.yml", "scripts/ci_scope.py", "scripts/ci_project.sh", "unknown"):
             self.assertEqual(ci_scope.projects(path), ci_scope.ALL)
 
     def test_union_of_proposed_and_merged_projects(self):

@@ -225,7 +225,9 @@ commit and signer workflow to the expected release. Compare the signed
 run and attempt with the successful production job and its strict logs.
 A signing job can run on a different machine. A signature on a CLI release
 does not cover a package cache from the same run unless that file is
-also a verified subject.
+also a verified subject. For a Lake export cover both the mapping and
+the archives. A restored trace can omit the original inputs and command.
+Keep the producer's diagnostics and successful result independently.
 
 If origin is uncertain, use a separate clean checkout with empty build
 directories for the library, its local packages and any affected dependencies.
@@ -333,14 +335,26 @@ and independent review of every mathematical contribution remain required.
    | KAWA tests, independent clients or parent audit tables | KAWA |
    | QinBridge, including its audit tables in the parent directory | QinBridge |
 
-   Each selected project uses its own runner, lock and strict joint library
-   and test build. [Tests](../scripts/test_ci.py) check the library drivers
-   and local package dependencies. Root clients, audits and indexed imports
-   use separate Lean processes in one Lake environment. Each paper job runs
-   the [paper checker](../papers/Tosatti-KAWA/scripts/check.py) and compares
-   both regenerated tables with the tracked copies. The required `check`
-   job checks the plan and matrix results. A paper-only run covers the
-   selected packages. A documentation run explicitly records the omission.
+   Each [project check](../scripts/ci_project.sh) starts in its own directory
+   with its own lock. Lake builds the default targets and the named test
+   library together. [Tests](../scripts/test_ci.py) check that tracked papers
+   have CI coverage, and validate the library drivers and local dependencies.
+   The root has a separate runner. Its clients, audits and indexed imports
+   use separate Lean processes in one Lake environment.
+
+   When both papers are selected, they can share a clean runner if the
+   toolchain files match and the child lock contains every parent dependency
+   record. KAWA must finish its strict build, [independent checks](../papers/Tosatti-KAWA/scripts/check.py)
+   and both audit table comparisons before QinBridge starts in a separate
+   step. The bridge can then reuse the parent outputs and runs its own full
+   checks. A parent failure blocks the pair. If the pairing checks fail,
+   the two projects use separate runners. A build from the child directory
+   alone can expose child-only dependencies to the parent, even if a later
+   parent cache check passes.
+
+   The required `check` job checks the plan and matrix results. A paper-only
+   run covers the selected packages. A documentation run explicitly records
+   the omission.
 
    On a separate read-only runner the [collector](../scripts/pr_certificate.py)
    checks the live PR revision, comment origin, report structure and package

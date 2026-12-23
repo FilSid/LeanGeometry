@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# One invocation per selected project, launched from the checkout root.
+# Never inherit the bridge's LEAN_PATH when checking its parent.
+set -euo pipefail
+cd "$1"
+lean --version
+lake --version
+lake exe mathlib/cache --cache-from=master get
+
+# @ uses defaultTargets. test_ci.py checks the no-argument library driver.
+driver=$(python3 -c 'import tomllib; print(tomllib.load(open("lakefile.toml", "rb"))["testDriver"])')
+lake build --wfail @ "@/$driver"
+
+case "$1" in
+  .)
+    lake env bash --noprofile --norc -exo pipefail <<'LEAN_CHECKS'
+lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
+lean -DautoImplicit=false -DwarningAsError=true examples/starter/GeometryStarter.lean
+lean -DwarningAsError=true test/independent/PaperLibImports.lean
+lean -DwarningAsError=true test/independent/DLSMain.lean
+lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
+lean -DwarningAsError=true test/independent/QValuedAxioms.lean
+lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
+python3 scripts/check_knowledge_map.py
+LEAN_CHECKS
+    ;;
+  papers/Tosatti-KAWA)
+    lake env python3 scripts/check.py --jobs 2
+    cmp .lake/audit/axioms.tsv docs/axioms.tsv
+    cmp .lake/audit/edges.tsv docs/edges.tsv
+    ;;
+  papers/Tosatti-KAWA/QinBridge)
+    lake env python3 ../scripts/check.py --jobs 1
+    cmp .lake/audit/axioms.tsv ../docs/qin-axioms.tsv
+    cmp .lake/audit/edges.tsv ../docs/qin-edges.tsv
+    ;;
+  *) exit 1 ;;
+esac

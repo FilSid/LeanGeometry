@@ -49,7 +49,7 @@ def projects(path):
     if path.startswith(KAWA + "/"):
         # QinBridge imports both parent libraries and runs the parent check.py.
         return {KAWA, BRIDGE}
-    if path == "scripts/ci_scope.py":
+    if path in {"scripts/ci_scope.py", "scripts/ci_project.sh"}:
         return ALL
     if path.startswith(("LeanGeometry/", "test/", "compat/", "examples/", "scripts/",
                         ".agents/", "docs/", "roadmap/")) or path in {

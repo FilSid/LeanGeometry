@@ -21,6 +21,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       scope: ${{ steps.scope.outputs.scope }}
+      runners: ${{ steps.schedule.outputs.runners }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -65,6 +66,29 @@ jobs:
       - name: Test the certificate and reader tools
         run: python3 -B -m unittest discover -s scripts -p 'test_*.py'
 
+      - name: Keep compatible paper builds on one runner
+        id: schedule
+        env:
+          SCOPE: ${{ steps.scope.outputs.scope }}
+        run: |
+          parent=papers/Tosatti-KAWA
+          child=$parent/QinBridge
+          runners=$(jq -c 'map({package: .})' <<< "$SCOPE")
+          # Preserve the selected projects. Only co-locate matching toolchains
+          # when the child lock contains the full parent dependency records.
+          if jq -e --arg p "$parent" --arg c "$child" 'index($p) and index($c)' <<< "$SCOPE" >/dev/null &&
+             cmp -s "$parent/lean-toolchain" "$child/lean-toolchain" &&
+             jq -es '.[0].packages - .[1].packages == []' \
+                "$parent/lake-manifest.json" "$child/lake-manifest.json" >/dev/null; then
+            runners=$(jq -c --arg p "$parent" --arg c "$child" '
+              map(select(.package != $c) | if .package == $p then .also = $c else . end)
+            ' <<< "$runners")
+          fi
+          jq -e --argjson selected "$SCOPE" '
+            ([.[] | .package, (.also // empty)] | sort) == ($selected | sort)
+          ' <<< "$runners" >/dev/null
+          echo "runners=$runners" >> "$GITHUB_OUTPUT"
+
   lean:
     needs: plan
     if: needs.plan.outputs.scope != '[]'
@@ -72,10 +96,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJSON(needs.plan.outputs.scope) }}
+        include: ${{ fromJSON(needs.plan.outputs.runners) }}
     env:
       LAKE_ARTIFACT_CACHE: "false"
       PACKAGE: ${{ matrix.package }}
+      ALSO: ${{ matrix.also }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -104,55 +129,28 @@ jobs:
       - name: Check import boundaries and test registration
         run: python3 scripts/check_imports.py
 
-      - name: Fetch the official Mathlib cache
-        working-directory: ${{ matrix.package }}
-        run: lake exe mathlib/cache --cache-from=master get
+      - name: Verify the selected Lake project
+        id: primary
+        run: bash scripts/ci_project.sh "$PACKAGE"
 
-      - name: Build the library and test its public interface
-        id: build
-        working-directory: ${{ matrix.package }}
-        run: |
-          lean --version
-          lake --version
-          # @ uses the project's defaultTargets. test_ci.py guards the library driver.
-          driver=$(python3 -c 'import tomllib; print(tomllib.load(open("lakefile.toml", "rb"))["testDriver"])')
-          lake build --wfail @ "@/$driver"
+      # Finish the complete parent check before the child can touch parent outputs.
+      - name: Verify the downstream project under its own lock
+        id: downstream
+        if: env.ALSO != ''
+        run: bash scripts/ci_project.sh "$ALSO"
 
-      - name: Run independent clients and audits in one Lake environment
-        id: audits
-        working-directory: ${{ matrix.package }}
-        shell: lake env bash --noprofile --norc -exo pipefail {0}
-        run: |
-          case "$PACKAGE" in
-            papers/Tosatti-KAWA)
-              python3 scripts/check.py --jobs 2
-              cmp .lake/audit/axioms.tsv docs/axioms.tsv
-              cmp .lake/audit/edges.tsv docs/edges.tsv
-              ;;
-            papers/Tosatti-KAWA/QinBridge)
-              python3 ../scripts/check.py --jobs 1
-              cmp .lake/audit/axioms.tsv ../docs/qin-axioms.tsv
-              cmp .lake/audit/edges.tsv ../docs/qin-edges.tsv
-              ;;
-            .)
-              lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
-              lean -DautoImplicit=false -DwarningAsError=true examples/starter/GeometryStarter.lean
-              lean -DwarningAsError=true test/independent/PaperLibImports.lean
-              lean -DwarningAsError=true test/independent/DLSMain.lean
-              lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
-              lean -DwarningAsError=true test/independent/QValuedAxioms.lean
-              lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
-              python3 scripts/check_knowledge_map.py
-              ;;
-            *) exit 1 ;;
-          esac
-
-      - name: Require both checks in each selected project
+      - name: Require all selected checks
         if: always()
         env:
-          BUILD: ${{ steps.build.outcome }}
-          AUDITS: ${{ steps.audits.outcome }}
-        run: test "$BUILD/$AUDITS" = success/success
+          PRIMARY: ${{ steps.primary.outcome }}
+          DOWNSTREAM: ${{ steps.downstream.outcome }}
+        run: |
+          test "$PRIMARY" = success
+          if [[ -n "$ALSO" ]]; then
+            test "$DOWNSTREAM" = success
+          else
+            test "$DOWNSTREAM" = skipped
+          fi
 
   # Keep the existing required check even on a documentation-only run.
   check:
