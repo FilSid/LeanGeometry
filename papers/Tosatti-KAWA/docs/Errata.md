@@ -139,7 +139,7 @@ $$
 \|f_\varepsilon-f\|_\infty\le C\varepsilon^\gamma,
 \qquad [f_\varepsilon-f]_\beta\le 2C\varepsilon^{\gamma-\beta}.
 $$
-该反例针对从一般函数空间归属推断平移连续的理由。讲义具体选取的残差仍可能满足所需估计，尚需时空高阶正则性与零时截断，定理 3.5 仍未完成。
+该反例针对从一般函数空间归属推断平移连续的理由。对讲义的具体残差，[坐标版本](../LeanWorkspace/KAWA/ShiftJets.lean#L489)已证明固定有限紧图覆盖上的平移收敛。与讲义使用的背景协变导数及平行移动范数之间的比较仍待完成，见[后续进展](NewResults.md)和[逐条清单](Checklist.md)。定理 3.5 仍未完成。
 
 [引理 3.7 的证明](https://arxiv.org/pdf/1508.04823v5#page=18)要求 $A>0$，随后给出的 $1+\sup\log(\hat\omega_t^n/\Omega)$ 在体积任意缩放时未必为正。固定体积后，[实际证明](../LeanWorkspace/KAWA/PotentialBound.lean#L83)由紧性取对数绝对值的上界 $M$，再取 $A=\max(M,1)$，使用非严格的比较原理。此改动属于证明细节。初始度量版本同时选好背景和统一常数，未要求一个常数对任意归一化通用。
 
