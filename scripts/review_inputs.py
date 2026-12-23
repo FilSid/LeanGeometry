@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import re
 import sys
 import tempfile
 
@@ -65,7 +64,7 @@ def statement_rows(data, names):
 
 def inspect(module, names):
     acceptance.validate_declarations(names)
-    if not re.fullmatch(r"LeanGeometry(?:\.[A-Za-z][A-Za-z0-9_]*)*", module):
+    if not acceptance.MODULE.fullmatch(module):
         raise ValueError("Expected a LeanGeometry import.")
     head = acceptance.run("git", "rev-parse", "HEAD")
     acceptance.check_revision(head)

@@ -78,7 +78,7 @@ class ReaderTests(unittest.TestCase):
 
     def test_certificate_is_scoped_to_selected_clients(self):
         report, rev, name = self.certificate()
-        self.assertEqual(view.attached_review(report, rev, False, self.case)[0], [name])
+        self.assertEqual(view.attached_review(report, rev, False, self.case)[0], {name: self.case["module"]})
         for invalid, dirty in [(report, True), (report.replace(rev, "b"*40), False),
                                (report.replace(name, self.case["compare"][0]), False),
                                (report.replace(self.case["module"], "LeanGeometry"), False),
@@ -140,14 +140,17 @@ class ReaderTests(unittest.TestCase):
         report, rev, name = self.certificate()
         del self.case["steps"][0]["nodes"]
 
-        def snapshot(certificate):
-            with patch.object(view, "run"), patch.object(view, "inspect", return_value={}), \
+        def snapshot(certificate, provider=self.case["module"]):
+            evidence = {name: {"module": provider}}
+            with patch.object(view, "run"), patch.object(view, "inspect", return_value=evidence), \
                     patch.object(view, "repository", return_value=None), \
                     patch.object(view, "snapshot", return_value=(rev, False)):
                 html = view.render(self.case, certificate=certificate)
             return json.loads(html.split('id="snapshot">', 1)[1].split("</script>", 1)[0])
 
         data = snapshot(report)
+        with self.assertRaisesRegex(ValueError, "Compiled provider"):
+            snapshot(report, "Mathlib.Init")
         self.assertEqual(data["case"]["claim"], self.case["claim"])
         self.assertEqual(data["certificate"], report)
         self.assertEqual(data["covered"], [name])
@@ -188,6 +191,11 @@ class ReaderTests(unittest.TestCase):
         steps = self.case["steps"]
         steps.append(steps[0])
         self.assertEqual(len(view.validate(self.case)), 4)
+
+    def test_root_theorem_through_its_advertised_import(self):
+        self.case.update(module="LeanGeometry.Imports.Riemannian", compare=[])
+        self.case["steps"] = [dict(self.case["steps"][0], lean=["norm_tangentSpace_vectorSpace"])]
+        self.assertEqual(view.validate(self.case), ["norm_tangentSpace_vectorSpace"])
 
     def test_wrong_name_or_missing_evidence(self):
         for output in ["", '{"name":"Other.name"}']:

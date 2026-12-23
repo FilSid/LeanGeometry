@@ -17,7 +17,6 @@ else:
     import acceptance
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+")
 FLAGS = ["-DautoImplicit=false", "-DwarningAsError=true"]
 MARK = "===public-client==="
 
@@ -38,7 +37,7 @@ def validate(case):
     if "idea" in case and not isinstance(case["idea"], str):
         raise ValueError("The optional idea must be a sentence")
     module = case["module"]
-    if not NAME.fullmatch(module) or not module.startswith("LeanGeometry."):
+    if not acceptance.MODULE.fullmatch(module):
         raise ValueError("Expected a LeanGeometry module")
     if not ROOT.joinpath(*module.split(".")).with_suffix(".lean").is_file():
         raise ValueError("Unknown local module")
@@ -63,8 +62,8 @@ def validate(case):
     if set(names).intersection(case.get("compare", [])):
         raise ValueError("Comparison theorems must be distinct from mapped theorems")
     names += case.get("compare", [])
-    if any(not NAME.fullmatch(name) for name in names):
-        raise ValueError("Expected fully qualified Lean names")
+    if not all(map(acceptance.identifier, names)):
+        raise ValueError("Expected exact Lean names")
     return list(dict.fromkeys(names))
 
 
@@ -112,7 +111,7 @@ def inspect(module, names):
         if row["name"] != name or not signature.startswith("theorem " + name) or not sep:
             raise ValueError(f"Unexpected client output for {name}")
         owner = row["module"]
-        if owner.startswith("LeanGeometry.") and NAME.fullmatch(owner) and row["lines"]:
+        if acceptance.MODULE.fullmatch(owner) and row["lines"]:
             path = Path(*owner.split(".")).with_suffix(".lean")
             start, end = row["lines"]
             lines = (ROOT / path).read_text().splitlines()
@@ -145,7 +144,8 @@ def attached_review(report, revision, dirty, case):
     if review["module"] != case["module"]:
         raise ValueError("Certificate import mismatch")
     acceptance.validate(review)
-    linked = sorted(set(review["declarations"]) & {n for step in case["steps"] for n in step["lean"]})
+    mapped = {n for step in case["steps"] for n in step["lean"]}
+    linked = {n: owner for n, owner in review["owners"].items() if n in mapped}
     if not linked:
         raise ValueError("Certificate has no listed client in this comparison")
     return linked, review["summary"]
@@ -155,16 +155,19 @@ def render(case, graph=None, certificate=None):
     names = validate(case)
     nodes = source_nodes(case, graph)
     rev, dirty = snapshot()
-    covered, review = [], None
+    owners, review = {}, None
     if certificate is not None:
-        covered, review = attached_review(certificate, rev, dirty, case)
+        owners, review = attached_review(certificate, rev, dirty, case)
     run("lake", "--no-cache", "build", "--no-build", "--wfail", "+" + case["module"])
     found = inspect(case["module"], names)
+    for name, owner in owners.items():
+        if found[name]["module"] != owner:
+            raise ValueError(f"Compiled provider differs from the certificate for {name}")
     run("lake", "env", "lean", *FLAGS, case["test"])
     if snapshot() != (rev, dirty):
         raise ValueError("Checkout changed while reading")
     data = dict(case=case, nodes=nodes, found=found, revision=rev, dirty=dirty, repo=repository(),
-                certificate=certificate, covered=covered, review=review,
+                certificate=certificate, covered=sorted(owners), review=review,
                 toolchain=(ROOT / "lean-toolchain").read_text().strip())
     # All external strings are data. The reader uses textContent.
     payload = json.dumps(data, ensure_ascii=False).replace("<", r"\u003c")
