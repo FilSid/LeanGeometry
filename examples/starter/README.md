@@ -7,19 +7,27 @@ You can also [ask a research question](#working-with-an-agent) without setup.
 
 ## Try it in a checkout or fork
 
-With Git, Python 3.11 or later and Elan installed, run these commands from
-the repository root to use the library's existing workspace and caches.
+With Git and Elan installed, run these commands at the repository root.
+The [Mathlib-only configuration](mathlib.toml) uses the existing root
+manifest and fetches just the packages needed by Mathlib. The two imports
+below cover the Gaussian example at the current pin.
 
 ```sh
-python3 scripts/prepare_paperlib_checkout.py
-lake exe mathlib/cache get
-lake build --wfail +LeanGeometry.MeanCurvatureFlow.Gaussian
-lake env lean -DautoImplicit=false -DwarningAsError=true examples/starter/GeometryStarter.lean
+lake -f examples/starter/mathlib.toml exe mathlib/cache --cache-from=master get \
+  Mathlib.Analysis.InnerProductSpace.Calculus Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+lake -f examples/starter/mathlib.toml --wfail lean examples/starter/GeometryStarter.lean -- \
+  -DautoImplicit=false -DwarningAsError=true
 ```
 
 **Exercise.** Keep the strict positivity proof and add nonnegativity for
 a nonnegative weight, including zero. With the import unchanged and up
 to date, rerun just the last command.
+
+The `-f` commands keep local outputs in `.lake/mathlib-build` and share
+the pinned dependency checkouts with the main build. Never run `lake update`
+with this file as it would rewrite the shared manifest. For other dependencies,
+the default editor environment or full verification, use the
+[regular workspace](../../README.md) without `-f`.
 
 To build the example as a downstream Lake package, run
 `cd examples/starter` and then `lake --keep-toolchain build --wfail`.

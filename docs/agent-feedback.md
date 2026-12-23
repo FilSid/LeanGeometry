@@ -125,18 +125,17 @@ even with an identical statement.
 
 ### Starting with a single topic
 
-With the pinned package sources in place, Mathlib's cache accepts module
-names and includes their imports. For the [Gaussian formula and positivity
-test](../test/LeanGeometryTests/MCFLegacyGaussian.lean), these two roots
-cover the required Mathlib files at the current pin.
+On a fresh checkout, the [Gaussian starter](../examples/starter/README.md#try-it-in-a-checkout-or-fork)
+can prepare just Mathlib and its dependencies. Reuse that configuration for
+the [formula and positivity test](../test/LeanGeometryTests/MCFLegacyGaussian.lean).
 
 ```sh
-lake exe mathlib/cache --cache-from=master get \
-  Mathlib.Analysis.InnerProductSpace.Calculus Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-lake build --wfail +LeanGeometryTests.MCFLegacyGaussian
+lake -f examples/starter/mathlib.toml build --wfail +LeanGeometryTests.MCFLegacyGaussian
 ```
 
-Keep the package qualifier because [PaperLib also has a cache executable](paperlib-integration.md).
+If the full workspace is already warm, omit `-f examples/starter/mathlib.toml`
+to reuse its local outputs. Use the regular workspace for cross-package work
+and acceptance. Keep the package qualifier because [PaperLib also has a cache executable](paperlib-integration.md).
 For a different target or pin, inspect its imports with
 `lake --json --no-build query +LeanGeometryTests.MCFLegacyGaussian:transImports`,
 substituting the actual module. Add the relevant Mathlib roots as needed.
