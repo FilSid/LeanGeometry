@@ -1,0 +1,39 @@
+base 2b22c85444be823e052204b37bd1d9298de13c69 head f919e7f61f1fae4f7d07147ffc618a57dd9202ae unchanged LeanGeometry tree since 70cde24f2620bbc169cbec83bab87d159147cfd9 7bf99eefec97a502915294461da1bbd219b92a8f
+paths without renames 262 library files 24 + 32 plus root
+counts Counter({'A': 33, 'C': 20, 'E': 15, 'D': 13, 'B': 10, 'prior': 10})
+D Counter({'theorem': 9, 'def': 3, 'structure': 1})
+E Counter({'theorem': 10, 'def': 4, 'structure': 1})
+checked 1 LeanGeometry.GMT.Varifold.Integral 6
+checked 2 LeanGeometry.Compat.Varifold.Plane 6
+checked 3 LeanGeometry.Compat.Varifold.Integral 1
+checked 4 LeanGeometry.MeanCurvatureFlow.Brakke.Basic 7
+checked 5 LeanGeometry.MeanCurvatureFlow.Brakke.Integral 3
+checked 6 LeanGeometry.MeanCurvatureFlow.Brakke.Stationary 1
+checked 7 LeanGeometry.MeanCurvatureFlow.Brakke.MassDrop 2
+checked 8 LeanGeometry.Compat.Brakke.PaperLib 2
+checked 9 LeanGeometry.GMT.Density.Basic 11
+checked 10 LeanGeometry.GMT.Rectifiable.TangentPlane 8
+checked 11 LeanGeometry.GMT.Varifold.FirstVariation 14
+checked 12 LeanGeometry.Compat.Grassmannian.PaperLib 3
+checked 13 LeanGeometry.Compat.Grassmannian.Surface 3
+checked 14 LeanGeometry.Compat.Rectifiable.Cone 1
+checked 15 LeanGeometry.Compat.Rectifiable.Surface 1
+checked 16 LeanGeometry.Compat.Varifold.Basic 5
+checked 17 LeanGeometry.Compat.Varifold.FirstVariation 1
+checked 18 LeanGeometry.Compat.Varifold.Stationary 7
+checked 19 LeanGeometry.GMT.Rectifiable.Density 3
+checked 20 LeanGeometry.GMT.Rectifiable.HalfPlane 6
+checked 21 LeanGeometry.Compat.Immersion.MeanCurvature 3
+checked 22 LeanGeometry.Compat.Varifold.FirstVariation.Basic 2
+checked 23 LeanGeometry.GMT.Varifold.Basic 4
+checked 24 LeanGeometry.Imports.Bundles 3
+checked 25 LeanGeometry.Imports.Riemannian 1
+checked 26 LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane 2
+106 distinct exact claims, 26 current reports plus Starter
+all 26 single omissions rejected with exact missing claims
+without Starter Missing current evidence for examples/starter
+wrong route No current certificate for LeanGeometry.GMT::CovariantDerivative.trivial
+stale records rejected even as extras 19
+missing or wrong Starter log Missing or mismatched --log for examples/starter.
+missing or wrong Starter log Missing or mismatched --log for examples/starter.
+complete at recorded scope only

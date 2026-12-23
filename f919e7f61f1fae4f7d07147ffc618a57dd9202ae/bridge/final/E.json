@@ -1,0 +1,14 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "Global nonnegative compactly supported C¹ tests are admissible on every whole-space slab. A LeanGeometry integral Brakke flow of positive hypersurface dimension on the whole space gives a PaperLib integral Brakke flow with the same weights and time interval.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/brakke-flow.tex lines 4–22 and 31–37 and varifolds.tex lines 12–34. FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean lines 406–408, 434–445, 487–488 and 643–660, PaperLib/MeasureTheory/Geometric/Varifold.lean lines 683–684 and 745–769.",
+  "module": "LeanGeometry.Compat.Brakke.PaperLib",
+  "declarations": [
+    "LeanGeometry.Compat.isTestOn_univ",
+    "LeanGeometry.Compat.toPaperLib_brakke"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_bridges",
+  "comparison": "I reconstructed both targets first and rechecked the implementation and updated index after reading 70cde24f2620bbc169cbec83bab87d159147cfd9. Projecting compact spacetime support supplies one compact spatial set without an endpoint order or dimension assumption. The flow proof feeds PaperLib's zero-force weight characterization the projected joint measures and the original H, shared across every interval and test. Singleton bounds give local finiteness even at exceptional times. Integrality, weight, negative first variation and joint normality transfer almost everywhere. Uniform compact mass plus finite curvature energy bounds the combined integral. For every ordered subinterval, actual final minus initial mass is bounded using the time derivative, spatial derivative along H and negative squared-curvature term. E.lean checks the source integrability clauses and a nonzero singleton-time atom. NoExtension.lean exhibits a slab test without a globally nonnegative C¹ extension. Endpoints.lean rules out terminal atomic creation and separates arbitrary time sets from intervals. I checked the revised BrakkeMultiplicity test by Codex /root, including positive integer linear-plane drops on any interval and exceptional initial half-weight. Its constant-family equivalence concerns LeanGeometry on [a,b] with a < b. Subunit.lean separately excludes constant subunit plane weights in PaperLib on time sets of positive measure. No converse, spatial boundary extension, translated plane or smooth-flow theorem is inferred. Strict clients and tests passed with only standard axioms in bridge/final.log.",
+  "verdict": "pass"
+}

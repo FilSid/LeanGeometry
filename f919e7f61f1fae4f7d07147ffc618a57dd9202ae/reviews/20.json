@@ -1,0 +1,18 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "For any m-plane P and vector v the set of y in P with nonnegative inner product with v is closed and misses every strict positive-aperture exterior about P at zero. If v is a nonzero member of P then restricted m-area has density 1/2 at zero and no flat tangent of any positive finite multiplicity on any m-plane there. More generally a closed set containing all positive rescalings of μ-a.e. point about x contains the full plane of a flat tangent of μ at x.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/examples-rectifiable-tangents.tex lines 75–79 (origin case of ex:halfplane-patch-edge), rectifiability.tex lines 24–32, measures.tex lines 54–63 and 81–89. The strict cone convention is FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean lines 410–424. The support lemma and exclusion of arbitrary positive multiplicity are local extensions.",
+  "module": "LeanGeometry.GMT.Rectifiable.HalfPlane",
+  "declarations": [
+    "LeanGeometry.GMT.HasFlatTangentAt.plane_subset",
+    "LeanGeometry.GMT.halfPlane",
+    "LeanGeometry.GMT.halfPlane_outsideCone_eq_empty",
+    "LeanGeometry.GMT.hasDensityAt_halfPlane",
+    "LeanGeometry.GMT.isClosed_halfPlane",
+    "LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_bc",
+  "comparison": "I compared the independent review by Codex /root/review_b at 70cde24f2620bbc169cbec83bab87d159147cfd9 (reviews/2.json) with the present commit. The complete diff adds the registered BrakkeMultiplicity test and updates three documentation files. The library, compatibility layer, dependencies and cited source versions are unchanged. The earlier closed support and half-ball arguments apply unchanged. A compact separating test gives a positive limit at a missing plane point, contradicting the common closed constraint on all positive dilations of almost every point. At zero this forces any competing m-plane into the original plane and hence to contain the excluded vector −v. Negation pairs the two ball halves with null overlap for a nonzero in-plane cut. I reran blowup/half.lean, blowup/edge.lean and clients/HalfVsWeighted.lean. The roadmap distinction holds on the same plane at zero. The edge and the new test's uniformly half-weighted plane have density one half, but only the latter admits the flat tangent of that multiplicity. I confirm the origin result and the general support lemma. Translated edges and almost-everywhere claims remain outside this verdict. Strict client replay and transitive axiom output are in reuse-bc/clients.log.",
+  "verdict": "pass"
+}

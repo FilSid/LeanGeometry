@@ -1,0 +1,14 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "For each finite-dimensional real inner product space E with any measurable space structure and each natural m, (x,S) ↦ (x,S.projection) is a measurable embedding from E × OpenGA.Grassmannian E m into E × (E →L[ℝ] E). For every measure V on the source and function X : E → E, varifoldFirstVariation (toPaperLib V) X = LeanGeometry.GMT.Varifold.firstVariation V X. This compares totalized integrals and entails no regularity or integrability for arbitrary X.",
+  "source": "P6 basic varifold compatibility under the existing pushforward. At this revision see LeanGeometry/Compat/Varifold/Basic.lean (toPaperLib) and LeanGeometry/GMT/Varifold/FirstVariation.lean (IsTestFieldOn, tangentialDivergence, firstVariation, IsOn.integrable_tangentialDivergence). Compare OpenGA 91145620382c5e7d138ebaa77f921b316161b95d OpenGALib/GeometricMeasureTheory/Grassmannian.lean lines 28–74 and 124–133 with FormalPapers 91adefe6461210c45db016e24d90cbff62062886 PaperLib/MeasureTheory/Geometric/ProjectionGrassmannian.lean lines 351–354 and Varifold.lean lines 682–684, 712–722 and 744–750.",
+  "module": "LeanGeometry.Compat.Varifold.FirstVariation.Basic",
+  "declarations": [
+    "LeanGeometry.Compat.measurableEmbedding_position_projection",
+    "LeanGeometry.Compat.toPaperLib_firstVariation"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_early",
+  "comparison": "I checked the diff from 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b. The original embedding and trace analysis still applies. Basic, the locked dependencies, toolchain and both first variation definitions are unchanged. The generated OpenGA module preserves the rank-m plane and projection metric. Range recovers the plane, the compact domain makes the isometric projection a closed embedding, and taking its product with identity gives a measurable embedding for any measurable structure on positions. MeasurableEmbedding.integral_map leaves tr(P ∘ DX(x)) unchanged, even for totalized integrals. The strict replay of variation-independent-client.lean verified the expanded formula, transported integrability for Borel positions and interior C¹ tests, and value m on an atom for the identity field. Both axiom lists were standard. The new localized identity test witnesses nonstationarity for m positive. Different planes can have equal spatial weights while their joint images differ. The changed downstream theorem toPaperLib_curvature uses measurable opens for the varifold domain, the given full curvature identity for test integrals and ae_map_iff for normality. I checked both its weaker assumption and the old Borel use in boundary.lean. The surface-cover change does not affect the embedding. The equality alone gives neither integrability nor curvature. I confirm the two listed results at this revision.",
+  "verdict": "pass"
+}

@@ -1,0 +1,22 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "For every measure V on positions in a finite-dimensional real inner product space E and unoriented m-planes, weight is the first-coordinate pushforward. For measurable A it assigns the mass of all pairs over A. IsOn U V means U is open, the weight vanishes on its complement and every compact subset of U has finite weight. For every measurable U, the weight of V restricted to the pairs over U equals the restriction of the weight to U. The last identity is direct Mathlib reuse.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex lines 4–10, Varifold and weight. LeanGeometry at this revision, papers/GMT-stack/README.md, Local GMT, and docs/knowledge-map.md lines 45–64, Varifold restriction. Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842, Mathlib/MeasureTheory/Measure/Restrict.lean lines 329–334.",
+  "module": "LeanGeometry.GMT.Varifold.Basic",
+  "declarations": [
+    "LeanGeometry.GMT.Varifold.weight",
+    "LeanGeometry.GMT.Varifold.IsOn",
+    "LeanGeometry.GMT.Varifold.weight_apply",
+    "MeasureTheory.Measure.restrict_map"
+  ],
+  "providers": {
+    "LeanGeometry.GMT.Varifold.weight": "LeanGeometry.GMT.Varifold.Basic",
+    "LeanGeometry.GMT.Varifold.IsOn": "LeanGeometry.GMT.Varifold.Basic",
+    "LeanGeometry.GMT.Varifold.weight_apply": "LeanGeometry.GMT.Varifold.Basic",
+    "MeasureTheory.Measure.restrict_map": "Mathlib.MeasureTheory.Measure.Restrict"
+  },
+  "author": "Hong-Rui (LeanGeometry 38a18a57cb7302696ceb62136a5ed9ebf26cf32f and documented application 62393a9b9fb57ed88161bdec43ca6caae326bec1), Mathlib contributors (restrict_map, module authors Johannes Hölzl and Mario Carneiro)",
+  "reviewer": "Codex /root/de_early",
+  "comparison": "I checked the diff from the independent verdict at 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b. The weight, IsOn, cylinder formula, Mathlib proof, dependency pins and toolchain are unchanged. The source comparison still holds. For Borel positions in the source range, the compact metric Grassmannian makes K × G compact for compact K inside U. Compact subsets of U × G project to such K. Local finiteness thus gives the Radon interpretation on this locally compact second-countable space. Zero extension permits boundary accumulation. No Lean equivalence or global Radon property is claimed. Projection measurability gives weight_apply. Extensionality and preimages of intersections give Mathlib's restriction identity. I replayed restriction-independent-client.lean strictly through Basic alone, including (Measure.restrict_map (μ := V) measurable_fst hU).symm, the non-open singleton and two atoms over one point. Providers matched and all axioms were standard. I also checked the new fixed-time slice caller, which counts sheets, and verified projection transport of a restriction in boundary.lean. Neither the surface-cover change nor the weaker hypothesis on the curvature caller affects this identity. It only needs measurable U and does not imply IsOn. I confirm all four uses at this revision.",
+  "verdict": "pass"
+}

@@ -1,0 +1,6 @@
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+32b5abe80def67476432cdffd918465f7a6cc53edeb5a5e8ccea4e47e37f5b79  /workspace/P6-DE/time/Plane.lean
+LEAN_NUM_THREADS=1 lean -DautoImplicit=false -DwarningAsError=true --stdin < Plane.lean
+'_private._stdin.0.TimeReview.unequal_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0

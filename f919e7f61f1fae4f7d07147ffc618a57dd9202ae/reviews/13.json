@@ -1,0 +1,15 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "For any finite-dimensional real inner product space E, the OpenGA unoriented two-planes and Ilmanen1995.SurfacePlane E are isometrically equivalent in the operator norm. The forward value is the orthogonal projection. The inverse recovers its range. No lower bound on the ambient dimension is assumed.",
+  "source": "P6-BC C1, roadmap/gmt-and-mcf.md static conventions. OpenGA 91145620382c5e7d138ebaa77f921b316161b95d OpenGALib/GeometricMeasureTheory/Grassmannian.lean lines 28–75 and LeanGeometry f2d5ae9cb53fabfc375861db1970cb97fe18b293 LeanGeometry/Ilmanen1995/SurfaceVarifold.lean lines 15–30.",
+  "module": "LeanGeometry.Compat.Grassmannian.Surface",
+  "declarations": [
+    "LeanGeometry.Compat.surfacePlaneEquiv",
+    "LeanGeometry.Compat.val_surfacePlaneEquiv",
+    "LeanGeometry.Compat.plane_surfacePlaneEquiv_symm"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_bc",
+  "comparison": "I compared the independent review by Codex P6-BC /root/review_models at 70cde24f2620bbc169cbec83bab87d159147cfd9 (reviews/5.json) with the present commit. The complete diff adds the registered BrakkeMultiplicity test and updates three documentation files. The library, compatibility layer, dependencies and cited source versions are unchanged. The earlier argument applies to the same rank-two projection subtype. Its witness supplies the dimension of the range. The identity for the range of an orthogonal projection and subtype extensionality prove the two inverses. The distance is the ambient operator distance. I reran models/Surface.lean and models/Joint.lean, checking the fixed-vector criterion, rank threshold and preservation of operator action in both conversion orders. The new test uses the general OpenGA hyperplane construction. It neither requires an Ilmanen conversion in other ranks nor changes the surface model. I confirm all three two-plane statements, with no implicit assumption that this type is inhabited. Strict client replay and transitive axiom output are in reuse-bc/clients.log.",
+  "verdict": "pass"
+}

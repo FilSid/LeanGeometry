@@ -1,0 +1,32 @@
+@CovariantDerivative.trivial : {𝕜 : Type u_1} →
+  [inst : NontriviallyNormedField 𝕜] →
+    {E : Type u_2} →
+      [inst_1 : NormedAddCommGroup E] →
+        [inst_2 : NormedSpace 𝕜 E] →
+          {H : Type u_3} →
+            [inst_3 : TopologicalSpace H] →
+              {I : ModelWithCorners 𝕜 E H} →
+                {M : Type u_4} →
+                  [inst_4 : TopologicalSpace M] →
+                    [inst_5 : ChartedSpace H M] →
+                      (F : Type u_5) →
+                        [inst_6 : NormedAddCommGroup F] →
+                          [inst_7 : NormedSpace 𝕜 F] → CovariantDerivative I F (Trivial M F)
+@CovariantDerivative.trivial_apply : ∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] {E : Type u_2}
+  [inst_1 : NormedAddCommGroup E] [inst_2 : NormedSpace 𝕜 E] {H : Type u_3} [inst_3 : TopologicalSpace H]
+  {I : ModelWithCorners 𝕜 E H} {M : Type u_4} [inst_4 : TopologicalSpace M] [inst_5 : ChartedSpace H M] (F : Type u_5)
+  [inst_6 : NormedAddCommGroup F] [inst_7 : NormedSpace 𝕜 F] (σ : M → F) (x : M),
+  ↑(CovariantDerivative.trivial F) σ x = d% σ x
+@CovariantDerivative.trivial_contMDiff : ∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] {E : Type u_2}
+  [inst_1 : NormedAddCommGroup E] [inst_2 : NormedSpace 𝕜 E] {H : Type u_3} [inst_3 : TopologicalSpace H]
+  (I : ModelWithCorners 𝕜 E H) (M : Type u_4) [inst_4 : TopologicalSpace M] [inst_5 : ChartedSpace H M] (F : Type u_5)
+  [inst_6 : NormedAddCommGroup F] [inst_7 : NormedSpace 𝕜 F] [inst_8 : IsManifold I 1 M] (n : ℕ∞ω),
+  (CovariantDerivative.trivial F).ContMDiffCovariantDerivative n
+'CovariantDerivative.trivial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CovariantDerivative.trivial_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CovariantDerivative.trivial_contMDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+CovariantDerivative.trivial from TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
+CovariantDerivative.trivial_apply from TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
+CovariantDerivative.trivial_contMDiff from LeanGeometry.Imports.Bundles
+CovariantDerivative.trivial_contMDiff I M F n
+CovariantDerivative.instContMDiffCovariantDerivativeRealTrivialTrivial

@@ -1,0 +1,18 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "In a finite-dimensional real inner product space with Borel sets, a representation on an open U specifies the joint graph measure on a Borel, countably rectifiable carrier of locally finite normalized m-area. Its measurable multiplicity is positive on the carrier, zero outside and locally integrable in U. A measurable ambient field gives unit blow-up tangents a.e. on the carrier. Rectifiability asks for one such representation, integrality for one with integer multiplicity a.e. Integrality implies rectifiability, the weight equals the density times restricted area, and the zero measure is integral given an m-plane.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex 4–19 and rectifiability.tex 4–10, 24–44. TauCeti d91980bdc255e6e50506be147ad9bcb88eb9fcc0, Geometry/MeasureTheory/Rectifiable/Basic.lean, CountablyRectifiable and exists_lipschitzWith_cover. The open-domain Borel convention and limits are in papers/GMT-stack/README.md and roadmap/gmt-and-mcf.md.",
+  "module": "LeanGeometry.GMT.Varifold.Integral",
+  "declarations": [
+    "LeanGeometry.GMT.Varifold.IsIntegralOn",
+    "LeanGeometry.GMT.Varifold.IsIntegralOn.rectifiable",
+    "LeanGeometry.GMT.Varifold.IsRectifiableOn",
+    "LeanGeometry.GMT.Varifold.RepresentsOn",
+    "LeanGeometry.GMT.Varifold.RepresentsOn.weight_eq",
+    "LeanGeometry.GMT.Varifold.isIntegralOn_zero"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_integral",
+  "comparison": "I reconstructed the source in integral/target.md before inspecting the declarations. I checked the eleven fields, generated constructor and projections, definitions and proofs. The tangent concerns unweighted area. The graph is measurable and projection composes to the identity. Positivity ensures the integer witness on the same carrier is positive a.e. The zero proof uses the empty carrier and a constant plane. Integral.lean recovers whole-domain Lipschitz charts modulo a null set, compact interior bounds and the exact zero-measure criterion. It proves that equal weights determine equal rectifiable joint measures by identifying carriers modulo null sets and using tangent uniqueness. It excludes positive-rank atoms. WrongPlane.lean disproves rectifiability for x-axis area tagged with the y-axis despite identical weight. NullChange.lean allows a half density and arbitrary plane at one null carrier point. I rechecked the changes from 70cde24f2620bbc169cbec83bab87d159147cfd9. Library code and pins are unchanged. The revised BrakkeMultiplicity test restricts to nonzero σ-finite plane area to force an integer for any integral lift with constant plane weight. It requires no global σ-finiteness of ambient area. The strict clients, placeholder and axiom checks are in integral/final-clients.log. Selecting Borel representatives and tangents for all Hausdorff-measurable inputs remains open.",
+  "verdict": "pass"
+}

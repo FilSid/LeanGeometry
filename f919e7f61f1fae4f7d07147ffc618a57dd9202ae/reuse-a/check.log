@@ -1,0 +1,66 @@
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+149b108093222fd0cff2a17e678fa6952e9b71332c64ef647844470dddb56383  /workspace/P6-DE/previous/f2d5ae9cb53fabfc375861db1970cb97fe18b293/density/Independent.lean
+'LeanGeometry.GMT.massRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.lowerDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.upperDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasDensityAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.lowerDensity_le_upperDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasDensityAt.lowerDensity_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasDensityAt.upperDensity_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.massRatio_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasDensityAt_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.massRatio_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasDensityAt_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS /workspace/P6-DE/previous/f2d5ae9cb53fabfc375861db1970cb97fe18b293/density/Independent.lean
+ab4c1f19d419b00b44e054834447f6abced09e4eafa47ea671631d77008a0cc7  /workspace/P6-DE/previous/f2d5ae9cb53fabfc375861db1970cb97fe18b293/density/Area.lean
+PASS /workspace/P6-DE/previous/f2d5ae9cb53fabfc375861db1970cb97fe18b293/density/Area.lean
+3c951e64d53a373798514ab9e80c55426fd846c2fd790b28eb05c57d2f1af054  /workspace/P6-DE/previous/f2d5ae9cb53fabfc375861db1970cb97fe18b293/density/TangentClient.lean
+PASS /workspace/P6-DE/previous/f2d5ae9cb53fabfc375861db1970cb97fe18b293/density/TangentClient.lean
+5a6ce8ec26e91b840a83c9325d88ad2d536c7d4fc9743fa24151e780961cf22d  /workspace/P6-DE/previous/f2d5ae9cb53fabfc375861db1970cb97fe18b293/tangent/client.lean
+'LeanGeometry.GMT.HasFlatTangentAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasUnitTangentAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasFlatTangentAt.smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.restrict_plane_eq_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.restrict_plane_eq_map_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasUnitTangentAt_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.setIntegral_plane_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasFlatTangentAt.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS /workspace/P6-DE/previous/f2d5ae9cb53fabfc375861db1970cb97fe18b293/tangent/client.lean
+171187b4061ca5d92c1688377c7ab117ca9255052fdf1af6e80f9d44c6ef5ed7  /workspace/P6-DE/previous/f2d5ae9cb53fabfc375861db1970cb97fe18b293/tangent/edge.lean
+PASS /workspace/P6-DE/previous/f2d5ae9cb53fabfc375861db1970cb97fe18b293/tangent/edge.lean
+c539c09245abae76e981a713e9b631dde00b87d79f223349050ec10aacf8f6e1  /workspace/P6-DE/previous/f2d5ae9cb53fabfc375861db1970cb97fe18b293/variation/client.lean
+'LeanGeometry.GMT.Varifold.IsTestFieldOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.tangentialDivergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.firstVariation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasLocallyBoundedFirstVariationOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.IsStationaryOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasMeanCurvatureOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasOrthogonalMeanCurvatureOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.IsOn.integrable_tangentialDivergence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.Varifold.hasFirstVariationDecompositionOn_zero_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.Varifold.hasOrthogonalMeanCurvatureOn_zero_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.Varifold.isStationaryOn_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn.locallyBounded' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.Varifold.HasMeanCurvatureOn.locallyBounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS /workspace/P6-DE/previous/f2d5ae9cb53fabfc375861db1970cb97fe18b293/variation/client.lean
+173e42b02fc680acf7f3b57d0e24b7792675da0adfdef2ecb9ffeb648280a5f5  /workspace/P6-DE/previous/f2d5ae9cb53fabfc375861db1970cb97fe18b293/variation/centered.lean
+PASS /workspace/P6-DE/previous/f2d5ae9cb53fabfc375861db1970cb97fe18b293/variation/centered.lean
+434d4aa025bf5cc3c1423578e523c212a17b26277f445b0f3df574f303bf33ef  test/LeanGeometryTests/TangentConeCompat.lean
+PASS test/LeanGeometryTests/TangentConeCompat.lean
+e236a838b18e94ab0f02e975a5e5f2a74bf5b8e4c1cfbaa30a04e8b78ffdbe99  test/LeanGeometryTests/VarifoldVariation.lean
+PASS test/LeanGeometryTests/VarifoldVariation.lean
+51e74990441cd73162edb038994add356baeee39f8e058a3dcb65b57d27bb83e  test/LeanGeometryTests/PlaneVarifold.lean
+PASS test/LeanGeometryTests/PlaneVarifold.lean
+524103e36e049728a23d0e476a3123dc7fc63a0ef1d8790e5f762078884b37be  test/LeanGeometryTests/BrakkeMultiplicity.lean
+PASS test/LeanGeometryTests/BrakkeMultiplicity.lean
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae

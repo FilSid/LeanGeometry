@@ -1,0 +1,18 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_early",
+  "verdict": "pass",
+  "module": "LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane",
+  "declarations": [
+    "LeanGeometry.MeanCurvatureFlow.Brakke.disappearing_plane",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.not_appearing_plane"
+  ],
+  "claim": "在有限维实内积空间 E 的全空间上，P 为过原点的 m 维线性平面，ν 为限制在 P 上的归一化 m 维 Hausdorff 测度。若 m > 0、dim E = m + 1，则每个时间区间 I 和任意 τ 上，t < τ 时取 ν、t ≥ τ 时取零给出本地积分 Brakke 流。反向对任意 a < τ、[a,τ] ⊆ I，t < τ 时取零、t ≥ τ 时取 ν 不构成该流，调用无需维数前提。",
+  "source": "P6 指定的单位重数线性超平面特例及反向检验。Ao Sun，GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb，content/gmt-foundations/brakke-flow.tex 第 4–22、31–37 行，标签 E7CE50A27004、DE579F937CAC。反向直接检验定义中的端点不等式。",
+  "comparison": "从 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b 复核至本版，原判对 GMT-stack 两段原文、单位线性平面及实际端点的分析仍有效。两条定理、WithCurvature、平面构造、stationary_flow、drop 和 no_creation 未改，依赖锁和工具链一致。平稳整数平面以 H = 0 交换紧集上积分并用微积分基本定理。跨越 τ 时只在时间积分中忽略单点，靠测试非负性去掉原 τ 项。反向在 [a,τ) 全空，原点取一的紧支非负测试在 τ 有正积分，违背端点不等式。反向调用无需维数条件，但 WithCurvature 本身要求正维且余维一。严格重放 math-compat-Plane.lean，核对逐时公式、端点、三维空间二维平面和维数不符的否定。两项只用标准公理。曲面覆盖推广无关。toPaperLib_curvature 放宽至开集可测，原 Borel 调用保留，plane-specialize.lean 另核对消失流向 PaperLib 的单向传递及本地反向否定。确认本版两项通过，仅限本地弱可测、联合 Borel 曲率及显式可积约定下的单位重数。现版 BrakkeMultiplicity 客户端另检验正整数重数线性平面消失及仅初时有质量的情形，不扩大这两条定理。平移仿射平面和其他正则性约定的等价性仍未覆盖。",
+  "providers": {
+    "LeanGeometry.MeanCurvatureFlow.Brakke.disappearing_plane": "LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.not_appearing_plane": "LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane"
+  }
+}

@@ -1,0 +1,20 @@
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+e1026cea8409a80af84bcb8859a5437337576b4f97d78f8368070e8765b27b02  /workspace/P6-DE/time/Basic.lean
+LEAN_NUM_THREADS=1 lean -DautoImplicit=false -DwarningAsError=true --stdin < Basic.lean
+'_private._stdin.0.TimeReview.scalar_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.TimeReview.infinite_atom_excluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.TimeReview.unpack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.TimeReview.divergent_endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.mono' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.IsTestOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.SatisfiesInequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.integrand' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0

@@ -1,0 +1,15 @@
++ lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
+Checked 14 intrinsic proof dependencies and the control in Theorem 2.4.
++ lean -DwarningAsError=true test/independent/DLSMain.lean
++ lean -DwarningAsError=true test/independent/GaussianAxioms.lean
++ lean -DwarningAsError=true test/independent/GaussianDensityPublic.lean
++ lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
+Checked 14451 declarations (8794 private) in 954 modules. Axioms [Quot.sound, Classical.choice, propext]
++ lean -DwarningAsError=true test/independent/InitialGaussianAxioms.lean
++ lean -DwarningAsError=true test/independent/InitialGaussianPublic.lean
++ lean -DwarningAsError=true test/independent/PaperLibImports.lean
++ lean -DwarningAsError=true test/independent/QValuedAxioms.lean
+Checked 8533 declarations (5886 private) in 493 modules. Axioms [Quot.sound, Classical.choice, propext]
++ lean -DautoImplicit=false -DwarningAsError=true examples/starter/GeometryStarter.lean
++ python3 scripts/check_knowledge_map.py
+Checked 15 topic entries through 15 built imports.

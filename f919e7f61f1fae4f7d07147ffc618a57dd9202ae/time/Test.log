@@ -1,0 +1,6 @@
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+1000fbc485c447d1d766ab0b43a7687fc4ff1c603f3b095fb162d7d29daca77d  /workspace/P6-DE/time/Test.lean
+LEAN_NUM_THREADS=1 lean -DautoImplicit=false -DwarningAsError=true --stdin < Test.lean
+'_private._stdin.0.TimeReview.escaping_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0

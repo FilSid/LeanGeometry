@@ -1,0 +1,21 @@
+2026-12-23T15:54:11+00:00
+/tmp/tmp.NzL4zEXV8S/fresh
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+SHA256SUMS: OK
+Verified 187 handoff files against 4b4edf0165c9412366f7e26c053e1160e2b0d9f06ac6afa7ed5ebe9e809b6f9d
+524103e36e049728a23d0e476a3123dc7fc63a0ef1d8790e5f762078884b37be  test/LeanGeometryTests/BrakkeMultiplicity.lean
+699c3456d540362adaad9f20fb6009c50a98a14194f78f5e087b947c3e2921b5  /workspace/P6-DE/handoff/f919e7f61f1fae4f7d07147ffc618a57dd9202ae/clients/Classification.lean.inc
+7e334a649f675e37f20dfd650c131f9bd14c18d46c165114ced29e83f5e95a57  /workspace/P6-DE/resumed/ThreeHalves.lean.inc
+d68ba03dff431824db2a089fece6183292c5c3bfed625fe6e76e6182dab338ea  /workspace/P6-DE/resumed/replay.sh
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+cat BrakkeMultiplicity.lean Classification.lean.inc ThreeHalves.lean.inc | lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+'_private._stdin.0.integer_of_projection_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.classify_constant_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.three_halves_not_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.no_integral_lift_three_halves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.ae_ne_three_halves_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.not_constant_three_halves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.three_halves_initial_only' depends on axioms: [propext, Classical.choice, Quot.sound]
+git status clean before and after replay
+2026-12-23T15:54:22+00:00
+exit=0

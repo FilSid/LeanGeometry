@@ -1,0 +1,26 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "On an open subset of a finite-dimensional real inner product space with Borel sets, the local varifold first variation is integrable on compactly supported C¹ tests. The eight definitions include stationarity, local boundedness, full weak mean curvature, singular polar representation and joint almost-everywhere normality. The six theorems give integrability, removal of a zero singular measure, stationarity iff orthogonal curvature zero, stationarity of the empty varifold and local boundedness from either representation. No existence or uniqueness of a decomposition or automatic normality is claimed.",
+  "source": "aosunmath/GMT-stack at 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex lines 4–34, especially 21–34. The requested singular and normality distinctions refine the passage in the direction described in roadmap/gmt-and-mcf.md, First variation.",
+  "module": "LeanGeometry.GMT.Varifold.FirstVariation",
+  "declarations": [
+    "LeanGeometry.GMT.Varifold.IsTestFieldOn",
+    "LeanGeometry.GMT.Varifold.tangentialDivergence",
+    "LeanGeometry.GMT.Varifold.firstVariation",
+    "LeanGeometry.GMT.Varifold.HasLocallyBoundedFirstVariationOn",
+    "LeanGeometry.GMT.Varifold.IsStationaryOn",
+    "LeanGeometry.GMT.Varifold.HasMeanCurvatureOn",
+    "LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn",
+    "LeanGeometry.GMT.Varifold.HasOrthogonalMeanCurvatureOn",
+    "LeanGeometry.GMT.Varifold.IsOn.integrable_tangentialDivergence",
+    "LeanGeometry.GMT.Varifold.hasFirstVariationDecompositionOn_zero_iff",
+    "LeanGeometry.GMT.Varifold.hasOrthogonalMeanCurvatureOn_zero_iff",
+    "LeanGeometry.GMT.Varifold.isStationaryOn_zero",
+    "LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn.locallyBounded",
+    "LeanGeometry.GMT.Varifold.HasMeanCurvatureOn.locallyBounded"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_a",
+  "comparison": "I compared this head against f2d5ae9cb53fabfc375861db1970cb97fe18b293, reviewed by Codex first_variation_a. The GMT tree, source convention, local dependencies under compat/ and dependency pins are unchanged. The earlier variation/expected.md, review.md and final-review.md analysis still applies. I checked the source passage at blob 132e50a64391546b19814771151609c7fca3d851 and all fourteen bodies. The trace of projection after differentiation is the unnormalized tangential sum. On Borel space continuity, compact support and finite interior mass give integrability. The local bound uses the curvature norm integral plus singular mass on one compact set for every unit-bounded test. The negative regular pairing and positive unit polar pairing separate full curvature at zero singular mass from joint normality. I reran variation/client.lean from the public import, including the signs and the general norm bound at zero and positive scales. In variation/centered.lean the test vanishes at an interior atom but has identity derivative, so its variation m excludes every full curvature field when m > 0. The change to measurable opens concerns the downstream PaperLib transfer. It uses the given full identity and transports normality by the joint measurable embedding. VarifoldVariation rechecks the weaker premise and different joint atoms with equal spatial weights. PlaneVarifold and BrakkeMultiplicity confirm stationarity under positive finite scaling, with integrality on typical slices a separate requirement. The new initial-only example uses empty stationary slices almost everywhere. The updated index preserves the direction of implication. I find all fourteen claims supported, with no existence theorem for the decomposition or automatic normality. Strict client reruns on this head reported only propext, Classical.choice and Quot.sound for the listed declarations.",
+  "verdict": "pass"
+}

@@ -1,0 +1,15 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "For a set M in a finite-dimensional real inner product space and an m-plane P, unit tangent at x gives convergence of normalized masses on measurable subsets of the closed unit ball whose frontiers have zero limiting plane measure. The limit is normalized plane mass on the window. Both open and closed ball ratios converge to one, including m = 0.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/measures.tex lines 54–63 and 81–89, rectifiability.tex lines 24–32 and 45, rectifiable-tangent-transfer.tex lines 80–89 (pointwise density step), rectifiable-cone-characterization.tex lines 64–77 (ball conclusion on a carrier). TauCeti d91980bdc255e6e50506be147ad9bcb88eb9fcc0, MeasureTheory/Measure/Vague.lean lines 28–74 and Geometry/MeasureTheory/Rectifiable/Density.lean lines 179–190.",
+  "module": "LeanGeometry.GMT.Rectifiable.Density",
+  "declarations": [
+    "LeanGeometry.GMT.HasUnitTangentAt.closedBall_density_one",
+    "LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt",
+    "LeanGeometry.GMT.HasUnitTangentAt.tendsto_massRatio_of_null_frontier"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_bc",
+  "comparison": "I compared the independent review by Codex /root/review_b at 70cde24f2620bbc169cbec83bab87d159147cfd9 (reviews/1.json) with the present commit. The complete diff adds the registered BrakkeMultiplicity test and updates three documentation files. The library, compatibility layer, dependencies and cited source versions are unchanged. The earlier pointwise argument still applies. A finite neighborhood eventually contains the rescaled support of each compact test. For a measurable window in the closed unit ball its frontier must be null for the limiting plane measure. Intrinsic Haar scaling and the positive finite model volume give the stated normalization. Treating the open and closed balls separately needs only the limiting unit sphere to be null, also in rank zero. I reran blowup/density.lean from the expanded test hypothesis and clients/HalfVsWeighted.lean. The added Brakke example scales the weight of a full plane. Its carrier still has unit tangent, while the half-weight measure has density one half there. I confirm the three results for the stated set measures and windows. No theorem of almost-everywhere existence follows. Strict client replay and transitive axiom output are in reuse-bc/clients.log.",
+  "verdict": "pass"
+}

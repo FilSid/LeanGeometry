@@ -1,0 +1,13 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "For m > 0 in a finite-dimensional real inner product space with its Borel structure, a LeanGeometry integral m-varifold on any open U gives a PaperLib integral m-varifold on the same U after replacing every plane by its orthogonal projection. This implication assumes the LeanGeometry representative.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex lines 4–19 and rectifiability.tex lines 4–9 and 24–35. FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean lines 62–64, 163–164, 416–423 and 541–547. TauCeti d91980bdc255e6e50506be147ad9bcb88eb9fcc0, Geometry/MeasureTheory/Rectifiable/Basic.lean lines 49–52.",
+  "module": "LeanGeometry.Compat.Varifold.Integral",
+  "declarations": [
+    "LeanGeometry.Compat.toPaperLib_integral"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_bridges",
+  "comparison": "I reconstructed the graph and cone requirements before reading the proof. I rechecked the module, inputs, updated GMT index and callers after the initial reading at 70cde24f2620bbc169cbec83bab87d159147cfd9. The theorem keeps one Borel carrier and positive density extended by zero, including local integrability and integer values almost everywhere for normalized Hausdorff measure. Unit blow-up of the unweighted carrier supplies the positive upper density and strict exterior-cone limit on closed balls in positive dimension. Continuity gives the measurable projection field. Composition of measurable maps gives the full weighted graph. The ambient restriction to rank m projections preserves its weight and compact cylinder bounds. D.lean checks arbitrary position and operator rectangles from the advertised import. Puncture.lean applies the theorem to a plane in the complement of the origin and proves that the missing point still belongs to the support. This does not construct Borel representatives, prove tangent existence, cover m = 0 or give a converse. The half-plane edge only separates pointwise criteria. Outside the source range, D.lean disproves unconditional reversal for m above ambient rank by the empty carrier. I also checked the multiplicity client's use of nonzero sigma-finite plane area to force the density even for another lift. Strict clients, assertions and standard axiom checks passed in bridge/final.log.",
+  "verdict": "pass"
+}

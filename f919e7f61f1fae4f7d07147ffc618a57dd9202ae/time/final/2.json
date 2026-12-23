@@ -1,0 +1,15 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "On any interior spatial compact and compact time slab the local flow with fixed H has finite iterated integral of 1+‖H‖². In dimension m+1 the zero m-varifold is integral on every open U. For positive m the zero weight family gives a local integral Brakke flow on every interval.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/brakke-flow.tex lines 4–22 and 31–37, varifolds.tex lines 4–34. These are local consequences and the empty-slice construction for the working definition in papers/GMT-stack/README.md.",
+  "module": "LeanGeometry.MeanCurvatureFlow.Brakke.Integral",
+  "declarations": [
+    "LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature.mass_energy_lt_top",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.empty_slice_integral",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.zero_flow"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_time",
+  "comparison": "I reconstructed the local mass and energy bound with H fixed across all slabs. Additivity for the nonnegative integral with a measurable constant summand and ofReal on nonnegative quantities bounds the combined integral by C times the length plus the given energy. C is uniform over the slab. No global mass assumption enters. An injection from the model m-space supplies a plane for the empty carrier, including m=0. The empty-slice theorem gives integrality. The zero-flow proof separately uses zero weight, zero stationarity and the orthogonal zero-curvature characterization, and reduces all test integrals to zero. Integral.lean checks the combined estimate with the same H as every test, combines the zero slice with its full geometry, and restricts the zero flow on an open ball and time ray to a closed slab. I checked the changes since my initial review at 70cde24f2620bbc169cbec83bab87d159147cfd9. The library and pins are unchanged. I reviewed the registered BrakkeMultiplicity test and the revised source index. The initial_only test uses the empty slice a.e. while keeping the initial mass. Strict client, assert_no_sorry and standard axiom checks passed in Integral.log and extra.log.",
+  "verdict": "pass"
+}

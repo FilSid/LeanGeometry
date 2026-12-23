@@ -1,0 +1,2 @@
+'LeanGeometry.MeanCurvatureFlow.Brakke.disappearing_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.not_appearing_plane' depends on axioms: [propext, Classical.choice, Quot.sound]

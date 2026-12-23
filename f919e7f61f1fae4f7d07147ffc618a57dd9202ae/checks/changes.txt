@@ -1,0 +1,5 @@
+papers/GMT-stack/README.md
+roadmap/README.md
+roadmap/gmt-and-mcf.md
+test/LeanGeometryTests.lean
+test/LeanGeometryTests/BrakkeMultiplicity.lean

@@ -1,0 +1,11 @@
+M	LeanGeometry/Compat/Rectifiable/Surface.lean
+M	LeanGeometry/Compat/Varifold/FirstVariation.lean
+M	README.md
+M	papers/GMT-stack/README.md
+M	roadmap/README.md
+M	roadmap/gmt-and-mcf.md
+M	test/LeanGeometryTests.lean
+A	test/LeanGeometryTests/BrakkeMultiplicity.lean
+M	test/LeanGeometryTests/RectifiableCompat.lean
+M	test/LeanGeometryTests/TangentConeCompat.lean
+M	test/LeanGeometryTests/VarifoldVariation.lean

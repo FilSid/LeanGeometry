@@ -1,0 +1,23 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "For any measure on a measurable pseudometric space and any natural m, define the open-ball mass ratio normalized by Euclidean m-volume, its positive-side lower and upper densities and convergence to a specified extended nonnegative value. Lower density is at most upper density and convergence identifies both. Zero measure has ratio and density zero. Euclidean m-volume has ratio one at every positive radius and density one everywhere, including m = 0.",
+  "source": "P6-A requested GMT foundations. Use the mass of {y | dist y x < r} divided by Lebesgue volume of an m-ball of radius r for r > 0. Take liminf, limsup and limits as r tends to zero through positive reals. Allow infinite density and arbitrary measures, include zero measure and dimension zero, and distinguish closed balls at the boundary.",
+  "module": "LeanGeometry.GMT.Density.Basic",
+  "declarations": [
+    "LeanGeometry.GMT.massRatio",
+    "LeanGeometry.GMT.lowerDensity",
+    "LeanGeometry.GMT.upperDensity",
+    "LeanGeometry.GMT.HasDensityAt",
+    "LeanGeometry.GMT.lowerDensity_le_upperDensity",
+    "LeanGeometry.GMT.HasDensityAt.lowerDensity_eq",
+    "LeanGeometry.GMT.HasDensityAt.upperDensity_eq",
+    "LeanGeometry.GMT.massRatio_zero",
+    "LeanGeometry.GMT.hasDensityAt_zero",
+    "LeanGeometry.GMT.massRatio_volume",
+    "LeanGeometry.GMT.hasDensityAt_volume"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_a",
+  "comparison": "I compared this head against f2d5ae9cb53fabfc375861db1970cb97fe18b293, reviewed by Codex P6-A /root/density_a. The GMT tree, source convention, local dependencies under compat/ and dependency pins are unchanged. The earlier density/expected.md and comparison-0a5a969.md analysis, including the joint application documented in comparison-f2d5ae9.md, still applies. I checked the four definitions and seven proofs. The open numerator uses the strict metric inequality and allows arbitrary measures. Positive-radius Haar scaling identifies the denominator with Euclidean ball volume, positive and finite even at m = 0. The right filter is nontrivial and the complete order admits infinite bounds. Zero mass gives zero and convergence recovers both extrema. I reran density/Independent.lean from the advertised import, including the unit atom at its center (one at m = 0, infinity at m > 0), the boundary atom distinguishing the open and closed numerators, and the zero-radius control. Area.lean and TangentClient.lean rechecked the πr² normalization and the two plane limits. The new dimension-zero argument in TangentConeCompat uses closed balls and counting. It never substitutes a closed numerator in massRatio. PlaneVarifold still obtains the same positive factor for density and flat tangency. BrakkeMultiplicity imposes the integer condition separately on integral lifts and permits a half-weight initial slice followed by zero. Neither the revised index nor these tests infer integrality from a density limit. I find all eleven claims supported. Strict client reruns on this head reported only propext, Classical.choice and Quot.sound for the listed declarations.",
+  "verdict": "pass"
+}

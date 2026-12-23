@@ -1,0 +1,17 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "For every finite-dimensional real inner product space, natural m and joint measure on positions and unoriented m-planes, the measurable position and orthogonal projection map gives the PaperLib pushforward. Its rank-m cylinder masses on measurable position sets and its restricted spatial marginal equal the original weight. With measurable opens it takes IsOn U to IsVarifoldOn m U, with finiteness only on interior compact cylinders.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex 4–9. OpenGA 91145620382c5e7d138ebaa77f921b316161b95d, GeometricMeasureTheory/Grassmannian.lean. FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean 59–77, 162–204 and ProjectionGrassmannian.lean 350–364. Local GMT.Varifold.Basic uses ambient measures concentrated on the open domain.",
+  "module": "LeanGeometry.Compat.Varifold.Basic",
+  "declarations": [
+    "LeanGeometry.Compat.measurable_position_projection",
+    "LeanGeometry.Compat.toPaperLib",
+    "LeanGeometry.Compat.toPaperLib_apply",
+    "LeanGeometry.Compat.toPaperLib_varifold",
+    "LeanGeometry.Compat.toPaperLib_weight"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_bc",
+  "comparison": "I compared the independent review by Codex P6-BC /root/review_var at 70cde24f2620bbc169cbec83bab87d159147cfd9 (reviews/7.json) with the present commit. The complete diff adds the registered BrakkeMultiplicity test and updates three documentation files. The library, compatibility layer, dependencies and cited source versions are unchanged. The earlier pushforward calculation still applies. The measurable map keeps the position and sends a plane to its rank-m projection. A measurable rank-m cylinder pulls back to a first-coordinate preimage, giving exact weight equality. For measurable opens the complement and interior compact cylinders transport the two local mass conditions. I reran varifold/Basic.lean, varifold/Domain.lean and varifold/TwoPlanes.lean, checking other ranks, excluded mass and distinct labels at one position. The new Brakke client recovers integer multiplicity from the weight of an integral lift using a restricted density identity. This uses no uniqueness of the lift from the spatial marginal. The revised index correctly allows boundary support despite zero exterior mass. I confirm all five claims for this forward map. Strict client replay and transitive axiom output are in reuse-bc/clients.log.",
+  "verdict": "pass"
+}

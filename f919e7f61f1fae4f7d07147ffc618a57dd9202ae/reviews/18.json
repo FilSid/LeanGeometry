@@ -1,0 +1,19 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "For every natural m the PaperLib pushforward preserves open-ball mass ratios as functions of radius and the right lower density. With measurable opens it preserves and reflects stationarity. With Borel positions, stationarity gives monotonicity on 0 < r < R whenever the closed ball is inside U, and convergence to finite lower density at every x in U. There is no rectifiability, integrality or density positivity premise.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex 4–9, 21–34 and 43–51. FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean 162–196, 682–694, 712–722 and 744–780. PaperLib/Geometry/GeometricFlowsMinMax/VarifoldMonotonicity.lean 561–628 and 641–655. Local GMT.Density.Basic and GMT.Varifold.FirstVariation.",
+  "module": "LeanGeometry.Compat.Varifold.Stationary",
+  "declarations": [
+    "LeanGeometry.Compat.hasDensityAt_of_stationary",
+    "LeanGeometry.Compat.lowerDensity_lt_top_of_stationary",
+    "LeanGeometry.Compat.monotoneOn_massRatio_of_stationary",
+    "LeanGeometry.Compat.toPaperLib_lowerDensity",
+    "LeanGeometry.Compat.toPaperLib_stationary",
+    "LeanGeometry.Compat.toPaperLib_stationary_iff",
+    "LeanGeometry.Compat.toPaperLib_volumeRatio"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_bc",
+  "comparison": "I compared the independent review by Codex P6-BC /root/review_var at 70cde24f2620bbc169cbec83bab87d159147cfd9 (reviews/9.json) with the present commit. The complete diff adds the registered BrakkeMultiplicity test and updates three documentation files. The library, compatibility layer, dependencies and cited source versions are unchanged. The earlier argument preserves the exact open-ball normalizer and the right liminf. With measurable opens the trace identity and cylinder preimages give stationarity in both directions on the image, including the concentration condition. Under Borel hypotheses PaperLib supplies monotonicity on the open interval of interior radii and the finite density limit. I reran varifold/Stationary.lean, varifold/Domain.lean, varifold/Weighted.lean and clients/HalfVsWeighted.lean. The added Brakke test agrees with arbitrary finite nonnegative plane weights giving their exact densities. A stationary half-weight plane fails the independent integrality condition for a persistent slice family, even though it can occur at the initial time alone. I confirm the seven stated claims without density positivity, integral multiplicity or a converse from Brakke flow. Strict client replay and transitive axiom output are in reuse-bc/clients.log.",
+  "verdict": "pass"
+}

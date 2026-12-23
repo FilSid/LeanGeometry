@@ -1,0 +1,16 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "独立导入 Riemannian 可直接使用 Mathlib 的标准切丛范数等式。对任意 [NormedAddCommGroup F] [InnerProductSpace ℝ F]、x : F、v : TangentSpace 𝓘(ℝ, F) x，有 ‖v‖ = ‖NormedSpace.fromTangentSpace x v‖。无需有限维或完备性。",
+  "source": "P6 要求通过指定窄入口取得上游范数比较。LeanGeometry/Imports/Riemannian.lean 第 3、11–12 行。Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842 的 Mathlib/Geometry/Manifold/Riemannian/Basic.lean 第 96–131 行和 Mathlib/Geometry/Manifold/IsManifold/Basic.lean 第 1054–1064 行。",
+  "module": "LeanGeometry.Imports.Riemannian",
+  "declarations": [
+    "norm_tangentSpace_vectorSpace"
+  ],
+  "providers": {
+    "norm_tangentSpace_vectorSpace": "Mathlib.Geometry.Manifold.Riemannian.Basic"
+  },
+  "author": "Sébastien Gouëzel（Mathlib 的 norm_tangentSpace_vectorSpace 证明）／Hong-Rui（LeanGeometry 的公开导入）",
+  "reviewer": "Codex /root/de_early",
+  "comparison": "本版与 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b 的差异不涉及 Riemannian 导入、Mathlib 的度量及切空间识别、依赖锁或工具链。新曲面覆盖、曲率传递和测试未改变该实例。原判对标准内积的分析仍成立。riemannianMetricVectorSpace 逐纤维取环境内积，fromTangentSpace 是模型空间自身的规范识别。两边范数展开为自内积的平方根即相等。严格重放 math-imports-riemannian.public.lean，仅由该入口调用 norm_tangentSpace_vectorSpace (x := x) (v := v)，核对任意实上界的严格不等式等价与逆向识别的范数等式。Lean 确认定义方是 Mathlib，公理仅标准三项。未加入有限维和完备性，亦未推广到任意选取的度量。确认本版此项直接复用通过。",
+  "verdict": "pass"
+}

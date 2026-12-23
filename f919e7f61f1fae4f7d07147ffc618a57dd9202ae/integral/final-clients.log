@@ -1,0 +1,191 @@
+Lead's frozen revision from final-head
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean-toolchain
+c301949c7da28eab63289f5fc8f99451c310a384251fe72b8e0af1ef8b93daf2  lakefile.toml
+70a3820751ad80f9f5aa3148db9b76b2f615098fc5732ce99590e5093887f024  lake-manifest.json
+a9b46acc70b3eb3f6e09f89ded58e42a4a3d3d67df659d73d3d8ab381cf1e525  LeanGeometry/GMT/Varifold/Integral.lean
+42b31c91c7b6f6b2f8a874030e7286faf58a6691c1a3d0610e30baec6cf33016  LeanGeometry/Compat/Varifold/Plane.lean
+524103e36e049728a23d0e476a3123dc7fc63a0ef1d8790e5f762078884b37be  test/LeanGeometryTests/BrakkeMultiplicity.lean
+lean -DautoImplicit=false -DwarningAsError=true --stdin < Integral.lean
+aedce44f69f1b6dce6c0e1ed495d17a1f1468777dacc2c1f4f7c1c099112f134  /workspace/P6-DE/integral/Integral.lean
+'P6Independent.determined_by_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+success Integral.lean
+lean -DautoImplicit=false -DwarningAsError=true --stdin < Plane.lean
+e0a16b7d90701a52ad29a2cc73088b1fe6c2526b6910658c8becc81abf658bf2  /workspace/P6-DE/integral/Plane.lean
+'P6Independent.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P6Independent.point' depends on axioms: [propext, Classical.choice, Quot.sound]
+success Plane.lean
+lean -DautoImplicit=false -DwarningAsError=true --stdin < NullChange.lean
+95793ef1a20d92337acac305732058035cabaea550acb5d0fc7340ba2ad30573  /workspace/P6-DE/integral/NullChange.lean
+'P6Independent.exceptional_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+success NullChange.lean
+lean -DautoImplicit=false -DwarningAsError=true --stdin < WrongPlane.lean
+69c0fb5038fc161863536c5d8210a87b572981b86f79b84535d8eceedacdd869  /workspace/P6-DE/integral/WrongPlane.lean
+'P6Independent.determined_by_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P6Independent.separated_in_R2' depends on axioms: [propext, Classical.choice, Quot.sound]
+success WrongPlane.lean
+lean -DautoImplicit=false -DwarningAsError=true --stdin < probe.txt
+cf24a26dc9e8c1c495602c5a7c68df400c3cdfd96923718229fac01e8d1c6389  /workspace/P6-DE/integral/probe.txt
+structure LeanGeometry.GMT.Varifold.RepresentsOn.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {m : ℕ} (U : Set E)
+  (V : MeasureTheory.Measure (E × OpenGA.Grassmannian E m)) (M : Set E) (θ : E → NNReal)
+  (P : E → OpenGA.Grassmannian E m) : Prop
+number of parameters: 12
+fields:
+  LeanGeometry.GMT.Varifold.RepresentsOn.varifold : IsOn U V
+  LeanGeometry.GMT.Varifold.RepresentsOn.subset : M ⊆ U
+  LeanGeometry.GMT.Varifold.RepresentsOn.measurableSet : MeasurableSet M
+  LeanGeometry.GMT.Varifold.RepresentsOn.rectifiable : TauCeti.CountablyRectifiable m M
+  LeanGeometry.GMT.Varifold.RepresentsOn.finiteArea : ∀ (K : Set E),
+      IsCompact K → K ⊆ U → (MeasureTheory.Measure.euclideanHausdorffMeasure m) (M ∩ K) < ⊤
+  LeanGeometry.GMT.Varifold.RepresentsOn.measurableDensity : Measurable θ
+  LeanGeometry.GMT.Varifold.RepresentsOn.integrableDensity : MeasureTheory.LocallyIntegrableOn (fun x => ↑(θ x)) U
+      (MeasureTheory.Measure.euclideanHausdorffMeasure m)
+  LeanGeometry.GMT.Varifold.RepresentsOn.positive : ∀ (x : E), 0 < θ x ↔ x ∈ M
+  LeanGeometry.GMT.Varifold.RepresentsOn.measurablePlane : Measurable P
+  LeanGeometry.GMT.Varifold.RepresentsOn.tangent : ∀ᵐ (x : E) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m,
+      x ∈ M → LeanGeometry.GMT.HasUnitTangentAt M x (P x)
+  LeanGeometry.GMT.Varifold.RepresentsOn.graph : V =
+      MeasureTheory.Measure.map (fun x => (x, P x))
+        (((MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict M).withDensity fun x => ↑(θ x))
+constructor:
+  LeanGeometry.GMT.Varifold.RepresentsOn.mk.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {m : ℕ} {U : Set E}
+    {V : MeasureTheory.Measure (E × OpenGA.Grassmannian E m)} {M : Set E} {θ : E → NNReal}
+    {P : E → OpenGA.Grassmannian E m} (varifold : IsOn U V) (subset : M ⊆ U) (measurableSet : MeasurableSet M)
+    (rectifiable : TauCeti.CountablyRectifiable m M)
+    (finiteArea : ∀ (K : Set E), IsCompact K → K ⊆ U → (MeasureTheory.Measure.euclideanHausdorffMeasure m) (M ∩ K) < ⊤)
+    (measurableDensity : Measurable θ)
+    (integrableDensity :
+      MeasureTheory.LocallyIntegrableOn (fun x => ↑(θ x)) U (MeasureTheory.Measure.euclideanHausdorffMeasure m))
+    (positive : ∀ (x : E), 0 < θ x ↔ x ∈ M) (measurablePlane : Measurable P)
+    (tangent :
+      ∀ᵐ (x : E) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m,
+        x ∈ M → LeanGeometry.GMT.HasUnitTangentAt M x (P x))
+    (graph :
+      V =
+        MeasureTheory.Measure.map (fun x => (x, P x))
+          (((MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict M).withDensity fun x => ↑(θ x))) :
+    RepresentsOn U V M θ P
+constructor LeanGeometry.GMT.Varifold.RepresentsOn.mk.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {U : Set E} {V : MeasureTheory.Measure (E × OpenGA.Grassmannian E m)} {M : Set E} {θ : E → NNReal}
+  {P : E → OpenGA.Grassmannian E m},
+  IsOn U V →
+    M ⊆ U →
+      MeasurableSet M →
+        TauCeti.CountablyRectifiable m M →
+          (∀ (K : Set E), IsCompact K → K ⊆ U → (MeasureTheory.Measure.euclideanHausdorffMeasure m) (M ∩ K) < ⊤) →
+            Measurable θ →
+              MeasureTheory.LocallyIntegrableOn (fun x => ↑(θ x)) U
+                  (MeasureTheory.Measure.euclideanHausdorffMeasure m) →
+                (∀ (x : E), 0 < θ x ↔ x ∈ M) →
+                  Measurable P →
+                    (∀ᵐ (x : E) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m,
+                        x ∈ M → LeanGeometry.GMT.HasUnitTangentAt M x (P x)) →
+                      V =
+                          MeasureTheory.Measure.map (fun x => (x, P x))
+                            (((MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict M).withDensity fun x =>
+                              ↑(θ x)) →
+                        RepresentsOn U V M θ P
+theorem LeanGeometry.GMT.Varifold.RepresentsOn.tangent.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {U : Set E} {V : MeasureTheory.Measure (E × OpenGA.Grassmannian E m)} {M : Set E} {θ : E → NNReal}
+  {P : E → OpenGA.Grassmannian E m},
+  RepresentsOn U V M θ P →
+    ∀ᵐ (x : E) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m, x ∈ M → LeanGeometry.GMT.HasUnitTangentAt M x (P x)
+theorem LeanGeometry.GMT.Varifold.RepresentsOn.graph.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {U : Set E} {V : MeasureTheory.Measure (E × OpenGA.Grassmannian E m)} {M : Set E} {θ : E → NNReal}
+  {P : E → OpenGA.Grassmannian E m},
+  RepresentsOn U V M θ P →
+    V =
+      MeasureTheory.Measure.map (fun x => (x, P x))
+        (((MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict M).withDensity fun x => ↑(θ x))
+@[expose] def LeanGeometry.GMT.Varifold.IsRectifiableOn.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : FiniteDimensional ℝ E] →
+        [inst_3 : MeasurableSpace E] →
+          [BorelSpace E] → {m : ℕ} → Set E → MeasureTheory.Measure (E × OpenGA.Grassmannian E m) → Prop :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {m} U
+    V =>
+  ∃ M θ P, RepresentsOn U V M θ P
+@[expose] def LeanGeometry.GMT.Varifold.IsIntegralOn.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : FiniteDimensional ℝ E] →
+        [inst_3 : MeasurableSpace E] →
+          [BorelSpace E] → {m : ℕ} → Set E → MeasureTheory.Measure (E × OpenGA.Grassmannian E m) → Prop :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {m} U
+    V =>
+  ∃ M θ P, RepresentsOn U V M θ P ∧ ∀ᵐ (x : E) ∂MeasureTheory.Measure.euclideanHausdorffMeasure m, x ∈ M → ∃ q, θ x = ↑q
+'LeanGeometry.GMT.Varifold.RepresentsOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.RepresentsOn.mk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.RepresentsOn.rec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.RepresentsOn.graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.RepresentsOn.weight_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.IsIntegralOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.IsRectifiableOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.IsIntegralOn.rectifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.isIntegralOn_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+success probe.txt
+lean -DautoImplicit=false -DwarningAsError=true --stdin < plane-probe.txt
+11a461667d1c624767642e93cd38a079ddef6c92f962d1ac45828eb219f9f005  /workspace/P6-DE/integral/plane-probe.txt
+@[expose] def LeanGeometry.Compat.planeVarifold.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : FiniteDimensional ℝ E] →
+        [inst_3 : MeasurableSpace E] →
+          [BorelSpace E] → {m : ℕ} → OpenGA.Grassmannian E m → MeasureTheory.Measure (E × OpenGA.Grassmannian E m) :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {m}
+    P =>
+  MeasureTheory.Measure.map (fun x => (x, P)) ((MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict ↑P.plane)
+theorem LeanGeometry.Compat.isIntegralOn_planeVarifold.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} (P : OpenGA.Grassmannian E m), LeanGeometry.GMT.Varifold.IsIntegralOn Set.univ (planeVarifold P)
+theorem LeanGeometry.Compat.isStationaryOn_planeVarifold.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} (P : OpenGA.Grassmannian E m), LeanGeometry.GMT.Varifold.IsStationaryOn Set.univ (planeVarifold P)
+theorem LeanGeometry.Compat.planeVarifold_ne_zero.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} (P : OpenGA.Grassmannian E m), planeVarifold P ≠ 0
+theorem LeanGeometry.Compat.toPaperLib_planeVarifold.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} (P : OpenGA.Grassmannian E m), toPaperLib (planeVarifold P) = MeasureTheory.flatPlaneVarifold m P.plane
+theorem LeanGeometry.Compat.weight_planeVarifold.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} (P : OpenGA.Grassmannian E m),
+  LeanGeometry.GMT.Varifold.weight (planeVarifold P) =
+    (MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict ↑P.plane
+'LeanGeometry.Compat.planeVarifold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.isIntegralOn_planeVarifold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.isStationaryOn_planeVarifold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.planeVarifold_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_planeVarifold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.weight_planeVarifold' depends on axioms: [propext, Classical.choice, Quot.sound]
+success plane-probe.txt
+cat test/LeanGeometryTests/BrakkeMultiplicity.lean Multiplicity.lean.in | lean -DautoImplicit=false -DwarningAsError=true --stdin
+524103e36e049728a23d0e476a3123dc7fc63a0ef1d8790e5f762078884b37be  test/LeanGeometryTests/BrakkeMultiplicity.lean
+a6fe18bb468b2227063cef57c6974be53ea4b6dbe045a4912a3130d47e01d389  /workspace/P6-DE/integral/Multiplicity.lean.in
+'_private._stdin.0.integer_of_plane_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.weighted_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.cannot_be_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.rank_zero_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.rank_zero_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+success test/LeanGeometryTests/BrakkeMultiplicity.lean + Multiplicity.lean.in
+lean -DautoImplicit=false -DwarningAsError=true --stdin < test/LeanGeometryTests/PlaneVarifold.lean
+51e74990441cd73162edb038994add356baeee39f8e058a3dcb65b57d27bb83e  test/LeanGeometryTests/PlaneVarifold.lean
+success test/LeanGeometryTests/PlaneVarifold.lean
+lean -DautoImplicit=false -DwarningAsError=true --stdin < test/LeanGeometryTests/BrakkeCompat.lean
+ca894760a8025ba8fca28168fccd5c2ad35e8fd3142b22b9833112d82e34f604  test/LeanGeometryTests/BrakkeCompat.lean
+success test/LeanGeometryTests/BrakkeCompat.lean
+lean -DautoImplicit=false -DwarningAsError=true --stdin < test/LeanGeometryTests/LocalBrakke.lean
+6b4ac1583d244142eaf2b9b896672d2a262535a6c71072db03f0801b22d82c86  test/LeanGeometryTests/LocalBrakke.lean
+success test/LeanGeometryTests/LocalBrakke.lean
+lean -DautoImplicit=false -DwarningAsError=true --stdin < test/LeanGeometryTests/BrakkePlane.lean
+dc78a758817dce9332322fca50fc8d4eca5adecb9f9f0321c37727403e926de3  test/LeanGeometryTests/BrakkePlane.lean
+success test/LeanGeometryTests/BrakkePlane.lean
+All independent client checks completed.
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae

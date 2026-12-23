@@ -1,0 +1,14 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "Any local integral Brakke flow stays a flow when its weights are set to zero at and after any real time τ. Conversely, for a<b and [a,b] inside the flow interval, zero weights for every t in [a,b) force the endpoint integral of every admissible test at b to be at most zero.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/brakke-flow.tex lines 4–22 (E7CE50A27004) and 31–37 (DE579F937CAC). Abstract local truncation and the test obstruction to creation follow from the integrated inequality.",
+  "module": "LeanGeometry.MeanCurvatureFlow.Brakke.MassDrop",
+  "declarations": [
+    "LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.drop",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.no_creation"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_time",
+  "comparison": "I reconstructed the cutoff with the value zero already at τ. The proof truncates weights and varifolds by t<τ, retains H and uses its vacuous geometry against zero. The old bounds dominate, and measurable indicators preserve weak measurability and integrability. The cases b<τ and τ≤a keep the old inequality or give zero. For a<τ≤b only the time integral identifies [a,τ) and [a,τ] a.e. The old actual trace at τ is nonnegative by concentration in U and may be dropped. The reverse test uses a<b to kill the initial endpoint, then an a.e. argument for the time integral alone. MassDrop.lean combines two cuts and derives the stronger external consequence μ_b=0 by the ramp (t−a)g(x) with a compact interior bump at a support point. Plane.lean proves that keeping and dropping a nonzero plane at b yields two a.e.-equal flows with different actual endpoint weights. I checked the changes since my initial review at 70cde24f2620bbc169cbec83bab87d159147cfd9. The library and pins are unchanged. I reviewed the registered BrakkeMultiplicity test and the revised source index. The positive integer linear-plane drop now covers every interval. The initial-only half-weight example does not allow creation at a later endpoint. Strict clients, assert_no_sorry and standard axiom checks passed in MassDrop.log, Plane.log and extra.log.",
+  "verdict": "pass"
+}

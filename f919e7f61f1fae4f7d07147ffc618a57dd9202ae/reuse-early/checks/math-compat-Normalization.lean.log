@@ -1,0 +1,8 @@
+'LeanGeometry.Compat.averagedImmersionMeanCurvature' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.averagedImmersionMeanCurvature_eq_inv_smul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Compat.immersionMeanCurvature_eq_smul_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperLib.Geometry.MinimalSurface.exists_immersionMeanCurvature_ne_zero_sphere_euclideanSpace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

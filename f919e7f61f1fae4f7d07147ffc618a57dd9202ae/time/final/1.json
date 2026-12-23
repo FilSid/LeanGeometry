@@ -1,0 +1,19 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "Local integral Brakke flows of positive dimension m in a real Euclidean space of dimension m+1, on an open U and any interval I. The working definition retains every weight, chooses one curvature field and imposes the integrated inequality for every ordered compact slab. It gives finite mass on each interior compact at every time and permits restriction to any subinterval.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/brakke-flow.tex lines 4–22 (E7CE50A27004) and varifolds.tex lines 4–34. Working conventions in papers/GMT-stack/README.md and roadmap/gmt-and-mcf.md, Local Brakke flow sections.",
+  "module": "LeanGeometry.MeanCurvatureFlow.Brakke.Basic",
+  "declarations": [
+    "LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.mono",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.IsTestOn",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.SatisfiesInequality",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature.finite",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.integrand"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_time",
+  "comparison": "I reconstructed the target before reading the implementation. The Borel weights vanish off U. The uniform interior compact bound applies even to [t,t], proving local finiteness at exceptional times. Weak scalar measurability uses completed Lebesgue measure on I. A single jointly Borel H works for all slabs. One a.e. event gives an integral lift, the full negative first variation identity and joint normality. The test is locally C¹ at each slab point, nonnegative there, with a single spatial compact in U. The integrand is the time derivative plus the spatial derivative on H minus the test times the squared norm. Both traces, the a.e. spatial integrals and signed time integral have explicit integrability. Restriction keeps V,H and uses domination of the time measures. Basic.lean checks these quantifiers, a mixed derivative value of −19, an infinite atom at the only time and rejection of divergent traces. Test.lean rejects a smooth nonnegative g(tx) with compact support at each time but no common compact. HalfEnd.lean.inc proves that an admissible initial half-weight has no integral lift. Equivalence to other regularity conventions remains open. I checked the changes since my initial review at 70cde24f2620bbc169cbec83bab87d159147cfd9. The library and pins are unchanged. I reviewed the registered BrakkeMultiplicity test and the revised source index. Strict clients, assert_no_sorry and standard axiom checks passed in Basic.log, Test.log and extra.log.",
+  "verdict": "pass"
+}

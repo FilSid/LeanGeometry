@@ -1,0 +1,18 @@
+Prior collection checksums verified.
+Identical LeanGeometry 7bf99eefec97a502915294461da1bbd219b92a8f
+Identical LeanGeometry.lean 55c3203da261d05a9a79f82091bc5273141ce9b7
+Identical compat efbbd105d5baa2bb1dec666ac1accf2de95c9cf5
+Identical lake-manifest.json 384a27fa477c7b7d974aef95ca24bea2ba9caa72
+Identical lean-toolchain 00f848359b1cdaf7c12cd6b7acc5b4364752e154
+Identical lakefile.toml 3d78488aaa9107b8ae1e30fc217e6161af7ea0c5
+Identical docs/upstreams.json cd6deeee2299f76f2d18ea8059d352c3260bbfcf
+Scope and recorded owners match LeanGeometry.GMT.Rectifiable.Density 3
+Scope and recorded owners match LeanGeometry.GMT.Rectifiable.HalfPlane 6
+Scope and recorded owners match LeanGeometry.Compat.Rectifiable.Cone 1
+Scope and recorded owners match LeanGeometry.Compat.Grassmannian.PaperLib 3
+Scope and recorded owners match LeanGeometry.Compat.Grassmannian.Surface 3
+Scope and recorded owners match LeanGeometry.Compat.Rectifiable.Surface 1
+Scope and recorded owners match LeanGeometry.Compat.Varifold.Basic 5
+Scope and recorded owners match LeanGeometry.Compat.Varifold.FirstVariation 1
+Scope and recorded owners match LeanGeometry.Compat.Varifold.Stationary 7
+20 strict clients, all 30 names accounted for in transitive axiom output.

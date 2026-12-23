@@ -1,0 +1,239 @@
+/tmp/tmp.NzL4zEXV8S/snapshot.bundle is okay
+The bundle contains this ref:
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae refs/heads/refactor/architecture-and-workflow
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+lean-toolchain: OK
+lakefile.toml: OK
+lake-manifest.json: OK
+docs/upstreams.json: OK
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+leanprover/lean4:v4.36.0 with 18 locked Lake packages
+✔ [5579/5598] Built LeanGeometry.GMT.Density.Basic (1.8s)
+✔ [6327/6619] Built OpenGACompat.GeometricMeasureTheory.Grassmannian (2.1s)
+✔ [7020/7047] Built LeanGeometry.Compat.Grassmannian.PaperLib (1.6s)
+✔ [7022/7047] Built LeanGeometry.GMT.Rectifiable.TangentPlane (2.0s)
+✔ [7028/7051] Built LeanGeometry.GMT.Varifold.Basic (1.3s)
+✔ [7030/7051] Built LeanGeometry.GMT.Rectifiable.Density (2.4s)
+✔ [7039/7053] Built LeanGeometry.GMT.Varifold.Integral (1.9s)
+✔ [7043/7053] Built LeanGeometry.GMT.Varifold.FirstVariation (2.1s)
+✔ [7044/7367] Built LeanGeometry.Compat.Rectifiable.Cone (2.1s)
+✔ [9105/9125] Built LeanGeometry.Compat.Varifold.Basic (1.6s)
+✔ [9107/9125] Built LeanGeometry.MeanCurvatureFlow.Brakke.Basic (1.9s)
+✔ [9108/9125] Built LeanGeometry.Compat.Varifold.Integral (1.8s)
+✔ [9111/9125] Built LeanGeometry.Compat.Varifold.FirstVariation.Basic (1.6s)
+✔ [9113/9125] Built LeanGeometry.Ilmanen1995.SurfaceVarifold (3.1s)
+✔ [9115/9125] Built LeanGeometry.MeanCurvatureFlow.Brakke.Integral (1.0s)
+✔ [9117/9125] Built LeanGeometry.GMT.Varifold.Surface (1.7s)
+✔ [9119/9125] Built LeanGeometry.Compat.Varifold.FirstVariation (2.3s)
+✔ [9121/9497] Built LeanGeometry.Compat.Grassmannian.Surface (1.7s)
+✔ [9685/9699] Built LeanGeometry.Compat.Brakke.PaperLib (1.9s)
+✔ [9687/9699] Built LeanGeometry.Compat.Immersion.MeanCurvature (2.1s)
+✔ [9689/9709] Built LeanGeometry.Huisken1990.InducedArea (2.6s)
+✔ [9694/9709] Built LeanGeometry.Huisken1990.FirstVariation (1.9s)
+✔ [9697/9709] Built LeanGeometry.Ilmanen1995.ImmersedPathSmoothness (1.9s)
+✔ [9699/9713] Built LeanGeometry.Huisken1990.ChartDivergence (4.2s)
+✔ [9701/9713] Built LeanGeometry.Ilmanen1995.C1TangentGraphMetric (4.9s)
+✔ [9703/9713] Built LeanGeometry.Huisken1990.ChartIntegration (3.2s)
+✔ [9705/9723] Built LeanGeometry.Ilmanen1995.GaussEquation (5.5s)
+✔ [9707/9727] Built LeanGeometry.Ilmanen1995.VectorFirstVariation (4.5s)
+✔ [9709/9727] Built LeanGeometry.Ilmanen1995.CoareaDensity (2.1s)
+✔ [9711/9737] Built LeanGeometry.Ilmanen1995.MaterialSecondFundamental (4.1s)
+✔ [9713/9737] Built LeanGeometry.Huisken1990.InducedMeasure (2.5s)
+✔ [9714/9737] Built LeanGeometry.Ilmanen1995.CountableAreaScaling (1.0s)
+✔ [9717/9737] Built LeanGeometry.Ilmanen1995.MaterialTranslation (1.7s)
+✔ [9718/9737] Built LeanGeometry.Ilmanen1995.ImmersedChartAreaFormula (3.0s)
+✔ [9721/9737] Built LeanGeometry.Ilmanen1995.RegularRadii (1.5s)
+✔ [9723/9737] Built LeanGeometry.Ilmanen1995.MaterialGaussTrace (2.7s)
+✔ [9725/9737] Built LeanGeometry.Huisken1990.MaterialGradient (2.0s)
+✔ [9726/9743] Built LeanGeometry.Ilmanen1995.AmbientCurvatureScaling (2.3s)
+✔ [9729/9749] Built LeanGeometry.Ilmanen1995.ScalarSard (3.0s)
+✔ [9731/9761] Built LeanGeometry.Ilmanen1995.ChartArea (2.1s)
+✔ [9733/9761] Built LeanGeometry.Ilmanen1995.GlobalCoarea (1.8s)
+✔ [9734/9761] Built LeanGeometry.Ilmanen1995.RegularProductCharts (2.1s)
+✔ [9737/9761] Built LeanGeometry.Ilmanen1995.SliceLength (1.9s)
+✔ [9739/9761] Built LeanGeometry.Ilmanen1995.MaterialChartArea (1.8s)
+✔ [9740/9767] Built LeanGeometry.Ilmanen1995.MaterialMeanCurvature (2.2s)
+✔ [9743/9767] Built LeanGeometry.Ilmanen1995.MaterialNormalField (3.0s)
+✔ [9745/9767] Built LeanGeometry.Ilmanen1995.PlanarCoarea (2.5s)
+✔ [9746/9773] Built LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice (1.7s)
+✔ [9749/9779] Built LeanGeometry.MeanCurvatureFlow.Gaussian (2.1s)
+✔ [9751/9779] Built LeanGeometry.Ilmanen1995.PlanarCriticalCoarea (1.9s)
+✔ [9753/9781] Built LeanGeometry.Huisken1990.Gaussian (1.5s)
+✔ [9755/9781] Built LeanGeometry.Ilmanen1995.SpacetimeProperness (2.1s)
+✔ [9757/9781] Built LeanGeometry.Ilmanen1995.GlobalMaterialCoarea (1.0s)
+✔ [9759/9783] Built LeanGeometry.Ilmanen1995.GaussianSquare (2.3s)
+✔ [9761/9783] Built LeanGeometry.Ilmanen1995.ParabolicMeasure (1.4s)
+✔ [9763/9785] Built LeanGeometry.Ilmanen1995.VagueConvergence (1.4s)
+✔ [9764/9809] Built LeanGeometry.Ilmanen1995.MaterialCutoffPartition (2.0s)
+✔ [9773/9811] Built LeanGeometry.Ilmanen1995.ChartShrinker (1.9s)
+✔ [9775/9815] Built LeanGeometry.Ilmanen1995.MaterialCriticalCoarea (2.8s)
+✔ [9779/9815] Built LeanGeometry.Ilmanen1995.MaterialFiberCounting (1.5s)
+✔ [9780/9823] Built LeanGeometry.Ilmanen1995.MaterialMeasureKernel (1.8s)
+✔ [9783/9823] Built LeanGeometry.Ilmanen1995.WeakAreaBlowup (1.0s)
+✔ [9784/9823] Built LeanGeometry.Ilmanen1995.MaterialPartitionIntegration (1.9s)
+✔ [9786/9827] Built LeanGeometry.Ilmanen1995.MaterialKernelCompactMass (1.8s)
+✔ [9789/9831] Built LeanGeometry.Ilmanen1995.RegularPlanarLevelNull (1.7s)
+✔ [9790/9831] Built LeanGeometry.Ilmanen1995.PartitionFlux (2.1s)
+✔ [9792/9833] Built LeanGeometry.Ilmanen1995.MaterialSurfaceVarifold (2.8s)
+✔ [9797/9833] Built LeanGeometry.Compat.Varifold.Stationary (1.7s)
+✔ [9798/9833] Built LeanGeometry.Ilmanen1995.CompactPartitionFlux (2.1s)
+✔ [9801/9833] Built LeanGeometry.GMT.Rectifiable.HalfPlane (1.0s)
+✔ [9803/9833] Built LeanGeometry.Ilmanen1995.ParabolicSurfaceVarifold (1.9s)
+✔ [9805/9833] Built LeanGeometry.Compat.Varifold.Density (1.8s)
+✔ [9807/9899] Built LeanGeometry.Compat.Varifold.Plane (2.3s)
+✔ [9893/9931] Built LeanGeometry.Ilmanen1995.MaterialVarifoldFirstVariation (3.2s)
+✔ [9904/9935] Built QinCompat.Geometry.Metric.Basic (1.7s)
+✔ [9911/9935] Built LeanGeometry.Ilmanen1995.WeakVarifoldFirstVariation (2.4s)
+✔ [9913/9959] Built LeanGeometry.Imports.Bundles (1.9s)
+✔ [9923/9959] Built LeanGeometry.MeanCurvatureFlow.Brakke.MassDrop (1.8s)
+✔ [9925/9965] Built LeanGeometry.Ilmanen1995.LowDefectSurfaceSlice (2.7s)
+✔ [9929/9965] Built LeanGeometry.Ilmanen1995.MaterialLipschitzImageCover (1.8s)
+✔ [9933/9969] Built LeanGeometry.MeanCurvatureFlow.Brakke.Stationary (2.1s)
+✔ [9937/9971] Built LeanGeometry.MeanCurvatureFlow.Brakke (1.4s)
+✔ [9938/9971] Built LeanGeometry.Ilmanen1995.ProperImmersionLocalSheets (2.2s)
+✔ [9943/9973] Built LeanGeometryTests.BrakkeCompat (1.7s)
+✔ [9945/9975] Built LeanGeometryTests.DensityCompat (1.4s)
+ℹ [9946/9975] Built LeanGeometryTests.GrassmannianCompat (1.5s)
+info: test/LeanGeometryTests/GrassmannianCompat.lean:35:0: 'LeanGeometry.Compat.projectionGrassmannianEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/GrassmannianCompat.lean:36:0: 'LeanGeometry.Compat.surfacePlaneEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [9947/9975] Built LeanGeometryTests.BrakkeMultiplicity (2.2s)
+✔ [9949/9975] Built LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane (1.9s)
+✔ [9950/9975] Built LeanGeometry.Ilmanen1995.ImmersedMeasurablePositionSection (1.6s)
+✔ [9951/9975] Built LeanGeometry.Ilmanen1995.ImmersedImageTangentCone (2.4s)
+ℹ [9952/9975] Built LeanGeometryTests.HalfPlaneTangent (1.3s)
+info: test/LeanGeometryTests/HalfPlaneTangent.lean:25:0: 'LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/HalfPlaneTangent.lean:26:0: 'LeanGeometry.GMT.hasDensityAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [9953/9975] Built LeanGeometry.Ilmanen1995.ImmersedSurfaceAreaMultiplicity (2.2s)
+✔ [9961/9979] Built LeanGeometry.Imports.Riemannian (1.5s)
+✔ [9962/9979] Built LeanGeometryTests.ImmersionMeanCurvature (1.7s)
+✔ [9964/9981] Built LeanGeometryTests.LocalBrakke (1.4s)
+✔ [9965/9981] Built LeanGeometryTests.BrakkePlane (1.4s)
+✔ [9966/9981] Built LeanGeometry.Ilmanen1995.ImmersedLocalMultiplicityBound (2.1s)
+✔ [9970/9983] Built LeanGeometry.Ilmanen1995.ImmersedTransverseOverlap (3.6s)
+✔ [9973/9985] Built LeanGeometryTests.PlaneVarifold (1.9s)
+✔ [9976/9987] Built LeanGeometry.Ilmanen1995.IntegralSurfaceVarifold (1.9s)
+✔ [9978/9987] Built LeanGeometryTests.TangentConeCompat (1.7s)
+✔ [9980/9987] Built LeanGeometryTests.TangentPlane (1.3s)
+✔ [9981/9987] Built LeanGeometry.Compat.Rectifiable.Surface (1.6s)
+✔ [9984/9987] Built LeanGeometryTests.VarifoldVariation (2.1s)
+✔ [9986/9987] Built LeanGeometryTests.RectifiableCompat (1.4s)
+Build completed successfully (9987 jobs).
+f8a6d17dcc6e59e005019acec285f91764f7dd8740beb0d48873053e888e7b72  .lake/build/lib/lean/LeanGeometry/Compat/Brakke/PaperLib.olean
+ac0474cd1b0f768af22ba34fe2b171a9186b8e391ec560f75dcdf4764866dc79  .lake/build/lib/lean/LeanGeometry/Compat/Brakke/PaperLib.olean.private
+1c769bbe99533c8160eca1a548cf53db3f349d1af44ccac05964a424d1540e74  .lake/build/lib/lean/LeanGeometry/Compat/Brakke/PaperLib.olean.server
+67f677faf8db5dccc688dd89ccce7470fb0dfd2e194f0dda55a80b0b9d6fa806  .lake/build/lib/lean/LeanGeometry/Compat/Grassmannian/PaperLib.olean
+9d6e2a63d8d018f92137c99c0329217cb1b0f45f49a731e00d75741964542c08  .lake/build/lib/lean/LeanGeometry/Compat/Grassmannian/PaperLib.olean.private
+22e8884323a3cff0660bf69e4e00951ad852157ed0f23ca00d32a37a61c67ec6  .lake/build/lib/lean/LeanGeometry/Compat/Grassmannian/PaperLib.olean.server
+797e7f3e0f1e79bc2234fb473690c55c61e219d32cbc7db618c74b3bcacce5b7  .lake/build/lib/lean/LeanGeometry/Compat/Grassmannian/Surface.olean
+de36e93bd7e88d9574bb670892c989fa3e342a1f9cfa980e1f5ca9b92fa46c03  .lake/build/lib/lean/LeanGeometry/Compat/Grassmannian/Surface.olean.private
+b4618fe16eb2be7f0e9c7ce78d607c11d467a035b268ef394019ee16518c8709  .lake/build/lib/lean/LeanGeometry/Compat/Grassmannian/Surface.olean.server
+3e56eff13cc34c0a5f9c4091db02a1b8790dc7b00d50f736ba5a6bace13a2d74  .lake/build/lib/lean/LeanGeometry/Compat/Immersion/MeanCurvature.olean
+2f0a33c2109ee095f0c997237e19a1c9a1812ecf94df1f5a5b142fef6730c4b4  .lake/build/lib/lean/LeanGeometry/Compat/Immersion/MeanCurvature.olean.private
+d3dbf0fbea0430c146c93d76e901c5615aed49081d2f14588d5d56314994dd1a  .lake/build/lib/lean/LeanGeometry/Compat/Immersion/MeanCurvature.olean.server
+78e7897640e268fa41e5a787a924e6b6d35f0424c1f5b2ff70b73fb0bab36cd0  .lake/build/lib/lean/LeanGeometry/Compat/Rectifiable/Cone.olean
+f131bb40e042c03b96ed42e17d80e945ea3c8062d967feb56c344226321e3c17  .lake/build/lib/lean/LeanGeometry/Compat/Rectifiable/Cone.olean.private
+a56149bf02f97c8e6bc8e46287f40aa741a0e17e4d2408931954515024a2adc3  .lake/build/lib/lean/LeanGeometry/Compat/Rectifiable/Cone.olean.server
+734d562846d40033fef9f3e635165e37e38a302f770ee7ca229094a50da9941a  .lake/build/lib/lean/LeanGeometry/Compat/Rectifiable/Surface.olean
+dfeda03e0fdeaa16d03b9f71552a9ebf26eca3ce502d83b95e5ab983a4778caa  .lake/build/lib/lean/LeanGeometry/Compat/Rectifiable/Surface.olean.private
+7ac3a89e361dfbfbe21d0c849bd60a802e8e1361efbecf363fad007eaed55537  .lake/build/lib/lean/LeanGeometry/Compat/Rectifiable/Surface.olean.server
+5fcfa50c65e54ec18220a86285e754a3fd059e8ff55c157b6ae550123b880622  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/Basic.olean
+05b5c3223abca05aa07584f3888bcd3684c1acec3da3b2ce2d36f0594c0ba41c  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/Basic.olean.private
+f7dca789abe79773fcff7c70d10ec339ec5885a9237dd09056c062d612fecfdb  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/Basic.olean.server
+074c4511342a290ba6df1b59ec40168c372a233f9e296fa56de3c782b28e2d93  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/FirstVariation.olean
+cddafcee62b4021af14e9e1d0552fb5c55317cd760bb34bed5a30c624c1d30f4  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/FirstVariation.olean.private
+0ba2d8e9b19709e4db679936b2622f7c265985f72526cfc50fae4a26c10667b4  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/FirstVariation.olean.server
+f0c462b5b79a7563db603de545f23407c774a4d979a82a7f706ed1de54a6b56e  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/FirstVariation/Basic.olean
+9052383296f908eaef76ae21c2dc1512ed5338cf4c707bf4478180dffb732267  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/FirstVariation/Basic.olean.private
+a49eff468cdd50b0abbd8fab1eb5f852640f0811568ee781a3e9c55521a24fb4  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/FirstVariation/Basic.olean.server
+1c073d370259e705e8b49f096c7f64feeb59e499383cc98ba11e76cc6caee35d  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/Integral.olean
+276feab54bf557b59e9d2030762d9017c6d658746ceef8e30f01f0d314c3348f  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/Integral.olean.private
+8c79fa94b95a816f45cc50d278f3aa79899ad8f7621419e3def102821a0e8080  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/Integral.olean.server
+0d73f960c35aa8117b5a172658ba3e4e5f55c1aa1f9d438c901a458bd4292199  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/Plane.olean
+ab945b16ff9648c09991a0e15a23a27ce3807c2c298ed0516cfa4a032130bf15  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/Plane.olean.private
+b5096a8d112b764d6a1fae7ad847c5ef9a3a78732d71631e479abdae5043416c  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/Plane.olean.server
+e015766bf63ea1a333b790b8069f29e1106609f0cca7b12c3078dc0483f29b48  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/Stationary.olean
+4c19138fc80e82903c1bdd610fb8bf42fd47bc73ee10992f05ee11b2302be361  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/Stationary.olean.private
+5ae0cfa2d0da77993793c15476877835cc983cfa1734b5c4e374711767adfeea  .lake/build/lib/lean/LeanGeometry/Compat/Varifold/Stationary.olean.server
+1fb4c542fcb452ac460adcc5001d6079a303b587b053ed28513739918aac2a0a  .lake/build/lib/lean/LeanGeometry/GMT/Density/Basic.olean
+10851d1573b691255709ee577a31ac83cb336d59fc30d6e864e1bd403b4ed122  .lake/build/lib/lean/LeanGeometry/GMT/Density/Basic.olean.private
+485d4081833074b4e152590faadac5508fcc62677ea961d0f5d0258eca61837b  .lake/build/lib/lean/LeanGeometry/GMT/Density/Basic.olean.server
+26a2706623a04754850d03a0cc6e0f2a0d69207b87b912dd7dcbed5d07901b2e  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/Density.olean
+5341fa01b3fcc2527e03fb35d5fb7f2e44bd0c962f9437b57476429aa58ebdb5  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/Density.olean.private
+d8e4a55d3c442a302ba93ca71107e92da96f7accfce65c9e81b67415a364b103  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/Density.olean.server
+76fb149477c8262409544d92149e7ce5cdf4353222ecdce5226a3f68e7732362  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/HalfPlane.olean
+30d85e973ca0b48e88b1de21d2375ac2a9a70f5444f7c259b57f78c737eb0d37  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/HalfPlane.olean.private
+1e899831557845776045b966e637c39958c1d5fe4f85abdefa8215e54fcaf65c  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/HalfPlane.olean.server
+cc7665029283c87d30623c19ff1f1a36639952aa16a4f9f2f3447bddba002b40  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/TangentPlane.olean
+f75aab924d80eba0864cbd61d683cfc4ad93d14968ef93bc5d34b505df63464c  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/TangentPlane.olean.private
+5f6972b37d5552b9b9ae14803f8584fd317c2c7a3b2623ce09a0748327623a08  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/TangentPlane.olean.server
+c600ae98a66f47d27ef7f7b134f4d1c45ea81278c0fdadb6e57ae5260f9b36bd  .lake/build/lib/lean/LeanGeometry/GMT/Varifold/Basic.olean
+b3ed352751b30a363933da8bd07490fd96a4327f3c0008041c12484e1f5bfa21  .lake/build/lib/lean/LeanGeometry/GMT/Varifold/Basic.olean.private
+38d0c3ccffdad20862d7d4c37199174635054e939d5ece6d2f8e7740f52cabb5  .lake/build/lib/lean/LeanGeometry/GMT/Varifold/Basic.olean.server
+1bbf5135827042972b25d48a1e6f9e74ff091ef3ed0b7228a87238f27214e420  .lake/build/lib/lean/LeanGeometry/GMT/Varifold/FirstVariation.olean
+23b1abe8508e90802c1e7dc37a7c96333f1e62a8b57a18a1202c4fb43c3f49b3  .lake/build/lib/lean/LeanGeometry/GMT/Varifold/FirstVariation.olean.private
+65ebd781bb73ede7a52d2a7ed205600fa84fce26567a6c5f3305dc064f88a18d  .lake/build/lib/lean/LeanGeometry/GMT/Varifold/FirstVariation.olean.server
+764cd29a6d3c18240fadd19ade740148c3d0d528cf8bf4a859d65f68c1b50ee3  .lake/build/lib/lean/LeanGeometry/GMT/Varifold/Integral.olean
+74a06219e0b22827c9effe673237269d2ba9b0dba0c71119f6053950aaa62a59  .lake/build/lib/lean/LeanGeometry/GMT/Varifold/Integral.olean.private
+6ff893ec2a4a6268a2391ed908b36568ff74fb3d2eeca1533e5f4a49a18cb812  .lake/build/lib/lean/LeanGeometry/GMT/Varifold/Integral.olean.server
+bcea4e2a706a0cfb8789c07904b63de2884b0645d87085ff7394d0216def397e  .lake/build/lib/lean/LeanGeometry/Imports/Bundles.olean
+02e47f8f6dc76000a90272d28c7e17adba050c818e603313650ab63335be92e1  .lake/build/lib/lean/LeanGeometry/Imports/Bundles.olean.private
+1244ebbfa88879e9422d3279a943e5ce3026b4042ac535d915aef4972749e7cb  .lake/build/lib/lean/LeanGeometry/Imports/Bundles.olean.server
+db93c7fb0c29886350bb3988624dea0b070969a6a5e0690c34028247fe89d57f  .lake/build/lib/lean/LeanGeometry/Imports/Riemannian.olean
+ba8e2f841bc70f4564115b1a31e9edd4458628997a98c2646edfccec9959d059  .lake/build/lib/lean/LeanGeometry/Imports/Riemannian.olean.private
+ea8f553cbf28c24bd9d10d2a487654789aeec1fbfd7cf9fc048c31698cafcb3e  .lake/build/lib/lean/LeanGeometry/Imports/Riemannian.olean.server
+80724e0ff66658baf28e2c16df73fdf887ed651f26a51ceb6518c94a2f50c401  .lake/build/lib/lean/LeanGeometry/MeanCurvatureFlow/Brakke/Basic.olean
+f4f29c2dc23fc91e41b384e989aed7f247683762460fdfa564252814ef52e7ac  .lake/build/lib/lean/LeanGeometry/MeanCurvatureFlow/Brakke/Basic.olean.private
+f97c3e9ff076768017b9e6842f32a86709679bb9f55b0386749f0dd9d32e31c2  .lake/build/lib/lean/LeanGeometry/MeanCurvatureFlow/Brakke/Basic.olean.server
+298cec9d2accaa993c15457b4fc5f0acac2fbb3427f125e67e3f910822672206  .lake/build/lib/lean/LeanGeometry/MeanCurvatureFlow/Brakke/Examples/Plane.olean
+bdd55b7ee96aeaea6dc95e0e31a9858e8d63571d422b576c7279aa2fc9a32a62  .lake/build/lib/lean/LeanGeometry/MeanCurvatureFlow/Brakke/Examples/Plane.olean.private
+4ce1fdea0c558f18b88348a654e95139b901eb4559b22a3e211a0abf47393b25  .lake/build/lib/lean/LeanGeometry/MeanCurvatureFlow/Brakke/Examples/Plane.olean.server
+d2e2406a99137b566ea7b29cf0988313ae5d2bb2c5e9e1688ffd43027c19c0c1  .lake/build/lib/lean/LeanGeometry/MeanCurvatureFlow/Brakke/Integral.olean
+634d0ed8c07e83504c6cad1e93b2007ef0f7d6656ce6cf39e166b884ff7f03c3  .lake/build/lib/lean/LeanGeometry/MeanCurvatureFlow/Brakke/Integral.olean.private
+3e38ca332c84b4a73de6003611e51e4b1cd9045ad0adb0d3fa6ce17cbffaffe9  .lake/build/lib/lean/LeanGeometry/MeanCurvatureFlow/Brakke/Integral.olean.server
+efdabf69c7f27e62febaff3c6e29e2e54a6517295fca8731b9837c1b6b242044  .lake/build/lib/lean/LeanGeometry/MeanCurvatureFlow/Brakke/MassDrop.olean
+c8c17ee042482a0b8c8d91a49827b782d2e7e5084762dcab30fdc54de813abef  .lake/build/lib/lean/LeanGeometry/MeanCurvatureFlow/Brakke/MassDrop.olean.private
+585e2ea6060a114c41f6a31f089ee61c03dc1d621942f40478059a52548c33d4  .lake/build/lib/lean/LeanGeometry/MeanCurvatureFlow/Brakke/MassDrop.olean.server
+0670200bece724d3477c8845bd49f2a5bbd343c2787524a3eae9ff92ee9bec30  .lake/build/lib/lean/LeanGeometry/MeanCurvatureFlow/Brakke/Stationary.olean
+262b7f3092338ac840619bd15cacc43d657265dfd4e3bb68444e1508771bf6fc  .lake/build/lib/lean/LeanGeometry/MeanCurvatureFlow/Brakke/Stationary.olean.private
+58c275af4cc7053e69013c047da736772cd977f84b9511b032d1eb0ab6aab862  .lake/build/lib/lean/LeanGeometry/MeanCurvatureFlow/Brakke/Stationary.olean.server
+3c62086ede64adaa3b39f12d64732845bb2f76b76a7b6ca73e85adfdf5c24c30  .lake/build/lib/lean/LeanGeometryTests/BrakkeCompat.olean
+d4902bc68c09ebf9c039ccad2be6469b6177f4d346aaa56355a37d3e18e38159  .lake/build/lib/lean/LeanGeometryTests/BrakkeCompat.olean.private
+f3fdd1800d1d040fd047c75e9c2e6d333928db543045edfe9a3fc5ee39d45668  .lake/build/lib/lean/LeanGeometryTests/BrakkeCompat.olean.server
+0f09e1b53fc90344e7941b7e84e5967b391a77732074d3f61313783b09826d9f  .lake/build/lib/lean/LeanGeometryTests/BrakkeMultiplicity.olean
+ba00508e8b3418a3973f5200fd08ac14919f5bd71a1b8ac02e3f4b15d7b09240  .lake/build/lib/lean/LeanGeometryTests/BrakkeMultiplicity.olean.private
+47f38f0eb28aa232cc6f73efa010ae8e2240c28fcc9ee2cac0244253d30f0ce4  .lake/build/lib/lean/LeanGeometryTests/BrakkeMultiplicity.olean.server
+04293eaea41f7dac014d78c24c034f178ee619dea3c94e12f4a1f9553e320351  .lake/build/lib/lean/LeanGeometryTests/BrakkePlane.olean
+1aa95a8ba02a214d0f49af245736d3d5b0a586534df475e51d4cb4603e116866  .lake/build/lib/lean/LeanGeometryTests/BrakkePlane.olean.private
+75e0fe0e23e98177afc418b3d9c2cd8aa7cf29219a1df3ef0259da7fce67533b  .lake/build/lib/lean/LeanGeometryTests/BrakkePlane.olean.server
+dd43ca3d0fec384ab51688ca273952f7ff3dc733edb0c764716ae2151b330a3e  .lake/build/lib/lean/LeanGeometryTests/DensityCompat.olean
+5c980cf075ddf71379a800af05480c09d40727ff05a6c275d7c11310aa900a42  .lake/build/lib/lean/LeanGeometryTests/DensityCompat.olean.private
+0aaa7ad27e8ead1544dba2358925153248a3dc8f30ded866ee4c866e8f338324  .lake/build/lib/lean/LeanGeometryTests/DensityCompat.olean.server
+439c8fb031129d867b3a09b102506e6ce67f009c5ae20ff8a20a47e92b5528eb  .lake/build/lib/lean/LeanGeometryTests/GrassmannianCompat.olean
+c5bd76475153ee93931fd58b9f4fe59fd4756571cf045f56b3027b5f2f5ac98d  .lake/build/lib/lean/LeanGeometryTests/GrassmannianCompat.olean.private
+2ba22b55219a6ed4552758728940180645e9078fc725a5eb05dbbf54b4b2f272  .lake/build/lib/lean/LeanGeometryTests/GrassmannianCompat.olean.server
+0331fddb07d64a681e17b64421bdbbed1f8476b408dc722896c877797bf6ba7b  .lake/build/lib/lean/LeanGeometryTests/HalfPlaneTangent.olean
+11ba7abe0648e542b879bf16f6da3de47803c8327c4717c58e381995ded63372  .lake/build/lib/lean/LeanGeometryTests/HalfPlaneTangent.olean.private
+2d88078d8bafa1acc343c5e210216a0b95ead133d110669233fe9a88fadea4bf  .lake/build/lib/lean/LeanGeometryTests/HalfPlaneTangent.olean.server
+f08a3f8357d04066bbe94de0eb84f62dbf02058ac3c98dbc97cf4344b2d5ad3b  .lake/build/lib/lean/LeanGeometryTests/ImmersionMeanCurvature.olean
+e45f43e7d67a6b01ee9e632d78b0ea9c57ae6ba52511177ce8781586c348cb7c  .lake/build/lib/lean/LeanGeometryTests/ImmersionMeanCurvature.olean.private
+4b67b0e105f6eb7ae7503c9ff99cc6af882ad37ba6040493ab065a1e6b115950  .lake/build/lib/lean/LeanGeometryTests/ImmersionMeanCurvature.olean.server
+a94a3fa0d7aa8866f6d648ae4d3a5d9b27b10ea21e57b2c153c2fe4c52fdfd24  .lake/build/lib/lean/LeanGeometryTests/LocalBrakke.olean
+e7c7e18fb6b7e89150617facaaba500a533ffe0655b9493ad91a480e1770abbe  .lake/build/lib/lean/LeanGeometryTests/LocalBrakke.olean.private
+4571fcfdbbda6a2b7eaadd7287800141a35b890c0084d02581a79a6b7e9e980b  .lake/build/lib/lean/LeanGeometryTests/LocalBrakke.olean.server
+520ea722289c074ae7935983907048248da23da235c41fdb2635207ce4759945  .lake/build/lib/lean/LeanGeometryTests/PlaneVarifold.olean
+5af42d971a16486566544ad399eb43641e2b85e801fd11d5e6ffbf418fa58dd4  .lake/build/lib/lean/LeanGeometryTests/PlaneVarifold.olean.private
+cb3e52d4b773a41e58e8c3d0f66e22189a72768b899c0f0faefe2dd6fcbac54e  .lake/build/lib/lean/LeanGeometryTests/PlaneVarifold.olean.server
+5ce54d39a9f57b6e8b0a42d3b4926172d43c2a00c78e7e8df010559068b16b9c  .lake/build/lib/lean/LeanGeometryTests/RectifiableCompat.olean
+9b755355b838136bde85df91011572700c184af2d850f20ad583c02f257255f7  .lake/build/lib/lean/LeanGeometryTests/RectifiableCompat.olean.private
+7fa90a24220cc51fd307605fa6455fe1c342096880d1d5f576e44105a944577c  .lake/build/lib/lean/LeanGeometryTests/RectifiableCompat.olean.server
+1ef5a72684214cbd0bdfd35e5bb832a5e978e13b5c8a1de4b7589f7e19443fc4  .lake/build/lib/lean/LeanGeometryTests/TangentConeCompat.olean
+d97abed5d522221fa8580ee752d7a53129119dac722d35f44be5ac73fee52c58  .lake/build/lib/lean/LeanGeometryTests/TangentConeCompat.olean.private
+bffa1b18074a4ac60566d92ebb911a58dc96c1016324192a18a46b537a1d575b  .lake/build/lib/lean/LeanGeometryTests/TangentConeCompat.olean.server
+45fa233c02ede0c462b05293a4668a36fec16f13b71ff350e0f8ac7939d3ece2  .lake/build/lib/lean/LeanGeometryTests/TangentPlane.olean
+035b4d4276defbf074b7159f0b37691f9a35fc58177aaec58f2d9771eb6dfd57  .lake/build/lib/lean/LeanGeometryTests/TangentPlane.olean.private
+de6ea4b8e4701ed1bc486a53f8a057020c33482f95973b23d5ba7a5cc54859a1  .lake/build/lib/lean/LeanGeometryTests/TangentPlane.olean.server
+d004c938bb93bb5e1622fbb1e9f8cba8e36e59f9f8711d1fbe5a86a291e8b54e  .lake/build/lib/lean/LeanGeometryTests/VarifoldVariation.olean
+3ae8bde67fdc0aee6d77b2a873c3ab1caf443723e58e8fadc6697e17b17e7f21  .lake/build/lib/lean/LeanGeometryTests/VarifoldVariation.olean.private
+15a977dbb3d1e5b35748537dfb0f9ac1bb36618ef772cbef70fe1d421fe10ae8  .lake/build/lib/lean/LeanGeometryTests/VarifoldVariation.olean.server

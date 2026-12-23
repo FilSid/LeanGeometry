@@ -1,0 +1,13 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "For positive m and ambient dimension m+1, any whole-space stationary integral m-varifold gives a constant integral Brakke flow of its weight on every time interval. This assertion has no finite total mass hypothesis.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/brakke-flow.tex lines 4–22 and 31–37, varifolds.tex lines 11–34. The stationary part of the disappearance argument is applied to arbitrary stationary integral hypersurface varifolds on the whole space.",
+  "module": "LeanGeometry.MeanCurvatureFlow.Brakke.Stationary",
+  "declarations": [
+    "LeanGeometry.MeanCurvatureFlow.Brakke.stationary_flow"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_time",
+  "comparison": "I reconstructed the stationary case using zero curvature and the fundamental theorem in time. Stationarity supplies compact finiteness and orthogonal zero curvature. Integrality is separate. For each test the signed integrand reduces to the time derivative on the slab. It is continuous there and integrable on the product with the common compact. Outside that compact it vanishes at interior times. This suffices a.e. even on degenerate slabs. Fubini and the time fundamental theorem yield the endpoint difference with both traces integrable. The exported result is a flow, with no separate equality theorem or assertion for a proper open U. Stationary.lean consumes the result on arbitrary intervals and verifies positive weight for nonzero input. Plane.lean applies it to a nonzero linear hyperplane. I checked the changes since my initial review at 70cde24f2620bbc169cbec83bab87d159147cfd9. The library and pins are unchanged. I reviewed the registered BrakkeMultiplicity test and the revised source index. The new stationary_integer_plane works on every interval, while plane_flow_iff uses a<b to find a good slice and density uniqueness for any competing lift. Translated affine planes remain open. Strict clients, assert_no_sorry and standard axiom checks passed in Stationary.log, Plane.log and extra.log.",
+  "verdict": "pass"
+}

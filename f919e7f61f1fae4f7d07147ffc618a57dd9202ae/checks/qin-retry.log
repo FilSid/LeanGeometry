@@ -1,0 +1,59 @@
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+verified DifferentialGeometry 260d78bde1734eea2c25ed8b015c254d680f481f de005e50d41bef826759a03f753a4d567fba97fa
+verified DifferentialGeometry 260d78bde1734eea2c25ed8b015c254d680f481f de005e50d41bef826759a03f753a4d567fba97fa
+a1c0b973adf064da32d3f0a868ad030a69b1cb851601771914016414e5ceda3f  lake-manifest.json
+582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean-toolchain
+d5ce9a6c4380215945c429dd185db38e6c20d4b3b2e81b268aac02303e686a53  lakefile.toml
+ℹ [12616/12641] Replayed KAWANegative
+info: KAWANegative.lean:91:0: '_private.KAWANegative.0.compare_forward_shifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:93:0: '_private.KAWANegative.0.uniform_of_shift_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:225:0: '_private.KAWANegative.0.KAWA.negative_volume_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:226:0: '_private.KAWANegative.0.KAWA.negative_time_shift_at_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:370:0: '_private.KAWANegative.0.KAWA.negative_class_background' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:371:0: '_private.KAWANegative.0.KAWA.negative_class_zero_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:372:0: '_private.KAWANegative.0.KAWA.negative_class_common_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:373:0: '_private.KAWANegative.0.KAWA.negative_class_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:374:0: 'KAWA.negative_class_potentials' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:431:0: 'KAWA.negative_uniform_convergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:521:0: '_private.KAWANegative.0.KAWA.negative_smul_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:523:0: 'KAWA.negative_uniform_rescaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+All targets up-to-date (12641 jobs).
+passed checks-inspect
+passed checks-edges
+passed checks-Big
+passed checks-CalabiYau
+passed checks-CanonicalGrowth
+passed checks-Coefficient
+passed checks-ComponentTrace
+passed checks-Disconnected
+passed checks-Divergence
+passed checks-DualField
+passed checks-FlowCompactness
+passed checks-FlowVolume
+passed checks-GeneralMass
+passed checks-Gradient
+passed checks-Growth
+passed checks-Intersections
+passed checks-Midpoint
+passed checks-Mixed
+passed checks-Monotonicity
+passed checks-NefRigidity
+passed checks-NefTrace
+passed checks-NegativeBarrier
+passed checks-NegativeMass
+passed checks-Noncollapse
+passed checks-NumericalDimension
+passed checks-PoissonPublic
+passed checks-Scalar
+passed checks-Stokes
+passed checks-TensorLimit
+passed checks-TimeSlab
+passed checks-TopPower
+passed checks-VolumeNormalization
+passed checks-VolumeRatio
+passed checks-WedgeExpansion
+passed checks-WedgeSymmetry
+432 declarations in 35 modules, 3102 edges, 33 test files.
+6ecac01b8eb83a921fa87e771021d88d7157e20c11310d5380f55fd8df382779  .lake/audit/axioms.tsv
+0365613c22b3cb9fb26bbb49f3957d50cc0628b65e1482e6e8d9d5c233e60adc  .lake/audit/edges.tsv
+QinBridge compared

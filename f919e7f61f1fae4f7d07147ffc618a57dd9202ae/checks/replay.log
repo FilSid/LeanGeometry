@@ -1,0 +1,150 @@
+lean-toolchain: OK
+lakefile.toml: OK
+lake-manifest.json: OK
+docs/upstreams.json: OK
+Checking git rev-parse HEAD
+Checking git status --porcelain --untracked-files=all
+Checking lake --no-cache build --no-build --wfail +LeanGeometry.Compat.Brakke.PaperLib +LeanGeometry.Compat.Grassmannian.PaperLib +LeanGeometry.Compat.Grassmannian.Surface +LeanGeometry.Compat.Immersion.MeanCurvature +LeanGeometry.Compat.Rectifiable.Cone +LeanGeometry.Compat.Rectifiable.Surface +LeanGeometry.Compat.Varifold.Basic +LeanGeometry.Compat.Varifold.FirstVariation +LeanGeometry.Compat.Varifold.FirstVariation.Basic +LeanGeometry.Compat.Varifold.Integral +LeanGeometry.Compat.Varifold.Plane +LeanGeometry.Compat.Varifold.Stationary +LeanGeometry.GMT.Density.Basic +LeanGeometry.GMT.Rectifiable.Density +LeanGeometry.GMT.Rectifiable.HalfPlane +LeanGeometry.GMT.Rectifiable.TangentPlane +LeanGeometry.GMT.Varifold.Basic +LeanGeometry.GMT.Varifold.FirstVariation +LeanGeometry.GMT.Varifold.Integral +LeanGeometry.Imports.Bundles +LeanGeometry.Imports.Riemannian +LeanGeometry.MeanCurvatureFlow.Brakke.Basic +LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane +LeanGeometry.MeanCurvatureFlow.Brakke.Integral +LeanGeometry.MeanCurvatureFlow.Brakke.MassDrop +LeanGeometry.MeanCurvatureFlow.Brakke.Stationary
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking git rev-parse HEAD
+Checking git status --porcelain --untracked-files=all
+Checking f919e7f61f1fae4f7d07147ffc618a57dd9202ae against 2b22c85444be823e052204b37bd1d9298de13c69 (2b22c85444be823e052204b37bd1d9298de13c69).
+Planning for 262 file(s). Every PR into main needs CI verification.
+- examples/starter needs independent review and a separate package report at the PR head.
+- main needs independent review and scripts/acceptance.py at the PR head.
+Compare these targets with the diff. Copy the following lines into the PR body.
+Claim: CovariantDerivative.trivial_contMDiff
+Claim: LeanGeometry.Compat.approximateTangentPlaneAt_of_unit
+Claim: LeanGeometry.Compat.averagedImmersionMeanCurvature
+Claim: LeanGeometry.Compat.averagedImmersionMeanCurvature_eq_inv_smul
+Claim: LeanGeometry.Compat.hasDensityAt_of_stationary
+Claim: LeanGeometry.Compat.immersionMeanCurvature_eq_smul_average
+Claim: LeanGeometry.Compat.isCountablySurfaceRectifiable_iff
+Claim: LeanGeometry.Compat.isIntegralOn_planeVarifold
+Claim: LeanGeometry.Compat.isStationaryOn_planeVarifold
+Claim: LeanGeometry.Compat.isTestOn_univ
+Claim: LeanGeometry.Compat.lowerDensity_lt_top_of_stationary
+Claim: LeanGeometry.Compat.measurableEmbedding_position_projection
+Claim: LeanGeometry.Compat.measurable_position_projection
+Claim: LeanGeometry.Compat.monotoneOn_massRatio_of_stationary
+Claim: LeanGeometry.Compat.planeVarifold
+Claim: LeanGeometry.Compat.planeVarifold_ne_zero
+Claim: LeanGeometry.Compat.plane_projectionGrassmannianEquiv_symm
+Claim: LeanGeometry.Compat.plane_surfacePlaneEquiv_symm
+Claim: LeanGeometry.Compat.projectionGrassmannianEquiv
+Claim: LeanGeometry.Compat.surfacePlaneEquiv
+Claim: LeanGeometry.Compat.toPaperLib
+Claim: LeanGeometry.Compat.toPaperLib_apply
+Claim: LeanGeometry.Compat.toPaperLib_brakke
+Claim: LeanGeometry.Compat.toPaperLib_curvature
+Claim: LeanGeometry.Compat.toPaperLib_firstVariation
+Claim: LeanGeometry.Compat.toPaperLib_integral
+Claim: LeanGeometry.Compat.toPaperLib_lowerDensity
+Claim: LeanGeometry.Compat.toPaperLib_planeVarifold
+Claim: LeanGeometry.Compat.toPaperLib_stationary
+Claim: LeanGeometry.Compat.toPaperLib_stationary_iff
+Claim: LeanGeometry.Compat.toPaperLib_varifold
+Claim: LeanGeometry.Compat.toPaperLib_volumeRatio
+Claim: LeanGeometry.Compat.toPaperLib_weight
+Claim: LeanGeometry.Compat.val_projectionGrassmannianEquiv
+Claim: LeanGeometry.Compat.val_surfacePlaneEquiv
+Claim: LeanGeometry.Compat.weight_planeVarifold
+Claim: LeanGeometry.GMT.HasDensityAt
+Claim: LeanGeometry.GMT.HasDensityAt.lowerDensity_eq
+Claim: LeanGeometry.GMT.HasDensityAt.upperDensity_eq
+Claim: LeanGeometry.GMT.HasFlatTangentAt
+Claim: LeanGeometry.GMT.HasFlatTangentAt.plane_subset
+Claim: LeanGeometry.GMT.HasFlatTangentAt.smul
+Claim: LeanGeometry.GMT.HasFlatTangentAt.unique
+Claim: LeanGeometry.GMT.HasUnitTangentAt
+Claim: LeanGeometry.GMT.HasUnitTangentAt.closedBall_density_one
+Claim: LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt
+Claim: LeanGeometry.GMT.HasUnitTangentAt.tendsto_massRatio_of_null_frontier
+Claim: LeanGeometry.GMT.Varifold.Basic::MeasureTheory.Measure.restrict_map
+Claim: LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn
+Claim: LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn.locallyBounded
+Claim: LeanGeometry.GMT.Varifold.HasLocallyBoundedFirstVariationOn
+Claim: LeanGeometry.GMT.Varifold.HasMeanCurvatureOn
+Claim: LeanGeometry.GMT.Varifold.HasMeanCurvatureOn.locallyBounded
+Claim: LeanGeometry.GMT.Varifold.HasOrthogonalMeanCurvatureOn
+Claim: LeanGeometry.GMT.Varifold.IsIntegralOn
+Claim: LeanGeometry.GMT.Varifold.IsIntegralOn.rectifiable
+Claim: LeanGeometry.GMT.Varifold.IsOn
+Claim: LeanGeometry.GMT.Varifold.IsOn.integrable_tangentialDivergence
+Claim: LeanGeometry.GMT.Varifold.IsRectifiableOn
+Claim: LeanGeometry.GMT.Varifold.IsStationaryOn
+Claim: LeanGeometry.GMT.Varifold.IsTestFieldOn
+Claim: LeanGeometry.GMT.Varifold.RepresentsOn
+Claim: LeanGeometry.GMT.Varifold.RepresentsOn.weight_eq
+Claim: LeanGeometry.GMT.Varifold.firstVariation
+Claim: LeanGeometry.GMT.Varifold.hasFirstVariationDecompositionOn_zero_iff
+Claim: LeanGeometry.GMT.Varifold.hasOrthogonalMeanCurvatureOn_zero_iff
+Claim: LeanGeometry.GMT.Varifold.isIntegralOn_zero
+Claim: LeanGeometry.GMT.Varifold.isStationaryOn_zero
+Claim: LeanGeometry.GMT.Varifold.tangentialDivergence
+Claim: LeanGeometry.GMT.Varifold.weight
+Claim: LeanGeometry.GMT.Varifold.weight_apply
+Claim: LeanGeometry.GMT.halfPlane
+Claim: LeanGeometry.GMT.halfPlane_outsideCone_eq_empty
+Claim: LeanGeometry.GMT.hasDensityAt_halfPlane
+Claim: LeanGeometry.GMT.hasDensityAt_volume
+Claim: LeanGeometry.GMT.hasDensityAt_zero
+Claim: LeanGeometry.GMT.hasUnitTangentAt_plane
+Claim: LeanGeometry.GMT.isClosed_halfPlane
+Claim: LeanGeometry.GMT.lowerDensity
+Claim: LeanGeometry.GMT.lowerDensity_le_upperDensity
+Claim: LeanGeometry.GMT.massRatio
+Claim: LeanGeometry.GMT.massRatio_volume
+Claim: LeanGeometry.GMT.massRatio_zero
+Claim: LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane
+Claim: LeanGeometry.GMT.restrict_plane_eq_map
+Claim: LeanGeometry.GMT.restrict_plane_eq_map_volume
+Claim: LeanGeometry.GMT.setIntegral_plane_pos
+Claim: LeanGeometry.GMT.upperDensity
+Claim: LeanGeometry.Imports.Bundles::CovariantDerivative.trivial
+Claim: LeanGeometry.Imports.Bundles::CovariantDerivative.trivial_apply
+Claim: LeanGeometry.Imports.Riemannian::norm_tangentSpace_vectorSpace
+Claim: LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn
+Claim: LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.drop
+Claim: LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.mono
+Claim: LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.no_creation
+Claim: LeanGeometry.MeanCurvatureFlow.Brakke.IsTestOn
+Claim: LeanGeometry.MeanCurvatureFlow.Brakke.SatisfiesInequality
+Claim: LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature
+Claim: LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature.finite
+Claim: LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature.mass_energy_lt_top
+Claim: LeanGeometry.MeanCurvatureFlow.Brakke.disappearing_plane
+Claim: LeanGeometry.MeanCurvatureFlow.Brakke.empty_slice_integral
+Claim: LeanGeometry.MeanCurvatureFlow.Brakke.integrand
+Claim: LeanGeometry.MeanCurvatureFlow.Brakke.not_appearing_plane
+Claim: LeanGeometry.MeanCurvatureFlow.Brakke.stationary_flow
+Claim: LeanGeometry.MeanCurvatureFlow.Brakke.zero_flow
+Keep the combined log for each package and supply it with --log FILE.
+Check docs/acceptance.md and verify that each new module enters the build and audit.
+Public clients reproduced the recorded types and axiom lists.
+Local file and report checks passed. Review scope, independence and logs before merging.

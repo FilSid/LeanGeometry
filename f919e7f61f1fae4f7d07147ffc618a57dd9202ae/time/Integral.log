@@ -1,0 +1,13 @@
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+2c0cf34524cdbc55cece52b08c86fd0694e7099efa52826e65847d34d96a3a31  /workspace/P6-DE/time/Integral.lean
+LEAN_NUM_THREADS=1 lean -DautoImplicit=false -DwarningAsError=true --stdin < Integral.lean
+'_private._stdin.0.TimeReview.common_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.TimeReview.empty_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.TimeReview.open_ball_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature.mass_energy_lt_top' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.empty_slice_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.zero_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0

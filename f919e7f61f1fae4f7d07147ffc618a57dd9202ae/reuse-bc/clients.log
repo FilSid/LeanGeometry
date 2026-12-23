@@ -1,0 +1,133 @@
+M	papers/GMT-stack/README.md
+M	roadmap/README.md
+M	roadmap/gmt-and-mcf.md
+M	test/LeanGeometryTests.lean
+A	test/LeanGeometryTests/BrakkeMultiplicity.lean
+lean-toolchain: OK
+lakefile.toml: OK
+lake-manifest.json: OK
+docs/upstreams.json: OK
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Checking blowup/density.lean
+5d832a5b4e21c45536e13ef2dd0847cbb296a2aac76a5e756646249eff91a9d6  blowup/density.lean
+'LeanGeometry.GMT.HasUnitTangentAt.tendsto_massRatio_of_null_frontier' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasUnitTangentAt.closedBall_density_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS blowup/density.lean
+Checking blowup/half.lean
+807b5ea62fada2d266b579333c90fe328cccd8b9c5e4339e5165705f9c60eb36  blowup/half.lean
+'LeanGeometry.GMT.halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.isClosed_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.halfPlane_outsideCone_eq_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasFlatTangentAt.plane_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasDensityAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS blowup/half.lean
+Checking blowup/cone.lean
+4c931144eaaaec49f36d9c48227624ca5927c077106d9c7a81e7cea3468b19e3  blowup/cone.lean
+'LeanGeometry.Compat.approximateTangentPlaneAt_of_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS blowup/cone.lean
+Checking models/Paper.lean
+9537a64065e9cd0c25f3d7e46b5bc068fe9c52f11f6477902714b6f869bdc725  models/Paper.lean
+projectionGrassmannianEquiv : (E : Type u_2) →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : FiniteDimensional ℝ E] → (m : ℕ) → OpenGA.Grassmannian E m ≃ᵢ ↑(projectionGrassmannian E m)
+@val_projectionGrassmannianEquiv : ∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : FiniteDimensional ℝ E] {m : ℕ} (W : OpenGA.Grassmannian E m),
+  ↑((projectionGrassmannianEquiv E m) W) = W.projection
+@plane_projectionGrassmannianEquiv_symm : ∀ {E : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] {m : ℕ} (P : ↑(projectionGrassmannian E m)),
+  ((projectionGrassmannianEquiv E m).symm P).plane = (↑↑P).range
+'LeanGeometry.Compat.projectionGrassmannianEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.val_projectionGrassmannianEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.plane_projectionGrassmannianEquiv_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS models/Paper.lean
+Checking models/Surface.lean
+15017269b2682f624e0ede73518cf04339c26dc8ef1dfd1023ca3e4a652dbfec  models/Surface.lean
+surfacePlaneEquiv : (E : Type u_2) →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] → [inst_2 : FiniteDimensional ℝ E] → OpenGA.Grassmannian E 2 ≃ᵢ SurfacePlane E
+@val_surfacePlaneEquiv : ∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : FiniteDimensional ℝ E] (W : OpenGA.Grassmannian E 2), ↑((surfacePlaneEquiv E) W) = W.projection
+@plane_surfacePlaneEquiv_symm : ∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : FiniteDimensional ℝ E] (P : SurfacePlane E), ((surfacePlaneEquiv E).symm P).plane = (↑↑P).range
+'LeanGeometry.Compat.surfacePlaneEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.val_surfacePlaneEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.plane_surfacePlaneEquiv_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS models/Surface.lean
+Checking models/Rect.lean
+9fb2361501fcbae79480c1db71d9312d8cc7a22d3b64a42a74f8f5446e17213b  models/Rect.lean
+@IsCountablySurfaceRectifiable : {E : Type u_2} →
+  [inst : NormedAddCommGroup E] → [inst_1 : MeasurableSpace E] → [BorelSpace E] → Set E → Prop
+@CountablyRectifiable : {X : Type u_2} →
+  [inst : EMetricSpace X] → [inst_1 : MeasurableSpace X] → [BorelSpace X] → ℕ → Set X → Prop
+@isCountablySurfaceRectifiable_iff : ∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : MeasurableSpace E]
+  [inst_2 : BorelSpace E] (A : Set E), IsCountablySurfaceRectifiable A ↔ CountablyRectifiable 2 A
+@CountablyRectifiable.exists_lipschitzWith_cover : ∀ {V : Type u_2} [inst : NormedAddCommGroup V]
+  [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V] [inst_3 : MeasurableSpace V] [inst_4 : BorelSpace V] {k : ℕ}
+  {s : Set V},
+  CountablyRectifiable k s → ∃ F, (∀ (n : ℕ), ∃ K, LipschitzWith K (F n)) ∧ μHE[k] (s \ ⋃ n, range (F n)) = 0
+'LeanGeometry.Compat.isCountablySurfaceRectifiable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS models/Rect.lean
+Checking varifold/Basic.lean
+c4de18a94b99817d1aef78a18489f4efccdb6089c80bfea10f39b5f57662d093  varifold/Basic.lean
+'LeanGeometry.Compat.toPaperLib' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.measurable_position_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_varifold' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS varifold/Basic.lean
+Checking varifold/FirstVariation.lean
+d4d057e9901834dddf84783b7ce28936f37f2d99441157f1b8def8b9436546ac  varifold/FirstVariation.lean
+'LeanGeometry.Compat.toPaperLib_curvature' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS varifold/FirstVariation.lean
+Checking varifold/Stationary.lean
+6e36c1051b62cb1708f4933e68cc5286c1f7d8f043a805cdf87f3a5124de0862  varifold/Stationary.lean
+'LeanGeometry.Compat.toPaperLib_volumeRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_lowerDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_stationary_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.monotoneOn_massRatio_of_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.hasDensityAt_of_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.lowerDensity_lt_top_of_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS varifold/Stationary.lean
+Checking clients/HalfVsWeighted.lean
+186b6fb62249bad5b7cc1571144d8f8f8ef913bf8b8577fdb4157700b7c4d215  clients/HalfVsWeighted.lean
+PASS clients/HalfVsWeighted.lean
+Checking blowup/edge.lean
+ae3ea608fcf4984a4310b2436c72532f8fd7afc8196df4cb09a405c7f9ac3f3b  blowup/edge.lean
+PASS blowup/edge.lean
+Checking blowup/apex.lean
+de7e27c085454327747ad442b47516429b521e9926bacb246925efdc702e11e3  blowup/apex.lean
+PASS blowup/apex.lean
+Checking models/Joint.lean
+db72b3b5e530056c86c27fccdb7009a7efd64f044f410fe5580dbe728bf13c49  models/Joint.lean
+PASS models/Joint.lean
+Checking models/Group.lean
+2ae76f08dd671904187149031520cede70ef07a8e0736d44c3dd1b039730d188  models/Group.lean
+@isCountablySurfaceRectifiable_iff : ∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : MeasurableSpace E]
+  [inst_2 : BorelSpace E] (A : Set E), IsCountablySurfaceRectifiable A ↔ CountablyRectifiable 2 A
+'LeanGeometry.Compat.isCountablySurfaceRectifiable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS models/Group.lean
+Checking models/GroupInputs.lean
+b7e6f8a5e581792b0e2e7941773c71a525d47764d86559a46000514f802eda1b  models/GroupInputs.lean
+PASS models/GroupInputs.lean
+Checking models/Specialize.lean
+fa36ec6652fedc92476449571d90bf9a678e98b87f4bc8015d1891e5b0888506  models/Specialize.lean
+PASS models/Specialize.lean
+Checking varifold/Weighted.lean
+ebd12b311041240416df8c1839189a1c6c36e9547f8d75c78baf4acb2a9d8e7c  varifold/Weighted.lean
+PASS varifold/Weighted.lean
+Checking varifold/Domain.lean
+b60142716db34a29f519e9c19cd12ea4c432f7243e109589f39ee5b068ee76b3  varifold/Domain.lean
+PASS varifold/Domain.lean
+Checking varifold/TwoPlanes.lean
+243911d309c1cb56cf487f95ed4c4aa08ff0586570e002e55086d2424df5068a  varifold/TwoPlanes.lean
+PASS varifold/TwoPlanes.lean
+Checking varifold/OpenSupport.lean
+72df3339702bdc26edd217e3518cb95200788fa3ced05751172d96b3a4713aaf  varifold/OpenSupport.lean
+PASS varifold/OpenSupport.lean
+Checked f919e7f61f1fae4f7d07147ffc618a57dd9202ae

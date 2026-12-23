@@ -1,0 +1,8 @@
+theorem LeanGeometry.Compat.measurableEmbedding_position_projection.{u_1} : ∀ {E : Type u_1}
+  [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E]
+  [inst_3 : MeasurableSpace E] {m : ℕ}, MeasurableEmbedding fun p => (p.1, p.2.projection)
+'LeanGeometry.Compat.measurableEmbedding_position_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.Compat.toPaperLib_firstVariation.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] {m : ℕ}
+  (V : Measure (E × OpenGA.Grassmannian E m)) (X : E → E), varifoldFirstVariation (toPaperLib V) X = firstVariation V X
+'LeanGeometry.Compat.toPaperLib_firstVariation' depends on axioms: [propext, Classical.choice, Quot.sound]

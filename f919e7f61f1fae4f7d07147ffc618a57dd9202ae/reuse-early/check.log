@@ -1,0 +1,18 @@
+Old inputs and all seven archived clients match e260051a093918ef257e8fdf22287c213189d2521287738351628e366f000679
+Historical chapter matched the revision archive checksum 9e8ef5dc76e7a4814d1703566e54ece216f0302c47f2cc9339b61f4e278c0f68
+Library and dependency diff ['LeanGeometry/Compat/Rectifiable/Surface.lean', 'LeanGeometry/Compat/Varifold/FirstVariation.lean']
+Unchanged starter input examples/starter/GeometryStarter.lean
+Unchanged starter input examples/starter/README.md
+Unchanged starter input examples/starter/lakefile.toml
+Unchanged starter input examples/starter/mathlib.toml
+Unchanged starter input lean-toolchain
+Unchanged starter input lake-manifest.json
+Unchanged starter input lakefile.toml
+Unchanged starter input LeanGeometry/MeanCurvatureFlow/Gaussian.lean
+16 Git pins and URLs matched.
+Matched starter log d58a02d8d00ecf24304eb1432f73253a2d09cbf30afc930352b03c20333b0b00
+build lake --keep-toolchain build --wfail OK
+tests lake env lean -DautoImplicit=false -DwarningAsError=true --stdin < "$A/starter-tests.lean" OK
+client lake env lean -DautoImplicit=false -DwarningAsError=true GeometryStarter.lean && (cd ../.. && lake -f examples/starter/mathlib.toml --wfail lean examples/starter/GeometryStarter.lean -- -DautoImplicit=false -DwarningAsError=true) OK
+axioms lake env lean -DautoImplicit=false -DwarningAsError=true --stdin < "$A/starter-axioms.lean" OK
+Named copy matches original and both axiom lists agree.

@@ -1,0 +1,13 @@
+OFFLINE ONLY 2b22c85444be823e052204b37bd1d9298de13c69 f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+bootstrap missing at base ['scripts/ci_scope.py', 'scripts/pr_certificate.py']
+bootstrap checks ['.', 'papers/Tosatti-KAWA', 'papers/Tosatti-KAWA/QinBridge'] report scopes ['examples/starter', 'main']
+body chars 7685 largest comment chars 15922
+inputs 262 paths over 3 pages, 27 records normalized exactly, 106 claims
+edit rejected PR changed while collecting evidence.
+short rejected Incomplete PR file list.
+stale rejected Expected a certificate for this revision.
+foreign rejected Certificate belongs to another PR.
+scope rejected PR file list requires additional Lean verification.
+original passes format, SHA256 of normalized body 3 145e3534fe15dc5539e75bb529eedbfae5482930330b3a97ea69bf5fcd976bd4
+non-structural edit passes format, SHA256 of normalized body 3 e3656a3a7e9588d7fff97b03a6d1bf2759e90c0eac1600a9af80c15c80c061ce
+Compare original evidence digest separately. No GitHub request or real PR.

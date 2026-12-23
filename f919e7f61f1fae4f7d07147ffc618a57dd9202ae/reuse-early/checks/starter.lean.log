@@ -1,0 +1,3 @@
+'_private._stdin.0.positiveWeightedKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.positiveTranslatedKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Huisken1990.backwardGaussian_pos' depends on axioms: [propext, Classical.choice, Quot.sound]

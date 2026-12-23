@@ -1,0 +1,4 @@
+@norm_tangentSpace_vectorSpace : ∀ {F : Type u_1} [inst : NormedAddCommGroup F] [inst_1 : InnerProductSpace ℝ F] {x : F}
+  {v : TangentSpace 𝓘(ℝ, F) x}, ‖v‖ = ‖(NormedSpace.fromTangentSpace x) v‖
+'norm_tangentSpace_vectorSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+norm_tangentSpace_vectorSpace from Mathlib.Geometry.Manifold.Riemannian.Basic

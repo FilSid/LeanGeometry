@@ -1,0 +1,23 @@
+module
+public import LeanGeometry.Compat.Varifold.Plane
+import Mathlib.Util.AssertNoSorry
+
+open LeanGeometry.Compat
+#print planeVarifold
+#print sig isIntegralOn_planeVarifold
+#print sig isStationaryOn_planeVarifold
+#print sig planeVarifold_ne_zero
+#print sig toPaperLib_planeVarifold
+#print sig weight_planeVarifold
+assert_no_sorry planeVarifold
+assert_no_sorry isIntegralOn_planeVarifold
+assert_no_sorry isStationaryOn_planeVarifold
+assert_no_sorry planeVarifold_ne_zero
+assert_no_sorry toPaperLib_planeVarifold
+assert_no_sorry weight_planeVarifold
+#print axioms planeVarifold
+#print axioms isIntegralOn_planeVarifold
+#print axioms isStationaryOn_planeVarifold
+#print axioms planeVarifold_ne_zero
+#print axioms toPaperLib_planeVarifold
+#print axioms weight_planeVarifold

@@ -1,0 +1,28 @@
+Provider LeanGeometry.GMT.Varifold.weight LeanGeometry.GMT.Varifold.Basic
+Provider LeanGeometry.GMT.Varifold.IsOn LeanGeometry.GMT.Varifold.Basic
+Provider LeanGeometry.GMT.Varifold.weight_apply LeanGeometry.GMT.Varifold.Basic
+Provider MeasureTheory.Measure.restrict_map Mathlib.MeasureTheory.Measure.Restrict
+@[expose] def LeanGeometry.GMT.Varifold.weight.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : FiniteDimensional ℝ E] →
+        [inst_3 : MeasurableSpace E] → {m : ℕ} → Measure (E × OpenGA.Grassmannian E m) → Measure E :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] {m} V =>
+  Measure.map Prod.fst V
+@[expose] def LeanGeometry.GMT.Varifold.IsOn.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : FiniteDimensional ℝ E] →
+        [inst_3 : MeasurableSpace E] → {m : ℕ} → Set E → Measure (E × OpenGA.Grassmannian E m) → Prop :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] {m} U V =>
+  IsOpen U ∧ (weight V) Uᶜ = 0 ∧ ∀ (K : Set E), IsCompact K → K ⊆ U → (weight V) K < ∞
+theorem LeanGeometry.GMT.Varifold.weight_apply.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] {m : ℕ}
+  (V : Measure (E × OpenGA.Grassmannian E m)) {A : Set E}, MeasurableSet A → (weight V) A = V (Prod.fst ⁻¹' A)
+theorem MeasureTheory.Measure.restrict_map.{u_2, u_3} : ∀ {α : Type u_2} {β : Type u_3} {m0 : MeasurableSpace α}
+  [inst : MeasurableSpace β] {μ : Measure α} {f : α → β},
+  Measurable f → ∀ {s : Set β}, MeasurableSet s → (Measure.map f μ).restrict s = Measure.map f (μ.restrict (f ⁻¹' s))
+'LeanGeometry.GMT.Varifold.weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.IsOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.weight_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasureTheory.Measure.restrict_map' depends on axioms: [propext, Classical.choice, Quot.sound]

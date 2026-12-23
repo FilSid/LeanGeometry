@@ -1,0 +1,20 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "At a point in a finite-dimensional real inner product space, a flat tangent is a full positive-scale test limit with positive real multiplicity and finite mass near the point. Covers the unit Hausdorff specialization, positive scaling, both intrinsic plane measure identifications, unit tangency at every point of a linear plane, positivity for nonnegative compact continuous tests equal to one at a plane point, and uniqueness of both plane and multiplicity at fixed dimension. Almost-everywhere existence and the rectifiability characterization remain outside scope.",
+  "source": "aosunmath/GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/rectifiability.tex lines 24–35, def:approximate-tangent. Lines 34–35 give application context. Weighted extension per the requested specification and roadmap/gmt-and-mcf.md, Tangents and multiplicity.",
+  "module": "LeanGeometry.GMT.Rectifiable.TangentPlane",
+  "declarations": [
+    "LeanGeometry.GMT.HasFlatTangentAt",
+    "LeanGeometry.GMT.HasUnitTangentAt",
+    "LeanGeometry.GMT.HasFlatTangentAt.smul",
+    "LeanGeometry.GMT.restrict_plane_eq_map",
+    "LeanGeometry.GMT.restrict_plane_eq_map_volume",
+    "LeanGeometry.GMT.hasUnitTangentAt_plane",
+    "LeanGeometry.GMT.setIntegral_plane_pos",
+    "LeanGeometry.GMT.HasFlatTangentAt.unique"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_a",
+  "comparison": "I compared this head against f2d5ae9cb53fabfc375861db1970cb97fe18b293, reviewed by Codex independent reviewer P6-A tangent_a. The GMT tree, source convention, local dependencies under compat/ and dependency pins are unchanged. The earlier tangent/expected.md and tangent/review.md comparison still applies. I rechecked the pinned formula, both definitions, six public proofs and private Haar and separation steps. A single plane and finite positive real coefficient work for every compactly supported continuous test on the full right filter. Local finite mass ensures eventual integrability. Isometric inclusion identifies intrinsic area with restricted ambient area, Haar translation and scaling give unit weight at every plane point, and tests separating closed planes then positive at zero force equality of both plane and weight. The narrow tangent/client.lean rerun checks the unit formula in both directions under the source compact-set bound, scaling, the half-weight limit, the atom and full dimension. I also reran tangent/edge.lean, TangentConeCompat, PlaneVarifold and BrakkeMultiplicity. A half-plane edge has half density and no positive flat limit. A full plane with half weight has that flat limit, while its carrier still has unit tangency. The new m = 0 proof uses locally finite counting and strict exterior exclusion of the apex. It does not change the positive-dimensional public cone theorem. The generalized surface-cover comparison works on restricted patches and implies no tangent existence. The updated index preserves these distinctions. I find all eight pointwise claims supported. The almost-everywhere characterization remains open here. Strict client reruns on this head reported only propext, Classical.choice and Quot.sound for the listed declarations.",
+  "verdict": "pass"
+}

@@ -1,0 +1,13 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "For every subset of a Borel normed additive commutative group, Ilmanen countable surface rectifiability is equivalent to TauCeti countable two-rectifiability. The exceptional set is measured by normalized ambient μHE[2]. No real scalar action, finite dimension, set measurability or local area bound is required. The iff compares predicates only and gives no tangent theorem.",
+  "source": "P6-BC C1, comparison on the full shared domain. LeanGeometry 70cde24f2620bbc169cbec83bab87d159147cfd9 LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean lines 38–44, papers/GMT-stack/README.md under Local GMT, and TauCeti d91980bdc255e6e50506be147ad9bcb88eb9fcc0 TauCeti/Geometry/MeasureTheory/Rectifiable/Basic.lean lines 43–60, 70–82 and 110–165.",
+  "module": "LeanGeometry.Compat.Rectifiable.Surface",
+  "declarations": [
+    "LeanGeometry.Compat.isCountablySurfaceRectifiable_iff"
+  ],
+  "author": "Hong-Rui (original), Codex /root (generalization)",
+  "reviewer": "Codex /root/de_bc",
+  "comparison": "I compared the independent review by Codex P6-BC /root/review_models at 70cde24f2620bbc169cbec83bab87d159147cfd9 (reviews/6.json) with the present commit. The complete diff adds the registered BrakkeMultiplicity test and updates three documentation files. The library, compatibility layer, dependencies and cited source versions are unchanged. The broader proof reviewed at the original revision still applies. A bi-Lipschitz parameter change gives a countable cover in each direction. Extending each subtype map by zero outside its patch in the reverse direction preserves the image on the pulled-back domain, so the ambient Hausdorff-null exception is unchanged. I reran models/Rect.lean, models/Group.lean, models/GroupInputs.lean and models/Specialize.lean. They include a positive-area slice in ℤ × ℝ² where (1,0) has no half. The updated GMT index and weighted-plane client keep rectifiability of the carrier distinct from its tangent and multiplicity hypotheses. I confirm the iff on the full Borel normed additive commutative group domain. It asserts existence of covers without identifying Lipschitz constants or implying a tangent theorem. Strict client replay and transitive axiom output are in reuse-bc/clients.log.",
+  "verdict": "pass"
+}

@@ -1,0 +1,908 @@
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+papers/Tosatti-KAWA
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean-toolchain
+6fb0f415307d90b7e0aa5cfb0b2f06e68276f1402c1430b1f5b1831ae41a7663  lakefile.toml
+22e948edcfd4dc3de3717816c2c69d4ca95e57a446a5dd2777f5737e5d78f128  lake-manifest.json
+mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+plausible 054b228ce0ac61d767c6e71ba73a24728f191b72
+LeanSearchClient 4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9
+importGraph 8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0
+proofwidgets 2f0f3520daeac2d9310ff25b7a877a0e5cdaa203
+aesop 66ff77cf0c4c898799e4b94d14db55f7a02d0c5a
+Qq ff055a2fcc835935e0ae607339b455a5f5896b4b
+batteries b4b25a3886a16daacaf6615c2eea7170a6e8f458
+Cli 50810f72af7618bee62fe9800dc26e806c188703
+ℹ [6914/6919] Replayed KAWANegative
+info: KAWANegative.lean:91:0: '_private.KAWANegative.0.compare_forward_shifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:93:0: '_private.KAWANegative.0.uniform_of_shift_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:225:0: '_private.KAWANegative.0.KAWA.negative_volume_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:226:0: '_private.KAWANegative.0.KAWA.negative_time_shift_at_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:370:0: '_private.KAWANegative.0.KAWA.negative_class_background' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:371:0: '_private.KAWANegative.0.KAWA.negative_class_zero_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:372:0: '_private.KAWANegative.0.KAWA.negative_class_common_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:373:0: '_private.KAWANegative.0.KAWA.negative_class_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:374:0: 'KAWA.negative_class_potentials' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:431:0: 'KAWA.negative_uniform_convergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:521:0: '_private.KAWANegative.0.KAWA.negative_smul_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:523:0: 'KAWA.negative_uniform_rescaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+All targets up-to-date (6919 jobs).
+passed checks-inspect
+passed LeanWorkspace.KAWA.BarrierHessian-KAWA.complexLaplacian.congr_simp
+passed LeanWorkspace.KAWA.TraceEvolution-KAWA.complexLaplacian.congr_simp
+passed LeanWorkspace.KAWA.ScalarEvolution-KAWA.leviMatrix.eq_1
+passed LeanWorkspace.KAWA.BarrierHessian-KAWA.leviMatrix.eq_1
+passed LeanWorkspace.KAWA.ParabolicSymbol-KAWA.leviMatrix.eq_1
+passed LeanWorkspace.KAWA.MetricTraceDet-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.BarrierHessian-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.TraceBarrier-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.TraceTime-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.RelativeDet-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.TraceRigidity-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.ScalarEvolution-KAWA.scalarCurvature.congr_simp
+passed LeanWorkspace.KAWA.NormalizedMaximum-KAWA.scalarCurvature.congr_simp
+passed LeanWorkspace.KAWA.VolumeWedge-Matrix.col.eq_1
+passed LeanWorkspace.KAWA.TraceDivergence-Matrix.col.eq_1
+passed checks-edges
+passed checks-Analytic
+passed checks-ApproxBarrier
+passed checks-AsymptoticComparison
+passed checks-BackgroundCurvature
+passed checks-BarrierWeight
+passed checks-BarrierHessian
+passed checks-Bisectional
+passed checks-BisectionalChange
+passed checks-BoundedPotential
+passed checks-Boundary
+passed checks-CalabiInvariant
+passed checks-CalabiControl
+passed checks-Cartan
+passed checks-CanonicalLine
+passed checks-ChartJacobian
+passed checks-ChernCurvature
+passed checks-ChernSymmetry
+passed checks-ClosedFormCompactness
+passed checks-ClassRay
+passed checks-Collapse
+passed checks-ComponentPotential
+passed checks-Corollary310
+passed checks-CurvatureChange
+passed checks-CurvatureContinuity
+passed checks-CurvatureNorm
+passed checks-CurvatureScale
+passed checks-DifferencePotential
+passed checks-Eigen
+passed checks-DualField
+passed checks-EndpointApprox
+passed checks-ExactForms
+passed checks-ExteriorWedge
+passed checks-FiberAdjunction
+passed checks-FiberAtlas
+passed checks-FiberJacobian
+passed checks-FiniteBackground
+passed checks-FirstChern
+passed checks-FlowEquation
+passed checks-FlowClass
+passed checks-FlowEvolution
+passed checks-FlowHeat
+passed checks-FlowInterval
+passed checks-FlowMaximal
+passed checks-FlowJets
+passed checks-GH
+passed checks-HolderShift
+passed checks-Independent
+passed checks-HolomorphicSubmersion
+passed checks-IntervalPotential
+passed checks-InitialJets
+passed checks-JacobiDet
+passed checks-JetCompactness
+passed checks-KahlerCoordinates
+passed checks-KahlerDual
+passed checks-KahlerVolume
+passed checks-Lemma33
+passed checks-Lemma37
+passed checks-Lemma38
+passed checks-Lemma410
+passed checks-Lemma411
+passed checks-Lemma46
+passed checks-LocalBound
+passed checks-LogJacobian
+passed checks-LocalMetric
+passed checks-LogTraceLaplacian
+passed checks-LongPotential
+passed checks-LoweredCurvature
+passed checks-Maclaurin
+passed checks-Matrix518
+passed checks-Maximum
+passed checks-MetricConjugate
+passed checks-MetricDensity
+passed checks-MetricEquivalence
+passed checks-MetricGradient
+passed checks-MetricOrder
+passed checks-MetricLogDerivative
+passed checks-MetricTraceDet
+passed checks-MetricTrace
+passed checks-MetricTracePositive
+passed checks-NegativeEinstein
+passed checks-Normalization
+passed checks-Nef
+passed checks-NormalizedComparison
+passed checks-NormalizedConvergence
+passed checks-NormalizedFlow
+passed checks-NormalizedIndependence
+passed checks-NormalizedLimit
+passed checks-NormalizedLower
+passed checks-NormalizedMaximum
+passed checks-NormalizedMetric
+passed checks-NormalizedMix
+passed checks-NormalizedOrder
+passed checks-NormalizedPotential
+passed checks-NormalizedRegular
+passed checks-NormalizedReverse
+passed checks-NormalizedSpeed
+passed checks-NormalizedTrace
+passed checks-NormalizedUpper
+passed checks-ParabolicSymbol
+passed checks-ParameterIntegral
+passed checks-Pluriharmonic
+passed checks-PolynomialIntegral
+passed checks-PositivePolynomial
+passed checks-PotentialBound
+passed checks-PotentialComparison
+passed checks-PrimitiveForms
+passed checks-Proposition415
+passed checks-RealGradient
+passed checks-RealGram
+passed checks-RealModel
+passed checks-RelativeDet
+passed checks-RealMetric
+passed checks-RescaledLimit
+passed checks-RicciContraction
+passed checks-RicciScale
+passed checks-ScalarApplication
+passed checks-ScalarBlowup
+passed checks-ScalarEvolution
+passed checks-ScalarLogFlow
+passed checks-ShiftJets
+passed checks-SingularComparison
+passed checks-SingularApplication
+passed checks-SingularMaximum
+passed checks-SingularMetric
+passed checks-SingularNormalization
+passed checks-SingularPotential
+passed checks-SingularSpeed
+passed checks-SingularTrace
+passed checks-SingularityTypes
+passed checks-SingularitySet
+passed checks-SmoothFamily
+passed checks-SpeedBarrier
+passed checks-SpeedVolume
+passed checks-TerminalJets
+passed checks-TerminalMetric
+passed checks-TerminalPotential
+passed checks-Theorem34
+passed checks-Theorem39
+passed checks-TimePrimitive
+passed checks-TraceBarrier
+passed checks-TraceContraction
+passed checks-TraceDerivatives
+passed checks-TraceDet
+passed checks-TraceEstimate
+passed checks-TraceDivergence
+passed checks-TraceIdentity
+passed checks-TraceEvolution
+passed checks-TraceSpatial
+passed checks-TraceRigidity
+passed checks-TraceSquare
+passed checks-TraceTime
+passed checks-UniformComparison
+passed checks-UniformEstimates
+passed checks-Volume
+passed checks-VolumeFrame
+passed checks-VolumeRicci
+passed checks-VolumeWedge
+passed checks-Wirtinger
+passed checks-WeightedBarrier
+passed review-normalized-uniqueness
+passed review-negative-exports
+passed review-numbered-exports
+passed review-trace-application
+2628 declarations in 186 modules, 12164 edges, 163 test files.
+483ddfafe5e345e0782e72abdd3b9d39d1fe8b53da094a83f6d4a0e326994e9f  .lake/audit/axioms.tsv
+99dfa324146c1b7262f483c5b147764a0cb4c47bce48834480abd5ed83b1a3c3  .lake/audit/edges.tsv
+papers/Tosatti-KAWA compared
+papers/Tosatti-KAWA/QinBridge
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean-toolchain
+d5ce9a6c4380215945c429dd185db38e6c20d4b3b2e81b268aac02303e686a53  lakefile.toml
+a1c0b973adf064da32d3f0a868ad030a69b1cb851601771914016414e5ceda3f  lake-manifest.json
+mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+DifferentialGeometry 260d78bde1734eea2c25ed8b015c254d680f481f
+plausible 054b228ce0ac61d767c6e71ba73a24728f191b72
+LeanSearchClient 4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9
+importGraph 8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0
+proofwidgets 2f0f3520daeac2d9310ff25b7a877a0e5cdaa203
+aesop 66ff77cf0c4c898799e4b94d14db55f7a02d0c5a
+Qq ff055a2fcc835935e0ae607339b455a5f5896b4b
+batteries b4b25a3886a16daacaf6615c2eea7170a6e8f458
+Cli 50810f72af7618bee62fe9800dc26e806c188703
+✖ [6198/6275] Building DifferentialGeometry.Geometry.Bundle.TangentSpace.Defs
+error: target is out-of-date and needs to be rebuilt
+✖ [6202/6275] Building DifferentialGeometry.Analysis.Multilinear.Coordinates.ModelBasis
+error: target is out-of-date and needs to be rebuilt
+✖ [6206/6275] Building DifferentialGeometry.Geometry.Metric.Basic
+error: target is out-of-date and needs to be rebuilt
+✖ [6218/6275] Building DifferentialGeometry.Geometry.Bundle.ContinuousLinearMapSection.PointwiseSmoothness
+error: target is out-of-date and needs to be rebuilt
+✖ [6222/6275] Building DifferentialGeometry.Geometry.Bundle.Frame
+error: target is out-of-date and needs to be rebuilt
+✖ [6234/6275] Building DifferentialGeometry.Analysis.Calculus.Trace
+error: target is out-of-date and needs to be rebuilt
+✖ [6637/6705] Building DifferentialGeometry.Geometry.Coordinates.Fields.Scalar
+error: target is out-of-date and needs to be rebuilt
+✖ [6641/6705] Building DifferentialGeometry.Analysis.Calculus.ContDiff.Support
+error: target is out-of-date and needs to be rebuilt
+✖ [6653/6705] Building DifferentialGeometry.Topology.Manifold.InteriorBoundary
+error: target is out-of-date and needs to be rebuilt
+✖ [6657/6705] Building DifferentialGeometry.Analysis.Matrix.Trace
+error: target is out-of-date and needs to be rebuilt
+✖ [6661/6705] Building DifferentialGeometry.Analysis.Integration.Measure.Jacobian.Derivative
+error: target is out-of-date and needs to be rebuilt
+✖ [6679/6705] Building DifferentialGeometry.Geometry.Metric.MetricFiberData.Defs
+error: target is out-of-date and needs to be rebuilt
+✖ [6681/6705] Building DifferentialGeometry.Analysis.Multilinear.Composition
+error: target is out-of-date and needs to be rebuilt
+✖ [6693/6705] Building DifferentialGeometry.Analysis.InnerProductSpace.DualMetric
+error: target is out-of-date and needs to be rebuilt
+✖ [6699/6705] Building DifferentialGeometry.Analysis.Matrix.Entrywise
+error: target is out-of-date and needs to be rebuilt
+✖ [7809/8101] Building DifferentialGeometry.Analysis.TensorProduct.HomEquiv
+error: target is out-of-date and needs to be rebuilt
+✖ [7815/8101] Building DifferentialGeometry.Analysis.Multilinear.Alternating.Flip
+error: target is out-of-date and needs to be rebuilt
+✖ [7837/8101] Building DifferentialGeometry.Analysis.Multilinear.PredualBasis
+error: target is out-of-date and needs to be rebuilt
+✖ [7843/8101] Building DifferentialGeometry.Analysis.Calculus.Manifold.FiniteDimensional
+error: target is out-of-date and needs to be rebuilt
+✖ [7849/8101] Building DifferentialGeometry.Geometry.TensorField.Algebra.Trace
+error: target is out-of-date and needs to be rebuilt
+✖ [7865/8101] Building DifferentialGeometry.Analysis.InnerProductSpace.PositiveTrace
+error: target is out-of-date and needs to be rebuilt
+✖ [7869/8101] Building DifferentialGeometry.Analysis.InnerProductSpace.HilbertSchmidt
+error: target is out-of-date and needs to be rebuilt
+✖ [7873/8101] Building DifferentialGeometry.Geometry.Metric.TensorInner.Tensor0S.Coordinates.KroneckerQuadraticForm
+error: target is out-of-date and needs to be rebuilt
+✖ [7879/8101] Building DifferentialGeometry.Geometry.Bundle.PartialMfderiv.Basic
+error: target is out-of-date and needs to be rebuilt
+✖ [7883/8101] Building DifferentialGeometry.Analysis.Normed.Operator.SurjectivePerturbation
+error: target is out-of-date and needs to be rebuilt
+✖ [7905/8101] Building DifferentialGeometry.External.CanonicalTopology.Topology.LoopSpace.Basic
+error: target is out-of-date and needs to be rebuilt
+✖ [8029/8101] Building DifferentialGeometry.Analysis.Calculus.Resolvent
+error: target is out-of-date and needs to be rebuilt
+✖ [8043/8101] Building DifferentialGeometry.Analysis.Matrix.Continuity
+error: target is out-of-date and needs to be rebuilt
+✖ [8045/8101] Building DifferentialGeometry.Analysis.Integration.Measure.Parametric.FirstVariation
+error: target is out-of-date and needs to be rebuilt
+✖ [8049/8101] Building DifferentialGeometry.Analysis.Matrix.LoewnerDeterminant
+error: target is out-of-date and needs to be rebuilt
+✖ [8153/8743] Building DifferentialGeometry.Analysis.Calculus.IteratedDerivative.ProductDifferenceBounds
+error: target is out-of-date and needs to be rebuilt
+✖ [8163/8743] Building DifferentialGeometry.Geometry.Connection.TensorNabla.ChartConstantTangent
+error: target is out-of-date and needs to be rebuilt
+✖ [8185/8743] Building DifferentialGeometry.Analysis.FiniteDimensional.Coercivity
+error: target is out-of-date and needs to be rebuilt
+✖ [8233/8743] Building DifferentialGeometry.External.DeGiorgi.Common
+error: target is out-of-date and needs to be rebuilt
+✖ [8271/8743] Building DifferentialGeometry.Analysis.Calculus.MeanValueInequality
+error: target is out-of-date and needs to be rebuilt
+✖ [8281/8743] Building DifferentialGeometry.Analysis.Integration.Convolution.Estimates
+error: target is out-of-date and needs to be rebuilt
+✖ [8869/9069] Building DifferentialGeometry.Analysis.InnerProductSpace.OneAddInner
+error: target is out-of-date and needs to be rebuilt
+✖ [8887/9069] Building DifferentialGeometry.Analysis.Integration.Lp.Multiplication
+error: target is out-of-date and needs to be rebuilt
+✖ [8909/9069] Building DifferentialGeometry.Analysis.Integration.Measure.WithDensity
+error: target is out-of-date and needs to be rebuilt
+✖ [8935/9069] Building DifferentialGeometry.Analysis.Sobolev.Tools.Mollification.Kernel
+error: target is out-of-date and needs to be rebuilt
+✖ [8939/9069] Building DifferentialGeometry.Analysis.Sobolev.Tools.Mollification.Lp
+error: target is out-of-date and needs to be rebuilt
+✖ [8963/9069] Building DifferentialGeometry.Analysis.Integration.Lp.Convergence
+error: target is out-of-date and needs to be rebuilt
+✖ [8967/9069] Building DifferentialGeometry.Analysis.Integration.Jensen
+error: target is out-of-date and needs to be rebuilt
+✖ [8975/9069] Building DifferentialGeometry.Analysis.Sobolev.TranslationEstimate
+error: target is out-of-date and needs to be rebuilt
+✖ [9009/9069] Building DifferentialGeometry.Analysis.Integration.Lp.ContinuousOn
+error: target is out-of-date and needs to be rebuilt
+✖ [9023/9069] Building DifferentialGeometry.Analysis.Integration.WeightedL2
+error: target is out-of-date and needs to be rebuilt
+✖ [9035/9069] Building DifferentialGeometry.Analysis.Integration.LpNorm
+error: target is out-of-date and needs to be rebuilt
+✖ [9123/9367] Building DifferentialGeometry.Analysis.Integration.Gaussian.PositiveDefinite
+error: target is out-of-date and needs to be rebuilt
+✖ [9125/9367] Building DifferentialGeometry.Analysis.Matrix.PositiveDefinite
+error: target is out-of-date and needs to be rebuilt
+✖ [9163/9367] Building DifferentialGeometry.Analysis.Calculus.CompactSupportExtension
+error: target is out-of-date and needs to be rebuilt
+✖ [9177/9367] Building DifferentialGeometry.Topology.Manifold.PartialDiffeomorphTrans
+error: target is out-of-date and needs to be rebuilt
+✖ [9181/9367] Building DifferentialGeometry.Topology.Manifold.PartialDiffeomorph.Defs
+error: target is out-of-date and needs to be rebuilt
+✖ [9219/9367] Building DifferentialGeometry.Analysis.InnerProductSpace.ProjectionGap
+error: target is out-of-date and needs to be rebuilt
+✖ [9225/9367] Building DifferentialGeometry.Topology.LocalHomeomorph.Univalent
+error: target is out-of-date and needs to be rebuilt
+✖ [9229/9367] Building DifferentialGeometry.Analysis.Integration.Measure.ChangeOfVariables
+error: target is out-of-date and needs to be rebuilt
+✖ [9241/9367] Building DifferentialGeometry.Analysis.Calculus.Cutoff.Gluing
+error: target is out-of-date and needs to be rebuilt
+✖ [9243/9367] Building DifferentialGeometry.Analysis.Calculus.CompactDerivativeBound
+error: target is out-of-date and needs to be rebuilt
+✖ [9277/9367] Building DifferentialGeometry.Analysis.Integration.RadialIntegral
+error: target is out-of-date and needs to be rebuilt
+✖ [9311/9367] Building DifferentialGeometry.Geometry.Coordinates.Chart.Extension
+error: target is out-of-date and needs to be rebuilt
+✖ [9313/9367] Building DifferentialGeometry.Analysis.Sobolev.Manifold.Algebra.SmoothExtension.Defs
+error: target is out-of-date and needs to be rebuilt
+✖ [9327/9367] Building DifferentialGeometry.Analysis.Integration.MeasureComparison
+error: target is out-of-date and needs to be rebuilt
+✖ [9369/9735] Building DifferentialGeometry.Analysis.Calculus.Cutoff.Clamp.Smooth
+error: target is out-of-date and needs to be rebuilt
+✖ [9371/9735] Building DifferentialGeometry.Analysis.Calculus.SmoothExtension.BorelHalfLine.Basic
+error: target is out-of-date and needs to be rebuilt
+✖ [9373/9735] Building DifferentialGeometry.Analysis.Calculus.IteratedDerivative.DirectionalJets
+error: target is out-of-date and needs to be rebuilt
+✖ [9379/9735] Building DifferentialGeometry.Topology.Manifold.CompactModel
+error: target is out-of-date and needs to be rebuilt
+✖ [9463/9735] Building DifferentialGeometry.Analysis.Calculus.UniformLimit
+error: target is out-of-date and needs to be rebuilt
+✖ [9487/9735] Building DifferentialGeometry.Analysis.Estimates.WeightedSums
+error: target is out-of-date and needs to be rebuilt
+✖ [9493/9735] Building DifferentialGeometry.Analysis.Integration.Lp.Product
+error: target is out-of-date and needs to be rebuilt
+✖ [9573/9735] Building DifferentialGeometry.Analysis.Integration.Measure.ConvergenceInMeasure
+error: target is out-of-date and needs to be rebuilt
+✖ [9603/9735] Building DifferentialGeometry.Analysis.Matrix.ContMDiffInverse
+error: target is out-of-date and needs to be rebuilt
+✖ [9629/9735] Building DifferentialGeometry.Analysis.TimeInterval.Basic
+error: target is out-of-date and needs to be rebuilt
+✖ [9635/9735] Building DifferentialGeometry.Geometry.Connection.TensorNabla.Connection.Smooth
+error: target is out-of-date and needs to be rebuilt
+✖ [9643/9735] Building DifferentialGeometry.Analysis.Calculus.FiniteDimensional
+error: target is out-of-date and needs to be rebuilt
+✖ [9707/9735] Building DifferentialGeometry.Geometry.Coordinates.Connection.Christoffel
+error: target is out-of-date and needs to be rebuilt
+✖ [9709/9735] Building DifferentialGeometry.Analysis.Matrix.Inverse
+error: target is out-of-date and needs to be rebuilt
+✖ [9711/9735] Building DifferentialGeometry.Analysis.LinearAlgebra.MatrixInverseDerivative
+error: target is out-of-date and needs to be rebuilt
+✖ [9725/9735] Building DifferentialGeometry.Geometry.Connection.ChartFrame.ChartSection.Defs
+error: target is out-of-date and needs to be rebuilt
+✖ [9727/9735] Building DifferentialGeometry.Geometry.Bundle.SectionMFDeriv
+error: target is out-of-date and needs to be rebuilt
+✖ [9763/10183] Building DifferentialGeometry.Geometry.Bundle.Hom
+error: target is out-of-date and needs to be rebuilt
+✖ [9765/10183] Building DifferentialGeometry.Geometry.Bundle.Dual
+error: target is out-of-date and needs to be rebuilt
+✖ [9767/10183] Building DifferentialGeometry.Geometry.Bundle.Hom.Trace
+error: target is out-of-date and needs to be rebuilt
+✖ [9777/10183] Building DifferentialGeometry.Geometry.Connection.Subbundle
+error: target is out-of-date and needs to be rebuilt
+✖ [9783/10183] Building DifferentialGeometry.Topology.VectorBundle.Equiv.Smoothness
+error: target is out-of-date and needs to be rebuilt
+✖ [9791/10183] Building DifferentialGeometry.Geometry.Connection.Trivial
+error: target is out-of-date and needs to be rebuilt
+✖ [9801/10183] Building DifferentialGeometry.Geometry.Connection.CovariantDerivativeSupport
+error: target is out-of-date and needs to be rebuilt
+✖ [9825/10183] Building DifferentialGeometry.Analysis.InnerProductSpace.UniformQuadraticForm
+error: target is out-of-date and needs to be rebuilt
+✖ [9861/10183] Building DifferentialGeometry.Analysis.Calculus.FDeriv.Smooth
+error: target is out-of-date and needs to be rebuilt
+✖ [9897/10183] Building DifferentialGeometry.Analysis.Estimates.ProductBounds
+error: target is out-of-date and needs to be rebuilt
+✖ [9901/10183] Building DifferentialGeometry.Analysis.Matrix.UniformQuadraticForm
+error: target is out-of-date and needs to be rebuilt
+✖ [9935/10183] Building DifferentialGeometry.Topology.VectorBundle.Trivialization.OpNorm
+error: target is out-of-date and needs to be rebuilt
+✖ [9993/10183] Building DifferentialGeometry.Analysis.Normed.FiniteSum
+error: target is out-of-date and needs to be rebuilt
+✖ [10001/10183] Building DifferentialGeometry.Analysis.Estimates.WeightedSumBounds
+error: target is out-of-date and needs to be rebuilt
+✖ [10007/10183] Building DifferentialGeometry.Topology.Sequences.Diagonal
+error: target is out-of-date and needs to be rebuilt
+✖ [10013/10183] Building DifferentialGeometry.Topology.MetricSpace.Cauchy
+error: target is out-of-date and needs to be rebuilt
+✖ [10081/10183] Building DifferentialGeometry.Analysis.Calculus.Coordinates
+error: target is out-of-date and needs to be rebuilt
+✖ [10083/10183] Building DifferentialGeometry.Analysis.Calculus.Derivative.LocallyLipschitz
+error: target is out-of-date and needs to be rebuilt
+✖ [10087/10183] Building DifferentialGeometry.Analysis.Integration.Lp.FiniteCover
+error: target is out-of-date and needs to be rebuilt
+✖ [10089/10183] Building DifferentialGeometry.Analysis.Integration.Lp.Bilinear
+error: target is out-of-date and needs to be rebuilt
+✖ [10093/10183] Building DifferentialGeometry.Analysis.Integration.Integral.LipschitzIntegrationByParts
+error: target is out-of-date and needs to be rebuilt
+✖ [10097/10183] Building DifferentialGeometry.Topology.MetricSpace.LocallyLipschitzOperations
+error: target is out-of-date and needs to be rebuilt
+✖ [10109/10183] Building DifferentialGeometry.Topology.MetricSpace.UniformInnerProduct
+error: target is out-of-date and needs to be rebuilt
+✖ [10125/10183] Building DifferentialGeometry.Analysis.Calculus.Manifold.AtlasUniformBounds
+error: target is out-of-date and needs to be rebuilt
+✖ [10133/10183] Building DifferentialGeometry.Analysis.Integration.Measure.BorelManifold.Defs
+error: target is out-of-date and needs to be rebuilt
+✖ [10145/10183] Building DifferentialGeometry.Topology.VectorBundle.Orientation.Map
+error: target is out-of-date and needs to be rebuilt
+✖ [10149/10183] Building DifferentialGeometry.Topology.VectorBundle.Orientation.Basic
+error: target is out-of-date and needs to be rebuilt
+✖ [10153/10183] Building DifferentialGeometry.Topology.VectorBundle.Orientation.Classes
+error: target is out-of-date and needs to be rebuilt
+✖ [10161/10183] Building DifferentialGeometry.Topology.Covering.Sections
+error: target is out-of-date and needs to be rebuilt
+✖ [10165/10183] Building DifferentialGeometry.Topology.Manifold.OpenSubtype
+error: target is out-of-date and needs to be rebuilt
+✖ [10173/10183] Building DifferentialGeometry.Geometry.Connection.Regularity
+error: target is out-of-date and needs to be rebuilt
+✖ [10183/10583] Building DifferentialGeometry.Geometry.Bundle.TangentChart
+error: target is out-of-date and needs to be rebuilt
+✖ [10207/10583] Building DifferentialGeometry.Geometry.Bundle.VelocityLift
+error: target is out-of-date and needs to be rebuilt
+✖ [10209/10583] Building DifferentialGeometry.Analysis.Calculus.Inverse.CoordinateDerivativeEquiv
+error: target is out-of-date and needs to be rebuilt
+✖ [10217/10583] Building DifferentialGeometry.Analysis.Matrix.InverseCongruence
+error: target is out-of-date and needs to be rebuilt
+✖ [10221/10583] Building DifferentialGeometry.Geometry.Connection.ParallelTransport.Derivative.MFDerivAlongCurve
+error: target is out-of-date and needs to be rebuilt
+✖ [10267/10583] Building DifferentialGeometry.Analysis.Multilinear.SlotAlgebra
+error: target is out-of-date and needs to be rebuilt
+✖ [10275/10583] Building DifferentialGeometry.Analysis.Multilinear.Coordinates.CurvatureAction
+error: target is out-of-date and needs to be rebuilt
+✖ [10309/10583] Building DifferentialGeometry.Analysis.Integration.Measure.AEEq
+error: target is out-of-date and needs to be rebuilt
+✖ [10311/10583] Building DifferentialGeometry.Topology.Manifold.InteriorZeroExtension
+error: target is out-of-date and needs to be rebuilt
+✖ [10421/10583] Building DifferentialGeometry.Analysis.Calculus.Derivative.Right
+error: target is out-of-date and needs to be rebuilt
+✖ [10429/10583] Building DifferentialGeometry.Analysis.InnerProductSpace.Parseval
+error: target is out-of-date and needs to be rebuilt
+✖ [10509/10583] Building DifferentialGeometry.Analysis.Calculus.Derivative.TrilinearBasis
+error: target is out-of-date and needs to be rebuilt
+✖ [10517/10583] Building DifferentialGeometry.Geometry.Curvature.QuadraticContraction
+error: target is out-of-date and needs to be rebuilt
+✖ [10531/10583] Building DifferentialGeometry.Analysis.InnerProductSpace.TensorTrace
+error: target is out-of-date and needs to be rebuilt
+✖ [10543/10583] Building DifferentialGeometry.Analysis.Calculus.IteratedDerivative.GramBounds
+error: target is out-of-date and needs to be rebuilt
+✖ [10555/10583] Building DifferentialGeometry.Geometry.Metric.Path.Composition
+error: target is out-of-date and needs to be rebuilt
+✖ [10563/10583] Building DifferentialGeometry.Analysis.Calculus.Inequalities
+error: target is out-of-date and needs to be rebuilt
+✖ [10565/10583] Building DifferentialGeometry.Analysis.Calculus.MapConvergence.Defs
+error: target is out-of-date and needs to be rebuilt
+✖ [10567/10583] Building DifferentialGeometry.Topology.Sequences.Subsequence
+error: target is out-of-date and needs to be rebuilt
+✖ [10577/10583] Building DifferentialGeometry.Analysis.Integration.Measure.Jacobian.ImageIntegralBound
+error: target is out-of-date and needs to be rebuilt
+✖ [10585/11151] Building DifferentialGeometry.Topology.MetricSpace.CompactUniformity
+error: target is out-of-date and needs to be rebuilt
+✖ [10595/11151] Building DifferentialGeometry.Topology.Homotopy.LoopModel.Defs
+error: target is out-of-date and needs to be rebuilt
+✖ [10601/11151] Building DifferentialGeometry.Analysis.LinearAlgebra.FinrankIdentities
+error: target is out-of-date and needs to be rebuilt
+✖ [10607/11151] Building DifferentialGeometry.Topology.Manifold.OrientationLinearVariation
+error: target is out-of-date and needs to be rebuilt
+✖ [10609/11151] Building DifferentialGeometry.Topology.Manifold.SmoothOrientation
+error: target is out-of-date and needs to be rebuilt
+✖ [10611/11151] Building DifferentialGeometry.Topology.Manifold.SphereOrthogonalAction
+error: target is out-of-date and needs to be rebuilt
+✖ [10613/11151] Building DifferentialGeometry.External.CanonicalTopology.LinearAlgebra.Orientation
+error: target is out-of-date and needs to be rebuilt
+✖ [10623/11151] Building DifferentialGeometry.Topology.Manifold.PartialDiffeomorph.Composition
+error: target is out-of-date and needs to be rebuilt
+✖ [10631/11151] Building DifferentialGeometry.Topology.Manifold.PartialDiffeomorph.Boundary
+error: target is out-of-date and needs to be rebuilt
+✖ [10635/11151] Building DifferentialGeometry.Topology.OpenPartialHomeomorph.Images
+error: target is out-of-date and needs to be rebuilt
+✖ [10637/11151] Building DifferentialGeometry.Topology.Connected.PuncturedConnected
+error: target is out-of-date and needs to be rebuilt
+✖ [10655/11151] Building DifferentialGeometry.Analysis.Calculus.Derivative.Product
+error: target is out-of-date and needs to be rebuilt
+✖ [10673/11151] Building DifferentialGeometry.Analysis.Calculus.SmoothGluing
+error: target is out-of-date and needs to be rebuilt
+✖ [10689/11151] Building DifferentialGeometry.Geometry.Metric.Scaling.Rescale.Defs
+error: target is out-of-date and needs to be rebuilt
+✖ [10733/11151] Building DifferentialGeometry.Analysis.Calculus.FDeriv.Comp
+error: target is out-of-date and needs to be rebuilt
+✖ [10735/11151] Building DifferentialGeometry.Analysis.LinearAlgebra.Kernel
+error: target is out-of-date and needs to be rebuilt
+✖ [10743/11151] Building DifferentialGeometry.Topology.EMetricSpace.ChainBall
+error: target is out-of-date and needs to be rebuilt
+✖ [10745/11151] Building DifferentialGeometry.Topology.EMetricSpace.LocalBallProperty
+error: target is out-of-date and needs to be rebuilt
+✖ [10749/11151] Building DifferentialGeometry.Topology.MetricSpace.Ball
+error: target is out-of-date and needs to be rebuilt
+✖ [10753/11151] Building DifferentialGeometry.Analysis.Calculus.DiniComparison
+error: target is out-of-date and needs to be rebuilt
+✖ [10755/11151] Building DifferentialGeometry.Analysis.ODE.ScalarThreshold
+error: target is out-of-date and needs to be rebuilt
+✖ [11431/11721] Building DifferentialGeometry.Topology.ThreeManifold.RetainedCoreUniformRecords
+error: target is out-of-date and needs to be rebuilt
+✖ [11445/11721] Building DifferentialGeometry.Analysis.LinearAlgebra.BilinearForm
+error: target is out-of-date and needs to be rebuilt
+✖ [11465/11721] Building DifferentialGeometry.Geometry.Metric.TensorInner.OrthonormalTrace
+error: target is out-of-date and needs to be rebuilt
+✖ [11523/11721] Building DifferentialGeometry.Analysis.Convex.ProperConeFace
+error: target is out-of-date and needs to be rebuilt
+✖ [11531/11721] Building DifferentialGeometry.Geometry.Curvature.Algebraic.Form
+error: target is out-of-date and needs to be rebuilt
+✖ [11555/11721] Building DifferentialGeometry.Analysis.Multilinear.Alternating.Trilinear
+error: target is out-of-date and needs to be rebuilt
+✖ [11607/11721] Building DifferentialGeometry.Topology.VectorBundle.HomNorm
+error: target is out-of-date and needs to be rebuilt
+✖ [11637/11721] Building DifferentialGeometry.Analysis.FunctionalAnalysis.ContinuousLinearMap.FrobeniusNorm
+error: target is out-of-date and needs to be rebuilt
+✖ [11651/11721] Building DifferentialGeometry.Analysis.ODE.Flow.LinearODE.Solution
+error: target is out-of-date and needs to be rebuilt
+✖ [11661/11721] Building DifferentialGeometry.Topology.Manifold.UniformChartRadius
+error: target is out-of-date and needs to be rebuilt
+✖ [11669/11721] Building DifferentialGeometry.Analysis.ODE.Flow.Uniqueness
+error: target is out-of-date and needs to be rebuilt
+✖ [11673/11721] Building DifferentialGeometry.Topology.Compactness.FiniteSubcover
+error: target is out-of-date and needs to be rebuilt
+✖ [11677/11721] Building DifferentialGeometry.Topology.Compactness.UniformCover
+error: target is out-of-date and needs to be rebuilt
+✖ [11697/11721] Building DifferentialGeometry.Topology.MetricSpace.ClosedBallTime
+error: target is out-of-date and needs to be rebuilt
+✖ [11699/11721] Building DifferentialGeometry.Analysis.Calculus.ContDiff.PartialDerivative
+error: target is out-of-date and needs to be rebuilt
+✖ [11713/11721] Building DifferentialGeometry.Analysis.Calculus.Retraction.Ball
+error: target is out-of-date and needs to be rebuilt
+✖ [11721/12131] Building DifferentialGeometry.Topology.FiberBundle.FiberBundleHausdorff
+error: target is out-of-date and needs to be rebuilt
+✖ [11737/12131] Building DifferentialGeometry.Topology.Compactness.UniformPositivity
+error: target is out-of-date and needs to be rebuilt
+✖ [11749/12131] Building DifferentialGeometry.Analysis.ODE.Gluing
+error: target is out-of-date and needs to be rebuilt
+✖ [11765/12131] Building DifferentialGeometry.Analysis.ODE.Regularity.FirstOrderSmoothness
+error: target is out-of-date and needs to be rebuilt
+✖ [11771/12131] Building DifferentialGeometry.Analysis.Calculus.BoundedDerivative
+error: target is out-of-date and needs to be rebuilt
+✖ [11775/12131] Building DifferentialGeometry.Geometry.Metric.Path.Speed
+error: target is out-of-date and needs to be rebuilt
+✖ [11777/12131] Building DifferentialGeometry.Topology.EMetricSpace.Cauchy
+error: target is out-of-date and needs to be rebuilt
+✖ [11779/12131] Building DifferentialGeometry.Topology.MetricSpace.SegmentConcatenation
+error: target is out-of-date and needs to be rebuilt
+✖ [11787/12131] Building DifferentialGeometry.Topology.MetricSpace.PathVariation
+error: target is out-of-date and needs to be rebuilt
+✖ [11789/12131] Building DifferentialGeometry.Analysis.Calculus.Variation.Comparison
+error: target is out-of-date and needs to be rebuilt
+✖ [11819/12131] Building DifferentialGeometry.Analysis.Calculus.Derivative.Scaling
+error: target is out-of-date and needs to be rebuilt
+✖ [11835/12131] Building DifferentialGeometry.Analysis.Calculus.ParametricIntegral.ParametricIntegralSqrt
+error: target is out-of-date and needs to be rebuilt
+✖ [11843/12131] Building DifferentialGeometry.Analysis.Calculus.ParametricIntegral.IntervalSqrt
+error: target is out-of-date and needs to be rebuilt
+✖ [11847/12131] Building DifferentialGeometry.Analysis.Calculus.TimeJet.Commutation
+error: target is out-of-date and needs to be rebuilt
+✖ [11877/12131] Building DifferentialGeometry.Analysis.Calculus.AbsolutelyContinuous
+error: target is out-of-date and needs to be rebuilt
+✖ [11889/12131] Building DifferentialGeometry.Topology.MetricSpace.BallTube
+error: target is out-of-date and needs to be rebuilt
+✖ [11893/12131] Building DifferentialGeometry.Analysis.Calculus.Seminorm.Radial
+error: target is out-of-date and needs to be rebuilt
+✖ [11901/12131] Building DifferentialGeometry.Geometry.Manifold.IntegralCurve.Connected
+error: target is out-of-date and needs to be rebuilt
+✖ [11905/12131] Building DifferentialGeometry.Analysis.ODE.TimeDependentFlow.DiffeomorphismFamily.ManifoldIntegralFlow
+error: target is out-of-date and needs to be rebuilt
+✖ [11921/12131] Building DifferentialGeometry.Analysis.Integration.Interval.SineWeight
+error: target is out-of-date and needs to be rebuilt
+✖ [11925/12131] Building DifferentialGeometry.Analysis.InnerProductSpace.GramSchmidt
+error: target is out-of-date and needs to be rebuilt
+✖ [11927/12131] Building DifferentialGeometry.Analysis.Calculus.Cutoff.Interval
+error: target is out-of-date and needs to be rebuilt
+✖ [11957/12131] Building DifferentialGeometry.Analysis.InnerProductSpace.GramDensity
+error: target is out-of-date and needs to be rebuilt
+✖ [11961/12131] Building DifferentialGeometry.Analysis.Calculus.MatrixRiccati
+error: target is out-of-date and needs to be rebuilt
+✖ [11965/12131] Building DifferentialGeometry.Analysis.Calculus.RatioMonotonicity
+error: target is out-of-date and needs to be rebuilt
+✖ [11967/12131] Building DifferentialGeometry.Geometry.Comparison.Volume.HyperbolicModel.Defs
+error: target is out-of-date and needs to be rebuilt
+✖ [11989/12131] Building DifferentialGeometry.Analysis.Matrix.RayleighDeterminant
+error: target is out-of-date and needs to be rebuilt
+✖ [11991/12131] Building DifferentialGeometry.Analysis.InnerProductSpace.QuadraticFormBounds
+error: target is out-of-date and needs to be rebuilt
+✖ [11993/12131] Building DifferentialGeometry.Analysis.ODE.Gronwall.SecondOrder
+error: target is out-of-date and needs to be rebuilt
+✖ [12015/12131] Building DifferentialGeometry.Analysis.Calculus.SmoothExtension.BoundaryDerivLimit
+error: target is out-of-date and needs to be rebuilt
+✖ [12025/12131] Building DifferentialGeometry.Analysis.Sobolev.Interval.Poincare
+error: target is out-of-date and needs to be rebuilt
+✖ [12035/12131] Building DifferentialGeometry.Analysis.InnerProductSpace.OrthonormalComplement
+error: target is out-of-date and needs to be rebuilt
+✖ [12045/12131] Building DifferentialGeometry.Analysis.ODE.Stability.Tube
+error: target is out-of-date and needs to be rebuilt
+✖ [12085/12131] Building DifferentialGeometry.Analysis.InnerProductSpace.OrthogonalBasis
+error: target is out-of-date and needs to be rebuilt
+✖ [12089/12131] Building DifferentialGeometry.Analysis.InnerProductSpace.GramDeterminant
+error: target is out-of-date and needs to be rebuilt
+✖ [12095/12131] Building DifferentialGeometry.Analysis.Integration.Measure.Lebesgue.RatioMonotonicity
+error: target is out-of-date and needs to be rebuilt
+✖ [12101/12131] Building DifferentialGeometry.Geometry.Metric.Exhaustion
+error: target is out-of-date and needs to be rebuilt
+✖ [12105/12131] Building DifferentialGeometry.Topology.MetricSpace.ArgminContinuity
+error: target is out-of-date and needs to be rebuilt
+✖ [12113/12131] Building DifferentialGeometry.Analysis.Integration.IntervalIntegral.CauchySchwarz
+error: target is out-of-date and needs to be rebuilt
+✖ [12121/12131] Building DifferentialGeometry.Analysis.Integration.Measure.Polar.Evaluation
+error: target is out-of-date and needs to be rebuilt
+✖ [12127/12131] Building DifferentialGeometry.Topology.EMetricSpace.TriangleEquality
+error: target is out-of-date and needs to be rebuilt
+✖ [12134/12641] Building DifferentialGeometry.Topology.LocalHomeomorph.LocalHomeomorphism
+error: target is out-of-date and needs to be rebuilt
+✖ [12156/12641] Building DifferentialGeometry.Analysis.Integration.Measure.FinitePacking
+error: target is out-of-date and needs to be rebuilt
+✖ [12196/12641] Building DifferentialGeometry.Analysis.Multilinear.Alternating.Fin3Components
+error: target is out-of-date and needs to be rebuilt
+✖ [12202/12641] Building DifferentialGeometry.Geometry.Curvature.DimensionThree.Algebra.UhlenbeckReaction
+error: target is out-of-date and needs to be rebuilt
+✖ [12206/12641] Building DifferentialGeometry.Geometry.Curvature.DimensionThree.Algebra.Pinching
+error: target is out-of-date and needs to be rebuilt
+✖ [12212/12641] Building DifferentialGeometry.Analysis.LinearAlgebra.Bivector
+error: target is out-of-date and needs to be rebuilt
+✖ [12218/12641] Building DifferentialGeometry.Analysis.Convex.MulLogTangent
+error: target is out-of-date and needs to be rebuilt
+✖ [12220/12641] Building DifferentialGeometry.Analysis.InnerProductSpace.MatrixEuclidean
+error: target is out-of-date and needs to be rebuilt
+✖ [12222/12641] Building DifferentialGeometry.Analysis.InnerProductSpace.SpectralBounds
+error: target is out-of-date and needs to be rebuilt
+✖ [12226/12641] Building DifferentialGeometry.Analysis.Convex.SupportFunction
+error: target is out-of-date and needs to be rebuilt
+✖ [12240/12641] Building DifferentialGeometry.Analysis.Multilinear.Alternating.Reindexing.FiniteEquivalence
+error: target is out-of-date and needs to be rebuilt
+✖ [12246/12641] Building DifferentialGeometry.Analysis.Multilinear.Alternating.Reindexing.Domain
+error: target is out-of-date and needs to be rebuilt
+✖ [12248/12641] Building DifferentialGeometry.Analysis.Multilinear.Alternating.Shuffle.Decomposition
+error: target is out-of-date and needs to be rebuilt
+✖ [12272/12641] Building DifferentialGeometry.Geometry.Metric.BundlePullback
+error: target is out-of-date and needs to be rebuilt
+✖ [12282/12641] Building DifferentialGeometry.Analysis.Parabolic.QuasiLinear.Semigroup.BoundedC0Semigroup
+error: target is out-of-date and needs to be rebuilt
+ℹ [12616/12641] Replayed KAWANegative
+info: KAWANegative.lean:91:0: '_private.KAWANegative.0.compare_forward_shifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:93:0: '_private.KAWANegative.0.uniform_of_shift_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:225:0: '_private.KAWANegative.0.KAWA.negative_volume_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:226:0: '_private.KAWANegative.0.KAWA.negative_time_shift_at_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:370:0: '_private.KAWANegative.0.KAWA.negative_class_background' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:371:0: '_private.KAWANegative.0.KAWA.negative_class_zero_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:372:0: '_private.KAWANegative.0.KAWA.negative_class_common_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:373:0: '_private.KAWANegative.0.KAWA.negative_class_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:374:0: 'KAWA.negative_class_potentials' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:431:0: 'KAWA.negative_uniform_convergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:521:0: '_private.KAWANegative.0.KAWA.negative_smul_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:523:0: 'KAWA.negative_uniform_rescaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+Some required targets logged failures:
+- DifferentialGeometry.Geometry.Bundle.TangentSpace.Defs
+- DifferentialGeometry.Analysis.Multilinear.Coordinates.ModelBasis
+- DifferentialGeometry.Geometry.Metric.Basic
+- DifferentialGeometry.Geometry.Bundle.ContinuousLinearMapSection.PointwiseSmoothness
+- DifferentialGeometry.Geometry.Bundle.Frame
+- DifferentialGeometry.Analysis.Calculus.Trace
+- DifferentialGeometry.Geometry.Coordinates.Fields.Scalar
+- DifferentialGeometry.Analysis.Calculus.ContDiff.Support
+- DifferentialGeometry.Topology.Manifold.InteriorBoundary
+- DifferentialGeometry.Analysis.Matrix.Trace
+- DifferentialGeometry.Analysis.Integration.Measure.Jacobian.Derivative
+- DifferentialGeometry.Geometry.Metric.MetricFiberData.Defs
+- DifferentialGeometry.Analysis.Multilinear.Composition
+- DifferentialGeometry.Analysis.InnerProductSpace.DualMetric
+- DifferentialGeometry.Analysis.Matrix.Entrywise
+- DifferentialGeometry.Analysis.TensorProduct.HomEquiv
+- DifferentialGeometry.Analysis.Multilinear.Alternating.Flip
+- DifferentialGeometry.Analysis.Multilinear.PredualBasis
+- DifferentialGeometry.Analysis.Calculus.Manifold.FiniteDimensional
+- DifferentialGeometry.Geometry.TensorField.Algebra.Trace
+- DifferentialGeometry.Analysis.InnerProductSpace.PositiveTrace
+- DifferentialGeometry.Analysis.InnerProductSpace.HilbertSchmidt
+- DifferentialGeometry.Geometry.Metric.TensorInner.Tensor0S.Coordinates.KroneckerQuadraticForm
+- DifferentialGeometry.Geometry.Bundle.PartialMfderiv.Basic
+- DifferentialGeometry.Analysis.Normed.Operator.SurjectivePerturbation
+- DifferentialGeometry.External.CanonicalTopology.Topology.LoopSpace.Basic
+- DifferentialGeometry.Analysis.Calculus.Resolvent
+- DifferentialGeometry.Analysis.Matrix.Continuity
+- DifferentialGeometry.Analysis.Integration.Measure.Parametric.FirstVariation
+- DifferentialGeometry.Analysis.Matrix.LoewnerDeterminant
+- DifferentialGeometry.Analysis.Calculus.IteratedDerivative.ProductDifferenceBounds
+- DifferentialGeometry.Geometry.Connection.TensorNabla.ChartConstantTangent
+- DifferentialGeometry.Analysis.FiniteDimensional.Coercivity
+- DifferentialGeometry.External.DeGiorgi.Common
+- DifferentialGeometry.Analysis.Calculus.MeanValueInequality
+- DifferentialGeometry.Analysis.Integration.Convolution.Estimates
+- DifferentialGeometry.Analysis.InnerProductSpace.OneAddInner
+- DifferentialGeometry.Analysis.Integration.Lp.Multiplication
+- DifferentialGeometry.Analysis.Integration.Measure.WithDensity
+- DifferentialGeometry.Analysis.Sobolev.Tools.Mollification.Kernel
+- DifferentialGeometry.Analysis.Sobolev.Tools.Mollification.Lp
+- DifferentialGeometry.Analysis.Integration.Lp.Convergence
+- DifferentialGeometry.Analysis.Integration.Jensen
+- DifferentialGeometry.Analysis.Sobolev.TranslationEstimate
+- DifferentialGeometry.Analysis.Integration.Lp.ContinuousOn
+- DifferentialGeometry.Analysis.Integration.WeightedL2
+- DifferentialGeometry.Analysis.Integration.LpNorm
+- DifferentialGeometry.Analysis.Integration.Gaussian.PositiveDefinite
+- DifferentialGeometry.Analysis.Matrix.PositiveDefinite
+- DifferentialGeometry.Analysis.Calculus.CompactSupportExtension
+- DifferentialGeometry.Topology.Manifold.PartialDiffeomorphTrans
+- DifferentialGeometry.Topology.Manifold.PartialDiffeomorph.Defs
+- DifferentialGeometry.Analysis.InnerProductSpace.ProjectionGap
+- DifferentialGeometry.Topology.LocalHomeomorph.Univalent
+- DifferentialGeometry.Analysis.Integration.Measure.ChangeOfVariables
+- DifferentialGeometry.Analysis.Calculus.Cutoff.Gluing
+- DifferentialGeometry.Analysis.Calculus.CompactDerivativeBound
+- DifferentialGeometry.Analysis.Integration.RadialIntegral
+- DifferentialGeometry.Geometry.Coordinates.Chart.Extension
+- DifferentialGeometry.Analysis.Sobolev.Manifold.Algebra.SmoothExtension.Defs
+- DifferentialGeometry.Analysis.Integration.MeasureComparison
+- DifferentialGeometry.Analysis.Calculus.Cutoff.Clamp.Smooth
+- DifferentialGeometry.Analysis.Calculus.SmoothExtension.BorelHalfLine.Basic
+- DifferentialGeometry.Analysis.Calculus.IteratedDerivative.DirectionalJets
+- DifferentialGeometry.Topology.Manifold.CompactModel
+- DifferentialGeometry.Analysis.Calculus.UniformLimit
+- DifferentialGeometry.Analysis.Estimates.WeightedSums
+- DifferentialGeometry.Analysis.Integration.Lp.Product
+- DifferentialGeometry.Analysis.Integration.Measure.ConvergenceInMeasure
+- DifferentialGeometry.Analysis.Matrix.ContMDiffInverse
+- DifferentialGeometry.Analysis.TimeInterval.Basic
+- DifferentialGeometry.Geometry.Connection.TensorNabla.Connection.Smooth
+- DifferentialGeometry.Analysis.Calculus.FiniteDimensional
+- DifferentialGeometry.Geometry.Coordinates.Connection.Christoffel
+- DifferentialGeometry.Analysis.Matrix.Inverse
+- DifferentialGeometry.Analysis.LinearAlgebra.MatrixInverseDerivative
+- DifferentialGeometry.Geometry.Connection.ChartFrame.ChartSection.Defs
+- DifferentialGeometry.Geometry.Bundle.SectionMFDeriv
+- DifferentialGeometry.Geometry.Bundle.Hom
+- DifferentialGeometry.Geometry.Bundle.Dual
+- DifferentialGeometry.Geometry.Bundle.Hom.Trace
+- DifferentialGeometry.Geometry.Connection.Subbundle
+- DifferentialGeometry.Topology.VectorBundle.Equiv.Smoothness
+- DifferentialGeometry.Geometry.Connection.Trivial
+- DifferentialGeometry.Geometry.Connection.CovariantDerivativeSupport
+- DifferentialGeometry.Analysis.InnerProductSpace.UniformQuadraticForm
+- DifferentialGeometry.Analysis.Calculus.FDeriv.Smooth
+- DifferentialGeometry.Analysis.Estimates.ProductBounds
+- DifferentialGeometry.Analysis.Matrix.UniformQuadraticForm
+- DifferentialGeometry.Topology.VectorBundle.Trivialization.OpNorm
+- DifferentialGeometry.Analysis.Normed.FiniteSum
+- DifferentialGeometry.Analysis.Estimates.WeightedSumBounds
+- DifferentialGeometry.Topology.Sequences.Diagonal
+- DifferentialGeometry.Topology.MetricSpace.Cauchy
+- DifferentialGeometry.Analysis.Calculus.Coordinates
+- DifferentialGeometry.Analysis.Calculus.Derivative.LocallyLipschitz
+- DifferentialGeometry.Analysis.Integration.Lp.FiniteCover
+- DifferentialGeometry.Analysis.Integration.Lp.Bilinear
+- DifferentialGeometry.Analysis.Integration.Integral.LipschitzIntegrationByParts
+- DifferentialGeometry.Topology.MetricSpace.LocallyLipschitzOperations
+- DifferentialGeometry.Topology.MetricSpace.UniformInnerProduct
+- DifferentialGeometry.Analysis.Calculus.Manifold.AtlasUniformBounds
+- DifferentialGeometry.Analysis.Integration.Measure.BorelManifold.Defs
+- DifferentialGeometry.Topology.VectorBundle.Orientation.Map
+- DifferentialGeometry.Topology.VectorBundle.Orientation.Basic
+- DifferentialGeometry.Topology.VectorBundle.Orientation.Classes
+- DifferentialGeometry.Topology.Covering.Sections
+- DifferentialGeometry.Topology.Manifold.OpenSubtype
+- DifferentialGeometry.Geometry.Connection.Regularity
+- DifferentialGeometry.Geometry.Bundle.TangentChart
+- DifferentialGeometry.Geometry.Bundle.VelocityLift
+- DifferentialGeometry.Analysis.Calculus.Inverse.CoordinateDerivativeEquiv
+- DifferentialGeometry.Analysis.Matrix.InverseCongruence
+- DifferentialGeometry.Geometry.Connection.ParallelTransport.Derivative.MFDerivAlongCurve
+- DifferentialGeometry.Analysis.Multilinear.SlotAlgebra
+- DifferentialGeometry.Analysis.Multilinear.Coordinates.CurvatureAction
+- DifferentialGeometry.Analysis.Integration.Measure.AEEq
+- DifferentialGeometry.Topology.Manifold.InteriorZeroExtension
+- DifferentialGeometry.Analysis.Calculus.Derivative.Right
+- DifferentialGeometry.Analysis.InnerProductSpace.Parseval
+- DifferentialGeometry.Analysis.Calculus.Derivative.TrilinearBasis
+- DifferentialGeometry.Geometry.Curvature.QuadraticContraction
+- DifferentialGeometry.Analysis.InnerProductSpace.TensorTrace
+- DifferentialGeometry.Analysis.Calculus.IteratedDerivative.GramBounds
+- DifferentialGeometry.Geometry.Metric.Path.Composition
+- DifferentialGeometry.Analysis.Calculus.Inequalities
+- DifferentialGeometry.Analysis.Calculus.MapConvergence.Defs
+- DifferentialGeometry.Topology.Sequences.Subsequence
+- DifferentialGeometry.Analysis.Integration.Measure.Jacobian.ImageIntegralBound
+- DifferentialGeometry.Topology.MetricSpace.CompactUniformity
+- DifferentialGeometry.Topology.Homotopy.LoopModel.Defs
+- DifferentialGeometry.Analysis.LinearAlgebra.FinrankIdentities
+- DifferentialGeometry.Topology.Manifold.OrientationLinearVariation
+- DifferentialGeometry.Topology.Manifold.SmoothOrientation
+- DifferentialGeometry.Topology.Manifold.SphereOrthogonalAction
+- DifferentialGeometry.External.CanonicalTopology.LinearAlgebra.Orientation
+- DifferentialGeometry.Topology.Manifold.PartialDiffeomorph.Composition
+- DifferentialGeometry.Topology.Manifold.PartialDiffeomorph.Boundary
+- DifferentialGeometry.Topology.OpenPartialHomeomorph.Images
+- DifferentialGeometry.Topology.Connected.PuncturedConnected
+- DifferentialGeometry.Analysis.Calculus.Derivative.Product
+- DifferentialGeometry.Analysis.Calculus.SmoothGluing
+- DifferentialGeometry.Geometry.Metric.Scaling.Rescale.Defs
+- DifferentialGeometry.Analysis.Calculus.FDeriv.Comp
+- DifferentialGeometry.Analysis.LinearAlgebra.Kernel
+- DifferentialGeometry.Topology.EMetricSpace.ChainBall
+- DifferentialGeometry.Topology.EMetricSpace.LocalBallProperty
+- DifferentialGeometry.Topology.MetricSpace.Ball
+- DifferentialGeometry.Analysis.Calculus.DiniComparison
+- DifferentialGeometry.Analysis.ODE.ScalarThreshold
+- DifferentialGeometry.Topology.ThreeManifold.RetainedCoreUniformRecords
+- DifferentialGeometry.Analysis.LinearAlgebra.BilinearForm
+- DifferentialGeometry.Geometry.Metric.TensorInner.OrthonormalTrace
+- DifferentialGeometry.Analysis.Convex.ProperConeFace
+- DifferentialGeometry.Geometry.Curvature.Algebraic.Form
+- DifferentialGeometry.Analysis.Multilinear.Alternating.Trilinear
+- DifferentialGeometry.Topology.VectorBundle.HomNorm
+- DifferentialGeometry.Analysis.FunctionalAnalysis.ContinuousLinearMap.FrobeniusNorm
+- DifferentialGeometry.Analysis.ODE.Flow.LinearODE.Solution
+- DifferentialGeometry.Topology.Manifold.UniformChartRadius
+- DifferentialGeometry.Analysis.ODE.Flow.Uniqueness
+- DifferentialGeometry.Topology.Compactness.FiniteSubcover
+- DifferentialGeometry.Topology.Compactness.UniformCover
+- DifferentialGeometry.Topology.MetricSpace.ClosedBallTime
+- DifferentialGeometry.Analysis.Calculus.ContDiff.PartialDerivative
+- DifferentialGeometry.Analysis.Calculus.Retraction.Ball
+- DifferentialGeometry.Topology.FiberBundle.FiberBundleHausdorff
+- DifferentialGeometry.Topology.Compactness.UniformPositivity
+- DifferentialGeometry.Analysis.ODE.Gluing
+- DifferentialGeometry.Analysis.ODE.Regularity.FirstOrderSmoothness
+- DifferentialGeometry.Analysis.Calculus.BoundedDerivative
+- DifferentialGeometry.Geometry.Metric.Path.Speed
+- DifferentialGeometry.Topology.EMetricSpace.Cauchy
+- DifferentialGeometry.Topology.MetricSpace.SegmentConcatenation
+- DifferentialGeometry.Topology.MetricSpace.PathVariation
+- DifferentialGeometry.Analysis.Calculus.Variation.Comparison
+- DifferentialGeometry.Analysis.Calculus.Derivative.Scaling
+- DifferentialGeometry.Analysis.Calculus.ParametricIntegral.ParametricIntegralSqrt
+- DifferentialGeometry.Analysis.Calculus.ParametricIntegral.IntervalSqrt
+- DifferentialGeometry.Analysis.Calculus.TimeJet.Commutation
+- DifferentialGeometry.Analysis.Calculus.AbsolutelyContinuous
+- DifferentialGeometry.Topology.MetricSpace.BallTube
+- DifferentialGeometry.Analysis.Calculus.Seminorm.Radial
+- DifferentialGeometry.Geometry.Manifold.IntegralCurve.Connected
+- DifferentialGeometry.Analysis.ODE.TimeDependentFlow.DiffeomorphismFamily.ManifoldIntegralFlow
+- DifferentialGeometry.Analysis.Integration.Interval.SineWeight
+- DifferentialGeometry.Analysis.InnerProductSpace.GramSchmidt
+- DifferentialGeometry.Analysis.Calculus.Cutoff.Interval
+- DifferentialGeometry.Analysis.InnerProductSpace.GramDensity
+- DifferentialGeometry.Analysis.Calculus.MatrixRiccati
+- DifferentialGeometry.Analysis.Calculus.RatioMonotonicity
+- DifferentialGeometry.Geometry.Comparison.Volume.HyperbolicModel.Defs
+- DifferentialGeometry.Analysis.Matrix.RayleighDeterminant
+- DifferentialGeometry.Analysis.InnerProductSpace.QuadraticFormBounds
+- DifferentialGeometry.Analysis.ODE.Gronwall.SecondOrder
+- DifferentialGeometry.Analysis.Calculus.SmoothExtension.BoundaryDerivLimit
+- DifferentialGeometry.Analysis.Sobolev.Interval.Poincare
+- DifferentialGeometry.Analysis.InnerProductSpace.OrthonormalComplement
+- DifferentialGeometry.Analysis.ODE.Stability.Tube
+- DifferentialGeometry.Analysis.InnerProductSpace.OrthogonalBasis
+- DifferentialGeometry.Analysis.InnerProductSpace.GramDeterminant
+- DifferentialGeometry.Analysis.Integration.Measure.Lebesgue.RatioMonotonicity
+- DifferentialGeometry.Geometry.Metric.Exhaustion
+- DifferentialGeometry.Topology.MetricSpace.ArgminContinuity
+- DifferentialGeometry.Analysis.Integration.IntervalIntegral.CauchySchwarz
+- DifferentialGeometry.Analysis.Integration.Measure.Polar.Evaluation
+- DifferentialGeometry.Topology.EMetricSpace.TriangleEquality
+- DifferentialGeometry.Topology.LocalHomeomorph.LocalHomeomorphism
+- DifferentialGeometry.Analysis.Integration.Measure.FinitePacking
+- DifferentialGeometry.Analysis.Multilinear.Alternating.Fin3Components
+- DifferentialGeometry.Geometry.Curvature.DimensionThree.Algebra.UhlenbeckReaction
+- DifferentialGeometry.Geometry.Curvature.DimensionThree.Algebra.Pinching
+- DifferentialGeometry.Analysis.LinearAlgebra.Bivector
+- DifferentialGeometry.Analysis.Convex.MulLogTangent
+- DifferentialGeometry.Analysis.InnerProductSpace.MatrixEuclidean
+- DifferentialGeometry.Analysis.InnerProductSpace.SpectralBounds
+- DifferentialGeometry.Analysis.Convex.SupportFunction
+- DifferentialGeometry.Analysis.Multilinear.Alternating.Reindexing.FiniteEquivalence
+- DifferentialGeometry.Analysis.Multilinear.Alternating.Reindexing.Domain
+- DifferentialGeometry.Analysis.Multilinear.Alternating.Shuffle.Decomposition
+- DifferentialGeometry.Geometry.Metric.BundlePullback
+- DifferentialGeometry.Analysis.Parabolic.QuasiLinear.Semigroup.BoundedC0Semigroup

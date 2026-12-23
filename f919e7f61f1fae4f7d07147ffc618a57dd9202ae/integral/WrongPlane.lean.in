@@ -1,0 +1,60 @@
+-- Joined to Integral.lean by wrong.sh. The only import is the public Plane module.
+open LeanGeometry.Compat
+
+namespace P6Independent
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E] {m : ℕ}
+
+theorem wrong_plane (P Q : OpenGA.Grassmannian E m) (hne : P ≠ Q) :
+    let V := planeVarifold P
+    let W := (weight V).map (fun x ↦ (x, Q))
+    IsIntegralOn univ V ∧ IsOn univ W ∧ weight W = weight V ∧ ¬ IsRectifiableOn univ W := by
+  intro V W
+  have hV := isIntegralOn_planeVarifold P
+  have hw : weight W = weight V := by
+    change weight ((weight V).map (fun x ↦ (x, Q))) = weight V
+    rw [weight, Measure.map_map measurable_fst (show Measurable (fun x : E ↦ (x, Q)) from measurable_id.prodMk measurable_const)]
+    exact Measure.map_id
+  have hon := (isStationaryOn_planeVarifold P).1
+  refine ⟨hV, ⟨isOpen_univ, by rw [hw]; exact hon.2.1,
+    fun K hK hKU ↦ by rw [hw]; exact hon.2.2 K hK hKU⟩, hw, ?_⟩
+  intro hr
+  have he : W = V := determined_by_weight hr hV.rectifiable hw
+  have hp : ∀ᵐ p ∂V, p.2 = P := by
+    change ∀ᵐ p ∂planeVarifold P, p.2 = P
+    rw [planeVarifold]
+    refine (ae_map_iff (measurable_id.prodMk measurable_const).aemeasurable
+      (measurable_snd (measurableSet_singleton P))).mpr ?_
+    exact Filter.Eventually.of_forall fun _ ↦ rfl
+  have hq : ∀ᵐ p ∂V, p.2 = Q := by
+    rw [← he]
+    refine (ae_map_iff (measurable_id.prodMk measurable_const).aemeasurable
+      (measurable_snd (measurableSet_singleton Q))).mpr ?_
+    exact Filter.Eventually.of_forall fun _ ↦ rfl
+  have : (ae V).NeBot := ae_neBot.mpr (planeVarifold_ne_zero P)
+  obtain ⟨p, hp, hq⟩ := (hp.and hq).exists
+  exact hne (hp.symm.trans hq)
+
+abbrev Ambient := EuclideanSpace ℝ (Fin 2)
+noncomputable def axis (i : Fin 2) : OpenGA.Grassmannian Ambient 1 :=
+  ⟨Submodule.span ℝ {EuclideanSpace.single i (1 : ℝ)}, by
+    apply finrank_span_singleton
+    simp⟩
+
+theorem separated_in_R2 :
+    ∃ V W : Measure (Ambient × OpenGA.Grassmannian Ambient 1),
+      IsIntegralOn univ V ∧ IsOn univ W ∧ weight W = weight V ∧ ¬ IsRectifiableOn univ W := by
+  have hne : axis 0 ≠ axis 1 := by
+    intro he
+    have hmem : EuclideanSpace.single 0 (1 : ℝ) ∈ (axis 0).plane :=
+      Submodule.subset_span (mem_singleton _)
+    rw [he] at hmem
+    change EuclideanSpace.single 0 (1 : ℝ) ∈
+      Submodule.span ℝ {EuclideanSpace.single (1 : Fin 2) (1 : ℝ)} at hmem
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
+    have := congrArg (fun v : Ambient ↦ v 0) hc
+    simp at this
+  exact ⟨_, _, wrong_plane (axis 0) (axis 1) hne⟩
+
+#print axioms separated_in_R2
+end P6Independent

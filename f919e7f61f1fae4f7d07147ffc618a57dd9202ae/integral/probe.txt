@@ -1,0 +1,39 @@
+module
+public import LeanGeometry.GMT.Varifold.Integral
+import Mathlib.Util.AssertNoSorry
+
+open LeanGeometry.GMT.Varifold
+#print RepresentsOn
+#print sig RepresentsOn.mk
+#print sig RepresentsOn.tangent
+#print sig RepresentsOn.graph
+#print IsRectifiableOn
+#print IsIntegralOn
+assert_no_sorry RepresentsOn
+assert_no_sorry RepresentsOn.mk
+assert_no_sorry RepresentsOn.rec
+assert_no_sorry RepresentsOn.varifold
+assert_no_sorry RepresentsOn.subset
+assert_no_sorry RepresentsOn.measurableSet
+assert_no_sorry RepresentsOn.rectifiable
+assert_no_sorry RepresentsOn.finiteArea
+assert_no_sorry RepresentsOn.measurableDensity
+assert_no_sorry RepresentsOn.integrableDensity
+assert_no_sorry RepresentsOn.positive
+assert_no_sorry RepresentsOn.measurablePlane
+assert_no_sorry RepresentsOn.tangent
+assert_no_sorry RepresentsOn.graph
+assert_no_sorry RepresentsOn.weight_eq
+assert_no_sorry IsIntegralOn
+assert_no_sorry IsRectifiableOn
+assert_no_sorry IsIntegralOn.rectifiable
+assert_no_sorry isIntegralOn_zero
+#print axioms RepresentsOn
+#print axioms RepresentsOn.mk
+#print axioms RepresentsOn.rec
+#print axioms RepresentsOn.graph
+#print axioms RepresentsOn.weight_eq
+#print axioms IsIntegralOn
+#print axioms IsRectifiableOn
+#print axioms IsIntegralOn.rectifiable
+#print axioms isIntegralOn_zero

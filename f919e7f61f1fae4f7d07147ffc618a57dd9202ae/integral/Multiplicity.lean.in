@@ -1,0 +1,41 @@
+
+-- Independent uses appended to the submitted test in the same file to access its private lemmas.
+-- No exceptional choice of representation can give infinite plane mass that is integral.
+private theorem cannot_be_infinite (P : OpenGA.Grassmannian E m) {U : Set E}
+    {V : Measure (E × OpenGA.Grassmannian E m)} (hV : IsIntegralOn U V) :
+    weight V ≠ (⊤ : ℝ≥0∞) • weight (planeVarifold P) := by
+  intro he
+  obtain ⟨n, hn⟩ := integer_of_plane_weight P hV he
+  exact ENNReal.natCast_ne_top n hn.symm
+
+-- The positive-weight theorem includes dimension-zero atoms of mass two.
+private theorem rank_zero_two (P : OpenGA.Grassmannian E 0) :
+    IsIntegralOn univ ((2 : ℝ≥0∞) • Measure.dirac (0, P)) ∧
+    IsStationaryOn univ ((2 : ℝ≥0∞) • Measure.dirac (0, P)) := by
+  have hp : planeVarifold P = Measure.dirac (0, P) := by
+    have hP : P.plane = ⊥ := Submodule.finrank_eq_zero.mp P.finrank_plane
+    rw [planeVarifold, hP, Submodule.bot_coe, Measure.restrict_singleton]
+    simp [Measure.map_dirac]
+  obtain ⟨hs, _, hi⟩ := weighted_plane P 2 (by norm_num)
+  have := hi.mpr ⟨2, by norm_num⟩
+  simpa [hp] using And.intro this hs
+
+-- Integrality fails at a half atom already at rank zero, including alternative lifts.
+private theorem rank_zero_half (P : OpenGA.Grassmannian E 0)
+    {U : Set E} {V : Measure (E × OpenGA.Grassmannian E 0)}
+    (h : weight V = (1/2 : ℝ≥0∞) • weight (planeVarifold P)) :
+    ¬ IsIntegralOn U V := by
+  intro hi
+  obtain ⟨n, hn⟩ := integer_of_plane_weight P hi h
+  cases n with
+  | zero => simp at hn
+  | succ n =>
+    have hge : (1 : ℝ≥0∞) ≤ (↑(n + 1 : ℕ) : ℝ≥0∞) := by exact_mod_cast Nat.succ_pos n
+    rw [← hn] at hge
+    norm_num at hge
+
+#print axioms integer_of_plane_weight
+#print axioms weighted_plane
+#print axioms cannot_be_infinite
+#print axioms rank_zero_two
+#print axioms rank_zero_half

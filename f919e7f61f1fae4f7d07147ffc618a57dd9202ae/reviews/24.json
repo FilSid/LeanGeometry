@@ -1,0 +1,20 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "claim": "独立导入 Bundles 即可在任意非平凡赋范域、赋范模型 E 与纤维 F、带角模型 I 和相应图空间 M 上使用 TauCeti 平凡丛联络。对所有 σ : M → F 和 x : M，其作用等于 mvfderiv I σ x。只加 [IsManifold I 1 M]，项目实例即给出同一联络对所有 n : ℕ∞ω 的 ContMDiffCovariantDerivative。",
+  "source": "P6 要求保留平凡联络、作用与正则性的一般性。TauCeti d91980bdc255e6e50506be147ad9bcb88eb9fcc0 的 TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/Trivial.lean 第 32–75 行。LeanGeometry/Imports/Bundles.lean 第 28–62 行由 Hong-Rui 在 1c1cb57 改编自 DifferentialGeometry 13c41a632efb8fbf93101c8a20f2a9214ab33240 的 DifferentialGeometry/Geometry/Connection/Trivial.lean 第 35–56 行。Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842 的 Geometry/Manifold/VectorBundle/CovariantDerivative/Basic.lean 第 92–113、366–369、412–414 行。",
+  "module": "LeanGeometry.Imports.Bundles",
+  "declarations": [
+    "CovariantDerivative.trivial_contMDiff",
+    "CovariantDerivative.trivial",
+    "CovariantDerivative.trivial_apply"
+  ],
+  "providers": {
+    "CovariantDerivative.trivial_contMDiff": "LeanGeometry.Imports.Bundles",
+    "CovariantDerivative.trivial": "TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial",
+    "CovariantDerivative.trivial_apply": "TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial"
+  },
+  "author": "The Tau Ceti contributors（trivial、trivial_apply）／The DifferentialGeometry contributors（正则性原证明）／Hong-Rui（LeanGeometry 中 trivial_contMDiff 的改编与 TauCeti 导入）",
+  "reviewer": "Codex /root/de_early",
+  "comparison": "我从 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b 的独立审阅复核到本版。两项兼容推广只涉及曲面覆盖和 varifold 曲率传递，未触及本入口、联络实例、正则性定义、工具链及依赖锁。原判关于平凡化、导数阶数与实例选择的分析仍成立。TauCeti 的 trivial 取 mvfderiv，加法与 Leibniz 律在可微处验证，trivial_apply 本身对所有截面成立。项目用 Hom 丛坐标和 mfderiv_const，将 C^(n+1) 截面送到 C^n 的 Hom 丛截面，仅需 IsManifold I 1 M。这按 Mathlib 的首选图理解，不能推出图转换有更高正则性。重放 math-imports-bundles.public.lean，仅经 Bundles 严格通过，核对了恒等截面、不可微点的零值、直接调用和 inferInstance。一般域选中项目实例，实直线优先使用 TauCeti 的实例。三项公开来源与所列模块相符，公理均在标准三项内。确认本版三项通过。",
+  "verdict": "pass"
+}

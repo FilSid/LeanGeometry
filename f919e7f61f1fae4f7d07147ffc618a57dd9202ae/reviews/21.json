@@ -1,0 +1,20 @@
+{
+  "revision": "f919e7f61f1fae4f7d07147ffc618a57dd9202ae",
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/de_early",
+  "verdict": "pass",
+  "module": "LeanGeometry.Compat.Immersion.MeanCurvature",
+  "declarations": [
+    "LeanGeometry.Compat.averagedImmersionMeanCurvature",
+    "LeanGeometry.Compat.averagedImmersionMeanCurvature_eq_inv_smul",
+    "LeanGeometry.Compat.immersionMeanCurvature_eq_smul_average"
+  ],
+  "claim": "在有限维实带角模型上，源流形及其黎曼度量为 C∞，靶流形为 C²、度量为 C¹。对每个映射 f 与源点 x，在同一源度量、标准正交基及 PaperLib 第二基本形式对角项下，令 d 为源模型维数，T 为其迹，A 为本地定义的平均值。证明 A = d⁻¹ • T 和 T = d • A，d = 0 时二者均为零。",
+  "source": "P6 同一标架下的归一化转换。FormalPapers 91adefe6461210c45db016e24d90cbff62062886，PaperLib/Geometry/MinimalSurface/SubmanifoldMeanCurvature.lean 第 62–98 行及第 892 行的单位球面见证。Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842 的 stdOrthonormalBasis 与 tangentSpaceCastModel。",
+  "comparison": "对照 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b 的独立审阅与本版，源和靶的流形、度量假设、PaperLib 对角项、标准正交基、维数及两向证明均未改，依赖和工具链未变。曲面覆盖与 varifold 曲率传递的推广不改变浸入曲率定义。原判的标架比较和零维分析仍成立。逐项核对沿源测地线复合的靶 Levi-Civita 加速度投影到 df 像的正交补后求和。平均只多乘源维数倒数。正维才消去该因子，零维由切空间与模型的线性等价得到空标架，故迹与平均都为零。严格重放 math-compat-Normalization.lean，经本入口用切空间维数验证两向公式和零维，再由标准球面见证在 S² → ℝ³ 上某点得 T = 2 • A、A ≠ 0、T ≠ A。三项公理均在标准三项内。确认本版三项通过。公式允许任意 f，只比较同一度量及标架的归一化，不保证经典浸入曲率存在、换标架不变性或诱导度量。",
+  "providers": {
+    "LeanGeometry.Compat.averagedImmersionMeanCurvature": "LeanGeometry.Compat.Immersion.MeanCurvature",
+    "LeanGeometry.Compat.averagedImmersionMeanCurvature_eq_inv_smul": "LeanGeometry.Compat.Immersion.MeanCurvature",
+    "LeanGeometry.Compat.immersionMeanCurvature_eq_smul_average": "LeanGeometry.Compat.Immersion.MeanCurvature"
+  }
+}
