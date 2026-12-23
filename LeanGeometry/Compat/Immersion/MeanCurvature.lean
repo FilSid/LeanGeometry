@@ -1,7 +1,6 @@
 module
 
 public import PaperLib.Geometry.MinimalSurface.SubmanifoldMeanCurvature
-import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-! # Trace and average conventions for the same diagonal second fundamental form
 
@@ -44,7 +43,7 @@ public theorem immersionMeanCurvature_eq_smul_average (f : M → N) (x : M) :
   rw [averagedImmersionMeanCurvature_eq_inv_smul]
   by_cases h : Module.finrank ℝ E = 0
   · have hempty : IsEmpty (Fin (Module.finrank ℝ (TangentSpace I x))) := by
-      rw [TauCeti.finrank_tangentSpace, h]
+      rw [(tangentSpaceCastModel I x).toLinearEquiv.finrank_eq, h]
       infer_instance
     simp [immersionMeanCurvature_def]
   · exact (smul_inv_smul₀ (by exact_mod_cast h : (Module.finrank ℝ E : ℝ) ≠ 0) _).symm
