@@ -114,13 +114,9 @@ jobs:
         run: |
           lean --version
           lake --version
-          # test_ci.py guards the library drivers behind these joint builds.
-          case "$PACKAGE" in
-            .) lake build --wfail LeanGeometry LeanGeometryTests ;;
-            papers/Tosatti-KAWA) lake build --wfail KAWALecture KAWATest ;;
-            papers/Tosatti-KAWA/QinBridge) lake build --wfail KawaQin KawaQinTests ;;
-            *) exit 1 ;;
-          esac
+          # @ uses the project's defaultTargets. test_ci.py guards the library driver.
+          driver=$(python3 -c 'import tomllib; print(tomllib.load(open("lakefile.toml", "rb"))["testDriver"])')
+          lake build --wfail @ "@/$driver"
 
       - name: Run independent clients and audits in one Lake environment
         id: audits

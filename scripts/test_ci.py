@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import subprocess
 import tomllib
 import unittest
 from unittest.mock import patch
@@ -13,6 +14,17 @@ else:
 
 
 class BuildTests(unittest.TestCase):
+    def test_tracked_papers_have_ci_coverage(self):
+        # An unknown change can select ALL, but ALL only covers registered projects.
+        files = subprocess.check_output(
+            ["git", "ls-files", "-z", "--", "papers"],
+            cwd=Path(__file__).resolve().parents[1], text=True,
+        )
+        papers = {str(Path(f).parent) for f in files.split("\0")
+                  if Path(f).name in {"lakefile.toml", "lakefile.lean"}}
+        self.assertEqual(papers, ci_scope.ALL - {ci_scope.ROOT},
+                         "Check paper selection, downstream tests and the independent audit")
+
     def test_joint_build_covers_default_targets_and_test_driver(self):
         # Lake 4.36 Package.test builds a library driver. A script/executable
         # driver would need to be run, even if the library still existed.
@@ -26,11 +38,12 @@ class BuildTests(unittest.TestCase):
                 directory = root / package
                 self.assertFalse((directory / "lakefile.lean").exists())
                 config = tomllib.loads((directory / "lakefile.toml").read_text())
-                self.assertEqual(config["defaultTargets"], [library])
+                self.assertIn(library, config["defaultTargets"])
                 self.assertEqual(config["testDriver"], tests)
                 self.assertFalse(config.get("testDriverArgs"))
-                names = {lib["name"] for lib in config["lean_lib"]}
-                self.assertTrue({library, tests} <= names)
+                libs = {lib["name"]: lib for lib in config["lean_lib"]}
+                for name in (library, tests):
+                    self.assertIn("leanArts", libs[name].get("defaultFacets", ["leanArts"]))
                 self.assertNotIn(tests, {e["name"] for e in config.get("lean_exe", [])})
 
     def test_paper_lock_matches_direct_git_requirements(self):
