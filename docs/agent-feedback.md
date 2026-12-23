@@ -142,6 +142,31 @@ substituting the actual module. Add the relevant Mathlib roots as needed.
 Lake still builds the other required packages. The first invocation can
 also build the cache executable itself.
 
+For a larger target with many indirect imports, Lake can supply the list.
+For example, to prefetch just the missing Mathlib archives for the starter
+test on Linux, run this from the checkout root with Python 3.
+
+```sh
+python3 - <<'PYTHON'
+import json, subprocess
+lake = ["lake", "-f", "examples/starter/mathlib.toml"]
+target = "+LeanGeometryTests.MCFLegacyGaussian:transImports"
+imports = json.loads(subprocess.check_output([*lake, "--json", "--no-build", "query", target]))
+roots = [m for m in imports if m == "Mathlib" or m.startswith("Mathlib.")]
+if roots:
+    subprocess.run([*lake, "exe", "mathlib/cache", "--cache-from=master", "get-", *roots], check=True)
+PYTHON
+```
+
+Use `get` in place of `get-` to unpack as well. Keep the nonempty check.
+Without arguments, `get` requests the full default cache. When the research
+scope grows, query the new client with the same configuration used to build
+it. For a client importing Tau Ceti, remove `-f` and its argument from both
+commands and use the pinned root workspace. A compatible cache reuses
+existing archives. Lake still has to prepare non-Mathlib dependencies.
+For very large lists or shells with short command lines, use a few topic
+roots as in the starter. Keep the project manifest intact throughout.
+
 ### Continuing across several topics
 
 When the next clients are known, let Lake prepare their shared imports
