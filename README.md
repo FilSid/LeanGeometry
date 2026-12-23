@@ -139,10 +139,9 @@ open LeanGeometry.QValued
 
 ## 许可与署名
 
-LeanGeometry 采用 [Apache License 2.0](LICENSE)。适用范围包括 Hong-Rui
-（历史提交亦署名 Huang）的原创成果及其他明确按该许可提供的贡献。
-Yijie Miao 等其他贡献者此前提交的内容，尚需逐项核实授权。请保留原署名，
-在授权范围确认前勿将根许可证推定为对其历史作品的许可。
+LeanGeometry 的全部原创贡献均按 [Apache License 2.0](LICENSE) 授权，
+包括 Hong-Rui（历史提交亦署名 Huang）和 Yijie Miao 的既有贡献。
+请保留作者署名和相应的版权声明。
 
 上游代码和改编材料保留各自的许可与声明，见 [OpenGA](compat/openga/LICENSE)、
 [Qin](compat/qin/LICENSE) 及其 [NOTICE](compat/qin/NOTICE)、

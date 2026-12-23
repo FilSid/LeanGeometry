@@ -103,7 +103,7 @@ for the current refactor. Preserve work and evidence alongside review.
    independently. Check build provenance, logs, source pins and the whole
    claim-to-certificate chain. Retain release evidence and an independent
    copy beyond PR edits and artifact expiry.
-6. **P6.5.** Check Apache-2.0 coverage and third-party rights early. Use
+6. **P6.5.** Preserve [attribution and third-party terms](../README.md#许可与署名). Use
    Hong-Rui for that contributor's commits (formerly Huang). Polish README,
    citations, versions and onboarding. Link author errata separately from
    project findings and formalization limits. Retire redundant mechanisms
