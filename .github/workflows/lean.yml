@@ -64,7 +64,10 @@ jobs:
         run: python3 .agents/scripts/verify_repository.py
 
       - name: Test the certificate and reader tools
-        run: python3 -B -m unittest discover -s scripts -p 'test_*.py'
+        run: |
+          python3 -B -m unittest discover -s scripts -p 'test_*.py'
+          python3 -B -m unittest discover -s .agents/skills/lean-orchestrator/tests/pipeline \
+            -p test_lean_check.py -k PureTests
 
       - name: Keep compatible paper builds on one runner
         id: schedule
@@ -123,7 +126,9 @@ jobs:
           test: "false"
           lint: "false"
 
+      # The same repository-wide graph is visible on every selected runner.
       - name: Check import boundaries and test registration
+        if: matrix.package == fromJSON(needs.plan.outputs.runners)[0].package
         run: python3 scripts/check_imports.py
 
       - name: Prepare the root's sparse dependency with Lean's import parser
