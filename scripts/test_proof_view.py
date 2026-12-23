@@ -70,7 +70,7 @@ class ReaderTests(unittest.TestCase):
                       comparison="Uses stationarity and drop.\n\nThe affine case remains open.")
         evidence = ["fixture"] * (len(acceptance.CHECKS) - 1) + [
             "Checked 4 declarations (0 private) in 2 modules. Axioms []",
-            f"theorem {name} : True\n'{name}' does not depend on any axioms"]
+            f"Provider {name} {review['module']}\ntheorem {name} : True\n'{name}' does not depend on any axioms"]
         with patch("sys.stderr"), patch.object(acceptance, "run", side_effect=evidence), \
                 patch.object(acceptance, "check_revision"):
             report = acceptance.certificate(review)
@@ -120,7 +120,7 @@ class ReaderTests(unittest.TestCase):
         report, rev, name = self.certificate()
         report = report.replace("Source      Fixture",
                                 "Source      Fixture\n    assert_no_sorry LeanGeometry.Prose")
-        report = report.replace("```text\n", "```text\nassert_no_sorry LeanGeometry.Output\n")
+        report = report.replace(f"theorem {name} :", f"assert_no_sorry LeanGeometry.Output\ntheorem {name} :")
         self.assertEqual(acceptance.parse_certificate(report, rev)["declarations"], [name])
 
     def test_incomplete_certificate(self):

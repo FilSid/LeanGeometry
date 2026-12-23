@@ -33,7 +33,7 @@ def preview(paths, claims):
     if not scopes:
         print("CI only by path. Include independent evidence for any mathematical claim.")
     if claims:
-        acceptance.validate_declarations(claims)
+        pr_certificate.validate_claims(claims)
         print("Compare these targets with the diff. Copy the following lines into the PR body.")
         for name in claims:
             print("Claim:", name)
@@ -109,7 +109,7 @@ def main():
     parser.add_argument("--report", action="append", default=[], type=Path,
                         help="one certificate comment saved locally, repeat for each")
     parser.add_argument("--expect", action="append", default=[], metavar="NAME",
-                        help="one delivered main declaration, repeat for each target")
+                        help="local NAME or upstream reuse IMPORT::NAME, repeat for each target")
     parser.add_argument("--log", action="append", default=[], type=Path,
                         help="combined log from a separate package, repeat for additional logs")
     parser.add_argument("--replay", action="store_true",

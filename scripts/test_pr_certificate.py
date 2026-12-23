@@ -38,7 +38,7 @@ def main_report():
     name = review["declarations"][0]
     evidence = ["fixture"] * (len(acceptance.CHECKS) - 1) + [
         "Checked 5 declarations (2 private) in 1 modules. Axioms [propext]",
-        f"theorem {name} : True\n'{name}' depends on axioms: [propext]"]
+        f"Provider {name} {review['module']}\ntheorem {name} : True\n'{name}' depends on axioms: [propext]"]
     with patch("sys.stderr"), patch.object(acceptance, "run", side_effect=evidence), \
             patch.object(acceptance, "check_revision"):
         return acceptance.certificate(review).strip()
@@ -67,6 +67,52 @@ class CollectorTests(unittest.TestCase):
             return next(snapshots) if path == PULL else self.responses[path]
 
         return pr_certificate.collect(REPO, 7, HEAD, BASE, fetch=fetch, checked=checked)[0]
+
+    def test_mixed_import_evidence_is_bound_to_role_and_entry(self):
+        module = "LeanGeometry.Imports.Bundles"
+        local = "CovariantDerivative.trivial_contMDiff"
+        reused = "CovariantDerivative.trivial_apply"
+        provider = "TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial"
+        expected = {local: module, reused: provider}
+        review = dict(REVIEW, module=module, declarations=list(expected), providers=expected)
+        client = "\n".join(f"Provider {name} {owner}" for name, owner in expected.items())
+        for name in expected:
+            client += f"\ntheorem {name} : True\n'{name}' depends on axioms: [propext]"
+        report = acceptance._report(review, "Checked 1 declarations (0 private) in 1 modules. Axioms []",
+                                    client).strip()
+        self.pr["body"] = f"Claim: {local}\nClaim: {module}::{reused}\n"
+        comment = self.attach(14, report)
+        self.assertEqual(self.collect(), {"14": report})
+        self.assertEqual(acceptance.parse_certificate(report, HEAD)["providers"], expected)
+        body = self.pr["body"]
+        for wrong in (reused, f"LeanGeometry::{reused}", f"{module}::{local}"):
+            self.pr["body"] = body.replace(f"{module}::{reused}", wrong)
+            with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError, "No current certificate"):
+                self.collect()
+        self.pr["body"] = body
+        for wrong in (report.replace(provider, module, 1), report.replace(f"Provider {local} {module}",
+                      f"Provider {local} {provider}"), report.replace(f"-- Expected provider {local} {module}\n", "")):
+            comment["body"] = wrong
+            with self.assertRaises(ValueError):
+                self.collect()
+
+    def test_root_name_reuse_and_namespace_collision(self):
+        module = "LeanGeometry.Imports.Riemannian"
+        owner = "Mathlib.Geometry.Manifold.Riemannian.Basic"
+        for name in ("norm_tangentSpace_vectorSpace", "LeanGeometry.fromExternal"):
+            review = dict(REVIEW, module=module, declarations=[name], providers={name: owner})
+            audit = "Checked 1 declarations (0 private) in 1 modules. Axioms []"
+            output = f"Provider {name} {owner}\ntheorem {name} : True\n'{name}' depends on axioms: [propext]"
+            report = acceptance._report(review, audit, output)
+            for expected in (name, "LeanGeometry.Other::" + name):
+                with self.assertRaisesRegex(ValueError, "No current certificate"):
+                    pr_certificate.check_coverage({"main"}, [expected], [report], HEAD)
+            pr_certificate.check_coverage({"main"}, [module + "::" + name], [report], HEAD)
+            with self.assertRaisesRegex(ValueError, "Conflicting providers"):
+                pr_certificate.check_coverage({"main"}, [module + "::" + name, name],
+                                              [report, report.replace(owner, module)], HEAD)
+            with self.assertRaisesRegex(ValueError, "provider"):
+                acceptance._report(dict(review, providers={}), audit, output)
 
     def test_documentation_scope_rechecks_the_live_file_list(self):
         self.pr["body"] = None

@@ -59,15 +59,34 @@ def required_scopes(files):
     return scopes
 
 
+def validate_claims(claims):
+    for claim in claims:
+        module, sep, name = claim.rpartition("::")
+        if not acceptance.identifier(name) or (sep and not acceptance.MODULE.fullmatch(module)):
+            raise ValueError("Expected a local NAME or upstream reuse IMPORT::NAME.")
+
+
+def claim_keys(review):
+    """An upstream result is evidence only for reuse via this exact import."""
+    for name, owner in review["owners"].items():
+        if not acceptance.MODULE.fullmatch(owner):
+            yield f"{review['module']}::{name}"
+        else:
+            yield name
+
+
 def check_coverage(required, claims, reports, head):
     """Return checked records in input order so CI can link each target to its evidence."""
-    if claims:
-        acceptance.validate_declarations(claims)
+    validate_claims(claims)
     reviews, scopes, covered = [], set(), set()
+    providers = {}
     for report in reports:
         if report.startswith("# LeanGeometry formalization certificate"):
             review = acceptance.parse_certificate(report, head)
-            covered.update(review["declarations"])
+            for name, owner in review["owners"].items():
+                if providers.setdefault((review["module"], name), owner) != owner:
+                    raise ValueError(f"Conflicting providers for {name} through {review['module']}.")
+            covered.update(claim_keys(review))
             scopes.add("main")
         else:
             review = package_evidence.parse(report, head)
@@ -178,8 +197,13 @@ def main():
             lines.append(f"- Separate package {scope} · reported log SHA-256 `{review['log_sha256']}`")
         else:
             lines.append(f"- Submitted import `{review['module']}`")
-            matched = targets.intersection(review["declarations"])
-            lines.extend(f"- Matched by name `{name}`" for name in sorted(matched))
+            matched = targets.intersection(claim_keys(review))
+            for key in sorted(matched):
+                _, reuse, name = key.rpartition("::")
+                if reuse:
+                    lines.append(f"- Reuses `{name}` from `{review['owners'][name]}`")
+                else:
+                    lines.append(f"- Local declaration `{name}` from `{review['owners'][name]}`")
             if not matched:
                 lines.append("- No declared main target matched this record.")
     summary = "\n".join(lines) + "\n"

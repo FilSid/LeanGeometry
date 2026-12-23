@@ -25,7 +25,8 @@ class CertificateTests(unittest.TestCase):
         self.calls = []
         self.name = self.review["declarations"][0]
         self.audit = "Checked 5 declarations (2 private) in 1 modules. Axioms [propext]"
-        self.signature = f"theorem {self.name}.{{u_1}} : ∀ {{X : Type u_1}} (x : X),\n  x = x"
+        self.owner = f"Provider {self.name} {self.review['module']}"
+        self.signature = f"{self.owner}\ntheorem {self.name}.{{u_1}} : ∀ {{X : Type u_1}} (x : X),\n  x = x"
         self.axioms = f"'{self.name}' does not depend on any axioms"
         self.client = self.signature + "\n" + self.axioms
         other = "LeanGeometry.GMT.Varifold.weight_apply"
@@ -33,7 +34,8 @@ class CertificateTests(unittest.TestCase):
                       comparison="Checked weight evaluation.", module="LeanGeometry.GMT.Varifold.Basic",
                       declarations=[other])
         self.reviews = [self.review, second]
-        self.clients = [self.client, self.client.replace(self.name, other)]
+        self.clients = [self.client, self.client.replace(self.name, other).replace(
+            self.review["module"], second["module"])]
 
     def runner(self, clients=None, *, fail=None, dirty=False, moved=False, audit=None,
                change_with_remaining=0):
@@ -180,6 +182,35 @@ class CertificateTests(unittest.TestCase):
             with self.subTest(bad=bad):
                 self.assertNotEqual(self.issue(**bad), 0)
 
+    def test_only_the_advertised_import_is_public(self):
+        self.assertEqual(self.issue(), 0)
+        probe = self.calls[-3][1]
+        self.assertIn("public import " + self.review["module"], probe)
+        self.assertNotIn("public import Mathlib", probe)
+        self.assertIn("setExporting true", probe)
+        self.assertIn("env.find?", probe)
+
+    def test_check_defining_module_for_every_target(self):
+        for owner in ("", "LeanGeometry", "Provider Other LeanGeometry", self.owner + "\n" + self.owner,
+                      f"Provider {self.name} LeanGeometryExtra.Fake"):
+            with self.subTest(owner=owner):
+                self.assertNotEqual(self.issue(client=self.client.replace(self.owner, owner)), 0)
+        displaced = f"theorem {self.name} :\n{self.owner}\n{self.axioms}"
+        self.assertNotEqual(self.issue(client=displaced), 0)
+        for modifier in ("unsafe", "partial", "meta"):
+            self.assertNotEqual(self.issue(client=self.client.replace("theorem ", modifier+" def ")), 0)
+        for bad in (None, [], {"Other.name": self.review["module"]}, {self.name: "Invalid\n#eval 1"},
+                    {self.name: "LeanGeometry._foo"}, {self.name: "LeanGeometry.Missing"},
+                    {self.name: "Mathlib.Init"}):
+            with self.subTest(providers=bad):
+                self.assertNotEqual(self.issue(providers=bad), 0)
+        for bad in ("_root_.X", "_private.X", "_", "X..Y", "X\n#eval 1", "A.-"):
+            with self.assertRaises(ValueError):
+                acceptance.validate_declarations([bad])
+        with self.assertRaises(ValueError):
+            acceptance.validate_declarations([self.name, self.name])
+        acceptance.validate_declarations(["X.a₂", "X.ab'"])
+
     def test_failed_checks(self):
         for command in (*acceptance.CHECKS, "client"):
             with self.subTest(command=command):
@@ -205,7 +236,8 @@ class CertificateTests(unittest.TestCase):
 
     def test_lean_output_pairs_each_signature_with_its_axioms(self):
         first, second = "LeanGeometry.Surface", "LeanGeometry.Surface.x"
-        structure = (f"structure {first}.{{u}} (M : Type u) : Type u\nnumber of parameters: 1\n"
+        structure = (f"Provider {first} LeanGeometry\nProvider {second} LeanGeometry\n"
+                     f"structure {first}.{{u}} (M : Type u) : Type u\nnumber of parameters: 1\n"
                      f"fields:\n  {second} : M\n'{first}' does not depend on any axioms")
         field = (f"@[reducible, expose] def {second}.{{u}} : {{M : Type u}} → Surface M → M\n"
                  f"'{second}' depends on axioms: [propext]")

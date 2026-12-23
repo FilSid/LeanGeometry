@@ -62,10 +62,12 @@ class ContributionTests(unittest.TestCase):
         path.write_text(make_report(record, package, **changes) + "\n")
         return path
 
-    def test_unsupported_main_names_report_not_ready(self):
-        for name in ("CovariantDerivative.trivial_contMDiff", "norm_tangentSpace_vectorSpace"):
-            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "NOT READY"):
-                check_contribution.acceptance.validate_declarations([TARGET, name])
+    def test_claims_distinguish_reuse_from_local_results(self):
+        for key in ("CovariantDerivative.trivial_contMDiff",
+                    "LeanGeometry.Imports.Riemannian::norm_tangentSpace_vectorSpace"):
+            self.assertIn("Claim: " + key, self.check("--plan", MAIN, "--expect", key))
+        for key in ("Mathlib.Init::X", "::x", "LeanGeometry::", "LeanGeometry::X::Y"):
+            self.check("--plan", MAIN, "--expect", key, ok=False)
 
     def test_plan_without_git(self):
         (self.repo / "README.md").touch()
@@ -77,7 +79,7 @@ class ContributionTests(unittest.TestCase):
         self.assertIn(BRIDGE, plan)
         target = "LeanGeometry.GMT.Varifold.weight_apply"
         self.assertIn("Claim: " + target, self.check("--plan", MAIN, "--expect", target))
-        self.check("--plan", MAIN, "--expect", "broken", ok=False)
+        self.check("--plan", MAIN, "--expect", "broken..name", ok=False)
         self.check("--plan", MAIN, "--replay", ok=False)
         (self.repo / "LeanGeometry").mkdir()
         for path in (self.repo / MAIN, "../Example.lean", "C:/Test.lean", "LeanGeometry"):

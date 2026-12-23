@@ -33,7 +33,9 @@ HEADER = """# LeanGeometry formalization certificate
 
 ## Independent fidelity review"""
 CHECKLIST = "\n".join(f"- `{shlex.join(command)}`" for command in CHECKS)
-CLIENT_HEADING = "Public client with `assert_no_sorry`, signatures and transitive axioms"
+CLIENT_HEADING = "Public client with defining modules, `assert_no_sorry`, signatures and transitive axioms"
+MODULE = re.compile(r"LeanGeometry(?:\.[A-Za-z][A-Za-z0-9_]*)*")
+IDENTIFIER = re.compile(r"[^\W\d][\w']*(?:\.[^\W\d][\w']*)*")
 LIMITS = """The reviewer supplied the mathematical judgment. This unsigned record covers
 the stated claim only. Other packages, parent claims and merge decisions
 require separate evidence."""
@@ -78,16 +80,19 @@ def validate_review(review):
         raise ValueError("The author cannot issue the independent verdict.")
 
 
+def identifier(name):
+    return (isinstance(name, str) and IDENTIFIER.fullmatch(name) is not None
+            and not {"_", "_root_", "_private"} & set(name.split(".")))
+
+
 def validate_declarations(names):
-    if not isinstance(names, list) or not names or not all(
-        isinstance(n, str) and re.fullmatch(r"LeanGeometry(?:\.[^\W\d][\w']*)+", n) for n in names
-    ):
-        raise ValueError(
-            "Expected fully qualified LeanGeometry declarations. "
-            "This issuer covers only LeanGeometry.* targets. If a change only re-exports "
-            "upstream results or uses other namespaces, report NOT READY with the import "
-            "and intended use. Do not add an alias or substitute an unrelated claim."
-        )
+    if (not isinstance(names, list) or not names or not all(map(identifier, names))
+            or len(set(names)) != len(names)):
+        raise ValueError("Expected distinct, exact Lean declaration names.")
+
+
+def valid_provider(owner):
+    return identifier(owner) and (owner.partition(".")[0] != "LeanGeometry" or MODULE.fullmatch(owner))
 
 
 def _validate_main_review(review):
@@ -95,28 +100,65 @@ def _validate_main_review(review):
     if review.get("package", "main") != "main":
         raise ValueError("Use separate evidence for a different package.")
     module = review.get("module")
-    if (not isinstance(module, str)
-            or not re.fullmatch(r"LeanGeometry(?:\.[A-Za-z][A-Za-z0-9_]*)*", module)):
+    if not isinstance(module, str) or not MODULE.fullmatch(module):
         raise ValueError("Expected a main-library module.")
-    validate_declarations(review.get("declarations"))
+    names = review.get("declarations")
+    validate_declarations(names)
+    providers = review.get("providers", {})
+    if (not isinstance(providers, dict) or not providers.keys() <= set(names)
+            or not all(map(valid_provider, providers.values()))):
+        raise ValueError("Expected a defining module for each listed provider.")
+    for name in names:
+        if not name.startswith("LeanGeometry.") and name not in providers:
+            raise ValueError(f"Specify the exact defining module in providers for {name}.")
 
 
 def validate(review):
     """Issuance and local reading always require the reviewed module on disk."""
     _validate_main_review(review)
-    if not ROOT.joinpath(*review["module"].split(".")).with_suffix(".lean").is_file():
-        raise ValueError("The reviewed import has no current library source.")
+    for module in {review["module"], *review.get("providers", {}).values()}:
+        if MODULE.fullmatch(module) and not ROOT.joinpath(*module.split(".")).with_suffix(".lean").is_file():
+            raise ValueError(f"{module} has no current library source.")
 
 
-def public_client(module, names):
-    probe = f"module\nimport {module}\nimport Mathlib.Util.AssertNoSorry\n"
+def public_client(module, names, providers=None):
+    # getModuleIdxFor? alone also finds declarations from the private helper.
+    # Only the advertised public import can supply the reviewed declarations.
+    probe = f"module\npublic import {module}\nimport Mathlib.Util.AssertNoSorry\n"
+    for name in names:
+        if providers and name in providers:
+            probe += f"-- Expected provider {name} {providers[name]}\n"
+    probe += """open Lean in
+run_cmd do
+  let env := (← getEnv).setExporting true
+  for n in [""" + ", ".join("`" + name for name in names) + """] do
+    unless (env.find? n).isSome do throwError m!"Not exported: {n}"
+    let some i := env.getModuleIdxFor? n | throwError m!"Missing provider: {n}"
+    IO.println s!"Provider {n} {env.header.moduleNames[i.toNat]!}"
+"""
     for name in names:
         probe += f"#print sig {name}\nassert_no_sorry {name}\n#print axioms {name}\n"
     return probe
 
 
-def _check_lean_output(audit, client, names):
+def _check_lean_output(audit, client, names, providers):
     """Check the shape and order of Lean's output. Only replay can verify the types."""
+    # Strip the exact owner prefix before parsing signatures. A displaced
+    # provider row must never be interpreted as the body of a printed type.
+    owners = {}
+    for name in names:
+        row, _, client = client.partition("\n")
+        prefix = f"Provider {name} "
+        owner = row.removeprefix(prefix)
+        if not row.startswith(prefix) or not valid_provider(owner):
+            raise ValueError(f"Missing provider for {name}.")
+        # Without a specific expectation only a library provider is admissible.
+        expected = providers.get(name)
+        if (expected and owner != expected) or (not expected and not MODULE.fullmatch(owner)):
+            raise ValueError(f"Unexpected provider of {name}: {owner}.")
+        owners[name] = owner
+    if re.search(r"^Provider\b", client, re.MULTILINE):
+        raise ValueError("Unexpected extra provider evidence.")
     summary = re.fullmatch(r"Checked [1-9]\d* declarations \(\d+ private\) in [1-9]\d* modules\. "
                            r"Axioms \[([^\]\n]*)\]", audit)
     # Lean wraps long lists after commas, especially for long declaration names.
@@ -132,23 +174,25 @@ def _check_lean_output(audit, client, names):
     # Each #print sig precedes its own #print axioms. Structures can print
     # binders before the type, and levels and attributes appear in real output.
     header = re.compile(
-        r"^(?:@\[[^\]\n]+\] )?(?:(?:unsafe|partial|protected|meta) )*"
-        r"(theorem|def|opaque|structure|class|inductive|constructor|recursor) "
-        r"([\w'.]+?)(?:\.\{[^}\n]+\})?(?=\s|$)", re.MULTILINE)
+        r"^(?:@\[[^\]\n]+\] )?(?P<modifiers>(?:(?:unsafe|partial|protected|meta) )*)"
+        r"(?P<kind>theorem|def|opaque|structure|class|inductive|constructor|recursor) "
+        r"(?P<name>[\w'.]+?)(?:\.\{[^}\n]+\})?(?=\s|$)", re.MULTILINE)
     start = 0
     for record in records:
         block = client[start:record.start()]
         printed = list(header.finditer(block))
-        if len(printed) != 1 or printed[0][2] != record[1]:
+        if (len(printed) != 1 or printed[0]["name"] != record[1]
+                or printed[0]["modifiers"] not in ("", "protected ")):
             raise ValueError(f"Missing or mismatched signature for {record[1]}.")
         signature = printed[0]
         typed = block[signature.end():].split("\nnumber of parameters:", 1)[0]
-        has_binders = signature[1] in {"class", "structure", "recursor"}
+        has_binders = signature["kind"] in {"class", "structure", "recursor"}
         if not re.search(r"\s:\s+\S" if has_binders else r"^\s+:\s+\S", typed):
             raise ValueError(f"Missing type for {record[1]}.")
         start = record.end()
     if client[start:].strip():
         raise ValueError("Unexpected trailing client evidence.")
+    return owners
 
 
 def parse_certificate(report, revision):
@@ -174,14 +218,15 @@ def parse_certificate(report, revision):
     if (not audit.startswith(CHECKLIST + "\n\n") or not audit[len(CHECKLIST):].strip()
             or not result.strip() or not end or extra.strip()):
         raise ValueError("Incomplete certificate evidence.")
-    imported = re.match(r"module\nimport (\S+)\n", probe)
+    imported = re.match(r"module\npublic import (\S+)\n", probe)
     names = re.findall(r"^assert_no_sorry (\S+)$", probe, re.MULTILINE)
-    if not imported or probe != public_client(imported[1], names).rstrip():
+    providers = dict(re.findall(r"^-- Expected provider (\S+) (\S+)$", probe, re.MULTILINE))
+    if not imported or probe != public_client(imported[1], names, providers).rstrip():
         raise ValueError("Certificate import or client mismatch.")
     review.update(revision=revision, module=imported[1], declarations=names, summary=summary,
-                  client_output=result)
+                  providers=providers, client_output=result)
     _validate_main_review(review)
-    _check_lean_output(audit.removeprefix(CHECKLIST + "\n\n"), result, names)
+    review["owners"] = _check_lean_output(audit.removeprefix(CHECKLIST + "\n\n"), result, names, providers)
     return review
 
 
@@ -189,12 +234,12 @@ def run_client(review):
     """Regenerate the probe from checked identifiers. Never run submitted text."""
     validate(review)
     return run("lake", "env", "lean", "-DautoImplicit=false", "-DwarningAsError=true",
-               "--stdin", source=public_client(review["module"], review["declarations"]))
+               "--stdin", source=public_client(review["module"], review["declarations"], review.get("providers")))
 
 
 def _report(review, audit, client):
     rev = review["revision"]
-    probe = public_client(review["module"], review["declarations"])
+    probe = public_client(review["module"], review["declarations"], review.get("providers"))
     summary = "\n".join(indent(f"{k.title():12}{review[k]}", "    ") for k in REVIEW_FIELDS)
     report = f"""{HEADER.format(revision=rev)}
 
