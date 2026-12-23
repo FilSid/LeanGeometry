@@ -143,6 +143,24 @@ substituting the actual module. Add the relevant Mathlib roots as needed.
 Lake still builds the other required packages. The first invocation can
 also build the cache executable itself.
 
+### Continuing across several topics
+
+When the next clients are known, let Lake prepare their shared imports
+once. For example, after the Gaussian test, a project using Brakke planes,
+immersion curvature and Qin metrics can expand in one invocation.
+
+```sh
+lake build --wfail +LeanGeometryTests.MCFLegacyGaussian \
+  +LeanGeometryTests.BrakkePlane +LeanGeometryTests.ImmersionMeanCurvature \
+  +QinCompat.Geometry.Metric.Basic
+```
+
+Each client retains its own imports. Reuse the active proof session for
+nearby edits. If several agents depend on the same change, one build can
+prepare it for all of them. Refresh affected clients before relying on the
+new dependency. For a single lemma start with its own target. Measure
+preparation and repeated checks separately before warming a wider set.
+
 ### Recovering a cached import
 
 For a trusted directory from `lake cache stage`, register the mapping
@@ -174,7 +192,11 @@ without permitting a rebuild. A direct import can still fail until the
 artifacts are local. If it fails again, inspect the import path, package
 and original diagnostic. If a large combined import reports a read failure
 on a file that exists, check process limits including `vm.max_map_count`
-on Linux. Avoid clearing caches or changing pins.
+on Linux. For a public API probe, put `module` before both `import Mathlib`
+and `import LeanGeometry`. At this pin a legacy file loads private data
+transitively. Preserve separate legacy compatibility checks and the
+[private declaration audit](../test/independent/LibraryAxioms.lean).
+Avoid clearing caches or changing pins.
 
 ## What we measured
 
