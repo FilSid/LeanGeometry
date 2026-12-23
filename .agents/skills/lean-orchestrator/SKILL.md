@@ -5,12 +5,12 @@ description: Coordinate a large multi-agent Lean 4 formalization around exact au
 
 # Lean formalization orchestrator
 
-Read the repository's agent instructions, orchestration rules, plan, and active
-ledgers before acting. Keep the process small enough that the author can inspect
-and operate it. If an author has selected the frozen-anchor workflow below but a
-repository policy still imposes a blanket zero-`sorry` development rule, treat
-that as a policy mismatch to amend before graph extraction; do not silently
-abandon statement freezing.
+Read the repository's agent instructions before acting. Use the campaign
+mechanisms below only within the agreed scope. In LeanGeometry follow
+[geometry-research](../geometry-research/SKILL.md) and the
+[repository rules](../../../AGENTS.md). A frozen statement can be reviewed
+in isolation. Keep any explicitly authorized unproved draft outside the
+library and its import closure.
 
 ## Freeze keystone statements; only proofs may be provisional
 
@@ -26,8 +26,8 @@ binders, quantifier order, and imports. A transient untracked file may check
 that this exact command elaborates; delete it after use. Do not commit a
 candidate or probe.
 
-Once the author approves an exact keystone proposition or theorem, freeze it
-immediately with the manifest-bound body `by sorry` and state `DRAFT_SORRY`.
+If the author has also authorized manifest-bound drafts, freeze an approved
+keystone theorem with the body `by sorry` and state `DRAFT_SORRY`.
 Do not postpone the freeze until its proof is known: that recreates the
 statement-drift failure this workflow is designed to prevent. The statement is
 already final. It is `FROZEN_UNPROVED`, cannot satisfy a proved dependency, and
@@ -365,9 +365,9 @@ Stop condition: <precise obstruction or budget>; an input of the wrong form is
   a lemma to prove, not a stop
 Hard rules: <repository-mandated text verbatim>; when the repository uses Lean
   modules, require a `module` header, `public import` for the interface, and
-  `@[expose]` where bodies must unfold; check with `lean_check.py check
-  FILE`; run `lake build` only for the imports it names, one at a time,
-  niced; a compile-gate wait is expected, not a hang
+  `@[expose]` where bodies must unfold. In LeanGeometry use
+  `lean_check.py check --strict FILE`. Have one builder prepare shared
+  imports together with `lake build --wfail` and recheck affected clients.
 Handoff: files; approach; exact checks/results; axioms; uncertainty; ledger update
 ```
 

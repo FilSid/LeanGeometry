@@ -42,8 +42,8 @@ one tree with one server brought the cgroup from 34.5 to 14–22 GiB, the load t
 about 17 and checks back to 0.05–20 s. The rules of the shared tree: it has no
 commits of its own; provers run no git commands in it, edit only their owned
 paths, import only landed modules or their own, and never stop the check
-server or start another (without it, `lean_check.py check` falls back to a
-one-shot `lake lean`). `pool.py sync`, on a timer and after landings,
+server or start another. Without it, `lean_check.py check --strict` uses
+Lake with `--no-build`. `pool.py sync`, on a timer and after landings,
 fast-forwards it to the branch under an exclusive lock: uncommitted copies of
 files that landed with the same result are set aside by atomic rename (a copy a
 prover rewrote meanwhile is detected, not lost), and every file set aside is
@@ -71,8 +71,11 @@ In one tree every prover can see every other prover's unfinished files, and prov
 forbids it: in one campaign six running packets imported another packet's unlanded modules within an hour. Such a
 packet cannot land before the one it imports (the landing check cannot resolve the module), the imported file can
 change under it, and landings must then follow the import order. Refuse these imports when they are made, not at
-landing: `lean_check.py check` runs the command named in the file `.lean-check-precheck` at the worktree root, with the
-checked file as argument, and refuses the check when it exits 2, showing its output. Install a guard there that maps
+landing. `lean_check.py check` looks for `.lean-check-precheck` in the parent
+of the Lake package. Only for a trusted package, `--package-precheck` also
+allows a marker in the package root when the parent has none. The checker
+runs the named command with the checked file as argument and refuses the
+check on exit 2, showing its output. Use a guard that maps
 the file to its packet (the running packet whose owned paths contain it) and exits 2 when the file imports a module
 that is not on the branch, not in that packet's owned paths, and not in the owned paths of a finished packet awaiting
 landing (those files no longer change: importing them only fixes the landing order, while re-proving them would
@@ -327,7 +330,7 @@ status):
 2. bootstrap commit: package, guards.json; push   # checkers installed apart
 3. pool.py new                                     # the shared prover tree
 4. lean_check.py daemon --root POOL --workers 16 &  # one server for every prover
-   lean_check.py check FILE                         # each prover, in its owned paths
+   lean_check.py check --strict FILE                # each prover, in its owned paths
 5. pool.py extract p1 --owned lean/Lib/P1           # p1 done: its landing worktree
    land.py submit p1 --owned lean/Lib/P1 --summary "..."
    pool.py sync                                     # after landings, on a timer
