@@ -34,17 +34,19 @@ def required_scopes(files):
         for path in paths_of(change):
             directory, _, name = path.rpartition("/")
             if name in PACKAGE_INPUTS and directory in {
-                "examples/starter", "papers/Tosatti-KAWA", "papers/Tosatti-KAWA/QinBridge",
+                "examples/starter", ci_scope.KAWA, ci_scope.BRIDGE,
                 "compat/qin", "compat/openga",
             }:
                 scopes.add(directory)
+            elif client := ci_scope.paper_client(path):
+                scopes.add(client)
             elif path.startswith("compat/") and path.endswith((".patch", ".py", ".lean")):
                 scopes.add("/".join(path.split("/")[:2]))
             elif path.endswith(".lean"):
                 if path == "LeanGeometry.lean" or path.startswith("LeanGeometry/"):
                     scopes.add("main")
-                elif path.startswith("papers/Tosatti-KAWA/QinBridge/"):
-                    scopes.add("papers/Tosatti-KAWA/QinBridge")
+                elif path.startswith(ci_scope.BRIDGE + "/"):
+                    scopes.add(ci_scope.BRIDGE)
                 elif not path.startswith(("test/", "scripts/", ".agents/")):
                     scopes.add("/".join(path.split("/")[:2]) if path.count("/") >= 2 else ".")
     return scopes

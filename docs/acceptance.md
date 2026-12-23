@@ -277,7 +277,9 @@ Every PR into `main` needs a verification certificate in the required
 This job records the PR head, the base and the tested merge commit.
 For documentation, tests and tooling alone outside the package paths
 flagged by `--plan`, the CI record suffices. It carries no verdict on
-mathematical fidelity. The path check is conservative. Even a comment
+mathematical fidelity. The KAWA and QinBridge `checks/*.txt` and `review/*.txt`
+clients run as Lean source on stdin and require the corresponding package
+record. Stored logs in `docs/` have no such role. Even a comment
 edit inside a library module triggers evidence checks. Identify the
 affected public result, confirm the meaning is unchanged and apply the
 [reuse rules](#reusing-a-review) at the new head.

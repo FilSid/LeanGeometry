@@ -5,6 +5,21 @@ import re
 import subprocess
 
 
+KAWA = "papers/Tosatti-KAWA"
+BRIDGE = KAWA + "/QinBridge"
+
+
+def paper_client(path):
+    """The paper's check.py feeds these files to Lean on stdin."""
+    directory, _, name = path.rpartition("/")
+    if name.endswith(".txt"):
+        if directory in {KAWA + "/checks", KAWA + "/review"}:
+            return KAWA
+        if directory in {BRIDGE + "/checks", BRIDGE + "/review"}:
+            return BRIDGE
+    return None
+
+
 def prose(path):
     # The knowledge map promises usable Lean imports. New locations get full CI.
     return path in {

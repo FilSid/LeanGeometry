@@ -132,6 +132,18 @@ class CollectorTests(unittest.TestCase):
             files = [dict(filename=package + "/lake-manifest.json", status="modified")]
             self.assertEqual(pr_certificate.required_scopes(files), {package})
 
+    def test_paper_stdin_clients_are_lean_inputs(self):
+        paper = "papers/Tosatti-KAWA"
+        for package in (paper, BRIDGE):
+            for folder in ("checks", "review"):
+                path = f"{package}/{folder}/client.txt"
+                changes = [dict(filename=path, status="modified")]
+                self.assertEqual(pr_certificate.required_scopes(changes), {package})
+                changes = [dict(filename="README.md", previous_filename=path, status="renamed")]
+                self.assertEqual(pr_certificate.required_scopes(changes), {package})
+        logs = [dict(filename=paper + "/docs/KernelReplay.txt", status="added")]
+        self.assertFalse(pr_certificate.required_scopes(logs))
+
     def test_rename_needs_both_packages(self):
         rename = dict(OTHER, status="renamed", previous_filename=MAIN["filename"])
         self.responses[FILES + "1"] = [rename]
