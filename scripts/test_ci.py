@@ -46,6 +46,16 @@ class BuildTests(unittest.TestCase):
                     self.assertIn("leanArts", libs[name].get("defaultFacets", ["leanArts"]))
                 self.assertNotIn(tests, {e["name"] for e in config.get("lean_exe", [])})
 
+    def test_starter_shares_pins_and_options_but_not_library_outputs(self):
+        root = Path(__file__).resolve().parents[1]
+        main = tomllib.loads((root / "lakefile.toml").read_text())
+        starter = tomllib.loads((root / "examples/starter/mathlib.toml").read_text())
+        self.assertEqual(starter["require"], [{"name": "mathlib"}])
+        for key in ("name", "leanOptions", "manifestFile", "packagesDir"):
+            self.assertEqual(starter.get(key), main.get(key), key)
+        self.assertNotEqual((root / starter["buildDir"]).resolve(),
+                            (root / main.get("buildDir", ".lake/build")).resolve())
+
     def test_paper_lock_matches_direct_git_requirements(self):
         root = Path(__file__).resolve().parents[1]
         for project in [ci_scope.KAWA, ci_scope.BRIDGE]:
