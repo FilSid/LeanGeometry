@@ -157,7 +157,7 @@ is short. The following milestones spell out the mathematical work.
 | M3. Transport | Starting from the [normal velocity equation](../LeanGeometry/MeanCurvatureFlow/Basic.lean), prove the formula for time-dependent C¹ tests. Allow tangential motion and cancel its terms by closed first variation. |
 | M4. Full comparison | Use common measurable witnesses, verify the local mass and curvature energy bounds on compact time intervals, justify integrability and integrate transport between arbitrary endpoints. Check every condition of the definition as well as equality. |
 
-**Resume M1.** The [standalone Lean experiment](research-planning.md#fixed-time-slice)
+**Resume M1.** The [registered fixed-time slice test](research-planning.md#fixed-time-slice)
 constructs a continuous material plane $T_t$ for every $t\in I$, including
 endpoints. It verifies $T_t(c(x))=\operatorname{range}D(F_t\circ c)(x)$ in
 every material chart and $\lVert(F_t,T_t)_{\#}dA_t\rVert=(F_t)_{\#}dA_t$.
