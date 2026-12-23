@@ -5,6 +5,15 @@ set -euo pipefail
 cd "$1"
 lean --version
 lake --version
+if [[ "$1" == . ]]; then
+  # Paper packages have their own toolchain pins.
+  expected=$(jq -er '.project.lean_revision' docs/upstreams.json)
+  actual=$(lean --githash)
+  if [[ "$actual" != "$expected" ]]; then
+    echo "Lean revision $actual differs from docs/upstreams.json ($expected)" >&2
+    exit 1
+  fi
+fi
 lake exe mathlib/cache --cache-from=master get
 
 # @ uses defaultTargets. test_ci.py checks the no-argument library driver.
