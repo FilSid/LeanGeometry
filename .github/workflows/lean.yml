@@ -17,14 +17,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lean:
+  plan:
     runs-on: ubuntu-24.04
     outputs:
       scope: ${{ steps.scope.outputs.scope }}
-      build: ${{ steps.build.outcome }}
-      audits: ${{ steps.audits.outcome }}
-    env:
-      LAKE_ARTIFACT_CACHE: "false"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -38,20 +34,30 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          scope=full
+          scope='[".","papers/Tosatti-KAWA","papers/Tosatti-KAWA/QinBridge"]'
           if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] &&
-             git cat-file blob "$BASE_SHA:scripts/ci_scope.py" > "$RUNNER_TEMP/ci_scope.py"; then
-            scope=$(python3 -I "$RUNNER_TEMP/ci_scope.py")
+             git cat-file blob "$BASE_SHA:scripts/ci_scope.py" > "$RUNNER_TEMP/ci_scope.py" 2>/dev/null; then
+            proposed=$(python3 -I "$RUNNER_TEMP/ci_scope.py")
+            # An older full/docs policy cannot select individual projects.
+            case "$proposed" in
+              full|docs) ;;
+              *) scope=$proposed ;;
+            esac
           fi
-          case "$scope" in
-            full) echo "Running full Lean verification." ;;
-            docs) echo "Documentation only. Lean build and audits omitted." >> "$GITHUB_STEP_SUMMARY" ;;
-            *) exit 1 ;;
-          esac
           echo "scope=$scope" >> "$GITHUB_OUTPUT"
+          if [[ "$scope" == '[]' ]]; then
+            echo 'Documentation only. Lean build and audits omitted.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          printf 'Lake projects selected for verification: `%s`\n' "$scope" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify toolchain and dependency pins
-        run: python3 scripts/check_dependency_lock.py
+        run: |
+          tracked=$(git ls-files -- ':(glob)**/.lake' ':(glob)**/.lake/**')
+          if [[ -n "$tracked" ]]; then
+            echo '::error::Tracked .lake files would seed an independent build.'
+            exit 1
+          fi
+          python3 scripts/check_dependency_lock.py
 
       - name: Verify project skills
         run: python3 .agents/scripts/verify_repository.py
@@ -59,18 +65,35 @@ jobs:
       - name: Test the certificate and reader tools
         run: python3 -B -m unittest discover -s scripts -p 'test_*.py'
 
-      - name: Prepare the locked PaperLib dependency
-        if: steps.scope.outputs.scope != 'docs'
+  lean:
+    needs: plan
+    if: needs.plan.outputs.scope != '[]'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.plan.outputs.scope) }}
+    env:
+      LAKE_ARTIFACT_CACHE: "false"
+      PACKAGE: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Isolate caches and prepare the root's sparse dependency
         run: |
           cache=$(mktemp -d)
           echo "LAKE_CACHE_DIR=$cache/lake" >> "$GITHUB_ENV"
           echo "MATHLIB_CACHE_DIR=$cache/mathlib" >> "$GITHUB_ENV"
-          python3 scripts/prepare_paperlib_checkout.py
+          if [[ "$PACKAGE" == . ]]; then
+            python3 scripts/prepare_paperlib_checkout.py
+          fi
 
       - name: Set up the Lean toolchain
-        if: steps.scope.outputs.scope != 'docs'
         uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
         with:
+          lake-package-directory: ${{ matrix.package }}
           auto-config: "false"
           use-mathlib-cache: "false"
           use-github-cache: "false"
@@ -79,58 +102,84 @@ jobs:
           lint: "false"
 
       - name: Check import boundaries and test registration
-        if: steps.scope.outputs.scope != 'docs'
         run: python3 scripts/check_imports.py
 
       - name: Fetch the official Mathlib cache
-        if: steps.scope.outputs.scope != 'docs'
+        working-directory: ${{ matrix.package }}
         run: lake exe mathlib/cache --cache-from=master get
 
       - name: Build the library and test its public interface
         id: build
-        if: steps.scope.outputs.scope != 'docs'
+        working-directory: ${{ matrix.package }}
         run: |
           lean --version
           lake --version
-          # The test driver is a Lean library. Guard this assumption in test_ci.py.
-          lake build --wfail LeanGeometry LeanGeometryTests
+          # test_ci.py guards the library drivers behind these joint builds.
+          case "$PACKAGE" in
+            .) lake build --wfail LeanGeometry LeanGeometryTests ;;
+            papers/Tosatti-KAWA) lake build --wfail KAWALecture KAWATest ;;
+            papers/Tosatti-KAWA/QinBridge) lake build --wfail KawaQin KawaQinTests ;;
+            *) exit 1 ;;
+          esac
 
       - name: Run independent clients and audits in one Lake environment
         id: audits
-        if: steps.scope.outputs.scope != 'docs'
+        working-directory: ${{ matrix.package }}
         shell: lake env bash --noprofile --norc -exo pipefail {0}
         run: |
-          lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
-          lean -DautoImplicit=false -DwarningAsError=true examples/starter/GeometryStarter.lean
-          lean -DwarningAsError=true test/independent/PaperLibImports.lean
-          lean -DwarningAsError=true test/independent/DLSMain.lean
-          lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
-          lean -DwarningAsError=true test/independent/QValuedAxioms.lean
-          lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
-          python3 scripts/check_knowledge_map.py
+          case "$PACKAGE" in
+            papers/Tosatti-KAWA)
+              python3 scripts/check.py --jobs 2
+              cmp .lake/audit/axioms.tsv docs/axioms.tsv
+              cmp .lake/audit/edges.tsv docs/edges.tsv
+              ;;
+            papers/Tosatti-KAWA/QinBridge)
+              python3 ../scripts/check.py --jobs 1
+              cmp .lake/audit/axioms.tsv ../docs/qin-axioms.tsv
+              cmp .lake/audit/edges.tsv ../docs/qin-edges.tsv
+              ;;
+            .)
+              lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
+              lean -DautoImplicit=false -DwarningAsError=true examples/starter/GeometryStarter.lean
+              lean -DwarningAsError=true test/independent/PaperLibImports.lean
+              lean -DwarningAsError=true test/independent/DLSMain.lean
+              lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
+              lean -DwarningAsError=true test/independent/QValuedAxioms.lean
+              lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
+              python3 scripts/check_knowledge_map.py
+              ;;
+            *) exit 1 ;;
+          esac
 
-  # Keep the existing required status. A skipped or failed build must never
-  # become a skipped (and hence mergeable) final check.
+      - name: Require both checks in each selected project
+        if: always()
+        env:
+          BUILD: ${{ steps.build.outcome }}
+          AUDITS: ${{ steps.audits.outcome }}
+        run: test "$BUILD/$AUDITS" = success/success
+
+  # Keep the existing required check even on a documentation-only run.
   check:
-    needs: lean
+    needs: [plan, lean]
     if: always()
     runs-on: ubuntu-24.04
     permissions:
       contents: read
       pull-requests: read
     steps:
-      - name: Require successful Lean CI
+      - name: Require successful verification for the planned projects
         env:
+          PLAN: ${{ needs.plan.result }}
+          SCOPE: ${{ needs.plan.outputs.scope }}
           LEAN_RESULT: ${{ needs.lean.result }}
-          SCOPE: ${{ needs.lean.outputs.scope }}
-          BUILD: ${{ needs.lean.outputs.build }}
-          AUDITS: ${{ needs.lean.outputs.audits }}
         run: |
-          test "$LEAN_RESULT" = success
-          case "$SCOPE/$BUILD/$AUDITS" in
-            full/success/success|docs/skipped/skipped) ;;
-            *) exit 1 ;;
-          esac
+          test "$PLAN" = success
+          if [[ "$SCOPE" == '[]' ]]; then
+            test "$LEAN_RESULT" = skipped
+          else
+            test -n "$SCOPE"
+            test "$LEAN_RESULT" = success
+          fi
 
       - name: Read the checker from the PR base
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
@@ -155,7 +204,7 @@ jobs:
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         env:
           GH_TOKEN: ${{ github.token }}
-          CI_SCOPE: ${{ needs.lean.outputs.scope }}
+          CI_SCOPE: ${{ needs.plan.outputs.scope }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}

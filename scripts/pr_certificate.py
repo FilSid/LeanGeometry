@@ -81,7 +81,7 @@ def api(path):
     return json.loads(subprocess.check_output(["gh", "api", path], text=True))
 
 
-def collect(repo, number, head, base, fetch=api, *, docs_only=False):
+def collect(repo, number, head, base, fetch=api, *, checked=ci_scope.ALL):
     root = f"repos/{repo}"
     endpoint = f"{root}/pulls/{number}"
     pr = fetch(endpoint)
@@ -96,8 +96,8 @@ def collect(repo, number, head, base, fetch=api, *, docs_only=False):
         files.extend(fetch(f"{endpoint}/files?per_page=100&page={page}"))
     if len(files) != count or len({c["filename"] for c in files}) != count:
         raise ValueError("Incomplete PR file list.")
-    if docs_only and not all(ci_scope.prose(p) for change in files for p in paths_of(change)):
-        raise ValueError("PR file list requires full Lean verification.")
+    if any(not ci_scope.projects(p) <= checked for change in files for p in paths_of(change)):
+        raise ValueError("PR file list requires additional Lean verification.")
     required = required_scopes(files)
     body = [line.strip() for line in (pr["body"] or "").splitlines()]
     links = [line.removeprefix("Certificate:").strip() for line in body if line.startswith("Certificate:")]
@@ -130,18 +130,20 @@ def main():
     repo, number = env["GITHUB_REPOSITORY"], int(env["PR_NUMBER"])
     head, base, merge = env["PR_HEAD"], env["PR_BASE"], env["GITHUB_SHA"]
     try:
-        scope = env["CI_SCOPE"]
-        if scope not in {"docs", "full"}:
-            raise ValueError("Missing CI scope.")
-        reports, claims, reviews = collect(repo, number, head, base, docs_only=scope == "docs")
+        targets = json.loads(env["CI_SCOPE"])
+        if not isinstance(targets, list) or not set(targets) <= ci_scope.ALL:
+            raise ValueError("Invalid CI scope.")
+        reports, claims, reviews = collect(repo, number, head, base, checked=set(targets))
     except (KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
         # Avoid interpreting untrusted report text as runner commands.
         print("PR certificate unavailable.", ascii(str(error)), file=sys.stderr)
         return 1
     directory = Path(env["RUNNER_TEMP"]) / "pr-evidence"
     directory.mkdir()
-    result = ("Documentation checks passed. Lean build and audits were skipped"
-              if scope == "docs" else "Lean build, tests and audits passed")
+    result = "Documentation checks passed. Lean build and audits were skipped"
+    if targets:
+        tested = ", ".join("LeanGeometry" if p == ci_scope.ROOT else p for p in targets)
+        result = f"Build, tests and audits passed for {tested}"
     lines = ["## LeanGeometry PR verification certificate", "",
              f"{repo} #{number} · head `{head}`", "",
              f"{result} on test merge `{merge}` against base `{base}`.", "",

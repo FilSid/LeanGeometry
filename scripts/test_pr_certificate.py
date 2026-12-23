@@ -60,30 +60,37 @@ class CollectorTests(unittest.TestCase):
         self.responses[f"repos/{REPO}/issues/comments/{cid}"] = comment
         return comment
 
-    def collect(self, *, docs_only=False, **updates):
+    def collect(self, *, checked=pr_certificate.ci_scope.ALL, **updates):
         snapshots = iter((self.pr, {**self.pr, **updates}))
 
         def fetch(path):
             return next(snapshots) if path == PULL else self.responses[path]
 
-        return pr_certificate.collect(REPO, 7, HEAD, BASE, fetch=fetch, docs_only=docs_only)[0]
+        return pr_certificate.collect(REPO, 7, HEAD, BASE, fetch=fetch, checked=checked)[0]
 
     def test_documentation_scope_rechecks_the_live_file_list(self):
         self.pr["body"] = None
         self.responses[FILES + "1"] = [dict(filename="README.md", status="modified")]
-        self.assertEqual(self.collect(docs_only=True), {})
+        self.assertEqual(self.collect(checked=set()), {})
         for path in ["test/Check.lean", "docs/knowledge-map.md", "lake-manifest.json"]:
             self.responses[FILES + "1"] = [dict(filename="README.md", previous_filename=path,
                                                 status="renamed")]
-            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "full Lean"):
-                self.collect(docs_only=True)
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "additional Lean"):
+                self.collect(checked=set())
+
+    def test_paper_report_cannot_cover_an_omitted_dependency_check(self):
+        self.pr["body"] = None
+        self.responses[FILES + "1"] = [dict(filename="papers/Tosatti-KAWA/KAWANegative.lean",
+                                           status="modified")]
+        with self.assertRaisesRegex(ValueError, "additional Lean"):
+            self.collect(checked={"papers/Tosatti-KAWA"})
 
     def test_docs_receipt_never_claims_a_lean_build(self):
         with tempfile.TemporaryDirectory() as temp:
             summary = Path(temp) / "summary"
             env = dict(GITHUB_REPOSITORY=REPO, PR_NUMBER="7", PR_HEAD=HEAD, PR_BASE=BASE,
                        GITHUB_SHA="f"*40, RUNNER_TEMP=temp, GITHUB_STEP_SUMMARY=str(summary),
-                       CI_SCOPE="docs")
+                       CI_SCOPE="[]")
             with patch.dict(os.environ, env), patch.object(pr_certificate, "collect",
                                                             return_value=({}, [], [])):
                 self.assertEqual(pr_certificate.main(), 0)
@@ -169,7 +176,8 @@ class CollectorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             summary = Path(temp) / "summary"
             env = dict(GITHUB_REPOSITORY=REPO, PR_NUMBER="7", PR_HEAD=HEAD, PR_BASE=BASE,
-                       GITHUB_SHA="f"*40, RUNNER_TEMP=temp, GITHUB_STEP_SUMMARY=str(summary), CI_SCOPE="full")
+                       GITHUB_SHA="f"*40, RUNNER_TEMP=temp, GITHUB_STEP_SUMMARY=str(summary),
+                       CI_SCOPE='[".","papers/Tosatti-KAWA/QinBridge"]')
             records = {"22": self.report, "23": separate(declarations=[OTHER_TARGET]),
                        "24": self.report.replace(TARGET, OTHER_TARGET),
                        "25": separate(package="[spoof](https:evil)")}
@@ -181,6 +189,7 @@ class CollectorTests(unittest.TestCase):
             receipt = summary.read_text()
             for value in [HEAD, BASE, "f"*40, "#issuecomment-22"]:
                 self.assertIn(value, receipt)
+            self.assertIn(f"passed for LeanGeometry, {BRIDGE} on test merge", receipt)
             self.assertNotIn(REVIEW["claim"], receipt)
             _, first, package, second, unusual = receipt.split("[Record ")
             self.assertIn(TARGET, first)

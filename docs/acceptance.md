@@ -312,23 +312,32 @@ and independent review of every mathematical contribution remain required.
    ```
 
 4. **CI** checks the pins, skills and Python tools on every proposed merge.
-   The full run builds the main and test libraries together with warnings
-   fatal. Independent clients, the audits and each indexed import run in
-   separate Lean processes sharing one Lake environment. The library test
-   driver is [checked](../scripts/test_ci.py) before using the joint build.
+   The [base revision's policy](../scripts/ci_scope.py) takes the union of
+   projects affected by the PR from its merge base and by the tested merge
+   against its first parent. Renames include the previous path. Only
+   recognized prose can omit Lean. Uncertain history, unfamiliar locations
+   and changes to the selection policy or workflow select all three projects.
 
-   Only [recognized prose](../scripts/ci_scope.py) can omit Lean. Both the
-   PR diff from its merge base and the actual merge against its first
-   parent must qualify under the base revision's policy. The knowledge map,
-   mixed changes and uncertain history get a full run. The required `check`
-   job verifies the expected step outcomes in either case. A documentation
-   summary explicitly records the omitted checks.
+   | Change | CI builds and tests |
+   | --- | --- |
+   | Main library, root tests, Starter, compatibility packages or knowledge map | Root |
+   | KAWA library, package inputs or shared checker | KAWA and QinBridge |
+   | KAWA tests, independent clients or parent audit tables | KAWA |
+   | QinBridge, including its audit tables in the parent directory | QinBridge |
+
+   Each selected project uses its own runner, lock and strict joint library
+   and test build. [Tests](../scripts/test_ci.py) check the library drivers
+   and local package dependencies. Root clients, audits and indexed imports
+   use separate Lean processes in one Lake environment. Each paper job runs
+   the [paper checker](../papers/Tosatti-KAWA/scripts/check.py) and compares
+   both regenerated tables with the tracked copies. The required `check`
+   job checks the plan and matrix results. A paper-only run covers the
+   selected packages. A documentation run explicitly records the omission.
 
    On a separate read-only runner the [collector](../scripts/pr_certificate.py)
-   reads the live PR and checks revision, comment origin, report structure
-   and package coverage.
-   For a documentation run it also checks the live file list, including
-   paths before renames, against the same policy.
+   checks the live PR revision, comment origin, report structure and package
+   coverage. It rejects file lists requiring any untested project. A downstream
+   CI test does not by itself add a claim to the contributed package report.
    A main-library change requires named targets. Each must appear in a
    current main certificate. The issuer and collector require one library
    audit and a printed type and axiom list for each named declaration in

@@ -1,5 +1,6 @@
 """Protect the assumptions behind the CI shortcuts without installing Lean."""
 
+import json
 from pathlib import Path
 import tomllib
 import unittest
@@ -16,14 +17,59 @@ class BuildTests(unittest.TestCase):
         # Lake 4.36 Package.test builds a library driver. A script/executable
         # driver would need to be run, even if the library still existed.
         root = Path(__file__).resolve().parents[1]
-        self.assertFalse((root / "lakefile.lean").exists())
-        config = tomllib.loads((root / "lakefile.toml").read_text())
-        self.assertEqual(config["defaultTargets"], ["LeanGeometry"])
-        self.assertEqual(config["testDriver"], "LeanGeometryTests")
-        self.assertFalse(config.get("testDriverArgs"))
-        names = {lib["name"] for lib in config["lean_lib"]}
-        self.assertTrue({"LeanGeometry", "LeanGeometryTests"} <= names)
-        self.assertNotIn(config["testDriver"], {e["name"] for e in config.get("lean_exe", [])})
+        for package, library, tests in [
+            (".", "LeanGeometry", "LeanGeometryTests"),
+            (ci_scope.KAWA, "KAWALecture", "KAWATest"),
+            (ci_scope.BRIDGE, "KawaQin", "KawaQinTests"),
+        ]:
+            with self.subTest(package=package):
+                directory = root / package
+                self.assertFalse((directory / "lakefile.lean").exists())
+                config = tomllib.loads((directory / "lakefile.toml").read_text())
+                self.assertEqual(config["defaultTargets"], [library])
+                self.assertEqual(config["testDriver"], tests)
+                self.assertFalse(config.get("testDriverArgs"))
+                names = {lib["name"] for lib in config["lean_lib"]}
+                self.assertTrue({library, tests} <= names)
+                self.assertNotIn(tests, {e["name"] for e in config.get("lean_exe", [])})
+
+    def test_paper_lock_matches_direct_git_requirements(self):
+        root = Path(__file__).resolve().parents[1]
+        for project in [ci_scope.KAWA, ci_scope.BRIDGE]:
+            directory = root / project
+            config = tomllib.loads((directory / "lakefile.toml").read_text())
+            lock = json.loads((directory / "lake-manifest.json").read_text())["packages"]
+            direct = {p["name"]: p for p in lock if not p["inherited"]}
+            self.assertEqual(set(direct), {p["name"] for p in config["require"]})
+            for req in config["require"]:
+                if "git" in req:
+                    dep = direct[req["name"]]
+                    self.assertEqual(dep["url"], req["git"])
+                    self.assertEqual(dep["inputRev"], req["rev"])
+                    if len(req["rev"]) == 40:
+                        self.assertEqual(dep["rev"], req["rev"])
+
+    def test_paper_dependency_direction(self):
+        # This is why a parent source change includes the bridge and not vice versa.
+        root = Path(__file__).resolve().parents[1]
+        for project, paths in [
+            (ci_scope.ROOT, {"QinCompat": "compat/qin", "OpenGACompat": "compat/openga"}),
+            (ci_scope.KAWA, {}),
+            (ci_scope.BRIDGE, {"KAWA": ".."}),
+        ]:
+            with self.subTest(project=project):
+                directory = root / project
+                config = tomllib.loads((directory / "lakefile.toml").read_text())
+                locked = json.loads((directory / "lake-manifest.json").read_text())["packages"]
+                self.assertEqual({p["name"]: p["path"] for p in config["require"] if "path" in p},
+                                 paths)
+                self.assertEqual({p["name"]: p["dir"] for p in locked if p["type"] == "path"},
+                                 paths)
+                self.assertEqual(len({p["name"] for p in locked}), len(locked))
+                for dep in locked:
+                    if dep["type"] != "path":
+                        self.assertEqual(dep["type"], "git")
+                        self.assertRegex(dep["rev"], r"^[a-f0-9]{40}$")
 
 
 class ScopeTests(unittest.TestCase):
@@ -33,13 +79,38 @@ class ScopeTests(unittest.TestCase):
         template = b":000000 100644 000 123 A\0.github/PULL_REQUEST_TEMPLATE.md\0"
         with patch.object(ci_scope.subprocess, "check_output",
                           side_effect=["merge base head", template, template + self.doc]) as git:
-            self.assertEqual(ci_scope.scope("pull_request", "base", "merge", "head"), "docs")
+            self.assertEqual(ci_scope.scope("pull_request", "base", "merge", "head"), set())
             self.assertIn("--merge-base", git.call_args_list[1].args[0])
             self.assertNotIn("--merge-base", git.call_args_list[2].args[0])
         with patch.object(ci_scope.subprocess, "check_output", side_effect=["tip base", self.doc]):
-            self.assertEqual(ci_scope.scope("push", "base", "tip", None), "docs")
+            self.assertEqual(ci_scope.scope("push", "base", "tip", None), set())
 
-    def test_unknown_mixed_or_incomplete_changes_get_full_checks(self):
+    def test_library_and_consumer_are_not_symmetric(self):
+        paper, bridge = ci_scope.KAWA, ci_scope.BRIDGE
+        for file in ("LeanWorkspace/KAWA.lean", "KAWANegative.lean", "scripts/check.py",
+                     "lakefile.toml", "lake-manifest.json"):
+            self.assertEqual(ci_scope.projects(f"{paper}/{file}"), {paper, bridge})
+        for file in ("KAWATest.lean", "checks/inspect.txt", "review/client.txt", "docs/edges.tsv"):
+            self.assertEqual(ci_scope.projects(f"{paper}/{file}"), {paper})
+        for file in ("KawaQin.lean", "checks/inspect.txt", "KawaQinTests.lean", "lean-toolchain"):
+            self.assertEqual(ci_scope.projects(f"{bridge}/{file}"), {bridge})
+        self.assertEqual(ci_scope.projects(paper + "/docs/qin-axioms.tsv"), {bridge})
+        self.assertEqual(ci_scope.projects("compat/qin/prepare.py"), {"."})
+        self.assertEqual(ci_scope.projects("examples/starter/GeometryStarter.lean"), {"."})
+        for path in (".github/workflows/lean.yml", "scripts/ci_scope.py", "unknown"):
+            self.assertEqual(ci_scope.projects(path), ci_scope.ALL)
+
+    def test_union_of_proposed_and_merged_projects(self):
+        def change(path):
+            return self.doc.replace(b"README.md", path.encode())
+
+        proposed = change(ci_scope.BRIDGE + "/KawaQin.lean")
+        merged = change(ci_scope.KAWA + "/checks/test.txt") + change("LeanGeometry.lean")
+        with patch.object(ci_scope.subprocess, "check_output",
+                          side_effect=["merge base head", proposed, merged]):
+            self.assertEqual(ci_scope.scope("pull_request", "base", "merge", "head"), ci_scope.ALL)
+
+    def test_unknown_mixed_or_incomplete_changes_get_root_checks(self):
         for raw in (b"", b"broken", self.doc[:-1], self.doc.replace(b"100644", b"120000"),
                     self.doc * 400 + b":100644 000000 123 000 D\0Old.lean\0",
                     self.doc + self.doc.replace(b"README.md", b"docs/knowledge-map.md"),
@@ -47,12 +118,12 @@ class ScopeTests(unittest.TestCase):
                     self.doc.replace(b"README.md", b"scripts/analyze.py")):
             with self.subTest(raw=raw[-54:]), patch.object(ci_scope.subprocess, "check_output",
                                                           side_effect=["tip base", raw]):
-                self.assertEqual(ci_scope.scope("push", "base", "tip", None), "full")
+                self.assertIn(ci_scope.ROOT, ci_scope.scope("push", "base", "tip", None))
 
     def test_unverified_history_never_omits_lean(self):
         for actual in ("other base head", "merge base", "merge other head", "merge base old",
                        ci_scope.subprocess.CalledProcessError(128, "git")):
             with patch.object(ci_scope.subprocess, "check_output", side_effect=[actual]):
-                self.assertEqual(ci_scope.scope("pull_request", "base", "merge", "head"), "full")
-        self.assertEqual(ci_scope.scope("push", None, "tip", None), "full")
-        self.assertEqual(ci_scope.scope("other", "base", "tip", None), "full")
+                self.assertEqual(ci_scope.scope("pull_request", "base", "merge", "head"), ci_scope.ALL)
+        self.assertEqual(ci_scope.scope("push", None, "tip", None), ci_scope.ALL)
+        self.assertEqual(ci_scope.scope("other", "base", "tip", None), ci_scope.ALL)
