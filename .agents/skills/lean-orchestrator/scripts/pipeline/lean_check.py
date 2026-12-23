@@ -50,6 +50,7 @@ import os
 import queue
 import re
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -159,9 +160,13 @@ def from_utf16(line: str, units: int) -> int:
 def stat_key(path: Path):
     try:
         info = path.stat()
-    except OSError:
+    except (FileNotFoundError, NotADirectoryError):
         return None
-    return info.st_mtime_ns, info.st_size
+    except OSError as exc:
+        raise CheckError(f"cannot stat {path}: {exc}") from None
+    if not stat.S_ISREG(info.st_mode):
+        raise CheckError(f"not a regular file: {path}")
+    return info.st_mtime_ns, info.st_size, info.st_ctime_ns, info.st_dev, info.st_ino
 
 
 class Imports:
@@ -178,17 +183,28 @@ class Imports:
         self.trace_dirs = {d: find_root(d, boundary=root) / ".lake/build/lib/lean"
                            for d in self.dirs}
         self.cache: dict[Path, tuple] = {}
+        self.paths: dict[str, list] = {}
 
     def source(self, module: str):
-        parts = [p.strip("«»") for p in re.findall(r"«[^»]*»|[^.«»]+", module)]
-        for directory in self.dirs:
-            path = directory.joinpath(*parts).with_suffix(".lean")
-            if path.is_file():
-                return directory, parts, path
+        # Cache names only. A higher-priority source or a restored artifact may appear.
+        if module not in self.paths:
+            parts = [p.strip("«»") for p in re.findall(r"«[^»]*»|[^.«»]+", module)]
+            if not parts:
+                return None
+            # Lean appends extensions even when the final quoted component contains dots.
+            *parents, name = parts
+            self.paths[module] = [
+                (d.joinpath(*parents, name + ".lean"),
+                 tuple(self.trace_dirs[d].joinpath(*parents, name + ext) for ext in
+                       (".trace", ".olean", ".olean.server", ".olean.private", ".ir", ".ir.sig")))
+                for d in self.dirs]
+        for path, artifacts in self.paths[module]:
+            if (key := stat_key(path)) is not None:
+                return path, key, artifacts
         return None
 
     def fingerprint(self, modules: list[str]) -> frozenset:
-        """Stats of every local source and build trace reachable from `modules`."""
+        """Stats of local sources and build artifacts reachable from `modules`."""
         seen, todo, result = set(), list(modules), []
         while todo:
             module = todo.pop()
@@ -199,22 +215,20 @@ class Imports:
             if not found:
                 result.append((module, None, None))
                 continue
-            directory, parts, path = found
-            trace = self.trace_dirs[directory].joinpath(*parts).with_suffix(".trace")
-            key = stat_key(path)
-            result.append((module, key, (stat_key(trace),)))
+            path, key, artifacts = found
+            result.append((module, (path, key), tuple(map(stat_key, artifacts))))
             if self.cache.get(path, (None,))[0] != key:
                 try:
                     imported = header_of(path.read_text("utf-8", "replace"))[1]
-                except OSError:
-                    imported = []
+                except OSError as exc:
+                    raise CheckError(f"cannot read import {path}: {exc}") from None
                 self.cache[path] = (key, imported)
             todo.extend(self.cache[path][1])
         return frozenset(result)
 
     @staticmethod
     def only_new_traces(before: frozenset, after: frozenset) -> bool:
-        """Do the fingerprints differ at most by build traces that appeared?"""
+        """Did setup only materialize previously absent build artifacts?"""
         old = {entry[0]: entry[1:] for entry in before}
         if old.keys() != {entry[0] for entry in after}:
             return False
@@ -434,8 +448,11 @@ class Session:
             return []
         return [Path(os.path.realpath(self.root / d)) for d in out.split(":") if d]
 
+    def config_key(self) -> tuple:
+        return tuple(stat_key(self.root / name) for name in CONFIG_FILES)
+
     def ensure_server(self, deadline: float) -> LspServer:
-        config = tuple(stat_key(self.root / name) for name in CONFIG_FILES)
+        config = self.config_key()
         if self.server and (not self.server.alive() or config != self.config):
             self.say("restarting lake serve (exited, or package configuration changed)")
             self.stop_server()
@@ -534,7 +551,20 @@ class Session:
             raise CheckError(f"cannot read {path}: {error}") from None
         with self.lock:
             server, doc, uri, opened, notes, modules = self.prepare(path, text, deadline, reopen)
-        return self.finish(server, path, text, doc, uri, opened, notes, modules, goals, deadline)
+        result = self.finish(server, path, text, doc, uri, opened, notes, modules, goals, deadline)
+        # Even an exact LSP version describes the editor mirror, not later disk writes.
+        with self.lock:
+            if self.server is not server or self.config != self.config_key():
+                raise CheckError("input changed: server or package configuration")
+            if self.imports.fingerprint(modules) != doc.fingerprint:
+                self.close_document(path)
+                raise CheckError("input changed: imports")
+        try:
+            if Path(path).read_text("utf-8") != text:
+                raise CheckError("input changed: file")
+        except (OSError, UnicodeError) as error:
+            raise CheckError(f"cannot recheck {path}: {error}") from None
+        return result
 
     def prepare(self, path: str, text: str, deadline: float, reopen: bool):
         server = self.ensure_server(deadline)
@@ -583,7 +613,7 @@ class Session:
         diagnostics = [self.convert(item, lines) for item in raw]
         if path in server.fatal and not any(d["severity"] == "error" for d in diagnostics):
             raise ServerLost("elaboration stopped early without reporting an error")
-        if opened:    # setting up the file writes the traces of newly fetched imports
+        if opened:  # setup can restore cached artifacts, but later goal requests must not
             with self.lock:
                 current = self.imports.fingerprint(modules)
                 if self.imports.only_new_traces(doc.fingerprint, current):

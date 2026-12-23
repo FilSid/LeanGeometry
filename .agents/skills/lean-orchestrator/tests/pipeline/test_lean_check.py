@@ -135,6 +135,12 @@ else:
                         "textDocument": {"uri": params["uri"]},
                         "processing": [{"kind": 2}]}})
         elif method == "$/lean/plainGoal":
+            # Deterministic edit after diagnostics and before the final LSP reply.
+            if Path("edit").exists():
+                target = Path(Path("edit").read_text())
+                with target.open("a") as out:
+                    out.write("-- edited\n")
+                Path("edit").unlink()
             at = params["position"]
             reply({"goals": [f"goal at {at['line']} {at['character']}"]})
         elif method == "shutdown":
@@ -228,6 +234,26 @@ class PureTests(unittest.TestCase):
         self.assertEqual(lc.to_utf16(line, 5), 7)
         self.assertEqual(lc.from_utf16(line, 7), 5)
 
+    def test_non_file_is_not_a_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "Dep.lean").mkdir()
+            with self.assertRaisesRegex(lc.CheckError, "not a regular file"):
+                lc.Imports(root, []).fingerprint(["Dep"])
+
+    def test_dotted_module_and_new_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            imports = lc.Imports(root, [root / "src"])
+            dep = "P.«Foo.Bar»"
+            path = root / "src/P/Foo.Bar.lean"
+            path.parent.mkdir(parents=True)
+            path.write_text("import Old\n")
+            self.assertIn("Old", {m for m, *_ in imports.fingerprint([dep])})
+            (root / "P").mkdir()
+            (root / "P/Foo.Bar.lean").write_text("import New\n")
+            self.assertEqual({m for m, *_ in imports.fingerprint([dep])}, {dep, "New"})
+
     def test_import_fingerprint(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -275,6 +301,45 @@ class DaemonTests(Package):
         self.write(package / trace, "rebuilt")
         self.assertIn("imported modules changed", self.check(file)[1]["notes"][0])
         self.assertEqual(self.events().count("didOpen Client.lean never"), 2)
+
+    def test_same_size_restored_mtime_and_missing_artifact(self):
+        dep = self.write("Dep.lean", "def n := 1\n")
+        obj = self.write(".lake/build/lib/lean/Dep.olean", "compiled")
+        file = self.write("A.lean", "import Dep\n")
+        self.start()
+        self.assertEqual(self.check(file)[0], 0)
+        old = dep.stat()
+        new = self.write("replacement", "def n := 2\n")
+        os.utime(new, ns=(old.st_atime_ns, old.st_mtime_ns))
+        new.replace(dep)
+        self.assertIn("imported modules changed", self.check(file)[1]["notes"][0])
+        obj.unlink()
+        self.assertIn("imported modules changed", self.check(file)[1]["notes"][0])
+        self.assertEqual(self.events().count("didOpen A.lean never"), 3)
+
+    def test_artifact_created_during_first_goal_request(self):
+        self.write("Dep.lean", "def n := 1\n")
+        file = self.write("A.lean", "import Dep\n")
+        (self.root / ".lake/build/lib/lean").mkdir(parents=True)
+        self.write("edit", ".lake/build/lib/lean/Dep.olean")
+        self.start()
+        code, result = self.check(file, "--strict", "--goals", "1:0")
+        self.assertEqual(code, 2, result)
+        self.assertIn("input changed", result["failure"])
+        self.assertEqual(self.check(file, "--strict")[0], 0)
+
+    def test_change_during_goal_request(self):
+        self.write("Dep.lean", "def n := 1\n")
+        self.write("Wrapper.lean", "import Dep\n")
+        file = self.write("A.lean", "import Wrapper\n")
+        self.start()
+        for target in ("A.lean", "Dep.lean", "lakefile.lean"):
+            with self.subTest(target=target):
+                self.write("edit", target)
+                code, result = self.check(file, "--strict", "--goals", "1:0")
+                self.assertEqual((code, result["ok"]), (2, False), result)
+                self.assertIn("input changed", result["failure"])
+                self.assertEqual(self.check(file, "--strict")[0], 0)
 
     def test_diagnostics_output(self):
         file = self.write("A.lean", "x\n𝔸 ERROR\nINFO\nWARN\n")

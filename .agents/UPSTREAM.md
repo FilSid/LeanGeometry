@@ -25,7 +25,8 @@ close their input files so resource warnings cannot affect error attribution.
 
 LeanGeometry adds [geometry-research](skills/geometry-research/SKILL.md)
 alongside the twelve upstream skills. Local orchestration changes include
-strict warnings and stale-import feedback, package-aware build traces,
+strict warnings and stale-import feedback, cached package-aware paths, daemon
+checks for changes to local sources, artifacts and root package configuration,
 an opt-in package precheck,
 conservative worker limits for incomplete or failed reports and support for
 a separate read-only dependency snapshot in static and statement checks.
