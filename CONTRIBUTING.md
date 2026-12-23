@@ -43,6 +43,9 @@ python3 scripts/check_contribution.py --base upstream/main --report "$report" \
 ```
 
 Repeat `--expect` per delivered main result and `--report` per certificate.
+For a local result use its exact Lean name in any namespace. For
+[upstream reuse](docs/acceptance.md#who-provides-the-result) use the
+public entry point, e.g. `--expect LeanGeometry.Imports.Riemannian::norm_tangentSpace_vectorSpace`.
 Include the matching `--log` for each [separate package](docs/acceptance.md#separate-packages).
 Use just `--base upstream/main` for pure documentation or tooling outside
 package paths. Even a comment in a library module can trigger the

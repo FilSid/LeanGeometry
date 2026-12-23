@@ -176,13 +176,11 @@ authorized work moving. Local checks alone cannot establish acceptance.
 For [direct upstream reuse](knowledge-map.md#varifold-restriction), cite the
 pinned theorem, import, checked application and axiom evidence in the existing
 source or milestone record. Include the match to the source in the independent
-review at delivery. The issuer below covers `LeanGeometry.*`
-declarations. Never create an alias just to obtain a certificate or list an
-upstream name as a new main-library claim. An anonymous example documents
-the application. It cannot replace a required verdict or certificate.
-If a main-library change has only re-exports or names outside the issuer's
-scope, identify the actual import and call and report **NOT READY**.
-See the [coverage issue](../roadmap/mathematical-review.md#p6-follow-up).
+review at delivery. Distinguish what the library proves or translates from
+what it makes available through a public import. Credit the defining
+project. Never create an alias just to obtain a certificate. An anonymous
+example documents the application and still needs the independent review
+and evidence for the named result.
 
 With user authorization, start the independent reviewer in a fresh context
 (Codex `fork_turns="none"`). Give them the source and scope first so they can
@@ -210,6 +208,35 @@ handles the file. The contributor need not fill out another form.
 ```
 
 Use `pass` only for a positive independent verdict on this exact scope.
+
+### Who provides the result?
+
+`module` is the public LeanGeometry import a client will use. List exact
+Lean names in `declarations`. Add a `providers` entry for every upstream
+result and every name outside `LeanGeometry.*`, including local instances.
+Each value is the **defining module**. An omitted entry requires a local
+definition. For example, these fields describe a mixed review.
+
+```json
+{
+  "module": "LeanGeometry.Imports.Bundles",
+  "declarations": ["CovariantDerivative.trivial_contMDiff", "CovariantDerivative.trivial_apply"],
+  "providers": {
+    "CovariantDerivative.trivial_contMDiff": "LeanGeometry.Imports.Bundles",
+    "CovariantDerivative.trivial_apply": "TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial"
+  }
+}
+```
+
+The issuer checks public visibility and reads the defining module from
+Lean's environment. A declaration visible only through the private audit
+helper fails. Compare the actual signature, hypotheses and a meaningful
+application independently. The module name alone cannot establish fidelity
+or dependency provenance. Reissue older reports lacking provider evidence
+after [confirming the review](#reusing-a-review) at the current revision.
+
+### Build provenance
+
 A clean Git status does not establish the origin of ignored build products.
 [Beam checkpoints](https://github.com/leanprover/lean-beam/blob/10c7238efd7915bba2a7cca951c32b8485b8fa2e/docs/SYNC_AND_DIAGNOSTICS.md#L337-L366)
 and restored artifacts can leave `lake build --wfail` without the original
@@ -314,10 +341,13 @@ and independent review of every mathematical contribution remain required.
    Copy the plain `Claim:` lines from the local check. Choose the names
    from the task and diff before comparing reports. Include public
    definitions delivered in their own right. Keep ordinary helpers in
-   the review of their caller.
+   the review of their caller. Use the exact name for a local result in
+   any namespace. For upstream reuse, identify the public import and name
+   together. Each advertised reuse path needs its own matching evidence.
 
    ```text
-   Claim: LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt
+   Claim: CovariantDerivative.trivial_contMDiff
+   Claim: LeanGeometry.Imports.Bundles::CovariantDerivative.trivial_apply
    Certificate: https://github.com/OWNER/REPOSITORY/pull/NUMBER#issuecomment-ID
    ```
 
@@ -367,12 +397,12 @@ and independent review of every mathematical contribution remain required.
    CI test does not by itself add a claim to the contributed package report.
    A main-library change requires named targets. Each must appear in a
    current main certificate. The issuer and collector require one library
-   audit and a printed type and axiom list for each named declaration in
+   audit and a defining module, printed type and axiom list for each declaration in
    order. They reject reported extra axioms. The collector checks the
    submitted text. It does not replay the client or compare its type
    with the source theorem.
-   Its summary links each report to the main targets matched by name
-   and import reported, or to the package and reported log digest. The run
+   Its summary links each report to covered local names or upstream
+   import/name pairs, or to the package and reported log digest. The run
    artifact preserves the checked text and its digest. Editing the PR
    description or retargeting the PR restarts CI. Add all links in one
    edit. Editing a comment alone does not

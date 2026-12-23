@@ -263,15 +263,13 @@ including the definition of the tangent and normalization of density.
   mathematical scope and obtain current evidence for the final head,
   including the missing [separate report and log](../docs/acceptance.md#separate-packages)
   for `examples/starter`. Reuse [unaffected analysis](../docs/acceptance.md#reusing-a-review).
-- [ ] Resolve a coverage gap before integrating changes that expose only
+- [x] Support independent review of
   [an instance in another namespace](../LeanGeometry/Imports/Bundles.lean#L42)
   or [upstream imports](../LeanGeometry/Imports/Riemannian.lean).
-  Both paths require main evidence. The issuer accepts only `LeanGeometry.*`.
-  Separate clients confirmed that `CovariantDerivative.trivial_contMDiff`
-  belongs to `LeanGeometry.Imports.Bundles` while `norm_tangentSpace_vectorSpace`
-  comes from Mathlib. Check module ownership independently of name prefixes
-  and test upstream reuse through the advertised import. Keep the current
-  gate until a reviewed solution covers both without aliases or unrelated claims.
+  The [public client](../docs/acceptance.md#who-provides-the-result)
+  checks exports and defining modules in Lean. A local declaration retains
+  its own name. Upstream evidence covers reuse through the reviewed import.
+  Include both in the scope review even when no `LeanGeometry.*` name was added.
 - [ ] After rollout, test real fork contributions and [evaluate review reuse](#evaluating-review-reuse-after-rollout)
   using the records below.
 
