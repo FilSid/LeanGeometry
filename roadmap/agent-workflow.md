@@ -105,9 +105,10 @@ new drafts and last check or open goal. `git diff HEAD` misses untracked
 files. Exclude private data, unrelated files and caches. Use an authorized
 durable destination and test the restored work. A local commit alone
 cannot survive loss of the machine. For an offline transfer, `git bundle`
-can carry committed work. Verify the bundle, expected commit and base on
-the receiving side, then recheck a clean checkout. A valid bundle alone
-does not identify the intended revision or include a dirty working tree.
+can carry committed work. A truncated pack can pass `git bundle verify`.
+Check a separately retained digest, clone into a fresh directory, run
+`git fsck --full --strict`, match the expected commit and base, and replay
+the last mathematical check. Uncommitted edits require separate transfer.
 See the [reviewed source and evidence pair](README.md#p6-integration-and-recovery).
 
 ### P2.6.8 Share and revise methods
@@ -139,7 +140,9 @@ limits and cache states. Leave unavailable usage unknown.
 **Prepared, not run.** Use the [proposed transfer lemma](gmt-and-mcf.md#resuming-the-tangent-plane-problem),
 a project question motivated by [GMT-stack](../papers/GMT-stack/README.md#local-gmt).
 The exact type is recorded as `protocol/Target.lean` in the P6.2 recovery
-archive. The common mathematical baseline is `f919e7f61f1fae4f7d07147ffc618a57dd9202ae`.
+archive under the source commit. Its SHA-256 is
+`4337d1c53bafd17075085d616ff13280723e3ff8c8a2013268f67be1783fcb90`.
+The common mathematical baseline is `f919e7f61f1fae4f7d07147ffc618a57dd9202ae`.
 Keep its source, docs (including the existing hint), dependency pins and
 Lean 4.36.0 fixed. Before timing, record the approved question, test
 criteria, protocol revision and both environment identities outside the
@@ -148,7 +151,7 @@ and reassess novelty before interpreting this as proof discovery.
 
 **Statement.** Use the [existing predicate](../LeanGeometry/GMT/Rectifiable/TangentPlane.lean)
 in any finite-dimensional real inner product space with its Borel structure.
-For any natural `m`, Borel `N ⊆ M`, point `x` and given `m`-plane `P`,
+For any natural `m`, Borel sets `N ⊆ M`, point `x` and given `m`-plane `P`,
 assume `μHE[m]` restricted to `M` is finite on some neighbourhood of `x`
 and `HasUnitTangentAt N x P`. The last hypothesis is convergence to zero
 in `ℝ≥0∞` of the area of `(M ∖ N) ∩ Metric.ball x r` divided by
@@ -156,21 +159,24 @@ in `ℝ≥0∞` of the area of `(M ∖ N) ∩ Metric.ball x r` divided by
 Require `HasUnitTangentAt M x P`. Include `m = 0`. No membership at
 the centre, global local finiteness, rectifiability or subsequence
 assumption. Do not turn infinite area into zero by premature conversion.
+Borel measurability matches the intended carrier application. The source
+definition allows Hausdorff-measurable sets and assumes local finiteness
+throughout. Here only finiteness near the centre is required.
 
 **One paired pilot.** Randomize order and record the draw. Use separate fresh
 contexts of the same model, reasoning effort and network policy, one
 researcher per arm at a time. Both get the same question, local sources,
 references, restrictions and acceptance criteria. A uses ordinary Lean,
-Lake and text search. B may also use the research skills, Beam and shared checker. Both may
-read the same index and documents. Record actual tool use. Keep all
+Lake and text search. B may also use the research skills, Beam and shared
+checker. Both may read the same index and documents. Record actual tool use. Keep all
 services private to their arm and terminate them on interruption. No
 cross-arm files, answers, caches or messages. Use identical independent
 4-vCPU, 16-GiB Linux instances, three Lean threads and empty project caches,
-with the same toolchain and pinned upstream inputs preinstalled. Time that
-provisioning separately. Allow 120 minutes per arm from task receipt through
+with the same toolchain and pinned upstream inputs preinstalled. Allow 120
+minutes per arm from task receipt through
 independent pilot review and rework, including restart. Record initial
-provisioning and later repository release checks outside this window. Record outages, retries and any
-deviations. If conditions differ, report a feasibility run only.
+provisioning and later repository release checks outside this window.
+Record outages, retries and deviations. If conditions differ, report a feasibility run only.
 
 **One interruption per arm.** Stop after the first strictly checked
 nontrivial estimate controlling the omitted term for compactly supported
@@ -193,8 +199,8 @@ clients for the general type, transfer to a linear plane enlarged by a
 nonempty set at positive distance, and a dimension-zero application.
 Require written mathematical checks of why adding a distant closed disk
 to a line can destroy global local finiteness of one-dimensional area,
-and of the failure of dropping
-inclusion (line to ray at its endpoint) and of replacing little-o by
+and of the failure of dropping inclusion (line to ray at its endpoint)
+and of replacing little-o by
 big-O (two crossing lines). A failed tactic alone proves neither.
 Require independent mathematical review, strict build, direct import,
 `assert_no_sorry`, transitive axiom and source checks at the recorded
@@ -205,9 +211,10 @@ Time first localization, setup, first successful check, proof, blocked
 verification, recovery, repeated work and acceptance. Report wall time
 without double-counting overlaps, CPU seconds, available model usage and
 failed attempts separately. Divide A's time to equal acceptance by B's
-only for comparable completions. Report censored runs as such. If only B succeeds, the A cutoff
-divided by B’s time gives a lower bound under the same fixed conditions. Neither a
-tool microbenchmark nor one pair establishes a general 100× gain.
+only for comparable completions. Report censored runs as such. If only
+B succeeds, the A cutoff divided by B’s time gives a lower bound under
+the same fixed conditions. Neither a tool microbenchmark nor one pair
+establishes a general 100× gain.
 
 ### First parallel proof trial
 
