@@ -7,3 +7,20 @@
 [断网重放](replay)依赖上述临时路径及新的内存盘。按输入建立相同环境后可照录其中检验步骤，恢复时请替换路径。实际检查了 FixedTimeSlice、TangentPlane、HalfPlaneTangent、SliceRectifiability、题面、历史切片断点、14 个公理查询和证书 9、10、20、23 的数学客户端。四份输出逐字节一致。[断言和诊断](replayed)与[命令结果](record/replay)可复核。直接用像上面积替换诱导面积的重写未通过，说明仍缺过渡，不否定面积公式。这里没有重跑全部历史构建、独立审阅与 CI。
 
 当前工具没有可创建独立计算实例的远端任务入口。读者是独立上下文，重建在同机新目录，Lean 重放另用 Linux 命名空间限制可见路径并断网。内核及物理资源仍相同。未验证真正异机、远端留存期限、离线长期存储或跨模型恢复。主库正式交付仍为 NOT READY。
+
+### 复原当次远端指针
+
+reader 下的复核脚本针对下载当时的 `refs/remotes/origin/*`，会严格拒绝已经移动的引用。随附 Git 包包括当时的三个远端跟踪引用和更新的两条本地分支。可在空目录按以下方式重放，不需要回退现有工程。
+
+```bash
+set -euo pipefail
+# E 为导出的 pilot 绝对路径，B 为提供的 Git bundle 绝对路径。
+git init -q recovered
+git -C recovered fetch --no-tags "$B" 'refs/remotes/origin/*:refs/remotes/origin/*'
+mkdir snapshot
+git -C recovered archive 6f00d7545ccb92cb8e6bdca5033fa4c3c9674d12 | tar -xC snapshot
+cp -R "$E/reader" .
+(cd reader && bash restore.sh)
+```
+
+这会向历史快照进行核对，不能用整个新增的试验树替代历史快照。

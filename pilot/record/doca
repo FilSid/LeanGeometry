@@ -1,0 +1,21 @@
+/lab/E/record/78d344-1.bundle is okay
+The bundle contains this ref:
+5fc756f3d5b8288f97c31297631eaf3a5163d20b HEAD
+The bundle requires this ref:
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae 
+The bundle uses this hash algorithm: sha1
+From /lab/E/record/78d344-1.bundle
+ * branch            HEAD       -> FETCH_HEAD
+Previous HEAD position was f919e7f Record the scope of plane multiplicity and distinguish exceptional Brakke slices
+HEAD is now at 5fc756f Submit unit tangent transfer, applications and scope checks for review
+✔ [5580/5583] Built OpenGACompat.GeometricMeasureTheory.Grassmannian (1.9s)
+✔ [5582/5583] Built LeanGeometry.GMT.Rectifiable.TangentPlane (1.6s)
+Build completed successfully (5583 jobs).
+'LeanGeometry.GMT.eventually_norm_sub_rescaled_integral_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.Client.0.TransferTests.fullType' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Client.0.TransferTests.planeUnionSeparated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Client.0.TransferTests.twoPoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.checkTransferred' depends on axioms: [propext, Classical.choice, Quot.sound]
