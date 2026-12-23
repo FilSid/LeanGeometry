@@ -4,11 +4,17 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
-IMPORT = re.compile(r"^\s*(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?(PaperLib(?:\.\w+)+)", re.M)
+if __package__:
+    from .check_imports import imports
+else:
+    # The environment bootstrap also loads this file via runpy from outside scripts/.
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from check_imports import imports
 
 
 def git(repo: Path, *args: str, stdin: str | None = None) -> str:
@@ -19,24 +25,31 @@ def git(repo: Path, *args: str, stdin: str | None = None) -> str:
 
 
 def closure(repo: Path, rev: str, smoke: Path) -> list[str]:
-    todo = IMPORT.findall(smoke.read_text(encoding="utf-8"))
-    if not todo:
+    def paper_modules(names):
+        return {m for m in names if m == "PaperLib" or m.startswith("PaperLib.")}
+
+    patterns = ("LeanGeometry.lean", "LeanGeometry/**/*.lean", "test/**/*.lean", "examples/starter/*.lean")
+    paths = {str(p): p for pattern in patterns for p in ROOT.glob(pattern)}
+    key = str(smoke.resolve())
+    paths[key] = smoke
+    clients = imports(paths)
+    if not paper_modules(clients[key]):
         raise SystemExit("No PaperLib imports found in downstream smoke test")
-    # CI prepares this checkout before installing Lean. Other clients can need
-    # modules that a later PaperLib revision stops importing transitively.
-    for pattern in ("LeanGeometry.lean", "LeanGeometry/**/*.lean", "test/**/*.lean", "examples/starter/*.lean"):
-        for path in ROOT.glob(pattern):
-            source = path.read_text(encoding="utf-8")
-            if "PaperLib" in source:
-                todo.extend(IMPORT.findall(source))
-    seen: set[str] = set()
-    while todo:
-        module = todo.pop()
-        if module in seen:
-            continue
-        seen.add(module)
-        source = git(repo, "show", f"{rev}:{module.replace('.', '/')}.lean")
-        todo.extend(IMPORT.findall(source))
+
+    # Parse one dependency layer per Lean call without checking out the entire upstream.
+    pending = paper_modules(set().union(*clients.values()))
+    seen = set()
+    with tempfile.TemporaryDirectory() as tmp:
+        while pending:
+            files = {}
+            for module in sorted(pending):
+                if not re.fullmatch(r"PaperLib(?:\.\w+)*", module):
+                    raise SystemExit(f"Unsupported sparse module {module!r}. Use a full checkout.")
+                path = Path(tmp) / (module + ".lean")
+                path.write_text(git(repo, "show", f"{rev}:{module.replace('.', '/')}.lean"), encoding="utf-8")
+                files[module] = path
+            seen.update(pending)
+            pending = paper_modules(set().union(*imports(files).values())) - seen
     return sorted("/" + name.replace(".", "/") + ".lean" for name in seen)
 
 

@@ -35,7 +35,13 @@ class ClientTests(unittest.TestCase):
             for flow in ("import PaperLib.Plane", ""):
                 sources = {"pin:PaperLib/Flow.lean": flow, "pin:PaperLib/Plane.lean": "import PaperLib.Base",
                            "pin:PaperLib/Area.lean": "", "pin:PaperLib/Base.lean": ""}
-                with patch.object(paperlib, "git", side_effect=lambda repo, cmd, spec: sources[spec]) as git:
+                # Supply the parsed fixture edges without installing Lean in the plan job.
+                def headers(files):
+                    return {key: {word for word in path.read_text().split() if word.startswith("PaperLib.")}
+                            for key, path in files.items()}
+
+                with patch.object(paperlib, "imports", side_effect=headers), \
+                     patch.object(paperlib, "git", side_effect=lambda repo, cmd, spec: sources[spec]) as git:
                     self.assertEqual(paperlib.closure(root, "pin", smoke), expected)
                     self.assertEqual(git.call_count, len(expected))
 

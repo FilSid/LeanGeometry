@@ -290,7 +290,7 @@ Keep the current pins. The varifold decomposition below was compared from source
   [already absent](https://github.com/google-deepmind/formal-papers/tree/a3e4347d2b7bb56d2ce731b661b1faa28e080304/PaperLib/Geometry) before 4.37.
   Check the [Brakke comparison](../LeanGeometry/Compat/Varifold/FirstVariation.lean#L5)
   and the [package rename](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/lakefile.toml#L1) to `PaperLib`
-  with the [repository-based lookup](../scripts/prepare_paperlib_checkout.py#L43).
+  with the [repository-based lookup](../scripts/prepare_paperlib_checkout.py).
   See the [three original calls and recovery limits](paperlib-integration.md#上游缩减公开范围时).
 - For [trace charts](../LeanGeometry/GMT/QValued/DLSTraceChart.lean), the isolated
   4.37 trial built [QValuedTrace](../test/LeanGeometryTests/QValuedTrace.lean)

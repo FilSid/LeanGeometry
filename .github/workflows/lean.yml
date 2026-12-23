@@ -106,14 +106,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Isolate caches and prepare the root's sparse dependency
+      - name: Isolate caches
         run: |
           cache=$(mktemp -d)
           echo "LAKE_CACHE_DIR=$cache/lake" >> "$GITHUB_ENV"
           echo "MATHLIB_CACHE_DIR=$cache/mathlib" >> "$GITHUB_ENV"
-          if [[ "$PACKAGE" == . ]]; then
-            python3 scripts/prepare_paperlib_checkout.py
-          fi
 
       - name: Set up the Lean toolchain
         uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
@@ -128,6 +125,10 @@ jobs:
 
       - name: Check import boundaries and test registration
         run: python3 scripts/check_imports.py
+
+      - name: Prepare the root's sparse dependency with Lean's import parser
+        if: matrix.package == '.'
+        run: python3 scripts/prepare_paperlib_checkout.py
 
       - name: Verify the selected Lake project
         id: primary

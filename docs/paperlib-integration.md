@@ -11,7 +11,7 @@
 
 升级时先核对[七个入口及实际调用](../test/LeanGeometryTests/PaperLibSmoke.lean)。
 主库还直接导入 `MinimalSurface.SubmanifoldMeanCurvature` 和
-`Geometric.VarifoldExcess`。[检出脚本](../scripts/prepare_paperlib_checkout.py)从主库、测试、独立客户端和入门示例收集直接导入。
+`Geometric.VarifoldExcess`。[检出脚本](../scripts/prepare_paperlib_checkout.py)用锁定版本的 Lean 解析主库、测试、独立客户端和入门示例的导入头，再按层解析上游 Git 对象。
 即使上游不再间接导入这两个模块，仍会按本库实际需要检出它们。
 更换锁时应以所有实际调用为准，重新核对九条路径及稀疏检出范围。
 可在上游使用 `git --no-lazy-fetch ls-tree -r --name-only <rev> -- PaperLib`
@@ -42,9 +42,9 @@ PaperLib 在 [4.36 期间精简公开导出](https://github.com/google-deepmind/
 
 ```sh
 python3 scripts/check_dependency_lock.py
-python3 scripts/prepare_paperlib_checkout.py # 可选；空间充足可让 Lake 常规 materialize
 lean --version
 lake --version
+python3 scripts/prepare_paperlib_checkout.py # 可选，空间充足时可由 Lake 检出完整依赖
 lake exe mathlib/cache get
 lake build --wfail
 lake test --wfail
