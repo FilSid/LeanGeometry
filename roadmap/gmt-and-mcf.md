@@ -231,6 +231,6 @@ The example keeps the remaining generalization visible.
 | Unit plane and double plane | Unit linear plane weight, stationarity and integrality proved. Double-plane blow-up checked. Mod-two cancellation remains open. |
 | Flat disk and half-plane edge | [Half-plane edge](../test/LeanGeometryTests/TangentConeCompat.lean) checked. The disk boundary term remains open. |
 | Shrinking sphere | Trace sign and $R(t)^2 = R(0)^2 - 2nt$ |
-| [Disappearing plane](https://aosunmath.github.io/GMT-stack/tag/DE579F937CAC/) | Proved for a unit linear plane at any jump time. Extend to affine planes of positive integer multiplicity and check unit regularity separately. |
+| [Disappearing plane](https://aosunmath.github.io/GMT-stack/tag/DE579F937CAC/) | [Positive integer weights on a linear hyperplane](../papers/GMT-stack/README.md#local-brakke-flow) checked at any jump time. Extend to translated affine planes and check unit regularity separately. |
 | Suddenly appearing stationary plane | [Excluded for the same unit linear plane](../test/LeanGeometryTests/BrakkePlane.lean) by a nonnegative test at the jump endpoint. |
 | Balanced triple junction of unit sheets | Stationarity can coexist with a nonzero mod-two boundary |

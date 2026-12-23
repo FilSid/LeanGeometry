@@ -36,7 +36,12 @@ for narrow imports. Names below are relative to `LeanGeometry`.
   Borel, countably rectifiable carrier of locally finite area, positive
   multiplicity extended by zero and a measurable plane field on the
   ambient space. The unit tangent condition refers to the carrier almost
-  everywhere. Integer multiplicity is a separate requirement.
+  everywhere, independently of the density. Integrality asks for integer
+  multiplicity almost everywhere on that carrier. Changing the plane label
+  on a set of positive weight can preserve mass while invalidating the
+  tangent condition. In positive dimension the [PaperLib conversion](../../LeanGeometry/Compat/Varifold/Integral.lean)
+  keeps the same carrier and multiplicity and sends planes to projections.
+  Zero mass outside the open set still allows boundary points in the support.
 - [`GMT.Varifold.HasFirstVariationDecompositionOn`](../../LeanGeometry/GMT/Varifold/FirstVariation.lean)
   uses the sign convention $\delta V=-H\,\|V\|+\nu\,\sigma$ with
   positive singular variation $\sigma$ and a $\sigma$-almost everywhere
@@ -87,8 +92,21 @@ sets any local flow to zero at and after a chosen time. Conversely, if
 all weights vanish on $[a,b)$, no admissible test detects positive mass at
 $b$. Together these verify [disappearance, tag DE579F937CAC](https://aosunmath.github.io/GMT-stack/tag/DE579F937CAC/)
 and [exclude creation](../../LeanGeometry/MeanCurvatureFlow/Brakke/Examples/Plane.lean)
-for a unit linear hyperplane. Positive integer multiplicities on general
-affine planes and [Proposition 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/)
+for a unit linear hyperplane.
+
+The [multiplicity client](../../test/LeanGeometryTests/BrakkeMultiplicity.lean)
+also checks disappearance for every positive integer weight on a linear
+hyperplane, on any time interval. For a linear hyperplane $P$ and a finite
+constant $c>0$, the constant family $c\,\mathcal H^m\!\restriction P$
+on $[a,b]$ with $a<b$ satisfies the whole-space LeanGeometry definition
+exactly when $c$ is an integer. Restricting the weight identity to $P$
+forces the same multiplicity almost everywhere, even for another lift.
+Yet half that plane's unit mass at $a$ followed immediately by zero is
+admissible in both formulations. More generally, any measure finite on
+compact sets may occur at the initial time of such a flow on $[a,\infty)$.
+This freedom at the initial time does not extend to creating mass at $b$.
+
+Translated affine planes and [Proposition 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/)
 remain open. Follow the [smooth-to-Brakke roadmap](../../roadmap/gmt-and-mcf.md#first-joint-theorem)
 for the proposed proof steps and the next test on a smooth time slice.
 The [disappearing plane reader](../../examples/proof-view/README.md)

@@ -81,17 +81,18 @@ Can a new researcher recover a mathematical argument, its limits and its
 evidence without the original chat, machine or model? Use this sequence
 for the current refactor. Preserve work and evidence alongside review.
 
-1. **P6.1.** Of the 91 candidates pending at `0a5a969`, the first 33 cover
-   first variation, density and tangent planes. Carry the [weighted plane](../test/LeanGeometryTests/PlaneVarifold.lean)
-   and [localized atom](../test/LeanGeometryTests/VarifoldVariation.lean) through
-   [blow-ups and cones (10), models and conversions (20)](../papers/GMT-stack/README.md#local-gmt).
-   Keep the [half-plane obstruction](../test/LeanGeometryTests/TangentConeCompat.lean)
-   distinct from almost-everywhere claims.
-2. **P6.1–3.** Continue with integral varifolds and planes (13), then Brakke
-   flow (15). Reconcile the full diff with the evidence, including the 32
-   library files outside the initial name inventory. Recheck changed
-   definitions, hypotheses, generated declarations, attributes, private proofs,
-   moves and re-exports against the indices, source texts and actual callers.
+1. **P6.1.** Review scope covers the 91 candidates left at `0a5a969`.
+   Follow first variation, density and tangent planes (33), then
+   [blow-ups and cones (10), models and conversions (20)](../papers/GMT-stack/README.md#local-gmt),
+   integral varifolds and planes (13) and [Brakke flow (15)](../papers/GMT-stack/README.md#local-brakke-flow).
+   The [half-plane edge](../test/LeanGeometryTests/TangentConeCompat.lean) and
+   [half-weight plane](../test/LeanGeometryTests/BrakkeMultiplicity.lean)
+   separate a boundary effect from noninteger multiplicity.
+2. **P6.1–3.** Reconcile the 101 named changes (including the earlier ten)
+   with the [scope and history records](https://github.com/FilSid/LeanGeometry/tree/evidence/p6).
+   Include the five additional ownership and reuse checks and the 32 other
+   changed library files. Revisit affected conclusions if the diff changes.
+   Keep the original mathematical limits distinct from release readiness.
 3. **P6.2.** Keep reusable proofs in Lean, as for the [fixed-time slice](research-planning.md#fixed-time-slice).
    Preserve useful partial proofs, counterexamples and migration trials.
    Use the existing research notes to identify the next genuine gap.
