@@ -161,6 +161,14 @@ prepare it for all of them. Refresh affected clients before relying on the
 new dependency. For a single lemma start with its own target. Measure
 preparation and repeated checks separately before warming a wider set.
 
+For [QinBridge](../papers/Tosatti-KAWA/QinBridge/README.md), run
+`lake build --wfail +KawaQin.Coefficient +KawaQin.Divergence` from its
+own directory to check just those two topics. The complete `KawaQin`
+import also pulls in the Poisson theory and the parent lecture. Reuse
+a prepared parent checkout when the locks agree. The bridge and the
+repository root currently pin different DifferentialGeometry revisions.
+[CI](acceptance.md) checks each affected project under its own lock.
+
 ### Recovering a cached import
 
 For a trusted directory from `lake cache stage`, register the mapping

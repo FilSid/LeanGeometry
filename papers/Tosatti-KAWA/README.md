@@ -28,14 +28,12 @@
 
 ## 复现
 
-本子包保留 Lean 4.36.0、[依赖锁](lake-manifest.json)和原有的 KAWA 声明名。外层 LeanGeometry 使用 Lean 4.35.0，两者有独立的构建入口。从仓库根目录执行下列命令。
+本子包保留 Lean 4.36.0、[依赖锁](lake-manifest.json)和原有的 KAWA 声明名。外层 LeanGeometry、本包和 QinBridge 各有独立的构建入口和依赖锁。从仓库根目录执行下列命令。
 
 ```sh
 cd papers/Tosatti-KAWA
-lake exe cache get
-lake build --wfail
-lake test --wfail
-lake test
+lake exe mathlib/cache --cache-from=master get
+lake build --wfail KAWALecture KAWATest
 lake env python3 scripts/check.py --jobs 2
 ```
 
