@@ -1,5 +1,7 @@
 # 几何分析研究进度
 
+这里按需保留重要数学发现、原文修正、路线改变和阶段总结。普通贡献无需另行登记。后续工作见[主题路线图](../roadmap/README.md)。
+
 截至 2026-12-03，**第一阶段基线**登记的本地文献定理为 **0 项**。该阶段交付 Mathlib 和 Qin 各两个几何端点，四个下游用例均经 `import LeanGeometry` 调用原定理。该阶段没有新增本地公开数学结果或数学桥接。
 
 **PR #3 交付的文献结果为 2 项**，分别是 Huisken（1990）的定理 3.1（普通流的单调公式）和推论 3.2（重标度流的单调公式）。第三条 Lean 声明 `rescaledArea_derivative_of_ordinary` 将 3.2 直接应用于按式 (3) 重标度的普通流，归入推论 3.2。
@@ -76,19 +78,6 @@ PR 基线为 `dec193a9667f12b12db1bf480d620c8570bd59ee`。开始时工作树干�
 | [LeanGeometry.dist_le_two_mul_of_mem_closedBall](../LeanGeometry/ClosedBall.lean) | 同一闭球内两点的距离不超过两倍半径 | `propext`、`Classical.choice`、`Quot.sound` |
 
 在仓库根目录运行 `lake build --wfail` 和 `lake test` 可复现编译与接口测试。分别执行 `lake env lean LeanGeometry/Smoke.lean` 和 `lake env lean LeanGeometry/ClosedBall.lean` 可重查上表的公理输出。[接口测试](../test/LeanGeometryTests.lean)
-
-## 文献结果的记录格式
-
-每个文献结果在此文件中建立一条可追溯记录。陈述审计可标记为待审、已确认或待复审，证明状态可标记为待证明、已编译或已复核。
-
-| 字段 | 记录内容 |
-| --- | --- |
-| 研究目标与来源 | 数学问题，文献版本、精确页码和定理或公式编号 |
-| Lean 声明 | 模块路径、完整导出名及对应的提交或 PR |
-| 陈述审计 | 假设、定义、量词和常数依赖的核对结果，审阅者与审阅记录 |
-| 证明与依赖 | 证明状态，关键 Mathlib 引理及项目内前置结果 |
-| 验证证据 | 构建和测试命令、实际公理列表及证明复核意见 |
-| 开放问题 | 与原文的差异、未完成的证明义务以及下一步 |
 
 ## Huisken 单调公式 3.1 和 3.2 已冻结
 

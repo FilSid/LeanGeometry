@@ -1,5 +1,7 @@
 # Library architecture
 
+For work in this checkout use [geometry-research](../.agents/skills/geometry-research/SKILL.md).
+
 LeanGeometry has one main Lake package. It accepts direct contributions
 from textbooks and lecture notes alongside results developed in paper
 formalizations. Each result has one implementation and can appear under
@@ -24,7 +26,7 @@ An exact signed Gaussian dissipation formula needs more structure.
 | Shared foundations | Follow Mathlib and Tau Ceti subject names where practical, such as `Geometry/Submanifold`, `Analysis` and `Algebra`. Create directories as results arrive. |
 | Established fields | [GMT](../LeanGeometry/GMT.lean) and [MeanCurvatureFlow](../LeanGeometry/MeanCurvatureFlow.lean) have their own top-level entries. Further fields can follow the same pattern as they mature. |
 | Independent projects | Separate Lake packages can use the library or pin their own dependencies. Keep the main package independent of them. [Tosatti–KAWA](../papers/Tosatti-KAWA/README.md) and QinBridge are in progress and retain their own builds. |
-| Sources and research plans | Keep bibliographic records, corrections and proof status in [paper indexes](../papers/) and the [knowledge map](knowledge-map.md). Track unfinished work and its prerequisites on the [roadmap](../roadmap/README.md). |
+| Sources and research plans | Keep bibliographic records, corrections and proof status in [paper indexes](../papers/). Link hard-to-find uses in the [knowledge map](knowledge-map.md) and open problems on the [roadmap](../roadmap/README.md). |
 
 ### Mathematical generality
 
@@ -123,16 +125,15 @@ The examples below illustrate naming in a first variation API.
    namespace even when the module path changes.
 4. Check the proposed import and name in a small client. When moving an
    API, test the old path independently so that another import cannot
-   mask a missing re-export. Update the subject and source indexes.
+   mask a missing re-export. Fix affected index links.
 
-The existing CI command `python3 scripts/check_imports.py` checks the
-main library and its registered test tree. Every module path component
-must start with an uppercase letter and contain only letters and digits.
-The script flags possible proof-stage suffixes for review. Agents and
-reviewers check mathematical meaning, word boundaries and namespace choice.
+The [import check](#import-checks-and-verification) requires each module
+path component to start with an uppercase letter and contain only letters
+and digits. It flags possible proof-stage suffixes for review.
 
 ## Public imports and compatibility
 
+Use `module` for library files and the `LeanGeometry` namespace for local geometry.
 `import LeanGeometry` preserves the existing broad API. A subject import
 such as `LeanGeometry.GMT` or a more focused client can avoid loading
 unrelated theories. Reserve `public import` for modules needed by the
@@ -181,9 +182,9 @@ old names usable as more definitions move to subject modules.
 
 PaperLib remains an explicit opt-in import. The [integration test](../test/LeanGeometryTests/PaperLibSmoke.lean)
 checks seven pinned modules alongside the root. See [PaperLib integration](paperlib-integration.md)
-for the scope of the joint checks. Keep Lean and Tau Ceti at 4.36 for this
-work. Handle future upgrades separately with an interface comparison and
-a fresh audit.
+for the scope of the joint checks. Keep Lean and Tau Ceti at 4.36 through
+the refactor. Revisit [upgrades](../roadmap/agent-workflow.md#when-a-newer-dependency-might-help)
+afterwards with an interface comparison and a fresh audit.
 
 For planned work in GMT and mean curvature flow, consult the
 [mathematical roadmap](../roadmap/gmt-and-mcf.md) before choosing carriers
@@ -191,19 +192,32 @@ or importing a proof from another library.
 
 ## Import checks and verification
 
-Run these checks from the repository root. The import check uses Lean's
-parser. It catches missing modules, cycles, imports from the test suite
-or independent paper packages, and tests missing from the test driver.
-Pass module names to see the size of their local import graph and which
-tests depend on them.
+When changing main-library imports, paths or test registration, run
+`python3 scripts/check_imports.py` from the root. It uses the native
+`lean --deps-json --stdin` parser to check missing modules,
+cycles, package boundaries and test registration. To find candidate clients
+without building, pass one or more modules, for example
 
 ```sh
-python3 scripts/check_imports.py
-python3 scripts/check_imports.py LeanGeometry.GMT.QValued.Dirichlet
-lake build --wfail
-lake test --wfail
-lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
+python3 scripts/check_imports.py LeanGeometry.GMT.Varifold.Basic LeanGeometry.GMT.Varifold.Integral
 ```
+
+For the forward graph use `lake --json --no-build query +LeanGeometry.GMT.Varifold.Basic:transImports`.
+For pruning, try `lake shake --keep-public --explain MODULE` on current builds.
+Recheck proposed removals after splitting imports. The stationary density proof
+needs `VarifoldMonotonicity` once the Brakke re-export is gone.
+
+The project query groups concrete [Lake test targets](agent-feedback.md#choosing-a-check)
+across inputs and follows static imports into `test/independent/*.lean`,
+[Starter](../examples/starter/README.md) and the [knowledge map](knowledge-map.md).
+After building the relevant imports, pass selected indexed module names to
+`lake env python3 scripts/check_knowledge_map.py` for isolated visibility checks.
+Omit names to check the entire index. Static reachability alone cannot show
+which results a proof uses or cover dynamic audits and separate package builds.
+
+The [issuer](acceptance.md#issue-the-result-automatically) runs the full
+main-library checks on the clean revision. See [CI](../.github/workflows/lean.yml)
+for the independent build and client commands.
 
 The Lake glob covers the main source tree. The [whole-library audit](../test/independent/LibraryAxioms.lean)
 enumerates the root and all source modules independently, including
@@ -213,11 +227,17 @@ checks the transitive dependencies of each local declaration against
 it so the object files reflect the sources. The separate Ilmanen and
 Q-valued checks retain named results and subject-level diagnostics.
 
-The [test driver](../test/LeanGeometryTests.lean) combines narrow clients
-with tests of the root and prior imports. A new topic should have a
-standalone client that applies a result with its expected type. The source
-index and the [collaboration guide](../AGENTS.md) record the separate
-mathematical review requirements.
+[DLSIntrinsic](../test/independent/DLSIntrinsic.lean) separately checks
+whether intrinsic proofs depend on extrinsic constructions.
+
+To inspect one theorem through its own import, use a focused probe.
+
+```sh
+lake env lean -DwarningAsError=true --stdin <<'LEAN'
+import LeanGeometry.MeanCurvatureFlow.Brakke
+#print axioms LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.drop
+LEAN
+```
 
 ## Existing interfaces and pinned dependencies
 
@@ -257,6 +277,31 @@ Scott 的高斯 Poincaré 公共入口直接导入 `PDEFoundation.Analysis.Inequ
 
 **历史兼容性实验（Lean 4.35.0）。** 当时使用 TauCeti `v4.35.0+patch1`（`040e460d`）。另测 `main-2026-12-02` 时，`TauCeti.Algebra.Star.PartialIsometry` 缺少 `Mathlib.Algebra.Order.Star.Projection`。OpenGA 的原版参数化模块可以编译，但无法直接被 `module` 文件导入。Scott 的 `Ch1Statements.GaussianPoincare` 和 Almgren 频率入口分别在 `EuclideanBall/Topology.lean:26` 和 `Cutoff/Profile.lean:179` 失败。这些实验仅说明当时的选型依据，详见[上游索引](upstreams.json)。
 
+### First variation on newer dependencies
+
+[First variation](../roadmap/gmt-and-mcf.md#first-variation) is a reason to
+[test a future upgrade](../roadmap/agent-workflow.md#when-a-newer-dependency-might-help).
+These comparisons are from source only. Keep the current pins.
+
+- [Tau Ceti v4.37.0](https://github.com/TauCetiProject/TauCeti/blob/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/Geometry/MeasureTheory/Varifold/FirstVariation/MeanCurvature.lean#L221-L231) has the decomposition.
+  The [matching PaperLib version](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/lake-manifest.json)
+  lacks paths used by the [joint client](../test/LeanGeometryTests/PaperLibSmoke.lean#L5-L11)
+  for Brakke flow, smooth MCF and submanifold variation. The paths were
+  [already absent](https://github.com/google-deepmind/formal-papers/tree/a3e4347d2b7bb56d2ce731b661b1faa28e080304/PaperLib/Geometry) before 4.37.
+  Check the [Brakke comparison](../LeanGeometry/Compat/Varifold/FirstVariation.lean#L5), the
+  [package rename](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/lakefile.toml#L1) to `PaperLib`
+  with the [repository-based lookup](../scripts/prepare_paperlib_checkout.py#L36),
+  and try [GraphFlattening.Basic](https://github.com/TauCetiProject/TauCeti/blob/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/Analysis/Calculus/GraphFlattening/Basic.lean)
+  for [trace charts](../LeanGeometry/GMT/QValued/DLSTraceChart.lean#L123-L142).
+- [Copying the theorem alone](https://github.com/TauCetiProject/TauCeti/blob/29f3df25f8ea30b06c34d3f8eeb97136f1b83b55/TauCeti/Geometry/MeasureTheory/Varifold/FirstVariation/MeanCurvature.lean#L1-L18) misses
+  `FirstVariation.Measure`, `Bochner.WithDensity` and `Decomposition.RNDeriv`.
+  The import difference spans 15 modules (4,735 lines). A minimal port
+  may need less. If needed earlier, test the [vector argument](https://github.com/TauCetiProject/TauCeti/blob/46fa192d0b4b90fff4019e1acb9c7e739fa4e64c/TauCeti/Analysis/Distribution/Mass/Polar/Vector.lean#L91-L227)
+  with the [pinned polar density](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/Distribution/Mass/PolarDensity.lean#L211-L271). Preserve
+  [Apache 2.0](https://github.com/TauCetiProject/TauCeti/blob/29f3df25f8ea30b06c34d3f8eeb97136f1b83b55/LICENSE#L89-L128), notices, revision and
+  source paths, mark changes and replace the port once the upstream passes
+  the same clients.
+
 ## Qin 的构建与导入边界
 
 Lake 从官方仓库获取固定提交。`prepareQin` 调用[生成器](../compat/qin/prepare.py) 校验 HEAD，用 `git cat-file` 读取度量叶模块及 Euler 特征、三角剖分所需的传递依赖，再应用三份补丁。[构建规则](../compat/qin/lakefile.lean) 将结果写入 `compat/qin/.lake/build/qin-src/`。三个入口分别为 `QinCompat.Geometry.Metric.Basic`、`QinCompat.Topology.SimplicialComplex.GeometricEulerCharacteristic` 和 `QinCompat.External.ClassificationOfSurfaces.PrePolygonTriangulation`。[版本和实验记录](qin-integration.md)
@@ -268,51 +313,3 @@ Lake 从官方仓库获取固定提交。`prepareQin` 调用[生成器](../compa
 TauCeti 为实数域上的 `C²` 流形提供光滑性实例。[Bundles](../LeanGeometry/Imports/Bundles.lean) 从 Qin 适配的 `CovariantDerivative.trivial_contMDiff` 则适用于任意非平凡赋范域、`[IsManifold I 1 M]` 和任意阶 `n : ℕ∞ω`。该实例以优先级 900 补充上游实例，证明使用 `contMDiffAt_section_iff`。[下游用例](../test/LeanGeometryTests.lean) 分别检查联络求值和一般情形的实例推断。
 
 普通 Lean 文件还会载入间接依赖中的私有声明。[标准单纯形的两个 Qin 实例](qin-integration.md)使用独立名称，与 TauCeti 一同载入时优先采用上游的实例。后续引入其他 Qin 模块时，仍须检查其传递依赖，避免把旧联络或另一份度量实现重新带入。Qin 全库及深层 Levi-Civita、曲率或特征类结果仍需各自的端点验证。
-
-## Search and verification
-
-Start with [lean-workflow](../.agents/INDEX.md). Search the pinned Mathlib,
-other pinned libraries and local modules. Check the exact declaration with
-`#check @name` and inspect definitions with `#print`. Test the statement
-through the import a client will use. Keep `assert_no_sorry` in that client.
-
-Run the following checks from the repository root. CI uses a
-[sparse PaperLib checkout](../scripts/prepare_paperlib_checkout.py).
-For a full checkout, Lake can fetch the package directly. Qualify the
-Mathlib cache executable because FormalPapers also supplies one.
-The PaperLib smoke test prints and checks the axioms of ten upstream
-results and three connection declarations.
-
-```sh
-python3 scripts/check_dependency_lock.py
-python3 scripts/prepare_paperlib_checkout.py
-python3 scripts/check_imports.py
-lake exe mathlib/cache get
-lake build --wfail
-lake test --wfail
-lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
-lake env lean -DwarningAsError=true test/independent/DLSMain.lean
-lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
-lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
-lake env lean -DwarningAsError=true test/independent/QValuedAxioms.lean
-lake env lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
-lake env lean test/LeanGeometryTests.lean
-lake env lean test/LeanGeometryTests/PaperLibSmoke.lean
-python3 .agents/scripts/verify_repository.py
-```
-
-The library audit above covers all local modules. To print the axioms
-of an individual theorem, use its own import. For example, this probe
-checks the mass drop theorem through the local Brakke interface.
-
-```sh
-lake env lean -DwarningAsError=true --stdin <<'LEAN'
-import LeanGeometry.MeanCurvatureFlow.Brakke
-#print axioms LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.drop
-LEAN
-```
-
-Use the [upstream index](upstreams.json) for pinned versions and types
-and the [knowledge map](knowledge-map.md) for source conventions, checks
-and open comparisons. Follow the [project review rules](../AGENTS.md)
-when assessing the correspondence with a source.

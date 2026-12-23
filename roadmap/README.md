@@ -55,21 +55,9 @@ which statements are complete.
 
 ## Tracking a project
 
-See [continuous research and its supporting procedures](agent-workflow.md) for how to
-start a topic, coordinate contributions and hand off an unfinished proof.
-
-Keep one short Markdown account of each goal under its subject. Link to
-it from the relevant sources and other topics. A paragraph explaining
-the goal, what is available and the next gap is often enough. Include
-formulas and examples where they clarify the mathematics. Add detail
-only as the work needs it. No form or separate task list is required.
-
-Link the source edition and locations (including stable GMT-stack tags
-and the source revision when available). For active goals, identify gaps
-and the next test. Link each [delivered milestone](../docs/acceptance.md#choosing-milestones)
-to its declaration and review evidence. [Close completed work](agent-workflow.md#closing-a-roadmap)
-there. Give new goals their own scope. Update the source index when the
-status or interpretation changes.
+For a sustained project keep [one short handoff](agent-workflow.md#p26-leave-a-short-usable-handoff)
+on its topic page. Other subjects and sources can link there. See
+[closing a roadmap](agent-workflow.md#closing-a-roadmap) for accepted goals.
 
 ### Ilmanen milestones
 
@@ -96,20 +84,20 @@ Only the first is a prerequisite for resuming the Ilmanen proofs.
    Follow [phase 1 and its stopping criteria](#gradual-ilmanen-migration)
    below. Preserve the old imports and names while testing the new ones
    independently. Leave the paper-specific arguments for later phases.
-2. **Separate the PaperLib curvature comparison.** The upstream
-   [orthogonality predicate](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean#L406-L418)
-   lives in the Brakke module. Isolate the conversion that needs it
-   (`LeanGeometry.Compat.toPaperLib_curvature`) from the
-   [static first variation comparison](../LeanGeometry/Compat/Varifold/FirstVariation.lean).
-   Keep existing clients working through a compatibility import. Check
-   that the [stationary density proofs](../LeanGeometry/Compat/Varifold/Density.lean)
-   can use the narrower dependency and that the Brakke comparison still builds.
+2. **Separate the PaperLib curvature comparison.** Only
+   [`toPaperLib_curvature`](../LeanGeometry/Compat/Varifold/FirstVariation.lean)
+   needs the [Brakke predicate](../docs/paperlib-integration.md#依赖与复现) in this module.
+   On the current pins, an isolated split passed the variation, stationary
+   density and Brakke clients under temporary imports. Keep the explicit
+   `VarifoldMonotonicity` import in [Density](../LeanGeometry/Compat/Varifold/Density.lean)
+   when narrowing its dependencies. The old graph makes it look redundant.
+   The in-library split and verification of the legacy paths remain open.
 3. **Review topic imports as the interfaces mature.** Revisit
    [GMT.Varifold](../LeanGeometry/GMT/Varifold.lean) and
    [MeanCurvatureFlow](../LeanGeometry/MeanCurvatureFlow.lean) first.
    Compare the imports and downstream clients with `scripts/check_imports.py`
    before and after each change. Test root compatibility and narrow imports
-   separately, keep PaperLib opt-in, and update the
+   separately, keep PaperLib opt-in, and correct affected entries in the
    [public import table](../docs/architecture.md#public-imports-and-compatibility)
    and [knowledge map](../docs/knowledge-map.md#topic-and-source-index).
 
@@ -162,8 +150,8 @@ Apply the [naming rules](../docs/architecture.md#naming) to new modules.
    lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
    ```
 
-4. Update the paper index and research log with the old and new modules,
-   declarations, revision, checks, outstanding gaps and next proof step.
+4. Link the old and new declarations in the paper index. Keep any next
+   step on the topic roadmap.
 
 **Stop and hand off** once the shared first variation, varifold and
 rectifiability interfaces above work independently, general MCF no longer
@@ -197,4 +185,4 @@ Projects can start from a paper, a textbook or lecture notes. You can use
 this roadmap to coordinate overlapping work or propose a result directly.
 For a new target, identify the source statement, the prerequisites already
 available and the first result another project could reuse. Follow the
-[contribution guidelines](../AGENTS.md) when submitting proofs.
+[contribution guidelines](../CONTRIBUTING.md) when submitting proofs.

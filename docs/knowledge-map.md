@@ -1,5 +1,7 @@
 # 按数学目标查找声明
 
+本页精选仅凭声明名称难以找到的数学联系和调用方法。普通引理可直接检索 Lean 源码。
+
 下表的“已调用”指测试从 `import LeanGeometry` 应用该声明并通过公理检查。已接入的 Mathlib 和 TauCeti 声明链接指向[根锁](../lake-manifest.json)固定的 4.36.0 源码。候选声明保留当时查阅的版本。完整 Lean 参数、许可证和验证记录见 [upstreams.json](upstreams.json)，从 4.35.0 升级的细节见[迁移记录](toolchain-migration-v4.36.0.md)。
 
 ## Topic and source index
@@ -27,6 +29,7 @@ isolation. The source comparisons and client tests cover the intended types.
 | [GMT.Varifold.Surface](../LeanGeometry/GMT/Varifold/Surface.lean) | `Ilmanen1995.surfaceVarifoldMass_materialSurfaceVarifold` | [Surface varifolds](../LeanGeometry/Ilmanen1995/SurfaceVarifold.lean), spatial mass with multiplicity |
 | [MeanCurvatureFlow.Monotonicity](../LeanGeometry/MeanCurvatureFlow/Monotonicity.lean) | `Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative_centered` | [Huisken (1990)](../papers/Huisken1990/README.md), signed smooth hypersurface flows |
 | [MeanCurvatureFlow.Density](../LeanGeometry/MeanCurvatureFlow/Density.lean) | `GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity` | [GMT-stack](../papers/GMT-stack/README.md), Corollary 14.4.4 with the documented initial regularity |
+| [MeanCurvatureFlow.Brakke.Examples.Plane](../LeanGeometry/MeanCurvatureFlow/Brakke/Examples/Plane.lean) | `MeanCurvatureFlow.Brakke.disappearing_plane` | [At the last endpoint](../test/LeanGeometryTests/BrakkePlane.lean#L13-L23) a multiplicity-one positive-dimensional linear hyperplane may disappear. The reverse jump is excluded for a multiplicity-one linear plane of any dimension and codimension. |
 | [MeanCurvatureFlow.Brakke.Shrinker](../LeanGeometry/MeanCurvatureFlow/Brakke/Shrinker.lean) | `Ilmanen1995.HasRectifiableShrinkerEvolution.brakke_equality` | [Shrinker case](../LeanGeometry/Ilmanen1995/ShrinkerBrakkeEquality.lean) for negative times. The [general program](../roadmap/README.md) remains open. |
 | [MeanCurvatureFlow.TangentFlow.UnitComponents](../LeanGeometry/MeanCurvatureFlow/TangentFlow/UnitComponents.lean) | `Ilmanen1995.HasIntegralGaussianBlowup.unit_component_limits` | [Ilmanen progress](research-progress.md), an intermediate result toward Theorem 1 |
 
@@ -59,6 +62,42 @@ example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDime
 
 这里无需 `IsOpen U` 或 `OpensMeasurableSpace E`。若目标是
 [`IsOn U`](../LeanGeometry/GMT/Varifold/Basic.lean#L25-L29)，还需核对开性、补集零质量和紧子集上的有限性。
+
+## 移动子空间的正交投影
+
+研究无向 Gauss 映射、切平面、法投影或最小二乘残差的连续性时，先看子空间能否写成一族连续线性算子的像。
+
+- 从固定的有限维赋范空间映到内积空间时，若算子族 `A` 在 `x` 处依算子范数连续，且 `A x` 单射，用
+  [`hA.starProjection_range hi`](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/InnerProductSpace/RangeProjection.lean#L260-L265)
+  得到像空间正交投影在该点连续。
+- 定义域随点变化时，参见[切丛上的调用实例](../roadmap/research-planning.md#fixed-time-slice)。
+  调用该定理时，检查有限秩向量丛上的映射在全空间连续且逐纤维单射。证明切平面连续后，像集的重数仍需单独判断。
+
+以最小二乘为例，最小残差范数就是数据到像空间的距离。将距离改写成正交投影误差即可。
+
+```lean
+import TauCeti.Analysis.InnerProductSpace.RangeProjection
+
+example {X E V : Type*} [TopologicalSpace X]
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    {A : X → E →L[ℝ] V} {b : X → V} {x : X}
+    (hA : ContinuousAt A x) (hi : Function.Injective (A x)) (hb : ContinuousAt b x) :
+    ContinuousAt (fun y ↦ Metric.infDist (b y) ((A y).range : Set V)) x := by
+  simp_rw [← Submodule.dist_starProjection_eq_infDist]
+  exact hb.dist ((hA.starProjection_range hi).clm_apply hb)
+```
+
+秩下降时须重新检查。取实数上的 `A(t)v = tv` 和 `b(t) = 1`，最小距离在零点为 1，在其他点为 0。
+这里的单射假设只是充分条件，恒零算子族也有连续的像空间投影。
+
+**参数有冗余时，先比较像空间。** 若 `S : W →L[ℝ] E` 满射，则对 `T : E →L[ℝ] V` 有
+`(T.comp S).range = T.range`。给定 `hs : Function.Surjective S`，可直接调用
+[Mathlib](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Module/Submodule/Range.lean#L425-L427)
+的 `LinearMap.range_comp_of_range_eq_top T.toLinearMap (LinearMap.range_eq_top.mpr hs)`。
+例如 `S(u,v) = u` 时，第二个参数不影响最小残差。将每个 `((A y).comp S).range`
+改写为 `(A y).range`，就能沿用上例对 `A` 和 `b` 的假设，无需复合映射单射。
+[材料坐标实验](../roadmap/research-planning.md#fixed-time-slice)在链式法则两侧分别消去满射的坐标微分和切空间同构，得到同一个切平面。
 
 ## Qin 度量与 TauCeti 平凡丛联络
 

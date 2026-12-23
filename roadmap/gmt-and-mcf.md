@@ -73,13 +73,10 @@ outside cones and the strong secant condition separately expressible.
 
 Preserve [Ilmanen's two-sided density bounds](../LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean)
 and [PaperLib's positive upper density](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/MeasureTheory/Geometric/Varifold.lean#L416-L423)
-when translating cone criteria. A half-plane at its edge satisfies both
-cone conditions but has density one half. The [pointwise implication](../LeanGeometry/Compat/Rectifiable/Cone.lean)
+when translating cone criteria. The [pointwise implication](../LeanGeometry/Compat/Rectifiable/Cone.lean)
 from unit blow-up to PaperLib's cone condition in positive dimension
 suffices to [transfer integral varifolds](../LeanGeometry/Compat/Varifold/Integral.lean).
-Uniqueness of a positive flat blow-up is proved. The next step is existence
-and agreement with the cone description almost everywhere on measurable
-countably rectifiable sets with locally finite Hausdorff measure.
+Positive flat blow-ups are unique.
 
 #### Resuming the tangent-plane problem
 
@@ -96,14 +93,9 @@ The pinned Tau Ceti [measurable projection theorem](https://github.com/TauCetiPr
 gives a cone estimate almost everywhere. Locally,
 `LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt` gives density one and
 `LeanGeometry.Compat.approximateTangentPlaneAt_of_unit` gives the cone
-condition for $m>0$. The [half-plane edge test](../test/LeanGeometryTests/TangentConeCompat.lean)
-rules out the pointwise converse from the cone condition alone. It leaves
-the almost-everywhere question open. Recheck the local implications and
-counterexample from the root with
-
-```sh
-lake env lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/TangentConeCompat.lean
-```
+condition for $m>0$. The [half-plane edge](../test/LeanGeometryTests/TangentConeCompat.lean)
+has both cone bounds but density one half. The pointwise converse needs
+more hypotheses. The almost-everywhere question stays open.
 
 **Next proposed lemma.** For measurable $N\subseteq M$ with locally finite
 area at $x$, transfer unit blow-up at $x$ from $N$ to $M$ when
@@ -115,14 +107,11 @@ blow-up on the chart pieces inside $M$ and adapt Tau Ceti's
 [closed-ball estimate for the omitted area](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/MeasureTheory/Rectifiable/MeasurableTangent.lean#L141-L154)
 to this normalization.
 
-**Prior attempt to inspect before proving the transfer.** [Tau Ceti
-PR #58039](https://github.com/TauCetiProject/TauCeti/pull/58039) closed
-without merging. Its [remainder estimate and patch lemma](https://github.com/TauCetiProject/TauCeti/blob/097e09d2cdd55889380f62f15a1ad3b6e73136b0/TauCeti/Geometry/MeasureTheory/Rectifiable/Tangent/BlowUp.lean#L256-L331)
-use the closed-ball volume ratio and assume local finiteness throughout
-the ambient space. The module is absent at our pin. Compare the argument
-with our [localization to a finite neighborhood](../LeanGeometry/GMT/Rectifiable/Density.lean#L37-L69)
-to preserve the pointwise hypothesis. Check the plane representation and
-normalization first. This is a proof idea awaiting verification.
+**Possible shortcut.** [Tau Ceti PR #58039](https://github.com/TauCetiProject/TauCeti/pull/58039)
+closed unmerged. Its [patch estimate](https://github.com/TauCetiProject/TauCeti/blob/097e09d2cdd55889380f62f15a1ad3b6e73136b0/TauCeti/Geometry/MeasureTheory/Rectifiable/Tangent/BlowUp.lean#L256-L331)
+uses closed balls and assumes local finiteness on the entire space. Check normalization, plane
+model and [localization](../LeanGeometry/GMT/Rectifiable/Density.lean#L37-L69)
+before adapting it at one point. It is unavailable on our pin.
 
 ### First variation
 
@@ -143,45 +132,13 @@ writes the singular vector measure as a unit field times its variation.
 It proves that such a decomposition implies local boundedness. Existence
 from local boundedness and uniqueness still need proofs.
 
-**Upstream candidate.** Tau Ceti at `29f3df2` has a
-[decomposition theorem](https://github.com/TauCetiProject/TauCeti/blob/29f3df25f8ea30b06c34d3f8eeb97136f1b83b55/TauCeti/Geometry/MeasureTheory/Varifold/FirstVariation/MeanCurvature.lean#L221-L231).
-Our [pinned version](../lake-manifest.json) at `d91980b` lacks this module.
-Before adapting the proof, compare the open-set subtype, plane model,
-weight measure and compactly supported test fields with our ambient
-formulation. The boundary term and the sign of the curvature must agree.
-
-**Version comparison.** The same file is in
-[Tau Ceti v4.37.0](https://github.com/TauCetiProject/TauCeti/blob/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/Geometry/MeasureTheory/Varifold/FirstVariation/MeanCurvature.lean#L221-L231),
-the revision [PaperLib used with Mathlib v4.37.0](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/lake-manifest.json).
-Before a [migration trial](agent-workflow.md#when-a-newer-dependency-might-help),
-locate replacements for the Brakke flow, smooth MCF and submanifold
-variation imports in the [joint client](../test/LeanGeometryTests/PaperLibSmoke.lean#L5-L11).
-Those paths are absent from that PaperLib tree and were already absent
-[just before its move to 4.37](https://github.com/google-deepmind/formal-papers/tree/a3e4347d2b7bb56d2ce731b661b1faa28e080304/PaperLib/Geometry).
-The Brakke import also supports the [local comparison](../LeanGeometry/Compat/Varifold/FirstVariation.lean#L5).
-The [new package name](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/lakefile.toml#L1)
-`PaperLib` affects our [checkout](../scripts/prepare_paperlib_checkout.py#L39-L40)
-and [lock checks](../scripts/check_dependency_lock.py#L62-L70).
-For [trace charts](../LeanGeometry/GMT/QValued/DLSTraceChart.lean#L123-L142),
-try [`GraphFlattening.Basic`](https://github.com/TauCetiProject/TauCeti/blob/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/Analysis/Calculus/GraphFlattening/Basic.lean)
-in place of the old Tau Ceti path. These are source checks only.
-
-**Temporary backport option.** Keep the current pins. A direct copy of
-[`MeanCurvature.lean`](https://github.com/TauCetiProject/TauCeti/blob/29f3df25f8ea30b06c34d3f8eeb97136f1b83b55/TauCeti/Geometry/MeasureTheory/Varifold/FirstVariation/MeanCurvature.lean#L1-L18)
-would lack `TauCeti.Geometry.MeasureTheory.Varifold.FirstVariation.Measure`,
-`TauCeti.MeasureTheory.Integral.Bochner.WithDensity` and
-`TauCeti.MeasureTheory.Measure.Decomposition.RNDeriv` on the current pin.
-By module path the recursive difference includes the target and totals
-15 files (4,735 lines) between the 4.36 and 4.37 snapshots. The minimal
-port could be much smaller. If this blocks research before an upgrade,
-first try adapting the 137-line [vector representation argument](https://github.com/TauCetiProject/TauCeti/blob/46fa192d0b4b90fff4019e1acb9c7e739fa4e64c/TauCeti/Analysis/Distribution/Mass/Polar/Vector.lean#L91-L227)
-to the pinned [polar density](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/Distribution/Mass/PolarDensity.lean#L211-L271).
-Check approximation on a common compact set for C¹ tests, integrability of
-both terms, singularity and the unit field. Test a flat disk with boundary.
-This option is unproved here. For any copied code, record the source paths
-and revision, retain the relevant notices, mark modifications and include
-the [Apache 2.0 license](https://github.com/TauCetiProject/TauCeti/blob/29f3df25f8ea30b06c34d3f8eeb97136f1b83b55/LICENSE#L89-L128).
-Replace the adaptation once an upstream version passes the same client tests.
+**Next test.** Compare [Tau Ceti's decomposition](https://github.com/TauCetiProject/TauCeti/blob/29f3df25f8ea30b06c34d3f8eeb97136f1b83b55/TauCeti/Geometry/MeasureTheory/Varifold/FirstVariation/MeanCurvature.lean#L221-L231)
+with our open domain, plane model, weight and compactly supported C¹ tests.
+Check the sign and boundary term on a flat disk. The module is missing at
+[our pin](../lake-manifest.json). If this blocks work, try the
+[polar density approach](../docs/architecture.md#first-variation-on-newer-dependencies)
+on the pins. Check approximation on a common compact set, integrability,
+singularity and the unit field. Both routes remain unverified here.
 
 ## First joint theorem
 
@@ -195,26 +152,25 @@ is short. The following milestones spell out the mathematical work.
 
 | Milestone | What would establish it? |
 | --- | --- |
-| Area of a slice | Push induced area forward by position and tangent plane. Use chart covers to prove rectifiability and compare smooth and approximate tangents. For an embedding identify the weight with Hausdorff area on the image and prove multiplicity one. |
-| Curvature of a slice | Identify the full trace mean curvature with the normal weak curvature. Prove the first variation identity with no boundary term. The smooth argument can do this directly without the general [decomposition theorem](#first-variation). |
-| Transport | Starting from the [normal velocity equation](../LeanGeometry/MeanCurvatureFlow/Basic.lean), prove the formula for time-dependent C¹ tests. Allow tangential motion and cancel its terms by closed first variation. |
-| Full comparison | Use common measurable witnesses, verify the local mass and curvature energy bounds on compact time intervals, justify integrability and integrate transport between arbitrary endpoints. Check every condition of the definition as well as equality. |
+| M1. Area of a slice | Push induced area forward by position and tangent plane. Use chart covers to prove rectifiability and compare smooth and approximate tangents. For an embedding identify the weight with Hausdorff area on the image and prove multiplicity one. |
+| M2. Curvature of a slice | Identify the full trace mean curvature with the normal weak curvature. Prove the first variation identity with no boundary term. The smooth argument can do this directly without the general [decomposition theorem](#first-variation). |
+| M3. Transport | Starting from the [normal velocity equation](../LeanGeometry/MeanCurvatureFlow/Basic.lean), prove the formula for time-dependent C¹ tests. Allow tangential motion and cancel its terms by closed first variation. |
+| M4. Full comparison | Use common measurable witnesses, verify the local mass and curvature energy bounds on compact time intervals, justify integrability and integrate transport between arbitrary endpoints. Check every condition of the definition as well as equality. |
 
-**Where to resume.** Fix a time $t$. Write $F_t$ for position, $T_t$
-for the tangent plane and $dA_t$ for [induced area](../LeanGeometry/MeanCurvatureFlow/Material.lean).
-For $V_t=(F_t,T_t)_{\#}dA_t$, forgetting the plane gives
-$\lVert V_t\rVert=(F_t)_{\#}dA_t$. The [Lean example](research-planning.md#weight-of-a-smooth-slice)
-gets position measurability from smoothness. It assumes the plane map
-is almost everywhere measurable for $dA_t$.
+**Resume M1.** The [standalone Lean experiment](research-planning.md#fixed-time-slice)
+constructs a continuous material plane $T_t$ for every $t\in I$, including
+endpoints. It verifies $T_t(c(x))=\operatorname{range}D(F_t\circ c)(x)$ in
+every material chart and $\lVert(F_t,T_t)_{\#}dA_t\rVert=(F_t)_{\#}dA_t$.
+This counts sheets. The [ambient field and approximate tangents](../LeanGeometry/GMT/Varifold/Integral.lean#L26-L40),
+Hausdorff area formula and multiplicity one for embeddings remain open.
 
-**Next test.** Construct the tangent plane from the image of the slice
-differential. Check independence of charts and supply the measurability
-proof to that example. Look first at the [two-dimensional construction](../LeanGeometry/Ilmanen1995/MaterialSurfaceVarifold.lean#L159)
-and [continuity of the normal projection applied to a vector](../LeanGeometry/GMT/MeanCurvatureFlow/GaussianDissipationContinuity.lean).
-Test on an embedded sphere. The marginal identity alone cannot detect
-multiple covers. For immersions retain the sheet count and check separately
-when curvature descends to the image. Keep reusable static results under
-`GMT/Varifold/Smooth`.
+**Next test.** Restrict $F_t\circ c$ to compact convex closed balls of
+integer radius. Try `ContDiffOn.exists_lipschitzOnWith` to get countably
+many Lipschitz pieces. Use the fixed-time immersion to keep endpoints.
+The [open-time lemma](../LeanGeometry/MeanCurvatureFlow/Material.lean#L65-L104)
+requires `IsOpen I`. Compare the [surface cover](../LeanGeometry/Ilmanen1995/MaterialLipschitzImageCover.lean#L14-L69)
+and test on an embedded sphere. Check curvature descent separately for
+immersions. Keep reusable static results under `GMT/Varifold/Smooth`.
 
 ## Local integral Brakke flow
 

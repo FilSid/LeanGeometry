@@ -247,6 +247,11 @@ including the definition of the tangent and normalization of density.
 
 ## P6 follow-up
 
+- [ ] Test whether editing a PR to link certificates repeats a full
+  [CI build](../.github/workflows/lean.yml). Compare the two topic axiom
+  scans with the [library audit](../docs/architecture.md#import-checks-and-verification)
+  before consolidating any traversal. Preserve independent imports, named
+  outputs, topic diagnostics and the intrinsic DLS dependency test.
 - [ ] Before integrating the development branch, check the full diff
   against the then-current upstream `main`. At `5d7be8b` the comparison
   with `2b22c85` spanned 244 files. The cutoff review covered only the
@@ -254,6 +259,13 @@ including the definition of the tangent and normalization of density.
   mathematical scope and obtain current evidence for the final head,
   including the missing [separate report and log](../docs/acceptance.md#separate-packages)
   for `examples/starter`. Reuse [unaffected analysis](../docs/acceptance.md#reusing-a-review).
+- [ ] Resolve a coverage gap before integrating changes that expose only
+  [an instance in another namespace](../LeanGeometry/Imports/Bundles.lean#L42)
+  or [upstream imports](../LeanGeometry/Imports/Riemannian.lean).
+  Both paths require main evidence. The issuer accepts only `LeanGeometry.*`.
+  Test ownership of a local declaration separately from import visibility
+  and an exact client for upstream reuse. Keep the current gate until a
+  reviewed solution covers both without aliases or unrelated claims.
 - [ ] After rollout, test real fork contributions and [evaluate review reuse](#evaluating-review-reuse-after-rollout)
   using the records below.
 
