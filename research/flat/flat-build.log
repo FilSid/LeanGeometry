@@ -1,0 +1,7 @@
+✔ [9070/9086] Built PaperLib.Meta.Megatheorem (1.1s)
+✔ [9076/9086] Built TauCeti.MeasureTheory.OuterMeasure.Basic (1.2s)
+✔ [9081/9110] Built PaperLib.Geometry.MeanCurvatureBernstein.SimonsCone (5.0s)
+✔ [9105/9110] Built TauCeti.MeasureTheory.Covering.EssentialBoundary (2.8s)
+✔ [9107/9110] Built PaperLib.Geometry.GeometricFlow.AllardRegularity (7.7s)
+✔ [9109/9110] Built PaperLib.Geometry.BrakkeFlow.FlatBrakkeFlow (8.5s)
+Build completed successfully (9110 jobs).

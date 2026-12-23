@@ -1,0 +1,23 @@
+{
+  "revision": "f2d5ae9cb53fabfc375861db1970cb97fe18b293",
+  "claim": "For any measure on a measurable pseudometric space and any natural m, define the open-ball mass ratio normalized by Euclidean m-volume, its positive-side lower and upper densities and convergence to a specified extended nonnegative value. Lower density is at most upper density and convergence identifies both. Zero measure has ratio and density zero. Euclidean m-volume has ratio one at every positive radius and density one everywhere, including m = 0.",
+  "source": "P6-A requested GMT foundations. Use the mass of {y | dist y x < r} divided by Lebesgue volume of an m-ball of radius r for r > 0. Take liminf, limsup and limits as r tends to zero through positive reals. Allow infinite density and arbitrary measures, include zero measure and dimension zero, and distinguish closed balls at the boundary.",
+  "module": "LeanGeometry.GMT.Density.Basic",
+  "declarations": [
+    "LeanGeometry.GMT.massRatio",
+    "LeanGeometry.GMT.lowerDensity",
+    "LeanGeometry.GMT.upperDensity",
+    "LeanGeometry.GMT.HasDensityAt",
+    "LeanGeometry.GMT.lowerDensity_le_upperDensity",
+    "LeanGeometry.GMT.HasDensityAt.lowerDensity_eq",
+    "LeanGeometry.GMT.HasDensityAt.upperDensity_eq",
+    "LeanGeometry.GMT.massRatio_zero",
+    "LeanGeometry.GMT.hasDensityAt_zero",
+    "LeanGeometry.GMT.massRatio_volume",
+    "LeanGeometry.GMT.hasDensityAt_volume"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex P6-A /root/density_a",
+  "comparison": "I compared the final tree with my original independent review at 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b. Library definitions, proofs and dependency pins are unchanged. The independent reconstruction and proof analysis in P6-A/density/expected.md and comparison-0a5a969.md still apply. Metric.ball uses the strict inequality. Mass and both extrema stay in extended nonnegative reals with no local finiteness assumption. The same nontrivial positive-side filter and complete-order bounds justify the liminf, limsup and convergence results even at infinity. Zero numerator gives a constant zero ratio. Haar scaling with finrank m, open-ball positivity and finite ball volume justify cancellation even in dimension zero. On this exact head the strict single-import Independent.lean client verified the normalizer, limits and zero cases. At its center a finite unit atom has density one for m = 0 and infinity for every m > 0. At x = 0 and r = 1 on the real line the atom at 1 gives open ratio zero and closed ratio one for m = 0. TangentClient.lean checks both ball limits separately. Only the limiting plane needs a null unit sphere. I inspected and reran the new PlaneVarifold.lean joint example. Projection, the open mass ratio and the flat tangent carry the same positive real multiplicity while stationarity persists. No integrality is claimed for arbitrary multiplicities. See comparison-f2d5ae9.md and final-f2d5ae9.log for the three strict passes and standard axioms on all eleven names. Area.lean additionally checks the two-dimensional denominator πr² using Mathlib's ball volume formula, logged in area-f2d5ae9.log.",
+  "verdict": "pass"
+}

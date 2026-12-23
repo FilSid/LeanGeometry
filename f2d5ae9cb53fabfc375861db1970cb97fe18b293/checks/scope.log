@@ -1,0 +1,10 @@
+current 1 LeanGeometry.GMT.Varifold.FirstVariation Counter({'def': 8, 'theorem': 6})
+current 2 LeanGeometry.GMT.Density.Basic Counter({'theorem': 7, 'def': 4})
+current 3 LeanGeometry.GMT.Rectifiable.TangentPlane Counter({'theorem': 6, 'def': 2})
+historical 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b 6 certificates + Starter and matching log
+old certificate refused: Expected a certificate for this revision.
+old starter refused: Wrong revision for a separate package.
+omitted report refused: No current certificate for LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn, LeanGeometry.GMT.Varifold.HasFirstVariation
+full inventory refuses 68/101 on this SHA as intended
+scope {'B': 10, 'prior': 10, 'C': 20, 'D': 13, 'E': 15, 'A': 33}
+outside inventory 32

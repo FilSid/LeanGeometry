@@ -1,0 +1,4 @@
+Revision f2d5ae9cb53fabfc375861db1970cb97fe18b293
+ab4c1f19d419b00b44e054834447f6abced09e4eafa47ea671631d77008a0cc7  /workspace/P6-A/density/Area.lean
+LEAN_PATH=$(cat /workspace/P6-A/leanpath) LEAN_NUM_THREADS=1 lean -DwarningAsError=true -DautoImplicit=false --stdin < /workspace/P6-A/density/Area.lean
+Lean exit 0

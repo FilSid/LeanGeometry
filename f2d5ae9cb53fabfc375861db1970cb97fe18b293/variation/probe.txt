@@ -1,0 +1,25 @@
+import LeanGeometry.GMT.Varifold.FirstVariation
+open MeasureTheory Set LeanGeometry.GMT.Varifold
+open scoped InnerProductSpace ContDiff
+#check fderiv_const_smul
+#check fderiv_const_smul_field
+#check ContDiff.const_smul
+#check ContDiff.smul
+#check ContDiff.differentiable
+#check HasCompactSupport.smul_right
+#check tsupport_smul_subset_right
+#check tsupport_smul_subset_left
+#check tsupport_smul_subset
+#check ContinuousLinearMap.comp_smul
+#check ContinuousLinearMap.smul_comp
+#check ContinuousLinearMap.toLinearMap_smul
+#check integral_smul
+#check LinearMap.trace
+#check Function.support_smul_subset_right
+#check tsupport_smul
+#check inv_mul_le_iff₀
+#check norm_smul
+#check IsCompact.exists_isMaxOn
+#check OpenGA.Grassmannian.projection
+#check OpenGA.Grassmannian.trace_projection
+#check IsOn.integrable_tangentialDivergence

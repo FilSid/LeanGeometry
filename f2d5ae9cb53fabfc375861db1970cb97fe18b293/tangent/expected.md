@@ -1,0 +1,13 @@
+# Independent reconstruction before consulting the implementation
+
+[GMT-stack, rectifiability.tex, lines 24–35](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/rectifiability.tex#L24-L35) and the requested flat-measure extension. The copy in this folder came directly from the pinned revision, SHA-256 b1ec20821efb434d50ce65491369d0b0e3725ae85d7ced19c7b25563545eb710.
+
+Fix natural m,n, Euclidean ambient Rⁿ and x in that space. The source assumes Hᵐ-measurable M and Hᵐ(M ∩ K) finite for all compact K. Put μ = Hᵐ restricted to M. Fix a linear m-plane P, through the origin. For each compactly supported continuous real test φ on the ambient space the target is
+
+    lim (r → 0, r > 0) (1 / r^m) ∫ φ((y − x) / r) dμ(y) = ∫_P φ dHᵐ.
+
+All sufficiently small positive radii matter. Neither a sequence nor one test suffices. The plane is shared across tests. No rectifiability assumption, prior density value or special position of x enters this criterion. For the requested flat-measure version allow locally finite μ and multiply the target by a single finite strictly positive scalar a independent of φ and r. Recover the source with a = 1, preserving the same Hausdorff normalization on both sides. A presentation using a different fixed dimension-dependent positive finite Hausdorff constant must account for it on both sides. For each r > 0 the inverse rescaling of a compact support is compact, so local finiteness suffices for integrability. No assertion at r = 0 is needed.
+
+A caller should be able to insert unit tangency into the weighted form, scale μ by a finite b > 0 and obtain weight ba. The linear model μ = Hᵐ restricted to P at x ∈ P should meet the test for every r > 0 by translation invariance and homogeneity. For fixed m, μ, x, two proposed limits give equal functionals and hence equal measures, equal supports P, Q and equal weights by evaluating positive finite mass. This should work at m = 0 (one atom) and m = n. A zero or infinite coefficient must not furnish an automatic tangent. A scaled model of weight two should exclude unit weight. At a half-plane edge there is a cone tangent and half density, yet the measure cannot give the unit full-plane test, nor any positive constant multiple of the full plane since a test on the missing side separates them.
+
+Line 35 is the intended almost-everywhere application, with witnesses allowed to depend on x. Neither direction of the full rectifiability characterization follows from these pointwise checks alone. Test the public import with positive weights, the exact copied integral formula rewritten for the chosen carrier, uniqueness and controls independent of any presumed converse from cone tangency.

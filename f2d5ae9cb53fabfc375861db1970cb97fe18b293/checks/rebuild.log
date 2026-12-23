@@ -1,0 +1,23 @@
+HEAD f2d5ae9cb53fabfc375861db1970cb97fe18b293
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+strict fresh source LeanGeometry/GMT/Varifold/FirstVariation
+c5ba17f3a0109a8e08b234b9ba897f2ba3665dea00135b8df82b3b4129f3f3f8  /tmp/tmp.FIRseruBun/LeanGeometry/GMT/Varifold/FirstVariation.olean
+1bbf5135827042972b25d48a1e6f9e74ff091ef3ed0b7228a87238f27214e420  .lake/build/lib/lean/LeanGeometry/GMT/Varifold/FirstVariation.olean
+1bd8cd64ace55c65926f9cbff00650881b4d60741b3fc8bb7c493d27a739e7a6  /tmp/tmp.FIRseruBun/LeanGeometry/GMT/Varifold/FirstVariation.olean.private
+23b1abe8508e90802c1e7dc37a7c96333f1e62a8b57a18a1202c4fb43c3f49b3  .lake/build/lib/lean/LeanGeometry/GMT/Varifold/FirstVariation.olean.private
+7558acb75c9e1c5492c1db9ed7915cbd5dc244e3ea741627c17800ee487b008b  /tmp/tmp.FIRseruBun/LeanGeometry/GMT/Varifold/FirstVariation.olean.server
+65ebd781bb73ede7a52d2a7ed205600fa84fce26567a6c5f3305dc064f88a18d  .lake/build/lib/lean/LeanGeometry/GMT/Varifold/FirstVariation.olean.server
+strict fresh source LeanGeometry/GMT/Density/Basic
+0ec3f9e4f0d22eea49d03d417e5e2275fd3806421eadfdc8ba4ba974d88cd00c  /tmp/tmp.FIRseruBun/LeanGeometry/GMT/Density/Basic.olean
+1fb4c542fcb452ac460adcc5001d6079a303b587b053ed28513739918aac2a0a  .lake/build/lib/lean/LeanGeometry/GMT/Density/Basic.olean
+d9a78428daa607e16a8eb0c2818d68d1e8a03943ca0889fd5db134cff5e87120  /tmp/tmp.FIRseruBun/LeanGeometry/GMT/Density/Basic.olean.private
+10851d1573b691255709ee577a31ac83cb336d59fc30d6e864e1bd403b4ed122  .lake/build/lib/lean/LeanGeometry/GMT/Density/Basic.olean.private
+a58cc35212e8d0890b1dde4add90e4407ef5831af33f37a77378d4e30ff490f0  /tmp/tmp.FIRseruBun/LeanGeometry/GMT/Density/Basic.olean.server
+485d4081833074b4e152590faadac5508fcc62677ea961d0f5d0258eca61837b  .lake/build/lib/lean/LeanGeometry/GMT/Density/Basic.olean.server
+strict fresh source LeanGeometry/GMT/Rectifiable/TangentPlane
+d286663660e047d4c932f2d694a9b96ae2d44ef73082d67c432ba17eb6740594  /tmp/tmp.FIRseruBun/LeanGeometry/GMT/Rectifiable/TangentPlane.olean
+cc7665029283c87d30623c19ff1f1a36639952aa16a4f9f2f3447bddba002b40  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/TangentPlane.olean
+bc020a04dc94c7c8743b1502d999fdfda52d21edfe8b380c3b667ebceee076d4  /tmp/tmp.FIRseruBun/LeanGeometry/GMT/Rectifiable/TangentPlane.olean.private
+f75aab924d80eba0864cbd61d683cfc4ad93d14968ef93bc5d34b505df63464c  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/TangentPlane.olean.private
+a55b47190531086d0d53e2a87855ea33afb81e29ef32d2b1f439da67306865b1  /tmp/tmp.FIRseruBun/LeanGeometry/GMT/Rectifiable/TangentPlane.olean.server
+5f6972b37d5552b9b9ae14803f8584fd317c2c7a3b2623ce09a0748327623a08  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/TangentPlane.olean.server

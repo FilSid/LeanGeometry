@@ -1,0 +1,20 @@
+{
+  "revision": "0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b",
+  "claim": "Pointwise flat tangents in finite-dimensional real inner product spaces, with finite mass near the point, one positive real weight and convergence at all positive scales tending to zero against every compactly supported continuous real test. Includes the unit Hausdorff specialization, positive scaling, both intrinsic plane measure identifications, the linear model at every point of the plane, positivity of plane tests and joint uniqueness of plane and weight at fixed dimension. No almost-everywhere existence or rectifiability characterization.",
+  "source": "aosunmath/GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/rectifiability.tex lines 24–35, def:approximate-tangent. Lines 34–35 give application context. Weighted extension per the requested specification and roadmap/gmt-and-mcf.md, Tangents and multiplicity.",
+  "module": "LeanGeometry.GMT.Rectifiable.TangentPlane",
+  "declarations": [
+    "LeanGeometry.GMT.HasFlatTangentAt",
+    "LeanGeometry.GMT.HasUnitTangentAt",
+    "LeanGeometry.GMT.HasFlatTangentAt.smul",
+    "LeanGeometry.GMT.restrict_plane_eq_map",
+    "LeanGeometry.GMT.restrict_plane_eq_map_volume",
+    "LeanGeometry.GMT.hasUnitTangentAt_plane",
+    "LeanGeometry.GMT.setIntegral_plane_pos",
+    "LeanGeometry.GMT.HasFlatTangentAt.unique"
+  ],
+  "author": "Hong-Rui (Huang)",
+  "reviewer": "Codex independent reviewer P6-A tangent_a",
+  "comparison": "I reconstructed the source formula before examining the code and prior findings. OpenGA planes carry exactly a real submodule of finrank m. The test filter is the full right neighborhood at zero and the weight is fixed before the tests. My strict client importing only this module proves the unit formula in both directions for ordinary continuous compactly supported functions under the source compact-mass bound. Measurability stays a separate source premise. A closed ball supplies local finiteness, and my client proves eventual integrability of rescaled tests using that neighborhood alone. I inspected each proof and both private helpers. The isometric subtype inclusion transports Euclidean Hausdorff measure, which equals intrinsic volume in the indicated dimension. Translation and Haar dilation give the plane model with cancellation of r^m for r positive. Positive measure scaling retains the finite neighborhood and multiplies the limit weight. Restriction of a compact test to the closed plane preserves compact support. Haar positivity and a test separating two planes force mutual inclusion, then a positive integral at zero determines the weight. My client characterizes every candidate tangent of a half-weight plane, excludes zero weight and zero mass, and realizes the zero-dimensional Dirac and full-dimensional line at a nonzero point. A separate downstream client compares the half-weight line to a half-line edge of density one half with no flat limit, consistent with the earlier cone warning. The one-way cone implication keeps positive dimension. All eight signatures, placeholder checks and axiom lists passed along with the module and three registered tests. See tangent/client.lean, edge.lean, probe.lean, review.md and preliminary.log. Concurrent HEAD edits left the library, pins and tested files identical to the reviewed revision, checked before and after the repeated run.",
+  "verdict": "pass"
+}

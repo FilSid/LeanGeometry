@@ -1,0 +1,42 @@
+Reviewed base 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b
+Reviewed final f2d5ae9cb53fabfc375861db1970cb97fe18b293
+A	.mailmap
+M	CONTRIBUTING.md
+A	LICENSE
+M	README.md
+M	roadmap/README.md
+M	roadmap/gmt-and-mcf.md
+M	roadmap/mathematical-review.md
+M	roadmap/research-planning.md
+M	test/LeanGeometryTests.lean
+A	test/LeanGeometryTests/FixedTimeSlice.lean
+M	test/LeanGeometryTests/PlaneVarifold.lean
+M	test/LeanGeometryTests/VarifoldVariation.lean
+100644 blob 91ba0ffeac8522bb8d7dc80c04d12b41f0e7b34b	LeanGeometry/GMT/Density/Basic.lean
+100644 blob d0eba545b63f158dd98878ac727899a3058ace2f	LeanGeometry/GMT/Rectifiable/Density.lean
+100644 blob 24ccf49cc1aa8b43dc2baa2250db08111b603f61	test/LeanGeometryTests/PlaneVarifold.lean
+Source commit 38a18a57cb7302696ceb62136a5ed9ebf26cf32f by Hong-Rui
+LEAN_NUM_THREADS=1
+LEAN_PATH=/workspace/LeanGeometry/.lake/packages/Cli/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/OpenGALib/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/batteries/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/Qq/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/aesop/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/proofwidgets/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/importGraph/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/plausible/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/cslib/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/cslib-frontier/.lake/build/lib/lean:/workspace/LeanGeometry/compat/openga/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/TauCeti/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/elliptic_regularity/.lake/build/lib/lean:/workspace/LeanGeometry/compat/qin/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/DifferentialGeometry/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/mathlib/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/FormalPapers/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/build/lib/lean:/workspace/.lean-toolchains/lean-4.36.0/lib/lean
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+149b108093222fd0cff2a17e678fa6952e9b71332c64ef647844470dddb56383  /workspace/P6-A/density/Independent.lean
+lean -DwarningAsError=true -DautoImplicit=false --stdin < /workspace/P6-A/density/Independent.lean
+'LeanGeometry.GMT.massRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.lowerDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.upperDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasDensityAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.lowerDensity_le_upperDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasDensityAt.lowerDensity_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasDensityAt.upperDensity_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.massRatio_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasDensityAt_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.massRatio_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasDensityAt_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean exit 0
+3c951e64d53a373798514ab9e80c55426fd846c2fd790b28eb05c57d2f1af054  /workspace/P6-A/density/TangentClient.lean
+lean -DwarningAsError=true -DautoImplicit=false --stdin < /workspace/P6-A/density/TangentClient.lean
+Lean exit 0
+51e74990441cd73162edb038994add356baeee39f8e058a3dcb65b57d27bb83e  test/LeanGeometryTests/PlaneVarifold.lean
+lean -DwarningAsError=true -DautoImplicit=false --stdin < test/LeanGeometryTests/PlaneVarifold.lean
+Lean exit 0
+All three strict checks passed on clean f2d5ae9cb53fabfc375861db1970cb97fe18b293

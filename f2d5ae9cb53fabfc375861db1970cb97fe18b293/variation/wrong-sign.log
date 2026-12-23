@@ -1,0 +1,34 @@
+<stdin>:21:29: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?a + (-?a + ?b)
+in the target expression
+  ∫ (x : E), ⟪ν x, X x⟫_ℝ ∂σ + -∫ (x : E), ⟪H x, X x⟫_ℝ ∂weight V - ∫ (x : E), ⟪H x, X x⟫_ℝ ∂weight V =
+    ∫ (x : E), ⟪ν x, X x⟫_ℝ ∂σ
+
+E : Type u_1
+inst✝⁴ : NormedAddCommGroup E
+inst✝³ : InnerProductSpace ℝ E
+inst✝² : FiniteDimensional ℝ E
+inst✝¹ : MeasurableSpace E
+m : ℕ
+V : Measure (E × OpenGA.Grassmannian E m)
+U : Set E
+H ν X : E → E
+σ : Measure E
+inst✝ : BorelSpace E
+hX : IsTestFieldOn U X
+hbound : HasLocallyBoundedFirstVariationOn U V
+hV : IsOn U V
+left✝³ : LocallyIntegrableOn H U (weight V)
+left✝² : σ Uᶜ = 0
+left✝¹ : ∀ (K : Set E), IsCompact K → K ⊆ U → σ K < ∞
+hs : σ ⟂ₘ weight V
+left✝ : AEStronglyMeasurable ν σ
+hu : ∀ᵐ (x : E) ∂σ, ‖ν x‖ = 1
+ht :
+  ∀ ⦃X : E → E⦄,
+    IsTestFieldOn U X →
+      Integrable (fun x => ⟪H x, X x⟫_ℝ) (weight V) ∧
+        Integrable (fun x => ⟪ν x, X x⟫_ℝ) σ ∧
+          firstVariation V X = -∫ (x : E), ⟪H x, X x⟫_ℝ ∂weight V + ∫ (x : E), ⟪ν x, X x⟫_ℝ ∂σ
+⊢ ∫ (x : E), ⟪ν x, X x⟫_ℝ ∂σ + -∫ (x : E), ⟪H x, X x⟫_ℝ ∂weight V - ∫ (x : E), ⟪H x, X x⟫_ℝ ∂weight V =
+    ∫ (x : E), ⟪ν x, X x⟫_ℝ ∂σ

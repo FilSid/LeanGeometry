@@ -1,0 +1,23 @@
+{
+  "revision": "0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b",
+  "claim": "For any measure on a measurable pseudometric space and any natural m, define the open-ball mass ratio normalized by Euclidean m-volume, its positive-side lower and upper densities and convergence to a specified extended nonnegative value. Lower density is at most upper density and convergence identifies both. Zero measure has ratio and density zero. Euclidean m-volume has ratio one at every positive radius and density one everywhere, including m = 0.",
+  "source": "P6-A requested GMT foundations. Use the mass of {y | dist y x < r} divided by Lebesgue volume of an m-ball of radius r for r > 0. Take liminf, limsup and limits as r tends to zero through positive reals. Allow infinite density and arbitrary measures, include zero measure and dimension zero, and distinguish closed balls at the boundary.",
+  "module": "LeanGeometry.GMT.Density.Basic",
+  "declarations": [
+    "LeanGeometry.GMT.massRatio",
+    "LeanGeometry.GMT.lowerDensity",
+    "LeanGeometry.GMT.upperDensity",
+    "LeanGeometry.GMT.HasDensityAt",
+    "LeanGeometry.GMT.lowerDensity_le_upperDensity",
+    "LeanGeometry.GMT.HasDensityAt.lowerDensity_eq",
+    "LeanGeometry.GMT.HasDensityAt.upperDensity_eq",
+    "LeanGeometry.GMT.massRatio_zero",
+    "LeanGeometry.GMT.hasDensityAt_zero",
+    "LeanGeometry.GMT.massRatio_volume",
+    "LeanGeometry.GMT.hasDensityAt_volume"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex P6-A /root/density_a",
+  "comparison": "I reconstructed the specification before opening the submission and inspected all four definitions and seven proofs. Metric.ball has strict boundary, and arbitrary measures are evaluated in extended nonnegative reals without local finiteness. The three limits use the same nontrivial right neighborhood filter. Complete-order bounds justify the liminf and limsup arguments even at infinity. Zero division with zero numerator gives the constant-zero proof. Haar scaling at positive radius, finrank m, positivity on nonempty open balls and finite mass on bounded balls justify cancellation for volume even at m = 0. The strict single-import Independent.lean client passed and reported only standard axioms for all eleven names. It identifies the denominator with actual open and closed Euclidean ball volumes for positive radii, derives both extrema and the converse using Mathlib, checks dimension-zero volume and zero measure, and proves density one for a unit atom at its center when m = 0 and infinite density for all m > 0. At x = 0 and r = 1 on the real line the atom at 1 has open ratio zero and closed ratio one for m = 0. Rectifiable.Density obtains the two tangent limits separately and equates numerator masses only on the limiting plane where the sphere is null. No general existence or equality of fixed-radius numerators is claimed. See P6-A/density/expected.md, comparison-0a5a969.md and independent-0a5a969.log.",
+  "verdict": "pass"
+}

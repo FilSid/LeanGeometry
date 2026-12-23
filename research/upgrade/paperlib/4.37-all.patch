@@ -1,0 +1,1239 @@
+--- a/PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean
++++ b/PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean
+@@ -386,7 +386,7 @@
+   simp only [rescaledFlowOfMCF_apply, Prod.fst_zero, Prod.snd_zero]
+   rw [hshrink _ hneg,
+     ← parabolicDilateMeasure_mul k (Real.exp_pos _).le (Real.sqrt_nonneg _) 0 ν]
+-  have hsq : Real.exp (-τ / 2) ^ 2 = Real.exp (-τ) := by rw [← Real.exp_nat_mul]; congr 1; ring
++  have hsq : Real.exp (-τ / 2) ^ 2 = Real.exp (-τ) := by rw [← Real.exp_natCast_mul]; congr 1; ring
+   have hsqrt : Real.sqrt (-((0 : ℝ) - Real.exp (-τ))) = Real.exp (-τ / 2) := by
+     rw [zero_sub, neg_neg, ← hsq, Real.sqrt_sq (Real.exp_pos _).le]
+   rw [hsqrt, ← Real.exp_add, show τ / 2 + -τ / 2 = 0 by ring, Real.exp_zero,
+--- a/PaperLib/Geometry/Contact/LegendrianSphere.lean
++++ b/PaperLib/Geometry/Contact/LegendrianSphere.lean
+@@ -110,7 +110,7 @@
+ -/
+ theorem sphereContactForm_complexStructureSymplecticForm_apply
+     (p : Metric.sphere (0 : E) 1) (v : TangentSpace (𝓡 (2 * n + 1)) p) :
+-    ((complexStructureSymplecticForm J₀ hJ).sphereContactForm (2 * n + 1)).1 p ![v] =
++    ((complexStructureSymplecticForm J₀ hJ).sphereContactForm (2 * n + 1)).val p ![v] =
+       -(2⁻¹ : ℝ) * (sphereSasakianStructure J₀ hJ).η p v := by
+   rw [TauCeti.SymplecticForm.sphereContactForm_apply, complexStructureSymplecticForm_apply,
+     sphereSasakianStructure_η_apply, inner_complexStructure_left J₀ hJ (p : E) (dι p v),
+@@ -210,7 +210,7 @@
+       (dι (φ x) (mfderiv I_M (𝓡 (2 * n + 1)) φ x v)) = 0 := by
+   let α := (complexStructureSymplecticForm J₀ hJ).sphereContactForm (2 * n + 1)
+   have heval : (TauCeti.SmoothForm.mpullback φ hL.isImmersion.contMDiff
+-      (TauCeti.mextDerivₗ (𝓡 (2 * n + 1)) 1 α)).1 x ![u, v] = 0 := by
++      (TauCeti.mextDerivₗ (𝓡 (2 * n + 1)) 1 α)).val x ![u, v] = 0 := by
+     rw [TauCeti.SmoothForm.mpullback_mextDerivₗ_eq_zero_of_isHorizontalMap
+       hL.isImmersion.contMDiff hL.isHorizontalMap]; rfl
+   have hvec : (fun i : Fin 2 ↦ mfderiv I_M (𝓡 (2 * n + 1)) φ x (![u, v] i)) =
+@@ -958,7 +958,7 @@
+       ((complexStructureSymplecticForm J₀ hJ).sphereContactForm (2 * n + 1)).kerDistribution φ)
+     (hiso : IsIsometricImmersion I_M (𝓡 (2 * n + 1)) ∞ φ)
+     (x : M) (u : TangentSpace I_M x) :
+-    (legendrianMeanCurvatureForm (n := n) J₀ hJ I_M φ).1 x ![u] =
++    (legendrianMeanCurvatureForm (n := n) J₀ hJ I_M φ).val x ![u] =
+       inner ℝ (dι (φ x) (immersionMeanCurvature I_M (𝓡 (2 * n + 1)) φ x))
+         (J₀ (dι (φ x) (mfderiv I_M (𝓡 (2 * n + 1)) φ x u))) := by
+   have hcond := And.intro hL hiso
+@@ -972,7 +972,7 @@
+     (hnot : ¬(TauCeti.IsLegendrianImmersion I_M
+       ((complexStructureSymplecticForm J₀ hJ).sphereContactForm (2 * n + 1)).kerDistribution φ ∧
+       IsIsometricImmersion I_M (𝓡 (2 * n + 1)) ∞ φ)) :
+-    (legendrianMeanCurvatureForm (n := n) J₀ hJ I_M φ).1 = 0 := by
++    (legendrianMeanCurvatureForm (n := n) J₀ hJ I_M φ).val = 0 := by
+   funext x; ext v
+   rw [show v = ![v 0] from funext fun i ↦ by fin_cases i; rfl, legendrianMeanCurvatureForm,
+     TauCeti.SmoothForm.degreeOneEquiv_symm_apply_apply, Matrix.cons_val_zero]
+@@ -990,7 +990,7 @@
+     (hframe : IsLocalFrameOn I_M E_M ∞ e_fr W_set)
+     (horth : ∀ y ∈ W_set, Orthonormal ℝ (fun i ↦ e_fr i y))
+     (hW_open : IsOpen W_set) {y : M} (hy : y ∈ W_set) (u : TangentSpace I_M y) :
+-    (legendrianMeanCurvatureForm (n := n) J₀ hJ I_M φ).1 y ![u] =
++    (legendrianMeanCurvatureForm (n := n) J₀ hJ I_M φ).val y ![u] =
+       ∑ i, inner ℝ (mvfderiv I_M (fun z ↦ mvfderiv I_M (ι ∘ φ) z (e_fr i z)) y u)
+         (J₀ (mvfderiv I_M (ι ∘ φ) y (e_fr i y))) := by
+   rw [legendrianMeanCurvatureForm, TauCeti.SmoothForm.degreeOneEquiv_symm_apply_apply,
+@@ -1004,7 +1004,7 @@
+     (hiso : IsIsometricImmersion I_M (𝓡 (2 * n + 1)) ∞ φ)
+     {ι_B : Type*} [Fintype ι_B] (x : M) (b : OrthonormalBasis ι_B ℝ (TangentSpace I_M x))
+     (u : TangentSpace I_M x) :
+-    (legendrianMeanCurvatureForm (n := n) J₀ hJ I_M φ).1 x ![u] =
++    (legendrianMeanCurvatureForm (n := n) J₀ hJ I_M φ).val x ![u] =
+       ∑ j, legendrianCubicForm (n := n) J₀ I_M φ x ![b j, b j, u] := by
+   have hφ2 : ContMDiffAt I_M (𝓡 (2 * n + 1)) 2 φ x := (hiso.contMDiff.of_le (by simp)).contMDiffAt
+   rw [legendrianMeanCurvatureForm_apply J₀ hJ hL hiso x u,
+@@ -1019,7 +1019,7 @@
+       ((complexStructureSymplecticForm J₀ hJ).sphereContactForm (2 * n + 1)).kerDistribution φ)
+     (hiso : IsIsometricImmersion I_M (𝓡 (2 * n + 1)) ∞ φ)
+     {ι_B : Type*} [Fintype ι_B] (x : M) (b : OrthonormalBasis ι_B ℝ (TangentSpace I_M x)) :
+-    (∑ k, ((legendrianMeanCurvatureForm (n := n) J₀ hJ I_M φ).1 x ![b k]) ^ 2) =
++    (∑ k, ((legendrianMeanCurvatureForm (n := n) J₀ hJ I_M φ).val x ![b k]) ^ 2) =
+         ‖immersionMeanCurvature I_M (𝓡 (2 * n + 1)) φ x‖ ^ 2 ∧
+       ‖TauCeti.SmoothForm.degreeOneEquiv
+           (legendrianMeanCurvatureForm (n := n) J₀ hJ I_M φ) x‖ ^ 2 =
+@@ -1031,7 +1031,7 @@
+       sum_inner]
+     exact Finset.sum_eq_zero fun j _ ↦
+       inner_secondFundamentalForm_reeb_eq_zero J₀ hJ hL hiso x (b j) (b j)
+-  have hsum : (∑ k, ((legendrianMeanCurvatureForm (n := n) J₀ hJ I_M φ).1 x ![b k]) ^ 2) =
++  have hsum : (∑ k, ((legendrianMeanCurvatureForm (n := n) J₀ hJ I_M φ).val x ![b k]) ^ 2) =
+       ‖immersionMeanCurvature I_M (𝓡 (2 * n + 1)) φ x‖ ^ 2 := by
+     rw [← real_inner_self_eq_norm_sq,
+       inner_normal_reebOrtho_eq_sum J₀ hJ hL hiso x b
+--- a/PaperLib/Geometry/GeometricFlow/MeanCurvatureFlows.lean
++++ b/PaperLib/Geometry/GeometricFlow/MeanCurvatureFlows.lean
+@@ -841,7 +841,7 @@
+   have horth := CovariantDerivative.manifoldSecondFundamentalForm_mem_orthogonal hγ2 hg_iso v₁ v₁
+   let V : Π y : ℝ, TangentSpace 𝓘(ℝ, ℝ) y := fun _ ↦ (1 : ℝ)
+   have hV : MDiffAt (T% V) u :=
+-    (mdifferentiableAt_section 𝓘(ℝ, ℝ) V).mpr (by simpa [V] using mdifferentiableAt_const)
++    (mdifferentiableAt_section_iff 𝓘(ℝ, ℝ) V).mpr (by simpa [V] using mdifferentiableAt_const)
+   have hsec := CovariantDerivative.manifoldSecondFundamentalForm_apply_of_mdifferentiableAt
+     hγ2 v₁ (mdifferentiableAt_withMetric_section 𝓘(ℝ, ℝ) gγ hV)
+   have hv₁_eq : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (WithMetric.toWithMetric gγ) u (V u) = v₁ :=
+--- a/PaperLib/Geometry/GeometricFlow/MinimalCMCSubmanifolds.lean
++++ b/PaperLib/Geometry/GeometricFlow/MinimalCMCSubmanifolds.lean
+@@ -812,14 +812,14 @@
+ $\mathbb{H}^{n+1} \hookrightarrow \mathbb{H}^{n+2}$ sending $(x_0, \dots, x_n)$ to
+ $(x_0, \dots, x_n, 0)$. -/
+ def halfSpaceInclusion (n : ℕ) (x : EuclideanHalfSpace (n + 1)) : EuclideanHalfSpace (n + 2) :=
+-  ⟨halfSpaceLinearIncl n x.1, by
+-    change 0 ≤ (if h : (0 : Fin (n + 2)).val < n + 1 then x.1 ⟨(0 : Fin (n + 2)).val, h⟩ else 0)
++  ⟨halfSpaceLinearIncl n x.val, by
++    change 0 ≤ (if h : (0 : Fin (n + 2)).val < n + 1 then x.val ⟨(0 : Fin (n + 2)).val, h⟩ else 0)
+     simp only [Fin.val_zero, Nat.zero_lt_succ, ↓reduceDIte]
+-    exact x.2⟩
++    exact x.property⟩
+ 
+ theorem halfSpaceInclusion_val (n : ℕ) (x : EuclideanHalfSpace (n + 1)) :
+-    (halfSpaceInclusion n x).1 =
+-      WithLp.toLp 2 fun i : Fin (n + 2) ↦ if h : i.val < n + 1 then x.1 ⟨i.val, h⟩ else 0 := by
++    (halfSpaceInclusion n x).val =
++      WithLp.toLp 2 fun i : Fin (n + 2) ↦ if h : i.val < n + 1 then x.val ⟨i.val, h⟩ else 0 := by
+   rfl
+ 
+ /-- Constant unit normal vector field $e_{n+2}$ along `halfSpaceInclusion n`. -/
+@@ -852,8 +852,8 @@
+   intro x
+   rw [contMDiffAt_iff]
+   refine ⟨?_, ?_⟩
+-  · have hcont : Continuous (fun z : EuclideanHalfSpace (n + 1) ↦ halfSpaceLinearIncl n z.1) :=
+-      (halfSpaceLinearIncl n).continuous.comp continuous_subtype_val
++  · have hcont : Continuous (fun z : EuclideanHalfSpace (n + 1) ↦ halfSpaceLinearIncl n z.val) :=
++      (halfSpaceLinearIncl n).continuous.comp continuous_subtypeVal
+     exact (hcont.subtype_mk _).continuousAt
+   · have hwrite : EqOn (writtenInExtChartAt (𝓡∂ (n + 1)) (𝓡∂ (n + 2)) x (halfSpaceInclusion n))
+         (halfSpaceLinearIncl n).toContinuousLinearMap (range (𝓡∂ (n + 1))) := by
+@@ -903,7 +903,8 @@
+           (𝓡∂ (m + 1) : EuclideanHalfSpace (m + 1) → EuclideanSpace ℝ (Fin (m + 1))) x =
+           ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin (m + 1))) := by
+         ext v
+-        rw [mvfderiv_apply_eq_mfderiv_apply, (hasMFDerivAt_modelHalfSpace m x).mfderiv]
++        rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
++          (hasMFDerivAt_modelHalfSpace m x).mfderiv]
+         rfl
+       rw [hmf]; exact fun _ _ h ↦ h)
+ 
+@@ -915,7 +916,8 @@
+   rw [flatHalfSpaceMetric, TauCeti.inducedRiemannianMetric_inner]
+   have hmf : ∀ w : TangentSpace (𝓡∂ (m + 1)) x,
+       mvfderiv (𝓡∂ (m + 1)) (𝓡∂ (m + 1)) x w = tangentSpaceCastModel (𝓡∂ (m + 1)) x w := fun w ↦ by
+-    rw [mvfderiv_apply_eq_mfderiv_apply, (hasMFDerivAt_modelHalfSpace m x).mfderiv]; rfl
++    rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
++      (hasMFDerivAt_modelHalfSpace m x).mfderiv]; rfl
+   rw [hmf u, hmf v]
+ 
+ private lemma isLocalRiemannianIsometry_modelHalfSpace (m : ℕ)
+@@ -1034,8 +1036,8 @@
+       frontier (range (𝓡∂ (n + 2)))
+     change extChartAt (𝓡∂ (n + 1)) x x ∈ frontier (range (𝓡∂ (n + 1))) at hx
+     rw [frontier_range_modelWithCornersEuclideanHalfSpace] at hx ⊢
+-    change 0 = (halfSpaceInclusion n x).1 0
+-    change 0 = x.1 0 at hx
++    change 0 = (halfSpaceInclusion n x).val 0
++    change 0 = x.val 0 at hx
+     simpa [halfSpaceInclusion_val] using hx
+   refine ⟨hiso, hmaps, fun x _ hfx ↦ ?_⟩
+   have hout : IsUnitOutwardNormal hfx
+@@ -1181,7 +1183,7 @@
+       (fun z ↦ e.symm z v) y (e.symm y u) = 0 := by
+     apply hisomM.mfderiv_injective y
+     rw [map_zero, hconst_field]
+-    have hY : MDiffAt (T% Y) (y.1) :=
++    have hY : MDiffAt (T% Y) (y.val) :=
+       mdifferentiableAt_vectorSpace_iff_differentiableAt.2 (differentiableAt_const v)
+     rw [hisomM.mfderiv_leviCivitaConnection_mpullback hY]
+     apply (tangentSpaceCastModel 𝓘(ℝ, EuclideanSpace ℝ (Fin (m + 1))) ((𝓡∂ (m + 1)) y)).injective
+@@ -1208,7 +1210,7 @@
+     have h0fun : (p ∘ ((𝓡∂ (n + 2) : EuclideanHalfSpace (n + 2) → EuclideanSpace ℝ (Fin (n + 2))) ∘
+         c)) = fun _ : ℝ ↦ (0 : ℝ) := by
+       funext s
+-      change (halfSpaceInclusion n (γ s)).1 (Fin.last (n + 1)) = 0
++      change (halfSpaceInclusion n (γ s)).val (Fin.last (n + 1)) = 0
+       simp only [halfSpaceInclusion_val, WithLp.ofLp_toLp, Fin.val_last, lt_self_iff_false,
+         ↓reduceDIte]
+     rw [h0fun] at hproj
+--- a/PaperLib/Geometry/MeasureTheory/RectifiableCurrent/Basic.lean
++++ b/PaperLib/Geometry/MeasureTheory/RectifiableCurrent/Basic.lean
+@@ -6,11 +6,11 @@
+ public import TauCeti.Analysis.InnerProductSpace.Comass
+ 
+ import Mathlib.Analysis.Calculus.FDeriv.Measurable
+-import TauCeti.Analysis.InnerProductSpace.GramSchmidtOrtho
++import TauCeti.Analysis.InnerProductSpace.GramSchmidt.Ortho
+ import TauCeti.Geometry.Euclidean.Volume.Measure
+ import TauCeti.Geometry.MeasureTheory.Rectifiable.Bilipschitz
+ import TauCeti.Geometry.MeasureTheory.Rectifiable.Density
+-import TauCeti.Geometry.MeasureTheory.Rectifiable.TangentCone
++import TauCeti.Geometry.MeasureTheory.Rectifiable.Tangent.Cone
+ import TauCeti.MeasureTheory.Function.SpecialFunctions.GramSchmidt
+ 
+ /-!
+@@ -242,13 +242,13 @@
+   have hraw_m (i : Fin k) : Measurable (rawVec i) :=
+     (measurable_fderiv ℝ g).apply_continuousLinearMap (b i)
+   let gsVec (i : Fin k) (u : U) : V := gramSchmidtNormed ℝ (fun j ↦ rawVec j u) i
+-  have hAm : Measurable (fun u : s ↦ exteriorPower.ιMulti ℝ k (fun i ↦ gsVec i u.1)) :=
++  have hAm : Measurable (fun u : s ↦ exteriorPower.ιMulti ℝ k (fun i ↦ gsVec i u.val)) :=
+     (continuous_ιMulti k).measurable.comp (measurable_pi_iff.mpr fun i ↦
+-      (Measurable.gramSchmidtNormed hraw_m i).comp measurable_subtype_coe)
++      (Measurable.gramSchmidtNormed hraw_m i).comp measurable_subtypeVal)
+   obtain ⟨ξ, hξm, hξ⟩ := he.exists_measurable_extend hAm (fun _ ↦ ⟨0⟩)
+   refine ⟨ξ, hξm, ?_⟩
+   filter_upwards [hg.ae_exists_fderiv_range_forall_infDist_le hi'] with y hy hyimg
+-  obtain ⟨u, hu, rfl, hdim, hcone⟩ := hy hyimg
++  obtain ⟨u, hu, rfl, _, hdim, hcone⟩ := hy hyimg
+   have hinj : Function.Injective (fderiv ℝ g u).toLinearMap := by
+     refine LinearMap.ker_eq_bot.mp (Submodule.finrank_eq_zero.mp ?_)
+     have hrank := LinearMap.finrank_range_add_finrank_ker (fderiv ℝ g u).toLinearMap
+@@ -315,10 +315,10 @@
+   let S := ⋃ n, T n
+   have hindex (x : S) : ∃ n, (x : E) ∈ T n := mem_iUnion.mp x.property
+   have hFm : Measurable (fun x : S ↦ A (Nat.find (hindex x)) x) := Measurable.find
+-    (fun n ↦ (hAm n).comp measurable_subtype_coe)
+-    (fun n ↦ (hTm n).preimage measurable_subtype_coe) hindex
++    (fun n ↦ (hAm n).comp measurable_subtypeVal)
++    (fun n ↦ (hTm n).preimage measurable_subtypeVal) hindex
+   obtain ⟨ξ, hξm, hξ⟩ :=
+-    (MeasurableEmbedding.subtype_coe (.iUnion hTm)).exists_measurable_extend hFm (fun _ ↦ ⟨0⟩)
++    (MeasurableEmbedding.subtypeVal (.iUnion hTm)).exists_measurable_extend hFm (fun _ ↦ ⟨0⟩)
+   have hzero (n : ℕ) : ∀ᵐ x ∂μHE[k], x ∉ M \ T n → Tendsto (fun r ↦
+       μHE[k] ((M \ T n) ∩ closedBall x r) /
+         volume (closedBall (0 : EuclideanSpace ℝ (Fin k)) r)) (𝓝[>] 0) (𝓝 0) := by
+--- a/PaperLib/Geometry/Riemannian/BoundaryCodimOne.lean
++++ b/PaperLib/Geometry/Riemannian/BoundaryCodimOne.lean
+@@ -163,9 +163,9 @@
+     · cases o₁ <;> cases o₂
+       · exact (hne rfl).elim
+       · exact Submodule.inner_right_of_mem_orthogonal
+-          (Submodule.subset_span (Set.mem_singleton _)) (b₀ _).2
++          (Submodule.subset_span (Set.mem_singleton _)) (b₀ _).property
+       · exact Submodule.inner_left_of_mem_orthogonal
+-          (Submodule.subset_span (Set.mem_singleton _)) (b₀ _).2
++          (Submodule.subset_span (Set.mem_singleton _)) (b₀ _).property
+       · exact b₀.orthonormal.2 fun h ↦ hne (congrArg some h)
+   have hcard : Fintype.card (Option (Fin (Module.finrank ℝ ↥K))) =
+       Module.finrank ℝ (TangentSpace (𝓡∂ (n + 1)) x) := by
+@@ -198,7 +198,7 @@
+         Finset.sum_le_sum fun i _ ↦ by
+           have horth : inner ℝ (b i : TangentSpace (𝓡∂ (n + 1)) x) (unitOutwardNormal hx) = 0 :=
+             Submodule.inner_left_of_mem_orthogonal (Submodule.subset_span (Set.mem_singleton _))
+-              (b i).2
++              (b i).property
+           have hnorm : ‖(b i : TangentSpace (𝓡∂ (n + 1)) x)‖ = 1 := b.orthonormal.1 i
+           simpa only [hnorm, one_pow, mul_one] using hge (b i) horth
+ 
+@@ -222,7 +222,8 @@
+       ((stdOrthonormalBasis ℝ ↥K) i : TangentSpace (𝓡∂ (n + 1)) x)
+       ((stdOrthonormalBasis ℝ ↥K) i : TangentSpace (𝓡∂ (n + 1)) x) = c := by
+     have horth : inner ℝ (b i : TangentSpace (𝓡∂ (n + 1)) x) (unitOutwardNormal hx) = 0 :=
+-      Submodule.inner_left_of_mem_orthogonal (Submodule.subset_span (Set.mem_singleton _)) (b i).2
++      Submodule.inner_left_of_mem_orthogonal (Submodule.subset_span (Set.mem_singleton _))
++        (b i).property
+     change boundarySecondFundamentalForm hx (b i : TangentSpace (𝓡∂ (n + 1)) x)
+       (b i : TangentSpace (𝓡∂ (n + 1)) x) = c
+     rw [heq (b i) (b i) horth horth, real_inner_self_eq_norm_sq,
+@@ -246,16 +247,16 @@
+   (fun x : M ↦ TangentSpace (𝓡∂ (n + 1)) x)] in
+ /-- `unitOutwardNormal y.2` belongs to `(range (mfderiv boundaryInclusion y))ᗮ`. -/
+ theorem unitOutwardNormal_mem_orthogonal_range_mfderiv (y : ↥((𝓡∂ (n + 1)).boundary M)) :
+-    unitOutwardNormal y.2 ∈
++    unitOutwardNormal y.property ∈
+       (LinearMap.range (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y).toLinearMap)ᗮ :=
+   (Submodule.mem_orthogonal' _ _).mpr fun _ ⟨u, hu⟩ ↦
+-    hu ▸ inner_unitOutwardNormal_boundaryTangent y.2 u
++    hu ▸ inner_unitOutwardNormal_boundaryTangent y.property u
+ 
+ /-- Trace formula for `boundaryMeanCurvature` along any orthonormal basis of `T_y(∂M)`. -/
+ theorem boundaryMeanCurvature_eq_sum_boundary_orthonormalBasis {ι : Type*} [Fintype ι]
+     (y : ↥((𝓡∂ (n + 1)).boundary M)) (b : OrthonormalBasis ι ℝ (TangentSpace (𝓡 n) y)) :
+-    boundaryMeanCurvature y.2 =
+-      ∑ i, boundarySecondFundamentalForm y.2
++    boundaryMeanCurvature y.property =
++      ∑ i, boundarySecondFundamentalForm y.property
+         (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y (b i))
+         (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y (b i)) := by
+   let _ : IsManifold (𝓡∂ (n + 1)) 1 M := IsManifold.of_le (n := ∞) (by simp)
+@@ -264,8 +265,9 @@
+       Module.finrank ℝ (EuclideanSpace ℝ (Fin n)) + 1 := by simp
+   let B := codimOneAmbientOrthonormalBasis
+     (isIsometricImmersion_boundaryInclusion (n := n) (M := M) (r := 1) one_ne_zero (by simp))
+-    y hcodim b (unitOutwardNormal_mem_orthogonal_range_mfderiv y) (norm_unitOutwardNormal y.2)
+-  rw [boundaryMeanCurvature_eq_sum_ambient_orthonormalBasis y.2 B, Fintype.sum_option]
++    y hcodim b (unitOutwardNormal_mem_orthogonal_range_mfderiv y)
++      (norm_unitOutwardNormal y.property)
++  rw [boundaryMeanCurvature_eq_sum_ambient_orthonormalBasis y.property B, Fintype.sum_option]
+   simp only [B, codimOneAmbientOrthonormalBasis_none, codimOneAmbientOrthonormalBasis_some,
+     boundarySecondFundamentalForm_unitOutwardNormal_left, zero_add]
+ 
+@@ -273,8 +275,9 @@
+ `boundarySecondFundamentalForm`. -/
+ theorem scalarSecondFundamentalForm_boundaryInclusion [T2Space M]
+     (y : ↥((𝓡∂ (n + 1)).boundary M)) (u w : TangentSpace (𝓡 n) y) :
+-    scalarSecondFundamentalForm (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y (unitOutwardNormal y.2) u w =
+-      boundarySecondFundamentalForm y.2
++    scalarSecondFundamentalForm (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y
++      (unitOutwardNormal y.property) u w =
++      boundarySecondFundamentalForm y.property
+         (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y u)
+         (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y w) := by
+   let _ : IsManifold (𝓡∂ (n + 1)) 1 M := IsManifold.of_le (n := ∞) (by simp)
+@@ -283,10 +286,10 @@
+   let _ : IsManifold (𝓡 n) 1 ↥((𝓡∂ (n + 1)).boundary M) := IsManifold.of_le (n := ∞) (by simp)
+   let φ := boundaryInclusion (n := n) (M := M)
+   have hφ : ContMDiff (𝓡 n) (𝓡∂ (n + 1)) 2 φ := contMDiff_boundaryInclusion (by simp)
+-  obtain ⟨N, hN_cmd, _, hN_bd⟩ := exists_local_contMDiffOn_unitOutwardNormal y.2
+-  have hU : (chartAt (EuclideanHalfSpace (n + 1)) y.1).source ∈ 𝓝 y.1 :=
+-    (chartAt _ y.1).open_source.mem_nhds (mem_chart_source _ y.1)
+-  have hN_md : MDiffAt (T% N) y.1 := (hN_cmd.contMDiffAt hU).mdifferentiableAt (by simp)
++  obtain ⟨N, hN_cmd, _, hN_bd⟩ := exists_local_contMDiffOn_unitOutwardNormal y.property
++  have hU : (chartAt (EuclideanHalfSpace (n + 1)) y.val).source ∈ 𝓝 y.val :=
++    (chartAt _ y.val).open_source.mem_nhds (mem_chart_source _ y.val)
++  have hN_md : MDiffAt (T% N) y.val := (hN_cmd.contMDiffAt hU).mdifferentiableAt (by simp)
+   let W : (z : ↥((𝓡∂ (n + 1)).boundary M)) → TangentSpace (𝓡 n) z :=
+     FiberBundle.extend (EuclideanSpace ℝ (Fin n)) w
+   have hW : MDifferentiableAt (𝓡 n) (𝓡 n).tangent (T% W) y :=
+@@ -310,13 +313,13 @@
+     (differentiableAt_sectionCoord γ (fun r ↦ W (γ r)) (hW_γ0.comp 0 hγ_md)
+       (FiberBundle.mem_baseSet_trivializationAt (EuclideanSpace ℝ (Fin n))
+         (TangentSpace (𝓡 n)) _))
+-  have hU_φγ0 : (chartAt (EuclideanHalfSpace (n + 1)) y.1).source ∈ 𝓝 ((φ ∘ γ) 0) := by
++  have hU_φγ0 : (chartAt (EuclideanHalfSpace (n + 1)) y.val).source ∈ 𝓝 ((φ ∘ γ) 0) := by
+     simpa only [Function.comp_apply, hγ0, φ, boundaryInclusion_apply] using hU
+   have hzero_ev : (fun r ↦ inner ℝ (N ((φ ∘ γ) r)) (mfderiv (𝓡 n) (𝓡∂ (n + 1)) φ (γ r)
+       (W (γ r)))) =ᶠ[𝓝 (0 : ℝ)] fun _ ↦ (0 : ℝ) := by
+     filter_upwards [hφγ_md.continuousAt.preimage_mem_nhds hU_φγ0] with r hr
+-    rw [Function.comp_apply, show φ (γ r) = (γ r).1 from rfl, hN_bd (γ r).1 hr (γ r).2]
+-    exact inner_unitOutwardNormal_boundaryTangent (γ r).2 (W (γ r))
++    rw [Function.comp_apply, show φ (γ r) = (γ r).val from rfl, hN_bd (γ r).val hr (γ r).property]
++    exact inner_unitOutwardNormal_boundaryTangent (γ r).property (W (γ r))
+   have huniq := (hasDerivAt_const (0 : ℝ) (0 : ℝ)).unique
+     (((isMetricCompatible_leviCivitaConnection (𝓡∂ (n + 1))).hasDerivAt_inner_alongCurve
+       hφγ_md hN_coord hW_M_coord).congr_of_eventuallyEq hzero_ev.symm)
+@@ -332,31 +335,32 @@
+       HEq u' u → (0 : ℝ) = inner ℝ (leviCivitaConnection (𝓡∂ (n + 1)) M N (φ z)
+           (mfderiv (𝓡 n) (𝓡∂ (n + 1)) φ z u')) (mfderiv (𝓡 n) (𝓡∂ (n + 1)) φ z (W z)) +
+         inner ℝ (N (φ z)) (ambientCovDerivAlong (𝓡 n) (𝓡∂ (n + 1)) φ W z u') →
+-      (0 : ℝ) = inner ℝ (leviCivitaConnection (𝓡∂ (n + 1)) M N y.1
++      (0 : ℝ) = inner ℝ (leviCivitaConnection (𝓡∂ (n + 1)) M N y.val
+           (mfderiv (𝓡 n) (𝓡∂ (n + 1)) φ y u)) (mfderiv (𝓡 n) (𝓡∂ (n + 1)) φ y w) +
+-        inner ℝ (unitOutwardNormal y.2) (ambientCovDerivAlong (𝓡 n) (𝓡∂ (n + 1)) φ W y u) := by
++        inner ℝ (unitOutwardNormal y.property)
++          (ambientCovDerivAlong (𝓡 n) (𝓡∂ (n + 1)) φ W y u) := by
+     rintro z rfl u' hu' h; rcases heq_iff_eq.mp hu' with rfl
+     dsimp only [W, φ] at h
+     rwa [FiberBundle.extend_apply_self, boundaryInclusion_apply,
+-      hN_bd z.1 (mem_chart_source _ z.1) z.2] at h
++      hN_bd z.val (mem_chart_source _ z.val) z.property] at h
+   have h0 := hcast (γ 0) hγ0 (curveVelocity (𝓡 n) γ 0)
+     (by rw [← curveVelocityWithin_of_mem_nhds hs_nhds]; exact hgeo.velocity_heq) huniq
+   have hgauss := ambientCovDerivAlong_eq_mfderiv_add_secondFundamentalForm
+     (isIsometricImmersion_boundaryInclusion (n := n) (M := M) (r := 2) (by norm_num) (by simp)) hW u
+   simp only [W, FiberBundle.extend_apply_self] at hgauss
+-  rw [hgauss, inner_add_right, inner_unitOutwardNormal_boundaryTangent y.2 _, zero_add,
+-    real_inner_comm _ (unitOutwardNormal y.2)] at h0
+-  have hweing := boundarySecondFundamentalForm_eq_inner_normal_deriv y.2 hN_md
++  rw [hgauss, inner_add_right, inner_unitOutwardNormal_boundaryTangent y.property _, zero_add,
++    real_inner_comm _ (unitOutwardNormal y.property)] at h0
++  have hweing := boundarySecondFundamentalForm_eq_inner_normal_deriv y.property hN_md
+     (Eventually.mono hU hN_bd)
+-    (by rw [real_inner_comm]; exact inner_unitOutwardNormal_boundaryTangent y.2 u)
+-    (by rw [real_inner_comm]; exact inner_unitOutwardNormal_boundaryTangent y.2 w)
++    (by rw [real_inner_comm]; exact inner_unitOutwardNormal_boundaryTangent y.property u)
++    (by rw [real_inner_comm]; exact inner_unitOutwardNormal_boundaryTangent y.property w)
+   rw [scalarSecondFundamentalForm_def, hweing]; linarith
+ 
+ /-- Coincidence of `scalarMeanCurvature` of `boundaryInclusion` and `boundaryMeanCurvature`. -/
+ theorem scalarMeanCurvature_boundaryInclusion [T2Space M]
+     (y : ↥((𝓡∂ (n + 1)).boundary M)) :
+-    scalarMeanCurvature (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y (unitOutwardNormal y.2) =
+-      boundaryMeanCurvature y.2 := by
++    scalarMeanCurvature (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y (unitOutwardNormal y.property) =
++      boundaryMeanCurvature y.property := by
+   let _ : IsManifold (𝓡∂ (n + 1)) 2 M := IsManifold.of_le (n := ∞) (by simp)
+   rw [scalarMeanCurvature_def, boundaryMeanCurvature_eq_sum_boundary_orthonormalBasis y
+     (stdOrthonormalBasis ℝ (TangentSpace (𝓡 n) y))]
+@@ -365,36 +369,37 @@
+ /-- **Vector tangential–normal gradient splitting along `∂M`**:
+ `∇v(y.1) = dι_y(∇_{∂M}(v|_{∂M})(y)) + ⟪∇v(y.1), ν⟫ • ν`. -/
+ theorem mgradient_boundary_eq {v : M → ℝ} (y : ↥((𝓡∂ (n + 1)).boundary M))
+-    (hv : MDifferentiableAt (𝓡∂ (n + 1)) 𝓘(ℝ) v y.1) :
+-    mgradient (𝓡∂ (n + 1)) v y.1 =
++    (hv : MDifferentiableAt (𝓡∂ (n + 1)) 𝓘(ℝ) v y.val) :
++    mgradient (𝓡∂ (n + 1)) v y.val =
+       mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y (mgradient (𝓡 n) (boundaryRestrict v) y) +
+-        inner ℝ (mgradient (𝓡∂ (n + 1)) v y.1) (unitOutwardNormal y.2) • unitOutwardNormal y.2 := by
++        inner ℝ (mgradient (𝓡∂ (n + 1)) v y.val) (unitOutwardNormal y.property) •
++          unitOutwardNormal y.property := by
+   let _ : IsManifold (𝓡∂ (n + 1)) 1 M := IsManifold.of_le (n := ∞) (by simp)
+   let _ : IsManifold (𝓡 n) 1 ↥((𝓡∂ (n + 1)).boundary M) := IsManifold.of_le (n := ∞) (by simp)
+   exact mgradient_eq_mfderiv_add_inner_smul_of_codim_one
+     (isIsometricImmersion_boundaryInclusion (n := n) (M := M) (r := 1) one_ne_zero (by simp)) hv
+-    (by simp) (unitOutwardNormal_mem_orthogonal_range_mfderiv y) (norm_unitOutwardNormal y.2)
++    (by simp) (unitOutwardNormal_mem_orthogonal_range_mfderiv y) (norm_unitOutwardNormal y.property)
+ 
+ /-- **Pythagorean tangential–normal gradient splitting along `∂M`**:
+ `‖∇v(y.1)‖² = ‖∇_{∂M}(v|_{∂M})(y)‖² + ⟪∇v(y.1), ν⟫²`. -/
+ theorem norm_sq_mgradient_boundary_eq {v : M → ℝ} (y : ↥((𝓡∂ (n + 1)).boundary M))
+-    (hv : MDifferentiableAt (𝓡∂ (n + 1)) 𝓘(ℝ) v y.1) :
+-    ‖mgradient (𝓡∂ (n + 1)) v y.1‖ ^ 2 =
++    (hv : MDifferentiableAt (𝓡∂ (n + 1)) 𝓘(ℝ) v y.val) :
++    ‖mgradient (𝓡∂ (n + 1)) v y.val‖ ^ 2 =
+       ‖mgradient (𝓡 n) (boundaryRestrict v) y‖ ^ 2 +
+-        (inner ℝ (mgradient (𝓡∂ (n + 1)) v y.1) (unitOutwardNormal y.2)) ^ 2 := by
++        (inner ℝ (mgradient (𝓡∂ (n + 1)) v y.val) (unitOutwardNormal y.property)) ^ 2 := by
+   let _ : IsManifold (𝓡∂ (n + 1)) 1 M := IsManifold.of_le (n := ∞) (by simp)
+   let _ : IsManifold (𝓡 n) 1 ↥((𝓡∂ (n + 1)).boundary M) := IsManifold.of_le (n := ∞) (by simp)
+   exact norm_sq_mgradient_eq_tangential_add_normal_sq
+     (isIsometricImmersion_boundaryInclusion (n := n) (M := M) (r := 1) one_ne_zero (by simp)) hv
+-    (by simp) (unitOutwardNormal_mem_orthogonal_range_mfderiv y) (norm_unitOutwardNormal y.2)
++    (by simp) (unitOutwardNormal_mem_orthogonal_range_mfderiv y) (norm_unitOutwardNormal y.property)
+ 
+ /-- Evaluating `boundarySecondFundamentalForm` on `∇v(y.1)` equals evaluating it on
+ `dι_y(∇_{∂M}(v|_{∂M})(y))`. -/
+ theorem boundarySecondFundamentalForm_mgradient_eq {v : M → ℝ} (y : ↥((𝓡∂ (n + 1)).boundary M))
+-    (hv : MDifferentiableAt (𝓡∂ (n + 1)) 𝓘(ℝ) v y.1) :
+-    boundarySecondFundamentalForm y.2
+-        (mgradient (𝓡∂ (n + 1)) v y.1) (mgradient (𝓡∂ (n + 1)) v y.1) =
+-      boundarySecondFundamentalForm y.2
++    (hv : MDifferentiableAt (𝓡∂ (n + 1)) 𝓘(ℝ) v y.val) :
++    boundarySecondFundamentalForm y.property
++        (mgradient (𝓡∂ (n + 1)) v y.val) (mgradient (𝓡∂ (n + 1)) v y.val) =
++      boundarySecondFundamentalForm y.property
+         (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y (mgradient (𝓡 n) (boundaryRestrict v) y))
+         (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y
+           (mgradient (𝓡 n) (boundaryRestrict v) y)) := by
+@@ -408,14 +413,14 @@
+ /-- **Boundary Hessian–normal identity along a tangential vector**:
+ `(∇²v)_{y.1}(dι_y u, ν) = ⟪u, ∇_{∂M} χ(y)⟫ - II(dι_y u, dι_y(∇_{∂M} f(y)))`. -/
+ theorem hessian_boundaryInclusion_unitOutwardNormal_eq {v : M → ℝ}
+-    (y : ↥((𝓡∂ (n + 1)).boundary M)) (hv : ContMDiffAt (𝓡∂ (n + 1)) 𝓘(ℝ) 2 v y.1)
++    (y : ↥((𝓡∂ (n + 1)).boundary M)) (hv : ContMDiffAt (𝓡∂ (n + 1)) 𝓘(ℝ) 2 v y.val)
+     (u : TangentSpace (𝓡 n) y) :
+-    hessian (𝓡∂ (n + 1)) v y.1 (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y u)
+-        (unitOutwardNormal y.2) =
++    hessian (𝓡∂ (n + 1)) v y.val (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y u)
++        (unitOutwardNormal y.property) =
+       inner ℝ u (mgradient (𝓡 n)
+           (fun z : ↥((𝓡∂ (n + 1)).boundary M) ↦
+-            inner ℝ (mgradient (𝓡∂ (n + 1)) v z.1) (unitOutwardNormal z.2)) y) -
+-        boundarySecondFundamentalForm y.2
++            inner ℝ (mgradient (𝓡∂ (n + 1)) v z.val) (unitOutwardNormal z.property)) y) -
++        boundarySecondFundamentalForm y.property
+           (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y u)
+           (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y
+             (mgradient (𝓡 n) (boundaryRestrict v) y)) := by
+@@ -424,92 +429,98 @@
+   let _ : IsManifold (𝓡∂ (n + 1)) (1 + 1) M := by rw [one_add_one_eq_two]; infer_instance
+   let _ : IsManifold (𝓡 n) 1 ↥((𝓡∂ (n + 1)).boundary M) := IsManifold.of_le (n := ∞) (by simp)
+   let E_M := EuclideanSpace ℝ (Fin (n + 1))
+-  set dιu : TangentSpace (𝓡∂ (n + 1)) y.1 := mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y u
+-  obtain ⟨N, hN_cmd, hN_norm, hN_bd⟩ := exists_local_contMDiffOn_unitOutwardNormal y.2
+-  have hU : (chartAt (EuclideanHalfSpace (n + 1)) y.1).source ∈ 𝓝 y.1 :=
+-    (chartAt _ y.1).open_source.mem_nhds (mem_chart_source _ y.1)
+-  have hN_md : MDiffAt (T% N) y.1 := (hN_cmd.contMDiffAt hU).mdifferentiableAt (by simp)
+-  have hgrad_md : MDiffAt (T% (mgradient (𝓡∂ (n + 1)) v)) y.1 :=
++  set dιu : TangentSpace (𝓡∂ (n + 1)) y.val := mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y u
++  obtain ⟨N, hN_cmd, hN_norm, hN_bd⟩ := exists_local_contMDiffOn_unitOutwardNormal y.property
++  have hU : (chartAt (EuclideanHalfSpace (n + 1)) y.val).source ∈ 𝓝 y.val :=
++    (chartAt _ y.val).open_source.mem_nhds (mem_chart_source _ y.val)
++  have hN_md : MDiffAt (T% N) y.val := (hN_cmd.contMDiffAt hU).mdifferentiableAt (by simp)
++  have hgrad_md : MDiffAt (T% (mgradient (𝓡∂ (n + 1)) v)) y.val :=
+     (contMDiffAt_mgradient (n := 1) (by simpa only [one_add_one_eq_two] using hv)).mdifferentiableAt
+       one_ne_zero
+   let χ : ↥((𝓡∂ (n + 1)).boundary M) → ℝ := fun z ↦
+-    inner ℝ (mgradient (𝓡∂ (n + 1)) v z.1) (unitOutwardNormal z.2)
++    inner ℝ (mgradient (𝓡∂ (n + 1)) v z.val) (unitOutwardNormal z.property)
+   let χ_ext : M → ℝ := fun z ↦ inner ℝ (mgradient (𝓡∂ (n + 1)) v z) (N z)
+-  have hχ_ext_md : MDifferentiableAt (𝓡∂ (n + 1)) 𝓘(ℝ) χ_ext y.1 :=
++  have hχ_ext_md : MDifferentiableAt (𝓡∂ (n + 1)) 𝓘(ℝ) χ_ext y.val :=
+     MDifferentiableAt.inner_bundle (IB := 𝓡∂ (n + 1)) (F := E_M)
+       (E := fun z : M ↦ TangentSpace (𝓡∂ (n + 1)) z) (b := id) hgrad_md hN_md
+   have hχ_ev : χ =ᶠ[𝓝 y] χ_ext ∘ boundaryInclusion := by
+     filter_upwards [((contMDiff_boundaryInclusion one_ne_zero).continuous.continuousAt
+       ).preimage_mem_nhds hU] with z hz
+     dsimp only [χ, χ_ext, Function.comp_apply]
+-    rw [boundaryInclusion_apply, hN_bd z.1 hz z.2]
+-  have hdχ : inner ℝ u (mgradient (𝓡 n) χ y) = mvfderiv (𝓡∂ (n + 1)) χ_ext y.1 dιu := by
++    rw [boundaryInclusion_apply, hN_bd z.val hz z.property]
++  have hdχ : inner ℝ u (mgradient (𝓡 n) χ y) = mvfderiv (𝓡∂ (n + 1)) χ_ext y.val dιu := by
+     rw [inner_mgradient_right, hχ_ev.mvfderiv_eq,
+       mvfderiv_comp y hχ_ext_md ((contMDiff_boundaryInclusion one_ne_zero y).mdifferentiableAt
+         one_ne_zero), ContinuousLinearMap.comp_apply]
+   have hmet := (isMetricCompatible_leviCivitaConnection (𝓡∂ (n + 1))).mvfderiv_inner_eq
+     (FiberBundle.extend E_M dιu) hgrad_md hN_md
+   dsimp only at hmet
+-  rw [FiberBundle.extend_apply_self, hN_bd y.1 (mem_chart_source _ y.1) y.2] at hmet
+-  have hNN_ev : (fun z : M ↦ inner ℝ (N z) (N z)) =ᶠ[𝓝 y.1] fun _ ↦ (1 : ℝ) := by
++  rw [FiberBundle.extend_apply_self, hN_bd y.val (mem_chart_source _ y.val) y.property] at hmet
++  have hNN_ev : (fun z : M ↦ inner ℝ (N z) (N z)) =ᶠ[𝓝 y.val] fun _ ↦ (1 : ℝ) := by
+     filter_upwards [hU] with z hz; rw [real_inner_self_eq_norm_sq, hN_norm z hz, one_pow]
+   have hNN_met := (isMetricCompatible_leviCivitaConnection (𝓡∂ (n + 1))).mvfderiv_inner_eq
+     (FiberBundle.extend E_M dιu) hN_md hN_md
+   dsimp only at hNN_met
+   rw [FiberBundle.extend_apply_self, hNN_ev.mvfderiv_eq, mvfderiv_const, zero_apply,
+-    hN_bd y.1 (mem_chart_source _ y.1) y.2] at hNN_met
+-  have hν_orth : inner ℝ (unitOutwardNormal y.2)
+-      (leviCivitaConnection (𝓡∂ (n + 1)) M N y.1 dιu) = 0 := by
+-    linarith [real_inner_comm (unitOutwardNormal y.2)
+-      (leviCivitaConnection (𝓡∂ (n + 1)) M N y.1 dιu)]
+-  have hweing := boundarySecondFundamentalForm_eq_inner_normal_deriv y.2 hN_md
++    hN_bd y.val (mem_chart_source _ y.val) y.property] at hNN_met
++  have hν_orth : inner ℝ (unitOutwardNormal y.property)
++      (leviCivitaConnection (𝓡∂ (n + 1)) M N y.val dιu) = 0 := by
++    linarith [real_inner_comm (unitOutwardNormal y.property)
++      (leviCivitaConnection (𝓡∂ (n + 1)) M N y.val dιu)]
++  have hweing := boundarySecondFundamentalForm_eq_inner_normal_deriv y.property hN_md
+     (Eventually.mono hU hN_bd)
+-    (by rw [real_inner_comm]; exact inner_unitOutwardNormal_boundaryTangent y.2 u)
++    (by rw [real_inner_comm]; exact inner_unitOutwardNormal_boundaryTangent y.property u)
+     (by
+       rw [real_inner_comm]
+-      exact inner_unitOutwardNormal_boundaryTangent y.2 (mgradient (𝓡 n) (boundaryRestrict v) y))
++      exact inner_unitOutwardNormal_boundaryTangent y.property
++        (mgradient (𝓡 n) (boundaryRestrict v) y))
+   rw [mgradient_boundary_eq y (hv.mdifferentiableAt (by norm_num)), inner_add_left,
+     real_inner_smul_left, hν_orth, mul_zero, add_zero,
+-    real_inner_comm (leviCivitaConnection (𝓡∂ (n + 1)) M N y.1 dιu) _, ← hweing,
+-    ← hessian_def] at hmet
++    real_inner_comm (leviCivitaConnection (𝓡∂ (n + 1)) M N y.val dιu) _, ← hweing,
++    ← ModelWithCorners.hessian_eq_inner_leviCivitaConnection_mgradient] at hmet
+   change _ = inner ℝ u (mgradient (𝓡 n) χ y) - _; rw [hdχ, hmet]; ring
+ 
+ /-- **Boundary Hessian–normal identity along the ambient gradient**:
+ `(∇²v)_{y.1}(∇v(y.1), ν) = ⟪∇_{∂M} f(y), ∇_{∂M} χ(y)⟫ - II(dι_y(∇_{∂M} f(y)), dι_y(∇_{∂M} f(y)))
+ + χ(y) * (∇²v)_{y.1}(ν, ν)`. -/
+ theorem hessian_mgradient_unitOutwardNormal_eq {v : M → ℝ}
+-    (y : ↥((𝓡∂ (n + 1)).boundary M)) (hv : ContMDiffAt (𝓡∂ (n + 1)) 𝓘(ℝ) 2 v y.1) :
+-    hessian (𝓡∂ (n + 1)) v y.1 (mgradient (𝓡∂ (n + 1)) v y.1) (unitOutwardNormal y.2) =
++    (y : ↥((𝓡∂ (n + 1)).boundary M)) (hv : ContMDiffAt (𝓡∂ (n + 1)) 𝓘(ℝ) 2 v y.val) :
++    hessian (𝓡∂ (n + 1)) v y.val (mgradient (𝓡∂ (n + 1)) v y.val) (unitOutwardNormal y.property) =
+       inner ℝ (mgradient (𝓡 n) (boundaryRestrict v) y)
+           (mgradient (𝓡 n)
+             (fun z : ↥((𝓡∂ (n + 1)).boundary M) ↦
+-              inner ℝ (mgradient (𝓡∂ (n + 1)) v z.1) (unitOutwardNormal z.2)) y) -
+-        boundarySecondFundamentalForm y.2
++              inner ℝ (mgradient (𝓡∂ (n + 1)) v z.val) (unitOutwardNormal z.property)) y) -
++        boundarySecondFundamentalForm y.property
+           (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y (mgradient (𝓡 n) (boundaryRestrict v) y))
+           (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y
+             (mgradient (𝓡 n) (boundaryRestrict v) y)) +
+-        inner ℝ (mgradient (𝓡∂ (n + 1)) v y.1) (unitOutwardNormal y.2) *
+-          hessian (𝓡∂ (n + 1)) v y.1 (unitOutwardNormal y.2) (unitOutwardNormal y.2) := by
++        inner ℝ (mgradient (𝓡∂ (n + 1)) v y.val) (unitOutwardNormal y.property) *
++          hessian (𝓡∂ (n + 1)) v y.val
++            (unitOutwardNormal y.property) (unitOutwardNormal y.property) := by
+   let _ : IsManifold (𝓡∂ (n + 1)) 2 M := IsManifold.of_le (n := ∞) (by simp)
+   conv_lhs =>
+-    rw [mgradient_boundary_eq y (hv.mdifferentiableAt (by norm_num)), hessian_def, map_add,
+-      map_smul, inner_add_left, real_inner_smul_left, ← hessian_def, ← hessian_def]
++    rw [mgradient_boundary_eq y (hv.mdifferentiableAt (by norm_num)),
++      ModelWithCorners.hessian_eq_inner_leviCivitaConnection_mgradient, map_add,
++      map_smul, inner_add_left, real_inner_smul_left,
++      ← ModelWithCorners.hessian_eq_inner_leviCivitaConnection_mgradient,
++      ← ModelWithCorners.hessian_eq_inner_leviCivitaConnection_mgradient]
+   rw [hessian_boundaryInclusion_unitOutwardNormal_eq y hv (mgradient (𝓡 n) (boundaryRestrict v) y)]
+ 
+ /-- **Ambient-to-boundary Laplace–Beltrami decomposition**:
+ `Δ_M v(y.1) = Δ_{∂M}(v|_{∂M})(y) + (∇²v)_{y.1}(ν, ν) + H(y.2) * ⟪∇v(y.1), ν⟫`. -/
+ theorem laplaceBeltrami_boundary_eq [T2Space M] {v : M → ℝ} (y : ↥((𝓡∂ (n + 1)).boundary M))
+-    (hv : ContMDiffAt (𝓡∂ (n + 1)) 𝓘(ℝ) 2 v y.1) :
+-    laplaceBeltrami (𝓡∂ (n + 1)) v y.1 =
++    (hv : ContMDiffAt (𝓡∂ (n + 1)) 𝓘(ℝ) 2 v y.val) :
++    laplaceBeltrami (𝓡∂ (n + 1)) v y.val =
+       laplaceBeltrami (𝓡 n) (boundaryRestrict v) y +
+-        hessian (𝓡∂ (n + 1)) v y.1 (unitOutwardNormal y.2) (unitOutwardNormal y.2) +
+-        boundaryMeanCurvature y.2 *
+-          inner ℝ (mgradient (𝓡∂ (n + 1)) v y.1) (unitOutwardNormal y.2) := by
++        hessian (𝓡∂ (n + 1)) v y.val (unitOutwardNormal y.property) (unitOutwardNormal y.property) +
++        boundaryMeanCurvature y.property *
++          inner ℝ (mgradient (𝓡∂ (n + 1)) v y.val) (unitOutwardNormal y.property) := by
+   let _ : IsManifold (𝓡∂ (n + 1)) 2 M := IsManifold.of_le (n := ∞) (by simp)
+   rw [← scalarMeanCurvature_boundaryInclusion y]
+   exact laplaceBeltrami_ambient_eq_tangential_add_hessian_add_meanCurvature
+     (isIsometricImmersion_boundaryInclusion (n := n) (M := M) (r := 2) (by norm_num) (by simp))
+-    hv (by simp) (unitOutwardNormal_mem_orthogonal_range_mfderiv y) (norm_unitOutwardNormal y.2)
++    hv (by simp) (unitOutwardNormal_mem_orthogonal_range_mfderiv y)
++      (norm_unitOutwardNormal y.property)
+ 
+ end TangentialNormalSplittings
+ 
+@@ -544,8 +555,7 @@
+   have hmg : NormedSpace.fromTangentSpace (flatClosedBallVal n x)
+       (mgradient 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) (fun z ↦ ‖z‖ ^ 2)
+         (flatClosedBallVal n x)) = (2 : ℝ) • flatClosedBallVal n x := by
+-    simp only [mgradient_norm_sq_model_space, NormedSpace.fromTangentSpace_apply, two_smul]
+-    exact two_nsmul (flatClosedBallVal n x)
++    exact fromTangentSpace_mgradient_norm_sq_model_space _
+   rw [hsmul, mgradient_smul, Pi.smul_apply, map_smul,
+     (isLocalRiemannianIsometry_flatClosedBallVal n).mfderiv_mgradient_comp
+       (((contDiff_norm_sq ℝ (n := 1)).contMDiff.mdifferentiable one_ne_zero) _), map_smul, hmg,
+@@ -568,7 +578,8 @@
+       inner ℝ g₀ (mfderiv (𝓡 n) (𝓡∂ (n + 1)) Subtype.val ⟨x, hx⟩ v) = 0 := fun v ↦ by
+     have hconst : boundaryRestrict (n := n) (flatClosedBallHalfNormSq n) = fun _ ↦ (1 : ℝ) / 2 := by
+       ext ⟨z, hz⟩; simp [(mem_boundary_flatClosedBall_iff n z).mp hz]
+-    rw [inner_mgradient, mvfderiv_apply_eq_mfderiv_apply, ← ContinuousLinearMap.comp_apply,
++    rw [inner_mgradient, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
++      ← ContinuousLinearMap.comp_apply,
+       ← mfderiv_comp (⟨x, hx⟩ : ↥((𝓡∂ (n + 1)).boundary (FlatClosedBall n)))
+         (((contMDiff_flatClosedBallHalfNormSq n).of_le (by simp)).mdifferentiable one_ne_zero x)
+         ((contMDiff_boundaryInclusion (n := n) (M := FlatClosedBall n) (r := 1)
+@@ -647,21 +658,22 @@
+ /-- On `∂(FlatClosedBall n)`, `II(dι_y u, dι_y w) = ⟪u, w⟫`. -/
+ theorem boundarySecondFundamentalForm_flatClosedBall_boundaryInclusion {n : ℕ}
+     (y : ↥((𝓡∂ (n + 1)).boundary (FlatClosedBall n))) (u w : TangentSpace (𝓡 n) y) :
+-    boundarySecondFundamentalForm y.2
++    boundarySecondFundamentalForm y.property
+         (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y u)
+         (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y w) = inner ℝ u w := by
+   let _ : IsManifold (𝓡∂ (n + 1)) 2 (FlatClosedBall n) := IsManifold.of_le (n := ∞) (by simp)
+   let _ : IsManifold (𝓡∂ (n + 1)) (1 + 1) (FlatClosedBall n) := by
+     rw [one_add_one_eq_two]; infer_instance
+   have hN_md : MDifferentiableAt (𝓡∂ (n + 1)) (𝓡∂ (n + 1)).tangent
+-      (T% (mgradient (𝓡∂ (n + 1)) (flatClosedBallHalfNormSq n))) y.1 :=
++      (T% (mgradient (𝓡∂ (n + 1)) (flatClosedBallHalfNormSq n))) y.val :=
+     (contMDiffAt_mgradient (n := 1)
+-      ((contMDiff_flatClosedBallHalfNormSq n).of_le (by simp) y.1)).mdifferentiableAt one_ne_zero
+-  rw [boundarySecondFundamentalForm_eq_inner_normal_deriv y.2 hN_md
++      ((contMDiff_flatClosedBallHalfNormSq n).of_le (by simp) y.val)).mdifferentiableAt one_ne_zero
++  rw [boundarySecondFundamentalForm_eq_inner_normal_deriv y.property hN_md
+       (Eventually.of_forall fun _ hz ↦ mgradient_flatClosedBallHalfNormSq_eq_unitOutwardNormal hz)
+-      (by rw [real_inner_comm]; exact inner_unitOutwardNormal_boundaryTangent y.2 u)
+-      (by rw [real_inner_comm]; exact inner_unitOutwardNormal_boundaryTangent y.2 w),
+-    ← hessian_def, hessian_flatClosedBallHalfNormSq_eq_inner, ← inner_tangentSpace_boundary]
++      (by rw [real_inner_comm]; exact inner_unitOutwardNormal_boundaryTangent y.property u)
++      (by rw [real_inner_comm]; exact inner_unitOutwardNormal_boundaryTangent y.property w),
++    ← ModelWithCorners.hessian_eq_inner_leviCivitaConnection_mgradient,
++    hessian_flatClosedBallHalfNormSq_eq_inner, ← inner_tangentSpace_boundary]
+ 
+ /-- At every boundary point of `FlatClosedBall n`, the boundary mean curvature equals `n`. -/
+ @[simp]
+@@ -670,9 +682,9 @@
+     boundaryMeanCurvature hx = (n : ℝ) := by
+   let y : ↥((𝓡∂ (n + 1)).boundary (FlatClosedBall n)) := ⟨x, hx⟩
+   let b := stdOrthonormalBasis ℝ (TangentSpace (𝓡 n) y)
+-  change boundaryMeanCurvature y.2 = (n : ℝ)
++  change boundaryMeanCurvature y.property = (n : ℝ)
+   rw [boundaryMeanCurvature_eq_sum_boundary_orthonormalBasis y b]
+-  have hterm (i) : boundarySecondFundamentalForm y.2
++  have hterm (i) : boundarySecondFundamentalForm y.property
+       (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y (b i))
+       (mfderiv (𝓡 n) (𝓡∂ (n + 1)) boundaryInclusion y (b i)) = 1 := by
+     rw [boundarySecondFundamentalForm_flatClosedBall_boundaryInclusion, real_inner_self_eq_norm_sq,
+--- a/PaperLib/Geometry/Riemannian/BoundaryDivergence.lean
++++ b/PaperLib/Geometry/Riemannian/BoundaryDivergence.lean
+@@ -9,13 +9,13 @@
+ public import PaperLib.Geometry.Riemannian.BoundaryGreenSobolev
+ public import PaperLib.Geometry.Riemannian.ClosedBallMetric
+ public import PaperLib.Geometry.Riemannian.IsometricEmbedding
+-public import TauCeti.Geometry.Manifold.Riemannian.Boundary
++public import TauCeti.Geometry.Manifold.Riemannian.Boundary.Basic
+ 
+ import Mathlib.Geometry.Manifold.PartitionOfUnity
+ import Mathlib.MeasureTheory.Integral.DivergenceTheorem
+ import TauCeti.Geometry.Manifold.Boundary.Derivative
+ import TauCeti.Geometry.Manifold.MFDeriv.Constancy
+-import TauCeti.Geometry.Manifold.Riemannian.DivergenceTheorem
++import TauCeti.Geometry.Manifold.Riemannian.DivergenceTheorem.Basic
+ import TauCeti.Geometry.Manifold.Riemannian.Gradient.ChainRule
+ import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Divergence
+ import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Positivity
+@@ -92,7 +92,8 @@
+ 
+ theorem boundaryInclusion_def : boundaryInclusion (n := n) (M := M) = Subtype.val := rfl
+ 
+-theorem boundaryInclusion_apply (y : ↥((𝓡∂ (n + 1)).boundary M)) : boundaryInclusion y = y.1 := rfl
++theorem boundaryInclusion_apply (y : ↥((𝓡∂ (n + 1)).boundary M)) :
++    boundaryInclusion y = y.val := rfl
+ 
+ /-- The canonical boundary inclusion `boundaryInclusion : ∂M → M` is `C^r` for every `r ≠ 0`. -/
+ theorem contMDiff_boundaryInclusion {r : ℕ∞ω} [IsManifold (𝓡∂ (n + 1)) r M] (hr : r ≠ 0) :
+@@ -102,13 +103,13 @@
+ 
+ /-- Restriction `u|_{∂M} : ∂M → α` of a function `u : M → α` to `∂M`. -/
+ abbrev boundaryRestrict {α : Type*} (u : M → α) : ↥((𝓡∂ (n + 1)).boundary M) → α :=
+-  fun y ↦ u y.1
++  fun y ↦ u y.val
+ 
+ theorem boundaryRestrict_def {α : Type*} (u : M → α) :
+     boundaryRestrict (n := n) u = u ∘ boundaryInclusion := rfl
+ 
+ theorem boundaryRestrict_apply {α : Type*} (u : M → α) (y : ↥((𝓡∂ (n + 1)).boundary M)) :
+-    boundaryRestrict u y = u y.1 := rfl
++    boundaryRestrict u y = u y.val := rfl
+ 
+ /-- Restricting a `C^r` map (`r ≠ 0`) from `M` to `∂M` yields a `C^r` map on `∂M`. -/
+ theorem _root_.ContMDiff.boundaryRestrict {E' H' N : Type*} [NormedAddCommGroup E']
+@@ -123,7 +124,7 @@
+     [NormedSpace ℝ E'] [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
+     [TopologicalSpace N] [ChartedSpace H' N] {r : ℕ∞ω} [IsManifold (𝓡∂ (n + 1)) r M]
+     (hr : r ≠ 0) {u : M → N} {y : ↥((𝓡∂ (n + 1)).boundary M)}
+-    (hu : ContMDiffAt (𝓡∂ (n + 1)) I' r u y.1) :
++    (hu : ContMDiffAt (𝓡∂ (n + 1)) I' r u y.val) :
+     ContMDiffAt (𝓡 n) I' r (boundaryRestrict (n := n) u) y :=
+   hu.comp y (contMDiff_boundaryInclusion hr y)
+ 
+@@ -386,30 +387,30 @@
+ 
+ private lemma neg_stdDensity_mul_coord_zero_eq_boundary_stdDensity_mul_inner
+     (p y : ↥((𝓡∂ (n + 1)).boundary M)) (hy : y ∈ (chartAt (EuclideanSpace ℝ (Fin n)) p).source)
+-    (X : TangentSpace (𝓡∂ (n + 1)) y.1) :
++    (X : TangentSpace (𝓡∂ (n + 1)) y.val) :
+     -Real.sqrt (Matrix.gram ℝ (fun i : Fin (n + 1) ↦
+-        (trivializationAt (ESp n) (TangentSpace (𝓡∂ (n + 1))) p.1).symmL ℝ y.1
++        (trivializationAt (ESp n) (TangentSpace (𝓡∂ (n + 1))) p.val).symmL ℝ y.val
+           ((EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis i))).det *
+-        ((trivializationAt (ESp n) (TangentSpace (𝓡∂ (n + 1))) p.1).continuousLinearMapAt ℝ
+-          y.1 X) 0 =
++        ((trivializationAt (ESp n) (TangentSpace (𝓡∂ (n + 1))) p.val).continuousLinearMapAt ℝ
++          y.val X) 0 =
+       Real.sqrt (Matrix.gram ℝ (fun j : Fin n ↦
+         (trivializationAt (EuclideanSpace ℝ (Fin n)) (TangentSpace (𝓡 n)) p).symmL ℝ y
+           ((EuclideanSpace.basisFun (Fin n) ℝ).toBasis j))).det *
+-        inner ℝ X (unitOutwardNormal y.2) := by
++        inner ℝ X (unitOutwardNormal y.property) := by
+   let _ : IsManifold (𝓡∂ (n + 1)) 1 M := IsManifold.of_le (n := ∞) (by simp)
+   let _ : IsManifold (𝓡 n) 1 ↥((𝓡∂ (n + 1)).boundary M) := IsManifold.of_le (n := ∞) (by simp)
+   let sM := (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis
+   let sB := (EuclideanSpace.basisFun (Fin n) ℝ).toBasis
+-  have hyM : y.1 ∈ (chartAt (EuclideanHalfSpace (n + 1)) p.1).source := by
++  have hyM : y.val ∈ (chartAt (EuclideanHalfSpace (n + 1)) p.val).source := by
+     rwa [TauCeti.boundaryChartedSpace_chartAt_source M p, mem_preimage] at hy
+-  have hyM_base : y.1 ∈ (trivializationAt (ESp n) (TangentSpace (𝓡∂ (n + 1))) p.1).baseSet := by
++  have hyM_base : y.val ∈ (trivializationAt (ESp n) (TangentSpace (𝓡∂ (n + 1))) p.val).baseSet := by
+     simpa only [TangentBundle.trivializationAt_baseSet] using hyM
+   have hy_extB : y ∈ (extChartAt (𝓡 n) p).source := by rwa [extChartAt_source]
+-  have hy_extM : y.1 ∈ (extChartAt (𝓡∂ (n + 1)) p.1).source := by rwa [extChartAt_source]
++  have hy_extM : y.val ∈ (extChartAt (𝓡∂ (n + 1)) p.val).source := by rwa [extChartAt_source]
+   have hframe_succ (j : Fin n) :
+       mfderiv (𝓡 n) (𝓡∂ (n + 1)) (Subtype.val : ↥((𝓡∂ (n + 1)).boundary M) → M) y
+         ((trivializationAt (EuclideanSpace ℝ (Fin n)) (TangentSpace (𝓡 n)) p).symmL ℝ y (sB j)) =
+-        (trivializationAt (ESp n) (TangentSpace (𝓡∂ (n + 1))) p.1).symmL ℝ y.1 (sM j.succ) := by
++        (trivializationAt (ESp n) (TangentSpace (𝓡∂ (n + 1))) p.val).symmL ℝ y.val (sM j.succ) := by
+     have hparam : TauCeti.euclideanHalfSpaceBoundaryParam n (sB j) = sM j.succ := by
+       ext i; refine Fin.cases ?_ (fun _ ↦ ?_) i <;> simp [sM, sB, EuclideanSpace.basisFun_apply]
+     have htc := DFunLike.congr_fun
+@@ -419,26 +420,26 @@
+       TangentBundle.symmL_trivializationAt_eq_core hy,
+       TangentBundle.symmL_trivializationAt_eq_core hyM]
+     exact htc.symm
+-  let eM := trivializationAt (ESp n) (TangentSpace (𝓡∂ (n + 1))) p.1
++  let eM := trivializationAt (ESp n) (TangentSpace (𝓡∂ (n + 1))) p.val
+   let GM : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
+-    Matrix.gram ℝ (fun i : Fin (n + 1) ↦ eM.symmL ℝ y.1 (sM i))
++    Matrix.gram ℝ (fun i : Fin (n + 1) ↦ eM.symmL ℝ y.val (sM i))
+   let GB : Matrix (Fin n) (Fin n) ℝ := Matrix.gram ℝ (fun j : Fin n ↦
+     (trivializationAt (EuclideanSpace ℝ (Fin n)) (TangentSpace (𝓡 n)) p).symmL ℝ y (sB j))
+   have hsub : GM.submatrix Fin.succ Fin.succ = GB := by
+     ext i j
+     simp only [GM, GB, eM, Matrix.submatrix_apply, Matrix.gram_apply,
+       inner_tangentSpace_boundary y, hframe_succ]
+-  let ν := unitOutwardNormal y.2; let νc : ESp n := eM.continuousLinearMapAt ℝ y.1 ν
+-  let Xc : ESp n := eM.continuousLinearMapAt ℝ y.1 X
+-  have hexpand (w : TangentSpace (𝓡∂ (n + 1)) y.1) :
+-      w = ∑ i : Fin (n + 1), (eM.continuousLinearMapAt ℝ y.1 w) i • eM.symmL ℝ y.1 (sM i) := by
++  let ν := unitOutwardNormal y.property; let νc : ESp n := eM.continuousLinearMapAt ℝ y.val ν
++  let Xc : ESp n := eM.continuousLinearMapAt ℝ y.val X
++  have hexpand (w : TangentSpace (𝓡∂ (n + 1)) y.val) :
++      w = ∑ i : Fin (n + 1), (eM.continuousLinearMapAt ℝ y.val w) i • eM.symmL ℝ y.val (sM i) := by
+     conv_lhs =>
+       rw [← eM.symmL_continuousLinearMapAt (R := ℝ) hyM_base w,
+-        ← (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).sum_repr (eM.continuousLinearMapAt ℝ y.1 w)]
++        ← (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).sum_repr (eM.continuousLinearMapAt ℝ y.val w)]
+     simp only [map_sum, map_smul, EuclideanSpace.basisFun_repr, sM, OrthonormalBasis.coe_toBasis]
+-  have hinner_GM (u w : TangentSpace (𝓡∂ (n + 1)) y.1) :
+-      inner ℝ u w = ∑ i : Fin (n + 1), (eM.continuousLinearMapAt ℝ y.1 u) i *
+-        (GM *ᵥ fun k ↦ (eM.continuousLinearMapAt ℝ y.1 w) k) i := by
++  have hinner_GM (u w : TangentSpace (𝓡∂ (n + 1)) y.val) :
++      inner ℝ u w = ∑ i : Fin (n + 1), (eM.continuousLinearMapAt ℝ y.val u) i *
++        (GM *ᵥ fun k ↦ (eM.continuousLinearMapAt ℝ y.val w) k) i := by
+     conv_lhs => rw [hexpand u]
+     rw [sum_inner]; refine Finset.sum_congr rfl fun i _ ↦ ?_
+     rw [real_inner_smul_left]; congr 1; conv_lhs => rw [hexpand w]
+@@ -446,9 +447,10 @@
+     simp only [GM, Matrix.mulVec, dotProduct, Matrix.gram_apply, real_inner_smul_right]
+     exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+   have hGM_ν_succ (j : Fin n) : (GM *ᵥ fun k ↦ νc k) j.succ = 0 := by
+-    have horth : inner ℝ (eM.symmL ℝ y.1 (sM j.succ)) ν = 0 := by
+-      rw [← hframe_succ j, real_inner_comm]; exact inner_unitOutwardNormal_boundaryTangent y.2 _
+-    have hexp : inner ℝ (eM.symmL ℝ y.1 (sM j.succ)) ν = (GM *ᵥ fun k ↦ νc k) j.succ := by
++    have horth : inner ℝ (eM.symmL ℝ y.val (sM j.succ)) ν = 0 := by
++      rw [← hframe_succ j, real_inner_comm]
++      exact inner_unitOutwardNormal_boundaryTangent y.property _
++    have hexp : inner ℝ (eM.symmL ℝ y.val (sM j.succ)) ν = (GM *ᵥ fun k ↦ νc k) j.succ := by
+       conv_lhs => rw [hexpand ν]
+       rw [inner_sum]
+       simp only [real_inner_smul_right, GM, Matrix.mulVec, dotProduct, Matrix.gram_apply, νc]
+@@ -470,9 +472,9 @@
+       Pi.single_eq_of_ne (Fin.succ_ne_zero _), mul_zero, Finset.sum_const_zero, add_zero] at h1
+     exact (mul_comm (νc 0) c).symm.trans h1
+   have hνc0_neg : νc 0 < 0 := by
+-    have hout := (TauCeti.isOutwardPointing_iff_tangentCoordChange y.2 hy_extM ν).mp
+-      (isOutwardPointing_unitOutwardNormal y.2)
+-    have htriv : νc = tangentCoordChange (𝓡∂ (n + 1)) y.1 p.1 y.1 ν := by
++    have hout := (TauCeti.isOutwardPointing_iff_tangentCoordChange y.property hy_extM ν).mp
++      (isOutwardPointing_unitOutwardNormal y.property)
++    have htriv : νc = tangentCoordChange (𝓡∂ (n + 1)) y.val p.val y.val ν := by
+       dsimp only [νc, eM]
+       rw [TangentBundle.continuousLinearMapAt_trivializationAt_eq_core hyM]; rfl
+     rwa [htriv]
+@@ -613,28 +615,28 @@
+ theorem contMDiff_unitOutwardNormal :
+     ContMDiff (𝓡 n) (𝓡∂ (n + 1)).tangent ∞
+       (fun y : ↥((𝓡∂ (n + 1)).boundary M) ↦
+-        TotalSpace.mk' (ESp n) y.1 (unitOutwardNormal y.2)) := fun y ↦ by
+-  obtain ⟨N, hN_md, -, hN_eq⟩ := exists_local_contMDiffOn_unitOutwardNormal y.2
++        TotalSpace.mk' (ESp n) y.val (unitOutwardNormal y.property)) := fun y ↦ by
++  obtain ⟨N, hN_md, -, hN_eq⟩ := exists_local_contMDiffOn_unitOutwardNormal y.property
+   have hsub : ContMDiff (𝓡 n) (𝓡∂ (n + 1)) ∞ (Subtype.val : ↥((𝓡∂ (n + 1)).boundary M) → M) :=
+     (TauCeti.isImmersion_subtypeVal_boundary (n := n) (k := ∞) M).contMDiff
+-  have hU_nhds : (chartAt (EuclideanHalfSpace (n + 1)) y.1).source ∈ 𝓝 y.1 :=
+-    (chartAt (EuclideanHalfSpace (n + 1)) y.1).open_source.mem_nhds (mem_chart_source _ y.1)
+-  refine (((hN_md y.1 (mem_chart_source _ y.1)).contMDiffAt hU_nhds).comp y
++  have hU_nhds : (chartAt (EuclideanHalfSpace (n + 1)) y.val).source ∈ 𝓝 y.val :=
++    (chartAt (EuclideanHalfSpace (n + 1)) y.val).open_source.mem_nhds (mem_chart_source _ y.val)
++  refine (((hN_md y.val (mem_chart_source _ y.val)).contMDiffAt hU_nhds).comp y
+     (hsub y)).congr_of_eventuallyEq ?_
+   filter_upwards [hsub.continuous.continuousAt.preimage_mem_nhds hU_nhds] with q hq
+-  exact congrArg (TotalSpace.mk' (ESp n) q.1) (hN_eq q.1 hq q.2).symm
++  exact congrArg (TotalSpace.mk' (ESp n) q.val) (hN_eq q.val hq q.property).symm
+ 
+ private lemma integral_divergence_eq_boundary_of_tsupport_subset_boundaryChart
+     [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] [LindelofSpace ↥((𝓡∂ (n + 1)).boundary M)]
+     (p : ↥((𝓡∂ (n + 1)).boundary M)) {X : (x : M) → TangentSpace (𝓡∂ (n + 1)) x}
+     (hX : ContMDiff (𝓡∂ (n + 1)) (𝓡∂ (n + 1)).tangent 1 (T% X))
+     (hK : IsCompact (tsupport (α := ESp n) X))
+-    (hKs : tsupport (α := ESp n) X ⊆ (chartAt (EuclideanHalfSpace (n + 1)) p.1).source) :
++    (hKs : tsupport (α := ESp n) X ⊆ (chartAt (EuclideanHalfSpace (n + 1)) p.val).source) :
+     ∫ x, divergence (𝓡∂ (n + 1)) X x
+         ∂(@TauCeti.riemannianVolume _ _ _ _ _ _ (𝓡∂ (n + 1)) M _ _ _ _ _ _ _
+           (IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
+             (IB := 𝓡∂ (n + 1)) (n := ∞))) =
+-      ∫ y : ↥((𝓡∂ (n + 1)).boundary M), inner ℝ (X y.1) (unitOutwardNormal y.2)
++      ∫ y : ↥((𝓡∂ (n + 1)).boundary M), inner ℝ (X y.val) (unitOutwardNormal y.property)
+         ∂TauCeti.riemannianVolume (𝓡 n) ↥((𝓡∂ (n + 1)).boundary M) := by
+   let _ : IsContinuousRiemannianBundle (ESp n) (fun x : M ↦ TangentSpace (𝓡∂ (n + 1)) x) :=
+     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓡∂ (n + 1)) (n := ∞)
+@@ -643,7 +645,7 @@
+   let _ : IsManifold (𝓡∂ (n + 1)) (1 + 1) M := by norm_num; infer_instance
+   let _ : IsManifold (𝓡∂ (n + 1)) 1 M := IsManifold.of_le (n := ∞) (by simp)
+   let _ : IsManifold (𝓡 n) 1 ↥((𝓡∂ (n + 1)).boundary M) := IsManifold.of_le (n := ∞) (by simp)
+-  set α : M := p.1; set φ := extChartAt (𝓡∂ (n + 1)) α; set ψ := extChartAt (𝓡 n) p
++  set α : M := p.val; set φ := extChartAt (𝓡∂ (n + 1)) α; set ψ := extChartAt (𝓡 n) p
+   have hKs' : tsupport (α := ESp n) X ⊆ φ.source := by rwa [extChartAt_source]
+   set K_E := φ '' tsupport (α := ESp n) X
+   have hKc : IsCompact K_E := hK.image_of_continuousOn (continuousOn_extChartAt α |>.mono hKs')
+@@ -837,71 +839,71 @@
+   have hpt_target : ∀ y ∈ ψ.target, (∑ k, (-cM * (finBasis ℝ (ESp n) k 0)) *
+         F k (TauCeti.euclideanHalfSpaceBoundaryParam n y)) =
+         cB * TauCeti.chartVolumeDensity (I := 𝓡 n) p (ψ.symm y) *
+-          inner ℝ (X (ψ.symm y).1) (unitOutwardNormal (ψ.symm y).2) := fun y hy ↦ by
++          inner ℝ (X (ψ.symm y).val) (unitOutwardNormal (ψ.symm y).property) := fun y hy ↦ by
+     set z : ESp n := TauCeti.euclideanHalfSpaceBoundaryParam n y
+     have hz_target : z ∈ φ.target := (TauCeti.boundaryParam_mem_extChartAt_target_iff p y).mpr hy
+     let q : ↥((𝓡∂ (n + 1)).boundary M) := ψ.symm y
+     have hq_src : q ∈ (chartAt (EuclideanSpace ℝ (Fin n)) p).source := by
+       rw [← extChartAt_source (I := 𝓡 n)]; exact ψ.map_target hy
+-    have hqM_src : q.1 ∈ (chartAt (EuclideanHalfSpace (n + 1)) α).source := by
++    have hqM_src : q.val ∈ (chartAt (EuclideanHalfSpace (n + 1)) α).source := by
+       rwa [TauCeti.boundaryChartedSpace_chartAt_source M p, mem_preimage] at hq_src
+-    have hqM_base : q.1 ∈ (trivializationAt (ESp n) (TangentSpace (𝓡∂ (n + 1))) α).baseSet := by
++    have hqM_base : q.val ∈ (trivializationAt (ESp n) (TangentSpace (𝓡∂ (n + 1))) α).baseSet := by
+       simpa only [TangentBundle.trivializationAt_baseSet] using hqM_src
+-    have hφ_symm : φ.symm z = q.1 := by
++    have hφ_symm : φ.symm z = q.val := by
+       have hy_chart : y ∈ (chartAt (EuclideanSpace ℝ (Fin n)) p).target := by
+         simpa [ψ, extChartAt_target] using hy
+       have hz_chart : EuclideanHalfSpace.boundaryParam n y ∈
+           (chartAt (EuclideanHalfSpace (n + 1)) α).target := by
+         rwa [TauCeti.boundaryChartedSpace_chartAt_target M p, mem_preimage] at hy_chart
+       change (chartAt (EuclideanHalfSpace (n + 1)) α).symm ((𝓡∂ (n + 1)).symm z) =
+-        ((chartAt (EuclideanSpace ℝ (Fin n)) p).symm ((𝓡 n).symm y)).1
++        ((chartAt (EuclideanSpace ℝ (Fin n)) p).symm ((𝓡 n).symm y)).val
+       rw [EuclideanHalfSpace.modelWithCornersEuclideanHalfSpace_symm_boundaryParam y]
+       exact (TauCeti.boundaryChartedSpace_chartAt_symm_apply M p hz_chart).symm
+     let tr := trivializationAt (ESp n) (TangentSpace (𝓡∂ (n + 1))) α
+     have hcoeff_sum : ∑ k, (finBasis ℝ (ESp n) k 0) *
+-        tr.localFrameCoeff (𝓡∂ (n + 1)) (finBasis ℝ (ESp n)) k q.1 (X q.1) =
+-        (tr.continuousLinearMapAt ℝ q.1 (X q.1)) 0 := by
+-      have hrepr (k) : tr.localFrameCoeff (𝓡∂ (n + 1)) (finBasis ℝ (ESp n)) k q.1 (X q.1) =
+-          (finBasis ℝ (ESp n)).repr (tr.continuousLinearMapAt ℝ q.1 (X q.1)) k := by
++        tr.localFrameCoeff (𝓡∂ (n + 1)) (finBasis ℝ (ESp n)) k q.val (X q.val) =
++        (tr.continuousLinearMapAt ℝ q.val (X q.val)) 0 := by
++      have hrepr (k) : tr.localFrameCoeff (𝓡∂ (n + 1)) (finBasis ℝ (ESp n)) k q.val (X q.val) =
++          (finBasis ℝ (ESp n)).repr (tr.continuousLinearMapAt ℝ q.val (X q.val)) k := by
+         rw [tr.localFrameCoeff_eq_coeff (s := X) hqM_base,
+           tr.continuousLinearMapAt_apply_of_mem ℝ hqM_base]
+       simp_rw [hrepr]
+       rw [← congrArg (fun v : ESp n ↦ v.ofLp 0) ((finBasis ℝ (ESp n)).sum_repr
+-        (tr.continuousLinearMapAt ℝ q.1 (X q.1)))]
++        (tr.continuousLinearMapAt ℝ q.val (X q.val)))]
+       change ∑ k, (finBasis ℝ (ESp n) k).ofLp 0 * _ = (∑ k, _ • finBasis ℝ (ESp n) k).ofLp 0
+       rw [WithLp.ofLp_sum, Finset.sum_apply]
+       exact Finset.sum_congr rfl fun k _ ↦ by
+         rw [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, mul_comm]
+-    have hF_eval (k) : F k z = TauCeti.chartVolumeDensity (I := 𝓡∂ (n + 1)) α q.1 *
+-        tr.localFrameCoeff (𝓡∂ (n + 1)) (finBasis ℝ (ESp n)) k q.1 (X q.1) := by
++    have hF_eval (k) : F k z = TauCeti.chartVolumeDensity (I := 𝓡∂ (n + 1)) α q.val *
++        tr.localFrameCoeff (𝓡∂ (n + 1)) (finBasis ℝ (ESp n)) k q.val (X q.val) := by
+       simp only [F, g, indicator_of_mem hz_target]; rw [hφ_symm]
+     change (∑ k, (-cM * (finBasis ℝ (ESp n) k 0)) * F k z) = _
+     simp_rw [hF_eval]
+     have hfactor : ∑ k, (-cM * (finBasis ℝ (ESp n) k 0)) *
+-        (TauCeti.chartVolumeDensity (I := 𝓡∂ (n + 1)) α q.1 *
+-          tr.localFrameCoeff (𝓡∂ (n + 1)) (finBasis ℝ (ESp n)) k q.1 (X q.1)) =
+-        -(cM * TauCeti.chartVolumeDensity (I := 𝓡∂ (n + 1)) α q.1) *
++        (TauCeti.chartVolumeDensity (I := 𝓡∂ (n + 1)) α q.val *
++          tr.localFrameCoeff (𝓡∂ (n + 1)) (finBasis ℝ (ESp n)) k q.val (X q.val)) =
++        -(cM * TauCeti.chartVolumeDensity (I := 𝓡∂ (n + 1)) α q.val) *
+           ∑ k, (finBasis ℝ (ESp n) k 0) *
+-            tr.localFrameCoeff (𝓡∂ (n + 1)) (finBasis ℝ (ESp n)) k q.1 (X q.1) := by
++            tr.localFrameCoeff (𝓡∂ (n + 1)) (finBasis ℝ (ESp n)) k q.val (X q.val) := by
+       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+     rw [hfactor, hcoeff_sum,
+-      ← stdVolumeDensity_eq_abs_det_mul_chartVolumeDensity (I := 𝓡∂ (n + 1)) α q.1 hqM_src,
+-      neg_stdDensity_mul_coord_zero_eq_boundary_stdDensity_mul_inner p q hq_src (X q.1),
++      ← stdVolumeDensity_eq_abs_det_mul_chartVolumeDensity (I := 𝓡∂ (n + 1)) α q.val hqM_src,
++      neg_stdDensity_mul_coord_zero_eq_boundary_stdDensity_mul_inner p q hq_src (X q.val),
+       stdVolumeDensity_eq_abs_det_mul_chartVolumeDensity (I := 𝓡 n) p q hq_src]
+   have hoff_target : ∀ y ∉ ψ.target, (∑ k, (-cM * (finBasis ℝ (ESp n) k 0)) *
+       F k (TauCeti.euclideanHalfSpaceBoundaryParam n y)) = 0 := fun y hy ↦ by
+     have hz_not : TauCeti.euclideanHalfSpaceBoundaryParam n y ∉ φ.target := fun hz ↦
+       hy ((TauCeti.boundaryParam_mem_extChartAt_target_iff p y).mp hz)
+     exact Finset.sum_eq_zero fun _ _ ↦ by simp [F, indicator_of_notMem hz_not]
+-  have hRHS : ∫ q : ↥((𝓡∂ (n + 1)).boundary M), inner ℝ (X q.1) (unitOutwardNormal q.2)
++  have hRHS : ∫ q : ↥((𝓡∂ (n + 1)).boundary M), inner ℝ (X q.val) (unitOutwardNormal q.property)
+         ∂TauCeti.riemannianVolume (𝓡 n) ↥((𝓡∂ (n + 1)).boundary M) =
+       ∫ y in ψ.target, cB * TauCeti.chartVolumeDensity (I := 𝓡 n) p (ψ.symm y) *
+-        inner ℝ (X (ψ.symm y).1) (unitOutwardNormal (ψ.symm y).2) ∂volume := by
++        inner ℝ (X (ψ.symm y).val) (unitOutwardNormal (ψ.symm y).property) ∂volume := by
+     rw [← setIntegral_eq_integral_of_forall_compl_eq_zero
+           (s := (chartAt (EuclideanSpace ℝ (Fin n)) p).source) fun q hq ↦ by
+-            have hqM : q.1 ∉ (chartAt (EuclideanHalfSpace (n + 1)) α).source := fun h ↦
++            have hqM : q.val ∉ (chartAt (EuclideanHalfSpace (n + 1)) α).source := fun h ↦
+               hq (by rwa [TauCeti.boundaryChartedSpace_chartAt_source M p, mem_preimage])
+-            have hX0 : X q.1 = 0 :=
++            have hX0 : X q.val = 0 :=
+               image_eq_zero_of_notMem_tsupport (α := ESp n) fun h ↦ hqM (hKs h)
+             rw [hX0, inner_zero_left],
+       TauCeti.setIntegral_riemannianVolume_of_subset subset_rfl
+@@ -924,7 +926,7 @@
+         ∂(@TauCeti.riemannianVolume _ _ _ _ _ _ (𝓡∂ (n + 1)) M _ _ _ _ _ _ _
+           (IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
+             (IB := 𝓡∂ (n + 1)) (n := ∞))) =
+-      ∫ y : ↥((𝓡∂ (n + 1)).boundary M), inner ℝ (X y.1) (unitOutwardNormal y.2)
++      ∫ y : ↥((𝓡∂ (n + 1)).boundary M), inner ℝ (X y.val) (unitOutwardNormal y.property)
+         ∂TauCeti.riemannianVolume (𝓡 n) ↥((𝓡∂ (n + 1)).boundary M) := by
+   classical
+   let _ : IsContinuousRiemannianBundle (ESp n) (fun x : M ↦ TangentSpace (𝓡∂ (n + 1)) x) :=
+@@ -967,16 +969,17 @@
+   have hsub_md : ContMDiff (𝓡 n) (𝓡∂ (n + 1)) 1 (Subtype.val : ↥((𝓡∂ (n + 1)).boundary M) → M) :=
+     (TauCeti.isImmersion_subtypeVal_boundary (n := n) (k := 1) M).contMDiff
+   have hbd_int (i : M) : Integrable
+-      (fun y : ↥((𝓡∂ (n + 1)).boundary M) ↦ inner ℝ (ρ i y.1 • X y.1) (unitOutwardNormal y.2))
++      (fun y : ↥((𝓡∂ (n + 1)).boundary M) ↦
++        inner ℝ (ρ i y.val • X y.val) (unitOutwardNormal y.property))
+       (TauCeti.riemannianVolume (𝓡 n) ↥((𝓡∂ (n + 1)).boundary M)) :=
+     (ContMDiff.inner_bundle (IB := 𝓡∂ (n + 1)) (n := (0 : ℕ∞ω)) (F := ESp n)
+       (E := fun x : M ↦ TangentSpace (𝓡∂ (n + 1)) x) (b := Subtype.val)
+       (((hY i).comp hsub_md).of_le (by simp))
+       (contMDiff_unitOutwardNormal.of_le (by simp))).continuous.integrable_of_hasCompactSupport
+       (HasCompactSupport.of_compactSpace _)
+-  have hbd_sum (y : ↥((𝓡∂ (n + 1)).boundary M)) : inner ℝ (X y.1) (unitOutwardNormal y.2) =
+-      ∑ i ∈ s, inner ℝ (ρ i y.1 • X y.1) (unitOutwardNormal y.2) := by
+-    conv_lhs => rw [hsumX y.1]
++  have hbd_sum (y : ↥((𝓡∂ (n + 1)).boundary M)) : inner ℝ (X y.val) (unitOutwardNormal y.property) =
++      ∑ i ∈ s, inner ℝ (ρ i y.val • X y.val) (unitOutwardNormal y.property) := by
++    conv_lhs => rw [hsumX y.val]
+     rw [sum_inner]
+   rw [integral_congr_ae (Eventually.of_forall hdiv),
+     integral_finsetSum s fun i _ ↦ integrable_divergence (hY i) (hK i),
+@@ -995,7 +998,8 @@
+       image_eq_zero_of_notMem_tsupport (α := ESp n) (f := fun x ↦ ρ i x • X x)
+         fun hmem ↦ (hsub_int hmem).2 hx
+     rw [integral_divergence_eq_zero_of_eq_zero_boundary (hY i) hzero_bd]
+-    exact (integral_eq_zero_of_ae (Eventually.of_forall fun y ↦ by simp [hzero_bd y.1 y.2])).symm
++    exact (integral_eq_zero_of_ae
++      (Eventually.of_forall fun y ↦ by simp [hzero_bd y.val y.property])).symm
+ 
+ end BoundaryDivergenceTheorem
+ 
+@@ -1042,7 +1046,7 @@
+   have hx_pos : 0 < ‖mgradient I v x‖ ^ 2 := sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hne)
+   exact ((isOpen_lt continuous_const hg_cont).measure_pos (TauCeti.riemannianVolume I N)
+     ⟨x, hx_pos⟩).ne' (measure_mono_null (fun _ (hz : 0 < ‖mgradient I v _‖ ^ 2) ↦ hz.ne')
+-    (ae_iff.mp hae))
++    (MeasureTheory.ae_iff.mp hae))
+ 
+ /-- On a connected compact `C¹` Riemannian manifold (with or without boundary), any `C¹` function
+ with `∫ ‖∇v‖² dV = 0` is constant. -/
+@@ -1142,7 +1146,7 @@
+         ∂(@TauCeti.riemannianVolume _ _ _ _ _ _ (𝓡∂ (n + 1)) M _ _ _ _ _ _ _
+           (IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
+             (IB := 𝓡∂ (n + 1)) (n := ∞))) =
+-      ∫ y : ↥((𝓡∂ (n + 1)).boundary M), u y.1 * inner ℝ (X y.1) (unitOutwardNormal y.2)
++      ∫ y : ↥((𝓡∂ (n + 1)).boundary M), u y.val * inner ℝ (X y.val) (unitOutwardNormal y.property)
+         ∂TauCeti.riemannianVolume (𝓡 n) ↥((𝓡∂ (n + 1)).boundary M) := by
+   let _ : IsManifold (𝓡∂ (n + 1)) 1 M := IsManifold.of_le (n := ∞) (by simp)
+   let _ : IsManifold (𝓡∂ (n + 1)) 2 M := IsManifold.of_le (n := ∞) (by simp)
+@@ -1153,7 +1157,7 @@
+   rw [← integral_congr_ae (Eventually.of_forall hL),
+     integral_divergence_eq_integral_boundary_inner (hu.smul_section hX)]
+   exact integral_congr_ae (Eventually.of_forall fun y ↦
+-    real_inner_smul_left (X y.1) (unitOutwardNormal y.2) (u y.1))
++    real_inner_smul_left (X y.val) (unitOutwardNormal y.property) (u y.val))
+ 
+ /-- **Green's first identity with boundary flux**: for `u ∈ C¹(M)` and `v ∈ C²(M)` on compact `M`,
+ `∫_M (u Δv + ⟪∇u, ∇v⟫) dV = ∫_{∂M} u ⟪∇v, ν⟫ dσ`. -/
+@@ -1165,7 +1169,7 @@
+           (IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
+             (IB := 𝓡∂ (n + 1)) (n := ∞))) =
+       ∫ y : ↥((𝓡∂ (n + 1)).boundary M),
+-        u y.1 * inner ℝ (mgradient (𝓡∂ (n + 1)) v y.1) (unitOutwardNormal y.2)
++        u y.val * inner ℝ (mgradient (𝓡∂ (n + 1)) v y.val) (unitOutwardNormal y.property)
+         ∂TauCeti.riemannianVolume (𝓡 n) ↥((𝓡∂ (n + 1)).boundary M) := by
+   let _ : IsManifold (𝓡∂ (n + 1)) 2 M := IsManifold.of_le (n := ∞) (by simp)
+   let _ : IsManifold (𝓡∂ (n + 1)) (1 + 1) M := by rw [one_add_one_eq_two]; infer_instance
+@@ -1182,7 +1186,7 @@
+           (IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
+             (IB := 𝓡∂ (n + 1)) (n := ∞))) =
+       ∫ y : ↥((𝓡∂ (n + 1)).boundary M),
+-        u y.1 * inner ℝ (mgradient (𝓡∂ (n + 1)) v y.1) (unitOutwardNormal y.2)
++        u y.val * inner ℝ (mgradient (𝓡∂ (n + 1)) v y.val) (unitOutwardNormal y.property)
+         ∂TauCeti.riemannianVolume (𝓡 n) ↥((𝓡∂ (n + 1)).boundary M) -
+       ∫ x, inner ℝ (mgradient (𝓡∂ (n + 1)) u x) (mgradient (𝓡∂ (n + 1)) v x)
+         ∂(@TauCeti.riemannianVolume _ _ _ _ _ _ (𝓡∂ (n + 1)) M _ _ _ _ _ _ _
+@@ -1212,8 +1216,8 @@
+           (IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
+             (IB := 𝓡∂ (n + 1)) (n := ∞))) =
+       ∫ y : ↥((𝓡∂ (n + 1)).boundary M),
+-        (u y.1 * inner ℝ (mgradient (𝓡∂ (n + 1)) v y.1) (unitOutwardNormal y.2) -
+-          v y.1 * inner ℝ (mgradient (𝓡∂ (n + 1)) u y.1) (unitOutwardNormal y.2))
++        (u y.val * inner ℝ (mgradient (𝓡∂ (n + 1)) v y.val) (unitOutwardNormal y.property) -
++          v y.val * inner ℝ (mgradient (𝓡∂ (n + 1)) u y.val) (unitOutwardNormal y.property))
+         ∂TauCeti.riemannianVolume (𝓡 n) ↥((𝓡∂ (n + 1)).boundary M) := by
+   let _ : IsContinuousRiemannianBundle (EuclideanSpace ℝ (Fin (n + 1)))
+       (fun x : M ↦ TangentSpace (𝓡∂ (n + 1)) x) :=
+@@ -1235,7 +1239,7 @@
+   have hbd_int {f g : M → ℝ} (hf : ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ) 1 f)
+       (hg : ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ) 2 g) : Integrable
+         (fun y : ↥((𝓡∂ (n + 1)).boundary M) ↦
+-          f y.1 * inner ℝ (mgradient (𝓡∂ (n + 1)) g y.1) (unitOutwardNormal y.2))
++          f y.val * inner ℝ (mgradient (𝓡∂ (n + 1)) g y.val) (unitOutwardNormal y.property))
+         (TauCeti.riemannianVolume (𝓡 n) ↥((𝓡∂ (n + 1)).boundary M)) := by
+     have hg_grad : ContMDiff (𝓡∂ (n + 1)) (𝓡∂ (n + 1)).tangent 1 (T% (mgradient (𝓡∂ (n + 1)) g)) :=
+       contMDiff_mgradient (n := 1) (by rwa [one_add_one_eq_two])
+@@ -1262,7 +1266,7 @@
+           (IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
+             (IB := 𝓡∂ (n + 1)) (n := ∞))) =
+       ∫ y : ↥((𝓡∂ (n + 1)).boundary M),
+-        inner ℝ (mgradient (𝓡∂ (n + 1)) v y.1) (unitOutwardNormal y.2)
++        inner ℝ (mgradient (𝓡∂ (n + 1)) v y.val) (unitOutwardNormal y.property)
+         ∂TauCeti.riemannianVolume (𝓡 n) ↥((𝓡∂ (n + 1)).boundary M) := by
+   let _ : IsManifold (𝓡∂ (n + 1)) 2 M := IsManifold.of_le (n := ∞) (by simp)
+   let _ : IsManifold (𝓡∂ (n + 1)) (1 + 1) M := by rw [one_add_one_eq_two]; infer_instance
+@@ -1350,7 +1354,7 @@
+   refine ⟨⟨pPos, pNeg, fun h ↦ ?_⟩⟩
+   have hval : e₀ = -e₀ := by
+     simpa [pPos, pNeg] using congrArg
+-      (fun q : ↥((𝓡∂ (n + 1)).boundary (FlatClosedBall n)) ↦ flatClosedBallVal n q.1) h
++      (fun q : ↥((𝓡∂ (n + 1)).boundary (FlatClosedBall n)) ↦ flatClosedBallVal n q.val) h
+   have h0 : ‖e₀ + e₀‖ = 0 := by rw [← sub_neg_eq_add, ← hval, sub_self, norm_zero]
+   rw [← two_smul ℝ e₀, norm_smul, Real.norm_ofNat, he₀, mul_one] at h0; norm_num at h0
+ 
+--- a/PaperLib/Geometry/Riemannian/BoundaryGreenSobolev.lean
++++ b/PaperLib/Geometry/Riemannian/BoundaryGreenSobolev.lean
+@@ -19,7 +19,7 @@
+ import Mathlib.MeasureTheory.Integral.Prod
+ import TauCeti.Analysis.Sobolev.Poincare.Wirtinger.Basic
+ import TauCeti.Geometry.Manifold.Boundary.Charts
+-import TauCeti.Geometry.Manifold.Riemannian.DivergenceTheorem
++import TauCeti.Geometry.Manifold.Riemannian.DivergenceTheorem.Basic
+ import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Divergence
+ import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Support
+ import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
+@@ -141,7 +141,7 @@
+   set y := (extChartAt (𝓡∂ (n + 1)) α).symm z
+   have hy_ext := (extChartAt (𝓡∂ (n + 1)) α).map_target ht
+   have hzy : extChartAt (𝓡∂ (n + 1)) α y = z := (extChartAt _ α).right_inv ht
+-  have hcy : (chartAt (EuclideanHalfSpace (n + 1)) α y).1 = z := by
++  have hcy : (chartAt (EuclideanHalfSpace (n + 1)) α y).val = z := by
+     simpa [extChartAt_coe, modelWithCornersEuclideanHalfSpace_toFun] using hzy
+   have hint : (𝓡∂ (n + 1)).IsInteriorPoint y := by
+     rw [TauCeti.ModelWithCorners.isInteriorPoint_euclideanHalfSpace_iff (e := chartAt _ α)
+--- a/PaperLib/Geometry/Riemannian/PolarAction.lean
++++ b/PaperLib/Geometry/Riemannian/PolarAction.lean
+@@ -895,15 +895,8 @@
+   have h0mem : (0 : ℝ) ∈ J₀ := zero_mem_geodesicInterval
+   have hgeo_from := isGeodesicCurveOnFrom_maximalGeodesic s₀ u
+   have hφ2 : IsTotallyGeodesicImmersion I_S I φ := ⟨hφ.of_le (by norm_num), hII⟩
+-  let e := maximalGeodesicJacobiInitialDataEquiv s₀ u hopen.uniqueDiffOn hconn Subset.rfl ht
+-  let V := (e.symm (0, w)).val
+-  have hV_jac : IsJacobiFieldOn I_S γ V J₀ :=
+-    isJacobiFieldOn_of_mem_jacobiFieldSpace (e.symm (0, w))
+-  have hVt : V t = 0 := maximalGeodesicJacobiInitialDataEquiv_symm_apply_value
+-    s₀ u hopen.uniqueDiffOn hconn Subset.rfl ht 0 w
+-  have hDVt : alongCurveWithin (leviCivitaConnection I_S S) γ V J₀ t = w :=
+-    alongCurveWithin_maximalGeodesicJacobiInitialDataEquiv_symm
+-      s₀ u hopen.uniqueDiffOn hconn Subset.rfl ht 0 w
++  obtain ⟨V, hV_jac, hVt, hDVt⟩ :=
++    hgeo_from.isGeodesicCurveOn.exists_isJacobiFieldOn hconn ht 0 w
+   obtain ⟨hφV_jac, hφV_deriv⟩ :=
+     isJacobiFieldOn_mfderiv_of_isTotallyGeodesicImmersion hφ hII hopen hV_jac
+   have hX_jac : IsJacobiFieldOn I (φ ∘ γ) (fun r ↦ X ((φ ∘ γ) r)) J₀ :=
+--- a/PaperLib/Geometry/Riemannian/SelfShrinker.lean
++++ b/PaperLib/Geometry/Riemannian/SelfShrinker.lean
+@@ -386,7 +386,8 @@
+   rw [show positionTangential I x = (2 : ℝ)⁻¹ • mgradient I (fun y ↦ ‖x y‖ ^ 2) from rfl,
+     (CovariantDerivative.leviCivitaConnection I M).isCovariantDerivativeOnUniv.smul_const
+       (2 : ℝ)⁻¹ (mdifferentiable_mgradient (I := I) hf2 p),
+-    smul_apply, real_inner_smul_left, ← hessian_def, hessian_norm_sq_comp_eq hx p u v]
++    smul_apply, real_inner_smul_left, ← I.hessian_eq_inner_leviCivitaConnection_mgradient,
++    hessian_norm_sq_comp_eq hx p u v]
+   ring
+ 
+ /-- **Laplacian of the squared ambient norm.** For an isometric immersion `x : M → F`,
+@@ -400,7 +401,8 @@
+   rw [laplaceBeltrami_eq_sum_hessian I _ p b, CovariantDerivative.manifoldMeanCurvature_def,
+     inner_sum]
+   simp only [hessian_norm_sq_comp_eq hx p, Finset.sum_add_distrib, ← Finset.mul_sum]
+-  rw [b.sum_inner_self, Fintype.card_fin]
++  simp only [real_inner_self_eq_norm_sq, b.orthonormal.1, one_pow, Finset.sum_const,
++    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
+   rfl
+ 
+ section SelfShrinkerIdentities
+@@ -549,8 +551,7 @@
+       WithMetric.mvfderiv_comp_ofWithMetric_apply]
+     have hι := (contMDiff_coe_sphere (E := F) (n := d) (m := 1) q.ofWithMetric).mdifferentiableAt
+       one_ne_zero
+-    simp [mvfderiv_fun_smul mdifferentiableAt_const hι, mvfderiv_const,
+-      -mvfderiv_apply_eq_mfderiv_apply]
++    simp [mvfderiv_fun_smul mdifferentiableAt_const hι, mvfderiv_const]
+   rw [h1, real_inner_smul_left, real_inner_smul_right, inner_coe_mvfderiv_subtypeVal_sphere,
+     mul_zero, mul_zero]
+ 
+@@ -647,7 +648,8 @@
+     (curveVelocityWithin_of_mem_nhds hs_nhds).symm
+   have hcast : ∀ (y : M) (hy : y = p) (v : TangentSpace I y), HEq v u →
+       inner ℝ (leviCivitaConnection I M (mgradient I f) y v) v = hessian I f p u u := by
+-    rintro y rfl v hv; rcases heq_iff_eq.mp hv with rfl; exact (hessian_def I f y v v).symm
++    rintro y rfl v hv; rcases heq_iff_eq.mp hv with rfl
++    exact (I.hessian_eq_inner_leviCivitaConnection_mgradient f y v v).symm
+   exact hcast (γ 0) (maximalGeodesic_zero p u) (curveVelocity I γ 0) (hv0 ▸ hgeo.velocity_heq)
+ 
+ private theorem secondFundamentalForm_self_eq_deriv_deriv_maximalGeodesic {x : M → F}
+@@ -900,7 +902,8 @@
+   have hfun : (fun y ↦ euclideanSpaceIncl 2 4 y + c) = (fun y ↦ L y + c) ∘ id :=
+     funext fun y ↦ by simp [hL]
+   rw [hfun, mvfderiv_comp_hasFDerivAt (L.hasFDerivAt.add_const c) mdifferentiableAt_id v, hL]
+-  simp only [mvfderiv_apply_eq_mfderiv_apply, mfderiv_id, ContinuousLinearMap.id_apply]
++  simp only [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, mfderiv_id,
++    ContinuousLinearMap.id_apply]
+   rfl
+ 
+ private theorem manifoldMeanCurvature_euclideanSpaceIncl_add_const_eq_zero
+--- a/PaperLib/Geometry/Riemannian/SubmanifoldVariation/FirstVariation.lean
++++ b/PaperLib/Geometry/Riemannian/SubmanifoldVariation/FirstVariation.lean
+@@ -11,7 +11,7 @@
+ import TauCeti.Geometry.Manifold.MFDeriv.Inner
+ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+ import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
+-import TauCeti.Geometry.Manifold.Riemannian.DivergenceTheorem
++import TauCeti.Geometry.Manifold.Riemannian.DivergenceTheorem.Basic
+ import TauCeti.Geometry.Manifold.Riemannian.Geodesic.ConstantSpeed
+ import TauCeti.Geometry.Manifold.Riemannian.Laplacian
+ import TauCeti.Geometry.Manifold.Riemannian.Pullback.Basic
+@@ -295,7 +295,7 @@
+   rw [hid.mfderiv_eq, mfderiv_id] at hcomp
+   let u : TangentSpace I y := mfderiv 𝓘(ℝ, E) I φ.symm (φ y) w
+   refine ⟨u, ?_⟩
+-  rw [mvfderiv_apply_eq_mfderiv_apply]
++  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply]
+   have hcast : ∀ (z : M) (_hz : z = y) (v : TangentSpace I z),
+       (mfderiv I 𝓘(ℝ, E) φ z v : E) = (mfderiv I 𝓘(ℝ, E) φ y (v : TangentSpace I y) : E) := by
+     rintro z rfl v; rfl
+@@ -365,7 +365,8 @@
+         simp [fhat, φ.left_inv hz]
+     have hmc := PaperLib.Geometry.Riemannian.mvfderiv_comp_hasFDerivAt
+       ((hfhat_at.differentiableAt (by norm_num)).hasFDerivAt) hφ_md u
+-    rw [hcomp_eq.mvfderiv_eq, mvfderiv_apply_eq_mfderiv_apply] at hmc; exact hmc.symm
++    rw [hcomp_eq.mvfderiv_eq, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply] at hmc
++    exact hmc.symm
+   let K : Submodule ℝ (TangentSpace 𝓘(ℝ, F) (f (γ 0))) :=
+     LinearMap.range (mfderiv I 𝓘(ℝ, F) f (γ 0)).toLinearMap
+   let eT : F ≃L[ℝ] TangentSpace 𝓘(ℝ, F) (f (γ 0)) := (NormedSpace.fromTangentSpace (f (γ 0))).symm
+@@ -465,7 +466,8 @@
+         (fderiv ℝ (fderiv ℝ (f ∘ φ.symm)) (φ y) (mvfderiv I φ y (b i)) (mvfderiv I φ y (b i)))) =
+       ∑ i, B (b i) (b i) :=
+     Finset.sum_congr rfl fun i _ ↦ inner_starProjection_orthogonal_range_mfderiv_eq f y w _
+-  rw [hb₀_B, hb_B, ← TauCeti.bilinFormTrace_eq_sum B b₀, TauCeti.bilinFormTrace_eq_sum B b]
++  rw [hb₀_B, hb_B, ← LinearMap.BilinMap.metricTrace_eq_sum B b₀,
++    LinearMap.BilinMap.metricTrace_eq_sum B b]
+ 
+ private def tangentProj (I : ModelWithCorners ℝ E H) (f : M → F) (W : M → F) (y : M) : F :=
+   (LinearMap.range (mvfderiv I f y).toLinearMap).starProjection (W y)
+@@ -919,7 +921,7 @@
+     rw [LinearMap.trace_eq_sum_inner A.toLinearMap b, Finset.mul_sum]
+     refine Finset.sum_congr rfl fun i _ ↦ ?_
+     have hinv := congrArg (fun L : TangentSpace I x →L[ℝ] ℝ ↦ L (b i))
+-      ((g_t.toNondegenerateMetric.isInvertible x).self_apply_inverse (h x (b i)))
++      ((g_t.toNondegenerateMetric.isStrong.isInvertible x).self_apply_inverse (h x (b i)))
+     change g_t.toNondegenerateMetric x (A (b i)) (b i) = _ at hinv
+     rw [g_t.toNondegenerateMetric_apply] at hinv
+     have hh_diag : h x (b i) (b i) = 2 * inner ℝ (dXt x (b i)) (dV x (b i)) := by
+@@ -987,8 +989,9 @@
+       intro i; rw [hV_decomp]
+       have h12 := (((hdfVtan x).mdifferentiableAt (by simp)).hasMFDerivAt.add
+         ((hV_nor x).mdifferentiableAt (by simp)).hasMFDerivAt).mfderiv
+-      rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply,
+-        mvfderiv_apply_eq_mfderiv_apply, h12]; rfl
++      rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
++        mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
++        mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, h12]; rfl
+     have htan_div :
+         (∑ i, inner ℝ (mvfderiv I (X t) x (b i)) (mvfderiv I dfVtan x (b i))) =
+         divergence I V_tan x := by
+@@ -996,7 +999,8 @@
+       refine Finset.sum_congr rfl fun i _ ↦ ?_
+       have hgauss := (isLeviCivitaConnection_leviCivitaConnection I).inner_apply_eq_inner_mvfderiv
+         ((hf x).of_le (by simp))
+-        (fun y v w ↦ TauCeti.inducedRiemannianMetric_inner (n := ∞) (X t)
++        (Eventually.of_forall fun y v w ↦ TauCeti.inducedRiemannianMetric_inner (n := ∞)
++          (X t)
+           (hslice t ht) (hinj t ht) y v w)
+         (FiberBundle.mdifferentiableAt_extend I E (b i))
+         ((hV_tan x).mdifferentiableAt (by simp)) (b i)
+@@ -1485,7 +1489,8 @@
+ 
+ example : IsMeanCurvatureFlowOn (I := 𝓘(ℝ)) (fun _ ↦ (id : ℝ → ℝ)) Set.univ :=
+   ⟨isOpen_univ, (contMDiff_snd (M := ℝ) (N := ℝ)).contMDiffOn,
+-    fun _ _ _ _ _ h ↦ by simpa [mvfderiv_apply_eq_mfderiv_apply] using h, fun _ _ _ ↦ by
++    fun _ _ _ _ _ h ↦ by simpa [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply] using h,
++    fun _ _ _ ↦ by
+       rw [variationVelocity_const]
+       exact (inducedMeanCurvature_eq_zero_of_surjective _ _ fun v ↦
+         ⟨v, by simp [mfderiv_id]⟩).symm⟩

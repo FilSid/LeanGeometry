@@ -1,0 +1,17 @@
+<stdin>:41:4: error: Type mismatch: After simplification, term
+  ENNReal.Tendsto.const_mul hd (Or.inl one_ne_zero)
+ has type
+  Filter.Tendsto
+    (fun b =>
+      ENNReal.ofReal θ *
+        ((μHE[m].restrict ↑P.plane) (Metric.ball x b) * (volume (Metric.ball 0 1) * ENNReal.ofReal (b ^ m))⁻¹))
+    (nhdsWithin 0 (Ioi 0)) (nhds (ENNReal.ofReal θ))
+but is expected to have type
+  Filter.Tendsto
+    (fun r =>
+      ENNReal.ofReal θ *
+        ((μHE[m].restrict ↑P.plane) (Metric.ball x r) * (volume (Metric.ball 0 1) * ENNReal.ofReal (r ^ m))⁻¹))
+    (nhdsWithin 0 (Ioi 0)) (nhds 1)
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  nhds ↦ 22

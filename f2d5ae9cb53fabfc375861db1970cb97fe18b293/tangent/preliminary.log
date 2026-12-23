@@ -1,0 +1,76 @@
+reviewed revision 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b
+workspace HEAD aaacde0b3650c95952365dacf1c2708fd0560252
+Library, pins and tested source files agree with reviewed revision
+38a18a57cb7302696ceb62136a5ed9ebf26cf32f Huang Develop flat tangents, varifolds and local integral Brakke flows
+100644 blob bdf6f5b3a374187e8e4f943fb53c7de38e8b35b4	LeanGeometry/GMT/Rectifiable/TangentPlane.lean
+20f6925ab1f66178ce1cbbcfcb60908c80893ae7a7698e1fca1e50c59f88b021  /workspace/P6-A/tangent/expected.md
+b1ec20821efb434d50ce65491369d0b0e3725ae85d7ced19c7b25563545eb710  /workspace/P6-A/tangent/rectifiability.tex
+5a6ce8ec26e91b840a83c9325d88ad2d536c7d4fc9743fa24151e780961cf22d  /workspace/P6-A/tangent/client.lean
+171187b4061ca5d92c1688377c7ab117ca9255052fdf1af6e80f9d44c6ef5ed7  /workspace/P6-A/tangent/edge.lean
+24efb2227f0febb986d9dd9857b9e8c88a04e22c86ceb586fe1b1d9abddc9b12  /workspace/P6-A/tangent/probe.lean
+LEAN_NUM_THREADS=1 lake env lean -DwarningAsError=true -DautoImplicit=false --stdin < /workspace/P6-A/tangent/client.lean
+'LeanGeometry.GMT.HasFlatTangentAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasUnitTangentAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasFlatTangentAt.smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.restrict_plane_eq_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.restrict_plane_eq_map_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasUnitTangentAt_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.setIntegral_plane_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasFlatTangentAt.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+LEAN_NUM_THREADS=1 lake env lean -DwarningAsError=true -DautoImplicit=false --stdin < /workspace/P6-A/tangent/edge.lean
+exit 0
+LEAN_NUM_THREADS=1 lake env lean -DwarningAsError=true -DautoImplicit=false --stdin < /workspace/P6-A/tangent/probe.lean
+@[expose] def LeanGeometry.GMT.HasFlatTangentAt.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : FiniteDimensional ℝ E] →
+        [inst_3 : MeasurableSpace E] →
+          [BorelSpace E] → {m : ℕ} → MeasureTheory.Measure E → E → OpenGA.Grassmannian E m → ℝ → Prop
+@[expose] def LeanGeometry.GMT.HasUnitTangentAt.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : FiniteDimensional ℝ E] →
+        [inst_3 : MeasurableSpace E] → [BorelSpace E] → {m : ℕ} → Set E → E → OpenGA.Grassmannian E m → Prop
+theorem LeanGeometry.GMT.HasFlatTangentAt.smul.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {μ : MeasureTheory.Measure E} {x : E} {P : OpenGA.Grassmannian E m} {θ c : ℝ},
+  LeanGeometry.GMT.HasFlatTangentAt μ x P θ →
+    0 < c → LeanGeometry.GMT.HasFlatTangentAt (ENNReal.ofReal c • μ) x P (c * θ)
+theorem LeanGeometry.GMT.restrict_plane_eq_map.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} (P : OpenGA.Grassmannian E m),
+  (MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict ↑P.plane =
+    MeasureTheory.Measure.map Subtype.val (MeasureTheory.Measure.euclideanHausdorffMeasure m)
+theorem LeanGeometry.GMT.restrict_plane_eq_map_volume.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} (P : OpenGA.Grassmannian E m),
+  (MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict ↑P.plane =
+    MeasureTheory.Measure.map Subtype.val MeasureTheory.volume
+theorem LeanGeometry.GMT.hasUnitTangentAt_plane.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {x : E} {P : OpenGA.Grassmannian E m}, x ∈ P.plane → LeanGeometry.GMT.HasUnitTangentAt (↑P.plane) x P
+theorem LeanGeometry.GMT.setIntegral_plane_pos.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {P : OpenGA.Grassmannian E m} {y : E},
+  y ∈ P.plane →
+    ∀ (f : CompactlySupportedContinuousMap E ℝ),
+      (∀ (z : E), 0 ≤ f z) → f y = 1 → 0 < ∫ (z : E) in ↑P.plane, f z ∂MeasureTheory.Measure.euclideanHausdorffMeasure m
+theorem LeanGeometry.GMT.HasFlatTangentAt.unique.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {μ : MeasureTheory.Measure E} {x : E} {P : OpenGA.Grassmannian E m} {θ c : ℝ} {Q : OpenGA.Grassmannian E m},
+  LeanGeometry.GMT.HasFlatTangentAt μ x P θ → LeanGeometry.GMT.HasFlatTangentAt μ x Q c → P = Q ∧ θ = c
+exit 0
+LEAN_NUM_THREADS=1 lake env lean -DwarningAsError=true -DautoImplicit=false --stdin < LeanGeometry/GMT/Rectifiable/TangentPlane.lean
+exit 0
+LEAN_NUM_THREADS=1 lake env lean -DwarningAsError=true -DautoImplicit=false --stdin < test/LeanGeometryTests/TangentPlane.lean
+exit 0
+LEAN_NUM_THREADS=1 lake env lean -DwarningAsError=true -DautoImplicit=false --stdin < test/LeanGeometryTests/TangentConeCompat.lean
+exit 0
+LEAN_NUM_THREADS=1 lake env lean -DwarningAsError=true -DautoImplicit=false --stdin < test/LeanGeometryTests/HalfPlaneTangent.lean
+'LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasDensityAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+workspace HEAD aaacde0b3650c95952365dacf1c2708fd0560252
+Library, pins and tested source files agree with reviewed revision
+All scoped checks passed

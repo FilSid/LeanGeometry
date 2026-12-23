@@ -1,0 +1,21 @@
+import LeanGeometry.GMT.Varifold.FirstVariation
+
+open LeanGeometry.GMT.Varifold MeasureTheory Set
+open scoped InnerProductSpace ContDiff ENNReal
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] {m : ℕ} {V : Measure (E × OpenGA.Grassmannian E m)}
+  {U : Set E} {H ν X : E → E} {σ : Measure E}
+
+-- The sign and the nonzero singular action can be recovered independently.
+example [BorelSpace E] (h : HasFirstVariationDecompositionOn U V H σ ν)
+    (hX : IsTestFieldOn U X) :
+    Integrable (fun p ↦ LinearMap.trace ℝ E (p.2.projection.comp
+      (fderiv ℝ X p.1)).toLinearMap) V ∧
+    σ ⟂ₘ weight V ∧ (∀ᵐ x ∂σ, ‖ν x‖ = 1) ∧
+    firstVariation V X - (∫ x, ⟪H x, X x⟫_ℝ ∂weight V) = ∫ x, ⟪ν x, X x⟫_ℝ ∂σ ∧
+    HasLocallyBoundedFirstVariationOn U V := by
+  have hbound := h.locallyBounded
+  obtain ⟨hV, _, _, _, hs, _, hu, ht⟩ := h
+  refine ⟨hV.integrable_tangentialDivergence hX, hs, hu, ?_, hbound⟩
+  rw [(ht hX).2.2, add_comm, add_neg_cancel_left]

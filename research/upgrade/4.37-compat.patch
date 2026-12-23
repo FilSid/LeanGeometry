@@ -1,0 +1,74 @@
+--- a/LeanGeometry/GMT/Rectifiable/TangentPlane.lean
++++ b/LeanGeometry/GMT/Rectifiable/TangentPlane.lean
+@@ -53,7 +53,7 @@
+ public theorem restrict_plane_eq_map (P : OpenGA.Grassmannian E m) :
+     (μHE[m] : Measure E).restrict (P.plane : Set E) =
+       (μHE[m] : Measure P.plane).map (Subtype.val : P.plane → E) := by
+-  have hi : Isometry (Subtype.val : P.plane → E) := isometry_subtype_coe
++  have hi : Isometry (Subtype.val : P.plane → E) := isometry_subtypeVal
+   rw [hi.map_euclideanHausdorffMeasure, Subtype.range_coe]
+ 
+ /-- Ambient plane area is the image of intrinsic volume. -/
+@@ -81,7 +81,7 @@
+   have hmap : (μHE[m] : Measure E).restrict (P.plane : Set E) =
+       ν.map (Subtype.val : P.plane → E) := restrict_plane_eq_map P
+   have he : MeasurableEmbedding (Subtype.val : P.plane → E) :=
+-    MeasurableEmbedding.subtype_coe P.plane.isClosed_of_finiteDimensional.measurableSet
++    MeasurableEmbedding.subtypeVal P.plane.isClosed_of_finiteDimensional.measurableSet
+   refine ⟨zero_lt_one, ?_, fun φ ↦ ?_⟩
+   · refine ⟨Metric.ball x 1, Metric.ball_mem_nhds x zero_lt_one, ?_⟩
+     rw [hmap, he.map_apply]
+@@ -105,9 +105,9 @@
+   let : (μHE[m] : Measure P.plane).IsAddHaarMeasure := plane_isAddHaarMeasure P
+   have he := P.plane.isClosed_of_finiteDimensional
+   have he' : MeasurableEmbedding (Subtype.val : P.plane → E) :=
+-    MeasurableEmbedding.subtype_coe he.measurableSet
++    MeasurableEmbedding.subtypeVal he.measurableSet
+   rw [restrict_plane_eq_map, he'.integral_map]
+-  exact (f.continuous.comp continuous_subtype_val).integral_pos_of_hasCompactSupport_nonneg_ne_zero
++  exact (f.continuous.comp continuous_subtypeVal).integral_pos_of_hasCompactSupport_nonneg_ne_zero
+     (x := (⟨y, hy⟩ : P.plane))
+     (f.hasCompactSupport.comp_isClosedEmbedding he.isClosedEmbedding_subtypeVal)
+     (fun z ↦ hf z) (hy'.trans_ne one_ne_zero)
+--- a/LeanGeometry/GMT/Rectifiable/Density.lean
++++ b/LeanGeometry/GMT/Rectifiable/Density.lean
+@@ -45,8 +45,8 @@
+   have : IsFiniteMeasureOnCompacts (μHE[m].restrict (P.plane : Set E)) := by
+     rw [restrict_plane_eq_map_volume]
+     refine ⟨fun K hK ↦ ?_⟩
+-    rw [Measure.map_apply measurable_subtype_coe hK.measurableSet]
+-    exact (isometry_subtype_coe.isClosedEmbedding.isProperMap.isCompact_preimage hK).measure_lt_top
++    rw [Measure.map_apply measurable_subtypeVal hK.measurableSet]
++    exact (isometry_subtypeVal.isClosedEmbedding.isProperMap.isCompact_preimage hK).measure_lt_top
+   have hv (φ : C_c(E, ℝ)) : Tendsto (fun r ↦ ∫ y, φ y ∂ν r)
+       (𝓝[>] 0) (𝓝 (∫ y in (P.plane : Set E), φ y ∂μHE[m])) := by
+     have htφ := ht φ
+@@ -88,7 +88,7 @@
+ 
+ private theorem unit_sphere_null (P : OpenGA.Grassmannian E m) :
+     (μHE[m].restrict (P.plane : Set E)) (sphere 0 1) = 0 := by
+-  have hi : Isometry (Subtype.val : P.plane → E) := isometry_subtype_coe
++  have hi : Isometry (Subtype.val : P.plane → E) := isometry_subtypeVal
+   rw [restrict_plane_eq_map_volume, Measure.map_apply hi.continuous.measurable
+     isClosed_sphere.measurableSet]
+   change volume (Subtype.val ⁻¹' sphere ((0 : P.plane) : E) 1) = 0
+@@ -97,7 +97,7 @@
+ private theorem plane_unit_mass (P : OpenGA.Grassmannian E m) :
+     (μHE[m].restrict (P.plane : Set E)) (closedBall 0 1) /
+       volume (closedBall (0 : EuclideanSpace ℝ (Fin m)) 1) = 1 := by
+-  have hi : Isometry (Subtype.val : P.plane → E) := isometry_subtype_coe
++  have hi : Isometry (Subtype.val : P.plane → E) := isometry_subtypeVal
+   have heq : (μHE[m].restrict (P.plane : Set E)) (closedBall 0 1) =
+       volume (closedBall (0 : EuclideanSpace ℝ (Fin m)) 1) := by
+     rw [restrict_plane_eq_map_volume, Measure.map_apply hi.continuous.measurable
+--- a/LeanGeometry/Compat/Rectifiable/Cone.lean
++++ b/LeanGeometry/Compat/Rectifiable/Cone.lean
+@@ -48,7 +48,7 @@
+     closure_minimal (fun y hy ↦ le_of_lt (show ε * ‖y‖ < infDist y (P.plane : Set E) from hy.2))
+       (isClosed_le (continuous_const.mul continuous_norm) (continuous_infDist_pt _))
+   have hn : (μHE[m].restrict (P.plane : Set E)) (closure S) = 0 := by
+-    rw [restrict_plane_eq_map_volume, Measure.map_apply measurable_subtype_coe isClosed_closure.measurableSet]
++    rw [restrict_plane_eq_map_volume, Measure.map_apply measurable_subtypeVal isClosed_closure.measurableSet]
+     have : Nontrivial P.plane := Module.finrank_pos_iff.mp
+       (show 0 < Module.finrank ℝ P.plane by rw [P.finrank_plane]; exact hm)
+     refine measure_mono_null ?_ (measure_singleton (0 : P.plane))

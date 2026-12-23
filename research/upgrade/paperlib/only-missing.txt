@@ -1,0 +1,12 @@
+PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean
+PaperLib/Geometry/BrakkeFlow/ParabolicGeometry.lean
+PaperLib/Geometry/Contact/LegendrianSphere.lean
+PaperLib/Geometry/GeometricFlow/MeanCurvatureFlows.lean
+PaperLib/Geometry/GeometricFlow/MinimalCMCSubmanifolds.lean
+PaperLib/Geometry/MeasureTheory/RectifiableCurrent/Basic.lean
+PaperLib/Geometry/Riemannian/BoundaryCodimOne.lean
+PaperLib/Geometry/Riemannian/BoundaryDivergence.lean
+PaperLib/Geometry/Riemannian/BoundaryGreenSobolev.lean
+PaperLib/Geometry/Riemannian/PolarAction.lean
+PaperLib/Geometry/Riemannian/SelfShrinker.lean
+PaperLib/Geometry/Riemannian/SubmanifoldVariation/FirstVariation.lean

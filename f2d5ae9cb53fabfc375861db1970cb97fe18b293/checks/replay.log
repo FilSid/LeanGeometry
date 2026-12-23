@@ -1,0 +1,48 @@
+Checking git rev-parse HEAD
+Checking git status --porcelain --untracked-files=all
+Checking lake --no-cache build --no-build --wfail +LeanGeometry.GMT.Density.Basic +LeanGeometry.GMT.Rectifiable.TangentPlane +LeanGeometry.GMT.Varifold.FirstVariation
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking git rev-parse HEAD
+Checking git status --porcelain --untracked-files=all
+Checking f2d5ae9cb53fabfc375861db1970cb97fe18b293 against 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b (0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b).
+Planning for 12 file(s). Every PR into main needs CI verification.
+CI only by path. Include independent evidence for any mathematical claim.
+Compare these targets with the diff. Copy the following lines into the PR body.
+Claim: LeanGeometry.GMT.massRatio
+Claim: LeanGeometry.GMT.lowerDensity
+Claim: LeanGeometry.GMT.upperDensity
+Claim: LeanGeometry.GMT.HasDensityAt
+Claim: LeanGeometry.GMT.lowerDensity_le_upperDensity
+Claim: LeanGeometry.GMT.HasDensityAt.lowerDensity_eq
+Claim: LeanGeometry.GMT.HasDensityAt.upperDensity_eq
+Claim: LeanGeometry.GMT.massRatio_zero
+Claim: LeanGeometry.GMT.hasDensityAt_zero
+Claim: LeanGeometry.GMT.massRatio_volume
+Claim: LeanGeometry.GMT.hasDensityAt_volume
+Claim: LeanGeometry.GMT.HasFlatTangentAt
+Claim: LeanGeometry.GMT.HasUnitTangentAt
+Claim: LeanGeometry.GMT.HasFlatTangentAt.smul
+Claim: LeanGeometry.GMT.restrict_plane_eq_map
+Claim: LeanGeometry.GMT.restrict_plane_eq_map_volume
+Claim: LeanGeometry.GMT.hasUnitTangentAt_plane
+Claim: LeanGeometry.GMT.setIntegral_plane_pos
+Claim: LeanGeometry.GMT.HasFlatTangentAt.unique
+Claim: LeanGeometry.GMT.Varifold.IsTestFieldOn
+Claim: LeanGeometry.GMT.Varifold.tangentialDivergence
+Claim: LeanGeometry.GMT.Varifold.firstVariation
+Claim: LeanGeometry.GMT.Varifold.HasLocallyBoundedFirstVariationOn
+Claim: LeanGeometry.GMT.Varifold.IsStationaryOn
+Claim: LeanGeometry.GMT.Varifold.HasMeanCurvatureOn
+Claim: LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn
+Claim: LeanGeometry.GMT.Varifold.HasOrthogonalMeanCurvatureOn
+Claim: LeanGeometry.GMT.Varifold.IsOn.integrable_tangentialDivergence
+Claim: LeanGeometry.GMT.Varifold.hasFirstVariationDecompositionOn_zero_iff
+Claim: LeanGeometry.GMT.Varifold.hasOrthogonalMeanCurvatureOn_zero_iff
+Claim: LeanGeometry.GMT.Varifold.isStationaryOn_zero
+Claim: LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn.locallyBounded
+Claim: LeanGeometry.GMT.Varifold.HasMeanCurvatureOn.locallyBounded
+Check docs/acceptance.md and verify that each new module enters the build and audit.
+Public clients reproduced the recorded types and axiom lists.
+Local file and report checks passed. Review scope, independence and logs before merging.

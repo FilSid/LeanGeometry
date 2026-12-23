@@ -1,0 +1,18 @@
+'MeasureTheory.isCyclicIntegralBrakkeFlow_flatPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+/workspace/P6-A/isolated-flat/Reversed.lean:22:22: error: Application type mismatch: The argument
+  h
+has type
+  0 = 0
+but is expected to have type
+  0 = 1
+in the application
+  zero_ne_one h
+/workspace/P6-A/isolated-flat/Reversed.lean:23:4: error: Type mismatch
+  brakkeGaussianDensity_flatPlane_eq_one n
+has type
+  X.1 ∈ coordPlaneSubmodule (n + 1) n →
+    brakkeGaussianDensity n (fun x => μHE[n].restrict ↑(coordPlaneSubmodule (n + 1) n)) X = 1
+but is expected to have type
+  X.1 ∈ coordPlaneSubmodule (n + 1) n →
+    brakkeGaussianDensity n (fun x => μHE[n].restrict ↑(coordPlaneSubmodule (n + 1) n)) X = 0
+'_private._unknown.0.plane_density_one_iff' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

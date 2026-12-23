@@ -1,0 +1,22 @@
+'LeanGeometry.GMT.Varifold.IsTestFieldOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.tangentialDivergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.firstVariation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasLocallyBoundedFirstVariationOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.IsStationaryOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasMeanCurvatureOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasOrthogonalMeanCurvatureOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.IsOn.integrable_tangentialDivergence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.Varifold.hasFirstVariationDecompositionOn_zero_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.Varifold.hasOrthogonalMeanCurvatureOn_zero_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.Varifold.isStationaryOn_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn.locallyBounded' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.Varifold.HasMeanCurvatureOn.locallyBounded' depends on axioms: [propext, Classical.choice, Quot.sound]

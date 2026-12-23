@@ -1,0 +1,72 @@
+f2d5ae9cb53fabfc375861db1970cb97fe18b293
+d51d51b605a2cc0ce20dd1afd93f9ab31d282a4c287ea9cb3b2368930f5b0fbc  LeanGeometry/GMT/Varifold/FirstVariation.lean
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+LEAN_NUM_THREADS=1 lean -DwarningAsError=true -DautoImplicit=false --stdin
+c539c09245abae76e981a713e9b631dde00b87d79f223349050ec10aacf8f6e1  /workspace/P6-A/variation/client.lean
+'LeanGeometry.GMT.Varifold.IsTestFieldOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.tangentialDivergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.firstVariation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasLocallyBoundedFirstVariationOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.IsStationaryOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasMeanCurvatureOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasOrthogonalMeanCurvatureOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.IsOn.integrable_tangentialDivergence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.Varifold.hasFirstVariationDecompositionOn_zero_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.Varifold.hasOrthogonalMeanCurvatureOn_zero_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.Varifold.isStationaryOn_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn.locallyBounded' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.Varifold.HasMeanCurvatureOn.locallyBounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+/workspace/P6-A/variation/client.lean exit=0
+ea91de779b86f5cdbfc88238b47ffebc2387f56f6a2298b4a0e9d6adf59ba946  /workspace/P6-A/variation/wrong-sign.txt
+<stdin>:21:29: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?a + (-?a + ?b)
+in the target expression
+  ∫ (x : E), ⟪ν x, X x⟫_ℝ ∂σ + -∫ (x : E), ⟪H x, X x⟫_ℝ ∂weight V - ∫ (x : E), ⟪H x, X x⟫_ℝ ∂weight V =
+    ∫ (x : E), ⟪ν x, X x⟫_ℝ ∂σ
+
+E : Type u_1
+inst✝⁴ : NormedAddCommGroup E
+inst✝³ : InnerProductSpace ℝ E
+inst✝² : FiniteDimensional ℝ E
+inst✝¹ : MeasurableSpace E
+m : ℕ
+V : Measure (E × OpenGA.Grassmannian E m)
+U : Set E
+H ν X : E → E
+σ : Measure E
+inst✝ : BorelSpace E
+hX : IsTestFieldOn U X
+hbound : HasLocallyBoundedFirstVariationOn U V
+hV : IsOn U V
+left✝³ : LocallyIntegrableOn H U (weight V)
+left✝² : σ Uᶜ = 0
+left✝¹ : ∀ (K : Set E), IsCompact K → K ⊆ U → σ K < ∞
+hs : σ ⟂ₘ weight V
+left✝ : AEStronglyMeasurable ν σ
+hu : ∀ᵐ (x : E) ∂σ, ‖ν x‖ = 1
+ht :
+  ∀ ⦃X : E → E⦄,
+    IsTestFieldOn U X →
+      Integrable (fun x => ⟪H x, X x⟫_ℝ) (weight V) ∧
+        Integrable (fun x => ⟪ν x, X x⟫_ℝ) σ ∧
+          firstVariation V X = -∫ (x : E), ⟪H x, X x⟫_ℝ ∂weight V + ∫ (x : E), ⟪ν x, X x⟫_ℝ ∂σ
+⊢ ∫ (x : E), ⟪ν x, X x⟫_ℝ ∂σ + -∫ (x : E), ⟪H x, X x⟫_ℝ ∂weight V - ∫ (x : E), ⟪H x, X x⟫_ℝ ∂weight V =
+    ∫ (x : E), ⟪ν x, X x⟫_ℝ ∂σ
+/workspace/P6-A/variation/wrong-sign.txt exit=1
+4d1dea1314574ca688b9e48f12507e30a466e34a6152285421c6d06abf5c6046  test/LeanGeometryTests/VarifoldVariation.lean
+test/LeanGeometryTests/VarifoldVariation.lean exit=0
+51e74990441cd73162edb038994add356baeee39f8e058a3dcb65b57d27bb83e  test/LeanGeometryTests/PlaneVarifold.lean
+test/LeanGeometryTests/PlaneVarifold.lean exit=0
+f2d5ae9cb53fabfc375861db1970cb97fe18b293
+173e42b02fc680acf7f3b57d0e24b7792675da0adfdef2ecb9ffeb648280a5f5  /workspace/P6-A/variation/centered.lean
+/workspace/P6-A/variation/centered.lean exit=0
+f2d5ae9cb53fabfc375861db1970cb97fe18b293

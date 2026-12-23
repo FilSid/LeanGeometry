@@ -1,0 +1,13 @@
+# Density review at f2d5ae9cb53fabfc375861db1970cb97fe18b293
+
+**Pass for the eleven explicit declarations in LeanGeometry.GMT.Density.Basic.** I compared the final head with my original review at 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b. The statement reconstruction in `expected.md` and declaration-by-declaration analysis in `comparison-0a5a969.md` still apply. The diff contains attribution, licensing, documentation and tests. Library sources, compatibility packages and pins are unchanged. I reread the four definitions and seven proofs from the final tree. No prior density objection remains open according to the lead.
+
+## New downstream evidence
+
+The new use in `test/LeanGeometryTests/PlaneVarifold.lean` lines 22–45 concerns one measure V, obtained by multiplying the unit plane varifold by ENNReal.ofReal θ for a real θ > 0. A measurable first projection commutes with this scalar multiplication, so the same weighted Hausdorff measure on the plane occurs in all three conclusions. Compact mass stays finite because θ is finite. The scaled first variation vanishes by linearity of the integral. At each x on the plane, unit tangent gives the unit density limit with open balls. Keeping the normalizer fixed multiplies the mass ratio by ENNReal.ofReal θ. The nonzero unit limit supplies the side condition in ENNReal.Tendsto.const_mul. HasFlatTangentAt.smul gives the matching real coefficient θ. The result includes dimension zero and positive noninteger θ. Integrality is asserted only for the separate unit plane example. No statement about points outside the plane is needed.
+
+The separate `TangentClient.lean` verifies a shared plane and point for the lower and upper densities and both limits expressed with actual ball volumes. The two numerators remain distinct before passing to the limit. In the registered localized atom test, requiring positive dimension is consistent with the positive trace obstruction. The fixed-time slice test makes no density claim.
+
+## Rerun
+
+`final-f2d5ae9.log` records the clean revision, diff paths, source blobs, client hashes, exact Lean environment and successful strict runs of `Independent.lean`, `TangentClient.lean` and the registered weighted-plane client. All eleven local names depend only on propext, Classical.choice and Quot.sound. The tangent run here supersedes the earlier supplemental run during which HEAD moved. Additionally `Area.lean` with Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls specializes the normalization for any ambient measure to πr² when m = 2, as recorded in `area-f2d5ae9.log`. The latter test uses an extra Mathlib import to obtain the explicit formula. It makes no additional public claim. This review is separate from library-wide acceptance.

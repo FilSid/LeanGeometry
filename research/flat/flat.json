@@ -1,0 +1,61 @@
+{
+ "revs": {
+  "FormalPapers": "91adefe6461210c45db016e24d90cbff62062886",
+  "TauCeti": "d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
+ },
+ "calls": [
+  {
+   "label": "flat-build",
+   "args": [
+    "build",
+    "--wfail",
+    "+PaperLib.Geometry.BrakkeFlow.FlatBrakkeFlow"
+   ],
+   "rc": 0,
+   "wall": 28.904459504999977
+  },
+  {
+   "label": "flat-client",
+   "args": [
+    "--no-build",
+    "lean",
+    "Flat.lean",
+    "--",
+    "-DwarningAsError=true",
+    "-DautoImplicit=false"
+   ],
+   "rc": 0,
+   "wall": 5.856320639002661
+  },
+  {
+   "label": "flat-deps",
+   "args": [
+    "--json",
+    "--no-build",
+    "query",
+    "+PaperLib.Geometry.BrakkeFlow.FlatBrakkeFlow:transImports"
+   ],
+   "rc": 0,
+   "wall": 3.6780972510023275
+  },
+  {
+   "label": "flat-negative",
+   "args": [
+    "--no-build",
+    "lean",
+    "Reversed.lean",
+    "--",
+    "-DwarningAsError=true",
+    "-DautoImplicit=false"
+   ],
+   "rc": 1,
+   "wall": 5.742807879993052
+  }
+ ],
+ "additional": {
+  "PaperLib/Geometry/BrakkeFlow/FlatBrakkeFlow.lean": "dd6037d104087b94a6cca3be0fbe232c925478da1fec5430675e5d12e2479b0c",
+  "PaperLib/Geometry/GeometricFlow/AllardRegularity.lean": "67a349b6a49858174f6a880f4b00902dbb669d683f933fc031903b3c0b73b089",
+  "PaperLib/Geometry/MeanCurvatureBernstein/SimonsCone.lean": "7b1b0ed87cce254c225eb7a05f1ae3d211bb488ae4899ef5edcd54e347fe4f60",
+  "PaperLib/Meta/Megatheorem.lean": "24accd926ba9ca265562d00f47989802571bfd1c8e3dd184b565c39778bdaf2a"
+ }
+}

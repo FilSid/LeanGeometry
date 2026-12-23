@@ -1,0 +1,17 @@
+Revision 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b
+100644 blob 91ba0ffeac8522bb8d7dc80c04d12b41f0e7b34b	LeanGeometry/GMT/Density/Basic.lean
+Library file commit 38a18a57cb7302696ceb62136a5ed9ebf26cf32f by Huang
+149b108093222fd0cff2a17e678fa6952e9b71332c64ef647844470dddb56383  /workspace/P6-A/density/Independent.lean
+LEAN_NUM_THREADS=1 lake env lean -DwarningAsError=true -DautoImplicit=false --stdin < /workspace/P6-A/density/Independent.lean
+'LeanGeometry.GMT.massRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.lowerDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.upperDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasDensityAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.lowerDensity_le_upperDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasDensityAt.lowerDensity_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasDensityAt.upperDensity_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.massRatio_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasDensityAt_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.massRatio_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasDensityAt_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean exit 0

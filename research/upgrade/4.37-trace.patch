@@ -1,0 +1,1311 @@
+--- a/test/LeanGeometryTests/QValuedTrace.lean
++++ b/test/LeanGeometryTests/QValuedTrace.lean
+@@ -29,12 +29,12 @@
+ -- The two scalar inputs, with no trace or extension hypothesis.
+ example (h : IsDLSLipschitzDomain Ω) (hb : IsBounded (Ω : Set X)) (w : W1p volume Ω 2) :
+     ∃ a : X → ℝ, MemLp a 2 (dlsBoundaryMeasure Ω) ∧ ∀ᵐ y ∂dlsBoundaryMeasure Ω,
+-      Tendsto (fun r : ℝ => ⨍ x in Metric.ball y r ∩ (Ω : Set X), |W1p.valueL w x - a y|)
++      Tendsto (fun r : ℝ => ⨍ x in Metric.ball y r ∩ (Ω : Set X), |W1p.value w x - a y|)
+         (𝓝[>] 0) (𝓝 0) :=
+   h.scalarTraceExists hb w
+ 
+ example (h : IsDLSLipschitzDomain Ω) (hb : IsBounded (Ω : Set X)) (w : W1p volume Ω 2) :
+-    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) 0 ↔
++    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) 0 ↔
+       w ∈ w1p0Submodule volume Ω 2 :=
+   h.scalarTraceKernel hb w
+ 
+@@ -42,12 +42,12 @@
+     ∃ L : W1p volume Ω 2 →L[ℝ] Lp ℝ 2 (dlsBoundaryMeasure Ω),
+       LinearMap.ker L.toLinearMap = w1p0Submodule volume Ω 2 ∧
+       ∀ (w : W1p volume Ω 2) (u : X → ℝ), ContinuousOn u (closure (Ω : Set X)) →
+-        (W1p.valueL w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] u →
++        (W1p.value w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] u →
+         (L w : X → ℝ) =ᵐ[dlsBoundaryMeasure Ω] u :=
+   ⟨dlsScalarTrace h hb,dlsScalarTrace_ker h hb,fun _ _ => dlsScalarTrace_of_continuousOn h hb⟩
+ 
+ example (h : IsDLSLipschitzDomain Ω) (hb : IsBounded (Ω : Set X)) :
+-    IsCompactOperator (W1p.valueL (mu := volume) (Omega := Ω) (p := 2)) :=
++    IsCompactOperator (W1p.value (mu := volume) (Omega := Ω) (p := 2)) :=
+   dls_isCompactOperator_valueL hb h.charts
+ 
+ -- Rellich without a common trace, with a bound for the distance to one configuration.
+--- a/LeanGeometry/GMT/QValued/DLSBoundaryCompactness.lean
++++ b/LeanGeometry/GMT/QValued/DLSBoundaryCompactness.lean
+@@ -47,7 +47,7 @@
+ in Definition 0.7 agree when the scalar trace theorems hold. -/
+ theorem isDirMinimizing_iff_trace_comparison
+     (hΩ : IsBounded (Ω : Set (Source m))) (hex : ScalarTraceExists Ω)
+-    (hzero : ∀ w : W1p volume Ω 2, HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) 0 →
++    (hzero : ∀ w : W1p volume Ω 2, HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) 0 →
+       w ∈ w1p0Submodule volume Ω 2)
+     {D : ℝ} (hf : HasDirichletEnergy Ω f D) (ha : HasSobolevTrace Ω f a) :
+     IsDirMinimizing Ω f ↔ ∀ (v : Source m → Sym E Q) (e : ℝ),
+@@ -65,7 +65,7 @@
+ assuming the two scalar inputs. The limit is the given weak limit. -/
+ theorem dls_boundary_trace_closed (hΩ : IsBounded (Ω : Set (Source m)))
+     (hex : ScalarTraceExists Ω)
+-    (hzero : ∀ w : W1p volume Ω 2, HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) 0 →
++    (hzero : ∀ w : W1p volume Ω 2, HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) 0 →
+       w ∈ w1p0Submodule volume Ω 2)
+     {u : ℕ → Source m → Sym E Q} {d : ℕ → ℝ} {M : ℝ}
+     (hu : ∀ n, HasDirichletEnergy Ω (u n) (d n)) (hd : ∀ n, d n ≤ M)
+@@ -95,7 +95,7 @@
+ It suffices that scalar traces exist and scalar zero traces admit approximation. -/
+ theorem dls_boundary_compactness (hΩ : IsBounded (Ω : Set (Source m)))
+     (hex : ScalarTraceExists Ω)
+-    (hzero : ∀ w : W1p volume Ω 2, HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) 0 →
++    (hzero : ∀ w : W1p volume Ω 2, HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) 0 →
+       w ∈ w1p0Submodule volume Ω 2)
+     {u : ℕ → Source m → Sym E Q} {d : ℕ → ℝ} {M : ℝ}
+     (hu : ∀ n, HasDirichletEnergy Ω (u n) (d n)) (hd : ∀ n, d n ≤ M)
+@@ -115,7 +115,7 @@
+ and the single remaining scalar approximation implication. -/
+ theorem dls_dirichlet_of_zero_approximation (hΩ : IsBounded (Ω : Set (Source m)))
+     (hex : ScalarTraceExists Ω)
+-    (hzero : ∀ w : W1p volume Ω 2, HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) 0 →
++    (hzero : ∀ w : W1p volume Ω 2, HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) 0 →
+       w ∈ w1p0Submodule volume Ω 2)
+     (hg : MemMetricSobolev Ω 2 g) :
+     ∃ (f a : Source m → Sym E Q) (D : ℝ), HasSobolevTrace Ω g a ∧ HasSobolevTrace Ω f a ∧
+--- a/LeanGeometry/GMT/QValued/DLSBoundaryDirichlet.lean
++++ b/LeanGeometry/GMT/QValued/DLSBoundaryDirichlet.lean
+@@ -43,12 +43,12 @@
+ /-- The scalar L² trace existence statement, with convergence in mean. -/
+ @[expose] def ScalarTraceExists (Ω : Opens (Source m)) : Prop :=
+   ∀ w : W1p volume Ω 2, ∃ u : Source m → ℝ, MemLp u 2 (dlsBoundaryMeasure Ω) ∧
+-    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) u
++    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) u
+ 
+ /-- The scalar zero-trace characterization. This is a separate domain
+ hypothesis, with no Q-valued parameters or compactness requirements. -/
+ @[expose] def ScalarTraceKernel (Ω : Opens (Source m)) : Prop :=
+-  ∀ w : W1p volume Ω 2, HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) 0 ↔
++  ∀ w : W1p volume Ω 2, HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) 0 ↔
+     w ∈ w1p0Submodule volume Ω 2
+ 
+ /-- Definition 0.7 at exponent two, realized using scalar interior ball averages. -/
+@@ -115,7 +115,7 @@
+   apply forall_congr'
+   intro T
+   let w := dlsProbeW1p hf T - dlsProbeW1p hg T
+-  have he : (W1p.valueL w : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))]
++  have he : (W1p.value w : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))]
+       fun x => matchingDist (f x) T - matchingDist (g x) T := by
+     dsimp [w]
+     rw [map_sub]
+@@ -127,7 +127,7 @@
+   · intro hz
+     let : IsFiniteMeasure (volume.restrict (Ω : Set (Source m))) :=
+       isFiniteMeasure_restrict.mpr hΩ.measure_lt_top.ne
+-    have hw : IntegrableOn (W1p.valueL w) (Ω : Set (Source m)) :=
++    have hw : IntegrableOn (W1p.value w) (Ω : Set (Source m)) :=
+       (Lp.memLp _).integrable (by norm_num)
+     have hu := (ht.ballAverage (dls_ae_frontier Ω) hw).unique
+       (hz.ballAverage (dls_ae_frontier Ω) hw)
+--- a/LeanGeometry/GMT/QValued/DLSChartMean.lean
++++ b/LeanGeometry/GMT/QValued/DLSChartMean.lean
+@@ -133,13 +133,13 @@
+ 
+ /-- The flat trace in the chart is the physical boundary value in mean. -/
+ theorem traceValue_mean (w : W1p volume c.domain 2) :
+-    HasMeanTrace c.domain (dlsBoundaryMeasure c.domain) (W1p.valueL w) (c.traceValue w) := by
++    HasMeanTrace c.domain (dlsBoundaryMeasure c.domain) (W1p.value w) (c.traceValue w) := by
+   obtain ⟨F,hF,hb⟩ := dls_flat_slices (c.pull w)
+   refine c.mean_of_normal_bounds (a := W1p.halfSpaceTrace (by norm_num) 0 (c.pull w))
+     (F := fun k x => Real.sqrt (1/((k : ℝ)+1)) * |F x|)
+     ((Lp.memLp _).locallyIntegrable (by norm_num))
+     (fun _ => (hF.abs.const_mul _).locallyIntegrable (by norm_num)) ?_
+-    (Lp.memLp (W1p.valueL w)).aestronglyMeasurable ?_
++    (Lp.memLp (W1p.value w)).aestronglyMeasurable ?_
+   · filter_upwards with y
+     simpa using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).sqrt.mul_const |F y|
+   · intro k
+@@ -155,14 +155,14 @@
+ /-- In the chart, zero mean trace implies approximation by compactly
+ supported smooth functions. The chart domain need not be bounded. -/
+ theorem zero_mem (w : W1p volume c.domain 2)
+-    (hz : HasMeanTrace c.domain (dlsBoundaryMeasure c.domain) (W1p.valueL w) 0) :
++    (hz : HasMeanTrace c.domain (dlsBoundaryMeasure c.domain) (W1p.value w) 0) :
+     w ∈ w1p0Submodule volume c.domain 2 := by
+   have hzero : (c.traceValue w) =ᵐ[dlsBoundaryMeasure c.domain] 0 := by
+     filter_upwards [c.traceValue_mean w,hz,dls_ae_frontier c.domain] with y hy hy' hfr
+     have hi (r : ℝ) (_ : 0 < r) :
+-        IntegrableOn (W1p.valueL w) (ball y r ∩ (c.domain : Set X)) := by
++        IntegrableOn (W1p.value w) (ball y r ∩ (c.domain : Set X)) := by
+       rw [IntegrableOn,← Measure.restrict_restrict isOpen_ball.measurableSet]
+-      exact ((Lp.memLp (W1p.valueL w)).locallyIntegrable (by norm_num)
++      exact ((Lp.memLp (W1p.value w)).locallyIntegrable (by norm_num)
+         |>.integrableOn_isCompact (isCompact_closedBall y r)).mono_set ball_subset_closedBall
+     have := dlsInteriorDensity_neBot hfr
+     exact tendsto_nhds_unique (dlsInteriorDensity_tendsto_local hi hy)
+--- a/LeanGeometry/GMT/QValued/DLSChartTraceAll.lean
++++ b/LeanGeometry/GMT/QValued/DLSChartTraceAll.lean
+@@ -32,9 +32,9 @@
+     (fun _ _ => norm_fderiv_le_of_lipschitz ℝ c.lip)
+ 
+ theorem DLSTraceChart.pullAll_value (c : DLSTraceChart n) (w : W1p volume c.domain p) :
+-    (W1p.valueL (c.pullAll p w) : H → ℝ) =ᵐ[volume.restrict (U : Set H)]
+-      fun x => W1p.valueL w (c.e x) := by
+-  simp only [W1p.valueL_apply,DLSTraceChart.pullAll]
++    (W1p.value (c.pullAll p w) : H → ℝ) =ᵐ[volume.restrict (U : Set H)]
++      fun x => W1p.value w (c.e x) := by
++  simp only [DLSTraceChart.pullAll]
+   exact W1p.value_compMeasurePreservingL_ae _ _ _ _ w
+ 
+ /-- The normal modulus gives the physical mean trace on one chart. -/
+@@ -44,9 +44,9 @@
+     (hf : ∀ᵐ y ∂volume, Tendsto (fun k => F k y) atTop (𝓝 0))
+     (he : ∀ k : ℕ, ∀ᵐ z ∂volume.restrict (U : Set H),
+       z.ofLp.1 < 1 / ((k : ℝ)+1) →
+-      |W1p.valueL (c.pullAll p w) z - a z.ofLp.2| ≤ F k z.ofLp.2) :
++      |W1p.value (c.pullAll p w) z - a z.ofLp.2| ≤ F k z.ofLp.2) :
+     MemLp (a ∘ c.project) p (dlsBoundaryMeasure c.domain) ∧
+-    HasMeanTrace c.domain (dlsBoundaryMeasure c.domain) (W1p.valueL w) (a ∘ c.project) := by
++    HasMeanTrace c.domain (dlsBoundaryMeasure c.domain) (W1p.value w) (a ∘ c.project) := by
+   constructor
+   · rw [c.memLp_boundary_iff]
+     simpa only [Function.comp_def,c.project_boundary] using ha
+@@ -62,10 +62,10 @@
+     (hb : Bornology.IsBounded (Ω : Set X))
+     (hl : ∀ (c : DLSTraceChart n) (v : W1p volume c.domain p),
+       ∃ a : X → ℝ, MemLp a p (dlsBoundaryMeasure c.domain) ∧
+-        HasMeanTrace c.domain (dlsBoundaryMeasure c.domain) (W1p.valueL v) a)
++        HasMeanTrace c.domain (dlsBoundaryMeasure c.domain) (W1p.value v) a)
+     (w : W1p volume Ω p) :
+     ∃ a : X → ℝ, MemLp a p (dlsBoundaryMeasure Ω) ∧
+-      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a := by
++      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) a := by
+   apply dls_glue_mean_traces hb w
+   intro y hy
+   obtain ⟨c,s,hs,hys,he⟩ := h y hy
+@@ -76,8 +76,8 @@
+   obtain ⟨a,ha,hmean⟩ := hl c (L w)
+   let t := s ∩ interior (ψ ⁻¹' {1})
+   have ho : IsOpen t := hs.inter isOpen_interior
+-  have htv : (W1p.valueL (L w) : X → ℝ) =ᵐ[volume.restrict (t ∩ (c.domain : Set X))]
+-      (W1p.valueL w : X → ℝ) := by
++  have htv : (W1p.value (L w) : X → ℝ) =ᵐ[volume.restrict (t ∩ (c.domain : Set X))]
++      (W1p.value w : X → ℝ) := by
+     filter_upwards [ae_restrict_mem (ho.inter c.domain.isOpen).measurableSet,
+       ae_restrict_of_ae_restrict_of_subset inter_subset_right (hv w)] with x hx hval
+     have h1 : ψ x = 1 := (show x ∈ ψ ⁻¹' ({1} : Set ℝ) from interior_subset hx.1.2)
+--- a/LeanGeometry/GMT/QValued/DLSContinuousBoundary.lean
++++ b/LeanGeometry/GMT/QValued/DLSContinuousBoundary.lean
+@@ -43,7 +43,7 @@
+   apply W1p.mem_w1p0Submodule_of_continuousOn_closure (by simp) hΩ (h₁.sub h₂)
+   · intro x hx
+     exact sub_eq_zero.mpr (congrArg (fun s => matchingDist s T) (hb hx))
+-  · rw [← W1p.valueL_apply,map_sub]
++  · rw [map_sub]
+     have he₁ := (dlsProbeW1p_value hf T).trans (hfe.fun_comp (fun s => matchingDist s T))
+     have he₂ := (dlsProbeW1p_value hg T).trans (hge.fun_comp (fun s => matchingDist s T))
+     exact (Lp.coeFn_sub _ _).trans (he₁.sub he₂)
+--- a/LeanGeometry/GMT/QValued/DLSEmbedExtension.lean
++++ b/LeanGeometry/GMT/QValued/DLSEmbedExtension.lean
+@@ -27,8 +27,8 @@
+ theorem dls_cutoff_transfer_all {m : ℕ} {Ω V : Opens (Source m)} {ψ : Source m → ℝ}
+     (he : ∀ x ∈ tsupport ψ, x ∈ Ω ↔ x ∈ V) (hψ : ContDiff ℝ ∞ ψ) (hc : HasCompactSupport ψ) :
+     ∃ L : W1p volume Ω p →L[ℝ] W1p volume V p,
+-      ∀ w, (W1p.valueL (L w) : Source m → ℝ) =ᵐ[volume.restrict (V : Set (Source m))]
+-        (fun x => ψ x * W1p.valueL w x) := by
++      ∀ w, (W1p.value (L w) : Source m → ℝ) =ᵐ[volume.restrict (V : Set (Source m))]
++        (fun x => ψ x * W1p.value w x) := by
+   let U := Ω ⊓ V
+   have hΩ : U ≤ Ω := inf_le_left
+   have hV : U ≤ V := inf_le_right
+@@ -39,14 +39,14 @@
+   let A : W1p volume U p →L[ℝ] W1p volume V p :=
+     W1p.localizeL hV ψ hψ hM (fun x _ => hb x) (fun x _ => hg x) hsub
+   refine ⟨A.comp (W1p.restrictL hΩ),fun w => ?_⟩
+-  rw [ContinuousLinearMap.comp_apply,W1p.valueL_apply]
++  rw [ContinuousLinearMap.comp_apply]
+   have hu := (ae_restrict_iff' U.isOpen.measurableSet).mp (W1p.value_restrictL_ae hΩ w)
+   filter_upwards [W1p.value_localizeL_ae hV hψ hM (fun x _ => hb x) (fun x _ => hg x)
+     hsub (W1p.restrictL hΩ w),ae_restrict_of_ae hu,ae_restrict_mem V.isOpen.measurableSet]
+     with x hx hxu hxv
+   rw [hx]
+   by_cases h : x ∈ (U : Set (Source m))
+-  · rw [indicator_of_mem h,hxu h,smul_eq_mul,W1p.valueL_apply]
++  · rw [indicator_of_mem h,hxu h,smul_eq_mul]
+   · have hz : x ∉ tsupport ψ := fun ht => h (hsub ⟨hxv,ht⟩)
+     rw [indicator_of_notMem h,image_eq_zero_of_notMem_tsupport hz,zero_mul]
+ 
+@@ -88,7 +88,6 @@
+     obtain ⟨L,hL⟩ := dls_cutoff_transfer_all (p := p) (Ω := Ω) (V := ⊤)
+       (fun x hx => iff_of_true (ht hx) trivial) hψ hc
+     have hu := hL w
+-    simp only [W1p.valueL_apply] at hu
+     simp only [Opens.coe_top, Measure.restrict_univ] at hu
+     refine ⟨interior (ψ ⁻¹' {1}),L w,isOpen_interior,hψone (mem_singleton y),?_⟩
+     filter_upwards [ae_restrict_of_ae hu] with x hx hxi
+@@ -103,7 +102,6 @@
+   obtain ⟨u,hu⟩ := dls_chart_extension c (L w)
+   refine ⟨s ∩ interior (ψ ⁻¹' {1}),u,hs.inter isOpen_interior,
+     ⟨hys,hψone (mem_singleton y)⟩,?_⟩
+-  simp only [W1p.valueL_apply] at hv
+   have hw := (ae_restrict_iff' c.domain.isOpen.measurableSet).mp (hu.trans hv)
+   filter_upwards [ae_restrict_of_ae hw,ae_restrict_mem Ω.isOpen.measurableSet] with x hx hxΩ hxs
+   have hone : ψ x = 1 := show x ∈ ψ ⁻¹' ({1} : Set ℝ) from interior_subset hxs.2
+--- a/LeanGeometry/GMT/QValued/DLSEmbedProbe.lean
++++ b/LeanGeometry/GMT/QValued/DLSEmbedProbe.lean
+@@ -43,7 +43,6 @@
+     simpa only [abs_one,one_mul,sub_eq_add_neg,add_comm] using h
+   choose g hg hd hle using hu.2
+   obtain ⟨w,hw,hgrad⟩ := dls_w1p_of_weak_partials_all (Ω := Ω) hu.1 hg hd
+-  rw [W1p.valueL_apply] at hw
+   refine ⟨w,hw,(W1p.norm_le_norm_value_add_norm_gradient w).trans (add_le_add ?_ ?_)⟩
+   · rw [← (Lp.norm_toLp _ (hb.2 P).1)]
+     apply Lp.norm_le_norm_of_ae_le
+--- a/LeanGeometry/GMT/QValued/DLSEmbedScalar.lean
++++ b/LeanGeometry/GMT/QValued/DLSEmbedScalar.lean
+@@ -113,7 +113,8 @@
+     exact (eLpNorm_mono_measure _ (Measure.restrict_mono_set volume
+       (show (Ω : Set X) ⊆ V from hV))).trans (hk v hv)
+   have htop : K * ‖W1p.gradient v‖ₑ ≠ ∞ := ENNReal.mul_ne_top hK eNorm_ne_top
+-  refine ⟨hbound.trans_lt (lt_top_iff_ne_top.mpr htop),?_⟩
++  refine ⟨(memLp_iff_eLpNorm_of_pos (show 0 < (q : ℝ≥0∞) by positivity)).2
++    (hbound.trans_lt (lt_top_iff_ne_top.mpr htop)),?_⟩
+   apply le_trans (ENNReal.toReal_mono htop hbound)
+   rw [ENNReal.toReal_mul,toReal_eNorm,mul_assoc]
+   exact mul_le_mul_of_nonneg_left ((W1p.norm_gradient_le v).trans hv') ENNReal.toReal_nonneg
+--- a/LeanGeometry/GMT/QValued/DLSFlatApproximation.lean
++++ b/LeanGeometry/GMT/QValued/DLSFlatApproximation.lean
+@@ -43,9 +43,9 @@
+         Tendsto (fun k => dlsFlatAverage (∇ (φ k : H → ℝ) - (W1p.gradient w : H → H)) y) atTop (𝓝 0) := by
+   obtain ⟨u,hu,ht⟩ := mem_closure_iff_seq_limit.mp (W1p.denseRange_ofTestFunctionₗ_top hp w)
+   choose ψ hψ using hu
+-  have hv := (W1p.valueL.continuous.tendsto w).comp ht
+-  have hg := (W1p.gradientL.continuous.tendsto w).comp ht
+-  simp only [Function.comp_def,W1p.valueL_apply,W1p.gradientL_apply] at hv hg
++  have hv := (W1p.value.continuous.tendsto w).comp ht
++  have hg := (W1p.gradient.continuous.tendsto w).comp ht
++  simp only [Function.comp_def] at hv hg
+   have hv' (k : ℕ) : (W1p.value (u k) : H → ℝ) =ᵐ[volume] ψ k := by
+     rw [← hψ k,W1p.value_ofTestFunctionₗ]
+     have h := testFunctionLp_apply_ae (mu := volume) p (ψ k)
+@@ -106,7 +106,8 @@
+     rw [Pi.add_apply,Real.norm_eq_abs (dlsFlatAverage _ y + _)]
+     exact (dls_flat_value_bound _ _ y hy hz).trans (le_abs_self _)
+   have ht := ENNReal.add_ne_top.mpr ⟨hu.eLpNorm_ne_top,hg.eLpNorm_ne_top⟩
+-  refine ⟨hb.trans_lt (lt_top_iff_ne_top.mpr ht),?_,?_⟩
++  refine ⟨(memLp_iff_eLpNorm_of_pos (zero_lt_one.trans_le (Fact.out : 1 ≤ p))).2
++    (hb.trans_lt (lt_top_iff_ne_top.mpr ht)),?_,?_⟩
+   · have h := ENNReal.toReal_mono ht hb
+     rw [ENNReal.toReal_add hu.eLpNorm_ne_top hg.eLpNorm_ne_top] at h
+     have h' := add_le_add (W1p.norm_value_le w) (W1p.norm_gradient_le w)
+--- a/LeanGeometry/GMT/QValued/DLSFlatSlices.lean
++++ b/LeanGeometry/GMT/QValued/DLSFlatSlices.lean
+@@ -119,10 +119,10 @@
+   have ha (k : ℕ) : AEMeasurable (A k) volume :=
+     (flatEnergy_integral (φ k)).1.aemeasurable.ennreal_ofReal
+   have hb : AEMeasurable B volume := AEMeasurable.liminf ha
+-  have hgrad := ((W1p.gradientL.continuous.tendsto w).comp hw).norm.pow 2
+-  have hint : Tendsto (fun k => ∫⁻ y, A k y) atTop (𝓝 (ENNReal.ofReal (‖W1p.gradientL w‖ ^ 2))) := by
++  have hgrad := ((W1p.gradient.continuous.tendsto w).comp hw).norm.pow 2
++  have hint : Tendsto (fun k => ∫⁻ y, A k y) atTop (𝓝 (ENNReal.ofReal (‖W1p.gradient w‖ ^ 2))) := by
+     refine (ENNReal.tendsto_ofReal hgrad).congr' (Eventually.of_forall fun k => ?_)
+-    simp only [Function.comp_apply,W1p.gradientL_apply,← (flatEnergy_integral (φ k)).2]
++    simp only [Function.comp_apply,← (flatEnergy_integral (φ k)).2]
+     exact ofReal_integral_eq_lintegral_ofReal (flatEnergy_integral (φ k)).1
+       (Eventually.of_forall (flatEnergy_nonneg _))
+   have hfin : (∫⁻ y, B y) ≠ ∞ :=
+@@ -143,14 +143,14 @@
+ private theorem flat_approximation (w : W1p (volume : Measure H) ⊤ 2) :
+     ∃ φ : ℕ → Test,
+       Tendsto (fun k => W1p.ofTestFunctionₗ volume ⊤ 2 (φ k)) atTop (𝓝 w) ∧
+-      (∀ᵐ z ∂volume, Tendsto (fun k => φ k z) atTop (𝓝 (W1p.valueL w z))) ∧
++      (∀ᵐ z ∂volume, Tendsto (fun k => φ k z) atTop (𝓝 (W1p.value w z))) ∧
+       ∀ᵐ y ∂volume, Tendsto (fun k => φ k (WithLp.toLp 2 (0,y)))
+         atTop (𝓝 (W1p.hyperplaneTrace (by norm_num) 0 w y)) := by
+   obtain ⟨u,hu,ht⟩ := mem_closure_iff_seq_limit.mp
+     (W1p.denseRange_ofTestFunctionₗ_top (by simp) w)
+   choose ψ hψ using hu
+   obtain ⟨σ,hσ,hv⟩ := (tendstoInMeasure_of_tendsto_Lp
+-    ((W1p.valueL.continuous.tendsto w).comp ht)).exists_seq_tendsto_ae
++    ((W1p.value.continuous.tendsto w).comp ht)).exists_seq_tendsto_ae
+   obtain ⟨τ,hτ,ha⟩ := (tendstoInMeasure_of_tendsto_Lp
+     (((W1p.hyperplaneTrace (by norm_num) 0).continuous.tendsto w).comp
+       (ht.comp hσ.tendsto_atTop))).exists_seq_tendsto_ae
+@@ -159,8 +159,8 @@
+   refine ⟨φ,?_,?_,?_⟩
+   · simp only [hφ]
+     exact (ht.comp hσ.tendsto_atTop).comp hτ.tendsto_atTop
+-  · have he (k : ℕ) : (W1p.valueL (u (σ (τ k))) : H → ℝ) =ᵐ[volume] φ k := by
+-      rw [← hφ k,W1p.valueL_apply,W1p.value_ofTestFunctionₗ]
++  · have he (k : ℕ) : (W1p.value (u (σ (τ k))) : H → ℝ) =ᵐ[volume] φ k := by
++      rw [← hφ k,W1p.value_ofTestFunctionₗ]
+       have h := testFunctionLp_apply_ae (mu := volume) 2 (φ k)
+       simp only [Opens.coe_top,Measure.restrict_univ] at h
+       exact h
+@@ -186,16 +186,16 @@
+ private theorem halfSpace_slices (w : W1p volume (normalHalfSpace (E := E) 0) 2) :
+     ∃ F : E → ℝ, MemLp F 2 volume ∧
+       ∀ᵐ z ∂volume.restrict (normalHalfSpace (E := E) 0 : Set H),
+-        |W1p.valueL w z - W1p.halfSpaceTrace (by norm_num) 0 w z.ofLp.2| ≤
++        |W1p.value w z - W1p.halfSpaceTrace (by norm_num) 0 w z.ofLp.2| ≤
+           Real.sqrt z.ofLp.1 * F z.ofLp.2 := by
+   let U := normalHalfSpace (E := E) 0
+   let v := W1p.extendByReflectionL 0 w
+   obtain ⟨φ,hφ,hv,ha⟩ := flat_approximation v
+   obtain ⟨F,hF,hlim⟩ := flat_lim_bound φ hφ
+-  have he : (W1p.valueL w : H → ℝ) =ᵐ[volume.restrict (U : Set H)] W1p.valueL v := by
++  have he : (W1p.value w : H → ℝ) =ᵐ[volume.restrict (U : Set H)] W1p.value v := by
+     have h := W1p.value_restrictL_ae (le_top (a := U)) v
+     simp only [v,U,W1p.restrictL_extendByReflectionL] at h
+-    simpa only [W1p.valueL_apply] using h
++    exact h
+   refine ⟨F,hF,?_⟩
+   filter_upwards [ae_restrict_mem U.isOpen.measurableSet,he,ae_restrict_of_ae hv,
+     ae_restrict_of_ae (flat_ae_snd ha),ae_restrict_of_ae (flat_ae_snd hlim)]
+@@ -213,7 +213,7 @@
+ theorem dls_flat_slices {n : ℕ} (w : W1p volume (normalHalfSpace (E := Source n) 0) 2) :
+     ∃ F : Source n → ℝ, MemLp F 2 volume ∧
+       ∀ᵐ z ∂volume.restrict (normalHalfSpace (E := Source n) 0 : Set (WithLp 2 (ℝ × Source n))),
+-        |W1p.valueL w z - W1p.halfSpaceTrace (by norm_num) 0 w z.ofLp.2| ≤
++        |W1p.value w z - W1p.halfSpaceTrace (by norm_num) 0 w z.ofLp.2| ≤
+           Real.sqrt z.ofLp.1 * F z.ofLp.2 :=
+   halfSpace_slices w
+ 
+--- a/LeanGeometry/GMT/QValued/DLSFlatTraceAll.lean
++++ b/LeanGeometry/GMT/QValued/DLSFlatTraceAll.lean
+@@ -31,7 +31,7 @@
+ private theorem reflected_trace (hp : p ≠ ∞) (w : W1p volume U p) :
+     ∃ a : E → ℝ, MemLp a p volume ∧ (eLpNorm a p volume).toReal ≤ 4 * ‖w‖ ∧
+       ∀ᵐ z ∂volume.restrict (U : Set H), z.ofLp.1 < 1 →
+-        |W1p.valueL w z - a z.ofLp.2| ≤ ∫ s in Ioc 0 z.ofLp.1,
++        |W1p.value w z - a z.ofLp.2| ≤ ∫ s in Ioc 0 z.ofLp.1,
+           ‖W1p.gradient (W1p.extendByReflectionL 0 w) (WithLp.toLp 2 (s,z.ofLp.2))‖ := by
+   let v := W1p.extendByReflectionL 0 w
+   obtain ⟨ha,hb,h⟩ := dls_flat_trace_ambient hp v
+@@ -42,7 +42,7 @@
+   refine ⟨_,ha,hb.trans (by linarith [W1p.norm_extendByReflectionL_le 0 w]),?_⟩
+   filter_upwards [ae_restrict_mem (U).isOpen.measurableSet,he,ae_restrict_of_ae h]
+     with z hz hez h' ht
+-  rw [W1p.valueL_apply,hez]
++  rw [hez]
+   exact h' ⟨(mem_normalHalfSpace 0 z).mp hz,ht.le⟩
+ 
+ private theorem gradient_agrees (w : W1p volume U p) :
+@@ -66,7 +66,7 @@
+     (w : W1p volume (normalHalfSpace (E := Source n) 0) p) :
+     ∃ a : Source n → ℝ, MemLp a p volume ∧ (eLpNorm a p volume).toReal ≤ 4 * ‖w‖ ∧
+       ∀ᵐ z ∂volume.restrict (normalHalfSpace (E := Source n) 0 : Set (WithLp 2 (ℝ × Source n))),
+-        z.ofLp.1 < 1 → |W1p.valueL w z - a z.ofLp.2| ≤
++        z.ofLp.1 < 1 → |W1p.value w z - a z.ofLp.2| ≤
+           ∫ t in Ioc 0 z.ofLp.1, ‖W1p.gradient w (WithLp.toLp 2 (t,z.ofLp.2))‖ := by
+   obtain ⟨a,ha,hb,h⟩ := reflected_trace hp w
+   refine ⟨a,ha,hb,?_⟩
+@@ -84,7 +84,8 @@
+     (WithLp.prod_continuous_ofLp 2 ℝ E).fst.measurable
+   have h := hg.indicator hA.nullMeasurableSet
+   have hmem : MemLp (dlsFlatAverage (A.indicator G)) p volume :=
+-    (dls_flat_average_le hp h).trans_lt h.eLpNorm_lt_top
++    (memLp_iff_eLpNorm_of_pos (zero_lt_one.trans_le (Fact.out : 1 ≤ p))).2 <|
++      (dls_flat_average_le hp h).trans_lt h.eLpNorm_lt_top
+   apply hmem.ae_eq
+   filter_upwards with y
+   have he (t : ℝ) : ‖A.indicator G (WithLp.toLp 2 (t,y))‖ =
+@@ -126,7 +127,7 @@
+       (∀ᵐ y ∂volume, Tendsto (fun k => F k y) atTop (𝓝 0)) ∧
+       ∀ k : ℕ, ∀ᵐ z ∂volume.restrict
+         (normalHalfSpace (E := Source n) 0 : Set (WithLp 2 (ℝ × Source n))),
+-        z.ofLp.1 < 1/((k : ℝ)+1) → |W1p.valueL w z - a z.ofLp.2| ≤ F k z.ofLp.2 := by
++        z.ofLp.1 < 1/((k : ℝ)+1) → |W1p.value w z - a z.ofLp.2| ≤ F k z.ofLp.2 := by
+   obtain ⟨a,ha,_,h⟩ := reflected_trace hp w
+   let G := (W1p.gradient (W1p.extendByReflectionL 0 w) :
+     WithLp 2 (ℝ × Source n) → WithLp 2 (ℝ × Source n))
+--- a/LeanGeometry/GMT/QValued/DLSIntervalSobolev.lean
++++ b/LeanGeometry/GMT/QValued/DLSIntervalSobolev.lean
+@@ -151,7 +151,7 @@
+     (h : F =ᵐ[volume.restrict (Icc a b)] G) : EqOn F G (Icc a b) := by
+   have hD := dense_Icc_of_ae hab h
+   intro x hx
+-  exact hD.denseRange_val.induction_on (p := fun t : Icc a b => F t = G t) ⟨x,hx⟩
++  exact hD.denseRange_subtypeVal.induction_on (p := fun t : Icc a b => F t = G t) ⟨x,hx⟩
+     (isClosed_eq (continuousOn_iff_continuous_domRestrict.mp hF) (continuousOn_iff_continuous_domRestrict.mp hG))
+     (fun z => z.prop)
+ 
+--- a/LeanGeometry/GMT/QValued/DLSL2Energy.lean
++++ b/LeanGeometry/GMT/QValued/DLSL2Energy.lean
+@@ -73,7 +73,7 @@
+   let L (j : ι) (n : ℕ) := 2 * ⟪b j, B n j⟫ - ‖b j‖^2
+   have hl (j : ι) : Tendsto (L j) atTop (𝓝 (‖b j‖^2)) := by
+     have ht : Tendsto (fun n => ⟪b j, B n j⟫) atTop (𝓝 ⟪b j, b j⟫) :=
+-      ((WeakBilin.eval_continuous (topDualPairing ℝ H).flip (innerSL ℝ (b j))).tendsto _).comp (hw j)
++      ((LinearMap.IsWeak.continuous_eval (WeakBilin.pairing (topDualPairing ℝ H).flip) (innerSL ℝ (b j))).tendsto _).comp (hw j)
+     have hh := (ht.const_mul 2).sub_const (‖b j‖^2)
+     rw [real_inner_self_eq_norm_sq, two_mul, add_sub_cancel_right] at hh
+     exact hh
+--- a/LeanGeometry/GMT/QValued/DLSMetricTraceAll.lean
++++ b/LeanGeometry/GMT/QValued/DLSMetricTraceAll.lean
+@@ -118,7 +118,7 @@
+ theorem HasSobolevTraceAt.classical_test (ha : HasSobolevTraceAt Ω p f a)
+     (h : IsDLSLipschitzDomain Ω) (hb : IsBounded (Ω : Set X)) (hf : MemMetricSobolev Ω p f)
+     (hφ : LipschitzWith K φ) :
+-    ∃ w : W1p volume Ω p, (W1p.valueL w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] φ ∘ f ∧
++    ∃ w : W1p volume Ω p, (W1p.value w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] φ ∘ f ∧
+       (dlsScalarTraceAt h hb p w : X → ℝ) =ᵐ[dlsBoundaryMeasure Ω] φ ∘ a := by
+   let : IsFiniteMeasure (volume.restrict (Ω : Set X)) :=
+     isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne
+@@ -139,7 +139,7 @@
+ theorem dls_proposition_4_5_iff (h : IsDLSLipschitzDomain Ω)
+     (hb : IsBounded (Ω : Set X)) (hf : MemMetricSobolev Ω p f) :
+     HasSobolevTraceAt Ω p f a ↔ ∀ {K : ℝ≥0} (φ : Sym E Q → ℝ), LipschitzWith K φ →
+-      ∃ w : W1p volume Ω p, (W1p.valueL w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] φ ∘ f ∧
++      ∃ w : W1p volume Ω p, (W1p.value w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] φ ∘ f ∧
+         (dlsScalarTraceAt h hb p w : X → ℝ) =ᵐ[dlsBoundaryMeasure Ω] φ ∘ a := by
+   refine ⟨fun ha _ _ hφ => ha.classical_test h hb hf hφ,fun ht => ?_⟩
+   obtain ⟨b,hb',_⟩ := h.trace_exists_at hb hf
+@@ -160,7 +160,7 @@
+     (hb : IsBounded (Ω : Set X)) (hf : MemMetricSobolev Ω p f)
+     {ξ : Sym E Q → Source N} (hξ : LipschitzWith K ξ) (hi : Function.Injective ξ) :
+     HasSobolevTraceAt Ω p f a ↔ ∀ i : Fin N, ∃ w : W1p volume Ω p,
+-      (W1p.valueL w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] (fun x => ξ (f x) i) ∧
++      (W1p.value w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] (fun x => ξ (f x) i) ∧
+       (dlsScalarTraceAt h hb p w : X → ℝ) =ᵐ[dlsBoundaryMeasure Ω] fun x => ξ (a x) i := by
+   have hl (i : Fin N) : LipschitzWith K (fun x => ξ x i) := by
+     apply LipschitzWith.of_dist_le_mul
+--- a/LeanGeometry/GMT/QValued/DLSProbeRellich.lean
++++ b/LeanGeometry/GMT/QValued/DLSProbeRellich.lean
+@@ -26,7 +26,7 @@
+   let P (φ : WeakDual ℝ H) : WeakDual ℝ F :=
+     StrongDual.toWeakDual (φ.toStrongDual.comp (ContinuousLinearMap.adjoint L))
+   have hP : Continuous P := WeakDual.continuous_of_continuous_eval fun y =>
+-    WeakDual.eval_continuous (ContinuousLinearMap.adjoint L y)
++    WeakDual.continuous_eval continuous_id (ContinuousLinearMap.adjoint L y)
+   have hK : Continuous (fun y => (K y).toWeakDual) :=
+     NormedSpace.Dual.toWeakDual_continuous.comp K.continuous
+   have he (x : H) : P (J x).toWeakDual = (K (L x)).toWeakDual := by
+--- a/LeanGeometry/GMT/QValued/DLSProbeSobolev.lean
++++ b/LeanGeometry/GMT/QValued/DLSProbeSobolev.lean
+@@ -54,7 +54,7 @@
+     (hg : ∀ j, MemLp (g j) p (volume.restrict (Ω : Set (Source m))))
+     (hd : ∀ j, IsWeakPartial Ω u (g j) j) :
+     ∃ w : W1p volume Ω p,
+-      (W1p.valueL w : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))] u ∧
++      (W1p.value w : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))] u ∧
+       ∀ j, (fun x => W1p.gradient w x j) =ᵐ[volume.restrict (Ω : Set (Source m))] g j := by
+   let G (x : Source m) : Source m := WithLp.toLp 2 (fun j => g j x)
+   have hG : MemLp G p (volume.restrict (Ω : Set (Source m))) :=
+@@ -71,7 +71,7 @@
+     apply (hD.congr_ae hu.coeFn_toLp.symm).congr_ae_deriv
+     filter_upwards [hG.coeFn_toLp] with x hx using congrArg (innerSL ℝ) hx.symm
+   refine ⟨W1p.mk (hu.toLp u) (hG.toLp G) hD', ?_, ?_⟩
+-  · rw [W1p.valueL_apply, W1p.value_mk]
++  · rw [W1p.value_mk]
+     exact hu.coeFn_toLp
+   · intro j
+     rw [W1p.gradient_mk]
+@@ -84,7 +84,7 @@
+     (hg : ∀ j, MemLp (g j) 2 (volume.restrict (Ω : Set (Source m))))
+     (hd : ∀ j, IsWeakPartial Ω u (g j) j) :
+     ∃ w : W1p volume Ω 2,
+-      (W1p.valueL w : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))] u ∧
++      (W1p.value w : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))] u ∧
+       ∀ j, (fun x => W1p.gradient w x j) =ᵐ[volume.restrict (Ω : Set (Source m))] g j :=
+   dls_w1p_of_weak_partials_all hu hg hd
+ 
+@@ -93,7 +93,7 @@
+ theorem dls_probe_w1p {f : Source m → Sym E Q} (hf : MemMetricSobolev Ω 2 f)
+     (T : Sym E Q) :
+     ∃ w : W1p volume Ω 2,
+-      (W1p.valueL w : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))]
++      (W1p.value w : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))]
+         fun x => matchingDist (f x) T := by
+   obtain ⟨_,_,b,hb⟩ := hf
+   obtain ⟨hu,hpartial⟩ := hb.2 T
+@@ -104,25 +104,23 @@
+ /-- The scalar trace condition identifies membership in W¹,²₀ by the
+ value component alone. Weak-gradient uniqueness supplies equality of jets. -/
+ theorem hasZeroProbeTrace_iff_mem {u : Source m → ℝ} {w : W1p volume Ω 2}
+-    (hw : (W1p.valueL w : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))] u) :
++    (hw : (W1p.value w : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))] u) :
+     HasZeroProbeTrace Ω u ↔ w ∈ w1p0Submodule volume Ω 2 := by
+   constructor
+   · rintro ⟨z,hz⟩
+     rw [W1p0.valueL_apply] at hz
+-    rw [W1p.valueL_apply] at hw
+     have he : w = (z : W1p volume Ω 2) := W1p.ext_value (Lp.ext (hw.trans hz.symm))
+     rw [he]
+     exact z.property
+   · intro hm
+     refine ⟨⟨w,hm⟩,?_⟩
+     rw [W1p0.valueL_apply]
+-    rw [W1p.valueL_apply] at hw
+     exact hw
+ 
+ /-- Equality of two scalar traces in terms of the bundled difference. -/
+ theorem hasZeroProbeTrace_sub_iff {u v : Source m → ℝ} {w w' : W1p volume Ω 2}
+-    (hw : (W1p.valueL w : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))] u)
+-    (hw' : (W1p.valueL w' : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))] v) :
++    (hw : (W1p.value w : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))] u)
++    (hw' : (W1p.value w' : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))] v) :
+     HasZeroProbeTrace Ω (fun x => u x - v x) ↔ w - w' ∈ w1p0Submodule volume Ω 2 := by
+   apply hasZeroProbeTrace_iff_mem
+   rw [map_sub]
+@@ -135,7 +133,7 @@
+ 
+ theorem dlsProbeW1p_value {f : Source m → Sym E Q} (hf : MemMetricSobolev Ω 2 f)
+     (T : Sym E Q) :
+-    (W1p.valueL (dlsProbeW1p hf T) : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))]
++    (W1p.value (dlsProbeW1p hf T) : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))]
+       fun x => matchingDist (f x) T :=
+   (dls_probe_w1p hf T).choose_spec
+ 
+--- a/LeanGeometry/GMT/QValued/DLSRellich.lean
++++ b/LeanGeometry/GMT/QValued/DLSRellich.lean
+@@ -31,7 +31,7 @@
+ private theorem probe_with_gradient_bound {f : X → Sym E Q} {d : ℝ}
+     (hf : HasDirichletEnergy Ω f d) (T : Sym E Q) :
+     ∃ w : W1p volume Ω 2,
+-      (W1p.valueL w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] (fun x => matchingDist (f x) T) ∧
++      (W1p.value w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] (fun x => matchingDist (f x) T) ∧
+       ‖W1p.gradient w‖ ^ 2 ≤ d := by
+   obtain ⟨b,hb,rfl⟩ := hf.lp_bounds
+   obtain ⟨hval,hder⟩ := hb.2 T
+@@ -71,7 +71,6 @@
+     have hp' : ‖p‖ ≤ R := by
+       rw [Lp.norm_toLp]
+       exact hl k
+-    rw [← W1p.valueL_apply]
+     apply le_trans _ ((norm_add_le p C).trans (add_le_add hp' le_rfl))
+     apply Lp.norm_le_norm_of_ae_le
+     filter_upwards [hw k,Lp.coeFn_add p C,hp.coeFn_toLp,hc.coeFn_toLp] with x hx ha h₁ h₂
+@@ -80,7 +79,7 @@
+     exact (matchingDist_triangle _ P _).trans (le_abs_self _)
+   have hK := (dls_isCompactOperator_valueL hb h.charts).isCompact_closure_image_closedBall
+     (R + ‖C‖ + Real.sqrt M)
+-  obtain ⟨v,_,φ,hφ,hv⟩ := hK.tendsto_subseq (x := fun k => W1p.valueL (w k))
++  obtain ⟨v,_,φ,hφ,hv⟩ := hK.tendsto_subseq (x := fun k => W1p.value (w k))
+     (fun k => subset_closure ⟨w k,mem_closedBall_zero_iff.mpr (hnorm k),rfl⟩)
+   refine ⟨φ,v,hφ,Lp.memLp _,?_⟩
+   apply (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' (fun k x => matchingDist (f (φ k) x) T)
+--- a/LeanGeometry/GMT/QValued/DLSRellichScalar.lean
++++ b/LeanGeometry/GMT/QValued/DLSRellichScalar.lean
+@@ -78,14 +78,14 @@
+   obtain ⟨C,hC,hbound⟩ := dls_scalar_embedding hb h hp (hq.trans hr'.le) hsub'.le
+   have hK := (dls_isCompactOperator_valueL_all (p := p) ENNReal.coe_ne_top hb h)
+     |>.isCompact_closure_image_closedBall M
+-  obtain ⟨v,_,φ,hφ,hv⟩ := hK.tendsto_subseq (x := fun k => W1p.valueL (w k))
++  obtain ⟨v,_,φ,hφ,hv⟩ := hK.tendsto_subseq (x := fun k => W1p.value (w k))
+     (fun k => subset_closure ⟨w k,mem_closedBall_zero_iff.mpr (hw k),rfl⟩)
+-  simp only [Function.comp_def,W1p.valueL_apply] at hv
++  simp only [Function.comp_def] at hv
+   have hm := tendstoInMeasure_of_tendsto_Lp hv
+   have hu := subcritical_uniform_integrability (u := fun k => (W1p.value (w (φ k)) : X → ℝ))
+     hq hr' (fun k => (hbound _).1) (C := C*M)
+     (fun k => (hbound _).2.trans (mul_le_mul_of_nonneg_left (hw _) hC))
+-  have hv' := hu.memLp_of_tendstoInMeasure hm
++  have hv' := hu.memLp_of_tendstoInMeasure hm (by positivity)
+   exact ⟨φ,v,hφ,hv',tendsto_Lp_finite_of_tendstoInMeasure (by exact_mod_cast hq)
+     ENNReal.coe_ne_top hu.aestronglyMeasurable hv' hu.1 hm⟩
+ 
+--- a/LeanGeometry/GMT/QValued/DLSSobolevTrace.lean
++++ b/LeanGeometry/GMT/QValued/DLSSobolevTrace.lean
+@@ -39,8 +39,8 @@
+   obtain ⟨v,hv,_⟩ := dls_trace_localize hs he w hψ hc ht
+   let t := s ∩ interior (ψ ⁻¹' {1})
+   have ho : IsOpen t := hs.inter isOpen_interior
+-  have htv : (W1p.valueL v : X → ℝ) =ᵐ[volume.restrict (t ∩ (c.domain : Set X))]
+-      (W1p.valueL w : X → ℝ) := by
++  have htv : (W1p.value v : X → ℝ) =ᵐ[volume.restrict (t ∩ (c.domain : Set X))]
++      (W1p.value w : X → ℝ) := by
+     filter_upwards [ae_restrict_mem (ho.inter c.domain.isOpen).measurableSet,
+       ae_restrict_of_ae_restrict_of_subset inter_subset_right hv] with x hx hval
+     have h1 : ψ x = 1 := (show x ∈ ψ ⁻¹' ({1} : Set ℝ) from interior_subset hx.1.2)
+@@ -53,7 +53,7 @@
+ Sobolev norm by compactly supported smooth functions. -/
+ theorem HasDLSBoundaryCharts.zero_mem (h : HasDLSBoundaryCharts Ω)
+     (hb : IsBounded (Ω : Set X)) (w : W1p volume Ω 2)
+-    (hw : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) 0) :
++    (hw : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) 0) :
+     w ∈ w1p0Submodule volume Ω 2 := by
+   apply dls_trace_globalize hb w
+   intro y hy
+--- a/LeanGeometry/GMT/QValued/DLSTraceAll.lean
++++ b/LeanGeometry/GMT/QValued/DLSTraceAll.lean
+@@ -43,14 +43,14 @@
+ /-- The trace is attained in mean at surface-a.e. boundary point. -/
+ theorem dlsScalarTraceAt_mean (h : IsDLSLipschitzDomain Ω) (hb : IsBounded (Ω : Set X))
+     (w : W1p volume Ω p) :
+-    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) (dlsScalarTraceAt h hb p w) :=
++    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) (dlsScalarTraceAt h hb p w) :=
+   (dls_exists_trace_operator hb (h.scalarTraceExistsAt hb p)
+     (dls_scalar_trace_bound_all hb (h.scalarTraceExistsAt hb p))).choose_spec w
+ 
+ /-- The interior averages of any representative identify its classical trace. -/
+ theorem dls_ballAverage_iff_trace_all (h : IsDLSLipschitzDomain Ω) (hb : IsBounded (Ω : Set X))
+     {w : W1p volume Ω p} {u a : X → ℝ}
+-    (hw : (W1p.valueL w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] u) :
++    (hw : (W1p.value w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] u) :
+     HasBallAverageTrace Ω (dlsBoundaryMeasure Ω) u a ↔
+       (dlsScalarTraceAt h hb p w : X → ℝ) =ᵐ[dlsBoundaryMeasure Ω] a := by
+   let : IsFiniteMeasure (volume.restrict (Ω : Set X)) :=
+@@ -63,7 +63,7 @@
+ theorem dlsScalarTraceAt_of_continuousOn (h : IsDLSLipschitzDomain Ω)
+     (hb : IsBounded (Ω : Set X)) {w : W1p volume Ω p} {u : X → ℝ}
+     (hu : ContinuousOn u (closure (Ω : Set X)))
+-    (hw : (W1p.valueL w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] u) :
++    (hw : (W1p.value w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] u) :
+     (dlsScalarTraceAt h hb p w : X → ℝ) =ᵐ[dlsBoundaryMeasure Ω] u :=
+   (dls_ballAverage_iff_trace_all h hb hw).mp
+     (hasBallAverageTrace_of_continuousOn (dls_ae_frontier Ω) hu)
+@@ -73,7 +73,7 @@
+ theorem dlsScalarTraceAt_unique (hp : p ≠ ∞) (h : IsDLSLipschitzDomain Ω) (hb : IsBounded (Ω : Set X))
+     (L : W1p volume Ω p →L[ℝ] Lp ℝ p (dlsBoundaryMeasure Ω))
+     (hL : ∀ (w : W1p volume Ω p) (u : X → ℝ), Continuous u →
+-      (W1p.valueL w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] u →
++      (W1p.value w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] u →
+       (L w : X → ℝ) =ᵐ[dlsBoundaryMeasure Ω] u) :
+     L = dlsScalarTraceAt h hb p := by
+   apply DFunLike.coe_injective
+--- a/LeanGeometry/GMT/QValued/DLSTraceChart.lean
++++ b/LeanGeometry/GMT/QValued/DLSTraceChart.lean
+@@ -3,7 +3,7 @@
+ public import LeanGeometry.GMT.QValued.Sobolev
+ public import TauCeti.Analysis.Sobolev.Trace.HalfSpace
+ public import TauCeti.Analysis.Sobolev.W1p.MeasurePreserving
+-public import TauCeti.Analysis.Calculus.GraphFlattening
++public import TauCeti.Analysis.Calculus.GraphFlattening.Basic
+ 
+ /-! # Volume-preserving boundary charts for the Dirichlet problem
+ 
+@@ -98,9 +98,9 @@
+     (fun _ _ => norm_fderiv_le_of_lipschitz ℝ c.lip)
+ 
+ theorem pull_value (w : W1p volume c.domain 2) :
+-    (W1p.valueL (c.pull w) : H → ℝ) =ᵐ[volume.restrict (U : Set H)]
+-      fun x => W1p.valueL w (c.e x) := by
+-  simp only [W1p.valueL_apply,pull]
++    (W1p.value (c.pull w) : H → ℝ) =ᵐ[volume.restrict (U : Set H)]
++      fun x => W1p.value w (c.e x) := by
++  simp only [pull]
+   exact W1p.value_compMeasurePreservingL_ae _ _ _ _ w
+ 
+ /-- Pullback detects membership in the closure of the test functions. -/
+--- a/LeanGeometry/GMT/QValued/DLSTraceDensity.lean
++++ b/LeanGeometry/GMT/QValued/DLSTraceDensity.lean
+@@ -36,7 +36,7 @@
+     (hb : Bornology.IsBounded (Ω : Set X))
+     (h : HasDLSBoundaryCharts Ω) :
+     Dense {w : W1p volume Ω p | ∃ f : X → ℝ, Continuous f ∧
+-      (W1p.valueL w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] f} := by
++      (W1p.value w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] f} := by
+   intro w
+   obtain ⟨u,rfl⟩ := dls_w1p_extension_all hb h w
+   let R : W1p volume (⊤ : Opens X) p →L[ℝ] W1p volume Ω p := W1p.restrictL le_top
+@@ -45,7 +45,6 @@
+     (mem_image_of_mem R hd))
+   rintro _ ⟨_,⟨φ,rfl⟩,rfl⟩
+   refine ⟨φ,φ.contDiff.continuous,?_⟩
+-  rw [W1p.valueL_apply]
+   refine (W1p.value_restrictL_ae le_top _).trans ?_
+   rw [W1p.value_ofTestFunctionₗ]
+   have hφ := testFunctionLp_apply_ae (mu := volume) p φ
+@@ -57,7 +56,7 @@
+ theorem dls_dense_continuous_w1p (hb : Bornology.IsBounded (Ω : Set X))
+     (h : HasDLSBoundaryCharts Ω) :
+     Dense {w : W1p volume Ω 2 | ∃ f : X → ℝ, Continuous f ∧
+-      (W1p.valueL w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] f} :=
++      (W1p.value w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] f} :=
+   dls_dense_continuous_w1p_all (p := 2) (by simp) hb h
+ 
+ end LeanGeometry.QValued
+--- a/LeanGeometry/GMT/QValued/DLSTraceEndpoint.lean
++++ b/LeanGeometry/GMT/QValued/DLSTraceEndpoint.lean
+@@ -42,7 +42,7 @@
+ theorem dls_lower_w1p {Ω : Opens (Source m)} {p q : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (1 ≤ q)]
+     (hb : IsBounded (Ω : Set (Source m))) (hpq : p ≤ q) (w : W1p volume Ω q) :
+     ∃ v : W1p volume Ω p,
+-      (W1p.valueL v : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))] W1p.valueL w ∧
++      (W1p.value v : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))] W1p.value w ∧
+       (W1p.gradient v : Source m → Source m) =ᵐ[volume.restrict (Ω : Set (Source m))]
+         W1p.gradient w := by
+   let : IsFiniteMeasure (volume.restrict (Ω : Set (Source m))) :=
+@@ -53,17 +53,17 @@
+     apply ((W1p.hasWeakFDerivOn w).congr_ae hu.coeFn_toLp.symm).congr_ae_deriv
+     filter_upwards [hg.coeFn_toLp] with x hx using congrArg (innerSL ℝ) hx.symm
+   refine ⟨W1p.mk _ _ hd,?_⟩
+-  rw [W1p.valueL_apply,W1p.valueL_apply,W1p.value_mk,W1p.gradient_mk]
++  rw [W1p.value_mk,W1p.gradient_mk]
+   exact ⟨hu.coeFn_toLp,hg.coeFn_toLp⟩
+ 
+ /-- Boundary restriction preserves the essential supremum bound. -/
+ theorem dls_mean_trace_essSup {Ω : Opens (Source (n+1))}
+     (hb : IsBounded (Ω : Set (Source (n+1)))) {w : W1p volume Ω ∞} {a : Source (n+1) → ℝ}
+-    (hu : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a) :
+-    ∀ᵐ y ∂dlsBoundaryMeasure Ω, ‖a y‖ ≤ ‖W1p.valueL w‖ := by
++    (hu : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) a) :
++    ∀ᵐ y ∂dlsBoundaryMeasure Ω, ‖a y‖ ≤ ‖W1p.value w‖ := by
+   let μ := volume.restrict (Ω : Set (Source (n+1)))
+   let : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne
+-  let u : Source (n+1) → ℝ := W1p.valueL w
++  let u : Source (n+1) → ℝ := W1p.value w
+   have hm : MemLp u ∞ μ := Lp.memLp _
+   have hfin : eLpNormEssSup u μ ≠ ∞ :=
+     (eLpNorm_exponent_top hm.aestronglyMeasurable).symm.trans_ne hm.eLpNorm_ne_top
+@@ -82,7 +82,7 @@
+     (h : IsDLSLipschitzDomain Ω) (hb : IsBounded (Ω : Set (Source (n+1))))
+     (w : W1p volume Ω ∞) :
+     ∃ a : Source (n+1) → ℝ, MemLp a ∞ (dlsBoundaryMeasure Ω) ∧
+-      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a := by
++      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) a := by
+   obtain ⟨v,hv,_⟩ := dls_lower_w1p hb (p := 2) le_top w
+   obtain ⟨a,ha,ht⟩ := h.scalarTraceExists hb v
+   have hu := ht.congr hv EventuallyEq.rfl
+@@ -93,14 +93,14 @@
+ theorem dls_scalar_trace_bound_all {Ω : Opens (Source (n+1))} {p : ℝ≥0∞} [Fact (1 ≤ p)]
+     (hb : IsBounded (Ω : Set (Source (n+1)))) (hex : ScalarTraceExistsAt Ω p) :
+     ∃ C : ℝ, 0 ≤ C ∧ ∀ (w : W1p volume Ω p) (a : Lp ℝ p (dlsBoundaryMeasure Ω)),
+-      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a → ‖a‖ ≤ C * ‖w‖ := by
++      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) a → ‖a‖ ≤ C * ‖w‖ := by
+   by_cases hp : p = ∞
+   · subst p
+     refine ⟨1,zero_le_one,fun w a ha => ?_⟩
+     rw [one_mul,Lp.norm_def,eLpNorm_exponent_top (Lp.aestronglyMeasurable a)]
+     have he := eLpNormEssSup_le_of_ae_bound (dls_mean_trace_essSup hb ha)
+     apply (ENNReal.toReal_mono ENNReal.ofReal_lt_top.ne he).trans
+-    rw [ENNReal.toReal_ofReal (norm_nonneg _),W1p.valueL_apply]
++    rw [ENNReal.toReal_ofReal (norm_nonneg _)]
+     exact W1p.norm_value_le w
+   exact dls_scalar_trace_bound_finite hp hb hex
+ 
+--- a/LeanGeometry/GMT/QValued/DLSTraceGluing.lean
++++ b/LeanGeometry/GMT/QValued/DLSTraceGluing.lean
+@@ -22,13 +22,13 @@
+     (hb : Bornology.IsBounded (Ω : Set (Source m))) (w : W1p volume Ω p)
+     (hloc : ∀ y ∈ frontier (Ω : Set (Source m)), ∃ (s : Set (Source m)) (a : Source m → ℝ),
+       IsOpen s ∧ y ∈ s ∧ MemLp a p ((dlsBoundaryMeasure Ω).restrict s) ∧
+-        HasMeanTrace Ω ((dlsBoundaryMeasure Ω).restrict s) (W1p.valueL w) a) :
++        HasMeanTrace Ω ((dlsBoundaryMeasure Ω).restrict s) (W1p.value w) a) :
+     ∃ a : Source m → ℝ, MemLp a p (dlsBoundaryMeasure Ω) ∧
+-      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a := by
++      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) a := by
+   classical
+   let ν := dlsBoundaryMeasure Ω
+   let P (t : Set (Source m)) := ∃ (s : Set (Source m)) (a : Source m → ℝ),
+-    IsOpen s ∧ t ⊆ s ∧ MemLp a p (ν.restrict s) ∧ HasMeanTrace Ω (ν.restrict s) (W1p.valueL w) a
++    IsOpen s ∧ t ⊆ s ∧ MemLp a p (ν.restrict s) ∧ HasMeanTrace Ω (ν.restrict s) (W1p.value w) a
+   have he : P ∅ := by
+     refine ⟨∅,0,isOpen_empty,Subset.rfl,MemLp.zero ..,?_⟩
+     simp [HasMeanTrace]
+--- a/LeanGeometry/GMT/QValued/DLSTraceLocalMean.lean
++++ b/LeanGeometry/GMT/QValued/DLSTraceLocalMean.lean
+@@ -55,17 +55,17 @@
+ patch where the domains and function values agree. -/
+ theorem dls_local_mean_of_cutoff {p : ℝ≥0∞} [Fact (1 ≤ p)]
+     {w : W1p volume Ω p} {v : W1p volume V p} (hs : IsOpen s) (he : ∀ x ∈ s, x ∈ Ω ↔ x ∈ V)
+-    (hv : (W1p.valueL v : Source m → ℝ) =ᵐ[volume.restrict (s ∩ (V : Set (Source m)))]
+-      (W1p.valueL w : Source m → ℝ))
++    (hv : (W1p.value v : Source m → ℝ) =ᵐ[volume.restrict (s ∩ (V : Set (Source m)))]
++      (W1p.value w : Source m → ℝ))
+     (ha : MemLp a p (dlsBoundaryMeasure V))
+-    (ht : HasMeanTrace V (dlsBoundaryMeasure V) (W1p.valueL v) a) :
++    (ht : HasMeanTrace V (dlsBoundaryMeasure V) (W1p.value v) a) :
+     MemLp a p ((dlsBoundaryMeasure Ω).restrict s) ∧
+-      HasMeanTrace Ω ((dlsBoundaryMeasure Ω).restrict s) (W1p.valueL w) a :=
++      HasMeanTrace Ω ((dlsBoundaryMeasure Ω).restrict s) (W1p.value w) a :=
+   ⟨ha.mono_measure (local_surface_le hs he),transfer_mean_on_patch hs he hv ht⟩
+ 
+-private theorem mul_zero_mean (hw : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) 0)
++private theorem mul_zero_mean (hw : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) 0)
+     (hψ : ContDiff ℝ ∞ ψ) (hc : HasCompactSupport ψ) :
+-    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (fun x => ψ x * W1p.valueL w x) 0 := by
++    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (fun x => ψ x * W1p.value w x) 0 := by
+   obtain ⟨M,_,hM,_⟩ := (hψ.of_le (by simp)).exists_abs_le_and_norm_gradient_le hc
+   filter_upwards [hw] with y hy
+   simp only [Pi.zero_apply,sub_zero] at hy ⊢
+@@ -76,7 +76,7 @@
+   let A := ball y r ∩ (Ω : Set (Source m))
+   have hfin : volume A ≠ ⊤ := ((measure_mono inter_subset_left).trans_lt measure_ball_lt_top).ne
+   let : IsFiniteMeasure (volume.restrict A) := isFiniteMeasure_restrict.mpr hfin
+-  have hi : IntegrableOn (W1p.valueL w) A :=
++  have hi : IntegrableOn (W1p.value w) A :=
+     ((Lp.memLp _).mono_measure (Measure.restrict_mono inter_subset_right le_rfl)).integrable
+       (by norm_num)
+   rw [← average_const_mul,setAverage_eq,setAverage_eq,smul_eq_mul,smul_eq_mul]
+@@ -91,12 +91,12 @@
+ of agreement. The cutoff vanishes near every boundary point off the
+ patch, even where the domains are unrelated. -/
+ theorem dls_zero_mean_of_cutoff (hs : IsOpen s) (he : ∀ x ∈ s, x ∈ Ω ↔ x ∈ V)
+-    (hw : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) 0)
++    (hw : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) 0)
+     (hψ : ContDiff ℝ ∞ ψ) (hc : HasCompactSupport ψ) (ht : tsupport ψ ⊆ s)
+-    (hv : (W1p.valueL v : Source m → ℝ) =ᵐ[volume.restrict (V : Set (Source m))]
+-      (fun x => ψ x * W1p.valueL w x)) :
+-    HasMeanTrace V (dlsBoundaryMeasure V) (W1p.valueL v) 0 := by
+-  suffices h : HasMeanTrace V (dlsBoundaryMeasure V) (fun x => ψ x * W1p.valueL w x) 0 from
++    (hv : (W1p.value v : Source m → ℝ) =ᵐ[volume.restrict (V : Set (Source m))]
++      (fun x => ψ x * W1p.value w x)) :
++    HasMeanTrace V (dlsBoundaryMeasure V) (W1p.value v) 0 := by
++  suffices h : HasMeanTrace V (dlsBoundaryMeasure V) (fun x => ψ x * W1p.value w x) 0 from
+     h.congr hv.symm EventuallyEq.rfl
+   apply ae_of_ae_restrict_of_ae_restrict_compl s
+   · exact transfer_mean_on_patch hs (fun x hx => (he x hx).symm)
+@@ -107,7 +107,7 @@
+     ((isClosed_tsupport ψ).isOpen_compl.mem_nhds hyt)
+   apply tendsto_const_nhds.congr'
+   filter_upwards [Ioo_mem_nhdsGT hδ] with r hr
+-  have hz : (fun x => |ψ x * W1p.valueL w x - (0 : Source m → ℝ) y|)
++  have hz : (fun x => |ψ x * W1p.value w x - (0 : Source m → ℝ) y|)
+       =ᵐ[volume.restrict (ball y r ∩ (V : Set (Source m)))] (fun _ => (0 : ℝ)) := by
+     filter_upwards [ae_restrict_mem (isOpen_ball.inter V.isOpen).measurableSet] with x hx
+     have hxt : x ∉ tsupport ψ := hsub (ball_subset_ball hr.2.le hx.1)
+--- a/LeanGeometry/GMT/QValued/DLSTraceLocalization.lean
++++ b/LeanGeometry/GMT/QValued/DLSTraceLocalization.lean
+@@ -25,7 +25,7 @@
+ private theorem transfer_zero_trace
+     (he : ∀ x ∈ tsupport ψ, x ∈ Ω ↔ x ∈ V) (hψ : ContDiff ℝ ∞ ψ) (hc : HasCompactSupport ψ)
+     {w : W1p volume Ω 2} (hw : w ∈ w1p0Submodule volume Ω 2) :
+-    HasZeroProbeTrace V (fun x => ψ x * W1p.valueL w x) := by
++    HasZeroProbeTrace V (fun x => ψ x * W1p.value w x) := by
+   obtain ⟨L,hL⟩ := dls_cutoff_transfer_all (p := 2) he hψ hc
+   have hclosed : IsClosed {u | L u ∈ w1p0Submodule volume V 2} :=
+     (w1p0Submodule volume V 2).isClosed.preimage L.continuous
+@@ -39,20 +39,20 @@
+       exact W1p.ofTestFunctionₗ_mem_w1p0Submodule _
+     apply W1p.ext_value
+     apply Lp.ext
+-    rw [← W1p.valueL_apply,W1p.value_ofTestFunctionₗ]
++    rw [W1p.value_ofTestFunctionₗ]
+     have hφ := (ae_restrict_iff' Ω.isOpen.measurableSet).mp
+       (testFunctionLp_apply_ae (mu := volume) 2 φ)
+     filter_upwards [hL (W1p.ofTestFunctionₗ volume Ω 2 φ),
+       testFunctionLp_apply_ae (mu := volume) 2 θ, ae_restrict_of_ae hφ,
+       ae_restrict_mem V.isOpen.measurableSet] with x hx ht hφx hxv
+-    rw [hx,ht,hθ,Pi.mul_apply,W1p.valueL_apply,W1p.value_ofTestFunctionₗ]
++    rw [hx,ht,hθ,Pi.mul_apply,W1p.value_ofTestFunctionₗ]
+     by_cases h : x ∈ tsupport ψ
+     · rw [hφx ((he x h).mpr hxv)]
+     · rw [image_eq_zero_of_notMem_tsupport h,zero_mul,zero_mul]
+   have hm : L w ∈ w1p0Submodule volume V 2 := w1p0Submodule_subset_of_isClosed hclosed htest hw
+   refine ⟨⟨L w,hm⟩,?_⟩
+   rw [W1p0.valueL_apply]
+-  simpa only [W1p.valueL_apply] using hL w
++  exact hL w
+ 
+ /-- Transfer the localized value to a second domain agreeing on the
+ cutoff patch. Zero trace on the second domain implies zero trace for
+@@ -61,9 +61,9 @@
+     (w : W1p volume Ω 2) (hψ : ContDiff ℝ ∞ ψ) (hc : HasCompactSupport ψ)
+     (ht : tsupport ψ ⊆ s) :
+     ∃ v : W1p volume V 2,
+-      (W1p.valueL v : Source m → ℝ) =ᵐ[volume.restrict (V : Set (Source m))]
+-        (fun x => ψ x * W1p.valueL w x) ∧
+-      (v ∈ w1p0Submodule volume V 2 → HasZeroProbeTrace Ω (fun x => ψ x * W1p.valueL w x)) := by
++      (W1p.value v : Source m → ℝ) =ᵐ[volume.restrict (V : Set (Source m))]
++        (fun x => ψ x * W1p.value w x) ∧
++      (v ∈ w1p0Submodule volume V 2 → HasZeroProbeTrace Ω (fun x => ψ x * W1p.value w x)) := by
+   obtain ⟨L,hL⟩ := dls_cutoff_transfer_all (p := 2) (fun x hx => he x (ht hx)) hψ hc
+   refine ⟨L w,hL w,fun hw => ?_⟩
+   obtain ⟨χ,hχ,_,hχone,hχc,hχs⟩ := (show IsCompact (tsupport ψ) from hc).exists_contDiff_cutoff hs ht
+@@ -86,11 +86,11 @@
+ private theorem local_zero_near_closure (w : W1p volume Ω 2)
+     (hloc : ∀ y ∈ frontier (Ω : Set (Source m)), ∃ s : Set (Source m), IsOpen s ∧ y ∈ s ∧
+       ∀ ψ : Source m → ℝ, ContDiff ℝ ∞ ψ → HasCompactSupport ψ → tsupport ψ ⊆ s →
+-        HasZeroProbeTrace Ω (fun x => ψ x * W1p.valueL w x))
++        HasZeroProbeTrace Ω (fun x => ψ x * W1p.value w x))
+     (y : Source m) (hy : y ∈ closure (Ω : Set (Source m))) :
+     ∃ s : Set (Source m), IsOpen s ∧ y ∈ s ∧
+       ∀ ψ : Source m → ℝ, ContDiff ℝ ∞ ψ → HasCompactSupport ψ → tsupport ψ ⊆ s →
+-        HasZeroProbeTrace Ω (fun x => ψ x * W1p.valueL w x) := by
++        HasZeroProbeTrace Ω (fun x => ψ x * W1p.value w x) := by
+   by_cases h : y ∈ Ω
+   · refine ⟨Ω,Ω.isOpen,h,fun ψ hψ hc ht => ?_⟩
+     obtain ⟨M,hM,hb,hg⟩ := (hψ.of_le (by simp)).exists_abs_le_and_norm_gradient_le hc
+@@ -98,7 +98,7 @@
+       hψ hM (fun x _ => hb x) (fun x _ => hg x) hc ht w
+     refine ⟨⟨_,hz⟩,?_⟩
+     rw [W1p0.valueL_apply]
+-    simpa only [Filter.EventuallyEq,W1p.valueL_apply,smul_eq_mul] using
++    simpa only [Filter.EventuallyEq,smul_eq_mul] using
+       W1p.value_contDiffSMul_ae hψ hM (fun x _ => hb x) (fun x _ => hg x) w
+   · exact hloc y ⟨hy,fun hx => h (interior_subset hx)⟩
+ 
+@@ -109,11 +109,11 @@
+     (w : W1p volume Ω 2)
+     (hloc : ∀ y ∈ frontier (Ω : Set (Source m)), ∃ s : Set (Source m), IsOpen s ∧ y ∈ s ∧
+       ∀ ψ : Source m → ℝ, ContDiff ℝ ∞ ψ → HasCompactSupport ψ → tsupport ψ ⊆ s →
+-        HasZeroProbeTrace Ω (fun x => ψ x * W1p.valueL w x)) :
++        HasZeroProbeTrace Ω (fun x => ψ x * W1p.value w x)) :
+     w ∈ w1p0Submodule volume Ω 2 := by
+   let P (t : Set (Source m)) := ∃ φ : Source m → ℝ, ContDiff ℝ ∞ φ ∧ (∀ x ∈ t, φ x = 1) ∧
+     ∀ χ : Source m → ℝ, ContDiff ℝ ∞ χ →
+-      HasZeroProbeTrace Ω (fun x => (χ x * φ x) * W1p.valueL w x)
++      HasZeroProbeTrace Ω (fun x => (χ x * φ x) * W1p.value w x)
+   have he : P ∅ := by
+     refine ⟨fun _ => 0,contDiff_const,by simp,fun χ _ => ⟨0,?_⟩⟩
+     rw [map_zero]
+--- a/LeanGeometry/GMT/QValued/DLSTraceNorm.lean
++++ b/LeanGeometry/GMT/QValued/DLSTraceNorm.lean
+@@ -24,15 +24,15 @@
+ /-- Scalar trace existence with the exponent recorded on both sides. -/
+ @[expose] def ScalarTraceExistsAt (Ω : Opens (Source m)) (p : ℝ≥0∞) [Fact (1 ≤ p)] : Prop :=
+   ∀ w : W1p volume Ω p, ∃ u : Source m → ℝ, MemLp u p (dlsBoundaryMeasure Ω) ∧
+-    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) u
++    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) u
+ 
+ /-- The mean trace relation on Sobolev and boundary Lᵖ classes is homogeneous. -/
+ theorem dls_scalar_trace_smul (c : ℝ) {w : W1p volume Ω p}
+     {a : Lp ℝ p (dlsBoundaryMeasure Ω)}
+-    (ha : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a) :
+-    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL (c • w)) (c • a : Lp ℝ p _) := by
++    (ha : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) a) :
++    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value (c • w)) (c • a : Lp ℝ p _) := by
+   rw [map_smul]
+-  refine HasMeanTrace.congr ?_ (Lp.coeFn_smul c (W1p.valueL w)).symm (Lp.coeFn_smul c a).symm
++  refine HasMeanTrace.congr ?_ (Lp.coeFn_smul c (W1p.value w)).symm (Lp.coeFn_smul c a).symm
+   filter_upwards [ha] with y hy
+   have h := hy.const_mul |c|
+   rw [mul_zero] at h
+@@ -40,12 +40,12 @@
+ 
+ private theorem scalar_trace_dominated (hΩ : IsBounded (Ω : Set (Source m)))
+     {u v : W1p volume Ω p} {a b : Lp ℝ p (dlsBoundaryMeasure Ω)}
+-    (ha : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL u) a)
+-    (hb : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL v) b)
+-    (huv : |W1p.valueL u| ≤ W1p.valueL v) : ‖a‖ ≤ ‖b‖ := by
++    (ha : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value u) a)
++    (hb : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value v) b)
++    (huv : |W1p.value u| ≤ W1p.value v) : ‖a‖ ≤ ‖b‖ := by
+   let : IsFiniteMeasure (volume.restrict (Ω : Set (Source m))) :=
+     isFiniteMeasure_restrict.mpr hΩ.measure_lt_top.ne
+-  have hi (w : W1p volume Ω p) : IntegrableOn (W1p.valueL w) (Ω : Set (Source m)) :=
++  have hi (w : W1p volume Ω p) : IntegrableOn (W1p.value w) (Ω : Set (Source m)) :=
+     (Lp.memLp _).integrable Fact.out
+   apply Lp.norm_le_norm_of_ae_le
+   filter_upwards [(ha.ballAverage (dls_ae_frontier Ω) (hi u)).2,
+@@ -61,16 +61,16 @@
+   apply integral_mono_ae ((hi u).mono_set inter_subset_right).abs
+     ((hi v).mono_set inter_subset_right)
+   apply ae_restrict_of_ae_restrict_of_subset inter_subset_right
+-  filter_upwards [(Lp.coeFn_le _ _).mpr huv,Lp.coeFn_abs (W1p.valueL u)] with x hx he
++  filter_upwards [(Lp.coeFn_le _ _).mpr huv,Lp.coeFn_abs (W1p.value u)] with x hx he
+   exact he.symm.trans_le hx
+ 
+ private theorem exists_sobolev_modulus (Ω : Opens (Source m)) (hp : p ≠ ∞) :
+     ∃ A : W1p volume Ω p → W1p volume Ω p, Continuous A ∧ A 0 = 0 ∧
+-      ∀ u, W1p.valueL (A u) = |W1p.valueL u| := by
++      ∀ u, W1p.value (A u) = |W1p.value u| := by
+   let A (u : W1p volume Ω p) := W1p.posPart hp u + W1p.posPart hp (-u)
+   have hc := W1p.continuous_posPart (mu := volume) (Omega := Ω) (p := p) hp
+-  have hA (u : W1p volume Ω p) : W1p.valueL (A u) = |W1p.valueL u| := by
+-    simp only [A,map_add,W1p.valueL_apply,W1p.value_posPart]
++  have hA (u : W1p volume Ω p) : W1p.value (A u) = |W1p.value u| := by
++    simp only [A,map_add,W1p.value_posPart]
+     apply Lp.ext
+     filter_upwards [Lp.coeFn_add (Lp.posPart (W1p.value u)) (Lp.posPart (W1p.value (-u))),
+       Lp.coeFn_posPart (W1p.value u),Lp.coeFn_posPart (W1p.value (-u)),
+@@ -79,18 +79,18 @@
+     exact posPart_add_negPart _
+   refine ⟨A,hc.add (hc.comp continuous_neg),?_,hA⟩
+   apply W1p.ext_value
+-  rw [← W1p.valueL_apply,← W1p.valueL_apply,hA,map_zero,abs_zero]
++  rw [hA,map_zero,abs_zero]
+ 
+ /-- The norm of every scalar Lᵖ trace in mean is controlled by a
+ single multiple of the W¹,ᵖ norm, independent of the chosen function. -/
+ theorem dls_scalar_trace_bound_finite (hp : p ≠ ∞) (hΩ : IsBounded (Ω : Set (Source m)))
+     (hex : ScalarTraceExistsAt Ω p) :
+     ∃ C : ℝ, 0 ≤ C ∧ ∀ (w : W1p volume Ω p) (a : Lp ℝ p (dlsBoundaryMeasure Ω)),
+-      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a → ‖a‖ ≤ C * ‖w‖ := by
++      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) a → ‖a‖ ≤ C * ‖w‖ := by
+   obtain ⟨A,hcont,hzero,hA⟩ := exists_sobolev_modulus Ω hp
+   by_contra! h
+   have hsmall (n : ℕ) : ∃ (w : W1p volume Ω p) (a : Lp ℝ p (dlsBoundaryMeasure Ω)),
+-      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a ∧
++      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) a ∧
+       ‖A w‖ ≤ (1/2 : ℝ)^n ∧ ‖a‖ = (n : ℝ) := by
+     obtain ⟨δ,hδ,hball⟩ := Metric.continuousAt_iff.mp (hcont.continuousAt (x := 0))
+       ((1/2 : ℝ)^n) (by positivity)
+@@ -115,8 +115,8 @@
+   rw [← hn]
+   apply scalar_trace_dominated hΩ (ht n) (htr.congr EventuallyEq.rfl hb.coeFn_toLp.symm)
+   rw [← hA]
+-  exact le_hasSum (W1p.valueL.hasSum hsum.hasSum) n (fun i _ => by
+-    change 0 ≤ W1p.valueL (A (w i))
++  exact le_hasSum (W1p.value.hasSum hsum.hasSum) n (fun i _ => by
++    change 0 ≤ W1p.value (A (w i))
+     rw [hA]
+     exact abs_nonneg _)
+ 
+@@ -124,7 +124,7 @@
+ theorem dls_scalar_trace_bound (hΩ : IsBounded (Ω : Set (Source m)))
+     (hex : ScalarTraceExists Ω) :
+     ∃ C : ℝ, 0 ≤ C ∧ ∀ (w : W1p volume Ω 2) (a : Lp ℝ 2 (dlsBoundaryMeasure Ω)),
+-      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a → ‖a‖ ≤ C * ‖w‖ :=
++      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) a → ‖a‖ ≤ C * ‖w‖ :=
+   dls_scalar_trace_bound_finite (p := 2) (by simp) hΩ hex
+ 
+ end LeanGeometry.QValued
+--- a/LeanGeometry/GMT/QValued/DLSTraceOperator.lean
++++ b/LeanGeometry/GMT/QValued/DLSTraceOperator.lean
+@@ -23,7 +23,7 @@
+ variable {m : ℕ} {Ω : Opens (Source m)} {p : ℝ≥0∞} [Fact (1 ≤ p)]
+ 
+ private theorem value_integrable (hb : IsBounded (Ω : Set (Source m)))
+-    (w : W1p volume Ω p) : IntegrableOn (W1p.valueL w) (Ω : Set (Source m)) := by
++    (w : W1p volume Ω p) : IntegrableOn (W1p.value w) (Ω : Set (Source m)) := by
+   let : IsFiniteMeasure (volume.restrict (Ω : Set (Source m))) :=
+     isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne
+   exact (Lp.memLp _).integrable Fact.out
+@@ -33,15 +33,15 @@
+ theorem dls_exists_trace_operator (hb : IsBounded (Ω : Set (Source m)))
+     (hex : ScalarTraceExistsAt Ω p)
+     (hbound : ∃ C : ℝ, 0 ≤ C ∧ ∀ (w : W1p volume Ω p) (a : Lp ℝ p (dlsBoundaryMeasure Ω)),
+-      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a → ‖a‖ ≤ C * ‖w‖) :
++      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) a → ‖a‖ ≤ C * ‖w‖) :
+     ∃ L : W1p volume Ω p →L[ℝ] Lp ℝ p (dlsBoundaryMeasure Ω),
+-      ∀ w, HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) (L w) := by
++      ∀ w, HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) (L w) := by
+   let F (w : W1p volume Ω p) := (hex w).choose_spec.1.toLp (hex w).choose
+   have ht (w : W1p volume Ω p) :
+-      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) (F w) :=
++      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) (F w) :=
+     (hex w).choose_spec.2.congr EventuallyEq.rfl (hex w).choose_spec.1.coeFn_toLp.symm
+   have he (w : W1p volume Ω p) (a : Lp ℝ p (dlsBoundaryMeasure Ω))
+-      (ha : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) a) : F w = a :=
++      (ha : HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) a) : F w = a :=
+     Lp.ext (((ht w).ballAverage (dls_ae_frontier Ω) (value_integrable hb w)).unique
+       (ha.ballAverage (dls_ae_frontier Ω) (value_integrable hb w)))
+   have hsm (c : ℝ) (w : W1p volume Ω p) : F (c • w) = c • F w :=
+@@ -65,7 +65,7 @@
+ private theorem exists_trace_operator (hb : IsBounded (Ω : Set (Source m)))
+     (hex : ScalarTraceExists Ω) :
+     ∃ L : W1p volume Ω 2 →L[ℝ] Lp ℝ 2 (dlsBoundaryMeasure Ω),
+-      ∀ w, HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) (L w) :=
++      ∀ w, HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) (L w) :=
+   dls_exists_trace_operator (p := 2) hb hex (dls_scalar_trace_bound hb hex)
+ 
+ end Operator
+@@ -81,13 +81,13 @@
+ /-- The scalar trace is attained in mean at surface-a.e. boundary point. -/
+ theorem dlsScalarTrace_mean (h : IsDLSLipschitzDomain Ω) (hb : IsBounded (Ω : Set X))
+     (w : W1p volume Ω 2) :
+-    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) (dlsScalarTrace h hb w) :=
++    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) (dlsScalarTrace h hb w) :=
+   (exists_trace_operator hb (h.scalarTraceExists hb)).choose_spec w
+ 
+ /-- The interior averages of any representative identify its classical trace. -/
+ theorem dls_ballAverage_iff_trace (h : IsDLSLipschitzDomain Ω) (hb : IsBounded (Ω : Set X))
+     {w : W1p volume Ω 2} {u a : X → ℝ}
+-    (hw : (W1p.valueL w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] u) :
++    (hw : (W1p.value w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] u) :
+     HasBallAverageTrace Ω (dlsBoundaryMeasure Ω) u a ↔
+       (dlsScalarTrace h hb w : X → ℝ) =ᵐ[dlsBoundaryMeasure Ω] a := by
+   have ht := ((dlsScalarTrace_mean h hb w).ballAverage (dls_ae_frontier Ω)
+@@ -98,7 +98,7 @@
+ theorem dlsScalarTrace_of_continuousOn (h : IsDLSLipschitzDomain Ω)
+     (hb : IsBounded (Ω : Set X)) {w : W1p volume Ω 2} {u : X → ℝ}
+     (hu : ContinuousOn u (closure (Ω : Set X)))
+-    (hw : (W1p.valueL w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] u) :
++    (hw : (W1p.value w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] u) :
+     (dlsScalarTrace h hb w : X → ℝ) =ᵐ[dlsBoundaryMeasure Ω] u :=
+   (dls_ballAverage_iff_trace h hb hw).mp
+     (hasBallAverageTrace_of_continuousOn (dls_ae_frontier Ω) hu)
+@@ -108,7 +108,7 @@
+ theorem dlsScalarTrace_unique (h : IsDLSLipschitzDomain Ω) (hb : IsBounded (Ω : Set X))
+     (L : W1p volume Ω 2 →L[ℝ] Lp ℝ 2 (dlsBoundaryMeasure Ω))
+     (hL : ∀ (w : W1p volume Ω 2) (u : X → ℝ), Continuous u →
+-      (W1p.valueL w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] u →
++      (W1p.value w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] u →
+       (L w : X → ℝ) =ᵐ[dlsBoundaryMeasure Ω] u) :
+     L = dlsScalarTrace h hb := by
+   apply DFunLike.coe_injective
+@@ -139,12 +139,12 @@
+   let : IsFiniteMeasure (volume.restrict (Ω : Set X)) :=
+     isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne
+   let w : W1p volume Ω 2 := W1p.const 1
+-  have hw : (W1p.valueL w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] fun _ => (1 : ℝ) := by
+-    rw [W1p.valueL_apply,W1p.value_const]
++  have hw : (W1p.value w : X → ℝ) =ᵐ[volume.restrict (Ω : Set X)] fun _ => (1 : ℝ) := by
++    rw [W1p.value_const]
+     exact Lp.coeFn_const _ _ _
+   have ht := dlsScalarTrace_of_continuousOn h hb continuousOn_const hw
+   have hp := (Lp.memLp _).ae_eq ht
+-  exact ⟨((memLp_const_iff (by norm_num) (by norm_num)).mp hp).resolve_left one_ne_zero⟩
++  exact ⟨((memLp_const_iff (by norm_num)).mp hp).resolve_left one_ne_zero⟩
+ 
+ attribute [local instance] matchingMetric
+ local instance traceMatchingBorel (Q : ℕ) (E : Type*) [NormedAddCommGroup E] :
+--- a/LeanGeometry/GMT/QValued/DLSTraceRellich.lean
++++ b/LeanGeometry/GMT/QValued/DLSTraceRellich.lean
+@@ -26,14 +26,14 @@
+ theorem dls_isCompactOperator_valueL_all {p : ENNReal} [Fact (1 ≤ p)] (_hp : p ≠ ⊤)
+     {n : ℕ} {Ω : Opens (Source (n+1))}
+     (hb : Bornology.IsBounded (Ω : Set (Source (n+1)))) (h : HasDLSBoundaryCharts Ω) :
+-    IsCompactOperator (W1p.valueL (mu := volume) (Omega := Ω) (p := p)) := by
++    IsCompactOperator (W1p.value (mu := volume) (Omega := Ω) (p := p)) := by
+   let R : W1p volume (⊤ : Opens (Source (n+1))) p →L[ℝ] W1p volume Ω p := W1p.restrictL le_top
+   have ho : IsOpenMap R := R.isOpenMap (dls_w1p_extension_all hb h)
+-  have hc : IsCompactOperator (W1p.valueL.comp R) :=
+-    W1p.isCompactOperator_valueL_restrictL (Omega := ⊤) (V := Ω)
++  have hc : IsCompactOperator (W1p.value.comp R) :=
++    W1p.isCompactOperator_value_restrictL (Omega := ⊤) (V := Ω)
+       hb.isCompact_closure (by simp)
+   obtain ⟨K,hK,hu⟩ := hc
+-  change R ⁻¹' (W1p.valueL ⁻¹' K) ∈ 𝓝 0 at hu
++  change R ⁻¹' (W1p.value ⁻¹' K) ∈ 𝓝 0 at hu
+   have hi := ho.image_mem_nhds hu
+   rw [map_zero] at hi
+   exact ⟨K,hK,mem_of_superset hi (image_preimage_subset _ _)⟩
+@@ -43,7 +43,7 @@
+ bounded Lipschitz open set by `IsDLSLipschitzDomain.charts`. -/
+ theorem dls_isCompactOperator_valueL {n : ℕ} {Ω : Opens (Source (n+1))}
+     (hb : Bornology.IsBounded (Ω : Set (Source (n+1)))) (h : HasDLSBoundaryCharts Ω) :
+-    IsCompactOperator (W1p.valueL (mu := volume) (Omega := Ω) (p := 2)) :=
++    IsCompactOperator (W1p.value (mu := volume) (Omega := Ω) (p := 2)) :=
+   dls_isCompactOperator_valueL_all (by simp) hb h
+ 
+ end LeanGeometry.QValued
+--- a/LeanGeometry/GMT/QValued/DLSWeakProbe.lean
++++ b/LeanGeometry/GMT/QValued/DLSWeakProbe.lean
+@@ -40,14 +40,14 @@
+   refine ⟨σ,f,hσ,?_⟩
+   have hinj : Function.Injective (topDualPairing ℝ H).flip :=
+     separatingDual_iff_injective.mp (inferInstance : SeparatingDual ℝ H)
+-  apply (WeakBilin.tendsto_iff_forall_eval_tendsto _ hinj).mpr
++  apply (LinearMap.IsWeak.tendsto_iff_forall_eval_tendsto (WeakBilin.pairing_injective hinj)).mpr
+   intro L
+   obtain ⟨y,rfl⟩ := R.surjective L
+   change Tendsto (fun n => ⟪y, F (σ n)⟫) atTop (𝓝 ⟪y, f⟫)
+   simp_rw [real_inner_comm _ y]
+   change Tendsto (fun n => D (σ n) y) atTop (𝓝 (R f y))
+   rw [hf]
+-  exact ((WeakDual.eval_continuous y).tendsto d).comp hd
++  exact WeakDual.tendsto_iff_forall_eval_tendsto.mp hd y
+ 
+ /-- In particular, the L² sequence need not have pointwise convergent
+ representatives. Countable generation and σ-finiteness imply separability. -/
+@@ -75,7 +75,7 @@
+     Tendsto (fun n => ∫ x, F n x * φ x ∂μ) atTop (𝓝 (∫ x, f x * φ x ∂μ)) := by
+   let L := InnerProductSpace.toDual ℝ (Lp ℝ 2 μ) (hφ.toLp φ)
+   simp_rw [← test_integral hφ]
+-  exact ((WeakBilin.eval_continuous (topDualPairing ℝ (Lp ℝ 2 μ)).flip L).tendsto _).comp hw
++  exact ((LinearMap.IsWeak.continuous_eval (WeakBilin.pairing (topDualPairing ℝ (Lp ℝ 2 μ)).flip) L).tendsto _).comp hw
+ 
+ private theorem integral_toLp_mul {X : Type*} [MeasurableSpace X] {μ : Measure X}
+     {g : X → ℝ} (hg : MemLp g 2 μ) (φ : X → ℝ) :
+--- a/LeanGeometry/GMT/QValued/DLSZeroBoundary.lean
++++ b/LeanGeometry/GMT/QValued/DLSZeroBoundary.lean
+@@ -25,14 +25,14 @@
+   W1p.posPartAbove (by simp) (le_refl 0) u + W1p.posPartAbove (by simp) (le_refl 0) (-u)
+ 
+ private theorem absJet_value (u : W1p volume Ω 2) :
+-    (W1p.valueL (absJet u) : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))]
+-      fun x => |W1p.valueL u x| := by
+-  rw [W1p.valueL_apply,absJet]
++    (W1p.value (absJet u) : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))]
++      fun x => |W1p.value u x| := by
++  rw [absJet]
+   filter_upwards [W1p.value_add_ae (W1p.posPartAbove (by simp) (le_refl 0) u)
+     (W1p.posPartAbove (by simp) (le_refl 0) (-u)),
+     W1p.value_posPartAbove_ae (by simp) (le_refl 0) u,
+     W1p.value_posPartAbove_ae (by simp) (le_refl 0) (-u),W1p.value_neg_ae u] with x h h₁ h₂ h₃
+-  rw [h,Pi.add_apply,h₁,h₂,h₃,Pi.neg_apply,sub_zero,sub_zero,W1p.valueL_apply]
++  rw [h,Pi.add_apply,h₁,h₂,h₃,Pi.neg_apply,sub_zero,sub_zero]
+   rcases le_total 0 (W1p.value u x) with hp | hn
+   · rw [max_eq_left hp,max_eq_right (neg_nonpos.mpr hp),add_zero,abs_of_nonneg hp]
+   · rw [max_eq_right hn,max_eq_left (neg_nonneg.mpr hn),zero_add,abs_of_nonpos hn]
+@@ -42,12 +42,12 @@
+   apply Lp.ext
+   filter_upwards [absJet_value (0 : W1p volume Ω 2),
+     Lp.coeFn_zero ℝ 2 (volume.restrict (Ω : Set (Source m)))] with x hx hz
+-  rw [← W1p.valueL_apply,← W1p.valueL_apply,hx,map_zero,hz,Pi.zero_apply,abs_zero]
++  rw [hx,map_zero,hz,Pi.zero_apply,abs_zero]
+ 
+ private theorem scaled_errors_dominated {w : W1p volume Ω 2}
+     (hw : w ∈ w1p0Submodule volume Ω 2) :
+     ∃ v : W1p volume Ω 2, ∀ n : ℕ, ∃ φ : 𝓓(Ω, ℝ), ∀ᵐ x ∂volume.restrict (Ω : Set (Source m)),
+-      (n : ℝ) * |W1p.valueL w x - φ x| ≤ W1p.valueL v x := by
++      (n : ℝ) * |W1p.value w x - φ x| ≤ W1p.value v x := by
+   have hcl : w ∈ closure (Set.range (W1p.ofTestFunctionₗ volume Ω 2)) := by
+     rwa [← coe_w1p0Submodule]
+   have hcont : Continuous (absJet (Ω := Ω)) := by
+@@ -71,21 +71,21 @@
+   have ha : Summable a :=
+     Summable.of_norm_bounded (summable_geometric_of_lt_one (by norm_num) (by norm_num)) hφ
+   have hae (n : ℕ) : ∀ᵐ x ∂volume.restrict (Ω : Set (Source m)),
+-      W1p.valueL (a n) x = (n : ℝ) * |W1p.valueL w x - φ n x| := by
++      W1p.value (a n) x = (n : ℝ) * |W1p.value w x - φ n x| := by
+     have hz : (W1p.value (z n) : Source m → ℝ) =ᵐ[volume.restrict (Ω : Set (Source m))] φ n := by
+       simp only [z,W1p.value_ofTestFunctionₗ]
+       exact testFunctionLp_apply_ae 2 (φ n)
+     filter_upwards [W1p.value_smul_ae (n : ℝ) (absJet (w-z n)),absJet_value (w-z n),
+       W1p.value_sub_ae w (z n),hz] with x h h₁ h₂ h₃
+-    simp only [a,u,W1p.valueL_apply] at h₁ ⊢
++    simp only [a,u]
+     rw [h,Pi.smul_apply,h₁,h₂,Pi.sub_apply,h₃,smul_eq_mul]
+-  have hpos (n : ℕ) : 0 ≤ W1p.valueL (a n) := by
++  have hpos (n : ℕ) : 0 ≤ W1p.value (a n) := by
+     rw [← Lp.coeFn_le]
+     filter_upwards [hae n,Lp.coeFn_zero ℝ 2 (volume.restrict (Ω : Set (Source m)))] with x hx hz
+     rw [hx,hz,Pi.zero_apply]
+     positivity
+   refine ⟨∑' n, a n,fun n => ⟨φ n,?_⟩⟩
+-  have hle := le_hasSum (W1p.valueL.hasSum ha.hasSum) n (fun i _ => hpos i)
++  have hle := le_hasSum (W1p.value.hasSum ha.hasSum) n (fun i _ => hpos i)
+   filter_upwards [(Lp.coeFn_le _ _).mpr hle,hae n] with x hx he using he.symm.trans_le hx
+ 
+ /-- If real Sobolev functions admit traces in mean, every member of
+@@ -93,12 +93,12 @@
+ theorem dls_zero_mean_trace (hΩ : IsBounded (Ω : Set (Source m)))
+     (hex : ScalarTraceExists Ω) {w : W1p volume Ω 2}
+     (hw : w ∈ w1p0Submodule volume Ω 2) :
+-    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) 0 := by
++    HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) 0 := by
+   let : IsFiniteMeasure (volume.restrict (Ω : Set (Source m))) :=
+     isFiniteMeasure_restrict.mpr hΩ.measure_lt_top.ne
+   obtain ⟨v,hv⟩ := scaled_errors_dominated hw
+   obtain ⟨b,_,hb⟩ := hex v
+-  have hi (u : W1p volume Ω 2) : IntegrableOn (W1p.valueL u) (Ω : Set (Source m)) :=
++  have hi (u : W1p volume Ω 2) : IntegrableOn (W1p.value u) (Ω : Set (Source m)) :=
+     (Lp.memLp _).integrable (by norm_num)
+   have hlim := hb.ballAverage (dls_ae_frontier Ω) (hi v)
+   filter_upwards [hlim.2,dls_ae_frontier Ω] with y hy hy'
+@@ -118,8 +118,8 @@
+   obtain ⟨δ,hδ,hsub⟩ := Metric.mem_nhds_iff.mp
+     ((isClosed_tsupport φ).isOpen_compl.mem_nhds hout)
+   filter_upwards [hy.eventually (gt_mem_nhds hlt),Ioo_mem_nhdsGT hδ] with r hr hr'
+-  have hmul : (n : ℝ) * (⨍ x in ball y r ∩ (Ω : Set (Source m)), |W1p.valueL w x|) ≤
+-      ⨍ x in ball y r ∩ (Ω : Set (Source m)), W1p.valueL v x := by
++  have hmul : (n : ℝ) * (⨍ x in ball y r ∩ (Ω : Set (Source m)), |W1p.value w x|) ≤
++      ⨍ x in ball y r ∩ (Ω : Set (Source m)), W1p.value v x := by
+     rw [setAverage_eq,setAverage_eq,smul_eq_mul,smul_eq_mul,mul_left_comm,← integral_const_mul]
+     apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr measureReal_nonneg)
+     apply integral_mono_ae (((hi w).mono_set inter_subset_right).abs.const_mul _)
+@@ -135,7 +135,7 @@
+ theorem scalarTraceKernel_of_zero_mem (hΩ : IsBounded (Ω : Set (Source m)))
+     (hex : ScalarTraceExists Ω)
+     (hzero : ∀ w : W1p volume Ω 2,
+-      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.valueL w) 0 →
++      HasMeanTrace Ω (dlsBoundaryMeasure Ω) (W1p.value w) 0 →
+         w ∈ w1p0Submodule volume Ω 2) : ScalarTraceKernel Ω :=
+   fun w => ⟨hzero w,dls_zero_mean_trace hΩ hex⟩
+ 
+--- a/LeanGeometry/GMT/QValued/DistanceProbes.lean
++++ b/LeanGeometry/GMT/QValued/DistanceProbes.lean
+@@ -50,19 +50,19 @@
+   have H (x y : s) : dist (f x) (f y) ≤ dist (V x) (V y) :=
+     (matchingDist_le_iff_probes T hT _ _ _).mpr (hf x y)
+   have hu := uniform_of_bound (A := ↥s) (F := f) (v := fun x : s => V x)
+-    (hV.comp uniformContinuous_subtype_val) H
++    (hV.comp uniformContinuous_subtypeVal) H
+   let F := hs.extend f
+   have hF : Continuous F := (hs.uniformContinuous_extend hu).continuous
+   have he (x : s) : F x = f x := hs.extend_eq hu.continuous x
+   refine ⟨F, ⟨he, ?_⟩, fun G hG => ?_⟩
+-  · apply hs.denseRange_val.induction_on₂ (p := fun x y => dist (F x) (F y) ≤ dist (V x) (V y))
++  · apply hs.denseRange_subtypeVal.induction_on₂ (p := fun x y => dist (F x) (F y) ≤ dist (V x) (V y))
+     · exact isClosed_le ((hF.comp continuous_fst).dist (hF.comp continuous_snd))
+         ((hV.continuous.comp continuous_fst).dist (hV.continuous.comp continuous_snd))
+     · intro x y
+       simpa only [he] using H x y
+   · have hc := (uniform_of_bound hV hG.2).continuous
+     funext x
+-    exact hs.denseRange_val.induction_on (p := fun z => G z = F z) x
++    exact hs.denseRange_subtypeVal.induction_on (p := fun z => G z = F z) x
+       (isClosed_eq hc hF) fun z => (hG.1 z).trans (he z).symm
+ 
+ end LeanGeometry.QValued

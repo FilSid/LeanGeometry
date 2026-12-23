@@ -1,0 +1,20 @@
+{
+  "revision": "f2d5ae9cb53fabfc375861db1970cb97fe18b293",
+  "claim": "At a point in a finite-dimensional real inner product space, a flat tangent is a full positive-scale test limit with positive real multiplicity and finite mass near the point. Covers the unit Hausdorff specialization, positive scaling, both intrinsic plane measure identifications, unit tangency at every point of a linear plane, positivity for nonnegative compact continuous tests equal to one at a plane point, and uniqueness of both plane and multiplicity at fixed dimension. Almost-everywhere existence and the rectifiability characterization remain outside scope.",
+  "source": "aosunmath/GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/rectifiability.tex lines 24–35, def:approximate-tangent. Lines 34–35 give application context. Weighted extension per the requested specification and roadmap/gmt-and-mcf.md, Tangents and multiplicity.",
+  "module": "LeanGeometry.GMT.Rectifiable.TangentPlane",
+  "declarations": [
+    "LeanGeometry.GMT.HasFlatTangentAt",
+    "LeanGeometry.GMT.HasUnitTangentAt",
+    "LeanGeometry.GMT.HasFlatTangentAt.smul",
+    "LeanGeometry.GMT.restrict_plane_eq_map",
+    "LeanGeometry.GMT.restrict_plane_eq_map_volume",
+    "LeanGeometry.GMT.hasUnitTangentAt_plane",
+    "LeanGeometry.GMT.setIntegral_plane_pos",
+    "LeanGeometry.GMT.HasFlatTangentAt.unique"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex independent reviewer P6-A tangent_a",
+  "comparison": "I compared this head to my original review at 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b. The library, dependency pins, source convention and original three tests are unchanged. My independent reconstruction and proof analysis in tangent/expected.md and tangent/review.md still apply. The plane is an unoriented real submodule of finrank m. Its positive finite weight is fixed before testing all continuous compactly supported functions over the full right neighborhood of zero. In tangent/client.lean I prove the unit formula in both directions under compact-set finiteness through this import alone. A closed ball supplies the finite neighborhood. Carrier measurability remains a separate source assumption. I also prove eventual integrability by containing each rescaled support in that neighborhood. The two intrinsic rewrites use isometric inclusion and dimension-normalized Hausdorff measure. Translation and Haar dilation cancel the inverse mth power at positive radii. Positive measure scaling preserves neighborhood finiteness and multiplies the weight. Pullback to the closed plane preserves compact support, so Haar positivity gives the separating test for uniqueness. Mutual inclusion determines the plane and a positive integral at zero determines its weight. I checked zero measure and zero weight exclusions, the Dirac and full-dimensional endpoints and all candidate limits of a half-weight plane. In tangent/edge.lean the half-line edge has density one half and cone containment yet admits no positive flat limit. The new PlaneVarifold client fixes one scaled varifold and one positive real factor. Its spatial marginal scales by this factor, giving the same density and tangent coefficient while first variation remains zero. Integrality is asserted only for the unit example. At the clean final head all strict clients, the module source, signature and placeholder checks and four registered tests passed. Each of the eight declarations uses only propext, Classical.choice and Quot.sound. Evidence is in tangent/final.log.",
+  "verdict": "pass"
+}

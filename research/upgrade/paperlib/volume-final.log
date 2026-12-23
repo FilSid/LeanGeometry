@@ -1,0 +1,3 @@
+'PaperLib.Geometry.Riemannian.SubmanifoldVariation.hasDerivAt_inducedTotalVolume_univ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

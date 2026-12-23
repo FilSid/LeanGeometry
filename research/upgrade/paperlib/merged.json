@@ -1,0 +1,305 @@
+{
+ "roots": [
+  "PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean",
+  "PaperLib/Geometry/GeometricFlow/MeanCurvatureFlows.lean",
+  "PaperLib/Geometry/GeometricFlowsMinMax/VarifoldMonotonicity.lean",
+  "PaperLib/Geometry/MinimalSurface/SubmanifoldMeanCurvature.lean",
+  "PaperLib/Geometry/Riemannian/SecondFundamentalForm.lean",
+  "PaperLib/Geometry/Riemannian/SubmanifoldVariation/FirstVariation.lean",
+  "PaperLib/MeasureTheory/Geometric/ProjectionGrassmannian.lean",
+  "PaperLib/MeasureTheory/Geometric/Varifold.lean",
+  "PaperLib/MeasureTheory/Geometric/VarifoldExcess.lean"
+ ],
+ "base": "91adefe6461210c45db016e24d90cbff62062886",
+ "rev": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+ "modules": {
+  "PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean": {
+   "source": "91adefe6461210c45db016e24d90cbff62062886",
+   "blob": "01fc8fe2b6e8cc16d26c4b09df741b215ae1e8d8",
+   "lines": 1166,
+   "old": "01fc8fe2b6e8cc16d26c4b09df741b215ae1e8d8"
+  },
+  "PaperLib/Geometry/GeometricFlow/MeanCurvatureFlows.lean": {
+   "source": "91adefe6461210c45db016e24d90cbff62062886",
+   "blob": "5dd76b3f77baf0250ba522855457d4f7f605a9e1",
+   "lines": 1123,
+   "old": "5dd76b3f77baf0250ba522855457d4f7f605a9e1"
+  },
+  "PaperLib/Geometry/Riemannian/SubmanifoldVariation/FirstVariation.lean": {
+   "source": "91adefe6461210c45db016e24d90cbff62062886",
+   "blob": "2ce7c2ded583a9bb363ec1c71574882fd9254832",
+   "lines": 1492,
+   "old": "2ce7c2ded583a9bb363ec1c71574882fd9254832"
+  },
+  "PaperLib/Geometry/BrakkeFlow/ParabolicGeometry.lean": {
+   "source": "91adefe6461210c45db016e24d90cbff62062886",
+   "blob": "a0662ce6f75c2ddad29522a9fdab05cfd2d9821c",
+   "lines": 791,
+   "old": "a0662ce6f75c2ddad29522a9fdab05cfd2d9821c"
+  },
+  "PaperLib/Geometry/BrakkeFlow/SphereEntropy.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "ed9f01139d176291e725793eb02ef538a9c6a8ce",
+   "lines": 941,
+   "old": "7c76bcea856fe64623c756d09c31bd78abe70c56"
+  },
+  "PaperLib/Geometry/GeometricFlow/MinimalCMCSubmanifolds.lean": {
+   "source": "91adefe6461210c45db016e24d90cbff62062886",
+   "blob": "c95b58f21468990ca276f14ea4c6e37bd166f2a7",
+   "lines": 1424,
+   "old": "c95b58f21468990ca276f14ea4c6e37bd166f2a7"
+  },
+  "PaperLib/Geometry/GeometricFlowsMinMax/HawkingMass.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "3a1ae399e125fab30bdc1ade355e9c176c86ba1b",
+   "lines": 956,
+   "old": "c29f8047db1cf3ebfdfb6d514efd51cdc174ed63"
+  },
+  "PaperLib/Geometry/GeometricFlowsMinMax/RicciFlowVolume.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "ede5d2cf20ef78b36a7835f4c441ad9e2a4d9d99",
+   "lines": 1437,
+   "old": "a8e2448d841153c6694b55d79728d2540c013545"
+  },
+  "PaperLib/Geometry/GeometricFlowsMinMax/VarifoldMonotonicity.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "221c6529e40f931461bcb454837461aab295c9aa",
+   "lines": 947,
+   "old": "eec666fbeb42212f818c1b5659964abffb15f416"
+  },
+  "PaperLib/Geometry/HyperkahlerHarmonicMorphisms/TensionField.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "17626a7f4023ac9280f8252625415f698c934a2c",
+   "lines": 956,
+   "old": "1729f7aaf6c7baea59af6e6f82932ec338f25f3f"
+  },
+  "PaperLib/Geometry/MeanCurvatureBernstein/GraphicalHypersurface.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "116e6d4e8b4f3474a23d2bf4440b352b05c74082",
+   "lines": 1005,
+   "old": "e6cd726e6ab138c8b579c9dc878b140c7cf46893"
+  },
+  "PaperLib/Geometry/MeasureTheory/RectifiableCurrent/Basic.lean": {
+   "source": "91adefe6461210c45db016e24d90cbff62062886",
+   "blob": "0d224ec8651bfee32ef3781ec90e0f7f3f738c6d",
+   "lines": 743,
+   "old": "0d224ec8651bfee32ef3781ec90e0f7f3f738c6d"
+  },
+  "PaperLib/Geometry/MinimalSurface/SubmanifoldMeanCurvature.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "71597ded1efc13f6ac055990c0930f39db35775a",
+   "lines": 912,
+   "old": "843cc794d773a311e6c21029013a3add2f6b0e4e"
+  },
+  "PaperLib/Geometry/Riemannian/SecondFundamentalForm.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "633517bf63ba3f19525a567b6d9a763422928adb",
+   "lines": 1204,
+   "old": "633517bf63ba3f19525a567b6d9a763422928adb"
+  },
+  "PaperLib/Geometry/Riemannian/SelfShrinker.lean": {
+   "source": "91adefe6461210c45db016e24d90cbff62062886",
+   "blob": "39aa2e574f15aaf3e36415784588dd0ebd64d2ff",
+   "lines": 984,
+   "old": "39aa2e574f15aaf3e36415784588dd0ebd64d2ff"
+  },
+  "PaperLib/MeasureTheory/Geometric/ProjectionGrassmannian.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "3cefca82da33f47759251e96eab0ac9bf1e1c785",
+   "lines": 724,
+   "old": "06c2b58406bbe7d01fb807cd9212099912ed5163"
+  },
+  "PaperLib/MeasureTheory/Geometric/Varifold.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "bec7db9ef659e6f665d71a5d75a4369efc164344",
+   "lines": 1047,
+   "old": "3c40971fa4026801cd5086f124dc412916496f64"
+  },
+  "PaperLib/MeasureTheory/Geometric/VarifoldExcess.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "f75d37aff99e14f9fdfae972e302dd32a6112144",
+   "lines": 676,
+   "old": "605d294f50d815f5067dadac5c4ed9e75362346f"
+  },
+  "PaperLib/Analysis/EllipticPDE/NonDivergence.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "f9a718fef44f445d7d17322f3a0163cd13918d2f",
+   "lines": 323,
+   "old": "f9a718fef44f445d7d17322f3a0163cd13918d2f"
+  },
+  "PaperLib/Geometry/Contact/LegendrianSphere.lean": {
+   "source": "91adefe6461210c45db016e24d90cbff62062886",
+   "blob": "8bb21a5bc794a7d6ee1e3a39fe50d8b07c83ca6b",
+   "lines": 1053,
+   "old": "8bb21a5bc794a7d6ee1e3a39fe50d8b07c83ca6b"
+  },
+  "PaperLib/Geometry/DifferentialGeometry/MeanCurvature.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "953e51296aa2950f22a131b008b30cc99a8b0631",
+   "lines": 956,
+   "old": "ff1c7a8de5ab8e347ca838f0214ce4d8ae29be48"
+  },
+  "PaperLib/Geometry/GeometricFlowsMinMax/CurvatureObservables.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "510bd8aef6c868878c7df083afaf298493a9162b",
+   "lines": 1061,
+   "old": "f43d9cc76b9d4980571803b847139709cd88836e"
+  },
+  "PaperLib/Geometry/Riemannian/BiharmonicMap.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "ea19fe788a0eab23d094ac33c99a808f36426e80",
+   "lines": 1483,
+   "old": "fd5047f278cc8c9440a3def8acf01d91711a5660"
+  },
+  "PaperLib/Geometry/Riemannian/BoundaryCodimOne.lean": {
+   "source": "91adefe6461210c45db016e24d90cbff62062886",
+   "blob": "d2b089f919e08845b2d0df639e66691742412ec4",
+   "lines": 720,
+   "old": "d2b089f919e08845b2d0df639e66691742412ec4"
+  },
+  "PaperLib/Geometry/Riemannian/IsometricEmbedding.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "e0a1f1bea638eb1625dd26d575819dc1d4b8248c",
+   "lines": 818,
+   "old": "87e613a4d43670ab149046b4646eb965864c7030"
+  },
+  "PaperLib/Geometry/Riemannian/PolarAction.lean": {
+   "source": "91adefe6461210c45db016e24d90cbff62062886",
+   "blob": "7adc49d19790582d0c9fa657b6d6256ad1ecb2bb",
+   "lines": 1475,
+   "old": "7adc49d19790582d0c9fa657b6d6256ad1ecb2bb"
+  },
+  "PaperLib/MeasureTheory/Geometric/PurelyUnrectifiable.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "d120b28fc0078bbd2d1a3d7ab0fbb1db62ff0ac0",
+   "lines": 878,
+   "old": "9c3e00a5778f07c8615862610de3d58538ba5d8f"
+  },
+  "PaperLib/Geometry/Contact/SasakianSphere.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "a83e72c380e5f4d4991414fc74d59ea0eca02a7f",
+   "lines": 503,
+   "old": "a19ba415da44e76a3cea5606c43980eff816e016"
+  },
+  "PaperLib/Geometry/GeometricFlowsMinMax/CurvatureEvolution.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "968485d1f482f41b988a1f71535aa93fb37ae52b",
+   "lines": 1250,
+   "old": "7ed09f8ba55e548135efb770ced1531feef378ec"
+  },
+  "PaperLib/Geometry/Lie/BiInvariant.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "72066055e5dc82756e9d577393617e711b50e869",
+   "lines": 776,
+   "old": "0bdf2e785eab7d6557532d2e6a9fa28cafb52b99"
+  },
+  "PaperLib/Geometry/Riemannian/BoundaryDivergence.lean": {
+   "source": "91adefe6461210c45db016e24d90cbff62062886",
+   "blob": "ff3ed0a5ad6fa09fa9da16e2899e64c421f06406",
+   "lines": 1361,
+   "old": "ff3ed0a5ad6fa09fa9da16e2899e64c421f06406"
+  },
+  "PaperLib/Geometry/Riemannian/CodimOneGauss.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "05bcd8108c925f03536e6cb0ec8523fef28fa7b9",
+   "lines": 1283,
+   "old": "be6b21801585cb8993fbc952bb713b16d6b7e397"
+  },
+  "PaperLib/Geometry/Riemannian/PullbackConnection.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "478bae4f2c3c5a8feea03640080f73278a16cda2",
+   "lines": 1472,
+   "old": "bff980bfd7b8d808634d468c7cc539019d0f1bce"
+  },
+  "PaperLib/Topology/MetricSpace/BiLipschitz.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "258e6b63690bce83a4b0b02ce0aae9c9a62442e8",
+   "lines": 599,
+   "old": "12bc01ca31461c2fa8204821b74659d32457ef69"
+  },
+  "PaperLib/Geometry/Contact/AlmostContactMetric.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "a589c005e37240ec3a781b0c8db16a71e71d7f5f",
+   "lines": 886,
+   "old": "5470cf06215a1f0308314fdfc3236dbcd3dc0f8b"
+  },
+  "PaperLib/Geometry/GeometricFlowsMinMax/CurvatureVariation.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "ae3d2ac74ba658e791b4a209aba1d65bafe3b0c5",
+   "lines": 1295,
+   "old": "99ce76c888d03b232134898045f9984f8e4317d1"
+  },
+  "PaperLib/Geometry/Riemannian/BoundaryGeometry.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "b5b8297716286b1907c5ee14cc74d6d2c680d516",
+   "lines": 1478,
+   "old": "1a62c9cecfb043beac5bddf4fec6f5ec26b79589"
+  },
+  "PaperLib/Geometry/Riemannian/BoundaryGreenSobolev.lean": {
+   "source": "91adefe6461210c45db016e24d90cbff62062886",
+   "blob": "963f0ae52f1470e363a3f25ebe0e94e3269de1eb",
+   "lines": 1463,
+   "old": "963f0ae52f1470e363a3f25ebe0e94e3269de1eb"
+  },
+  "PaperLib/Geometry/Riemannian/ClosedBallMetric.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "4ad75d1dc245965f659f0c4fc603a5f16f714769",
+   "lines": 432,
+   "old": "571a7165e08fcd7ade761ba53116f2b359f85b49"
+  },
+  "PaperLib/Geometry/Riemannian/SubmanifoldGeometry.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "9df83aeee8d55b0132ebadb7de69e19a841e9809",
+   "lines": 544,
+   "old": "f8c9f5c58db165188654dbfd2b142097e341c7d0"
+  },
+  "PaperLib/Analysis/NonlinearPotentialPDE/ManifoldSobolevSpace.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "ef3a55818f61051c0cefb707b2a437e2e39c50cd",
+   "lines": 1461,
+   "old": "f26363060b4a2ee7ed5ea0750a33a02552956c08"
+  },
+  "PaperLib/Analysis/NonlinearPotentialPDE/NeumannPLaplacian.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "c0184e592aa29dc793c06e63143f84016f22748b",
+   "lines": 1145,
+   "old": "696b14fdb4d6af69557d45b950f0ce55e7416911"
+  },
+  "PaperLib/Geometry/Contact/CompatibleMetric.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "a7fe18c1add739ee534a6db9a501ae78eef7cf6a",
+   "lines": 887,
+   "old": "0fe7a009d26d7a06638e9f3996a44f8589bee194"
+  },
+  "PaperLib/Geometry/GeometricFlowsMinMax/TensorLaplacian.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "572956f4338ea2e2f82d85ad5f853518947b7a89",
+   "lines": 1297,
+   "old": "9f0201e2afcf7d08b01ceccba86c7c37538ce391"
+  },
+  "PaperLib/Geometry/Riemannian/IsometryLaplacian.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "6bf10a0b5b8ddf9243abc2d4b66720227b8fa9e1",
+   "lines": 559,
+   "old": "fcf0be94cb0fb57facfdf7bca9c6fb439f6cac4f"
+  },
+  "PaperLib/Analysis/NonlinearPotentialPDE/PLaplacian/Vector.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "8cc454e86328e408166ef3ee76c9518785d04e21",
+   "lines": 366,
+   "old": "8cc454e86328e408166ef3ee76c9518785d04e21"
+  },
+  "PaperLib/Topology/GeometricManifolds/LorentzGeometry.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "6419a9222a2f0555c9e70fc93e272a6125c1db04",
+   "lines": 1313,
+   "old": "469dfba8a4526a3b4490ae9a6dfa154510c8ddb1"
+  },
+  "PaperLib/Topology/GeometricManifolds/HyperboloidModel.lean": {
+   "source": "147a587fa6107c25dde3dc9ec88d9af9872530c8",
+   "blob": "b56dd2da06ce7b1a0e52960ea749b7d7287970e5",
+   "lines": 673,
+   "old": "80f89d20eca7f3a7b5e69cb2c701b1f3a0d49f75"
+  }
+ }
+}

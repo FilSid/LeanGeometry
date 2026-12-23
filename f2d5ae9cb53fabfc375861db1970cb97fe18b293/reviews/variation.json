@@ -1,0 +1,26 @@
+{
+  "revision": "f2d5ae9cb53fabfc375861db1970cb97fe18b293",
+  "claim": "On an open subset of a finite-dimensional real inner product space with Borel sets, the local varifold first variation is integrable on compactly supported C¹ tests. The eight definitions include stationarity, local boundedness, full weak mean curvature, singular polar representation and joint almost-everywhere normality. The six theorems give integrability, removal of a zero singular measure, stationarity iff orthogonal curvature zero, stationarity of the empty varifold and local boundedness from either representation. No existence or uniqueness of a decomposition or automatic normality is claimed.",
+  "source": "aosunmath/GMT-stack at 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex lines 4–34, especially 21–34. The requested singular and normality distinctions refine the passage in the direction described in roadmap/gmt-and-mcf.md, First variation.",
+  "module": "LeanGeometry.GMT.Varifold.FirstVariation",
+  "declarations": [
+    "LeanGeometry.GMT.Varifold.IsTestFieldOn",
+    "LeanGeometry.GMT.Varifold.tangentialDivergence",
+    "LeanGeometry.GMT.Varifold.firstVariation",
+    "LeanGeometry.GMT.Varifold.HasLocallyBoundedFirstVariationOn",
+    "LeanGeometry.GMT.Varifold.IsStationaryOn",
+    "LeanGeometry.GMT.Varifold.HasMeanCurvatureOn",
+    "LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn",
+    "LeanGeometry.GMT.Varifold.HasOrthogonalMeanCurvatureOn",
+    "LeanGeometry.GMT.Varifold.IsOn.integrable_tangentialDivergence",
+    "LeanGeometry.GMT.Varifold.hasFirstVariationDecompositionOn_zero_iff",
+    "LeanGeometry.GMT.Varifold.hasOrthogonalMeanCurvatureOn_zero_iff",
+    "LeanGeometry.GMT.Varifold.isStationaryOn_zero",
+    "LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn.locallyBounded",
+    "LeanGeometry.GMT.Varifold.HasMeanCurvatureOn.locallyBounded"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex first_variation_a",
+  "comparison": "I reconstructed the target before inspecting the implementation and reviewed all 14 bodies at 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b. The final diff leaves the library, dependency pins and source passage unchanged. The detailed comparison in variation/review.md applies here. The position marginal vanishes outside U and is finite on interior compact sets. Compactly supported C¹ fields extend by zero. An adapted orthonormal basis identifies tr(P ∘ DX) with the unnormalized tangential sum. I inspected every definition and proof. On Borel E continuity and finite mass over the compact support justify integration. The boundary term is added with a unit polar density against a locally finite positive measure singular to the weight. Setting its measure to zero leaves the negative H pairing. Zero curvature gives stationarity and automatic projection zero, including for the empty measure. The compact estimate uses Cauchy–Schwarz and the sum of the local L¹ norm of H and singular mass. The strict single-import variation/client.lean exited 0. It proves the bound C M for any upper norm bound M including zero on W with compact closure inside U, checks both signs, recovers stationarity with H = 0, and excludes full curvature for a weight-a.e. zero test with nonzero variation. A reversed-sign probe failed at cancellation. All 14 axiom lists contain only propext, Classical.choice and Quot.sound. PaperLib and Brakke uses preserve the needed distinctions. Outside the Borel test setting the raw totalized integral alone gives no integrability guarantee. I inspected and reran both changed clients at this head. The localized identity on a Dirac mass yields m > 0. A positive real multiple of a plane remains stationary, with density and tangent carrying that same factor. My additional centered test in variation/centered.lean proves IsOn for the atom and rules out every full curvature field because the value vanishes and the derivative is identity at the atom. The strict reruns, including the narrow client and the expected wrong-sign rejection, are in variation/final.log.",
+  "verdict": "pass"
+}

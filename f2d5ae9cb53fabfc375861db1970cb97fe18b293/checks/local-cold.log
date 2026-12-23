@@ -1,0 +1,44 @@
+f2d5ae9cb53fabfc375861db1970cb97fe18b293
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+✔ [5871/5965] Built LeanGeometry.GMT.Density.Basic (1.8s)
+✔ [7067/7203] Built OpenGACompat.GeometricMeasureTheory.Grassmannian (2.4s)
+✔ [7184/7203] Built LeanGeometry.Compat.Grassmannian.PaperLib (1.6s)
+✔ [7185/7229] Built LeanGeometry.GMT.Rectifiable.TangentPlane (2.1s)
+✔ [9087/9129] Built LeanGeometry.GMT.Varifold.Basic (1.5s)
+✔ [9093/9129] Built LeanGeometryTests.TangentPlane (1.4s)
+✔ [9094/9129] Built LeanGeometry.GMT.Varifold.Integral (1.6s)
+✔ [9095/9133] Built LeanGeometry.Compat.Varifold.Basic (1.6s)
+✔ [9103/9133] Built LeanGeometry.GMT.Varifold.FirstVariation (1.8s)
+✔ [9109/9133] Built LeanGeometry.GMT.Rectifiable.HalfPlane (1.9s)
+✔ [9111/9139] Built LeanGeometry.Compat.Varifold.FirstVariation.Basic (1.7s)
+✔ [9113/9139] Built LeanGeometry.GMT.Rectifiable.Density (2.4s)
+✔ [9114/9145] Built LeanGeometry.Compat.Varifold.FirstVariation (2.2s)
+✔ [9119/9145] Built LeanGeometry.Compat.Varifold.Stationary (1.6s)
+✔ [9122/9145] Built LeanGeometry.Compat.Rectifiable.Cone (1.8s)
+✔ [9127/9145] Built LeanGeometryTests.VarifoldVariation (1.0s)
+✔ [9128/9145] Built LeanGeometryTests.DensityCompat (1.6s)
+✔ [9132/9157] Built LeanGeometryTests.TangentConeCompat (1.7s)
+✔ [9139/9157] Built LeanGeometry.Compat.Varifold.Density (1.9s)
+✔ [9141/9165] Built LeanGeometry.Huisken1990.FirstVariation (1.0s)
+✔ [9144/9169] Built LeanGeometry.Huisken1990.InducedArea (2.7s)
+✔ [9146/9169] Built LeanGeometry.Compat.Varifold.Plane (2.1s)
+✔ [9150/9169] Built LeanGeometry.Huisken1990.ChartDivergence (3.4s)
+✔ [9152/9169] Built LeanGeometryTests.PlaneVarifold (2.2s)
+✔ [9154/9169] Built LeanGeometry.Huisken1990.ChartIntegration (3.4s)
+✔ [9156/9169] Built LeanGeometry.Huisken1990.InducedMeasure (2.2s)
+✔ [9158/9169] Built LeanGeometry.Ilmanen1995.VectorFirstVariation (3.9s)
+✔ [9160/9169] Built LeanGeometry.Huisken1990.ManifoldCoordinates (2.5s)
+✔ [9162/9169] Built LeanGeometry.MeanCurvatureFlow.Basic (2.6s)
+✔ [9164/9169] Built LeanGeometry.Geometry.Submanifold.MaterialCover (1.9s)
+✔ [9166/9169] Built LeanGeometry.MeanCurvatureFlow.Material (2.6s)
+✔ [9168/9169] Built LeanGeometryTests.FixedTimeSlice (2.6s)
+Build completed successfully (9169 jobs).
+1bbf5135827042972b25d48a1e6f9e74ff091ef3ed0b7228a87238f27214e420  .lake/build/lib/lean/LeanGeometry/GMT/Varifold/FirstVariation.olean
+23b1abe8508e90802c1e7dc37a7c96333f1e62a8b57a18a1202c4fb43c3f49b3  .lake/build/lib/lean/LeanGeometry/GMT/Varifold/FirstVariation.olean.private
+65ebd781bb73ede7a52d2a7ed205600fa84fce26567a6c5f3305dc064f88a18d  .lake/build/lib/lean/LeanGeometry/GMT/Varifold/FirstVariation.olean.server
+1fb4c542fcb452ac460adcc5001d6079a303b587b053ed28513739918aac2a0a  .lake/build/lib/lean/LeanGeometry/GMT/Density/Basic.olean
+10851d1573b691255709ee577a31ac83cb336d59fc30d6e864e1bd403b4ed122  .lake/build/lib/lean/LeanGeometry/GMT/Density/Basic.olean.private
+485d4081833074b4e152590faadac5508fcc62677ea961d0f5d0258eca61837b  .lake/build/lib/lean/LeanGeometry/GMT/Density/Basic.olean.server
+cc7665029283c87d30623c19ff1f1a36639952aa16a4f9f2f3447bddba002b40  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/TangentPlane.olean
+f75aab924d80eba0864cbd61d683cfc4ad93d14968ef93bc5d34b505df63464c  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/TangentPlane.olean.private
+5f6972b37d5552b9b9ae14803f8584fd317c2c7a3b2623ce09a0748327623a08  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/TangentPlane.olean.server
