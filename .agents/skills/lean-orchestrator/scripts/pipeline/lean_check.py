@@ -97,9 +97,7 @@ def stale_imports(message: str) -> bool:
 
 # ---------------------------------------------------------------- Lean source
 
-IMPORT = re.compile(r"(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?"
-                    r"((?:«[^»\n]*»|[\w'!?.])+)")
-KEYWORD = re.compile(r"(?:module|prelude)(?![\w.'])")
+HEADER_TOKEN = re.compile(r"(?:«[^»\n]*»|[\w'!?.])+")
 
 
 def skip_blank(text: str, i: int) -> int:
@@ -132,17 +130,26 @@ def header_of(text: str) -> tuple[str, list[str]]:
     """
     modules: list[str] = []
     end = 0
-    i = skip_blank(text, 0)
-    while True:
-        match = IMPORT.match(text, i)
-        if match:
-            modules.append(match.group(1))
-        else:
-            match = KEYWORD.match(text, i)
-        if not match:
+    # Comments can separate any pair of tokens, including `import` and `all`.
+    def next_token(i):
+        return HEADER_TOKEN.match(text, skip_blank(text, i))
+
+    while match := next_token(end):
+        if match[0] in ("module", "prelude"):
+            end = match.end()
+            continue
+        for modifier in ("public", "meta"):
+            if match and match[0] == modifier:
+                match = next_token(match.end())
+        if not match or match[0] != "import":
             break
-        end = match.end()
-        i = skip_blank(text, end)
+        name = next_token(match.end())
+        if name and name[0] == "all":
+            name = next_token(name.end())
+        if not name:
+            break
+        modules.append(name[0])
+        end = name.end()
     if end:
         newline = text.find("\n", end)
         end = len(text) if newline < 0 else newline

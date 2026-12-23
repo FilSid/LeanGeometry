@@ -229,6 +229,15 @@ class PureTests(unittest.TestCase):
                          ("import A -- c", ["A"]))
         self.assertEqual(lc.header_of("-- c\ndef import_x := 1\n"), ("", []))
 
+    def test_comments_between_import_tokens_preserve_the_whole_header(self):
+        for line in ("public /- c -/ import A", "import /- c -/ A",
+                     "import -- c\n  A", "import all /- c -/ A",
+                     "public/- c -/meta import/- nested /- c -/ -/all «A.B»"):
+            with self.subTest(line=line):
+                block = f"module\n{line}\nimport B"
+                self.assertEqual(lc.header_of(block + "\ndef x := 0\n"),
+                                 (block, [line.split()[-1], "B"]))
+
     def test_utf16_columns(self):
         line = "a 𝔸𝔸 b"
         self.assertEqual(lc.to_utf16(line, 5), 7)

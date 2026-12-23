@@ -27,6 +27,7 @@ LeanGeometry adds [geometry-research](skills/geometry-research/SKILL.md)
 alongside the twelve upstream skills. Local orchestration changes include
 strict warnings and stale-import feedback, cached package-aware paths, daemon
 checks for changes to local sources, artifacts and root package configuration,
+tracking imports across comments between header tokens,
 an opt-in package precheck,
 conservative worker limits for incomplete or failed reports and support for
 a separate read-only dependency snapshot in static and statement checks.
