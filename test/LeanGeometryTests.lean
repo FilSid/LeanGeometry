@@ -15,6 +15,7 @@ import LeanGeometryTests.BrakkeCompat
 import LeanGeometryTests.FixedTimeSlice
 import LeanGeometryTests.PlaneVarifold
 import LeanGeometryTests.BrakkePlane
+import LeanGeometryTests.BrakkeMultiplicity
 import LeanGeometryTests.IlmanenSmoothImmersion
 import LeanGeometryTests.IlmanenFlow
 import LeanGeometryTests.IlmanenFlowLocal
