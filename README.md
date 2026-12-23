@@ -4,42 +4,24 @@ LeanGeometry is a Lean 4 library that aims to make classical geometry a
 reusable foundation for new research. Current work focuses on mean curvature
 flow and geometric measure theory.
 
-## Long-term vision
-
-We are building a library of standard textbook results and established
-theorems from papers and preprints. Our long-term scope includes differential
-geometry, geometric analysis, geometric PDEs and geometric measure theory.
-We welcome contributions that extend these foundations into other areas of
-geometry.
-
-- **Open contributions.** You can start with a single definition, lemma or
-  theorem in your area of expertise. Our goal is to give each subject enough
-  examples and guidance for contributors to work on it without first learning
-  the entire codebase.
-- **Organization by mathematical subject.** Definitions and theorems belong
-  with the mathematical objects they describe. For example, you can use
-  [Huisken's monotonicity formula](test/LeanGeometryTests/MCFMonotonicityOnly.lean)
-  through the [mean curvature flow module](LeanGeometry/MeanCurvatureFlow/Monotonicity.lean).
-  The [paper index](papers/Huisken1990/README.md) relates those same declarations
-  to the theorem and corollary in Huisken's 1990 paper.
-- **Support for new research.** Authors can build on the library to formalize
-  their own results. Research projects can develop independently while their
-  proofs are in progress. As useful definitions and lemmas emerge, contributors
-  can submit them for review and inclusion in the stable library.
-- **Easy adoption.** We want researchers to be able to pin a version in a
-  Lake project or fork the repository and run a first example with minimal
-  setup. The [pinned Lean toolchain](lean-toolchain), [dependency manifest](lake-manifest.json)
-  and [working examples](test/LeanGeometryTests/) provide a starting point.
-
 ## Start here
 
-Try the [starter project](examples/starter/README.md) in a checkout or fork.
-The [example prompts](examples/starter/README.md#working-with-an-agent)
-show how to build a topic, formalize a major theorem, fix a local issue
-or review a milestone with an AI agent. Give the agent a goal or source.
-It plans the next steps and returns a [review report](docs/acceptance.md)
-for each delivered formalization.
-Choose the smallest import that exposes the results you need.
+**Can a plane disappear at the final time of a Brakke flow?**
+Yes. The [endpoint test](test/LeanGeometryTests/BrakkePlane.lean#L13-L22)
+allows a positive-dimensional linear hyperplane of multiplicity one
+to disappear and rules out the reverse jump.
+[Earlier disappearance](papers/GMT-stack/README.md#local-brakke-flow) is possible too.
+Browse the [knowledge map](docs/knowledge-map.md) without installing Lean.
+
+**Want to try a proof?** Run the [Gaussian example](examples/starter/README.md)
+in a checkout or fork. The [example prompts](examples/starter/README.md#working-with-an-agent)
+show how to compare distances, plan a proof or resume a research question.
+For exploration, an agent checks just the relevant steps locally.
+A final result, agreed delivery or contribution triggers
+[formal acceptance](docs/acceptance.md#when-to-start-acceptance), even in a fork.
+
+In your own project, [pin a revision](examples/starter/README.md#use-a-pinned-git-revision-in-a-separate-project)
+and choose the smallest import that exposes the results you need.
 
 | Scope | Example |
 | --- | --- |
@@ -48,16 +30,29 @@ Choose the smallest import that exposes the results you need.
 | Topic | `import LeanGeometry.GMT.QValued.Dirichlet` |
 | Individual module | `import LeanGeometry.GMT.QValued.Matching` |
 
-We welcome contributions from papers, textbooks and lecture notes.
-[Start with one reviewable result](CONTRIBUTING.md) and preview the evidence
-your contribution will need before writing a large series of proofs.
-Every PR into `main` needs a [verification certificate](docs/acceptance.md#before-merging-into-main).
-Mathematical claims also require independent review at the submitted revision.
-The [architecture guide](docs/architecture.md) explains where to place a result.
-The [roadmap](roadmap/README.md) tracks our current work on GMT, mean curvature
-flow and Brakke flow following [Ao Sun’s GMT-stack](https://github.com/aosunmath/GMT-stack).
+## Long-term vision
+
+We aim to cover differential geometry, geometric analysis, geometric PDEs
+and geometric measure theory. We welcome results from papers, preprints,
+textbooks and lecture notes, including work in other areas of geometry.
+The [roadmap](roadmap/README.md) tracks work on GMT, mean curvature flow
+and Brakke flow following [Ao Sun’s GMT-stack](https://github.com/aosunmath/GMT-stack).
+
+We [organize the library by subject](docs/architecture.md). For example,
+you can use [Huisken's monotonicity formula](test/LeanGeometryTests/MCFMonotonicityOnly.lean)
+through the [mean curvature flow module](LeanGeometry/MeanCurvatureFlow/Monotonicity.lean).
+The [paper index](papers/Huisken1990/README.md) connects the declarations
+to the theorem and corollary in Huisken's 1990 paper.
+
+Develop proofs in your fork and [contribute related results together](CONTRIBUTING.md).
+Every PR to `main` needs a [verification certificate](docs/acceptance.md#before-merging-into-main).
+Mathematical claims also need independent review at the submitted revision.
 
 ## 使用
+
+**Brakke 流中的超平面能在最后时刻消失吗？** 可以。[端点用例](test/LeanGeometryTests/BrakkePlane.lean#L13-L22)表明，重数为一、过原点的正维超平面可以在最后时刻消失，反向跳跃则不可能。消失时间也可以提前。[一般仿射超平面及任意正整数重数的情形](papers/GMT-stack/README.md#local-brakke-flow)仍待完成。
+
+查已有结论可浏览[数学知识索引](docs/knowledge-map.md)。也可以像[这些例子](examples/starter/README.md#working-with-an-agent)一样，直接用数学语言提问。在个人 fork 中探索猜想时，Agent 只在本地检查相关步骤，说明适用范围和未解决的问题。定稿、交付约定成果或准备向主库贡献时，Agent 会主动[组织验收](docs/acceptance.md#when-to-start-acceptance)。
 
 下游项目使用与本库相同的 [Lean 工具链](lean-toolchain)，在 `lakefile.toml` 中固定一个已验收的 LeanGeometry 提交：
 
@@ -121,7 +116,7 @@ open LeanGeometry.QValued
 - **Ilmanen (1995)，修正版定理 3。** [局部曲率估计](LeanGeometry/Ilmanen1995/SmoothMaterialLocalCurvatureEstimate.lean#L113)将原文式 (10) 的参数修正为 `0 < ε ≤ 1`，保留原常数与相对于开外球的 properness 条件。定理 1、2、4 不在已验收清单。[1995 年预印本](https://arxiv.org/pdf/2601.21133v1) · [论文索引](papers/Ilmanen1995/README.md)
 - **De Lellis–Spadaro，Q 值函数。** 除上述结果外，还包括[选支与分解](papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)、[Rademacher 定理](LeanGeometry/GMT/QValued/DLSRademacher.lean#L137)、[Almgren 双 Lipschitz 嵌入及 Lipschitz 回缩](LeanGeometry/GMT/QValued/DLSGlobalRetraction.lean#L192)、[White 局部等距性质](LeanGeometry/GMT/QValued/DLSWhiteEmbedding.lean#L214)和[与目标维数无关的 Lipschitz 延拓](LeanGeometry/GMT/QValued/DLSWhitneyExtension.lean#L88)。[原文](https://arxiv.org/abs/0803.0060v4) · Yijie Miao 的贡献 [#6](https://github.com/FilSid/LeanGeometry/pull/6)、[#14](https://github.com/FilSid/LeanGeometry/pull/14)、[#16](https://github.com/FilSid/LeanGeometry/pull/16) · [#15 文档与回归测试](https://github.com/FilSid/LeanGeometry/pull/15)
 
-[完整研究进度、原文位置与审计记录](docs/research-progress.md)。
+[研究历史、原文位置与审计记录](docs/research-progress.md)。
 
 ## 可复用的基础
 
@@ -133,24 +128,11 @@ open LeanGeometry.QValued
 
 ## 验证与贡献
 
-安装 Git、Python 3.11 或更新版本和 Elan，在仓库根目录运行以下命令。第一步按[联合测试](test/LeanGeometryTests/PaperLibSmoke.lean)的导入范围准备 PaperLib，节省磁盘空间。需要完整上游源码时可跳过这一步，由 Lake 检出。
+首次运行见[入门示例](examples/starter/README.md#try-it-in-a-checkout-or-fork)。修改证明时按影响范围选择[本地检查](docs/agent-feedback.md#choosing-a-check)，全库构建、测试和公理审计命令见 [CI 配置](.github/workflows/lean.yml)。
 
-```sh
-python3 scripts/prepare_paperlib_checkout.py
-lake exe mathlib/cache get
-python3 scripts/check_imports.py
-lake build --wfail
-lake test --wfail
-lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
-lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
-lake env lean -DwarningAsError=true test/independent/DLSMain.lean
-lake env lean -DwarningAsError=true test/independent/QValuedAxioms.lean
-lake env lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
-```
-
-Mathlib 和 FormalPapers 都提供 `cache`，请用 `mathlib/cache` 指定 Mathlib 的官方缓存。`import LeanGeometry` 不会自动导入 PaperLib。按需使用的七个模块和公理检查见 [PaperLib 接入记录](docs/paperlib-integration.md)。
+`import LeanGeometry` 不会自动导入 PaperLib。按需导入、节省磁盘空间的检出方式及 Mathlib 缓存用法见 [PaperLib 接入记录](docs/paperlib-integration.md)。
 
 `#print axioms` 可查看声明的传递公理。入库结果不允许含 `sorryAx` 或未经批准的公理；常规 Mathlib 证明使用 `propext`、`Classical.choice`、`Quot.sound` 或其子集。Lean 通过检查的是代码中的声明，陈述仍须对照原文。
 
-贡献可从可复用的基础引理或独立论文结果开始。建议先按[贡献指南](CONTRIBUTING.md)检查首项成果需要的证据。所有并入 `main` 的 PR 均需通过 CI 并附有[验证证书](docs/acceptance.md#before-merging-into-main)。数学成果还需提供对应提交的独立忠实性审阅记录。见[协作规范](AGENTS.md)、[形式化 Skills](.agents/INDEX.md)及[第三方来源及署名](.agents/UPSTREAM.md)。
+准备好可整合的数学成果后，可按[贡献指南](CONTRIBUTING.md)将相关结果一起提交。所有并入 `main` 的 PR 均需通过 CI 并附有[验证证书](docs/acceptance.md#before-merging-into-main)。数学成果还需提供对应提交的独立忠实性审阅记录。见[协作规范](AGENTS.md)、[形式化 Skills](.agents/INDEX.md)及[第三方来源及署名](.agents/UPSTREAM.md)。
 另有独立的 [Tosatti · KAWA 讲义形式化](papers/Tosatti-KAWA/)，使用 Lean 4.36.0。请在子目录中构建，逐项证明状态见[清单](papers/Tosatti-KAWA/docs/Checklist.md)。
