@@ -71,6 +71,7 @@ example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDime
   [`hA.starProjection_range hi`](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/InnerProductSpace/RangeProjection.lean#L260-L265)
   得到像空间正交投影在该点连续。
 - 定义域随点变化时，参见[切丛上的调用实例](../roadmap/research-planning.md#fixed-time-slice)。
+  若紧材料流形在该时刻的位置映射单射，可用 [`MeasurableEmbedding.exists_measurable_extend` 的测试](../test/LeanGeometryTests/SliceRectifiability.lean#L215-L245) 将平面场延拓到环境空间。延拓在像上连续，尚未验证它是单位吹起平面。
   调用该定理时，检查有限秩向量丛上的映射在全空间连续且逐纤维单射。证明切平面连续后，像集的重数仍需单独判断。
 
 以最小二乘为例，最小残差范数就是数据到像空间的距离。将距离改写成正交投影误差即可。

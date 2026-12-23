@@ -241,7 +241,9 @@ give surjectivity of the chart differential. After the chain rule,
 [remove a surjective factor](../docs/knowledge-map.md#移动子空间的正交投影)
 on each side, including the linear equivalence from the model tangent space.
 All three checks used only standard axioms on Lean 4.36. A multiple covering
-still passes. See [what remains in M1](gmt-and-mcf.md#first-joint-theorem).
+still passes. The [continuation](../test/LeanGeometryTests/SliceRectifiability.lean)
+checks the image and descends the plane field for an injective slice.
+See [what remains in M1](gmt-and-mcf.md#first-joint-theorem).
 
 ### A tempting shortcut fails
 

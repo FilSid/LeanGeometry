@@ -161,16 +161,26 @@ is short. The following milestones spell out the mathematical work.
 constructs a continuous material plane $T_t$ for every $t\in I$, including
 endpoints. It verifies $T_t(c(x))=\operatorname{range}D(F_t\circ c)(x)$ in
 every material chart and $\lVert(F_t,T_t)_{\#}dA_t\rVert=(F_t)_{\#}dA_t$.
-This counts sheets. The [ambient field and approximate tangents](../LeanGeometry/GMT/Varifold/Integral.lean#L26-L40),
-Hausdorff area formula and multiplicity one for embeddings remain open.
+This counts sheets. The [carrier test](../test/LeanGeometryTests/SliceRectifiability.lean)
+covers the entire image by Lipschitz images of closed Euclidean balls.
+On a compact material space a common radius suffices for the finite atlas.
+The image is Borel, countably $n$-rectifiable and has finite normalized
+Hausdorff measure. This uses `A.immersion t ht` even at an endpoint.
+The sphere test uses its static inclusion.
 
-**Next test.** Restrict $F_t\circ c$ to compact convex closed balls of
-integer radius. Try `ContDiffOn.exists_lipschitzOnWith` to get countably
-many Lipschitz pieces. Use the fixed-time immersion to keep endpoints.
-The [open-time lemma](../LeanGeometry/MeanCurvatureFlow/Material.lean#L65-L104)
-requires `IsOpen I`. Compare the [surface cover](../LeanGeometry/Ilmanen1995/MaterialLipschitzImageCover.lean#L14-L69)
-and test on an embedded sphere. Check curvature descent separately for
-immersions. Keep reusable static results under `GMT/Varifold/Smooth`.
+If $F_t$ is injective at this time, `exists_ambient_slice_plane` extends
+the material field to a Borel field $Q$ continuous on the image.
+The graph identity $(F_t,T_t)_\#dA_t=(\mathrm{id},Q)_\#((F_t)_\#dA_t)$
+still uses pushforward area. Both files are tests with private declarations.
+Run `lake build --wfail +LeanGeometryTests.SliceRectifiability`.
+
+**Next test.** For an embedding, identify $(F_t)_\#dA_t$ with normalized
+Hausdorff measure restricted to the image. Compare the chart Gram density
+after changing from sup-norm to Euclidean coordinates with the Jacobian
+in the area formula. A multiple cover counts sheets even when its image
+has finite area. The [unit blow-up and graph conditions](../LeanGeometry/GMT/Varifold/Integral.lean#L26-L40)
+still need proof. Pointwise choice of $Q$ at each time gives no joint
+measurability. Keep curvature descent for immersions separate.
 
 ## Local integral Brakke flow
 
