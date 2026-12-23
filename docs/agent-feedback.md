@@ -169,6 +169,21 @@ a prepared parent checkout when the locks agree. The bridge and the
 repository root currently pin different DifferentialGeometry revisions.
 [CI](acceptance.md) checks each affected project under its own lock.
 
+To build both projects from the repository root, start outside any
+`lake env` and let the parent finish first.
+
+```sh
+(cd papers/Tosatti-KAWA && lake build --wfail @ @/KAWATest) &&
+  (cd papers/Tosatti-KAWA/QinBridge && lake build --wfail @ @/KawaQinTests)
+```
+
+For exploration in a prepared bridge checkout, one `lake build --wfail
+@KAWA @KAWA/KAWATest @ @/KawaQinTests` can also check all four targets.
+It sees bridge dependencies. Even a later `--no-build` in KAWA can miss
+a dynamic `Lean.findOLean` lookup that only worked in the bridge.
+To confirm the parent stands alone, start with clean parent outputs and
+run its checks before building the bridge.
+
 ### Recovering a cached import
 
 For a trusted directory from `lake cache stage`, register the mapping
