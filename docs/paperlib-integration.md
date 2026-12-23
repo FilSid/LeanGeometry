@@ -9,6 +9,20 @@
 
 ## 依赖与复现
 
+升级时先核对[七个入口及实际调用](../test/LeanGeometryTests/PaperLibSmoke.lean)。
+PaperLib 在 [4.36 期间精简公开导出](https://github.com/google-deepmind/formal-papers/commit/658b2fbcb57f796710fef90180ea45e5f169d282)，
+[4.37 的公开版本](https://github.com/google-deepmind/formal-papers/tree/7f25530861ff70bbdf0eaaf1e2710275dd63c378/PaperLib/Geometry)
+已缺少 `BrakkeFlow.IntegralBrakkeFlow`、`GeometricFlow.MeanCurvatureFlows` 和
+`Riemannian.SubmanifoldVariation.FirstVariation`。当前锁定版本仍提供三者。
+检出和锁检查按仓库地址找到直接依赖，并核对精确版本。检索不到模块时，
+先用 `git grep` 在该依赖的锁定提交中查找，稀疏检出可能没有展开它。
+对已导入的声明，用 Beam 的定义跳转或 `Lean.findModuleOf?` 确认所属模块，
+用 `lake --json --no-build query +模块名:lean` 定位源码，再单独导入并验证原调用，尤其核对时间端点。
+
+[平均曲率接口](../LeanGeometry/Compat/Immersion/MeanCurvature.lean)将同一标架上的对角和
+与平均互换，包含零维情形。按原文选用约定。迁移到另一套第二基本形式时，
+还要对照度量、法向投影、符号和变分范围。
+
 - Lean 4.36.0，编译器 `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`；Lake `5.0.0-src+611c117`。
 - 新增 `FormalPapers = 91adefe6461210c45db016e24d90cbff62062886`，
   传递依赖 `cslib = 22b39634cb3dc80d829683ad1f65c5680b722309`、
