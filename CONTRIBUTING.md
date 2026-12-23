@@ -6,6 +6,10 @@ others can import and use. A single substantial result can stand alone.
 Keep shared choices such as a common subsequence together and separate
 unrelated changes.
 
+Please submit original contributions under the [Apache License 2.0](LICENSE).
+Identify adapted material, its source, authors and terms. Keep the applicable
+notices and check that you have the right to contribute it.
+
 ## Before writing the proof
 
 Open the repository root. Codex reads [AGENTS.md](AGENTS.md), Claude Code

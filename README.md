@@ -136,3 +136,15 @@ open LeanGeometry.QValued
 
 准备好可整合的数学成果后，可按[贡献指南](CONTRIBUTING.md)将相关结果一起提交。所有并入 `main` 的 PR 均需通过 CI 并附有[验证证书](docs/acceptance.md#before-merging-into-main)。数学成果还需提供对应提交的独立忠实性审阅记录。见[协作规范](AGENTS.md)、[形式化 Skills](.agents/INDEX.md)及[第三方来源及署名](.agents/UPSTREAM.md)。
 另有独立的 [Tosatti · KAWA 讲义形式化](papers/Tosatti-KAWA/)，使用 Lean 4.36.0。请在子目录中构建，逐项证明状态见[清单](papers/Tosatti-KAWA/docs/Checklist.md)。
+
+## 许可与署名
+
+LeanGeometry 采用 [Apache License 2.0](LICENSE)。适用范围包括 Hong-Rui
+（历史提交亦署名 Huang）的原创成果及其他明确按该许可提供的贡献。
+Yijie Miao 等其他贡献者此前提交的内容，尚需逐项核实授权。请保留原署名，
+在授权范围确认前勿将根许可证推定为对其历史作品的许可。
+
+上游代码和改编材料保留各自的许可与声明，见 [OpenGA](compat/openga/LICENSE)、
+[Qin](compat/qin/LICENSE) 及其 [NOTICE](compat/qin/NOTICE)、
+[Skills](.agents/LICENSE) 和[第三方说明](.agents/THIRD_PARTY_NOTICES.md)。
+论文及引用的数学文本仍依各自的授权使用，包括 GMT-stack 中单独署名的内容。
