@@ -1,0 +1,67 @@
+2026-12-23T16:11:06Z
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean-toolchain
+70a3820751ad80f9f5aa3148db9b76b2f615098fc5732ce99590e5093887f024  lake-manifest.json
+561b01de2dc180719b94ba22d8a1da0c9281b31cb28c944b8b53f49868220432  test/LeanGeometryTests/FixedTimeSlice.lean
+87c411d1bdf6f188453fecf58b4ed48e8a70c4a5a67b470812d26bed0e84950d  /workspace/P62/slice/SliceRectifiability.lean
+Replaying the original fixed-time slice
+2026-12-23T16:11:09Z
+Checking the new client
+2026-12-23T16:11:11Z
+Printing types and axioms in a separate process
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.exists_countable_lipschitz_slice_cover.{u_1} {n : ℕ} {P : Type u_1}
+  [TopologicalSpace P] [ChartedSpace V(n) P] [MeasurableSpace P] [IsManifold (𝓡 n) ∞ P] {I : Set ℝ}
+  (A : LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow n P I) {t : ℝ} (B : SmoothMaterialCover n P) (ht : t ∈ I) :
+  ∃ K,
+    (∀ (i : Fin B.count) (r : ℕ),
+        LipschitzOnWith (K i r) ((fun p => A.position (t, p)) ∘ B.coords.chart i ∘ ⇑e(n)) (Metric.closedBall 0 ↑r)) ∧
+      (range fun p => A.position (t, p)) =
+        ⋃ i, ⋃ r, (fun p => A.position (t, p)) ∘ B.coords.chart i ∘ ⇑e(n) '' Metric.closedBall 0 ↑r
+LeanGeometry.Huisken1990.SmoothMaterialCover.exists_finite_lipschitz_cover.{u_1, u_2} {n : ℕ} {P : Type u_1}
+  [TopologicalSpace P] [ChartedSpace V(n) P] [MeasurableSpace P] (B : SmoothMaterialCover n P) {E : Type u_2}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [CompactSpace P] :
+  ∃ r,
+    ∀ (F : P → E),
+      ContMDiff (𝓡 n) 𝓘(ℝ, E) 1 F →
+        ∃ K,
+          (∀ (i : Fin B.count), LipschitzOnWith (K i) (F ∘ B.coords.chart i ∘ ⇑e(n)) (Metric.closedBall 0 ↑r)) ∧
+            range F = ⋃ i, F ∘ B.coords.chart i ∘ ⇑e(n) '' Metric.closedBall 0 ↑r
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.slice_carrier.{u_1} {n : ℕ} {P : Type u_1} [TopologicalSpace P]
+  [ChartedSpace V(n) P] [MeasurableSpace P] [IsManifold (𝓡 n) ∞ P] {I : Set ℝ}
+  (A : LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow n P I) {t : ℝ} [CompactSpace P] [BorelSpace P]
+  (ht : t ∈ I) :
+  have M := range fun p => A.position (t, p);
+  MeasurableSet M ∧ TauCeti.CountablyRectifiable n M ∧ μHE[n] M < ⊤
+'_private._stdin.0.LeanGeometry.Huisken1990.SmoothMaterialCover.exists_mem_chart_ball' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.Huisken1990.SmoothMaterialCover.exists_uniform_chart_radius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.Huisken1990.SmoothMaterialCover.exists_lipschitzOnWith_chart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.Huisken1990.SmoothMaterialCover.exists_countable_lipschitz_cover' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.Huisken1990.SmoothMaterialCover.exists_finite_lipschitz_cover' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.Huisken1990.SmoothMaterialCover.countablyRectifiable_range' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.Huisken1990.SmoothMaterialCover.euclideanHausdorffMeasure_range_lt_top' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.exists_countable_lipschitz_slice_cover' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.slice_carrier' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.slice_carrier_endpoints' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.unit_sphere_carrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-23T16:11:13Z

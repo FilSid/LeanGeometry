@@ -1,0 +1,39 @@
+/workspace/P62/clients/WrongArea.lean:241:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Measure.map (fun x => (x, Q x)) (Measure.map F ?m.492)
+in the target expression
+  Measure.map (fun p => (F p, T p)) (A.inducedArea t) = Measure.map (fun x => (x, Q x)) (μHE[n].restrict M)
+
+case refine_3
+n : ℕ
+P : Type u_2
+inst✝⁵ : TopologicalSpace P
+inst✝⁴ : ChartedSpace V(n) P
+inst✝³ : IsManifold (𝓡 n) ∞ P
+inst✝² : CompactSpace P
+inst✝¹ : MeasurableSpace P
+inst✝ : BorelSpace P
+I : Set ℝ
+A : GeneralSmoothFlow n P I
+t : ℝ
+ht : t ∈ I
+hinj : Function.Injective fun p => A.position (t, p)
+F : P → V(n + 1) := fun p => A.position (t, p)
+M : Set V(n + 1) := range F
+hm : MeasurableSet (range fun p => A.position (t, p))
+hr : TauCeti.CountablyRectifiable n (range fun p => A.position (t, p))
+ha : μHE[n] (range fun p => A.position (t, p)) < ⊤
+T : P → OpenGA.Grassmannian V(n + 1) n
+hc : Continuous T
+hplane : ∀ (p : P), (T p).plane = (↑((d% fun q => A.position (t, q)) p)).range
+hw :
+  weight (Measure.map (fun p => (A.position (t, p), T p)) (A.inducedArea t)) =
+    Measure.map (fun p => A.position (t, p)) (A.inducedArea t)
+hF : Continuous F
+he : Topology.IsClosedEmbedding F
+Q : V(n + 1) → OpenGA.Grassmannian V(n + 1) n
+hQ : Measurable Q
+heq : Q ∘ F = T
+hgraph : Measurable fun x => (x, Q x)
+⊢ Measure.map (fun p => (F p, T p)) (A.inducedArea t) = Measure.map (fun x => (x, Q x)) (μHE[n].restrict M)
+/workspace/P62/clients/WrongArea.lean:245:0: error: exists_ambient_slice_plane contains sorry
+/workspace/P62/clients/WrongArea.lean:262:0: error: exists_ambient_slice_plane_at_endpoints contains sorry

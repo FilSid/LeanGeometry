@@ -3,6 +3,7 @@
 **P6.1 已按当前数学范围收束。P6.2、P6.3 继续，合并状态仍为 NOT READY。**
 这是独立于开发树的历史快照，按受审提交定位。请从本批源码的 `roadmap/README.md` 中 P6 integration and recovery 一节继续。这里不维护第二份计划。
 
+- [P6.2 断点接续、P6.3 恢复与 P6.4 题面](2173b9e75bf482a6f8d441514309a97cc5674baa/README.md)对应开发提交 `2173b9e75bf482a6f8d441514309a97cc5674baa`，收录两次实际数学接续及独立审阅。历史证书继续绑定原版本。
 - [D、E 联合审阅和全范围复判](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/README.md)对应开发提交 [f919e7f](https://github.com/FilSid/LeanGeometry/commit/f919e7f61f1fae4f7d07147ffc618a57dd9202ae)，包括 [101 个条目](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/scope.tsv)、[5 项额外归属与复用](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/extra.tsv)、26 份主库证书、Starter 及[独立重放](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/checks/replay.log)。
 - [第二批联合审阅、历史比对和重放](70cde24f2620bbc169cbec83bab87d159147cfd9/README.md)对应 `70cde24f2620bbc169cbec83bab87d159147cfd9`。上一批记录按原版本保存。
 - [第一批联合审阅、实际反例及重放说明](f2d5ae9cb53fabfc375861db1970cb97fe18b293/README.md)对应开发提交 [f2d5ae9](https://github.com/FilSid/LeanGeometry/commit/f2d5ae9cb53fabfc375861db1970cb97fe18b293)。

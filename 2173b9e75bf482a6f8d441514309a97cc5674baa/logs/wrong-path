@@ -1,0 +1,11 @@
+Wed Dec 23 16:10:23 UTC 2026
+check /workspace/P62/protocol/Target.lean
+check test/LeanGeometryTests/FixedTimeSlice.lean
+check test/LeanGeometryTests/TangentPlane.lean
+check test/LeanGeometryTests/HalfPlaneTangent.lean
+check /workspace/P62/clients/Cert9.lean
+check /workspace/P62/clients/Cert10.lean
+check /workspace/P62/clients/Cert20.lean
+check /workspace/P62/clients/Cert23.lean
+check examples/starter/GeometryStarter.lean
+examples/starter/GeometryStarter.lean:1:0: error: object file '/workspace/P62/code/.lake/build/lib/lean/LeanGeometry/MeanCurvatureFlow/Gaussian.olean' of module LeanGeometry.MeanCurvatureFlow.Gaussian does not exist

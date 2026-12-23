@@ -1,0 +1,12 @@
+M	README.md
+M	docs/knowledge-map.md
+M	examples/proof-view/README.md
+M	examples/proof-view/plane.json
+M	papers/Tosatti-KAWA/docs/Errata.md
+M	papers/Tosatti-KAWA/docs/Verification.md
+M	roadmap/README.md
+M	roadmap/agent-workflow.md
+M	roadmap/gmt-and-mcf.md
+M	roadmap/research-planning.md
+M	test/LeanGeometryTests.lean
+A	test/LeanGeometryTests/SliceRectifiability.lean

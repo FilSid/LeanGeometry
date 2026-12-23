@@ -1,0 +1,135 @@
+Wed Dec 23 16:12:02 UTC 2026
+P62
+582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean-toolchain
+70a3820751ad80f9f5aa3148db9b76b2f615098fc5732ce99590e5093887f024  lake-manifest.json
+✔ [5264/5266] Built LeanGeometry.MeanCurvatureFlow.Gaussian (1.6s)
+
+real	0m5.340s
+user	0m5.347s
+sys	0m1.653s
+✔ [5232/5268] Built TauCeti.Topology.ContinuousOn.PuncturedNhds (891ms)
+✔ [5244/5268] Built TauCeti.Topology.OpenPartialHomeomorph.Continuity (1.1s)
+✔ [5248/5268] Built TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange (1.4s)
+✔ [5250/5274] Built TauCeti.Geometry.Manifold.ChartedSpace (970ms)
+✔ [5252/5274] Built TauCeti.Topology.VectorBundle.Trivialization (2.1s)
+✔ [5254/5274] Built TauCeti.Analysis.Normed.Operator.IdempotentRange (1.8s)
+✔ [5258/5276] Built TauCeti.Topology.VectorBundle.Coordinates (2.5s)
+✔ [5262/5276] Built TauCeti.Geometry.Manifold.ExtChartAt (4.2s)
+✔ [5268/5332] Built TauCeti.Topology.VectorBundle.IdempotentRange (3.7s)
+✔ [5428/5442] Built TauCeti.Topology.VectorBundle.Hom (4.2s)
+✔ [5432/5446] Built TauCeti.Analysis.InnerProductSpace.Compression (4.3s)
+✔ [5438/5458] Built TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic (5.8s)
+✔ [5442/5458] Built TauCeti.Analysis.Normed.Operator.Basic (5.6s)
+✔ [5444/5644] Built TauCeti.Topology.Algebra.Module.Complement (1.0s)
+✔ [5934/5948] Built TauCeti.Analysis.Normed.Module.RieszLemma (1.3s)
+✔ [5936/6182] Built TauCeti.Geometry.Manifold.MFDeriv.NormedSpace (2.9s)
+✔ [6159/6182] Built TauCeti.Analysis.Normed.Operator.ClosedRange (2.5s)
+✔ [6164/6222] Built LeanGeometry.Huisken1990.InducedArea (2.9s)
+✔ [6375/6414] Built LeanGeometry.Huisken1990.FirstVariation (1.5s)
+✔ [6379/6414] Built OpenGACompat.GeometricMeasureTheory.Grassmannian (2.2s)
+✔ [6381/6414] Built TauCeti.Geometry.Manifold.MFDeriv.IsInvertible (1.9s)
+✔ [6384/6414] Built TauCeti.Geometry.Manifold.MFDeriv.Basic (1.8s)
+✔ [6388/6448] Built LeanGeometry.GMT.Varifold.Basic (1.6s)
+✔ [6420/6454] Built LeanGeometry.Huisken1990.ChartDivergence (4.2s)
+✔ [6422/6454] Built LeanGeometry.GMT.Rectifiable.TangentPlane (2.7s)
+✔ [6423/6456] Built TauCeti.Analysis.InnerProductSpace.Adjoint (9.7s)
+✔ [6426/6456] Built LeanGeometry.GMT.Density.Basic (1.8s)
+✔ [6427/6456] Built LeanGeometry.Huisken1990.ChartIntegration (3.4s)
+✔ [6429/6456] Built LeanGeometryTests.TangentPlane (1.2s)
+✔ [6432/6456] Built TauCeti.MeasureTheory.Measure.Haar.Lipschitz (1.7s)
+✔ [6433/6456] Built LeanGeometry.GMT.Rectifiable.HalfPlane (2.2s)
+✔ [6434/6462] Built LeanGeometry.Huisken1990.InducedMeasure (2.4s)
+ℹ [6438/6466] Built LeanGeometryTests.HalfPlaneTangent (1.8s)
+info: test/LeanGeometryTests/HalfPlaneTangent.lean:25:0: 'LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/HalfPlaneTangent.lean:26:0: 'LeanGeometry.GMT.hasDensityAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [6439/6466] Built LeanGeometry.Ilmanen1995.VectorFirstVariation (4.0s)
+✔ [6442/6466] Built LeanGeometry.Huisken1990.ManifoldCoordinates (2.9s)
+✔ [6444/6468] Built TauCeti.Topology.MetricSpace.Bounded (1.3s)
+✔ [6446/6468] Built TauCeti.Analysis.InnerProductSpace.RangeProjection (11s)
+✔ [6448/6472] Built TauCeti.Analysis.SpecialFunctions.Sqrt (5.8s)
+✔ [6452/6472] Built LeanGeometry.Geometry.Submanifold.MaterialCover (1.9s)
+✔ [6453/6472] Built LeanGeometry.MeanCurvatureFlow.Basic (2.7s)
+✔ [6456/6474] Built TauCeti.MeasureTheory.Measure.InterBall (1.8s)
+✔ [6458/6480] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (2.1s)
+✔ [6462/6480] Built TauCeti.Topology.VectorBundle.Complement (3.0s)
+✔ [6464/6484] Built TauCeti.Analysis.SpecialFunctions.Pow.NNReal (2.6s)
+✔ [6466/6484] Built LeanGeometry.MeanCurvatureFlow.Material (3.1s)
+✔ [6468/6484] Built TauCeti.Algebra.Order.Ring.Abs (2.0s)
+✔ [6470/6484] Built TauCeti.Analysis.Convex.LogConcave (1.7s)
+✔ [6472/6484] Built TauCeti.MeasureTheory.Measure.Hausdorff (2.1s)
+✔ [6474/6484] Built TauCeti.Analysis.MeanInequalities (3.0s)
+✔ [6476/6488] Built TauCeti.Analysis.Normed.Module.RCLike.Real (1.8s)
+✔ [6478/6538] Built LeanGeometryTests.FixedTimeSlice (3.2s)
+✔ [6530/6542] Built TauCeti.MeasureTheory.Covering.HausdorffDensity (2.7s)
+✔ [6532/6550] Built TauCeti.Analysis.Normed.Module.Ball (2.9s)
+✔ [6536/6554] Built TauCeti.Analysis.Normed.Module.Basic (2.1s)
+✔ [6538/6554] Built TauCeti.MeasureTheory.Function.LpSeminorm.Lintegral (1.3s)
+✔ [6540/6554] Built TauCeti.Data.ENNReal.Inv (1.3s)
+✔ [6542/6554] Built TauCeti.MeasureTheory.Function.L1Space.Integrable (2.1s)
+✔ [6544/6558] Built TauCeti.MeasureTheory.Function.Lp.LinearIsometry (3.1s)
+✔ [6546/6560] Built TauCeti.MeasureTheory.Function.Lp.LIntegralRpow (1.8s)
+✔ [6572/6606] Built TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure (1.5s)
+✔ [6578/6608] Built TauCeti.Topology.Algebra.Support (1.1s)
+✔ [6582/6608] Built TauCeti.Topology.Algebra.Group.Pointwise (1.5s)
+✔ [6585/6608] Built TauCeti.MeasureTheory.Measure.AEMeasurable (1.4s)
+✔ [6586/6610] Built TauCeti.MeasureTheory.Function.Lp.Basic (3.1s)
+✔ [6590/6610] Built TauCeti.MeasureTheory.Measure.Lebesgue.EqHaar (3.1s)
+✔ [6592/6610] Built TauCeti.MeasureTheory.Function.LocallyIntegrable (3.7s)
+✔ [6593/6610] Built TauCeti.MeasureTheory.Measure.Lebesgue.BrunnMinkowski.Real (3.8s)
+✔ [6595/6610] Built TauCeti.Analysis.Convex.Continuous (1.3s)
+✔ [6598/6610] Built TauCeti.MeasureTheory.Measure.Haar.Unique (2.2s)
+✔ [6664/6698] Built TauCeti.MeasureTheory.Measure.OpenPos (1.5s)
+✔ [6666/6698] Built TauCeti.RingTheory.Norm.RCLike (2.4s)
+✔ [6683/6704] Built TauCeti.MeasureTheory.Function.Lp.Norm (5.2s)
+✔ [6686/6712] Built TauCeti.MeasureTheory.Integral.Bochner.Basic (4.5s)
+✔ [6690/6712] Built TauCeti.Analysis.Convex.Prod (1.2s)
+✔ [6692/6712] Built TauCeti.Analysis.InnerProductSpace.Projection.Basic (3.9s)
+✔ [6694/6712] Built TauCeti.Analysis.InnerProductSpace.LinearIsometry (6.2s)
+✔ [6695/6712] Built TauCeti.MeasureTheory.Integral.Average (6.9s)
+✔ [6698/6736] Built TauCeti.MeasureTheory.Measure.Haar.NormedSpace (5.3s)
+✔ [6700/6736] Built TauCeti.MeasureTheory.Integral.Lebesgue.Subsequence (2.6s)
+✔ [6713/6744] Built TauCeti.Analysis.SpecialFunctions.Pow.Integral (3.7s)
+✔ [6722/6744] Built TauCeti.MeasureTheory.Function.Monotone (2.3s)
+✔ [6730/6776] Built TauCeti.MeasureTheory.Measure.Mod0MeasureIso (1.8s)
+✔ [6748/6778] Built TauCeti.MeasureTheory.Measure.Lebesgue.OrthogonalSlices (4.3s)
+✔ [6757/6784] Built TauCeti.MeasureTheory.Integral.PrekopaLeindler.Basic (2.4s)
+✔ [6763/6788] Built TauCeti.MeasureTheory.Group.Arithmetic (1.3s)
+✔ [6767/6788] Built TauCeti.MeasureTheory.Measure.Lebesgue.BrunnMinkowski.Basic (2.7s)
+✔ [6770/6788] Built TauCeti.Algebra.Order.Field.Basic (4.3s)
+✔ [6772/6788] Built TauCeti.Analysis.Convex.Join (1.2s)
+✔ [6774/6788] Built TauCeti.MeasureTheory.Group.Measure (3.4s)
+✔ [6776/6788] Built TauCeti.Analysis.Normed.Module.Convex (1.6s)
+✔ [6778/6788] Built TauCeti.Analysis.Convex.Topology (1.9s)
+✔ [6780/6854] Built TauCeti.MeasureTheory.Measure.Lebesgue.BrunnMinkowski.Section (3.0s)
+✔ [6897/6940] Built TauCeti.Probability.Cdf (2.4s)
+✔ [6901/6940] Built TauCeti.MeasureTheory.Measure.Support (1.6s)
+✔ [6903/6940] Built TauCeti.Analysis.Convex.Measure (2.6s)
+✔ [6921/6940] Built TauCeti.MeasureTheory.Measure.Typeclasses.NullSingletonClass (1.1s)
+✔ [6923/6940] Built TauCeti.Analysis.Convex.Separation (1.0s)
+✔ [6925/6940] Built TauCeti.Probability.Quantile (2.0s)
+✔ [6927/6940] Built TauCeti.Probability.ConditionalProbability (2.7s)
+✔ [6929/6940] Built TauCeti.MeasureTheory.Measure.Lebesgue.BrunnMinkowski.Quantile (1.9s)
+✔ [6931/6940] Built TauCeti.MeasureTheory.Measure.Lebesgue.BrunnMinkowski.Equality (2.2s)
+✔ [6933/6940] Built TauCeti.MeasureTheory.Measure.Lebesgue.BrunnMinkowski.Homothety (2.0s)
+✔ [6935/6940] Built TauCeti.MeasureTheory.Measure.Lebesgue.Isodiametric (1.5s)
+✔ [6937/6940] Built TauCeti.Geometry.Euclidean.Volume.Measure (2.5s)
+✔ [6939/6940] Built TauCeti.Geometry.MeasureTheory.Rectifiable.Basic (1.6s)
+Build completed successfully (6940 jobs).
+
+real	1m51.532s
+user	5m14.706s
+sys	0m38.794s
+Wed Dec 23 16:13:59 UTC 2026
+Wed Dec 23 16:13:59 UTC 2026
+check /workspace/P62/protocol/Target.lean
+check test/LeanGeometryTests/FixedTimeSlice.lean
+check test/LeanGeometryTests/TangentPlane.lean
+check test/LeanGeometryTests/HalfPlaneTangent.lean
+check /workspace/P62/clients/Cert9.lean
+check /workspace/P62/clients/Cert10.lean
+check /workspace/P62/clients/Cert20.lean
+check /workspace/P62/clients/Cert23.lean
+check examples/starter/GeometryStarter.lean
+Wed Dec 23 16:14:11 UTC 2026
+582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean-toolchain
+70a3820751ad80f9f5aa3148db9b76b2f615098fc5732ce99590e5093887f024  lake-manifest.json

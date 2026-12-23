@@ -1,0 +1,9 @@
+Verifying RankDrop
+'_private._stdin.0.continuous_design' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.not_continuousAt_minimumError' depends on axioms: [propext, Classical.choice, Quot.sound]
+Verifying Redundant
+'_private._stdin.0.precomp_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.residual_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.redundant_parameters' depends on axioms: [propext, Classical.choice, Quot.sound]
+Verifying Map1
+Verifying Map2

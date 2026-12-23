@@ -1,0 +1,8 @@
+https://raw.githubusercontent.com/TauCetiProject/TauCeti/097e09d2cdd55889380f62f15a1ad3b6e73136b0/TauCeti/Geometry/MeasureTheory/Rectifiable/Tangent/BlowUp.lean
+83812b104ab37d1bb8056e25f331a93d3daf32ecac1daf5c93a40afa54c04460  /workspace/P62/fresh/upstream-probe
+private lemma tendsto_blowUp_integral_zero {T : Set V} {x : V}
+    [IsLocallyFiniteMeasure (μHE[k].restrict T)]
+    (hT : Tendsto (fun r ↦ μHE[k] (T ∩ closedBall x r) /
+private lemma restrict_hasApproxTangentSpace_of_patch {S T : Set V}
+    [IsLocallyFiniteMeasure (μHE[k].restrict S)] (hT : MeasurableSet T) (hTS : T ⊆ S) {x : V}
+    (hzero : Tendsto (fun r ↦ μHE[k] ((S \ T) ∩ closedBall x r) /

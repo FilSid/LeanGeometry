@@ -1,0 +1,62 @@
+source f919e7f61f1fae4f7d07147ffc618a57dd9202ae base 2b22c85444be823e052204b37bd1d9298de13c69 evidence b69f52c3292e2a958bca31bde1a04c6713e31c1b tree de0c17f29b5fddfa542b0ce1c28a3ed53f663b25
+manifest 4f22040d95ef5b8f1f43ec15cfaa980cf4ac78105fb2e27631fa4eac46c00afd 486 unique files + itself, all Git blobs match
+evidence history d904360703245332be116f141433359c0b255736 111 entries, existing non-index blobs unchanged
+evidence history 7deb4d9536a64ab4f4932c4233b74b8fe31f0552 285 entries, existing non-index blobs unchanged
+evidence history b69f52c3292e2a958bca31bde1a04c6713e31c1b 487 entries, existing non-index blobs unchanged
+identical Git bytes across all 4 revisions and current checkout for 5 policy scripts
+locks 4 files match each revision, 16 Git packages and 2 path dependencies
+ZIP: 254 entries, 253 verified, missing only math-compat/brakke-flow.tex 9e8ef5dc76e7a4814d1703566e54ece216f0302c47f2cc9339b61f4e278c0f68
+original baseline d41e00cb49d621023c0dbe671ee2580e61b3c1b9 101 names
+original names, kinds, owners all stable through four scope records {'B': 10, 'prior': 10, 'C': 20, 'D': 13, 'E': 15, 'A': 33}
+version 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b full paths 258 replay base 2b22c85444be823e052204b37bd1d9298de13c69 path requirements ['examples/starter', 'main'] Checked 23914 declarations (14956 private) in 1537 modules. Axioms [Quot.sound, Classical.choice, propext]
+Starter 0a5a969 b905e75036498bac3830ef79c38e78fdc1fc3945a02f330297264a022f4785ad log, 7 commands and exits, 2 stdin sources, 2 axiom lists, 16 recorded pins OK
+main scope 15 claims, 6 reports with unique JSON correspondence, full original inventory missing 91
+version f2d5ae9cb53fabfc375861db1970cb97fe18b293 full paths 261 replay base 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b path requirements [] Checked 23914 declarations (14956 private) in 1537 modules. Axioms [Quot.sound, Classical.choice, propext]
+main scope 33 claims, 3 reports with unique JSON correspondence, full original inventory missing 68
+version 70cde24f2620bbc169cbec83bab87d159147cfd9 full paths 261 replay base f2d5ae9cb53fabfc375861db1970cb97fe18b293 path requirements ['main'] Checked 23914 declarations (14956 private) in 1537 modules. Axioms [Quot.sound, Classical.choice, propext]
+main scope 30 claims, 9 reports with unique JSON correspondence, full original inventory missing 71
+version f919e7f61f1fae4f7d07147ffc618a57dd9202ae full paths 262 replay base 2b22c85444be823e052204b37bd1d9298de13c69 path requirements ['examples/starter', 'main'] Checked 23914 declarations (14956 private) in 1537 modules. Axioms [Quot.sound, Classical.choice, propext]
+Starter f919e7f d58a02d8d00ecf24304eb1432f73253a2d09cbf30afc930352b03c20333b0b00 log, 7 commands and exits, 2 stdin sources, 2 axiom lists, 16 recorded pins OK
+main scope 106 claims, 26 reports with unique JSON correspondence, full original inventory missing 0
+all 44 one-certificate omissions rejected for fixed scope and 19 mixed-version records rejected at final head
+main files 24 + 32 + root in every version. Last 5 changes leave root, library tree and pins unchanged
+public history table 123 names, 51 provider changes, 72 exact + 51 alpha types. Bodies {'-': 85, 'alpha': 22, 'exact': 16}
+full history table 123 names, 51 provider changes, 72 exact + 51 alpha types. Bodies {'-': 83, 'alpha': 22, 'exact': 17, 'CHECK': 1}
+classicalMaterialCover check plus 4 helper comparisons recorded true. 17 historical axiom queries agree in all 3 logs
+f2d5ae9 local-cold.log 9 distinct .olean family hashes logged, binaries not part of evidence
+70cde24 local-cold.log 51 distinct .olean family hashes logged, binaries not part of evidence
+f919e7f recover.log 117 distinct .olean family hashes logged, binaries not part of evidence
+papers.log ['2628 declarations in 186 modules, 12164 edges, 163 test files.'] 3 inputs and 2 output tables match, child failure and retry retained
+qin-retry.log ['432 declarations in 35 modules, 3102 edges, 33 test files.'] 3 inputs and 2 output tables match, child failure and retry retained
+second-look.log logged file hashes {'code': 22, 'evidence': 20, 'external unresolved': 2}
+cold-classify.log logged file hashes {'code': 1, 'evidence': 1}
+resume.log logged file hashes {'code': 1, 'evidence': 3}
+handoff 4b4edf0165c9412366f7e26c053e1160e2b0d9f06ac6afa7ed5ebe9e809b6f9d 187/187 archived inputs (README restored from preserved original) + 5/5 client records
+research PaperLib input manifest consistent: 36 newer, 12 older. External sources not checked
+4.37-compat.patch git apply --check succeeds at f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+4.37-trace.patch git apply --check succeeds at f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+4.37.0.patch git apply --check succeeds at f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+4.38.0-rc2.patch git apply --check succeeds at f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+NEGATIVE CHECKS. No Lean, no network. Temporary root contains spaces and Chinese text.
+final version unmodified: SHA, Git inventory and check_contribution without --replay pass after relocation
+missing Starter report or log both rejected
+one Starter exit code changed: local log digest rejects and SHA fails
+matching report digest changed too: local format passes, original SHA and trusted Git reject. Log analysis and original review required
+deleted shared batch log: local format passes, SHA and Git reject
+deleted matching manifest row too: sha256sum -c passes, trusted Git rejects
+extra duplicate certificate: sha256sum and coverage pass, trusted Git inventory rejects; fresh empty extraction avoids stale globs
+altered audit quantity: local format passes, trusted SHA rejects, client output identical=True
+altered printed type: local format passes, trusted SHA rejects, client output identical=False
+altered review text: local format passes, trusted SHA rejects, client output identical=True
+incorrect advertised upstream entry rejected
+final certificate 1 removed: fixed 106 claims reject, reducing claims to 100 passes local coverage but SHA rejects
+f2d5ae9 paired review and cert deletion: 33 -> 19, archived argument coverage passes, fixed scope + SHA reject
+f2d5ae9 invalid last JSON: jq emitted stderr but Bash argument collection succeeded with 19 claims, fixed scope + SHA reject
+70cde24 paired review and cert deletion: 30 -> 23, archived argument coverage passes, fixed scope + SHA reject
+70cde24 invalid last JSON: jq emitted stderr but Bash argument collection succeeded with 23 claims, fixed scope + SHA reject
+All tests used copies or in-memory records. Clean source checkout retained.
+outer evidence syntax: 7 Python and 41 Bash files. 276 local Markdown destinations in 78 files exist (anchors not tested)
+8/8 duplicate reviewer originals identical. 7/7 historical clients unchanged in reuse-early
+all full SHA references in review source fields map to recorded source heads, Git package pins or GMT-stack index. Two density records use the requested specification.
+flat.json records four calls and four extra files. flat-deps.log absent, command and rc=0 retained. Negative control has two explicit type errors.
+empty individual logs include 4 quiet top-level tests per batch. Audit command logs retained. Starter package logs checked separately.

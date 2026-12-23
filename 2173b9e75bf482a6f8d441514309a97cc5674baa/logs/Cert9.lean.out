@@ -1,0 +1,47 @@
+Provider LeanGeometry.GMT.massRatio LeanGeometry.GMT.Density.Basic
+Provider LeanGeometry.GMT.lowerDensity LeanGeometry.GMT.Density.Basic
+Provider LeanGeometry.GMT.upperDensity LeanGeometry.GMT.Density.Basic
+Provider LeanGeometry.GMT.HasDensityAt LeanGeometry.GMT.Density.Basic
+Provider LeanGeometry.GMT.lowerDensity_le_upperDensity LeanGeometry.GMT.Density.Basic
+Provider LeanGeometry.GMT.HasDensityAt.lowerDensity_eq LeanGeometry.GMT.Density.Basic
+Provider LeanGeometry.GMT.HasDensityAt.upperDensity_eq LeanGeometry.GMT.Density.Basic
+Provider LeanGeometry.GMT.massRatio_zero LeanGeometry.GMT.Density.Basic
+Provider LeanGeometry.GMT.hasDensityAt_zero LeanGeometry.GMT.Density.Basic
+Provider LeanGeometry.GMT.massRatio_volume LeanGeometry.GMT.Density.Basic
+Provider LeanGeometry.GMT.hasDensityAt_volume LeanGeometry.GMT.Density.Basic
+@[expose] def LeanGeometry.GMT.massRatio.{u_1} : {E : Type u_1} →
+  [PseudoMetricSpace E] → [inst : MeasurableSpace E] → ℕ → MeasureTheory.Measure E → E → ℝ → ENNReal
+'LeanGeometry.GMT.massRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[expose] def LeanGeometry.GMT.lowerDensity.{u_1} : {E : Type u_1} →
+  [PseudoMetricSpace E] → [inst : MeasurableSpace E] → ℕ → MeasureTheory.Measure E → E → ENNReal
+'LeanGeometry.GMT.lowerDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[expose] def LeanGeometry.GMT.upperDensity.{u_1} : {E : Type u_1} →
+  [PseudoMetricSpace E] → [inst : MeasurableSpace E] → ℕ → MeasureTheory.Measure E → E → ENNReal
+'LeanGeometry.GMT.upperDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[expose] def LeanGeometry.GMT.HasDensityAt.{u_1} : {E : Type u_1} →
+  [PseudoMetricSpace E] → [inst : MeasurableSpace E] → ℕ → MeasureTheory.Measure E → E → ENNReal → Prop
+'LeanGeometry.GMT.HasDensityAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.lowerDensity_le_upperDensity.{u_1} : ∀ {E : Type u_1} [inst : PseudoMetricSpace E]
+  [inst_1 : MeasurableSpace E] (m : ℕ) (μ : MeasureTheory.Measure E) (x : E),
+  LeanGeometry.GMT.lowerDensity m μ x ≤ LeanGeometry.GMT.upperDensity m μ x
+'LeanGeometry.GMT.lowerDensity_le_upperDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.HasDensityAt.lowerDensity_eq.{u_1} : ∀ {E : Type u_1} [inst : PseudoMetricSpace E]
+  [inst_1 : MeasurableSpace E] {m : ℕ} {μ : MeasureTheory.Measure E} {x : E} {d : ENNReal},
+  LeanGeometry.GMT.HasDensityAt m μ x d → LeanGeometry.GMT.lowerDensity m μ x = d
+'LeanGeometry.GMT.HasDensityAt.lowerDensity_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.HasDensityAt.upperDensity_eq.{u_1} : ∀ {E : Type u_1} [inst : PseudoMetricSpace E]
+  [inst_1 : MeasurableSpace E] {m : ℕ} {μ : MeasureTheory.Measure E} {x : E} {d : ENNReal},
+  LeanGeometry.GMT.HasDensityAt m μ x d → LeanGeometry.GMT.upperDensity m μ x = d
+'LeanGeometry.GMT.HasDensityAt.upperDensity_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.massRatio_zero.{u_1} : ∀ {E : Type u_1} [inst : PseudoMetricSpace E]
+  [inst_1 : MeasurableSpace E] (m : ℕ) (x : E) (r : ℝ), LeanGeometry.GMT.massRatio m 0 x r = 0
+'LeanGeometry.GMT.massRatio_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.hasDensityAt_zero.{u_1} : ∀ {E : Type u_1} [inst : PseudoMetricSpace E]
+  [inst_1 : MeasurableSpace E] (m : ℕ) (x : E), LeanGeometry.GMT.HasDensityAt m 0 x 0
+'LeanGeometry.GMT.hasDensityAt_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.massRatio_volume : ∀ {m : ℕ} (x : EuclideanSpace ℝ (Fin m)) {r : ℝ},
+  0 < r → LeanGeometry.GMT.massRatio m MeasureTheory.volume x r = 1
+'LeanGeometry.GMT.massRatio_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.hasDensityAt_volume : ∀ {m : ℕ} (x : EuclideanSpace ℝ (Fin m)),
+  LeanGeometry.GMT.HasDensityAt m MeasureTheory.volume x 1
+'LeanGeometry.GMT.hasDensityAt_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
