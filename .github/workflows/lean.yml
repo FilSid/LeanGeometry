@@ -19,6 +19,8 @@ concurrency:
 jobs:
   lean:
     runs-on: ubuntu-24.04
+    env:
+      LAKE_ARTIFACT_CACHE: "false"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -34,7 +36,10 @@ jobs:
         run: python3 -B -m unittest discover -s scripts -p 'test_*.py'
 
       - name: Prepare the locked PaperLib dependency
-        run: python3 scripts/prepare_paperlib_checkout.py
+        run: |
+          echo "LAKE_CACHE_DIR=$(mktemp -d)" >> "$GITHUB_ENV"
+          echo "MATHLIB_CACHE_DIR=$(mktemp -d)" >> "$GITHUB_ENV"
+          python3 scripts/prepare_paperlib_checkout.py
 
       - name: Set up the Lean toolchain
         uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
@@ -50,35 +55,26 @@ jobs:
         run: python3 scripts/check_imports.py
 
       - name: Fetch the official Mathlib cache
-        run: lake exe mathlib/cache get
+        run: lake exe mathlib/cache --cache-from=master get
 
       - name: Build the library and test its public interface
         run: |
           lean --version
           lake --version
-          lake build --wfail
-          lake test --wfail
+          # The test driver is a Lean library. Guard this assumption in test_ci.py.
+          lake build --wfail LeanGeometry LeanGeometryTests
 
-      - name: Audit every main library module, including private declarations
-        run: lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
-
-      - name: Check the starter source against the main workspace
-        run: lake env lean -DautoImplicit=false -DwarningAsError=true examples/starter/GeometryStarter.lean
-
-      - name: Check imports from a non-module Lean client
-        run: lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
-
-      - name: Check the DLS statements through the public API
-        run: lake env lean -DwarningAsError=true test/independent/DLSMain.lean
-
-      - name: Audit axioms in all Ilmanen modules
-        run: lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
-
-      - name: Audit axioms in all Q-valued modules
-        run: lake env lean -DwarningAsError=true test/independent/QValuedAxioms.lean
-
-      - name: Check the intrinsic DLS proof dependencies
-        run: lake env lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
+      - name: Run independent clients and audits in one Lake environment
+        shell: lake env bash --noprofile --norc -exo pipefail {0}
+        run: |
+          lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
+          lean -DautoImplicit=false -DwarningAsError=true examples/starter/GeometryStarter.lean
+          lean -DwarningAsError=true test/independent/PaperLibImports.lean
+          lean -DwarningAsError=true test/independent/DLSMain.lean
+          lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
+          lean -DwarningAsError=true test/independent/QValuedAxioms.lean
+          lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
+          python3 scripts/check_knowledge_map.py
 
   # Keep the existing required status. A skipped or failed build must never
   # become a skipped (and hence mergeable) final check.
