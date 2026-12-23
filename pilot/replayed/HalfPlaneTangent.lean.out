@@ -1,0 +1,2 @@
+'LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasDensityAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,28 @@
+Provider LeanGeometry.GMT.Varifold.weight LeanGeometry.GMT.Varifold.Basic
+Provider LeanGeometry.GMT.Varifold.IsOn LeanGeometry.GMT.Varifold.Basic
+Provider LeanGeometry.GMT.Varifold.weight_apply LeanGeometry.GMT.Varifold.Basic
+Provider MeasureTheory.Measure.restrict_map Mathlib.MeasureTheory.Measure.Restrict
+@[expose] def LeanGeometry.GMT.Varifold.weight.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : FiniteDimensional ℝ E] →
+        [inst_3 : MeasurableSpace E] →
+          {m : ℕ} → MeasureTheory.Measure (E × OpenGA.Grassmannian E m) → MeasureTheory.Measure E
+'LeanGeometry.GMT.Varifold.weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[expose] def LeanGeometry.GMT.Varifold.IsOn.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : FiniteDimensional ℝ E] →
+        [inst_3 : MeasurableSpace E] → {m : ℕ} → Set E → MeasureTheory.Measure (E × OpenGA.Grassmannian E m) → Prop
+'LeanGeometry.GMT.Varifold.IsOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.Varifold.weight_apply.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] {m : ℕ}
+  (V : MeasureTheory.Measure (E × OpenGA.Grassmannian E m)) {A : Set E},
+  MeasurableSet A → (LeanGeometry.GMT.Varifold.weight V) A = V (Prod.fst ⁻¹' A)
+'LeanGeometry.GMT.Varifold.weight_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem MeasureTheory.Measure.restrict_map.{u_2, u_3} : ∀ {α : Type u_2} {β : Type u_3} {m0 : MeasurableSpace α}
+  [inst : MeasurableSpace β] {μ : MeasureTheory.Measure α} {f : α → β},
+  Measurable f →
+    ∀ {s : Set β},
+      MeasurableSet s → (MeasureTheory.Measure.map f μ).restrict s = MeasureTheory.Measure.map f (μ.restrict (f ⁻¹' s))
+'MeasureTheory.Measure.restrict_map' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,23 @@
+Public source checks in /workspace/P64/reader/public.dmBOjz
+2026-12-23T16:57:00Z
+curl --disable --fail --silent --show-error --retry 2 https://raw.githubusercontent.com/aosunmath/GMT-stack/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/brakke-flow.tex -o archived/P6-accept/math-compat/brakke-flow.tex
+curl --disable --fail --silent --show-error --retry 2 https://raw.githubusercontent.com/aosunmath/GMT-stack/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/rectifiability.tex -o rectifiability.tex
+curl --disable --fail --silent --show-error --retry 2 https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/MeasureTheory/Geometric/Varifold.lean -o paper/PaperLib/MeasureTheory/Geometric/Varifold.lean
+paper/PaperLib/MeasureTheory/Geometric/Varifold.lean: OK
+curl --disable --fail --silent --show-error --retry 2 https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean -o paper/PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean
+paper/PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean: OK
+rectifiability.tex: OK
+archived/P6-accept/math-compat/brakke-flow.tex: OK
+paper/PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean: OK
+paper/PaperLib/MeasureTheory/Geometric/Varifold.lean: OK
+Oldest manifest passes with upstream chapter, 254/254
+curl --disable --fail --silent --show-error --retry 2 https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/BrakkeFlow/FlatBrakkeFlow.lean -o paper/PaperLib/Geometry/BrakkeFlow/FlatBrakkeFlow.lean
+paper/PaperLib/Geometry/BrakkeFlow/FlatBrakkeFlow.lean: OK
+curl --disable --fail --silent --show-error --retry 2 https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/GeometricFlow/AllardRegularity.lean -o paper/PaperLib/Geometry/GeometricFlow/AllardRegularity.lean
+paper/PaperLib/Geometry/GeometricFlow/AllardRegularity.lean: OK
+curl --disable --fail --silent --show-error --retry 2 https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/MeanCurvatureBernstein/SimonsCone.lean -o paper/PaperLib/Geometry/MeanCurvatureBernstein/SimonsCone.lean
+paper/PaperLib/Geometry/MeanCurvatureBernstein/SimonsCone.lean: OK
+curl --disable --fail --silent --show-error --retry 2 https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Meta/Megatheorem.lean -o paper/PaperLib/Meta/Megatheorem.lean
+paper/PaperLib/Meta/Megatheorem.lean: OK
+2026-12-23T16:57:02Z
+EXTERNAL CHECKS PASSED

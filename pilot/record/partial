@@ -1,0 +1,8 @@
+From https://github.com/google-deepmind/formal-papers
+ * branch              91adefe6461210c45db016e24d90cbff62062886 -> FETCH_HEAD
+Prepared 48 PaperLib modules at 91adefe6461210c45db016e24d90cbff62062886, without changing any source
+
+real	0m19.130s
+user	0m2.224s
+sys	0m1.319s
+Existing PaperLib checkout covers 48 modules at 91adefe6461210c45db016e24d90cbff62062886

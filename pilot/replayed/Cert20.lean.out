@@ -1,0 +1,40 @@
+Provider LeanGeometry.GMT.HasFlatTangentAt.plane_subset LeanGeometry.GMT.Rectifiable.HalfPlane
+Provider LeanGeometry.GMT.halfPlane LeanGeometry.GMT.Rectifiable.HalfPlane
+Provider LeanGeometry.GMT.halfPlane_outsideCone_eq_empty LeanGeometry.GMT.Rectifiable.HalfPlane
+Provider LeanGeometry.GMT.hasDensityAt_halfPlane LeanGeometry.GMT.Rectifiable.HalfPlane
+Provider LeanGeometry.GMT.isClosed_halfPlane LeanGeometry.GMT.Rectifiable.HalfPlane
+Provider LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane LeanGeometry.GMT.Rectifiable.HalfPlane
+theorem LeanGeometry.GMT.HasFlatTangentAt.plane_subset.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] {m : ℕ} [inst_3 : MeasurableSpace E]
+  [inst_4 : BorelSpace E] {P : OpenGA.Grassmannian E m} {μ : MeasureTheory.Measure E} {x : E} {θ : ℝ},
+  LeanGeometry.GMT.HasFlatTangentAt μ x P θ →
+    ∀ {s : Set E}, IsClosed s → (∀ᵐ (y : E) ∂μ, ∀ (t : ℝ), 0 < t → t • (y - x) ∈ s) → ↑P.plane ⊆ s
+'LeanGeometry.GMT.HasFlatTangentAt.plane_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[expose] def LeanGeometry.GMT.halfPlane.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] → [inst_2 : FiniteDimensional ℝ E] → {m : ℕ} → OpenGA.Grassmannian E m → E → Set E
+'LeanGeometry.GMT.halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.halfPlane_outsideCone_eq_empty.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] {m : ℕ} (P : OpenGA.Grassmannian E m) (v : E)
+  {ε : ℝ}, 0 < ε → {y | y ∈ LeanGeometry.GMT.halfPlane P v ∧ ε * ‖y‖ < ‖y - P.projection y‖} = ∅
+'LeanGeometry.GMT.halfPlane_outsideCone_eq_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.hasDensityAt_halfPlane.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] {m : ℕ} [inst_3 : MeasurableSpace E]
+  [inst_4 : BorelSpace E] {P : OpenGA.Grassmannian E m} {v : E},
+  v ∈ P.plane →
+    v ≠ 0 →
+      LeanGeometry.GMT.HasDensityAt m
+        ((MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict (LeanGeometry.GMT.halfPlane P v)) 0 (1 / 2)
+'LeanGeometry.GMT.hasDensityAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.isClosed_halfPlane.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] {m : ℕ} (P : OpenGA.Grassmannian E m) (v : E),
+  IsClosed (LeanGeometry.GMT.halfPlane P v)
+'LeanGeometry.GMT.isClosed_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] {m : ℕ} [inst_3 : MeasurableSpace E]
+  [inst_4 : BorelSpace E] {P Q : OpenGA.Grassmannian E m} {v : E} {θ : ℝ},
+  v ∈ P.plane →
+    v ≠ 0 →
+      ¬LeanGeometry.GMT.HasFlatTangentAt
+          ((MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict (LeanGeometry.GMT.halfPlane P v)) 0 Q θ
+'LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,40 @@
+'_private._stdin.0.LeanGeometry.Huisken1990.SmoothMaterialCover.exists_mem_chart_ball' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.Huisken1990.SmoothMaterialCover.exists_uniform_chart_radius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.Huisken1990.SmoothMaterialCover.exists_lipschitzOnWith_chart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.Huisken1990.SmoothMaterialCover.exists_countable_lipschitz_cover' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.Huisken1990.SmoothMaterialCover.exists_finite_lipschitz_cover' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.Huisken1990.SmoothMaterialCover.countablyRectifiable_range' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.Huisken1990.SmoothMaterialCover.euclideanHausdorffMeasure_range_lt_top' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.exists_countable_lipschitz_slice_cover' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.slice_carrier' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.slice_carrier_endpoints' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.unit_sphere_carrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.nonempty_hypersurface_plane' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.exists_ambient_slice_plane' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.exists_ambient_slice_plane_at_endpoints' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

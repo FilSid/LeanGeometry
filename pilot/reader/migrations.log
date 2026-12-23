@@ -1,0 +1,60 @@
+UTC 2026-12-23 16:57:48.894163+00:00 /workspace/P64/reader/migration.cnrg7fn0
+4.37.0 40 paths extracted from git archive b31af6e75a6d27c1f2aec35adf052b9e53dde15e
+/workspace/P64/reader/migration.cnrg7fn0/4.37.0 git apply --check /workspace/P64/snapshot/research/upgrade/4.37.0.patch
+4.38.0-rc2 44 paths extracted from git archive b31af6e75a6d27c1f2aec35adf052b9e53dde15e
+/workspace/P64/reader/migration.cnrg7fn0/4.38.0-rc2 git apply --check /workspace/P64/snapshot/research/upgrade/4.38.0-rc2.patch
+4.37-trace 33 paths extracted from git archive cef5d789161398ee9c1db6940784755faa78dde7
+/workspace/P64/reader/migration.cnrg7fn0/4.37-trace git apply --check /workspace/P64/snapshot/research/upgrade/4.37-trace.patch
+4.37-compat 3 paths extracted from git archive f2d5ae9cb53fabfc375861db1970cb97fe18b293
+/workspace/P64/reader/migration.cnrg7fn0/4.37-compat git apply --check /workspace/P64/snapshot/research/upgrade/4.37-compat.patch
+01fc8fe2b6e8cc16d26c4b09df741b215ae1e8d8 https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean
+5dd76b3f77baf0250ba522855457d4f7f605a9e1 https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/GeometricFlow/MeanCurvatureFlows.lean
+2ce7c2ded583a9bb363ec1c71574882fd9254832 https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/Riemannian/SubmanifoldVariation/FirstVariation.lean
+a0662ce6f75c2ddad29522a9fdab05cfd2d9821c https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/BrakkeFlow/ParabolicGeometry.lean
+ed9f01139d176291e725793eb02ef538a9c6a8ce https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/BrakkeFlow/SphereEntropy.lean
+c95b58f21468990ca276f14ea4c6e37bd166f2a7 https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/GeometricFlow/MinimalCMCSubmanifolds.lean
+3a1ae399e125fab30bdc1ade355e9c176c86ba1b https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/GeometricFlowsMinMax/HawkingMass.lean
+ede5d2cf20ef78b36a7835f4c441ad9e2a4d9d99 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/GeometricFlowsMinMax/RicciFlowVolume.lean
+221c6529e40f931461bcb454837461aab295c9aa https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/GeometricFlowsMinMax/VarifoldMonotonicity.lean
+17626a7f4023ac9280f8252625415f698c934a2c https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/HyperkahlerHarmonicMorphisms/TensionField.lean
+116e6d4e8b4f3474a23d2bf4440b352b05c74082 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/MeanCurvatureBernstein/GraphicalHypersurface.lean
+0d224ec8651bfee32ef3781ec90e0f7f3f738c6d https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/MeasureTheory/RectifiableCurrent/Basic.lean
+71597ded1efc13f6ac055990c0930f39db35775a https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/MinimalSurface/SubmanifoldMeanCurvature.lean
+633517bf63ba3f19525a567b6d9a763422928adb https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/Riemannian/SecondFundamentalForm.lean
+39aa2e574f15aaf3e36415784588dd0ebd64d2ff https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/Riemannian/SelfShrinker.lean
+3cefca82da33f47759251e96eab0ac9bf1e1c785 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/MeasureTheory/Geometric/ProjectionGrassmannian.lean
+bec7db9ef659e6f665d71a5d75a4369efc164344 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/MeasureTheory/Geometric/Varifold.lean
+f75d37aff99e14f9fdfae972e302dd32a6112144 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/MeasureTheory/Geometric/VarifoldExcess.lean
+f9a718fef44f445d7d17322f3a0163cd13918d2f https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Analysis/EllipticPDE/NonDivergence.lean
+8bb21a5bc794a7d6ee1e3a39fe50d8b07c83ca6b https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/Contact/LegendrianSphere.lean
+953e51296aa2950f22a131b008b30cc99a8b0631 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/DifferentialGeometry/MeanCurvature.lean
+510bd8aef6c868878c7df083afaf298493a9162b https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/GeometricFlowsMinMax/CurvatureObservables.lean
+ea19fe788a0eab23d094ac33c99a808f36426e80 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/Riemannian/BiharmonicMap.lean
+d2b089f919e08845b2d0df639e66691742412ec4 https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/Riemannian/BoundaryCodimOne.lean
+e0a1f1bea638eb1625dd26d575819dc1d4b8248c https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/Riemannian/IsometricEmbedding.lean
+7adc49d19790582d0c9fa657b6d6256ad1ecb2bb https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/Riemannian/PolarAction.lean
+d120b28fc0078bbd2d1a3d7ab0fbb1db62ff0ac0 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/MeasureTheory/Geometric/PurelyUnrectifiable.lean
+a83e72c380e5f4d4991414fc74d59ea0eca02a7f https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/Contact/SasakianSphere.lean
+968485d1f482f41b988a1f71535aa93fb37ae52b https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/GeometricFlowsMinMax/CurvatureEvolution.lean
+72066055e5dc82756e9d577393617e711b50e869 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/Lie/BiInvariant.lean
+ff3ed0a5ad6fa09fa9da16e2899e64c421f06406 https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/Riemannian/BoundaryDivergence.lean
+05bcd8108c925f03536e6cb0ec8523fef28fa7b9 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/Riemannian/CodimOneGauss.lean
+478bae4f2c3c5a8feea03640080f73278a16cda2 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/Riemannian/PullbackConnection.lean
+258e6b63690bce83a4b0b02ce0aae9c9a62442e8 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Topology/MetricSpace/BiLipschitz.lean
+a589c005e37240ec3a781b0c8db16a71e71d7f5f https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/Contact/AlmostContactMetric.lean
+ae3d2ac74ba658e791b4a209aba1d65bafe3b0c5 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/GeometricFlowsMinMax/CurvatureVariation.lean
+b5b8297716286b1907c5ee14cc74d6d2c680d516 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/Riemannian/BoundaryGeometry.lean
+963f0ae52f1470e363a3f25ebe0e94e3269de1eb https://raw.githubusercontent.com/google-deepmind/formal-papers/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/Riemannian/BoundaryGreenSobolev.lean
+4ad75d1dc245965f659f0c4fc603a5f16f714769 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/Riemannian/ClosedBallMetric.lean
+9df83aeee8d55b0132ebadb7de69e19a841e9809 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/Riemannian/SubmanifoldGeometry.lean
+ef3a55818f61051c0cefb707b2a437e2e39c50cd https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Analysis/NonlinearPotentialPDE/ManifoldSobolevSpace.lean
+c0184e592aa29dc793c06e63143f84016f22748b https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Analysis/NonlinearPotentialPDE/NeumannPLaplacian.lean
+a7fe18c1add739ee534a6db9a501ae78eef7cf6a https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/Contact/CompatibleMetric.lean
+572956f4338ea2e2f82d85ad5f853518947b7a89 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/GeometricFlowsMinMax/TensorLaplacian.lean
+6bf10a0b5b8ddf9243abc2d4b66720227b8fa9e1 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Geometry/Riemannian/IsometryLaplacian.lean
+8cc454e86328e408166ef3ee76c9518785d04e21 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Analysis/NonlinearPotentialPDE/PLaplacian/Vector.lean
+6419a9222a2f0555c9e70fc93e272a6125c1db04 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Topology/GeometricManifolds/LorentzGeometry.lean
+b56dd2da06ce7b1a0e52960ea749b7d7287970e5 https://raw.githubusercontent.com/google-deepmind/formal-papers/147a587fa6107c25dde3dc9ec88d9af9872530c8/PaperLib/Topology/GeometricManifolds/HyperboloidModel.lean
+48/48 exact source blob IDs for 12 older and 36 newer inputs
+/workspace/P64/reader/migration.cnrg7fn0/merged git apply --check /workspace/P64/snapshot/research/upgrade/paperlib/4.37-all.patch
+All five static patch checks passed. No patch was applied. UTC 2026-12-23 16:57:52.525151+00:00

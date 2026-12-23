@@ -1,0 +1,55 @@
+Provider LeanGeometry.GMT.HasFlatTangentAt LeanGeometry.GMT.Rectifiable.TangentPlane
+Provider LeanGeometry.GMT.HasUnitTangentAt LeanGeometry.GMT.Rectifiable.TangentPlane
+Provider LeanGeometry.GMT.HasFlatTangentAt.smul LeanGeometry.GMT.Rectifiable.TangentPlane
+Provider LeanGeometry.GMT.restrict_plane_eq_map LeanGeometry.GMT.Rectifiable.TangentPlane
+Provider LeanGeometry.GMT.restrict_plane_eq_map_volume LeanGeometry.GMT.Rectifiable.TangentPlane
+Provider LeanGeometry.GMT.hasUnitTangentAt_plane LeanGeometry.GMT.Rectifiable.TangentPlane
+Provider LeanGeometry.GMT.setIntegral_plane_pos LeanGeometry.GMT.Rectifiable.TangentPlane
+Provider LeanGeometry.GMT.HasFlatTangentAt.unique LeanGeometry.GMT.Rectifiable.TangentPlane
+@[expose] def LeanGeometry.GMT.HasFlatTangentAt.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : FiniteDimensional ℝ E] →
+        [inst_3 : MeasurableSpace E] →
+          [BorelSpace E] → {m : ℕ} → MeasureTheory.Measure E → E → OpenGA.Grassmannian E m → ℝ → Prop
+'LeanGeometry.GMT.HasFlatTangentAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[expose] def LeanGeometry.GMT.HasUnitTangentAt.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : FiniteDimensional ℝ E] →
+        [inst_3 : MeasurableSpace E] → [BorelSpace E] → {m : ℕ} → Set E → E → OpenGA.Grassmannian E m → Prop
+'LeanGeometry.GMT.HasUnitTangentAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.HasFlatTangentAt.smul.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {μ : MeasureTheory.Measure E} {x : E} {P : OpenGA.Grassmannian E m} {θ c : ℝ},
+  LeanGeometry.GMT.HasFlatTangentAt μ x P θ →
+    0 < c → LeanGeometry.GMT.HasFlatTangentAt (ENNReal.ofReal c • μ) x P (c * θ)
+'LeanGeometry.GMT.HasFlatTangentAt.smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.restrict_plane_eq_map.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} (P : OpenGA.Grassmannian E m),
+  (MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict ↑P.plane =
+    MeasureTheory.Measure.map Subtype.val (MeasureTheory.Measure.euclideanHausdorffMeasure m)
+'LeanGeometry.GMT.restrict_plane_eq_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.restrict_plane_eq_map_volume.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} (P : OpenGA.Grassmannian E m),
+  (MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict ↑P.plane =
+    MeasureTheory.Measure.map Subtype.val MeasureTheory.volume
+'LeanGeometry.GMT.restrict_plane_eq_map_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.hasUnitTangentAt_plane.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {x : E} {P : OpenGA.Grassmannian E m}, x ∈ P.plane → LeanGeometry.GMT.HasUnitTangentAt (↑P.plane) x P
+'LeanGeometry.GMT.hasUnitTangentAt_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.setIntegral_plane_pos.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {P : OpenGA.Grassmannian E m} {y : E},
+  y ∈ P.plane →
+    ∀ (f : CompactlySupportedContinuousMap E ℝ),
+      (∀ (z : E), 0 ≤ f z) → f y = 1 → 0 < ∫ (z : E) in ↑P.plane, f z ∂MeasureTheory.Measure.euclideanHausdorffMeasure m
+'LeanGeometry.GMT.setIntegral_plane_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.HasFlatTangentAt.unique.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {μ : MeasureTheory.Measure E} {x : E} {P : OpenGA.Grassmannian E m} {θ c : ℝ} {Q : OpenGA.Grassmannian E m},
+  LeanGeometry.GMT.HasFlatTangentAt μ x P θ → LeanGeometry.GMT.HasFlatTangentAt μ x Q c → P = Q ∧ θ = c
+'LeanGeometry.GMT.HasFlatTangentAt.unique' depends on axioms: [propext, Classical.choice, Quot.sound]

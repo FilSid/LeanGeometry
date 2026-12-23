@@ -1,0 +1,25 @@
+fatal: fetch-pack: invalid index-pack output
+Traceback (most recent call last):
+  File "/workspace/P64/provision/code/scripts/prepare_paperlib_checkout.py", line 115, in <module>
+    main()
+    ~~~~^^
+  File "/workspace/P64/provision/code/scripts/prepare_paperlib_checkout.py", line 103, in main
+    git(repo, "fetch", "--depth=1", "origin", rev)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/P64/provision/code/scripts/prepare_paperlib_checkout.py", line 21, in git
+    return subprocess.run(
+           ~~~~~~~~~~~~~~^
+        ["git", "-C", str(repo), *args], input=stdin, stdout=subprocess.PIPE,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        text=True, encoding="utf-8", check=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).stdout.strip()
+    ^
+  File "/usr/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', '-C', '/workspace/P64/provision/code/.lake/packages/.paperlib-checkout-fvw4mqrh/repo', 'fetch', '--depth=1', 'origin', '91adefe6461210c45db016e24d90cbff62062886']' returned non-zero exit status 128.
+
+real	0m42.790s
+user	0m0.109s
+sys	0m0.579s

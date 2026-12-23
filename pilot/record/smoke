@@ -1,0 +1,17 @@
+Wed Dec 23 16:58:49 UTC 2026
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+4337d1c53bafd17075085d616ff13280723e3ff8c8a2013268f67be1783fcb90  /trial/Target.lean
+✔ [5580/5583] Built OpenGACompat.GeometricMeasureTheory.Grassmannian (2.0s)
+✔ [5582/5583] Built LeanGeometry.GMT.Rectifiable.TangentPlane (1.7s)
+Build completed successfully (5583 jobs).
+∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E]
+  [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E] {m : ℕ} {N M : Set E} {x : E} {P : OpenGA.Grassmannian E m},
+  MeasurableSet N →
+    MeasurableSet M →
+      N ⊆ M →
+        (∃ s ∈ 𝓝 x, (μHE[m].restrict M) s < ∞) →
+          HasUnitTangentAt N x P →
+            Tendsto (fun r => μHE[m] (M \ N ∩ Metric.ball x r) / ENNReal.ofReal r ^ m) (𝓝[>] 0) (𝓝 0) →
+              HasUnitTangentAt M x P : Prop
+Wed Dec 23 16:59:05 UTC 2026
