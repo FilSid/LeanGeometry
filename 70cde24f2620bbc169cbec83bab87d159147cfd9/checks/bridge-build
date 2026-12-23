@@ -1,0 +1,9 @@
+✔ [9105/9135] Built LeanGeometry.Compat.Varifold.FirstVariation (2.0s)
+✔ [9113/9139] Built LeanGeometryTests.VarifoldVariation (1.9s)
+✔ [9121/9139] Built LeanGeometry.Compat.Varifold.Density (1.8s)
+✔ [9127/9139] Built LeanGeometry.Compat.Varifold.Plane (1.9s)
+✔ [9130/9139] Built LeanGeometryTests.PlaneVarifold (1.6s)
+✔ [9134/9139] Built LeanGeometryTests.TangentConeCompat (1.8s)
+✔ [9136/9139] Built LeanGeometry.Compat.Brakke.PaperLib (1.8s)
+✔ [9138/9139] Built LeanGeometryTests.BrakkeCompat (1.5s)
+Build completed successfully (9139 jobs).

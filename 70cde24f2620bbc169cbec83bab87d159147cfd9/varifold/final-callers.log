@@ -1,0 +1,11 @@
+70cde24f2620bbc169cbec83bab87d159147cfd9
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/VarifoldVariation.lean
+Exit 0
+lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/DensityCompat.lean
+Exit 0
+lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/PlaneVarifold.lean
+Exit 0
+lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/BrakkeCompat.lean
+Exit 0
+70cde24f2620bbc169cbec83bab87d159147cfd9

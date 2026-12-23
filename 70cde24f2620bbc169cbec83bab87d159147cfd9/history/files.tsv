@@ -1,0 +1,33 @@
+path	public names before	public names after	scope
+LeanGeometry/Compat/Varifold/Density.lean	0	0	转发 Stationary 与 FirstVariation。历史七条密度与静止性定理均在 C 组第 9 证，保留曲率调用。
+LeanGeometry/GMT.lean	0	0	汇总 GMT。核对旧根入口和 QValued 闭包。
+LeanGeometry/GMT/MeanCurvatureFlow/GaussianTransport.lean	5	5	仅改公开导入至新 MaterialVariation，原高斯输运调用保留。
+LeanGeometry/GMT/MeanCurvatureFlow/GeneralFlow.lean	28	0	兼容旧 GeneralSmoothFlow 入口。公开导入 ClassicalFlow 与 Material。
+LeanGeometry/GMT/MeanCurvatureFlow/GeneralGaussianMonotonicity.lean	1	1	仅改私有导入至新 VectorTransport，保留单调性陈述和推导。
+LeanGeometry/GMT/MeanCurvatureFlow/MaterialVariation.lean	1	0	原路径转发新 Variation.MaterialVariation。
+LeanGeometry/GMT/MeanCurvatureFlow/VectorClosedVariation.lean	3	3	仅改公开导入至新 MaterialVariation，保留闭曲面变分。
+LeanGeometry/GMT/MeanCurvatureFlow/VectorTransport.lean	1	0	原路径转发新 Variation.VectorTransport。
+LeanGeometry/GMT/QValued.lean	0	0	按七个主题组织，旧公开可达集无缺失。独立执行公理与 DLS 内蕴依赖检查。
+LeanGeometry/GMT/QValued/Compactness.lean	0	0	Q 值主题公开转发，原有声明在底层模块。
+LeanGeometry/GMT/QValued/Dirichlet.lean	0	0	Q 值主题公开转发，原有声明在底层模块。
+LeanGeometry/GMT/QValued/Frequency.lean	0	0	Q 值主题公开转发，原有声明在底层模块。
+LeanGeometry/GMT/QValued/Lipschitz.lean	0	0	Q 值主题公开转发，原有声明在底层模块。
+LeanGeometry/GMT/QValued/Regularity.lean	0	0	Q 值主题公开转发，原有声明在底层模块。
+LeanGeometry/GMT/QValued/SingularSet.lean	0	0	Q 值主题公开转发，原有声明在底层模块。
+LeanGeometry/GMT/QValued/Trace.lean	0	0	Q 值主题公开转发，原有声明在底层模块。
+LeanGeometry/GMT/Varifold.lean	0	0	主题入口，参照分组核对实际定义与证明。
+LeanGeometry/GMT/Varifold/Surface.lean	0	0	转发原 Ilmanen 曲面模型，C 组另审二平面比较。
+LeanGeometry/Geometry/Submanifold/CurvatureEstimate.lean	0	0	曲率估计入口，保留原声明归属。
+LeanGeometry/Geometry/Submanifold/MaterialCover.lean	0	21	接收 SmoothMaterialCover 与 classicalMaterialCover，见 cover.log。
+LeanGeometry/Geometry/Submanifold/Variation.lean	0	0	组合两个变分模块，保持原数学命名空间。
+LeanGeometry/Geometry/Submanifold/Variation/MaterialVariation.lean	0	1	接收 firstVariation_material_with_cutoff，私有乘积连续性改用 Mathlib。
+LeanGeometry/Geometry/Submanifold/Variation/VectorTransport.lean	0	1	接收 hasDerivAt_integral_chartArea_of_vector_velocity，同样替换私有辅助证明。
+LeanGeometry/Huisken1990/ClassicalFlow.lean	63	42	抽出有限坐标覆盖及其选择，公开转发新位置。其余定义与假设保留。
+LeanGeometry/Ilmanen1995.lean	0	0	原文理论汇总，保留旧公开可达集。
+LeanGeometry/Ilmanen1995/FixedGaussianChartVariation.lean	4	4	私有乘积连续性改用 Mathlib，保留归一化图面积变分。
+LeanGeometry/Ilmanen1995/VectorFirstVariation.lean	17	17	私有乘积连续性改用 Mathlib，保留向量第一变分。
+LeanGeometry/MeanCurvatureFlow/Basic.lean	0	19	接收 GeneralSmoothFlow 结构，保留法向速度与材料速度的区分。
+LeanGeometry/MeanCurvatureFlow/Brakke.lean	0	0	主题转发，流的数学交付另在 E 组判定。
+LeanGeometry/MeanCurvatureFlow/Brakke/Shrinker.lean	0	0	自缩流主题转发，不扩展奇点结论。
+LeanGeometry/MeanCurvatureFlow/Material.lean	0	9	接收 inducedArea 及八个材料坐标定理，声明名沿用旧命名空间。
+LeanGeometry/MeanCurvatureFlow/TangentFlow/UnitComponents.lean	0	0	单位重数分支入口，未引入新重数断言。

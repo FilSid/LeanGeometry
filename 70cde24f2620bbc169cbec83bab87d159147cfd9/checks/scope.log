@@ -1,0 +1,36 @@
+base 2b22c85444be823e052204b37bd1d9298de13c69 head 70cde24f2620bbc169cbec83bab87d159147cfd9 previous f2d5ae9cb53fabfc375861db1970cb97fe18b293
+additional historic CovariantDerivative.trivial_contMDiff CovariantDerivative.trivial_contMDiff LeanGeometry.Imports.Bundles LeanGeometry.Imports.Bundles 1
+additional historic CovariantDerivative.trivial LeanGeometry.Imports.Bundles::CovariantDerivative.trivial TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial LeanGeometry.Imports.Bundles 1
+additional historic CovariantDerivative.trivial_apply LeanGeometry.Imports.Bundles::CovariantDerivative.trivial_apply TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial LeanGeometry.Imports.Bundles 1
+additional historic MeasureTheory.Measure.restrict_map LeanGeometry.GMT.Varifold.Basic::MeasureTheory.Measure.restrict_map Mathlib.MeasureTheory.Measure.Restrict LeanGeometry.GMT.Varifold.Basic 4
+additional historic norm_tangentSpace_vectorSpace LeanGeometry.Imports.Riemannian::norm_tangentSpace_vectorSpace Mathlib.Geometry.Manifold.Riemannian.Basic LeanGeometry.Imports.Riemannian 5
+['prior'] 10 exact keys at 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b
+rejected on current head Expected a certificate for this revision.
+['A'] 33 exact keys at f2d5ae9cb53fabfc375861db1970cb97fe18b293
+rejected on current head Expected a certificate for this revision.
+current 1 LeanGeometry.GMT.Rectifiable.Density 3
+current 2 LeanGeometry.GMT.Rectifiable.HalfPlane 6
+current 3 LeanGeometry.Compat.Rectifiable.Cone 1
+current 4 LeanGeometry.Compat.Grassmannian.PaperLib 3
+current 5 LeanGeometry.Compat.Grassmannian.Surface 3
+current 6 LeanGeometry.Compat.Rectifiable.Surface 1
+current 7 LeanGeometry.Compat.Varifold.Basic 5
+current 8 LeanGeometry.Compat.Varifold.FirstVariation 1
+current 9 LeanGeometry.Compat.Varifold.Stationary 7
+['B', 'C'] 30 exact keys at 70cde24f2620bbc169cbec83bab87d159147cfd9
+Distinct reviewed at their own heads 73 still pending 28
+rejected missing certificate 1 3 claims
+rejected missing certificate 2 6 claims
+rejected missing certificate 3 1 claims
+rejected missing certificate 4 3 claims
+rejected missing certificate 5 3 claims
+rejected missing certificate 6 1 claims
+rejected missing certificate 7 5 claims
+rejected missing certificate 8 1 claims
+rejected missing certificate 9 7 claims
+all 101 current refused, 71 absent as expected
+counts Counter({'A': 33, 'C': 20, 'E': 15, 'D': 13, 'B': 10, 'prior': 10})
+56 library files excluding root 24 owners 32 others
+scope f2d5ae9cb53fabfc375861db1970cb97fe18b293 8 ['main']
+scope 2b22c85444be823e052204b37bd1d9298de13c69 261 ['examples/starter', 'main']
+full diff refused Missing current evidence for examples/starter

@@ -1,0 +1,15 @@
+{
+  "revision": "70cde24f2620bbc169cbec83bab87d159147cfd9",
+  "claim": "For a set M in a finite-dimensional real inner product space and an m-plane P, unit tangent at x gives convergence of normalized masses on measurable subsets of the closed unit ball whose frontiers have zero limiting plane measure. The limit is normalized plane mass on the window. Both open and closed ball ratios converge to one, including m = 0.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/measures.tex lines 54–63 and 81–89, rectifiability.tex lines 24–32 and 45, rectifiable-tangent-transfer.tex lines 80–89 (pointwise density step), rectifiable-cone-characterization.tex lines 64–77 (ball conclusion on a carrier). TauCeti d91980bdc255e6e50506be147ad9bcb88eb9fcc0, MeasureTheory/Measure/Vague.lean lines 28–74 and Geometry/MeasureTheory/Rectifiable/Density.lean lines 179–190.",
+  "module": "LeanGeometry.GMT.Rectifiable.Density",
+  "declarations": [
+    "LeanGeometry.GMT.HasUnitTangentAt.closedBall_density_one",
+    "LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt",
+    "LeanGeometry.GMT.HasUnitTangentAt.tendsto_massRatio_of_null_frontier"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/review_b",
+  "comparison": "I reconstructed the normalized test and ball formulas before comparing the code. HasUnitTangentAt uses local finiteness at x and every compactly supported continuous real test against μHE[m] restricted to M. Restricting to one finite neighborhood preserves each test eventually and catches the whole window at small positive scales. The plane is intrinsically Euclidean with null unit sphere. TauCeti vague convergence and Haar scaling justify division by the positive finite model ball volume, including dimension zero. The proof applies continuity separately to the two balls, without assuming null prelimit spheres. My density.lean client derives both explicit formulas from the expanded test hypothesis, checks the general window, applies it to a singleton when m > 0 and exhibits a charged singleton frontier for m = 0. The cone bridge consumes the window result and the closed-ball limit. This pointwise result assumes no global rectifiability. It leaves arbitrary Radon inputs, unrestricted bounded windows and a.e. tangent existence open. I compared this revision with my review at 264de5e3c42f1ccb393d8792227fb0087e05295c. The proof, definitions and pins are unchanged. I checked the added zero-dimensional use of the closed-ball limit for limsup positivity and the source commentary. Both ball formulas remain valid in that branch. My strict clients and assertion and axiom checks passed again in final.log.",
+  "verdict": "pass"
+}

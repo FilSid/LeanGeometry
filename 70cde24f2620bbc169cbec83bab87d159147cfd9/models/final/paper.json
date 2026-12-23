@@ -1,0 +1,15 @@
+{
+  "revision": "70cde24f2620bbc169cbec83bab87d159147cfd9",
+  "claim": "For any finite-dimensional real inner product space E and m in ℕ, the OpenGA unoriented m-planes are isometrically equivalent to PaperLib's self-adjoint idempotents of trace m, with the operator norm. The value is the orthogonal projection. The inverse plane is its range. This includes rank zero, full rank and empty out-of-range types.",
+  "source": "P6-BC C1, roadmap/gmt-and-mcf.md static conventions. OpenGA 91145620382c5e7d138ebaa77f921b316161b95d OpenGALib/GeometricMeasureTheory/Grassmannian.lean lines 28–75 and FormalPapers 91adefe6461210c45db016e24d90cbff62062886 PaperLib/MeasureTheory/Geometric/ProjectionGrassmannian.lean lines 348–453.",
+  "module": "LeanGeometry.Compat.Grassmannian.PaperLib",
+  "declarations": [
+    "LeanGeometry.Compat.projectionGrassmannianEquiv",
+    "LeanGeometry.Compat.val_projectionGrassmannianEquiv",
+    "LeanGeometry.Compat.plane_projectionGrassmannianEquiv_symm"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex P6-BC /root/review_models",
+  "comparison": "I reconstructed the target at f2d5ae9cb53fabfc375861db1970cb97fe18b293. I inspected all changes since then. The plane models, their proofs and the pinned inputs are unchanged. I compared the generated OpenGA model with the upstream submodule type, projection-induced metric and Borel structure. PaperLib's submoduleEquivProjectionGrassmannian gives the bijection. For a self-adjoint idempotent Q, x minus Qx is orthogonal to the range, so the operator is the range projection and its trace gives that range's dimension. The OpenGA metric makes the isometry proof definitional. The two simp rules reduce to the stated maps. The narrow Paper.lean client checks all three exports, both inverse identities, the operator-norm distance, Borel equivalence, nonemptiness criterion and the horizontal rank-one preimage. A positive-rank inverse cannot be the kernel. Joint.lean checks consistency with the surface model and a measure round trip. No orientation, affine structure or other metric is asserted. At this clean head my clients, the source and the registered tests passed with warnings fatal. The three exports use only propext, Classical.choice and Quot.sound. See models/comparison-original.md, models/comparison-final.md and models/final-check.",
+  "verdict": "pass"
+}

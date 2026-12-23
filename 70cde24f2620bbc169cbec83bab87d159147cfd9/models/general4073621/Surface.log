@@ -1,0 +1,13 @@
+15017269b2682f624e0ede73518cf04339c26dc8ef1dfd1023ca3e4a652dbfec  /workspace/P6-BC/models/Surface.lean
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/models/Surface.lean
+surfacePlaneEquiv : (E : Type u_2) →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] → [inst_2 : FiniteDimensional ℝ E] → OpenGA.Grassmannian E 2 ≃ᵢ SurfacePlane E
+@val_surfacePlaneEquiv : ∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : FiniteDimensional ℝ E] (W : OpenGA.Grassmannian E 2), ↑((surfacePlaneEquiv E) W) = W.projection
+@plane_surfacePlaneEquiv_symm : ∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : FiniteDimensional ℝ E] (P : SurfacePlane E), ((surfacePlaneEquiv E).symm P).plane = (↑↑P).range
+'LeanGeometry.Compat.surfacePlaneEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.val_surfacePlaneEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.plane_surfacePlaneEquiv_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0

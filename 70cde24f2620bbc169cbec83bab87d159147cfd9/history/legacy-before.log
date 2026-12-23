@@ -1,0 +1,43 @@
+'LeanGeometry.Huisken1990.SmoothMaterialCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Huisken1990.classicalMaterialCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.inducedArea' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.normal_velocity_chart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.smooth_chart_position' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.smooth_material_position' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.chart_position_fderiv_injective' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.chart_tangent_linearIndependent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.material_velocity_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.smooth_chart_velocity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.continuous_velocity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.firstVariation_material_with_cutoff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.hasDerivAt_integral_chartArea_of_vector_velocity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.hasDerivAt_integral_chartArea_of_normalized_vector_mcf' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.firstVariation_vector_with_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.hasDerivAt_integral_chartArea_of_vector_mcf' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

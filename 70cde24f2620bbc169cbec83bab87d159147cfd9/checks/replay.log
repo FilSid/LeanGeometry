@@ -1,0 +1,51 @@
+Checking git rev-parse HEAD
+Checking git status --porcelain --untracked-files=all
+Checking lake --no-cache build --no-build --wfail +LeanGeometry.Compat.Grassmannian.PaperLib +LeanGeometry.Compat.Grassmannian.Surface +LeanGeometry.Compat.Rectifiable.Cone +LeanGeometry.Compat.Rectifiable.Surface +LeanGeometry.Compat.Varifold.Basic +LeanGeometry.Compat.Varifold.FirstVariation +LeanGeometry.Compat.Varifold.Stationary +LeanGeometry.GMT.Rectifiable.Density +LeanGeometry.GMT.Rectifiable.HalfPlane
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+Checking git rev-parse HEAD
+Checking git status --porcelain --untracked-files=all
+Checking 70cde24f2620bbc169cbec83bab87d159147cfd9 against f2d5ae9cb53fabfc375861db1970cb97fe18b293 (f2d5ae9cb53fabfc375861db1970cb97fe18b293).
+Planning for 8 file(s). Every PR into main needs CI verification.
+- main needs independent review and scripts/acceptance.py at the PR head.
+Compare these targets with the diff. Copy the following lines into the PR body.
+Claim: LeanGeometry.GMT.HasUnitTangentAt.closedBall_density_one
+Claim: LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt
+Claim: LeanGeometry.GMT.HasUnitTangentAt.tendsto_massRatio_of_null_frontier
+Claim: LeanGeometry.GMT.HasFlatTangentAt.plane_subset
+Claim: LeanGeometry.GMT.halfPlane
+Claim: LeanGeometry.GMT.halfPlane_outsideCone_eq_empty
+Claim: LeanGeometry.GMT.hasDensityAt_halfPlane
+Claim: LeanGeometry.GMT.isClosed_halfPlane
+Claim: LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane
+Claim: LeanGeometry.Compat.approximateTangentPlaneAt_of_unit
+Claim: LeanGeometry.Compat.projectionGrassmannianEquiv
+Claim: LeanGeometry.Compat.val_projectionGrassmannianEquiv
+Claim: LeanGeometry.Compat.plane_projectionGrassmannianEquiv_symm
+Claim: LeanGeometry.Compat.surfacePlaneEquiv
+Claim: LeanGeometry.Compat.val_surfacePlaneEquiv
+Claim: LeanGeometry.Compat.plane_surfacePlaneEquiv_symm
+Claim: LeanGeometry.Compat.isCountablySurfaceRectifiable_iff
+Claim: LeanGeometry.Compat.measurable_position_projection
+Claim: LeanGeometry.Compat.toPaperLib
+Claim: LeanGeometry.Compat.toPaperLib_apply
+Claim: LeanGeometry.Compat.toPaperLib_varifold
+Claim: LeanGeometry.Compat.toPaperLib_weight
+Claim: LeanGeometry.Compat.toPaperLib_curvature
+Claim: LeanGeometry.Compat.hasDensityAt_of_stationary
+Claim: LeanGeometry.Compat.lowerDensity_lt_top_of_stationary
+Claim: LeanGeometry.Compat.monotoneOn_massRatio_of_stationary
+Claim: LeanGeometry.Compat.toPaperLib_lowerDensity
+Claim: LeanGeometry.Compat.toPaperLib_stationary
+Claim: LeanGeometry.Compat.toPaperLib_stationary_iff
+Claim: LeanGeometry.Compat.toPaperLib_volumeRatio
+Check docs/acceptance.md and verify that each new module enters the build and audit.
+Public clients reproduced the recorded types and axiom lists.
+Local file and report checks passed. Review scope, independence and logs before merging.

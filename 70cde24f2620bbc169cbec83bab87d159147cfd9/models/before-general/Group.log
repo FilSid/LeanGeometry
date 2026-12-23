@@ -1,0 +1,41 @@
+2ae76f08dd671904187149031520cede70ef07a8e0736d44c3dd1b039730d188  /workspace/P6-BC/models/Group.lean
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/models/Group.lean
+/workspace/P6-BC/models/Group.lean:11:2: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  NormedSpace ℝ E
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/workspace/P6-BC/models/Group.lean:14:3: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  NormedSpace ℝ E
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/workspace/P6-BC/models/Group.lean:17:3: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  NormedSpace ℝ E
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/workspace/P6-BC/models/Group.lean:29:15: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  NormedSpace ℝ (ℤ × R2)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/workspace/P6-BC/models/Group.lean:24:74: error: unsolved goals
+case refine_2
+E : Type u_1
+inst✝² : NormedAddCommGroup E
+inst✝¹ : MeasurableSpace E
+inst✝ : BorelSpace E
+i : R2 → ℤ × R2 := ⋯
+hi : Isometry i
+⊢ NormedSpace ℝ (ℤ × R2)
+
+case refine_3
+E : Type u_1
+inst✝² : NormedAddCommGroup E
+inst✝¹ : MeasurableSpace E
+inst✝ : BorelSpace E
+i : R2 → ℤ × R2 := ⋯
+hi : Isometry i
+⊢ FiniteDimensional ℝ (ℤ × R2)
+@isCountablySurfaceRectifiable_iff : ∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E] (A : Set E),
+  IsCountablySurfaceRectifiable A ↔ CountablyRectifiable 2 A
+'LeanGeometry.Compat.isCountablySurfaceRectifiable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=1

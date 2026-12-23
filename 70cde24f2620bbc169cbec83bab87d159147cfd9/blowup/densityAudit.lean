@@ -1,0 +1,14 @@
+module
+
+import LeanGeometry.GMT.Rectifiable.Density
+import Mathlib.Util.AssertNoSorry
+
+#check @LeanGeometry.GMT.HasUnitTangentAt.closedBall_density_one
+assert_no_sorry LeanGeometry.GMT.HasUnitTangentAt.closedBall_density_one
+#print axioms LeanGeometry.GMT.HasUnitTangentAt.closedBall_density_one
+#check @LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt
+assert_no_sorry LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt
+#print axioms LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt
+#check @LeanGeometry.GMT.HasUnitTangentAt.tendsto_massRatio_of_null_frontier
+assert_no_sorry LeanGeometry.GMT.HasUnitTangentAt.tendsto_massRatio_of_null_frontier
+#print axioms LeanGeometry.GMT.HasUnitTangentAt.tendsto_massRatio_of_null_frontier

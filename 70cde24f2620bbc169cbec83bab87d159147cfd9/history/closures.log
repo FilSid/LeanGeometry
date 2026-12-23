@@ -1,0 +1,73 @@
+heads 2b22c85444be823e052204b37bd1d9298de13c69 70cde24f2620bbc169cbec83bab87d159147cfd9
+LeanGeometry. 1490 1536 46 0 old files changed bodies ['LeanGeometry.Ilmanen1995.VectorFirstVariation', 'LeanGeometry.Huisken1990.ClassicalFlow', 'LeanGeometry.GMT.MeanCurvatureFlow.VectorTransport', 'LeanGeometry.Ilmanen1995.FixedGaussianChartVariation', 'LeanGeometry.GMT.QValued', 'LeanGeometry.GMT.MeanCurvatureFlow.MaterialVariation', 'LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow']
+LeanGeometryTests. 104 123 19 0 old files changed bodies []
+independent. 9 10 1 0 old files changed bodies []
+LeanGeometry public closure 1395 1415 all 1490 1508
+LeanGeometry.GMT.QValued public closure 486 493 all 486 493
+LeanGeometry.MeanCurvatureFlow public closure 32 35 all 46 49
+LeanGeometryTests public closure 1 1 all 1595 1660
+lost 3
+[('LeanGeometry.GMT.MeanCurvatureFlow.GaussianTransport', ['LeanGeometry.GMT.MeanCurvatureFlow.MaterialVariation']), ('LeanGeometry.GMT.MeanCurvatureFlow.GeneralPointwiseComparison', ['LeanGeometry.GMT.MeanCurvatureFlow.MaterialVariation']), ('LeanGeometry.GMT.MeanCurvatureFlow.VectorClosedVariation', ['LeanGeometry.GMT.MeanCurvatureFlow.MaterialVariation'])]
+public files added to root ['LeanGeometry.GMT', 'LeanGeometry.GMT.QValued.Compactness', 'LeanGeometry.GMT.QValued.Dirichlet', 'LeanGeometry.GMT.QValued.Frequency', 'LeanGeometry.GMT.QValued.Lipschitz', 'LeanGeometry.GMT.QValued.Regularity', 'LeanGeometry.GMT.QValued.SingularSet', 'LeanGeometry.GMT.QValued.Trace', 'LeanGeometry.GMT.Varifold', 'LeanGeometry.GMT.Varifold.Surface', 'LeanGeometry.Geometry.Submanifold.CurvatureEstimate', 'LeanGeometry.Geometry.Submanifold.MaterialCover', 'LeanGeometry.Geometry.Submanifold.Variation', 'LeanGeometry.Geometry.Submanifold.Variation.MaterialVariation', 'LeanGeometry.Geometry.Submanifold.Variation.VectorTransport', 'LeanGeometry.Ilmanen1995', 'LeanGeometry.MeanCurvatureFlow.Basic', 'LeanGeometry.MeanCurvatureFlow.Brakke.Shrinker', 'LeanGeometry.MeanCurvatureFlow.Material', 'LeanGeometry.MeanCurvatureFlow.TangentFlow.UnitComponents']
+LeanGeometryTests changed body False 636 636
+LeanGeometry changed body True 1 4
+Test imports 102
+LeanGeometryTests.QValuedInterval ['LeanGeometryTests.QValued']
+LeanGeometryTests.QValuedDirichlet ['LeanGeometryTests.QValued']
+Test imports 121
+LeanGeometryTests.QValuedInterval ['LeanGeometryTests.QValued']
+LeanGeometryTests.QValuedDirichlet ['LeanGeometryTests.QValued']
+local outside root ['LeanGeometry.Compat.Brakke.PaperLib', 'LeanGeometry.Compat.Grassmannian.PaperLib', 'LeanGeometry.Compat.Grassmannian.Surface', 'LeanGeometry.Compat.Immersion.MeanCurvature', 'LeanGeometry.Compat.Rectifiable.Cone', 'LeanGeometry.Compat.Rectifiable.Surface', 'LeanGeometry.Compat.Varifold.Basic', 'LeanGeometry.Compat.Varifold.Density', 'LeanGeometry.Compat.Varifold.FirstVariation', 'LeanGeometry.Compat.Varifold.FirstVariation.Basic', 'LeanGeometry.Compat.Varifold.Integral', 'LeanGeometry.Compat.Varifold.Plane', 'LeanGeometry.Compat.Varifold.Stationary', 'LeanGeometry.GMT.Density.Basic', 'LeanGeometry.GMT.MeanCurvatureFlow.GaussianDissipationContinuity', 'LeanGeometry.GMT.MeanCurvatureFlow.MaterialVariation', 'LeanGeometry.GMT.MeanCurvatureFlow.VectorTransport', 'LeanGeometry.GMT.Rectifiable.Density', 'LeanGeometry.GMT.Rectifiable.HalfPlane', 'LeanGeometry.GMT.Rectifiable.TangentPlane', 'LeanGeometry.GMT.Varifold.Basic', 'LeanGeometry.GMT.Varifold.FirstVariation', 'LeanGeometry.GMT.Varifold.Integral', 'LeanGeometry.MeanCurvatureFlow.Brakke', 'LeanGeometry.MeanCurvatureFlow.Brakke.Basic', 'LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane', 'LeanGeometry.MeanCurvatureFlow.Brakke.Integral', 'LeanGeometry.MeanCurvatureFlow.Brakke.MassDrop', 'LeanGeometry.MeanCurvatureFlow.Brakke.Stationary']
+B/C registered targets
+LeanGeometry.Compat.Grassmannian.PaperLib 1
+LeanGeometry.Compat.Grassmannian.Surface 3
+LeanGeometry.Compat.Rectifiable.Cone 4
+LeanGeometry.Compat.Rectifiable.Surface 62
+LeanGeometry.Compat.Varifold.Basic 3
+LeanGeometry.Compat.Varifold.FirstVariation 6
+LeanGeometry.Compat.Varifold.Stationary 7
+LeanGeometry.GMT.Rectifiable.Density 3
+LeanGeometry.GMT.Rectifiable.HalfPlane 3
+LeanGeometryTests.BrakkeCompat 16
+LeanGeometryTests.DensityCompat 8
+LeanGeometryTests.GrassmannianCompat 5
+LeanGeometryTests.HalfPlaneTangent 4
+LeanGeometryTests.PlaneVarifold 14
+LeanGeometryTests.RectifiableCompat 63
+LeanGeometryTests.TangentConeCompat 6
+LeanGeometryTests.VarifoldVariation 7
+old dependencies also changed, except 10 explicitly recompiled set()
+library counts and local direct edges and public closure, old then new
+LeanGeometry True 236 1395 13 1415
+LeanGeometry.Compat.Varifold.Density False 0 0 3 9
+LeanGeometry.GMT False 0 0 4 555
+LeanGeometry.GMT.MeanCurvatureFlow.GaussianTransport True 3 9 3 9
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow True 3 13 3 16
+LeanGeometry.GMT.MeanCurvatureFlow.GeneralGaussianMonotonicity True 3 14 3 17
+LeanGeometry.GMT.MeanCurvatureFlow.MaterialVariation True 2 6 2 7
+LeanGeometry.GMT.MeanCurvatureFlow.VectorClosedVariation True 3 11 3 11
+LeanGeometry.GMT.MeanCurvatureFlow.VectorTransport True 2 6 2 7
+LeanGeometry.GMT.QValued True 480 486 76 493
+LeanGeometry.GMT.QValued.Compactness False 0 0 6 33
+LeanGeometry.GMT.QValued.Dirichlet False 0 0 3 33
+LeanGeometry.GMT.QValued.Frequency False 0 0 3 183
+LeanGeometry.GMT.QValued.Lipschitz False 0 0 4 14
+LeanGeometry.GMT.QValued.Regularity False 0 0 2 195
+LeanGeometry.GMT.QValued.SingularSet False 0 0 3 284
+LeanGeometry.GMT.QValued.Trace False 0 0 2 35
+LeanGeometry.GMT.Varifold False 0 0 3 60
+LeanGeometry.GMT.Varifold.Surface False 0 0 2 2
+LeanGeometry.Geometry.Submanifold.CurvatureEstimate False 0 0 2 38
+LeanGeometry.Geometry.Submanifold.MaterialCover False 0 0 2 7
+LeanGeometry.Geometry.Submanifold.Variation False 0 0 3 8
+LeanGeometry.Geometry.Submanifold.Variation.MaterialVariation False 0 0 2 6
+LeanGeometry.Geometry.Submanifold.Variation.VectorTransport False 0 0 2 6
+LeanGeometry.Huisken1990.ClassicalFlow True 5 11 5 12
+LeanGeometry.Ilmanen1995 False 0 0 42 879
+LeanGeometry.Ilmanen1995.FixedGaussianChartVariation True 4 9 4 9
+LeanGeometry.Ilmanen1995.VectorFirstVariation True 4 5 4 5
+LeanGeometry.MeanCurvatureFlow.Basic False 0 0 3 6
+LeanGeometry.MeanCurvatureFlow.Brakke False 0 0 3 9
+LeanGeometry.MeanCurvatureFlow.Brakke.Shrinker False 0 0 2 81
+LeanGeometry.MeanCurvatureFlow.Material False 0 0 3 10
+LeanGeometry.MeanCurvatureFlow.TangentFlow.UnitComponents False 0 0 2 776

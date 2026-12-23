@@ -1,0 +1,23 @@
+Checking git rev-parse HEAD
+Checking git status --porcelain --untracked-files=all
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b 70cde24f2620bbc169cbec83bab87d159147cfd9 LeanGeometry.Imports.Bundles 3 same observations True
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b 70cde24f2620bbc169cbec83bab87d159147cfd9 LeanGeometry.Compat.Immersion.MeanCurvature 3 same observations True
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b 70cde24f2620bbc169cbec83bab87d159147cfd9 LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane 2 same observations True
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b 70cde24f2620bbc169cbec83bab87d159147cfd9 LeanGeometry.GMT.Varifold.Basic 4 same observations True
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b 70cde24f2620bbc169cbec83bab87d159147cfd9 LeanGeometry.Imports.Riemannian 1 same observations True
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b 70cde24f2620bbc169cbec83bab87d159147cfd9 LeanGeometry.Compat.Varifold.FirstVariation.Basic 2 same observations True
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+f2d5ae9cb53fabfc375861db1970cb97fe18b293 70cde24f2620bbc169cbec83bab87d159147cfd9 LeanGeometry.GMT.Varifold.FirstVariation 14 same observations True
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+f2d5ae9cb53fabfc375861db1970cb97fe18b293 70cde24f2620bbc169cbec83bab87d159147cfd9 LeanGeometry.GMT.Density.Basic 11 same observations True
+Checking lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+f2d5ae9cb53fabfc375861db1970cb97fe18b293 70cde24f2620bbc169cbec83bab87d159147cfd9 LeanGeometry.GMT.Rectifiable.TangentPlane 8 same observations True
+Checking git rev-parse HEAD
+Checking git status --porcelain --untracked-files=all
+Historical client observations only. No prior certificate is issued for this head.

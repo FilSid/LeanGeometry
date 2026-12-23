@@ -1,0 +1,3 @@
+fa36ec6652fedc92476449571d90bf9a678e98b87f4bc8015d1891e5b0888506  /workspace/P6-BC/models/Specialize.lean
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/models/Specialize.lean
+exit=0

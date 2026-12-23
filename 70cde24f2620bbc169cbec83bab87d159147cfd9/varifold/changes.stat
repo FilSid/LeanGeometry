@@ -1,0 +1,8 @@
+ LeanGeometry/Compat/Rectifiable/Surface.lean     | 23 +++++++++++----
+ LeanGeometry/Compat/Varifold/FirstVariation.lean |  2 +-
+ papers/GMT-stack/README.md                       | 26 ++++++++++++-----
+ roadmap/README.md                                | 16 ++++++-----
+ test/LeanGeometryTests/RectifiableCompat.lean    |  2 +-
+ test/LeanGeometryTests/TangentConeCompat.lean    | 36 ++++++++++++++++++++++--
+ test/LeanGeometryTests/VarifoldVariation.lean    | 27 +++++++++++++++++-
+ 7 files changed, 106 insertions(+), 26 deletions(-)

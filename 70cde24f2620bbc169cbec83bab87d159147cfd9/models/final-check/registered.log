@@ -1,0 +1,22 @@
+70cde24f2620bbc169cbec83bab87d159147cfd9
+6:import LeanGeometryTests.GrassmannianCompat
+7:import LeanGeometryTests.RectifiableCompat
+23beebb762d6ff6b51fefa1f8043e071b583e7c4b150115a7bdda642d8b18265  LeanGeometry/Compat/Grassmannian/PaperLib.lean
+lean -DautoImplicit=false -DwarningAsError=true LeanGeometry/Compat/Grassmannian/PaperLib.lean
+exit=0
+07fedc34432498090e21fe27e99970b83d5a8e6ad8eefe92aea612b7c47ea40b  LeanGeometry/Compat/Grassmannian/Surface.lean
+lean -DautoImplicit=false -DwarningAsError=true LeanGeometry/Compat/Grassmannian/Surface.lean
+exit=0
+bb96b92fee787d40346f525ac6cb8c4cbdc4bc49a6c18d1338c59a33515e7272  LeanGeometry/Compat/Rectifiable/Surface.lean
+lean -DautoImplicit=false -DwarningAsError=true LeanGeometry/Compat/Rectifiable/Surface.lean
+exit=0
+ded78402c820a51c924f5781a950059c3993477eabc62884ba517b73fe09a666  test/LeanGeometryTests/GrassmannianCompat.lean
+lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/GrassmannianCompat.lean
+'LeanGeometry.Compat.projectionGrassmannianEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.surfacePlaneEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0
+500633eaa6d3b1f0b88d48cfab8195cc222a05e615dbb161e5d170d925f572cb  test/LeanGeometryTests/RectifiableCompat.lean
+lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/RectifiableCompat.lean
+exit=0
+70cde24f2620bbc169cbec83bab87d159147cfd9
+Verified on clean revision

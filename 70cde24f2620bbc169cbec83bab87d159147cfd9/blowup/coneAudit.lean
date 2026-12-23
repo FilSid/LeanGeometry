@@ -1,0 +1,8 @@
+module
+
+import LeanGeometry.Compat.Rectifiable.Cone
+import Mathlib.Util.AssertNoSorry
+
+#check @LeanGeometry.Compat.approximateTangentPlaneAt_of_unit
+assert_no_sorry LeanGeometry.Compat.approximateTangentPlaneAt_of_unit
+#print axioms LeanGeometry.Compat.approximateTangentPlaneAt_of_unit

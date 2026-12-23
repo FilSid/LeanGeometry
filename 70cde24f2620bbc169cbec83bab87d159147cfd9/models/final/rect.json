@@ -1,0 +1,13 @@
+{
+  "revision": "70cde24f2620bbc169cbec83bab87d159147cfd9",
+  "claim": "For every subset of a Borel normed additive commutative group, Ilmanen countable surface rectifiability is equivalent to TauCeti countable two-rectifiability. The exceptional set is measured by normalized ambient μHE[2]. No real scalar action, finite dimension, set measurability or local area bound is required. The iff compares predicates only and gives no tangent theorem.",
+  "source": "P6-BC C1, comparison on the full shared domain. LeanGeometry 70cde24f2620bbc169cbec83bab87d159147cfd9 LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean lines 38–44, papers/GMT-stack/README.md under Local GMT, and TauCeti d91980bdc255e6e50506be147ad9bcb88eb9fcc0 TauCeti/Geometry/MeasureTheory/Rectifiable/Basic.lean lines 43–60, 70–82 and 110–165.",
+  "module": "LeanGeometry.Compat.Rectifiable.Surface",
+  "declarations": [
+    "LeanGeometry.Compat.isCountablySurfaceRectifiable_iff"
+  ],
+  "author": "Hong-Rui (original), Codex /root (generalization)",
+  "reviewer": "Codex P6-BC /root/review_models",
+  "comparison": "I compared the original finite-dimensional result at 264de5e3c42f1ccb393d8792227fb0087e05295c and independently checked the broader target and proof at 40736215147b127c8bde9fecc8697fa398019575. The latter proof and inputs remain unchanged at this head. A continuous linear equivalence between the Euclidean and product parameter planes is bi-Lipschitz. Forward transport uses Lipschitz images on arbitrary domains, countable unions and almost-everywhere monotonicity. In reverse, each subtype patch is filled with zero off its domain. Restriction recovers the original map, so Lipschitz control is required only on the pulled-back domain. Surjectivity of the inverse coordinate change gives exact image equality, even for an empty patch. The same ambient null estimate transfers. Rect.lean exposes both witness types and checks empty indices, arbitrary subsets, null changes and the metric distinction. Group.lean fails at the old instance restriction and now verifies both directions plus a positive-area slice of ℤ × ℝ². GroupInputs.lean rules out compatible real scalar multiplication by absence of a half of (1,0). Specialize.lean recovers both prior real-space uses. Explicit positional calls supplying the deleted instance parameters would need adjustment. At this clean head strict clients, source and registered tests passed. The theorem uses only propext, Classical.choice and Quot.sound. See models/comparison-general.md, models/comparison-final.md and models/final-check.",
+  "verdict": "pass"
+}

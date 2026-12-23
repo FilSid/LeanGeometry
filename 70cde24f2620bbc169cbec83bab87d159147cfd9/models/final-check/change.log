@@ -1,0 +1,6 @@
+ LeanGeometry/Compat/Varifold/FirstVariation.lean |  2 +-
+ papers/GMT-stack/README.md                       | 26 ++++++++++++-----
+ roadmap/README.md                                | 16 ++++++-----
+ test/LeanGeometryTests/TangentConeCompat.lean    | 36 ++++++++++++++++++++++--
+ test/LeanGeometryTests/VarifoldVariation.lean    | 27 +++++++++++++++++-
+ 5 files changed, 88 insertions(+), 19 deletions(-)

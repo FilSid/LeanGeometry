@@ -1,0 +1,16 @@
+9537a64065e9cd0c25f3d7e46b5bc068fe9c52f11f6477902714b6f869bdc725  /workspace/P6-BC/models/Paper.lean
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/models/Paper.lean
+projectionGrassmannianEquiv : (E : Type u_2) →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : FiniteDimensional ℝ E] → (m : ℕ) → OpenGA.Grassmannian E m ≃ᵢ ↑(projectionGrassmannian E m)
+@val_projectionGrassmannianEquiv : ∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : FiniteDimensional ℝ E] {m : ℕ} (W : OpenGA.Grassmannian E m),
+  ↑((projectionGrassmannianEquiv E m) W) = W.projection
+@plane_projectionGrassmannianEquiv_symm : ∀ {E : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] {m : ℕ} (P : ↑(projectionGrassmannian E m)),
+  ((projectionGrassmannianEquiv E m).symm P).plane = (↑↑P).range
+'LeanGeometry.Compat.projectionGrassmannianEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.val_projectionGrassmannianEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.plane_projectionGrassmannianEquiv_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0

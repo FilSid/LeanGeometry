@@ -1,0 +1,19 @@
+{
+  "revision": "70cde24f2620bbc169cbec83bab87d159147cfd9",
+  "claim": "For every natural m the PaperLib pushforward preserves open-ball mass ratios as functions of radius and the right lower density. With measurable opens it preserves and reflects stationarity. With Borel positions, stationarity gives monotonicity on 0 < r < R whenever the closed ball is inside U, and convergence to finite lower density at every x in U. There is no rectifiability, integrality or density positivity premise.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex 4–9, 21–34 and 43–51. FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean 162–196, 682–694, 712–722 and 744–780. PaperLib/Geometry/GeometricFlowsMinMax/VarifoldMonotonicity.lean 561–628 and 641–655. Local GMT.Density.Basic and GMT.Varifold.FirstVariation.",
+  "module": "LeanGeometry.Compat.Varifold.Stationary",
+  "declarations": [
+    "LeanGeometry.Compat.hasDensityAt_of_stationary",
+    "LeanGeometry.Compat.lowerDensity_lt_top_of_stationary",
+    "LeanGeometry.Compat.monotoneOn_massRatio_of_stationary",
+    "LeanGeometry.Compat.toPaperLib_lowerDensity",
+    "LeanGeometry.Compat.toPaperLib_stationary",
+    "LeanGeometry.Compat.toPaperLib_stationary_iff",
+    "LeanGeometry.Compat.toPaperLib_volumeRatio"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex P6-BC /root/review_var",
+  "comparison": "I reviewed the changes from 264de5e3c42f1ccb393d8792227fb0087e05295c and reran the independent clients at this head. This import, its mathematical dependencies and pins are unchanged. Weight equality preserves the exact Euclidean m-ball normalizer and positive-side liminf in extended nonnegative reals. Both directions transfer the same trace integral on every C¹ field with compact support inside U. Reflection also recovers concentration and compact finiteness via the cylinder formula. The local inequalities, limit and finiteness come from PaperLib’s stationary theorems on the same interval and the same lower density. Strict varifold/Stationary.lean checked the two formal identities, both directions, ordered interior radii and one finite limit agreeing with both densities. A positive-rank atom fails monotonicity between radii 1 and 2. Domain.lean detects an atom at an excluded point despite vanishing on all tests. OpenSupport.lean proves integrability on both sides with measurable opens. Weighted.lean verifies arbitrary finite nonnegative multiplicity of a plane as its exact projected density. No endpoint or annular identity is claimed. See varifold/final-review.md, final-clients.log and final-callers.log. The strict checks and assert_no_sorry passed with only propext, Classical.choice and Quot.sound.",
+  "verdict": "pass"
+}

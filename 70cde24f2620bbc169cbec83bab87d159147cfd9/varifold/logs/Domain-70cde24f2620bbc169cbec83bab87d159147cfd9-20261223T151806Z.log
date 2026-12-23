@@ -1,0 +1,8 @@
+SHA 70cde24f2620bbc169cbec83bab87d159147cfd9
+LEAN_PATH=/workspace/LeanGeometry/.lake/packages/Cli/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/OpenGALib/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/batteries/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/Qq/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/aesop/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/proofwidgets/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/importGraph/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/plausible/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/cslib/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/cslib-frontier/.lake/build/lib/lean:/workspace/LeanGeometry/compat/openga/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/TauCeti/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/elliptic_regularity/.lake/build/lib/lean:/workspace/LeanGeometry/compat/qin/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/DifferentialGeometry/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/mathlib/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/FormalPapers/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/build/lib/lean:/workspace/.lean-toolchains/lean-4.36.0/lib/lean
+LEAN_NUM_THREADS=1
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+b60142716db34a29f519e9c19cd12ea4c432f7243e109589f39ee5b068ee76b3  /workspace/P6-BC/varifold/Domain.lean
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/varifold/Domain.lean
+Exit 0
+70cde24f2620bbc169cbec83bab87d159147cfd9

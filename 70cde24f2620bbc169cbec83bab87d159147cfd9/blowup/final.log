@@ -1,0 +1,191 @@
+M	LeanGeometry/Compat/Rectifiable/Surface.lean
+M	LeanGeometry/Compat/Varifold/FirstVariation.lean
+M	papers/GMT-stack/README.md
+M	roadmap/README.md
+M	test/LeanGeometryTests/RectifiableCompat.lean
+M	test/LeanGeometryTests/TangentConeCompat.lean
+M	test/LeanGeometryTests/VarifoldVariation.lean
+diff --git a/test/LeanGeometryTests/TangentConeCompat.lean b/test/LeanGeometryTests/TangentConeCompat.lean
+index c0e117c..70b69e7 100644
+--- a/test/LeanGeometryTests/TangentConeCompat.lean
++++ b/test/LeanGeometryTests/TangentConeCompat.lean
+@@ -3,6 +3,7 @@ module
+ import LeanGeometry.Compat.Rectifiable.Cone
+ import LeanGeometry.GMT.Rectifiable.HalfPlane
+ import Mathlib.Util.AssertNoSorry
++import TauCeti.MeasureTheory.Measure.Hausdorff
+ 
+ /-! # Density and the cone condition from a single tangent hypothesis -/
+ 
+@@ -20,9 +21,38 @@ example (h : HasUnitTangentAt M x P) :
+       volume (closedBall (0 : EuclideanSpace ℝ (Fin m)) r)) (𝓝[>] 0) (𝓝 1) :=
+   h.closedBall_density_one
+ 
+-example (hm : 0 < m) (h : HasUnitTangentAt M x P) :
+-    IsApproximateTangentPlaneAt m M x P.plane :=
+-  approximateTangentPlaneAt_of_unit hm h
++-- In dimension zero, local finiteness isolates the possible atom.
++-- PaperLib uses a strict exterior inequality, so the apex is excluded.
++example (h : HasUnitTangentAt M x P) :
++    IsApproximateTangentPlaneAt m M x P.plane := by
++  rcases m.eq_zero_or_pos with rfl | hm
++  · obtain ⟨s, hs, hs'⟩ := h.2.1
++    obtain ⟨r, hr, hrs⟩ := Metric.nhds_basis_closedBall.mem_iff.mp hs
++    have hf := (measure_mono hrs).trans_lt hs'
++    rw [Measure.restrict_apply measurableSet_closedBall,
++      Measure.euclideanHausdorffMeasure_zero, TauCeti.hausdorffMeasure_zero_eq_count,
++      Measure.count_apply_lt_top] at hf
++    have hu : ((closedBall x r ∩ M) \ {x})ᶜ ∈ 𝓝 x :=
++      (hf.sdiff.isClosed.isOpen_compl).mem_nhds (by simp)
++    obtain ⟨δ, hδ, hδu⟩ := Metric.nhds_basis_closedBall.mem_iff.mp hu
++    refine ⟨P.finrank_plane, ?_, fun ε hε ↦ ?_⟩
++    · rw [h.closedBall_density_one.limsup_eq]
++      exact zero_lt_one
++    refine tendsto_const_nhds.congr' ?_
++    filter_upwards [eventually_nhdsWithin_of_eventually_nhds (gt_mem_nhds (lt_min hr hδ))]
++      with t (ht : t < min r δ)
++    have he : {z ∈ M ∩ closedBall x t | ε * dist z x < infDist (z - x) (P.plane : Set E)} = ∅ := by
++      apply eq_empty_of_forall_notMem
++      rintro z ⟨⟨hz, hz'⟩, hlt⟩
++      have hzx : z = x := by
++        by_contra hne
++        exact hδu (closedBall_subset_closedBall (le_of_lt (lt_min_iff.mp ht).2) hz')
++          ⟨⟨closedBall_subset_closedBall (le_of_lt (lt_min_iff.mp ht).1) hz', hz⟩, hne⟩
++      rw [hzx, sub_self, dist_self, mul_zero,
++        infDist_zero_of_mem (show (0 : E) ∈ (P.plane : Set E) from P.plane.zero_mem)] at hlt
++      exact lt_irrefl _ hlt
++    rw [he, measure_empty, ENNReal.zero_div]
++  · exact approximateTangentPlaneAt_of_unit hm h
+ 
+ example (hx : x ∈ P.plane) :
+     HasDensityAt m (μHE[m].restrict (P.plane : Set E)) x 1 :=
+B review clients
+de7e27c085454327747ad442b47516429b521e9926bacb246925efdc702e11e3  apex.lean
+4c931144eaaaec49f36d9c48227624ca5927c077106d9c7a81e7cea3468b19e3  cone.lean
+13de5a63f57dfb0d4845fdbcaebedaf5e56ddf6c4740925268e299997e0b0e33  coneAudit.lean
+5d832a5b4e21c45536e13ef2dd0847cbb296a2aac76a5e756646249eff91a9d6  density.lean
+61d3b775e30f7d3e6e6bcaba658b3f2e788b2922963df3774d1f11a8bccbeaa1  densityAudit.lean
+ae3ea608fcf4984a4310b2436c72532f8fd7afc8196df4cb09a405c7f9ac3f3b  edge.lean
+8c960253de56865939a45d2823186ca305c82ba57779351f5056c7121fe1b097  endpoint.lean
+807b5ea62fada2d266b579333c90fe328cccd8b9c5e4339e5165705f9c60eb36  half.lean
+7f7a029b25f560ddbc0f275509024740be9465e5e6b8e8edcb80d5e14e911af5  halfAudit.lean
+6ce0efc65943c32eea65edbb4c78852db2b14375b4e2fb92550d92da87f88fdd  run.sh
+70cde24f2620bbc169cbec83bab87d159147cfd9
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/blowup/density.lean
+'LeanGeometry.GMT.HasUnitTangentAt.tendsto_massRatio_of_null_frontier' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasUnitTangentAt.closedBall_density_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+density.lean exit 0
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/blowup/half.lean
+'LeanGeometry.GMT.halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.isClosed_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.halfPlane_outsideCone_eq_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasFlatTangentAt.plane_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasDensityAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+half.lean exit 0
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/blowup/cone.lean
+'LeanGeometry.Compat.approximateTangentPlaneAt_of_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+cone.lean exit 0
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/blowup/edge.lean
+edge.lean exit 0
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/blowup/endpoint.lean
+endpoint.lean exit 0
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/blowup/densityAudit.lean
+@LeanGeometry.GMT.HasUnitTangentAt.closedBall_density_one : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {M : Set E} {x : E} {P : OpenGA.Grassmannian E m},
+  LeanGeometry.GMT.HasUnitTangentAt M x P →
+    Filter.Tendsto
+      (fun r =>
+        (MeasureTheory.Measure.euclideanHausdorffMeasure m) (M ∩ Metric.closedBall x r) /
+          MeasureTheory.volume (Metric.closedBall 0 r))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 1)
+'LeanGeometry.GMT.HasUnitTangentAt.closedBall_density_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {M : Set E} {x : E} {P : OpenGA.Grassmannian E m},
+  LeanGeometry.GMT.HasUnitTangentAt M x P →
+    LeanGeometry.GMT.HasDensityAt m ((MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict M) x 1
+'LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@LeanGeometry.GMT.HasUnitTangentAt.tendsto_massRatio_of_null_frontier : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {M : Set E} {x : E} {P : OpenGA.Grassmannian E m},
+  LeanGeometry.GMT.HasUnitTangentAt M x P →
+    ∀ {S : Set E},
+      MeasurableSet S →
+        S ⊆ Metric.closedBall 0 1 →
+          ((MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict ↑P.plane) (frontier S) = 0 →
+            Filter.Tendsto
+              (fun r =>
+                (MeasureTheory.Measure.euclideanHausdorffMeasure m) (M ∩ (fun y => r⁻¹ • (y - x)) ⁻¹' S) /
+                  MeasureTheory.volume (Metric.closedBall 0 r))
+              (nhdsWithin 0 (Set.Ioi 0))
+              (nhds
+                (((MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict ↑P.plane) S /
+                  MeasureTheory.volume (Metric.closedBall 0 1)))
+'LeanGeometry.GMT.HasUnitTangentAt.tendsto_massRatio_of_null_frontier' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+densityAudit.lean exit 0
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/blowup/halfAudit.lean
+@LeanGeometry.GMT.HasFlatTangentAt.plane_subset : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] {m : ℕ} [inst_3 : MeasurableSpace E]
+  [inst_4 : BorelSpace E] {P : OpenGA.Grassmannian E m} {μ : MeasureTheory.Measure E} {x : E} {θ : ℝ},
+  LeanGeometry.GMT.HasFlatTangentAt μ x P θ →
+    ∀ {s : Set E}, IsClosed s → (∀ᵐ (y : E) ∂μ, ∀ (t : ℝ), 0 < t → t • (y - x) ∈ s) → ↑P.plane ⊆ s
+'LeanGeometry.GMT.HasFlatTangentAt.plane_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+@LeanGeometry.GMT.halfPlane : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] → [inst_2 : FiniteDimensional ℝ E] → {m : ℕ} → OpenGA.Grassmannian E m → E → Set E
+'LeanGeometry.GMT.halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+@LeanGeometry.GMT.halfPlane_outsideCone_eq_empty : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] {m : ℕ} (P : OpenGA.Grassmannian E m) (v : E)
+  {ε : ℝ}, 0 < ε → {y | y ∈ LeanGeometry.GMT.halfPlane P v ∧ ε * ‖y‖ < ‖y - P.projection y‖} = ∅
+'LeanGeometry.GMT.halfPlane_outsideCone_eq_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+@LeanGeometry.GMT.hasDensityAt_halfPlane : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] {m : ℕ} [inst_3 : MeasurableSpace E]
+  [inst_4 : BorelSpace E] {P : OpenGA.Grassmannian E m} {v : E},
+  v ∈ P.plane →
+    v ≠ 0 →
+      LeanGeometry.GMT.HasDensityAt m
+        ((MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict (LeanGeometry.GMT.halfPlane P v)) 0 (1 / 2)
+'LeanGeometry.GMT.hasDensityAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+@LeanGeometry.GMT.isClosed_halfPlane : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : FiniteDimensional ℝ E] {m : ℕ} (P : OpenGA.Grassmannian E m) (v : E),
+  IsClosed (LeanGeometry.GMT.halfPlane P v)
+'LeanGeometry.GMT.isClosed_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+@LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] {m : ℕ} [inst_3 : MeasurableSpace E]
+  [inst_4 : BorelSpace E] {P Q : OpenGA.Grassmannian E m} {v : E} {θ : ℝ},
+  v ∈ P.plane →
+    v ≠ 0 →
+      ¬LeanGeometry.GMT.HasFlatTangentAt
+          ((MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict (LeanGeometry.GMT.halfPlane P v)) 0 Q θ
+'LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+halfAudit.lean exit 0
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/blowup/coneAudit.lean
+@LeanGeometry.Compat.approximateTangentPlaneAt_of_unit : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {M : Set E} {x : E} {P : OpenGA.Grassmannian E m},
+  0 < m → LeanGeometry.GMT.HasUnitTangentAt M x P → MeasureTheory.IsApproximateTangentPlaneAt m M x P.plane
+'LeanGeometry.Compat.approximateTangentPlaneAt_of_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+coneAudit.lean exit 0
+70cde24f2620bbc169cbec83bab87d159147cfd9
+de7e27c085454327747ad442b47516429b521e9926bacb246925efdc702e11e3  /workspace/P6-BC/blowup/apex.lean
+301725bc011e02a80d11e46e943d2c34090daa5c64c7cc4c64ab3a017b8eab8e  /workspace/P6-BC/blowup/final.sh
+70cde24f2620bbc169cbec83bab87d159147cfd9
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/blowup/apex.lean
+apex.lean exit 0
+70cde24f2620bbc169cbec83bab87d159147cfd9
+lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/TangentConeCompat.lean
+test/LeanGeometryTests/TangentConeCompat.lean exit 0
+lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/HalfPlaneTangent.lean
+'LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasDensityAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+test/LeanGeometryTests/HalfPlaneTangent.lean exit 0
+70cde24f2620bbc169cbec83bab87d159147cfd9 final recheck passed

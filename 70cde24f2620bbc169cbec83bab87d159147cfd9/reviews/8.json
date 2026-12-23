@@ -1,0 +1,13 @@
+{
+  "revision": "70cde24f2620bbc169cbec83bab87d159147cfd9",
+  "claim": "In finite-dimensional real inner product spaces with measurable opens and any natural plane dimension, full orthogonal mean curvature on an open domain transfers to PaperLib with the same field, negative first variation identity, test pairing integrability and joint almost-everywhere normality. This is a forward implication.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex 21–34 and brakke-flow.tex 4–9. FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean 682–694, 712–722, 744–796 and PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean 404–422. Local GMT.Varifold.FirstVariation and the orthogonal-curvature input of Compat.Brakke.PaperLib.",
+  "module": "LeanGeometry.Compat.Varifold.FirstVariation",
+  "declarations": [
+    "LeanGeometry.Compat.toPaperLib_curvature"
+  ],
+  "author": "Hong-Rui + Codex /root (generalization)",
+  "reviewer": "Codex P6-BC /root/review_var",
+  "comparison": "I reviewed the changes from 264de5e3c42f1ccb393d8792227fb0087e05295c and reran the independent clients at this head. The only changed premise replaces BorelSpace with OpensMeasurableSpace. The proof still applies because the map is the identity on positions and the compact cylinders remain measurable. The same H works for all C¹ fields with compact support inside U. The supplied local vector integrability is not separately asserted in PaperLib. The theorem carries each integrable pairing and the full negative identity by the equal weight and variation. Normality is an extra premise, transported on joint measures by measurable embedding, with no selection of a plane or extra measurability of H. No converse or inference from a singular decomposition is claimed. Strict varifold/FirstVariation.lean used the upstream characterization to extract the raw signed integral, both divergence integrabilities, pairing integrability and joint normality. A nonzero tangent vector at an atom fails normality. Weighted.lean gives the zero-field application on real multiples of a plane. OpenSupport.lean proves that measurable opens alone suffice for both trace integrabilities. The revised client checked the weaker class directly and retained the original Borel application. TwoPlanes.lean constructs perpendicular lines through the origin in the Euclidean plane. The measures have equal weights while a fixed nonzero vector is normal to exactly one. See varifold/final-review.md, final-clients.log and final-callers.log. The strict checks and assert_no_sorry passed with only propext, Classical.choice and Quot.sound.",
+  "verdict": "pass"
+}

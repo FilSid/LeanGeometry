@@ -1,0 +1,17 @@
+{
+  "revision": "70cde24f2620bbc169cbec83bab87d159147cfd9",
+  "claim": "For every finite-dimensional real inner product space, natural m and joint measure on positions and unoriented m-planes, the measurable position and orthogonal projection map gives the PaperLib pushforward. Its rank-m cylinder masses on measurable position sets and its restricted spatial marginal equal the original weight. With measurable opens it takes IsOn U to IsVarifoldOn m U, with finiteness only on interior compact cylinders.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex 4–9. OpenGA 91145620382c5e7d138ebaa77f921b316161b95d, GeometricMeasureTheory/Grassmannian.lean. FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean 59–77, 162–204 and ProjectionGrassmannian.lean 350–364. Local GMT.Varifold.Basic uses ambient measures concentrated on the open domain.",
+  "module": "LeanGeometry.Compat.Varifold.Basic",
+  "declarations": [
+    "LeanGeometry.Compat.measurable_position_projection",
+    "LeanGeometry.Compat.toPaperLib",
+    "LeanGeometry.Compat.toPaperLib_apply",
+    "LeanGeometry.Compat.toPaperLib_varifold",
+    "LeanGeometry.Compat.toPaperLib_weight"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex P6-BC /root/review_var",
+  "comparison": "I reviewed the changes from 264de5e3c42f1ccb393d8792227fb0087e05295c and reran the independent clients at this head. This import, its mathematical dependencies and pins are unchanged. The map keeps each position and uses the self-adjoint idempotent of trace m given by projection onto the supplied plane. Continuity of the projection and product measurability suffice without Borel positions. The cylinder preimage is the first-coordinate preimage, giving weight equality by measure extensionality. With measurable opens the complement and compact cylinders transfer the support and finiteness clauses. Strict varifold/Basic.lean checked the formula on arbitrary measurable target sets, recovered both components of a transported atom and gave zero weight at every other rank. Domain.lean excluded mass off U even when all tests vanish. The definition and theorems serve the local stationarity, integral and Brakke comparisons. No global mass bound or general reverse theorem is claimed. I checked the changed VarifoldVariation client for map injectivity and distinct planes at one position. TwoPlanes.lean witnesses equal weights but opposite normality predicates in dimension two. See varifold/final-review.md, final-clients.log and final-callers.log. The strict checks and assert_no_sorry passed with only propext, Classical.choice and Quot.sound.",
+  "verdict": "pass"
+}

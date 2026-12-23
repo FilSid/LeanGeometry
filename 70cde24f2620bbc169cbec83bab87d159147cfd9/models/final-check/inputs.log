@@ -1,0 +1,20 @@
+Wed Dec 23 15:17:45 UTC 2026
+70cde24f2620bbc169cbec83bab87d159147cfd9
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+91145620382c5e7d138ebaa77f921b316161b95d
+91adefe6461210c45db016e24d90cbff62062886
+d91980bdc255e6e50506be147ad9bcb88eb9fcc0
+fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+70a3820751ad80f9f5aa3148db9b76b2f615098fc5732ce99590e5093887f024  lake-manifest.json
+582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean-toolchain
+23beebb762d6ff6b51fefa1f8043e071b583e7c4b150115a7bdda642d8b18265  LeanGeometry/Compat/Grassmannian/PaperLib.lean
+07fedc34432498090e21fe27e99970b83d5a8e6ad8eefe92aea612b7c47ea40b  LeanGeometry/Compat/Grassmannian/Surface.lean
+bb96b92fee787d40346f525ac6cb8c4cbdc4bc49a6c18d1338c59a33515e7272  LeanGeometry/Compat/Rectifiable/Surface.lean
+f3a38be5fbb73d36865f7e742b0bbb32091d031a85be88f568503da8bd919909  LeanGeometry/Ilmanen1995/SurfaceVarifold.lean
+6cbc1a4996f96102afc5bccb4e380979cb2cf04f6fa683ec92d44d23fa8ec487  LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean
+bb61860a92cb076877b7b47aa45a16146ff0e6d151a0cccea461d9581e43a437  LeanGeometry/GMT/Varifold/Surface.lean
+bd70ca9e90986178163dfc6c64e465338ec1f4a008e8e9bc2095cbdcdcbfb584  compat/openga/.lake/build/openga-src/OpenGACompat/GeometricMeasureTheory/Grassmannian.lean
+e40faebc64df02d5002efb497a51b30b2d8e8643553314456f335a8340511079  .lake/packages/FormalPapers/PaperLib/MeasureTheory/Geometric/ProjectionGrassmannian.lean
+c13cf7cf0e3659c72389d8d09d9f1c0479deb2791439b6b0e73acd10bc25d5f3  .lake/packages/TauCeti/TauCeti/Geometry/MeasureTheory/Rectifiable/Basic.lean
+LEAN_PATH=/workspace/LeanGeometry/.lake/packages/Cli/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/OpenGALib/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/batteries/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/Qq/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/aesop/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/proofwidgets/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/importGraph/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/plausible/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/cslib/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/cslib-frontier/.lake/build/lib/lean:/workspace/LeanGeometry/compat/openga/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/TauCeti/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/elliptic_regularity/.lake/build/lib/lean:/workspace/LeanGeometry/compat/qin/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/DifferentialGeometry/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/mathlib/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/packages/FormalPapers/.lake/build/lib/lean:/workspace/LeanGeometry/.lake/build/lib/lean:/workspace/.lean-toolchains/lean-4.36.0/lib/lean
+LEAN_NUM_THREADS=1

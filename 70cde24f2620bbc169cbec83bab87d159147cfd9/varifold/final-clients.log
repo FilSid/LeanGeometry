@@ -1,0 +1,55 @@
+/workspace/P6-BC/varifold/logs/TwoPlanes-70cde24f2620bbc169cbec83bab87d159147cfd9-20261223T151758Z.log
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+243911d309c1cb56cf487f95ed4c4aa08ff0586570e002e55086d2424df5068a  /workspace/P6-BC/varifold/TwoPlanes.lean
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/varifold/TwoPlanes.lean
+Exit 0
+70cde24f2620bbc169cbec83bab87d159147cfd9
+/workspace/P6-BC/varifold/logs/Basic-70cde24f2620bbc169cbec83bab87d159147cfd9-20261223T151801Z.log
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+c4de18a94b99817d1aef78a18489f4efccdb6089c80bfea10f39b5f57662d093  /workspace/P6-BC/varifold/Basic.lean
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/varifold/Basic.lean
+'LeanGeometry.Compat.toPaperLib' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.measurable_position_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_varifold' depends on axioms: [propext, Classical.choice, Quot.sound]
+Exit 0
+70cde24f2620bbc169cbec83bab87d159147cfd9
+/workspace/P6-BC/varifold/logs/FirstVariation-70cde24f2620bbc169cbec83bab87d159147cfd9-20261223T151802Z.log
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+d4d057e9901834dddf84783b7ce28936f37f2d99441157f1b8def8b9436546ac  /workspace/P6-BC/varifold/FirstVariation.lean
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/varifold/FirstVariation.lean
+'LeanGeometry.Compat.toPaperLib_curvature' depends on axioms: [propext, Classical.choice, Quot.sound]
+Exit 0
+70cde24f2620bbc169cbec83bab87d159147cfd9
+/workspace/P6-BC/varifold/logs/Stationary-70cde24f2620bbc169cbec83bab87d159147cfd9-20261223T151804Z.log
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+6e36c1051b62cb1708f4933e68cc5286c1f7d8f043a805cdf87f3a5124de0862  /workspace/P6-BC/varifold/Stationary.lean
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/varifold/Stationary.lean
+'LeanGeometry.Compat.toPaperLib_volumeRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_lowerDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_stationary_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.monotoneOn_massRatio_of_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.hasDensityAt_of_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.lowerDensity_lt_top_of_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Exit 0
+70cde24f2620bbc169cbec83bab87d159147cfd9
+/workspace/P6-BC/varifold/logs/Domain-70cde24f2620bbc169cbec83bab87d159147cfd9-20261223T151806Z.log
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+b60142716db34a29f519e9c19cd12ea4c432f7243e109589f39ee5b068ee76b3  /workspace/P6-BC/varifold/Domain.lean
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/varifold/Domain.lean
+Exit 0
+70cde24f2620bbc169cbec83bab87d159147cfd9
+/workspace/P6-BC/varifold/logs/OpenSupport-70cde24f2620bbc169cbec83bab87d159147cfd9-20261223T151808Z.log
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+72df3339702bdc26edd217e3518cb95200788fa3ced05751172d96b3a4713aaf  /workspace/P6-BC/varifold/OpenSupport.lean
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/varifold/OpenSupport.lean
+Exit 0
+70cde24f2620bbc169cbec83bab87d159147cfd9
+/workspace/P6-BC/varifold/logs/Weighted-70cde24f2620bbc169cbec83bab87d159147cfd9-20261223T151809Z.log
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+ebd12b311041240416df8c1839189a1c6c36e9547f8d75c78baf4acb2a9d8e7c  /workspace/P6-BC/varifold/Weighted.lean
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/varifold/Weighted.lean
+Exit 0
+70cde24f2620bbc169cbec83bab87d159147cfd9

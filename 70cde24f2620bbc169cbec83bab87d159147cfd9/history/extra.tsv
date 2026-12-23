@@ -1,0 +1,6 @@
+claim	owner	via	0a5a969 certificate
+CovariantDerivative.trivial_contMDiff	LeanGeometry.Imports.Bundles	LeanGeometry.Imports.Bundles	1
+LeanGeometry.Imports.Bundles::CovariantDerivative.trivial	TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial	LeanGeometry.Imports.Bundles	1
+LeanGeometry.Imports.Bundles::CovariantDerivative.trivial_apply	TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial	LeanGeometry.Imports.Bundles	1
+LeanGeometry.GMT.Varifold.Basic::MeasureTheory.Measure.restrict_map	Mathlib.MeasureTheory.Measure.Restrict	LeanGeometry.GMT.Varifold.Basic	4
+LeanGeometry.Imports.Riemannian::norm_tangentSpace_vectorSpace	Mathlib.Geometry.Manifold.Riemannian.Basic	LeanGeometry.Imports.Riemannian	5

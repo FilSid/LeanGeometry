@@ -1,0 +1,15 @@
+{
+  "revision": "70cde24f2620bbc169cbec83bab87d159147cfd9",
+  "claim": "For any finite-dimensional real inner product space E, the OpenGA unoriented two-planes and Ilmanen1995.SurfacePlane E are isometrically equivalent in the operator norm. The forward value is the orthogonal projection. The inverse recovers its range. No lower bound on the ambient dimension is assumed.",
+  "source": "P6-BC C1, roadmap/gmt-and-mcf.md static conventions. OpenGA 91145620382c5e7d138ebaa77f921b316161b95d OpenGALib/GeometricMeasureTheory/Grassmannian.lean lines 28–75 and LeanGeometry f2d5ae9cb53fabfc375861db1970cb97fe18b293 LeanGeometry/Ilmanen1995/SurfaceVarifold.lean lines 15–30.",
+  "module": "LeanGeometry.Compat.Grassmannian.Surface",
+  "declarations": [
+    "LeanGeometry.Compat.surfacePlaneEquiv",
+    "LeanGeometry.Compat.val_surfacePlaneEquiv",
+    "LeanGeometry.Compat.plane_surfacePlaneEquiv_symm"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex P6-BC /root/review_models",
+  "comparison": "I reconstructed the target at f2d5ae9cb53fabfc375861db1970cb97fe18b293. I inspected all changes since then. The plane models, their proofs and the pinned inputs are unchanged. An Ilmanen plane is an ambient operator with an existential proof of being a rank-two orthogonal projection. The forward map uses ofSubmodule. The inverse uses the operator's range, with the witness used only to prove its dimension and the right inverse. Both inverse laws use range_starProjection and subtype extensionality. Distance is definitional in these two projection metrics. The evaluation lemmas reduce directly. Surface.lean checks this narrow import, both inverses, the operator norm, Borel equivalence, a fixed-vector characterization, exclusion of the kernel, recovery from every ofSubmodule and the exact nonemptiness threshold. Joint.lean verifies agreement on vectors in both model-conversion orders and an arbitrary Borel measure round trip. There is no choice of frame, orientation, affine plane or varifold hypothesis. At this clean head my clients, the source and the registered tests passed with warnings fatal. The three exports use only propext, Classical.choice and Quot.sound. See models/comparison-original.md, models/comparison-final.md and models/final-check.",
+  "verdict": "pass"
+}

@@ -1,0 +1,6 @@
+2ae76f08dd671904187149031520cede70ef07a8e0736d44c3dd1b039730d188  /workspace/P6-BC/models/Group.lean
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/models/Group.lean
+@isCountablySurfaceRectifiable_iff : ∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : MeasurableSpace E]
+  [inst_2 : BorelSpace E] (A : Set E), IsCountablySurfaceRectifiable A ↔ CountablyRectifiable 2 A
+'LeanGeometry.Compat.isCountablySurfaceRectifiable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0

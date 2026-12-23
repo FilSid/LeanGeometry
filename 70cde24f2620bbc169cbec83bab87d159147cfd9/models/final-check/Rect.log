@@ -1,0 +1,14 @@
+9fb2361501fcbae79480c1db71d9312d8cc7a22d3b64a42a74f8f5446e17213b  /workspace/P6-BC/models/Rect.lean
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P6-BC/models/Rect.lean
+@IsCountablySurfaceRectifiable : {E : Type u_2} →
+  [inst : NormedAddCommGroup E] → [inst_1 : MeasurableSpace E] → [BorelSpace E] → Set E → Prop
+@CountablyRectifiable : {X : Type u_2} →
+  [inst : EMetricSpace X] → [inst_1 : MeasurableSpace X] → [BorelSpace X] → ℕ → Set X → Prop
+@isCountablySurfaceRectifiable_iff : ∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : MeasurableSpace E]
+  [inst_2 : BorelSpace E] (A : Set E), IsCountablySurfaceRectifiable A ↔ CountablyRectifiable 2 A
+@CountablyRectifiable.exists_lipschitzWith_cover : ∀ {V : Type u_2} [inst : NormedAddCommGroup V]
+  [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V] [inst_3 : MeasurableSpace V] [inst_4 : BorelSpace V] {k : ℕ}
+  {s : Set V},
+  CountablyRectifiable k s → ∃ F, (∀ (n : ℕ), ∃ K, LipschitzWith K (F n)) ∧ μHE[k] (s \ ⋃ n, range (F n)) = 0
+'LeanGeometry.Compat.isCountablySurfaceRectifiable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0

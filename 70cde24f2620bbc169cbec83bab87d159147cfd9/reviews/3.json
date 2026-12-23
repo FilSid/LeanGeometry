@@ -1,0 +1,13 @@
+{
+  "revision": "70cde24f2620bbc169cbec83bab87d159147cfd9",
+  "claim": "In positive dimension, unit blow-up of normalized Hausdorff measure on M at x to an m-plane P implies PaperLib's IsApproximateTangentPlaneAt for the very same M, x and P.plane.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/rectifiability.tex lines 24–32 and rectifiable-cone-characterization.tex lines 4–10 and 64–77. Target convention from FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean lines 410–424. Compare TauCeti d91980bdc255e6e50506be147ad9bcb88eb9fcc0, Geometry/MeasureTheory/Rectifiable/ApproximateTangent.lean lines 45–60. For the registered endpoint test see also TauCeti MeasureTheory/Measure/Hausdorff.lean lines 76–93 and the same GMT-stack rectifiability.tex line 45.",
+  "module": "LeanGeometry.Compat.Rectifiable.Cone",
+  "declarations": [
+    "LeanGeometry.Compat.approximateTangentPlaneAt_of_unit"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/review_b",
+  "comparison": "The dimension follows from the actual OpenGA plane. Its closed-ball ratio has limsup one. For each ε > 0 the strict exterior in the closed unit ball has closure meeting the plane at most at the origin. The origin is plane-null for m > 0. A continuity window and positive scaling of infDist give the required zero limit. My cone.lean client unpacks all three clauses using projection distance, preserves the plane field in the a.e. use made by Compat.Varifold.Integral, and checks that an empty carrier has cone decay without positive limsup. My edge.lean client proves the exact PaperLib predicate and closed-ball limit 1/2 at a half-plane edge while excluding all positive flat multiplicities. This establishes only the forward pointwise implication. The source's general Radon version uses a non-strict exterior in an open ball. Neither that whole statement nor a dimension-zero public bridge or a.e. tangent existence is claimed here. I compared this revision with my review at 264de5e3c42f1ccb393d8792227fb0087e05295c. The proof, definitions and pins are unchanged. I reviewed the new registered zero-dimensional argument using TauCeti counting to isolate the possible atom and closedBall_density_one to give positivity. The source index correctly assigns this argument to the client. My apex.lean check realizes a genuine zero-plane tangent satisfying PaperLib while every non-strict exterior has mass one in every positive closed ball. My strict clients and assertion and axiom checks passed again in final.log.",
+  "verdict": "pass"
+}

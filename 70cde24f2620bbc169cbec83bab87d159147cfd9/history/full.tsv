@@ -1,0 +1,165 @@
+module	LeanGeometry.Ilmanen1995.VectorFirstVariation	24
+module	LeanGeometry.Ilmanen1995.FixedGaussianChartVariation	15
+module	LeanGeometry.Huisken1990.ClassicalFlow	83
+module	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	37
+module	LeanGeometry.GMT.MeanCurvatureFlow.MaterialVariation	3
+module	LeanGeometry.GMT.MeanCurvatureFlow.VectorTransport	3
+module	LeanGeometry.GMT.MeanCurvatureFlow.VectorClosedVariation	8
+module	LeanGeometry.GMT.MeanCurvatureFlow.GaussianTransport	10
+module	LeanGeometry.GMT.MeanCurvatureFlow.GeneralGaussianMonotonicity	9
+module	LeanGeometry.GMT.QValued	0
+module	LeanGeometry.Compat.Varifold.Density	0
+module	LeanGeometry.GMT	0
+module	LeanGeometry.GMT.MeanCurvatureFlow.GaussianTransport	10
+module	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	0
+module	LeanGeometry.GMT.MeanCurvatureFlow.GeneralGaussianMonotonicity	9
+module	LeanGeometry.GMT.MeanCurvatureFlow.MaterialVariation	0
+module	LeanGeometry.GMT.MeanCurvatureFlow.VectorClosedVariation	8
+module	LeanGeometry.GMT.MeanCurvatureFlow.VectorTransport	0
+module	LeanGeometry.GMT.QValued	0
+module	LeanGeometry.GMT.QValued.Compactness	0
+module	LeanGeometry.GMT.QValued.Dirichlet	0
+module	LeanGeometry.GMT.QValued.Frequency	0
+module	LeanGeometry.GMT.QValued.Lipschitz	0
+module	LeanGeometry.GMT.QValued.Regularity	0
+module	LeanGeometry.GMT.QValued.SingularSet	0
+module	LeanGeometry.GMT.QValued.Trace	0
+module	LeanGeometry.GMT.Varifold	0
+module	LeanGeometry.GMT.Varifold.Surface	0
+module	LeanGeometry.Geometry.Submanifold.CurvatureEstimate	0
+module	LeanGeometry.Geometry.Submanifold.MaterialCover	34
+module	LeanGeometry.Geometry.Submanifold.Variation	0
+module	LeanGeometry.Geometry.Submanifold.Variation.MaterialVariation	3
+module	LeanGeometry.Geometry.Submanifold.Variation.VectorTransport	3
+module	LeanGeometry.Huisken1990.ClassicalFlow	58
+module	LeanGeometry.Ilmanen1995	0
+module	LeanGeometry.Ilmanen1995.FixedGaussianChartVariation	15
+module	LeanGeometry.Ilmanen1995.VectorFirstVariation	24
+module	LeanGeometry.MeanCurvatureFlow.Basic	28
+module	LeanGeometry.MeanCurvatureFlow.Brakke	0
+module	LeanGeometry.MeanCurvatureFlow.Brakke.Shrinker	0
+module	LeanGeometry.MeanCurvatureFlow.Material	18
+module	LeanGeometry.MeanCurvatureFlow.TangentFlow.UnitComponents	0
+exact	LeanGeometry.Ilmanen1995.hasDerivAt_integral_chartArea_of_vector_mcf	theorem	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	-	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+exact	LeanGeometry.Ilmanen1995.hasDerivAt_chartArea_of_vector_velocity	theorem	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	-	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+exact	LeanGeometry.GMT.MeanCurvatureFlow.gaussian_material_space_deriv	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GaussianTransport	LeanGeometry.GMT.MeanCurvatureFlow.GaussianTransport	-	same	[u_2, u_3]	[u_2, u_3]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.mk.inj	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	-	same	[u_2]	[u_1]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.rec	recursor	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	-	same	[u, u_2]	[u, u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.inducedArea	def	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Material	alpha	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.mk	constructor	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.mk.sizeOf_spec	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	-	same	[u_2]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.mk.sizeOf_spec	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow._sizeOf_inst	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	exact	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.normalFrame_zero	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.normal_velocity_chart	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Material	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Ilmanen1995.chartTangentDivergence_eq_neg_inner_mean_of_normal	theorem	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	-	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+exact	LeanGeometry.Ilmanen1995.chartMeanCurvatureVector._proof_4	theorem	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.smooth_chart_position	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.recOn	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	alpha	same	[u, u_2]	[u, u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.recOn	def	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	alpha	same	[u, u_1]	[u, u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.mk.noConfusion	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	exact	same	[u, u_1]	[u, u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.velocity	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.MaterialCoordinates.density.eq_1	theorem	LeanGeometry.GMT.MeanCurvatureFlow.VectorClosedVariation	LeanGeometry.GMT.MeanCurvatureFlow.VectorClosedVariation	-	same	[u_1, u_2]	[u_1, u_2]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow._sizeOf_inst	def	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	alpha	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.normalFrame	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	exact	same	[u_1]	[u_1]
+exact	LeanGeometry.GMT.MeanCurvatureFlow.gaussian_divergence_expansion	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GaussianTransport	LeanGeometry.GMT.MeanCurvatureFlow.GaussianTransport	-	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.position	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	exact	same	[u_1]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.normal_velocity	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.trace_mean	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Ilmanen1995.contDiffOn_vector_chart_area_density	theorem	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	-	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.coords	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	alpha	same	[u_2]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.smooth_material_position	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover._sizeOf_inst	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	alpha	same	[u_2]	[u_1]
+exact	LeanGeometry.Huisken1990.ambientDifferential.eq_1	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1, u_2]	[u_1, u_2]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.mk.injEq	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Ilmanen1995.chartMeanCurvatureVector.congr_simp	theorem	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	-	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.chart_tangent_linearIndependent	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Material	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.density_pos	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.open_chart	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	-	same	[u_2]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.smooth_mean	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.mk.inj	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Ilmanen1995.hasDerivAt_integral_chartArea_of_normalized_vector_mcf	theorem	LeanGeometry.Ilmanen1995.FixedGaussianChartVariation	LeanGeometry.Ilmanen1995.FixedGaussianChartVariation	-	same	[u_1, u_2]	[u_1, u_2]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.noConfusion	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	alpha	same	[u, u_2]	[u, u_1]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.mk	constructor	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	-	same	[u_2]	[u_1]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.mk._flat_ctor	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	alpha	same	[u_2]	[u_1]
+exact	LeanGeometry.GMT.MeanCurvatureFlow.sum_material_firstVariation	theorem	LeanGeometry.GMT.MeanCurvatureFlow.VectorClosedVariation	LeanGeometry.GMT.MeanCurvatureFlow.VectorClosedVariation	-	same	[u_1, u_2]	[u_1, u_2]
+exact	LeanGeometry.Ilmanen1995.chartMeanCurvatureVector._proof_5	theorem	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.mk.inj	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Ilmanen1995.chartTangentDivergence.eq_1	theorem	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	-	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.casesOn	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	alpha	same	[u, u_2]	[u, u_1]
+exact	LeanGeometry.Huisken1990.ambientDifferential._proof_1	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[]	[]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.mk.sizeOf_spec	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.ambientDifferential._proof_2	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[]	[]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.noConfusionType	def	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	alpha	same	[u, u_1]	[u, u_1]
+exact	LeanGeometry.GMT.MeanCurvatureFlow.exists_material_partition	theorem	LeanGeometry.GMT.MeanCurvatureFlow.VectorClosedVariation	LeanGeometry.GMT.MeanCurvatureFlow.VectorClosedVariation	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.immersion	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.mk	constructor	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.chart_geometry	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.mk.injEq	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	-	same	[u_2]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.smooth_chart_normal	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.smooth_chart	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	-	same	[u_2]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.position	def	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	alpha	same	[u_1]	[u_1]
+exact	LeanGeometry.GMT.MeanCurvatureFlow.gaussian_square_identity	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GaussianTransport	LeanGeometry.GMT.MeanCurvatureFlow.GaussianTransport	-	same	[u_3]	[u_3]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.material_velocity	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.smooth_material_position	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Material	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.perpendicular	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.firstVariation_material_with_cutoff	theorem	LeanGeometry.GMT.MeanCurvatureFlow.MaterialVariation	LeanGeometry.Geometry.Submanifold.Variation.MaterialVariation	-	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow	inductive	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.material_normal_differentiable	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.ambientDifferential	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	exact	same	[u_1, u_2]	[u_1, u_2]
+exact	LeanGeometry.Ilmanen1995.chartTangentDivergence.congr_simp	theorem	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	-	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.smooth_position	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.noConfusionType	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	exact	same	[u, u_1]	[u, u_1]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover._sizeOf_1	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	alpha	same	[u_2]	[u_1]
+exact	LeanGeometry.Ilmanen1995.fixedGaussian_normalized_variation_identity	theorem	LeanGeometry.Ilmanen1995.FixedGaussianChartVariation	LeanGeometry.Ilmanen1995.FixedGaussianChartVariation	-	same	[u_2]	[u_2]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.ctorIdx	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	exact	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.normal	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	exact	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.spatial_geometry	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.chart_position_fderiv_injective	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Material	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.mean	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	exact	same	[u_1]	[u_1]
+exact	LeanGeometry.Ilmanen1995.chartMeanCurvatureVector._proof_3	theorem	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Ilmanen1995.chartMeanCurvatureVector._proof_1	theorem	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	-	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+exact	LeanGeometry.Ilmanen1995.chartTangentDivergence	def	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	exact	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+exact	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianArea_has_nonpositive_derivative	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GeneralGaussianMonotonicity	LeanGeometry.GMT.MeanCurvatureFlow.GeneralGaussianMonotonicity	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.noConfusion	def	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	alpha	same	[u, u_1]	[u, u_1]
+exact	LeanGeometry.Ilmanen1995.hasDerivAt_chartArea_of_vector_mcf	theorem	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	-	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.inducedArea	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	exact	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.casesOn	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	exact	same	[u, u_1]	[u, u_1]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.count	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	alpha	same	[u_2]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.hasDerivAt_integral_chartArea_of_vector_velocity	theorem	LeanGeometry.GMT.MeanCurvatureFlow.VectorTransport	LeanGeometry.Geometry.Submanifold.Variation.VectorTransport	-	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.mk.noConfusion	def	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	alpha	same	[u, u_1]	[u, u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow._sizeOf_1	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	exact	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.immersion	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.smooth_chart_position	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Material	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Ilmanen1995.chartMeanCurvatureVector	def	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	exact	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.smooth_position	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.mk._flat_ctor	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	exact	same	[u_1]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.material_velocity_eq	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Material	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Ilmanen1995.firstVariation_vector_with_cutoff	theorem	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	-	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.smooth_normal	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.rec	recursor	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u, u_1]	[u, u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow._sizeOf_1	def	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	alpha	same	[u_1]	[u_1]
+exact	LeanGeometry.Ilmanen1995.hasDerivAt_chartArea_of_normalized_vector_mcf	theorem	LeanGeometry.Ilmanen1995.FixedGaussianChartVariation	LeanGeometry.Ilmanen1995.FixedGaussianChartVariation	-	same	[u_1, u_2]	[u_1, u_2]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.noConfusionType	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	alpha	same	[u, u_2]	[u, u_1]
+exact	LeanGeometry.GMT.MeanCurvatureFlow.centered_gaussian_point_identity	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GaussianTransport	LeanGeometry.GMT.MeanCurvatureFlow.GaussianTransport	-	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.recOn	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	exact	same	[u, u_1]	[u, u_1]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.ctorIdx	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	alpha	same	[u_2]	[u_1]
+exact	LeanGeometry.Ilmanen1995.chartMeanCurvatureVector._proof_2	theorem	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow	inductive	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Ilmanen1995.contDiff_fixedGaussian	theorem	LeanGeometry.Ilmanen1995.FixedGaussianChartVariation	LeanGeometry.Ilmanen1995.FixedGaussianChartVariation	-	same	[u_2]	[u_2]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.unit	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.material_mean_differentiable	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover	inductive	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	-	same	[u_2]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.rec	recursor	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	-	same	[u, u_1]	[u, u_1]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.noConfusion	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	exact	same	[u, u_1]	[u, u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.mk._flat_ctor	def	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	alpha	same	[u_1]	[u_1]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.mk.noConfusion	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	alpha	same	[u, u_2]	[u, u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.casesOn	def	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	alpha	same	[u, u_1]	[u, u_1]
+exact	LeanGeometry.GMT.MeanCurvatureFlow.gaussian_point_identity	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GaussianTransport	LeanGeometry.GMT.MeanCurvatureFlow.GaussianTransport	-	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.smooth_chart_velocity	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Material	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.continuous_velocity	theorem	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Material	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.Huisken1990.classicalMaterialCover	def	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	CHECK	same	[u_2]	[u_1]
+alpha	LeanGeometry.Huisken1990.SmoothMaterialCover.smooth_inverse	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Geometry.Submanifold.MaterialCover	-	same	[u_2]	[u_1]
+exact	LeanGeometry.Ilmanen1995.chartDivergence_vector	theorem	LeanGeometry.Ilmanen1995.VectorFirstVariation	LeanGeometry.Ilmanen1995.VectorFirstVariation	-	same	[u_1, u_2, u_3]	[u_1, u_2, u_3]
+exact	LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.mk.injEq	theorem	LeanGeometry.Huisken1990.ClassicalFlow	LeanGeometry.Huisken1990.ClassicalFlow	-	same	[u_1]	[u_1]
+alpha	LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.ctorIdx	def	LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow	LeanGeometry.MeanCurvatureFlow.Basic	alpha	same	[u_1]	[u_1]

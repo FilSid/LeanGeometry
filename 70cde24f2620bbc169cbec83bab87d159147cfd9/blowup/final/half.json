@@ -1,0 +1,18 @@
+{
+  "revision": "70cde24f2620bbc169cbec83bab87d159147cfd9",
+  "claim": "For any m-plane P and vector v the set of y in P with nonnegative inner product with v is closed and misses every strict positive-aperture exterior about P at zero. If v is a nonzero member of P then restricted m-area has density 1/2 at zero and no flat tangent of any positive finite multiplicity on any m-plane there. More generally a closed set containing all positive rescalings of μ-a.e. point about x contains the full plane of a flat tangent of μ at x.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/examples-rectifiable-tangents.tex lines 75–79 (origin case of ex:halfplane-patch-edge), rectifiability.tex lines 24–32, measures.tex lines 54–63 and 81–89. The strict cone convention is FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean lines 410–424. The support lemma and exclusion of arbitrary positive multiplicity are local extensions.",
+  "module": "LeanGeometry.GMT.Rectifiable.HalfPlane",
+  "declarations": [
+    "LeanGeometry.GMT.HasFlatTangentAt.plane_subset",
+    "LeanGeometry.GMT.halfPlane",
+    "LeanGeometry.GMT.halfPlane_outsideCone_eq_empty",
+    "LeanGeometry.GMT.hasDensityAt_halfPlane",
+    "LeanGeometry.GMT.isClosed_halfPlane",
+    "LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/review_b",
+  "comparison": "I checked the sign and edge inclusion, projection identity and complete neighborhood and test hypotheses of HasFlatTangentAt. Negation swaps the ball halves and their overlap is contained in a proper volume-null kernel in P. Intrinsic Euclidean volume gives the exact half ratio. A separating compact test has zero rescaled integrals and positive weighted limit if a tangent direction lies outside the closed set. A competing m-plane would then be contained in P, equal P by dimension, and contain the excluded vector -v. My half.lean client derives orthogonality for measures in a half-space, disproves the support assertion without closedness, checks the whole-plane case of an orthogonal cut and realizes the obstruction on a half-line. My edge.lean client also obtains closed-ball density 1/2 and PaperLib's condition while excluding every competing m-plane and multiplicity. No claim covers all translated edge points, convergence to the half-plane measure itself, or a standalone nullity theorem for the full edge. I compared this revision with my review at 264de5e3c42f1ccb393d8792227fb0087e05295c. The proof, definitions and pins are unchanged. I checked the updated source note against the origin example and reran the registered edge counterexample, including its strict exterior and closed-ball comparison. My strict clients and assertion and axiom checks passed again in final.log.",
+  "verdict": "pass"
+}
