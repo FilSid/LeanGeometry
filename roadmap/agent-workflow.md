@@ -144,7 +144,12 @@ limits and cache states. Leave unavailable usage unknown.
 
 ### P6.4 unit tangent transfer trial
 
-**Prepared, not run.** Use the [proposed transfer lemma](gmt-and-mcf.md#resuming-the-tangent-plane-problem),
+**One same-host feasibility pair completed.** Both restored proofs passed
+blind pilot review. The independent-machine trial remains open. For the
+original protocol see [2173b9e](https://github.com/FilSid/LeanGeometry/blob/2173b9e75bf482a6f8d441514309a97cc5674baa/roadmap/agent-workflow.md#p64-unit-tangent-transfer-trial).
+Read the [pilot results](README.md#p6-integration-and-recovery) only outside a blinded run.
+
+Use the [transfer lemma](gmt-and-mcf.md#resuming-the-tangent-plane-problem),
 a project question motivated by [GMT-stack](../papers/GMT-stack/README.md#local-gmt).
 The exact type is recorded as `protocol/Target.lean` in the P6.2 recovery
 archive under the source commit. Its SHA-256 is

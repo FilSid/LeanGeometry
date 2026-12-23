@@ -97,7 +97,9 @@ condition for $m>0$. The [half-plane edge](../test/LeanGeometryTests/TangentCone
 has both cone bounds but density one half. The pointwise converse needs
 more hypotheses. The almost-everywhere question stays open.
 
-**Next proposed lemma.** For measurable $N\subseteq M$ with locally finite
+**Pointwise transfer.** Two [reviewed pilot proofs](README.md#p6-integration-and-recovery)
+are available outside the main library. Use one interface if integrating
+them. For measurable $N\subseteq M$ with locally finite
 area at $x$, transfer unit blow-up at $x$ from $N$ to $M$ when
 $\mathcal H^m((M\setminus N)\cap B_r(x))=o(r^m)$ as $r\downarrow 0$.
 For a test supported in $B_R(0)$, bound the error by its supremum norm
