@@ -10,6 +10,7 @@ public import LeanGeometry.Ilmanen1995.WeakLimitHausdorffArea
 public import LeanGeometry.Ilmanen1995.StrongTangentAreaDensity
 public import LeanGeometry.Ilmanen1995.SlicewiseArea
 public import LeanGeometry.Ilmanen1995.SlicewiseIntegralCurvature
+public import LeanGeometry.Ilmanen1995.UnrestrictedIntegralCurvature
 public import LeanGeometry.Ilmanen1995.WeakShrinkerPointRemoval
 public import LeanGeometry.Ilmanen1995.SpatialLimitPlanes
 public import LeanGeometry.Ilmanen1995.SlicewiseGaussianFlux
@@ -46,6 +47,6 @@ public import LeanGeometry.Ilmanen1995.UnitComponentSmoothGraphs
 /-! # Compatibility imports for the Ilmanen development
 
 This entry preserves the previously exposed results, including intermediate
-lemmas. Work on Theorems 1, 2 and 4 continues. See the paper index for the
-scope of each result. Use topic imports for new developments.
+lemmas. See the paper index for the scope of each result. Use topic imports
+for new developments.
 -/
