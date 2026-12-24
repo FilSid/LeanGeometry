@@ -350,7 +350,7 @@ problem with fixed source space uses the related `ContinuousAt.starProjection_ra
 Both benefit from asking how an image varies under perturbation. The
 second test also detects a rank drop, a limit on what transfers. A
 fresh agent asked about least squares found the entry by searching for
-`最小二乘`, checked the pinned declarations and identified the rank
+[the original Chinese term for least squares](https://github.com/FilSid/LeanGeometry/blob/8eb0d155dc708fb48904d155ed40ebc2534762be/roadmap/research-planning.md#L352-L354), checked the pinned declarations and identified the rank
 condition without seeing the slice discussion.
 
 **How far does the lesson transfer?** Extra parameters can destroy

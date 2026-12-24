@@ -1,132 +1,132 @@
-# Ilmanen 1995 · S51-M1 移植复核
+# Ilmanen 1995 · S51-M1 migration review
 
 > **Next migration.** Formalization remains in progress. Resume research after
 > the architecture work. Follow the [six-step plan](../roadmap/README.md#gradual-ilmanen-migration)
 > for subject imports, compatibility, extraction, migration, testing and naming.
 > The historical comparison below remains tied to its original commits.
 
-本页固定 R50 复原树、R51 移植提交和 R52 交接提交。核对对象是三者之间的声明与适用范围。论文定理 1、2、4 各自还缺哪些数学步骤，见[研究记录](research-progress.md)。核对移植不构成对完整文献定理的认证。
+This comparison fixes the reconstructed R50 tree, the R51 port and the R52 handoff. It checks declarations and their scope across all three snapshots. The [research log](research-progress.md) lists the mathematical steps still needed for Theorems 1, 2 and 4 of the paper. Reviewing the port does not certify the full theorems.
 
-## 来源与复原边界
+## Sources and limits of reconstruction
 
-| 快照 | Git 依据 | Lean | Mathlib |
+| Snapshot | Git reference | Lean | Mathlib |
 | --- | --- | --- | --- |
-| R50 | 在 [C2](https://github.com/FilSid/LeanGeometry/commit/1d5b090a1a077300c95c2a60db07815d7dd20863) 上复原的树 `cf9457abaefe8c218223a21763122ad5551f5ecf` | 4.35.0 | `56a005855ea17e0b0958f73ec801ae140b0a1679` |
-| R51 | [e5193b7f2cea1d15e5dc74c5c9a7c43f769710fd](https://github.com/FilSid/LeanGeometry/commit/e5193b7f2cea1d15e5dc74c5c9a7c43f769710fd) 的父提交为 `3c10786a2b51eedcb78de251fd66b17dc396a35d` | 4.36.0 | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` |
-| R52 | [f033c9db3ead20591d95fa4820be4c47d3771b08](https://github.com/FilSid/LeanGeometry/commit/f033c9db3ead20591d95fa4820be4c47d3771b08) 的父提交为 R51 | 4.36.0 | 同 R51 |
+| R50 | Tree `cf9457abaefe8c218223a21763122ad5551f5ecf` reconstructed on [C2](https://github.com/FilSid/LeanGeometry/commit/1d5b090a1a077300c95c2a60db07815d7dd20863) | 4.35.0 | `56a005855ea17e0b0958f73ec801ae140b0a1679` |
+| R51 | [e5193b7f2cea1d15e5dc74c5c9a7c43f769710fd](https://github.com/FilSid/LeanGeometry/commit/e5193b7f2cea1d15e5dc74c5c9a7c43f769710fd) with parent `3c10786a2b51eedcb78de251fd66b17dc396a35d` | 4.36.0 | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` |
+| R52 | [f033c9db3ead20591d95fa4820be4c47d3771b08](https://github.com/FilSid/LeanGeometry/commit/f033c9db3ead20591d95fa4820be4c47d3771b08) with parent R51 | 4.36.0 | Same as R51 |
 
-按交接所指的私有 R50 备份，在干净的 C2 上按「第五十轮 指定子列」一节的复原程序操作。按清单对 128 个文件逐一取代码块内的 UTF-8 字节并核对 SHA-256。依原顺序拼接 9 个 diff 块，得到 SHA-256 `e306f635e1f266c3c33cf6c929e3097089e917728e861075565e4454dd349c5b`。`git apply --check --whitespace=error-all` 通过后用同一空白策略应用。以独立索引执行 `git write-tree`，对 C2 共 151 个变动文件，26,248 行增加，39 行删除。R50 的证据止于这份备份复原树，没有可指认的原作者 R50 提交。仓库不含私有备份；没有备份时只能复验 R51 和 R52 的一侧及表内散列，无法独立复原 R50。
+The reconstruction started from a clean C2 checkout and followed the “Round fifty, prescribed subsequence” section of the private R50 backup identified in the handoff. For each of 128 files, the UTF-8 bytes inside its code block were checked against the listed SHA-256. Concatenating the 9 diff blocks in their original order gave SHA-256 `e306f635e1f266c3c33cf6c929e3097089e917728e861075565e4454dd349c5b`. The patch passed `git apply --check --whitespace=error-all` and was applied with the same whitespace policy. Running `git write-tree` with a separate index recorded a tree differing from C2 in 151 files, with 26,248 insertions and 39 deletions. The R50 evidence extends only to this reconstructed tree. No original R50 author commit could be identified. The private backup is absent from the repository. Without it, one can recheck R51, R52 and the tabulated hashes, but cannot independently reconstruct R50.
 
-## 对照范围
+## Scope of comparison
 
-[逐项清单](ilmanen-migration.tsv) 的主键是完整 Lean 名。每行列出三版模块及声明行，`-` 表示该编译常量无源码位置。`root` 标记 [R51 公理客户端](https://github.com/FilSid/LeanGeometry/blob/e5193b7f2cea1d15e5dc74c5c9a7c43f769710fd/test/independent/IlmanenFlowAxioms.lean) 的 28 项，`source` 为其余有源码位置的声明，`dependency` 为类型、定义体和构造器递归引用的其他项目声明。没有把局部记号和自动生成的证明辅助项重复计作手写数学声明。依赖行中的 `unprobed` 表示没有对其单独运行公开导入探测。
+The [declaration inventory](ilmanen-migration.tsv) uses fully qualified Lean names as keys. Each row gives the module and declaration line in each of the three versions. A `-` indicates a compiled constant with no source location. The `root` rows are the 28 items in the [R51 axiom client](https://github.com/FilSid/LeanGeometry/blob/e5193b7f2cea1d15e5dc74c5c9a7c43f769710fd/test/independent/IlmanenFlowAxioms.lean). The `source` rows are other declarations with source locations. The `dependency` rows are other project declarations reached recursively through types, definition bodies and constructors. Local notation and generated proof helpers do not count again as handwritten mathematical declarations. A dependency marked `unprobed` had no separate public import test.
 
-`Export.lean` 从非模块客户端读取公开与私有环境。比较项包括声明种类、可见性、宇宙参数、完整类型（含隐式参数、类型类参数、绑定方式及次序）、定义体和归纳类型的构造器名与类型。保留常量引用、数字、层级和绑定者名称，删去表达式元数据，用 de Bruijn 索引记录绑定出现。逐层散列的编码见 `audit.py`。证明项不参与类型相等判定，另用构建和传递公理审计检查。追踪 `LeanGeometry` 内的依赖，排除无关的 `GMT.QValued`，外部库以锁定版本和表达式中引用的常量为界。这里不声称 Lean 内核或所有上游定义跨版本逐字相同。
+`Export.lean` reads both public and private environments from a client outside the module system. The comparison covers declaration kind, visibility, universe parameters, full types (including implicit and typeclass arguments, binder annotations and order), definition bodies, and constructor names and types for inductive types. It keeps constant references, numerals, levels and binder names, strips expression metadata and represents bound occurrences by de Bruijn indices. See `audit.py` for the encoding used to hash each layer. Proof terms are excluded from type equality and checked separately by builds and transitive axiom audits. The comparison follows dependencies within `LeanGeometry`, excluding unrelated `GMT.QValued` declarations. External libraries are tracked through pinned versions and constants referenced by expressions. This makes no claim of byte-for-byte identity across versions for the Lean kernel or every upstream definition.
 
-## 源文件和直接导入的差异
+## Changes to source files and direct imports
 
-两次相对于各自基线均增加相同的 8 条总入口导入、28 条 `assert_no_sorry`。`test/LeanGeometryTests/IlmanenFlow.lean` 字节一致。R51 新增独立公理审计。R50 新增的 145 个 Ilmanen 模块中有 129 个原样保留。其余 16 个差异如下。
+Relative to their respective baselines, both versions added the same 8 root imports and 28 `assert_no_sorry` checks. The file `test/LeanGeometryTests/IlmanenFlow.lean` is byte-identical. R51 added an independent axiom audit. Of the 145 Ilmanen modules added in R50, 129 remained unchanged. The other 16 changed as follows.
 
-| 模块 | 迁移处理 |
+| Module | Changes in the port |
 | --- | --- |
-| `C1TangentGraphMetric` | 严格导数、非负范数和测度数乘 |
-| `CurvatureSliceZoomTransport`、`MaterialCurvatureRadonMeasure`、`ParabolicMeasure`、`ProperAnnularRadius` | 测度数乘求值 |
-| `ImmersedChartAreaFormula` | 测度数乘、有限维子空间闭性、无穷和比较 |
-| `ImmersedTransverseOverlap` | 反证步骤中的否定处理 |
-| `LowDefectSurfaceSlice`、`MaterialFirstVariationTotalVariation` | 扩展范数的调用 |
-| `MaterialFiberCounting`、`MaterialProjectionAreaBudget` | 可和性、不交化与可数并求和 |
-| `ProperAnnularCurvature` | 公开导入改经 `ProperAnnularKernel` |
-| `SeamArclengthDiameter`、`StationaryConeEquality` | 无穷和比较、数乘和逆否推理 |
-| `SurfaceVarifold`、`WeakShrinkerRadialMonotonicity` | 紧性实例推断与显式类型标注 |
+| `C1TangentGraphMetric` | Strict derivatives, nonnegative norms and scalar multiplication of measures |
+| `CurvatureSliceZoomTransport`, `MaterialCurvatureRadonMeasure`, `ParabolicMeasure`, `ProperAnnularRadius` | Evaluation of scalar multiples of measures |
+| `ImmersedChartAreaFormula` | Scalar multiplication of measures, closedness of finite-dimensional subspaces and comparison of infinite sums |
+| `ImmersedTransverseOverlap` | Handling negation in a proof by contradiction |
+| `LowDefectSurfaceSlice`, `MaterialFirstVariationTotalVariation` | Calls to the extended norm |
+| `MaterialFiberCounting`, `MaterialProjectionAreaBudget` | Summability, disjointification and sums over countable unions |
+| `ProperAnnularCurvature` | Public import routed through `ProperAnnularKernel` |
+| `SeamArclengthDiameter`, `StationaryConeEquality` | Comparison of infinite sums, scalar multiplication and contraposition |
+| `SurfaceVarifold`, `WeakShrinkerRadialMonotonicity` | Compactness instance inference and explicit type annotations |
 
-R50 还编辑过定理 3 的两个文件。R51 保留 main 的两份原文件，把新增的两个**公开**引理移到 `ProperAnnularKernel`。全名的共同前缀为 `LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.RadialCoareaKernel`。
+R50 also edited two files for Theorem 3. R51 kept both original files from main and moved the two new **public** lemmas to `ProperAnnularKernel`. Their fully qualified names share the prefix `LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.RadialCoareaKernel`.
 
-| 名称 | R50 的定义模块 | R51、R52 的定义模块 |
+| Name | Defining module in R50 | Defining module in R51 and R52 |
 | --- | --- | --- |
 | `ae_regularBall_curvature_upper_bound` | `ProperLocalCurvatureEstimate` | `ProperAnnularKernel` |
 | `weighted_curvatureEstimate` | `SharpMaterialRadialAbsorption` | `ProperAnnularKernel` |
 
-### 核对结果
+### Results
 
-* R50、R51、R52 的 819 项手写声明按全名一一对应，包括原有两个文件中的 4 项基线声明。其余 815 项中 673 项公开，142 项私有。继续追踪 173 个项目依赖，共 992 行。三方声明种类、私有标记、宇宙参数和构造器清单一致。
-* 992 个完整类型中 943 个的表达式散列原样相同。151 个定义体中 148 个原样相同。R50 至 R51 有 49 个类型和 3 个定义体需要解释，共涉及 51 行。R51 至 R52 这 992 行的类型和定义体均原样相同。表内 R50/R51/R52 列省略了模块前缀 `LeanGeometry.Ilmanen1995.`，其余模块保留全名。散列列以每个声明的类型、定义体和元数据为单位，不包含模块位置。R50 散列与 R51 一致时最后一列填 `-`。
-* R50 至 R51 仅有下表中的变化，脚本遇到其他差异即以非零状态退出。对命名集合运算、对称差和范数，另在两版 Lean 执行了相同的[定义展开测试](../scripts/ilmanen_migration/Notation.lean)。每项均由 `rfl` 验证。没有发现新增前提、替换几何对象、改变量词、常数或范围的情况。
-* 28 项验收声明中，21–25 五项的类型涉及 `inter`，其中 23、25 还涉及 `setMax`。第 16 项类型相同，定义体涉及 `inter`、`union`、`hygiene`。另外两份有差异的定义体是 `S.projectionBaseOffSeamsAndSphere` 和依赖 `LeanGeometry.Huisken1990.backwardGaussian`。后者随 main 迁移到 `LeanGeometry.MeanCurvatureFlow.Gaussian`，旧的 Huisken 模块转发导入，数学公式保留。
+* All 819 handwritten declarations correspond one-to-one by full name across R50, R51 and R52, including 4 baseline declarations in the two existing files. Of the other 815, 673 are public and 142 private. Tracking 173 further project dependencies gives 992 rows. Declaration kinds, privacy flags, universe parameters and constructor lists agree in all three versions.
+* Of the 992 full types, 943 have identical raw expression hashes. Of 151 definition bodies, 148 are identical. From R50 to R51, 49 types and 3 definition bodies across 51 rows require explanation. From R51 to R52, all types and bodies in these 992 rows are identical. The R50/R51/R52 columns omit the module prefix `LeanGeometry.Ilmanen1995.` and retain full names for other modules. Hashes cover the type, body and metadata of each declaration and exclude module location. The final column shows `-` when the R50 and R51 hashes agree.
+* The table below lists every kind of change between R50 and R51. The script exits with nonzero status on any other difference. Both Lean versions also ran the same [unfolding tests](../scripts/ilmanen_migration/Notation.lean) for the named set operations, symmetric difference and norms. Each test passed by `rfl`. The review found no added hypotheses or changes to geometric objects, quantifiers, constants or scope.
+* Among the 28 acceptance declarations, the types of items 21–25 involve `inter`. Items 23 and 25 also involve `setMax`. Item 16 has the same type, with `inter`, `union` and `hygiene` in the body. The two other changed bodies belong to `S.projectionBaseOffSeamsAndSphere` and the dependency `LeanGeometry.Huisken1990.backwardGaussian`. The latter moved to `LeanGeometry.MeanCurvatureFlow.Gaussian` on main. The old Huisken module forwards the import and the mathematical formula is unchanged.
 
-| 表内标识 | 差异及检查 |
+| Inventory label | Difference and check |
 | --- | --- |
-| `inter`、`union` | `Inter.inter`、`Set.instInter` 和 `Union.union`、`Set.instUnion` 分别改用 `Min.min`、`Set.instMin` 和 `Max.max`、`Set.instMax`。两版成员条件分别化为合取与析取。 |
-| `setMax` | `symmDiff` 中的集合上确界实例从完全原子布尔代数的投影链改为 `Set.instMax`。核对整个实例链、集合元素类型和层级，在两版均归约为两个差集的并。还涉及私有 `sheetSide_error`。 |
-| `eNorm` | `S.localFirstVariation_variation_le` 中 `ENorm.enorm` 改名为 `ENorm.eNorm`。赋范群上的值仍为非负实范数到扩展非负实数的嵌入。 |
-| `hygiene` | 宏生成的绑定者名中模块或卫生编号不同。名称主干、绑定种类、参数类型、出现位置等其余结构仍需逐项匹配。 |
-| `same`、`-` | 原始表达式散列一致，或该项无待比较的定义体。若同一表达式有多类差异，用 `+` 相连。 |
+| `inter`, `union` | `Inter.inter` and `Set.instInter` became `Min.min` and `Set.instMin`. Likewise `Union.union` and `Set.instUnion` became `Max.max` and `Set.instMax`. In both versions membership reduces to conjunction and disjunction respectively. |
+| `setMax` | The set supremum instance in `symmDiff` changed from a chain of projections from a complete atomic Boolean algebra to `Set.instMax`. The checks covered the entire instance chain, element type and levels. Both versions reduce to the union of two set differences. This also affects the private `sheetSide_error`. |
+| `eNorm` | In `S.localFirstVariation_variation_le`, `ENorm.enorm` became `ENorm.eNorm`. On a normed group its value is still the nonnegative real norm embedded in the extended nonnegative reals. |
+| `hygiene` | Macro-generated binder names differ in module or hygiene number. The rest of the structure must still match item by item, including name stems, binder kinds, parameter types and positions of occurrences. |
+| `same`, `-` | The raw expression hashes agree or the item has no body to compare. A `+` joins multiple kinds of differences in a single expression. |
 
-### 调用范围
+### Import visibility
 
-三版的 676 个公开源码声明（含基线的 3 个）均通过显式导入所属模块的 `#check @全名`。单独导入 `LeanGeometry` 时三版均可调用 634 个，包含全部 28 个验收项。另 42 个需引入更具体的模块，分布为 `ParabolicCurvatureBallEnergy` 13 项、`FiniteSeamBallCover` 9 项、`MaterialCurvatureBallLIntegral` 7 项、`CurvatureSliceZoomTransport` 6 项、`AnnularTrackProper` 3 项、`RegularPlanarLevelNull` 2 项、`OpenSeamComplement` 1 项和 `MaterialCylinderEnergy` 1 项。逐项见 `access = module`。这里的计数是对历史提交的测试。
+In all three versions, the 676 public source declarations (including 3 from the baseline) passed `#check @fullName` after explicit import of the defining module. Importing only `LeanGeometry` made 634 available in every version, including all 28 acceptance items. The other 42 require more specific imports. They comprise 13 in `ParabolicCurvatureBallEnergy`, 9 in `FiniteSeamBallCover`, 7 in `MaterialCurvatureBallLIntegral`, 6 in `CurvatureSliceZoomTransport`, 3 in `AnnularTrackProper`, 2 in `RegularPlanarLevelNull`, 1 in `OpenSeamComplement` and 1 in `MaterialCylinderEnergy`. See the rows with `access = module`. These counts refer to tests on the historical commits.
 
-另测只导入 `ProperLocalCurvatureEstimate` 或 `SharpMaterialRadialAbsorption` 的客户端。前者在 R50 可见两条迁出引理，后者可见 `weighted_curvatureEstimate`。R51 和 R52 这两个旧导入都不再提供迁出的引理。使用它们的 R50 单模块客户端需要增加 `import LeanGeometry.Ilmanen1995.ProperAnnularKernel` 或从总入口导入。两条引理在 R51、R52 均可由总入口调用。这个差异不能省略为“所有导入路径不变”。
+Separate clients imported only `ProperLocalCurvatureEstimate` or only `SharpMaterialRadialAbsorption`. In R50 the first exposed both moved lemmas and the second exposed `weighted_curvatureEstimate`. In R51 and R52 neither old import exposes the moved lemmas. R50 clients using one of these modules alone need to add `import LeanGeometry.Ilmanen1995.ProperAnnularKernel` or use the root import. The root exposes both lemmas in R51 and R52. This change in direct import paths matters for compatibility.
 
-## 28 项的数学适用范围
+## Mathematical scope of the 28 items
 
-下列顺序沿用 R51 的 `#print axioms`。省略共同命名空间 `LeanGeometry.Ilmanen1995`，`S` 指 `ProperImmersedSurfaceSlice`。完整绑定者和定义可用表内模块行号及文末命令定位。文献为 Tom Ilmanen, *Singularities of Mean Curvature Flow of Surfaces*, 1995 Preliminary Version。
+The order follows `#print axioms` in R51. The shared namespace `LeanGeometry.Ilmanen1995` is omitted, and `S` stands for `ProperImmersedSurfaceSlice`. The module line numbers in the inventory and the commands below locate the full binders and definitions. The reference is Tom Ilmanen, *Singularities of Mean Curvature Flow of Surfaces*, 1995 Preliminary Version.
 
-### 定理 1，第 20–22 页
+### Theorem 1, pages 20–22
 
-流入口 1、2 的材料面带可数相容图册，环境为有限维实内积空间。全域逆图代表 `p 0 0` 已隐含材料非空。时间域含 [0,T)，T > 0。图中联合 C²、空间满秩、速度等于平均曲率、任一前终时闭窗的轨迹适当、可测代表及逐图 Gram 面积均属输入。初始面积界要求所有中心和正半径，常数为 Dπ。第 21 页印刷的 +1 与第 22 页选片窗不符，沿用 −1。
+In flow entries 1 and 2 the material surface has a compatible countable atlas and the ambient space is a finite-dimensional real inner product space. The global inverse chart representative `p 0 0` already implies that the material surface is nonempty. The time domain contains [0,T) with T > 0. The inputs are joint C² regularity in charts, full spatial rank, velocity equal to mean curvature, properness of the track on each closed preterminal window, measurable representatives and Gram area in each chart. The initial area bound requires all centers and positive radii with constant Dπ. The printed +1 on page 21 conflicts with the slice selection window on page 22, so the proof uses −1.
 
-| 编号及名称 | 已证明的条件与结论 |
+| Number and name | Hypotheses and proved conclusions |
 | --- | --- |
-| 1 `IsWeakAreaBlowupAt.exists_radon_weakStaticSurfaceShrinker` | 给定每个负时间都弱收敛的面积吹起 ν，存在 Radon 弱收缩子 W，质量为 ν(−1)，各 ν(t) 为其 √(−t) 面积膨胀。无需亏格界。 |
-| 2 `exists_concentrating_slices_with_projection_covers_of_convergent_zoom` | 另需逐片光滑、两倍封帽亏格 ≤ G。对任意给定的趋零正尺度序列及其逐负时间极限，取一个严格递增子列，同时得到 W、τⱼ → −1、两类曲率测度极限、原子界及小曲率投影覆盖。选片另乘 1/√(−τⱼ)。 |
-| 14 `exists_quadratic_concentration_of_smooth_low_defect_slices` | 已给联合弱极限 W，各固定球的单位收缩缺陷趋零。光滑切片、亏格界和所有球的 Cr² 增长推出同一子列上两种曲率测度收敛、大原子数界和小球控制。 |
-| 15 `exists_weakShrinker_quadratic_concentration_of_smooth_low_defect_slices` | 无需预给 W。在相同缺陷、光滑、亏格及增长条件下同时抽取 Radon 弱收缩子及两类曲率极限。 |
-| 16 `HasSelectedGaussProjectionCovers` | 定义有限正交标架族、统一小球与最终每片上的裁剪及分片投影覆盖，允许接缝和多层。 |
-| 17 `exists_gauss_patch_projection_covers_on_selected_smallCurvature_slices` | 图中 C³，联合测度及曲率测度已收敛，所有球有 Ωr² 界，x 在质量支撑且 Λ{x} < ε。对 δ > 0、0 < a < b、2√(b² + 2δb) < 1 得 16。 |
-| 18 `S.curvatureEnergyMeasure_ball_le_unit_defect_add_quadratic` | 光滑单片、两倍亏格 ≤ G、原点球增长 Cr²。任意 R > 0 的原点开球能量 ≤ 4πG + 96C + 18CR² + 三倍球单位缺陷。 |
-| 19 `S.curvatureEnergyMeasure_ball_le_radial_defect_add_quadratic` | 原切片要求所有球增长，对任意中心和正尺度的实际抛物缩放得 18 的估计。 |
+| 1 `IsWeakAreaBlowupAt.exists_radon_weakStaticSurfaceShrinker` | Given an area blow-up ν with weak convergence at every negative time, there exists a Radon weak shrinker W with mass ν(−1). Each ν(t) is its area dilation by √(−t). No genus bound is required. |
+| 2 `exists_concentrating_slices_with_projection_covers_of_convergent_zoom` | Assume also smoothness of each slice and twice the capped genus ≤ G. For any prescribed sequence of positive scales tending to zero and its limits at each negative time, a single strictly increasing sequence of indices selects a subsequence giving W, τⱼ → −1, limits of both curvature measures, atom bounds and projection covers at small curvature. The selected slices are additionally scaled by 1/√(−τⱼ). |
+| 14 `exists_quadratic_concentration_of_smooth_low_defect_slices` | Given a joint weak limit W and vanishing unit shrinker defect on every fixed ball, smooth slices, a genus bound and Cr² growth on all balls give convergence of both curvature measures on the same subsequence, a bound on the number of large atoms and small-ball control. |
+| 15 `exists_weakShrinker_quadratic_concentration_of_smooth_low_defect_slices` | Under the same defect, smoothness, genus and growth conditions, extract a Radon weak shrinker and both curvature limits simultaneously without specifying W in advance. |
+| 16 `HasSelectedGaussProjectionCovers` | Defines a finite family of orthonormal frames, a common small ball and eventual clipping and piecewise projection covers on each slice, allowing seams and multiple sheets. |
+| 17 `exists_gauss_patch_projection_covers_on_selected_smallCurvature_slices` | Assume C³ regularity in charts, convergence of the joint and curvature measures, an Ωr² bound on all balls, x in the mass support and Λ{x} < ε. For δ > 0, 0 < a < b and 2√(b² + 2δb) < 1, obtain item 16. |
+| 18 `S.curvatureEnergyMeasure_ball_le_unit_defect_add_quadratic` | For a smooth slice with twice the capped genus ≤ G and Cr² growth on origin-centered balls, the energy in the open ball of radius R > 0 at the origin is ≤ 4πG + 96C + 18CR² + the unit defect on the ball of triple radius. |
+| 19 `S.curvatureEnergyMeasure_ball_le_radial_defect_add_quadratic` | Assume growth on all balls of the original slice. The actual parabolic rescaling at any center and positive scale satisfies the estimate of item 18. |
 
-这些结论未给出极限整数可整流性、完整的共形分支浸入或删去例外集后的微分同胚。
+These conclusions leave open integral rectifiability of the limit, the full conformal branched immersion and a diffeomorphism away from the exceptional set.
 
-### 定理 4，第 5–6 页 (7)、(8)、(11)，第 11 页直接证明
+### Theorem 4, equations (7), (8) and (11) on pages 5–6 and the direct proof on page 11
 
-令 g 为材料面的两倍封帽亏格取有限值后除以 2，E 为半径 r 的开球中实际 |A|² 的时间积分除以 r²。3、4、8 在闭窗内要求 0 < r、0 ≤ t−r²，同一中心初始面积 ≤ Dπq² 对每个 q > 0 成立，D ≥ 0，且亏格有限。得到时间可积、E ≤ 8πg + CD 和对每个 ε > 0 的 (1−ε)E ≤ 8πg + CD/ε，C = 16π exp(1) + 416π exp(1/4)。
+Let g be the finite value of twice the capped genus of the material surface divided by 2. For E, integrate |A|² over the material preimage of the open ball of radius r, integrate in time and divide by r². On a closed window, items 3, 4 and 8 require 0 < r, 0 ≤ t−r², initial area ≤ Dπq² at the same center for each q > 0, D ≥ 0 and finite genus. They yield time integrability, E ≤ 8πg + CD and, for each ε > 0, (1−ε)E ≤ 8πg + CD/ε with C = 16π exp(1) + 416π exp(1/4).
 
-| 编号及名称 | 已证明的条件与结论 |
+| Number and name | Hypotheses and proved conclusions |
 | --- | --- |
-| 3 `integral_curvature_of_smooth_proper_flow` | [0,t] 的开邻域内联合光滑且空间浸入，闭窗内材料速度为 H、整窗到环境的映射适当。材料允许为空。 |
-| 4 `integral_curvature_of_compact_flow` | 紧材料面自动给出整窗适当性，保留光滑、浸入、速度、面积与亏格条件。 |
-| 5 `isProperMap_closed_flow_window_of_annular_meanCurvature` | t > 0 时，逐片适当并在各时刻、各单位厚度闭环带上局部时间一致地控制 H，从速度方程推出整窗适当性。 |
-| 6 `S.annular_curvatureEstimate` | 非空适当浸入单片，图中 C³，平方距离有指定阶 n ≠ 0 的流形光滑性，材料的两倍亏格 ≤ G。单位球 |A|² 积分 ≤ 双倍球 |H|² 积分 + 4πG + 双倍球面积的 24 倍。 |
-| 7 `S.annular_curvatureEstimate_radius` | 用位置映射的 n 阶光滑性，任意正 r 上得 6 的缩放版，面积系数为 24/r²。 |
-| 8 `exists_integral_curvature_cylinder_of_spacetime_proper_mcf` | 有全域可测代表的图册接口。联合 C²、逐片光滑、满秩、速度、各前缀闭窗轨迹适当，给定初始 Gram 面积。构造同一面积核和真实曲率场并得上述估计。 |
-| 9 `smoothFlowArea` | 在给定光滑域内取材料浸入面积，域外延为零。 |
-| 10 `smoothFlowArea_spec` | 对域内每时刻证明原生图册上的 Gram 面积公式。 |
-| 11 `smoothFlowBallEnergy` | 定义球原像上相对于 9 的材料第二基本形式平方实积分。可积性由流估计另证。 |
-| 12 `exists_nativeFlowCharts` | 非空面、开域上光滑浸入及闭窗速度方程推出可数图册、逆图可测代表、联合 C²、满秩和图中速度等式。 |
-| 13 `contMDiff_nativeFlowSlice` | 联合光滑限制到域内每个固定时间得空间光滑。 |
+| 3 `integral_curvature_of_smooth_proper_flow` | The flow is jointly smooth and spatially immersed on an open neighborhood of [0,t]. On the closed window the material velocity is H and the map from the entire window to the ambient space is proper. The material surface may be empty. |
+| 4 `integral_curvature_of_compact_flow` | A compact material surface automatically gives properness on the whole window. The smoothness, immersion, velocity, area and genus conditions remain. |
+| 5 `isProperMap_closed_flow_window_of_annular_meanCurvature` | For t > 0 assume properness on each slice and locally time-uniform control of H at each time on each closed annulus of unit thickness. The velocity equation gives properness on the entire window. |
+| 6 `S.annular_curvatureEstimate` | A nonempty properly immersed slice is C³ in charts, squared distance has manifold smoothness of specified order n ≠ 0 and twice the capped genus of the material surface is ≤ G. The integral of \|A\|² in the unit ball is ≤ the integral of \|H\|² in the ball of twice the radius + 4πG + 24 times the area in that larger ball. |
+| 7 `S.annular_curvatureEstimate_radius` | With smoothness of order n for the position map, the scaled version of item 6 holds for every positive r, with area coefficient 24/r². |
+| 8 `exists_integral_curvature_cylinder_of_spacetime_proper_mcf` | The atlas interface has globally defined measurable representatives. Given joint C² regularity, smoothness on each slice, full rank, the velocity equation, proper tracks on every closed initial subinterval and the initial Gram area, construct a common area kernel and the actual curvature field and obtain the estimates above. |
+| 9 `smoothFlowArea` | Takes the area of the material immersion in the given smooth domain and extends it by zero outside. |
+| 10 `smoothFlowArea_spec` | Proves the Gram area formula in the native atlas at every time in the domain. |
+| 11 `smoothFlowBallEnergy` | Defines the real integral of the squared norm of the material second fundamental form on the ball preimage with respect to item 9. The flow estimate proves integrability separately. |
+| 12 `exists_nativeFlowCharts` | A nonempty surface, a smooth immersion on an open domain and the velocity equation on the closed window give a countable atlas, measurable inverse chart representatives, joint C² regularity, full rank and the velocity identity in charts. |
+| 13 `contMDiff_nativeFlowSlice` | Restricting joint smoothness to each fixed time in the domain gives spatial smoothness. |
 
-仅凭这些历史声明，逐片适当仍不足以直接调用 3，闭时间窗也未包含无需终时切片的版本。
+In these historical declarations, properness on each slice alone still does not suffice to apply item 3 directly. The closed time window also leaves out the version that requires no final slice.
 
-### 定理 2，第 27–28 页
+### Theorem 2, pages 27–28
 
-| 编号及名称 | 已证明的条件与结论 |
+| Number and name | Hypotheses and proved conclusions |
 | --- | --- |
-| 20 `sheetSide` | 布尔值真取 A，假取补集。若 A 开，补集包含边界。 |
-| 21 `exists_empty_sheetSide_inter_of_disjoint_frontiers` | 预连通 U 中两相边界一连通、一预连通且不交，存在空的选侧交集。 |
-| 22 `sheetSide_subset_of_null_inter` | U 开，B 正则开，测度对非空开集为正。选侧交零测推出第一侧内部在 U 中包含于第二侧反侧内部。 |
-| 23 `exists_null_sheetSide_inter_of_embedded_disk_limits` | 非平凡滤子上最终有连续单射和两块不交连通材料集，其像恰为两相在 U 内的边界。两相在预连通 U 内按对称差测度趋零，推出某对极限选侧交零测。无需假设圆盘同胚。 |
-| 24 `isLocalExtr_of_null_sheetSide_inter` | 非空开集正测、选侧交零测，局部 C¹ 定义函数 φ、ψ，dφ 非零。连续参数 X 局部落在 φ 零集并在 ψ 零点接触，推出 ψ ∘ X 局部极值。 |
-| 25 `tangent_eq_of_embedded_disk_limits` | 结合 23、24，另有有限维余维一、dψ 非零、X 可微且导数单射，得 dX 像 = dψ 核。 |
-| 26 `surfaceVarifoldFirstVariation_eq_half_drift_of_punctured` | 局部有限 W 在 q 的充分小球有二次质量界，穿孔域中紧支撑 C¹ 测试场满足半漂移第一变分等式，推出整个 U 内等式。 |
-| 27 `surfaceVarifoldFirstVariation_eq_half_drift_of_dominated_sheet` | 弱静态收缩子 V 在 q 的小球质量支配 W，配合穿孔等式得同样延拓。支配是输入。 |
-| 28 `isWeakStaticSurfaceShrinker_of_punctured` | 全空间去掉一点的测试等式和小球二次质量界推出全空间弱静态收缩子等式。 |
+| 20 `sheetSide` | Boolean true selects A, false its complement. If A is open, the complement includes the boundary. |
+| 21 `exists_empty_sheetSide_inter_of_disjoint_frontiers` | In a preconnected U, suppose the two phase boundaries are disjoint, one connected and the other preconnected. Some choice of sides has empty intersection. |
+| 22 `sheetSide_subset_of_null_inter` | Assume U open, B regular open and the measure positive on nonempty open sets. If the selected sides have null intersection, within U the interior of the first side lies in the interior of the opposite of the second side. |
+| 23 `exists_null_sheetSide_inter_of_embedded_disk_limits` | Eventually along a nontrivial filter there are a continuous injection and two disjoint connected material sets whose images are exactly the two phase boundaries in U. If each phase converges in the preconnected U with symmetric difference tending to zero in measure, some pair of limiting sides has null intersection. No homeomorphism to a disk is assumed. |
+| 24 `isLocalExtr_of_null_sheetSide_inter` | Assume nonempty open sets have positive measure, the selected sides have null intersection and local C¹ defining functions φ,ψ have nonzero dφ. A continuous parametrization X locally lying in the zero set of φ and touching at a zero of ψ gives a local extremum of ψ ∘ X. |
+| 25 `tangent_eq_of_embedded_disk_limits` | Combine 23 and 24 in finite dimension and codimension one with dψ nonzero and X differentiable with injective derivative. The image of dX equals the kernel of dψ. |
+| 26 `surfaceVarifoldFirstVariation_eq_half_drift_of_punctured` | Suppose W is locally finite with a quadratic mass bound on sufficiently small balls at q. The first variation identity with half drift for compactly supported C¹ test fields in the punctured domain then extends to all of U. |
+| 27 `surfaceVarifoldFirstVariation_eq_half_drift_of_dominated_sheet` | A weak static shrinker V dominates the mass of W on small balls at q. Together with the punctured identity this gives the same extension. Domination is an input. |
+| 28 `isWeakStaticSurfaceShrinker_of_punctured` | The test identity on the whole space minus one point and a quadratic mass bound on small balls give the weak static shrinker identity on the whole space. |
 
-从原文的嵌入流取得所需材料片、相域收敛、支配和穿孔方程，及由弱式获取经典图正则性，均超出此表。R52 的图比较另需经典图输入。
+The table leaves open the derivation of the required material sheets, convergence of phase regions, domination and the punctured equation from the embedded flow in the paper, as well as classical graph regularity from the weak formulation. The R52 graph comparison also requires classical graphs as inputs.
 
-## 复跑和机械检查
+## Reproduction and automated checks
 
-使用 Python 3.10 以上版本和含 R51 历史的 Git 仓库。以下命令从含本脚本的仓库根目录开始。`R50`、`R51`、`R52` 分别指向三处独立的历史检出目录，均为绝对路径。R50 先在 C2 复原上文的备份，其余两处按表中 SHA 固定。沿用各自的 `lean-toolchain` 和 `lake-manifest.json`，不要执行 `lake update`。预备依赖和缓存后运行
+Use Python 3.10 or later and a Git repository with R51 in its history. Start at the root of the repository containing these scripts. Set `R50`, `R51` and `R52` to absolute paths to three separate historical checkouts. First reconstruct R50 on C2 from the backup as above and pin the other two to the listed SHAs. Keep each checkout’s `lean-toolchain` and `lake-manifest.json`. Do not run `lake update`. After preparing dependencies and caches, run the following commands.
 
 ```sh
 set -eu
@@ -155,21 +155,21 @@ cmp docs/ilmanen-migration.tsv "$OUT/check.tsv"
 sha256sum "$OUT/check.tsv"
 ```
 
-只有单侧源码时，仍可在该版的构建目录运行 `python3 "$P" --extract "$OUT"`，再运行 `python3 "$P" "$OUT" --check-one 51`，把 51 换成实际轮号。脚本核对源码树、声明集、依赖、位置、类型与定义指纹及总入口可见性。若需查看实际绑定者，在相应检出目录中用只含 `import LeanGeometry`、`set_option pp.explicit true`、`#check @完整名` 和 `#print 完整名` 的 Lean 文件运行 `lake env lean`。表中标为 `module` 的声明请显式导入所在模块。
+With only one source checkout, run `python3 "$P" --extract "$OUT"` in its build directory followed by `python3 "$P" "$OUT" --check-one 51`, replacing 51 with the actual round number. The script checks the source tree, declaration set, dependencies, locations, type and body fingerprints and root visibility. To inspect actual binders, run `lake env lean` in the corresponding checkout on a Lean file containing only `import LeanGeometry`, `set_option pp.explicit true`, `#check @fullName` and `#print fullName`. Explicitly import the defining module for declarations marked `module`.
 
-三版的两种测试和公开调用均通过。R50 在 4.35.0 上使用 R51 的独立公理客户端，R51、R52 在 4.36.0 使用各自版本。表中第三列是单独 `#print axioms` 的数量，第四列为独立客户端审计的项目常量数，计入私有声明。
+Both test modes and public calls passed in all three versions. R50 used R51’s independent axiom client on 4.35.0. R51 and R52 used their own clients on 4.36.0. The third column counts individual `#print axioms` checks. The fourth counts project constants audited by the independent client, including private declarations.
 
-| 快照 | 严格构建 jobs | 显式检查 | 全量检查（私有） | 模块 |
+| Snapshot | Strict build jobs | Explicit checks | Full audit (private) | Modules |
 | --- | ---: | ---: | ---: | ---: |
-| R50 | 4781 | 28 | 11562（6310） | 723 |
-| R51 | 13146 | 28 | 11526（6278） | 724 |
-| R52 | 13166 | 58 | 11658（6366） | 733 |
+| R50 | 4781 | 28 | 11562 (6310) | 723 |
+| R51 | 13146 | 28 | 11526 (6278) | 724 |
+| R52 | 13166 | 58 | 11658 (6366) | 733 |
 
-各版本的 `sheetSide` 无公理依赖，其余显式检查项均只依赖 `propext`、`Classical.choice`、`Quot.sound`，全量传递检查的并集相同。三版的项目常量总数含编译器生成项，不能据计数差推断手写声明有增减。复跑表的 SHA-256 为 `da2b221bc1e7e8015d1d9bdf3ae8406defa4afef8c3b3d7d0518d56d6dce6764`。
+In each version `sheetSide` has no axiom dependencies. The remaining explicit checks depend only on `propext`, `Classical.choice` and `Quot.sound`. The full transitive audit gives the same union. Project constant totals include compiler-generated items, so differences in counts do not establish changes in handwritten declarations. The reproduced table has SHA-256 `da2b221bc1e7e8015d1d9bdf3ae8406defa4afef8c3b3d7d0518d56d6dce6764`.
 
-### R52 之后的兼容性复查
+### Compatibility check after R52
 
-以下独立于三版清单，只检查当前检出对 R52 既有公开常量的兼容性。在上面已提取 `52.jsonl` 的条件下，从当前仓库根目录执行
+This check is separate from the three-version inventory. It tests the current checkout only for compatibility with existing public constants in R52. After extracting `52.jsonl` above, run the following from the current repository root.
 
 ```sh
 export OUT
@@ -196,4 +196,4 @@ cmp "$OUT/LeanGeometry52.txt" "$OUT/current.txt"
 lake env lean -DautoImplicit=false -DwarningAsError=true "$OUT/root52.lean"
 ```
 
-这里统计 `LeanGeometry.Ilmanen1995` 所有已导入模块的非私有常量，包括生成项。此口径不同于上面只跟踪 R50 迁移部分的源码声明。最后三行另测 R50 所涉公开名称在 R52 和当前总入口下是否仍然可见、可调用。
+This count covers nonprivate constants in all imported `LeanGeometry.Ilmanen1995` modules, including generated items. The inventory above tracks only source declarations involved in the R50 migration. The final three lines also test whether the R50 public names remain visible and callable under both the R52 and current root imports.
