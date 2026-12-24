@@ -596,6 +596,15 @@ public structure UnconditionalShrinkerAtlasData (M E : Type*)
   /-- Every chart sheet satisfies `HasUnitSmoothShrinkerGraphAt` at every point of `D i ∩ U i`. -/
   smooth_graph_at : ∀ i, ∀ z ∈ atlas.D i ∩ atlas.U i,
     HasUnitSmoothShrinkerGraphAt (sheetVarifold i) (atlas.U i) z
+  /-- Eventual open/closedness, closed-embedding injectivity, and unit-density area upper bound
+  `< π * (1 + 1 / 8) * r ^ 2` of each material sheet component `compSet i k` over `atlas.U i`. -/
+  eventually_embedded_compSet : ∀ i, ∃ R_i > 0, ∀ᶠ k in atTop,
+    IsClosed (compSet i k) ∧
+    IsOpen (compSet i k ∩ (S (diag k)).position ⁻¹' atlas.U i) ∧
+    Topology.IsClosedEmbedding ((compSet i k).domRestrict (S (diag k)).position) ∧
+    ∀ z ∈ atlas.U i, ∀ r ∈ Ioc (0 : ℝ) R_i,
+      (S (diag k)).area.real (compSet i k ∩ (S (diag k)).position ⁻¹' Metric.ball z r) <
+        Real.pi * (1 + 1 / 8) * r ^ 2
 
 omit [Nonempty M] in
 set_option maxHeartbeats 1600000 in
@@ -796,6 +805,7 @@ public theorem exists_unconditional_shrinker_chart_atlas
       O_iff_local_eq := fun i ↦ i.elim
       O_imp_area_lower := fun i ↦ i.elim
       smooth_graph_at := fun i ↦ i.elim
+      eventually_embedded_compSet := fun i ↦ i.elim
     }⟩
   -- Step 2: Cantor diagonalization across `IB`.
   have : Nonempty IB := not_isEmpty_iff.mp hIB_empty
@@ -2224,6 +2234,60 @@ public theorem exists_unconditional_shrinker_chart_atlas
       rw [withDensity_apply _ hmeas_img, withDensity_apply _ hmeas_img]
       exact setLIntegral_congr_fun hmeas_img fun a ha ↦ by
         simp only [coareaAreaDensity, indicator_of_mem (hsub_in ha).1, indicator_of_mem (hsub_in ha)]
+  have hev_emb : ∀ i : A.ι, ∃ R_i > 0, ∀ᶠ k in atTop,
+      IsClosed (compSet i k) ∧
+      IsOpen (compSet i k ∩ (S' k).position ⁻¹' A.U i) ∧
+      Topology.IsClosedEmbedding ((compSet i k).domRestrict (S' k).position) ∧
+      ∀ z ∈ A.U i, ∀ r ∈ Ioc (0 : ℝ) R_i,
+        (S' k).area.real (compSet i k ∩ (S' k).position ⁻¹' Metric.ball z r) <
+          Real.pi * (1 + 1 / 8) * r ^ 2 := by
+    rintro ⟨ib, j, a⟩
+    have hK_core : IsCompact (Metric.closedBall (patch ⟨ib, j, a⟩).coreCenter (patch ⟨ib, j, a⟩).coreRadius) :=
+      isCompact_closedBall _ _
+    have hsub_core : Metric.closedBall (patch ⟨ib, j, a⟩).coreCenter (patch ⟨ib, j, a⟩).coreRadius ⊆
+        Metric.ball (seedData ib).center (s_b ib) :=
+      (patch ⟨ib, j, a⟩).closedCore_subset_U.trans (patch ⟨ib, j, a⟩).U_subset_ball
+    obtain ⟨u_r, hu_lt, hu_sub⟩ := compact_in_limit_ball hK_core hsub_core
+    have hsb_pos : 0 < s_b ib := lt_of_lt_of_le (seedData ib).aScale_pos (hs_b ib).1
+    refine ⟨s_b ib / 2, half_pos hsb_pos, ?_⟩
+    have ht_ev1 : ∀ᶠ m in atTop, max u_r (s_b ib / 2) < t₀_b ib m :=
+      (ht₀_b ib).eventually (lt_mem_nhds (max_lt hu_lt (half_lt_self hsb_pos)))
+    have hsub_tend : Tendsto (fun k ↦ σ k - tail_b ib) atTop atTop := by
+      rw [Filter.tendsto_atTop_atTop]
+      intro b
+      refine ⟨b + tail_b ib, fun k hk ↦ ?_⟩
+      have h1 : b + tail_b ib ≤ σ k := hk.trans (hσ_mono.id_le k)
+      omega
+    filter_upwards [Filter.eventually_ge_atTop (tail_b ib), hsub_tend.eventually ht_ev1] with k hk htk
+    have hσk : tail_b ib ≤ σ k := hk.trans (hσ_mono.id_le k)
+    have hcomp_eq : compSet ⟨ib, j, a⟩ k = A₀_b ib (σ k - tail_b ib) j := by
+      simp [compSet, compSet₀, hσk]
+    have hS'_eq : S' k = S (diag₀ (tail_b ib + (σ k - tail_b ib))) := by
+      simp [S', diag, Nat.add_sub_cancel' hσk]
+    have hlab_k := hlab₀_b ib (σ k - tail_b ib)
+    have hemb_k := hemb₀_b ib (σ k - tail_b ib) j
+    have hAU_sub : A.U ⟨ib, j, a⟩ ⊆ Metric.ball (seedData ib).center (t₀_b ib (σ k - tail_b ib)) := by
+      change (patch ⟨ib, j, a⟩).coreBall ⊆ _
+      exact Metric.ball_subset_closedBall.trans
+        (hu_sub.trans (Metric.ball_subset_ball ((le_max_left _ _).trans htk.le)))
+    rw [hcomp_eq, hS'_eq]
+    refine ⟨hlab_k.closed_part j, ?_, hemb_k.1, ?_⟩
+    · have hopen_ball := hlab_k.open_part j
+      have hinter : A₀_b ib (σ k - tail_b ib) j ∩
+          (S (diag₀ (tail_b ib + (σ k - tail_b ib)))).position ⁻¹' A.U ⟨ib, j, a⟩ =
+          (A₀_b ib (σ k - tail_b ib) j ∩
+            (S (diag₀ (tail_b ib + (σ k - tail_b ib)))).position ⁻¹'
+              Metric.ball (seedData ib).center (t₀_b ib (σ k - tail_b ib))) ∩
+          (S (diag₀ (tail_b ib + (σ k - tail_b ib)))).position ⁻¹' A.U ⟨ib, j, a⟩ := by
+        ext x
+        simp only [mem_inter_iff, mem_preimage]
+        exact ⟨fun ⟨hx1, hx2⟩ ↦ ⟨⟨hx1, hAU_sub hx2⟩, hx2⟩, fun ⟨⟨hx1, _⟩, hx2⟩ ↦ ⟨hx1, hx2⟩⟩
+      rw [hinter]
+      exact hopen_ball.inter ((A.isOpen_U ⟨ib, j, a⟩).preimage
+        (S (diag₀ (tail_b ib + (σ k - tail_b ib)))).proper.continuous)
+    · intro z hzU r hr
+      exact hemb_k.2 z (Metric.ball_subset_closedBall (hAU_sub hzU)) r
+        ⟨hr.1, hr.2.trans ((le_max_right _ _).trans htk.le)⟩
   exact ⟨{
     diag := diag
     strictMono_diag := hdiag_mono
@@ -2240,6 +2304,7 @@ public theorem exists_unconditional_shrinker_chart_atlas
     O_iff_local_eq := fun _ _ _ ↦ Iff.rfl
     O_imp_area_lower := hO_area
     smooth_graph_at := hsmooth_at
+    eventually_embedded_compSet := hev_emb
   }⟩
 
 end AtlasResult
