@@ -1,0 +1,15 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "module": "LeanGeometry.MeanCurvatureFlow.Brakke.MassDrop",
+  "declarations": [
+    "LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.drop",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.no_creation"
+  ],
+  "providers": {},
+  "claim": "For any real τ, retaining a local integral Brakke flow before τ and setting its weights to zero at and after τ preserves the flow. If a<b, [a,b] lies in the time interval and every weight on [a,b) is zero, every admissible test has integral at most zero against the actual weight at b.",
+  "source": "Ao Sun, GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/brakke-flow.tex lines 4–22 and 31–37, tags E7CE50A27004 and DE579F937CAC. General local truncation and endpoint obstruction as described in papers/GMT-stack/README.md, Local Brakke flow.",
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/integral66",
+  "comparison": "I rechecked the jump argument and its strict endpoint condition from f919e7f61f1fae4f7d07147ffc618a57dd9202ae. Brakke/MassDrop.lean lines 20–110 cuts μ and V by t<τ and keeps H, whose geometry is vacuous against zero. The indicator preserves weak measurability and iterated integrability. Mass and energy only decrease. Before the cut one retains the old inequality, and for τ≤a all terms vanish. For a<τ≤b the time integral ignores the singleton at τ. The old trace there is nonnegative by concentration in U, so it can be removed. For no_creation the strict inequality places a in [a,b). The updated source index now states both this and the slab inclusion. With a=b the hypothesis is vacuous and a bump on a stationary unit hyperplane contradicts the conclusion. Archived time/MassDrop.lean checks two drops and uses an interior ramp test to deduce zero terminal measure. The export itself bounds test integrals. LocalBrakke.lean checks the cut at b. The imported local sources and dependency pins are unchanged. The bd30a18 preflight in checks/calls.log matches the public probe for group 7.",
+  "verdict": "pass"
+}

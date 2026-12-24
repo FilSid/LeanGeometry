@@ -1,0 +1,392 @@
++ python3 -B -m unittest discover -v -s .agents/skills/build-proof-dependency-graph/scripts -p 'test_*.py'
+test_check_rejects_stale_dashboard (test_proof_depgraph.CliTests.test_check_rejects_stale_dashboard) ... ok
+test_write_check_and_crlf_preservation (test_proof_depgraph.CliTests.test_write_check_and_crlf_preservation) ... ok
+test_amendment_changes_effective_dependencies (test_proof_depgraph.GraphTests.test_amendment_changes_effective_dependencies) ... ok
+test_anchor_kind_and_immutable_field_amendments_are_restricted (test_proof_depgraph.GraphTests.test_anchor_kind_and_immutable_field_amendments_are_restricted) ... ok
+test_and_or_routes_are_topological_and_do_not_use_lean_status (test_proof_depgraph.GraphTests.test_and_or_routes_are_topological_and_do_not_use_lean_status) ... ok
+test_assumption_nodes_must_be_frozen_in_header (test_proof_depgraph.GraphTests.test_assumption_nodes_must_be_frozen_in_header) ... ok
+test_cycle_and_missing_edge_are_hard_errors (test_proof_depgraph.GraphTests.test_cycle_and_missing_edge_are_hard_errors) ... ok
+test_dashboard_and_json_expose_frozen_anchor_identity (test_proof_depgraph.GraphTests.test_dashboard_and_json_expose_frozen_anchor_identity) ... ok
+test_duplicate_frozen_bindings_are_rejected (test_proof_depgraph.GraphTests.test_duplicate_frozen_bindings_are_rejected) ... ok
+test_duplicate_manifest_anchor_id_is_rejected (test_proof_depgraph.GraphTests.test_duplicate_manifest_anchor_id_is_rejected) ... ok
+test_every_root_must_be_frozen (test_proof_depgraph.GraphTests.test_every_root_must_be_frozen) ... ok
+test_fenced_schema_example_is_ignored (test_proof_depgraph.GraphTests.test_fenced_schema_example_is_ignored) ... ok
+test_frozen_anchor_metadata_and_fields_are_required (test_proof_depgraph.GraphTests.test_frozen_anchor_metadata_and_fields_are_required) ... ok
+test_frozen_manifest_binding_accepts_exact_author_approved_identity (test_proof_depgraph.GraphTests.test_frozen_manifest_binding_accepts_exact_author_approved_identity) ... ok
+test_frozen_manifest_binding_allows_distinct_versioned_anchor_id_and_rejects_identity_mismatches (test_proof_depgraph.GraphTests.test_frozen_manifest_binding_allows_distinct_versioned_anchor_id_and_rejects_identity_mismatches) ... ok
+test_frozen_manifest_hash_json_and_schema_are_checked_with_source_root (test_proof_depgraph.GraphTests.test_frozen_manifest_hash_json_and_schema_are_checked_with_source_root) ... ok
+test_frozen_paths_are_checked_only_when_source_root_is_provided (test_proof_depgraph.GraphTests.test_frozen_paths_are_checked_only_when_source_root_is_provided) ... ok
+test_global_review_and_node_review_gate (test_proof_depgraph.GraphTests.test_global_review_and_node_review_gate) ... ok
+test_global_reviewer_must_differ_from_writer (test_proof_depgraph.GraphTests.test_global_reviewer_must_differ_from_writer) ... ok
+test_global_reviewer_must_not_be_a_node_extractor (test_proof_depgraph.GraphTests.test_global_reviewer_must_not_be_a_node_extractor) ... ok
+test_initial_lean_status_gate_only_checks_initialization (test_proof_depgraph.GraphTests.test_initial_lean_status_gate_only_checks_initialization) ... ok
+test_leaf_and_root_connectivity_gates (test_proof_depgraph.GraphTests.test_leaf_and_root_connectivity_gates) ... ok
+test_manifest_and_independent_review_gate (test_proof_depgraph.GraphTests.test_manifest_and_independent_review_gate) ... ok
+test_manifest_corpus_must_match_graph (test_proof_depgraph.GraphTests.test_manifest_corpus_must_match_graph) ... ok
+test_optional_source_root_checks_locator_paths (test_proof_depgraph.GraphTests.test_optional_source_root_checks_locator_paths) ... ok
+test_ordinary_node_cannot_pretend_to_be_an_anchor (test_proof_depgraph.GraphTests.test_ordinary_node_cannot_pretend_to_be_an_anchor) ... ok
+test_reachable_dangling_references_report_both_missing_nodes (test_proof_depgraph.GraphTests.test_reachable_dangling_references_report_both_missing_nodes) ... ok
+test_source_gaps_are_reported_without_becoming_proof_status (test_proof_depgraph.GraphTests.test_source_gaps_are_reported_without_becoming_proof_status) ... ok
+test_source_line_bounds_and_paths_with_spaces (test_proof_depgraph.GraphTests.test_source_line_bounds_and_paths_with_spaces) ... ok
+test_statement_contract_amendment_updates_effective_contract (test_proof_depgraph.GraphTests.test_statement_contract_amendment_updates_effective_contract) ... ok
+test_statement_contract_is_required_and_unique (test_proof_depgraph.GraphTests.test_statement_contract_is_required_and_unique) ... ok
+test_tex_style_colon_labels_are_valid_ids (test_proof_depgraph.GraphTests.test_tex_style_colon_labels_are_valid_ids) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.059s
+
+OK
++ cd .agents/skills/lean-orchestrator/tests
++ for f in pipeline/test_*.py test_*.py
++ '[' pipeline/test_cache_gc.py = pipeline/test_lean_check.py ']'
++ python3 -B -m unittest -v pipeline/test_cache_gc.py
+test_apply_and_refusal (pipeline.test_cache_gc.TestGc.test_apply_and_refusal) ... ok
+test_dry_run_changes_nothing (pipeline.test_cache_gc.TestGc.test_dry_run_changes_nothing) ... ok
+test_evicts_oldest_until_under_budget (pipeline.test_cache_gc.TestGc.test_evicts_oldest_until_under_budget) ... ok
+test_hardlinked_reported_not_reclaimed (pipeline.test_cache_gc.TestGc.test_hardlinked_reported_not_reclaimed) ... ok
+test_other_scopes_and_traces_protect (pipeline.test_cache_gc.TestGc.test_other_scopes_and_traces_protect) ... ok
+test_reading_does_not_touch_atime (pipeline.test_cache_gc.TestGc.test_reading_does_not_touch_atime) ... ok
+test_stale_entries_deleted_even_when_recent (pipeline.test_cache_gc.TestGc.test_stale_entries_deleted_even_when_recent) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.052s
+
+OK
++ for f in pipeline/test_*.py test_*.py
++ '[' pipeline/test_compile_gate.py = pipeline/test_lean_check.py ']'
++ python3 -B -m unittest -v pipeline/test_compile_gate.py
+test_gate_failure_fails_open (pipeline.test_compile_gate.TestRunBehaviour.test_gate_failure_fails_open) ... ok
+test_output_exit_code_and_log (pipeline.test_compile_gate.TestRunBehaviour.test_output_exit_code_and_log) ... ok
+test_passthrough_needs_no_gate_state (pipeline.test_compile_gate.TestRunBehaviour.test_passthrough_needs_no_gate_state) ... ok
+test_status_lists_running_and_waiting (pipeline.test_compile_gate.TestRunBehaviour.test_status_lists_running_and_waiting) ... ok
+test_uninstall_restores (pipeline.test_compile_gate.TestRunBehaviour.test_uninstall_restores) ... ok
+test_class_priority (pipeline.test_compile_gate.TestScheduling.test_class_priority) ... ok
+test_fifo (pipeline.test_compile_gate.TestScheduling.test_fifo) ... ok
+test_integrator_reserved_slot (pipeline.test_compile_gate.TestScheduling.test_integrator_reserved_slot) ... ok
+test_kill9_running_releases_slot_and_child (pipeline.test_compile_gate.TestScheduling.test_kill9_running_releases_slot_and_child) ... ok
+test_kill9_waiting_ticket_is_ignored (pipeline.test_compile_gate.TestScheduling.test_kill9_waiting_ticket_is_ignored) ... ok
+test_live_config_file (pipeline.test_compile_gate.TestScheduling.test_live_config_file) ... ok
+test_slot_limit (pipeline.test_compile_gate.TestScheduling.test_slot_limit) ... ok
+test_worktree_cap_skips_without_losing_place (pipeline.test_compile_gate.TestScheduling.test_worktree_cap_skips_without_losing_place) ... ok
+test_config_precedence (pipeline.test_compile_gate.TestUnits.test_config_precedence) ... ok
+test_key_ignores_directory_prefix_for_hashed_artifacts (pipeline.test_compile_gate.TestUnits.test_key_ignores_directory_prefix_for_hashed_artifacts) ... ok
+test_worktree_and_module (pipeline.test_compile_gate.TestUnits.test_worktree_and_module) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 14.440s
+
+OK
++ for f in pipeline/test_*.py test_*.py
++ '[' pipeline/test_compile_report.py = pipeline/test_lean_check.py ']'
++ python3 -B -m unittest -v pipeline/test_compile_report.py
+test_date_range (pipeline.test_compile_report.TestReport.test_date_range) ... ok
+test_empty (pipeline.test_compile_report.TestReport.test_empty) ... ok
+test_text_output (pipeline.test_compile_report.TestReport.test_text_output) ... ok
+test_wider_window_includes_old (pipeline.test_compile_report.TestReport.test_wider_window_includes_old) ... ok
+test_window_and_numbers (pipeline.test_compile_report.TestReport.test_window_and_numbers) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.011s
+
+OK
++ for f in pipeline/test_*.py test_*.py
++ '[' pipeline/test_first_hour.py = pipeline/test_lean_check.py ']'
++ python3 -B -m unittest -v pipeline/test_first_hour.py
+test_guards_refuse (pipeline.test_first_hour.FirstHour.test_guards_refuse) ... ok
+test_zero_to_one_landed_packet (pipeline.test_first_hour.FirstHour.test_zero_to_one_landed_packet) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 23.076s
+
+OK
++ for f in pipeline/test_*.py test_*.py
++ '[' pipeline/test_land.py = pipeline/test_lean_check.py ']'
++ python3 -B -m unittest -v pipeline/test_land.py
+test_broken_base_rejects_nothing (pipeline.test_land.LandTest.test_broken_base_rejects_nothing) ... ok
+test_conflict_rejects_only_that_packet (pipeline.test_land.LandTest.test_conflict_rejects_only_that_packet) ... ok
+test_crash_between_push_and_fast_forward (pipeline.test_land.LandTest.test_crash_between_push_and_fast_forward) ... ok
+test_four_packets (pipeline.test_land.LandTest.test_four_packets) ... ok
+test_interface_lands_alone_first (pipeline.test_land.LandTest.test_interface_lands_alone_first) ... ok
+test_kill_during_build (pipeline.test_land.LandTest.test_kill_during_build) ... ok
+test_refusals (pipeline.test_land.LandTest.test_refusals) ... ok
+test_remote_moved (pipeline.test_land.LandTest.test_remote_moved) ... ok
+test_required_review (pipeline.test_land.LandTest.test_required_review) ... ok
+test_static_axiom_and_unattributable (pipeline.test_land.LandTest.test_static_axiom_and_unattributable) ... ok
+test_symlinks_refused (pipeline.test_land.LandTest.test_symlinks_refused) ... ok
+test_warnings (pipeline.test_land.LandTest.test_warnings) ... ok
+test_allowed_warning (pipeline.test_land.ParserTest.test_allowed_warning) ... ok
+test_build_output (pipeline.test_land.ParserTest.test_build_output) ... ok
+test_culprits (pipeline.test_land.ParserTest.test_culprits) ... ok
+test_imports (pipeline.test_land.ParserTest.test_imports) ... ok
+test_mentioned_modules (pipeline.test_land.ParserTest.test_mentioned_modules) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 79.391s
+
+OK
++ for f in pipeline/test_*.py test_*.py
++ '[' pipeline/test_lean_check.py = pipeline/test_lean_check.py ']'
++ continue
++ for f in pipeline/test_*.py test_*.py
++ '[' pipeline/test_pool.py = pipeline/test_lean_check.py ']'
++ python3 -B -m unittest -v pipeline/test_pool.py
+test_extract_checks_every_file_before_copying (pipeline.test_pool.PoolTest.test_extract_checks_every_file_before_copying) ... ok
+test_extract_copies_only_the_packets_owned_files (pipeline.test_pool.PoolTest.test_extract_copies_only_the_packets_owned_files) ... ok
+test_extract_mirrors_deletions_and_resets_on_request (pipeline.test_pool.PoolTest.test_extract_mirrors_deletions_and_resets_on_request) ... ok
+test_extract_refuses_a_dirty_landing_worktree (pipeline.test_pool.PoolTest.test_extract_refuses_a_dirty_landing_worktree) ... ok
+test_failed_fast_forward_changes_nothing (pipeline.test_pool.PoolTest.test_failed_fast_forward_changes_nothing) ... ok
+test_failed_merge_keeps_a_new_draft_at_a_deleted_path (pipeline.test_pool.PoolTest.test_failed_merge_keeps_a_new_draft_at_a_deleted_path) ... ok
+test_overlapping_syncs_are_serialized (pipeline.test_pool.PoolTest.test_overlapping_syncs_are_serialized) ... ok
+test_status_marks_stray_edits (pipeline.test_pool.PoolTest.test_status_marks_stray_edits) ... ok
+test_sync_accepts_a_deletion_that_landed (pipeline.test_pool.PoolTest.test_sync_accepts_a_deletion_that_landed) ... ok
+test_sync_drops_landed_copies_and_keeps_other_work (pipeline.test_pool.PoolTest.test_sync_drops_landed_copies_and_keeps_other_work) ... ok
+test_sync_preserves_directory_replacing_a_deleted_file (pipeline.test_pool.PoolTest.test_sync_preserves_directory_replacing_a_deleted_file) ... ok
+test_sync_refuses_a_conflict_and_changes_nothing (pipeline.test_pool.PoolTest.test_sync_refuses_a_conflict_and_changes_nothing) ... ok
+test_sync_refuses_commits_in_the_pool (pipeline.test_pool.PoolTest.test_sync_refuses_commits_in_the_pool) ... ok
+test_sync_refuses_staged_changes (pipeline.test_pool.PoolTest.test_sync_refuses_staged_changes) ... ok
+test_sync_restores_identical_tracked_edits (pipeline.test_pool.PoolTest.test_sync_restores_identical_tracked_edits) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 3.496s
+
+OK
++ for f in pipeline/test_*.py test_*.py
++ '[' pipeline/test_prover_limit.py = pipeline/test_lean_check.py ']'
++ python3 -B -m unittest -v pipeline/test_prover_limit.py
+test_cli_fails_low_on_bad_report (pipeline.test_prover_limit.ProverLimit.test_cli_fails_low_on_bad_report) ... ok
+test_compile_report_failure_counts (pipeline.test_prover_limit.ProverLimit.test_compile_report_failure_counts) ... ok
+test_empty_window_fails_low (pipeline.test_prover_limit.ProverLimit.test_empty_window_fails_low) ... ok
+test_invalid_or_unsuccessful_window_fails_low (pipeline.test_prover_limit.ProverLimit.test_invalid_or_unsuccessful_window_fails_low) ... ok
+test_levels (pipeline.test_prover_limit.ProverLimit.test_levels) ... ok
+test_memory_bounds (pipeline.test_prover_limit.ProverLimit.test_memory_bounds) ... ok
+test_memory_reads_a_cgroup (pipeline.test_prover_limit.ProverLimit.test_memory_reads_a_cgroup) ... ok
+test_wait_measurements_are_required_even_with_enough_compiles (pipeline.test_prover_limit.ProverLimit.test_wait_measurements_are_required_even_with_enough_compiles) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.287s
+
+OK
++ for f in pipeline/test_*.py test_*.py
++ '[' pipeline/test_worktree.py = pipeline/test_lean_check.py ']'
++ python3 -B -m unittest -v pipeline/test_worktree.py
+test_bad_names_and_owned_paths (pipeline.test_worktree.WorktreeTest.test_bad_names_and_owned_paths) ... ok
+test_busy_worktree (pipeline.test_worktree.WorktreeTest.test_busy_worktree) ... ok
+test_config_errors (pipeline.test_worktree.WorktreeTest.test_config_errors) ... ok
+test_new_links_packages_and_remove_keeps_them (pipeline.test_worktree.WorktreeTest.test_new_links_packages_and_remove_keeps_them) ... ok
+test_remove_refuses_ignored_files (pipeline.test_worktree.WorktreeTest.test_remove_refuses_ignored_files) ... ok
+test_remove_refuses_unlanded_and_uncommitted (pipeline.test_worktree.WorktreeTest.test_remove_refuses_unlanded_and_uncommitted) ... ok
+test_replace_refs_ignored (pipeline.test_worktree.WorktreeTest.test_replace_refs_ignored) ... ok
+test_sync (pipeline.test_worktree.WorktreeTest.test_sync) ... ok
+test_sync_conflict_leaves_worktree_unchanged (pipeline.test_worktree.WorktreeTest.test_sync_conflict_leaves_worktree_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 2.381s
+
+OK
++ for f in pipeline/test_*.py test_*.py
++ '[' test_check_duplicate_names.py = pipeline/test_lean_check.py ']'
++ python3 -B -m unittest -v test_check_duplicate_names.py
+test_indented_instances_and_irreducible (test_check_duplicate_names.DuplicateNames.test_indented_instances_and_irreducible) ... ok
+test_main_walks_libraries_and_skips_lake (test_check_duplicate_names.DuplicateNames.test_main_walks_libraries_and_skips_lake) ... ok
+test_other_namespace_private_comment_and_root (test_check_duplicate_names.DuplicateNames.test_other_namespace_private_comment_and_root) ... ok
+test_same_name_in_two_files_is_reported (test_check_duplicate_names.DuplicateNames.test_same_name_in_two_files_is_reported) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+OK
++ for f in pipeline/test_*.py test_*.py
++ '[' test_check_frozen_anchors.py = pipeline/test_lean_check.py ']'
++ python3 -B -m unittest -v test_check_frozen_anchors.py
+test_after_suffix_marker_mutation_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_after_suffix_marker_mutation_fails) ... ok
+test_audit_draft_import_cannot_flow_to_ordinary_module (test_check_frozen_anchors.FrozenAnchorGuardTest.test_audit_draft_import_cannot_flow_to_ordinary_module) ... ok
+test_bad_baseline_format_fails_closed (test_check_frozen_anchors.FrozenAnchorGuardTest.test_bad_baseline_format_fails_closed) ... ok
+test_before_prefix_marker_mutation_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_before_prefix_marker_mutation_fails) ... ok
+test_bundled_assumption_mutation_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_bundled_assumption_mutation_fails) ... ok
+test_comment_and_string_sorry_do_not_trigger (test_check_frozen_anchors.FrozenAnchorGuardTest.test_comment_and_string_sorry_do_not_trigger) ... ok
+test_comparator_challenge_admit_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_comparator_challenge_admit_fails) ... ok
+test_comparator_challenge_equal_to_solution_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_comparator_challenge_equal_to_solution_fails) ... ok
+test_comparator_challenge_sorry_passes (test_check_frozen_anchors.FrozenAnchorGuardTest.test_comparator_challenge_sorry_passes) ... ok
+test_comparator_solution_sorry_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_comparator_solution_sorry_fails) ... ok
+test_crlf_byte_identity_passes (test_check_frozen_anchors.FrozenAnchorGuardTest.test_crlf_byte_identity_passes) ... ok
+test_crlf_to_lf_definition_drift_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_crlf_to_lf_definition_drift_fails) ... ok
+test_crlf_to_lf_theorem_drift_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_crlf_to_lf_theorem_drift_fails) ... ok
+test_declared_implementation_must_be_imported (test_check_frozen_anchors.FrozenAnchorGuardTest.test_declared_implementation_must_be_imported) ... ok
+test_definition_anchor_kinds (test_check_frozen_anchors.FrozenAnchorGuardTest.test_definition_anchor_kinds) ... ok
+test_definition_drift_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_definition_drift_fails) ... ok
+test_docstring_mutation_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_docstring_mutation_fails) ... ok
+test_dotted_section_name_keeps_namespace (test_check_frozen_anchors.FrozenAnchorGuardTest.test_dotted_section_name_keeps_namespace) ... ok
+test_draft_body_must_be_only_sorry (test_check_frozen_anchors.FrozenAnchorGuardTest.test_draft_body_must_be_only_sorry) ... ok
+test_draft_provider_direct_import_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_draft_provider_direct_import_fails) ... ok
+test_draft_provider_export_use_fails_without_import_edge (test_check_frozen_anchors.FrozenAnchorGuardTest.test_draft_provider_export_use_fails_without_import_edge) ... ok
+test_draft_provider_itself_and_own_frozen_anchor_are_allowed (test_check_frozen_anchors.FrozenAnchorGuardTest.test_draft_provider_itself_and_own_frozen_anchor_are_allowed) ... ok
+test_draft_provider_transitive_import_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_draft_provider_transitive_import_fails) ... ok
+test_draft_use_outside_allowlist_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_draft_use_outside_allowlist_fails) ... ok
+test_duplicate_nonempty_anchor_id_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_duplicate_nonempty_anchor_id_fails) ... ok
+test_extra_proof_surface_commands_fail (test_check_frozen_anchors.FrozenAnchorGuardTest.test_extra_proof_surface_commands_fail) ... ok
+test_extra_public_declaration_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_extra_public_declaration_fails) ... ok
+test_import_mutation_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_import_mutation_fails) ... ok
+test_imported_comparator_challenge_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_imported_comparator_challenge_fails) ... ok
+test_independent_split_requires_same_ruling (test_check_frozen_anchors.FrozenAnchorGuardTest.test_independent_split_requires_same_ruling) ... ok
+test_independent_split_requires_two_entries (test_check_frozen_anchors.FrozenAnchorGuardTest.test_independent_split_requires_two_entries) ... ok
+test_independent_split_with_shared_ruling_passes (test_check_frozen_anchors.FrozenAnchorGuardTest.test_independent_split_with_shared_ruling_passes) ... ok
+test_legacy_repository_passes_only_with_flag (test_check_frozen_anchors.FrozenAnchorGuardTest.test_legacy_repository_passes_only_with_flag) ... ok
+test_legitimate_seal_changes_body_only (test_check_frozen_anchors.FrozenAnchorGuardTest.test_legitimate_seal_changes_body_only) ... ok
+test_long_seal_rejected (test_check_frozen_anchors.FrozenAnchorGuardTest.test_long_seal_rejected) ... ok
+test_malformed_draft_provider_fails_closed_without_crash (test_check_frozen_anchors.FrozenAnchorGuardTest.test_malformed_draft_provider_fails_closed_without_crash) ... ok
+test_module_private_by_default_declaration_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_module_private_by_default_declaration_fails) ... ok
+test_module_system_extra_public_declaration_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_module_system_extra_public_declaration_fails) ... ok
+test_non_module_anchor_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_non_module_anchor_fails) ... ok
+test_non_module_definition_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_non_module_definition_fails) ... ok
+test_nonexistent_implementation_export_rejected (test_check_frozen_anchors.FrozenAnchorGuardTest.test_nonexistent_implementation_export_rejected) ... ok
+test_not_split_cannot_have_multiple_anchor_entries (test_check_frozen_anchors.FrozenAnchorGuardTest.test_not_split_cannot_have_multiple_anchor_entries) ... ok
+test_ordinary_file_admit_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_ordinary_file_admit_fails) ... ok
+test_ordinary_file_sorry_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_ordinary_file_sorry_fails) ... ok
+test_private_declaration_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_private_declaration_fails) ... ok
+test_private_noncomputable_declaration_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_private_noncomputable_declaration_fails) ... ok
+test_project_owned_axiom_and_constant_fail (test_check_frozen_anchors.FrozenAnchorGuardTest.test_project_owned_axiom_and_constant_fail) ... ok
+test_public_modifier_outside_public_section_passes (test_check_frozen_anchors.FrozenAnchorGuardTest.test_public_modifier_outside_public_section_passes) ... ok
+test_reverse_import_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_reverse_import_fails) ... ok
+test_root_prefixed_export_resolves (test_check_frozen_anchors.FrozenAnchorGuardTest.test_root_prefixed_export_resolves) ... ok
+test_same_line_attribute_prefixed_declaration_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_same_line_attribute_prefixed_declaration_fails) ... ok
+test_seal_with_explicit_binders (test_check_frozen_anchors.FrozenAnchorGuardTest.test_seal_with_explicit_binders) ... ok
+test_sealed_module_private_implementation_rejected (test_check_frozen_anchors.FrozenAnchorGuardTest.test_sealed_module_private_implementation_rejected) ... ok
+test_sixty_five_extra_hypotheses_mutation_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_sixty_five_extra_hypotheses_mutation_fails) ... ok
+test_split_policy_is_required (test_check_frozen_anchors.FrozenAnchorGuardTest.test_split_policy_is_required) ... ok
+test_two_draft_anchors_cannot_share_provider (test_check_frozen_anchors.FrozenAnchorGuardTest.test_two_draft_anchors_cannot_share_provider) ... ok
+test_unrelated_short_seal_rejected (test_check_frozen_anchors.FrozenAnchorGuardTest.test_unrelated_short_seal_rejected) ... ok
+test_valid_draft_passes (test_check_frozen_anchors.FrozenAnchorGuardTest.test_valid_draft_passes) ... ok
+test_wrong_export_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_wrong_export_fails) ... ok
+test_wrong_namespace_fails (test_check_frozen_anchors.FrozenAnchorGuardTest.test_wrong_namespace_fails) ... ok
+test_wrong_namespace_implementation_export_rejected (test_check_frozen_anchors.FrozenAnchorGuardTest.test_wrong_namespace_implementation_export_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 61 tests in 0.830s
+
+OK
++ for f in pipeline/test_*.py test_*.py
++ '[' test_lean_compile_gate.py = pipeline/test_lean_check.py ']'
++ python3 -B -m unittest -v test_lean_compile_gate.py
+test_other_directories_and_non_compiles_are_ungated (test_lean_compile_gate.CompileGateTest.test_other_directories_and_non_compiles_are_ungated) ... ok
+test_reserved_checkout_is_not_blocked (test_lean_compile_gate.CompileGateTest.test_reserved_checkout_is_not_blocked) ... ok
+test_shared_slots_bound_project_compiles (test_lean_compile_gate.CompileGateTest.test_shared_slots_bound_project_compiles) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 4.269s
+
+OK
++ for f in pipeline/test_*.py test_*.py
++ '[' test_seal_body.py = pipeline/test_lean_check.py ']'
++ python3 -B -m unittest -v test_seal_body.py
+test_applied (test_seal_body.SealBody.test_applied) ... ok
+test_at_syntax (test_seal_body.SealBody.test_at_syntax) ... ok
+test_bare (test_seal_body.SealBody.test_bare) ... ok
+test_by_arg (test_seal_body.SealBody.test_by_arg) ... ok
+test_comment (test_seal_body.SealBody.test_comment) ... ok
+test_conclusion_binder (test_seal_body.SealBody.test_conclusion_binder) ... ok
+test_conclusion_binder_alone (test_seal_body.SealBody.test_conclusion_binder_alone) ... ok
+test_docstring_name (test_seal_body.SealBody.test_docstring_name) ... ok
+test_dotted (test_seal_body.SealBody.test_dotted) ... ok
+test_extra (test_seal_body.SealBody.test_extra) ... ok
+test_implicit_not_passed (test_seal_body.SealBody.test_implicit_not_passed) ... ok
+test_longer_export (test_seal_body.SealBody.test_longer_export) ... ok
+test_missing (test_seal_body.SealBody.test_missing) ... ok
+test_modifiers_on_header_line (test_seal_body.SealBody.test_modifiers_on_header_line) ... ok
+test_nbsp (test_seal_body.SealBody.test_nbsp) ... ok
+test_newline_args_refused (test_seal_body.SealBody.test_newline_args_refused) ... ok
+test_other_export (test_seal_body.SealBody.test_other_export) ... ok
+test_reordered (test_seal_body.SealBody.test_reordered) ... ok
+test_repeat (test_seal_body.SealBody.test_repeat) ... ok
+test_shadowed_binders (test_seal_body.SealBody.test_shadowed_binders) ... ok
+test_simpa_refused (test_seal_body.SealBody.test_simpa_refused) ... ok
+test_sorry_arg (test_seal_body.SealBody.test_sorry_arg) ... ok
+test_tactic_block (test_seal_body.SealBody.test_tactic_block) ... ok
+test_tactic_name_binder_on_new_line (test_seal_body.SealBody.test_tactic_name_binder_on_new_line) ... ok
+test_term (test_seal_body.SealBody.test_term) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.001s
+
+OK
++ for f in pipeline/test_*.py test_*.py
++ '[' test_static_checks.py = pipeline/test_lean_check.py ']'
++ python3 -B -m unittest -v test_static_checks.py
+test_clean_change_passes (test_static_checks.Repository.test_clean_change_passes) ... ok
+test_extra_attributes_must_be_a_list (test_static_checks.Repository.test_extra_attributes_must_be_a_list) ... ok
+test_new_symlink_tracked_and_untracked (test_static_checks.Repository.test_new_symlink_tracked_and_untracked) ... ok
+test_replace_refs_ignored (test_static_checks.Repository.test_replace_refs_ignored) ... ok
+test_snapshot_before_build (test_static_checks.Repository.test_snapshot_before_build) ... ok
+test_type_change_to_symlink (test_static_checks.Repository.test_type_change_to_symlink) ... ok
+test_allow_and_extra (test_static_checks.Tokens.test_allow_and_extra) ... ok
+test_attributes_allow_list (test_static_checks.Tokens.test_attributes_allow_list) ... ok
+test_bypasses_refused (test_static_checks.Tokens.test_bypasses_refused) ... ok
+test_comments_and_literals_are_not_code (test_static_checks.Tokens.test_comments_and_literals_are_not_code) ... ok
+test_docstring_braces (test_static_checks.Tokens.test_docstring_braces) ... ok
+test_lexer (test_static_checks.Tokens.test_lexer) ... ok
+test_no_abbreviated_flags (test_static_checks.Tokens.test_no_abbreviated_flags) ... ok
+test_review3_bypasses_refused (test_static_checks.Tokens.test_review3_bypasses_refused) ... ok
+test_strings_with_braces_refused_whatever_the_prefix (test_static_checks.Tokens.test_strings_with_braces_refused_whatever_the_prefix) ... ok
+test_words_anywhere (test_static_checks.Tokens.test_words_anywhere) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.916s
+
+OK
++ for f in pipeline/test_*.py test_*.py
++ '[' test_stmt_check.py = pipeline/test_lean_check.py ']'
++ python3 -B -m unittest -v test_stmt_check.py
+test_axiom_check_needs_a_trusted_base (test_stmt_check.Parsing.test_axiom_check_needs_a_trusted_base) ... ok
+test_base_dependency_inside_candidate (test_stmt_check.Parsing.test_base_dependency_inside_candidate) ... ok
+test_check_path (test_stmt_check.Parsing.test_check_path) ... ok
+test_clash_message (test_stmt_check.Parsing.test_clash_message) ... ok
+test_config_files (test_stmt_check.Parsing.test_config_files) ... ok
+test_config_files_not_regular (test_stmt_check.Parsing.test_config_files_not_regular) ... ok
+test_dependency_dirs (test_stmt_check.Parsing.test_dependency_dirs) ... ok
+test_dependency_tree_with_fifo_or_missing (test_stmt_check.Parsing.test_dependency_tree_with_fifo_or_missing) ... ok
+test_dependency_tree_with_symlink (test_stmt_check.Parsing.test_dependency_tree_with_symlink) ... ok
+test_driver_hash_recorded (test_stmt_check.Parsing.test_driver_hash_recorded) ... ok
+test_escaped_checkout_names_and_overlapping_dependencies (test_stmt_check.Parsing.test_escaped_checkout_names_and_overlapping_dependencies) ... ok
+test_fifo_never_opened (test_stmt_check.Parsing.test_fifo_never_opened) ... ok
+test_generator_changes_private_copy (test_stmt_check.Parsing.test_generator_changes_private_copy) ... ok
+test_lake_runs_with_R_in_the_staged_copy (test_stmt_check.Parsing.test_lake_runs_with_R_in_the_staged_copy) ... ok
+test_match_definitions_axioms (test_stmt_check.Parsing.test_match_definitions_axioms) ... ok
+test_module_draft_refused (test_stmt_check.Parsing.test_module_draft_refused) ... ok
+test_names_namespaces_sections_comments_root (test_stmt_check.Parsing.test_names_namespaces_sections_comments_root) ... ok
+test_nested_snapshot_refused (test_stmt_check.Parsing.test_nested_snapshot_refused) ... ok
+test_no_abbreviations (test_stmt_check.Parsing.test_no_abbreviations) ... ok
+test_replace_refs_ignored (test_stmt_check.Parsing.test_replace_refs_ignored) ... ok
+test_select (test_stmt_check.Parsing.test_select) ... ok
+test_stage (test_stmt_check.Parsing.test_stage) ... ok
+test_toolchain_environment (test_stmt_check.Parsing.test_toolchain_environment) ... ok
+test_toolchain_refuses_elan_directory (test_stmt_check.Parsing.test_toolchain_refuses_elan_directory) ... ok
+test_trust_paths (test_stmt_check.Parsing.test_trust_paths) ... ok
+test_trust_paths_called (test_stmt_check.Parsing.test_trust_paths_called) ... ok
+test_trusted_rev_must_be_a_full_commit_id (test_stmt_check.Parsing.test_trusted_rev_must_be_a_full_commit_id) ... ok
+test_axiom_check_names_clashing_modules (test_stmt_check.ToyPackage.test_axiom_check_names_clashing_modules) ... ok
+test_candidate_changed_after_the_check (test_stmt_check.ToyPackage.test_candidate_changed_after_the_check) ... ok
+test_changed_definition_same_module (test_stmt_check.ToyPackage.test_changed_definition_same_module) ... ok
+test_clean_draft_matches (test_stmt_check.ToyPackage.test_clean_draft_matches) ... ok
+test_draft_redeclaring_a_name_fails (test_stmt_check.ToyPackage.test_draft_redeclaring_a_name_fails) ... ok
+test_draft_root_required (test_stmt_check.ToyPackage.test_draft_root_required) ... ok
+test_draft_that_does_not_elaborate (test_stmt_check.ToyPackage.test_draft_that_does_not_elaborate) ... ok
+test_draft_with_own_definition (test_stmt_check.ToyPackage.test_draft_with_own_definition) ... ok
+test_driver_edited_or_inside_candidate (test_stmt_check.ToyPackage.test_driver_edited_or_inside_candidate) ... ok
+test_fifo_dependency_lakefile (test_stmt_check.ToyPackage.test_fifo_dependency_lakefile) ... ok
+test_initializer_attack (test_stmt_check.ToyPackage.test_initializer_attack) ... ok
+test_lean_toolchain_directory (test_stmt_check.ToyPackage.test_lean_toolchain_directory) ... ok
+test_missing_manifest (test_stmt_check.ToyPackage.test_missing_manifest) ... ok
+test_module_cannot_forge_output (test_stmt_check.ToyPackage.test_module_cannot_forge_output) ... ok
+test_only_and_pass (test_stmt_check.ToyPackage.test_only_and_pass) ... ok
+test_pairs (test_stmt_check.ToyPackage.test_pairs) ... ok
+test_path_dependency_with_identical_lakefile (test_stmt_check.ToyPackage.test_path_dependency_with_identical_lakefile) ... ok
+test_read_only_snapshot (test_stmt_check.ToyPackage.test_read_only_snapshot) ... ok
+test_require_in_lakefile_toml (test_stmt_check.ToyPackage.test_require_in_lakefile_toml) ... ok
+test_same_name_from_different_modules (test_stmt_check.ToyPackage.test_same_name_from_different_modules) ... ok
+test_stale_build (test_stmt_check.ToyPackage.test_stale_build) ... ok
+
+----------------------------------------------------------------------
+Ran 48 tests in 229.081s
+
+OK
++ echo 'Finished agent tests'
+Finished agent tests

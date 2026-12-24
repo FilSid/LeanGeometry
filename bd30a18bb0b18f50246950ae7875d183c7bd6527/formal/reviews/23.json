@@ -1,0 +1,22 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "claim": "For any natural m and a joint measure V on a finite-dimensional real inner product space E with a measurable structure and its unoriented m-planes, weight is the first marginal and evaluates on measurable A as the mass of pairs over A. IsOn U V asks for an open U, zero weight on its complement and finite weight on every compact subset of U. For any measurable U, restricting V over U and taking weight gives the restriction of the weight.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex lines 4–10. See papers/GMT-stack/README.md, Local GMT, and docs/knowledge-map.md, Varifold restriction, at this revision. Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842, Mathlib/MeasureTheory/Measure/Restrict.lean lines 329–334.",
+  "module": "LeanGeometry.GMT.Varifold.Basic",
+  "declarations": [
+    "LeanGeometry.GMT.Varifold.weight",
+    "LeanGeometry.GMT.Varifold.IsOn",
+    "LeanGeometry.GMT.Varifold.weight_apply",
+    "MeasureTheory.Measure.restrict_map"
+  ],
+  "providers": {
+    "LeanGeometry.GMT.Varifold.weight": "LeanGeometry.GMT.Varifold.Basic",
+    "LeanGeometry.GMT.Varifold.IsOn": "LeanGeometry.GMT.Varifold.Basic",
+    "LeanGeometry.GMT.Varifold.weight_apply": "LeanGeometry.GMT.Varifold.Basic",
+    "MeasureTheory.Measure.restrict_map": "Mathlib.MeasureTheory.Measure.Restrict"
+  },
+  "author": "Hong-Rui (local weight, domain and application) and Mathlib contributors (restrict_map in the module by Johannes Hölzl and Mario Carneiro)",
+  "reviewer": "Codex /root/models66",
+  "comparison": "I compared 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b and f919e7f61f1fae4f7d07147ffc618a57dd9202ae with this head. The marginal, IsOn, map evaluation and Mathlib provider are unchanged. In the Borel source range 1 ≤ m < dim E the plane space G is compact. For K compact inside U, K × G is compact. Every compact set in U × G lies over its compact projection. Thus the local mass test gives the Radon interpretation there by local finiteness and second countability. Exterior mass zero permits boundary accumulation. Projection measurability gives weight_apply. Mathlib proves restrict_map by preimages of intersections and measure extensionality. The exact use (Measure.restrict_map (μ := V) measurable_fst hU).symm in restriction-independent-client.lean works even for a non-open singleton. A second local theorem would add no premise reduction. I checked the new SliceRectifiability graph equality, which retains pushed-forward material area. Neither restriction nor that equality gives integrality. The candidate preflight in checks/calls.log, row 23, matched the public providers, signatures and axiom output of the reviewed import.",
+  "verdict": "pass"
+}

@@ -1,0 +1,15 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "module": "LeanGeometry.Compat.Brakke.PaperLib",
+  "declarations": [
+    "LeanGeometry.Compat.isTestOn_univ",
+    "LeanGeometry.Compat.toPaperLib_brakke"
+  ],
+  "providers": {},
+  "claim": "Every globally nonnegative compactly supported C¹ spacetime test is admissible on every whole-space slab. A whole-space LeanGeometry integral Brakke flow of positive hypersurface dimension gives PaperLib’s integral Brakke flow with the same family of weights and the same time interval.",
+  "source": "Ao Sun, GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/brakke-flow.tex lines 4–22 and varifolds.tex lines 12–34. FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean lines 406–408, 434–445, 487–488 and 643–660, and PaperLib/MeasureTheory/Geometric/Varifold.lean lines 541–547 and 745–769.",
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/integral66",
+  "comparison": "I rechecked the whole-space comparison against PaperLib’s weight characterization from f919e7f61f1fae4f7d07147ffc618a57dd9202ae. Compat/Brakke/PaperLib.lean lines 22–47 takes the spatial projection of compact spacetime support. That argument requires neither finite dimension nor ordered endpoints. In the flow proof singleton bounds give local finiteness at every time. One projected family with the original H preserves integrality, weight, the negative first variation and joint normality almost everywhere. The combined bound and the signed endpoint inequality then have the exact upstream integrands. Archived bridge/E.lean checks the local integrability clauses and admits a nonzero atom on a singleton. NoExtension.lean uses t f(x) on [0,1] with f(0)=1 to show that some slab tests admit no globally nonnegative C¹ extension. BrakkeMultiplicity.lean transfers positive integer drops and the initial-only half-weight. The theorem leaves interval-flow reversal, extension across spatial boundaries and the smooth case open. The imported local sources and dependency pins are unchanged. The bd30a18 preflight in checks/calls.log matches the public probe for group 8.",
+  "verdict": "pass"
+}

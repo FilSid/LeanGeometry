@@ -1,0 +1,20 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "claim": "Full positive-scale flat tangents of measures with finite mass near a point and one positive finite multiplicity. Covers unit tangents of sets, multiplication by positive constants, both intrinsic measure identities, the model linear plane at any of its points, positivity of a nonnegative compact test taking value one on the plane, and uniqueness of plane and coefficient for fixed dimension, measure and point.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/rectifiability.tex lines 24–35 and measures.tex lines 54–63. The weighted extension follows roadmap/gmt-and-mcf.md, Tangents and multiplicity. Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842, Geometry/Euclidean/Volume/Measure.lean lines 62–84, supplies the normalization.",
+  "module": "LeanGeometry.GMT.Rectifiable.TangentPlane",
+  "declarations": [
+    "LeanGeometry.GMT.HasFlatTangentAt",
+    "LeanGeometry.GMT.HasUnitTangentAt",
+    "LeanGeometry.GMT.HasFlatTangentAt.smul",
+    "LeanGeometry.GMT.restrict_plane_eq_map",
+    "LeanGeometry.GMT.restrict_plane_eq_map_volume",
+    "LeanGeometry.GMT.hasUnitTangentAt_plane",
+    "LeanGeometry.GMT.setIntegral_plane_pos",
+    "LeanGeometry.GMT.HasFlatTangentAt.unique"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/tangent66",
+  "comparison": "I checked the diff from f919e7f61f1fae4f7d07147ffc618a57dd9202ae (certificate 10) and from the earlier client revision. This module, its local imports, compatibility code and pins are unchanged. I retain the earlier plane measure and separating test arguments. The plane has finrank m by construction. One positive real coefficient and one plane precede all signed compactly supported continuous tests. Each zoomed support eventually fits the finite neighborhood. Scaling the measure multiplies that coefficient. The isometric inclusion transports intrinsic area, hence volume, to restricted ambient area. Haar translation and dilation cancel the r⁻ᵐ factor for any center on the plane. A nonnegative bump at a missing plane point separates two proposed limits by strict positivity, and a bump at zero then determines the coefficient. The f2d5ae9 tangent/client.lean client recovers the source formula in both directions under compact finiteness, proves eventual integrability and characterizes every limit of a half-weight plane. RepresentsOn takes the unit tangent on its carrier. The added transfer theorem keeps that same plane at the same point. A measurable field on an injective smooth slice alone supplies no unit limit or almost-everywhere existence theorem. At this head the preflight checks/calls.log records matching types and axioms, and checks/final-lean.log reports a successful root build with only the three standard axioms. Fresh checks and issuance are separate.",
+  "verdict": "pass"
+}

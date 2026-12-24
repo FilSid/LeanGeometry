@@ -1,0 +1,14 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "module": "LeanGeometry.MeanCurvatureFlow.Brakke.Stationary",
+  "declarations": [
+    "LeanGeometry.MeanCurvatureFlow.Brakke.stationary_flow"
+  ],
+  "providers": {},
+  "claim": "In real Euclidean dimension m+1 with m positive, the constant weight of any stationary integral m-varifold on the whole space is an integral Brakke flow on every interval. The weight need only be finite on compact sets.",
+  "source": "Ao Sun, GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex lines 12–34 and brakke-flow.tex lines 4–22 and 31–37. This generalizes the stationary input to the disappearance example, under the local conventions in papers/GMT-stack/README.md.",
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/integral66",
+  "comparison": "I rechecked the stationary argument for time-dependent tests from f919e7f61f1fae4f7d07147ffc618a57dd9202ae. Brakke/Stationary.lean lines 25–113 uses the original lift, with H=0 from the full stationarity identity. Integral multiplicity is a separate assumption. On the common compact slab the integrand equals the joint derivative in direction (0,1), which is continuous there. Off the spatial compact the time derivative vanishes at interior times. This is sufficient for the time integral, also when a=b. The proof establishes product and trace integrability before swapping integrals and applying the fundamental theorem of calculus. The resulting equality gives the required inequality. Archived time/Stationary.lean restricts the all-time flow and derives positive total weight for nonzero input. BrakkeMultiplicity.lean applies the theorem to integer-weight planes. Its persistent half-weight example shows why stationarity alone is insufficient. The export gives a whole-space flow. It supplies neither a separate equality theorem nor the general smooth-flow comparison. The imported local sources and dependency pins are unchanged. The bd30a18 preflight in checks/calls.log matches the public probe for group 6.",
+  "verdict": "pass"
+}

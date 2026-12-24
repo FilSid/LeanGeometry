@@ -1,0 +1,29 @@
+1 LeanGeometry.GMT.Varifold.Integral Codex /root/integral66 6
+2 LeanGeometry.Compat.Varifold.Plane Codex /root/integral66 6
+3 LeanGeometry.Compat.Varifold.Integral Codex /root/integral66 1
+4 LeanGeometry.MeanCurvatureFlow.Brakke.Basic Codex /root/integral66 7
+5 LeanGeometry.MeanCurvatureFlow.Brakke.Integral Codex /root/integral66 3
+6 LeanGeometry.MeanCurvatureFlow.Brakke.Stationary Codex /root/integral66 1
+7 LeanGeometry.MeanCurvatureFlow.Brakke.MassDrop Codex /root/integral66 2
+8 LeanGeometry.Compat.Brakke.PaperLib Codex /root/integral66 2
+9 LeanGeometry.GMT.Density.Basic Codex /root/tangent66 11
+10 LeanGeometry.GMT.Rectifiable.TangentPlane Codex /root/tangent66 8
+11 LeanGeometry.GMT.Varifold.FirstVariation Codex /root/tangent66 14
+12 LeanGeometry.Compat.Grassmannian.PaperLib Codex /root/models66 3
+13 LeanGeometry.Compat.Grassmannian.Surface Codex /root/models66 3
+14 LeanGeometry.Compat.Rectifiable.Cone Codex /root/tangent66 1
+15 LeanGeometry.Compat.Rectifiable.Surface Codex /root/models66 1
+16 LeanGeometry.Compat.Varifold.Basic Codex /root/models66 5
+17 LeanGeometry.Compat.Varifold.FirstVariation Codex /root/models66 1
+18 LeanGeometry.Compat.Varifold.Stationary Codex /root/models66 7
+19 LeanGeometry.GMT.Rectifiable.Density Codex /root/tangent66 3
+20 LeanGeometry.GMT.Rectifiable.HalfPlane Codex /root/tangent66 6
+21 LeanGeometry.Compat.Immersion.MeanCurvature Codex /root/models66 3
+22 LeanGeometry.Compat.Varifold.FirstVariation.Basic Codex /root/models66 2
+23 LeanGeometry.GMT.Varifold.Basic Codex /root/models66 4
+24 LeanGeometry.Imports.Bundles Codex /root/models66 3
+25 LeanGeometry.Imports.Riemannian Codex /root/models66 1
+26 LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane Codex /root/integral66 2
+27 LeanGeometry.GMT.Rectifiable.TangentTransfer Codex /root/tangent66 1
+Starter report and raw log agree. New reports agree with the reviewed inputs, ownership, original signatures and axiom lists.
+103 local targets and 4 upstream uses covered exactly once. Rejected 27 stale main certificates.

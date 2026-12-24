@@ -1,0 +1,1713 @@
++ date -u
+Thu Dec 24 08:04:48 UTC 2026
++ sed -n '/^lean -DwarningAsError=true --run/,/^python3 scripts\/check_knowledge_map.py/p' scripts/ci_project.sh
++ lake env bash --noprofile --norc -exo pipefail
++ lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
+Checked 23919 declarations (14960 private) in 1538 modules. Axioms [Quot.sound, Classical.choice, propext]
++ lean -DautoImplicit=false -DwarningAsError=true examples/starter/GeometryStarter.lean
++ lean -DwarningAsError=true test/independent/PaperLibImports.lean
++ lean -DwarningAsError=true test/independent/DLSMain.lean
+'LeanGeometry.QValued.measurable_selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_theorem_0_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_theorem_0_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_theorem_0_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_theorem_0_11_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_theorem_0_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_1_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_theorem_1_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_lemma_1_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_theorem_2_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_2_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_2_5_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_2_5_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_corollary_2_7_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.HasApproxQFDerivAt.comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.HasApproxQFDerivAt.map_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.HasApproxQFDerivAt.symmetric_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_2_8_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.IsDLSLipschitzDomain.trace_exists_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.HasSobolevTraceAt.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_2_10_embedding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.DLSWeakConvergence.trace_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_2_10_mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_mixed_trace_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_weak_trace_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_4_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_2_11_iii_corrected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_supercritical_embedding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_endpoint_no_subsequence_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_2_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_2_12_euclidean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_poincare_bounded_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_2_14_corrected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_2_14_uniform_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.QValued.dls_lemma_2_15_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_corollary_2_16_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_2_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_dirichlet_of_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_2_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_inner_variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_outer_variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_3_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_ae_tangential_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_3_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_3_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_theorem_3_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_theorem_3_9_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_3_10_planar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_3_10_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_formula_3_22_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_3_10_line_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.QValued.dls_lemma_3_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_lemma_3_12_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_lemma_3_12_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_theorem_3_15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_theorem_3_15_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_theorem_3_15_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_corollary_3_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_formula_3_41_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_formula_3_41_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_log_height_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_formula_3_42_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_corollary_3_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_corollary_3_18_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_theorem_3_19' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_representative_blowup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_3_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_3_22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_3_22_planar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_3_22_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_lemma_3_23_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_lemma_3_23_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_lemma_3_23_b_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_lemma_3_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_4_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_4_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_4_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_partition_sum_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_4_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_4_4_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_4_5_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_4_8_corrected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_4_8_concentric_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.QValued.dls_proposition_4_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_separable_banach_embedding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_lemma_4_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_lemma_4_12_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_lemma_4_12_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_E_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_lemma_E_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_lemma_E_2_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_5_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_5_1_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_5_2_corrected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_proposition_5_2_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_theorem_5_3_of_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.HasDLSBlowupLimit.planar_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
++ lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
+'LeanGeometry.Ilmanen1995.IsWeakAreaBlowupAt.exists_radon_weakStaticSurfaceShrinker' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_concentrating_slices_with_projection_covers_of_convergent_zoom' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.integral_curvature_of_smooth_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.integral_curvature_of_compact_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.isProperMap_closed_flow_window_of_annular_meanCurvature' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.annular_curvatureEstimate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.annular_curvatureEstimate_radius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_integral_curvature_cylinder_of_spacetime_proper_mcf' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.smoothFlowArea' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.smoothFlowArea_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.smoothFlowBallEnergy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_nativeFlowCharts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.contMDiff_nativeFlowSlice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_quadratic_concentration_of_smooth_low_defect_slices' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_weakShrinker_quadratic_concentration_of_smooth_low_defect_slices' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasSelectedGaussProjectionCovers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_gauss_patch_projection_covers_on_selected_smallCurvature_slices' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.curvatureEnergyMeasure_ball_le_unit_defect_add_quadratic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.curvatureEnergyMeasure_ball_le_radial_defect_add_quadratic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.sheetSide' does not depend on any axioms
+'LeanGeometry.Ilmanen1995.exists_empty_sheetSide_inter_of_disjoint_frontiers' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.sheetSide_subset_of_null_inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_null_sheetSide_inter_of_embedded_disk_limits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.isLocalExtr_of_null_sheetSide_inter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.tangent_eq_of_embedded_disk_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.surfaceVarifoldFirstVariation_eq_half_drift_of_punctured' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.surfaceVarifoldFirstVariation_eq_half_drift_of_dominated_sheet' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.isWeakStaticSurfaceShrinker_of_punctured' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.HasProjectionGraphs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.projectionDiskGraphs_of_cover' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasSelectedGaussProjectionDiskGraphs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_gauss_patch_projection_disk_graphs_on_selected_smallCurvature_slices' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.mark_gradient_eq_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsStationarySurfaceVarifold.mark_gradient_eq_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsStationarySurfaceVarifold.mark_eq_of_support_subset_affinePlane' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsStationarySurfaceVarifold.eq_map_of_support_subset_affinePlane' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.isOpen_inter_lowerSheetPhase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.inter_frontier_lowerSheetPhase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.inter_interior_closure_lowerSheetPhase' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ae_ne_sheet_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.tendsto_lowerSheetPhase_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.tangent_eq_of_embedded_graph_limits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsClassicalShrinkerGraphOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.isClassicalShrinkerGraphOn_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.eqOn_of_ordered_classicalShrinkerGraphs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ordered_of_ae_limits_disjoint_graphs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.eqOn_of_ae_embedded_shrinker_graph_limits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.eqOn_of_embedded_shrinker_graph_limits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasSelectedGaussProjectionCovers.diskGraphs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.sheetFootprint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.lowerSheetPhase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.sheetGraphParam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.particle_gaussian_dissipation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.chart_particle_gaussian_dissipation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.material_particle_gaussian_dissipation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.lintegral_backwardGaussian_zero_le_of_area_ratio' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.lintegral_ball_velocity_sq_lt_top_of_particle_gaussian' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.meanCurvature_dissipation_of_initial_area_ratio' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.smoothFlowArea_eq_lintegral_fiber_card' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.gaussian_mass_and_dissipation_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.area_and_meanCurvature_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.integral_curvature_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasStrongSurfaceTangent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.ae_strongSurfaceTangent_of_vague_unit_defect' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasStrongSurfaceTangent.projection_eq_of_vague_rescale' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasStrongSurfaceTangent.unique_of_weakStaticShrinker' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_measurable_strongTangent_of_vague_unit_defect' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_countable_projection_patches_of_strong_tangent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.isCountablySurfaceRectifiable_of_strong_tangent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsStationarySurfaceVarifold.mass_eq_plane_of_support_subset' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.SurfacePlane.area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.SurfacePlane.area_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.HasStrongSurfaceTangent.vague_tendsto_plane_of_weakStaticShrinker' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.SurfacePlane.isFiniteMeasureOnCompacts_area' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasStrongSurfaceTangent.vague_tendsto_area_of_weakStaticShrinker' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.support_area_of_vague_unit_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.mass_absolutelyContinuous_area' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ae_unit_area_density_of_strong_tangent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasSurfaceTangentGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_surfaceTangentGraph_of_vague_unit_defect' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasSurfaceTangentGraph.exists_dilated_tangent_field' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasRectifiableShrinkerEvolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.HasSurfaceTangentGraph.exists_rectifiableShrinkerEvolution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasRectifiableShrinkerEvolution.intervalIntegral_mass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakAreaBlowupAt.exists_rectifiable_weakStaticSurfaceShrinker' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.integral_sub_abs_le_of_continuous_compact_control' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.lintegral_projected_fiber_card_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.parabolicSurfaceVarifoldRescale_dilated' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.integral_disk_oscillation_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_nat_of_disk_oscillation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.lintegral_weighted_fiber_le_of_card' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.lintegral_weighted_projected_fiber_le_area' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.volume_le_area_of_subset_projection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.le_norm_projection_of_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.sq_le_tangentProjectionJacobian_of_close' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.injective_position_fderiv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.area_le_projected_fiber_card_of_close' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.contDiff_weighted_fiber_sum_of_compact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.exists_projection_branch_with_curvature_control' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsProjectionCutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_projection_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.projectionTransition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.projectionUnitCore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.projectionUnitCylinder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.isCompact_projectionTransition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.isOpen_projectionUnitCore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.isCompact_projectionUnitCylinder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.SurfacePlane.area_closedBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.SurfacePlane.projection_calibration' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.projectionPiece' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.isCompact_projectionPiece' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.weightedProjectionCount' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.weightedProjectionCount_gradient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.varifold_apply' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.volume_noninteger_weightedProjectionCount_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.volume_nonzero_weightedProjectionCount_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.weightedProjectionCount_setIntegral_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.weightedProjectionCount_area_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.integral_curvature_on_piece_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.integral_gradient_weightedProjectionCount_le_transition' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.integral_gradient_weightedProjectionCount_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.tendsto_setIntegral_of_disk_oscillation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.map_restrict_eq_of_disk_oscillation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.VagueMeasureTendsto.eventually_lt_measure_open' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_nat_of_calibrated_projection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_nat_of_vague_flat_limit_of_bounded_curvature' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.VagueMeasureTendsto.parabolicSurfaceVarifoldRescale' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_immersed_family_of_vague_tangent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_nat_of_flat_tangent_of_vague_curvature' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasSurfaceTangentGraph.isIntegralSurfaceVarifold' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasSurfaceTangentGraph.integral_of_vague_curvature' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.dilateAreaMeasure_restrict_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsCountablySurfaceRectifiable.image_smul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasApproximateSurfaceTangent.dilateAreaMeasure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsIntegralSurfaceVarifold.weakShrinkerDilatedVarifold' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.eventually_lt_volume_disk_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.tendsto_integral_curvature_of_concentration' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.tendsto_gradient_of_radial_concentration' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.pi_le_projectionUnitCylinder_of_radial_concentration' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.finite_marks_of_radial_concentration' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.SurfacePlane.markedArea' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.SurfacePlane.markedBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.SurfacePlane.isCompact_markedBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.SurfacePlane.markedArea_markedBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.SurfacePlane.restrict_markedBall_eq_of_map_projection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_nat_restrict_markedBall_of_finite_marks' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.parabolicSurfaceVarifoldRescale_zero_comp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.SurfacePlane.parabolicSurfaceVarifoldRescale_markedArea' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.SurfacePlane.restrict_markedBall_of_rescale' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ae_parabolicSurfaceVarifoldRescale_zero_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.radial_parabolicSurfaceVarifoldRescale_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.rescaled_spatial_tangent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.finite_marks_of_radial_tangent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_nat_markedBall_of_radial_tangent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.SurfacePlane.exists_nat_markedArea_of_markedBalls' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.eq_sum_markedArea_of_markedBalls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsIntegralPlaneSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.isIntegralPlaneSum_of_vague_spatial_tangent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralPlaneTangents' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.HasSurfaceTangentGraph.hasIntegralPlaneTangents' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralPlaneTangents.dilated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.TendstoLocallyHausdorff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.VagueMeasureTendsto.tendstoLocallyHausdorff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.mem_support_of_vague_unit_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.tendstoLocallyHausdorff_of_vague_unit_defect' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.VagueMeasureTendsto.map_near_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.VagueMeasureTendsto.smul_near_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.limits_of_vague_unit_defect_near_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.parabolicZoom_inv_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.tendsto_defectLIntegral_of_unit_zooms' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.support_curvature_subset_of_localHausdorff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasCurvatureConcentrationSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_curvatureConcentrationSet_of_localHausdorff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasCurvatureConcentrationSet.ncard_ball' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasConvergingMaterialSlices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_convergingMaterialSlices_of_normalized' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasConvergingMaterialSlices.exists_concentration_and_covers' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.corrected_ratio_mono' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.density_le_corrected_ratio' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.upperSemicontinuous_density' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralPlaneTangents.eventually_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralPlaneTangents.eventually_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralPlaneTangents.exists_locally_constant_density' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.SurfacePlane.area_ball_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.surfaceVarifoldMass_sum_markedArea' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.support_sum_plane_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.eventually_ball_sum_plane_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsIntegralPlaneSum.eq_markedArea_of_lower_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.mem_support_parabolicAreaRescale_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.lower_bound_at_moving_centers' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.tendstoLocallyHausdorff_spatial' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.lower_bound_on_spatial_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.planes_of_spatial_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.flat_spatial_limit_of_local_min' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.eventually_flat_of_local_min' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_integral_tangent_graph_of_vague_unit_defect' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_integral_slices_of_convergent_zoom' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakAreaBlowupAt.exists_integral_weakStaticSurfaceShrinker' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.gaussianDefectLIntegral' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.gaussian_window_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.gaussian_defect_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.normalized_mass_oscillation_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.centered_area_rescale_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.normalized_area_moving_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.weak_area_blowup_of_reference_limit_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_weak_area_blowup_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.tangentPlane_val_eq_native' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.measurable_gaussianDefectLIntegral_of_native_slices' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.gaussianDefectLIntegral_parabolicZoom' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.defectLIntegral_le_gaussian' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.tendsto_defectLIntegral_of_gaussian' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_gaussian_low_defect_slices_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_integral_limit_of_gaussian_slices' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.VagueMeasureTendsto.eventually_closedBall_budget' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasGaussianBlowupSelection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.HasConvergingMaterialSlices.exists_gaussianBlowupSelection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.surfaceGaussianMass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.integrable_surfaceGaussian_of_area_ratio' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.VagueMeasureTendsto.tendsto_surfaceGaussianMass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.surfaceGaussianMass_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.surfaceGaussianMass_parabolicAreaRescale' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.surfaceGaussianMass_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_gaussian_density_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.tendsto_surfaceGaussianMass_pole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.all_center_growth_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasGaussianBlowupDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakAreaBlowupAt.gaussian_density_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_integral_slices_of_slicewise_reference_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.tendsto_surfaceGaussianMass_of_area_density' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasGaussianBlowupDensity.density_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasRectifiableShrinkerEvolution.measurable_area' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasRectifiableShrinkerEvolution.selfSimilar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasRectifiableShrinkerEvolution.firstVariation_measure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.vague_spatialRescale_restrict_of_mem_nhds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasRectifiableShrinkerEvolution.positive_test_domain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasRectifiableShrinkerEvolution.brakke_equality' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_integral_slices_of_slicewise_convergent_zoom' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakAreaBlowupAt.exists_integral_slices_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.exists_integral_blowup_of_slicewise_proper_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.eventually_ratio_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.tendsto_ratio_of_local_min' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.tendsto_ball_of_local_min' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.ball_le_of_moving_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.ball_eq_of_moving_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsStationarySurfaceVarifold.mark_fixes_sub_of_disk_mass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsStationarySurfaceVarifold.eq_markedArea_of_uniform_disks' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.stationary_of_moving_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.integrable_stationary_of_moving_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.flat_of_moving_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.exists_moving_plane_subseq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.uniformly_flat_of_local_min' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.surfaceHeightCutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.affine_mean_value' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.eventually_constant_of_local_min' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.TendstoLocallyHausdorff.subset_posTangentConeAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.exists_plane_le_posTangentConeAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsOrthogonalSurfaceGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsOrthogonalSurfaceGraph.projection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.exists_c1_half_graph_of_local_min' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsProjectedSurfaceChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsProjectedSurfaceChart.regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsProjectedSurfaceChart.strong_tangent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsOrthogonalSurfaceGraph.projected_chart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsProjectedSurfaceChart.area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.HasSurfaceTangentGraph.restrict_projected_chart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasSurfaceTangentGraph.ae_projected_chart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsProjectedSurfaceChart.marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsProjectedSurfaceChart.continuous_marked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasSurfaceTangentGraph.restrict_marked_chart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakShrinkerChartOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.weak_shrinker_chart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasWeakShrinkerGraphAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.exists_weak_graph_of_local_min' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasWeakShrinkerGraphAt.unique_tangent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasWeakShrinkerGraphAt.eventually_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.dense_weak_graphs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup.dense_weak_graphs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup.weak_graphs_of_mass_lt_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakShrinkerChartOn.smooth_of_projected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasSmoothShrinkerGraphAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.HasWeakShrinkerGraphAt.smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.HasSmoothShrinkerGraphAt.weak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinker.exists_smooth_graph_of_local_min' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup.dense_smooth_graphs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup.smooth_graphs_of_mass_lt_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasTangentGraphBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsProjectedSurfaceChart.tangent_graph' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasSmoothShrinkerGraphAt.tangent_graph' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup.smooth_patch_evolution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.pi_le_two_integral_secondFundamentalSq_of_compact_open' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.euler_le_components_of_regular_ball_of_small_energy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.HasMaterialCutTopology' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.exists_regular_cut_of_annular_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.regular_cuts_of_vague_density' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup.regular_material_cuts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.firstVariation_immersedMaterialSurfaceVarifold_of_compact_preimage' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.tendsto_normalized_mass_on_open' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.firstVariation_on_open' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.mass_ratio_on_open' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.local_multiplicity_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.injOn_of_local_mass_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasConvergingMaterialSlices.unit_defect' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.uniform_interior_mass_of_defect' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup.approximation_interior' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup.embedded_material_cuts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.RadialCoareaKernel.two_pi_le_integral_majorant_on' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.CoversMaterialComponents' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.IsCoveringMaterialCut' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.covering_cuts_of_vague_density' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.IsCoveringMaterialCut.nested' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.HasNestedMaterialCuts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.nested_cuts_of_vague_density' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup.nested_material_cuts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.materialComponent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.HasNestedMaterialCuts.component_mass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.IsEmbeddedMaterialPart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.HasNestedMaterialCuts.embedded_interior' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.HasNestedMaterialCuts.embedded_components' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup.embedded_components' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.partVarifold' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.mass_partVarifold' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.IsComponentLabeling' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.IsComponentLabeling.sum_partVarifold' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.IsComponentLabeling.exists_joint_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinkerOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsWeakStaticSurfaceShrinkerOn.integrable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.IsComponentLabeling.weak_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.IsComponentLabeling.lower_density' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.IsLocalComponentSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsLocalComponentSum.le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsLocalComponentSum.support_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsLocalComponentSum.restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsLocalComponentSum.mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.IsLocalComponentSum.count_of_integer_density' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasLocalUnitComponents' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.HasEmbeddedComponentSequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.HasNestedMaterialCuts.exists_unit_limits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasLocalUnitComponents.area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.HasSurfaceTangentGraph.submeasure_marked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasLocalUnitComponents.marked_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.HasEmbeddedComponentSequence.support_subset' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasEmbeddedComponentSequence.mass_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasEmbeddedComponentSequence.sum_of_sphere_null' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.mass_partVarifold_of_embedding' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.IsComponentLabeling.image_area' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice.IsComponentLabeling.image_limits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Ilmanen1995.HasLocalUnitComponents.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Ilmanen1995.HasIntegralGaussianBlowup.unit_component_limits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Checked 14451 declarations (8794 private) in 954 modules. Axioms [Quot.sound, Classical.choice, propext]
++ lean -DwarningAsError=true test/independent/QValuedAxioms.lean
+'LeanGeometry.QValued.IsDLSLipschitzDomain.scalarTraceExists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.IsDLSLipschitzDomain.scalarTraceKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dlsScalarTrace_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_sobolev_trace_iff_probes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.IsDLSLipschitzDomain.rellich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.IsDLSLipschitzDomain.trace_compactness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_theorem_0_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.QValued.dls_dirichlet_of_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked 8533 declarations (5886 private) in 493 modules. Axioms [Quot.sound, Classical.choice, propext]
++ lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
+Checked 14 intrinsic proof dependencies and the control in Theorem 2.4.
++ python3 scripts/check_knowledge_map.py
+Checked 16 topic entries through 16 built imports.
++ lake env bash --noprofile --norc -ex
++ for f in test/independent/*Gaussian{Axioms,Public}.lean
++ lean -DwarningAsError=true test/independent/GaussianAxioms.lean
+'LeanGeometry.GMT.MeanCurvatureFlow.inducedMeasure_integral_eq_sum_chart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.normalHessian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.chartMeanCurvatureVector_eq_sum_orthonormal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.normalHessian_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.exists_orthonormal_inducedChartFrame' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.chartMeanCurvatureVector_comp_basis' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.chartMeanCurvatureVector_eq_of_chart_overlap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.normalProjection_eq_sub_dual_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.continuousAt_normalHessian' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.continuousAt_chartMeanCurvatureVector' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.continuous_chartTangentDivergence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.continuous_surfaceDensity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.continuous_chart_transport_and_variation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianAreaAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianAreaAt_nonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianAreaAt_antitoneOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.exists_gaussianDensity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.radius_limit_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianRatio_monotoneOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.exists_gaussianDensity_radius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.continuousAt_chart_normalProjection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.contDiffOn_centeredBackwardGaussian' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.fderiv_centeredBackwardGaussian_time' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.gaussian_square_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.gaussian_material_space_deriv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.gaussian_divergence_expansion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.gaussian_point_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.centered_gaussian_point_identity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.inducedArea' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.normal_velocity_chart' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.smooth_chart_position' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.smooth_material_position' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.chart_position_fderiv_injective' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.chart_tangent_linearIndependent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.material_velocity_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.smooth_chart_velocity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.continuous_velocity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.chart_position_contDiffOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.material_spatial_fderiv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.material_frame_linearIndependent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianAreaAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianAreaAt_nonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianAreaAt_antitoneOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.exists_gaussianDensity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianRatio_monotoneOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.exists_gaussianDensity_radius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussianArea_has_nonpositive_derivative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.gaussian_chart_pointwise_comparison' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.firstVariation_material_with_cutoff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.sum_integrals_sub_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.sum_integral_nonpos_of_pointwise_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.sum_material_firstVariation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.exists_material_partition' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.hasDerivAt_integral_chartArea_of_vector_velocity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative_centered' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.HasClosedFirstVariation.translate' depends on axioms: [propext, Classical.choice, Quot.sound]
++ for f in test/independent/*Gaussian{Axioms,Public}.lean
++ lean -DwarningAsError=true test/independent/InitialGaussianAxioms.lean
+'LeanGeometry.GMT.MeanCurvatureFlow.continuousOn_integral_compact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.tendsto_integral_nhdsGT_of_continuousOn_compact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.of_contMDiffOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.inducedArea' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.immersion_on' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.smooth_chart_position_on' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.chart_differential_continuous_cover' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.chart_position_fderiv_injective_on' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.chart_tangent_linearIndependent_on' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.slice_contDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.slice_fderiv_eq_fderivWithin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.continuousOn_slice_fderiv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.continuousOn_slice_fderiv_map' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.material_chart_contDiffOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.inducedGaussianArea_continuousOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.gaussianArea_continuousOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.tendsto_gaussianArea_initial' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity_radius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.gaussianRatio_monotoneOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.gaussianRatio_le_initialArea' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Huisken1990.MaterialCoordinates.areaRatio_continuousOn_of_joint_spatial_fderiv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.mk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.toGeneralSmoothFlow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.initial_immersion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.position_continuous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.chart_differential_continuous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
++ for f in test/independent/*Gaussian{Axioms,Public}.lean
++ lean -DwarningAsError=true test/independent/InitialGaussianPublic.lean
++ IFS='	'
++ read -r group imported count client rest
+++ tail -n+2 /workspace/P66/scope66.tsv
++ echo 'Application 01 LeanGeometry.GMT.Varifold.Integral'
+Application 01 LeanGeometry.GMT.Varifold.Integral
++ lean -DwarningAsError=true /workspace/P66/archive/f919e7f61f1fae4f7d07147ffc618a57dd9202ae/integral/Integral.lean
+'P6Independent.determined_by_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 02 LeanGeometry.Compat.Varifold.Plane'
+Application 02 LeanGeometry.Compat.Varifold.Plane
++ lean -DwarningAsError=true /workspace/P66/archive/f919e7f61f1fae4f7d07147ffc618a57dd9202ae/integral/Plane.lean
+'P6Independent.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P6Independent.point' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 03 LeanGeometry.Compat.Varifold.Integral'
+Application 03 LeanGeometry.Compat.Varifold.Integral
++ lean -DwarningAsError=true /workspace/P66/archive/f919e7f61f1fae4f7d07147ffc618a57dd9202ae/bridge/D.lean
+'LeanGeometry.Compat.toPaperLib_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 04 LeanGeometry.MeanCurvatureFlow.Brakke.Basic'
+Application 04 LeanGeometry.MeanCurvatureFlow.Brakke.Basic
++ lean -DwarningAsError=true /workspace/P66/archive/f919e7f61f1fae4f7d07147ffc618a57dd9202ae/time/Basic.lean
+'_private._stdin.0.TimeReview.scalar_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.TimeReview.infinite_atom_excluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.TimeReview.unpack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.TimeReview.divergent_endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.mono' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.IsTestOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.SatisfiesInequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.integrand' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 05 LeanGeometry.MeanCurvatureFlow.Brakke.Integral'
+Application 05 LeanGeometry.MeanCurvatureFlow.Brakke.Integral
++ lean -DwarningAsError=true /workspace/P66/archive/f919e7f61f1fae4f7d07147ffc618a57dd9202ae/time/Integral.lean
+'_private._stdin.0.TimeReview.common_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.TimeReview.empty_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.TimeReview.open_ball_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature.mass_energy_lt_top' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.empty_slice_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.zero_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 06 LeanGeometry.MeanCurvatureFlow.Brakke.Stationary'
+Application 06 LeanGeometry.MeanCurvatureFlow.Brakke.Stationary
++ lean -DwarningAsError=true /workspace/P66/archive/f919e7f61f1fae4f7d07147ffc618a57dd9202ae/time/Stationary.lean
+'_private._stdin.0.TimeReview.constant_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.stationary_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 07 LeanGeometry.MeanCurvatureFlow.Brakke.MassDrop'
+Application 07 LeanGeometry.MeanCurvatureFlow.Brakke.MassDrop
++ lean -DwarningAsError=true /workspace/P66/archive/f919e7f61f1fae4f7d07147ffc618a57dd9202ae/time/MassDrop.lean
+'_private._stdin.0.TimeReview.endpoint_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.TimeReview.double_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.drop' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.no_creation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 08 LeanGeometry.Compat.Brakke.PaperLib'
+Application 08 LeanGeometry.Compat.Brakke.PaperLib
++ lean -DwarningAsError=true /workspace/P66/archive/f919e7f61f1fae4f7d07147ffc618a57dd9202ae/bridge/E.lean
+'LeanGeometry.Compat.isTestOn_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_brakke' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasureTheory.isIntegralBrakkeFlowOn_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 09 LeanGeometry.GMT.Density.Basic'
+Application 09 LeanGeometry.GMT.Density.Basic
++ lean -DwarningAsError=true /workspace/P66/archive/f2d5ae9cb53fabfc375861db1970cb97fe18b293/density/Independent.lean
+'LeanGeometry.GMT.massRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.lowerDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.upperDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasDensityAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.lowerDensity_le_upperDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasDensityAt.lowerDensity_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasDensityAt.upperDensity_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.massRatio_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasDensityAt_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.massRatio_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasDensityAt_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 10 LeanGeometry.GMT.Rectifiable.TangentPlane'
+Application 10 LeanGeometry.GMT.Rectifiable.TangentPlane
++ lean -DwarningAsError=true /workspace/P66/archive/f2d5ae9cb53fabfc375861db1970cb97fe18b293/tangent/client.lean
+'LeanGeometry.GMT.HasFlatTangentAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasUnitTangentAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasFlatTangentAt.smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.restrict_plane_eq_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.restrict_plane_eq_map_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasUnitTangentAt_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.setIntegral_plane_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasFlatTangentAt.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 11 LeanGeometry.GMT.Varifold.FirstVariation'
+Application 11 LeanGeometry.GMT.Varifold.FirstVariation
++ lean -DwarningAsError=true /workspace/P66/archive/f2d5ae9cb53fabfc375861db1970cb97fe18b293/variation/client.lean
+'LeanGeometry.GMT.Varifold.IsTestFieldOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.tangentialDivergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.firstVariation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasLocallyBoundedFirstVariationOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.IsStationaryOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasMeanCurvatureOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasOrthogonalMeanCurvatureOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.IsOn.integrable_tangentialDivergence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.Varifold.hasFirstVariationDecompositionOn_zero_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.Varifold.hasOrthogonalMeanCurvatureOn_zero_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.Varifold.isStationaryOn_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn.locallyBounded' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.Varifold.HasMeanCurvatureOn.locallyBounded' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 12 LeanGeometry.Compat.Grassmannian.PaperLib'
+Application 12 LeanGeometry.Compat.Grassmannian.PaperLib
++ lean -DwarningAsError=true /workspace/P66/archive/70cde24f2620bbc169cbec83bab87d159147cfd9/models/Paper.lean
+projectionGrassmannianEquiv : (E : Type u_2) →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : FiniteDimensional ℝ E] → (m : ℕ) → OpenGA.Grassmannian E m ≃ᵢ ↑(projectionGrassmannian E m)
+@val_projectionGrassmannianEquiv : ∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : FiniteDimensional ℝ E] {m : ℕ} (W : OpenGA.Grassmannian E m),
+  ↑((projectionGrassmannianEquiv E m) W) = W.projection
+@plane_projectionGrassmannianEquiv_symm : ∀ {E : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] {m : ℕ} (P : ↑(projectionGrassmannian E m)),
+  ((projectionGrassmannianEquiv E m).symm P).plane = (↑↑P).range
+'LeanGeometry.Compat.projectionGrassmannianEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.val_projectionGrassmannianEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.plane_projectionGrassmannianEquiv_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 13 LeanGeometry.Compat.Grassmannian.Surface'
+Application 13 LeanGeometry.Compat.Grassmannian.Surface
++ lean -DwarningAsError=true /workspace/P66/archive/70cde24f2620bbc169cbec83bab87d159147cfd9/models/Surface.lean
+surfacePlaneEquiv : (E : Type u_2) →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] → [inst_2 : FiniteDimensional ℝ E] → OpenGA.Grassmannian E 2 ≃ᵢ SurfacePlane E
+@val_surfacePlaneEquiv : ∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : FiniteDimensional ℝ E] (W : OpenGA.Grassmannian E 2), ↑((surfacePlaneEquiv E) W) = W.projection
+@plane_surfacePlaneEquiv_symm : ∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [inst_2 : FiniteDimensional ℝ E] (P : SurfacePlane E), ((surfacePlaneEquiv E).symm P).plane = (↑↑P).range
+'LeanGeometry.Compat.surfacePlaneEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.val_surfacePlaneEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.plane_surfacePlaneEquiv_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 14 LeanGeometry.Compat.Rectifiable.Cone'
+Application 14 LeanGeometry.Compat.Rectifiable.Cone
++ lean -DwarningAsError=true /workspace/P66/archive/70cde24f2620bbc169cbec83bab87d159147cfd9/blowup/cone.lean
+'LeanGeometry.Compat.approximateTangentPlaneAt_of_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 15 LeanGeometry.Compat.Rectifiable.Surface'
+Application 15 LeanGeometry.Compat.Rectifiable.Surface
++ lean -DwarningAsError=true /workspace/P66/archive/70cde24f2620bbc169cbec83bab87d159147cfd9/models/Rect.lean
+@IsCountablySurfaceRectifiable : {E : Type u_2} →
+  [inst : NormedAddCommGroup E] → [inst_1 : MeasurableSpace E] → [BorelSpace E] → Set E → Prop
+@CountablyRectifiable : {X : Type u_2} →
+  [inst : EMetricSpace X] → [inst_1 : MeasurableSpace X] → [BorelSpace X] → ℕ → Set X → Prop
+@isCountablySurfaceRectifiable_iff : ∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : MeasurableSpace E]
+  [inst_2 : BorelSpace E] (A : Set E), IsCountablySurfaceRectifiable A ↔ CountablyRectifiable 2 A
+@CountablyRectifiable.exists_lipschitzWith_cover : ∀ {V : Type u_2} [inst : NormedAddCommGroup V]
+  [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V] [inst_3 : MeasurableSpace V] [inst_4 : BorelSpace V] {k : ℕ}
+  {s : Set V},
+  CountablyRectifiable k s → ∃ F, (∀ (n : ℕ), ∃ K, LipschitzWith K (F n)) ∧ μHE[k] (s \ ⋃ n, range (F n)) = 0
+'LeanGeometry.Compat.isCountablySurfaceRectifiable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 16 LeanGeometry.Compat.Varifold.Basic'
+Application 16 LeanGeometry.Compat.Varifold.Basic
++ lean -DwarningAsError=true /workspace/P66/archive/70cde24f2620bbc169cbec83bab87d159147cfd9/varifold/Basic.lean
+'LeanGeometry.Compat.toPaperLib' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.measurable_position_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_varifold' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 17 LeanGeometry.Compat.Varifold.FirstVariation'
+Application 17 LeanGeometry.Compat.Varifold.FirstVariation
++ lean -DwarningAsError=true /workspace/P66/archive/70cde24f2620bbc169cbec83bab87d159147cfd9/varifold/FirstVariation.lean
+'LeanGeometry.Compat.toPaperLib_curvature' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 18 LeanGeometry.Compat.Varifold.Stationary'
+Application 18 LeanGeometry.Compat.Varifold.Stationary
++ lean -DwarningAsError=true /workspace/P66/archive/70cde24f2620bbc169cbec83bab87d159147cfd9/varifold/Stationary.lean
+'LeanGeometry.Compat.toPaperLib_volumeRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_lowerDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.toPaperLib_stationary_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.monotoneOn_massRatio_of_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.hasDensityAt_of_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.lowerDensity_lt_top_of_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 19 LeanGeometry.GMT.Rectifiable.Density'
+Application 19 LeanGeometry.GMT.Rectifiable.Density
++ lean -DwarningAsError=true /workspace/P66/archive/70cde24f2620bbc169cbec83bab87d159147cfd9/blowup/density.lean
+'LeanGeometry.GMT.HasUnitTangentAt.tendsto_massRatio_of_null_frontier' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasUnitTangentAt.closedBall_density_one' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 20 LeanGeometry.GMT.Rectifiable.HalfPlane'
+Application 20 LeanGeometry.GMT.Rectifiable.HalfPlane
++ lean -DwarningAsError=true /workspace/P66/archive/70cde24f2620bbc169cbec83bab87d159147cfd9/blowup/half.lean
+'LeanGeometry.GMT.halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.isClosed_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.halfPlane_outsideCone_eq_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.HasFlatTangentAt.plane_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.hasDensityAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 21 LeanGeometry.Compat.Immersion.MeanCurvature'
+Application 21 LeanGeometry.Compat.Immersion.MeanCurvature
++ lean -DwarningAsError=true /workspace/P66/archive/f919e7f61f1fae4f7d07147ffc618a57dd9202ae/reuse-early/clients/math-compat-Normalization.lean
+'LeanGeometry.Compat.averagedImmersionMeanCurvature' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.averagedImmersionMeanCurvature_eq_inv_smul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Compat.immersionMeanCurvature_eq_smul_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperLib.Geometry.MinimalSurface.exists_immersionMeanCurvature_ne_zero_sphere_euclideanSpace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 22 LeanGeometry.Compat.Varifold.FirstVariation.Basic'
+Application 22 LeanGeometry.Compat.Varifold.FirstVariation.Basic
++ lean -DwarningAsError=true /workspace/P66/archive/f919e7f61f1fae4f7d07147ffc618a57dd9202ae/reuse-early/clients/variation-independent-client.lean
+theorem LeanGeometry.Compat.measurableEmbedding_position_projection.{u_1} : ∀ {E : Type u_1}
+  [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E]
+  [inst_3 : MeasurableSpace E] {m : ℕ}, MeasurableEmbedding fun p => (p.1, p.2.projection)
+'LeanGeometry.Compat.measurableEmbedding_position_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.Compat.toPaperLib_firstVariation.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] {m : ℕ}
+  (V : Measure (E × OpenGA.Grassmannian E m)) (X : E → E), varifoldFirstVariation (toPaperLib V) X = firstVariation V X
+'LeanGeometry.Compat.toPaperLib_firstVariation' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 23 LeanGeometry.GMT.Varifold.Basic'
+Application 23 LeanGeometry.GMT.Varifold.Basic
++ lean -DwarningAsError=true /workspace/P66/archive/f919e7f61f1fae4f7d07147ffc618a57dd9202ae/reuse-early/clients/restriction-independent-client.lean
+Provider LeanGeometry.GMT.Varifold.weight LeanGeometry.GMT.Varifold.Basic
+Provider LeanGeometry.GMT.Varifold.IsOn LeanGeometry.GMT.Varifold.Basic
+Provider LeanGeometry.GMT.Varifold.weight_apply LeanGeometry.GMT.Varifold.Basic
+Provider MeasureTheory.Measure.restrict_map Mathlib.MeasureTheory.Measure.Restrict
+@[expose] def LeanGeometry.GMT.Varifold.weight.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : FiniteDimensional ℝ E] →
+        [inst_3 : MeasurableSpace E] → {m : ℕ} → Measure (E × OpenGA.Grassmannian E m) → Measure E :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] {m} V =>
+  Measure.map Prod.fst V
+@[expose] def LeanGeometry.GMT.Varifold.IsOn.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : FiniteDimensional ℝ E] →
+        [inst_3 : MeasurableSpace E] → {m : ℕ} → Set E → Measure (E × OpenGA.Grassmannian E m) → Prop :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] {m} U V =>
+  IsOpen U ∧ (weight V) Uᶜ = 0 ∧ ∀ (K : Set E), IsCompact K → K ⊆ U → (weight V) K < ∞
+theorem LeanGeometry.GMT.Varifold.weight_apply.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] {m : ℕ}
+  (V : Measure (E × OpenGA.Grassmannian E m)) {A : Set E}, MeasurableSet A → (weight V) A = V (Prod.fst ⁻¹' A)
+theorem MeasureTheory.Measure.restrict_map.{u_2, u_3} : ∀ {α : Type u_2} {β : Type u_3} {m0 : MeasurableSpace α}
+  [inst : MeasurableSpace β] {μ : Measure α} {f : α → β},
+  Measurable f → ∀ {s : Set β}, MeasurableSet s → (Measure.map f μ).restrict s = Measure.map f (μ.restrict (f ⁻¹' s))
+'LeanGeometry.GMT.Varifold.weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.IsOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.weight_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasureTheory.Measure.restrict_map' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 24 LeanGeometry.Imports.Bundles'
+Application 24 LeanGeometry.Imports.Bundles
++ lean -DwarningAsError=true /workspace/P66/archive/f919e7f61f1fae4f7d07147ffc618a57dd9202ae/reuse-early/clients/math-imports-bundles.public.lean
+@CovariantDerivative.trivial : {𝕜 : Type u_1} →
+  [inst : NontriviallyNormedField 𝕜] →
+    {E : Type u_2} →
+      [inst_1 : NormedAddCommGroup E] →
+        [inst_2 : NormedSpace 𝕜 E] →
+          {H : Type u_3} →
+            [inst_3 : TopologicalSpace H] →
+              {I : ModelWithCorners 𝕜 E H} →
+                {M : Type u_4} →
+                  [inst_4 : TopologicalSpace M] →
+                    [inst_5 : ChartedSpace H M] →
+                      (F : Type u_5) →
+                        [inst_6 : NormedAddCommGroup F] →
+                          [inst_7 : NormedSpace 𝕜 F] → CovariantDerivative I F (Trivial M F)
+@CovariantDerivative.trivial_apply : ∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] {E : Type u_2}
+  [inst_1 : NormedAddCommGroup E] [inst_2 : NormedSpace 𝕜 E] {H : Type u_3} [inst_3 : TopologicalSpace H]
+  {I : ModelWithCorners 𝕜 E H} {M : Type u_4} [inst_4 : TopologicalSpace M] [inst_5 : ChartedSpace H M] (F : Type u_5)
+  [inst_6 : NormedAddCommGroup F] [inst_7 : NormedSpace 𝕜 F] (σ : M → F) (x : M),
+  ↑(CovariantDerivative.trivial F) σ x = d% σ x
+@CovariantDerivative.trivial_contMDiff : ∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] {E : Type u_2}
+  [inst_1 : NormedAddCommGroup E] [inst_2 : NormedSpace 𝕜 E] {H : Type u_3} [inst_3 : TopologicalSpace H]
+  (I : ModelWithCorners 𝕜 E H) (M : Type u_4) [inst_4 : TopologicalSpace M] [inst_5 : ChartedSpace H M] (F : Type u_5)
+  [inst_6 : NormedAddCommGroup F] [inst_7 : NormedSpace 𝕜 F] [inst_8 : IsManifold I 1 M] (n : ℕ∞ω),
+  (CovariantDerivative.trivial F).ContMDiffCovariantDerivative n
+'CovariantDerivative.trivial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CovariantDerivative.trivial_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CovariantDerivative.trivial_contMDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+CovariantDerivative.trivial from TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
+CovariantDerivative.trivial_apply from TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
+CovariantDerivative.trivial_contMDiff from LeanGeometry.Imports.Bundles
+CovariantDerivative.trivial_contMDiff I M F n
+CovariantDerivative.instContMDiffCovariantDerivativeRealTrivialTrivial
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 25 LeanGeometry.Imports.Riemannian'
+Application 25 LeanGeometry.Imports.Riemannian
++ lean -DwarningAsError=true /workspace/P66/archive/f919e7f61f1fae4f7d07147ffc618a57dd9202ae/reuse-early/clients/math-imports-riemannian.public.lean
+@norm_tangentSpace_vectorSpace : ∀ {F : Type u_1} [inst : NormedAddCommGroup F] [inst_1 : InnerProductSpace ℝ F] {x : F}
+  {v : TangentSpace 𝓘(ℝ, F) x}, ‖v‖ = ‖(NormedSpace.fromTangentSpace x) v‖
+'norm_tangentSpace_vectorSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+norm_tangentSpace_vectorSpace from Mathlib.Geometry.Manifold.Riemannian.Basic
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 26 LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane'
+Application 26 LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane
++ lean -DwarningAsError=true /workspace/P66/archive/f919e7f61f1fae4f7d07147ffc618a57dd9202ae/reuse-early/clients/math-compat-Plane.lean
+'LeanGeometry.MeanCurvatureFlow.Brakke.disappearing_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.MeanCurvatureFlow.Brakke.not_appearing_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
++ IFS='	'
++ read -r group imported count client rest
++ echo 'Application 27 LeanGeometry.GMT.Rectifiable.TangentTransfer'
+Application 27 LeanGeometry.GMT.Rectifiable.TangentTransfer
++ lean -DwarningAsError=true /workspace/P66/archive/0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2/reviewer.lean
+'LeanGeometry.GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.IndependentTransferReview.strictEnlargement' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@HasUnitTangentAt.of_subset_of_tendsto_sdiff : ∀ {E : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {N M : Set E} {x : E} {P : OpenGA.Grassmannian E m},
+  MeasurableSet N →
+    MeasurableSet M →
+      N ⊆ M →
+        (∃ s ∈ 𝓝 x, (μHE[m].restrict M) s < ∞) →
+          HasUnitTangentAt N x P →
+            Tendsto (fun r => μHE[m] (M \ N ∩ Metric.ball x r) / ENNReal.ofReal r ^ m) (𝓝[>] 0) (𝓝 0) →
+              HasUnitTangentAt M x P
++ IFS='	'
++ read -r group imported count client rest
++ lean -DwarningAsError=true /workspace/P66/archive/70cde24f2620bbc169cbec83bab87d159147cfd9/models/Group.lean
+@isCountablySurfaceRectifiable_iff : ∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : MeasurableSpace E]
+  [inst_2 : BorelSpace E] (A : Set E), IsCountablySurfaceRectifiable A ↔ CountablyRectifiable 2 A
+'LeanGeometry.Compat.isCountablySurfaceRectifiable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
++ bash -x /workspace/P66/snips
++ set -euo pipefail
++ python3 -
++ lake -f examples/starter/mathlib.toml --wfail lean examples/starter/GeometryStarter.lean -- -DautoImplicit=false -DwarningAsError=true
+✔ [5264/5266] Built LeanGeometry.MeanCurvatureFlow.Gaussian (4.6s)
++ lake -f examples/starter/mathlib.toml --wfail lean /workspace/P66/checks/README0.lean -- -DautoImplicit=false -DwarningAsError=true
++ lake env bash -ec 'for f in $W/checks/{README1,knowledge-map*,research-planning0,paperlib-integration0}.lean;do echo "$f";lean -DautoImplicit=false -DwarningAsError=true "$f";done'
+/workspace/P66/checks/README1.lean
+@Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative_centered : ∀ {n : ℕ} {P : Type u_1}
+  [inst : TopologicalSpace P] [inst_1 : ChartedSpace (EuclideanSpace ℝ (Fin n)) P]
+  [inst_2 : IsManifold (modelWithCornersSelf ℝ (EuclideanSpace ℝ (Fin n))) (↑⊤) P] [inst_3 : CompactSpace P] [T2Space P]
+  [inst_5 : MeasurableSpace P] [inst_6 : BorelSpace P] [Nonempty P] {U : Set ℝ}
+  (A : Huisken1990.SmoothHypersurfaceFlow n P U 0),
+  IsOpen U →
+    ∀ (y : EuclideanSpace ℝ (Fin (n + 1))) {t₀ t : ℝ},
+      t ∈ U →
+        t < t₀ →
+          HasDerivAt (fun u => ∫ (p : P), Huisken1990.backwardGaussian n t₀ (A.position (u, p) - y) u ∂A.inducedArea u)
+            (-∫ (p : P),
+                Huisken1990.backwardGaussian n t₀ (A.position (t, p) - y) t *
+                  (A.mean (t, p) - (2 * (t₀ - t))⁻¹ * inner ℝ (A.position (t, p) - y) (A.normal (t, p))) ^
+                    2 ∂A.inducedArea t)
+            t
+@GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity : ∀ {n : ℕ} {P : Type u_1} [inst : TopologicalSpace P]
+  [inst_1 : ChartedSpace (EuclideanSpace ℝ (Fin n)) P]
+  [inst_2 : IsManifold (modelWithCornersSelf ℝ (EuclideanSpace ℝ (Fin n))) (↑⊤) P] [inst_3 : CompactSpace P] [T2Space P]
+  [inst_5 : MeasurableSpace P] [inst_6 : BorelSpace P] {a T : ℝ} (A : GMT.MeanCurvatureFlow.GeneralInitialFlow n P a T)
+  (y : EuclideanSpace ℝ (Fin (n + 1))),
+  a < T →
+    ∃ L,
+      0 ≤ L ∧
+        Filter.Tendsto (fun t => ∫ (p : P), Huisken1990.backwardGaussian n T (A.position (t, p) - y) t ∂A.inducedArea t)
+          (nhdsWithin T (Set.Iio T)) (nhds L)
+@GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {N M : Set E} {x : E} {P : OpenGA.Grassmannian E m},
+  MeasurableSet N →
+    MeasurableSet M →
+      N ⊆ M →
+        (∃ s ∈ nhds x, ((MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict M) s < ⊤) →
+          GMT.HasUnitTangentAt N x P →
+            Filter.Tendsto
+                (fun r =>
+                  (MeasureTheory.Measure.euclideanHausdorffMeasure m) (M \ N ∩ Metric.ball x r) / ENNReal.ofReal r ^ m)
+                (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) →
+              GMT.HasUnitTangentAt M x P
+@QValued.dls_theorem_0_8 : ∀ {n Q : ℕ} {Ω : TopologicalSpace.Opens (QValued.Source (n + 1))} {E : Type u_1}
+  [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {g : QValued.Source (n + 1) → Sym E Q},
+  QValued.IsDLSLipschitzDomain Ω →
+    Bornology.IsBounded ↑Ω →
+      QValued.MemMetricSobolev (↑Ω) 2 g →
+        ∃ f a D,
+          QValued.MemMetricSobolev (↑Ω) 2 f ∧
+            QValued.HasSobolevTrace Ω g a ∧
+              QValued.HasSobolevTrace Ω f a ∧
+                QValued.IsDirMinimizing Ω f ∧
+                  QValued.HasDirichletEnergy (↑Ω) f D ∧
+                    ∀ (v b : QValued.Source (n + 1) → Sym E Q) (e : ℝ),
+                      QValued.HasDirichletEnergy (↑Ω) v e →
+                        QValued.HasSobolevTrace Ω v b → b =ᵐ[QValued.dlsBoundaryMeasure Ω] a → D ≤ e
+QValued.dls_theorem_0_9 : ∀ (m Q : ℕ) [NeZero m] [NeZero Q],
+  ∃ α,
+    0 < α ∧
+      (m = 2 → ↑α = 1 / ↑Q) ∧
+        ∀ (n : ℕ) [NeZero n] {U : TopologicalSpace.Opens (QValued.Source m)}
+          {f : QValued.Source m → Sym (QValued.Source n) Q},
+          QValued.IsDirMinimizing U f → QValued.DLSInteriorHolder U f α
+@QValued.dls_theorem_0_11_all : ∀ {m n Q : ℕ} [NeZero n] [NeZero Q] {Ω : TopologicalSpace.Opens (QValued.Source m)}
+  {f : QValued.Source m → Sym (QValued.Source n) Q},
+  QValued.IsDirMinimizing Ω f →
+    IsClosed (Subtype.val ⁻¹' QValued.dlsSingularSet (↑Ω) f) ∧
+      (m = 2 → (QValued.dlsSingularSet (↑Ω) f).Countable) ∧ (3 ≤ m → dimH (QValued.dlsSingularSet (↑Ω) f) ≤ ↑m - 2)
+@QValued.dls_theorem_0_12 : ∀ {n Q : ℕ} {Ω : TopologicalSpace.Opens (QValued.Source 2)}
+  {f : QValued.Source 2 → Sym (QValued.Source n) Q} [NeZero n] [NeZero Q],
+  QValued.IsDirMinimizing Ω f →
+    IsClosed (Subtype.val ⁻¹' QValued.dlsSingularSet (↑Ω) f) ∧
+      IsDiscrete (QValued.dlsSingularSet (↑Ω) f) ∧
+        dimH (QValued.dlsSingularSet (↑Ω) f) = 0 ∧
+          ∀ (K : Set (QValued.Source 2)), IsCompact K → K ⊆ ↑Ω → (K ∩ QValued.dlsSingularSet (↑Ω) f).Finite
+/workspace/P66/checks/knowledge-map0.lean
+/workspace/P66/checks/knowledge-map1.lean
+/workspace/P66/checks/research-planning0.lean
+'MeasureTheory.Measure.fst_map_prodMk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasureTheory.Measure.fst_map_prodMk₀' depends on axioms: [propext, Classical.choice, Quot.sound]
+/workspace/P66/checks/paperlib-integration0.lean
++ git diff --exit-code HEAD
+++ git status --porcelain
++ test -z ''
++ date -u
+Thu Dec 24 08:07:26 UTC 2026
++ echo 'All independent checks passed'
+All independent checks passed

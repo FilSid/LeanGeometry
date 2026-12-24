@@ -1,0 +1,9 @@
+PASS complete head bd30a18bb0b18f50246950ae7875d183c7bd6527 base 2b22c85444be823e052204b37bd1d9298de13c69 287 paths, 107 unique targets, 27 imports, Starter log, 28 reports
+REJECT missing report No current certificate for LeanGeometry.GMT.Varifold.IsIntegralOn, LeanGeometry.GMT.Varifold.IsIntegralOn.rectifiable, LeanGeometry.GMT.Varifold.IsRectifia
+REJECT missing Starter Missing current evidence for examples/starter
+REJECT unclaimed name No current certificate for LeanGeometry.GMT.UndeclaredProbe
+REJECT wrong import for re-use No current certificate for LeanGeometry.Imports.Riemannian::CovariantDerivative.trivial, LeanGeometry.Imports.Riemannian::CovariantDerivative.trivial_apply
+OBSERVED collector treats repeated Claim lines as set membership. Independent exact-list check rejects this 108-line control.
+REJECT wrong Starter head Wrong revision for a separate package.
+REJECT missing Starter log
+REJECT incorrect Starter log

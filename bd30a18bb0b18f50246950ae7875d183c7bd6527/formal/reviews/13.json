@@ -1,0 +1,20 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "claim": "In every finite-dimensional real inner product space E, OpenGA two-planes and Ilmanen1995.SurfacePlane E are isometrically equivalent. The image operator acts by orthogonal projection and the inverse returns its range.",
+  "source": "OpenGA 91145620382c5e7d138ebaa77f921b316161b95d, OpenGALib/GeometricMeasureTheory/Grassmannian.lean lines 28–75. LeanGeometry/Ilmanen1995/SurfaceVarifold.lean lines 15–30 at this revision defines the target operator subtype and ofSubmodule. The static conventions in roadmap/gmt-and-mcf.md require preservation of the projection.",
+  "module": "LeanGeometry.Compat.Grassmannian.Surface",
+  "declarations": [
+    "LeanGeometry.Compat.surfacePlaneEquiv",
+    "LeanGeometry.Compat.val_surfacePlaneEquiv",
+    "LeanGeometry.Compat.plane_surfacePlaneEquiv_symm"
+  ],
+  "providers": {
+    "LeanGeometry.Compat.surfacePlaneEquiv": "LeanGeometry.Compat.Grassmannian.Surface",
+    "LeanGeometry.Compat.val_surfacePlaneEquiv": "LeanGeometry.Compat.Grassmannian.Surface",
+    "LeanGeometry.Compat.plane_surfacePlaneEquiv_symm": "LeanGeometry.Compat.Grassmannian.Surface"
+  },
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/models66",
+  "comparison": "The comparison of the two operator metrics at 70cde24f2620bbc169cbec83bab87d159147cfd9, confirmed at f919e7f61f1fae4f7d07147ffc618a57dd9202ae, still applies. I checked the unchanged providers, pins and source of each map. In the forward direction ofSubmodule uses the supplied rank proof. In reverse the operator itself determines its range. The existential subspace witness proves the rank and projection identity through range_starProjection. Subtype equality removes dependence on the proof witness. Both norms come from the same ambient operator space. In models/Surface.lean, recovering W from ofSubmodule W hW rules out silently taking its orthogonal complement even in dimension four. GrassmannianCompat.lean composes the two conversions in each order. Below dimension two both carriers are empty. The added arbitrary-dimensional slice tests do not extend this surface model beyond two-planes. The candidate preflight in checks/calls.log, row 13, matched the public providers, signatures and axiom output of the reviewed import.",
+  "verdict": "pass"
+}

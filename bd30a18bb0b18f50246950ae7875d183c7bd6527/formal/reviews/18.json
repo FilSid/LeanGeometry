@@ -1,0 +1,28 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "claim": "For every natural m in a finite-dimensional real inner product space, the projection pushforward preserves the extended open-ball mass ratio as a function of radius and the right lower density. With measurable opens it preserves and reflects stationarity on its image. With Borel positions, stationarity gives monotonicity on (0,R) if the closed R-ball lies in U, and convergence to finite lower density at each x in U.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex lines 4–9, 21–34 and 43–51. FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean lines 162–196 and 744–780, and Geometry/GeometricFlowsMinMax/VarifoldMonotonicity.lean lines 561–628 and 641–655. See docs/knowledge-map.md, Varifold first variation and density conventions.",
+  "module": "LeanGeometry.Compat.Varifold.Stationary",
+  "declarations": [
+    "LeanGeometry.Compat.hasDensityAt_of_stationary",
+    "LeanGeometry.Compat.lowerDensity_lt_top_of_stationary",
+    "LeanGeometry.Compat.monotoneOn_massRatio_of_stationary",
+    "LeanGeometry.Compat.toPaperLib_lowerDensity",
+    "LeanGeometry.Compat.toPaperLib_stationary",
+    "LeanGeometry.Compat.toPaperLib_stationary_iff",
+    "LeanGeometry.Compat.toPaperLib_volumeRatio"
+  ],
+  "providers": {
+    "LeanGeometry.Compat.hasDensityAt_of_stationary": "LeanGeometry.Compat.Varifold.Stationary",
+    "LeanGeometry.Compat.lowerDensity_lt_top_of_stationary": "LeanGeometry.Compat.Varifold.Stationary",
+    "LeanGeometry.Compat.monotoneOn_massRatio_of_stationary": "LeanGeometry.Compat.Varifold.Stationary",
+    "LeanGeometry.Compat.toPaperLib_lowerDensity": "LeanGeometry.Compat.Varifold.Stationary",
+    "LeanGeometry.Compat.toPaperLib_stationary": "LeanGeometry.Compat.Varifold.Stationary",
+    "LeanGeometry.Compat.toPaperLib_stationary_iff": "LeanGeometry.Compat.Varifold.Stationary",
+    "LeanGeometry.Compat.toPaperLib_volumeRatio": "LeanGeometry.Compat.Varifold.Stationary"
+  },
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/models66",
+  "comparison": "I compared this head with 70cde24f2620bbc169cbec83bab87d159147cfd9 and f919e7f61f1fae4f7d07147ffc618a57dd9202ae. The stationary comparison, normalization, public imports and private PaperLib monotonicity dependency still have the same pinned inputs. Weight equality gives exactly the open-ball numerator and the denominator ωₘ times ofReal(r^m), then the liminf at 0 from above. Reflection uses the complement and compact cylinder laws as well as the vanishing trace for all tests. An atom at an excluded point passes the test equations alone. In varifold/Stationary.lean the two ordered positive radii are both strictly below R, and one witness is simultaneously the limit, lower density and upper density with a strict finite bound. These are the three corresponding PaperLib applications. The zero measure and a fractional multiple of a plane explain why positivity and integrality are unnecessary. The plane caller uses reflection. The new tangent transfer imposes no condition here. No endpoint at R or annular identity is claimed. The candidate preflight in checks/calls.log, row 18, matched the public providers, signatures and axiom output of the reviewed import.",
+  "verdict": "pass"
+}

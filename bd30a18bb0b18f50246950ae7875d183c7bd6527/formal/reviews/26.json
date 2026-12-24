@@ -1,0 +1,18 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "module": "LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane",
+  "declarations": [
+    "LeanGeometry.MeanCurvatureFlow.Brakke.disappearing_plane",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.not_appearing_plane"
+  ],
+  "providers": {
+    "LeanGeometry.MeanCurvatureFlow.Brakke.disappearing_plane": "LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.not_appearing_plane": "LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane"
+  },
+  "claim": "Let ν be normalized area on a linear m-plane P through zero. In real Euclidean dimension m+1 with m positive, the family ν for t<τ and zero for t≥τ is a whole-space local integral Brakke flow on any interval I. If a<τ and [a,τ]⊆I, the reversed family, with ν already at τ, fails the predicate. The negative theorem requires no dimension premise from the caller.",
+  "source": "Ao Sun, GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/brakke-flow.tex lines 4–22 and 31–37, tags E7CE50A27004 and DE579F937CAC. Unit linear specialization and reverse endpoint test in test/LeanGeometryTests/BrakkePlane.lean. See examples/proof-view/plane.json for the stated partial correspondence.",
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/integral66",
+  "comparison": "I rechecked the unit-plane specialization and its endpoint test from f919e7f61f1fae4f7d07147ffc618a57dd9202ae. Brakke/Examples/Plane.lean lines 22–46 applies stationary_flow to the nonzero integral plane, rewrites its weight and applies drop for arbitrary τ. The reverse uses a nonnegative compact C¹ bump equal to one at the origin. Its plane integral is strictly positive by intrinsic volume, contradicting no_creation on [a,τ]. Positive dimension and codimension one are built into the flow predicate. The archived reuse-early/clients/math-compat-Plane.lean checks both piecewise formulas, actual values at a and τ, and a 2-plane in real dimension three. I compared the English proof reader and current BrakkePlane.lean with the jump cases. Only the time integral discards a singleton. The public pair covers multiplicity one. BrakkeMultiplicity.lean separately checks disappearance for positive integer weights on linear hyperplanes. Translated planes remain open. The imported local sources and dependency pins are unchanged. The bd30a18 preflight in checks/calls.log matches the public probe for group 26.",
+  "verdict": "pass"
+}

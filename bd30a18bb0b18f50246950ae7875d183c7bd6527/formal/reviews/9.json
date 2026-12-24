@@ -1,0 +1,23 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "claim": "Open-ball mass ratios for any measure on a measurable pseudometric space, any point and any natural dimension. The lower and upper densities are ordered. Convergence to an extended nonnegative value gives that value for both. The zero measure gives zero and Euclidean m-volume gives one at all positive radii and in the limit, including dimension zero.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/measures.tex lines 54–63 and 81–89. The requested P6-A extension and roadmap/gmt-and-mcf.md, Static conventions, allow arbitrary measures and dimension zero.",
+  "module": "LeanGeometry.GMT.Density.Basic",
+  "declarations": [
+    "LeanGeometry.GMT.massRatio",
+    "LeanGeometry.GMT.lowerDensity",
+    "LeanGeometry.GMT.upperDensity",
+    "LeanGeometry.GMT.HasDensityAt",
+    "LeanGeometry.GMT.lowerDensity_le_upperDensity",
+    "LeanGeometry.GMT.HasDensityAt.lowerDensity_eq",
+    "LeanGeometry.GMT.HasDensityAt.upperDensity_eq",
+    "LeanGeometry.GMT.massRatio_zero",
+    "LeanGeometry.GMT.hasDensityAt_zero",
+    "LeanGeometry.GMT.massRatio_volume",
+    "LeanGeometry.GMT.hasDensityAt_volume"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/tangent66",
+  "comparison": "I checked the diff from f919e7f61f1fae4f7d07147ffc618a57dd9202ae (certificate 9) and from the earlier client revision. This module, its local imports, compatibility code and pins are unchanged. I retain the earlier Haar normalization and endpoint analysis. For r > 0 the denominator is the volume of an m-ball at any center by addHaar_ball_of_pos. Positivity and finiteness justify cancellation. The input ball uses strict distance, and the ratio and both extrema stay in ℝ≥0∞. Only positive radii enter the nontrivial right filter. The seven proofs use the complete order, the two limit identities, the zero numerator and positive-radius scaling. The f2d5ae9 density/Independent.lean client derives the converse from Mathlib, gets infinite density at a unit atom for m > 0 and separates open from closed mass at a sphere atom. Outside the Borel setting the formula simply evaluates the measure on the ball. I checked the exact equality used in Compat.Varifold.Stationary and the addition of open-ball ratios in TransferClient.crossing_lines. Density two there is compatible with the revised index. No limit is asserted for every measure. At this head the preflight checks/calls.log records matching types and axioms, and checks/final-lean.log reports a successful root build with only the three standard axioms. Fresh checks and issuance are separate.",
+  "verdict": "pass"
+}

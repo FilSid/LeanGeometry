@@ -1,0 +1,18 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "claim": "The closed side cut out of an m-plane P by a nonnegative inner product with v misses each strict exterior at the origin. For v nonzero in P it has density one half there and admits no positive flat multiplicity on any m-plane. More generally a fixed closed set containing all positive dilations of y − x for almost every y contains any positive flat tangent plane at x.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/examples-rectifiable-tangents.tex lines 75–79, origin instance, and rectifiability.tex lines 24–32. The local strengthening excludes any positive coefficient. FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean lines 410–424, fixes the strict exterior.",
+  "module": "LeanGeometry.GMT.Rectifiable.HalfPlane",
+  "declarations": [
+    "LeanGeometry.GMT.HasFlatTangentAt.plane_subset",
+    "LeanGeometry.GMT.halfPlane",
+    "LeanGeometry.GMT.halfPlane_outsideCone_eq_empty",
+    "LeanGeometry.GMT.hasDensityAt_halfPlane",
+    "LeanGeometry.GMT.isClosed_halfPlane",
+    "LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/tangent66",
+  "comparison": "I checked the diff from f919e7f61f1fae4f7d07147ffc618a57dd9202ae (certificate 20) and from the earlier client revision. This module, its local imports, compatibility code and pins are unchanged. I retain the earlier support and volume arguments. Projection fixes the whole carrier and the inequality defining it includes the edge. Negation pairs the two halves of an intrinsic ball with overlap in a proper kernel, null since v is nonzero in P. A compact test separating a missing plane point from the closed set contradicts positivity of its plane integral. Applied to the half-plane this forces Q ⊆ P, hence equality by finrank, contradicting exclusion of −v. The 70cde24 blowup/half.lean client tests both signs, orthogonal cuts giving a full plane, and failure of the support conclusion for a punctured ambient space. TangentConeCompat gives the PaperLib predicate on this edge. In the new transfer context, checks/NoInclusion.lean uses the whole line as N and a ray as M, so the one-sided error is zero despite loss of unit tangency. A uniformly half-weighted whole plane retains its flat limit. This verdict excludes assertions about translated edges, the actual half-plane limit and a standalone edge nullity theorem. At this head the preflight checks/calls.log records matching types and axioms, and checks/final-lean.log reports a successful root build with only the three standard axioms. Fresh checks and issuance are separate.",
+  "verdict": "pass"
+}

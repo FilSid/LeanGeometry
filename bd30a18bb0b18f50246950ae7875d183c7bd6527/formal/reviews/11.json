@@ -1,0 +1,26 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "claim": "Local varifold first variation on interior compactly supported C¹ fields in the Borel Euclidean setting. The eight definitions distinguish stationarity, a compact uniform bound, the full curvature identity, a singular polar action and joint normality. The six results give integrability, the zero singular measure and zero curvature equivalences, stationarity of the empty varifold and local boundedness from each representation.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex lines 4–10 and 21–34, blob 132e50a64391546b19814771151609c7fca3d851. The polar and normality refinements are specified in roadmap/gmt-and-mcf.md, First variation.",
+  "module": "LeanGeometry.GMT.Varifold.FirstVariation",
+  "declarations": [
+    "LeanGeometry.GMT.Varifold.IsTestFieldOn",
+    "LeanGeometry.GMT.Varifold.tangentialDivergence",
+    "LeanGeometry.GMT.Varifold.firstVariation",
+    "LeanGeometry.GMT.Varifold.HasLocallyBoundedFirstVariationOn",
+    "LeanGeometry.GMT.Varifold.IsStationaryOn",
+    "LeanGeometry.GMT.Varifold.HasMeanCurvatureOn",
+    "LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn",
+    "LeanGeometry.GMT.Varifold.HasOrthogonalMeanCurvatureOn",
+    "LeanGeometry.GMT.Varifold.IsOn.integrable_tangentialDivergence",
+    "LeanGeometry.GMT.Varifold.hasFirstVariationDecompositionOn_zero_iff",
+    "LeanGeometry.GMT.Varifold.hasOrthogonalMeanCurvatureOn_zero_iff",
+    "LeanGeometry.GMT.Varifold.isStationaryOn_zero",
+    "LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn.locallyBounded",
+    "LeanGeometry.GMT.Varifold.HasMeanCurvatureOn.locallyBounded"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/tangent66",
+  "comparison": "I checked the diff from f919e7f61f1fae4f7d07147ffc618a57dd9202ae (certificate 11) and from the earlier client revision. This module, its local imports, compatibility code and pins are unchanged. I retain the earlier sign and local bound checks. Interior C¹ fields extend by zero past their compact support. In an orthonormal basis adapted to the plane, tr(πP ∘ DX) is exactly the tangential sum. For Borel E the integrand is continuous and supported over a compact set of finite weight, so the integral has its ordinary meaning. The regular pairing enters negatively and the singular pairing positively. Both are integrable by the representation. The singular measure is concentrated in U, locally finite there and singular to the weight, with a measurable almost-everywhere unit polar field. For compact K the integral of ‖H‖ over K plus σ(K) bounds every unit test there by Cauchy–Schwarz. The f2d5ae9 variation/client.lean client recovers arbitrary norm bounds including zero and isolates the singular action. Its companion centered.lean tests an interior atom with X(x) = 0 and DX(x) = id, giving m and excluding full curvature when m > 0. The zero singular case allows any polar field. The zero field represents the full variation with normality exactly in the stationary case. PaperLib curvature transport consumes normality separately. Existence or uniqueness of a decomposition and automatic normality remain outside this result. At this head the preflight checks/calls.log records matching types and axioms, and checks/final-lean.log reports a successful root build with only the three standard axioms. Fresh checks and issuance are separate.",
+  "verdict": "pass"
+}

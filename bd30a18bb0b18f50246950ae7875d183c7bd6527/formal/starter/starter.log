@@ -1,0 +1,70 @@
+package examples/starter
+revision bd30a18bb0b18f50246950ae7875d183c7bd6527
+Local Git dependencies verified before use. Shared upstream outputs, empty local build and private cache. LAKE_ARTIFACT_CACHE=false MATHLIB_NO_CACHE_ON_UPDATE=1 LEAN_NUM_THREADS=1
+[examples/starter] $ lean --version
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+
+exit 0
+[examples/starter] $ lake --version
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+
+exit 0
+[examples/starter] $ lake --keep-toolchain build --wfail
+info: GeometryStarter: no previous manifest, creating one from scratch
+warning: QinCompat: ignoring missing manifest:
+  /workspace/P66/p6-starter.BhgbV2Az/compat/qin/lake-manifest.json
+warning: OpenGACompat: ignoring missing manifest:
+  /workspace/P66/p6-starter.BhgbV2Az/compat/openga/lake-manifest.json
+info: mathlib: running post-update hooks
+✔ [5265/5269] Built LeanGeometry.MeanCurvatureFlow.Gaussian (5.6s)
+✔ [5267/5269] Built GeometryStarter (2.5s)
+Build completed successfully (5269 jobs).
+
+exit 0
+[examples/starter] $ lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+BEGIN STDIN
+module
+import GeometryStarter
+import LeanGeometry.MeanCurvatureFlow.Gaussian
+open LeanGeometry.Huisken1990
+example {E : Type*} [NormedAddCommGroup E] (n : ℕ) (x : E)
+    {t t₀ w : ℝ} (ht : t < t₀) (hw : 0 < w) :
+    0 < w * backwardGaussian n t₀ x t :=
+  mul_pos hw (backwardGaussian_pos n ht x)
+example : 0 < (1 : ℝ) * backwardGaussian 0 1 (0 : ℝ) 0 :=
+  mul_pos one_pos (backwardGaussian_pos 0 zero_lt_one _)
+END STDIN
+
+exit 0
+[examples/starter] $ lake env lean -DautoImplicit=false -DwarningAsError=true GeometryStarter.lean
+
+exit 0
+[.] $ lake -f examples/starter/mathlib.toml --wfail lean examples/starter/GeometryStarter.lean -- -DautoImplicit=false -DwarningAsError=true
+✔ [5264/5266] Built LeanGeometry.MeanCurvatureFlow.Gaussian (5.8s)
+
+exit 0
+[examples/starter] $ lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+BEGIN STDIN
+module
+
+import Mathlib.Util.AssertNoSorry
+import LeanGeometry.MeanCurvatureFlow.Gaussian
+
+/-! # A positive weighted contribution to Gaussian area -/
+
+open LeanGeometry.Huisken1990
+
+theorem starterWeightProbe {E : Type*} [NormedAddCommGroup E] (n : ℕ) (x : E)
+    {t t₀ weight : ℝ} (ht : t < t₀) (hw : 0 < weight) :
+    0 < weight * backwardGaussian n t₀ x t :=
+  mul_pos hw (backwardGaussian_pos n ht x)
+
+assert_no_sorry starterWeightProbe
+#print axioms starterWeightProbe
+#print axioms LeanGeometry.Huisken1990.backwardGaussian_pos
+END STDIN
+'_private._stdin.0.starterWeightProbe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Huisken1990.backwardGaussian_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+exit 0
+Verified 16 inherited Git dependency revisions and unchanged root manifest

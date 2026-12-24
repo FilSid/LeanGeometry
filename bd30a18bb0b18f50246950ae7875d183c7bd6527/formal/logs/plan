@@ -1,0 +1,6 @@
+Planning for 287 file(s). Every PR into main needs CI verification.
+- examples/starter needs independent review and a separate package report at the PR head.
+- main needs independent review and scripts/acceptance.py at the PR head.
+Identify delivered public results with --expect NAME before comparing reports.
+Keep the combined log for each package and supply it with --log FILE.
+Check docs/acceptance.md and verify that each new module enters the build and audit.

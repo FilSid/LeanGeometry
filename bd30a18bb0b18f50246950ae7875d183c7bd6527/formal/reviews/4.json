@@ -1,0 +1,20 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "module": "LeanGeometry.MeanCurvatureFlow.Brakke.Basic",
+  "declarations": [
+    "LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.mono",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.IsTestOn",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.SatisfiesInequality",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature.finite",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.integrand"
+  ],
+  "providers": {},
+  "claim": "The working local boundaryless integral Brakke flow predicate for positive m in real Euclidean dimension m+1 retains every weight on an interval I in open U. It fixes the curvature field before all tests and requires the integrated inequality on every ordered compact subinterval. Each interior compact has finite mass at every time. Restriction to any order-connected subset preserves the flow.",
+  "source": "Ao Sun, GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/brakke-flow.tex lines 4–22, tag E7CE50A27004, and varifolds.tex lines 12–34. The representative and integrability choices are specified in the Local Brakke flow section of papers/GMT-stack/README.md and the Local integral Brakke flow section of roadmap/gmt-and-mcf.md.",
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/integral66",
+  "comparison": "I rechecked the slice, test and endpoint quantifiers from f919e7f61f1fae4f7d07147ffc618a57dd9202ae. Brakke/Basic.lean lines 25–96 uses scalar measurability for completed time measure and one jointly Borel H. On a common full-measure event the lift is integral with the given weight, the full negative curvature pairing and zero tangential projection. Every slice vanishes off U. Each compact interior K and slab have finite integrated square curvature and one mass bound uniform in time. Applying the bound on [t,t] covers exceptional slices. Restriction retains V and H by domination of time measures. The test is C¹ and nonnegative on the slab with one interior compact for all times. Final minus initial is bounded by the integral of ∂tφ + Dxφ[H] − φ‖H‖², with both traces, almost every spatial integral and the signed time integral explicitly integrable. Archived time/Basic.lean obtains −19 for φ=x+3t at (2,1) with H=−2 and excludes a singleton-time infinite atom. Test.lean rejects supports escaping as x=1/t. The initial-only half-weight example is admissible. Equivalence with other regularity conventions remains open. The imported local sources and dependency pins are unchanged. The bd30a18 preflight in checks/calls.log matches the public probe for group 4.",
+  "verdict": "pass"
+}

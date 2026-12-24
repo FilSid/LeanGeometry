@@ -1,0 +1,24 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "claim": "For any natural m and any joint measure V on positions in a finite-dimensional real inner product space E and OpenGA m-planes, the measurable map (x,S) ↦ (x,S.projection) defines toPaperLib V. Rank-m cylinders over measurable sets have mass given by the original weight, and PaperLib's weight is that same measure. With measurable opens, IsOn U V implies IsVarifoldOn m U (toPaperLib V).",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex lines 4–9. OpenGA 91145620382c5e7d138ebaa77f921b316161b95d, OpenGALib/GeometricMeasureTheory/Grassmannian.lean lines 28–75. FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean lines 59–77 and 162–204, with ProjectionGrassmannian.lean lines 350–364. Compare LeanGeometry/GMT/Varifold/Basic.lean and papers/GMT-stack/README.md, Local GMT.",
+  "module": "LeanGeometry.Compat.Varifold.Basic",
+  "declarations": [
+    "LeanGeometry.Compat.measurable_position_projection",
+    "LeanGeometry.Compat.toPaperLib",
+    "LeanGeometry.Compat.toPaperLib_apply",
+    "LeanGeometry.Compat.toPaperLib_varifold",
+    "LeanGeometry.Compat.toPaperLib_weight"
+  ],
+  "providers": {
+    "LeanGeometry.Compat.measurable_position_projection": "LeanGeometry.Compat.Varifold.Basic",
+    "LeanGeometry.Compat.toPaperLib": "LeanGeometry.Compat.Varifold.Basic",
+    "LeanGeometry.Compat.toPaperLib_apply": "LeanGeometry.Compat.Varifold.Basic",
+    "LeanGeometry.Compat.toPaperLib_varifold": "LeanGeometry.Compat.Varifold.Basic",
+    "LeanGeometry.Compat.toPaperLib_weight": "LeanGeometry.Compat.Varifold.Basic"
+  },
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/models66",
+  "comparison": "I rechecked the cylinder argument of 70cde24f2620bbc169cbec83bab87d159147cfd9 and f919e7f61f1fae4f7d07147ffc618a57dd9202ae. The five declarations, upstream pins and local premises are unchanged here. The first coordinate is measurable for any position sigma algebra. The projection is continuous on the Borel Grassmannian with trace m, so the pullback of A × Gₘ is precisely the cylinder over A. Extensionality gives equality even though PaperLib restricts the operator measure before taking the marginal. With measurable opens the complement and interior compact cylinders are measurable and transfer the two measure conditions. No global bound follows. varifold/Basic.lean expands both pushforwards and detects zero weight at every different rank. VarifoldVariation.lean distinguishes two labels over one point. In the new SliceRectifiability test the graph still carries pushed-forward material area. Neither the weight formula nor projection transport identifies it with Hausdorff measure on the image. The candidate preflight in checks/calls.log, row 16, matched the public providers, signatures and axiom output of the reviewed import.",
+  "verdict": "pass"
+}

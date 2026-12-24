@@ -1,0 +1,6 @@
+All paths 287 since P6.1 52 since transfer 46
+Identical 40-hex token multiset 126
+Explicit def/structure/theorem count 102
+Union of the original 26 local import closures 90
+Transfer downstream ['LeanGeometry', 'LeanGeometry.GMT']
+Historical import/client/claim/provider comparisons matched 27 imports and 107 targets

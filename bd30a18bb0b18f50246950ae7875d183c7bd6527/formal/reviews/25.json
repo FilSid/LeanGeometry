@@ -1,0 +1,16 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "claim": "Through LeanGeometry.Imports.Riemannian, Mathlib gives ‖v‖ = ‖NormedSpace.fromTangentSpace x v‖ for every real inner product space F, point x in F and tangent vector v at x, using the standard tangent metric on F modelled on itself. No completeness or finite-dimensional hypothesis is needed.",
+  "source": "Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842, Mathlib/Geometry/Manifold/Riemannian/Basic.lean lines 96–131 and Geometry/Manifold/IsManifold/Basic.lean lines 1054–1064. See docs/knowledge-map.md, Geometry in Mathlib, and LeanGeometry/Imports/Riemannian.lean.",
+  "module": "LeanGeometry.Imports.Riemannian",
+  "declarations": [
+    "norm_tangentSpace_vectorSpace"
+  ],
+  "providers": {
+    "norm_tangentSpace_vectorSpace": "Mathlib.Geometry.Manifold.Riemannian.Basic"
+  },
+  "author": "Sébastien Gouëzel (Mathlib theorem) and Hong-Rui (public import and application)",
+  "reviewer": "Codex /root/models66",
+  "comparison": "The standard-metric argument reviewed at 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b and f919e7f61f1fae4f7d07147ffc618a57dd9202ae applies unchanged. I verified the present public import and the actual Mathlib provider at the pinned revision. Each fiber uses the ambient real inner product. Under the canonical vector-space identification both norms reduce to the same nonnegative square root of the self-inner product. The narrow math-imports-riemannian.public.lean client applies norm_tangentSpace_vectorSpace (x := x) (v := v), transfers a strict bound and obtains the inverse norm equality. The current root example uses .trans_le h at line 149 for arbitrary real bounds. The newly imported tangent transfer deals with blow-ups of measures and leaves this metric untouched. The English table specifies the standard metric. The equality gives no result about an arbitrary selected metric. The candidate preflight in checks/calls.log, row 25, matched the public providers, signatures and axiom output of the reviewed import.",
+  "verdict": "pass"
+}

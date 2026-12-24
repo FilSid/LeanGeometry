@@ -1,0 +1,16 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "claim": "In a finite-dimensional real inner product space with measurable opens, for every natural m and domain U, local full orthogonal mean curvature of a joint m-plane measure implies PaperLib orthogonal mean curvature of its projection pushforward on U, for the very same field H. This is a forward transfer of the boundaryless identity and joint almost-everywhere normality.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex lines 21–34 and brakke-flow.tex lines 4–9. FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean lines 682–694 and 712–796, and Geometry/BrakkeFlow/IntegralBrakkeFlow.lean lines 404–422. Local hypotheses are in LeanGeometry/GMT/Varifold/FirstVariation.lean.",
+  "module": "LeanGeometry.Compat.Varifold.FirstVariation",
+  "declarations": [
+    "LeanGeometry.Compat.toPaperLib_curvature"
+  ],
+  "providers": {
+    "LeanGeometry.Compat.toPaperLib_curvature": "LeanGeometry.Compat.Varifold.FirstVariation"
+  },
+  "author": "Hong-Rui (original proof) and Codex /root (measurable-open generalization)",
+  "reviewer": "Codex /root/models66",
+  "comparison": "The measurable-open analysis at 70cde24f2620bbc169cbec83bab87d159147cfd9 and f919e7f61f1fae4f7d07147ffc618a57dd9202ae applies unchanged. I checked the two curvature predicates, all input definitions and the caller toPaperLib_brakke at this head. Given any compactly supported C¹ field with support inside U, the input gives integrability of the scalar pairing and δV(X) = −∫⟨H,X⟩ d‖V‖. Equality of weight and first variation transfers both. The test trace is continuous and vanishes outside the finite compact support cylinder, as in varifold/OpenSupport.lean. The embedding's ae_map_iff transports normality on pairs. varifold/FirstVariation.lean extracts both conclusions. Equal weights alone can give different normality for perpendicular plane labels. Local vector integrability belongs to the input, while PaperLib asks separately for scalar pairings. The Brakke caller needs the transfer only almost everywhere in time. No converse or result with a singular boundary term is asserted. The candidate preflight in checks/calls.log, row 17, matched the public providers, signatures and axiom output of the reviewed import.",
+  "verdict": "pass"
+}

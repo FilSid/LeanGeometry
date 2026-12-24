@@ -1,0 +1,19 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "module": "LeanGeometry.Compat.Varifold.Plane",
+  "declarations": [
+    "LeanGeometry.Compat.isIntegralOn_planeVarifold",
+    "LeanGeometry.Compat.isStationaryOn_planeVarifold",
+    "LeanGeometry.Compat.planeVarifold",
+    "LeanGeometry.Compat.planeVarifold_ne_zero",
+    "LeanGeometry.Compat.toPaperLib_planeVarifold",
+    "LeanGeometry.Compat.weight_planeVarifold"
+  ],
+  "providers": {},
+  "claim": "For every linear m-plane P in a finite-dimensional real inner product space with Borel sets, its unit graph varifold on the whole space has weight equal to normalized m-area restricted to P. It is nonzero, integral and stationary. Replacing P by its orthogonal projection gives PaperLib’s flatPlaneVarifold.",
+  "source": "Ao Sun, GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex lines 4–41 and rectifiability.tex lines 24–32, restricted to the unit linear case. FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean lines 873–878 and VarifoldExcess.lean lines 59–136. TauCeti d91980bdc255e6e50506be147ad9bcb88eb9fcc0, Geometry/MeasureTheory/Rectifiable/Subspace.lean lines 78–86.",
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/integral66",
+  "comparison": "I rechecked the plane calculation from f919e7f61f1fae4f7d07147ffc618a57dd9202ae. Compat/Varifold/Plane.lean lines 23–80 composes two measurable maps to obtain the joint operator law. The intrinsic Haar measure is positive on the whole plane. PaperLib proves vanishing tangential divergence integral by the flat divergence calculation, and toPaperLib_stationary_iff reflects this back to the plane model. Integrality separately uses compact area bounds, the subspace cover, indicator density and exact unit blow-up at every plane point. The archived integral/Plane.lean checks both graph laws and integrability against every compact C¹ field. Rank zero gives a unit atom and full rank gives ambient volume. PlaneVarifold.lean and BrakkeMultiplicity.lean test finite positive scaling. A constant half-weight preserves stationarity but fails integrality. The public construction concerns multiplicity one through the origin. Translation remains open. The imported local sources and dependency pins are unchanged. The bd30a18 preflight in checks/calls.log matches the public probe for group 2.",
+  "verdict": "pass"
+}

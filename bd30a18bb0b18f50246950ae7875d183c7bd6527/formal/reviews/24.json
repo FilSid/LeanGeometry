@@ -1,0 +1,20 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "claim": "Through LeanGeometry.Imports.Bundles, for any nontrivially normed field, normed model and fiber F over it, model with corners I and charted base M, TauCeti's trivial connection sends each section σ at x to mvfderiv I σ x. Adding IsManifold I 1 M gives ContMDiffCovariantDerivative for that connection at every order n in ℕ∞ω.",
+  "source": "TauCeti d91980bdc255e6e50506be147ad9bcb88eb9fcc0, TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/Trivial.lean lines 32–75. DifferentialGeometry 13c41a632efb8fbf93101c8a20f2a9214ab33240, DifferentialGeometry/Geometry/Connection/Trivial.lean lines 35–56. Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842, Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Basic.lean lines 92–113, 366–369 and 412–414. See docs/qin-integration.md and LeanGeometry/Imports/Bundles.lean.",
+  "module": "LeanGeometry.Imports.Bundles",
+  "declarations": [
+    "CovariantDerivative.trivial_contMDiff",
+    "CovariantDerivative.trivial",
+    "CovariantDerivative.trivial_apply"
+  ],
+  "providers": {
+    "CovariantDerivative.trivial_contMDiff": "LeanGeometry.Imports.Bundles",
+    "CovariantDerivative.trivial": "TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial",
+    "CovariantDerivative.trivial_apply": "TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial"
+  },
+  "author": "Tau Ceti contributors (trivial and trivial_apply), DifferentialGeometry contributors (Qin regularity proof) and Hong-Rui (local regularity adaptation and import)",
+  "reviewer": "Codex /root/models66",
+  "comparison": "I checked the proof and priority comparison from 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b and f919e7f61f1fae4f7d07147ffc618a57dd9202ae. The public module, providers, local instance and pins agree here. TauCeti defines the connection by mvfderiv and proves additivity and Leibniz at differentiable points. Its evaluation formula is definitional on every section, with Mathlib's zero convention at nondifferentiable points. The local priority-900 adaptation of Qin uses trivializations and mfderiv_const to send a C^(n+1) section to a C^n Hom-bundle section. This uses Mathlib's chosen charts without upgrading change-of-chart regularity. math-imports-bundles.public.lean checks evaluation on a vector, the identity section, the exact application trivial_contMDiff I M F n and inference in general and on the real line. I checked the revised English account against the actual root tests at lines 174–194. Only the regularity instance among these names is local. The candidate preflight in checks/calls.log, row 24, matched the public providers, signatures and axiom output of the reviewed import.",
+  "verdict": "pass"
+}

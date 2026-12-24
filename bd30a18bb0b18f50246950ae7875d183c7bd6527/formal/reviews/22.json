@@ -1,0 +1,18 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "claim": "For a finite-dimensional real inner product space with any measurable structure on positions and natural m, sending (x,S) to (x,S.projection) is a measurable embedding. For every joint measure V and function X from the space to itself, PaperLib first variation of toPaperLib V along X equals local firstVariation V X. At this generality the equality is of Lean's total integrals.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex lines 21–27 for test fields. OpenGA 91145620382c5e7d138ebaa77f921b316161b95d, OpenGALib/GeometricMeasureTheory/Grassmannian.lean lines 28–75 and 110–133. FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean lines 682–684 and 712–750. Compare LeanGeometry/GMT/Varifold/FirstVariation.lean and LeanGeometry/Compat/Varifold/Basic.lean.",
+  "module": "LeanGeometry.Compat.Varifold.FirstVariation.Basic",
+  "declarations": [
+    "LeanGeometry.Compat.measurableEmbedding_position_projection",
+    "LeanGeometry.Compat.toPaperLib_firstVariation"
+  ],
+  "providers": {
+    "LeanGeometry.Compat.measurableEmbedding_position_projection": "LeanGeometry.Compat.Varifold.FirstVariation.Basic",
+    "LeanGeometry.Compat.toPaperLib_firstVariation": "LeanGeometry.Compat.Varifold.FirstVariation.Basic"
+  },
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/models66",
+  "comparison": "I verified the embedding and trace calculation reviewed at 0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b and f919e7f61f1fae4f7d07147ffc618a57dd9202ae. The narrow import, its local definitions and pinned models are unchanged. The compact plane space embeds isometrically as a closed set of operators. The product with the identity is a measurable embedding even when positions have an arbitrary sigma algebra. Its integral_map gives the identical trace of projection after derivative. In an adapted orthonormal basis the normal diagonal terms vanish and the tangential terms sum without a dimension factor. variation-independent-client.lean expands the formula, transports genuine integrability on interior C¹ tests and obtains m at an atom with X = id. The localized test in VarifoldVariation.lean supplies compact support for nonstationarity. A general X need be neither differentiable nor integrable. Curvature and stationarity callers use their own hypotheses. The candidate preflight in checks/calls.log, row 22, matched the public providers, signatures and axiom output of the reviewed import.",
+  "verdict": "pass"
+}

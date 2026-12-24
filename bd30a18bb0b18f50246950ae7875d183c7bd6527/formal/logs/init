@@ -1,0 +1,20 @@
++ df -h . /dev/shm
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   27G  3.0G  91% /
+shm             8.8G  2.9M  8.8G   1% /dev/shm
++ lean --version
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
++ lake --version
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
++ git rev-parse HEAD
+bd30a18bb0b18f50246950ae7875d183c7bd6527
++ git status --short
++ find . -name '*.olean'
++ wc -l
+0
++ python3 scripts/check_dependency_lock.py
+leanprover/lean4:v4.36.0 with 18 locked Lake packages
++ python3 scripts/prepare_paperlib_checkout.py
+Existing PaperLib checkout covers 48 modules at 91adefe6461210c45db016e24d90cbff62062886
++ lake build --wfail OpenGACompat/prepareOpenGA QinCompat/prepareQin
+Build completed successfully (2 jobs).

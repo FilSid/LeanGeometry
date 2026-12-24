@@ -1,0 +1,13 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "claim": "For m > 0, unit tangency of a set at a point implies PaperLib's approximate tangent condition for the supplied plane at that same point. This includes the rank, a positive upper density and decay outside each strict cone.",
+  "source": "GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/rectifiability.tex lines 24–32 and rectifiable-cone-characterization.tex lines 4–10 and 64–77 for the motivation. The precise target is FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean lines 410–424.",
+  "module": "LeanGeometry.Compat.Rectifiable.Cone",
+  "declarations": [
+    "LeanGeometry.Compat.approximateTangentPlaneAt_of_unit"
+  ],
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/tangent66",
+  "comparison": "I checked the diff from f919e7f61f1fae4f7d07147ffc618a57dd9202ae (certificate 14) and from the earlier client revision. This module, its local imports, compatibility code and pins are unchanged. I retain the earlier null-closure argument. The closed-ball ratio tends to one, supplying the positive limsup independently of angular decay. For each ε > 0, the closure of the strict exterior inside the closed unit ball can meet P only at zero by continuity of distance. Its plane mass vanishes since m > 0. Homogeneity of infDist to a linear subspace gives the exact scaled strict inequality. The 70cde24 blowup/cone.lean client recovers the projection-distance formula and the same field under the almost-everywhere quantifier. Compat.Varifold.Integral uses it directly on the unweighted carrier. TangentConeCompat handles rank zero separately by local counting and exclusion of the apex. The half-plane example precludes reversal. The revised source index correctly distinguishes this target from GMT-stack's open-ball, non-strict exterior for general Radon measures. At this head the preflight checks/calls.log records matching types and axioms, and checks/final-lean.log reports a successful root build with only the three standard axioms. Fresh checks and issuance are separate.",
+  "verdict": "pass"
+}

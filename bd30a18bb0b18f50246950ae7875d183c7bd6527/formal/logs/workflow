@@ -1,0 +1,147 @@
++ git diff --check 2b22c85444be823e052204b37bd1d9298de13c69 bd30a18bb0b18f50246950ae7875d183c7bd6527
++ python3 -B .agents/scripts/verify_repository.py
+OK: 13 skills; metadata, Python resources, and local links verified
++ python3 -B scripts/check_imports.py
+Checked 1538 library modules and 127 test modules.
++ python3 -B -m unittest discover -v -s scripts -p 'test_*.py'
+test_batch_preflight (test_acceptance.CertificateTests.test_batch_preflight) ... ok
+test_batch_preserves_existing_directory (test_acceptance.CertificateTests.test_batch_preserves_existing_directory) ... ok
+test_batch_rejects_duplicate_verdict (test_acceptance.CertificateTests.test_batch_rejects_duplicate_verdict) ... ok
+test_batch_rejects_partial_results (test_acceptance.CertificateTests.test_batch_rejects_partial_results) ... ok
+test_batch_second_write_failure (test_acceptance.CertificateTests.test_batch_second_write_failure) ... ok
+test_batch_shares_only_repository_checks (test_acceptance.CertificateTests.test_batch_shares_only_repository_checks) ... ok
+test_batch_stops_between_clients_if_checkout_changes (test_acceptance.CertificateTests.test_batch_stops_between_clients_if_checkout_changes) ... ok
+test_check_defining_module_for_every_target (test_acceptance.CertificateTests.test_check_defining_module_for_every_target) ... ok
+test_complete_review (test_acceptance.CertificateTests.test_complete_review) ... ok
+test_failed_checks (test_acceptance.CertificateTests.test_failed_checks) ... ok
+test_incomplete_evidence (test_acceptance.CertificateTests.test_incomplete_evidence) ... ok
+test_lean_output_pairs_each_signature_with_its_axioms (test_acceptance.CertificateTests.test_lean_output_pairs_each_signature_with_its_axioms) ... ok
+test_only_the_advertised_import_is_public (test_acceptance.CertificateTests.test_only_the_advertised_import_is_public) ... ok
+test_successful_commands_with_incomplete_output (test_acceptance.CertificateTests.test_successful_commands_with_incomplete_output) ... ok
+test_wrapped_axiom_lists (test_acceptance.CertificateTests.test_wrapped_axiom_lists) ... ok
+test_claims_distinguish_reuse_from_local_results (test_check_contribution.ContributionTests.test_claims_distinguish_reuse_from_local_results) ... ok
+test_current_package_report_required (test_check_contribution.ContributionTests.test_current_package_report_required) ... ok
+test_expected_results_in_branch_check (test_check_contribution.ContributionTests.test_expected_results_in_branch_check) ... ok
+test_move_requires_both_packages (test_check_contribution.ContributionTests.test_move_requires_both_packages) ... ok
+test_only_branch_changes_count (test_check_contribution.ContributionTests.test_only_branch_changes_count) ... ok
+test_plan_without_git (test_check_contribution.ContributionTests.test_plan_without_git) ... ok
+test_replay_compares_actual_output (test_check_contribution.ContributionTests.test_replay_compares_actual_output) ... ok
+test_subdirectory_cannot_hide_library_changes (test_check_contribution.ContributionTests.test_subdirectory_cannot_hide_library_changes) ... ok
+test_default_check_still_requires_registration (test_check_imports.ClientTests.test_default_check_still_requires_registration) ... ok
+test_empty_scope_is_explicit (test_check_imports.ClientTests.test_empty_scope_is_explicit) ... ok
+test_lean_batch_checks_every_header (test_check_imports.ClientTests.test_lean_batch_checks_every_header) ... ok
+test_one_isolated_probe_per_selected_import (test_check_imports.ClientTests.test_one_isolated_probe_per_selected_import) ... ok
+test_paperlib_checkout_covers_direct_clients_after_an_upstream_split (test_check_imports.ClientTests.test_paperlib_checkout_covers_direct_clients_after_an_upstream_split) ... ok
+test_shared_clients_and_indirect_import (test_check_imports.ClientTests.test_shared_clients_and_indirect_import) ... ok
+test_unknown_import_aborts_before_any_probe (test_check_imports.ClientTests.test_unknown_import_aborts_before_any_probe) ... ok
+test_joint_build_covers_default_targets_and_test_driver (test_ci.BuildTests.test_joint_build_covers_default_targets_and_test_driver) ... ok
+test_paper_dependency_direction (test_ci.BuildTests.test_paper_dependency_direction) ... ok
+test_paper_lock_matches_direct_git_requirements (test_ci.BuildTests.test_paper_lock_matches_direct_git_requirements) ... ok
+test_starter_shares_pins_and_options_but_not_library_outputs (test_ci.BuildTests.test_starter_shares_pins_and_options_but_not_library_outputs) ... ok
+test_tracked_papers_have_ci_coverage (test_ci.BuildTests.test_tracked_papers_have_ci_coverage) ... ok
+test_library_and_consumer_are_not_symmetric (test_ci.ScopeTests.test_library_and_consumer_are_not_symmetric) ... ok
+test_only_known_regular_prose_files (test_ci.ScopeTests.test_only_known_regular_prose_files) ... ok
+test_union_of_proposed_and_merged_projects (test_ci.ScopeTests.test_union_of_proposed_and_merged_projects) ... ok
+test_unknown_mixed_or_incomplete_changes_get_root_checks (test_ci.ScopeTests.test_unknown_mixed_or_incomplete_changes_get_root_checks) ... ok
+test_unverified_history_never_omits_lean (test_ci.ScopeTests.test_unverified_history_never_omits_lean) ... ok
+test_ambiguous_reports (test_package_evidence.PackageEvidenceTests.test_ambiguous_reports) ... ok
+test_complete_report (test_package_evidence.PackageEvidenceTests.test_complete_report) ... ok
+test_incomplete_or_failed_evidence (test_package_evidence.PackageEvidenceTests.test_incomplete_or_failed_evidence) ... ok
+test_invalid_scope (test_package_evidence.PackageEvidenceTests.test_invalid_scope) ... ok
+test_delivered_names_need_matching_reports (test_pr_certificate.CollectorTests.test_delivered_names_need_matching_reports) ... ok
+test_docs_receipt_never_claims_a_lean_build (test_pr_certificate.CollectorTests.test_docs_receipt_never_claims_a_lean_build) ... ok
+test_documentation_scope_rechecks_the_live_file_list (test_pr_certificate.CollectorTests.test_documentation_scope_rechecks_the_live_file_list) ... ok
+test_invalid_separate_evidence (test_pr_certificate.CollectorTests.test_invalid_separate_evidence) ... ok
+test_metadata_drift (test_pr_certificate.CollectorTests.test_metadata_drift) ... ok
+test_mismatched_or_unexpected_axioms (test_pr_certificate.CollectorTests.test_mismatched_or_unexpected_axioms) ... ok
+test_missing_or_foreign_link (test_pr_certificate.CollectorTests.test_missing_or_foreign_link) ... ok
+test_missing_signature_or_multiple_audits (test_pr_certificate.CollectorTests.test_missing_signature_or_multiple_audits) ... ok
+test_mixed_import_evidence_is_bound_to_role_and_entry (test_pr_certificate.CollectorTests.test_mixed_import_evidence_is_bound_to_role_and_entry) ... ok
+test_mixed_packages (test_pr_certificate.CollectorTests.test_mixed_packages) ... ok
+test_nested_paper_sources_follow_the_closest_lakefile (test_pr_certificate.CollectorTests.test_nested_paper_sources_follow_the_closest_lakefile) ... ok
+test_new_paper_rollout_needs_full_matrix_and_own_report (test_pr_certificate.CollectorTests.test_new_paper_rollout_needs_full_matrix_and_own_report) ... ok
+test_package_configuration_alone (test_pr_certificate.CollectorTests.test_package_configuration_alone) ... ok
+test_paginated_files (test_pr_certificate.CollectorTests.test_paginated_files) ... ok
+test_paper_report_cannot_cover_an_omitted_dependency_check (test_pr_certificate.CollectorTests.test_paper_report_cannot_cover_an_omitted_dependency_check) ... ok
+test_paper_stdin_clients_are_lean_inputs (test_pr_certificate.CollectorTests.test_paper_stdin_clients_are_lean_inputs) ... ok
+test_receipt_keeps_original_and_separates_revisions (test_pr_certificate.CollectorTests.test_receipt_keeps_original_and_separates_revisions) ... ok
+test_rename_needs_both_packages (test_pr_certificate.CollectorTests.test_rename_needs_both_packages) ... ok
+test_repeated_comment (test_pr_certificate.CollectorTests.test_repeated_comment) ... ok
+test_root_name_reuse_and_namespace_collision (test_pr_certificate.CollectorTests.test_root_name_reuse_and_namespace_collision) ... ok
+test_runner_reads_github_json (test_pr_certificate.CollectorTests.test_runner_reads_github_json) ... ok
+test_stale_malformed_or_partial_report (test_pr_certificate.CollectorTests.test_stale_malformed_or_partial_report) ... ok
+test_starter_alternative_lakefile_also_requires_evidence (test_pr_certificate.CollectorTests.test_starter_alternative_lakefile_also_requires_evidence) ... ok
+test_tooling_only (test_pr_certificate.CollectorTests.test_tooling_only) ... ok
+test_certificate_is_scoped_to_selected_clients (test_proof_view.ReaderTests.test_certificate_is_scoped_to_selected_clients) ... ok
+test_certificate_scope_is_separate_from_the_source_claim (test_proof_view.ReaderTests.test_certificate_scope_is_separate_from_the_source_claim) ... ok
+test_declarations_come_only_from_the_public_client (test_proof_view.ReaderTests.test_declarations_come_only_from_the_public_client) ... ok
+test_incomplete_certificate (test_proof_view.ReaderTests.test_incomplete_certificate) ... ok
+test_incomplete_topology (test_proof_view.ReaderTests.test_incomplete_topology) ... ok
+test_independent_review_can_belong_to_another_package (test_proof_view.ReaderTests.test_independent_review_can_belong_to_another_package) ... ok
+test_intake_can_read_a_new_module_before_checkout (test_proof_view.ReaderTests.test_intake_can_read_a_new_module_before_checkout) ... ok
+test_joint_and_alternative_dependencies (test_proof_view.ReaderTests.test_joint_and_alternative_dependencies) ... ok
+test_names_and_paths (test_proof_view.ReaderTests.test_names_and_paths) ... ok
+test_no_interpretation_of_embedded_markup (test_proof_view.ReaderTests.test_no_interpretation_of_embedded_markup) ... ok
+test_one_theorem_can_support_multiple_steps (test_proof_view.ReaderTests.test_one_theorem_can_support_multiple_steps) ... ok
+test_real_exporter_with_fixture_coverage (test_proof_view.ReaderTests.test_real_exporter_with_fixture_coverage) ... ok
+test_root_theorem_through_its_advertised_import (test_proof_view.ReaderTests.test_root_theorem_through_its_advertised_import) ... ok
+test_version_mismatch_or_omission (test_proof_view.ReaderTests.test_version_mismatch_or_omission) ... ok
+test_wrong_name_or_missing_evidence (test_proof_view.ReaderTests.test_wrong_name_or_missing_evidence) ... ok
+test_changed_definition_under_identical_statement (test_review_inputs.ReviewInputsTests.test_changed_definition_under_identical_statement) ... ok
+test_changed_external_owner_and_local_constructor (test_review_inputs.ReviewInputsTests.test_changed_external_owner_and_local_constructor) ... ok
+test_require_fresh_build_and_stable_checkout (test_review_inputs.ReviewInputsTests.test_require_fresh_build_and_stable_checkout) ... ok
+test_unavailable_inputs_do_not_look_unchanged (test_review_inputs.ReviewInputsTests.test_unavailable_inputs_do_not_look_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 87 tests in 4.401s
+
+OK
+Public clients reproduced the recorded types and axiom lists.
++ python3 -B -m unittest discover -v -s .agents/skills/lean-orchestrator/tests/pipeline -p test_lean_check.py
+test_artifact_created_during_first_goal_request (test_lean_check.DaemonTests.test_artifact_created_during_first_goal_request) ... ok
+test_change_during_goal_request (test_lean_check.DaemonTests.test_change_during_goal_request) ... ok
+test_diagnostics_output (test_lean_check.DaemonTests.test_diagnostics_output) ... ok
+test_generated_dependency_trace_reopens_client (test_lean_check.DaemonTests.test_generated_dependency_trace_reopens_client) ... ok
+test_goals (test_lean_check.DaemonTests.test_goals) ... ok
+test_idle_timeout (test_lean_check.DaemonTests.test_idle_timeout) ... ok
+test_incremental_reopen_restart_and_lru (test_lean_check.DaemonTests.test_incremental_reopen_restart_and_lru) ... ok
+test_memory_limit_keeps_one_document (test_lean_check.DaemonTests.test_memory_limit_keeps_one_document) ... ok
+test_missing_artifacts (test_lean_check.DaemonTests.test_missing_artifacts) ... ok
+test_one_daemon_stop_and_rejections (test_lean_check.DaemonTests.test_one_daemon_stop_and_rejections) ... ok
+test_one_worker_queues (test_lean_check.DaemonTests.test_one_worker_queues) ... ok
+test_same_size_restored_mtime_and_missing_artifact (test_lean_check.DaemonTests.test_same_size_restored_mtime_and_missing_artifact) ... ok
+test_second_check_of_a_busy_file_gives_the_worker_back (test_lean_check.DaemonTests.test_second_check_of_a_busy_file_gives_the_worker_back) ... ok
+test_server_and_worker_crashes (test_lean_check.DaemonTests.test_server_and_worker_crashes) ... ok
+test_server_restores_artifacts (test_lean_check.DaemonTests.test_server_restores_artifacts) ... ok
+test_stale_imports (test_lean_check.DaemonTests.test_stale_imports) ... ok
+test_stop_interrupts_a_check (test_lean_check.DaemonTests.test_stop_interrupts_a_check) ... ok
+test_timeout_then_recover (test_lean_check.DaemonTests.test_timeout_then_recover) ... ok
+test_worker_crash_at_the_first_check_reopens (test_lean_check.DaemonTests.test_worker_crash_at_the_first_check_reopens) ... ok
+test_workers_check_files_at_once (test_lean_check.DaemonTests.test_workers_check_files_at_once) ... ok
+test_daemon_dies_during_check (test_lean_check.FallbackTests.test_daemon_dies_during_check) ... ok
+test_no_daemon (test_lean_check.FallbackTests.test_no_daemon) ... ok
+test_stale_heartbeat (test_lean_check.FallbackTests.test_stale_heartbeat) ... ok
+test_exit_two_refuses_with_the_reason (test_lean_check.PrecheckTest.test_exit_two_refuses_with_the_reason) ... ok
+test_no_marker_lets_the_check_proceed (test_lean_check.PrecheckTest.test_no_marker_lets_the_check_proceed) ... ok
+test_other_exits_and_missing_commands_proceed (test_lean_check.PrecheckTest.test_other_exits_and_missing_commands_proceed) ... ok
+test_package_marker_requires_opt_in_and_cannot_override_parent (test_lean_check.PrecheckTest.test_package_marker_requires_opt_in_and_cannot_override_parent) ... ok
+test_comments_between_import_tokens_preserve_the_whole_header (test_lean_check.PureTests.test_comments_between_import_tokens_preserve_the_whole_header) ... ok
+test_dotted_module_and_new_source (test_lean_check.PureTests.test_dotted_module_and_new_source) ... ok
+test_header (test_lean_check.PureTests.test_header) ... ok
+test_import_fingerprint (test_lean_check.PureTests.test_import_fingerprint) ... ok
+test_non_file_is_not_a_source (test_lean_check.PureTests.test_non_file_is_not_a_source) ... ok
+test_utf16_columns (test_lean_check.PureTests.test_utf16_columns) ... ok
+test_artifacts_only_in_cache (test_lean_check.RealLeanTest.test_artifacts_only_in_cache) ... ok
+test_imports_never_built_here (test_lean_check.RealLeanTest.test_imports_never_built_here) ... ok
+test_strict_fallback_does_not_rebuild_imports (test_lean_check.RealLeanTest.test_strict_fallback_does_not_rebuild_imports) ... ok
+test_toy_package (test_lean_check.RealLeanTest.test_toy_package) ... ok
+test_daemon (test_lean_check.StrictTests.test_daemon) ... ok
+test_fallback (test_lean_check.StrictTests.test_fallback) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 68.799s
+
+OK
++ git status --short
++ echo 'All repository tests passed'
+All repository tests passed

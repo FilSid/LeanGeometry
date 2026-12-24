@@ -1,0 +1,16 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "claim": "For any Borel normed additive commutative group and any subset A, Ilmanen1995.IsCountablySurfaceRectifiable A is equivalent to TauCeti.CountablyRectifiable 2 A. Each admits a countable Lipschitz cover up to an ambient normalized Hausdorff two-measure null remainder. No target real scalar action, set measurability or area bound is required.",
+  "source": "LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean lines 38–44 and papers/GMT-stack/README.md, Local GMT, at this revision. TauCeti d91980bdc255e6e50506be147ad9bcb88eb9fcc0, TauCeti/Geometry/MeasureTheory/Rectifiable/Basic.lean lines 43–60, 70–82 and 110–165. Compare GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/rectifiability.tex lines 4–10 for the separate Euclidean convention.",
+  "module": "LeanGeometry.Compat.Rectifiable.Surface",
+  "declarations": [
+    "LeanGeometry.Compat.isCountablySurfaceRectifiable_iff"
+  ],
+  "providers": {
+    "LeanGeometry.Compat.isCountablySurfaceRectifiable_iff": "LeanGeometry.Compat.Rectifiable.Surface"
+  },
+  "author": "Hong-Rui (original proof) and Codex /root (surface-cover generalization)",
+  "reviewer": "Codex /root/models66",
+  "comparison": "I retained the full group analysis at 70cde24f2620bbc169cbec83bab87d159147cfd9 and f919e7f61f1fae4f7d07147ffc618a57dd9202ae after checking both predicates and the proof at this head. They and the dependency pins are unchanged. Euclidean two-space and the product plane are linearly bi-Lipschitz. In the forward proof Tau Ceti closes rectifiability under arbitrary subsets, Lipschitz images and countable unions, then absorbs the null remainder. In reverse the extension by zero agrees with the original function on its domain. Pullback by the inverse coordinate map gives the exact image even for empty patches. No global Lipschitz estimate for that extension enters. The iff identifies no constants or chosen covers. I checked the witness types in models/Rect.lean, the general group in models/Group.lean and both directions in RectifiableCompat.lean. The positive-area copy of the plane in ℤ × ℝ² needs no half of (1,0). The new slice proof supplies its own Euclidean patches. Global Euclidean extensions and existence of tangents are separate questions. The candidate preflight in checks/calls.log, row 15, matched the public providers, signatures and axiom output of the reviewed import.",
+  "verdict": "pass"
+}

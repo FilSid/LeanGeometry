@@ -1,0 +1,16 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "module": "LeanGeometry.MeanCurvatureFlow.Brakke.Integral",
+  "declarations": [
+    "LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature.mass_energy_lt_top",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.empty_slice_integral",
+    "LeanGeometry.MeanCurvatureFlow.Brakke.zero_flow"
+  ],
+  "providers": {},
+  "claim": "On compact K inside U and every closed slab contained in the time domain, a local flow with fixed curvature has finite iterated integral of 1+‖H‖². In dimension m+1, zero is an integral m-varifold on every open U. For positive m the zero family is a local integral Brakke flow on any interval.",
+  "source": "Ao Sun, GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/brakke-flow.tex lines 4–22 and 31–37 and varifolds.tex lines 12–34. Local consequences of the working definition in papers/GMT-stack/README.md. The combined bound is the one in FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean lines 643–655.",
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/integral66",
+  "comparison": "I rechecked the compact estimate and empty-slice construction from f919e7f61f1fae4f7d07147ffc618a57dd9202ae. Brakke/Integral.lean lines 19–61 splits ofReal on two nonnegative terms. The measurable constant summand permits addition in each nonnegative integral. A uniform C bounds the mass contribution by C times the finite length, leaving the assumed square-curvature energy for the very same H. No total spatial mass bound or positive slab length is needed. An injective linear map supplies the otherwise required plane field for the empty carrier, even at m=0. The positive-dimensional zero flow uses zero orthogonal curvature via stationarity, with all endpoint and iterated integrals zero. Archived time/Integral.lean checks the simultaneous estimates and tests and restricts a ball example from a time ray. LocalBrakke.lean includes a singleton interval. BrakkeMultiplicity.lean uses the empty lift almost everywhere while retaining an arbitrary initial weight finite on compacts. The imported local sources and dependency pins are unchanged. The bd30a18 preflight in checks/calls.log matches the public probe for group 5.",
+  "verdict": "pass"
+}

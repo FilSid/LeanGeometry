@@ -1,0 +1,14 @@
+{
+  "revision": "bd30a18bb0b18f50246950ae7875d183c7bd6527",
+  "module": "LeanGeometry.Compat.Varifold.Integral",
+  "declarations": [
+    "LeanGeometry.Compat.toPaperLib_integral"
+  ],
+  "providers": {},
+  "claim": "For positive m, any integral m-varifold on open U in the local Borel formulation gives a PaperLib integral m-varifold on the same U by pushing the joint measure forward along position and orthogonal projection.",
+  "source": "Ao Sun, GMT-stack 6d830a85434f518f8bd2530f71eeeea850a550eb, content/gmt-foundations/varifolds.tex lines 4–19 and rectifiability.tex lines 24–35. FormalPapers 91adefe6461210c45db016e24d90cbff62062886, PaperLib/MeasureTheory/Geometric/Varifold.lean lines 416–423 and 541–547. See papers/GMT-stack/README.md, Local GMT.",
+  "author": "Hong-Rui",
+  "reviewer": "Codex /root/integral66",
+  "comparison": "I rechecked the direction of the integral comparison from f919e7f61f1fae4f7d07147ffc618a57dd9202ae. Compat/Varifold/Integral.lean lines 18–29 keeps the carrier, its positive density and the same almost-everywhere integer witness. Continuous projection gives a measurable operator field. Unit blow-up yields density one in closed balls. The strict exterior cone has closure meeting the limiting plane only at the origin, of zero area for m positive. Composition then gives the entire weighted graph. The archived bridge/D.lean computes arbitrary position and operator rectangles. Puncture.lean keeps zero in the support after deleting it from the open domain. The half-plane edge in TangentConeCompat.lean separates the pointwise criteria only. Its separate rank-zero argument does not enlarge this export. The new tangent transfer result neither constructs the field nor proves the converse. The positive-dimensional Brakke comparison uses exactly this direction. The imported local sources and dependency pins are unchanged. The bd30a18 preflight in checks/calls.log matches the public probe for group 3.",
+  "verdict": "pass"
+}

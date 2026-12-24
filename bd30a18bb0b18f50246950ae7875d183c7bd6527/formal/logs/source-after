@@ -1,0 +1,73 @@
+.agents/LICENSE: OK
+LICENSE: OK
+compat/openga/LICENSE: OK
+compat/openga/lakefile.lean: OK
+compat/qin/LICENSE: OK
+compat/qin/NOTICE: OK
+compat/qin/lakefile.lean: OK
+docs/upstreams.json: OK
+examples/starter/lakefile.toml: OK
+lake-manifest.json: OK
+lakefile.toml: OK
+lean-toolchain: OK
+papers/Tosatti-KAWA/QinBridge/lake-manifest.json: OK
+papers/Tosatti-KAWA/QinBridge/lakefile.toml: OK
+papers/Tosatti-KAWA/QinBridge/lean-toolchain: OK
+papers/Tosatti-KAWA/lake-manifest.json: OK
+papers/Tosatti-KAWA/lakefile.toml: OK
+papers/Tosatti-KAWA/lean-toolchain: OK
+.agents/LICENSES/Apache-2.0.txt: OK
+.agents/THIRD_PARTY_NOTICES.md: OK
+.mailmap: OK
+examples/starter/mathlib.toml: OK
+.github/workflows/lean.yml: OK
+scripts/acceptance.py: OK
+scripts/pr_certificate.py: OK
+scripts/package_evidence.py: OK
+scripts/check_contribution.py: OK
+scripts/ci_scope.py: OK
+scripts/ci_project.sh: OK
+CONTRIBUTING.md:9:Please submit original contributions under the [Apache License 2.0](LICENSE).
+README.md:135:Hong-Rui (also credited as Huang) developed the mean curvature flow, Brakke flow and local GMT results. Yijie Miao contributed the Q-valued theory ([#6](https://github.com/FilSid/LeanGeometry/pull/6), [#14](https://github.com/FilSid/LeanGeometry/pull/14), [#16](https://github.com/FilSid/LeanGeometry/pull/16)) and [KAWA and QinBridge](https://github.com/FilSid/LeanGeometry/pull/25). See also [integration tests and documentation](https://github.com/FilSid/LeanGeometry/pull/15).
+README.md:137:All original LeanGeometry contributions, including both contributors’ earlier work, are licensed under the [Apache License 2.0](LICENSE). Retain attribution and applicable notices. Upstream and adapted materials retain their own terms, including [OpenGA](compat/openga/LICENSE), [Qin](compat/qin/LICENSE) and its [NOTICE](compat/qin/NOTICE), [research skills](.agents/LICENSE), [skill sources](.agents/UPSTREAM.md) and [third-party notices](.agents/THIRD_PARTY_NOTICES.md). Papers and quoted texts, including separately credited GMT-stack material, remain subject to their own terms.
+leanprover/lean4:v4.36.0 with 18 locked Lake packages
+Existing PaperLib checkout covers 48 modules at 91adefe6461210c45db016e24d90cbff62062886
+.
+FormalPapers 91adefe6461210c45db016e24d90cbff62062886 a7fb1244cbe0608a59031eabb8fbc65e5bb82c06
+mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842 501eafb7ebff36206265263f5ef70166d6d7f9c7
+DifferentialGeometry 13c41a632efb8fbf93101c8a20f2a9214ab33240 483aa4845927d5e5c8f54b4d5bc99b145ec4d0a7
+elliptic_regularity 1e29da02bcc6e3c2359a5b8e0559e76d02ec4002 ac981deb8fbba88d09e34110a9c2a59e78ca3b5f
+TauCeti d91980bdc255e6e50506be147ad9bcb88eb9fcc0 2e2d224502111c5dd8a303a1524bac1f3ed9f51f
+cslib-frontier 3edaa3ebf95cb6efbcf06b44c874b0aa74d90b6c ea74cfa60a185c79b8f80319122fee11186a0298
+cslib 22b39634cb3dc80d829683ad1f65c5680b722309 692a4206d02cb66a698a19b30959e68c4163960f
+plausible 054b228ce0ac61d767c6e71ba73a24728f191b72 b3bc794fc8b303c36ad1dc166f506bec9fc6e5d9
+LeanSearchClient 4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9 90ef0ff8b8a89217ae89192040537b69134750da
+importGraph 8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0 15f04b2b5ca7d37157d5107972f9b558f7c0f2ad
+proofwidgets 2f0f3520daeac2d9310ff25b7a877a0e5cdaa203 b74dbe730e1d934137b62ea0715cc56d0faad8bc
+aesop 66ff77cf0c4c898799e4b94d14db55f7a02d0c5a 5c6c19d2bb3ebb3782040a6c365c646e57b3ee54
+Qq ff055a2fcc835935e0ae607339b455a5f5896b4b 4dc3640943a28d477af64e37b4acb4c2bfb10906
+batteries b4b25a3886a16daacaf6615c2eea7170a6e8f458 4e8e144160181b85e3c81c18afdb78a026a0b0dd
+OpenGALib 91145620382c5e7d138ebaa77f921b316161b95d 831830848bb692e1f2be0be880ccd1e98996733d
+Cli 50810f72af7618bee62fe9800dc26e806c188703 4b16d89b2945e965b45f505d85772ba9ef0c2aed
+papers/Tosatti-KAWA
+mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842 501eafb7ebff36206265263f5ef70166d6d7f9c7
+plausible 054b228ce0ac61d767c6e71ba73a24728f191b72 b3bc794fc8b303c36ad1dc166f506bec9fc6e5d9
+LeanSearchClient 4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9 90ef0ff8b8a89217ae89192040537b69134750da
+importGraph 8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0 15f04b2b5ca7d37157d5107972f9b558f7c0f2ad
+proofwidgets 2f0f3520daeac2d9310ff25b7a877a0e5cdaa203 b74dbe730e1d934137b62ea0715cc56d0faad8bc
+aesop 66ff77cf0c4c898799e4b94d14db55f7a02d0c5a 5c6c19d2bb3ebb3782040a6c365c646e57b3ee54
+Qq ff055a2fcc835935e0ae607339b455a5f5896b4b 4dc3640943a28d477af64e37b4acb4c2bfb10906
+batteries b4b25a3886a16daacaf6615c2eea7170a6e8f458 4e8e144160181b85e3c81c18afdb78a026a0b0dd
+Cli 50810f72af7618bee62fe9800dc26e806c188703 4b16d89b2945e965b45f505d85772ba9ef0c2aed
+papers/Tosatti-KAWA/QinBridge
+mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842 501eafb7ebff36206265263f5ef70166d6d7f9c7
+DifferentialGeometry 260d78bde1734eea2c25ed8b015c254d680f481f de005e50d41bef826759a03f753a4d567fba97fa
+plausible 054b228ce0ac61d767c6e71ba73a24728f191b72 b3bc794fc8b303c36ad1dc166f506bec9fc6e5d9
+LeanSearchClient 4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9 90ef0ff8b8a89217ae89192040537b69134750da
+importGraph 8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0 15f04b2b5ca7d37157d5107972f9b558f7c0f2ad
+proofwidgets 2f0f3520daeac2d9310ff25b7a877a0e5cdaa203 b74dbe730e1d934137b62ea0715cc56d0faad8bc
+aesop 66ff77cf0c4c898799e4b94d14db55f7a02d0c5a 5c6c19d2bb3ebb3782040a6c365c646e57b3ee54
+Qq ff055a2fcc835935e0ae607339b455a5f5896b4b 4dc3640943a28d477af64e37b4acb4c2bfb10906
+batteries b4b25a3886a16daacaf6615c2eea7170a6e8f458 4e8e144160181b85e3c81c18afdb78a026a0b0dd
+Cli 50810f72af7618bee62fe9800dc26e806c188703 4b16d89b2945e965b45f505d85772ba9ef0c2aed
+Source, dependency and attribution checks passed
