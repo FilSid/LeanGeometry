@@ -42,8 +42,10 @@ just [an independent reviewer](docs/acceptance.md#issue-the-result-automatically
 by adding “Use a separate agent with a fresh context for review.”
 
 If the affected packages or evidence are unclear, preview proposed paths
-with `python3 scripts/check_contribution.py --plan PATH ...`. The final
-branch check below includes this scope check.
+with `python3 scripts/check_contribution.py --plan PATH ...`. This checks
+paths and name syntax only. Use a Lean client to test whether a declaration
+is available through the proposed import. The final branch check includes
+the scope check.
 
 ## Before opening a PR
 

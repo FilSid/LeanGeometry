@@ -32,6 +32,13 @@ lake -f examples/starter/mathlib.toml --wfail lean examples/starter/GeometryStar
   -DautoImplicit=false -DwarningAsError=true
 ```
 
+If Elan cannot download Lean, check access to the release host. You can
+also get the matching [official release](https://github.com/leanprover/lean4/releases/tag/v4.36.0)
+for your platform. Verify the archive against the published digest, extract
+it and run `elan toolchain link "$(cat lean-toolchain)" /path/to/extracted-directory`
+in a fresh Elan installation. The directory must contain `bin/lean`.
+Confirm `lean --version` at the repository root.
+
 **Exercise.** Keep the strict positivity proof and add nonnegativity for
 a nonnegative weight, including zero. With the import unchanged and up
 to date, rerun just the last command.
@@ -62,10 +69,30 @@ git = "https://github.com/FilSid/LeanGeometry.git"
 rev = "<full commit SHA>"
 ```
 
-Use your fork's URL if the commit is only on your fork. Run
-`lake update LeanGeometry`, `lake exe mathlib/cache get` and
-`lake build --wfail` in the new directory. Commit the generated
-`lake-manifest.json` there to record the resolved dependencies.
+Use your fork's URL if necessary. Unlike the Mathlib-only checkout,
+a Git dependency resolves the full source graph, including PaperLib,
+even for this small proof. Allow several GiB for sources. The following
+commands in the new project limit **Mathlib artifacts** to the Gaussian
+example and skip Mathlib's automatic cache download during the update.
+
+```sh
+MATHLIB_NO_CACHE_ON_UPDATE=1 lake update LeanGeometry
+lake exe mathlib/cache --cache-from=master get \
+  Mathlib.Analysis.InnerProductSpace.Calculus Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+lake build --wfail
+```
+
+At this pin Lake can warn about missing manifests **inside** `QinCompat`
+and `OpenGACompat`. Both are path packages in LeanGeometry. Check that the
+new project's `lake-manifest.json` records them under the pinned checkout
+and commit that manifest. Subsequent builds need no update.
+
+Put an additional client under `GeometryStarter/`, e.g. `GeometryStarter/Wider.lean`,
+and build it with `lake build --wfail +GeometryStarter.Wider`.
+Use [public imports](../../docs/architecture.md#public-imports-and-compatibility)
+for names in exported theorem statements. Cross-package imports can require
+Python 3.11+, generated compatibility sources and
+[more Mathlib artifacts](../../docs/agent-feedback.md#starting-with-a-single-topic).
 
 ### Reproduce a result from a source revision
 

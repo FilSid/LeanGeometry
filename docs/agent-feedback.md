@@ -466,7 +466,7 @@ source tree and private declarations read by the whole-library audit.
 3. Test the intended consumer before distributing a proof. Compare rework
    from late changes to assumptions. Give independent tasks disjoint files
    and compare one worker with two at the same resource limit.
-4. Compare accepted outcomes at the same review standard. Count research,
-   review, repairs, integration and waiting once each on the critical path.
-   Report aggregate worker time separately. Avoid multiplying speedups from
-   overlapping stages.
+
+Use the [end-to-end comparison](../roadmap/agent-workflow.md#measuring-the-100-goal)
+and its [paired trial](../roadmap/agent-workflow.md#p64-unit-tangent-transfer-trial)
+to interpret timings. Avoid multiplying speedups from overlapping stages.
