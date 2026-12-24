@@ -81,7 +81,7 @@ Three points about the printed formulas have separate Lean proofs.
 | --- | --- | --- |
 | Thm. 1.7 | [dls_theorem_1_7](../../LeanGeometry/GMT/QValued/DLSWhitneyExtension.lean) | The constant is fixed before the target dimension. A bounded-overlap cover and fillings of the associated finite-dimensional simplices give C(m,Q). All collapsed-center bounds are preserved with factor one for nonempty data. |
 | Lem. 1.8 | [dls_homotopy_euclidean_cube](../../LeanGeometry/GMT/QValued/DLSCubeEuclidean.lean) | This preliminary Euclidean estimate has factor 16Q²√m. The uniform estimate is given below. |
-| Props. 2.11(i–ii) and 4.6, pp. 25, 60 | [dls_proposition_4_6](../../LeanGeometry/GMT/QValued/DLSRellichGeneral.lean) | On bounded Lipschitz open sets, for $1 ≤ p \lt m$ the inclusion into $L^q$ is continuous for $1 ≤ q ≤ p^*=mp/(m-p)$ and compact for $q \lt p^*$. At $p=m$ it is compact for every finite $q ≥ 1$. The bound in (4.13) allows dependence on $p$ as in errata §4, item (27). |
+| Props. 2.11(i–ii) and 4.6, pp. 25, 60 | [dls_proposition_4_6](../../LeanGeometry/GMT/QValued/DLSRellichGeneral.lean) | On bounded Lipschitz open sets, for $1 ≤ p \lt m$ the inclusion into $L^q$ is continuous for $1 ≤ q ≤ p^\ast=mp/(m-p)$ and compact for $q \lt p^\ast$. At $p=m$ it is compact for every finite $q ≥ 1$. The bound in (4.13) allows dependence on $p$ as in errata §4, item (27). |
 | Prop. 3.6 | [dls_proposition_3_6](../../LeanGeometry/GMT/QValued/DLSSobolevSplitting.lean) | For Q ≥ 2 the boundary hypothesis with the paper’s α(Q) implies an a.e. decomposition into two positive multiplicities. Both factors minimize, and their energies add up to the original energy. |
 
 For 3.6 the [upper bound for a union](../../LeanGeometry/GMT/QValued/DLSJoin.lean)

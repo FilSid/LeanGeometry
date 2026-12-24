@@ -24,7 +24,7 @@ still need their own justification.
 
 ## Which dependencies answer the question?
 
-Consider the [Kähler cone example](../papers/Tosatti-KAWA/docs/Checklist.md#L34-L40).
+Consider the [Kähler cone example](../papers/Tosatti-KAWA/docs/Checklist.md#section-2) (`U2.finite` through `U2.open`).
 The lecture notes index lists finite dimensionality of the cohomology
 space as a prerequisite for openness. That prerequisite is still partial.
 The [Lean proof](../papers/Tosatti-KAWA/LeanWorkspace/KAWA/Nef.lean#L19-L41)

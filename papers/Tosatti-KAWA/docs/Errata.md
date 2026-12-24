@@ -26,16 +26,15 @@ Let $w=[\omega_0]$ and $r=[\operatorname{Ric}(\omega_0)]$. Suppose $T$ is the po
 
 ### 3. Theorem 5.23 fails even on a product bundle with connected fibers
 
-[Pages 72–73, lines 2395–2440](https://arxiv.org/pdf/1508.04823v5#page=72) claim that on a smooth fiber bundle $\pi:M\to B$ between closed Riemannian manifolds, convergence $g_t\to\pi^*g_B$ in a fixed background $C^0$ norm implies Gromov–Hausdorff convergence $(M,g_t)\to(B,g_B)$. The following example satisfies all the stated hypotheses.
+[Pages 72–73, lines 2395–2440](https://arxiv.org/pdf/1508.04823v5#page=72) claim that on a smooth fiber bundle $\pi:M\to B$ between closed Riemannian manifolds, convergence $g_t\to\pi^\ast g_B$ in a fixed background $C^0$ norm implies Gromov–Hausdorff convergence $(M,g_t)\to(B,g_B)$. The following example satisfies all the stated hypotheses.
 
 Take $S=\mathbb R/\mathbb Z$, $M=S\times S$, $B=S$ and $\pi(x,y)=x$. The respective background metrics are $dx^2+dy^2$ and $dx^2$. The coordinate differentials are invariant under integer translations and hence well defined on the quotient. For each $t\ge0$ set $a=(1+t)^{-1}$ and define
 
 $$
-g_t=(dx+a\thinspace dy)^2+a^4dy^2,\qquad
-[g_t]=\begin{pmatrix}1&a\\a&a^2+a^4\end{pmatrix}.
+g_t=(dx+a\thinspace dy)^2+a^4dy^2.
 $$
 
-The first leading principal minor is $1$ and the determinant is $a^4\gt 0$. These are flat Riemannian metrics varying smoothly in time on a fixed closed smooth manifold. The squared background norm of the tensor difference is everywhere $2a^2+(a^2+a^4)^2$, giving the required uniform convergence.
+The metric matrix has rows $(1,a)$ and $(a,a^2+a^4)$. The first leading principal minor is $1$ and the determinant is $a^4\gt 0$. These are flat Riemannian metrics varying smoothly in time on a fixed closed smooth manifold. The squared background norm of the tensor difference is everywhere $2a^2+(a^2+a^4)^2$, giving the required uniform convergence.
 
 Take any two points and any lifts, and write $(x,y)$ for the difference of the lifts. Choose integers $k,\ell$ successively so that
 
@@ -62,7 +61,7 @@ For the two approximation maps to and from a point, take the constant map and th
 
 ### 1. Exponents in Lemma 5.13
 
-[Page 59, lines 1954–1966](https://arxiv.org/pdf/1508.04823v5#page=59). The exponent $n-n$ in the denominator of line 1958 should be $n-m$ to compare top forms of the same degree on the fiber. Let $\beta=f^*\omega_Y$ have nonnegative eigenvalues $\lambda_1,\ldots,\lambda_m,0,\ldots,0$ relative to $\omega$. Expanding the wedge product in a unitary frame gives
+[Page 59, lines 1954–1966](https://arxiv.org/pdf/1508.04823v5#page=59). The exponent $n-n$ in the denominator of line 1958 should be $n-m$ to compare top forms of the same degree on the fiber. Let $\beta=f^\ast \omega_Y$ have nonnegative eigenvalues $\lambda_1,\ldots,\lambda_m,0,\ldots,0$ relative to $\omega$. Expanding the wedge product in a unitary frame gives
 
 $$
 \frac{\omega^{n-m}\wedge\beta^m}{\omega^n}
@@ -77,15 +76,15 @@ The last step uses $\binom nm=\prod_{j=0}^{m-1}(n-j)/(m-j)\ge(n/m)^m$. The print
 
 ### 2. The vertical trace in Theorem 5.17
 
-The proof of [equation (5.46) on p. 62](https://arxiv.org/pdf/1508.04823v5#page=62) appears on [p. 71, lines 2366–2388](https://arxiv.org/pdf/1508.04823v5#page=71). In fixed product coordinates write $G=\begin{pmatrix}A&B\\B^*&D\end{pmatrix}\gt 0$ and extend the positive definite matrix $E$ of $e^{-t}\omega_{\rm SRF}|_{X_y}$ to $\operatorname{diag}(0,E)$. Line 2375 overlooks the mixed block. Block inversion gives
+The proof of [equation (5.46) on p. 62](https://arxiv.org/pdf/1508.04823v5#page=62) appears on [p. 71, lines 2366–2388](https://arxiv.org/pdf/1508.04823v5#page=71). In fixed product coordinates write the positive definite Hermitian matrix $G$ in block rows $(A,B)$ and $(B^\ast,D)$. Extend the positive definite matrix $E$ of $e^{-t}\omega_{\rm SRF}|_{X_y}$ to $\operatorname{diag}(0,E)$. Line 2375 overlooks the mixed block. Block inversion gives
 
 $$
 \operatorname{tr}\bigl(G^{-1}\operatorname{diag}(0,E)\bigr)
 =\operatorname{tr}(D^{-1}E)
-+\operatorname{tr}\left(D^{-1}B^*(A-BD^{-1}B^*)^{-1}BD^{-1}E\right).
++\operatorname{tr}\left(D^{-1}B^\ast (A-BD^{-1}B^\ast)^{-1}BD^{-1}E\right).
 $$
 
-The second term equals $\Vert(A-BD^{-1}B^*)^{-1/2}BD^{-1}E^{1/2}\Vert_{\rm HS}^2$ and vanishes exactly when $B=0$. Take $\rho=e^{-t/2}$ and $A=2,B=\rho,D=E=\rho^2$. The ambient trace is $2$ and the fiber trace is $1$. This family is uniformly equivalent to $\operatorname{diag}(1,\rho^2)$, has determinant $\rho^2$ and has trace exactly $1$ in the base direction. These pointwise data therefore do not suffice to repair the proof.
+The second term equals $\Vert(A-BD^{-1}B^\ast)^{-1/2}BD^{-1}E^{1/2}\Vert_{\rm HS}^2$ and vanishes exactly when $B=0$. Take $\rho=e^{-t/2}$ and $A=2,B=\rho,D=E=\rho^2$. The ambient trace is $2$ and the fiber trace is $1$. This family is uniformly equivalent to $\operatorname{diag}(1,\rho^2)$, has determinant $\rho^2$ and has trace exactly $1$ in the base direction. These pointwise data therefore do not suffice to repair the proof.
 
 Lines 2385–2387 also omit the outer factor $e^{-t}$. In fixed product coordinates with bounded background coefficients, the error from the nonvertical blocks should be bounded by $Ce^{-t}(1+e^{t/2})=O(e^{-t/2})$. This step does not eliminate the nonnegative term above. If one also proves the scaled mixed-block estimate $e^{t/2}B=O(e^{-\delta t})$, uniform equivalence makes the term $O(e^{-2\delta t})$. This is only a sufficient condition and still needs proof for the actual flow. Choosing an orthogonal splitting that varies with $t$ would also require new control of the coordinate coefficients.
 
@@ -119,7 +118,7 @@ None of the following corrections yet has a complete Lean proof.
 | [Page 31, equation (4.4), lines 1019–1027](https://arxiv.org/pdf/1508.04823v5#page=31) | For $t\gt T$, line 1023 increases the lower bound $\varepsilon$ to $t\varepsilon/T$ without justification. Write $\alpha+dd^c\psi+(T-t)(\omega_0-\alpha)/T$ directly. Using a fixed background bound from compactness, take $\delta$ small enough to get the lower bound $\varepsilon\omega_0/2$ throughout a two-sided neighborhood. |
 | [Page 34, Proposition 4.15, lines 1129–1141](https://arxiv.org/pdf/1508.04823v5#page=34) | For $\nu\gt 1$ we have $1-\nu\lt 0$, so line 1136 cannot weight two lower bounds in this way. First prove the claim for $0\lt \nu\le1$. Then use $\psi\le0$ and the case $\nu=1$ to obtain the conclusion for all $\nu\gt 1$. |
 | [Pages 42–43, lines 1395–1427](https://arxiv.org/pdf/1508.04823v5#page=42) | The initial metric in line 1395 should be $\omega_0$. The positivity stated for the potential difference in line 1421 does not follow directly. At a maximum it suffices that both actual flow metrics in the numerator and denominator of line 1418 are positive definite and that the numerator matrix is bounded above by the denominator matrix. |
-| [Page 49, Proposition 5.7, line 1581](https://arxiv.org/pdf/1508.04823v5#page=49) | When the canonical bundle of the fiber is trivial, Serre duality gives $H^1(X_y,T^{1,0}X_y)^*\simeq H^{d-1}(X_y,\Omega^1_{X_y})$. Use the fiber dimension $d$ and retain the dual. For a comparison of dimensions only, taking the dual leaves the dimension unchanged. |
+| [Page 49, Proposition 5.7, line 1581](https://arxiv.org/pdf/1508.04823v5#page=49) | When the canonical bundle of the fiber is trivial, Serre duality gives $H^1(X_y,T^{1,0}X_y)^\ast \simeq H^{d-1}(X_y,\Omega^1_{X_y})$. Use the fiber dimension $d$ and retain the dual. For a comparison of dimensions only, taking the dual leaves the dimension unchanged. |
 | [Pages 62–63, lines 2075–2082](https://arxiv.org/pdf/1508.04823v5#page=62) | To combine the trace and determinant errors, take the smaller exponent $\min(\eta,1/4)$. Apply 5.18 where the error is below 1, then enlarge the constant. The matrix step appears above. The required input estimates for the flow still need verification. |
 | [Pages 75–76, lines 2493–2525](https://arxiv.org/pdf/1508.04823v5#page=75) | The definition $\lambda_t(y,z)=(y,e^{t/2}z)$ gives inverse $\lambda_{-t}$. The map $\lambda_{1/t}$ in lines 2524–2525 fails the inverse identity. For a nontrivial lattice covering the full preimage $p^{-1}(K')$ is generally noncompact. Choose the compact image $K$ under a local inverse on one sheet over an evenly covered neighborhood. All $\lambda_{-t}(K)$ lie in the compact image of $[0,1]\times K$ under $(s,y,z)\mapsto(y,sz)$. |
 | [Page 9, line 260](https://arxiv.org/pdf/1508.04823v5#page=9), [p. 26, lines 853–856](https://arxiv.org/pdf/1508.04823v5#page=26) and [pp. 78–79, lines 2582 and 2600](https://arxiv.org/pdf/1508.04823v5#page=78) | With the earlier real Riemannian volume convention, $V=\int_X\omega^n/n!$. Later uses of the top-degree integral should make the change of normalization explicit. The constant factor does not affect boundedness, collapse or growth order. The exponent $n-2$ in line 2604 requires $n\ge2$. On a connected curve, vanishing of the top-degree integral directly implies vanishing of the class. |
@@ -128,17 +127,19 @@ None of the following corrections yet has a complete Lean proof.
 
 **Equation (4.4).** The [one-dimensional counterexample and correction](../LeanWorkspace/KAWA/BarrierHessian.lean#L26) use $H=1$, $\alpha=1/2$, $T=1$, $\varepsilon=1/2$ and zero barrier Hessian. For any $\delta\gt 0$ take $t=T+\delta$. The printed intermediate lower bound is $1/2$, while the actual value is $1/2-\delta/2$. Use $\varepsilon H+(t-T)\chi$ and then openness of the background positivity condition and compactness to obtain the bound $\varepsilon H/2$ on a two-sided neighborhood. The [full type test](../checks/BarrierHessian.txt) covers the negation of the original inference and the final estimate.
 
-**Equation (4.5).** The [counterexample for each $\nu\gt 1$](../LeanWorkspace/KAWA/WeightedBarrier.lean#L29) uses $H=\alpha=1$, $\varepsilon=1$, zero barrier Hessian and approximate potential Hessian $(\nu-1)^{-1}$. The weighted matrix at the endpoint is zero. Taking $\mu=\min(1,\nu)$ allows one to [construct the approximate potential from nefness](../LeanWorkspace/KAWA/WeightedBarrier.lean#L103) and retain the estimate on a full time neighborhood. The [tests](../checks/WeightedBarrier.txt) check both results.
+**Equation (4.5).** The [counterexample](../LeanWorkspace/KAWA/WeightedBarrier.lean#L29) for each $\nu\gt 1$ uses $H=\alpha=1$, $\varepsilon=1$, zero barrier Hessian and approximate potential Hessian $(\nu-1)^{-1}$. The weighted matrix at the endpoint is zero. Taking $\mu=\min(1,\nu)$ allows one to [construct the approximate potential from nefness](../LeanWorkspace/KAWA/WeightedBarrier.lean#L103) and retain the estimate on a full time neighborhood. The [tests](../checks/WeightedBarrier.txt) check both results.
 
 Both counterexamples address the inference of a matrix lower bound from one-sided inequalities. Neither supplies a compact Kähler manifold refuting a global existence statement, so the project does not count them as two further refutations of original conclusions. The [direct proof of Proposition 4.15](../LeanWorkspace/KAWA/SingularPotential.lean) uses 4.10. Given the speed bound $\dot\varphi\ge A\psi-A$, set $r=\max(0,T-\nu/A)$. On $[r,T)$ we have $(t-r)A\le\nu$ and $\psi\le0$, so $\varphi(t)\ge\varphi(r)+\nu\psi-\nu$. On the earlier compact time interval, continuity and uniqueness give a common constant. Finally absorb the constant from shifting the barrier. The [scalar version](../LeanWorkspace/KAWA/SingularApplication.lean#L95) allows an unnormalized barrier as input.
 
 ### 6. Further checks of the shift argument on page 15 and the constant on page 18
 
-[HolderShift](../LeanWorkspace/KAWA/HolderShift.lean) and its [full type test](../checks/HolderShift.txt) establish that for every $0\lt \beta\lt 1$, the time function $(t-1/2)_+^\beta$ is Hölder continuous with constant 1 and vanishes identically near the initial time. For every $0\lt \varepsilon\le1/2$, the difference between its zero-filled right shift and the original function has a Hölder quotient exactly equal to 1, so the seminorm cannot tend to zero. For a function $f$ with values in any normed additive commutative group, if $f(0)=0$ and on $[0,1]$ it has Hölder exponent $\gamma\gt \beta$ with constant $C$, the verified bounds are
+[HolderShift](../LeanWorkspace/KAWA/HolderShift.lean) and its [full type test](../checks/HolderShift.txt) establish that for every $0\lt \beta\lt 1$, the time function $\max(0,t-1/2)^\beta$ is Hölder continuous with constant 1 and vanishes identically near the initial time. For every $0\lt \varepsilon\le1/2$, the difference between its zero-filled right shift and the original function has a Hölder quotient exactly equal to 1, so the seminorm cannot tend to zero. For a function $f$ with values in any normed additive commutative group, if $f(0)=0$ and on $[0,1]$ it has Hölder exponent $\gamma\gt \beta$ with constant $C$, the verified bounds are
+
 $$
 \Vert f_\varepsilon-f\Vert_\infty\le C\varepsilon^\gamma,
 \qquad [f_\varepsilon-f]_\beta\le 2C\varepsilon^{\gamma-\beta}.
 $$
+
 The counterexample targets the inference of translation continuity from membership in the general function space. For the specific residual in the notes the [coordinate version](../LeanWorkspace/KAWA/ShiftJets.lean#L489) proves convergence under shifts on a fixed finite cover by compact chart sets. Comparison with the norm in the notes using background covariant derivatives and parallel transport remains open. See [subsequent progress](NewResults.md) and the [itemized checklist](Checklist.md). Theorem 3.5 remains incomplete.
 
 The [proof of Lemma 3.7](https://arxiv.org/pdf/1508.04823v5#page=18) requires $A\gt 0$, but the proposed value $1+\sup\log(\hat\omega_t^n/\Omega)$ need not be positive under arbitrary rescaling of the volume form. With the volume form fixed, the [formal proof](../LeanWorkspace/KAWA/PotentialBound.lean#L83) uses compactness to bound the absolute value of the logarithm by $M$, then takes $A=\max(M,1)$ and applies the non-strict comparison principle. This changes a detail of the proof. The initial metric version chooses the background and uniform constant together. It does not require one constant valid for every normalization.
@@ -151,7 +152,7 @@ The [proof of Lemma 3.7](https://arxiv.org/pdf/1508.04823v5#page=18) requires $A
 
 ## IV. A sufficient geometric criterion proposed by the project
 
-**Theorem.** Let $\pi:(M,g_M)\to(B,g_B)$ be a smooth fiber bundle between nonempty closed connected Riemannian manifolds, with connected fibers. Let $g_t$ be a family of Riemannian metrics on $M$ and set $h=\pi^*g_B$. In addition to $\delta_t=\Vert g_t-h\Vert_{C^0(g_M)}\to0$, suppose there exist $0\le\eta_t\lt 1$ with $\eta_t\to0$ such that for all sufficiently large $t$ and all real tangent vectors,
+**Theorem.** Let $\pi:(M,g_M)\to(B,g_B)$ be a smooth fiber bundle between nonempty closed connected Riemannian manifolds, with connected fibers. Let $g_t$ be a family of Riemannian metrics on $M$ and set $h=\pi^\ast g_B$. In addition to $\delta_t=\Vert g_t-h\Vert_{C^0(g_M)}\to0$, suppose there exist $0\le\eta_t\lt 1$ with $\eta_t\to0$ such that for all sufficiently large $t$ and all real tangent vectors,
 
 $$
 g_t\ \ge\ (1-\eta_t)^2 h.
@@ -180,7 +181,7 @@ Set $q_t=\max(\eta_tD,\sqrt{\delta_t}(AD+H))\to0$. Take $F=\pi$ and choose a poi
 
 ### A conditional application to the flow in the notes, on paper and independent of 5.17
 
-[Page 71, lines 2390–2392](https://arxiv.org/pdf/1508.04823v5#page=71) seeks to deduce the distance convergence in 5.5 from (5.20) and 5.23. Here we consider only the case in the notes without singular fibers. The base and total space are nonempty, connected and compact, and the fibers are connected. Write $\omega_t$ for the normalized flow in [equation (5.19) on p. 51](https://arxiv.org/pdf/1508.04823v5#page=51) and set $\beta=f^*\omega_Y$. We list the estimates used explicitly. **The project has not proved these estimates for this flow in Lean.**
+[Page 71, lines 2390–2392](https://arxiv.org/pdf/1508.04823v5#page=71) seeks to deduce the distance convergence in 5.5 from (5.20) and 5.23. Here we consider only the case in the notes without singular fibers. The base and total space are nonempty, connected and compact, and the fibers are connected. Write $\omega_t$ for the normalized flow in [equation (5.19) on p. 51](https://arxiv.org/pdf/1508.04823v5#page=51) and set $\beta=f^\ast \omega_Y$. We list the estimates used explicitly. **The project has not proved these estimates for this flow in Lean.**
 
 **Lower bound.** Let $\lambda_1,\ldots,\lambda_m$ be the positive eigenvalues of $\beta$ relative to $\omega_t$. By [equation (5.45) on p. 61](https://arxiv.org/pdf/1508.04823v5#page=61), the estimate for $F$ on [p. 69, lines 2313–2329](https://arxiv.org/pdf/1508.04823v5#page=69) and (5.59), we have the uniform bounds
 
@@ -191,7 +192,7 @@ $$
 
 where we may decrease $c\gt 0$. The product identity follows from the wedge expansion in line 2323 and uses only two-sided control of $F$, without line 2355. For sufficiently large times, apply Lemma 5.18 to the positive definite diagonal matrix of size $m$ formed by these eigenvalues. This gives $\max_i\lambda_i\le1+r_t$, where $r_t\ge0$ is independent of the point and tends to zero. Thus $\omega_t\ge b_t\beta$ with $b_t=(1+r_t)^{-1}\to1$. Integration along any path in the total space gives $d_t(x,y)\ge\sqrt{b_t}\thinspace d_Y(fx,fy)$. If (5.20) has been proved independently, the corrected theorem above applies directly with $\eta_t=1-\sqrt{b_t}$.
 
-**An upper distance bound without (5.20).** Set $Q_t=\omega_t-b_t\beta\ge0$ and $u_t=\operatorname{tr}_{\omega_0}Q_t$. [Page 54, lines 1757–1759](https://arxiv.org/pdf/1508.04823v5#page=54) give the cohomological evolution formula, and [equation (5.44) on p. 60](https://arxiv.org/pdf/1508.04823v5#page=60) gives $\omega_t\le C\omega_0$. By the [trace and wedge formula](https://arxiv.org/pdf/1508.04823v5#page=7), Stokes’ theorem and $[\omega_{\rm SRF}]=[\omega_0]$,
+**An upper distance bound without (5.20).** Set $Q_t=\omega_t-b_t\beta\ge0$ and $u_t=\operatorname{tr}(\omega_0^{-1}Q_t)$. [Page 54, lines 1757–1759](https://arxiv.org/pdf/1508.04823v5#page=54) give the cohomological evolution formula, and [equation (5.44) on p. 60](https://arxiv.org/pdf/1508.04823v5#page=60) gives $\omega_t\le C\omega_0$. By the [trace and wedge formula](https://arxiv.org/pdf/1508.04823v5#page=7), Stokes’ theorem and $[\omega_{\rm SRF}]=[\omega_0]$,
 
 $$
 \int_Xu_t\thinspace \omega_0^n

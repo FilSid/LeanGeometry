@@ -59,11 +59,11 @@ Create a directory when it has a result to host.
 ### Tangents and multiplicity
 
 Use the [GMT-stack blow-up convention](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/rectifiability.tex#L24-L35)
-for source statements about a set $M$. With $T_{x,r}(y)=(y-x)/r$, require
+for source statements about a set $M$. Write $\operatorname{map}(f,\mu)$ for the pushforward of $\mu$ by $f$. With $T_{x,r}(y)=(y-x)/r$, require
 convergence against every continuous compactly supported test as $r$ decreases to zero
 
 $$
-r^{-m}(T_{x,r})_{\#}(\mathcal H^m\llcorner M)
+r^{-m}\operatorname{map}(T_{x,r},\mathcal H^m\llcorner M)
 \longrightarrow \mathcal H^m\llcorner P.
 $$
 
@@ -164,7 +164,7 @@ is short. The following milestones spell out the mathematical work.
 **Resume M1.** The [registered fixed-time slice test](research-planning.md#fixed-time-slice)
 constructs a continuous material plane $T_t$ for every $t\in I$, including
 endpoints. It verifies $T_t(c(x))=\operatorname{range}D(F_t\circ c)(x)$ in
-every material chart and $\lVert(F_t,T_t)_{\#}dA_t\rVert=(F_t)_{\#}dA_t$.
+every material chart and $\lVert\operatorname{map}((F_t,T_t),dA_t)\rVert=\operatorname{map}(F_t,dA_t)$.
 This counts sheets. The [carrier test](../test/LeanGeometryTests/SliceRectifiability.lean)
 covers the entire image by Lipschitz images of closed Euclidean balls.
 On a compact material space a common radius suffices for the finite atlas.
@@ -174,11 +174,11 @@ The sphere test uses its static inclusion.
 
 If $F_t$ is injective at this time, `exists_ambient_slice_plane` extends
 the material field to a Borel field $Q$ continuous on the image.
-The graph identity $(F_t,T_t)_\#dA_t=(\mathrm{id},Q)_\#((F_t)_\#dA_t)$
+The graph identity $\operatorname{map}((F_t,T_t),dA_t)=\operatorname{map}((\mathrm{id},Q),\operatorname{map}(F_t,dA_t))$
 still uses pushforward area. Both files are tests with private declarations.
 Run `lake build --wfail +LeanGeometryTests.SliceRectifiability`.
 
-**Next test.** For an embedding, identify $(F_t)_\#dA_t$ with normalized
+**Next test.** For an embedding, identify $\operatorname{map}(F_t,dA_t)$ with normalized
 Hausdorff measure restricted to the image. Compare the chart Gram density
 after changing from sup-norm to Euclidean coordinates with the Jacobian
 in the area formula. A multiple cover counts sheets even when its image
