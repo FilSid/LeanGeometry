@@ -10,7 +10,14 @@ proves disappearance for every positive integer multiplicity on the same
 positive-dimensional linear hyperplane. [Translations](../../roadmap/gmt-and-mcf.md#examples-and-remaining-checks)
 remain open.
 
-Run from the root of a trusted, built checkout. Choose a fresh output path.
+Why does the [reverse jump](../../LeanGeometry/MeanCurvatureFlow/Brakke/Examples/Plane.lean#L30-L46)
+fail? Choose a nonnegative smooth bump positive at the origin, independent
+of time. If the measure is zero before the final instant, the time integral
+in Brakke’s inequality vanishes. The final weighted mass must then be at
+most zero. A plane through the origin gives a strictly positive integral.
+In the disappearance direction, losing mass only lowers the left side.
+
+To explore the proof interactively, run from the root of a trusted, built checkout. Choose a fresh output path.
 
 ```sh
 python3 scripts/proof_view.py examples/proof-view/plane.json ../plane.html

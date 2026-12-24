@@ -39,7 +39,9 @@ isolation. The source comparisons and client tests cover the intended types.
 ## Varifold first variation
 
 Start with a measure on pairs $(x,P)$ of a position and an unoriented
-$m$-plane in a finite-dimensional real inner product space. Projecting to
+$m$-plane in a finite-dimensional real inner product space with its Borel sets. Assume [`IsOn U V`](../LeanGeometry/GMT/Varifold/Basic.lean#L25-L29).
+The spatial weight vanishes outside the open set $U$ and is finite on
+compact subsets of $U$. Projecting to
 $x$ gives the weight $\lVert V\rVert$. [Two different planes over one point](../test/LeanGeometryTests/VarifoldVariation.lean#L76)
 give the same weight. How does the plane enter the geometry?
 
@@ -183,7 +185,7 @@ Import [`LeanGeometry.GMT.QValued`](../LeanGeometry/GMT/QValued.lean) and look i
 | 0.8 · Minimizer with prescribed trace | [`dls_theorem_0_8`](../LeanGeometry/GMT/QValued/DLSTheorem08.lean#L88), [`dls_dirichlet_of_trace`](../LeanGeometry/GMT/QValued/DLSTheorem08.lean#L102) | On a bounded [Lipschitz domain](../LeanGeometry/GMT/QValued/DLSTraceChartGeometry.lean#L31) prescribe W¹,² data or a boundary trace admitting such an extension. Compare energies against all competitors with the same trace, equality understood almost everywhere for codimension-one Hausdorff measure on the boundary. |
 | 0.9 and 3.9 · Interior Hölder regularity | [`dls_theorem_0_9`](../LeanGeometry/GMT/QValued/DLSUniformComparison.lean#L124), [`dls_theorem_3_9`](../LeanGeometry/GMT/QValued/DLSUniformComparison.lean#L108) | The exponent α(m,Q) is chosen before the target dimension n. A minimizer has a [continuous representative](../LeanGeometry/GMT/QValued/DLSEnergyDecayInterior.lean#L65) with Hölder estimates on each interior compact set. For m = 2, α = 1/Q, including Lipschitz continuity for Q = 1. |
 | 0.11 and 0.12 · Singular set | [`dls_theorem_0_11_all`](../LeanGeometry/GMT/QValued/DLSSingularAll.lean#L17), [`dls_theorem_0_12`](../LeanGeometry/GMT/QValued/DLSIsolatedCentered.lean#L86) | Near a [regular point](../LeanGeometry/GMT/QValued/DLSRegularity.lean#L26-L35) analytic branches recover the map almost everywhere, each pair identical or everywhere distinct. The singular set is relatively closed, of Hausdorff dimension at most m−2 for m ≥ 3, countable and locally finite in the plane. |
-| 5.1 · Planar homogeneous classification | [`dls_proposition_5_1`](../LeanGeometry/GMT/QValued/DLSPairConformal.lean#L107), [a.e. version](../LeanGeometry/GMT/QValued/DLSBranchRepresentative.lean#L56) | Nontrivial minimizers on the unit disk with zero barycenter and positive degree of homogeneity have a [monomial decomposition of rational degree](../LeanGeometry/GMT/QValued/DLSBranchClassification.lean#L47-L62). The real linear coefficients of nonzero branches are injective. |
+| 5.1 · Planar homogeneous classification | [`dls_proposition_5_1`](../LeanGeometry/GMT/QValued/DLSPairConformal.lean#L107), [a.e. version](../LeanGeometry/GMT/QValued/DLSBranchRepresentative.lean#L56) | Continuous nontrivial minimizers on the unit disk with zero barycenter and positive degree of homogeneity have a [monomial decomposition of rational degree](../LeanGeometry/GMT/QValued/DLSBranchClassification.lean#L47-L62). The real linear coefficients of nonzero branches are injective. With a.e. hypotheses the expansion describes the continuous essential representative. |
 | 5.2 · Planar convergence rate | [`dls_proposition_5_2_corrected`](../LeanGeometry/GMT/QValued/DLSRateZero.lean#L172), [translated identity counterexample](../LeanGeometry/GMT/QValued/DLSRateCounterexample.lean#L64) | For a continuous positive-energy minimizer on the disk, use the trace representative on the outer circle. [Frequency, normalized height and energy](../LeanGeometry/GMT/QValued/DLSRateAsymptotics.lean#L39-L42) have power error bounds. In the project's correction the normalized energy limit D₀ is positive exactly when the center value is the Q-fold origin. |
 | 5.3 · Planar tangent map uniqueness | [`dls_theorem_5_3_of_energy`](../LeanGeometry/GMT/QValued/DLSRateTangent.lean#L103) | A continuous minimizer on the disk with positive energy and center value the Q-fold origin has normalized blow-ups converging uniformly on every compact subset to a unique homogeneous tangent map as the radius decreases to zero. |
 
@@ -219,7 +221,7 @@ the metric and the choice of normal before changing signs or units.
 - **Kähler–Ricci flow.** In the separate [Tosatti–KAWA calculation](../papers/Tosatti-KAWA/LeanWorkspace/KAWA/FirstChern.lean#L31-L64),
   `ricciForm_apply` takes the negative `localDDC` of the log metric determinant.
   In the project's real $(1,1)$ quotient, $[\mathrm{Ric}(\omega)]=2\pi c_1$.
-  This identifies the factor in the [class evolution](../papers/Tosatti-KAWA/LeanWorkspace/KAWA/ConeTime.lean#L30),
+  This identifies the factor in the [class evolution](../papers/Tosatti-KAWA/LeanWorkspace/KAWA/FlowClass.lean#L57-L59),
   without identifying this model with every definition of a Chern class.
 - **Density.** The [local ratio](../LeanGeometry/GMT/Density/Basic.lean)
   uses open balls, $\mu(B_r(x))/(\omega_m r^m)$, and extended nonnegative
