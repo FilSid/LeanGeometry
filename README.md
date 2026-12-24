@@ -12,12 +12,12 @@ We welcome contributions across geometry, including differential geometry, geome
 
 ## Selected results
 
-Each link below leads to a source comparison, a declaration or a worked example. The [knowledge map](docs/knowledge-map.md#topic-and-source-index) pairs individual imports with names you can use in Lean.
+Each link below leads to a source comparison, a declaration or a worked example. The [knowledge map](docs/knowledge-map.md#topic-and-source-index) pairs imports with Lean names. Some detailed research records are in Chinese.
 
 ### Mean curvature flow
 
 - **[Huisken (1990), Theorem 3.1 and Corollary 3.2](papers/Huisken1990/README.md).** For smooth compact immersed hypersurfaces without boundary and with a global unit normal, the derivative of backward Gaussian area is the negative integral of a square. The library proves the exact ordinary and rescaled identities, with mean curvature vector $-H\nu$. The [ordinary formula extends to any spatial center](test/LeanGeometryTests/MCFMonotonicityOnly.lean).
-- **[Terminal Gaussian density, GMT-stack Corollary 14.4.4](papers/GMT-stack/README.md#gaussian-density-at-an-endpoint).** For a smooth closed immersed flow on $[a,T)$ the Gaussian integral has a finite nonnegative limit at every spatial center, even if $T$ is singular. [Monotonicity includes the initial slice](test/LeanGeometryTests/MCFDensityOnly.lean) at radius $\sqrt{T-a}$. This vector formulation allows tangential motion, counts preimages and needs no global normal. It proves the derivative sign under these hypotheses.
+- **[Terminal Gaussian density, GMT-stack Corollary 14.4.4](papers/GMT-stack/README.md#gaussian-density-at-an-endpoint).** For a smooth closed immersed flow on $[a,T)$ the Gaussian integral has a finite nonnegative limit at every spatial center, even if $T$ is singular. [Monotonicity includes the initial slice](test/LeanGeometryTests/MCFDensityOnly.lean) at radius $\sqrt{T-a}$. This vector formulation allows tangential motion, counts preimages and needs no global normal. It proves the nonpositive derivative bound under these hypotheses.
 - **[Ilmanen (1995), corrected Theorem 3](papers/Ilmanen1995/README.md).** For a $C^3$ surface properly immersed into an open ball of radius $R>1$, the estimate controls $(1-\varepsilon)$ times the integral of $\lVert A\rVert^2$ over the preimage of the concentric unit ball. The proof retains the constants and component correction for $0<\varepsilon\le1$. A [flat disk](ERRATA.md#ilmanen) rules out the printed unrestricted range. [Local unit-density sheets](test/LeanGeometryTests/IlmanenUnitComponents.lean) are a step toward Theorem 1. Theorems 1, 2 and 4 remain open in full.
 
 ### Tangent planes, varifolds and Brakke flow
@@ -35,22 +35,22 @@ If the blow-ups of $N$ at $x$ converge to a plane with multiplicity one, those o
 
 ### Q-valued functions
 
-A Q-valued map assigns an unordered collection of $Q$ points, with multiplicity, to each point of its domain. [De Lellis and Spadaro, *Q-valued functions revisited*](papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md), is the main reference.
+A Q-valued map assigns an unordered collection of $Q$ points, with multiplicity, to each point of its domain. Here $Q\ge1$ and the source and target have positive Euclidean dimension. See [De Lellis and Spadaro, *Q-valued functions revisited*](papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md).
 
 | Result | Mathematical scope | Example |
 | --- | --- | --- |
 | [Dirichlet problem, 0.8](LeanGeometry/GMT/QValued/DLSTheorem08.lean#L88) | On a bounded Lipschitz open set in positive Euclidean dimension, every $W^{1,2}$ datum admits a minimizer among maps with the same boundary trace almost everywhere. A [variational trace version](LeanGeometry/GMT/QValued/DLSDirichlet.lean#L93) covers general bounded open sets. | [Two sheets on a disk](test/LeanGeometryTests/QValuedDirichlet.lean) |
-| [Interval minimizers](LeanGeometry/GMT/QValued/DLSIntervalMinimizer.lean#L117-L140) | Continuous representatives are exactly constant-speed geodesics. The minimum energy is squared endpoint matching distance divided by interval length. | [Boundary data and energy](test/LeanGeometryTests/QValuedInterval.lean) |
+| [Interval minimizers](LeanGeometry/GMT/QValued/DLSIntervalMinimizer.lean#L117-L140) | On a nondegenerate compact interval the continuous representatives of minimizers are exactly constant-speed geodesics. The minimum energy is squared endpoint matching distance divided by interval length. | [Boundary data and energy](test/LeanGeometryTests/QValuedInterval.lean) |
 | [Interior regularity, 0.9](LeanGeometry/GMT/QValued/DLSUniformComparison.lean#L124) | A minimizer has a locally Hölder representative with exponent depending only on source dimension and multiplicity. In the plane one can take $1/Q$. | [Planar tangent maps](test/LeanGeometryTests/QValuedPlanarTangent.lean) |
-| [Singular set, 0.11](LeanGeometry/GMT/QValued/DLSSingularAll.lean#L17) and [0.12](LeanGeometry/GMT/QValued/DLSIsolatedCentered.lean#L86) | The singular set is relatively closed and has Hausdorff dimension at most $m-2$ for $m\ge3$. In the plane singularities are isolated and finite on each interior compact set. | [Combined applications](test/LeanGeometryTests/QValuedIntegration.lean) |
+| [Singular set, 0.11](LeanGeometry/GMT/QValued/DLSSingularAll.lean#L17) and [0.12](LeanGeometry/GMT/QValued/DLSIsolatedCentered.lean#L86) | For minimizers the singular set is relatively closed and has Hausdorff dimension at most $m-2$ for $m\ge3$. In the plane singularities are isolated and finite on each interior compact set. | [Combined applications](test/LeanGeometryTests/QValuedIntegration.lean) |
 
 The [numbered checklist](papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md) also covers selection, decomposition, differentiability, Almgren's embedding and retraction, White's local isometry property and Lipschitz extension with a target-dimension-independent bound. It records the reach of the proofs and remaining review work.
 
-### Kähler–Ricci flow · independent projects
+### Kähler–Ricci flow in independent projects
 
-[**Tosatti's KAWA lectures**](papers/Tosatti-KAWA/README.md) have a separate Lake project. `LeanWorkspace.KAWA` includes [uniqueness for given solutions](papers/Tosatti-KAWA/LeanWorkspace/KAWA/FlowUniqueness.lean#L49). `KAWANegative` proves [uniform convergence of potentials](papers/Tosatti-KAWA/KAWANegative.lean#L378) for the specified negative-class flows. Smooth convergence of metrics is a further problem.
+[**Tosatti's KAWA lectures**](papers/Tosatti-KAWA/README.md) have a separate Lake project. `LeanWorkspace.KAWA` includes [uniqueness for solutions with the same initial metric](papers/Tosatti-KAWA/LeanWorkspace/KAWA/FlowUniqueness.lean#L49). `KAWANegative` proves [uniform convergence of normalized potentials](papers/Tosatti-KAWA/KAWANegative.lean#L378) for given all-time solutions in the negative first Chern class setting. Smooth convergence of metrics remains to be formalized here.
 
-[**QinBridge**](papers/Tosatti-KAWA/QinBridge/README.md) uses DifferentialGeometry. Import `KawaQin` there for [componentwise uniqueness of potentials](papers/Tosatti-KAWA/QinBridge/KawaQin/Potential.lean#L45) and [Proposition 6.4](papers/Tosatti-KAWA/QinBridge/KawaQin/CalabiYau.lean#L69). A given all-time unnormalized Kähler–Ricci flow on a compact Kähler manifold has uniformly bounded volume exactly when its real first Chern class vanishes. Build each project in its own directory. The [lecture checklist](papers/Tosatti-KAWA/docs/Checklist.md) separates proved, partial and open results.
+[**QinBridge**](papers/Tosatti-KAWA/QinBridge/README.md) uses DifferentialGeometry. Import `KawaQin` there for [componentwise uniqueness of potentials](papers/Tosatti-KAWA/QinBridge/KawaQin/Potential.lean#L45) and [Proposition 6.4](papers/Tosatti-KAWA/QinBridge/KawaQin/CalabiYau.lean#L69). A given all-time unnormalized Kähler–Ricci flow on a compact Kähler manifold has uniformly bounded volume exactly when its real first Chern class vanishes. Build each project in its own directory. See the [independent statement review](papers/Tosatti-KAWA/docs/IndependentReview.md) for Lemma 2.1 and Proposition 6.4. The [lecture checklist](papers/Tosatti-KAWA/docs/Checklist.md) separates proved, partial and open results.
 
 ## Corrections and errata
 
@@ -72,13 +72,22 @@ The [roadmap](roadmap/README.md) connects sources to open problems. Following [A
 
 ## Getting started
 
-**Try a proof.** Install [Git](https://git-scm.com/) and [Elan](https://github.com/leanprover/elan). In a checkout of this revision, run the following from the repository root. The [starter](examples/starter/README.md) uses the existing lock and needs only the Mathlib part of the dependency graph. It proves positivity of a weighted backward heat kernel.
+**Try a proof.** Install [Git](https://git-scm.com/) and [Elan](https://github.com/leanprover/elan). In a checkout of this revision, run the following from the repository root. The [starter](examples/starter/README.md) proves positivity of a weighted backward heat kernel using just the Mathlib part of the locked dependencies.
 
 ```sh
 lake -f examples/starter/mathlib.toml exe mathlib/cache --cache-from=master get \
   Mathlib.Analysis.InnerProductSpace.Calculus Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 lake -f examples/starter/mathlib.toml --wfail lean examples/starter/GeometryStarter.lean -- \
   -DautoImplicit=false -DwarningAsError=true
+```
+
+The [starter file](examples/starter/GeometryStarter.lean) also works with nonnegative weights if you weaken the conclusion. Try replacing its `example` with this proof and rerun the last command.
+
+```lean
+example {E : Type*} [NormedAddCommGroup E] (n : ℕ) (x : E)
+    {t T w : ℝ} (ht : t < T) (hw : 0 ≤ w) :
+    0 ≤ w * backwardGaussian n T x t :=
+  mul_nonneg hw (backwardGaussian_pos n ht x).le
 ```
 
 **Explore the full library.** Use the [pinned toolchain](lean-toolchain) (Lean 4.36.0). For a [smaller PaperLib checkout](docs/paperlib-integration.md#依赖与复现), run `python3 scripts/prepare_paperlib_checkout.py` before resolving the full dependencies. Run `lake exe mathlib/cache --cache-from=master get` and `lake build --wfail` at the root. Save this as `Example.lean` and run `lake env lean Example.lean`.
@@ -115,6 +124,6 @@ Lean verifies the stated theorem. Independent review checks its correspondence t
 
 When citing a result, give its original reference, the Lean declaration and the exact repository revision. Credit the mathematicians, formalizers and [upstream projects](docs/upstreams.json) involved.
 
-Hong-Rui (also credited as Huang) developed the flow and local GMT results. Yijie Miao contributed the Q-valued theory ([#6](https://github.com/FilSid/LeanGeometry/pull/6), [#14](https://github.com/FilSid/LeanGeometry/pull/14), [#16](https://github.com/FilSid/LeanGeometry/pull/16)) and [KAWA and QinBridge](https://github.com/FilSid/LeanGeometry/pull/25). See also [integration tests and documentation](https://github.com/FilSid/LeanGeometry/pull/15).
+Hong-Rui (also credited as Huang) developed the mean curvature flow, Brakke flow and local GMT results. Yijie Miao contributed the Q-valued theory ([#6](https://github.com/FilSid/LeanGeometry/pull/6), [#14](https://github.com/FilSid/LeanGeometry/pull/14), [#16](https://github.com/FilSid/LeanGeometry/pull/16)) and [KAWA and QinBridge](https://github.com/FilSid/LeanGeometry/pull/25). See also [integration tests and documentation](https://github.com/FilSid/LeanGeometry/pull/15).
 
 All original LeanGeometry contributions, including both contributors’ earlier work, are licensed under the [Apache License 2.0](LICENSE). Retain attribution and applicable notices. Upstream and adapted materials retain their own terms, including [OpenGA](compat/openga/LICENSE), [Qin](compat/qin/LICENSE) and its [NOTICE](compat/qin/NOTICE), [research skills](.agents/LICENSE), [skill sources](.agents/UPSTREAM.md) and [third-party notices](.agents/THIRD_PARTY_NOTICES.md). Papers and quoted texts, including separately credited GMT-stack material, remain subject to their own terms.

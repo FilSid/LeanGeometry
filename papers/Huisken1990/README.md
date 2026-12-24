@@ -21,7 +21,7 @@ $$
 \rho_{y,T}=(4\pi(T-t))^{-n/2}e^{-\lVert F-y\rVert^2/(4(T-t))}.
 $$
 
-Here $n$ is the dimension of the moving hypersurface.
+The exponent uses $n$, the dimension of the moving hypersurface.
 See the [single-import client](../../test/LeanGeometryTests/MCFMonotonicityOnly.lean)
 and [application to density](../../LeanGeometry/GMT/MeanCurvatureFlow/GaussianDensity.lean#L35-L63).
 `LeanGeometry` and the original `LeanGeometry.Huisken1990.NativeMonotonicity` still expose the three declarations in the table.
