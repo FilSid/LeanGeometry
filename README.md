@@ -81,9 +81,15 @@ lake -f examples/starter/mathlib.toml --wfail lean examples/starter/GeometryStar
   -DautoImplicit=false -DwarningAsError=true
 ```
 
-The [starter file](examples/starter/GeometryStarter.lean) also works with nonnegative weights if you weaken the conclusion. Try replacing its `example` with this proof and rerun the last command.
+What if the weight can vanish? Replace the contents of the [starter file](examples/starter/GeometryStarter.lean) with the following and rerun the last command.
 
 ```lean
+module
+
+import LeanGeometry.MeanCurvatureFlow.Gaussian
+
+open LeanGeometry.Huisken1990
+
 example {E : Type*} [NormedAddCommGroup E] (n : ℕ) (x : E)
     {t T w : ℝ} (ht : t < T) (hw : 0 ≤ w) :
     0 ≤ w * backwardGaussian n T x t :=

@@ -16,8 +16,12 @@ For ordinary velocity $-H\nu$, $t<T$ and any spatial center $y$, the [translated
 
 $$
 \frac{d}{dt}\int_{M_t}\rho_{y,T}\,d\mu_t
-= -\int_{M_t}\left(H-\frac{\langle F-y,\nu\rangle}{2(T-t)}\right)^2\rho_{y,T}\,d\mu_t,
-\qquad
+= -\int_{M_t}\left(H-\frac{\langle F-y,\nu\rangle}{2(T-t)}\right)^2\rho_{y,T}\,d\mu_t.
+$$
+
+Here the backward Gaussian is
+
+$$
 \rho_{y,T}=(4\pi(T-t))^{-n/2}e^{-\lVert F-y\rVert^2/(4(T-t))}.
 $$
 
