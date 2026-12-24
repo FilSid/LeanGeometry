@@ -106,18 +106,18 @@ for the current refactor. Preserve work and evidence alongside review.
 3. **P6.2.** Keep reusable proofs in Lean, as for the [fixed-time slice](research-planning.md#fixed-time-slice).
    Preserve useful partial proofs, counterexamples and migration trials.
    Use the existing research notes to identify the next genuine gap.
-4. **P6.4 with P6.2.** Both [unit tangent transfer](gmt-and-mcf.md#resuming-the-tangent-plane-problem)
-   proofs passed blind pilot review after a same-host restart. Study time
-   before review was about 624 seconds per arm. There is no demonstrated
-   end-to-end gain. Read `pilot/README.md` in evidence commit
-   `5f13d4957be2f9ca9d61eeef247a6edd44f224b4` from the saved Git bundle.
-   Its `pilot/recovery.md` records the cold rebuild from [remote evidence](https://github.com/FilSid/LeanGeometry/tree/6f00d7545ccb92cb8e6bdca5033fa4c3c9674d12/2173b9e75bf482a6f8d441514309a97cc5674baa).
-   A [paired trial](agent-workflow.md#p64-unit-tangent-transfer-trial)
-   across independent machines still needs fresh researchers and unseen work.
-5. **P6.3.** Replay the [revision-specific records](https://github.com/FilSid/LeanGeometry/tree/evidence/p6)
-   independently. Check build provenance, logs, source pins and the whole
-   claim-to-certificate chain. Retain release evidence and an independent
-   copy beyond PR edits and artifact expiry.
+4. **P6.4 with P6.2.** The [paired pilot](agent-workflow.md#p64-unit-tangent-transfer-trial)
+   established same-host continuation. The [library result and next gap](gmt-and-mcf.md#resuming-the-tangent-plane-problem)
+   have a separate scope from the historical 106 claims. For the next
+   recovery use a new host, a full clone and a saved checkpoint. Rebuild
+   from pinned upstreams, replay the prefix, then require new checked
+   progress. Keep [the earlier cold replay](https://github.com/FilSid/LeanGeometry/blob/5f13d4957be2f9ca9d61eeef247a6edd44f224b4/pilot/recovery.md)
+   separate from independent-machine evidence, which remains open.
+5. **P6.3.** [Evidence by source revision](https://github.com/FilSid/LeanGeometry/tree/evidence/p6)
+   lives outside the source tree. Find the directory named by the full
+   reviewed source hash. Record the evidence commit separately. Before
+   release, verify build provenance, scope and replay from an independent
+   copy. Retain both histories beyond PR edits and artifact expiry.
 6. **P6.5.** Preserve [attribution and third-party terms](../README.md#许可与署名). Use
    Hong-Rui for that contributor's commits (formerly Huang). Polish README,
    citations, versions and onboarding. Link author errata separately from
