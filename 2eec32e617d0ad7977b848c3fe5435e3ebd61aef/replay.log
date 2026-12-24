@@ -1,0 +1,10 @@
+HEAD is now at 0e54ddf Keep one frozen trial protocol and separate recovery from throughput
+leanprover/lean4:v4.36.0 with 18 locked Lake packages
+Existing PaperLib checkout covers 48 modules at 91adefe6461210c45db016e24d90cbff62062886
+✔ [6689/6700] Built LeanGeometry.GMT.Density.Basic (2.1s)
+✔ [6691/6700] Built OpenGACompat.GeometricMeasureTheory.Grassmannian (2.5s)
+✔ [6693/6700] Built LeanGeometry.GMT.Rectifiable.TangentPlane (1.9s)
+✔ [6695/6700] Built LeanGeometry.GMT.Rectifiable.TangentTransfer (1.7s)
+✔ [6697/6700] Built LeanGeometry.GMT.Rectifiable.Density (2.3s)
+✔ [6699/6700] Built LeanGeometryTests.TangentTransfer (1.9s)
+Build completed successfully (6700 jobs).

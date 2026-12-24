@@ -1,0 +1,247 @@
+ℹ [6914/6919] Replayed KAWANegative
+info: KAWANegative.lean:91:0: '_private.KAWANegative.0.compare_forward_shifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:93:0: '_private.KAWANegative.0.uniform_of_shift_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:225:0: '_private.KAWANegative.0.KAWA.negative_volume_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:226:0: '_private.KAWANegative.0.KAWA.negative_time_shift_at_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:370:0: '_private.KAWANegative.0.KAWA.negative_class_background' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:371:0: '_private.KAWANegative.0.KAWA.negative_class_zero_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:372:0: '_private.KAWANegative.0.KAWA.negative_class_common_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:373:0: '_private.KAWANegative.0.KAWA.negative_class_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:374:0: 'KAWA.negative_class_potentials' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:431:0: 'KAWA.negative_uniform_convergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:521:0: '_private.KAWANegative.0.KAWA.negative_smul_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:523:0: 'KAWA.negative_uniform_rescaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (6919 jobs).
+passed checks-inspect
+passed LeanWorkspace.KAWA.BarrierHessian-KAWA.complexLaplacian.congr_simp
+passed LeanWorkspace.KAWA.TraceEvolution-KAWA.complexLaplacian.congr_simp
+passed LeanWorkspace.KAWA.ScalarEvolution-KAWA.leviMatrix.eq_1
+passed LeanWorkspace.KAWA.BarrierHessian-KAWA.leviMatrix.eq_1
+passed LeanWorkspace.KAWA.ParabolicSymbol-KAWA.leviMatrix.eq_1
+passed LeanWorkspace.KAWA.MetricTraceDet-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.BarrierHessian-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.TraceBarrier-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.TraceTime-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.RelativeDet-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.TraceRigidity-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.ScalarEvolution-KAWA.scalarCurvature.congr_simp
+passed LeanWorkspace.KAWA.NormalizedMaximum-KAWA.scalarCurvature.congr_simp
+passed LeanWorkspace.KAWA.VolumeWedge-Matrix.col.eq_1
+passed LeanWorkspace.KAWA.TraceDivergence-Matrix.col.eq_1
+passed checks-edges
+passed checks-Analytic
+passed checks-ApproxBarrier
+passed checks-AsymptoticComparison
+passed checks-BackgroundCurvature
+passed checks-BarrierWeight
+passed checks-BarrierHessian
+passed checks-Bisectional
+passed checks-BisectionalChange
+passed checks-BoundedPotential
+passed checks-Boundary
+passed checks-CalabiInvariant
+passed checks-CalabiControl
+passed checks-Cartan
+passed checks-CanonicalLine
+passed checks-ChartJacobian
+passed checks-ChernCurvature
+passed checks-ChernSymmetry
+passed checks-ClassRay
+passed checks-ClosedFormCompactness
+passed checks-Collapse
+passed checks-ComponentPotential
+passed checks-Corollary310
+passed checks-CurvatureChange
+passed checks-CurvatureContinuity
+passed checks-CurvatureNorm
+passed checks-CurvatureScale
+passed checks-DifferencePotential
+passed checks-Eigen
+passed checks-DualField
+passed checks-EndpointApprox
+passed checks-ExactForms
+passed checks-ExteriorWedge
+passed checks-FiberAdjunction
+passed checks-FiberAtlas
+passed checks-FiberJacobian
+passed checks-FiniteBackground
+passed checks-FirstChern
+passed checks-FlowEquation
+passed checks-FlowClass
+passed checks-FlowEvolution
+passed checks-FlowHeat
+passed checks-FlowInterval
+passed checks-FlowJets
+passed checks-FlowMaximal
+passed checks-HolderShift
+passed checks-GH
+passed checks-Independent
+passed checks-HolomorphicSubmersion
+passed checks-IntervalPotential
+passed checks-InitialJets
+passed checks-JacobiDet
+passed checks-JetCompactness
+passed checks-KahlerCoordinates
+passed checks-KahlerDual
+passed checks-KahlerVolume
+passed checks-Lemma33
+passed checks-Lemma37
+passed checks-Lemma38
+passed checks-Lemma410
+passed checks-Lemma411
+passed checks-Lemma46
+passed checks-LocalBound
+passed checks-LocalMetric
+passed checks-LogJacobian
+passed checks-LogTraceLaplacian
+passed checks-LongPotential
+passed checks-LoweredCurvature
+passed checks-Maclaurin
+passed checks-Matrix518
+passed checks-Maximum
+passed checks-MetricConjugate
+passed checks-MetricDensity
+passed checks-MetricEquivalence
+passed checks-MetricGradient
+passed checks-MetricLogDerivative
+passed checks-MetricOrder
+passed checks-MetricTraceDet
+passed checks-MetricTrace
+passed checks-MetricTracePositive
+passed checks-NegativeEinstein
+passed checks-Normalization
+passed checks-Nef
+passed checks-NormalizedComparison
+passed checks-NormalizedConvergence
+passed checks-NormalizedIndependence
+passed checks-NormalizedFlow
+passed checks-NormalizedLimit
+passed checks-NormalizedLower
+passed checks-NormalizedMaximum
+passed checks-NormalizedMetric
+passed checks-NormalizedMix
+passed checks-NormalizedOrder
+passed checks-NormalizedPotential
+passed checks-NormalizedRegular
+passed checks-NormalizedReverse
+passed checks-NormalizedSpeed
+passed checks-NormalizedTrace
+passed checks-NormalizedUpper
+passed checks-ParabolicSymbol
+passed checks-ParameterIntegral
+passed checks-Pluriharmonic
+passed checks-PolynomialIntegral
+passed checks-PositivePolynomial
+passed checks-PotentialBound
+passed checks-PotentialComparison
+passed checks-PrimitiveForms
+passed checks-Proposition415
+passed checks-RealGradient
+passed checks-RealGram
+passed checks-RealModel
+passed checks-RealMetric
+passed checks-RelativeDet
+passed checks-RescaledLimit
+passed checks-RicciContraction
+passed checks-RicciScale
+passed checks-ScalarApplication
+passed checks-ScalarBlowup
+passed checks-ScalarEvolution
+passed checks-ScalarLogFlow
+passed checks-ShiftJets
+passed checks-SingularApplication
+passed checks-SingularComparison
+passed checks-SingularMaximum
+passed checks-SingularMetric
+passed checks-SingularNormalization
+passed checks-SingularPotential
+passed checks-SingularSpeed
+passed checks-SingularTrace
+passed checks-SingularityTypes
+passed checks-SingularitySet
+passed checks-SmoothFamily
+passed checks-SpeedBarrier
+passed checks-SpeedVolume
+passed checks-TerminalJets
+passed checks-TerminalMetric
+passed checks-TerminalPotential
+passed checks-Theorem34
+passed checks-Theorem39
+passed checks-TimePrimitive
+passed checks-TraceBarrier
+passed checks-TraceContraction
+passed checks-TraceDerivatives
+passed checks-TraceDet
+passed checks-TraceDivergence
+passed checks-TraceEstimate
+passed checks-TraceEvolution
+passed checks-TraceIdentity
+passed checks-TraceRigidity
+passed checks-TraceSpatial
+passed checks-TraceSquare
+passed checks-TraceTime
+passed checks-UniformComparison
+passed checks-UniformEstimates
+passed checks-Volume
+passed checks-VolumeFrame
+passed checks-VolumeRicci
+passed checks-VolumeWedge
+passed checks-WeightedBarrier
+passed checks-Wirtinger
+passed review-normalized-uniqueness
+passed review-negative-exports
+passed review-numbered-exports
+passed review-trace-application
+2628 declarations in 186 modules, 12164 edges, 163 test files.
+KAWA checks passed
+ℹ [12616/12641] Replayed KAWANegative
+info: KAWANegative.lean:91:0: '_private.KAWANegative.0.compare_forward_shifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:93:0: '_private.KAWANegative.0.uniform_of_shift_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:225:0: '_private.KAWANegative.0.KAWA.negative_volume_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:226:0: '_private.KAWANegative.0.KAWA.negative_time_shift_at_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:370:0: '_private.KAWANegative.0.KAWA.negative_class_background' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:371:0: '_private.KAWANegative.0.KAWA.negative_class_zero_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:372:0: '_private.KAWANegative.0.KAWA.negative_class_common_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:373:0: '_private.KAWANegative.0.KAWA.negative_class_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:374:0: 'KAWA.negative_class_potentials' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:431:0: 'KAWA.negative_uniform_convergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:521:0: '_private.KAWANegative.0.KAWA.negative_smul_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:523:0: 'KAWA.negative_uniform_rescaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+All targets up-to-date (12641 jobs).
+passed checks-inspect
+passed checks-edges
+passed checks-Big
+passed checks-CalabiYau
+passed checks-CanonicalGrowth
+passed checks-Coefficient
+passed checks-ComponentTrace
+passed checks-Disconnected
+passed checks-Divergence
+passed checks-DualField
+passed checks-FlowCompactness
+passed checks-FlowVolume
+passed checks-GeneralMass
+passed checks-Gradient
+passed checks-Growth
+passed checks-Intersections
+passed checks-Midpoint
+passed checks-Mixed
+passed checks-Monotonicity
+passed checks-NefRigidity
+passed checks-NefTrace
+passed checks-NegativeBarrier
+passed checks-NegativeMass
+passed checks-Noncollapse
+passed checks-NumericalDimension
+passed checks-PoissonPublic
+passed checks-Scalar
+passed checks-Stokes
+passed checks-TensorLimit
+passed checks-TimeSlab
+passed checks-TopPower
+passed checks-VolumeNormalization
+passed checks-VolumeRatio
+passed checks-WedgeExpansion
+passed checks-WedgeSymmetry
+432 declarations in 35 modules, 3102 edges, 33 test files.
+QinBridge checks passed

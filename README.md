@@ -1,5 +1,7 @@
 # LeanGeometry P6 evidence
 
+[English documentation, KAWA data and GitHub rendering at 2eec32e](2eec32e617d0ad7977b848c3fe5435e3ebd61aef/README.md)
+
 [GitHub math display follow-up at 8eb0d15](8eb0d155dc708fb48904d155ed40ebc2534762be/README.md)
 
 [Homepage, corrections and subject reviews at 618b71b](618b71b62787d45ae313a9860275edde3a96647c/README.md) (documentation review)
@@ -25,27 +27,34 @@ git archive "${EVIDENCE:?supply the full evidence commit}" | tar -xC "$snapshot"
 
 ## Historical snapshots
 
-[远端恢复与重放](pilot/recovery.md) · [P6.4 单位切平面转移，两组同机可行性试验](pilot/README.md)
+[Remote recovery and replay](pilot/recovery.md) · [P6.4 unit tangent transfer, a paired feasibility study on one machine](pilot/README.md)
 
-**P6.1 已按当前数学范围收束。P6.2、P6.3 继续，合并状态仍为 NOT READY。**
-这是独立于开发树的历史快照，按受审提交定位。请从本批源码的 `roadmap/README.md` 中 P6 integration and recovery 一节继续。这里不维护第二份计划。
+P6.1 closed for the mathematical scope under review. At that point P6.2 and
+P6.3 were continuing and the merge decision was **NOT READY**. For current
+plans follow “P6 integration and recovery” in `roadmap/README.md` in the
+development tree. Each snapshot here describes the identified source.
 
-- [P6.2 断点接续、P6.3 恢复与 P6.4 题面](2173b9e75bf482a6f8d441514309a97cc5674baa/README.md)对应开发提交 `2173b9e75bf482a6f8d441514309a97cc5674baa`，收录两次实际数学接续及独立审阅。历史证书继续绑定原版本。
-- [D、E 联合审阅和全范围复判](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/README.md)对应开发提交 [f919e7f](https://github.com/FilSid/LeanGeometry/commit/f919e7f61f1fae4f7d07147ffc618a57dd9202ae)，包括 [101 个条目](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/scope.tsv)、[5 项额外归属与复用](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/extra.tsv)、26 份主库证书、Starter 及[独立重放](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/checks/replay.log)。
-- [第二批联合审阅、历史比对和重放](70cde24f2620bbc169cbec83bab87d159147cfd9/README.md)对应 `70cde24f2620bbc169cbec83bab87d159147cfd9`。上一批记录按原版本保存。
-- [第一批联合审阅、实际反例及重放说明](f2d5ae9cb53fabfc375861db1970cb97fe18b293/README.md)对应开发提交 [f2d5ae9](https://github.com/FilSid/LeanGeometry/commit/f2d5ae9cb53fabfc375861db1970cb97fe18b293)。
-- [较早的六份证书和 Starter 证据](0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b/README.md)只适用于 [0a5a969](https://github.com/FilSid/LeanGeometry/commit/0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b)。
-- [独立研究留存](research/README.md)包括静态平面 Brakke 流、三个上游入口的迁移和候选版本补丁。未将这些试验计入主库验收。
+- [P6.2 checkpoint recovery, P6.3 replay and P6.4 problem](2173b9e75bf482a6f8d441514309a97cc5674baa/README.md) at `2173b9e75bf482a6f8d441514309a97cc5674baa` includes two mathematical continuations and independent reviews. Earlier certificates remain tied to their original revisions.
+- [Joint D and E review and reassessment of the entire scope](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/README.md) at [f919e7f](https://github.com/FilSid/LeanGeometry/commit/f919e7f61f1fae4f7d07147ffc618a57dd9202ae) includes [101 entries](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/scope.tsv), [five additional attribution and reuse decisions](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/extra.tsv), 26 main library certificates, Starter and [independent replay](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/checks/replay.log).
+- [Second joint review, historical comparisons and replay](70cde24f2620bbc169cbec83bab87d159147cfd9/README.md) at `70cde24f2620bbc169cbec83bab87d159147cfd9` retains the preceding records at their original revisions.
+- [First joint review, counterexamples and replay instructions](f2d5ae9cb53fabfc375861db1970cb97fe18b293/README.md) at [f2d5ae9](https://github.com/FilSid/LeanGeometry/commit/f2d5ae9cb53fabfc375861db1970cb97fe18b293).
+- [Six earlier certificates and Starter evidence](0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b/README.md) apply only to [0a5a969](https://github.com/FilSid/LeanGeometry/commit/0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b).
+- [Separate research materials](research/README.md) include static-plane Brakke flow, migration of three upstream entry points and candidate-version patches. These experiments were outside the main library acceptance scope.
 
-使用包含本快照的 Git 仓库或已保存的 Git bundle。在开发树中也可先运行 `git fetch origin refs/heads/evidence/p6`，使用 `FETCH_HEAD` 取得证据提交。请核对它与独立记录的精确提交一致。
+Use a repository or saved Git bundle containing this snapshot. From a development
+checkout, `git fetch origin refs/heads/evidence/p6` retrieves the branch.
+Compare `git rev-parse FETCH_HEAD` (or `git rev-parse refs/heads/evidence/p6`
+for the local branch) with an independent record before using the verified
+hash as `EVIDENCE` above. For the historical full review, check the entry with
+`git cat-file -e "$EVIDENCE":f919e7f61f1fae4f7d07147ffc618a57dd9202ae/README.md`.
 
-```sh
-snapshot=$(git rev-parse refs/heads/evidence/p6)  # 刚从远端获取时可换成 FETCH_HEAD
-git cat-file -e "$snapshot":f919e7f61f1fae4f7d07147ffc618a57dd9202ae/README.md || exit 1
-echo "$snapshot"
-E=$(mktemp -d)
-git archive "$snapshot" | tar -xC "$E"
-(cd "$E" && sha256sum --quiet -c SHA256SUMS)
-```
+Replay each check at its source commit with its matching lock. Digests check
+file integrity. Branches can move. Keep the evidence commit and a separate
+export. A protected long-term archive, recovery on a different machine and
+actual merge CI remain open. Historical materials retain their original
+languages, timestamps, paths and author names. Inspect paths and inputs
+before using historical scripts to reconstruct an experiment.
 
-每次重放需使用相应的源代码提交和依赖锁。摘要仅检查文件完整性。Git 分支可移动，尚未取得受保护的发布归档、异地恢复证明或真实合并 CI 记录。请另外保存证据提交和导出副本。原有日志中的时间、工作路径与旧署名按当时环境保留。历史脚本只用于说明当时的实验，先核查路径和输入再使用。项目方确认全部原创贡献适用 Apache 2.0，见本批源码的 LICENSE 和 README.md。上游材料保留原有许可与署名。
+The project confirms Apache 2.0 for original contributions. See `LICENSE`
+and `README.md` in the source tree. Upstream materials retain their own
+licenses and credits.

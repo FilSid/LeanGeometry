@@ -1,0 +1,13 @@
+KAWA catalog and explorer compared with 8eb0d15
+All 275 rows retain IDs, statuses under the 1:1 English key, field order, non-prose values, line citations, numerical tokens and non-ASCII mathematical symbols by field.
+The explorer retains ordered node IDs, graph edges, citations, reference keys, equation labels, status codes, pages, TeX ranges and Lean links.
+Checklist line positions and all Markdown URLs, including 275 page links and 549 declaration links, match the source.
+No residual Han characters, CJK punctuation, full-width characters, Chinese locale tags or Chinese font overrides in these files.
+| Numbered claims | 52 | 15 | 0 | 1 | 17 | 19 |
+| All numbered items | 70 | 15 | 0 | 1 | 18 | 36 |
+| Unnumbered items | 205 | 37 | 24 | 2 | 36 | 106 |
+| All tracked items | 275 | 52 | 24 | 3 | 54 | 142 |
+498 nodes, 683 edges, 549 checked Lean links
+All 498 selections and filters passed against local DOM test double.
+Repeat generation byte-identical for both outputs.
+Supplementary DOM checks passed for all 36 scope/status combinations, English and Lean queries, empty search, page and source links, direct dependents and transitive prerequisites for every item.

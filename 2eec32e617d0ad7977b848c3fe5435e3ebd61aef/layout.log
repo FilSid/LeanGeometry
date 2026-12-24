@@ -1,0 +1,70 @@
+AGENTS.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+AGENTS.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+CONTRIBUTING.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+CONTRIBUTING.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['PRE:676>342'], 'failedFonts': 0}
+ERRATA.md.html 1180 {'width': 1180, 'h1': 1, 'math': 37, 'overflow': [], 'failedFonts': 0}
+ERRATA.md.html 390 {'width': 390, 'h1': 1, 'math': 37, 'overflow': [], 'failedFonts': 0}
+README.md.html 1180 {'width': 1180, 'h1': 1, 'math': 26, 'overflow': [], 'failedFonts': 0}
+README.md.html 390 {'width': 390, 'h1': 1, 'math': 26, 'overflow': ['PRE:791>342', 'PRE:505>342', 'PRE:644>342'], 'failedFonts': 0}
+docs-acceptance.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': ['PRE:921>896'], 'failedFonts': 0}
+docs-acceptance.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['PRE:595>342', 'PRE:709>342', 'PRE:921>342', 'PRE:530>342', 'PRE:823>342', 'PRE:652>310'], 'failedFonts': 0}
+docs-agent-feedback.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+docs-agent-feedback.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['PRE:432>342', 'PRE:652>342', 'PRE:668>342', 'PRE:611>342', 'PRE:750>342', 'PRE:864>342', 'PRE:652>342', 'PRE:644>342', 'PRE:864>342', 'TABLE:402>342', 'PRE:693>342'], 'failedFonts': 0}
+docs-architecture.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+docs-architecture.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['TABLE:346>342', 'TABLE:655>342', 'TABLE:535>342', 'PRE:840>342', 'PRE:676>342', 'TABLE:734>342'], 'failedFonts': 0}
+docs-ilmanen-migration.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': ['TABLE:926>896', 'PRE:962>896'], 'failedFonts': 0}
+docs-ilmanen-migration.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['TABLE:926>342', 'TABLE:525>342', 'TABLE:800>342', 'TABLE:427>342', 'TABLE:759>342', 'TABLE:660>342', 'TABLE:703>342', 'PRE:848>342', 'TABLE:451>342', 'PRE:962>342'], 'failedFonts': 0}
+docs-knowledge-map.md.html 1180 {'width': 1180, 'h1': 1, 'math': 23, 'overflow': ['TABLE:1142>896', 'TABLE:925>896', 'TABLE:935>896'], 'failedFonts': 0}
+docs-knowledge-map.md.html 390 {'width': 390, 'h1': 1, 'math': 23, 'overflow': ['TABLE:1142>342', 'SPAN:580>342', 'TABLE:879>342', 'PRE:766>342', 'PRE:725>342', 'TABLE:925>342', 'TABLE:935>342', 'TABLE:556>342', 'TABLE:623>342', 'TABLE:667>342'], 'failedFonts': 0}
+docs-paperlib-integration.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+docs-paperlib-integration.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['PRE:823>342', 'TABLE:553>342', 'PRE:793>342'], 'failedFonts': 0}
+docs-qin-integration.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': ['TABLE:1379>896', 'PRE:1851>896', 'PRE:1084>896'], 'failedFonts': 0}
+docs-qin-integration.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['TABLE:1379>342', 'TABLE:721>342', 'PRE:1851>342', 'PRE:1084>342'], 'failedFonts': 0}
+docs-research-progress.md.html 1180 {'width': 1180, 'h1': 1, 'math': 47, 'overflow': ['PRE:905>896', 'PRE:905>896', 'TABLE:1109>896', 'PRE:1182>896'], 'failedFonts': 0}
+docs-research-progress.md.html 390 {'width': 390, 'h1': 1, 'math': 47, 'overflow': ['TABLE:758>342', 'TABLE:452>342', 'TABLE:701>342', 'TABLE:474>342', 'SPAN:497>342', 'PRE:905>342', 'TABLE:519>342', 'TABLE:498>342', 'TABLE:454>342', 'TABLE:463>342', 'PRE:905>342', 'PRE:432>342', 'PRE:856>342', 'TABLE:1109>342', 'PRE:799>342', 'TABLE:842>342', 'PRE:872>342', 'PRE:1182>342', 'PRE:799>342', 'PRE:864>342', 'PRE:880>342', 'PRE:880>342', 'PRE:880>342', 'PRE:864>342', 'PRE:897>342'], 'failedFonts': 0}
+docs-toolchain-migration-v4.36.0.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': ['TABLE:937>896'], 'failedFonts': 0}
+docs-toolchain-migration-v4.36.0.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['TABLE:937>342', 'PRE:676>342'], 'failedFonts': 0}
+examples-proof-view-README.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+examples-proof-view-README.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['PRE:636>342'], 'failedFonts': 0}
+examples-starter-README.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+examples-starter-README.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['PRE:791>342', 'PRE:440>342', 'PRE:676>342'], 'failedFonts': 0}
+papers-DeLellisSpadaro-QValuedFunctionsRevisited-Checklist.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+papers-DeLellisSpadaro-QValuedFunctionsRevisited-Checklist.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['PRE:611>342', 'TABLE:659>342'], 'failedFonts': 0}
+papers-DeLellisSpadaro-QValuedFunctionsRevisited-README.md.html 1180 {'width': 1180, 'h1': 1, 'math': 63, 'overflow': [], 'failedFonts': 0}
+papers-DeLellisSpadaro-QValuedFunctionsRevisited-README.md.html 390 {'width': 390, 'h1': 1, 'math': 63, 'overflow': ['TABLE:589>342', 'TABLE:547>342', 'TABLE:477>342', 'TABLE:593>342', 'TABLE:547>342', 'TABLE:632>342', 'TABLE:539>342', 'TABLE:492>342', 'TABLE:604>342', 'TABLE:555>342', 'TABLE:512>342', 'TABLE:767>342', 'TABLE:600>342'], 'failedFonts': 0}
+papers-GMT-stack-README.md.html 1180 {'width': 1180, 'h1': 1, 'math': 42, 'overflow': [], 'failedFonts': 0}
+papers-GMT-stack-README.md.html 390 {'width': 390, 'h1': 1, 'math': 42, 'overflow': ['SPAN:345>342'], 'failedFonts': 0}
+papers-Huisken1990-README.md.html 1180 {'width': 1180, 'h1': 1, 'math': 13, 'overflow': [], 'failedFonts': 0}
+papers-Huisken1990-README.md.html 390 {'width': 390, 'h1': 1, 'math': 13, 'overflow': ['TABLE:522>342', 'SPAN:433>342'], 'failedFonts': 0}
+papers-Ilmanen1995-README.md.html 1180 {'width': 1180, 'h1': 1, 'math': 15, 'overflow': [], 'failedFonts': 0}
+papers-Ilmanen1995-README.md.html 390 {'width': 390, 'h1': 1, 'math': 15, 'overflow': ['TABLE:723>342'], 'failedFonts': 0}
+papers-Tosatti-KAWA-QinBridge-README.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': ['PRE:1313>896'], 'failedFonts': 0}
+papers-Tosatti-KAWA-QinBridge-README.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['PRE:1313>342'], 'failedFonts': 0}
+papers-Tosatti-KAWA-README.md.html 1180 {'width': 1180, 'h1': 1, 'math': 6, 'overflow': [], 'failedFonts': 0}
+papers-Tosatti-KAWA-README.md.html 390 {'width': 390, 'h1': 1, 'math': 6, 'overflow': ['TABLE:778>342', 'PRE:407>342'], 'failedFonts': 0}
+papers-Tosatti-KAWA-docs-Checklist.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': ['TABLE:926>896', 'TABLE:1433>896', 'TABLE:1354>896', 'TABLE:1334>896', 'TABLE:1602>896', 'TABLE:1651>896'], 'failedFonts': 0}
+papers-Tosatti-KAWA-docs-Checklist.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['TABLE:780>342', 'TABLE:926>342', 'TABLE:1433>342', 'TABLE:1354>342', 'TABLE:1334>342', 'TABLE:1602>342', 'TABLE:1651>342'], 'failedFonts': 0}
+papers-Tosatti-KAWA-docs-Errata.md.html 1180 {'width': 1180, 'h1': 1, 'math': 298, 'overflow': [], 'failedFonts': 0}
+papers-Tosatti-KAWA-docs-Errata.md.html 390 {'width': 390, 'h1': 1, 'math': 298, 'overflow': ['SPAN:539>342', 'SPAN:598>342', 'SPAN:357>342', 'SPAN:369>342', 'SPAN:472>342', 'SPAN:462>342'], 'failedFonts': 0}
+papers-Tosatti-KAWA-docs-IndependentReview.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+papers-Tosatti-KAWA-docs-IndependentReview.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['TABLE:543>342'], 'failedFonts': 0}
+papers-Tosatti-KAWA-docs-MassAudit.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+papers-Tosatti-KAWA-docs-MassAudit.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+papers-Tosatti-KAWA-docs-NewResults.md.html 1180 {'width': 1180, 'h1': 1, 'math': 40, 'overflow': [], 'failedFonts': 0}
+papers-Tosatti-KAWA-docs-NewResults.md.html 390 {'width': 390, 'h1': 1, 'math': 40, 'overflow': ['SPAN:499>342', 'TABLE:362>342'], 'failedFonts': 0}
+papers-Tosatti-KAWA-docs-ReviewLatest.md.html 1180 {'width': 1180, 'h1': 1, 'math': 1, 'overflow': [], 'failedFonts': 0}
+papers-Tosatti-KAWA-docs-ReviewLatest.md.html 390 {'width': 390, 'h1': 1, 'math': 1, 'overflow': ['TABLE:868>342', 'TABLE:510>342', 'TABLE:534>342', 'SPAN:731>342'], 'failedFonts': 0}
+papers-Tosatti-KAWA-docs-Verification.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': ['PRE:1158>896'], 'failedFonts': 0}
+papers-Tosatti-KAWA-docs-Verification.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['TABLE:456>342', 'PRE:1158>342'], 'failedFonts': 0}
+papers-Tosatti-KAWA-scripts-ExternalReplay-README.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+papers-Tosatti-KAWA-scripts-ExternalReplay-README.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['PRE:456>342', 'PRE:758>342'], 'failedFonts': 0}
+roadmap-README.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+roadmap-README.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['TABLE:364>342', 'TABLE:484>310', 'TABLE:884>342', 'PRE:660>310', 'TABLE:384>342'], 'failedFonts': 0}
+roadmap-agent-workflow.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+roadmap-agent-workflow.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': ['PRE:358>342'], 'failedFonts': 0}
+roadmap-gmt-and-mcf.md.html 1180 {'width': 1180, 'h1': 1, 'math': 49, 'overflow': [], 'failedFonts': 0}
+roadmap-gmt-and-mcf.md.html 390 {'width': 390, 'h1': 1, 'math': 49, 'overflow': ['SPAN:532>342'], 'failedFonts': 0}
+roadmap-mathematical-review.md.html 1180 {'width': 1180, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+roadmap-mathematical-review.md.html 390 {'width': 390, 'h1': 1, 'math': 0, 'overflow': [], 'failedFonts': 0}
+roadmap-research-planning.md.html 1180 {'width': 1180, 'h1': 1, 'math': 4, 'overflow': [], 'failedFonts': 0}
+roadmap-research-planning.md.html 390 {'width': 390, 'h1': 1, 'math': 4, 'overflow': ['TABLE:367>342', 'TABLE:457>342', 'PRE:538>342', 'PRE:758>342'], 'failedFonts': 0}
