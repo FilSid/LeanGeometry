@@ -1,10 +1,10 @@
-# KAWA 讲义的积分与椭圆方程
+# Integration and elliptic equations for the KAWA lectures
 
-本子包沿用父包的复流形、实闭 (1,1) 形式和流的定义，把实度量接到 [DifferentialGeometry v1.0.0](https://github.com/qinz1yang/differential-geometry/tree/260d78bde1734eea2c25ed8b015c254d680f481f)。父包与此包使用同一 Lean 4.36.0 工具链和 Mathlib 提交。此处额外的依赖单独锁在 [lake-manifest.json](lake-manifest.json)。所有引入的第三方源码和二进制缓存都由各自仓库分发。
+This package uses the parent package's definitions of complex manifolds, closed real (1,1)-forms and flows. It connects the real metric to [DifferentialGeometry v1.0.0](https://github.com/qinz1yang/differential-geometry/tree/260d78bde1734eea2c25ed8b015c254d680f481f). Both packages use the same Lean 4.36.0 toolchain and Mathlib commit. The additional dependencies here are pinned separately in [lake-manifest.json](lake-manifest.json). Each upstream repository distributes its own third-party source files and binary caches.
 
-## 复现
+## Reproducing the checks
 
-从 `papers/Tosatti-KAWA/QinBridge` 依次运行。父包使用相对路径导入，宜在两个包之间串行运行 Lake 构建。首次从源码构建会编译较多几何分析模块。
+Run these commands in order from `papers/Tosatti-KAWA/QinBridge`. Since the parent package is imported by relative path, it is best to run the two Lake builds sequentially. The first build from source compiles many geometric analysis modules.
 
 ```sh
 lake exe cache get
@@ -16,16 +16,16 @@ LEAN_NUM_THREADS=1 lake env lean -j1 -s65536 -DwarningAsError=true --run ../scri
 lake env python3 ../scripts/ExternalReplay/verify.py
 ```
 
-[公共入口](KawaQin.lean)使用 `import KawaQin`。参见[完整类型调用](checks/)、[逐声明公理](../docs/qin-axioms.tsv)与[依赖边](../docs/qin-edges.tsv)。其中 `inspect.txt` 逐项执行 `assert_no_sorry`、`#print axioms` 和传递公理白名单检查。`edges.txt` 记录本包内部和指向 KAWA 的直接依赖。[本地内核重放](../scripts/ReplayImports.lean)检查两个包的声明，并遍历包括外部依赖的传递公理。[外部复核](../scripts/ExternalReplay/)对导入的 Qin 模块分段重放，明确区分直接重放和超限后的源码编译核验。两种工具均独立于证明库。
+Use `import KawaQin` for the [public entry point](KawaQin.lean). See the [full-type client calls](checks/), [axioms by declaration](../docs/qin-axioms.tsv) and [dependency edges](../docs/qin-edges.tsv). The file `inspect.txt` runs `assert_no_sorry`, `#print axioms` and a transitive axiom allowlist check for each declaration. The file `edges.txt` records direct dependencies within this package and on KAWA. [Local kernel replay](../scripts/ReplayImports.lean) checks declarations in both packages and traverses transitive axiom dependencies, including external ones. [External verification](../scripts/ExternalReplay/) replays imported Qin modules in segments, distinguishing direct replay from verification by recompiling source after a limit is exceeded. Both tools run independently of the proof library.
 
-## 阅读顺序
+## Reading order
 
-1. [实模型](../LeanWorkspace/KAWA/RealModel.lean)、[Gram 行列式](../LeanWorkspace/KAWA/RealGram.lean)、[散度](KawaQin/Divergence.lean)和 [Stokes](KawaQin/Stokes.lean) 确定实、复约定并证明恰当形式的迹积分为零。
-2. [梯度](KawaQin/Gradient.lean)和[标量方程](KawaQin/Scalar.lean)给出实拉普拉斯与复拉普拉斯之间的因子 2。标量方程的解与势完全对应。
-3. [换测度](KawaQin/VolumeRatio.lean)及[顶次幂](KawaQin/TopPower.lean)在非正定代表上也可计算有符号自交数。[大类](KawaQin/Big.lean)给出商空间上的定义与有限终时的非塌缩判据。
-4. [体积变化](KawaQin/FlowVolume.lean)和[体积刚性](KawaQin/VolumeRigidity.lean)使用实黎曼体积。[归一化等价](KawaQin/VolumeNormalization.lean)证明采用讲义第 79 页的顶次幂约定时有界性等价。
-5. [负类](KawaQin/NegativeMass.lean)给出速度衰减与质量收敛。[一般质量](KawaQin/GeneralMass.lean)还给出不要求类严格负的极限等式。适用条件见[逐项复核](../docs/MassAudit.md)。
+1. The [real model](../LeanWorkspace/KAWA/RealModel.lean), [Gram determinant](../LeanWorkspace/KAWA/RealGram.lean), [divergence](KawaQin/Divergence.lean) and [Stokes](KawaQin/Stokes.lean) modules establish the real and complex conventions and prove that the integral of the trace of an exact form vanishes.
+2. The [gradient](KawaQin/Gradient.lean) and [scalar equation](KawaQin/Scalar.lean) modules give the factor of 2 between the real and complex Laplacians. Solutions of the scalar equation correspond exactly to potentials.
+3. [Change of measure](KawaQin/VolumeRatio.lean) and [top powers](KawaQin/TopPower.lean) allow calculation of signed self-intersection numbers even for representatives that are not positive definite. [Big classes](KawaQin/Big.lean) gives the definition on the quotient space and a criterion for noncollapsing at finite terminal time.
+4. [Volume variation](KawaQin/FlowVolume.lean) and [volume rigidity](KawaQin/VolumeRigidity.lean) use real Riemannian volume. [Equivalence of normalizations](KawaQin/VolumeNormalization.lean) proves that boundedness is equivalent under the top-power convention on p. 79 of the lectures.
+5. The [negative class case](KawaQin/NegativeMass.lean) gives velocity decay and mass convergence. The [general mass result](KawaQin/GeneralMass.lean) also gives a limit identity without strict negativity of the class. See the [individual checks](../docs/MassAudit.md) for the hypotheses.
 
-[势的存在性与唯一性](KawaQin/Potential.lean)将上述标量归约接到光滑 Poisson 定理，涵盖零维、空流形和不连通情形。另有[具体反例](KawaQin/Disconnected.lean)。[逐分支常迹代表](KawaQin/ComponentTrace.lean)允许对任意实闭 (1,1) 形式求出同调代表。[命题 6.4](KawaQin/CalabiYau.lean)的证明不依赖 Khovanskii–Teissier 不等式或未证的 Hodge–Riemann 引理。
+[Existence and uniqueness of potentials](KawaQin/Potential.lean) connects the scalar reduction above to the smooth Poisson theorem, covering dimension zero, the empty manifold and disconnected manifolds. See also the [concrete counterexamples](KawaQin/Disconnected.lean). [Representatives of constant trace on each component](KawaQin/ComponentTrace.lean) gives a cohomologous representative for any closed real (1,1)-form. The proof of [Proposition 6.4](KawaQin/CalabiYau.lean) uses neither the Khovanskii–Teissier inequality nor an unproved Hodge–Riemann lemma.
 
-[长期体积增长](KawaQin/CanonicalGrowth.lean)与[数值维数的判据](KawaQin/NumericalDimension.lean)给出第 6 节的混合交数计算。[光滑收敛判据](KawaQin/FlowCompactness.lean)和[时间重标度](KawaQin/TimeSlab.lean)把第 5 节的一项主要缺口明确为[正阶内部估计](KawaQin/Midpoint.lean)。两者的适用范围见[数学核对记录](../docs/NewResults.md)。
+[Long-time volume growth](KawaQin/CanonicalGrowth.lean) and the [numerical dimension criterion](KawaQin/NumericalDimension.lean) supply the mixed intersection calculation in §6. The [smooth convergence criterion](KawaQin/FlowCompactness.lean) and [time rescaling](KawaQin/TimeSlab.lean) identify [positive-order interior estimates](KawaQin/Midpoint.lean) as a major gap in §5. See the [mathematical review](../docs/NewResults.md) for the scope of both results.

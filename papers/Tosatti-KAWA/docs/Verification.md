@@ -1,35 +1,35 @@
-# 编译、独立调用与公理审计
+# Compilation, independent client calls and axiom audit
 
-讲义以 [arXiv v5](https://arxiv.org/pdf/1508.04823v5) 为底本。原始版本对应个人分支提交 `96c8eaa`。本次增量加入势方程、抛物方程的初始相容性、积分、体积刚性与极限分析。第二批提交为 `edb7814`。此后加入[坐标平移、终时势、重标度紧性与数值维数](NewResults.md)，并[独立复核了混合交数与收敛前提](ReviewLatest.md)。范围见[逐条清单](Checklist.md)，原文假设的核对见[引理 2.1 与命题 6.4](IndependentReview.md)及[第 5 节](MassAudit.md)。
+The lectures use [arXiv v5](https://arxiv.org/pdf/1508.04823v5) as the source. The original version corresponds to personal branch commit `96c8eaa`. This increment added the potential equation, initial compatibility for the parabolic equation, integration, volume rigidity and analysis of limits. The second batch was commit `edb7814`. Later work added [coordinate shifts, terminal potentials, compactness under rescaling and numerical dimension](NewResults.md) and [independently reviewed the mixed intersection numbers and convergence hypotheses](ReviewLatest.md). See the [checklist](Checklist.md) for scope and the reviews of [Lemma 2.1 and Proposition 6.4](IndependentReview.md) and [§5](MassAudit.md) for checks against the source hypotheses.
 
-## 已执行的检查
+## Checks performed
 
-下表保留当时的构建记录。重放时以所检出提交中各包的 `lean-toolchain` 和依赖锁为准。
+The table preserves the historical build record. For replay use each package's `lean-toolchain` and dependency lock at the checked-out commit.
 
-| 目录 | 工具链 | `lake build --wfail` | `lake test --wfail` | `lake test` |
+| Directory | Toolchain | `lake build --wfail` | `lake test --wfail` | `lake test` |
 |---|---|---|---|---|
-| 仓库根 | Lean 4.35.0 | 通过，3322 个作业 | 通过 | 通过 |
-| 讲义主包 | Lean 4.36.0 | 通过，6916 个作业 | 通过 | 通过 |
-| QinBridge | Lean 4.36.0 | 通过，12638 个作业 | 通过 | 通过 |
+| Repository root | Lean 4.35.0 | Passed, 3322 jobs | Passed | Passed |
+| Main lecture package | Lean 4.36.0 | Passed, 6916 jobs | Passed | Passed |
+| QinBridge | Lean 4.36.0 | Passed, 12638 jobs | Passed | Passed |
 
-- 主包从公开入口重跑 163 份独立测试，扩展重跑 33 份，共 196 份。完整文件名见[本次验证记录](ValidationRun.txt)。外层仓库的 `python3 .agents/scripts/verify_repository.py` 通过。
-- 子包的 `KawaQinTests` 检查所有本地扩展声明。另已从 `import KawaQin` 分别运行[引理 2.1](../QinBridge/checks/PoissonPublic.txt)、[反例](../QinBridge/checks/Disconnected.txt)、[分支常迹](../QinBridge/checks/ComponentTrace.txt)、[命题 6.4](../QinBridge/checks/CalabiYau.txt)，均通过，使用的公理仅有 `propext`、`Classical.choice`、`Quot.sound`。
-- 逐名扫描包含主包 2628 行和扩展 432 行，分别有 1112 行和 220 行私有声明。执行 `assert_no_sorry`、`#print axioms` 及传递公理检查，按模块和声明名计数。详见[主包](axioms.tsv)、[扩展](qin-axioms.tsv)、[主包引用](edges.tsv)、[扩展引用](qin-edges.tsv)。
-- [项目内核重放](KernelReplay.txt)从导入图读取 221 个本地模块，包括无声明的入口，依次向 Lean 内核重新提交 3060 个安全声明记录，其中 2203 个定理记录。检查范围包括 84435 个传递常量，公理集合恰为上述三项。没有跳过任何本地声明。
+- Independent tests rerun via public entry points totaled 196, with 163 in the main package and 33 in the extension. See the [validation record](ValidationRun.txt) for the full filenames. The outer repository's `python3 .agents/scripts/verify_repository.py` passed.
+- The subpackage's `KawaQinTests` checks all local extension declarations. Separate checks through `import KawaQin` for [Lemma 2.1](../QinBridge/checks/PoissonPublic.txt), [counterexamples](../QinBridge/checks/Disconnected.txt), [constant trace on components](../QinBridge/checks/ComponentTrace.txt) and [Proposition 6.4](../QinBridge/checks/CalabiYau.txt) all passed, using only `propext`, `Classical.choice` and `Quot.sound`.
+- The name-by-name scan covered 2628 rows in the main package and 432 in the extension, including 1112 and 220 rows of private declarations, respectively. Checks included `assert_no_sorry`, `#print axioms` and transitive axioms, counting by module and declaration name. See the [main package](axioms.tsv), [extension](qin-axioms.tsv), [main package references](edges.tsv) and [extension references](qin-edges.tsv).
+- [Project kernel replay](KernelReplay.txt) read 221 local modules from the import graph, including entry points without declarations. It resubmitted 3060 safe declaration records, including 2203 theorem records, to the Lean kernel in order. Checks covered 84435 transitive constants and found exactly the three axioms above. No local declarations were skipped.
 
-## 外部依赖
+## External dependencies
 
-两个讲义包都锁定 Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`。扩展仅使用 [DifferentialGeometry 的指定版本](https://github.com/qinz1yang/differential-geometry/tree/260d78bde1734eea2c25ed8b015c254d680f481f)。实散度公式与 Poisson 方程分别在 [Stokes](../QinBridge/KawaQin/Stokes.lean) 和 [Potential](../QinBridge/KawaQin/Potential.lean) 中调用。散度相关模块先从源码构建，其余使用[官方发布缓存](https://github.com/qinz1yang/differential-geometry/releases/tag/v1.0.0)。四个分片全部比对 SHA-256，保留已有源码构建产物。Poisson 目标的 Lake 构建通过，两项外部端点也单独按完整类型调用，公理集合与本项目相同。
+Both lecture packages pin Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The extension uses only the [specified version of DifferentialGeometry](https://github.com/qinz1yang/differential-geometry/tree/260d78bde1734eea2c25ed8b015c254d680f481f). [Stokes](../QinBridge/KawaQin/Stokes.lean) and [Potential](../QinBridge/KawaQin/Potential.lean) call the real divergence formula and Poisson equation, respectively. The divergence modules were built first from source, with the rest supplied by the [official release cache](https://github.com/qinz1yang/differential-geometry/releases/tag/v1.0.0). SHA-256 checks covered all four parts and the existing source build outputs were retained. The Lake build of the Poisson target passed. Separate calls checked the full types of both external results and found the same axiom set as in this project.
 
-多入口同时交给自带 `leanchecker` 时曾在加载中收到信号 11。已改用 Lean 自身的 `Lean.Replay` 接口。项目内核重放与外部模块重放分开，前者把外部模块作为已有导入，但会遍历证明的全部传递公理。外部库导入链单独计算。一次未设计算上限的重放在第 760 个检查点后占用过多资源，停止后改按区间核验。
+The bundled `leanchecker` received signal 11 while loading multiple entry points together. Verification switched to Lean's own `Lean.Replay` interface. Project kernel replay and external module replay are separate. The former treats external modules as existing imports while traversing every transitive axiom of the proofs. The external library's import chain is computed separately. A replay without a computation limit consumed excessive resources after checkpoint 760. We stopped it and switched to verification by intervals.
 
-[外部核验结果](../scripts/ExternalReplay/results.log)覆盖上述三个入口可达的全部 1383 个 Qin 模块，源码已与固定提交逐个核对。1375 个模块的 30628 个安全声明记录经内核直接重放，另有 8 个模块在重放时超出计算限额。对这 8 个模块独立重新编译，对照全部 350 条安全声明的 `ConstantInfo`，包括证明项，未发现差异。
+The [external verification results](../scripts/ExternalReplay/results.log) cover all 1383 Qin modules reachable from the three entry points above. Each source file was checked against the pinned commit. The kernel directly replayed 30628 safe declaration records in 1375 modules. Another 8 modules exceeded the computation limit during replay. Independent recompilation of these 8 modules and comparison of the `ConstantInfo` of all 350 safe declarations, including proof terms, found no differences.
 
-两部分共 30978 条安全记录，去重后有 30815 个名称。全部安全声明，包括私有辅助引理，传递遍历了 115297 个常量，公理仍仅上述三项。外部库另有 4 条编译器生成的 `unsafe` 和 14 条 `partial` 记录，按 Lean 重放语义单列。此次未从源码重编整个 Mathlib，也没有把上述 8 个模块计作直接重放。可移植脚本已单独测试完整公理遍历、超限后的源码比较和继续重放，参见[运行说明](../scripts/ExternalReplay/README.md)。
+Together the two groups contain 30978 safe records with 30815 distinct names. Transitive traversal of all safe declarations, including private auxiliary lemmas, covered 115297 constants and found only the same three axioms. The external library also has 4 compiler-generated `unsafe` and 14 `partial` records, listed separately under Lean's replay semantics. This run did not recompile all of Mathlib from source or count the 8 modules above as direct replay. Separate tests of the portable script covered full axiom traversal, source comparison after exceeding the limit and resumption of replay. See the [run instructions](../scripts/ExternalReplay/README.md).
 
-## 如何复算
+## Reproducing the results
 
-先按[主包说明](../README.md)构建、测试并复核主包，再按[扩展说明](../QinBridge/README.md)操作。独立脚本读取各自的 `.lake/audit` 输出。两次分开的内核重放可在 QinBridge 下运行。
+First follow the [main package instructions](../README.md) to build, test and verify the main package. Then follow the [extension instructions](../QinBridge/README.md). The independent scripts read the respective `.lake/audit` outputs. Run the two separate kernel replays from QinBridge.
 
 ```sh
 export LEAN_NUM_THREADS=1
@@ -37,4 +37,4 @@ lake env lean -j1 -s65536 -DwarningAsError=true --run ../scripts/ReplayImports.l
 lake env python3 ../scripts/ExternalReplay/verify.py
 ```
 
-[清单生成脚本](../scripts/catalog.py)从进度表生成 Markdown，检查依赖表、声明名及链接行号范围。[交互图脚本](../scripts/explorer.py)在生成时检查 549 处声明名与源码行匹配、498 个节点及 683 条依赖边，检查无环且无缺失节点。[界面逻辑测试](../scripts/check_explorer.cjs)使用本地 DOM 测试替身，遍历全部节点并检验状态和名称筛选。编译与公理检查不自动判定论文陈述的解释。连通约定、体积归一化和缺失的数学前提仍由逐项审阅单独记录。
+The [catalog script](../scripts/catalog.py) generates Markdown from the progress table and checks the dependency table, declaration names and linked line ranges. During generation the [interactive graph script](../scripts/explorer.py) checks 549 declaration names against source lines, 498 nodes and 683 dependency edges. It checks for cycles and missing nodes. The [interface logic test](../scripts/check_explorer.cjs) uses a local DOM test double, visits every node and checks filtering by status and name. Compilation and axiom checks cannot automatically settle how to interpret the paper's statements. Item-by-item reviews separately record the connectedness convention, volume normalization and missing mathematical hypotheses.
