@@ -16,8 +16,8 @@ Each link below leads to a source comparison, a declaration or a worked example.
 
 ### Mean curvature flow
 
-- **[Huisken (1990), Theorem 3.1 and Corollary 3.2](papers/Huisken1990/README.md).** For smooth compact immersed hypersurfaces without boundary and with a global unit normal, the derivative of backward Gaussian area is the negative integral of a square. The library proves the exact ordinary and rescaled identities, with mean curvature vector $-H\nu$. The [ordinary formula extends to any spatial center](test/LeanGeometryTests/MCFMonotonicityOnly.lean).
-- **[Terminal Gaussian density, GMT-stack Corollary 14.4.4](papers/GMT-stack/README.md#gaussian-density-at-an-endpoint).** For a smooth closed immersed flow on $[a,T)$ the Gaussian integral has a finite nonnegative limit at every spatial center, even if $T$ is singular. [Monotonicity includes the initial slice](test/LeanGeometryTests/MCFDensityOnly.lean) at radius $\sqrt{T-a}$. This vector formulation allows tangential motion, counts preimages and needs no global normal. It proves the nonpositive derivative bound under these hypotheses.
+- **[Huisken (1990), Theorem 3.1 and Corollary 3.2](papers/Huisken1990/README.md).** For a smooth mean curvature flow of compact immersed hypersurfaces without boundary and with a global unit normal, the derivative of backward Gaussian area is the negative integral of a square. The library proves the exact ordinary and rescaled identities, with mean curvature vector $-H\nu$. The [ordinary formula extends to any spatial center](test/LeanGeometryTests/MCFMonotonicityOnly.lean).
+- **[Terminal Gaussian density, GMT-stack Corollary 14.4.4](papers/GMT-stack/README.md#gaussian-density-at-an-endpoint).** For a smooth mean curvature flow of closed immersed hypersurfaces on $[a,T)$ with $a<T$, the Gaussian integral has a finite nonnegative limit at every spatial center, even if $T$ is singular. [Monotonicity includes the initial slice](test/LeanGeometryTests/MCFDensityOnly.lean) at radius $\sqrt{T-a}$. This vector formulation allows tangential motion, counts preimages and needs no global normal. The Gaussian area derivative is nonpositive at interior times.
 - **[Ilmanen (1995), corrected Theorem 3](papers/Ilmanen1995/README.md).** For a $C^3$ surface properly immersed into an open ball of radius $R>1$, the estimate controls $(1-\varepsilon)$ times the integral of $\lVert A\rVert^2$ over the preimage of the concentric unit ball. The proof retains the constants and component correction for $0<\varepsilon\le1$. A [flat disk](ERRATA.md#ilmanen) rules out the printed unrestricted range. [Local unit-density sheets](test/LeanGeometryTests/IlmanenUnitComponents.lean) are a step toward Theorem 1. Theorems 1, 2 and 4 remain open in full.
 
 ### Tangent planes, varifolds and Brakke flow
@@ -30,21 +30,21 @@ $$
 
 If the blow-ups of $N$ at $x$ converge to a plane with multiplicity one, those of $M$ have the same limit. This [library lemma](LeanGeometry/GMT/Rectifiable/TangentTransfer.lean) includes $m=0$ and requires no membership assumption on $x$. See the [chart application and boundary cases](test/LeanGeometryTests/TangentTransfer.lean) and [review record](https://github.com/FilSid/LeanGeometry/blob/9e418a5cf0700eae68bc0fd9f7f5c2cf5d5c3b94/0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2/certificate.md).
 
-- **[Local GMT](papers/GMT-stack/README.md#local-gmt).** Flat blow-ups determine both plane and multiplicity. Unit blow-up implies density one for open and closed balls. A [first variation decomposition](LeanGeometry/GMT/Varifold/FirstVariation.lean) gives local boundedness. [Two atoms over one point](test/LeanGeometryTests/VarifoldVariation.lean) show what is lost if one remembers only spatial weight.
+- **[Local GMT](papers/GMT-stack/README.md#local-gmt).** A flat blow-up limit over all positive scales tending to zero determines both plane and multiplicity. Unit blow-up implies density one for open and closed balls. A [first variation decomposition](LeanGeometry/GMT/Varifold/FirstVariation.lean) gives local boundedness. [Two atoms over one point](test/LeanGeometryTests/VarifoldVariation.lean) show what is lost if one remembers only spatial weight.
 - **[Local Brakke flow](papers/GMT-stack/README.md#local-brakke-flow).** Any flow can drop to zero at and after a chosen time. A [multiplicity test](test/LeanGeometryTests/BrakkeMultiplicity.lean) proves disappearance for every positive integer weight on a positive-dimensional linear hyperplane. The [comparison with PaperLib](LeanGeometry/Compat/Brakke/PaperLib.lean) takes whole-space flows to the upstream formulation.
 
 ### Q-valued functions
 
 A Q-valued map assigns an unordered collection of $Q$ points, with multiplicity, to each point of its domain. Here $Q\ge1$ and the source and target have positive Euclidean dimension. See [De Lellis and Spadaro, *Q-valued functions revisited*](papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md).
 
-| Result | Mathematical scope | Example |
-| --- | --- | --- |
-| [Dirichlet problem, 0.8](LeanGeometry/GMT/QValued/DLSTheorem08.lean#L88) | On a bounded Lipschitz open set in positive Euclidean dimension, every $W^{1,2}$ datum admits a minimizer among maps with the same boundary trace almost everywhere. A [variational trace version](LeanGeometry/GMT/QValued/DLSDirichlet.lean#L93) covers general bounded open sets. | [Two sheets on a disk](test/LeanGeometryTests/QValuedDirichlet.lean) |
-| [Interval minimizers](LeanGeometry/GMT/QValued/DLSIntervalMinimizer.lean#L117-L140) | On a nondegenerate compact interval the continuous representatives of minimizers are exactly constant-speed geodesics. The minimum energy is squared endpoint matching distance divided by interval length. | [Boundary data and energy](test/LeanGeometryTests/QValuedInterval.lean) |
-| [Interior regularity, 0.9](LeanGeometry/GMT/QValued/DLSUniformComparison.lean#L124) | A minimizer has a locally Hölder representative with exponent depending only on source dimension and multiplicity. In the plane one can take $1/Q$. | [Planar tangent maps](test/LeanGeometryTests/QValuedPlanarTangent.lean) |
-| [Singular set, 0.11](LeanGeometry/GMT/QValued/DLSSingularAll.lean#L17) and [0.12](LeanGeometry/GMT/QValued/DLSIsolatedCentered.lean#L86) | For minimizers the singular set is relatively closed and has Hausdorff dimension at most $m-2$ for $m\ge3$. In the plane singularities are isolated and finite on each interior compact set. | [Combined applications](test/LeanGeometryTests/QValuedIntegration.lean) |
+| Result | Mathematical scope and application |
+| --- | --- |
+| [Dirichlet problem, 0.8](LeanGeometry/GMT/QValued/DLSTheorem08.lean#L88) | On a bounded Lipschitz open set in positive Euclidean dimension, every $W^{1,2}$ datum admits a minimizer among maps with the same boundary trace almost everywhere. A [variational trace version](LeanGeometry/GMT/QValued/DLSDirichlet.lean#L93) covers general bounded open sets. [Two sheets on a disk](test/LeanGeometryTests/QValuedTrace.lean#L86-L100) |
+| [Interval minimizers](LeanGeometry/GMT/QValued/DLSIntervalMinimizer.lean#L117-L140) | On a nondegenerate compact interval the continuous representatives of minimizers are exactly constant-speed geodesics. The minimum energy is squared endpoint matching distance divided by interval length. [Boundary data and energy](test/LeanGeometryTests/QValuedInterval.lean) |
+| [Interior regularity, 0.9](LeanGeometry/GMT/QValued/DLSUniformComparison.lean#L124) | A minimizer has a locally Hölder representative with exponent depending only on source dimension and multiplicity. In the plane one can take $1/Q$. [Uniform exponent](test/LeanGeometryTests/QValuedUniformComparison.lean#L13-L17) |
+| [Singular set, 0.11](LeanGeometry/GMT/QValued/DLSSingularAll.lean#L17) and [0.12](LeanGeometry/GMT/QValued/DLSIsolatedCentered.lean#L86) | For minimizers the singular set is relatively closed and has Hausdorff dimension at most $m-2$ for $m\ge3$. In the plane singularities are isolated and finite on each interior compact set. [Combined applications](test/LeanGeometryTests/QValuedIntegration.lean) |
 
-The [numbered checklist](papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md) also covers selection, decomposition, differentiability, Almgren's embedding and retraction, White's local isometry property and Lipschitz extension with a target-dimension-independent bound. It records the reach of the proofs and remaining review work.
+The [source map](papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#source-map) also covers measurable selection, decomposition, differentiability and Almgren's embedding and retraction. [White's embedding](LeanGeometry/GMT/QValued/DLSWhiteEmbedding.lean#L214) preserves the distance from each fixed configuration to every sufficiently close configuration. The [numbered checklist](papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md) includes a Lipschitz extension bound independent of the target dimension and specifies the remaining review work.
 
 ### Kähler–Ricci flow in independent projects
 
@@ -68,7 +68,7 @@ For a particular question, start with a [topic import](docs/knowledge-map.md#top
 
 ## Research in progress
 
-The [roadmap](roadmap/README.md) connects sources to open problems. Following [Ao Sun's GMT-stack](https://github.com/aosunmath/GMT-stack), we want to pass from smooth immersed flows to integral Brakke flows. [Fixed-time tangent planes](test/LeanGeometryTests/FixedTimeSlice.lean) and [Lipschitz covers](test/LeanGeometryTests/SliceRectifiability.lean) are available as checked experiments. [Almost-everywhere unit tangents](roadmap/gmt-and-mcf.md#resuming-the-tangent-plane-problem) and the [smooth-to-Brakke argument](roadmap/gmt-and-mcf.md#first-joint-theorem) remain active problems.
+The [roadmap](roadmap/README.md) connects sources to open problems. Following [Ao Sun's GMT-stack](https://github.com/aosunmath/GMT-stack), we want to pass from smooth immersed flows to integral Brakke flows. [Fixed-time material tangent planes](test/LeanGeometryTests/FixedTimeSlice.lean) and [Lipschitz covers](test/LeanGeometryTests/SliceRectifiability.lean) are available as checked experiments. [Almost-everywhere unit tangents](roadmap/gmt-and-mcf.md#resuming-the-tangent-plane-problem) and the [smooth-to-Brakke argument](roadmap/gmt-and-mcf.md#first-joint-theorem) remain active problems.
 
 ## Getting started
 
@@ -81,7 +81,7 @@ lake -f examples/starter/mathlib.toml --wfail lean examples/starter/GeometryStar
   -DautoImplicit=false -DwarningAsError=true
 ```
 
-What if the weight can vanish? Replace the contents of the [starter file](examples/starter/GeometryStarter.lean) with the following and rerun the last command.
+What if the weight can vanish? Save this variation in a separate Lean file and rerun the second command with its path in place of `examples/starter/GeometryStarter.lean`.
 
 ```lean
 module
@@ -96,7 +96,7 @@ example {E : Type*} [NormedAddCommGroup E] (n : ℕ) (x : E)
   mul_nonneg hw (backwardGaussian_pos n ht x).le
 ```
 
-**Explore the full library.** Use the [pinned toolchain](lean-toolchain) (Lean 4.36.0). For a [smaller PaperLib checkout](docs/paperlib-integration.md#依赖与复现), run `python3 scripts/prepare_paperlib_checkout.py` before resolving the full dependencies. Run `lake exe mathlib/cache --cache-from=master get` and `lake build --wfail` at the root. Save this as `Example.lean` and run `lake env lean Example.lean`.
+**Explore the full library.** Install Python 3.11 or newer for the setup scripts. Use the [pinned toolchain](lean-toolchain) (Lean 4.36.0). For a [smaller PaperLib checkout](docs/paperlib-integration.md#依赖与复现), run `python3 scripts/prepare_paperlib_checkout.py` before resolving the full dependencies. Run `lake exe mathlib/cache --cache-from=master get` and `lake build --wfail` at the root. Save this as `Example.lean` and run `lake env lean Example.lean`.
 
 ```lean
 module
