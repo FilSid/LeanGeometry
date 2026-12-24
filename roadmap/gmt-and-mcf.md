@@ -108,7 +108,8 @@ unmerged [Tau Ceti PR #58039](https://github.com/TauCetiProject/TauCeti/pull/580
 
 **Resume on one piece.** For a Borel piece $N$ of a locally finite Borel
 carrier, [`ae_transfer_on_piece`](../test/LeanGeometryTests/TangentTransfer.lean)
-already supplies the omitted-area limit almost everywhere on $N$ using
+is a private test. It transfers a tangent **given on the piece**. It gets
+the omitted-area limit almost everywhere on $N$ using
 [Tau Ceti's closed-ball estimate](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/MeasureTheory/Rectifiable/MeasurableTangent.lean#L141-L154).
 It bounds the open ball from above, so no null-sphere assumption is needed.
 Show unit blow-up on the pieces themselves, for example first on a Borel
@@ -179,12 +180,21 @@ still uses pushforward area. Both files are tests with private declarations.
 Run `lake build --wfail +LeanGeometryTests.SliceRectifiability`.
 
 **Next test.** For an embedding, identify $\operatorname{map}(F_t,dA_t)$ with normalized
-Hausdorff measure restricted to the image. Compare the chart Gram density
+Hausdorff measure restricted to the image. Start with
+[`inducedMeasure_restrict`](../LeanGeometry/Huisken1990/InducedMeasure.lean#L118)
+on each chart. The [Gram area formula](../LeanGeometry/Ilmanen1995/ImmersedChartAreaFormula.lean#L250)
+and [embedded part identity](../LeanGeometry/Ilmanen1995/EmbeddedPartArea.lean#L84)
+give two-dimensional models. Compare the chart Gram density
 after changing from sup-norm to Euclidean coordinates with the Jacobian
 in the area formula. A multiple cover counts sheets even when its image
 has finite area. The [unit blow-up and graph conditions](../LeanGeometry/GMT/Varifold/Integral.lean#L26-L40)
 still need proof. Pointwise choice of $Q$ at each time gives no joint
 measurability. Keep curvature descent for immersions separate.
+
+For M3, the [Gaussian argument](../LeanGeometry/GMT/MeanCurvatureFlow/GeneralGaussianMonotonicity.lean)
+already combines chart transport, closed first variation and a partition
+of unity. The test there is a Gaussian. General time-dependent tests and
+the joint Borel curvature witness required for M4 remain separate steps.
 
 ## Local integral Brakke flow
 
