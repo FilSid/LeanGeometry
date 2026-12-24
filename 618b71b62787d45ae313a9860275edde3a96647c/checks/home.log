@@ -1,0 +1,72 @@
+@Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative_centered : ∀ {n : ℕ} {P : Type u_1}
+  [inst : TopologicalSpace P] [inst_1 : ChartedSpace (EuclideanSpace ℝ (Fin n)) P]
+  [inst_2 : IsManifold (modelWithCornersSelf ℝ (EuclideanSpace ℝ (Fin n))) (↑⊤) P] [inst_3 : CompactSpace P] [T2Space P]
+  [inst_5 : MeasurableSpace P] [inst_6 : BorelSpace P] [Nonempty P] {U : Set ℝ}
+  (A : Huisken1990.SmoothHypersurfaceFlow n P U 0),
+  IsOpen U →
+    ∀ (y : EuclideanSpace ℝ (Fin (n + 1))) {t₀ t : ℝ},
+      t ∈ U →
+        t < t₀ →
+          HasDerivAt (fun u => ∫ (p : P), Huisken1990.backwardGaussian n t₀ (A.position (u, p) - y) u ∂A.inducedArea u)
+            (-∫ (p : P),
+                Huisken1990.backwardGaussian n t₀ (A.position (t, p) - y) t *
+                  (A.mean (t, p) - (2 * (t₀ - t))⁻¹ * inner ℝ (A.position (t, p) - y) (A.normal (t, p))) ^
+                    2 ∂A.inducedArea t)
+            t
+@GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity : ∀ {n : ℕ} {P : Type u_1} [inst : TopologicalSpace P]
+  [inst_1 : ChartedSpace (EuclideanSpace ℝ (Fin n)) P]
+  [inst_2 : IsManifold (modelWithCornersSelf ℝ (EuclideanSpace ℝ (Fin n))) (↑⊤) P] [inst_3 : CompactSpace P] [T2Space P]
+  [inst_5 : MeasurableSpace P] [inst_6 : BorelSpace P] {a T : ℝ} (A : GMT.MeanCurvatureFlow.GeneralInitialFlow n P a T)
+  (y : EuclideanSpace ℝ (Fin (n + 1))),
+  a < T →
+    ∃ L,
+      0 ≤ L ∧
+        Filter.Tendsto (fun t => ∫ (p : P), Huisken1990.backwardGaussian n T (A.position (t, p) - y) t ∂A.inducedArea t)
+          (nhdsWithin T (Set.Iio T)) (nhds L)
+@GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {N M : Set E} {x : E} {P : OpenGA.Grassmannian E m},
+  MeasurableSet N →
+    MeasurableSet M →
+      N ⊆ M →
+        (∃ s ∈ nhds x, ((MeasureTheory.Measure.euclideanHausdorffMeasure m).restrict M) s < ⊤) →
+          GMT.HasUnitTangentAt N x P →
+            Filter.Tendsto
+                (fun r =>
+                  (MeasureTheory.Measure.euclideanHausdorffMeasure m) (M \ N ∩ Metric.ball x r) / ENNReal.ofReal r ^ m)
+                (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) →
+              GMT.HasUnitTangentAt M x P
+@QValued.dls_theorem_0_8 : ∀ {n Q : ℕ} {Ω : TopologicalSpace.Opens (QValued.Source (n + 1))} {E : Type u_1}
+  [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {g : QValued.Source (n + 1) → Sym E Q},
+  QValued.IsDLSLipschitzDomain Ω →
+    Bornology.IsBounded ↑Ω →
+      QValued.MemMetricSobolev (↑Ω) 2 g →
+        ∃ f a D,
+          QValued.MemMetricSobolev (↑Ω) 2 f ∧
+            QValued.HasSobolevTrace Ω g a ∧
+              QValued.HasSobolevTrace Ω f a ∧
+                QValued.IsDirMinimizing Ω f ∧
+                  QValued.HasDirichletEnergy (↑Ω) f D ∧
+                    ∀ (v b : QValued.Source (n + 1) → Sym E Q) (e : ℝ),
+                      QValued.HasDirichletEnergy (↑Ω) v e →
+                        QValued.HasSobolevTrace Ω v b → b =ᵐ[QValued.dlsBoundaryMeasure Ω] a → D ≤ e
+QValued.dls_theorem_0_9 : ∀ (m Q : ℕ) [NeZero m] [NeZero Q],
+  ∃ α,
+    0 < α ∧
+      (m = 2 → ↑α = 1 / ↑Q) ∧
+        ∀ (n : ℕ) [NeZero n] {U : TopologicalSpace.Opens (QValued.Source m)}
+          {f : QValued.Source m → Sym (QValued.Source n) Q},
+          QValued.IsDirMinimizing U f → QValued.DLSInteriorHolder U f α
+@QValued.dls_theorem_0_11_all : ∀ {m n Q : ℕ} [NeZero n] [NeZero Q] {Ω : TopologicalSpace.Opens (QValued.Source m)}
+  {f : QValued.Source m → Sym (QValued.Source n) Q},
+  QValued.IsDirMinimizing Ω f →
+    IsClosed (Subtype.val ⁻¹' QValued.dlsSingularSet (↑Ω) f) ∧
+      (m = 2 → (QValued.dlsSingularSet (↑Ω) f).Countable) ∧ (3 ≤ m → dimH (QValued.dlsSingularSet (↑Ω) f) ≤ ↑m - 2)
+@QValued.dls_theorem_0_12 : ∀ {n Q : ℕ} {Ω : TopologicalSpace.Opens (QValued.Source 2)}
+  {f : QValued.Source 2 → Sym (QValued.Source n) Q} [NeZero n] [NeZero Q],
+  QValued.IsDirMinimizing Ω f →
+    IsClosed (Subtype.val ⁻¹' QValued.dlsSingularSet (↑Ω) f) ∧
+      IsDiscrete (QValued.dlsSingularSet (↑Ω) f) ∧
+        dimH (QValued.dlsSingularSet (↑Ω) f) = 0 ∧
+          ∀ (K : Set (QValued.Source 2)), IsCompact K → K ⊆ ↑Ω → (K ∩ QValued.dlsSingularSet (↑Ω) f).Finite

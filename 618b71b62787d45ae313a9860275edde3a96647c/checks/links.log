@@ -1,0 +1,10 @@
+README.md { nl: 89, na: 37, ex: 10, nm: 26, rev: 0, tab: [ 5, 4 ] }
+ERRATA.md { nl: 129, na: 115, ex: 11, nm: 37, rev: 0, tab: [ 6, 7, 14, 6, 8 ] }
+papers/Ilmanen1995/README.md { nl: 14, na: 12, ex: 2, nm: 15, rev: 0, tab: [ 4 ] }
+papers/Huisken1990/README.md { nl: 9, na: 8, ex: 3, nm: 13, rev: 0, tab: [ 4 ] }
+docs/architecture.md { nl: 1, na: 0, ex: 0, nm: 0, rev: 1, tab: [] }
+docs/knowledge-map.md { nl: 2, na: 0, ex: 0, nm: 0, rev: 2, tab: [] }
+examples/starter/README.md { nl: 2, na: 0, ex: 0, nm: 0, rev: 2, tab: [] }
+roadmap/README.md { nl: 8, na: 1, ex: 0, nm: 0, rev: 8, tab: [] }
+roadmap/mathematical-review.md { nl: 1, na: 0, ex: 0, nm: 0, rev: 1, tab: [] }
+Failures 0

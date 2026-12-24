@@ -1,0 +1,14 @@
+ℹ [6914/6919] Replayed KAWANegative
+info: KAWANegative.lean:91:0: '_private.KAWANegative.0.compare_forward_shifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:93:0: '_private.KAWANegative.0.uniform_of_shift_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:225:0: '_private.KAWANegative.0.KAWA.negative_volume_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:226:0: '_private.KAWANegative.0.KAWA.negative_time_shift_at_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:370:0: '_private.KAWANegative.0.KAWA.negative_class_background' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:371:0: '_private.KAWANegative.0.KAWA.negative_class_zero_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:372:0: '_private.KAWANegative.0.KAWA.negative_class_common_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:373:0: '_private.KAWANegative.0.KAWA.negative_class_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:374:0: 'KAWA.negative_class_potentials' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:431:0: 'KAWA.negative_uniform_convergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:521:0: '_private.KAWANegative.0.KAWA.negative_smul_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:523:0: 'KAWA.negative_uniform_rescaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (6919 jobs).

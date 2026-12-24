@@ -1,0 +1,7 @@
+Imports.Riemannian norm_tangentSpace_vectorSpace DifferentialGeometry.metric_inner_self_nonneg
+Imports.Bundles CovariantDerivative.trivial_apply CovariantDerivative.trivial_contMDiff
+Imports.GMT PDE.brunn_minkowski OpenGA.Varifold.mass_ofParametrization
+Imports.PDE PDE.GaussianPoincare.gaussian_poincare_full
+Compat.Immersion.MeanCurvature LeanGeometry.Compat.averagedImmersionMeanCurvature_eq_inv_smul LeanGeometry.Compat.immersionMeanCurvature_eq_smul_average
+GMT.QValued.Matching LeanGeometry.QValued.matchingDist
+GMT.QValued.Sobolev LeanGeometry.QValued.MemMetricSobolev

@@ -1,0 +1,31 @@
+Collapse.txt
+negative-exports.txt
+'KAWA.negative_class_potentials' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KAWA.negative_uniform_convergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KAWA.negative_uniform_rescaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+TraceDet.txt
+'KAWA.relative_trace_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KAWA.trace_scalar_printed_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KAWA.trace_scalar_corrected' depends on axioms: [propext, Classical.choice, Quot.sound]
+Vertical.lean
+@KAWA.kahlerRicciFlow_unique : ∀ {n : ℕ} {X : Type u_1} [inst : TopologicalSpace X]
+  [inst_1 : ChartedSpace (Fin n → ℂ) X] [inst_2 : IsManifold (modelWithCornersSelf ℂ (Fin n → ℂ)) ⊤ X]
+  [inst_3 : T2Space X] [inst_4 : CompactSpace X] {T : ℝ} {w : ℝ → ↥(KAWA.closedForms n X)}
+  {w₀ : ↥(KAWA.closedForms n X)} {v : ℝ → ↥(KAWA.closedForms n X)},
+  KAWA.IsKahlerRicciFlow w₀ w T → KAWA.IsKahlerRicciFlow w₀ v T → ∀ t ∈ Set.Ico 0 T, w t = v t
+KAWA.scaled_vertical_trace_counterexample : ∀ (ρ : ℝ),
+  0 < ρ →
+    have I := 1;
+    have R := ↑ρ • I;
+    have D := ↑ρ ^ 2 • I;
+    have G := Matrix.fromBlocks (I + I) R R D;
+    have H := Matrix.fromBlocks I 0 0 D;
+    have P := Matrix.fromBlocks I 0 0 0;
+    have V := Matrix.fromBlocks 0 0 0 D;
+    G.PosDef ∧
+      D.PosDef ∧
+        G.det = ↑ρ ^ 2 ∧
+          (3 • H - G).PosSemidef ∧
+            (3 • G - H).PosSemidef ∧
+              (G⁻¹ * P).trace = 1 ∧ (D⁻¹ * D).trace = 1 ∧ (G⁻¹ * V).trace = 2 ∧ (G⁻¹ * V).trace ≠ (D⁻¹ * D).trace
+'KAWA.scaled_vertical_trace_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]

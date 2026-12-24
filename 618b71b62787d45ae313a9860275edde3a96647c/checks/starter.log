@@ -1,0 +1,7 @@
++ lake -f examples/starter/mathlib.toml exe mathlib/cache --cache-from=master get Mathlib.Analysis.InnerProductSpace.Calculus Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+No files to download
+Already decompressed 2624 file(s)
++ lake -f examples/starter/mathlib.toml --wfail lean examples/starter/GeometryStarter.lean -- -DautoImplicit=false -DwarningAsError=true
+✔ [5264/5266] Built LeanGeometry.MeanCurvatureFlow.Gaussian (2.0s)

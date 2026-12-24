@@ -1,0 +1,20 @@
+checks/PoissonPublic.txt
+'KAWA.connected_exact_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KAWA.ddbar_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KAWA.exists_exact_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KAWA.ddbar_lemma_on_components' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KAWA.ddbar_lemma_iff_preconnected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KAWA.isExactForm_iff_exists_ddC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KAWA.h11ToDeRham_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+checks/Disconnected.txt
+'KAWA.ddbar_two_point_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KAWA.ddbar_disjoint_union_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+checks/CalabiYau.txt
+'KAWA.IsKahlerRicciFlowOn.bounded_volume_iff_deRham_firstChern_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KAWA.class_zero_of_bounded_kahler_ray' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KAWA.IsKahlerRicciFlowOn.bounded_topPower_iff_deRham_firstChern_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KAWA.IsKahlerRicciFlowOn.bounded_volume_iff_firstChern_zero' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,82 @@
+import LeanGeometry.Imports.Riemannian
+@norm_tangentSpace_vectorSpace : ∀ {F : Type u_1} [inst : NormedAddCommGroup F] [inst_1 : InnerProductSpace ℝ F] {x : F}
+  {v : TangentSpace (modelWithCornersSelf ℝ F) x}, ‖v‖ = ‖(NormedSpace.fromTangentSpace x) v‖
+@DifferentialGeometry.metric_inner_self_nonneg : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : NormedSpace ℝ E] {H : Type u_2} [inst_2 : TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [inst_3 : TopologicalSpace M] [inst_4 : ChartedSpace H M] [inst_5 : IsManifold I (↑⊤) M]
+  (g : DifferentialGeometry.SmoothRiemannianMetric I M) (x : M) (v : TangentSpace I x), 0 ≤ ((g.inner x) v) v
+import LeanGeometry.Imports.Bundles
+@CovariantDerivative.trivial_apply : ∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] {E : Type u_2}
+  [inst_1 : NormedAddCommGroup E] [inst_2 : NormedSpace 𝕜 E] {H : Type u_3} [inst_3 : TopologicalSpace H]
+  {I : ModelWithCorners 𝕜 E H} {M : Type u_4} [inst_4 : TopologicalSpace M] [inst_5 : ChartedSpace H M] (F : Type u_5)
+  [inst_6 : NormedAddCommGroup F] [inst_7 : NormedSpace 𝕜 F] (σ : M → F) (x : M),
+  ↑(CovariantDerivative.trivial F) σ x = d% σ x
+@CovariantDerivative.trivial_contMDiff : ∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] {E : Type u_2}
+  [inst_1 : NormedAddCommGroup E] [inst_2 : NormedSpace 𝕜 E] {H : Type u_3} [inst_3 : TopologicalSpace H]
+  (I : ModelWithCorners 𝕜 E H) (M : Type u_4) [inst_4 : TopologicalSpace M] [inst_5 : ChartedSpace H M] (F : Type u_5)
+  [inst_6 : NormedAddCommGroup F] [inst_7 : NormedSpace 𝕜 F] [inst_8 : IsManifold I 1 M] (n : WithTop ℕ∞),
+  (CovariantDerivative.trivial F).ContMDiffCovariantDerivative n
+import LeanGeometry.Imports.GMT
+PDE.brunn_minkowski : ∀ (d : ℕ),
+  0 < d →
+    ∀ (A B : Set (PDE.Vec d)),
+      IsCompact A →
+        IsCompact B →
+          A.Nonempty →
+            B.Nonempty →
+              MeasureTheory.volume A ^ (1 / ↑d) + MeasureTheory.volume B ^ (1 / ↑d) ≤
+                MeasureTheory.volume (A + B) ^ (1 / ↑d)
+@OpenGA.Varifold.mass_ofParametrization : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  (f : EuclideanSpace ℝ (Fin 2) → E) (hf : ContDiff ℝ 1 f) (Ω : Set (EuclideanSpace ℝ (Fin 2)))
+  (P : OpenGA.Varifold.SurfaceTangentLift f)
+  (hfinite : ∫⁻ (x : EuclideanSpace ℝ (Fin 2)) in Ω, ↑(OpenGA.Varifold.surfaceJacobian f x) < ⊤),
+  (OpenGA.Varifold.ofParametrization f hf Ω P hfinite).mass =
+    ∫⁻ (x : EuclideanSpace ℝ (Fin 2)) in Ω, ↑(OpenGA.Varifold.surfaceJacobian f x)
+import LeanGeometry.Imports.PDE
+PDE.GaussianPoincare.gaussian_poincare_full : ∀ (d : ℕ),
+  1 ≤ d →
+    ∀ (t : ℝ),
+      0 < t →
+        ∀ (u : PDE.Vec d → ℝ),
+          ContDiff ℝ (↑⊤) u →
+            HasCompactSupport u →
+              (∫ (x : PDE.Vec d), u x ^ 2 * ((4 * Real.pi * t) ^ (-↑d / 2) * Real.exp (-PDE.vecNormSq x / (4 * t)))) -
+                  (∫ (x : PDE.Vec d), u x * ((4 * Real.pi * t) ^ (-↑d / 2) * Real.exp (-PDE.vecNormSq x / (4 * t)))) ^
+                    2 ≤
+                2 * t *
+                  ∫ (x : PDE.Vec d),
+                    PDE.vecEuclideanNorm (PDE.classicalGradient u x) ^ 2 *
+                      ((4 * Real.pi * t) ^ (-↑d / 2) * Real.exp (-PDE.vecNormSq x / (4 * t)))
+import LeanGeometry.Compat.Immersion.MeanCurvature
+@LeanGeometry.Compat.averagedImmersionMeanCurvature_eq_inv_smul : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : NormedSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] {H : Type u_2} [inst_3 : TopologicalSpace H]
+  (I : ModelWithCorners ℝ E H) {M : Type u_3} [inst_4 : TopologicalSpace M] [inst_5 : ChartedSpace H M]
+  [inst_6 : IsManifold I (↑⊤) M] [inst_7 : Bundle.RiemannianBundle fun y => TangentSpace I y]
+  [inst_8 : IsContMDiffRiemannianBundle I (↑⊤) E fun y => TangentSpace I y] {F : Type u_4}
+  [inst_9 : NormedAddCommGroup F] [inst_10 : NormedSpace ℝ F] [inst_11 : FiniteDimensional ℝ F] {K : Type u_5}
+  [inst_12 : TopologicalSpace K] (J : ModelWithCorners ℝ F K) {N : Type u_6} [inst_13 : TopologicalSpace N]
+  [inst_14 : ChartedSpace K N] [inst_15 : IsManifold J 2 N]
+  [inst_16 : Bundle.RiemannianBundle fun y => TangentSpace J y]
+  [inst_17 : IsContMDiffRiemannianBundle J 1 F fun y => TangentSpace J y] (f : M → N) (x : M),
+  LeanGeometry.Compat.averagedImmersionMeanCurvature I J f x =
+    (↑(Module.finrank ℝ E))⁻¹ • PaperLib.Geometry.MinimalSurface.immersionMeanCurvature I J f x
+@LeanGeometry.Compat.immersionMeanCurvature_eq_smul_average : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : NormedSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] {H : Type u_2} [inst_3 : TopologicalSpace H]
+  (I : ModelWithCorners ℝ E H) {M : Type u_3} [inst_4 : TopologicalSpace M] [inst_5 : ChartedSpace H M]
+  [inst_6 : IsManifold I (↑⊤) M] [inst_7 : Bundle.RiemannianBundle fun y => TangentSpace I y]
+  [inst_8 : IsContMDiffRiemannianBundle I (↑⊤) E fun y => TangentSpace I y] {F : Type u_4}
+  [inst_9 : NormedAddCommGroup F] [inst_10 : NormedSpace ℝ F] [inst_11 : FiniteDimensional ℝ F] {K : Type u_5}
+  [inst_12 : TopologicalSpace K] (J : ModelWithCorners ℝ F K) {N : Type u_6} [inst_13 : TopologicalSpace N]
+  [inst_14 : ChartedSpace K N] [inst_15 : IsManifold J 2 N]
+  [inst_16 : Bundle.RiemannianBundle fun y => TangentSpace J y]
+  [inst_17 : IsContMDiffRiemannianBundle J 1 F fun y => TangentSpace J y] (f : M → N) (x : M),
+  PaperLib.Geometry.MinimalSurface.immersionMeanCurvature I J f x =
+    ↑(Module.finrank ℝ E) • LeanGeometry.Compat.averagedImmersionMeanCurvature I J f x
+import LeanGeometry.GMT.QValued.Matching
+@LeanGeometry.QValued.matchingDist : {Q : ℕ} → {E : Type u_1} → [NormedAddCommGroup E] → Sym E Q → Sym E Q → ℝ
+import LeanGeometry.GMT.QValued.Sobolev
+@LeanGeometry.QValued.MemMetricSobolev : {m Q : ℕ} →
+  {E : Type u_1} →
+    [NormedAddCommGroup E] →
+      Set (LeanGeometry.QValued.Source m) → ENNReal → (LeanGeometry.QValued.Source m → Sym E Q) → Prop
