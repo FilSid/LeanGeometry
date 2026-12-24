@@ -1,54 +1,56 @@
-# Qin 的兼容模块
+# Qin compatibility modules
 
-本项目使用官方 Qin `13c41a632efb8fbf93101c8a20f2a9214ab33240` 的度量、奇异同调 Euler 特征和简单多边形三角剖分源码。在当前 Lean 4.36.0 的单一 Mathlib 环境中，普通 `lake build --wfail` 会生成并编译所需模块。项目公开的度量、联络和 Ilmanen 修正版定理 3 可通过 `import LeanGeometry` 使用。[度量入口](../LeanGeometry/Imports/Riemannian.lean) · [联络入口](../LeanGeometry/Imports/Bundles.lean) · [真实调用](../test/LeanGeometryTests.lean)
+LeanGeometry uses Qin's metric, singular homology Euler characteristic and simple polygon triangulation sources at `13c41a632efb8fbf93101c8a20f2a9214ab33240`. With a single Mathlib on Lean 4.36.0, `lake build --wfail` generates and compiles the necessary modules. Use `import LeanGeometry` for the public metric, connection and corrected Ilmanen Theorem 3. [Metric](../LeanGeometry/Imports/Riemannian.lean) · [Connection](../LeanGeometry/Imports/Bundles.lean) · [Applications](../test/LeanGeometryTests.lean)
 
-## 度量与联络
+## Metrics and connections
 
-| 数学用途 | 官方文件 | 构建生成的模块 | 测试中的用法 |
+| Use | Official source | Generated module | Test |
 | --- | --- | --- | --- |
-| 显式光滑度量的平方长度 | `DifferentialGeometry/Geometry/Metric/Basic.lean` | `QinCompat.Geometry.Metric.Basic` | `Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)` 给出平方根的平方等于原二次型，包括零向量。 |
-| 平凡丛的协变导数 | `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial` | 不生成 Qin 叶；从 `LeanGeometry.Imports.Bundles` 导入 TauCeti | 用 `CovariantDerivative.trivial_apply` 计算；另保留 Qin 的一般域、C¹ 流形光滑性实例。 |
+| Squared length for an explicit smooth metric | `DifferentialGeometry/Geometry/Metric/Basic.lean` | `QinCompat.Geometry.Metric.Basic` | `Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)` recovers the original quadratic form by squaring the square root, even at zero. |
+| Covariant derivative on a trivial bundle | `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial` | No Qin leaf generated. `LeanGeometry.Imports.Bundles` imports TauCeti. | Evaluate by `CovariantDerivative.trivial_apply`. Retain Qin's regularity instance for C¹ manifolds over general fields. |
 
-度量端点需要实赋范模型、带角图模型、C∞ 流形及一个光滑正定度量；无需有限维。联络端点允许一般非平凡赋范域、赋范模型和赋范纤维、带图册底空间，以及任意截面和点，采用 Mathlib 的全域导数定义。两个端点的完整类型、定义与具体调用见[上游索引](upstreams.json)与[知识图](knowledge-map.md)。
+The metric result assumes a real normed model, a model with corners, a C∞ manifold and a smooth positive definite metric, in arbitrary dimension. The connection formula allows any nontrivially normed field, normed model and fiber, charted base, section and point. It uses Mathlib's total derivative. See the [upstream records](upstreams.json) and [knowledge map](knowledge-map.md) for the types, definitions and calls.
 
-## Ilmanen 定理 3 的拓扑依赖
+## Topology used in Ilmanen Theorem 3
 
-生成目录共含 **119 个 Lean 模块**。度量占一个，Euler 特征与多边形三角剖分两个根在 Qin 内的递归导入闭包合计 118 个，其中 `QinCompat.Topology` 下有 78 个，`QinCompat.External` 下有 40 个。后两组的外部 Mathlib 导入由根锁提供。[生成器](../compat/qin/prepare.py) · [Lake 根与模块配置](../compat/qin/lakefile.lean)
+The generated directory contains **119 Lean modules**. One provides the metric. The recursive Qin imports for Euler characteristic and polygon triangulation account for 118 modules, 78 under `QinCompat.Topology` and 40 under `QinCompat.External`. The root lock supplies their Mathlib imports. [Generator](../compat/qin/prepare.py) · [Lake roots and modules](../compat/qin/lakefile.lean)
 
-| 生成入口 | 实际使用 |
+| Generated module | Use |
 | --- | --- |
-| `QinCompat.Topology.SimplicialComplex.GeometricEulerCharacteristic` | 将几何单纯复形的奇异同调 Euler 特征与有限单形计数联系起来。[材料 Euler 计算](../LeanGeometry/Ilmanen1995/MaterialSimplicialEuler.lean) |
-| `QinCompat.External.ClassificationOfSurfaces.PrePolygonTriangulation` | 为简单多边形内部构造有限平面单纯复形。[多边形内核](../LeanGeometry/Ilmanen1995/InscribedPolygonInsideComplex.lean) |
-| `QinCompat.External.Schoenflies.PolygonalJordan` | 提供 `IsSeparating` 及其内侧区域的性质，用于识别向内推移后的平面区域。[截开区域识别](../LeanGeometry/Ilmanen1995/CutOpenCollarDiskRecognition.lean) |
-| `QinCompat.External.Schoenflies.PrePolygonSep` | 提供 `PrePolygon` 与相关平面分离接口，供材料内核模块导入。[内核 Euler 计算](../LeanGeometry/Ilmanen1995/PolygonCoreEuler.lean) |
+| `QinCompat.Topology.SimplicialComplex.GeometricEulerCharacteristic` | Relates the singular homology Euler characteristic of a geometric simplicial complex to a finite simplex count. [Material Euler calculation](../LeanGeometry/Ilmanen1995/MaterialSimplicialEuler.lean) |
+| `QinCompat.External.ClassificationOfSurfaces.PrePolygonTriangulation` | Constructs a finite planar simplicial complex for the interior of a simple polygon. [Polygonal core](../LeanGeometry/Ilmanen1995/InscribedPolygonInsideComplex.lean) |
+| `QinCompat.External.Schoenflies.PolygonalJordan` | Supplies `IsSeparating` and properties of the interior to identify the planar region after pushing inward. [Identifying the cut region](../LeanGeometry/Ilmanen1995/CutOpenCollarDiskRecognition.lean) |
+| `QinCompat.External.Schoenflies.PrePolygonSep` | Supplies `PrePolygon` and planar separation tools for the material core. [Euler calculation for the core](../LeanGeometry/Ilmanen1995/PolygonCoreEuler.lean) |
 
-前两项是生成闭包的根。后两项由多边形闭包一并生成，且由定理 3 的材料网格模块直接导入。
+The first two are roots of the generated closure. The last two come from the polygon closure and are also direct imports of the material mesh modules for Theorem 3.
 
-## 构建与来源
+## Build and provenance
 
-1. 根 manifest 固定官方 Qin Git 提交和实际解析的 Mathlib 提交 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`。仓内 `QinCompat` 通过相对路径引入，随 LeanGeometry 的 Git 版本复现。[主锁](../lake-manifest.json) · [适配包配置](../compat/qin/lakefile.lean)
-2. Lake 在编译前执行 `prepareQin`。生成器检查实际检出的 HEAD，从固定 Git 对象读取一个度量叶模块及两个拓扑根的递归导入闭包，在隔离目录应用三份已提交的补丁。拓扑闭包统一改为 `module`，将 Qin 内部导入改指 `QinCompat`，并为跨模块使用的声明调整可见性。每个生成文件注明原始路径、上游提交和变更出处。文件内容变化时才原子替换构建目录下的对应文件。[生成器](../compat/qin/prepare.py)
-   - 度量补丁调整模块头、导入可见性及 section。[模块补丁](../compat/qin/qin-13c41a6-module.patch)
-   - Euler 补丁适配锁定版 Mathlib。链复形的端态射通过 `CategoryTheory.End.asHom` 显式转成可复合的态射，幂运算的证明使用 `End.mul_asHom` 和 `End.one_asHom`。补丁也调整若干辅助声明的可见性和定义展开，并补足部分类型归约步骤。[Euler 补丁](../compat/qin/qin-13c41a6-euler.patch)
-   - 多边形补丁删除两处已被前一行 `simp` 关闭目标之后的 `rfl`。[多边形补丁](../compat/qin/qin-13c41a6-polygon.patch)
-3. 生成目录在 `compat/qin/.lake/build/qin-src/`；官方 Git checkout 保持干净。带项目共同分发的上游许可证和 NOTICE 与锁定原文一致。[Apache-2.0](../compat/qin/LICENSE) · [NOTICE](../compat/qin/NOTICE)
-4. 新模块名用于区分编译单元。多数声明沿用 Qin 原名。标准单纯形的两个实例在 TauCeti 中也有同名声明，故 [Euler 补丁](../compat/qin/qin-13c41a6-euler.patch)将 Qin 的有限指标版本分别命名为 `Convexity.StdSimplex.qinContractibleSpaceOfFinite` 和 `Convexity.StdSimplex.qinLocallyPathConnectedSpaceOfFinite`。直接按名调用 Qin 证明时用这两个名称。实例优先级为 900，单独导入 QinCompat 仍可自动推断，联合导入时优先采用 TauCeti 的实例。可缩性仍要求指标非空，局部道路连通性允许空指标。[联合导入测试](../test/independent/PaperLibImports.lean)
+1. The root manifest pins the official Qin revision and the resolved Mathlib commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The relative path dependency `QinCompat` travels with the LeanGeometry Git tree. [Root lock](../lake-manifest.json) · [Package configuration](../compat/qin/lakefile.lean)
+2. Before compilation Lake runs `prepareQin`. The [generator](../compat/qin/prepare.py) checks HEAD, reads the metric leaf and the recursive closure of both topology roots from pinned Git objects and applies three committed patches in isolation. It converts the topology modules to `module`, redirects internal imports to `QinCompat` and adjusts visibility across modules. Each file records the original path, upstream commit and source of changes. Only changed files are replaced atomically in the build directory.
+   - The [metric patch](../compat/qin/qin-13c41a6-module.patch) adjusts the header, import visibility and sections.
+   - The [Euler patch](../compat/qin/qin-13c41a6-euler.patch) adapts to the pinned Mathlib. It uses `CategoryTheory.End.asHom` to view chain complex endomorphisms as composable morphisms and `End.mul_asHom` and `End.one_asHom` for powers. It also adjusts helper visibility and unfolding and supplies missing type reductions.
+   - The [polygon patch](../compat/qin/qin-13c41a6-polygon.patch) removes two occurrences of `rfl` after `simp` had already closed the goal.
+3. Output goes to `compat/qin/.lake/build/qin-src/`, leaving the official checkout clean. The distributed upstream license and notice match the pinned originals. [Apache-2.0](../compat/qin/LICENSE) · [NOTICE](../compat/qin/NOTICE)
+4. New module names distinguish compilation units. Most declarations retain their Qin names. To avoid collisions with TauCeti, the [Euler patch](../compat/qin/qin-13c41a6-euler.patch) names two finite-index standard simplex instances `Convexity.StdSimplex.qinContractibleSpaceOfFinite` and `Convexity.StdSimplex.qinLocallyPathConnectedSpaceOfFinite`. Use these names to invoke Qin directly. Priority 900 allows inference with QinCompat alone and gives TauCeti precedence in joint imports. Contractibility still requires nonempty indices. Local path connectedness allows an empty index type. [Joint import test](../test/independent/PaperLibImports.lean)
 
-项目内验收覆盖上述生成闭包及其在 LeanGeometry 中的消费者。构建、测试和定理 3 根入口的公理输出见[进度记录](research-progress.md#证明与验证范围)。
+Project checks cover this generated closure and its LeanGeometry consumers. See the [progress record](research-progress.md#proof-and-verification-scope) for the build, tests and axiom output through the root for Theorem 3.
 
-## 官方版本
+## Official revisions
 
-官方 `main` 解析为 `13c41a632efb8fbf93101c8a20f2a9214ab33240`。Lake 包和库均名为 `DifferentialGeometry`，包版本 0.1.5。它固定 Lean `v4.35.0-rc3`，直接依赖 Mathlib `v4.35.0-rc3`（`c55e6e786f49471c72fbddbec5415808896aec1e`）。其余八个传递包由 Mathlib 引入，各自的 SHA 见上游 manifest。仓库采用 Apache-2.0，并附第三方来源说明。[Lake 配置](https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/lakefile.toml) · [工具链](https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/lean-toolchain) · [锁文件](https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/lake-manifest.json) · [LICENSE](https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/LICENSE) · [NOTICE](https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/NOTICE)
+The root project pins [`13c41a6`](https://github.com/qinz1yang/differential-geometry/tree/13c41a632efb8fbf93101c8a20f2a9214ab33240) by commit. The independent [QinBridge project](../papers/Tosatti-KAWA/QinBridge/lakefile.toml) uses [`260d78b`](https://github.com/qinz1yang/differential-geometry/tree/260d78bde1734eea2c25ed8b015c254d680f481f). The version below describes the root pin.
 
-独立复核枚举了当日 Git 可见的 48 个分支与 6 个标签，共 50 个不同的 tip commit。没有 tip 固定 Lean `v4.35.0` 正式版。扫描这些树中 `DifferentialGeometry*.lean` 的 68,246 个不同 Git blob，跳过空白及普通注释后，只有 8 个 blob 以 `module` 起始，均在 `External/RiemannMapping` 或 `External/TauCeti`。这些文件未提供所选 Qin 端点。历史中间提交未穷举。
+Both Lake package and library are named `DifferentialGeometry`, package version 0.1.5. It pins Lean `v4.35.0-rc3` and directly requires Mathlib `v4.35.0-rc3` (`c55e6e786f49471c72fbddbec5415808896aec1e`). The upstream manifest lists the SHAs of eight more packages brought in by Mathlib. The repository uses Apache-2.0 and includes third-party notices. [Lake configuration](https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/lakefile.toml) · [Toolchain](https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/lean-toolchain) · [Manifest](https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/lake-manifest.json) · [LICENSE](https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/LICENSE) · [NOTICE](https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/NOTICE)
 
-## 未改动的官方源码为何需要适配（历史 v4.35.0 对照）
+An independent check found 48 branches and 6 tags with 50 distinct tips visible that day. None pinned the final `v4.35.0`. Of 68,246 distinct `DifferentialGeometry*.lean` blobs across those trees, only 8 began with `module` after whitespace and ordinary comments, all under `External/RiemannMapping` or `External/TauCeti`. None provided the selected declarations. Intermediate historical commits were not exhaustively searched.
 
-以下命令从 LeanGeometry 根目录运行，在新的临时目录中用 Lake 的 Git dependency 获取秦库。取修改前基线 manifest 的九个固定版本，将项目名改为探针名。两行下游文件已经足以触发导入检查。
+## Why the original sources needed adaptation on v4.35.0
+
+From the LeanGeometry root, create a temporary directory and fetch Qin as a Lake Git dependency. Keep the nine original pins and change the project name to the probe name. A two-line client suffices to trigger the import check.
 
 ```sh
 probe=$(mktemp -d)
-cp lean-toolchain "$probe/"
+git show dec193a9667f12b12db1bf480d620c8570bd59ee:lean-toolchain > "$probe/lean-toolchain"
 git show dec193a9667f12b12db1bf480d620c8570bd59ee:lake-manifest.json > "$probe/lake-manifest.json"
 cd "$probe"
 python3 - <<'PY'
@@ -87,9 +89,9 @@ lake exe cache get Mathlib.Geometry.Manifold.VectorBundle.Riemannian Mathlib.Geo
 lake build +QinProbe.UseMetric +QinProbe.UseConnection
 ```
 
-在交付配置中首次执行 `lake update` 时，Lake 可提示 `QinCompat: ignoring missing manifest`。该本地包使用根项目随附的锁。已验证独立消费者从空目录解析相同的官方 pin；使用已提交锁执行普通 build/test 时没有此提示。
+On the first `lake update` in the integrated configuration, Lake may report `QinCompat: ignoring missing manifest`. The local package uses the root lock. An independent consumer starting in an empty directory resolved the same official pins. Ordinary builds and tests using the committed lock did not produce this message.
 
-实测上述原版实验使用了相同版本的独立 Mathlib 构建缓存，并在两个消费文件中加入了与两个上游定理类型相符的实际调用。Lake 从官方 Git URL 获取 Qin，定向 update 成功。与项目 manifest 核对，实际解析为项目原九项及 Qin 一项。一次未沿用基线锁文件的空 manifest 探索曾尝试签出 rc3 的传递 `plausible`，其不完整的临时 Git 对象库返回 `error: Could not read c2a010650e60499f6fddc22f747d08e112d32563`。上述从基线锁文件定向更新的复现实验解决了这次装配错误。两个未经修改的 Qin 源文件均成功编译，Lake 各报告两条从旧式文件导入 Mathlib 模块的 warning。后续 build 退出码为 1。
+The original experiment used an independent matching Mathlib build cache and added actual applications at the expected types to both clients. Lake fetched Qin from its official Git URL. The targeted update resolved the original nine packages plus Qin. An earlier attempt without the baseline manifest tried to check out the rc3 transitive `plausible` revision and hit `error: Could not read c2a010650e60499f6fddc22f747d08e112d32563` in an incomplete temporary Git object store. The targeted update above resolved that setup error. Both unmodified Qin files compiled, each with two warnings about importing Mathlib modules from a legacy file. The subsequent build exited 1.
 
 ```text
 error: QinProbe/UseMetric.lean:1:0: cannot import non-`module` DifferentialGeometry.Geometry.Metric.Basic from `module`
@@ -97,4 +99,4 @@ error: QinProbe/UseConnection.lean:1:0: cannot import non-`module` DifferentialG
 error: build failed
 ```
 
-用同一编译器、同一 Mathlib 与同一批未改动的 Qin 源进行对照。在临时消费文件中去掉 `module`，将 `public import` 改为 `import`，两个 theorem 调用、公理打印及 `assert_no_sorry` 均通过。这把本次失败定位到 Qin 叶节点自身的 module 模式。旧式消费文件只用于对照；项目根规范要求正式库与测试使用 `module`。工具链原生 rc3 全库构建未运行；改用该版本还需要另行论证现有代码回归，而且两个源文件头仍缺少 `module`。
+With the same compiler, Mathlib and unmodified Qin sources, removing `module` and replacing `public import` by `import` in the temporary clients made both applications, axiom printouts and `assert_no_sorry` pass. This isolated the failure to the Qin leaves' module mode. Legacy clients were controls only. The main library and tests require `module`. We did not build the entire library on native rc3. Switching would require regression checks and would still leave the two headers without `module`.

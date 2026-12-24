@@ -1,0 +1,14 @@
+module
+
+import LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow
+import LeanGeometry.GMT.MeanCurvatureFlow.MaterialVariation
+import LeanGeometry.GMT.MeanCurvatureFlow.VectorTransport
+import Mathlib.Util.AssertNoSorry
+
+/-! Keep the signed and general APIs available to clients of the old imports. -/
+
+assert_no_sorry LeanGeometry.Huisken1990.classicalMaterialCover
+assert_no_sorry LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.chart_geometry
+assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.GeneralSmoothFlow.normal_velocity_chart
+assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.firstVariation_material_with_cutoff
+assert_no_sorry LeanGeometry.GMT.MeanCurvatureFlow.hasDerivAt_integral_chartArea_of_vector_velocity

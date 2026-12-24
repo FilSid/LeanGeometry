@@ -1,6 +1,6 @@
 module
 
-import LeanGeometry
+import LeanGeometry.Ilmanen1995.GaussianBlowupComponents
 import Mathlib.Tactic.Ring
 
 /-! # Embedded components at arbitrary multiplicity from a proper flow -/

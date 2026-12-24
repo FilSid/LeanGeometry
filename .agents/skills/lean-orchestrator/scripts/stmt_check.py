@@ -52,7 +52,10 @@ How it runs:
      the base's dependencies, elaborated afresh (`lake -R`, and no `.lake/lakefile.olean` of
      --root is in the copy), whatever is written into --root after the comparison. The
      search path that `lake env` reports may contain only --root's build, the toolchain and
-     the accepted dependency directories.
+     the accepted dependency directories. The trusted checkout gets its own staging
+     directory so that Lake can write configuration locks even on a read-only snapshot.
+     A read-only local path dependency gets a private copy for the freshness check.
+     Its contents must still match the snapshot after all generator targets finish.
   1. `lake build --no-build MODULE...` in the staged copy: a stale or missing build is
      MODULE_ERRORS (an `.olean` older than its source would be checked instead of the
      source).
@@ -99,7 +102,8 @@ patches it, not against a patched copy of this script). It reads --root's source
 the dependency directories it compares, while it runs, so it requires that nothing writes to the
 candidate or its dependencies during the check: no process of the prover alive, so check in a
 quiescent checkout (a fresh checkout of the packet's tip, or a worktree whose job has ended and
-every process of it is gone), never in the prover's own worktree while its job runs. A process
+every process of it is gone), never in a tree a running prover writes (its worktree, or the
+shared prover tree). A process
 that writes there during the check cannot make Lake run its code (Lake reads only the staged
 copy and the accepted directories, the base's own for a compared copy), but it can change the
 `.olean` files and sources read from --root, and a dependency tree while it is being compared. A
@@ -432,6 +436,8 @@ def check_config(root: Path, base: Base) -> dict[str, bytes | None]:
     byte-identical to the trusted base's (a file missing on one side differs; the manifest
     must exist). Each is read once (`read_regular`); returns those bytes, which are what Lake
     is given (`stage`), never the candidate's files themselves."""
+    if base.dir is not None and (inside(base.dir, root) or inside(root, base.dir)):
+        raise ToolError("the trusted base and the candidate must be separate directory trees")
     bad, files = [], {}
     for name in CONFIG_FILES:
         try:
@@ -452,20 +458,43 @@ def check_config(root: Path, base: Base) -> dict[str, bytes | None]:
     return files
 
 
+def package_name(name: str) -> str:
+    """Lake uses Name.toString (escape := false) for the checkout directory."""
+    if "«" in name or "»" in name:
+        match = re.fullmatch(r"«([\w.-]+)»", name)
+        if not match:
+            raise ToolError(f"unsupported escaped package name {name!r}")
+        name = match[1]
+    if name in ("", ".", "..") or "/" in name or "\\" in name:
+        raise ToolError(f"unsafe package name {name!r}")
+    return name
+
+
 def dependency_dirs(root: Path, manifest: bytes) -> list[str]:
     """Package-relative directories of every package of the manifest (path and git
     dependencies, inherited ones included) and every directory under packagesDir."""
     try:
         m = json.loads(manifest)
         pkgs_dir = m.get("packagesDir") or ".lake/packages"
-        dirs = [p["dir"] if p.get("type") == "path" else os.path.join(pkgs_dir, p["name"])
+        dirs = [p["dir"] if p.get("type") == "path" else os.path.join(pkgs_dir, package_name(p["name"]))
                 for p in m.get("packages", [])]
     except (ValueError, KeyError, TypeError, AttributeError) as e:
         raise ToolError(f"lake-manifest.json is malformed: {e!r}")
     top = root / pkgs_dir
     if top.is_dir():
         dirs += [os.path.join(pkgs_dir, d.name) for d in sorted(top.iterdir())]
-    return list(dict.fromkeys(os.path.normpath(d) for d in dirs))
+    dirs = list(dict.fromkeys(os.path.normpath(d) for d in dirs))
+    for rel in dirs:
+        # A link for a parent would make stage() write into the linked directory.
+        if (rel in {".", ".lake"} or Path(rel).is_relative_to(".lake/build")
+                or Path(rel).is_relative_to(".lake/config")
+                or any(str(p) in dirs for p in Path(rel).parents)):
+            raise ToolError(f"cannot stage overlapping dependency directory {rel!r}")
+    return dirs
+
+
+def unreadable(error):
+    raise ToolError(f"cannot compare dependency trees: {error}")
 
 
 def tree_difference(a: str, b: str) -> str | None:
@@ -475,7 +504,7 @@ def tree_difference(a: str, b: str) -> str | None:
     contents could be anything when it is read), and is never opened."""
     if os.path.isdir(a) != os.path.isdir(b):
         return "present on one side only"
-    for da, subdirs, files in os.walk(a):
+    for da, subdirs, files in os.walk(a, onerror=unreadable):
         rel = os.path.relpath(da, a)
         db = os.path.join(b, rel)
         rel = "" if rel == "." else rel
@@ -571,6 +600,38 @@ def check_dependencies(root: Path, base: Base, manifest: bytes) -> dict[str, str
         raise ToolError("dependency directories of the candidate differ from the trusted base's; "
                         "nothing was run: " + "; ".join(bad))
     return ok
+
+
+def check_snapshot(root: Path, snapshot: Path, rev: str) -> None:
+    """Pre-build checks for a read-only snapshot. Shared checkouts under packagesDir
+    must be protected independently. Only local path dependencies get a recursive
+    permission check, including their generated sources and artifacts."""
+    check_config(root, Base(rev=rev, candidate=root))
+    base = Base(directory=snapshot)
+    files = check_config(root, base)
+    manifest = files["lake-manifest.json"]
+    deps = check_dependencies(root, base, manifest)
+
+    def readonly(path):
+        if os.access(path, os.W_OK):
+            raise ToolError(f"trusted snapshot must be read-only: {path}")
+
+    readonly(snapshot)
+    for name in files:
+        readonly(snapshot / name)
+    for target in deps.values():
+        readonly(target)
+    for pkg in json.loads(manifest).get("packages", []):
+        if pkg.get("type") == "path":
+            rel = Path(os.path.normpath(pkg["dir"]))
+            for parent in rel.parents:
+                readonly(snapshot / parent)
+            for directory, children, names in os.walk(snapshot / rel, onerror=unreadable):
+                for name in children + names:
+                    path = Path(directory) / name
+                    if path.is_symlink():
+                        raise ToolError(f"symbolic link in snapshot path dependency: {path}")
+                    readonly(path)
 
 
 DRIVER_SHA256 = "106061a888333b4213205d12dccd46eb7aa8ccbd671243c3d0b6883c8fe8b850"
@@ -689,6 +750,7 @@ class LeanSide:
     def __init__(self, root: Path, tc: Toolchain, project_dirs: list[str] | None,
                  trusted_drivers: list[Path], cwd: Path | None = None):
         self.root, self.tc, self.candidates = root, tc, trusted_drivers
+        self.path_copies = {}
         self.cwd = cwd or root
         p = self.lake("env")
         if p.returncode:
@@ -720,6 +782,9 @@ class LeanSide:
         """None if `lake build --no-build MODULE...` says the build is up to date; else why not."""
         p = self.lake("build", "--no-build", *modules)
         if p.returncode == 0:
+            for copy, source in self.path_copies.items():
+                if why := tree_difference(copy, source):
+                    raise ToolError(f"staged dependency changed during freshness check: {source} ({why})")
             return None
         return (f"stale build: `lake build --no-build` exit {p.returncode} in {self.root}: "
                 + " ".join((p.stdout + p.stderr).split())[-300:])
@@ -768,8 +833,34 @@ def prepare(root: Path, base: Base | None, toolchain: str | None, project_dirs, 
     accepted = check_dependencies(root, base, files["lake-manifest.json"])
     driver_source([root])
     tc = Toolchain(toolchain, base, scratch)
-    draft = LeanSide(base.dir, tc, project_dirs, [root]) if base.dir is not None else None
+    draft = None
+    if base.dir is not None:
+        # lake -R writes locks under .lake/config even for a read-only 'lake env'.
+        ref = scratch / "reference"
+        ref.mkdir(mode=0o700)
+        draft = LeanSide(base.dir, tc, project_dirs, [root], cwd=stage(base.dir, files, accepted, ref))
+    copies = {}
+    if base.dir is not None:
+        # Even --no-build can run a path package's generator, which needs a place to
+        # create temporary files. Copy only local packages from the trusted snapshot.
+        for pkg in json.loads(files["lake-manifest.json"]).get("packages", []):
+            if pkg.get("type") != "path":
+                continue
+            rel = os.path.normpath(pkg["dir"])
+            source = accepted[rel]
+            if os.access(source, os.W_OK):
+                continue
+            copy = str(scratch / f"dep{len(copies)}")
+            shutil.copytree(source, copy, symlinks=True)
+            for directory, children, names in os.walk(copy, onerror=unreadable):
+                os.chmod(directory, 0o700)
+                if any(os.path.islink(os.path.join(directory, n)) for n in children + names):
+                    raise ToolError(f"symbolic link in snapshot path dependency: {source}")
+            if why := tree_difference(copy, source):
+                raise ToolError(f"cannot copy path dependency {rel} ({why})")
+            copies[copy], accepted[rel] = source, copy
     prod = LeanSide(root, tc, project_dirs, [root], cwd=stage(root, files, accepted, scratch))
+    prod.path_copies = copies
     prod.check_path(list(accepted.values()))
     if draft is not None:
         trust_paths(prod, draft)

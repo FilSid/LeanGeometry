@@ -1,6 +1,7 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.DLSVariationLocal
+import LeanGeometry.GMT.QValued.DLSVariationRadialInner
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

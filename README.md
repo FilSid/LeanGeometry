@@ -1,99 +1,137 @@
 # LeanGeometry
 
-LeanGeometry 是一个 Lean 4 几何分析库，当前重点是平均曲率流（MCF）与几何测度论（GMT）。项目用可复用的几何和分析基础支撑文献定理，也把形式化定理时建立的通用工具回收到基础层。
+**An open library of geometry in Lean 4, from classical theorems to current research.**
 
-## 使用
+[Selected results](#selected-results) · [Corrections and errata](ERRATA.md) · [Knowledge map](docs/knowledge-map.md#topic-and-source-index) · [Getting started](#getting-started) · [Contributing](#contributing)
 
-下游项目使用与本库相同的 [Lean 工具链](lean-toolchain)，在 `lakefile.toml` 中固定一个已验收的 LeanGeometry 提交：
+A proof about a geometric flow may need a volume estimate from analysis, a connection on a vector bundle and a precise notion of multiplicity. LeanGeometry organizes these tools **by mathematical subject**, so the next proof can start from the same foundations. Paper indexes connect the statements back to the literature, including assumptions, conventions and corrections.
 
-```toml
-[[require]]
-name = "LeanGeometry"
-git = "https://github.com/FilSid/LeanGeometry.git"
-rev = "<所用版本的完整提交 SHA>"
+We welcome contributions across geometry, including differential geometry, geometric analysis, geometric PDEs and geometric measure theory (GMT). Current research focuses on GMT, mean curvature flow and Brakke flow.
+
+**Can a plane disappear at the final instant of a Brakke flow?** Yes. A stationary positive-dimensional linear hyperplane of unit multiplicity can lose all its mass at the last instant. Reversing the jump violates the Brakke inequality. [Read the argument beside Lean](examples/proof-view/README.md) or [compare both directions in one test](test/LeanGeometryTests/BrakkePlane.lean#L13-L22).
+
+## Selected results
+
+Each link below leads to a source comparison, a declaration or a worked example. The [knowledge map](docs/knowledge-map.md#topic-and-source-index) pairs imports with Lean names. See [mathematical conventions](docs/knowledge-map.md#mathematical-conventions) for signs and normalizations.
+
+### Mean curvature flow
+
+- **[Huisken (1990), Theorem 3.1 and Corollary 3.2](papers/Huisken1990/README.md).** For a smooth mean curvature flow of compact immersed hypersurfaces without boundary and with a global unit normal, the derivative of backward Gaussian area is the negative integral of a square. The library proves the exact ordinary and rescaled identities, with mean curvature vector $-H\nu$. The [ordinary formula extends to any spatial center](test/LeanGeometryTests/MCFMonotonicityOnly.lean).
+- **[Terminal Gaussian density, GMT-stack Corollary 14.4.4](papers/GMT-stack/README.md#gaussian-density-at-an-endpoint).** For a smooth mean curvature flow of closed immersed hypersurfaces on $[a,T)$ with $a\lt T$, the Gaussian integral has a finite nonnegative limit at every spatial center, even if $T$ is singular. [Monotonicity includes the initial slice](test/LeanGeometryTests/MCFDensityOnly.lean) at radius $\sqrt{T-a}$. This vector formulation allows tangential motion, counts preimages and needs no global normal. The Gaussian area derivative is nonpositive at interior times.
+- **[Ilmanen (1995), corrected Theorem 3](papers/Ilmanen1995/README.md).** For a $C^3$ surface properly immersed into an open ball of radius $R\gt 1$, the estimate controls $(1-\varepsilon)$ times the integral of $\lVert A\rVert^2$ over the preimage of the concentric unit ball. The proof retains the constants and component correction for $0\lt \varepsilon\le1$. A [flat disk](ERRATA.md#ilmanen) rules out the printed unrestricted range. [Local unit-density sheets](test/LeanGeometryTests/IlmanenUnitComponents.lean) are a step toward Theorem 1. Theorems 1, 2 and 4 remain open in full.
+
+### Tangent planes, varifolds and Brakke flow
+
+**When can one pass from a chart piece to the entire set?** Let $N\subseteq M$ be Borel sets in a finite-dimensional Euclidean space, with $M$ of finite $m$-dimensional Hausdorff measure near $x$. Suppose
+
+$$
+\lim_{r\downarrow 0}\frac{\mathcal H^m((M\setminus N)\cap B_r(x))}{r^m}=0.
+$$
+
+If the blow-ups of $N$ at $x$ converge to a plane with multiplicity one, those of $M$ have the same limit. This [library lemma](LeanGeometry/GMT/Rectifiable/TangentTransfer.lean) includes $m=0$ and requires no membership assumption on $x$. See the [proof idea and crossing-lines counterexample](papers/GMT-stack/README.md#unit-tangent-transfer) and [review record](https://github.com/FilSid/LeanGeometry/blob/9e418a5cf0700eae68bc0fd9f7f5c2cf5d5c3b94/0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2/certificate.md).
+
+- **[Local GMT](papers/GMT-stack/README.md#local-gmt).** A flat blow-up limit over all positive scales tending to zero determines both plane and multiplicity. Unit blow-up implies density one for open and closed balls. A [first variation decomposition](LeanGeometry/GMT/Varifold/FirstVariation.lean) gives local boundedness. [Two atoms over one point](test/LeanGeometryTests/VarifoldVariation.lean) show what is lost if one remembers only spatial weight.
+- **[Local Brakke flow](papers/GMT-stack/README.md#local-brakke-flow).** Any flow can drop to zero at and after a chosen time. A [multiplicity test](test/LeanGeometryTests/BrakkeMultiplicity.lean) proves disappearance for every positive integer weight on a positive-dimensional linear hyperplane. The [comparison with PaperLib](LeanGeometry/Compat/Brakke/PaperLib.lean) takes whole-space flows to the upstream formulation.
+
+### Q-valued functions
+
+A Q-valued map assigns an unordered collection of $Q$ points, with multiplicity, to each point of its domain. Here $Q\ge1$ and the source and target have positive Euclidean dimension. See [De Lellis and Spadaro, *Q-valued functions revisited*](papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md).
+
+| Result | Mathematical scope and application |
+| --- | --- |
+| [Dirichlet problem, 0.8](LeanGeometry/GMT/QValued/DLSTheorem08.lean#L88) | On a bounded Lipschitz open set in positive Euclidean dimension, every $W^{1,2}$ datum admits a minimizer among maps with the same boundary trace almost everywhere. A [variational trace version](LeanGeometry/GMT/QValued/DLSDirichlet.lean#L93) covers general bounded open sets. [Two sheets on a disk](test/LeanGeometryTests/QValuedTrace.lean#L86-L100) |
+| [Interval minimizers](LeanGeometry/GMT/QValued/DLSIntervalMinimizer.lean#L117-L140) | On a nondegenerate compact interval the continuous representatives of minimizers are exactly constant-speed geodesics. The minimum energy is squared endpoint matching distance divided by interval length. [Boundary data and energy](test/LeanGeometryTests/QValuedInterval.lean) |
+| [Interior regularity, 0.9](LeanGeometry/GMT/QValued/DLSUniformComparison.lean#L124) | A minimizer has a locally Hölder representative with exponent depending only on source dimension and multiplicity. In the plane one can take $1/Q$. [Uniform exponent](test/LeanGeometryTests/QValuedUniformComparison.lean#L13-L17) |
+| [Singular set, 0.11](LeanGeometry/GMT/QValued/DLSSingularAll.lean#L17) and [0.12](LeanGeometry/GMT/QValued/DLSIsolatedCentered.lean#L86) | For minimizers the singular set is relatively closed and has Hausdorff dimension at most $m-2$ for $m\ge3$. In the plane singularities are isolated and finite on each interior compact set. [Combined applications](test/LeanGeometryTests/QValuedIntegration.lean) |
+
+The [source map](papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#source-map) also covers measurable selection, decomposition, differentiability and Almgren's embedding and retraction. [White's embedding](LeanGeometry/GMT/QValued/DLSWhiteEmbedding.lean#L214) preserves the distance from each fixed configuration to every sufficiently close configuration. The [numbered checklist](papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md) includes a Lipschitz extension bound independent of the target dimension and specifies the remaining review work.
+
+### Kähler–Ricci flow in independent projects
+
+[**Tosatti's KAWA lectures**](papers/Tosatti-KAWA/README.md) have a separate Lake project. `LeanWorkspace.KAWA` includes [uniqueness for solutions with the same initial metric](papers/Tosatti-KAWA/LeanWorkspace/KAWA/FlowUniqueness.lean#L49). `KAWANegative` proves [uniform convergence of normalized potentials](papers/Tosatti-KAWA/KAWANegative.lean#L378) for given all-time solutions in the negative first Chern class setting. Smooth convergence of metrics remains to be formalized here.
+
+[**QinBridge**](papers/Tosatti-KAWA/QinBridge/README.md) uses DifferentialGeometry. Import `KawaQin` there for [componentwise uniqueness of potentials](papers/Tosatti-KAWA/QinBridge/KawaQin/Potential.lean#L45) and [Proposition 6.4](papers/Tosatti-KAWA/QinBridge/KawaQin/CalabiYau.lean#L69). A given all-time unnormalized Kähler–Ricci flow on a compact Kähler manifold has uniformly bounded volume exactly when its real first Chern class vanishes. Build each project in its own directory. See the [independent statement review](papers/Tosatti-KAWA/docs/IndependentReview.md) for Lemma 2.1 and Proposition 6.4. The [lecture checklist](papers/Tosatti-KAWA/docs/Checklist.md) separates proved, partial and open results.
+
+## Corrections and errata
+
+The [**errata index**](ERRATA.md) distinguishes authors’ corrections, project counterexamples, gaps in arguments and differences of convention. Examples include [trace closure and compactness for Q-valued maps](ERRATA.md#de-lellis-and-spadaro), [strict contraction in Hirsch's Appendix B](ERRATA.md#hirsch) and [collapse on a product of circles](ERRATA.md#collapse-and-varying-curves). Each entry identifies the edition and the evidence for the proposed reading.
+
+## Mathematical library
+
+For a particular question, start with a [topic import](docs/knowledge-map.md#topic-and-source-index). Broader imports include `LeanGeometry.GMT`, `LeanGeometry.MeanCurvatureFlow` and `LeanGeometry`. The [architecture guide](docs/architecture.md) explains public interfaces. The root import leaves [PaperLib comparisons](docs/paperlib-integration.md) opt-in.
+
+| To work with | Start here |
+| --- | --- |
+| Metrics, Levi-Civita connections and covariant derivatives | [Riemannian geometry](LeanGeometry/Imports/Riemannian.lean) and [bundles](LeanGeometry/Imports/Bundles.lean) reuse Mathlib, Qin and Tau Ceti. See also the [trace and average curvature conversion](LeanGeometry/Compat/Immersion/MeanCurvature.lean). |
+| Parametrized area, volumes and energy bounds | [GMT](LeanGeometry/Imports/GMT.lean) exposes OpenGA's mass formula and the Brunn–Minkowski inequality from EllipticRegularityLean. [PDE](LeanGeometry/Imports/PDE.lean) exposes its Gaussian Poincaré inequality. |
+| Q-valued analysis | [Matching distance](LeanGeometry/GMT/QValued/Matching.lean), [intrinsic Sobolev maps](LeanGeometry/GMT/QValued/Sobolev.lean) and [Dirichlet theory](LeanGeometry/GMT/QValued/Dirichlet.lean). |
+
+## Research in progress
+
+The [roadmap](roadmap/README.md) connects sources to open problems. Following [Ao Sun's GMT-stack](https://github.com/aosunmath/GMT-stack), our first goal is to show that smooth mean curvature flow of a closed embedded Euclidean hypersurface gives an integral Brakke flow. [Fixed-time material tangent planes](test/LeanGeometryTests/FixedTimeSlice.lean) and [Lipschitz covers](test/LeanGeometryTests/SliceRectifiability.lean) are available as checked experiments. [Almost-everywhere unit tangents](roadmap/gmt-and-mcf.md#resuming-the-tangent-plane-problem) and the [smooth-to-Brakke argument](roadmap/gmt-and-mcf.md#first-joint-theorem) remain active problems.
+
+## Getting started
+
+[Read without installing Lean](examples/starter/README.md#start-in-a-browser) · [Reproduce a specific result](examples/starter/README.md#reproduce-a-result-from-a-source-revision)
+
+**Try a proof.** Install [Git](https://git-scm.com/) and [Elan](https://github.com/leanprover/elan). In a checkout of this revision, run the following from the repository root. The [starter](examples/starter/README.md) proves positivity of a weighted backward heat kernel using just the Mathlib part of the locked dependencies.
+
+```sh
+lake -f examples/starter/mathlib.toml exe mathlib/cache --cache-from=master get \
+  Mathlib.Analysis.InnerProductSpace.Calculus Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+lake -f examples/starter/mathlib.toml --wfail lean examples/starter/GeometryStarter.lean -- \
+  -DautoImplicit=false -DwarningAsError=true
 ```
+
+What if the weight can vanish? Save this variation in a separate Lean file and rerun the second command with its path in place of `examples/starter/GeometryStarter.lean`.
 
 ```lean
-import LeanGeometry
+module
+
+import LeanGeometry.MeanCurvatureFlow.Gaussian
+
+open LeanGeometry.Huisken1990
+
+example {E : Type*} [NormedAddCommGroup E] (n : ℕ) (x : E)
+    {t T w : ℝ} (ht : t < T) (hw : 0 ≤ w) :
+    0 ≤ w * backwardGaussian n T x t :=
+  mul_nonneg hw (backwardGaussian_pos n ht x).le
 ```
 
-把 `rev` 换成你所选版本的完整提交 SHA，再运行 `lake update LeanGeometry` 获取固定依赖。也可以只导入所需主题，例如 `LeanGeometry.GMT.QValued` 或 `LeanGeometry.Imports.Riemannian`。调用实例见[公开接口测试](test/LeanGeometryTests.lean)。
-
-### 平均曲率流（MCF）
-
-下面的片段适用于含此主题入口的版本。如果只要单调公式或密度，分别使用 `import LeanGeometry.MeanCurvatureFlow.Monotonicity` 或 `import LeanGeometry.MeanCurvatureFlow.Density`。
+**Explore the full library.** Install Python 3.11 or newer for the setup scripts. Use the [pinned toolchain](lean-toolchain) (Lean 4.36.0). For a [smaller PaperLib checkout](docs/paperlib-integration.md#dependencies-and-reproduction), run `python3 scripts/prepare_paperlib_checkout.py` before resolving the full dependencies. Run `lake exe mathlib/cache --cache-from=master get` and `lake build --wfail` at the root. Save this as `Example.lean` and run `lake env lean Example.lean`.
 
 ```lean
 module
 
 import LeanGeometry.MeanCurvatureFlow
-
-#check @LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative_centered
-#check @LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity
-```
-
-- **精确的 Huisken 单调公式：** 有全局单位法向的光滑紧致超曲面流，普通流允许任意空间中心；重标度公式单独提供。标量平均曲率 `H` 使用 `H⃗ = −Hν`。
-- **一般流的终时密度：** 不要求全局法向，允许切向材料速度。用 `GeneralInitialFlow.of_contMDiffOn` 从半开时间域上的流和初始浸入构造，再调用 `gaussianRatio_le_initialArea` 比较到最大半径。面积按材料原像计重，热核尺度是 `T−t = r²`。一般向量流提供导数非正性，不声称有与有符号流相同的精确积分等式。
-
-[精确单调公式用例](test/LeanGeometryTests/MCFMonotonicityOnly.lean) · [半开时间域用例](test/LeanGeometryTests/MCFDensityOnly.lean) · [导入与兼容说明](docs/architecture.md#mcf-的公共入口与依赖)
-
-### Q 值函数的 Dirichlet 问题与奇异集
-
-```lean
-module
-
+import LeanGeometry.GMT.Rectifiable.TangentTransfer
 import LeanGeometry.GMT.QValued
 
-open LeanGeometry.QValued
+open LeanGeometry
 
-#check @dls_theorem_0_8
-#check @dls_theorem_0_9
-#check @dls_theorem_0_11_all
-#check @dls_theorem_0_12
+#check @Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative_centered
+#check @GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity
+#check @GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff
+#check @QValued.dls_theorem_0_8
+#check @QValued.dls_theorem_0_9
+#check @QValued.dls_theorem_0_11_all
+#check @QValued.dls_theorem_0_12
 ```
 
-- **给定边界值。** 在正维欧氏空间的有界 Lipschitz 开集上，每个 W¹,² 映射都有同迹极小元，能量不超过任何边界迹几乎处处相同的竞争者（[定理 0.8](LeanGeometry/GMT/QValued/DLSTheorem08.lean#L88)）。一般有界开集可用[变分迹版本](LeanGeometry/GMT/QValued/DLSDirichlet.lean#L93)，要求两映射到每个固定构型的距离函数之差属于 W¹,²₀。
-- **区间上的精确解。** 在[有界实区间](LeanGeometry/GMT/QValued/DLSIntervalTrace.lean#L123)上，极小元的连续代表恰是[等速测地线](LeanGeometry/GMT/QValued/DLSIntervalMinimizer.lean#L132)，[最小能量](LeanGeometry/GMT/QValued/DLSIntervalMinimizer.lean#L117)为两端匹配距离的平方除以区间长度。
-- **内部正则性。** 极小元有局部 Hölder 连续代表。指数只依赖源维数 m 和重数 Q，平面上可取 1/Q（[定理 0.9](LeanGeometry/GMT/QValued/DLSUniformComparison.lean#L124)）。
-- **奇异集。** 奇异集在定义域内相对闭。m ≥ 3 时 Hausdorff 维数至多为 m−2。平面上奇点孤立，任意内部紧集只含有限个奇点（[定理 0.11](LeanGeometry/GMT/QValued/DLSSingularAll.lean#L17)、[定理 0.12](LeanGeometry/GMT/QValued/DLSIsolatedCentered.lean#L86)）。
+**Use LeanGeometry as a dependency.** [Pin a full commit SHA in your Lake configuration](examples/starter/README.md#use-a-pinned-git-revision-in-a-separate-project), match the toolchain and run `lake update LeanGeometry` in that project. See the [public clients](test/LeanGeometryTests.lean) for examples.
 
-[区间用例](test/LeanGeometryTests/QValuedInterval.lean) · [单位圆盘上的双值用例](test/LeanGeometryTests/QValuedDirichlet.lean) · [综合用例](test/LeanGeometryTests/QValuedIntegration.lean) · [延拓与平面切映射](docs/knowledge-map.md#q-值函数) · [47 项对照、订正与反例](papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md)
+**Work with an AI agent.** [Example prompts](examples/starter/README.md#working-with-an-agent) show how to find a theorem, test a proposed proof or resume work. Agents can use the [research skills](.agents/INDEX.md) and [focused local checks](docs/agent-feedback.md#choosing-a-check) during exploration. [Formal acceptance](docs/acceptance.md#when-to-start-acceptance) applies to finished deliverables, including agreed work in a fork.
 
-## 已形式化的文献结果
+## Contributing
 
-- **Huisken (1990)，定理 3.1 与推论 3.2。** 光滑紧致超曲面流的[反向热核单调公式](LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87)和[重标度单调公式](LeanGeometry/Huisken1990/NativeMonotonicity.lean#L116)。[原文](https://doi.org/10.4310/jdg/1214444099) · [论文索引](papers/Huisken1990/README.md)
-- **GMT-stack，推论 14.4.4。** 光滑闭浸入平均曲率流在任意空间中心的[终时高斯密度及含初始切片的尺度单调性](LeanGeometry/GMT/MeanCurvatureFlow/InitialGaussianDensity.lean)，允许切向材料速度，终时可以奇异且初时只需单侧正则。[原文](https://aosunmath.github.io/GMT-stack/tag/EDEB2CF33691/) · [来源与范围](papers/GMT-stack/README.md)
-- **Ilmanen (1995)，修正版定理 3。** [局部曲率估计](LeanGeometry/Ilmanen1995/SmoothMaterialLocalCurvatureEstimate.lean#L113)将原文式 (10) 的参数修正为 `0 < ε ≤ 1`，保留原常数与相对于开外球的 properness 条件。定理 1、2、4 不在已验收清单。[1995 年预印本](https://arxiv.org/pdf/2601.21133v1) · [论文索引](papers/Ilmanen1995/README.md)
-- **De Lellis–Spadaro，Q 值函数。** 除上述结果外，还包括[选支与分解](papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)、[Rademacher 定理](LeanGeometry/GMT/QValued/DLSRademacher.lean#L137)、[Almgren 双 Lipschitz 嵌入及 Lipschitz 回缩](LeanGeometry/GMT/QValued/DLSGlobalRetraction.lean#L192)、[White 局部等距性质](LeanGeometry/GMT/QValued/DLSWhiteEmbedding.lean#L214)和[与目标维数无关的 Lipschitz 延拓](LeanGeometry/GMT/QValued/DLSWhitneyExtension.lean#L88)。[原文](https://arxiv.org/abs/0803.0060v4) · Yijie Miao 的贡献 [#6](https://github.com/FilSid/LeanGeometry/pull/6)、[#14](https://github.com/FilSid/LeanGeometry/pull/14)、[#16](https://github.com/FilSid/LeanGeometry/pull/16) · [#15 文档与回归测试](https://github.com/FilSid/LeanGeometry/pull/15)
+[Send mathematical feedback](CONTRIBUTING.md#mathematical-feedback) in ordinary prose, or [choose an open problem](roadmap/README.md#contributing). [Find existing work](docs/knowledge-map.md), test the smallest useful interface and [contribute related results together](CONTRIBUTING.md). For a [paper project](roadmap/README.md#start-from-a-source), keep the correspondence with the text visible and put reusable mathematics under its subject.
 
-[完整研究进度、原文位置与审计记录](docs/research-progress.md)。
+Lean verifies the stated theorem. Independent review checks its correspondence to the intended mathematics. Use `#print axioms` to inspect dependencies. The library allows `propext`, `Classical.choice` and `Quot.sound` and excludes `sorryAx`. PRs into `main` require [CI](.github/workflows/lean.yml) and a [verification certificate](docs/acceptance.md#before-merging-into-main). Mathematical claims need independent review tied to the submitted revision. See the [research history](docs/research-progress.md), [review archive](https://github.com/FilSid/LeanGeometry/tree/evidence/p6) and [agent instructions](AGENTS.md).
 
-## 可复用的基础
+## Credit and license
 
-- **黎曼几何和纤维丛：** [黎曼度量与 Levi-Civita 联络](LeanGeometry/Imports/Riemannian.lean)、[联络接口](LeanGeometry/Imports/Bundles.lean)，复用 Mathlib、Qin 与 TauCeti。
-- **GMT：** [参数化曲面质量与 Brunn–Minkowski 不等式](LeanGeometry/Imports/GMT.lean)，以及[无序 Q 元组的匹配距离](LeanGeometry/GMT/QValued/Matching.lean)和[内蕴 Sobolev 定义](LeanGeometry/GMT/QValued/Sobolev.lean)。
-- **分析：** [高斯 Poincaré 不等式](LeanGeometry/Imports/PDE.lean)等现有分析接口。GMT 后续选题以[孙奥的 GMT-stack](https://github.com/aosunmath/GMT-stack)作参考，优先复用已有结果，不自动引入整库依赖。
+When citing a result, give its original reference, the Lean declaration and the exact repository revision. Credit the mathematicians, formalizers and [upstream projects](docs/upstreams.json) involved.
 
-[导入图、版本选择和实现边界](docs/architecture.md) · [知识图与上游索引](docs/knowledge-map.md)。
+Hong-Rui (also credited as Huang) developed the mean curvature flow, Brakke flow and local GMT results. Yijie Miao contributed the Q-valued theory ([#6](https://github.com/FilSid/LeanGeometry/pull/6), [#14](https://github.com/FilSid/LeanGeometry/pull/14), [#16](https://github.com/FilSid/LeanGeometry/pull/16)) and [KAWA and QinBridge](https://github.com/FilSid/LeanGeometry/pull/25). See also [integration tests and documentation](https://github.com/FilSid/LeanGeometry/pull/15).
 
-## 验证与贡献
-
-安装 Git、Python 3.11 或更新版本和 Elan，在仓库根目录运行以下命令。第一步按[联合测试](test/LeanGeometryTests/PaperLibSmoke.lean)的导入范围准备 PaperLib，节省磁盘空间。需要完整上游源码时可跳过这一步，由 Lake 检出。
-
-```sh
-python3 scripts/prepare_paperlib_checkout.py
-lake exe mathlib/cache get
-lake build --wfail
-lake test --wfail
-lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
-lake env lean -DwarningAsError=true test/independent/DLSMain.lean
-lake env lean -DwarningAsError=true test/independent/QValuedAxioms.lean
-lake env lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
-```
-
-Mathlib 和 FormalPapers 都提供 `cache`，请用 `mathlib/cache` 指定 Mathlib 的官方缓存。`import LeanGeometry` 不会自动导入 PaperLib。按需使用的七个模块和公理检查见 [PaperLib 接入记录](docs/paperlib-integration.md)。
-
-`#print axioms` 可查看声明的传递公理。入库结果不允许含 `sorryAx` 或未经批准的公理；常规 Mathlib 证明使用 `propext`、`Classical.choice`、`Quot.sound` 或其子集。Lean 通过检查的是代码中的声明，陈述仍须对照原文。
-
-贡献可从可复用的基础引理或独立论文结果开始。每个 PR 应记录来源、准确陈述、公开调用与验证证据；合并前需要通过主库 CI。见[协作规范](AGENTS.md)、[形式化 Skills](.agents/INDEX.md)及[第三方来源及署名](.agents/UPSTREAM.md)。
-另有独立的 [Tosatti · KAWA 讲义形式化](papers/Tosatti-KAWA/)，使用 Lean 4.36.0。请在子目录中构建，逐项证明状态见[清单](papers/Tosatti-KAWA/docs/Checklist.md)。
+All original LeanGeometry contributions, including both contributors’ earlier work, are licensed under the [Apache License 2.0](LICENSE). Retain attribution and applicable notices. Upstream and adapted materials retain their own terms, including [OpenGA](compat/openga/LICENSE), [Qin](compat/qin/LICENSE) and its [NOTICE](compat/qin/NOTICE), [research skills](.agents/LICENSE), [skill sources](.agents/UPSTREAM.md) and [third-party notices](.agents/THIRD_PARTY_NOTICES.md). Papers and quoted texts, including separately credited GMT-stack material, remain subject to their own terms.

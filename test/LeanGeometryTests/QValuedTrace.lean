@@ -1,9 +1,19 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.Trace
+import LeanGeometry.GMT.QValued.Dirichlet
+import LeanGeometry.GMT.QValued.Compactness
+import LeanGeometry.GMT.QValued.DLSChartMean
+import LeanGeometry.GMT.QValued.DLSTraceBall
+import LeanGeometry.GMT.QValued.DLSTraceCylinder
+import LeanGeometry.GMT.QValued.DLSTraceDensity
+import LeanGeometry.GMT.QValued.DLSTraceGluing
+import LeanGeometry.GMT.QValued.DLSTraceLocalMean
+import LeanGeometry.GMT.QValued.DLSTraceLocalization
+import LeanGeometry.GMT.QValued.LipschitzSobolev
 import Mathlib.Util.AssertNoSorry
 
-/-! DLS Theorem 0.8 on bounded Lipschitz open sets, from the public API. -/
+/-! DLS Theorem 0.8 on bounded Lipschitz domains and the scalar trace lemmas used in its proof. -/
 
 noncomputable section
 namespace LeanGeometryTests.QValuedTrace

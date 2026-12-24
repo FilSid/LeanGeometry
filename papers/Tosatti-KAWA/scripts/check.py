@@ -18,10 +18,10 @@ if not is_bridge:
 if "LEAN_PATH" not in os.environ:
     raise SystemExit("Use lake env python3 scripts/check.py")
 os.environ["LEAN_NUM_THREADS"] = "1"
-expected = {"KAWANegative", "LeanWorkspace.KAWA"}
-expected.update("LeanWorkspace.KAWA." + p.stem for p in Path("LeanWorkspace/KAWA").glob("*.lean"))
-if is_bridge:
-    expected = {"KawaQin"} | {"KawaQin." + p.stem for p in Path("KawaQin").glob("*.lean")}
+# Check the entry's actual imports against the source tree, including unimported submodules.
+library = Path("KawaQin" if is_bridge else "LeanWorkspace/KAWA")
+expected = {"KawaQin"} if is_bridge else {"KAWANegative", "LeanWorkspace.KAWA"}
+expected.update(".".join(p.with_suffix("").parts) for p in library.rglob("*.lean"))
 logs = Path(".lake/audit")
 logs.mkdir(parents=True, exist_ok=True)
 

@@ -1,0 +1,12 @@
+name = "GeometryStarter"
+defaultTargets = ["GeometryStarter"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "LeanGeometry"
+path = "../.."
+
+[[lean_lib]]
+name = "GeometryStarter"

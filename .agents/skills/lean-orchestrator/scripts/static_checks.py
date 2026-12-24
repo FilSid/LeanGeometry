@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Static guards of a landing, run by the integrator before `lake build` (static_cmd).
 
-    static_checks.py --config GUARDS.json --base REF [--print-tokens]
+    static_checks.py --config GUARDS.json --base REF [--trusted-base DIR] [--print-tokens]
 
 This is a lint, not a security boundary: it refuses the known ways for a packet to run code
 or change what the checkers read during the build, and it errs on the side of refusing, but
@@ -19,6 +19,12 @@ the verified campaign commit, plus the protected files of approved policy packet
 configuration and the frozen manifest are read from REF with `git show`, never from the
 candidate; this script and its siblings are protected files, so a packet cannot change them
 without an approval.
+
+For packages with local path dependencies, --trusted-base DIR also checks the Lake
+configuration against both the full commit REF and a separate, prebuilt, read-only
+checkout. It checks every dependency against that checkout before the build, including
+the generated files of local packages. Use the same DIR for axiom_check.py --trusted-base.
+The operator must protect the entire snapshot and its dependencies from writers.
 
 Checks, each failure naming the file:
   0. every path that differs from REF (added, modified or changed in type, and untracked
@@ -403,6 +409,7 @@ def main(argv: list[str] | None = None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", required=True)
     ap.add_argument("--base")
+    ap.add_argument("--trusted-base", help="also verify inputs against a read-only dependency snapshot")
     ap.add_argument("--print-tokens", action="store_true")
     a = ap.parse_args(argv)
     if a.print_tokens:
@@ -413,6 +420,15 @@ def main(argv: list[str] | None = None) -> int:
     if not a.base:
         print("static_checks: --base REF is required", file=sys.stderr)
         return 2
+    if a.trusted_base is not None:
+        sys.path.insert(0, str(HERE))
+        from stmt_check import ToolError, check_snapshot
+
+        try:
+            check_snapshot(Path.cwd(), Path(a.trusted_base).resolve(), a.base)
+        except (OSError, ValueError, ToolError) as e:
+            print(f"static_checks: {e}", file=sys.stderr)
+            return 2
     raw = at_base(a.base, a.config)
     try:
         cfg = json.loads(raw) if raw is not None else None

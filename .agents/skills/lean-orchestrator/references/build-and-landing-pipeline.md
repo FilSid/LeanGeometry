@@ -12,10 +12,12 @@ guards: [`../scripts/static_checks.py`](../scripts/static_checks.py) and
 
 ## The design in one paragraph
 
-Every prover works in its own git worktree of the campaign branch. All
-worktrees share one Lake artifact cache, so a module compiled anywhere is
-compiled once. Provers check single files against a warm Lean server, not with
-`lake build`. When a packet is finished it is submitted to one queue. One
+All provers work in ONE shared git worktree of the campaign branch (the
+prover tree), each writing only its owned paths, and check single files
+against ONE warm Lean server that runs checks concurrently, not with `lake
+build`. Every tree shares one Lake artifact cache, so a module compiled
+anywhere is compiled once. When a packet is finished, its files are copied into
+a landing worktree cut for it at that moment and submitted to one queue. One
 integrator merges queued packets into a candidate, builds only what changed,
 runs the guards and the axiom check, and only then moves the branch and
 publishes. Nobody else writes the campaign branch, and nobody builds the whole
@@ -25,9 +27,68 @@ of provers is set from those measurements.
 
 ## Parts
 
-**Worktrees on the built branch** (`worktree.py new|sync|remove`). A new
-worktree is cut from the campaign branch and links the prebuilt dependencies
-read-only; with the shared cache it starts fully built (0.4 s, no disk). The
+**One shared prover tree** (`pool.py new|sync|extract`). Do not give each
+prover a worktree: a worktree per prover means a Lean server, a `lake serve`
+and `lake setup-file` runs per prover, and the server's private memory is
+dominated by its reference index of the whole import closure. On a
+14,500-module closure (Mathlib and two large project dependencies) each server
+held 1.0–1.6 GB; twenty of them, with the setup processes, filled a 32 GiB
+per-user memory limit (`memory.high` of the user's cgroup) while the machine
+showed 81 GB free. The page cache inside the limit fell below 1 MB, every
+`.olean` page was read again from disk (3 GB/s, 88 % of the CPU in the
+kernel), tasks were stalled on memory 88 % of the time, checks timed out at
+300 s and the load reached 120 on 16 cores. Moving the same twenty provers into
+one tree with one server brought the cgroup from 34.5 to 14–22 GiB, the load to
+about 17 and checks back to 0.05–20 s. The rules of the shared tree: it has no
+commits of its own; provers run no git commands in it, edit only their owned
+paths, import only landed modules or their own, and never stop the check
+server or start another. Without it, `lean_check.py check --strict` uses
+Lake with `--no-build`. `pool.py sync`, on a timer and after landings,
+fast-forwards under an exclusive lock. Git handles matching deletions.
+Sync sets matching files aside by atomic rename and checks their bytes
+again. On failure it restores them or reports the saved copies if new work
+occupies their paths. Finish writing the affected files before syncing.
+`pool.py extract PACKET
+--owned P` makes a landing worktree hold exactly the packet's owned paths
+(copies and deletions) on top of the branch, which `land.py submit` then takes
+like any other; a landing worktree left with a rejected submission's commit is
+refused unless `--reset`. A prover's edit outside its owned paths would land
+with no packet and still change every other prover's checks: run `pool.py
+status --owned …` with the owned paths of every live packet and act on each
+STRAY path. Lake takes no lock, so two provers building the same module in
+one tree write the same build files at once: after each sync, build the
+landed modules that changed once (one builder; with the shared artifact cache
+this mostly restores them, but only with `LAKE_RESTORE_ARTIFACTS=true`: without
+it Lake reports cached modules up to date and writes no `.olean`, and a check
+or an audit in that tree then finds them missing), and let provers build only
+their own modules.
+Never kill processes by working directory in the shared tree: that kills
+every prover's processes and the server; a runner kills its own job's process
+tree only.
+
+### Imports in the shared tree
+
+In one tree every prover can see every other prover's unfinished files, and provers import them although the brief
+forbids it: in one campaign six running packets imported another packet's unlanded modules within an hour. Such a
+packet cannot land before the one it imports (the landing check cannot resolve the module), the imported file can
+change under it, and landings must then follow the import order. Refuse these imports when they are made, not at
+landing. `lean_check.py check` looks for `.lean-check-precheck` in the parent
+of the Lake package. Only for a trusted package, `--package-precheck` also
+allows a marker in the package root when the parent has none. The checker
+runs the named command with the checked file as argument and refuses the
+check on exit 2, showing its output. Use a guard that maps
+the file to its packet (the running packet whose owned paths contain it) and exits 2 when the file imports a module
+that is not on the branch, not in that packet's owned paths, and not in the owned paths of a finished packet awaiting
+landing (those files no longer change: importing them only fixes the landing order, while re-proving them would
+duplicate work and names); it must exit 0 whenever it cannot decide. Keep the
+marker out of `git status` (add it to `info/exclude`), and scan the tree for such imports periodically as well, since
+the guard sees a file only when it is checked.
+
+**Worktrees on the built branch** (`worktree.py new|sync|remove`), for the
+shared tree, the landing worktrees, the orchestrator, audits and the
+integrator. A new worktree is cut from the campaign branch and links the
+prebuilt dependencies read-only; with the shared cache it starts fully built
+(0.4 s, no disk). The
 older alternative, a copy-on-write overlay on a snapshot of the built branch,
 is in [`machine-resources.md`](machine-resources.md); use it when the
 toolchain has no artifact cache. `sync` merges the branch into an idle
@@ -45,13 +106,22 @@ lean FILE` does. The first use of a dependency set ingests it once (here
 a campaign resource (a launcher refuses below a free-space floor, and every
 worktree is removed as soon as its packet lands).
 
-**Warm check server** (`lean_check.py daemon|check|restart`). One daemon per
-worktree runs `lake serve`; `check FILE` re-elaborates one file in about a
-second (`lake lean`: 3–6 s; `lake build` far more), `--goals L:C` prints a
-goal. It never builds imports: if they are stale it names the one `lake build`
-to run. Server checks bypass the compile gate, so bound them by open files and
-memory per worktree (here 2 files, 5 GB). The runner stops every process whose
-working directory is the worktree when the prover exits. Do not use `lean
+**Warm check server** (`lean_check.py daemon|check|restart`). One daemon for
+the shared prover tree runs `lake serve`, with `--workers N` checks at once
+(one per file; a file being checked is never evicted, and a crashed file
+worker reopens that file only, never restarting the server for everyone);
+`check FILE` re-elaborates one file in about a second once it is open
+(`lake lean`: 3–6 s; `lake build` far more), `--goals L:C` prints a goal. It
+never builds imports: if they are stale it names the one `lake build` to run.
+Server checks bypass the compile gate, so bound them by open files
+(`--max-open`, about two per prover) and by the server's private memory
+(`--max-rss-mb`: resident minus shared pages, so the `.olean` files every
+worker maps are not counted; counting them per worker made a shared server
+look several times its size and close files it needed). Size it from a
+measurement of the server with that many files open: here the index (1–1.6 GB)
+plus a few hundred MB per open file, 12 GB for 40 files. A second check of a
+file already being checked waits ten seconds and then returns, so a hanging
+file cannot hold the workers other provers need. Do not use `lean
 --incr-load` as a substitute: it crashed in the setups tried with Lean
 4.35.0-rc2.
 
@@ -147,11 +217,19 @@ first commit with the manifest and guards; after it, the integrator only.
 **Compile gate and measured prover count.** Gate every compile of a `.lean`
 file machine-wide (`compile_gate.py install --toolchain DIR`): FIFO by class
 (integrator before workers), a per-worktree cap, one slot reserved for the
-integrator, a JSON line per compile. A private copy of the toolchain (own
+integrator, a JSON line per compile. The cap counts per tree: with one shared
+prover tree, set `per_worktree` to `slots` (the reserved slot is in addition
+to them and only the integrator uses it), or every prover shares a cap meant
+for one. A private copy of the toolchain (own
 `lake`, gated `lean`, symlinks for the rest) gives the campaign its own gate
 without touching a shared one. `compile_report.py --since 30m --json` gives
-p90 slot wait and wait/run; `prover_limit.py` turns them and the load into the
-number of provers (levels in a JSON file; here 22, 18 or 14). The launcher
+p90 slot wait and wait/run; `prover_limit.py` turns them, the load and the
+memory of the provers' cgroup (`memory.current` over `memory.high`, PSI
+memory pressure) into the number of provers (levels in a JSON file; here 22,
+18 or 14). Compile waits alone did not see the failure above: no compile
+waited, every check did. Before raising the limit, start one prover, measure
+what it adds to the cgroup, and add provers in steps while watching memory
+pressure; never launch a batch past the launcher's memory guard by hand. The launcher
 counts running provers by exact session prefix, never by substring, and refuses
 at the limit. The bash gate in [`../assets/lean-compile-gate.sh`](../assets/lean-compile-gate.sh)
 is the minimal version without measurement.
@@ -214,8 +292,8 @@ recompiled their own files. Measure it from the gate log before claiming it.
 
 ## Setup checklist
 
-Shipped: worktrees, landing, check server, gate, reports, prover limit, cache
-collection (`scripts/pipeline/`), the static guards and the axiom scan
+Shipped: shared prover tree, worktrees, landing, check server, gate, reports,
+prover limit, cache collection (`scripts/pipeline/`), the static guards and the axiom scan
 (`scripts/`, configured by [`../assets/guards.example.json`](../assets/guards.example.json)).
 Install `scripts/` once outside every worktree (e.g. `$CAMPAIGN_HOME/checkers/`,
 owned by the integrator, read-only to provers): a checker whose driver lies in
@@ -245,14 +323,18 @@ protected path such as `scripts/guards/guards.json`.
    refresh on a timer.
 
 First hour (the test `tests/pipeline/test_first_hour.py` does steps 2, 3, 5
-and 6 on a toy package):
+and 6 on a toy package; `tests/pipeline/test_pool.py` tests sync, extract and
+status):
 
 ```text
 1. compile_gate.py install --toolchain DIR        # once per toolchain copy
 2. bootstrap commit: package, guards.json; push   # checkers installed apart
-3. worktree.py new p1                              # prover's worktree
-4. lean_check.py daemon & ; lean_check.py check FILE   # inside it, while proving
-5. land.py submit p1 --owned lean/Lib/P1 --summary "..."
+3. pool.py new                                     # the shared prover tree
+4. lean_check.py daemon --root POOL --workers 16 &  # one server for every prover
+   lean_check.py check --strict FILE                # each prover, in its owned paths
+5. pool.py extract p1 --owned lean/Lib/P1           # p1 done: its landing worktree
+   land.py submit p1 --owned lean/Lib/P1 --summary "..."
+   pool.py sync                                     # after landings, on a timer
 6. land.py run --once                              # integrator; then --loop
 7. land.py status                                  # landed, rejected, waiting
 ```
@@ -267,17 +349,21 @@ their contracts:
   floor; when an owned path is owned by a running or queued packet; when a
   named input has not landed. Writes an alert file on refusal. It runs
   `stmt_check.py` or `axiom_check.py` on a packet only in a quiescent checkout:
-  a fresh checkout of the packet's tip that no prover can write, or the
-  worktree once its job has ended and every process of the job is gone (killing
-  by working directory is not enough: a daemon can change directory); never in
-  the prover's own worktree while its job runs. The checkers require that
+  a fresh checkout of the packet's tip that no prover can write, or its
+  landing worktree once the job has ended and every process of the job is gone
+  (killing by working directory is not enough: a daemon can change directory);
+  never in the shared prover tree, which other provers write. Refuses to
+  launch when the provers' cgroup is near its memory limit or under memory
+  pressure, whatever the prover limit says. The checkers require that
   nothing writes to the checked tree or its dependencies during the check.
-- **Runner.** Starts the engine in the worktree with subagents disabled, a
-  read-only home, writable roots limited to the worktree, the cache and the
-  check mailbox; on exit kills every process whose working directory is the
-  worktree and records exit code and last lines. When the quota of the account
-  ends, the job waits for the reset or the owner decides; the relaunch in the
-  same worktree is the one in [`packets.md`](packets.md).
+- **Runner.** Starts the engine in the shared prover tree with subagents
+  disabled, a read-only home, writable roots limited to that tree, the cache
+  and the check mailbox; on exit kills the job's own process tree (its session
+  or cgroup), never processes by working directory (in the shared tree that
+  kills every prover and the check server), and records exit code and last
+  lines. When the quota of the account
+  ends, the job waits for the reset or the owner decides; the relaunch on the
+  same owned paths is the one in [`packets.md`](packets.md).
 - **Nightly.** Fresh clone, private empty cache, full build with the trusted
   toolchain, kernel replay, axiom scan of every module
   (`axiom_check.py --production-root-is-trusted-base`: the clone is the

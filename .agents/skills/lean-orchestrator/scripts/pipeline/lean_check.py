@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
-"""Incremental Lean checking through a per-worktree `lake serve` daemon.
+"""Incremental Lean checking through one `lake serve` daemon per tree.
 
-    lean_check.py daemon --root PKG [--mail DIR]   # start the server side
-    lean_check.py check FILE [--goals LINE:COL]    # re-elaborate FILE
-    lean_check.py restart FILE                     # reopen FILE (rebuilt imports)
+Run ONE daemon for the shared prover tree and let every prover use it (`--workers N` checks run at
+once, one per file; the files being checked are never evicted). Do not run a daemon per prover:
+each Lean server holds its own reference index of the whole import closure (about 1-1.6 GB of
+private memory for a 14,500-module closure), so servers per prover can fill a per-user memory limit
+(see references/build-and-landing-pipeline.md). `--max-rss-mb` bounds the server's private memory:
+resident minus shared pages, so the `.olean` files every worker maps are not counted. Size it from
+a measurement: the index, plus a few hundred MB per open file.
+
+    lean_check.py daemon --root PKG [--mail DIR] [--workers N]   # start the server side
+    lean_check.py check FILE [--strict] [--goals LINE:COL]    # re-elaborate FILE
+    lean_check.py restart FILE [--strict]                     # reopen FILE (rebuilt imports)
     lean_check.py status | stop
 
 Client and daemon talk only through files, so the client may run in a sandbox
@@ -11,11 +19,12 @@ without sockets that can reach nothing but the worktree and the mail directory:
 requests are `<mail>/req/<id>.json`, replies `<mail>/resp/<id>.json` (both
 written under a temporary name, then renamed), and `<mail>/heartbeat.json`
 shows that the daemon is alive.  Without a live daemon, `check` runs
-`lake lean FILE` instead.
+`lake lean FILE` instead. With `--strict`, this fallback passes `--no-build`
+so that stale imports are reported before Lake can rebuild them.
 
 Positions are printed like those of `lean`: 1-based line, 0-based column in
-code points; `--goals` uses the same convention.  Exit status: 0 no errors,
-1 errors, 2 the check could not be carried out.
+code points; `--goals` uses the same convention.  Exit status: 0 success,
+1 errors (also warnings or stale imports with `--strict`), 2 incomplete check.
 
 Security: elaborating a Lean file runs arbitrary code as the daemon's user.
 Whoever can write to the worktree and the mail directory can therefore do
@@ -41,6 +50,7 @@ import os
 import queue
 import re
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -66,6 +76,9 @@ CONTENT_MODIFIED, WORKER_EXITED, WORKER_CRASHED = -32801, -32901, -32902
 REQUEST_NAME = re.compile(r"^[0-9a-f]{32}\.json$")
 
 
+BUSY_FILE_WAIT = float(os.environ.get("LEAN_CHECK_BUSY_FILE_WAIT", "10"))  # s a check waits for an earlier one of its file
+
+
 class CheckError(Exception):
     """The check could not be carried out."""
 
@@ -78,11 +91,13 @@ class CheckTimeout(CheckError):
     pass
 
 
+def stale_imports(message: str) -> bool:
+    return message.startswith((STALE_TEXT, "STALE IMPORTS"))
+
+
 # ---------------------------------------------------------------- Lean source
 
-IMPORT = re.compile(r"(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?"
-                    r"((?:«[^»\n]*»|[\w'!?.])+)")
-KEYWORD = re.compile(r"(?:module|prelude)(?![\w.'])")
+HEADER_TOKEN = re.compile(r"(?:«[^»\n]*»|[\w'!?.])+")
 
 
 def skip_blank(text: str, i: int) -> int:
@@ -115,17 +130,26 @@ def header_of(text: str) -> tuple[str, list[str]]:
     """
     modules: list[str] = []
     end = 0
-    i = skip_blank(text, 0)
-    while True:
-        match = IMPORT.match(text, i)
-        if match:
-            modules.append(match.group(1))
-        else:
-            match = KEYWORD.match(text, i)
-        if not match:
+    # Comments can separate any pair of tokens, including `import` and `all`.
+    def next_token(i):
+        return HEADER_TOKEN.match(text, skip_blank(text, i))
+
+    while match := next_token(end):
+        if match[0] in ("module", "prelude"):
+            end = match.end()
+            continue
+        for modifier in ("public", "meta"):
+            if match and match[0] == modifier:
+                match = next_token(match.end())
+        if not match or match[0] != "import":
             break
-        end = match.end()
-        i = skip_blank(text, end)
+        name = next_token(match.end())
+        if name and name[0] == "all":
+            name = next_token(name.end())
+        if not name:
+            break
+        modules.append(name[0])
+        end = name.end()
     if end:
         newline = text.find("\n", end)
         end = len(text) if newline < 0 else newline
@@ -143,9 +167,13 @@ def from_utf16(line: str, units: int) -> int:
 def stat_key(path: Path):
     try:
         info = path.stat()
-    except OSError:
+    except (FileNotFoundError, NotADirectoryError):
         return None
-    return info.st_mtime_ns, info.st_size
+    except OSError as exc:
+        raise CheckError(f"cannot stat {path}: {exc}") from None
+    if not stat.S_ISREG(info.st_mode):
+        raise CheckError(f"not a regular file: {path}")
+    return info.st_mtime_ns, info.st_size, info.st_ctime_ns, info.st_dev, info.st_ino
 
 
 class Imports:
@@ -153,22 +181,37 @@ class Imports:
 
     def __init__(self, root: Path, source_dirs: list[Path]):
         self.root = root
-        packages = root / ".lake"
-        self.dirs = [root] + [d for d in source_dirs
+        lake = root / ".lake"
+        self.dirs = [root] + [d for d in dict.fromkeys(source_dirs)
                               if d != root and d.is_relative_to(root)
-                              and not d.is_relative_to(packages)]
+                              and (not d.is_relative_to(lake) or d.is_relative_to(lake / "build"))]
+        # A local dependency can generate its sources under its own .lake/build.
+        # Find the owning package once per srcDir, outside the hot import walk.
+        self.trace_dirs = {d: find_root(d, boundary=root) / ".lake/build/lib/lean"
+                           for d in self.dirs}
         self.cache: dict[Path, tuple] = {}
+        self.paths: dict[str, list] = {}
 
     def source(self, module: str):
-        parts = [p.strip("«»") for p in re.findall(r"«[^»]*»|[^.«»]+", module)]
-        for directory in self.dirs:
-            path = directory.joinpath(*parts).with_suffix(".lean")
-            if path.is_file():
-                return directory, parts, path
+        # Cache names only. A higher-priority source or a restored artifact may appear.
+        if module not in self.paths:
+            parts = [p.strip("«»") for p in re.findall(r"«[^»]*»|[^.«»]+", module)]
+            if not parts:
+                return None
+            # Lean appends extensions even when the final quoted component contains dots.
+            *parents, name = parts
+            self.paths[module] = [
+                (d.joinpath(*parents, name + ".lean"),
+                 tuple(self.trace_dirs[d].joinpath(*parents, name + ext) for ext in
+                       (".trace", ".olean", ".olean.server", ".olean.private", ".ir", ".ir.sig")))
+                for d in self.dirs]
+        for path, artifacts in self.paths[module]:
+            if (key := stat_key(path)) is not None:
+                return path, key, artifacts
         return None
 
     def fingerprint(self, modules: list[str]) -> frozenset:
-        """Stats of every local source and build trace reachable from `modules`."""
+        """Stats of local sources and build artifacts reachable from `modules`."""
         seen, todo, result = set(), list(modules), []
         while todo:
             module = todo.pop()
@@ -179,25 +222,20 @@ class Imports:
             if not found:
                 result.append((module, None, None))
                 continue
-            directory, parts, path = found
-            traces = tuple(
-                stat_key(base.joinpath(".lake", "build", "lib", "lean", *parts)
-                         .with_suffix(".trace"))
-                for base in dict.fromkeys((self.root, directory)))
-            key = stat_key(path)
-            result.append((module, key, traces))
+            path, key, artifacts = found
+            result.append((module, (path, key), tuple(map(stat_key, artifacts))))
             if self.cache.get(path, (None,))[0] != key:
                 try:
                     imported = header_of(path.read_text("utf-8", "replace"))[1]
-                except OSError:
-                    imported = []
+                except OSError as exc:
+                    raise CheckError(f"cannot read import {path}: {exc}") from None
                 self.cache[path] = (key, imported)
             todo.extend(self.cache[path][1])
         return frozenset(result)
 
     @staticmethod
     def only_new_traces(before: frozenset, after: frozenset) -> bool:
-        """Do the fingerprints differ at most by build traces that appeared?"""
+        """Did setup only materialize previously absent build artifacts?"""
         old = {entry[0]: entry[1:] for entry in before}
         if old.keys() != {entry[0] for entry in after}:
             return False
@@ -231,7 +269,8 @@ def rss_mb(pids: list[int]) -> float:
     for pid in pids:
         try:
             with open(f"/proc/{pid}/statm") as stream:
-                pages += int(stream.read().split()[1])
+                fields = stream.read().split()
+                pages += int(fields[1]) - int(fields[2])   # private: shared .olean pages count once, not per worker
         except (OSError, IndexError, ValueError):
             pass
     return pages * os.sysconf("SC_PAGE_SIZE") / 2**20
@@ -272,6 +311,7 @@ class LspServer:
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log,
             start_new_session=True)
         self.lock = threading.Lock()
+        self.id_lock = threading.Lock()
         self.replies: dict[int, queue.Queue] = {}
         self.diagnostics: dict[str, tuple[int, list]] = {}
         self.fatal: set[str] = set()
@@ -333,9 +373,10 @@ class LspServer:
         self._send({"method": method, **extra})
 
     def request(self, method: str, params: dict | None, deadline: float):
-        self.next_id += 1
-        number = self.next_id
-        waiter = self.replies[number] = queue.Queue()
+        with self.id_lock:
+            self.next_id += 1
+            number = self.next_id
+            waiter = self.replies[number] = queue.Queue()
         try:
             if self.lost:
                 raise ServerLost("lake serve exited")
@@ -395,6 +436,11 @@ class Session:
         self.docs: OrderedDict[str, Document] = OrderedDict()  # least recent first
         self.version = 0
         self.stopping = False
+        # concurrent checks (--workers): one lock for the documents and the server,
+        # one lock per file, and the files being checked are never evicted
+        self.lock = threading.RLock()
+        self.busy: dict[str, int] = {}
+        self.file_locks: dict[str, threading.Lock] = {}
 
     def say(self, message: str) -> None:
         print(f"[lean_check {time.strftime('%H:%M:%S')}] {message}",
@@ -409,8 +455,11 @@ class Session:
             return []
         return [Path(os.path.realpath(self.root / d)) for d in out.split(":") if d]
 
+    def config_key(self) -> tuple:
+        return tuple(stat_key(self.root / name) for name in CONFIG_FILES)
+
     def ensure_server(self, deadline: float) -> LspServer:
-        config = tuple(stat_key(self.root / name) for name in CONFIG_FILES)
+        config = self.config_key()
         if self.server and (not self.server.alive() or config != self.config):
             self.say("restarting lake serve (exited, or package configuration changed)")
             self.stop_server()
@@ -456,7 +505,31 @@ class Session:
             self.server.diagnostics.pop(path, None)
             self.server.fatal.discard(path)
 
+    def evictable(self):
+        return [p for p in self.docs if not self.busy.get(p)]
+
     def check(self, path: str, goals, deadline: float, reopen=False) -> dict:
+        with self.lock:
+            file_lock = self.file_locks.setdefault(path, threading.Lock())
+        # Wait briefly for an earlier check of the same file, then give the worker back: with one
+        # shared server, a file that hangs must not tie up the workers that other provers need.
+        if not file_lock.acquire(timeout=max(0.0, min(BUSY_FILE_WAIT, deadline - time.time()))):
+            raise CheckError(f"an earlier check of {path} is still running; retry when it ends, "
+                             f"or `lean_check.py restart {path}` after its timeout")
+        try:
+            with self.lock:
+                self.busy[path] = self.busy.get(path, 0) + 1
+            try:
+                return self.check_locked(path, goals, deadline, reopen)
+            finally:
+                with self.lock:
+                    self.busy[path] -= 1
+                    if not self.busy[path]:
+                        del self.busy[path]
+        finally:
+            file_lock.release()
+
+    def check_locked(self, path: str, goals, deadline: float, reopen) -> dict:
         notes: list[str] = []
         for attempt in (1, 2):
             try:
@@ -465,16 +538,42 @@ class Session:
                 return result
             except ServerLost as error:
                 self.say(f"server lost: {error}")
-                self.stop_server()
+                with self.lock:
+                    current = self.server
+                    whole = current is None or not current.alive()
+                    if current is not None and whole:
+                        self.stop_server()          # the whole server is gone
+                    elif not whole:
+                        self.close_document(path)   # only this file's worker failed
+                    # current is None: another check already stopped it; the retry starts one
                 if attempt == 2 or self.stopping:
                     raise
-                notes.append(f"Lean server failed ({error}); restarted it and retried")
+                notes.append(f"Lean server failed ({error}); "
+                             + ("restarted it and retried" if whole else "reopened the file and retried"))
 
     def check_once(self, path: str, goals, deadline: float, reopen: bool) -> dict:
         try:
             text = Path(path).read_text("utf-8")
         except (OSError, UnicodeError) as error:
             raise CheckError(f"cannot read {path}: {error}") from None
+        with self.lock:
+            server, doc, uri, opened, notes, modules = self.prepare(path, text, deadline, reopen)
+        result = self.finish(server, path, text, doc, uri, opened, notes, modules, goals, deadline)
+        # Even an exact LSP version describes the editor mirror, not later disk writes.
+        with self.lock:
+            if self.server is not server or self.config != self.config_key():
+                raise CheckError("input changed: server or package configuration")
+            if self.imports.fingerprint(modules) != doc.fingerprint:
+                self.close_document(path)
+                raise CheckError("input changed: imports")
+        try:
+            if Path(path).read_text("utf-8") != text:
+                raise CheckError("input changed: file")
+        except (OSError, UnicodeError) as error:
+            raise CheckError(f"cannot recheck {path}: {error}") from None
+        return result
+
+    def prepare(self, path: str, text: str, deadline: float, reopen: bool):
         server = self.ensure_server(deadline)
         header, modules = header_of(text)
         fingerprint = self.imports.fingerprint(modules)
@@ -493,8 +592,8 @@ class Session:
                 doc = None
         if not doc:
             opened = True
-            while len(self.docs) >= self.max_open:
-                self.close_document(next(iter(self.docs)))
+            while len(self.docs) >= self.max_open and self.evictable():
+                self.close_document(self.evictable()[0])
             self.close_document(path)
             self.version += 1        # unique across reopenings: no stale replies
             doc = self.docs[path] = Document(self.version, text, header, fingerprint)
@@ -509,6 +608,9 @@ class Session:
                 "textDocument": {"uri": uri, "version": doc.version},
                 "contentChanges": [{"text": text}]})
         self.docs.move_to_end(path)
+        return server, doc, uri, opened, notes, modules
+
+    def finish(self, server, path, text, doc, uri, opened, notes, modules, goals, deadline):
         server.request("textDocument/waitForDiagnostics",
                        {"uri": uri, "version": doc.version}, deadline)
         version, raw = server.diagnostics.get(path, (None, []))
@@ -518,10 +620,11 @@ class Session:
         diagnostics = [self.convert(item, lines) for item in raw]
         if path in server.fatal and not any(d["severity"] == "error" for d in diagnostics):
             raise ServerLost("elaboration stopped early without reporting an error")
-        if opened:    # setting up the file writes the traces of newly fetched imports
-            current = self.imports.fingerprint(modules)
-            if self.imports.only_new_traces(doc.fingerprint, current):
-                doc.fingerprint = current
+        if opened:  # setup can restore cached artifacts, but later goal requests must not
+            with self.lock:
+                current = self.imports.fingerprint(modules)
+                if self.imports.only_new_traces(doc.fingerprint, current):
+                    doc.fingerprint = current
         diagnostics.sort(key=lambda d: (d["line"], d["column"]))
         result = {"diagnostics": diagnostics, "notes": notes, "goals": None}
         if goals:
@@ -533,14 +636,16 @@ class Session:
                              "character": to_utf16(source, column)}}, deadline)
             result["goals"] = {"line": line, "column": column,
                                "goals": None if reply is None else reply["goals"]}
-        if any(STALE_TEXT in d["message"] for d in diagnostics):
+        if any(stale_imports(d["message"]) for d in diagnostics):
             notes.append(self.stale_advice(modules, deadline))
-            self.close_document(path)    # this worker cannot recover
+            with self.lock:
+                self.close_document(path)    # this worker cannot recover
         elif missing := self.missing_artifacts(diagnostics):
             notes.append(
                 "MISSING ARTIFACTS: run `LAKE_RESTORE_ARTIFACTS=true lake build "
                 f"{' '.join(missing)}`, then `lean_check.py restart FILE`")
-            self.close_document(path)
+            with self.lock:
+                self.close_document(path)
         return result
 
     @staticmethod
@@ -584,14 +689,19 @@ class Session:
 
     def enforce_memory(self) -> None:
         """Close least recently used documents while over the limit; keep one."""
-        while len(self.docs) > 1 and (used := self.memory()) > self.max_rss:
-            path = next(iter(self.docs))
-            self.say(f"{used:.0f} MB > {self.max_rss:.0f} MB: closing {path}")
-            count = len(descendants(self.server.process.pid))
-            self.close_document(path)
+        while True:
+            with self.lock:
+                idle = self.evictable()
+                if len(self.docs) <= 1 or not idle or (used := self.memory()) <= self.max_rss:
+                    return
+                path = idle[0]
+                self.say(f"{used:.0f} MB > {self.max_rss:.0f} MB: closing {path}")
+                pid = self.server.process.pid
+                count = len(descendants(pid))
+                self.close_document(path)
             limit = time.time() + 5      # let the worker exit before measuring again
             while (count and time.time() < limit
-                   and len(descendants(self.server.process.pid)) >= count):
+                   and len(descendants(pid)) >= count):
                 time.sleep(POLL)
 
 
@@ -635,7 +745,9 @@ class Daemon:
         self.session = Session(self.root, args.lake, args.max_open, args.max_rss_mb,
                                sys.stderr)
         self.jobs: queue.Queue = queue.Queue()
-        self.busy: str | None = None
+        self.workers = max(1, getattr(args, "workers", 1))
+        self.busy_lock = threading.Lock()
+        self.busy_ids: set[str] = set()
         self.documents: list[str] = []      # snapshot for `status`
         self.active = time.time()
         self.started = time.time()
@@ -652,7 +764,7 @@ class Daemon:
             try:
                 write_json(self.mail / "heartbeat.json", {
                     "time": time.time(), "pid": os.getpid(), "root": str(self.root),
-                    "busy": self.busy})
+                    "busy": self.busy_list()})
             except OSError:
                 if not self.mail.is_dir():     # worktree removed
                     self.done.set()
@@ -660,7 +772,7 @@ class Daemon:
             self.done.wait(BEAT)
 
     def work(self) -> None:
-        """The only thread that talks to the Lean server."""
+        """One of the --workers threads that run checks."""
         measured = time.time()
         while not self.done.is_set():
             try:
@@ -674,30 +786,44 @@ class Daemon:
                     self.jobs.task_done()
                 if job or time.time() - measured > MEMORY_EVERY:
                     self.session.enforce_memory()
-                    self.documents = list(self.session.docs)
+                    self.snapshot_documents()
                     measured = time.time()
             except Exception as error:         # the daemon must survive anything
                 self.session.say(f"internal error: {error!r}")
 
+    @property
+    def busy(self):
+        with self.busy_lock:
+            return next(iter(self.busy_ids), None)
+
+    def busy_list(self):
+        with self.busy_lock:
+            return sorted(self.busy_ids) or None
+
+    def snapshot_documents(self) -> None:
+        with self.session.lock:
+            self.documents = list(self.session.docs)
+
     def handle(self, job: dict) -> None:
         number = job["id"]
-        self.busy = number
+        with self.busy_lock:
+            self.busy_ids.add(number)
         try:
             if time.time() > job["deadline"]:
                 raise CheckTimeout("request expired while queued")
             result = self.session.check(job["file"], job["goals"], job["deadline"],
                                         reopen=job["cmd"] == "restart")
-            self.documents = list(self.session.docs)
+            self.snapshot_documents()
             self.reply(number, {"ok": True, **result})
         except CheckError as error:
             self.reply(number, {"ok": False, "error": str(error)})
         except Exception as error:
             self.session.say(f"internal error: {error!r}")
-            self.session.stop_server()
             self.reply(number, {"ok": False, "error": f"internal error: {error!r}"})
         finally:
-            self.documents = list(self.session.docs)
-            self.busy = None
+            self.snapshot_documents()
+            with self.busy_lock:
+                self.busy_ids.discard(number)
 
     def accept(self, path: Path) -> None:
         """Validate one request and either answer it or queue it."""
@@ -772,9 +898,11 @@ class Daemon:
             stale.unlink(missing_ok=True)
         for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
             signal.signal(number, lambda *_: self.done.set())
-        worker = threading.Thread(target=self.work, daemon=True)
+        threads = [threading.Thread(target=self.work, daemon=True) for _ in range(self.workers)]
+        worker = threads[0]
         beater = threading.Thread(target=self.beat, daemon=True)
-        worker.start()
+        for thread in threads:
+            thread.start()
         beater.start()
         self.session.say(f"serving {self.root}, mail {self.mail}")
         swept = time.time()
@@ -797,10 +925,16 @@ class Daemon:
             self.done.set()
             if self.busy is not None:
                 self.session.abort()
-            worker.join(timeout=15)
-            beater.join(timeout=5)
             self.session.stopping = True
-            self.session.stop_server()
+            for thread in threads:
+                thread.join(timeout=15)
+            beater.join(timeout=5)
+            locked = self.session.lock.acquire(timeout=10)   # a worker may still be inside prepare()
+            try:
+                self.session.stop_server()
+            finally:
+                if locked:
+                    self.session.lock.release()
             while not self.jobs.empty():
                 self.reply(self.jobs.get()["id"],
                            {"ok": False, "error": "daemon stopped"})
@@ -845,11 +979,12 @@ def ask(mail: Path, request: dict, timeout: float) -> dict:
                 pass
 
 
-def full_check(lake: str, root: Path, file: Path, timeout: float) -> dict:
+def full_check(lake: str, root: Path, file: Path, timeout: float, *, strict=False) -> dict:
     """Fallback without a daemon: `lake lean FILE`."""
+    options = ["--no-build"] if strict else []
     try:
         process = subprocess.Popen(
-            [lake, "lean", str(file), "--", "--json"], cwd=root, env=lean_env(),
+            [lake, "lean", *options, str(file), "--", "--json"], cwd=root, env=lean_env(),
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
             errors="replace", start_new_session=True)
     except OSError as error:
@@ -862,7 +997,7 @@ def full_check(lake: str, root: Path, file: Path, timeout: float) -> dict:
             raise CheckTimeout(f"`lake lean` exceeded {timeout:g} s") from None
         raise
     diagnostics, other = [], []
-    for line in out.splitlines():
+    for line in out.splitlines() + err.splitlines():
         try:
             item = json.loads(line)
             diagnostics.append({
@@ -872,24 +1007,56 @@ def full_check(lake: str, root: Path, file: Path, timeout: float) -> dict:
                 "silent": bool(item.get("isSilent")), "message": item["data"]})
         except (ValueError, KeyError, TypeError):
             other.append(line)
+            # Lake can emit plain text diagnostics even when Lean uses JSON.
+            if strict and re.match(r"^(?:.*:\d+:\d+: )?warning(?:\([^)]*\))?:", line):
+                diagnostics.append({"line": 1, "column": 0, "severity": "warning",
+                                    "silent": False, "message": line})
     diagnostics.sort(key=lambda d: (d["line"], d["column"]))
     if process.returncode and not any(d["severity"] == "error" for d in diagnostics):
-        tail = "\n".join((other + err.splitlines())[-40:])
+        tail = "\n".join(other[-40:])
         diagnostics.insert(0, {
             "line": 1, "column": 0, "severity": "error", "silent": False,
             "message": f"`lake lean` failed with exit status {process.returncode}\n{tail}"})
-    return {"ok": True, "diagnostics": diagnostics, "goals": None, "notes": []}
+    notes = []
+    # Lake exits 3 when --no-build prevented a required rebuild.
+    if ((strict and process.returncode == 3) or any(stale_imports(line) for line in other)
+            or any(stale_imports(d["message"]) for d in diagnostics)):
+        notes.append("STALE IMPORTS: build the affected imports and retry the check")
+    return {"ok": True, "diagnostics": diagnostics, "goals": None, "notes": notes}
 
 
-def find_root(start: Path) -> Path:
+def find_root(start: Path, *, boundary: Path | None = None) -> Path:
     for directory in (start, *start.parents):
-        if any((directory / name).is_file() for name in CONFIG_FILES[:2]):
+        if directory == boundary or any((directory / name).is_file() for name in CONFIG_FILES[:2]):
             return directory
     raise CheckError(f"no lakefile above {start}; pass --root")
 
 
 def mail_dir(args, root: Path) -> Path:
     return Path(os.path.abspath(args.mail)) if args.mail else root / ".lake" / "lean-check"
+
+
+def precheck(root: Path, file: Path, *, package_precheck=False) -> None:
+    """Run the tree's pre-check command, if it has one. The file `.lean-check-precheck` in the parent of the Lake
+    package names an executable called with the checked file. Only trust a marker in the package itself on request,
+    and only when the parent has none. Exit 2 refuses the check with its output as the reason;
+    anything else lets the check proceed. A shared prover tree uses it to refuse imports of other provers' unlanded files
+    (references/build-and-landing-pipeline.md, "Imports in the shared tree")."""
+    marker = root.parent / ".lean-check-precheck"
+    try:
+        if package_precheck and not marker.is_file():
+            marker = root / marker.name
+        command = marker.read_text(encoding="utf-8").strip() if marker.is_file() else ""
+    except OSError:
+        command = ""
+    if not command:
+        return
+    try:
+        p = subprocess.run([command, str(file)], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return
+    if p.returncode == 2:
+        raise CheckError(p.stdout.strip() or "refused by the tree's pre-check")
 
 
 def run_check(args) -> int:
@@ -901,6 +1068,7 @@ def run_check(args) -> int:
         if not file.is_file():
             raise CheckError(f"no such file: {args.file}")
         root = Path(os.path.realpath(args.root)) if args.root else find_root(file.parent)
+        precheck(root, file, package_precheck=args.package_precheck)
         request = {"cmd": args.command, "file": str(file),
                    "goals": getattr(args, "goals", None)}
         try:
@@ -908,7 +1076,7 @@ def run_check(args) -> int:
         except NoDaemon:
             mode = "full"
             remaining = max(1.0, args.timeout - (time.time() - started))
-            reply = full_check(args.lake, root, file, remaining)
+            reply = full_check(args.lake, root, file, remaining, strict=args.strict)
             if request["goals"]:
                 reply["notes"].append("--goals needs a daemon; not shown")
         if not reply.get("ok"):
@@ -920,11 +1088,14 @@ def run_check(args) -> int:
              if d["severity"] != "info" or (args.info and not d["silent"])]
     errors = sum(d["severity"] == "error" for d in shown)
     warnings = sum(d["severity"] == "warning" for d in shown)
-    ok = failure is None and errors == 0
+    # Lean can report stale imports as information, hidden unless --info is set.
+    stale = any(stale_imports(note) for note in result["notes"])
+    ok = failure is None and errors == 0 and not (args.strict and (warnings or stale))
     elapsed = time.time() - started
     if args.json:
         print(json.dumps({
             "file": args.file, "ok": ok, "errors": errors, "warnings": warnings,
+            "stale_imports": stale,
             "time": round(elapsed, 3), "mode": mode, "failure": failure,
             "diagnostics": shown, "goals": result["goals"], "notes": result["notes"]}))
     else:
@@ -999,8 +1170,11 @@ def parser() -> argparse.ArgumentParser:
     daemon.add_argument("--max-open", type=int, default=2,
                         help="open documents kept (default: %(default)s)")
     daemon.add_argument("--max-rss-mb", type=float, default=6000,
-                        help="close least recently used documents above this total "
-                        "resident size of the server's processes (default: %(default)s)")
+                        help="close least recently used documents above this total private "
+                        "memory (resident minus shared pages) of the server's processes "
+                        "(default: %(default)s)")
+    daemon.add_argument("--workers", type=int, default=1,
+                        help="checks run at the same time, one per file (default: %(default)s)")
     daemon.add_argument("--idle-timeout", type=float, default=3600,
                         help="exit after this many idle seconds (default: %(default)s)")
 
@@ -1014,6 +1188,10 @@ def parser() -> argparse.ArgumentParser:
                          help="also print the tactic goals at this position")
         sub.add_argument("--info", action="store_true",
                          help="also print information messages (#check, #print, ...)")
+        sub.add_argument("--strict", action="store_true",
+                         help="fail on warnings or stale imports and skip dependency builds")
+        sub.add_argument("--package-precheck", action="store_true",
+                         help="trust .lean-check-precheck in the package if the parent has none")
         sub.add_argument("--json", action="store_true", help="print one JSON object")
     commands.add_parser("status", allow_abbrev=False, parents=[common], help="describe the daemon")
     commands.add_parser("stop", allow_abbrev=False, parents=[common], help="stop the daemon")

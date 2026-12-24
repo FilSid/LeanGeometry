@@ -1,6 +1,7 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.DLSLipschitzDeficit
+import LeanGeometry.GMT.QValued.DLSMaximumPrinciple
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

@@ -1,6 +1,8 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.DLSIsolatedCentered
+import LeanGeometry.GMT.QValued.DLSLinePointwise
+import LeanGeometry.GMT.QValued.DLSSingularAll
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

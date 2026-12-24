@@ -1,75 +1,23 @@
-## 1. Summary
+## What changed?
 
-- Research topic and source:
-- Affected directories:
-- Main results or changes:
-- Remaining work:
+<!-- Give the result or fix, its use and any limits or remaining work.
+For mathematics, cite the source. Link the existing comparison or
+give the scope, Lean name, hypotheses, status and differences.
+Flag points needing review. -->
 
-Link existing reports instead of copying them here. For documentation or other non-mathematical changes, mark any sections that do not apply as N/A.
+## Evidence
 
-## 2. Statement fidelity
+<!-- See CONTRIBUTING.md. Run scripts/check_contribution.py --base against
+the destination branch. Link checks once and explain failures or gaps.
+All PRs require CI. Stop here for non-mathematical changes when
+the branch check reports CI only. -->
 
-- Source link and version:
-- Theorem numbers, pages or equation numbers:
-- Detailed comparison or checklist:
+<!-- For mathematics, reuse the independent review and verification for
+this head. Include public calls, axiom checks and any exceptions. Link
+matching logs for separate packages. A pending report keeps work in draft.
 
-| Source result | Fully qualified Lean declaration | Proof status | Differences from the source |
-| --- | --- | --- | --- |
-| | | | |
-
-Use one row per main result or link an existing table. Indicate whether each result is proved as stated, partially proved, proved under additional assumptions, corrected with a counterexample, or still open.
-
-### Author's checks
-
-- [ ] I compared the mathematical definitions with their Lean counterparts.
-- [ ] I checked explicit, implicit and typeclass assumptions against the source.
-- [ ] I checked quantifier order, how constants depend on parameters, and the direction of each implication.
-- [ ] I documented extra assumptions, weaker conclusions and other departures from the source.
-- [ ] I distinguished complete proofs from conditional results and unresolved gaps.
-
-**What should reviewers focus on?**
-
-<!-- Highlight any definitions, assumptions or arguments that need independent review. -->
-
-## 3. Build, tests and axiom audit
-
-List each affected Lean package, including any subproject with its own Lake configuration. Link the CI job or local report for the revision tested. Mark each check as passed, failed, pending, not run or N/A.
-
-| Package directory | Build | Tests | Axiom audit | CI job or local report |
-| --- | --- | --- | --- | --- |
-| | | | | |
-
-### Coverage
-
-Check all that apply.
-
-- [ ] CI covers all affected packages and checks.
-- [ ] I included local results for checks outside CI coverage.
-- [ ] I explained any failed, pending or skipped checks below.
-
-**Local verification, if needed**
-
-- Tested commit SHA:
-- Lean version and Mathlib revision:
-- Working directories and commands:
-- Results, logs and any gaps in coverage:
-
-### Proof integrity
-
-- [ ] I tested new public results through the public entry point using the expected types.
-- [ ] I ran `assert_no_sorry` or an equivalent check.
-- [ ] I checked transitive axiom dependencies with `#print axioms` or an equivalent audit.
-- [ ] I disclosed any additional axioms and unfinished proofs below.
-
-The standard axioms are `propext`, `Classical.choice` and `Quot.sound`. List any others with the affected declarations and an explanation for review. Keep results that depend on `sorryAx` in draft status.
-
-**Exceptions or incomplete proofs**
-
-<!-- List affected declarations, or write "None". -->
-
-## 4. Supporting material
-
-- Research progress entry:
-- Statement comparison:
-- Build, test and audit records:
-- Independent review, if available:
+For each delivered main result, paste the plain Claim: line from the
+checker below. Post each complete certificate alone in its own comment
+on this PR. Add a plain line starting with Certificate: followed by the
+comment URL for each report. Keep these lines outside this comment.
+See docs/acceptance.md for the full requirements. -->

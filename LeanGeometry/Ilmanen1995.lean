@@ -1,0 +1,50 @@
+module
+
+public import LeanGeometry.Ilmanen1995.AnnularFlowProper
+public import LeanGeometry.Ilmanen1995.EmbeddedShrinkerGraphLimits
+public import LeanGeometry.Ilmanen1995.NativeParticleDissipation
+public import LeanGeometry.Ilmanen1995.MaterialSheetPhases
+public import LeanGeometry.Ilmanen1995.PlanarStationaryMarks
+public import LeanGeometry.Ilmanen1995.ProjectionDiskGraphs
+public import LeanGeometry.Ilmanen1995.WeakLimitHausdorffArea
+public import LeanGeometry.Ilmanen1995.StrongTangentAreaDensity
+public import LeanGeometry.Ilmanen1995.SlicewiseArea
+public import LeanGeometry.Ilmanen1995.SlicewiseIntegralCurvature
+public import LeanGeometry.Ilmanen1995.WeakShrinkerPointRemoval
+public import LeanGeometry.Ilmanen1995.SpatialLimitPlanes
+public import LeanGeometry.Ilmanen1995.SlicewiseGaussianFlux
+public import LeanGeometry.Ilmanen1995.GaussianTestCorrection
+public import LeanGeometry.Ilmanen1995.PerturbedGaussianSlice
+public import LeanGeometry.Ilmanen1995.PerturbedParticleBalance
+public import LeanGeometry.Ilmanen1995.NativeGaussianWindow
+public import LeanGeometry.Ilmanen1995.InverseGaussianTest
+public import LeanGeometry.Ilmanen1995.MovingWindowOscillation
+public import LeanGeometry.Ilmanen1995.NativeTangentProjection
+public import LeanGeometry.Ilmanen1995.SlicewiseDefectSelection
+public import LeanGeometry.Ilmanen1995.UniformClosedBallBudget
+public import LeanGeometry.Ilmanen1995.GaussianPoleContinuity
+public import LeanGeometry.Ilmanen1995.HeightRadialDerivative
+public import LeanGeometry.Ilmanen1995.AffineHeightTest
+public import LeanGeometry.Ilmanen1995.AffineHeightMonotonicity
+public import LeanGeometry.Ilmanen1995.HeightCutoffMass
+public import LeanGeometry.Ilmanen1995.HeightCutoffTaylor
+public import LeanGeometry.Ilmanen1995.HeightAverageTaylor
+public import LeanGeometry.Ilmanen1995.ScalarHeightImprovement
+public import LeanGeometry.Ilmanen1995.ScalarHeightIteration
+public import LeanGeometry.Ilmanen1995.LocalNormalControl
+public import LeanGeometry.Ilmanen1995.TangentPlaneLift
+public import LeanGeometry.Ilmanen1995.OpenSurfaceProjection
+public import LeanGeometry.Ilmanen1995.GraphTaylorRegularity
+public import LeanGeometry.Ilmanen1995.DyadicSurfaceQuotients
+public import LeanGeometry.Ilmanen1995.SmoothShrinkerEvolution
+public import LeanGeometry.Ilmanen1995.TruncatedReciprocalTest
+public import LeanGeometry.Ilmanen1995.ReciprocalDivergence
+public import LeanGeometry.Ilmanen1995.EmbeddedUnitCuts
+public import LeanGeometry.Ilmanen1995.GaussianUnitComponents
+
+/-! # Compatibility imports for the Ilmanen development
+
+This entry preserves the previously exposed results, including intermediate
+lemmas. Work on Theorems 1, 2 and 4 continues. See the paper index for the
+scope of each result. Use topic imports for new developments.
+-/

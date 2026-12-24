@@ -93,23 +93,25 @@ class ParserTest(unittest.TestCase):
 
 
 STATIC = '''import subprocess, sys
+from pathlib import Path
 base = sys.argv[sys.argv.index("--base") + 1]
 git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True).stdout
-pin = open("scripts/pin.txt").read()
+pin = Path("scripts/pin.txt").read_text()
 bad = [] if git("show", base + ":lean/scripts/pin.txt") == pin else ["pin differs"]
 for f in git("diff", "--name-only", "--diff-filter=AM", "--relative", base).split():
-    if f.startswith("Toy") and "FORBIDDEN" in open(f).read():
+    if f.startswith("Toy") and "FORBIDDEN" in Path(f).read_text():
         bad.append(f + ":1: forbidden word")
-    if f.startswith("notes/") and "FORBIDDEN" in open(f).read():
+    if f.startswith("notes/") and "FORBIDDEN" in Path(f).read_text():
         bad.append("unrelated complaint")
 print("\\n".join(bad) or "STATIC_PASSED")
 sys.exit(bool(bad))
 '''
 AXIOM = '''import subprocess, sys
+from pathlib import Path
 base = sys.argv[sys.argv.index("--changed") + 1]
 files = subprocess.run(["git", "diff", "--name-only", "--relative", base], capture_output=True, text=True).stdout
 for f in files.split():
-    if f.endswith(".lean") and "BADAXIOM" in open(f).read():
+    if f.endswith(".lean") and "BADAXIOM" in Path(f).read_text():
         print(f[:-5].replace("/", ".") + ".thm depends on a forbidden axiom"); sys.exit(1)
 '''
 HQ = '''import pathlib, sys

@@ -1,6 +1,7 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.Frequency
+import LeanGeometry.GMT.QValued.DLSFrequencyExamples
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

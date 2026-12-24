@@ -1,7 +1,10 @@
 module
 
-import LeanGeometry
+import LeanGeometry.Ilmanen1995.EveryWeakAreaBlowup
+import LeanGeometry.Ilmanen1995.StrongTangentAreaDensity
+import LeanGeometry.Ilmanen1995.WeakLimitHausdorffArea
 import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 /-! # Testing the geometric tangent and the negative-time evolution -/
 

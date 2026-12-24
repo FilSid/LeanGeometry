@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>LeanGeometry · Proof reader</title>
+<style>
+:root{color-scheme:light dark;--paper:#faf9f5;--ink:#202d35;--accent:#07695e;--muted:#586570;--rule:#d5dbd8;--panel:#f0f3ef;--note:#815117}
+@media(prefers-color-scheme:dark){:root{--paper:#142027;--ink:#edf2f2;--muted:#b1bebf;--rule:#46575d;--accent:#83d8c4;--panel:#202f37;--note:#f0c589}}
+*{box-sizing:border-box}
+body{margin:auto;padding:2rem clamp(1rem,5vw,4rem);max-width:1160px;color:var(--ink);background:var(--paper);font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+h1,h2,p{margin:0 0 .7rem}
+h1,h2,.math{font-family:Georgia,serif;font-weight:normal}
+h1{font-size:clamp(2rem,4vw,3rem);line-height:1.15;margin-top:1.6rem}
+h2{font-size:1.55rem}
+.math{font-size:1.2rem;max-width:75ch}
+a,summary{color:var(--accent);text-underline-offset:.22em}
+a:hover,summary:hover{text-decoration:underline}
+small,.label,footer{font-size:.83rem;color:var(--muted)}
+.label{letter-spacing:.08em;font-weight:600;text-transform:uppercase}
+header,nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem}
+header{border-bottom:2px solid var(--accent);padding-bottom:.9rem}
+#scope{border-left:3px solid var(--note);padding-left:1rem;color:var(--note);margin:1rem 0 1.6rem}
+input{padding:.65rem .9rem;border:1px solid var(--rule);border-radius:.45rem;font:inherit;min-width:0;color:inherit;background:var(--panel);flex:1 1 18rem}
+article,footer{margin-top:1.2rem;border-top:1px solid var(--rule);padding-top:1.4rem}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:2.2rem}
+details{margin:.6rem 0;background:var(--panel);padding:.7rem 1rem;border-radius:.45rem}
+summary{cursor:pointer;font-weight:550}
+code,pre{font: .88rem/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{margin:.75rem 0 0}
+.match{font-weight:600;color:var(--accent);margin:0}
+#idea{max-width:80ch}
+#scope{margin-bottom:.8rem}
+#evidence{margin-bottom:1.3rem}
+#evidence pre{max-height:26rem;overflow:auto}
+#explore{border-block:1px solid var(--rule);padding:1rem 0;margin:1.4rem 0}
+.tools,.actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.tools h2{margin:0 auto 0 0}
+select,button{border-radius:.4rem;border:1px solid var(--rule);font:inherit;cursor:pointer;background:var(--paper);color:var(--accent);padding:.4rem .65rem;max-width:100%;min-width:0}
+button{font-size:.88rem;font-weight:550}
+select{font-size:.9rem}
+button:hover,select:hover{border-color:var(--accent);background:var(--panel)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#map{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7%;align-items:center;
+  background:radial-gradient(var(--rule) .8px,transparent .95px) 0 0/14px 14px;
+  margin:.9rem 0;padding:1rem .6rem;isolation:isolate}
+#map svg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;color:var(--accent)}
+.branch:empty{display:none}
+#map:has(.branch:empty){grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:7%}
+#map:has(#parents:empty):has(#inputs:empty){grid-template-columns:minmax(0,1fr);padding-inline:25%}
+.branch{display:grid;gap:.55rem;min-width:0}
+.branch small{background:var(--paper);width:fit-content}
+.node{box-shadow:0 2px 5px #0000000a;padding:.7rem;text-align:left;font:600 .9rem/1.45 ui-monospace,monospace}
+.node small{display:block;font:normal .78rem/1.55 system-ui,sans-serif;color:var(--muted)}
+#focus{background:var(--accent);color:var(--paper);border-radius:.45rem;min-width:0}
+#focus small{color:inherit}
+#focus:focus-visible{outline-offset:4px}
+#mapNote{margin:0}
+.actions{margin-top:.65rem}
+article{scroll-margin-top:.5rem}
+article:focus{outline:none;border-top-color:var(--accent)}
+.actions+details{margin-top:.8rem}
+@media(max-width:720px){
+  #map,#map:has(.branch:empty),#map:has(#parents:empty):has(#inputs:empty){
+    grid-template-columns:minmax(0,1fr);gap:2.3rem;padding:0 .25rem}
+  .branch{gap:.3rem}
+  .tools h2{width:100%}
+}
+@media(max-width:680px){.pair{grid-template-columns:minmax(0,1fr);gap:0}body{padding-top:1rem}}
+</style>
+<header><span class="label">LeanGeometry &nbsp; / &nbsp; Proof reader</span><a id="source"></a></header>
+<main>
+<h1 id="title"></h1>
+<p id="claim" class="math"></p>
+<p id="idea"></p>
+<p id="scope"></p>
+<div id="evidence"></div>
+<section id="explore" aria-label="Dependency explorer">
+<div class="tools">
+  <h2>Dependencies</h2>
+  <select id="layer" aria-label="Dependency layer">
+    <option value="proof">Lean · proof terms</option>
+    <option value="statement">Lean · statement types</option>
+  </select>
+  <select id="pick" aria-label="Focus a node"></select>
+</div>
+<div id="map">
+  <svg aria-hidden="true">
+    <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6Z" fill="currentColor"/>
+    </marker></defs>
+    <g id="edges" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#arrow)"></g>
+  </svg>
+  <div id="parents" class="branch"></div>
+  <div id="focus" class="node" tabindex="-1" aria-live="polite"></div>
+  <div id="inputs" class="branch"></div>
+</div>
+<p id="mapNote"></p>
+<div class="actions" id="read"></div>
+</section>
+<nav aria-label="Search the comparison">
+<label for="query">Find a step or name</label>
+<input id="query" type="search" placeholder="Search source, type or proof references">
+<small id="count" aria-live="polite"></small>
+</nav>
+<p><small id="graph"></small></p>
+<div id="steps"></div>
+</main>
+<footer>
+<p id="build"></p>
+<p id="client"></p>
+<p>Read-only comparison. The import was checked separately from the compiled bodies.
+Reference lists show direct constants, including elaborator-generated terms. No independent verdict is inferred.</p>
+</footer>
+<script type="application/json" id="snapshot">{{PAYLOAD}}</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const {case: note, found, revision, dirty, repo, toolchain, nodes, certificate, covered, review} = JSON.parse(byId("snapshot").textContent);
+function add(parent, tag, text, cls) {
+  const child = document.createElement(tag);
+  if (text) child.textContent = text;
+  if (cls) child.className = cls;
+  parent.append(child);
+  return child;
+}
+function local(parent, path, title) {
+  if (!repo || dirty) return add(parent, "code", path);
+  const link = add(parent, "a", title);
+  link.href = repo + "/blob/" + revision + "/" + path;
+}
+function fold(parent, title, text) {
+  const block = add(parent, "details");
+  add(block, "summary", title);
+  add(block, "pre", text);
+  return block;
+}
+function action(parent, label, run) {
+  const button = add(parent, "button", label);
+  button.onclick = run;
+  return button;
+}
+byId("title").textContent = note.title;
+document.title = note.title + " · LeanGeometry";
+byId("claim").textContent = note.claim;
+byId("idea").textContent = note.idea || "";
+byId("scope").textContent = note.scope;
+byId("source").href = note.source;
+byId("source").textContent = note.reference;
+byId("graph").textContent = nodes.length ? "Source export · SHA-256 " + note.graph_sha256 :
+  "Source steps are reading notes. No reviewed source graph is attached.";
+const entries = [];
+const proofs = new Map(), sourceArticles = new Map(), importArticles = new Map();
+function section(title) {
+  const article = add(byId("steps"), "article");
+  article.tabIndex = -1;
+  entries.push(article);
+  add(article, "h2", title);
+  const pair = add(article, "div", "", "pair");
+  return [add(pair, "div"), add(pair, "div")];
+}
+function theorem(parent, name) {
+  const row = found[name];
+  add(parent, "p", name, "match");
+  if (covered.includes(name)) add(parent,"small","Listed in the attached certificate");
+  action(parent, "Show dependencies", () => explore("proof", name, true))
+    .setAttribute("aria-label","Show dependencies for " + name);
+  fold(parent, "Lean statement", row.signature);
+  if (row.code) {
+    const proof = fold(parent, "Lean implementation", row.code);
+    if (!proofs.has(name)) proofs.set(name, proof);
+    local(parent, row.link, "See source in " + row.module.split(".").pop() + ".lean");
+  }
+  fold(parent, "Direct references in the type · " + row.statement.length, row.statement.join("\n"));
+  fold(parent, "Direct references in the proof · " + row.proof.length, row.proof.join("\n"));
+  add(parent, "small", "Transitive axiom check · " + row.axioms);
+}
+const mapped = new Set(note.steps.flatMap(s => s.lean));
+note.steps.forEach((step, i) => {
+  const [left, right] = section((i+1) + ". " + step.title);
+  add(left, "p", "Source argument", "label");
+  add(left, "p", step.argument, "math");
+  if (step.nodes?.length) {
+    const links = add(left, "div", "", "actions");
+    for (const key of step.nodes) action(links, "Source · " + key, () => explore("source", key, true));
+  }
+  add(right, "p", "Lean correspondence", "label");
+  add(right, "p", step.comparison);
+  step.lean.forEach(name => theorem(right, name));
+  if (!step.lean.length) add(right, "small", "No implementation linked. Coverage unknown.");
+});
+const comparisons = Object.keys(found).filter(n => !mapped.has(n));
+for (const name of comparisons) {
+  const [left, right] = section("Import comparison");
+  importArticles.set(name, left.closest("article"));
+  const users = [...mapped].filter(n => found[n].proof.includes(name));
+  add(left, "p", "Available through the same public import");
+  add(left, "p", users.length ? "Direct proof reference in " + users.join(", ") :
+    "Absent from the mapped proof bodies’ direct references. Indirect use is a separate question.");
+  theorem(right, name);
+}
+for (const node of nodes) {
+  const [left, right] = section("Source node · " + node.id);
+  sourceArticles.set(node.id, left.closest("article"));
+  action(left, "Show dependencies", () => explore("source", node.id, true))
+    .setAttribute("aria-label","Show dependencies for " + node.id);
+  add(left,"p",node.contract_id + " · version " + node.contract_version + (node.gap ? " · Source gap" : ""));
+  add(left,"p",node.source_conclusion, "math");
+  fold(left,"Source assumptions", [node.source_hypotheses,node.source_quantifiers,node.constant_scope].join("\n"));
+  add(right,"p","Required together · " + (node.deps.join(", ") || "None listed"));
+  add(right,"p","Alternative routes · " + (node.routes.join(" or ") || "None listed"));
+  const links = new Set(note.steps.filter(s => s.nodes?.includes(node.id)).flatMap(s => s.lean));
+  add(right,"p","In related steps · " + ([...links].join(", ") || "Unassessed"));
+}
+function filter() {
+  const key = byId("query").value.trim().toLowerCase();
+  let count = 0;
+  for (const item of entries) {
+    item.hidden = !item.textContent.toLowerCase().includes(key);
+    if (!item.hidden) count++;
+    for (const details of item.querySelectorAll("details"))
+      details.open = !!key && details.querySelector("pre").textContent.toLowerCase().includes(key);
+  }
+  byId("count").textContent = count + " of " + entries.length + " sections";
+}
+byId("query").addEventListener("input", filter);
+filter();
+// Show one neighbourhood at a time. Note order and step associations never create edges.
+const layer = byId("layer"), pick = byId("pick"), focusNode = byId("focus");
+const source = new Map(nodes.map(n => [n.id, n]));
+const names = Object.keys(found);
+const selected = {proof: note.steps.flatMap(s => s.lean).at(-1), source: nodes[0]?.id};
+if (nodes.length) layer.add(new Option("Source · argument", "source"));
+function label(id) {
+  if (layer.value === "source") return id;
+  const tail = id.split(".").pop();
+  return names.some(n => n !== id && n.endsWith("." + tail)) ? id : tail;
+}
+function draw() {
+  const edges = byId("edges");
+  edges.replaceChildren();
+  const box = byId("map").getBoundingClientRect();
+  const narrow = matchMedia("(max-width:720px)").matches;
+  function edge(from, to, dashed) {
+    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+    const path = document.createElementNS("http://www.w3.org/2000/svg","path");
+    if (narrow) {
+      path.setAttribute("d", `M${box.width/2} ${a.bottom-box.top} V${b.top-box.top-2}`);
+    } else {
+      const x = a.right-box.left, y = a.top+a.height/2-box.top;
+      const u = b.left-box.left-2, v = b.top+b.height/2-box.top;
+      const mid = (x+u)/2;
+      path.setAttribute("d", `M${x} ${y} C${mid} ${y} ${mid} ${v} ${u} ${v}`);
+    }
+    if (dashed) path.setAttribute("stroke-dasharray","5 3");
+    edges.append(path);
+  }
+  for (const side of ["parents", "inputs"]) {
+    const branch = byId(side);
+    if (!branch.children.length) continue;
+    // On narrow screens, a single arrow links each group to the focus.
+    const ends = narrow ? [branch] : branch.children;
+    for (const end of ends) {
+      const alt = end.classList.contains("alternative");
+      if (side === "parents") edge(end,focusNode,alt);
+      else edge(focusNode,end,alt);
+    }
+  }
+}
+function jump(target) {
+  byId("query").value = "";
+  filter();
+  if (target.tagName === "DETAILS") target.open = true;
+  (target.querySelector(":scope > summary") || target).focus({preventScroll:true});
+  target.scrollIntoView({block:"start"});
+}
+function explore(mode, id, scroll = false) {
+  const original = mode === "source";
+  layer.value = mode;
+  selected[original ? "source" : "proof"] = id;
+  const ids = original ? [...source.keys()] : names;
+  const refs = key => original ? source.get(key).deps : found[key][mode];
+  const routes = key => original ? source.get(key).routes : [];
+  pick.replaceChildren(...ids.map(key => new Option(label(key),key,false,key === id)));
+  const parents = byId("parents"), inputs = byId("inputs"), read = byId("read");
+  for (const el of [parents, inputs, focusNode, read]) el.replaceChildren();
+  function vertex(el, key, role) {
+    el.title = key;
+    if (original && source.get(key).gap) role += " · Source gap";
+    add(el,"small",role);
+    el.append(label(key));
+  }
+  vertex(focusNode, id, original ? "Source node" : mapped.has(id) ? "Linked theorem" : "Import comparison");
+  for (const key of ids) {
+    function neighbour(side, role, alt = false) {
+      const button = action(side, "", () => explore(mode, key, true));
+      button.className = alt ? "node alternative" : "node";
+      vertex(button, key, role);
+    }
+    if (refs(key).includes(id)) neighbour(parents, original ? "Required by" : "Referenced by");
+    if (routes(key).includes(id)) neighbour(parents, "An alternative for", true);
+    if (refs(id).includes(key)) neighbour(inputs, original ? "Required" : "Direct reference");
+    if (routes(id).includes(key)) neighbour(inputs, "Choose one route", true);
+  }
+  const detail = byId("mapNote");
+  detail.replaceChildren();
+  const count = parents.children.length + inputs.children.length;
+  add(detail,"small",original ? "Arrows point to required steps or alternative routes. " :
+    (count ? "Arrows point to direct references among selected theorems. " :
+     "No direct links to or from this theorem in the selected layer. ") +
+    "See the Lean details for all constants.");
+  if (original) {
+    add(detail,"p",source.get(id).source_conclusion,"math");
+    action(read,"Read source node", () => jump(sourceArticles.get(id)));
+  } else if (!mapped.has(id)) {
+    action(read,"Read import comparison", () => jump(importArticles.get(id)));
+  }
+  note.steps.forEach((step,i) => {
+    if ((original ? step.nodes || [] : step.lean).includes(id))
+      action(read,"Step " + (i+1) + " · " + step.title, () => jump(entries[i]));
+  });
+  if (!original && proofs.has(id)) action(read, "Read Lean proof", () => jump(proofs.get(id)));
+  draw();
+  if (scroll) {
+    focusNode.focus({preventScroll:true});
+    const panel = byId("explore");
+    (panel.offsetHeight > innerHeight ? focusNode : panel).scrollIntoView({block:"nearest"});
+  }
+}
+pick.onchange = () => explore(layer.value, pick.value);
+layer.onchange = () => explore(layer.value, layer.value === "source" ? selected.source : selected.proof);
+explore("proof",selected.proof);
+new ResizeObserver(draw).observe(byId("map"));
+byId("build").textContent = toolchain + " · " + revision + (dirty ? " + local edits" : "") + " · import " + note.module;
+byId("client").append("Strict client passed · ");
+local(byId("client"), note.test, "View test");
+byId("client").append("   /   ");
+local(byId("client"), note.roadmap, "Follow the roadmap");
+if (certificate) {
+  add(byId("evidence"), "strong", "Independent review from the supplied unsigned record");
+  add(byId("evidence"), "pre", review);
+  add(byId("evidence"), "p", "Listed here · " + covered.join(", "));
+  add(byId("evidence"), "small", "The verdict covers the stated claim only. Reading notes and links have no automatic approval.");
+  fold(byId("evidence"), "Inspect unsigned certificate and exact scope", certificate);
+} else add(byId("evidence"), "small", "No independent acceptance certificate attached.");
+</script>
+</html>

@@ -1,6 +1,6 @@
 module
 
-import LeanGeometry
+import LeanGeometry.MeanCurvatureFlow.TangentFlow.UnitComponents
 import Mathlib.Tactic.Ring
 
 /-! # Limits of all material components from a proper flow -/

@@ -1,6 +1,7 @@
 module
 
-import LeanGeometry
+import LeanGeometry.Ilmanen1995.SlicewiseDefectSelection
+import LeanGeometry.Ilmanen1995.SlicewiseIntegralBlowup
 import Mathlib.Tactic.Positivity
 import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 

@@ -1,6 +1,7 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.DLSHomogeneousMeasure
+import LeanGeometry.GMT.QValued.DLSSphereMeasure
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

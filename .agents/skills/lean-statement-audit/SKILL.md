@@ -70,6 +70,12 @@ The source reviewer must be independent of the declaration author. Convenience
 hypotheses, specializations, weaker conclusions, fallback values, and proof
 obligations are not errata.
 
+When a proof uses a more general result, check its specialization against
+the exact source statement, including quantifiers and endpoint conditions.
+For similar definitions, try a distinguishing example. Verify the direction
+used in the proof and every extra hypothesis it requires. Failure to find a
+counterexample does not establish equivalence.
+
 ## Theorem audit: five-bin binder test
 
 Enumerate every explicit, implicit, and instance binder. Recursively expand

@@ -399,6 +399,8 @@ def run(real, args):
         _, status, ru = os.wait4(proc.pid, 0)
         CHILD[0] = None
         code = os.waitstatus_to_exitcode(status)
+        # wait4 already reaped the child, so Popen cannot collect its status.
+        proc.returncode = code
         rec = {"time": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                "worktree": info["worktree"], "class": info["class"], "module": info["module"],
                "file": info["file"], "source_sha256": sha, "setup_sha256": setup_sha,

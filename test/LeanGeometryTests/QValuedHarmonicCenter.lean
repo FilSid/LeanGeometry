@@ -1,6 +1,9 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.DLSHarmonicCounterexample
+import LeanGeometry.GMT.QValued.DLSMorreyCounterexample
+import LeanGeometry.GMT.QValued.DLSTraceCounterexample
+import LeanGeometry.GMT.QValued.DLSTraceLayer
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

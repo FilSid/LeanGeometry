@@ -1,6 +1,6 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.DLSSobolevSplitting
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

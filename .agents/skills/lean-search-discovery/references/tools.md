@@ -61,7 +61,7 @@ Proof search is only part of the workflow.  Build settings, profiling, and proje
 
 | Tool | Use | Notes | Primary reference |
 |------|-----|-------|-------------------|
-| [leanblueprint](https://github.com/leanprover-community/leanblueprint) | Plan theorem dependencies and connect prose to declarations | Recommended for projects with many interdependent lemmas. | [Project Architecture](../../lean-project-architecture/references/project-architecture.md), [Sources and References](../../../SOURCES.md) |
+| [Lean Blueprint](https://github.com/PatrickMassot/leanblueprint) | Connect LaTeX proof sketches to declarations | Optional. Check the actual Lean declaration before reuse. | [Project Architecture](../../lean-project-architecture/references/project-architecture.md), [Sources and References](../../../SOURCES.md) |
 | `set_option profiler true in` | Profile slow declarations | Use locally and scope it tightly. | [Project Architecture](../../lean-project-architecture/references/project-architecture.md), [Tactics and Automation](../../lean-proof-patterns/references/tactics-and-automation.md) |
 | Scoped heartbeat options | Diagnose whether a timeout is budget-related | Follow repository policy; profile and refactor before accepting a budget increase. | [Project Architecture](../../lean-project-architecture/references/project-architecture.md), [Tactics and Automation](../../lean-proof-patterns/references/tactics-and-automation.md) |
 | `autoImplicit false` | Prevent accidental free variables at the project level | Set in the lakefile. | [Project Architecture](../../lean-project-architecture/references/project-architecture.md) |

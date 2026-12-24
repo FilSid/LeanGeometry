@@ -7,7 +7,7 @@ import re
 docs = Path(__file__).resolve().parents[1] / "docs"
 rows = list(csv.DictReader((docs / "progress.tsv").open(), delimiter="\t"))
 index = docs / "Checklist.md"
-status = ["原结论已证", "定义已实现", "反例及订正已证", "部分完成", "尚未完成"]
+status = ["Original claim proved", "Definition implemented", "Counterexample and correction proved", "Partial", "Incomplete"]
 numbered = [r for r in rows if r["ID"][0].isdigit()]
 claims = [r for r in numbered if r["kind"] in ("Lemma", "Proposition", "Theorem", "Corollary")]
 other = [r for r in rows if not r["ID"][0].isdigit()]
@@ -17,9 +17,9 @@ ledger = list(csv.DictReader((docs / "order.tsv").open(), delimiter="\t"))
 if {r["ID"]:r["prerequisites"].replace(" ","") for r in ledger} != {r["ID"]:r["prerequisites"].replace(" ","") for r in rows}:
     raise SystemExit("Mismatched dependency graph")
 text = index.read_text()
-text = text[:text.index("## 第 1 节")].rstrip()
-for label,items in [("编号证明性命题",claims),("全部编号项目",numbered),
-                    ("未编号条目",other),("全部追踪条目",rows)]:
+text = text[:text.index("## Section 1")].rstrip()
+for label,items in [("Numbered claims",claims),("All numbered items",numbered),
+                    ("Unnumbered items",other),("All tracked items",rows)]:
     count = Counter(r["status"] for r in items)
     if set(count) - set(status):
         raise SystemExit("Unknown status")
@@ -36,8 +36,8 @@ for r in rows:
     chapter = re.search(r"\d",key)[0]
     if section != chapter:
         section = chapter
-        lines += ["",f"## 第 {chapter} 节","",
-                  "| 原文 | 页 | 类型 | 数学陈述 | 直接依赖 | 状态 | Lean 声明和缺口 |",
+        lines += ["",f"## Section {chapter}","",
+                  "| Source ID | Page | Kind | Mathematical statement | Direct dependencies | Status | Lean declarations and gaps |",
                   "| --- | --- | --- | --- | --- | --- | --- |"]
     links = []
     names,locs = r["declarations"].split(),r["sourceLinks"].split()

@@ -1,0 +1,17 @@
+# Run from the checkout root with lake -f examples/starter/mathlib.toml.
+# Read the existing manifest. Do not run lake update with this file.
+name = "LeanGeometry"
+buildDir = ".lake/mathlib-build"
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+
+[[lean_lib]]
+name = "LeanGeometry"
+
+[[lean_lib]]
+name = "LeanGeometryTests"
+srcDir = "test"

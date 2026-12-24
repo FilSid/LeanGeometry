@@ -201,6 +201,43 @@ class Repository(unittest.TestCase):
         (self.repo / "Toy/A.lean").write_text("def a := 2\n")
         self.assertEqual(self.run_checks(), (0, "STATIC_CHECKS: PASS\n"))
 
+    def test_snapshot_before_build(self):
+        snapshot = self.repo.parent / "snapshot"
+        dep = Path("compat/local")
+        manifest = json.dumps({"packages": [{"type": "path", "dir": str(dep)}]})
+        for tree in (self.repo, snapshot):
+            (tree / dep / ".lake").mkdir(parents=True)
+            (tree / "lake-manifest.json").write_text(manifest)
+            (tree / dep / "lakefile.lean").write_text("import Lake\n")
+            (tree / dep / ".lake/output").write_text("original")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "locked dependencies")
+        rev = self.git("rev-parse", "HEAD").strip()
+
+        def check(code, message):
+            p = subprocess.run([sys.executable, "-I", "-B", str(SCRIPT), "--config", "guards.json",
+                                "--base", rev, "--trusted-base", str(snapshot)],
+                               cwd=self.repo, capture_output=True, text=True)
+            self.assertEqual(p.returncode, code, p.stdout + p.stderr)
+            self.assertIn(message, p.stdout + p.stderr)
+
+        check(2, "must be read-only")
+        (self.repo / dep / ".lake/output").write_text("forged")
+        check(2, ".lake/output: contents")
+        (self.repo / dep / ".lake/output").write_text("original")
+        for path in [snapshot, *snapshot.rglob("*")]:
+            path.chmod(0o555 if path.is_dir() else 0o444)
+            self.addCleanup(path.chmod, 0o755 if path.is_dir() else 0o644)
+        if not os.access(snapshot, os.W_OK):  # root may still write
+            check(0, "STATIC_CHECKS: PASS")
+            (snapshot / dep / ".lake/output").chmod(0o644)
+            check(2, "must be read-only")
+        # A snapshot and a candidate that agree still have to match the approved commit.
+        (snapshot / "lake-manifest.json").chmod(0o644)
+        for tree in (snapshot, self.repo):
+            (tree / "lake-manifest.json").write_text('{"packages":[]}')
+        check(2, "lake-manifest.json (differs)")
+
     def test_replace_refs_ignored(self):
         # REVIEW-4 F3: `git replace BASE EVIL` in a worktree must not change the configuration
         # read from BASE (here: an `allow` that lifts every token).

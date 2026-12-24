@@ -1,6 +1,7 @@
 module
 
-import LeanGeometry
+import LeanGeometry.Ilmanen1995.IntegralWeakAreaBlowup
+import LeanGeometry.Ilmanen1995.SpatialLimitPlanes
 
 /-! # Integer multiplicity and all marked spatial tangents from the flow -/
 

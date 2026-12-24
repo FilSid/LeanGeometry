@@ -1,6 +1,7 @@
 module
 
-import LeanGeometry
+import LeanGeometry.GMT.QValued.DLSBranchRepresentative
+import LeanGeometry.GMT.QValued.DLSRateZero
 import Mathlib.Util.AssertNoSorry
 
 noncomputable section

@@ -10,6 +10,21 @@ Turn the mathematical program into stable source-facing Lean declarations,
 ordinary implementation modules, and a dependency graph that can be built
 incrementally. Repository rules override this skill.
 
+## Mathematical generality
+
+Search the pinned libraries and local definitions first. Parameterize a
+natural variation justified by the source, the proof or a concrete use.
+Check that specialization recovers the source statement with its original
+hypotheses. For example, unit multiplicity specializes a weighted plane
+limit.
+
+If an example separates two notions, keep both and prove the valid
+implications under explicit assumptions. At a half-plane edge the cone
+criterion holds while the unit-plane blow-up fails.
+
+If a broader theory requires substantial new mathematics unrelated to
+the goal, finish the current result and record the extension for later.
+
 ## The constitutional surface is actual Lean code
 
 Select a small surface: main roots, subsection or induction gates, and

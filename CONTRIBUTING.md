@@ -1,0 +1,91 @@
+# Contributing to LeanGeometry
+
+Exploring in a fork needs no upstream PR. For a contribution, group related
+results, definitions, proofs and tests into a coherent addition that
+others can import and use. A single substantial result can stand alone.
+Keep shared choices such as a common subsequence together and separate
+unrelated changes.
+
+Please submit original contributions under the [Apache License 2.0](LICENSE).
+Identify adapted material, its source, authors and terms. Keep the applicable
+notices and check that you have the right to contribute it.
+
+## Mathematical feedback
+
+[Open an issue](https://github.com/FilSid/LeanGeometry/issues/new)
+in ordinary mathematical language. A page, theorem number or link and a
+short explanation are enough to start. You can question an assumption,
+supply a counterexample, challenge an [errata entry](ERRATA.md), point to
+an author's correction or request a formalization. A Lean file is optional.
+For a build or documentation problem, a failing step and the expected
+result help. Please remove private data from logs.
+
+For a [first contribution](roadmap/README.md#contributing), choose an example,
+bring a paper, textbook or lecture, or propose a reusable result of your own.
+The current focus on GMT and flows leaves all areas of geometry open.
+Write project documentation, code comments and commits in English.
+Keep original quotations, licenses, credits and historical evidence intact.
+
+## Before writing the proof
+
+Open the repository root. Codex reads [AGENTS.md](AGENTS.md), Claude Code
+can import it through [CLAUDE.md](CLAUDE.md), and supported Copilot clients
+have [repository instructions](.github/copilot-instructions.md). If needed,
+point the agent to AGENTS.md and describe the intended contribution.
+
+> I want to contribute [results and source]. Check existing work and try
+> the proposed interface. Return the evidence or identify what's missing.
+> Leave publication to me.
+
+A fork carries instructions. If your client supports it, you can authorize
+just [an independent reviewer](docs/acceptance.md#issue-the-result-automatically)
+by adding “Use a separate agent with a fresh context for review.”
+
+If the affected packages or evidence are unclear, preview proposed paths
+with `python3 scripts/check_contribution.py --plan PATH ...`. This checks
+paths and name syntax only. Use a Lean client to test whether a declaration
+is available through the proposed import. The final branch check includes
+the scope check.
+
+## Before opening a PR
+
+Check the whole diff against the destination's current `main`. Identify
+the promised public results independently of any reports. Group internal
+helpers with their callers. Follow [formal acceptance](docs/acceptance.md)
+on the clean PR head. The issuer runs the full main-library checks.
+[Batch multiple reviews](docs/acceptance.md#several-reviews-at-one-revision)
+to run shared checks once. Keep reports outside Git.
+
+For example, with the destination remote named `upstream` and its local
+reference up to date, check the branch and evidence together.
+
+```sh
+python3 scripts/check_contribution.py --base upstream/main --report "$report" \
+  --expect LeanGeometry.GMT.Varifold.weight_apply
+```
+
+Repeat `--expect` per delivered main result and `--report` per certificate.
+For a local result use its exact Lean name in any namespace. For
+[upstream reuse](docs/acceptance.md#who-provides-the-result) use the
+public entry point, e.g. `--expect LeanGeometry.Imports.Riemannian::norm_tangentSpace_vectorSpace`.
+Include the matching `--log` for each [separate package](docs/acceptance.md#separate-packages).
+Use just `--base upstream/main` for pure documentation or tooling outside
+package paths. Even a comment in a library module can trigger the
+[review reuse procedure](docs/acceptance.md#reusing-a-review).
+
+For a report from elsewhere or a changed environment, `--replay` can
+recheck main clients in a trusted checkout with current build products.
+Fresh local issuance already ran those clients.
+
+With authorization, copy the printed `Claim:` lines and attach the reports
+[on the PR](docs/acceptance.md#before-merging-into-main). Keep incomplete
+work in draft. Fix gaps on the same PR and supply current evidence for
+each new head. The [receiving team](docs/acceptance.md#receiving-a-contribution)
+can reuse sound independent review. No second certificate is needed.
+
+## Working from a fork
+
+[Sync an older fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/syncing-a-fork)
+before relying on new instructions. [Actions on forks](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflows-in-forked-repositories)
+are disabled by default. Upstream CI may need approval to run on a fork PR.
+Permission to run checks grants no approval of the mathematics.

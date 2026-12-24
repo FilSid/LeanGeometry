@@ -5,6 +5,11 @@ import json
 import re
 import tomllib
 
+if __package__:
+    from .prepare_paperlib_checkout import paperlib_pin
+else:
+    from prepare_paperlib_checkout import paperlib_pin
+
 root = Path(__file__).resolve().parents[1]
 
 
@@ -36,7 +41,8 @@ def check_git(name: str, url: str, rev: str, source: str) -> None:
         raise SystemExit(f"{name}: missing or inconsistent Git pin relative to {source}")
 
 
-for req in tomllib.loads(read("lakefile.toml")).get("require", []):
+requirements = tomllib.loads(read("lakefile.toml"))["require"]
+for req in requirements:
     name = req["name"]
     actual = packages.get(name)
     if actual is None:
@@ -59,11 +65,11 @@ for provider in upstreams["adopted"]:
     ):
         raise SystemExit(f"{name}: inconsistent Lean or Mathlib version in docs/upstreams.json")
 
-# FormalPapers pins the cslib packages by release tag. Compare their resolved
+# PaperLib pins the cslib packages by release tag. Compare their resolved
 # commits without requiring those inherited inputRev values to be commit IDs.
 paperlib = upstreams["project"]["paperlib_integration"]
 pins = paperlib["locked_upstreams"]
-check_git("FormalPapers", paperlib["repo"], pins["FormalPapers"], "docs/upstreams.json")
+paperlib_pin(requirements, lock, paperlib)
 for name, revision in pins.items():
     actual = packages.get(name, {})
     if actual.get("type") != "git" or actual.get("rev") != revision:

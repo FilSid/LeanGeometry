@@ -11,7 +11,7 @@ import sys
 from urllib.parse import unquote
 
 SKILL_NAMES = (
-    "build-proof-dependency-graph", "lean-elaboration", "lean-elaboration-test",
+    "build-proof-dependency-graph", "geometry-research", "lean-elaboration", "lean-elaboration-test",
     "lean-learnings", "lean-naming-style", "lean-orchestrator",
     "lean-project-architecture", "lean-proof-patterns", "lean-public-release",
     "lean-search-discovery", "lean-statement-audit", "lean-workflow",

@@ -8,7 +8,8 @@ mathematics and the repository's declared scope.
 Choose a theorem that exercises the essential interfaces without requiring the
 most general geometry, weakest stochastic assumptions, or broadest function
 space library. Write the exact source statement and its permitted constant
-dependencies first. Generalize when a downstream theorem creates pressure.
+dependencies first. The source, the proof itself or a concrete application
+can justify a parameter. Check that the original case follows directly.
 
 Build prerequisite layers in dependency order. For a multiscale PDE project,
 that might mean:
@@ -86,13 +87,13 @@ assumption absent from the source.
 - Foundational modules import application-level constructors.
 - A theorem is weakened by placing `∃ C` after parameters from which `C` must
   be uniform.
-- Mathematical elegance is confused with elaboration efficiency; abstraction
-  is added without profiling or a consuming theorem.
+- An abstraction intended to improve elaboration is added without profiling.
 - A source dependency graph is treated as evidence that Lean declarations are
   proved.
 
 ## Decision rule
 
-Before adding a definition or abstraction, identify the next theorem that will
-consume it, the source statement it supports, and the import direction it
-creates. If those are unclear, keep the design local until evidence appears.
+Check which assumptions a reusable definition needs and which belong to
+particular theorems. A second use is optional. If the extension opens an
+independent mathematical problem, finish the current result first and
+record the extension for future work.

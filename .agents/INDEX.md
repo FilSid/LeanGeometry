@@ -4,8 +4,13 @@ All editable skill sources live under `skills/`. Each directory is a complete
 shared skill for Codex and Claude Code; `agents/openai.yaml` supplies Codex UI
 metadata. Supporting Python files, tests, references, and assets are retained.
 
+LeanGeometry adds `geometry-research` to the twelve skills from
+[LeanAutoformalizationSkills (LeanAFskills)](UPSTREAM.md). It coordinates
+the other skills during an active task. It does not start background jobs.
+
 | Skill | Entry point |
 | --- | --- |
+| `geometry-research` | [LeanGeometry research and acceptance](skills/geometry-research/SKILL.md) |
 | `lean-workflow` | [Workflow router](skills/lean-workflow/SKILL.md) |
 | `lean-project-architecture` | [Project architecture](skills/lean-project-architecture/SKILL.md) |
 | `build-proof-dependency-graph` | [Source dependency graph](skills/build-proof-dependency-graph/SKILL.md) |
@@ -19,7 +24,7 @@ metadata. Supporting Python files, tests, references, and assets are retained.
 | `lean-elaboration-test` | [Performance reporting](skills/lean-elaboration-test/SKILL.md) |
 | `lean-public-release` | [Formalization release](skills/lean-public-release/SKILL.md) |
 
-Begin with `lean-workflow` when you need routing. Use narrow proof/search/style
+In this project start with `geometry-research`. For portable Lean tasks use `lean-workflow`. Use narrow proof/search/style
 skills directly for local tasks. The graph and audit workflow is appropriate
 for source-facing formalizations that need exact mathematical correspondence.
 

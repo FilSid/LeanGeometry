@@ -8,6 +8,7 @@ from pathlib import Path
 
 PIPE = Path(__file__).resolve().parents[2] / "scripts" / "pipeline"
 sys.path.insert(0, str(PIPE))
+import compile_report  # noqa: E402
 import prover_limit as P  # noqa: E402
 
 CFG = {"levels": [{"provers": 22, "max_wait_p90_s": 10, "max_wait_over_run": 0.5, "max_load_per_core": 1.2},
@@ -31,6 +32,38 @@ class ProverLimit(unittest.TestCase):
         self.assertEqual(P.limit({**CFG, "min_compiles": 2},
                                  {"compiles": 3, "wait_p90_s": 0, "wait_over_run": 0}, 0.5), 22)
 
+    def test_wait_measurements_are_required_even_with_enough_compiles(self):
+        good = {"compiles": 20, "wait_p90_s": 0, "wait_over_run": 0.0}
+        self.assertEqual(P.limit(CFG, good, 0.5), 22)
+        for key in ("wait_p90_s", "wait_over_run"):
+            incomplete = good.copy()
+            del incomplete[key]
+            self.assertEqual(P.limit(CFG, incomplete, 0.5), 14)
+            for value in (None, False, "0", [], -1, float("nan"), float("inf")):
+                with self.subTest(key=key, value=value):
+                    self.assertEqual(P.limit(CFG, {**good, key: value}, 0.5), 14)
+
+    def test_invalid_or_unsuccessful_window_fails_low(self):
+        good = {"compiles": 20, "wait_p90_s": 0.01, "wait_over_run": 0.1}
+        for fields in ({"compiles": "20"}, {"compiles": 20.5}, {"failed": 20}, {"failed": -1},
+                       {"failed": True}, {"failed_share": 1.0}, {"unique_successful_keys": 0},
+                       {"failed": 2, "unique_successful_keys": 19}, {"run_s": 0}, {"wait_s": -1},
+                       {"failed": 0, "failed_share": 0.95}):
+            with self.subTest(fields=fields):
+                self.assertEqual(P.limit(CFG, {**good, **fields}, 0.5), 14)
+        mixed = {**good, "failed": 1, "failed_share": 0.05, "unique_successful_keys": 4}
+        self.assertEqual(P.limit(CFG, mixed, 0.5), 22)
+        self.assertEqual(P.limit({**CFG, "min_compiles": 0}, {**good, "compiles": 0}, 0.5), 14)
+        self.assertEqual(P.limit(CFG, good, -0.5), 14)
+
+    def test_compile_report_failure_counts(self):
+        record = {"module": "A", "worktree": "tree", "class": "worker", "key": "A",
+                  "run_s": 1, "wait_s": 0, "time": "2026-01-01T00:00:00Z", "exit": 0}
+        failed = {**record, "exit": 1}
+        self.assertEqual(P.limit(CFG, compile_report.summarize([failed] * 21), 0.5), 14)
+        # One failure in 21 exercises the rounded failure share.
+        self.assertEqual(P.limit(CFG, compile_report.summarize([record] * 20 + [failed]), 0.5), 22)
+
     def test_cli_fails_low_on_bad_report(self):
         with tempfile.TemporaryDirectory() as d:
             cfg = os.path.join(d, "limits.json")
@@ -39,9 +72,46 @@ class ProverLimit(unittest.TestCase):
                 [sys.executable, "-B", str(PIPE / "prover_limit.py"), "--config", cfg, "--load", "0.5", *extra],
                 input=stdin, capture_output=True, text=True).stdout.strip()
             self.assertEqual(run("not json"), "14")
+            self.assertEqual(run("[1]"), "14")
+            self.assertEqual(run('{"compiles": 20}'), "14")
             self.assertEqual(run(json.dumps({"compiles": 50, "wait_p90_s": 1, "wait_over_run": 0.1})), "22")
             self.assertEqual(run(json.dumps({"compiles": 0})), "14")
 
+    def test_memory_bounds(self):
+        cfg = {"levels": [{**CFG["levels"][0], "max_memory_used": 0.8, "max_memory_pressure": 5},
+                          {**CFG["levels"][1], "max_memory_used": 0.9, "max_memory_pressure": 20}],
+               "floor": 8}
+        n = {"compiles": 100, "wait_p90_s": 0, "wait_over_run": 0}
+        self.assertEqual(P.limit(cfg, n, 0.5, {"used": 0.5, "pressure": 0.0}), 22)
+        self.assertEqual(P.limit(cfg, n, 0.5, {"used": 0.85, "pressure": 1.0}), 18)
+        # a per-user limit full, tasks stalled most of the time
+        self.assertEqual(P.limit(cfg, n, 0.5, {"used": 1.07, "pressure": 88.0}), 8)
+        # memory asked for but not measurable: fail low
+        self.assertEqual(P.limit(cfg, n, 0.5, None), 8)
+        self.assertEqual(P.limit(cfg, n, 0.5, {"used": float("nan"), "pressure": 0}), 8)
+        self.assertEqual(P.limit(cfg, n, 0.5, {"used": 0.1, "pressure": -1}), 8)
+        # levels without memory keys ignore memory
+        self.assertEqual(P.limit(CFG, n, 0.5, None), 22)
+
+    def test_memory_reads_a_cgroup(self):
+        with tempfile.TemporaryDirectory() as d:
+            parent, child = Path(d, "user.slice"), Path(d, "user.slice", "session.scope")
+            child.mkdir(parents=True)
+            for c in (parent, child):
+                Path(c, "cgroup.controllers").write_text("memory\n")
+                Path(c, "memory.max").write_text("max\n")
+            Path(child, "memory.high").write_text("max\n")
+            Path(child, "memory.stat").write_text("anon 17179869184\nfile 1048576\n")
+            Path(child, "memory.pressure").write_text(
+                "some avg10=97.84 avg60=94.17 avg300=90.72 total=1\nfull avg10=88.72 avg60=83.29 avg300=75.36 total=1\n")
+            self.assertIsNone(P.memory(str(child)))               # no finite limit anywhere: not measurable
+            Path(parent, "memory.high").write_text("34359738368\n")
+            m = P.memory(str(child))                               # the parent's limit binds the child
+            self.assertAlmostEqual(m["used"], 0.5)                 # anon only, not the page cache
+            self.assertAlmostEqual(m["pressure"], 83.29)
+            Path(child, "memory.max").write_text("17179869184\n")
+            self.assertAlmostEqual(P.memory(str(child))["used"], 1.0)   # the tightest limit wins
+        self.assertIsNone(P.memory("/nonexistent"))
 
 if __name__ == "__main__":
     unittest.main()

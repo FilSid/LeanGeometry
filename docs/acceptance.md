@@ -1,0 +1,537 @@
+# Review and formal acceptance
+
+Apply the [mathematical criteria](#one-standard-for-both-readers) from
+the first statement in LeanGeometry and forks. Use the [delivery](#issue-the-result-automatically)
+and [PR](#before-merging-into-main) procedures when those tasks arise.
+Authors self-check. A different reviewer, human or
+agent, examines the original source or requested statement and the final
+Lean code independently. A complete PR form establishes reporting coverage
+only. A successful build establishes what Lean proved.
+
+## One standard for both readers
+
+For a fresh review, [reconstruct the target independently](../.agents/skills/lean-statement-audit/SKILL.md#reconstruct-the-mathematics-independently).
+Use the source passage and applicable errata or the user's specification.
+Determine what a caller can assume and must obtain before consulting the
+submission or earlier reviews. Reserve the full LeanAFskills audit for
+frozen claims with a manifest.
+
+1. **Fidelity.** Compare that target with the Lean statement. Check
+   domains, endpoints, signs, normalization and the entire conclusion.
+   Preserve quantifier order and which parameters a constant or shared
+   witness may depend on.
+2. **Definitions and assumptions.** Trace definitions, bundled fields and
+   predicates to their bodies or a matching review. Check implicit and
+   instance arguments for hidden restrictions or a disguised conclusion.
+   Can all premises hold together? If doubtful, seek a nondegenerate joint
+   example or derive them from the source inputs. Failure to find a
+   witness alone does not establish inconsistency. Check integrability,
+   finiteness, differentiability and nonzero denominators where Lean's
+   default values could change the meaning.
+3. **Proof.** Inspect the argument. Run a client at the independently
+   expected type through the advertised import. Cite it or give its exact
+   use in the comparison. Use the automated build, tests, placeholder
+   checks and transitive axiom audit for the reviewed revision.
+4. **Library value.** Check the [generality](../AGENTS.md#mathematical-generality),
+   intended use and compatibility with existing definitions. To object to
+   duplication, name a replacement and show how it applies. When the
+   existing call already meets the intended use, prefer direct reuse.
+   Judge [the value of a public name](architecture.md#when-a-public-name-helps)
+   by what the caller gains, regardless of proof length. See the
+   [restriction example](../roadmap/mathematical-review.md#restricting-a-varifold).
+
+Compare earlier findings before giving a verdict. Locate each material
+objection, give a passage, failed use or mathematical reason and explain
+what would resolve it. Group consequences of the same issue.
+
+Get an independent statement check and author confirmation before freezing
+key source claims. Revisit affected decisions when definitions, assumptions
+or sources change. Final review covers the actual delivered revision.
+
+## When to start acceptance
+
+Infer the intended use from the request, the ongoing goal and any agreed
+deliverables. Use the same rule in a fork. Carry that purpose through
+“continue” and related lemmas. A successful check, a new file or the end
+of a session alone does not trigger acceptance.
+
+- **Exploring.** For a conjecture, trial proof, exercise or intermediate
+  lemma, run [focused checks](agent-feedback.md#choosing-a-check).
+  Report what was checked, under which hypotheses and what remains open.
+  A locally verified result can support further work. No certificate,
+  pending report or separate reviewer is needed for each experiment.
+- **Delivering.** When the user wants a final formal result, an agreed
+  delivery milestone, certification or a contribution, start the
+  [procedure below](#issue-the-result-automatically) automatically for
+  the promised scope, even for one lemma. Include its earlier exploratory
+  steps and affected callers. Group internal lemmas with their result.
+- **Reviewing.** Give feedback on a requested argument without changing
+  files. For a formal verdict apply the full standard to the exact revision.
+
+For a bare “prove this lemma” with no delivery context, do the proof and
+report the local checks. Reassess when its use changes. Ask only when a
+material ambiguity affects scope or a commitment. A request to defer
+review can leave work in draft. Every mathematical contribution to
+[main](#before-merging-into-main) still needs current independent review
+and evidence. No inferred purpose authorizes delegation or publication.
+
+## Choosing milestones
+
+Review new public foundations first. Match the intended meaning against
+an existing characterization, uniqueness theorem or equivalence with an
+established definition. Check the hypotheses and the direction needed by
+callers. If that settles the question, stop. Otherwise reuse a
+[distinguishing example](../roadmap/mathematical-review.md#what-does-an-executable-property-check)
+or add the smallest useful property for the remaining doubt. An example
+only rules out the alternatives it separates. There is no example quota.
+
+For formal delivery independently review changes to mathematical meaning,
+including affected uses of public interfaces and substantive revisions
+of accepted results. Pure prose and tooling require no new mathematical
+analysis. Check changed mathematical claims regardless of file location.
+
+Cover every promised result, standalone contribution, major source
+result, correction and delivery milestone. Within a larger proof,
+mark an intermediate result as a milestone when its mathematical importance
+or independent reuse value warrants a verdict of its own. Give it a precise
+statement and a way to check it. Bundle routine helpers with their caller.
+One verdict per scope and revision suffices even if several categories
+apply. A planning milestone alone does not turn a trial into a delivery.
+See the [Ilmanen example](../roadmap/README.md#ilmanen-milestones).
+
+## Limits of a result
+
+- Keep unfinished proofs and placeholders in isolated drafts. Review
+  completed parts on their merits and leave missing conclusions open.
+- Derive extra premises or justify them from the source. A failed rebuild
+  after removing a premise shows only that the current proof uses it.
+  A useful conditional result can qualify under its own explicit target.
+- For a correction, link the source statement and counterexample in the
+  source index. State exactly what fails and what the correction proves.
+  A counterexample to the original range need not prove sharpness.
+- For a generalization, check that specialization recovers the full source
+  result with the original assumptions. Keep the parent open until all
+  conclusions hold together with the required shared choices.
+
+## Reusing a review
+
+Reuse a complete independent verdict for the same commit, source and
+scope if its evidence still holds. Reopen disputed points and their
+consequences. For a new head, cite the original reviewed revision and the
+analysis still applicable in the existing `comparison`. If a blocking
+change is in progress, defer repeat work on unaffected points until the
+fix is ready. Keep the result pending. Before reissuing, check the changes
+since the actual review, obtain a current independent verdict and rerun
+the checks. Never move an old certificate to a new commit.
+
+| Change | Focus of the new review |
+| --- | --- |
+| Unrelated edits or a file move | Confirm the mathematics is unchanged. Retest moved imports and callers. |
+| Proof rewrite | Verify the statement and its definitions still agree. Inspect the changed argument. |
+| Assumptions, source version or errata | Reconstruct the affected claims and check their uses. |
+| Definition, instance or dependency pin | Follow the change into downstream results and clients, even when printed statements match. |
+
+### Locating a changed definition
+
+Start with the diff from the **reviewed commit** and the existing client.
+If the meaning of a familiar statement is in doubt, compare its inputs
+on two trusted, clean builds. For a definition choose a theorem whose
+statement uses it. For example, on each revision run
+
+```sh
+python3 -B scripts/review_inputs.py LeanGeometry.GMT.Varifold.Basic \
+  LeanGeometry.GMT.Varifold.weight_apply > "$out"
+```
+
+Set `out` to a different temporary path outside the checkout each time.
+After both commands succeed, compare the files with `diff -u "$old" "$new"`.
+Each file lists the revision, import, pins, a digest of the theorem type
+and digests of the local declarations reached through it. A changed row
+locates a comparison to make. Use `python3 scripts/check_imports.py MODULE`
+to find potentially affected clients. Skip this step if the diff and the
+existing evidence already settle the question.
+
+The [local helper](../scripts/review_inputs.py) reuses the
+[LeanAFskills driver](../.agents/skills/lean-orchestrator/scripts/StmtCheckDriver.lean).
+It hashes normalized expressions, including local definition bodies and
+constructor types. It ignores proof terms, metadata and binder names.
+External references stop at names and owning modules. Check actual
+dependencies, changes to the proof, public visibility, intended use and
+source revisions separately. A match grants no approval. A difference
+can be mathematically harmless. See the [projection example](../roadmap/mathematical-review.md#what-does-an-executable-property-check).
+For a frozen challenge, `lake comparator` compares selected declarations
+and their dependencies. Entries in `definition_names` are solution holes,
+so leave fixed definitions out of that list. For independent replay,
+`leanexport` and `lake check` (optionally `--paranoid`) can check selected
+exports. The library audit also catches unused local axioms. These tools
+are optional diagnostics. No snapshot is required for a PR.
+
+## Issue the result automatically
+
+At [formal delivery](#when-to-start-acceptance), the lead collects the
+independent verdict, runs the checks and returns the certificate or a
+**NOT READY** report with the missing evidence and next step. Keep other
+authorized work moving. Local checks alone cannot establish acceptance.
+
+For [direct upstream reuse](knowledge-map.md#varifold-restriction), cite the
+pinned theorem, import, checked application and axiom evidence in the existing
+source or milestone record. Include the match to the source in the independent
+review at delivery. Distinguish what the library proves or translates from
+what it makes available through a public import. Credit the defining
+project. Never create an alias just to obtain a certificate. An anonymous
+example documents the application and still needs the independent review
+and evidence for the named result.
+
+With user authorization, start the independent reviewer in a fresh context
+(Codex `fork_turns="none"`). Give them the source and scope first so they can
+[derive the expected use](#one-standard-for-both-readers) independently.
+In solo work use an independent human or later independent session.
+Anyone who produced the result cannot give its independent verdict.
+Without a review, report **NOT READY**.
+
+The reviewer returns one small record per public import. Use existing
+review evidence and a temporary file outside the checkout. The agent
+handles the file. The contributor need not fill out another form.
+
+```json
+{
+  "revision": "<full commit reviewed>",
+  "claim": "<exact claim and limits>",
+  "source": "<revision and passage or precise requested specification>",
+  "module": "LeanGeometry.GMT.Rectifiable.Density",
+  "declarations": ["LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt"],
+  "author": "<proof author>",
+  "reviewer": "<independent reviewer>",
+  "comparison": "<source comparison, proof and client evidence, remaining limits>",
+  "verdict": "pending"
+}
+```
+
+Use `pass` only for a positive independent verdict on this exact scope.
+
+### Who provides the result?
+
+`module` is the public LeanGeometry import a client will use. List exact
+Lean names in `declarations`. Add a `providers` entry for every upstream
+result and every name outside `LeanGeometry.*`, including local instances.
+Each value is the **defining module**. An omitted entry requires a local
+definition. For example, these fields describe a mixed review.
+
+```json
+{
+  "module": "LeanGeometry.Imports.Bundles",
+  "declarations": ["CovariantDerivative.trivial_contMDiff", "CovariantDerivative.trivial_apply"],
+  "providers": {
+    "CovariantDerivative.trivial_contMDiff": "LeanGeometry.Imports.Bundles",
+    "CovariantDerivative.trivial_apply": "TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial"
+  }
+}
+```
+
+The issuer checks public visibility and reads the defining module from
+Lean's environment. A declaration visible only through the private audit
+helper fails. Compare the actual signature, hypotheses and a meaningful
+application independently. The module name alone cannot establish fidelity
+or dependency provenance. Reissue older reports lacking provider evidence
+after [confirming the review](#reusing-a-review) at the current revision.
+
+### Build provenance
+
+A clean Git status does not establish the origin of ignored build products.
+[Beam checkpoints](https://github.com/leanprover/lean-beam/blob/10c7238efd7915bba2a7cca951c32b8485b8fa2e/docs/SYNC_AND_DIAGNOSTICS.md#L337-L366)
+and restored artifacts can leave `lake build --wfail` without the original
+warning log. Even byte-identical `.olean` files can differ in this respect.
+For pinned upstream products, check the producer, exact inputs, toolchain
+distribution, strict job result and corresponding logs. Even a failed
+strict build can leave a usable archive. A successful transfer or signature
+alone cannot establish that the build passed.
+
+For [GitHub attestations](https://cli.github.com/manual/gh_attestation_verify),
+verify the exact file before unpacking. Match its digest, repository, source
+commit and signer workflow to the expected release. Compare the signed
+run and attempt with the successful production job and its strict logs.
+A signing job can run on a different machine. A signature on a CLI release
+does not cover a package cache from the same run unless that file is
+also a verified subject. For a Lake export cover both the mapping and
+the archives. A restored trace can omit the original inputs and command.
+Keep the producer's diagnostics and successful result independently.
+
+If origin is uncertain, use a separate clean checkout with empty build
+directories for the library, its local packages and any affected dependencies.
+Use a fresh private `LAKE_CACHE_DIR` and isolate `MATHLIB_CACHE_DIR` when
+fetching Mathlib from a different source. Changing the remote or overwriting
+a cache mapping can leave earlier local outputs in use. `--no-cache` alone
+still permits local reuse. Trusted pinned upstream builds may stay in place.
+Run from the root of the trusted, clean checkout.
+
+```sh
+python3 scripts/acceptance.py "$review" > "$report" 2> "$log"
+```
+
+Use fresh output paths outside the checkout. Return the report and link the
+log if needed. The [script](../scripts/acceptance.py) checks the revision,
+builds and tests the main package with warnings fatal, runs the library
+audit and probes the listed declarations from the advertised import. It
+checks for a recorded verdict and distinct names. When two agents share
+an account, identify the actual author and reviewer by their distinct
+agent or session labels. The script cannot authenticate identities or
+decide mathematical fidelity. Never compose a review on
+someone else's behalf. Only a zero exit with a complete certificate counts.
+
+If the review, revision or checks are unavailable, interrupted or fail,
+report **NOT READY**, the exact claim, missing evidence and next step.
+Do not commit just to issue a certificate without authorization. For a
+separate package or a client outside the main library, use the same review
+standard and issue the report with its own revision, strict build, tests,
+client and axiom audit. The root script covers only the main library.
+A certificate grants no merge authority and leaves required CI in force.
+
+### Several reviews at one revision
+
+Group declarations with the same scope, review and public import in one
+record. For separate ready records at one clean main-library commit,
+the lead can run the shared checks once. Use a new output directory
+outside the checkout, with an existing parent. For example, with two
+review files and a private working directory outside the repository,
+
+```sh
+python3 scripts/acceptance.py --batch "$work/reports" "$review1" "$review2" 2> "$work/checks.log"
+```
+
+Each input keeps its independent judgment and runs its own Lean client.
+The command checks the head and clean tree before shared verification,
+between clients and before publication. Keep the checkout idle throughout.
+On success, `1.md` and `2.md` follow input order and work individually
+with `--report`, the proof reader and the PR collector. Keep one comment
+per certificate. A failed run publishes no batch. Correct the problem
+and rerun, or issue ready records separately. No cached approval carries
+over to another run, commit or package.
+
+## Before merging into main
+
+Every PR into `main` needs a verification certificate in the required
+`check` job, including contributions from maintainers, agents and forks.
+This job records the PR head, the base and the tested merge commit.
+For documentation, tests and tooling alone outside the package paths
+flagged by `--plan`, the CI record suffices. It carries no verdict on
+mathematical fidelity. The KAWA and QinBridge `checks/*.txt` and `review/*.txt`
+clients run as Lean source on stdin and require the corresponding package
+record. Stored logs in `docs/` have no such role. Even a comment
+edit inside a library module triggers evidence checks. Identify the
+affected public result, confirm the meaning is unchanged and apply the
+[reuse rules](#reusing-a-review) at the new head.
+
+Before opening a PR, [check the whole branch and its reports](../CONTRIBUTING.md#before-opening-a-pr).
+The local check reuses the CI scope and certificate checks. Upstream CI
+and independent review of every mathematical contribution remain required.
+
+1. **The independent reviewer** compares each delivered result with its
+   source at this revision. One report can cover several declarations
+   under one import. Preserve the limits of partial or corrected results.
+   Use a pending report for unfinished work. It cannot clear the check.
+2. **The author or lead agent** gathers the independent reviews and runs
+   the issuer above on the clean PR head. Post each complete main-library
+   certificate as the sole text of a comment on this PR. Use the PR's
+   head SHA, even when working on a fork. Keep evidence outside the Git
+   tree so attaching it leaves the reviewed commit unchanged. Record
+   closure in the PR or delivery report for that revision. An agent needs
+   the user's authorization to publish comments or edit a PR.
+3. **The lead** lists each delivered main declaration and links each
+   certificate comment once in the [PR description](../.github/PULL_REQUEST_TEMPLATE.md).
+   Copy the plain `Claim:` lines from the local check. Choose the names
+   from the task and diff before comparing reports. Include public
+   definitions delivered in their own right. Keep ordinary helpers in
+   the review of their caller. Use the exact name for a local result in
+   any namespace. For upstream reuse, identify the public import and name
+   together. Each advertised reuse path needs its own matching evidence.
+
+   ```text
+   Claim: CovariantDerivative.trivial_contMDiff
+   Claim: LeanGeometry.Imports.Bundles::CovariantDerivative.trivial_apply
+   Certificate: https://github.com/OWNER/REPOSITORY/pull/NUMBER#issuecomment-ID
+   ```
+
+4. **CI** checks the pins, skills and Python tools on every proposed merge.
+   The [base revision's policy](../scripts/ci_scope.py) takes the union of
+   projects affected by the PR from its merge base and by the tested merge
+   against its first parent. Renames include the previous path. Only
+   recognized prose can omit Lean. Uncertain history, unfamiliar locations
+   and changes to the selection policy or workflow select all projects.
+   If the base policy is missing or changes, Git lists the tracked paper
+   Lake files alongside the root project. A newly registered paper needs
+   its own runner coverage and report along with checks of all existing projects.
+
+   | Change | CI builds and tests |
+   | --- | --- |
+   | Main library, root tests, Starter, compatibility packages or knowledge map | Root |
+   | KAWA library, package inputs or shared checker | KAWA and QinBridge |
+   | KAWA tests, independent clients or parent audit tables | KAWA |
+   | QinBridge, including its audit tables in the parent directory | QinBridge |
+
+   Each [project check](../scripts/ci_project.sh) starts in its own directory
+   with its own lock. Lake builds the default targets and the named test
+   library together. [Tests](../scripts/test_ci.py) check that tracked papers
+   have CI coverage, and validate the library drivers and local dependencies.
+   The root has a separate runner. Its clients, audits and indexed imports
+   use separate Lean processes in one Lake environment. CI also checks
+   the Starter with its [Mathlib-only configuration](../examples/starter/mathlib.toml)
+   outside that environment and verifies that the root manifest stayed pinned.
+
+   When both papers are selected, they can share a clean runner if the
+   toolchain files match and the child lock contains every parent dependency
+   record. KAWA must finish its strict build, [independent checks](../papers/Tosatti-KAWA/scripts/check.py)
+   and both audit table comparisons before QinBridge starts in a separate
+   step. The bridge can then reuse the parent outputs and runs its own full
+   checks. A parent failure blocks the pair. If the pairing checks fail,
+   the two projects use separate runners. A build from the child directory
+   alone can expose child-only dependencies to the parent, even if a later
+   parent cache check passes.
+
+   The required `check` job checks the plan and matrix results. A paper-only
+   run covers the selected packages. A documentation run explicitly records
+   the omission.
+
+   On a separate read-only runner the [collector](../scripts/pr_certificate.py)
+   checks the live PR revision, comment origin, report structure and package
+   coverage. It rejects file lists requiring any untested project. A downstream
+   CI test does not by itself add a claim to the contributed package report.
+   A main-library change requires named targets. Each must appear in a
+   current main certificate. The issuer and collector require one library
+   audit and a defining module, printed type and axiom list for each declaration in
+   order. They reject reported extra axioms. The collector checks the
+   submitted text. It does not replay the client or compare its type
+   with the source theorem.
+   Its summary links each report to covered local names or upstream
+   import/name pairs, or to the package and reported log digest. The run
+   artifact preserves the checked text and its digest. Editing the PR
+   description or retargeting the PR restarts CI. Add all links in one
+   edit. Editing a comment alone does not
+   trigger CI, so rerun the check after changing evidence. A push requires
+   review and reports for the new head.
+5. **The maintainer** [checks the actual scope](#receiving-a-contribution)
+   against the diff and evidence at the current head. Compare the review
+   trail with the archived evidence if a comment changed. Require fresh
+   evidence when the comparison changes. Withhold the merge on any
+   unresolved discrepancy.
+
+### Receiving a contribution
+
+Use the same standard for a fork and for the maintainers' own work.
+Start with the promised mathematics and actual diff, including changes
+outside the named claims. Match them to the reviewed source, assumptions,
+conclusions, working client and CI evidence at this head. An independent
+review supplied by the contributor can satisfy the review requirement.
+When it covers the contribution and the evidence checks out, reuse it
+directly. The maintainer decides if the result fits the public library.
+
+The PR shows which account posted the report. The report records the
+revision, author, reviewer and grounds for the judgment. The poster may
+relay a review. A reviewer must have had no part in producing the
+result and must form their own judgment. A fresh
+agent can do this under the same account, subscription and model. Use
+the concrete comparison and review trail. Do not request legal identity,
+private transcripts, separate accounts or an independence label.
+
+For a new or changed public foundation, check its mathematical meaning
+first. For a dispute, isolate the decisive question and follow its effects
+into callers. If independence is in doubt, keep the result pending until
+clarification or a fresh independent review resolves it. Pointing out
+a gap is review work. Writing the fix makes that reviewer a contributor
+to the revised result. For a failed check, scope mismatch or missing evidence,
+keep acceptance pending. Point to the affected declaration or log, the
+failed use or mathematical gap and what would resolve it. Ask the
+contributor to repair, verify and update the same PR. Recheck affected
+points under the [reuse rules](#reusing-a-review). See the
+[restriction example](../roadmap/mathematical-review.md#restricting-a-varifold).
+
+Keep the two responsibilities in the existing PR. The contributor's
+certificate states the independent judgment and its limits. The project's
+record consists of the CI summary and artifacts together with the scope
+decision on the PR. Use the existing report links. If a question arises,
+explain just the decisive check or remaining gap in the PR discussion.
+A narrower claim needs matching evidence. No second certificate or
+transcription of the same finding is required.
+
+Neither the path check nor the name check can detect omitted claims or
+establish that a definition matches the mathematical source. Include all
+mathematical contributions even in paths classified as tools. Keep durable
+links to the reviews, since Actions artifacts expire. The records are
+unsigned. Name normalization catches some obvious self-reviews. No
+contributor signing key is required.
+
+On a trusted checkout, [local replay](../CONTRIBUTING.md#before-opening-a-pr)
+checks current build products and runs a client regenerated from validated
+identifiers. It compares the complete printed types and axiom lists to
+the submitted output. Rebuild stale imports first. Replay cannot detect
+every definition change or replace a client written from the source.
+Never run Lake or Lean on an untrusted contribution in a privileged job.
+
+### Separate packages
+
+For each affected subproject use a separate comment containing just one
+`json` code block. Reuse the independent review's `revision`, `claim`,
+`source`, `author`, `reviewer`, `comparison` and `verdict` fields. Give the
+repository-relative `package` directory. Have the agent capture the actual
+commands and integer exit codes for `build`, `tests`, `client` and `axioms`.
+Each field is an object like `{"command":"lake build --wfail","exit":0}`.
+For `axioms` include `"used"` with the exact list of reported axiom names.
+Only successful checks and standard axioms qualify. Use an independent
+probe if there is no package test driver. For Starter changes, build and
+check the client in its [downstream project](../examples/starter/lakefile.toml).
+Also run the [Mathlib-only example](../examples/starter/README.md) from the
+repository root with `-f examples/starter/mathlib.toml`, including for
+configuration-only changes. The root check alone cannot cover both entries.
+
+Keep one combined log of the four checks per report, including the package
+and revision. Record `log_sha256` as the lowercase digest of its original
+bytes (`sha256sum "$log"`). Supply the file to `--log` locally and link the
+same evidence in the PR. Earlier free-text package summaries need these
+details before submission. The collector validates the record without
+running commands or fetching files. The reviewer checks the linked log,
+digest, revision, commands and actual results. A matching digest alone
+does not prove that any command ran.
+
+The checker distinguishes `papers/Tosatti-KAWA` and its `QinBridge`
+subproject, `examples/starter`, and each generated library under `compat/`.
+Check both paths of a move and changes to package configuration and pins.
+For a new package, confirm the scope mapping
+before relying on the check.
+
+### Repository setup
+
+Require a PR and GitHub Actions status `check` for everyone, including
+maintainers. Keep deletion and force pushes to `main` blocked and allow
+no bypass. Set required GitHub approvals to zero and leave last-push
+approval off. The maintainer can merge their own PR after the checks and
+scope review. A mathematical contribution still needs an independent
+verdict on that revision. Permission to run CI for an unfamiliar fork is
+a separate GitHub permission.
+
+The [workflow](../.github/workflows/lean.yml) uses the base branch's
+checker once present. On first installation, review the proposed checker
+itself and verify the rollout PR manually. Treat
+changes to the workflow and its trust settings as requiring special review.
+The job uses `pull_request` with read permissions. No signing keys or
+write token are supplied. A passing check alone cannot authenticate a
+human or agent.
+
+If we sign verification records, a protected LeanGeometry workflow will
+attest to the checked artifact and its head, base and tested merge.
+Keep signing authority out of jobs running contributor code. A signature
+would establish provenance of the machine record. The mathematical verdict
+still belongs to the independent reviewer. Signing is not enabled.
+
+## Reading a certificate alongside a proof
+
+The optional [reader](../examples/proof-view/README.md) helps a reviewer
+inspect the argument. Its links are editorial. The certificate records
+the independent verdict on a specific claim, source and commit, together
+with the program checks. Only the stated scope carries that verdict.
+For example, a review of the disappearing plane through the origin with
+multiplicity one leaves translations and larger multiplicities open.
+Sharing a declaration with a reviewed result cannot transfer its verdict.
+
+Use the existing comparison to explain limits. If a reader is helpful,
+attach that same certificate without issuing a second one. A changed
+reading note needs its own correspondence check. It cannot amend an
+earlier verdict. Acceptance never requires a reader page.

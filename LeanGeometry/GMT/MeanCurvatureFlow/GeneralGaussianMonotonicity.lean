@@ -2,7 +2,7 @@ module
 
 public import LeanGeometry.GMT.MeanCurvatureFlow.GeneralFlow
 import LeanGeometry.GMT.MeanCurvatureFlow.VectorClosedVariation
-import LeanGeometry.GMT.MeanCurvatureFlow.VectorTransport
+import LeanGeometry.Geometry.Submanifold.Variation.VectorTransport
 import LeanGeometry.GMT.MeanCurvatureFlow.AreaGluing
 public import LeanGeometry.MeanCurvatureFlow.Gaussian
 import LeanGeometry.GMT.MeanCurvatureFlow.GaussianRegularity

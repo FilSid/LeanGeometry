@@ -2,6 +2,22 @@ module
 
 import LeanGeometry
 import LeanGeometryTests.PaperLibSmoke
+import LeanGeometryTests.ImmersionMeanCurvature
+import LeanGeometryTests.GrassmannianCompat
+import LeanGeometryTests.RectifiableCompat
+import LeanGeometryTests.TangentPlane
+import LeanGeometryTests.TangentTransfer
+import LeanGeometryTests.TangentConeCompat
+import LeanGeometryTests.HalfPlaneTangent
+import LeanGeometryTests.VarifoldVariation
+import LeanGeometryTests.DensityCompat
+import LeanGeometryTests.LocalBrakke
+import LeanGeometryTests.BrakkeCompat
+import LeanGeometryTests.FixedTimeSlice
+import LeanGeometryTests.SliceRectifiability
+import LeanGeometryTests.PlaneVarifold
+import LeanGeometryTests.BrakkePlane
+import LeanGeometryTests.BrakkeMultiplicity
 import LeanGeometryTests.IlmanenSmoothImmersion
 import LeanGeometryTests.IlmanenFlow
 import LeanGeometryTests.IlmanenFlowLocal
@@ -98,6 +114,12 @@ import LeanGeometryTests.QValuedWeakTraceExponent
 import LeanGeometryTests.QValuedLineRigidity
 import LeanGeometryTests.QValuedIntegration
 import LeanGeometryTests.GaussianChartRegularity
+import LeanGeometryTests.MCFBasicOnly
+import LeanGeometryTests.MaterialLegacy
+import LeanGeometryTests.SubmanifoldVariation
+import LeanGeometryTests.VarifoldSurface
+import LeanGeometryTests.BrakkeShrinker
+import LeanGeometryTests.QValuedDirichletOnly
 import LeanGeometryTests.MCFTopicOnly
 import LeanGeometryTests.MCFDensityOnly
 import LeanGeometryTests.MCFMonotonicityOnly

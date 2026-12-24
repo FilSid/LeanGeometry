@@ -212,6 +212,17 @@ class GraphTests(unittest.TestCase):
         self.assertIn("needs exactly one EDGE for 'a'", message)
         self.assertIn("dependency cycle", message)
 
+    def test_reachable_dangling_references_report_both_missing_nodes(self) -> None:
+        text = "\n\n".join((
+            header(),
+            node("root", deps="common, absent", routes="unknown"),
+            node("common"),
+        ))
+        analysis = self.analyse(text)
+        self.assertEqual(analysis.root_closure, {"root", "common"})
+        self.assertIn("dangling dependency 'absent'", self.messages(analysis))
+        self.assertIn("dangling route 'unknown'", self.messages(analysis))
+
     def test_fenced_schema_example_is_ignored(self) -> None:
         text = "\n\n".join((
             header(),

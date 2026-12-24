@@ -1,6 +1,6 @@
 module
 
-import LeanGeometry
+import LeanGeometry.Ilmanen1995.GaussianBlowupCuts
 import Mathlib.Tactic.Ring
 
 /-! # Material topology selected from a proper flow -/

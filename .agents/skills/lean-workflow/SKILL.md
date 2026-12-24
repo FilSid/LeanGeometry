@@ -31,7 +31,7 @@ Use `build-proof-dependency-graph` for a source-level proof dependency database.
 
 1. Read `AGENTS.md` or `CLAUDE.md`, the Lake configuration, toolchain file, target module, and nearby imports.
 2. Identify the authoritative mathematical source when a declaration represents an external claim. Preserve its binders, carriers, quantifiers, hypotheses, constants, and endpoint conditions.
-3. Search Mathlib and the project before adding a declaration or inventing a proof route.
+3. Search Mathlib, pinned dependencies and the project first. Reuse a matching declaration. When choosing a new definition, follow the [generality guidance](../lean-project-architecture/SKILL.md#mathematical-generality). Check the original case, keep distinct notions separate and defer unrelated extensions that need substantial new proofs.
 4. Do not move proof obligations into hypotheses, introduce custom axioms, or disguise unfinished proofs. Keep any explicitly authorized draft theorem quarantined and visibly marked under the repository's draft policy.
 5. Make the smallest coherent edit and validate it with the repository's guarded command or the narrowest appropriate Lake/Lean command.
 6. Audit affected public declarations for `sorry`, custom axioms, hidden stronger hypotheses, quantifier drift, and constant-dependence drift. Run `#print axioms` from an untracked probe or other repository-approved audit path, not from a compiled source file.

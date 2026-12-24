@@ -1,6 +1,7 @@
 module
 
-import LeanGeometry
+import LeanGeometry.Ilmanen1995.SlicewiseArea
+import LeanGeometry.Ilmanen1995.SlicewiseIntegralCurvature
 
 namespace LeanGeometry.Ilmanen1995
 

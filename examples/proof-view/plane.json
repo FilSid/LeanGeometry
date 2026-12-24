@@ -1,0 +1,32 @@
+{
+  "title": "A plane that suddenly disappears",
+  "idea": "The Brakke inequality bounds the change in weighted area from above, so it allows a plane to lose all its mass in an instant.",
+  "source": "https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/brakke-flow.tex#L31-L37",
+  "reference": "GMT-stack · DE579F937CAC",
+  "claim": "Take an affine hyperplane with any positive integer multiplicity. Keep its area measure fixed before a chosen time and set it to zero at and after that time. This gives an integral Brakke flow.",
+  "scope": "Partial correspondence. The displayed theorem uses multiplicity one on a positive-dimensional hyperplane through the origin. A separate test covers every positive integer multiplicity there. Translated planes remain open.",
+  "roadmap": "roadmap/gmt-and-mcf.md#examples-and-remaining-checks",
+  "test": "test/LeanGeometryTests/BrakkePlane.lean",
+  "module": "LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane",
+  "steps": [
+    {
+      "title": "Before the jump",
+      "argument": "Weight the area of the plane by a nonnegative test function. The plane has zero mean curvature, so integrating the time derivative of the test function gives exactly the change in weighted area.",
+      "comparison": "Lean proves that a stationary integral varifold in the whole space gives a constant Brakke flow. The plane satisfies these hypotheses.",
+      "lean": ["LeanGeometry.MeanCurvatureFlow.Brakke.stationary_flow"]
+    },
+    {
+      "title": "An interval ending at or beyond the jump",
+      "argument": "Start before the jump. The time integral stops at the jump and is unchanged if we include the plane at that single instant. Replacing its nonnegative weighted area there by zero can only decrease the endpoint difference.",
+      "comparison": "Lean proves that any local integral Brakke flow can lose all its mass at a chosen time. The measure is already zero at that instant, even at an interval endpoint.",
+      "lean": ["LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.drop"]
+    },
+    {
+      "title": "Completing the proof",
+      "argument": "If the interval starts at or after the jump, both sides are zero. This proves the Brakke inequality on every interval.",
+      "comparison": "Lean identifies the stationary plane’s weight with its area measure and applies the mass drop theorem. A separate theorem rules out the plane suddenly appearing after a period of zero mass.",
+      "lean": ["LeanGeometry.MeanCurvatureFlow.Brakke.disappearing_plane"]
+    }
+  ],
+  "compare": ["LeanGeometry.MeanCurvatureFlow.Brakke.not_appearing_plane"]
+}

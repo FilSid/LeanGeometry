@@ -1,6 +1,6 @@
 module
 
-import LeanGeometry
+import LeanGeometry.Ilmanen1995.EmbeddedUnitCuts
 import Mathlib.Tactic.Ring
 
 /-! # Interior area, multiplicity and embedded cuts from a proper flow -/

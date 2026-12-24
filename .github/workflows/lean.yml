@@ -2,10 +2,11 @@ name: Lean CI
 
 on:
   pull_request:
+    # Retargeting a PR to main or adding certificate links must check again.
+    types: [opened, synchronize, reopened, edited]
   push:
     branches:
       - main
-      - research/ilmanen-1995-flow-r51
 
 permissions:
   contents: read
@@ -15,25 +16,109 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  plan:
     runs-on: ubuntu-24.04
+    outputs:
+      scope: ${{ steps.scope.outputs.scope }}
+      runners: ${{ steps.schedule.outputs.runners }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          # Compare the PR from its merge base and the tested merge against its first parent.
+          fetch-depth: 0
+
+      - name: Check the actual diff using the base revision's policy
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -o pipefail
+          if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] &&
+             git cat-file blob "$BASE_SHA:scripts/ci_scope.py" > "$RUNNER_TEMP/ci_scope.py" 2>/dev/null &&
+             cmp -s "$RUNNER_TEMP/ci_scope.py" scripts/ci_scope.py; then
+            scope=$(python3 -I "$RUNNER_TEMP/ci_scope.py")
+          else
+            # The base cannot name a newly registered paper. Build every tracked
+            # project on rollout without executing the replacement selector.
+            scope=$(git ls-files -z -- ':(glob)papers/**/lakefile.toml' ':(glob)papers/**/lakefile.lean' |
+              jq -Rsc '["."] + (split("\u0000") | map(select(length > 0) | split("/")[:-1] | join("/"))) | unique')
+          fi
+          echo "scope=$scope" >> "$GITHUB_OUTPUT"
+          if [[ "$scope" == '[]' ]]; then
+            echo 'Documentation only. Lean build and audits omitted.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          printf 'Lake projects selected for verification: `%s`\n' "$scope" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify toolchain and dependency pins
+        run: |
+          tracked=$(git ls-files -- ':(glob)**/.lake' ':(glob)**/.lake/**')
+          if [[ -n "$tracked" ]]; then
+            echo '::error::Tracked .lake files would seed an independent build.'
+            exit 1
+          fi
+          python3 scripts/check_dependency_lock.py
+
+      - name: Verify project skills
+        run: python3 .agents/scripts/verify_repository.py
+
+      - name: Test the certificate and reader tools
+        run: |
+          python3 -B -m unittest discover -s scripts -p 'test_*.py'
+          python3 -B -m unittest discover -s .agents/skills/lean-orchestrator/tests/pipeline \
+            -p test_lean_check.py -k PureTests
+
+      - name: Keep compatible paper builds on one runner
+        id: schedule
+        env:
+          SCOPE: ${{ steps.scope.outputs.scope }}
+        run: |
+          parent=papers/Tosatti-KAWA
+          child=$parent/QinBridge
+          runners=$(jq -c 'map({package: .})' <<< "$SCOPE")
+          # Preserve the selected projects. Only co-locate matching toolchains
+          # when the child lock contains the full parent dependency records.
+          if jq -e --arg p "$parent" --arg c "$child" 'index($p) and index($c)' <<< "$SCOPE" >/dev/null &&
+             cmp -s "$parent/lean-toolchain" "$child/lean-toolchain" &&
+             jq -es '.[0].packages - .[1].packages == []' \
+                "$parent/lake-manifest.json" "$child/lake-manifest.json" >/dev/null; then
+            runners=$(jq -c --arg p "$parent" --arg c "$child" '
+              map(select(.package != $c) | if .package == $p then .also = $c else . end)
+            ' <<< "$runners")
+          fi
+          jq -e --argjson selected "$SCOPE" '
+            ([.[] | .package, (.also // empty)] | sort) == ($selected | sort)
+          ' <<< "$runners" >/dev/null
+          echo "runners=$runners" >> "$GITHUB_OUTPUT"
+
+  lean:
+    needs: plan
+    if: needs.plan.outputs.scope != '[]'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.runners) }}
+    env:
+      LAKE_ARTIFACT_CACHE: "false"
+      PACKAGE: ${{ matrix.package }}
+      ALSO: ${{ matrix.also }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
 
-      - name: Verify toolchain and dependency pins
-        run: python3 scripts/check_dependency_lock.py
-
-      - name: Verify project skills
-        run: python3 .agents/scripts/verify_repository.py
-
-      - name: Prepare the locked PaperLib dependency
-        run: python3 scripts/prepare_paperlib_checkout.py
+      - name: Isolate caches
+        run: |
+          cache=$(mktemp -d)
+          echo "LAKE_CACHE_DIR=$cache/lake" >> "$GITHUB_ENV"
+          echo "MATHLIB_CACHE_DIR=$cache/mathlib" >> "$GITHUB_ENV"
 
       - name: Set up the Lean toolchain
         uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
         with:
+          lake-package-directory: ${{ matrix.package }}
           auto-config: "false"
           use-mathlib-cache: "false"
           use-github-cache: "false"
@@ -41,27 +126,99 @@ jobs:
           test: "false"
           lint: "false"
 
-      - name: Fetch the official Mathlib cache
-        run: lake exe mathlib/cache get
+      # The same repository-wide graph is visible on every selected runner.
+      - name: Check import boundaries and test registration
+        if: matrix.package == fromJSON(needs.plan.outputs.runners)[0].package
+        run: python3 scripts/check_imports.py
 
-      - name: Build the library and test its public interface
+      - name: Prepare the root's sparse dependency with Lean's import parser
+        if: matrix.package == '.'
+        run: python3 scripts/prepare_paperlib_checkout.py
+
+      - name: Verify the selected Lake project
+        id: primary
+        run: bash scripts/ci_project.sh "$PACKAGE"
+
+      # Finish the complete parent check before the child can touch parent outputs.
+      - name: Verify the downstream project under its own lock
+        id: downstream
+        if: env.ALSO != ''
+        run: bash scripts/ci_project.sh "$ALSO"
+
+      - name: Require all selected checks
+        if: always()
+        env:
+          PRIMARY: ${{ steps.primary.outcome }}
+          DOWNSTREAM: ${{ steps.downstream.outcome }}
         run: |
-          lean --version
-          lake --version
-          lake build --wfail
-          lake test --wfail
+          test "$PRIMARY" = success
+          if [[ -n "$ALSO" ]]; then
+            test "$DOWNSTREAM" = success
+          else
+            test "$DOWNSTREAM" = skipped
+          fi
 
-      - name: Check imports from a non-module Lean client
-        run: lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
+  # Keep the existing required check even on a documentation-only run.
+  check:
+    needs: [plan, lean]
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Require successful verification for the planned projects
+        env:
+          PLAN: ${{ needs.plan.result }}
+          SCOPE: ${{ needs.plan.outputs.scope }}
+          LEAN_RESULT: ${{ needs.lean.result }}
+        run: |
+          test "$PLAN" = success
+          if [[ "$SCOPE" == '[]' ]]; then
+            test "$LEAN_RESULT" = skipped
+          else
+            test -n "$SCOPE"
+            test "$LEAN_RESULT" = success
+          fi
 
-      - name: Check the DLS statements through the public API
-        run: lake env lean -DwarningAsError=true test/independent/DLSMain.lean
+      - name: Read the checker from the PR base
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          sparse-checkout: scripts
 
-      - name: Audit axioms in all Ilmanen modules
-        run: lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
+      # Only the rollout PR lacks a base checker. Run on an ordinary read-only
+      # pull_request runner and explicitly flag that case for manual review.
+      - name: Bootstrap the first checker
+        if: github.event_name == 'pull_request' && github.base_ref == 'main' && hashFiles('scripts/pr_certificate.py') == ''
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.sha }}
+          path: bootstrap
+          persist-credentials: false
+          sparse-checkout: scripts
 
-      - name: Audit axioms in all Q-valued modules
-        run: lake env lean -DwarningAsError=true test/independent/QValuedAxioms.lean
+      - name: Bind PR evidence to the current head
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE: ${{ needs.plan.outputs.scope }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ ! -f scripts/pr_certificate.py ]; then
+            echo '::warning::First rollout. Review the proposed checker and all evidence independently.'
+            cd bootstrap
+          fi
+          python3 -B scripts/pr_certificate.py
 
-      - name: Check the intrinsic DLS proof dependencies
-        run: lake env lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
+      - name: Preserve the PR certificate and referenced records
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pr-certificate-${{ github.event.pull_request.head.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr-evidence/
+          if-no-files-found: error
