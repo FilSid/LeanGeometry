@@ -57,7 +57,7 @@ $$
 
 Here $\sigma$ is positive and singular with respect to the weight and
 $\nu$ has unit length $\sigma$-almost everywhere. Bounding the two
-integrals on a compact set by the supremum norm of $X$ gives local
+integrals on a compact set by a constant times the supremum norm of $X$ gives local
 boundedness. [Constructing the decomposition in reverse](../roadmap/gmt-and-mcf.md#first-variation)
 is open. In `HasMeanCurvatureOn` the generalized mean curvature accounts
 for the whole variation. Vanishing singular part alone says nothing about
@@ -177,7 +177,7 @@ The test checks transitive axioms for all ten and the three connection declarati
 
 ## Q-valued functions
 
-Import [`LeanGeometry.GMT.QValued`](../LeanGeometry/GMT/QValued.lean) and look in `LeanGeometry.QValued`. The source is ℝᵐ. Configurations consist of Q points in ℝⁿ counted with multiplicity, with minimum ℓ² matching distance. [Applications to a common minimizer](../test/LeanGeometryTests/QValuedIntegration.lean) · [Paper index](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)
+Import [`LeanGeometry.GMT.QValued`](../LeanGeometry/GMT/QValued.lean) and look in `LeanGeometry.QValued`. The source is ℝᵐ. For the standard examples below take m, n and Q positive. Configurations consist of Q points in ℝⁿ counted with multiplicity, with minimum ℓ² matching distance. [Applications to a common minimizer](../test/LeanGeometryTests/QValuedIntegration.lean) · [Paper index](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md)
 
 | Goal | Public declaration | Hypotheses and conclusion |
 | --- | --- | --- |
@@ -189,7 +189,7 @@ Import [`LeanGeometry.GMT.QValued`](../LeanGeometry/GMT/QValued.lean) and look i
 | 5.2 · Planar convergence rate | [`dls_proposition_5_2_corrected`](../LeanGeometry/GMT/QValued/DLSRateZero.lean#L172), [translated identity counterexample](../LeanGeometry/GMT/QValued/DLSRateCounterexample.lean#L64) | For a continuous positive-energy minimizer on the disk, use the trace representative on the outer circle. [Frequency, normalized height and energy](../LeanGeometry/GMT/QValued/DLSRateAsymptotics.lean#L39-L42) have power error bounds. In the project's correction the normalized energy limit D₀ is positive exactly when the center value is the Q-fold origin. |
 | 5.3 · Planar tangent map uniqueness | [`dls_theorem_5_3_of_energy`](../LeanGeometry/GMT/QValued/DLSRateTangent.lean#L103) | A continuous minimizer on the disk with positive energy and center value the Q-fold origin has normalized blow-ups converging uniformly on every compact subset to a unique homogeneous tangent map as the radius decreases to zero. |
 
-The [47-item checklist](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md) distinguishes scope in the [original paper](https://arxiv.org/abs/0803.0060v4), [authors' errata](https://www.math.ias.edu/delellis/sites/math.ias.edu.delellis/files/Errata_memo3.pdf) and project corrections. For example, weak closure of a fixed W¹,² trace class in Proposition 2.10 holds for [p ≥ 2](../LeanGeometry/GMT/QValued/DLSWeakTraceExponent.lean#L53) and fails at [p = 4/3](../LeanGeometry/GMT/QValued/DLSMixedTrace.lean#L288). Sphere and cube boundaries use specified angular parametrizations, manifold estimates use local frames, and equivalence with independent atlas definitions remains unchecked. Human review and author confirmation of the literature correspondence remain outstanding.
+The [47-item checklist](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md) distinguishes scope in the [original paper](https://arxiv.org/abs/0803.0060v4), [authors' errata](https://www.math.ias.edu/delellis/sites/math.ias.edu.delellis/files/Errata_memo3.pdf) and project corrections. For example, on a bounded Lipschitz domain the W¹,² fixed-trace class in Proposition 2.10 is closed under DLS weak W¹,ᵖ convergence for [p ≥ 2](../LeanGeometry/GMT/QValued/DLSWeakTraceExponent.lean#L53) but closure fails at [p = 4/3](../LeanGeometry/GMT/QValued/DLSMixedTrace.lean#L288). There the limit retains its W¹,ᵖ trace but falls outside W¹,². Sphere and cube boundaries use specified angular parametrizations, manifold estimates use local frames, and equivalence with independent atlas definitions remains unchecked. Human review and author confirmation of the literature correspondence remain outstanding.
 
 ## Huisken monotonicity formula and rescaling
 
