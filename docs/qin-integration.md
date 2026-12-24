@@ -50,7 +50,7 @@ Lake 包和库均名为 `DifferentialGeometry`，包版本 0.1.5。它固定 Lea
 
 ```sh
 probe=$(mktemp -d)
-cp lean-toolchain "$probe/"
+git show dec193a9667f12b12db1bf480d620c8570bd59ee:lean-toolchain > "$probe/lean-toolchain"
 git show dec193a9667f12b12db1bf480d620c8570bd59ee:lake-manifest.json > "$probe/lake-manifest.json"
 cd "$probe"
 python3 - <<'PY'

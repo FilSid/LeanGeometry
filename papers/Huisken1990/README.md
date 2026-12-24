@@ -9,10 +9,10 @@ The [flow](../../LeanGeometry/Huisken1990/ClassicalFlow.lean#L36-L58) consists o
 | Source | Lean declaration | Identity |
 | --- | --- | --- |
 | Theorem 3.1, p. 288 | [`gaussianArea_derivative`](../../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87) | Derivative of backward Gaussian area at pole $(0,T)$, for $t<T$. |
-| Corollary 3.2, p. 289 | [`rescaledArea_derivative`](../../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L116) | Derivative for the rescaled evolution (4), with weight $e^{-\lVert F\rVert^2/2}$. |
+| Corollary 3.2, p. 289 | [`rescaledArea_derivative`](../../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L116) | Derivative for the rescaled evolution (4) with velocity $F-H\nu$, with weight $e^{-\lVert F\rVert^2/2}$. |
 | Corollary 3.2 applied using (3), p. 287 | [`rescaledArea_derivative_of_ordinary`](../../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L143) | Applies the same corollary to an ordinary flow at $t=T-e^{-2s}$. |
 
-For an arbitrary spatial center $y$, the [translated identity](../../LeanGeometry/Huisken1990/Translation.lean#L26-L33) reads
+For ordinary velocity $-H\nu$, $t<T$ and any spatial center $y$, the [translated identity](../../LeanGeometry/Huisken1990/Translation.lean#L26-L33) reads
 
 $$
 \frac{d}{dt}\int_{M_t}\rho_{y,T}\,d\mu_t
