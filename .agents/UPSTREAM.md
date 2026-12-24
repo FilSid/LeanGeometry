@@ -24,8 +24,9 @@ The [landing test fixtures](skills/lean-orchestrator/tests/pipeline/test_land.py
 close their input files so resource warnings cannot affect error attribution.
 LeanGeometry changed [shared worktree sync](skills/lean-orchestrator/scripts/pipeline/pool.py)
 to preserve directories, symlinks and unreadable files when the branch
-deletes a path. A [regression test](skills/lean-orchestrator/tests/pipeline/test_pool.py)
-covers a directory containing uncommitted work.
+deletes a path. Git handles matching deletions directly. The
+[tests](skills/lean-orchestrator/tests/pipeline/test_pool.py) cover both
+a replacement directory and a fresh draft during a failed fast-forward.
 
 LeanGeometry adds [geometry-research](skills/geometry-research/SKILL.md)
 alongside the twelve upstream skills. Local orchestration changes include

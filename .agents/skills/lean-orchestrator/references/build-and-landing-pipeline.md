@@ -44,10 +44,11 @@ commits of its own; provers run no git commands in it, edit only their owned
 paths, import only landed modules or their own, and never stop the check
 server or start another. Without it, `lean_check.py check --strict` uses
 Lake with `--no-build`. `pool.py sync`, on a timer and after landings,
-fast-forwards it to the branch under an exclusive lock: uncommitted copies of
-files that landed with the same result are set aside by atomic rename (a copy a
-prover rewrote meanwhile is detected, not lost), and every file set aside is
-put back if the fast-forward fails or bytes differ. `pool.py extract PACKET
+fast-forwards under an exclusive lock. Git handles matching deletions.
+Sync sets matching files aside by atomic rename and checks their bytes
+again. On failure it restores them or reports the saved copies if new work
+occupies their paths. Finish writing the affected files before syncing.
+`pool.py extract PACKET
 --owned P` makes a landing worktree hold exactly the packet's owned paths
 (copies and deletions) on top of the branch, which `land.py submit` then takes
 like any other; a landing worktree left with a rejected submission's commit is

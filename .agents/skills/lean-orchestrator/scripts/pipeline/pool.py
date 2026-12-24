@@ -6,7 +6,7 @@
                                      the incoming commits add, change or delete with the SAME result (a packet
                                      that has landed) are set aside first so the fast-forward can proceed; a file
                                      whose content differs is a conflict.  On a conflict or a failed fast-forward
-                                     every file set aside is put back.
+                                     files set aside are restored or kept in the reported stash if new edits obstruct restoration.
   extract PACKET --owned P [...]     make the landing worktree <worktree_root>/PACKET hold exactly the shared tree's
           [--name pool] [--reset]    owned paths on top of the campaign branch: copies, and deletions of files the
                                      packet deleted.  The landing worktree is cut now, or fast-forwarded if it
@@ -40,7 +40,7 @@ import shutil
 import stat
 import subprocess
 import sys
-import time
+import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -102,9 +102,11 @@ def cmd_sync(cfg, name: str) -> str:
                                 + "\n  ".join(conflicts[:20]))
         # Set the landed copies aside by atomic rename, so that a prover writing one of them meanwhile is
         # detected (its bytes are compared again after the move) instead of silently lost.
-        stash = cfg.worktree_root / f".{name}.sync" / time.strftime("%Y%m%dT%H%M%S")
+        # A retry must never reuse or remove an earlier conflict's saved copies.
+        parent = cfg.worktree_root / f".{name}.sync"
+        parent.mkdir(exist_ok=True)
+        stash = Path(tempfile.mkdtemp(dir=parent))
         moved: list[str] = []
-        restored: list[str] = []
 
         def undo() -> list[str]:
             kept = []
@@ -122,9 +124,7 @@ def cmd_sync(cfg, name: str) -> str:
             for f in candidates:
                 src, dst = tree / f, stash / f
                 if not src.exists() and not src.is_symlink():
-                    if f in head_files:          # deleted here and on the branch: let the merge delete it
-                        run_git(tree, "checkout", "-q", "HEAD", "--", f)
-                        restored.append(f)
+                    # Git fast-forwards matching deletions. A new draft here must survive a failed merge.
                     continue
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 os.replace(src, dst)
@@ -137,8 +137,6 @@ def cmd_sync(cfg, name: str) -> str:
             if p.returncode:
                 raise PipelineError(f"fast-forward failed (nothing changed): {(p.stdout + p.stderr).strip()}")
         except Exception:
-            for f in restored:
-                (tree / f).unlink(missing_ok=True)
             kept = undo()
             if kept:
                 sys.stderr.write("pool: written during sync, the copies set aside stay in "
@@ -147,7 +145,7 @@ def cmd_sync(cfg, name: str) -> str:
                 shutil.rmtree(stash, ignore_errors=True)
             raise
         shutil.rmtree(stash, ignore_errors=True)
-        return (f"{name} {old[:12]} -> {new[:12]} ({len(moved) + len(restored)} landed copies set aside, "
+        return (f"{name} {old[:12]} -> {new[:12]} ({len(moved)} landed copies set aside, "
                 f"{len(dirty) - len(candidates)} other uncommitted paths kept)")
 
 

@@ -5,6 +5,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts' / 'pipeline'))
@@ -162,6 +163,27 @@ class PoolTest(unittest.TestCase):
         pool.cmd_sync(self.cfg, "pool")
         self.assertFalse((self.pool / "lean/Old.lean").exists())
         self.assertNotIn("lean/Old.lean", W.dirty_files(self.pool))
+
+    def test_failed_merge_keeps_a_new_draft_at_a_deleted_path(self):
+        draft = self.pool / "lean/A.lean"
+        draft.unlink()
+        W.git(self.repo, "rm", "-q", "lean/A.lean")
+        W.git(self.repo, "commit", "-q", "-m", "drop A")
+
+        def interrupt(tree, command, *args, **kwargs):
+            if command == "merge":
+                draft.write_text("new draft")
+            return W.run_git(tree, command, *args, **kwargs)
+
+        # Preserve the recovery copy from an earlier conflict even on an immediate retry.
+        saved = self.root / "wt/.pool.sync/once/note"
+        saved.parent.mkdir(parents=True)
+        saved.write_text("previous draft")
+        with patch("time.strftime", return_value="once"), patch.object(pool, "run_git", interrupt), \
+                self.assertRaises(W.PipelineError):
+            pool.cmd_sync(self.cfg, "pool")
+        self.assertEqual(draft.read_text(), "new draft")
+        self.assertEqual(saved.read_text(), "previous draft")
 
     def test_sync_preserves_directory_replacing_a_deleted_file(self):
         head = W.git(self.pool, "rev-parse", "HEAD")
