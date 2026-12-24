@@ -64,6 +64,49 @@ for narrow imports. Names below are relative to `LeanGeometry`.
   transfers to PaperLib. The Borel-space density results use PaperLib's
   mass ratio theorem without requiring integral multiplicity.
 
+### Unit tangent transfer
+
+A small chart can determine the tangent of a much larger set. Let
+$N\subseteq M$ be Borel subsets of a finite-dimensional real Euclidean
+space. Write $\mathcal H^m$ for Euclidean Hausdorff measure and take open
+balls. Suppose $M$ has finite area in **one neighborhood** of $x$ and
+
+$$
+\mathcal H^m((M\setminus N)\cap B_r(x))=o(r^m)
+\quad\text{as }r\downarrow0.
+$$
+
+If $N$ has unit tangent $P$ at $x$, so does $M$. Here a unit tangent
+means convergence to area on $P$ with multiplicity one, tested at **all**
+positive scales approaching zero. Neither set need contain $x$.
+Import [`LeanGeometry.GMT.Rectifiable.TangentTransfer`](../../LeanGeometry/GMT/Rectifiable/TangentTransfer.lean)
+and use `LeanGeometry.GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff`.
+
+**Why it works.** Take a continuous test function $\varphi$ supported
+in $B_R(0)$ with $R\gt0$. Only points of $B_{Rr}(x)$ contribute after
+rescaling. Local finiteness makes subtraction of the two integrals valid
+at small scales. The absolute difference of the rescaled integrals is at most
+
+$$
+\lVert\varphi\rVert_\infty R^m
+\frac{\mathcal H^m((M\setminus N)\cap B_{Rr}(x))}{(Rr)^m}.
+$$
+
+The fraction tends to zero, so every test has the same limit. For $m=0$
+this uses counting measure. An [isolated point and a distant ray](../../test/LeanGeometryTests/TangentTransfer.lean#L55-L69)
+show why finiteness away from the point is unnecessary.
+
+**Why a bounded ratio fails.** Add the imaginary axis to the real axis.
+At zero the added length is exactly $2r$, hence $O(r)$, yet the density
+doubles. A unit tangent in *any* direction would force density one.
+See [`crossing_lines` and `axes`](../../test/LeanGeometryTests/TangentTransfer.lean#L119).
+
+For a locally finite carrier, [`ae_transfer_on_piece`](../../test/LeanGeometryTests/TangentTransfer.lean#L88-L117)
+bounds the omitted open-ball mass by Tau Ceti's closed-ball estimate
+at almost every point of the piece. This transfers **existing** tangents.
+[Proving existence on the pieces](../../roadmap/gmt-and-mcf.md#resuming-the-tangent-plane-problem)
+is a separate step.
+
 ## Local Brakke flow
 
 [Definition 14.6.1, tag E7CE50A27004](https://aosunmath.github.io/GMT-stack/tag/E7CE50A27004/)

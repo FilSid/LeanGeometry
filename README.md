@@ -12,7 +12,7 @@ We welcome contributions across geometry, including differential geometry, geome
 
 ## Selected results
 
-Each link below leads to a source comparison, a declaration or a worked example. The [knowledge map](docs/knowledge-map.md#topic-and-source-index) pairs imports with Lean names. Some detailed research records are in Chinese.
+Each link below leads to a source comparison, a declaration or a worked example. The [knowledge map](docs/knowledge-map.md#topic-and-source-index) pairs imports with Lean names. See [mathematical conventions](docs/knowledge-map.md#mathematical-conventions) for signs and normalizations.
 
 ### Mean curvature flow
 
@@ -28,7 +28,7 @@ $$
 \lim_{r\downarrow 0}\frac{\mathcal H^m((M\setminus N)\cap B_r(x))}{r^m}=0.
 $$
 
-If the blow-ups of $N$ at $x$ converge to a plane with multiplicity one, those of $M$ have the same limit. This [library lemma](LeanGeometry/GMT/Rectifiable/TangentTransfer.lean) includes $m=0$ and requires no membership assumption on $x$. See the [chart application and boundary cases](test/LeanGeometryTests/TangentTransfer.lean) and [review record](https://github.com/FilSid/LeanGeometry/blob/9e418a5cf0700eae68bc0fd9f7f5c2cf5d5c3b94/0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2/certificate.md).
+If the blow-ups of $N$ at $x$ converge to a plane with multiplicity one, those of $M$ have the same limit. This [library lemma](LeanGeometry/GMT/Rectifiable/TangentTransfer.lean) includes $m=0$ and requires no membership assumption on $x$. See the [proof idea and crossing-lines counterexample](papers/GMT-stack/README.md#unit-tangent-transfer) and [review record](https://github.com/FilSid/LeanGeometry/blob/9e418a5cf0700eae68bc0fd9f7f5c2cf5d5c3b94/0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2/certificate.md).
 
 - **[Local GMT](papers/GMT-stack/README.md#local-gmt).** A flat blow-up limit over all positive scales tending to zero determines both plane and multiplicity. Unit blow-up implies density one for open and closed balls. A [first variation decomposition](LeanGeometry/GMT/Varifold/FirstVariation.lean) gives local boundedness. [Two atoms over one point](test/LeanGeometryTests/VarifoldVariation.lean) show what is lost if one remembers only spatial weight.
 - **[Local Brakke flow](papers/GMT-stack/README.md#local-brakke-flow).** Any flow can drop to zero at and after a chosen time. A [multiplicity test](test/LeanGeometryTests/BrakkeMultiplicity.lean) proves disappearance for every positive integer weight on a positive-dimensional linear hyperplane. The [comparison with PaperLib](LeanGeometry/Compat/Brakke/PaperLib.lean) takes whole-space flows to the upstream formulation.

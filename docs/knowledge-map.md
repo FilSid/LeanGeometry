@@ -1,5 +1,7 @@
 # Finding results by mathematical question
 
+[Conventions](#mathematical-conventions) · [Varifold first variation](#varifold-first-variation) · [Q-valued functions](#q-valued-functions) · [Huisken monotonicity](#huisken-monotonicity-formula-and-rescaling)
+
 This map connects mathematical questions to public imports, examples and results that are hard to find by declaration name alone. For individual lemmas, search the Lean sources.
 
 In the upstream tables, a tested application passed an axiom check through `import LeanGeometry`. Integrated Mathlib and TauCeti links point to the 4.36.0 sources in the [root lock](../lake-manifest.json). Candidates retain the versions examined. See [upstreams.json](upstreams.json) for full parameters, licenses and checks, and the [migration record](toolchain-migration-v4.36.0.md) for the move from 4.35.0.
@@ -33,6 +35,46 @@ isolation. The source comparisons and client tests cover the intended types.
 | [MeanCurvatureFlow.Brakke.Examples.Plane](../LeanGeometry/MeanCurvatureFlow/Brakke/Examples/Plane.lean) | `MeanCurvatureFlow.Brakke.disappearing_plane` | [At the last endpoint](../test/LeanGeometryTests/BrakkePlane.lean#L13-L23) a multiplicity-one positive-dimensional linear hyperplane may disappear. The reverse jump is excluded on the same slab. This direction needs no dimension hypotheses at the call site. The flow predicate itself requires positive dimension and codimension one. |
 | [MeanCurvatureFlow.Brakke.Shrinker](../LeanGeometry/MeanCurvatureFlow/Brakke/Shrinker.lean) | `Ilmanen1995.HasRectifiableShrinkerEvolution.brakke_equality` | [Shrinker case](../LeanGeometry/Ilmanen1995/ShrinkerBrakkeEquality.lean) for negative times. The [general program](../roadmap/README.md) remains open. |
 | [MeanCurvatureFlow.TangentFlow.UnitComponents](../LeanGeometry/MeanCurvatureFlow/TangentFlow/UnitComponents.lean) | `Ilmanen1995.HasIntegralGaussianBlowup.unit_component_limits` | [Ilmanen progress](research-progress.md), an intermediate result toward Theorem 1 |
+
+## Varifold first variation
+
+Start with a measure on pairs $(x,P)$ of a position and an unoriented
+$m$-plane in a finite-dimensional real inner product space. Projecting to
+$x$ gives the weight $\lVert V\rVert$. [Two different planes over one point](../test/LeanGeometryTests/VarifoldVariation.lean#L76)
+give the same weight. How does the plane enter the geometry?
+
+For a $C^1$ ambient vector field $X$ compactly supported inside the open
+domain, [`GMT.Varifold.FirstVariation`](../LeanGeometry/GMT/Varifold/FirstVariation.lean)
+integrates the tangential divergence, the trace of the derivative followed
+by orthogonal projection. When a decomposition is given, its action is
+
+$$
+\delta V(X)=\int \operatorname{tr}(\pi_P\circ DX_x)\thinspace dV(x,P)
+=-\int H\cdot X\thinspace d\lVert V\rVert+\int \nu\cdot X\thinspace d\sigma .
+$$
+
+Here $\sigma$ is positive and singular with respect to the weight and
+$\nu$ has unit length $\sigma$-almost everywhere. Bounding the two
+integrals on a compact set by the supremum norm of $X$ gives local
+boundedness. [Constructing the decomposition in reverse](../roadmap/gmt-and-mcf.md#first-variation)
+is open. In `HasMeanCurvatureOn` the generalized mean curvature accounts
+for the whole variation. Vanishing singular part alone says nothing about
+orthogonality to the plane, a separate condition in `HasOrthogonalMeanCurvatureOn`.
+
+- **Stationarity.** If all these variations vanish, [`Compat.monotoneOn_massRatio_of_stationary`](../LeanGeometry/Compat/Varifold/Stationary.lean#L62)
+  gives monotonicity for $0\lt r\lt R$ when the closed ball of radius $R$
+  lies in the domain. This uses PaperLib's projection model and needs no
+  integrality. Compare [Huisken's formula](#huisken-monotonicity-formula-and-rescaling),
+  which concerns Gaussian area in time.
+- **Smooth geometry.** [Material variation](../LeanGeometry/Geometry/Submanifold/Variation.lean)
+  differentiates an area integral on the parameter manifold. Identifying
+  the measure and tangent field of a [fixed slice](../roadmap/research-planning.md#fixed-time-slice)
+  is part of the passage to a varifold. Curve energy variation
+  [below](#curve-energy-parametric-area-and-analysis) differentiates a different functional.
+- **Moving measures.** [Integral Brakke flow](../papers/GMT-stack/README.md#local-brakke-flow)
+  adds time and curvature requirements. [Sudden disappearance](../test/LeanGeometryTests/BrakkePlane.lean)
+  distinguishes its one-sided inequality from smooth equality.
+  The [general comparison](../roadmap/gmt-and-mcf.md#first-joint-theorem) remains open.
 
 ## Geometry in Mathlib
 
@@ -159,6 +201,42 @@ Huisken, JDG 31 (1990), pp. 288–289. Project maintainer Hong-Rui (formerly Hua
 | `LeanGeometry.dist_le_two_mul_of_mem_closedBall` | In any pseudometric space `dist_triangle_right x y c` bounds distance by the sum of distances to the center. `Metric.mem_closedBall` expands to `dist point center ≤ r` for any real radius. `add_le_add` uses monotonicity on both sides in a preorder and `two_mul` gives `2 * r = r + r` in a nonassociative semiring, here both over the reals. [Triangle inequality](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L218-L219) · [Closed ball](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L419-L423) · [Application](../LeanGeometry/ClosedBall.lean) |
 
 ## Mathematical conventions
+
+These conventions are local to the cited results. In particular, compare
+the metric and the choice of normal before changing signs or units.
+
+- **Signed hypersurfaces.** In [`chartLaplacian_position`](../LeanGeometry/Huisken1990/ChartDivergence.lean#L268-L278)
+  the divergence-form Laplace–Beltrami operator satisfies $\Delta_g F=-H\nu$,
+  with scalar $H$ the tangential trace of $D\nu$. Reversing the unit normal
+  changes both scalar and normal signs. The [vector formulation](../LeanGeometry/MeanCurvatureFlow/Basic.lean)
+  prescribes only normal velocity, whereas [PaperLib's parametrized flow](paperlib-integration.md#seven-native-modules-and-their-mathematical-scope)
+  prescribes full velocity.
+- **Trace versus average.** For the *same* diagonal terms of the second
+  fundamental form in the *same* orthonormal frame,
+  $H_{\mathrm{tr}}=mH_{\mathrm{avg}}$. Both vanish for the empty frame.
+  [`immersionMeanCurvature_eq_smul_average`](../LeanGeometry/Compat/Immersion/MeanCurvature.lean#L34-L42)
+  does not compare different definitions of the second fundamental form.
+- **Kähler–Ricci flow.** In the separate [Tosatti–KAWA calculation](../papers/Tosatti-KAWA/LeanWorkspace/KAWA/FirstChern.lean#L31-L64),
+  `ricciForm_apply` takes the negative `localDDC` of the log metric determinant.
+  In the project's real $(1,1)$ quotient, $[\mathrm{Ric}(\omega)]=2\pi c_1$.
+  This identifies the factor in the [class evolution](../papers/Tosatti-KAWA/LeanWorkspace/KAWA/ConeTime.lean#L30),
+  without identifying this model with every definition of a Chern class.
+- **Density.** The [local ratio](../LeanGeometry/GMT/Density/Basic.lean)
+  uses open balls, $\mu(B_r(x))/(\omega_m r^m)$, and extended nonnegative
+  values as $r\downarrow0$. A [unit tangent](../LeanGeometry/GMT/Rectifiable/Density.lean)
+  gives the same limit with closed balls. Sphere mass need not vanish at
+  a given radius. The [unit tangent calculation](../papers/GMT-stack/README.md#unit-tangent-transfer)
+  uses Mathlib's [`μHE[m]`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Volume/Measure.lean#L62-L83),
+  scaled to agree with Euclidean volume on planes. We do not claim a
+  separate Lean proof of the explicit covering constant below.
+- **Plane models.** [OpenGA planes and PaperLib projections](../LeanGeometry/Compat/Varifold/Basic.lean)
+  encode the plane component differently. In positive dimension,
+  [unit blow-up implies the cone test](../LeanGeometry/Compat/Rectifiable/Cone.lean).
+  The [half-plane edge](../LeanGeometry/GMT/Rectifiable/HalfPlane.lean)
+  has density one half and passes the cone test without a unit blow-up.
+  See [first variation](#varifold-first-variation) for the singular part.
+
+### Comparing sources
 
 - **Induced metric and mean curvature.** For an immersion `f` use the pullback `gₓ(u,v) = h_{f x}(dfₓ u, dfₓ v)` in the classical calculation. The candidate TauCeti construction allows separate metrics and a target connection. Its `immersionMeanCurvatureVector_eq_sum` averages the diagonal values of the normal second fundamental form in an orthonormal source frame and gives zero in dimension zero. Classical Riemannian immersions also require the target Levi-Civita connection. Compare OpenGA's `OpenGA.Surface.inducedMetric_inner`. [TauCeti definition and statement](https://github.com/TauCetiProject/TauCeti/blob/f84473ed07d942eadb7c03b49f24256837200ab6/TauCeti/Geometry/Manifold/Riemannian/Immersion/MeanCurvature.lean#L319-L342) · [OpenGA source](https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/Riemannian/Surface/InducedMetric.lean)
 - **Smooth MCF velocity.** GMT-stack uses the trace vector. For a sphere of radius `R` and dimension `m` with outward unit normal `ν`, scalar `H=m/R` and normal velocity `−Hν`. To compare with the average, first align normal projections, second fundamental form signs and induced metrics, then multiply by `m` in positive dimension. No general cross-library equality is implied. [GMT-stack smooth flow](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex#L3-L28)
