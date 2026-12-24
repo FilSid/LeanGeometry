@@ -37,6 +37,7 @@ import argparse
 import fcntl
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -70,11 +71,15 @@ def in_tree(tree: Path, rev: str) -> set[str]:
     return set(run_git(tree, "ls-tree", "-r", "-z", "--name-only", rev).stdout.split("\0")) - {""}
 
 
-def read(path: Path) -> bytes | None:
+def matches(path: Path, expected: bytes | None, *, allow_missing: bool = False) -> bool:
+    """Only a missing path matches a deletion. Never discard an unreadable or non-regular file."""
     try:
-        return path.read_bytes() if path.is_file() and not path.is_symlink() else None
+        mode = path.lstat().st_mode
+        return expected is not None and stat.S_ISREG(mode) and path.read_bytes() == expected
+    except FileNotFoundError:
+        return expected is None or allow_missing
     except OSError:
-        return None
+        return False
 
 
 def cmd_sync(cfg, name: str) -> str:
@@ -91,7 +96,7 @@ def cmd_sync(cfg, name: str) -> str:
                                 + ", ".join(staged[:10]))
         dirty, head_files = set(dirty_files(tree)), in_tree(tree, "HEAD")
         candidates = [f for f in diff_files(tree, old, new) if f in dirty]
-        conflicts = [f for f in candidates if read(tree / f) != blob(tree, new, f)]
+        conflicts = [f for f in candidates if not matches(tree / f, blob(tree, new, f))]
         if conflicts:
             raise PipelineError("uncommitted content differs from the branch (nothing changed):\n  "
                                 + "\n  ".join(conflicts[:20]))
@@ -105,11 +110,8 @@ def cmd_sync(cfg, name: str) -> str:
             kept = []
             for f in moved:
                 src, dst = stash / f, tree / f
-                if f in head_files:
-                    if read(dst) not in (None, blob(tree, "HEAD", f)):   # written since: keep the prover's
-                        kept.append(f)
-                        continue
-                elif dst.exists():
+                expected = blob(tree, "HEAD", f) if f in head_files else None
+                if not matches(dst, expected, allow_missing=True):   # written since: keep the prover's
                     kept.append(f)
                     continue
                 dst.parent.mkdir(parents=True, exist_ok=True)
@@ -127,7 +129,7 @@ def cmd_sync(cfg, name: str) -> str:
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 os.replace(src, dst)
                 moved.append(f)
-                if read(dst) != blob(tree, new, f):
+                if not matches(dst, blob(tree, new, f)):
                     raise PipelineError(f"{f} changed during sync (nothing changed)")
                 if f in head_files:
                     run_git(tree, "checkout", "-q", "HEAD", "--", f)

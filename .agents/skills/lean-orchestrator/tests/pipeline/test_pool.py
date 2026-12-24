@@ -163,6 +163,17 @@ class PoolTest(unittest.TestCase):
         self.assertFalse((self.pool / "lean/Old.lean").exists())
         self.assertNotIn("lean/Old.lean", W.dirty_files(self.pool))
 
+    def test_sync_preserves_directory_replacing_a_deleted_file(self):
+        head = W.git(self.pool, "rev-parse", "HEAD")
+        W.git(self.repo, "rm", "-q", "lean/A.lean")
+        W.git(self.repo, "commit", "-q", "-m", "drop A")
+        (self.pool / "lean/A.lean").unlink()
+        self.write("lean/A.lean/notes", "uncommitted work")
+        with self.assertRaisesRegex(W.PipelineError, "lean/A.lean"):
+            pool.cmd_sync(self.cfg, "pool")
+        self.assertEqual(W.git(self.pool, "rev-parse", "HEAD"), head)
+        self.assertEqual((self.pool / "lean/A.lean/notes").read_text(), "uncommitted work")
+
     def test_extract_mirrors_deletions_and_resets_on_request(self):
         # review finding 4: a rejected submission's worktree must not carry stale files into a new extract
         commit(self.repo, {"lean/P1/Old.lean": "def o := 0\n"})

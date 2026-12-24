@@ -22,6 +22,10 @@ The [compile gate tests](skills/lean-orchestrator/tests/pipeline/test_compile_ga
 close files and subprocess pipes and check for resource warnings in the gate's output.
 The [landing test fixtures](skills/lean-orchestrator/tests/pipeline/test_land.py)
 close their input files so resource warnings cannot affect error attribution.
+LeanGeometry changed [shared worktree sync](skills/lean-orchestrator/scripts/pipeline/pool.py)
+to preserve directories, symlinks and unreadable files when the branch
+deletes a path. A [regression test](skills/lean-orchestrator/tests/pipeline/test_pool.py)
+covers a directory containing uncommitted work.
 
 LeanGeometry adds [geometry-research](skills/geometry-research/SKILL.md)
 alongside the twelve upstream skills. Local orchestration changes include
