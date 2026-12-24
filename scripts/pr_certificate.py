@@ -110,10 +110,16 @@ def api(path):
 def collect(repo, number, head, base, fetch=api, *, checked=ci_scope.ALL):
     root = f"repos/{repo}"
     endpoint = f"{root}/pulls/{number}"
-    pr = fetch(endpoint)
-    if (pr["head"]["sha"] != head or pr["base"]["sha"] != base or pr["base"]["ref"] != "main"
-            or pr["base"]["repo"]["full_name"] != repo or pr["state"] != "open"):
-        raise ValueError("PR revision changed or no longer open against main.")
+
+    def current_pr():
+        pr = fetch(endpoint)
+        target = pr["base"]
+        if (pr["head"]["sha"] != head or target["sha"] != base or target["ref"] != "main"
+                or target["repo"]["full_name"] != repo or pr["state"] != "open"):
+            raise ValueError("PR revision changed or no longer open against main.")
+        return pr
+
+    pr = current_pr()
     count = pr["changed_files"]
     if not 0 < count <= MAX_PR_FILES:
         raise ValueError("Cannot verify the whole PR file list. Split the change.")
@@ -149,10 +155,7 @@ def collect(repo, number, head, base, fetch=api, *, checked=ci_scope.ALL):
         report = comment["body"].replace("\r\n", "\n").strip()
         reports[cid] = report
     reviews = check_coverage(required, claims, reports.values(), head)
-    current = fetch(endpoint)
-    if (current["head"]["sha"] != head or current["base"]["sha"] != base or
-            current["base"]["ref"] != "main" or current["base"]["repo"]["full_name"] != repo or
-            current["body"] != pr["body"] or current["state"] != "open"):
+    if current_pr()["body"] != pr["body"]:
         raise ValueError("PR changed while collecting evidence.")
     return reports, claims, reviews
 

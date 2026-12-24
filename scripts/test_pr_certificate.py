@@ -235,6 +235,7 @@ class CollectorTests(unittest.TestCase):
         self.attach(11, self.report)
         for change in (dict(head=dict(sha=BASE)), dict(base=dict(self.pr["base"], sha=HEAD)),
                        dict(base=dict(self.pr["base"], ref="other")),
+                       dict(base=dict(self.pr["base"], repo={"full_name": "other/repo"})),
                        dict(state="closed"), dict(body="Edited")):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.collect(**change)

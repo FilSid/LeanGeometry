@@ -26,7 +26,6 @@ CHECKS = (
 
 # Keep issuance and intake on the same Markdown format.
 REVIEW_FIELDS = ("claim", "source", "author", "reviewer", "verdict", "comparison")
-FIELDS = ("revision", *REVIEW_FIELDS, "module")
 HEADER = """# LeanGeometry formalization certificate
 
 **READY FOR FORMAL ACCEPTANCE** at `{revision}` for the following main-library claim only.
