@@ -34,7 +34,7 @@ The first two are roots of the generated closure. The last two come from the pol
 3. Output goes to `compat/qin/.lake/build/qin-src/`, leaving the official checkout clean. The distributed upstream license and notice match the pinned originals. [Apache-2.0](../compat/qin/LICENSE) · [NOTICE](../compat/qin/NOTICE)
 4. New module names distinguish compilation units. Most declarations retain their Qin names. To avoid collisions with TauCeti, the [Euler patch](../compat/qin/qin-13c41a6-euler.patch) names two finite-index standard simplex instances `Convexity.StdSimplex.qinContractibleSpaceOfFinite` and `Convexity.StdSimplex.qinLocallyPathConnectedSpaceOfFinite`. Use these names to invoke Qin directly. Priority 900 allows inference with QinCompat alone and gives TauCeti precedence in joint imports. Contractibility still requires nonempty indices. Local path connectedness allows an empty index type. [Joint import test](../test/independent/PaperLibImports.lean)
 
-Project checks cover this generated closure and its LeanGeometry consumers. See the [progress record](research-progress.md#证明与验证范围) for the build, tests and axiom output through the root for Theorem 3.
+Project checks cover this generated closure and its LeanGeometry consumers. See the [progress record](research-progress.md#proof-and-verification-scope) for the build, tests and axiom output through the root for Theorem 3.
 
 ## Official revisions
 

@@ -238,7 +238,7 @@ The third lemma checks the same plane in every material chart. A
 gives [injectivity](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/MFDeriv/Basic.lean#L74-L80)
 and [equal dimensions](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/MFDeriv/IsInvertible.lean#L61-L67)
 give surjectivity of the chart differential. After the chain rule,
-[remove a surjective factor](../docs/knowledge-map.md#移动子空间的正交投影)
+[remove a surjective factor](../docs/knowledge-map.md#orthogonal-projection-onto-a-moving-subspace)
 on each side, including the linear equivalence from the model tangent space.
 All three checks used only standard axioms on Lean 4.36. A multiple covering
 still passes. The [continuation](../test/LeanGeometryTests/SliceRectifiability.lean)
@@ -342,7 +342,7 @@ selected files reproduced the goal. This tested recovery on one machine.
 
 The [method guidance](agent-workflow.md#p268-share-and-revise-methods)
 asks whether another researcher can find the idea and its limits from a
-different starting point. The [knowledge-map example](../docs/knowledge-map.md#移动子空间的正交投影)
+different starting point. The [knowledge-map example](../docs/knowledge-map.md#orthogonal-projection-onto-a-moving-subspace)
 uses terminology from geometry and least squares.
 
 The slice needs a projection for varying tangent spaces. A least-squares

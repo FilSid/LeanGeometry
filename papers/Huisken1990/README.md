@@ -32,4 +32,4 @@ and [application to density](../../LeanGeometry/GMT/MeanCurvatureFlow/GaussianDe
 
 [PR #3](https://github.com/FilSid/LeanGeometry/pull/3) covers 3.1 and 3.2. The centered extension followed in [PR #10](https://github.com/FilSid/LeanGeometry/pull/10).
 Results 3.4, 3.5 and 5.4 lie outside that review.
-See the [statement audit and readings on p. 289](../../docs/research-progress.md#huisken-单调公式-31-和-32-已冻结) and [public tests](../../test/LeanGeometryTests.lean#L201-L236).
+See the [statement audit and readings on p. 289](../../docs/research-progress.md#frozen-statements-for-huiskens-monotonicity-formulas-31-and-32) and [public tests](../../test/LeanGeometryTests.lean#L201-L236).

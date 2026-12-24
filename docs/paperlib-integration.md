@@ -175,7 +175,13 @@ Name `I` and `M` in direct calls to `trivial_apply` too. The old Qin adapter exp
 In a `module` client the following equation used to hold by `rfl`. Now use the evaluation theorem explicitly.
 
 ```lean
--- Use I, M, F, σ, x and v from the downstream test.
+module
+import LeanGeometry.Imports.Bundles
+
+variable {𝕜 E H : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H) (M : Type*) [TopologicalSpace M]
+    [ChartedSpace H M] (F : Type*) [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    (σ : M → F) (x : M) (v : TangentSpace I x)
 example : CovariantDerivative.trivial (I := I) (M := M) F σ x v =
     mvfderiv (I := I) σ x v := by
   rw [CovariantDerivative.trivial_apply]

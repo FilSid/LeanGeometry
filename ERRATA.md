@@ -24,7 +24,7 @@ $$
 
 **Proved repair.** Taking $0\lt \varepsilon\le 1$ preserves the constants and component term. The [comparison on the inner ball](LeanGeometry/Ilmanen1995/WeightedSliceCurvature.lean#L300-L304) uses $1-\varepsilon\ge 0$. This sufficient range carries no sharpness claim. The [paper index](papers/Ilmanen1995/README.md) links the reviewed theorem and PR. The calculation above is on paper. The [Lean clients](test/LeanGeometryTests/IlmanenSmoothImmersion.lean#L126-L156) test the corrected theorem on the disk and the empty surface.
 
-**Readings used in work toward Theorem 1.** These are local choices in an unfinished argument. See the [blow-up notes](docs/research-progress.md#2026-12-15--ilmanen-r54定理-1-的可整流切平面与空间第一变分), [threshold discussion](docs/research-progress.md#数学陈述与文献范围), [Gaussian test](docs/research-progress.md#适用范围和参数) and [area bounds](docs/research-progress.md#对应原文).
+**Readings used in work toward Theorem 1.** These are local choices in an unfinished argument. See the [blow-up notes](docs/research-progress.md#2026-12-15--ilmanen-r54-tangent-planes-for-rectifiable-limits-and-spatial-first-variation-in-theorem-1), [threshold discussion](docs/research-progress.md#mathematical-statements-and-source-coverage), [Gaussian test](docs/research-progress.md#scope-and-parameters) and [area bounds](docs/research-progress.md#source-passages).
 
 | Passage | Reason for the project reading |
 | --- | --- |
@@ -37,7 +37,7 @@ $$
 ### Huisken
 
 Gerhard Huisken, [*Asymptotic behavior for singularities of the mean curvature flow*](https://doi.org/10.4310/jdg/1214444099), JDG 31 (1990), **Corollary 3.2, p. 289**.
-Two editorial readings in the [statement audit](docs/research-progress.md#huisken-单调公式-31-和-32-已冻结) preserve the mathematical identity. Read the evolution reference as (4) on p. 287, since (3) defines the change of variables. On the left integrate over $\widetilde M_s$, consistently with the differentiation variable and area element. See the [rescaled formula and its application](papers/Huisken1990/README.md).
+Two editorial readings in the [statement audit](docs/research-progress.md#frozen-statements-for-huiskens-monotonicity-formulas-31-and-32) preserve the mathematical identity. Read the evolution reference as (4) on p. 287, since (3) defines the change of variables. On the left integrate over $\widetilde M_s$, consistently with the differentiation variable and area element. See the [rescaled formula and its application](papers/Huisken1990/README.md).
 
 ## De Lellis and Spadaro
 
@@ -61,7 +61,7 @@ The first references in the table are to the [authors’ errata](https://www.mat
 
 ### Project checks of v4 and the errata
 
-These Lean results test explicit interpretations of the indicated passages. Where attribution of a formula change is uncertain, the entry describes just the calculation. In particular the [historical notes](docs/research-progress.md#2026-12-12--dls-一阶变分球面积分与频率) also mention item (9) in the final list of errata. This is distinct from equation (9) in E.2. Its precise correspondence needs verification.
+These Lean results test explicit interpretations of the indicated passages. Where attribution of a formula change is uncertain, the entry describes just the calculation. In particular the [historical notes](docs/research-progress.md#2026-12-12--dls-first-variation-spherical-integrals-and-frequency) also mention item (9) in the final list of errata. This is distinct from equation (9) in E.2. Its precise correspondence needs verification.
 
 | Passage | What is proved or fails |
 |---|---|
