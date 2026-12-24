@@ -1,5 +1,7 @@
 # LeanGeometry P6 evidence
 
+[GitHub math display follow-up at 8eb0d15](8eb0d155dc708fb48904d155ed40ebc2534762be/README.md)
+
 [Homepage, corrections and subject reviews at 618b71b](618b71b62787d45ae313a9860275edde3a96647c/README.md) (documentation review)
 
 [Unit tangent transfer, review and replay at 0e54ddf](0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2/README.md)
