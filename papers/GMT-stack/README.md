@@ -51,7 +51,7 @@ for narrow imports. Names below are relative to `LeanGeometry`.
   keeps the same carrier and multiplicity and sends planes to projections.
   Zero mass outside the open set still allows boundary points in the support.
 - [`GMT.Varifold.HasFirstVariationDecompositionOn`](../../LeanGeometry/GMT/Varifold/FirstVariation.lean)
-  uses the sign convention $\delta V=-H\,\|V\|+\nu\,\sigma$ with
+  uses the sign convention $\delta V=-H\thinspace \Vert V\Vert+\nu\thinspace \sigma$ with
   positive singular variation $\sigma$ and a $\sigma$-almost everywhere
   unit field $\nu$. This implies local boundedness. Existence of the
   decomposition from local boundedness is open. Setting $\sigma=0$
@@ -149,8 +149,8 @@ for a unit linear hyperplane.
 The [multiplicity client](../../test/LeanGeometryTests/BrakkeMultiplicity.lean)
 also checks disappearance for every positive integer weight on a linear
 hyperplane, on any time interval. For a linear hyperplane $P$ and a finite
-constant $c>0$, the constant family $c\,\mathcal H^m\!\restriction P$
-on $[a,b]$ with $a<b$ satisfies the whole-space LeanGeometry definition
+constant $c\gt 0$, the constant family $c\thinspace \mathcal H^m\restriction P$
+on $[a,b]$ with $a\lt b$ satisfies the whole-space LeanGeometry definition
 exactly when $c$ is an integer. Restricting the weight identity to $P$
 forces the same multiplicity almost everywhere, even for another lift.
 Yet half that plane's unit mass at $a$ followed immediately by zero is

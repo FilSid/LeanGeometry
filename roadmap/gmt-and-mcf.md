@@ -93,7 +93,7 @@ The pinned Tau Ceti [measurable projection theorem](https://github.com/TauCetiPr
 gives a cone estimate almost everywhere. Locally,
 `LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt` gives density one and
 `LeanGeometry.Compat.approximateTangentPlaneAt_of_unit` gives the cone
-condition for $m>0$. The [half-plane edge](../test/LeanGeometryTests/TangentConeCompat.lean)
+condition for $m\gt 0$. The [half-plane edge](../test/LeanGeometryTests/TangentConeCompat.lean)
 has both cone bounds but density one half. The pointwise converse needs
 more hypotheses. The almost-everywhere question stays open.
 
@@ -124,7 +124,7 @@ tangential divergence. Under locally bounded first variation, establish a
 local vector Radon measure representation and its decomposition
 
 $$
-\delta V = -H\,\|V\| + \sigma, \qquad |\sigma| \perp \|V\|.
+\delta V = -H\thinspace \Vert V\Vert+ \sigma, \qquad |\sigma| \perp \Vert V\Vert.
 $$
 
 Here $H$ is locally integrable against the weight and unique up to weight-null
@@ -204,7 +204,7 @@ common compact subset of $U$. Require
 $$
 \mu_b(\phi(\cdot,b))-\mu_a(\phi(\cdot,a))
 \leq \int_a^b\int_U
-(\partial_t\phi+\nabla\phi\cdot H_t-\phi|H_t|^2)\,d\mu_t\,dt.
+(\partial_t\phi+\nabla\phi\cdot H_t-\phi|H_t|^2)\thinspace d\mu_t\thinspace dt.
 $$
 
 Time continuity, unit regularity, mod-two cyclicity and entropy bounds

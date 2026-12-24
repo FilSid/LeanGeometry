@@ -83,7 +83,7 @@ In every chart `closedForms` requires real smoothness, vanishing exterior deriva
 
 $$
 v_s(σ)=(1+s)^{-1}w(s+(1+s)σ)
-      =(1+σ)w_{\rm normalized}(\log((1+s)(1+σ))),\quad 0≤σ<1.
+      =(1+σ)w_{\rm normalized}(\log((1+s)(1+σ))),\quad 0≤σ\lt 1.
 $$
 
 Since the Ricci form is invariant under positive constant rescaling, v_s solves the unnormalized equation. The fixed two-sided bounds on the normalized flow give two-sided bounds independent of s. Use the second part of 3.11 with ε=1/2 fixed so the constants are independent of the varying initial data v_s(0). For each t≥log(3/2) take s=(2/3)exp(t)−1 to get v_s(1/2)=(3/2)w_normalized(t). The required interior higher-order estimates still need proof. One must also compare background covariant derivative bounds with coordinate derivative bounds on fixed compact coordinate patches or prove the corresponding coordinate estimates directly. This is a mathematical derivation. The review did not run Lean on it.

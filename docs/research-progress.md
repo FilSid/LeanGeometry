@@ -134,9 +134,9 @@ A possible next step is a formula relating the mass of a two-dimensional paramet
 
 This section formalizes Theorem 3 on p. 6 of the first draft of Tom Ilmanen’s *Singularities of Mean Curvature Flow of Surfaces*. The proof uses (9)–(10) on pp. 5–6 and the radial cutoff calculation on pp. 9–10. [Public version for comparison](https://arxiv.org/pdf/2601.21133v1#page=6)
 
-The printed (10) allows every $\varepsilon>0$. Passing from the weighted curvature integral to the integral over the unit ball requires $1-\varepsilon\ge0$. Take $R=2$ and a flat open disk properly embedded in the open ball. Then $|A|=|H|=0$, $g=0$, $c'=1$ and $D'=1$. At $\varepsilon=13$ the printed right-hand side is $-8\pi/13$. The correction uses $0\lt \varepsilon\le1$ and retains the original constants and component term.
+The printed (10) allows every $\varepsilon\gt 0$. Passing from the weighted curvature integral to the integral over the unit ball requires $1-\varepsilon\ge0$. Take $R=2$ and a flat open disk properly embedded in the open ball. Then $|A|=|H|=0$, $g=0$, $c'=1$ and $D'=1$. At $\varepsilon=13$ the printed right-hand side is $-8\pi/13$. The correction uses $0\lt \varepsilon\le1$ and retains the original constants and component term.
 
-Let a two-dimensional material surface be smoothly immersed in the open Euclidean ball $B_R$, with the immersion proper relative to that ball and $R>1$. Integrals run over material preimages with multiplicity given by the induced Gram area. Set $D'=\sup_{0\lt s\le R}\mu(B_s)/(\pi s^2)$ and let $c'$ count the connected components of the material domain meeting $B_1$. With the capped genus convention below, the finite-valued estimate is
+Let a two-dimensional material surface be smoothly immersed in the open Euclidean ball $B_R$, with the immersion proper relative to that ball and $R\gt 1$. Integrals run over material preimages with multiplicity given by the induced Gram area. Set $D'=\sup_{0\lt s\le R}\mu(B_s)/(\pi s^2)$ and let $c'$ count the connected components of the material domain meeting $B_1$. With the capped genus convention below, the finite-valued estimate is
 
 $$
 (1-\varepsilon)\int_{B_1}|A|^2\thinspace d\mu
@@ -297,7 +297,7 @@ Revision `2c46395` covers §2.2, Lemma 3.12 of Chapter 3 and §4.2 of arXiv:0803
 
 - Propositions 2.5 and 4.4 use maximal function truncation, extension and the intrinsic metric. A counterexample on two intervals shows that if the Lipschitz constant must be at most λ, (2.9) on general bounded Lipschitz open sets must retain dependence on p. The proved coefficient is $4^m C^p$. The gradient-only estimate (4.6) fails on disconnected domains. The correction for connected domains and decay of the exceptional set have been proved.
 - Trace existence and uniqueness, the embedding characterization and (4.11) in Propositions 2.10 and 4.5 now cover $1≤p≤∞$. Finite exponents use half-space slices, charts and density. The infinite exponent uses an essential bound. Agreement with the existing operator for Theorem 0.8 was checked. Weak closure still needed checking separately by exponent.
-- The corrected Proposition 2.11(iii) and Remark 4.7 cover all $p>m$. They retain the critical Hölder estimate and use Ascoli’s theorem and interpolation to give one subsequence converging for every smaller positive exponent. The counterexample to critical compactness still applies.
+- The corrected Proposition 2.11(iii) and Remark 4.7 cover all $p\gt m$. They retain the critical Hölder estimate and use Ascoli’s theorem and interpolation to give one subsequence converging for every smaller positive exponent. The counterexample to critical compactness still applies.
 - For Lemma 3.12, the $1/Q$ factor in the circle energy, branches of complex roots and the Jacobian change of variables have been proved. Identification of weak derivatives inside the disk was in progress.
 - `lake build --wfail`, `lake test --wfail` and `assert_no_sorry` and `#print axioms` on 146 public declarations passed. `test/independent/QValuedAxioms.lean` checked 1,896 declarations, 894 private, in 167 modules and found only `propext`, `Classical.choice` and `Quot.sound`. Lean checked the formal proofs. An independent comparison with the paper and author confirmation of the statement freeze were pending.
 
@@ -306,7 +306,7 @@ Revision `2c46395` covers §2.2, Lemma 3.12 of Chapter 3 and §4.2 of arXiv:0803
 Revision `2b9cedf` covers §§2.2, 3.3, 3.6 and 4.2 of arXiv:0803.0060v4. [Theorem names, constants and source](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#approximate-differentials-trace-closure-and-harmonic-splitting).
 
 - Items 2.7, 2.8, 2.17 and Remarks 2.18–19 passed. At points of density one the approximate differential is unique up to labeling, giving the branch energy formula and invariance under change of orthonormal basis. In 2.8, two branches coinciding after composition must have the same differential. A counterexample with crossing branches has been proved.
-- Definition 2.9 uses strong Lᵖ convergence in matching distance and uniformly bounded Lᵖ norms of the minimal gradients. In 2.10 and 4.5, weak closure of the fixed-trace class at the same exponent holds for $1<p≤∞$, by an L¹ gradient estimate in a thin boundary layer. At p = 1 a counterexample using piecewise linear functions covers both the printed W¹,² class and the same-exponent class.
+- Definition 2.9 uses strong Lᵖ convergence in matching distance and uniformly bounded Lᵖ norms of the minimal gradients. In 2.10 and 4.5, weak closure of the fixed-trace class at the same exponent holds for $1\lt p≤∞$, by an L¹ gradient estimate in a thin boundary layer. At p = 1 a counterexample using piecewise linear functions covers both the printed W¹,² class and the same-exponent class.
 - Items 2.12 and 4.9 on connected, relatively compact Lipschitz domains in Riemannian manifolds use charts, Riemannian volume, orthonormal frames and gluing over a finite cover. There is also a bounded-domain version for proper metrics. Work was in progress on a counterexample assuming only metric boundedness on a general incomplete manifold.
 - For 3.12 the results on weak derivatives, interior energy, actual boundary trace and circle energy have been combined. In 3.23 orthogonal decomposition gives minimality of the barycenter, Weyl’s lemma gives a harmonic representative and Green’s identity shows that translation by a W¹,² harmonic function preserves minimality. On the unit disk translated to center 1, the norm of $z^{-3}$ is nonintegrable, ruling out unconditional harmonic translation for the global problem.
 - `lake build --wfail`, `lake test --wfail` and `assert_no_sorry` and `#print axioms` on 153 public declarations passed. An independent audit of 2,431 declarations, 1,191 private, in 205 modules found only `propext`, `Classical.choice` and `Quot.sound`. Independent source review and author confirmation of the statement freeze were pending. The next steps were variations, spherical slicing, interpolation and comparison estimates.
@@ -354,7 +354,7 @@ the frequency is nonnegative, locally absolutely continuous and nondecreasing,
 with a finite limit at scale zero. The theorem `dls_frequency_derivative` retains
 the factor 2 in erratum 13 and characterizes equality. The results
 `dls_corollary_3_18` and `dls_log_height_derivative` cover (3.42)–(3.44) at
-interior radii. In addition to positive height the energy estimate needs $I(t)>0$.
+interior radii. In addition to positive height the energy estimate needs $I(t)\gt 0$.
 The outer endpoint trace and the connection to the continuous representative in
 Theorem 0.9 remained open. A nonzero constant minimizer disproves strict positivity.
 The single-valued identity map shows that (3.22) should give twice the tangential
