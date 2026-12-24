@@ -1,0 +1,13 @@
+pool: written during sync, the copies set aside stay in /tmp/tmpuheyfvv2/wt/.pool.sync/once: lean/P1/X.lean
+retained after retry: False
+Traceback (most recent call last):
+  File "/workspace/P656/retry.py", line 19, in <module>
+    assert stash.read_text()=="theorem x : True := trivial\n"
+           ^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpuheyfvv2/wt/.pool.sync/once/lean/P1/X.lean'

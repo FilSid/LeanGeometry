@@ -1,0 +1,11 @@
+✔ [5266/5268] Built Mathlib.Util.AssertNoSorry (543ms)
+'_private._unknown.0.weightedGaussian_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+elapsed 3.837 s user 2.611 s sys 1.431 s
+Planning for 2 file(s). Every PR into main needs CI verification.
+CI only by path. Include independent evidence for any mathematical claim.
+Check docs/acceptance.md and verify that each new module enters the build and audit.
+Planning for 1 file(s). Every PR into main needs CI verification.
+- main needs independent review and scripts/acceptance.py at the PR head.
+Compare these targets with the diff. Copy the following lines into the PR body.
+Claim: LeanGeometry.Huisken1990.weightedGaussian_le_iff
+Check docs/acceptance.md and verify that each new module enters the build and audit.

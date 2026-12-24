@@ -1,0 +1,7 @@
+2b22c85444be823e052204b37bd1d9298de13c69 bd30a18bb0b18f50246950ae7875d183c7bd6527 287
+Counter({(): 226, ('main',): 58, ('examples/starter',): 3})
+Projects ['.', 'papers/Tosatti-KAWA', 'papers/Tosatti-KAWA/QinBridge']
+['.', 'papers/Tosatti-KAWA', 'papers/Tosatti-KAWA/QinBridge'] Missing current evidence for examples/starter, main
+['.', 'papers/Tosatti-KAWA/QinBridge'] PR file list requires additional Lean verification.
+['papers/Tosatti-KAWA', 'papers/Tosatti-KAWA/QinBridge'] PR file list requires additional Lean verification.
+['.', 'papers/Tosatti-KAWA'] PR file list requires additional Lean verification.

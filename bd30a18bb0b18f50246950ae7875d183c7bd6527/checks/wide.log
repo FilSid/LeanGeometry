@@ -1,0 +1,47 @@
+elapsed 6.479 s user 2.306 s sys 4.080 s
+Counter({'Mathlib': 2618, 'Aesop': 132, 'Batteries': 75, 'ImportGraph': 38, 'TauCeti': 27, 'Qq': 14, 'Plausible': 13, 'ProofWidgets': 13, 'LeanSearchClient': 4, 'LeanGeometry': 2, 'OpenGACompat': 1, 'PaperLib': 1, 'QinCompat': 1})
+Filesystem      Size  Used Avail Use% Mounted on
+shm             8.8G  5.8G  3.1G  66% /dev/shm
+✔ [5765/5777] Built TauCeti.Algebra.BigOperators.Finset.PartialSum (1.4s)
+✔ [5767/5783] Built TauCeti.Analysis.InnerProductSpace.BasisSpan (2.1s)
+✔ [5769/5783] Built OpenGACompat.GeometricMeasureTheory.Grassmannian (2.7s)
+✔ [5771/5783] Built TauCeti.Analysis.InnerProductSpace.Orthonormal.Coordinates (2.8s)
+✔ [5773/5785] Built TauCeti.Algebra.Module.Equiv.Basic (1.7s)
+✔ [5775/5835] Built TauCeti.Analysis.Convex.Majorization (3.2s)
+✔ [5817/5839] Built LeanGeometry.GMT.Varifold.Basic (1.9s)
+✔ [5823/5839] Built TauCeti.LinearAlgebra.Dimension.Submodule (1.0s)
+✔ [5833/5851] Built TauCeti.Analysis.InnerProductSpace.Compression (4.1s)
+✔ [5839/5851] Built TauCeti.Analysis.InnerProductSpace.CourantFischer (4.0s)
+✔ [5841/5855] Built TauCeti.Topology.Algebra.Module.Complement (1.8s)
+✔ [5843/5859] Built TauCeti.Analysis.Normed.Operator.Basic (5.2s)
+✔ [5847/5869] Built TauCeti.Analysis.Normed.Module.RieszLemma (1.5s)
+✔ [5849/5871] Built TauCeti.Data.Finsupp.Card (831ms)
+✔ [5851/5871] Built TauCeti.LinearAlgebra.Eigenspace.Comp (1.4s)
+✔ [5852/5875] Built TauCeti.Analysis.InnerProductSpace.Symmetric.FunctionalCalculus (2.4s)
+✔ [5855/5875] Built TauCeti.Analysis.InnerProductSpace.Projection.Basic (3.9s)
+✔ [5856/5887] Built TauCeti.Analysis.Normed.Operator.ClosedRange (3.2s)
+✔ [5859/5887] Built TauCeti.Analysis.InnerProductSpace.Positive.Basic (3.1s)
+✔ [5860/5887] Built TauCeti.Data.Finsupp.Antitone (927ms)
+✔ [5866/5981] Built TauCeti.Algebra.Order.BigOperators.Sum.ByParts (1.3s)
+✔ [5956/5981] Built TauCeti.Analysis.InnerProductSpace.Positive.SquareRoot (2.7s)
+✔ [5958/5981] Built QinCompat.Geometry.Metric.Basic (1.8s)
+✔ [5962/5981] Built TauCeti.Analysis.InnerProductSpace.Adjoint (8.1s)
+✔ [5964/5981] Built TauCeti.Analysis.InnerProductSpace.RangeProjection (8.3s)
+✔ [5966/5981] Built TauCeti.Analysis.InnerProductSpace.SingularValues (3.9s)
+✔ [5968/5981] Built TauCeti.Analysis.InnerProductSpace.KyFan (3.9s)
+✔ [5970/5981] Built TauCeti.Analysis.InnerProductSpace.UnitarilyInvariantSeminorm.Basic (6.0s)
+✔ [5972/5981] Built TauCeti.Analysis.InnerProductSpace.UnitarilyInvariantSeminorm.KyFan (1.7s)
+✔ [5974/5981] Built TauCeti.Analysis.InnerProductSpace.UnitarilyInvariantSeminorm.Frobenius (2.3s)
+✔ [5976/5981] Built PaperLib.MeasureTheory.Geometric.ProjectionGrassmannian (3.0s)
+✔ [5978/5981] Built LeanGeometry.Compat.Grassmannian.PaperLib (1.5s)
+ℹ [5980/5981] Built GeometryStarter.Wider (1.5s)
+info: GeometryStarter/Wider.lean:37:0: 'Downstream.finite_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (5981 jobs).
+elapsed 58.934 s user 128.111 s sys 15.806 s
+ℹ [5980/5981] Replayed GeometryStarter.Wider
+info: GeometryStarter/Wider.lean:37:0: 'Downstream.finite_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+All targets up-to-date (5981 jobs).
+elapsed 4.409 s user 2.844 s sys 2.146 s
+lake-manifest.json: OK
+Filesystem      Size  Used Avail Use% Mounted on
+shm             8.8G  5.8G  3.1G  66% /dev/shm

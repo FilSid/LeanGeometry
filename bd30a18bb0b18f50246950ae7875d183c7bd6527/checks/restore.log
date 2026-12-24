@@ -1,0 +1,22 @@
+lake-manifest.json: OK
+leanprover/lean4:v4.36.0
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+All dependency worktrees tracked clean, local package paths, GitHub origins, no Git alternates
+✔ [5967/5981] Built LeanGeometry.MeanCurvatureFlow.Gaussian (2.8s)
+✔ [5969/5981] Built QinCompat.Geometry.Metric.Basic (2.2s)
+✔ [5971/5981] Built OpenGACompat.GeometricMeasureTheory.Grassmannian (2.9s)
+✔ [5973/5981] Built GeometryStarter (1.4s)
+✔ [5976/5981] Built LeanGeometry.GMT.Varifold.Basic (1.3s)
+✔ [5978/5981] Built LeanGeometry.Compat.Grassmannian.PaperLib (1.5s)
+ℹ [5980/5981] Built GeometryStarter.Wider (1.3s)
+info: GeometryStarter/Wider.lean:37:0: 'Downstream.finite_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (5981 jobs).
+elapsed 11.591 s user 13.227 s sys 7.895 s
+ℹ [5980/5981] Replayed GeometryStarter.Wider
+info: GeometryStarter/Wider.lean:37:0: 'Downstream.finite_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+All targets up-to-date (5981 jobs).
+elapsed 4.281 s user 2.313 s sys 2.797 s
+lake-manifest.json: OK
+'Downstream.finite_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+elapsed 4.626 s user 2.177 s sys 2.490 s

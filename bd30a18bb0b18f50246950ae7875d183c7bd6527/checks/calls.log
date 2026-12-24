@@ -1,0 +1,32 @@
+Warm historical client comparisons at bd30a18bb0b18f50246950ae7875d183c7bd6527
+1 LeanGeometry.GMT.Varifold.Integral 6 0 exact output True
+2 LeanGeometry.Compat.Varifold.Plane 6 0 exact output True
+3 LeanGeometry.Compat.Varifold.Integral 1 0 exact output True
+4 LeanGeometry.MeanCurvatureFlow.Brakke.Basic 7 0 exact output True
+5 LeanGeometry.MeanCurvatureFlow.Brakke.Integral 3 0 exact output True
+6 LeanGeometry.MeanCurvatureFlow.Brakke.Stationary 1 0 exact output True
+7 LeanGeometry.MeanCurvatureFlow.Brakke.MassDrop 2 0 exact output True
+8 LeanGeometry.Compat.Brakke.PaperLib 2 0 exact output True
+9 LeanGeometry.GMT.Density.Basic 11 0 exact output True
+10 LeanGeometry.GMT.Rectifiable.TangentPlane 8 0 exact output True
+11 LeanGeometry.GMT.Varifold.FirstVariation 14 0 exact output True
+12 LeanGeometry.Compat.Grassmannian.PaperLib 3 0 exact output True
+13 LeanGeometry.Compat.Grassmannian.Surface 3 0 exact output True
+14 LeanGeometry.Compat.Rectifiable.Cone 1 0 exact output True
+15 LeanGeometry.Compat.Rectifiable.Surface 1 0 exact output True
+16 LeanGeometry.Compat.Varifold.Basic 5 0 exact output True
+17 LeanGeometry.Compat.Varifold.FirstVariation 1 0 exact output True
+18 LeanGeometry.Compat.Varifold.Stationary 7 0 exact output True
+19 LeanGeometry.GMT.Rectifiable.Density 3 0 exact output True
+20 LeanGeometry.GMT.Rectifiable.HalfPlane 6 0 exact output True
+21 LeanGeometry.Compat.Immersion.MeanCurvature 3 0 exact output True
+22 LeanGeometry.Compat.Varifold.FirstVariation.Basic 2 0 exact output True
+23 LeanGeometry.GMT.Varifold.Basic 4 0 exact output True
+24 LeanGeometry.Imports.Bundles 3 0 exact output True
+25 LeanGeometry.Imports.Riemannian 1 0 exact output True
+26 LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane 2 0 exact output True
+27 LeanGeometry.GMT.Rectifiable.TangentTransfer 1 0 exact output True
+
+real	0m45.298s
+user	0m28.753s
+sys	0m16.755s

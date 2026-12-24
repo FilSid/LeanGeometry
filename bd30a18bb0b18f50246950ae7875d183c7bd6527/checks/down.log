@@ -1,0 +1,62 @@
+info: batteries: fetching revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458' from https://github.com/leanprover-community/batteries
+info: batteries: checking out revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458'
+info: OpenGALib: materializing new dependency
+info: OpenGALib: fetching revision '91145620382c5e7d138ebaa77f921b316161b95d' from https://github.com/CloK-Lab/OpenGA.git
+info: OpenGALib: checking out revision '91145620382c5e7d138ebaa77f921b316161b95d'
+info: Cli: materializing new dependency
+info: Cli: fetching revision '50810f72af7618bee62fe9800dc26e806c188703' from https://github.com/leanprover/lean4-cli
+info: Cli: checking out revision '50810f72af7618bee62fe9800dc26e806c188703'
+info: mathlib: running post-update hooks
+elapsed 285.928 s user 91.596 s sys 43.026 s
+Filesystem      Size  Used Avail Use% Mounted on
+shm             8.8G  2.9G  6.0G  33% /dev/shm
+428K	.lake/packages/Cli
+536M	.lake/packages/DifferentialGeometry
+1.1G	.lake/packages/FormalPapers
+30M	.lake/packages/LeanGeometry
+280K	.lake/packages/LeanSearchClient
+51M	.lake/packages/OpenGALib
+544K	.lake/packages/Qq
+732M	.lake/packages/TauCeti
+2.4M	.lake/packages/aesop
+5.4M	.lake/packages/batteries
+5.4M	.lake/packages/cslib
+309M	.lake/packages/cslib-frontier
+24M	.lake/packages/elliptic_regularity
+1.7M	.lake/packages/importGraph
+165M	.lake/packages/mathlib
+556K	.lake/packages/plausible
+13M	.lake/packages/proofwidgets
+LeanGeometry 2eec32e617d0ad7977b848c3fe5435e3ebd61aef
+FormalPapers 91adefe6461210c45db016e24d90cbff62062886
+mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+DifferentialGeometry 13c41a632efb8fbf93101c8a20f2a9214ab33240
+QinCompat .lake/packages/LeanGeometry/compat/qin
+elliptic_regularity 1e29da02bcc6e3c2359a5b8e0559e76d02ec4002
+TauCeti d91980bdc255e6e50506be147ad9bcb88eb9fcc0
+OpenGACompat .lake/packages/LeanGeometry/compat/openga
+«cslib-frontier» 3edaa3ebf95cb6efbcf06b44c874b0aa74d90b6c
+cslib 22b39634cb3dc80d829683ad1f65c5680b722309
+plausible 054b228ce0ac61d767c6e71ba73a24728f191b72
+LeanSearchClient 4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9
+importGraph 8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0
+proofwidgets 2f0f3520daeac2d9310ff25b7a877a0e5cdaa203
+aesop 66ff77cf0c4c898799e4b94d14db55f7a02d0c5a
+Qq ff055a2fcc835935e0ae607339b455a5f5896b4b
+batteries b4b25a3886a16daacaf6615c2eea7170a6e8f458
+OpenGALib 91145620382c5e7d138ebaa77f921b316161b95d
+Cli 50810f72af7618bee62fe9800dc26e806c188703
+Restrict the fresh FormalPapers checkout to the documented module closure
+50 /workspace/P656/sparse.txt
+Filesystem      Size  Used Avail Use% Mounted on
+shm             8.8G  2.9G  6.0G  33% /dev/shm
+elapsed 27.131 s user 33.490 s sys 24.347 s
+✔ [5265/5269] Built LeanGeometry.MeanCurvatureFlow.Gaussian (2.1s)
+✔ [5267/5269] Built GeometryStarter (1.2s)
+Build completed successfully (5269 jobs).
+elapsed 8.586 s user 6.235 s sys 3.942 s
+All targets up-to-date (5269 jobs).
+elapsed 4.468 s user 2.472 s sys 2.501 s
+lake-manifest.json: OK
+Filesystem      Size  Used Avail Use% Mounted on
+shm             8.8G  5.5G  3.4G  62% /dev/shm

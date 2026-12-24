@@ -1,0 +1,93 @@
+.github/PULL_REQUEST_TEMPLATE.md { nl: 0, na: 0, ex: 0, nm: 0, rev: 0, tab: [] }
+.github/copilot-instructions.md { nl: 3, na: 0, ex: 0, nm: 0, rev: 0, tab: [] }
+AGENTS.md { nl: 9, na: 5, ex: 0, nm: 0, rev: 0, tab: [] }
+CLAUDE.md { nl: 0, na: 0, ex: 0, nm: 0, rev: 0, tab: [] }
+CONTRIBUTING.md { nl: 14, na: 8, ex: 3, nm: 0, rev: 0, tab: [] }
+ERRATA.md { nl: 129, na: 115, ex: 11, nm: 37, rev: 0, tab: [ 6, 7, 14, 6, 8 ] }
+README.md { nl: 94, na: 43, ex: 10, nm: 26, rev: 0, tab: [ 5, 4 ] }
+docs/acceptance.md { nl: 37, na: 23, ex: 2, nm: 0, rev: 0, tab: [ 5, 5 ] }
+docs/agent-feedback.md { nl: 35, na: 20, ex: 7, nm: 0, rev: 0, tab: [ 5, 8 ] }
+docs/architecture.md { nl: 113, na: 23, ex: 11, nm: 0, rev: 0, tab: [ 7, 6, 16, 6 ] }
+docs/ilmanen-migration.md {
+  nl: 4,
+  na: 1,
+  ex: 4,
+  nm: 0,
+  rev: 0,
+  tab: [
+    4, 10,  3, 6,
+    9, 12, 10, 4
+  ]
+}
+docs/knowledge-map.md {
+  nl: 109,
+  na: 53,
+  ex: 42,
+  nm: 23,
+  rev: 0,
+  tab: [
+    17, 3, 4, 6,
+     8, 3, 4
+  ]
+}
+docs/paperlib-integration.md { nl: 8, na: 0, ex: 11, nm: 0, rev: 0, tab: [ 4 ] }
+docs/qin-integration.md { nl: 23, na: 1, ex: 7, nm: 0, rev: 0, tab: [ 3, 5 ] }
+docs/research-progress.md {
+  nl: 308,
+  na: 30,
+  ex: 58,
+  nm: 47,
+  rev: 0,
+  tab: [
+    5, 6, 3, 4, 4,  5,
+    7, 6, 5, 5, 5, 12,
+    5, 8, 5
+  ]
+}
+docs/toolchain-migration-v4.36.0.md { nl: 7, na: 0, ex: 3, nm: 0, rev: 0, tab: [ 7 ] }
+examples/proof-view/README.md { nl: 10, na: 6, ex: 1, nm: 0, rev: 0, tab: [] }
+examples/starter/README.md { nl: 28, na: 18, ex: 6, nm: 0, rev: 0, tab: [] }
+papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md { nl: 104, na: 2, ex: 2, nm: 0, rev: 0, tab: [ 48 ] }
+papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md {
+  nl: 221,
+  na: 8,
+  ex: 9,
+  nm: 63,
+  rev: 0,
+  tab: [
+    17, 11, 5, 6, 8,  7,
+     6,  5, 5, 6, 6, 13,
+     6
+  ]
+}
+papers/GMT-stack/README.md { nl: 33, na: 8, ex: 13, nm: 42, rev: 0, tab: [] }
+papers/Huisken1990/README.md { nl: 9, na: 8, ex: 3, nm: 13, rev: 0, tab: [ 4 ] }
+papers/Ilmanen1995/README.md { nl: 14, na: 12, ex: 2, nm: 15, rev: 0, tab: [ 4 ] }
+papers/Tosatti-KAWA/QinBridge/README.md { nl: 32, na: 0, ex: 1, nm: 0, rev: 0, tab: [] }
+papers/Tosatti-KAWA/README.md { nl: 46, na: 2, ex: 5, nm: 6, rev: 0, tab: [ 3 ] }
+papers/Tosatti-KAWA/docs/Checklist.md {
+  nl: 555,
+  na: 549,
+  ex: 276,
+  nm: 0,
+  rev: 0,
+  tab: [
+     5,   3, 57, 43,
+    42, 111, 25
+  ]
+}
+papers/Tosatti-KAWA/docs/Errata.md { nl: 52, na: 34, ex: 58, nm: 298, rev: 0, tab: [ 10 ] }
+papers/Tosatti-KAWA/docs/IndependentReview.md { nl: 5, na: 0, ex: 0, nm: 0, rev: 0, tab: [ 17 ] }
+papers/Tosatti-KAWA/docs/MassAudit.md { nl: 0, na: 0, ex: 2, nm: 0, rev: 0, tab: [] }
+papers/Tosatti-KAWA/docs/NewResults.md { nl: 26, na: 8, ex: 5, nm: 40, rev: 0, tab: [ 5 ] }
+papers/Tosatti-KAWA/docs/ReviewLatest.md { nl: 18, na: 8, ex: 5, nm: 1, rev: 0, tab: [ 4, 21, 4, 5 ] }
+papers/Tosatti-KAWA/docs/Verification.md { nl: 24, na: 0, ex: 3, nm: 0, rev: 0, tab: [ 4 ] }
+papers/Tosatti-KAWA/scripts/ExternalReplay/README.md { nl: 3, na: 0, ex: 1, nm: 0, rev: 0, tab: [] }
+roadmap/README.md { nl: 84, na: 36, ex: 7, nm: 0, rev: 0, tab: [ 5, 4, 7, 6, 6 ] }
+roadmap/agent-workflow.md { nl: 30, na: 14, ex: 21, nm: 0, rev: 0, tab: [ 8, 3 ] }
+roadmap/gmt-and-mcf.md { nl: 34, na: 12, ex: 16, nm: 49, rev: 0, tab: [ 4, 6, 5, 7 ] }
+roadmap/mathematical-review.md { nl: 49, na: 42, ex: 13, nm: 0, rev: 0, tab: [ 4 ] }
+roadmap/research-planning.md { nl: 46, na: 38, ex: 36, nm: 4, rev: 0, tab: [ 7, 4, 4, 8, 6 ] }
+.agents/skills/geometry-research/SKILL.md { nl: 10, na: 6, ex: 0, nm: 0, rev: 10, tab: [] }
+.agents/skills/lean-orchestrator/SKILL.md { nl: 1, na: 0, ex: 0, nm: 0, rev: 1, tab: [] }
+Failures 0

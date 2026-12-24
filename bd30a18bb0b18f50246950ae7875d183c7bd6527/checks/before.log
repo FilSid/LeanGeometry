@@ -1,0 +1,9 @@
+directory dirty = ['lean/A.lean', 'lean/A.lean/untracked.txt', 'lean/P1/X.lean', 'lean/P1/Y.lean', 'lean/P2/Z.lean']
+pool 74fad46032c9 -> 4fd246533587 (1 landed copies set aside, 4 other uncommitted paths kept)
+old HEAD intact = False replacement exists = False
+symlink dirty = ['lean/A.lean', 'lean/P1/X.lean', 'lean/P1/Y.lean', 'lean/P2/Z.lean']
+pool 74fad46032c9 -> 4fd246533587 (1 landed copies set aside, 3 other uncommitted paths kept)
+old HEAD intact = False replacement exists = False
+unreadable dirty = ['lean/A.lean', 'lean/P1/X.lean', 'lean/P1/Y.lean', 'lean/P2/Z.lean']
+pool 74fad46032c9 -> 4fd246533587 (1 landed copies set aside, 3 other uncommitted paths kept)
+old HEAD intact = False replacement exists = False

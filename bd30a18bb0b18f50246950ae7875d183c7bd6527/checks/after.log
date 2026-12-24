@@ -1,0 +1,12 @@
+directory dirty = ['lean/A.lean', 'lean/A.lean/untracked.txt', 'lean/P1/X.lean', 'lean/P1/Y.lean', 'lean/P2/Z.lean']
+uncommitted content differs from the branch (nothing changed):
+  lean/A.lean
+old HEAD intact = True replacement exists = True
+symlink dirty = ['lean/A.lean', 'lean/P1/X.lean', 'lean/P1/Y.lean', 'lean/P2/Z.lean']
+uncommitted content differs from the branch (nothing changed):
+  lean/A.lean
+old HEAD intact = True replacement exists = True
+unreadable dirty = ['lean/A.lean', 'lean/P1/X.lean', 'lean/P1/Y.lean', 'lean/P2/Z.lean']
+uncommitted content differs from the branch (nothing changed):
+  lean/A.lean
+old HEAD intact = True replacement exists = True

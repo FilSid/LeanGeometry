@@ -1,0 +1,30 @@
+✔ [5264/5266] Built LeanGeometry.MeanCurvatureFlow.Gaussian (1.8s)
+elapsed 4.536 s user 4.415 s sys 1.771 s
+/workspace/P656/fresh/examples/starter/GeometryStarter.lean:12:10: error: Application type mismatch: The argument
+  hw
+has type
+  0 ≤ weight
+but is expected to have type
+  0 < weight
+in the application
+  mul_pos hw
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instLT ↦ 2
+  Real.instLE ↦ 2
+elapsed 2.721 s user 2.109 s sys 1.224 s
+elapsed 2.824 s user 2.057 s sys 1.317 s
+diff --git a/examples/starter/GeometryStarter.lean b/examples/starter/GeometryStarter.lean
+index c4b9b45..340885b 100644
+--- a/examples/starter/GeometryStarter.lean
++++ b/examples/starter/GeometryStarter.lean
+@@ -7,6 +7,6 @@ import LeanGeometry.MeanCurvatureFlow.Gaussian
+ open LeanGeometry.Huisken1990
+ 
+ example {E : Type*} [NormedAddCommGroup E] (n : ℕ) (x : E)
+-    {t t₀ weight : ℝ} (ht : t < t₀) (hw : 0 < weight) :
+-    0 < weight * backwardGaussian n t₀ x t :=
+-  mul_pos hw (backwardGaussian_pos n ht x)
++    {t t₀ weight : ℝ} (ht : t < t₀) (hw : 0 ≤ weight) :
++    0 ≤ weight * backwardGaussian n t₀ x t :=
++  mul_nonneg hw (backwardGaussian_pos n ht x).le

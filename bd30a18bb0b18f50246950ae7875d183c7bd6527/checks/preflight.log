@@ -1,0 +1,31 @@
+2b22c85444be823e052204b37bd1d9298de13c69
+bd30a18bb0b18f50246950ae7875d183c7bd6527
+2b22c85444be823e052204b37bd1d9298de13c69
+0	132
+Local test merge matches candidate tree.
+ 287 files changed, 15949 insertions(+), 3837 deletions(-)
+All paths 287 since P6.1 52 since transfer 46
+Identical 40-hex token multiset 126
+Explicit def/structure/theorem count 102
+Union of the original 26 local import closures 90
+Transfer downstream ['LeanGeometry', 'LeanGeometry.GMT']
+Historical import/client/claim/provider comparisons matched 27 imports and 107 targets
+Planning for 287 file(s). Every PR into main needs CI verification.
+- examples/starter needs independent review and a separate package report at the PR head.
+- main needs independent review and scripts/acceptance.py at the PR head.
+Identify delivered public results with --expect NAME before comparing reports.
+Keep the combined log for each package and supply it with --log FILE.
+Check docs/acceptance.md and verify that each new module enters the build and audit.
+.......................................................................................
+----------------------------------------------------------------------
+Ran 87 tests in 1.877s
+
+OK
+Public clients reproduced the recorded types and axiom lists.
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.004s
+
+OK
+TOTAL 0 0
+MathJax OK

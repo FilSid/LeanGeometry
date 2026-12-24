@@ -1,0 +1,12 @@
+elapsed 10.437 s user 0.433 s sys 2.398 s
+lean.tar.zst: OK
+elapsed 9.213 s user 4.718 s sys 10.540 s
+/dev/shm/LG-P656/installer/tool/toolchains/leanprover--lean4---v4.36.0/bin/lean
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+elapsed 3.303 s user 2.178 s sys 1.449 s
+✔ [5266/5269] Built LeanGeometry.Huisken1990.Gaussian (1.2s)
+✔ [5268/5269] Built LeanGeometryTests.MCFLegacyGaussian (972ms)
+Build completed successfully (5269 jobs).
+elapsed 4.025 s user 3.057 s sys 1.577 s
+2eec32e617d0ad7977b848c3fe5435e3ebd61aef

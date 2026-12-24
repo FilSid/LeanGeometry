@@ -1,0 +1,13 @@
+name = "GeometryStarter"
+defaultTargets = ["GeometryStarter"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "LeanGeometry"
+git = "https://github.com/FilSid/LeanGeometry.git"
+rev = "2eec32e617d0ad7977b848c3fe5435e3ebd61aef"
+
+[[lean_lib]]
+name = "GeometryStarter"

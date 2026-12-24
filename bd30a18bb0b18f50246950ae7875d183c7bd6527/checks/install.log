@@ -1,0 +1,8 @@
+elapsed 0.485 s user 0.021 s sys 0.027 s
+warning: $HOME differs from euid-obtained home directory: you may be using sudo
+elapsed 0.018 s user 0.000 s sys 0.018 s
+elan 4.1.2 (58e8d545e 2025-05-26)
+info: Version 4.5.0 of elan is available! Use `elan self update` to update.
+error: error during download
+info: caused by: [56] Failure when receiving data from the peer (CONNECT tunnel failed, response 403)
+elapsed 0.305 s user 0.011 s sys 0.014 s
