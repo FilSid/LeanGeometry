@@ -18,7 +18,7 @@ def deps(row):
 
 
 items = {}
-codes = dict(zip(['原结论已证', '定义已实现', '反例及订正已证', '部分完成', '尚未完成'], 'VDCPN'))
+codes = dict(zip(['Original claim proved', 'Definition implemented', 'Counterexample and correction proved', 'Partial', 'Incomplete'], 'VDCPN'))
 for r in rows('progress.tsv'):
     entry = {k: r[k] for k in ('kind', 'page', 'statement', 'evidence', 'status', 'result')}
     links = []
@@ -38,7 +38,7 @@ for r in rows('progress.tsv'):
 for r in rows('equations.tsv'):
     items[r['ID']] = dict(kind='Equation', page=r['page'], label=r['label'], dependencies=deps(r))
 for r in rows('references.tsv'):
-    items[r['ID']] = dict(kind='External', page=r['page'], citation='讲义文献 [' +
+    items[r['ID']] = dict(kind='External', page=r['page'], citation='Reference in the notes [' +
                           r['ID'][1:] + '] · ' + r['bibkey'], dependencies=[])
 
 graph = {k: v['dependencies'] for k, v in items.items()}
