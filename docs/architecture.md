@@ -192,6 +192,26 @@ For planned work in GMT and mean curvature flow, consult the
 [mathematical roadmap](../roadmap/gmt-and-mcf.md) before choosing carriers
 or importing a proof from another library.
 
+### Downstream compatibility
+
+Choose a [pinned revision](../examples/starter/README.md#use-a-pinned-git-revision-in-a-separate-project)
+and the narrowest documented public import that provides the result.
+Check the resolved commits in your own manifest, especially if you
+already use Mathlib, Tau Ceti or PaperLib. A direct requirement can
+override a transitive one. The same Lean version alone does not preserve
+[upstream import paths](paperlib-integration.md#when-public-modules-disappear).
+
+Prefer named public results and their evaluation theorems over incidental
+imports, generated names and unfolding implementation details. A public
+import can remain stable even when a proof moves. When moving a module or
+renaming a result, retain a forwarding import or compatible name where
+practical and test the old and new clients separately. If meanings change,
+explain the former and new hypotheses, conventions and available conversions
+in the subject or paper index. Record breaking changes and replacement
+calls in the [migration notes](toolchain-migration-v4.36.0.md) for an
+upgrade or the [research history](research-progress.md) for a local change.
+A shared name alone cannot certify equivalence.
+
 ## Import checks and verification
 
 When changing main-library imports, paths or test registration, run

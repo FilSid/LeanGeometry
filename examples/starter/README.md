@@ -5,6 +5,19 @@ times the backward Gaussian is positive before the terminal time. It imports
 only the [Gaussian module](../../LeanGeometry/MeanCurvatureFlow/Gaussian.lean).
 You can also [ask a research question](#working-with-an-agent) without setup.
 
+## Start in a browser
+
+- To read an argument, compare [disappearance and the reverse jump](../proof-view/README.md)
+  or follow a [correction](../../ERRATA.md) to its source. No installation is needed.
+- To find code, open the [topic and source index](../../docs/knowledge-map.md#topic-and-source-index).
+  The first column links to a module. Prefix **both** columns with
+  `LeanGeometry.` to obtain the import and the name to check. For re-exports,
+  follow the imported file or search the repository for the final name.
+  Compare the hypotheses with the linked client before using a result.
+- To edit a proof, use the two commands below. For a sustained project on a
+  personal or cloud machine, switch to the [full checkout](../../README.md#getting-started).
+  A generic online Lean session needs the same packages to resolve these imports.
+
 ## Try it in a checkout or fork
 
 With Git and Elan installed, run these commands at the repository root.
@@ -53,6 +66,41 @@ Use your fork's URL if the commit is only on your fork. Run
 `lake update LeanGeometry`, `lake exe mathlib/cache get` and
 `lake build --wfail` in the new directory. Commit the generated
 `lake-manifest.json` there to record the resolved dependencies.
+
+### Reproduce a result from a source revision
+
+For example, the [unit tangent certificate](https://github.com/FilSid/LeanGeometry/blob/9e418a5cf0700eae68bc0fd9f7f5c2cf5d5c3b94/0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2/certificate.md)
+identifies a particular source commit. To repeat its mathematical client
+on a fresh machine with Git, Elan and Python 3.11 or later, use a separate
+checkout. The commit supplies `lean-toolchain`, the Lake manifest and
+the compatibility sources. Keep the committed lock.
+
+```sh
+git clone https://github.com/FilSid/LeanGeometry.git tangent-check
+cd tangent-check
+git switch --detach 0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2
+python3 scripts/check_dependency_lock.py
+python3 scripts/prepare_paperlib_checkout.py
+lake exe mathlib/cache --cache-from=master get
+lake build --wfail +LeanGeometryTests.TangentTransfer
+lake env lean -DwarningAsError=true test/LeanGeometryTests/TangentTransfer.lean
+```
+
+Read the [argument](../../papers/GMT-stack/README.md#unit-tangent-transfer)
+and compare the client with the source at the selected revision. This
+rechecks one application. For the historical decision, match the full
+source hash with the certificate, its comparison base and the **separate**
+[evidence commit](https://github.com/FilSid/LeanGeometry/tree/9e418a5cf0700eae68bc0fd9f7f5c2cf5d5c3b94).
+Follow the [archive instructions](https://github.com/FilSid/LeanGeometry/tree/evidence/p6)
+to check the recorded digests. An incremental build cannot reissue that
+decision or establish [build provenance](../../docs/acceptance.md#build-provenance).
+
+To resume instead, use the [saved proof and remaining goal](../../roadmap/agent-workflow.md#p267-recover-interrupted-work)
+at the correct commit. A clone cannot recover an unpushed draft. A lock
+identifies sources but cannot keep remote Git objects, tools or a paper
+online. Retain permitted copies of critical inputs and their provenance.
+A cache miss may cost a rebuild. A missing source requires recovery of
+the exact version or a separately checked migration.
 
 ## Working with an agent
 

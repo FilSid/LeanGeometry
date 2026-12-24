@@ -72,6 +72,8 @@ The [roadmap](roadmap/README.md) connects sources to open problems. Following [A
 
 ## Getting started
 
+[Read without installing Lean](examples/starter/README.md#start-in-a-browser) · [Reproduce a specific result](examples/starter/README.md#reproduce-a-result-from-a-source-revision)
+
 **Try a proof.** Install [Git](https://git-scm.com/) and [Elan](https://github.com/leanprover/elan). In a checkout of this revision, run the following from the repository root. The [starter](examples/starter/README.md) proves positivity of a weighted backward heat kernel using just the Mathlib part of the locked dependencies.
 
 ```sh
@@ -122,7 +124,7 @@ open LeanGeometry
 
 ## Contributing
 
-Start with a source statement or an open question. [Find existing work](docs/knowledge-map.md), test the smallest useful interface and [contribute related results together](CONTRIBUTING.md). For a [paper project](roadmap/README.md#start-from-a-source), keep the correspondence with the text visible and put reusable mathematics under its subject.
+[Send mathematical feedback](CONTRIBUTING.md#mathematical-feedback) in ordinary prose, or [choose an open problem](roadmap/README.md#contributing). [Find existing work](docs/knowledge-map.md), test the smallest useful interface and [contribute related results together](CONTRIBUTING.md). For a [paper project](roadmap/README.md#start-from-a-source), keep the correspondence with the text visible and put reusable mathematics under its subject.
 
 Lean verifies the stated theorem. Independent review checks its correspondence to the intended mathematics. Use `#print axioms` to inspect dependencies. The library allows `propext`, `Classical.choice` and `Quot.sound` and excludes `sorryAx`. PRs into `main` require [CI](.github/workflows/lean.yml) and a [verification certificate](docs/acceptance.md#before-merging-into-main). Mathematical claims need independent review tied to the submitted revision. See the [research history](docs/research-progress.md), [review archive](https://github.com/FilSid/LeanGeometry/tree/evidence/p6) and [agent instructions](AGENTS.md).
 

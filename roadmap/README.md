@@ -6,6 +6,7 @@ mathematical work. For instance, follow the Brakke flow row or the
 [GMT-stack entry](../papers/GMT-stack/README.md#local-brakke-flow) to the
 [smooth-to-Brakke problem](gmt-and-mcf.md#first-joint-theorem).
 
+Find a [first contribution or a research problem](#contributing).
 Give an agent [a goal in your own words](../examples/starter/README.md#working-from-a-roadmap)
 or ask it to resume from a linked gap. The [knowledge map](../docs/knowledge-map.md#topic-and-source-index)
 gives imports and declarations to try.
@@ -116,17 +117,27 @@ for the current refactor. Preserve work and evidence alongside review.
 5. **P6.3.** [Evidence by source revision](https://github.com/FilSid/LeanGeometry/tree/evidence/p6)
    lives outside the source tree. Find the directory named by the full
    reviewed source hash. Record the evidence commit separately. Before
-   release, verify build provenance, scope and replay from an independent
+   merging, verify build provenance, scope and replay from an independent
    copy. Retain both histories beyond PR edits and artifact expiry.
 6. **P6.5.** Preserve [attribution and third-party terms](../README.md#credit-and-license). Use
-   Hong-Rui for that contributor's commits (formerly Huang). Maintain the [homepage](../README.md) and [errata index](../ERRATA.md). Polish
-   citations, versions and onboarding. Link author errata separately from
+   Hong-Rui for that contributor's commits (formerly Huang). Maintain the [homepage](../README.md) and [errata index](../ERRATA.md). Improve
+   discoverability, reproducibility, feedback and onboarding. Link author errata separately from
    project findings and formalization limits. Retire redundant mechanisms
    after testing equivalent safeguards.
 7. **P6.6.** Freeze a commit, repeat [formal acceptance](../docs/acceptance.md)
    including audits, Starter and affected papers, and reissue exact evidence.
    With authorization, [verify actual PR runs](mathematical-review.md#p6-follow-up)
    on the head, base and test merge, merge and verify `main`. Update LG4 separately after merge.
+
+## Long-term direction
+
+- Keep geometry interoperable with Mathlib, Tau Ceti, PaperLib, OpenGA and Qin
+  through shared definitions, explicit comparisons and tested imports.
+- Keep the links between sources, names, hypotheses, applications and
+  counterexamples readable by future mathematical research agents as well as people.
+- Make proofs and research decisions transferable across maintainers,
+  models, platforms and machines. Preserve enough context to resume from
+  the last checked step without any one person's working environment.
 
 ## Architecture follow-up
 
@@ -227,6 +238,17 @@ subsequence across balls and assemble the global result. Keep the remaining
 Theorem 2 and 4 arguments with the paper until reusable statements emerge.
 
 ## Contributing
+
+Choose a question by background. These are starting points, not prerequisites
+for proposing work elsewhere in geometry.
+
+| Background | Possible contribution | What it enables |
+| --- | --- | --- |
+| First visit, no Lean needed | Compare the [Ilmanen range correction](../ERRATA.md#ilmanen) with a cited edition or later correction. [Report](../CONTRIBUTING.md#mathematical-feedback) any discrepancy with a page reference. | A more precise source comparison for users of the estimate. |
+| First Lean example | Adapt the [Gaussian example](../examples/starter/README.md) to compare two ordered weights at one time before extinction. Use positivity to explain which inequalities persist. | A small application of the kernel with an explicit time hypothesis. |
+| Measure theory and analysis | Use [transfer from a piece](../papers/GMT-stack/README.md#unit-tangent-transfer) after proving unit blow-up on a regular graph at area density points. | A step toward almost-everywhere tangents for rectifiable sets. |
+| Geometric analysis | Start from [slice rectifiability](../test/LeanGeometryTests/SliceRectifiability.lean) and identify the induced area with the spatial weight on embedded slices. | The fixed-time part of [smooth MCF to Brakke flow](gmt-and-mcf.md#first-joint-theorem). |
+| Research in GMT | [Construct the first variation decomposition](gmt-and-mcf.md#first-variation) from local boundedness using vector measures and polar decomposition. | Generalized curvature including the singular boundary term. |
 
 Projects can start from a paper, a textbook or lecture notes. You can use
 this roadmap to coordinate overlapping work or propose a result directly.

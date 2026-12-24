@@ -10,6 +10,22 @@ Please submit original contributions under the [Apache License 2.0](LICENSE).
 Identify adapted material, its source, authors and terms. Keep the applicable
 notices and check that you have the right to contribute it.
 
+## Mathematical feedback
+
+[Open an issue](https://github.com/FilSid/LeanGeometry/issues/new)
+in ordinary mathematical language. A page, theorem number or link and a
+short explanation are enough to start. You can question an assumption,
+supply a counterexample, challenge an [errata entry](ERRATA.md), point to
+an author's correction or request a formalization. A Lean file is optional.
+For a build or documentation problem, a failing step and the expected
+result help. Please remove private data from logs.
+
+For a [first contribution](roadmap/README.md#contributing), choose an example,
+bring a paper, textbook or lecture, or propose a reusable result of your own.
+The current focus on GMT and flows leaves all areas of geometry open.
+Write project documentation, code comments and commits in English.
+Keep original quotations, licenses, credits and historical evidence intact.
+
 ## Before writing the proof
 
 Open the repository root. Codex reads [AGENTS.md](AGENTS.md), Claude Code
