@@ -24,7 +24,7 @@ $$
 
 **Proved repair.** Taking $0<\varepsilon\le 1$ preserves the constants and component term. The [comparison on the inner ball](LeanGeometry/Ilmanen1995/WeightedSliceCurvature.lean#L300-L304) uses $1-\varepsilon\ge 0$. This sufficient range carries no sharpness claim. The [paper index](papers/Ilmanen1995/README.md) links the reviewed theorem and PR. The calculation above is on paper. The [Lean clients](test/LeanGeometryTests/IlmanenSmoothImmersion.lean#L126-L156) test the corrected theorem on the disk and the empty surface.
 
-**Readings used in work toward Theorem 1.** These are local choices in an unfinished argument. See the [blow-up notes](docs/research-progress.md#L665), [threshold discussion](docs/research-progress.md#L722), [Gaussian test](docs/research-progress.md#L787) and [area bounds](docs/research-progress.md#L1009).
+**Readings used in work toward Theorem 1.** These are local choices in an unfinished argument. See the [blow-up notes](docs/research-progress.md#2026-12-15--ilmanen-r54定理-1-的可整流切平面与空间第一变分), [threshold discussion](docs/research-progress.md#数学陈述与文献范围), [Gaussian test](docs/research-progress.md#适用范围和参数) and [area bounds](docs/research-progress.md#对应原文).
 
 | Passage | Reason for the project reading |
 | --- | --- |
@@ -61,7 +61,7 @@ The first references in the table are to the [authors’ errata](https://www.mat
 
 ### Project checks of v4 and the errata
 
-These Lean results test explicit interpretations of the indicated passages. Where attribution of a formula change is uncertain, the entry describes just the calculation. In particular the [historical notes](docs/research-progress.md#L336) also mention item (9) in the final list of errata. This is distinct from equation (9) in E.2. Its precise correspondence needs verification.
+These Lean results test explicit interpretations of the indicated passages. Where attribution of a formula change is uncertain, the entry describes just the calculation. In particular the [historical notes](docs/research-progress.md#2026-12-12--dls-一阶变分球面积分与频率) also mention item (9) in the final list of errata. This is distinct from equation (9) in E.2. Its precise correspondence needs verification.
 
 | Passage | What is proved or fails |
 |---|---|
@@ -99,19 +99,19 @@ $$
 g_t=(dx+a\,dy)^2+a^4\,dy^2.
 $$
 
-The tensors converge to $dx^2$. Winding in the second factor makes travel in the first arbitrarily cheap, even with connected fibers. The [flat quotient](papers/Tosatti-KAWA/LeanWorkspace/KAWA/LengthComparison.lean#L88) collapses to a point and cannot converge to the base circle in Gromov–Hausdorff distance. The [smooth torus argument](papers/Tosatti-KAWA/docs/Errata.md#L27-L53) is written out. Identifying the Riemannian distance of the descended metric with the quotient distance remains to be formalized.
+The tensors converge to $dx^2$. Winding in the second factor makes travel in the first arbitrarily cheap, even with connected fibers. The [flat quotient](papers/Tosatti-KAWA/LeanWorkspace/KAWA/LengthComparison.lean#L88) collapses to a point and cannot converge to the base circle in Gromov–Hausdorff distance. The [smooth torus argument](papers/Tosatti-KAWA/docs/Errata.md#3-定理-523-在连通纤维的积丛上也不成立) is written out. Identifying the Riemannian distance of the descended metric with the quotient distance remains to be formalized.
 
-The [proposed sufficient conditions](papers/Tosatti-KAWA/docs/Errata.md#L152-L213) include connected fibers and a lower bound $g_t\ge (1-\eta_t)^2\pi^*g_B$ with $\eta_t\to 0$. Lean checks an [abstract path criterion](papers/Tosatti-KAWA/LeanWorkspace/KAWA/LengthComparison.lean#L26). Its geometric application to the flow remains conditional.
+The [proposed sufficient conditions](papers/Tosatti-KAWA/docs/Errata.md#四自行订正的几何充分定理及证明) include connected fibers and a lower bound $g_t\ge (1-\eta_t)^2\pi^*g_B$ with $\eta_t\to 0$. Lean checks an [abstract path criterion](papers/Tosatti-KAWA/LeanWorkspace/KAWA/LengthComparison.lean#L26). Its geometric application to the flow remains conditional.
 The project flags the same varying-path inference in Tosatti, Weinkove and Yang, [*Collapsing of the Chern–Ricci flow on elliptic surfaces*, Lemma 9.1, (9.5), pp. 42–43](https://arxiv.org/pdf/1302.6545v2#page=42). This observation concerns the v2 argument. It does not refute the flow-specific conclusions.
 
 ### Hypotheses, normalization and time ranges
 
 | Passage in v5 | Issue, evidence and proposed reading |
 | --- | --- |
-| Lemma 2.1, p. 4 | Uniqueness of potentials up to a single constant depends on connectedness. A [two-point example](papers/Tosatti-KAWA/QinBridge/KawaQin/Disconnected.lean#L52) permits different constants. [Use one per component](papers/Tosatti-KAWA/QinBridge/KawaQin/Potential.lean#L45-L72). A global constant works for all such potentials exactly under preconnectedness. |
+| Lemma 2.1, p. 4 | Uniqueness of potentials up to a single constant depends on connectedness. A [two-point example](papers/Tosatti-KAWA/QinBridge/KawaQin/Disconnected.lean#L52) permits different constants. [Use one per component](papers/Tosatti-KAWA/QinBridge/KawaQin/Potential.lean#L45-L72). For a fixed exact real (1,1)-form on a compact Kähler manifold, every pair of potentials differs by a global constant exactly when the manifold is preconnected. |
 | pp. 5, 8 | Positivity on a [point](papers/Tosatti-KAWA/LeanWorkspace/KAWA/Boundary.lean#L12) is vacuous. [Disjointness of the Kähler cone and its negative](papers/Tosatti-KAWA/LeanWorkspace/KAWA/KahlerClass.lean#L94) needs nonemptiness and positive dimension. If the empty set counts as irreducible, [its singular locus cannot be a proper subset](papers/Tosatti-KAWA/LeanWorkspace/KAWA/AnalyticEquivalence.lean#L92-L108). Specify the nonempty convention. |
 | Section 4, pp. 27–30, lines 884, 902, 928–930, 1002 | The Ricci form already represents $2\pi c_1(X)$. An extra $2\pi$ overshoots the [finite cohomological endpoint](papers/Tosatti-KAWA/LeanWorkspace/KAWA/RicciNormalization.lean#L50). Use $\omega_0-T\operatorname{Ric}(\omega_0)$ as on p. 33. Lean checks the [background obstruction and interpolation](papers/Tosatti-KAWA/LeanWorkspace/KAWA/FiniteBackground.lean). Local smooth convergence in 4.3 remains to be formalized here. |
-| Conjecture 4.19, p. 37 | A shrinking sphere starts with positive diameter. For extinction take the [limit from below at the final time](papers/Tosatti-KAWA/docs/Errata.md#L23-L26). This is a proposed reading of a conjecture. |
+| Conjecture 4.19, p. 37 | A shrinking sphere starts with positive diameter. For extinction take the [limit from below at the final time](papers/Tosatti-KAWA/docs/Errata.md#2-猜想-419-的极限端点). This is a proposed reading of a conjecture. |
 | Conjectures 6.2–6.3, pp. 77–79 | Division by time fails at zero. A static elliptic curve has unbounded rescaled diameter near zero. Positive initial volume excludes an upper bound $Ct^k$ for positive integer $k$ down to zero. Use $t\ge 1$ or $1+t$. The [volume obstruction](papers/Tosatti-KAWA/QinBridge/KawaQin/CanonicalGrowth.lean#L59) and [growth laws](papers/Tosatti-KAWA/QinBridge/KawaQin/NumericalDimension.lean#L139) concern numerical dimension for a given immortal flow on a nonempty compact Kähler manifold. Identification with Kodaira dimension is a separate question. The curve example is on paper. |
 
 ### Proof steps and formulae
@@ -126,7 +126,7 @@ The project flags the same varying-path inference in Tosatti, Weinkove and Yang,
 | Theorem 5.17, (5.46) | A vertical block of the inverse can differ from the inverse fiber block. [Block examples](papers/Tosatti-KAWA/LeanWorkspace/KAWA/VerticalFamily.lean#L125) have ambient vertical trace two and fiber trace one. Account for the Schur complement and retain the outer exponential factor. The flow estimate remains to be formalized here. |
 | Theorem 5.22, pp. 68–71 | Use fiber dimension $d=n-m$ in the trace estimate. With $d=m=1$ the matrix $[2]$ obeys the larger ambient bound but stays away from the identity. Lean verifies the [matrix argument](papers/Tosatti-KAWA/LeanWorkspace/KAWA/MatrixApplication.lean#L43). |
 
-The [further readings](papers/Tosatti-KAWA/docs/Errata.md#L111-L150) cover transport in Hölder norms, finite time cylinders and initial comparison, determinant versus conormal frames, Serre duality, combining error exponents, inverse scaling and compact lifts. The [passage records](papers/Tosatti-KAWA/docs/progress.tsv) also flag the interpretation of the logarithm for powers without sections. Treat unresolved comparisons as questions.
+The [further readings](papers/Tosatti-KAWA/docs/Errata.md#5-其他需补证或核实的细节) cover transport in Hölder norms, finite time cylinders and initial comparison, determinant versus conormal frames, Serre duality, combining error exponents, inverse scaling and compact lifts. The [passage records](papers/Tosatti-KAWA/docs/progress.tsv) also flag the interpretation of the logarithm for powers without sections. Treat unresolved comparisons as questions.
 
 ## Scope and conventions
 
