@@ -6,6 +6,7 @@ import LeanGeometryTests.ImmersionMeanCurvature
 import LeanGeometryTests.GrassmannianCompat
 import LeanGeometryTests.RectifiableCompat
 import LeanGeometryTests.TangentPlane
+import LeanGeometryTests.TangentTransfer
 import LeanGeometryTests.TangentConeCompat
 import LeanGeometryTests.HalfPlaneTangent
 import LeanGeometryTests.VarifoldVariation
