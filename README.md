@@ -68,7 +68,7 @@ For a particular question, start with a [topic import](docs/knowledge-map.md#top
 
 ## Research in progress
 
-The [roadmap](roadmap/README.md) connects sources to open problems. Following [Ao Sun's GMT-stack](https://github.com/aosunmath/GMT-stack), we want to pass from smooth immersed flows to integral Brakke flows. [Fixed-time material tangent planes](test/LeanGeometryTests/FixedTimeSlice.lean) and [Lipschitz covers](test/LeanGeometryTests/SliceRectifiability.lean) are available as checked experiments. [Almost-everywhere unit tangents](roadmap/gmt-and-mcf.md#resuming-the-tangent-plane-problem) and the [smooth-to-Brakke argument](roadmap/gmt-and-mcf.md#first-joint-theorem) remain active problems.
+The [roadmap](roadmap/README.md) connects sources to open problems. Following [Ao Sun's GMT-stack](https://github.com/aosunmath/GMT-stack), our first goal is to show that smooth mean curvature flow of a closed embedded Euclidean hypersurface gives an integral Brakke flow. [Fixed-time material tangent planes](test/LeanGeometryTests/FixedTimeSlice.lean) and [Lipschitz covers](test/LeanGeometryTests/SliceRectifiability.lean) are available as checked experiments. [Almost-everywhere unit tangents](roadmap/gmt-and-mcf.md#resuming-the-tangent-plane-problem) and the [smooth-to-Brakke argument](roadmap/gmt-and-mcf.md#first-joint-theorem) remain active problems.
 
 ## Getting started
 
