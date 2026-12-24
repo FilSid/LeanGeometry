@@ -13,7 +13,7 @@
       "mathlib",
       "FormalPapers"
     ],
-    "sample_paths": "sample 的 .lean 路径相对仓库根目录；文档名相对 docs/。",
+    "sample_paths": "In sample, .lean paths are relative to the repository root and document names to docs/.",
     "phase_results": {
       "upstream_reuse": [
         "norm_tangentSpace_vectorSpace",
@@ -33,19 +33,19 @@
       "local_bridges": [],
       "new_local_proofs": [],
       "new_literature_theorems": 0,
-      "scope": "此处统计基础架构复用及其新增声明。Huisken1990 已有论文结果另见 research-progress.md。"
+      "scope": "This counts reused infrastructure and declarations added for it. For existing Huisken1990 results see research-progress.md."
     },
     "compatibility_package": {
       "package": "QinCompat",
       "path": "compat/qin",
-      "revision": "随 LeanGeometry 的 Git 树固定",
+      "revision": "Pinned by the LeanGeometry Git tree",
       "git_dependency": {
         "package": "DifferentialGeometry",
         "repo": "https://github.com/qinz1yang/differential-geometry.git",
         "revision": "13c41a632efb8fbf93101c8a20f2a9214ab33240"
       },
       "patch": "compat/qin/qin-13c41a6-module.patch",
-      "scope": "第一阶段历史记录。最初选用度量与平凡丛联络两个叶模块，当前生成范围见 adopted → DifferentialGeometry → integration。",
+      "scope": "Historical first stage. We initially selected two leaf modules for metrics and the trivial connection. See adopted → DifferentialGeometry → integration for current generation.",
       "license": "compat/qin/LICENSE",
       "notice": "compat/qin/NOTICE"
     },
@@ -55,63 +55,63 @@
       "commands": [
         {
           "command": "lake build --wfail",
-          "result": "通过，2920 jobs；包含两个 QinCompat 叶模块、两个主题入口与根模块。"
+          "result": "Passed, 2920 jobs including two QinCompat leaves, two topic modules and the root."
         },
         {
           "command": "lake test",
-          "result": "通过，2921 jobs，6 个匿名 example 和 7 个 assert_no_sorry。"
+          "result": "Passed, 2921 jobs, 6 anonymous examples and 7 assert_no_sorry checks."
         },
         {
           "command": "lake test --wfail",
-          "result": "通过。"
+          "result": "Passed."
         },
         {
           "command": "lake env lean test/LeanGeometryTests.lean",
-          "result": "退出 0；经项目根入口应用 2 个 Qin 定理和已登记的 Mathlib 引理。"
+          "result": "Exit 0. Applied 2 Qin theorems and the recorded Mathlib lemmas via the project root."
         }
       ],
       "clean_rebuild": {
-        "source": "在全新目录检出本次可构建文件的临时 Git 快照；两个环境均从零生成项目及 QinCompat 产物。10/10 个外部 Git 包各自的 origin、HEAD 和干净源树与锁相符。",
-        "cache": "两个环境各解包 2896 个本轮先前从官方端点取得的 Mathlib 缓存产物。",
-        "root": "从快照自带 manifest 解析；lake build --wfail 通过（2920 jobs），lake test 通过（2921 jobs），五个复用端点的 #print axioms 与 assert_no_sorry 通过。初次取 plausible 时报 HTTP 503 和 fatal: expected 'packfile'，同一条命令重试成功。",
-        "consumer": "另建空 Lake 项目，只通过 Git require 该临时 LeanGeometry 快照。lake update 从无 manifest 开始解析 nested path 和官方依赖；lake build --wfail 通过（2923 jobs）。消费方只导入项目根入口与 AssertNoSorry 运行相同六例，并另核查五个复用端点的公理。",
-        "resolver_warning": "消费方首次 lake update 报 warning: QinCompat: ignoring missing manifest；该工作区使用根依赖图完成解析。",
-        "local_source_urls": "临时快照路径只用于模拟下游消费。本项目的外部 Git 依赖均使用公开 URL；QinCompat 以库内相对路径解析。"
+        "source": "Checked out a temporary Git snapshot of the buildable files in a new directory. Both environments built the project and QinCompat from scratch. All 10/10 external Git packages matched the lock by origin, HEAD and clean source tree.",
+        "cache": "Each environment unpacked 2896 Mathlib artifacts previously fetched from the official endpoint in this round.",
+        "root": "Resolved from the snapshot's manifest. Passed lake build --wfail (2920 jobs), lake test (2921 jobs), #print axioms and assert_no_sorry on five reused declarations. The first plausible fetch returned HTTP 503 and fatal: expected 'packfile'. Retrying the same command succeeded.",
+        "consumer": "An empty Lake project required only the temporary LeanGeometry snapshot via Git. Starting without a manifest, lake update resolved the nested path and official dependencies. Passed lake build --wfail (2923 jobs). The consumer imported only the project root and AssertNoSorry for the same six examples and checked the axioms of the five reused declarations separately.",
+        "resolver_warning": "The first downstream lake update reported warning: QinCompat: ignoring missing manifest. The workspace resolved via the root dependency graph.",
+        "local_source_urls": "Temporary snapshot paths simulated downstream use only. External Git dependencies use public URLs and QinCompat resolves by a repository-relative path."
       }
     },
-    "resolution": "根项目固定 mathlib 和 DifferentialGeometry，优先于 OpenGALib 请求的旧版本。Qin 在全图中只解析一次。QinCompat 与 OpenGACompat 两个库内配方随主仓版本固定。",
+    "resolution": "The root pins mathlib and DifferentialGeometry ahead of OpenGALib's older requests. Qin resolves once across the graph. The two in-tree recipes QinCompat and OpenGACompat follow the repository revision.",
     "reference_baseline": {
       "lean_toolchain": "leanprover/lean4:v4.35.0",
       "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
       "TauCeti_revision": "040e460d13a512f97280ca701265d75f71114490",
       "TauCeti_tag": "v4.35.0+patch1",
       "index": "https://github.com/FilSid/LeanGeometry/blob/5ffad9f7ffd68ae53101c82b76265fc7ca5d0a9d/docs/upstreams.json",
-      "scope": "原始接入实验、verification、clean_rebuild、baseline_calls 和 previous_survey 保留历史版本。当前采用的源码和用例见各包 endpoints，4.36 迁移核验见 migration_record。"
+      "scope": "The original integration experiment, verification, clean_rebuild, baseline_calls and previous_survey retain historical versions. See each package's endpoints for current sources and examples and migration_record for 4.36 checks."
     },
     "verification": [
       {
-        "command": "lake build --wfail；lake test（e8367c7 基线）",
-        "result": "在 main 基线上通过，分别为 3197、3198 jobs，包含 Huisken1990。"
+        "command": "lake build --wfail and lake test (e8367c7 baseline)",
+        "result": "Passed on the main baseline with 3197 and 3198 jobs respectively, including Huisken1990."
       },
       {
         "command": "lake build --wfail",
-        "result": "通过，3322 jobs。四个主题入口、原有 Mathlib/Qin、三个新增上游和 Huisken1990 正式模块均纳入构建。"
+        "result": "Passed, 3322 jobs covering four topic modules, existing Mathlib/Qin, three new upstreams and the formal Huisken1990 modules."
       },
       {
         "command": "lake test --wfail；lake test；lake env lean test/LeanGeometryTests.lean",
-        "result": "通过，LeanGeometryTests 为 3323 jobs。通过根公共入口检验 14 个匿名例、28 个 assert_no_sorry。"
+        "result": "Passed, 3323 jobs for LeanGeometryTests. Checked 14 anonymous examples and 28 assert_no_sorry assertions via the public root."
       },
       {
         "command": "{ printf '%s\\n' module 'import LeanGeometry' 'import Mathlib.Util.AssertNoSorry'; sed -n 's/^assert_no_sorry /#print axioms /p' test/LeanGeometryTests.lean; } | lake env lean --stdin",
-        "result": "28 个不同声明的公理均在允许集合内；本轮三个新增上游共六个主要端点。"
+        "result": "Axioms of 28 distinct declarations were within the allowed set. The three new upstreams supplied six principal declarations."
       }
     ],
     "clean_rebuild": {
-      "source": "独立验证目录从本次源码快照和锁重新准备外部 Git 依赖与本仓配方产物。",
-      "resolver": "13 个外部 Git 包与 2 个库内相对路径。Git 来源和固定版本见根 manifest。",
-      "cache": "使用与锁匹配的官方 Mathlib 缓存。",
-      "root": "lake build --wfail（3322 jobs）、lake test --wfail、lake test（3323 jobs）、lake env lean test/LeanGeometryTests.lean 与公理核查通过。",
-      "consumer": "新的下游 Lake 项目仅通过 Git require LeanGeometry。从空 manifest 解析同一组 13 个外部 Git revision 和两个库内路径，lake build --wfail 通过（3325 jobs）。下游只导入 LeanGeometry 和 Mathlib.Util.AssertNoSorry，覆盖 Gaussian 零均值用例和其他公开调用。"
+      "source": "Recreated external Git dependencies and in-tree build products in an independent directory from the source snapshot and lock.",
+      "resolver": "13 external Git packages and 2 relative paths in the repository. The root manifest records Git sources and revisions.",
+      "cache": "Official Mathlib cache matching the lock.",
+      "root": "Passed lake build --wfail (3322 jobs), lake test --wfail, lake test (3323 jobs), lake env lean test/LeanGeometryTests.lean and axiom checks.",
+      "consumer": "A new downstream Lake project required only LeanGeometry via Git. Starting without a manifest, it resolved the same 13 external Git revisions and two local paths. Passed lake build --wfail (3325 jobs). Importing only LeanGeometry and Mathlib.Util.AssertNoSorry covered the Gaussian zero-mean example and other public calls."
     },
     "compatibility_packages": [
       {
@@ -127,17 +127,17 @@
         "details": "adopted → OpenGALib → integration"
       }
     ],
-    "ci_cache": "CI 使用 lake exe mathlib/cache get 获取官方 Mathlib 缓存，避免调用 FormalPapers 的同名程序。",
+    "ci_cache": "CI fetches the official Mathlib cache with lake exe mathlib/cache get to avoid the executable of the same name in FormalPapers.",
     "migration_record": "toolchain-migration-v4.36.0.md",
-    "history_note": "phase_results、verification 和 clean_rebuild 保留原接入阶段的记录。当前依赖以根 manifest 为准，公开调用见各包的 endpoints。",
+    "history_note": "phase_results, verification and clean_rebuild record the original integration. The root manifest governs current dependencies. See endpoints for public calls.",
     "trivial_connection_migration": {
       "canonical_module": "TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial",
       "canonical_declaration": "CovariantDerivative.trivial",
       "call": "CovariantDerivative.trivial (I := I) (M := M) F",
       "public_entry": "LeanGeometry.Imports.Bundles",
-      "retained_regularity": "CovariantDerivative.trivial_contMDiff 在任意非平凡赋范域、IsManifold I 1 M 和任意 n : ℕ∞ω 下成立。LeanGeometry.Imports.Bundles 从 Qin 移植该证明，作用于 TauCeti 的平凡联络。",
+      "retained_regularity": "CovariantDerivative.trivial_contMDiff holds over any nontrivially normed field with IsManifold I 1 M and arbitrary n : ℕ∞ω. LeanGeometry.Imports.Bundles ports the proof from Qin to TauCeti's trivial connection.",
       "retired_module": "QinCompat.Geometry.Connection.Trivial",
-      "history": "原 Qin 接口及审核记录见 DifferentialGeometry 的 historical_endpoints。旧接口显式传入 I 和 M。",
+      "history": "See historical_endpoints under DifferentialGeometry for the original Qin interface and review. That interface took I and M explicitly.",
       "regularity_source": "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/DifferentialGeometry/Geometry/Connection/Trivial.lean#L35-L56",
       "regularity_implementation": "LeanGeometry/Imports/Bundles.lean#L30-L62",
       "regularity_test": "test/LeanGeometryTests.lean#L71-L80"
@@ -147,10 +147,10 @@
       "repo": "https://github.com/google-deepmind/formal-papers",
       "source": "https://github.com/google-deepmind/formal-papers/tree/91adefe6461210c45db016e24d90cbff62062886/PaperLib",
       "manifest": "https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/lake-manifest.json",
-      "scope": "根项目直接依赖 FormalPapers。测试显式导入七个 PaperLib 模块并调用十条上游声明，LeanGeometry 根入口不重导出 PaperLib。",
+      "scope": "The root depends directly on FormalPapers. Tests import seven PaperLib modules explicitly and apply ten upstream declarations. The LeanGeometry root does not re-export PaperLib.",
       "test": "test/LeanGeometryTests/PaperLibSmoke.lean",
-      "checkout": "scripts/prepare_paperlib_checkout.py 从测试入口递归选取 48 个 PaperLib 源文件。Mathlib 和 TauCeti 的依赖模块另计。",
-      "resolution": "根锁含 16 个 Git 包和 2 个仓内路径包。FormalPapers 引入 cslib 和 «cslib-frontier»，与本库共用同一份 Mathlib 和 TauCeti。",
+      "checkout": "scripts/prepare_paperlib_checkout.py recursively selects 48 PaperLib files from the test imports. Mathlib and TauCeti modules are counted separately.",
+      "resolution": "The root lock contains 16 Git packages and 2 in-tree path packages. FormalPapers brings in cslib and «cslib-frontier» and shares Mathlib and TauCeti with the root.",
       "locked_upstreams": {
         "FormalPapers": "91adefe6461210c45db016e24d90cbff62062886",
         "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -171,9 +171,9 @@
         "spdx": "Apache-2.0",
         "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/LICENSE"
       },
-      "status": "已接入",
+      "status": "Integrated",
       "last_checked": "2026-12-12",
-      "kind": "上游复用",
+      "kind": "Upstream reuse",
       "endpoints": [
         {
           "module": "Mathlib.Geometry.Manifold.Riemannian.Basic",
@@ -181,8 +181,8 @@
           "public_entry": "LeanGeometry.Imports.Riemannian",
           "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Riemannian/Basic.lean#L128-L131",
           "type": "∀ {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] {x : F} {v : TangentSpace 𝓘(ℝ, F) x}, ‖v‖ = ‖NormedSpace.fromTangentSpace x v‖",
-          "scope": "实内积空间 F，使用自身为模型的流形结构和标准切丛度量。点 x、切向量 v 任意，无有限维或完备性前提。",
-          "normalization": "在每条切纤维使用 F 的原有实内积，范数是 ⟨v,v⟩ 的非负平方根。NormedSpace.fromTangentSpace 是其到 F 的自然连续线性同构。",
+          "scope": "Real inner product space F with its manifold structure modelled on itself and the standard tangent bundle metric. Arbitrary point x and tangent vector v, with no dimension or completeness restriction.",
+          "normalization": "Each tangent fiber carries F's original real inner product. The norm is the nonnegative square root of ⟨v,v⟩. NormedSpace.fromTangentSpace is the canonical continuous linear equivalence to F.",
           "definitions": [
             "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Riemannian/Basic.lean#L96-L130",
             "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/IsManifold/Basic.lean#L1060-L1064"
@@ -191,11 +191,11 @@
             "file": "test/LeanGeometryTests.lean",
             "line": 35,
             "application": "norm_tangentSpace_vectorSpace.trans_le h",
-            "purpose": "由环境范数的上界得到切向量的同一上界。"
+            "purpose": "Transfer an ambient norm bound to the tangent vector with the same bound."
           },
-          "statement_review": "已按上游源码与 #check @ 核对类型、规范度量及自然同构。",
+          "statement_review": "Checked the type, canonical metric and identification against upstream source and #check @.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext",
               "Classical.choice",
@@ -209,8 +209,8 @@
           "public_entry": "LeanGeometry.Imports.Bundles",
           "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean#L396-L405",
           "type": "∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M] [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace I x)] [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)] [FiniteDimensional ℝ E], (CovariantDerivative.leviCivitaConnection I M).torsion = 0",
-          "scope": "有限维实赋范模型 E、带角模型 I、以 H 为图模型的拓扑空间 M；C² 流形，切丛度量为 C¹。结论适用于 Mathlib 构造的切丛联络，其挠率作为张量场恒零。",
-          "normalization": "g 在每根纤维是对称、正定、符合原拓扑的连续双线性型。C¹ 指该双线性型作为截面对底点 C¹。对于在 x 可微的场 X、Y，T(X,Y) = ∇_X Y − ∇_Y X − [X,Y]；测试在任意两切向量处求值。",
+          "scope": "Finite-dimensional real normed model E, model with corners I and topological space M charted over H. The manifold is C² and the tangent bundle metric C¹. The torsion of Mathlib's constructed tangent connection vanishes as a tensor field.",
+          "normalization": "On each fiber, g is a symmetric positive definite continuous bilinear form compatible with the given topology. It varies C¹ as a section over the base. For fields X,Y differentiable at x, T(X,Y) = ∇_X Y − ∇_Y X − [X,Y]. The test evaluates the tensor on arbitrary tangent vectors.",
           "definitions": [
             "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean#L356-L363",
             "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Torsion.lean#L118-L126",
@@ -221,11 +221,11 @@
             "file": "test/LeanGeometryTests.lean",
             "line": 45,
             "application": "rw [CovariantDerivative.torsion_leviCivitaConnection_eq_zero]",
-            "purpose": "将挠率张量改写成零张量后在 x、u、v 处求值。"
+            "purpose": "Rewrite torsion as the zero tensor and evaluate at x, u, v."
           },
-          "statement_review": "已按上游源码与 #check @ 核对模型、流形与度量正则性、维数、挠率的符号及构造。",
+          "statement_review": "Checked the model, regularity of manifold and metric, dimension, torsion sign and construction against upstream source and #check @.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext",
               "Classical.choice",
@@ -239,8 +239,8 @@
           "public_entry": "LeanGeometry.Imports.Riemannian",
           "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Real/Sqrt.lean#L176-L177",
           "type": "∀ {x : ℝ}, 0 ≤ x → (Real.sqrt x) ^ 2 = x",
-          "scope": "任意非负实数，包括零。",
-          "normalization": "Real.sqrt 取非负平方根。",
+          "scope": "Any nonnegative real number, including zero.",
+          "normalization": "Real.sqrt denotes the nonnegative square root.",
           "definitions": [
             "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Real/Sqrt.lean#L106-L118"
           ],
@@ -248,11 +248,11 @@
             "file": "test/LeanGeometryTests.lean",
             "line": 58,
             "application": "Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)",
-            "purpose": "将纤维内积平方根的平方化为原二次型。"
+            "purpose": "Reduce the square of the square root of the fiber inner product to the original quadratic form."
           },
-          "statement_review": "核对固定源码及 #check @Real.sq_sqrt。",
+          "statement_review": "Checked pinned source and #check @Real.sq_sqrt.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext",
               "Classical.choice",
@@ -266,11 +266,11 @@
           "public_entry": "LeanGeometry.Imports.Riemannian",
           "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/Basic.lean#L397-L398",
           "type": "∀ {F : Type*} [SeminormedAddCommGroup F] [InnerProductSpace ℝ F] (x : F), inner ℝ x x = ‖x‖ ^ 2",
-          "scope": "任意实内积半范数空间的自内积；使用原有实范数。",
-          "normalization": "任意实内积半范数空间的自内积；使用原有实范数。",
-          "statement_review": "按固定源码和完整类型核对。",
+          "scope": "Self-inner product in any real inner product space with a seminorm, using the given real norm.",
+          "normalization": "Self-inner product in any real inner product space with a seminorm, using the given real norm.",
+          "statement_review": "Checked pinned source and full type.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext",
               "Classical.choice",
@@ -281,7 +281,7 @@
             "file": "test/LeanGeometryTests.lean",
             "line": 246,
             "application": "rw [TauCeti.inducedRiemannianMetric_inner, real_inner_self_eq_norm_sq]",
-            "purpose": "由 Euclidean 目标中的自内积得到浸入速度的平方范数。"
+            "purpose": "Obtain the squared norm of the immersion velocity from its self-inner product in the Euclidean target."
           }
         },
         {
@@ -290,11 +290,11 @@
           "public_entry": "LeanGeometry.Imports.Riemannian",
           "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Basic.lean#L435-L436",
           "type": "∀ {𝕜 : Type*} [NontriviallyNormedField 𝕜] {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : 𝕜 → F} {f′ : F} {x : 𝕜}, HasDerivAt f f′ x → deriv f x = f′",
-          "scope": "在非平凡赋范域上，取给定点处导数；需 HasDerivAt 见证。",
-          "normalization": "在非平凡赋范域上，取给定点处导数；需 HasDerivAt 见证。",
-          "statement_review": "按固定源码和完整类型核对。",
+          "scope": "Derivative at a given point over a nontrivially normed field, given a HasDerivAt witness.",
+          "normalization": "Derivative at a given point over a nontrivially normed field, given a HasDerivAt witness.",
+          "statement_review": "Checked pinned source and full type.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext",
               "Classical.choice",
@@ -305,72 +305,72 @@
             "file": "test/LeanGeometryTests.lean",
             "line": 258,
             "application": "(TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_energy hF).deriv",
-            "purpose": "将已知强导数公式应用为 deriv 的值。"
+            "purpose": "Use a witnessed derivative formula to evaluate deriv."
           }
         }
       ],
       "verification": [
         {
           "command": "lake build --wfail",
-          "result": "通过，2920 jobs；包含两个 QinCompat 叶模块、两个主题入口与根模块。",
+          "result": "Passed, 2920 jobs including two QinCompat leaves, two topic modules and the root.",
           "checked": "2026-12-03"
         },
         {
           "command": "lake test",
-          "result": "通过，2921 jobs，6 个匿名 example 和 7 个 assert_no_sorry。",
+          "result": "Passed, 2921 jobs, 6 anonymous examples and 7 assert_no_sorry checks.",
           "checked": "2026-12-03"
         },
         {
           "command": "lake test --wfail",
-          "result": "通过。",
+          "result": "Passed.",
           "checked": "2026-12-03"
         },
         {
           "command": "lake env lean test/LeanGeometryTests.lean",
-          "result": "退出 0；经项目根入口应用 2 个 Qin 定理和已登记的 Mathlib 引理。",
+          "result": "Exit 0. Applied 2 Qin theorems and the recorded Mathlib lemmas via the project root.",
           "checked": "2026-12-03"
         },
         {
           "command": "lake env lean --stdin",
           "stdin": "module\nimport LeanGeometry\nimport Mathlib.Util.AssertNoSorry\n#check @norm_tangentSpace_vectorSpace\n#check @CovariantDerivative.torsion_leviCivitaConnection_eq_zero\n#print axioms norm_tangentSpace_vectorSpace\n#print axioms CovariantDerivative.torsion_leviCivitaConnection_eq_zero\nassert_no_sorry norm_tangentSpace_vectorSpace\nassert_no_sorry CovariantDerivative.torsion_leviCivitaConnection_eq_zero\n",
-          "result": "通过，两条声明的公理分别见 axiom_check",
+          "result": "Passed. See axiom_check for each declaration.",
           "checked": "2026-12-03"
         },
         {
           "command": "lake env lean --stdin",
           "stdin": "module\nimport LeanGeometry\nimport Mathlib.Util.AssertNoSorry\n#check @Int.pred_succ\n#print axioms Int.pred_succ\nassert_no_sorry Int.pred_succ\n#check @dist_triangle_right\n#print axioms dist_triangle_right\nassert_no_sorry dist_triangle_right\n#check @Metric.mem_closedBall\n#print axioms Metric.mem_closedBall\nassert_no_sorry Metric.mem_closedBall\n#check @add_le_add\n#print axioms add_le_add\nassert_no_sorry add_le_add\n#check @two_mul\n#print axioms two_mul\nassert_no_sorry two_mul\n",
-          "result": "通过，建库样例所调五个 Mathlib 声明的公理见 baseline_calls。",
+          "result": "Passed. See baseline_calls for the axioms of the five Mathlib declarations used in the initial library examples.",
           "checked": "2026-12-03"
         },
         {
           "command": "lake env lean --stdin",
           "stdin": "module\nimport LeanGeometry\nimport Mathlib.Util.AssertNoSorry\n#check @Real.sq_sqrt\n#print axioms Real.sq_sqrt\nassert_no_sorry Real.sq_sqrt\n",
-          "result": "通过，公理见 Real.sq_sqrt 的 axiom_check。",
+          "result": "Passed. See axiom_check for Real.sq_sqrt.",
           "checked": "2026-12-03"
         },
         {
-          "command": "lake env lean --stdin，import LeanGeometry 后对 real_inner_self_eq_norm_sq、HasDerivAt.deriv 使用 #print axioms 并 assert_no_sorry",
-          "result": "两个辅助声明的探针均通过；本轮总验收见 project.verification。",
+          "command": "lake env lean --stdin with import LeanGeometry, #print axioms and assert_no_sorry for real_inner_self_eq_norm_sq and HasDerivAt.deriv",
+          "result": "Both auxiliary declarations passed. See project.verification for the overall checks.",
           "checked": "2026-12-04"
         }
       ],
       "package_version": "v4.36.0",
       "dependencies": {
         "resolved_graph": "../lake-manifest.json",
-        "description": "根项目直接固定 mathlib，所有库共用同一套已解析的 Mathlib 及传递依赖。"
+        "description": "The root pins mathlib directly. All libraries share the same resolved Mathlib and transitive dependencies."
       },
-      "validation_scope": "数学入口端点、Qin 度量测试的平方根引理、TauCeti 两例涉及的内积与导数引理，以及原有建库样例。",
+      "validation_scope": "Mathematical entry points, the square-root lemma for Qin metrics, the inner product and derivative lemmas in two TauCeti examples and the initial library examples.",
       "baseline_calls": [
         {
           "declaration": "Int.pred_succ",
           "module": "Mathlib.Data.Int.Init",
           "source": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Data/Int/Init.lean#L43",
           "type": "∀ (a : ℤ), a.succ.pred = a",
-          "scope": "任意整数；先 succ 后 pred。",
+          "scope": "Any integer, applying succ then pred.",
           "sample": "LeanGeometry/Smoke.lean",
-          "statement_review": "已核对固定源码和 #check @ 的类型。",
+          "statement_review": "Checked pinned source and type from #check @.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext"
             ]
@@ -381,11 +381,11 @@
           "module": "Mathlib.Topology.MetricSpace.Pseudo.Defs",
           "source": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L217",
           "type": "∀ {α : Type*} [PseudoMetricSpace α] (x y z : α), dist x y ≤ dist x z + dist y z",
-          "scope": "伪度量三角不等式，距离项都以 z 为第二参数。",
+          "scope": "Pseudometric triangle inequality with z as the second argument of both distance terms.",
           "sample": "LeanGeometry/ClosedBall.lean",
-          "statement_review": "已核对固定源码和 #check @ 的类型。",
+          "statement_review": "Checked pinned source and type from #check @.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext",
               "Classical.choice",
@@ -398,11 +398,11 @@
           "module": "Mathlib.Topology.MetricSpace.Pseudo.Defs",
           "source": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L422",
           "type": "∀ {α : Type*} [PseudoMetricSpace α] {x y : α} {ε : ℝ}, y ∈ Metric.closedBall x ε ↔ dist y x ≤ ε",
-          "scope": "闭球包含边界；没有半径非负的额外前提。",
+          "scope": "The closed ball includes its boundary. No extra nonnegativity assumption on the radius.",
           "sample": "LeanGeometry/ClosedBall.lean",
-          "statement_review": "已核对固定源码和 #check @ 的类型。",
+          "statement_review": "Checked pinned source and type from #check @.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext",
               "Classical.choice",
@@ -415,11 +415,11 @@
           "module": "Mathlib.Algebra.Order.Monoid.Unbundled.Basic",
           "source": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Algebra/Order/Monoid/Unbundled/Basic.lean#L174",
           "type": "∀ {α : Type*} {a b c d : α} [Add α] [Preorder α] [AddLeftMono α] [AddRightMono α], a ≤ b → c ≤ d → a + c ≤ b + d",
-          "scope": "左右加法单调；在闭球证明里将两条实数不等式相加。由 to_additive 生成。",
+          "scope": "Monotonicity of addition on both sides, generated by to_additive. Adds two real inequalities in the closed-ball proof.",
           "sample": "LeanGeometry/ClosedBall.lean",
-          "statement_review": "已核对固定源码和 #check @ 的类型。",
+          "statement_review": "Checked pinned source and type from #check @.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": []
           }
         },
@@ -428,18 +428,18 @@
           "module": "Mathlib.Algebra.Ring.Defs",
           "source": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Algebra/Ring/Defs.lean#L180",
           "type": "∀ {α : Type*} [NonAssocSemiring α] (n : α), 2 * n = n + n",
-          "scope": "在闭球证明中反向应用于实半径。",
+          "scope": "Used in reverse for a real radius in the closed-ball proof.",
           "sample": "LeanGeometry/ClosedBall.lean",
-          "statement_review": "已核对固定源码和 #check @ 的类型。",
+          "statement_review": "Checked pinned source and type from #check @.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext"
             ]
           }
         }
       ],
-      "clean_rebuild": "本轮见 project.clean_rebuild；此前的回归证据见 project.previous_verification。"
+      "clean_rebuild": "See project.clean_rebuild for this round and project.previous_verification for earlier regression evidence."
     },
     {
       "package": "DifferentialGeometry",
@@ -451,9 +451,9 @@
         "source": "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/LICENSE",
         "notice": "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/NOTICE"
       },
-      "status": "QinCompat 提供度量与拓扑模块。平凡联络及求值公式由 TauCeti 提供。",
+      "status": "QinCompat supplies metric and topology modules. TauCeti supplies the trivial connection and its evaluation formula.",
       "last_checked": "2026-12-12",
-      "next": "下一个需要其他秦库声明的调用，应先核对官方版本的 module 可见性，再沿同一公共测试链验证。",
+      "next": "When another Qin declaration is needed, first check module visibility in the official version, then verify through the same public tests.",
       "upstream_environment": {
         "lean_toolchain": "leanprover/lean4:v4.35.0-rc3",
         "mathlib_revision": "c55e6e786f49471c72fbddbec5415808896aec1e",
@@ -464,16 +464,16 @@
       },
       "lean_toolchain": "leanprover/lean4:v4.36.0",
       "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
-      "kind": "上游复用",
+      "kind": "Upstream reuse",
       "integration": {
         "package": "QinCompat",
-        "source": "Lake 的 DifferentialGeometry Git 依赖",
+        "source": "Lake Git dependency DifferentialGeometry",
         "patch": "compat/qin/qin-13c41a6-module.patch",
-        "coverage": "Metric.Basic 与 GeometricEulerCharacteristic、PrePolygonTriangulation 两个拓扑根的递归导入闭包共 119 个模块。其中 Geometry 1 个、Topology 78 个、External 40 个。",
-        "simplex_instances": "QinCompat.Topology.Simplex.Coordinates 中的 qinContractibleSpaceOfFinite 和 qinLocallyPathConnectedSpaceOfFinite 使用优先级 900，避免与 TauCeti 的同名原始实例冲突。联合导入回归见 test/independent/PaperLibImports.lean。",
+        "coverage": "Recursive import closure of Metric.Basic and the topology roots GeometricEulerCharacteristic and PrePolygonTriangulation, totaling 119 modules (1 Geometry, 78 Topology, 40 External).",
+        "simplex_instances": "In QinCompat.Topology.Simplex.Coordinates, qinContractibleSpaceOfFinite and qinLocallyPathConnectedSpaceOfFinite use priority 900 to avoid collisions with the original instances of the same names in TauCeti. Joint import regression in test/independent/PaperLibImports.lean.",
         "resolved_dependencies": "../lake-manifest.json",
-        "release": "兼容包的配置、生成器、许可证和三份补丁均随项目 Git 树发布。官方依赖使用固定 HTTPS Git revision。",
-        "resolution": "根直接采用上一版 QinCompat 的同一 Qin 提交。这一根 pin 同时满足 QinCompat 并覆盖 OpenGALib 的旧请求。",
+        "release": "The Git tree includes the compatibility package configuration, generator, license and three patches. The official dependency uses a pinned HTTPS Git revision.",
+        "resolution": "The root uses the same Qin commit as the previous QinCompat. The root pin satisfies QinCompat and overrides OpenGALib's older request.",
         "topology_patches": [
           "compat/qin/qin-13c41a6-euler.patch",
           "compat/qin/qin-13c41a6-polygon.patch"
@@ -490,19 +490,19 @@
             "file": "test/LeanGeometryTests.lean",
             "line": 58,
             "application": "Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)",
-            "purpose": "以秦库的非负性为前提，将长度平方还原为纤维二次型。"
+            "purpose": "Use Qin's nonnegativity theorem to recover the fiber quadratic form from squared length."
           },
-          "status": "正式项目公共入口已调用",
+          "status": "Applied through the project's public entry point",
           "upstream_module": "DifferentialGeometry.Geometry.Metric.Basic",
-          "scope": "任意实赋范模型 E、带角模型 I 和 C∞ 流形 M；g 为显式光滑黎曼度量，x、v 任意，允许零向量、任意维数。",
-          "normalization": "SmoothRiemannianMetric 是 Mathlib 的 Bundle.ContMDiffRiemannianMetric I ∞ E (TangentSpace I)。每条纤维使用 g 的连续实双线性形式，对称、非零向量正定，单位次水平集 von Neumann 有界，随底点光滑。",
+          "scope": "Any real normed model E, model with corners I and C∞ manifold M. Explicit smooth Riemannian metric g and arbitrary x, v, including zero vectors and arbitrary dimension.",
+          "normalization": "SmoothRiemannianMetric is Mathlib's Bundle.ContMDiffRiemannianMetric I ∞ E (TangentSpace I). The continuous real bilinear form on each fiber is symmetric and positive on nonzero vectors, has a von Neumann bounded unit sublevel set and varies smoothly with the base point.",
           "definitions": [
             "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/DifferentialGeometry/Geometry/Metric/Basic.lean#L9-L15",
             "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/Riemannian.lean#L245-L252"
           ],
-          "statement_review": "已核对固定上游的绑定参数、相关定义、类型和归一化；未冻结为论文定理。",
+          "statement_review": "Checked binders, definitions, types and normalization against the pinned upstream. No paper theorem was frozen.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext",
               "Classical.choice",
@@ -523,19 +523,19 @@
             "file": "test/LeanGeometryTests.lean",
             "line": 65,
             "application": "rw [CovariantDerivative.trivial_apply]",
-            "purpose": "将平凡丛联络对任意截面的取值改写为沿给定切向量的导数。"
+            "purpose": "Express the trivial bundle connection on any section as differentiation along the given tangent vector."
           },
-          "status": "正式项目公共入口已调用",
+          "status": "Applied through the project's public entry point",
           "upstream_module": "DifferentialGeometry.Geometry.Connection.Trivial",
-          "scope": "任意非平凡赋范域、其上的赋范模型及赋范纤维；任意带相应图册的拓扑底空间、平凡丛截面和点。结论为连续线性映射相等，无 IsManifold 或截面可微假设。",
-          "normalization": "标准平凡化中 ∇σ 在 x 的值等于 mvfderiv σ x。mvfderiv 使用 Mathlib 的全域 mfderiv，再将值域的切空间自然识别为 F。此等式不涉及挠率和曲率符号。",
+          "scope": "Any nontrivially normed field, normed model and fiber over it, topological base with the corresponding charts, section of the trivial bundle and point. Equality of continuous linear maps requires neither IsManifold nor differentiability of the section.",
+          "normalization": "In the standard trivialization, ∇σ at x is mvfderiv σ x. This uses Mathlib's total mfderiv and the canonical identification of the target tangent space with F. No torsion or curvature sign is involved.",
           "definitions": [
             "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/DifferentialGeometry/Geometry/Connection/Trivial.lean#L11-L35",
             "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/MFDeriv/NormedSpace.lean#L584-L594"
           ],
-          "statement_review": "已核对固定上游的绑定参数、相关定义、类型和归一化；未冻结为论文定理。",
+          "statement_review": "Checked binders, definitions, types and normalization against the pinned upstream. No paper theorem was frozen.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext",
               "Classical.choice",
@@ -546,17 +546,17 @@
       ],
       "official_snapshot_experiments": {
         "experiment": "qin-integration.md",
-        "environment": "项目基线 4.35.0 / 56a005855ea17e0b0958f73ec801ae140b0a1679",
-        "statement_review": "核对上游源码与类型，定位自带度量参数和平凡丛联络。未作论文冻结审计。",
-        "build": "原版临时 Lake 项目解析为本项目原九项及 Qin。两个叶节点编译成功，两个 module 消费者均退出 1，原始错误分别见 qin-integration.md。未构建 Qin 全库。",
-        "axioms": "非 module 对照实验中两个端点的 assert_no_sorry 均通过，各自依赖 propext、Classical.choice、Quot.sound。",
-        "official_refs": "检查 48 个分支和 6 个标签，去重 50 个 tip。未发现同时可导入目标端点的官方版本。",
+        "environment": "Project baseline 4.35.0 / 56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "statement_review": "Checked upstream source and types, identifying the explicit metric parameter and trivial bundle connection. No audit against a frozen paper statement.",
+        "build": "A temporary Lake project with unmodified sources resolved the original nine dependencies plus Qin. Both leaves compiled but both module consumers exited 1. See qin-integration.md for the errors. Did not build all of Qin.",
+        "axioms": "Both non-module controls passed assert_no_sorry. Each depended on propext, Classical.choice and Quot.sound.",
+        "official_refs": "Checked 48 branches and 6 tags, giving 50 distinct tips. Found no official revision with both target declarations importable.",
         "patch_control": {
           "patch": "../compat/qin/qin-13c41a6-module.patch",
-          "check": "git apply --check 在指定官方 revision 通过。",
-          "build": "独立临时 Git 依赖，仅改变两个 leaf 的模块可见性。lake build --wfail +QinProbe.Audit 成功（2541 jobs），两个实例经实验公共入口实际调用。",
+          "check": "git apply --check passed at the specified official revision.",
+          "build": "Independent temporary Git dependency changing only module visibility in the two leaves. Passed lake build --wfail +QinProbe.Audit (2541 jobs). Both examples ran through the experimental public entry point.",
           "axioms": {
-            "assert_no_sorry": "两项通过",
+            "assert_no_sorry": "Both passed",
             "each": [
               "propext",
               "Classical.choice",
@@ -572,37 +572,37 @@
       },
       "verification": {
         "experiment": "qin-integration.md",
-        "scope": "上游两个叶模块的移植及正式项目下游；其余 Qin 模块未构建。",
-        "statement_review": "对照官方固定源码、实际公开类型 #check @、g.inner 与 mvfderiv 的含义核对两项声明。",
+        "scope": "Port of two upstream leaves and downstream use in the project. Other Qin modules were not built.",
+        "statement_review": "Compared both declarations with pinned official source, public #check @ types and the meanings of g.inner and mvfderiv.",
         "commands": [
           {
             "command": "lake build --wfail",
-            "result": "通过，2920 jobs；包含两个 QinCompat 叶模块、两个主题入口与根模块。",
+            "result": "Passed, 2920 jobs including two QinCompat leaves, two topic modules and the root.",
             "checked": "2026-12-03"
           },
           {
             "command": "lake test",
-            "result": "通过，2921 jobs，6 个匿名 example 和 7 个 assert_no_sorry。",
+            "result": "Passed, 2921 jobs, 6 anonymous examples and 7 assert_no_sorry checks.",
             "checked": "2026-12-03"
           },
           {
             "command": "lake test --wfail",
-            "result": "通过。",
+            "result": "Passed.",
             "checked": "2026-12-03"
           },
           {
             "command": "lake env lean test/LeanGeometryTests.lean",
-            "result": "退出 0；经项目根入口应用 2 个 Qin 定理和已登记的 Mathlib 引理。",
+            "result": "Exit 0. Applied 2 Qin theorems and the recorded Mathlib lemmas via the project root.",
             "checked": "2026-12-03"
           },
           {
             "command": "lake env lean --stdin",
             "stdin": "module\nimport LeanGeometry\nimport Mathlib.Util.AssertNoSorry\n#check @DifferentialGeometry.metric_inner_self_nonneg\n#check @CovariantDerivative.trivial_apply\n#check @Real.sq_sqrt\n#print axioms DifferentialGeometry.metric_inner_self_nonneg\n#print axioms CovariantDerivative.trivial_apply\n#print axioms Real.sq_sqrt\nassert_no_sorry DifferentialGeometry.metric_inner_self_nonneg\nassert_no_sorry CovariantDerivative.trivial_apply\nassert_no_sorry Real.sq_sqrt\n",
-            "result": "退出 0；两个秦库端点和 Real.sq_sqrt 的公理各为 propext、Classical.choice、Quot.sound，三个断言均通过。",
+            "result": "Exit 0. Both Qin declarations and Real.sq_sqrt used propext, Classical.choice and Quot.sound. All three assertions passed.",
             "checked": "2026-12-03"
           }
         ],
-        "clean_rebuild": "阶段一见 project.previous_verification；本轮见 project.clean_rebuild。"
+        "clean_rebuild": "See project.previous_verification for stage one and project.clean_rebuild for this round."
       }
     },
     {
@@ -614,7 +614,7 @@
         "source": "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/LICENSE"
       },
       "last_checked": "2026-12-12",
-      "kind": "上游复用",
+      "kind": "Upstream reuse",
       "upstream_environment": {
         "lean_toolchain": "leanprover/lean4:v4.33.1",
         "mathlib_revision": "0df444a360eaa60ab8c11dca51a86af692955474",
@@ -626,12 +626,12 @@
       },
       "lean_toolchain": "leanprover/lean4:v4.36.0",
       "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
-      "status": "已接入。根项目从 LeanGeometry 公开导出下列端点，调用和公理检查均通过。",
+      "status": "Integrated. LeanGeometry publicly exports the following declarations. Applications and axiom checks passed.",
       "integration": {
         "package": "OpenGACompat",
         "patch": "compat/openga/openga-9114562-module.patch",
-        "source": "从官方 OpenGALib 的固定 Git blobs 获取，不读缓存中的修改。",
-        "coverage": "Parametrization 及其 6 个 OpenGA 导入依赖。调整模块头、导入路径和可见性，Varifold 的两处证明改用 add_apply。七个文件只依赖 Mathlib 与彼此，未引入旧版 Qin 的声明。",
+        "source": "Read pinned official OpenGALib Git blobs, ignoring edits in the cache.",
+        "coverage": "Parametrization and its 6 OpenGA dependencies. Adjusted headers, import paths and visibility. Two Varifold proofs use add_apply. The seven files depend only on Mathlib and each other, without legacy Qin declarations.",
         "resolved_dependencies": "../lake-manifest.json"
       },
       "endpoints": [
@@ -645,18 +645,18 @@
             "file": "test/LeanGeometryTests.lean",
             "line": 226,
             "application": "rw [OpenGA.Varifold.mass_ofParametrization]",
-            "purpose": "由紧致参数域构造有限面积参数化 varifold 并证明质量有限。"
+            "purpose": "Construct a finite-area parametrized varifold on a compact parameter domain and prove finiteness of mass."
           },
-          "scope": "实有限维内积 Borel 空间 E；f 是从欧氏二维空间（ℓ² 范数）到 E 的 C¹ 映射。Ω 任意，P 为可测的无向二维切平面场，Jacobian 非零处为导数之像；参数域 ∫⁻ J₂f 必须有限。质量是整个位置–平面空间的测度，等于在 volume.restrict Ω 上 normDet(fderiv f) 的非负积分，含参数映射重数。不假设单射或处处满秩，不识别像集的 Hausdorff 测度。",
+          "scope": "Finite-dimensional real inner product Borel space E and C¹ map f from the Euclidean plane (ℓ² norm) to E. Arbitrary Ω and measurable unoriented two-plane field P equal to the derivative image wherever the Jacobian is nonzero. Requires ∫⁻ J₂f finite on the parameter domain. Total mass on position–plane space equals the nonnegative integral of normDet(fderiv f) against volume.restrict Ω, counting parametrization multiplicity. Requires neither injectivity nor full rank everywhere and does not identify the Hausdorff measure of the image.",
           "definitions": [
             "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L34-L36",
             "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L62-L67",
             "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L93-L97",
             "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold.lean#L69"
           ],
-          "statement_review": "对照了固定版 #check @ 输出、参数与意义定义；未冻结为独立论文结果。",
+          "statement_review": "Compared the pinned #check @ output, parameters and underlying definitions. No separate paper result was frozen.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext",
               "Classical.choice",
@@ -664,8 +664,8 @@
             ]
           },
           "public_entry": "LeanGeometry.Imports.GMT",
-          "normalization": "质量取位置与无向平面测度在全空间的值，参数面积取限制 Lebesgue 测度的二维面积 Jacobian 非负积分，可带参数化重数。",
-          "status": "正式项目公共入口已调用。"
+          "normalization": "Mass measures the entire space of positions and unoriented planes. Parametric area integrates the nonnegative two-dimensional area Jacobian against restricted Lebesgue measure, allowing multiplicity.",
+          "status": "Applied through the project's public entry point."
         },
         {
           "module": "OpenGACompat.GeometricMeasureTheory.Varifold.Parametrization",
@@ -677,18 +677,18 @@
             "file": "test/LeanGeometryTests.lean",
             "line": 227,
             "application": "exact OpenGA.Varifold.finite_area_of_isCompact hf hK",
-            "purpose": "由紧致参数域构造有限面积参数化 varifold 并证明质量有限。"
+            "purpose": "Construct a finite-area parametrized varifold on a compact parameter domain and prove finiteness of mass."
           },
-          "scope": "E 为任意实内积赋范加法群，f : EuclideanSpace ℝ (Fin 2) → E 满足 ContDiff ℝ 1，K 紧。结论 ∫⁻ J₂f < ∞。该引理由连续 Jacobian 在紧域可积得出，无需 E 的有限维性或测度结构。",
+          "scope": "Any real inner product normed additive group E, f : EuclideanSpace ℝ (Fin 2) → E satisfying ContDiff ℝ 1 and compact K. The bound ∫⁻ J₂f < ∞ follows from integrability of the continuous Jacobian on the compact domain. No finite dimension or measurable structure on E is needed.",
           "definitions": [
             "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L34-L36",
             "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L62-L67",
             "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L93-L97",
             "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold.lean#L69"
           ],
-          "statement_review": "对照了固定版 #check @ 输出、参数与意义定义；未冻结为独立论文结果。",
+          "statement_review": "Compared the pinned #check @ output, parameters and underlying definitions. No separate paper result was frozen.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext",
               "Classical.choice",
@@ -696,31 +696,31 @@
             ]
           },
           "public_entry": "LeanGeometry.Imports.GMT",
-          "normalization": "面积 Jacobian 取 fderiv 的非负 normDet；积分在紧参数集 K 的限制 Lebesgue 测度上。",
-          "status": "正式项目公共入口已调用。"
+          "normalization": "The area Jacobian is the nonnegative normDet of fderiv. The integral uses Lebesgue measure restricted to the compact parameter set K.",
+          "status": "Applied through the project's public entry point."
         }
       ],
       "verification": {
         "commands": [
           {
             "command": "lake build --wfail (OpenGAProbe)",
-            "result": "空生成目录、已锁定的 Mathlib 官方缓存，七个 OpenGA 模块与下游样例均通过，3047 jobs。"
+            "result": "Empty generation directory and official Mathlib cache matching the lock. All seven OpenGA modules and downstream examples passed, 3047 jobs."
           },
           {
             "command": "lean --stdin (module / import OpenGALib.GeometricMeasureTheory.Varifold.Parametrization; raw official sources compiled with the project lock)",
             "result": "<stdin>:1:0: error: cannot import non-`module` OpenGALib.GeometricMeasureTheory.Varifold.Parametrization from `module`"
           },
           {
-            "command": "git apply --check 在固定的官方 checkout",
-            "result": "通过"
+            "command": "git apply --check on the pinned official checkout",
+            "result": "Passed"
           }
         ],
-        "scope": "已核对两个端点的类型和公理；上游全库、曲面 chart 拼接、像集 area 公式与 multiplicity 的独立桥接未验证。",
-        "project_build": "根 build、下游测试、assert_no_sorry、#print axioms 的命令和结果见 project.verification。"
+        "scope": "Checked both declarations' types and axioms. Did not verify the entire upstream library, surface chart gluing, the image area formula or a separate multiplicity comparison.",
+        "project_build": "See project.verification for commands and results of root build, downstream tests, assert_no_sorry and #print axioms."
       },
       "previous_survey": {
         "last_checked": "2026-12-03",
-        "status": "候选，未接入",
+        "status": "Candidate, not integrated",
         "targets": [
           {
             "module": "OpenGALib.GeometricMeasureTheory.Varifold.Parametrization",
@@ -733,12 +733,12 @@
             "source": "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/Riemannian/Surface/InducedMetric.lean"
           }
         ],
-        "scope": "二维 EuclideanSpace ℝ (Fin 2) 参数域的 C¹ 映射到有限维实内积 Borel 空间。显式可测切平面 lift 在 Jacobian 非零处须等于导数像；在有限面积下 mass 等于对 volume.restrict Ω 的 normDet(fderiv) 积分，按参数重数计数。与像集规范化 Hausdorff 测度接轨尚需面积公式。inducedMetric_inner 用光滑映射处处单射的微分拉回秦库环境度量。",
-        "compatibility": "Lean 4.33.1 与项目基线不同。两个候选文件起始为普通 import，上游在自己的环境请求秦库 v0.1.2。",
-        "statement_review": "已定位固定版定义与目标；未冻结文献陈述",
-        "build": "未运行；本轮没有依赖此包的端点",
-        "axioms": "未运行",
-        "next": "有面积接口调用时先找与主项目同锁的 module 版，用显式切平面 lift 测试质量公式。"
+        "scope": "C¹ map on the two-dimensional parameter space EuclideanSpace ℝ (Fin 2) into a finite-dimensional real inner product Borel space. An explicit measurable tangent plane lift must agree with the derivative image where the Jacobian is nonzero. For finite area, mass equals the integral of normDet(fderiv) against volume.restrict Ω, with parametric multiplicity. Relating this to normalized Hausdorff measure on the image still requires the area formula. inducedMetric_inner pulls Qin's ambient metric back by a smooth map with injective differential everywhere.",
+        "compatibility": "Lean 4.33.1 differs from the project baseline. Both candidate files start with ordinary imports. Upstream requests Qin v0.1.2 in its own environment.",
+        "statement_review": "Located pinned definitions and target. No literature statement was frozen.",
+        "build": "Not run. No declaration in this round depended on this package.",
+        "axioms": "Not run",
+        "next": "For an area application, first look for a module version matching the root lock, then test the mass formula with an explicit tangent plane lift."
       }
     },
     {
@@ -749,12 +749,12 @@
         "spdx": "Apache-2.0",
         "source": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/LICENSE"
       },
-      "kind": "上游复用",
+      "kind": "Upstream reuse",
       "last_checked": "2026-12-12",
       "lean_toolchain": "leanprover/lean4:v4.36.0",
       "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "tag": "v4.36.0",
-      "status": "已接入。根项目从 LeanGeometry 公开导出下列端点，调用和公理检查均通过。",
+      "status": "Integrated. LeanGeometry publicly exports the following declarations. Applications and axiom checks passed.",
       "upstream_environment": {
         "lean_toolchain": "leanprover/lean4:v4.36.0",
         "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -774,17 +774,17 @@
             "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/Riemannian/Induced.lean#L46-L90"
           ],
           "literature": "John M. Lee, Introduction to Riemannian Manifolds, 2nd ed. (2018), Chapter 2, induced metrics on immersed submanifolds.",
-          "scope": "E 有限维实赋范空间，带角模型 I 的 C¹ 图册流形 M，F 为实内积空间（目标无需有限维）。任意正则阶 n : WithTop ℕ∞，f 的正则性为 C^(n+1)，各点向量值微分 mvfderiv I f x 单射，x、v、w 任取。",
-          "normalization": "诱导内积是环境实内积以 df 拉回，两切向量都以同一点的微分送到 F。不涉及平均曲率的维数因子，且源无需预设黎曼度量。",
+          "scope": "Finite-dimensional real normed model E, C¹ manifold M with model with corners I and real inner product target F of arbitrary dimension. For any n : WithTop ℕ∞, f is C^(n+1) with injective vector-valued differential mvfderiv I f x everywhere. Arbitrary x,v,w.",
+          "normalization": "The induced inner product pulls the ambient real inner product back by df at a common base point. No mean curvature dimension factor or pre-existing source metric is involved.",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
             "line": 246,
             "application": "rw [TauCeti.inducedRiemannianMetric_inner, real_inner_self_eq_norm_sq]",
-            "purpose": "对 v=w 化为环境速度的平方范数。"
+            "purpose": "Set v=w to recover the squared ambient speed."
           },
-          "statement_review": "已读完整声明、关键定义及上游所引文献位置，核对 #check @ 类型。未冻结为本地文献定理。",
+          "statement_review": "Read the full declaration, key definitions and reference cited upstream and checked the #check @ type. No local paper theorem was frozen.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext",
               "Classical.choice",
@@ -792,7 +792,7 @@
             ]
           },
           "public_entry": "LeanGeometry.Imports.Riemannian",
-          "status": "正式项目公共入口已调用。"
+          "status": "Applied through the project's public entry point."
         },
         {
           "module": "TauCeti.Geometry.Manifold.Riemannian.FirstVariation.Basic",
@@ -806,17 +806,17 @@
             "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/AlongCurve/Acceleration.lean#L72-L85"
           ],
           "literature": "M. P. do Carmo, Riemannian Geometry (1992), Ch. 9 §2 Prop. 2.4; J. Milnor, Morse Theory (1963) §12.",
-          "scope": "有限维实赋范模型，C² 流形，切丛给定 RiemannianBundle、C¹ 向量丛与 C¹ RiemannianBundle 正则性。任意 a、b ∈ ℝ，二参数族在每个 (0,t), t ∈ uIcc a b 为 C²，且在 s=0 附近左右端点各自保持不动。",
-          "normalization": "E(γ)=½∫ₐᵇ‖γ′‖²，取有向区间积分。变分场 V 为 s 方向速度，协变加速度用源度量的 Levi-Civita 联络，能量导数为 −∫⟨V,Dₜγ′⟩。此端点研究参数曲线能量；不提供高维面积第一变分或 varifold 结果。",
+          "scope": "Finite-dimensional real normed model and C² manifold with RiemannianBundle on the tangent bundle, a C¹ vector bundle and C¹ RiemannianBundle regularity. Arbitrary a,b ∈ ℝ. The two-parameter family is C² at every (0,t) with t ∈ uIcc a b and fixes each endpoint near s=0.",
+          "normalization": "E(γ)=½∫ₐᵇ‖γ′‖² uses an oriented interval integral. V is the s-velocity and covariant acceleration uses the source metric's Levi-Civita connection. The energy derivative is −∫⟨V,Dₜγ′⟩. This concerns parametrized curve energy only. It gives no higher-dimensional area variation or varifold result.",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
             "line": 258,
             "application": "(TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_energy hF).deriv",
-            "purpose": "由导数存在且取该值推出 deriv 的等式。"
+            "purpose": "Deduce an equality for deriv from the witnessed derivative value."
           },
-          "statement_review": "已读完整声明、关键定义及上游所引文献位置，核对 #check @ 类型。未冻结为本地文献定理。",
+          "statement_review": "Read the full declaration, key definitions and reference cited upstream and checked the #check @ type. No local paper theorem was frozen.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext",
               "Classical.choice",
@@ -824,7 +824,7 @@
             ]
           },
           "public_entry": "LeanGeometry.Imports.Riemannian",
-          "status": "正式项目公共入口已调用。"
+          "status": "Applied through the project's public entry point."
         },
         {
           "module": "TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial",
@@ -836,18 +836,18 @@
             "file": "test/LeanGeometryTests.lean",
             "line": 66,
             "application": "rw [CovariantDerivative.trivial_apply]",
-            "purpose": "将平凡丛联络对任意截面的取值改写为沿给定切向量的导数。"
+            "purpose": "Express the trivial bundle connection on any section as differentiation along the given tangent vector."
           },
-          "status": "正式项目公共入口已调用",
-          "scope": "任意非平凡赋范域、其上的赋范模型及赋范纤维；任意带相应图册的拓扑底空间、平凡丛截面和点。结论为连续线性映射相等，无 IsManifold 或截面可微假设。",
-          "normalization": "标准平凡化中 ∇σ 在 x 的值等于 mvfderiv σ x。mvfderiv 使用 Mathlib 的全域 mfderiv，再将值域的切空间自然识别为 F。此等式不涉及挠率和曲率符号。",
+          "status": "Applied through the project's public entry point",
+          "scope": "Any nontrivially normed field, normed model and fiber over it, topological base with the corresponding charts, section of the trivial bundle and point. Equality of continuous linear maps requires neither IsManifold nor differentiability of the section.",
+          "normalization": "In the standard trivialization, ∇σ at x is mvfderiv σ x. This uses Mathlib's total mfderiv and the canonical identification of the target tangent space with F. No torsion or curvature sign is involved.",
           "definitions": [
             "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/Trivial.lean#L32-L52",
             "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/MFDeriv/NormedSpace.lean#L583-L594"
           ],
-          "statement_review": "已对照 TauCeti v4.36.0 源码核对隐式参数 I、M 及求值公式。PaperLibSmoke 检查联络的定义来源及传递公理。",
+          "statement_review": "Checked implicit I,M and the evaluation formula against TauCeti v4.36.0. PaperLibSmoke checks the defining source of the connection and its transitive axioms.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext",
               "Classical.choice",
@@ -858,21 +858,21 @@
         }
       ],
       "integration": {
-        "source": "官方正式标签的原生模块",
+        "source": "Native modules from an official release tag",
         "patch": null
       },
       "verification": {
         "commands": [
           {
             "command": "lake build --wfail +TauCeti.Geometry.Manifold.Riemannian.Induced +TauCeti.Geometry.Manifold.Riemannian.FirstVariation",
-            "result": "在干净官方 Git tag 的 TauCeti checkout 运行，编译通过，2949 jobs。通过固定 Mathlib olean 缓存复用依赖；未构建整库。"
+            "result": "Compiled in a clean checkout of the official TauCeti Git tag, 2949 jobs. Reused pinned Mathlib oleans without building the entire library."
           },
           {
             "command": "lean TauCetiProbe.lean (with -o), then lean downstream.lean",
-            "result": "临时 module 门面仅 public import 上述两模块；下游只 import 门面与 Mathlib.Util.AssertNoSorry。两匿名实例、两个 assert、两个 #print axioms 均通过。配合调用的 Mathlib 辅助声明 real_inner_self_eq_norm_sq 和 HasDerivAt.deriv 也分别以 #print axioms 与 assert_no_sorry 核实，均为相同三项。"
+            "result": "A temporary module used only public import of the two modules. Its client imported only that module and Mathlib.Util.AssertNoSorry. Two anonymous examples, two assertions and two #print axioms checks passed. The auxiliary Mathlib declarations real_inner_self_eq_norm_sq and HasDerivAt.deriv also passed #print axioms and assert_no_sorry separately with the same three axioms."
           }
         ],
-        "project_build": "根 build、下游测试、assert_no_sorry、#print axioms 的命令和结果见 project.verification。",
+        "project_build": "See project.verification for commands and results of root build, downstream tests, assert_no_sorry and #print axioms.",
         "snapshot": "v4.35.0+patch1"
       },
       "unported_targets": {
@@ -888,57 +888,57 @@
           "v4.36.0",
           "v4.37.0-rc1"
         ],
-        "search_at_selected_tag": "在当时选定的 v4.35.0+patch1 上，完整 TauCeti/**/*.lean 中不区分大小写搜索 mean[_ ]?curvature、varifold、tangential[_ ]?divergence、second[_ ]?fundamental[_ ]?form、immersionShapeOperator、generalizedMeanCurvature 均零命中。",
+        "search_at_selected_tag": "At the then selected v4.35.0+patch1, a case-insensitive search of all TauCeti/**/*.lean found no matches for mean[_ ]?curvature, varifold, tangential[_ ]?divergence, second[_ ]?fundamental[_ ]?form, immersionShapeOperator or generalizedMeanCurvature.",
         "nightly_tag": "main-2026-12-02",
         "nightly_revision": "f84473ed07d942eadb7c03b49f24256837200ab6",
-        "dependency_scan": "以各目标为根扫描实际源文件的 import，每个模块去重。平均曲率的闭包包括 444 个 TauCeti 文件及 780 个被这些文件引用的 Mathlib 模块；varifold 第一变分为 201 与 468。",
-        "failure": "在本项目 4.35.0 实际编译共同依赖 TauCeti/Algebra/Star/PartialIsometry.lean 时在 6:0 报 object file …/Mathlib/Algebra/Order/Star/Projection.olean of module Mathlib.Algebra.Order.Star.Projection does not exist；基线同时缺少该模块源码。平均曲率闭包还引用基线没有的 Mathlib.FieldTheory.IsRealClosed.Real。",
+        "dependency_scan": "Followed actual source imports from each target, deduplicating modules. The mean curvature closure contained 444 TauCeti files referencing 780 Mathlib modules. The varifold first variation counts were 201 and 468 respectively.",
+        "failure": "On project 4.35.0 the common dependency TauCeti/Algebra/Star/PartialIsometry.lean failed at 6:0 with object file …/Mathlib/Algebra/Order/Star/Projection.olean of module Mathlib.Algebra.Order.Star.Projection does not exist. Its source was absent too. The mean curvature closure also referenced Mathlib.FieldTheory.IsRealClosed.Real, missing on the baseline.",
         "source": "https://github.com/TauCetiProject/TauCeti/blob/f84473ed07d942eadb7c03b49f24256837200ab6/TauCeti/Algebra/Star/PartialIsometry.lean#L6-L10",
-        "next": "等带目标的兼容正式 tag，或在单独迁移任务里验证共同依赖及导数/测度归一化。"
+        "next": "Wait for a compatible release tag with the targets or verify shared dependencies and derivative and measure conventions in a separate migration."
       },
       "previous_survey": {
         "last_checked": "2026-12-03",
-        "status": "未接入",
+        "status": "Not integrated",
         "snapshots": [
           {
             "tag": "v4.35.0+patch1",
             "revision": "040e460d13a512f97280ca701265d75f71114490",
-            "dependencies": "唯一直接依赖 mathlib（配置 v4.35.0）；manifest 的另外八个间接固定版本均与本项目一致。",
+            "dependencies": "Only direct dependency mathlib (configured v4.35.0). The manifest's eight indirect pins also match the project.",
             "manifest": "https://github.com/TauCetiProject/TauCeti/blob/040e460d13a512f97280ca701265d75f71114490/lake-manifest.json",
-            "module_check": "该 tag 的完整递归 Git tree（truncated=false，17659 项）无列出的四条路径。",
+            "module_check": "None of the four paths appeared in the full recursive Git tree (truncated=false, 17659 entries) at this tag.",
             "lean_toolchain": "leanprover/lean4:v4.35.0",
             "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
           },
           {
             "tag": "main-2026-12-02",
             "revision": "f84473ed07d942eadb7c03b49f24256837200ab6",
-            "dependencies": "唯一直接依赖 mathlib（配置 master）；manifest 固定其提交和八个间接依赖。",
+            "dependencies": "Only direct dependency mathlib (configured master). The manifest pins its commit and eight indirect dependencies.",
             "manifest": "https://github.com/TauCetiProject/TauCeti/blob/f84473ed07d942eadb7c03b49f24256837200ab6/lake-manifest.json",
-            "module_check": "完整递归 Git tree（truncated=false，62391 项）含四条路径；逐个读取了 module 头、声明及相关定义。",
+            "module_check": "The full recursive Git tree (truncated=false, 62391 entries) contained all four paths. Read each module header, declaration and related definitions.",
             "targets": [
               {
                 "module": "TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass",
                 "declaration": "TauCeti.firstChernClass_trivial",
                 "source": "https://github.com/TauCetiProject/TauCeti/blob/f84473ed07d942eadb7c03b49f24256837200ab6/TauCeti/Topology/VectorBundle/Orientation/Complex/FirstChernClass.lean#L237-L242",
-                "scope": "拓扑空间 B 上的平凡复向量丛，有限维复赋范模型纤维 V；c₁ 为行列式线丛的整系数上同调类，此处等于 0。"
+                "scope": "Trivial complex vector bundle on a topological space B with finite-dimensional complex normed model fiber V. The integral cohomology class c₁ of the determinant line bundle vanishes here."
               },
               {
                 "module": "TauCeti.Geometry.Manifold.Riemannian.Immersion.MeanCurvature",
                 "declaration": "TauCeti.immersionMeanCurvatureVector_eq_sum",
                 "source": "https://github.com/TauCetiProject/TauCeti/blob/f84473ed07d942eadb7c03b49f24256837200ab6/TauCeti/Geometry/Manifold/Riemannian/Immersion/MeanCurvature.lean#L319-L342",
-                "scope": "有限维实模型、源与靶 C² 流形、两切丛各带 RiemannianBundle、靶切丛的 cov；对源切空间的任意有限正交规范基，H 为 B 对角和除以源维数，零维取 0。定义容许任意源度量；浸入的经典 H 需取诱导度量。B 取 ∇(df) 的正法向投影，形算子满足 ⟪Sνv,w⟫ = ⟪B(v,w),ν⟫。"
+                "scope": "Finite-dimensional real models, C² source and target manifolds, a RiemannianBundle on each tangent bundle and cov on the target tangent bundle. In any finite orthonormal source tangent basis, H is the diagonal sum of B divided by the source dimension, zero in dimension zero. The definition allows arbitrary source metrics. Classical immersion mean curvature uses the induced metric. B takes the positive normal projection of ∇(df) and the shape operator satisfies ⟪Sνv,w⟫ = ⟪B(v,w),ν⟫."
               },
               {
                 "module": "TauCeti.Geometry.MeasureTheory.Varifold.FirstVariation.Basic",
                 "declaration": "Euclidean.firstVariation_apply",
                 "source": "https://github.com/TauCetiProject/TauCeti/blob/f84473ed07d942eadb7c03b49f24256837200ab6/TauCeti/Geometry/MeasureTheory/Varifold/FirstVariation/Basic.lean#L292-L306",
-                "scope": "有限维实内积空间 E 取 Borel 可测结构，W 开，k ∈ ℕ，V 为 W × G(E,k) 上在紧集有限的测度。对支撑紧含于 W 的 C¹ 测试向量场，δV(X) = ∫ tr(P ∘ DX) dV。定义对紧集非有限的测度取零；此端点未指定 Hausdorff 测度和整数重数。"
+                "scope": "Finite-dimensional real inner product Borel space E, open W, k ∈ ℕ and measure V on W × G(E,k) finite on compact sets. For C¹ test fields compactly supported inside W, δV(X) = ∫ tr(P ∘ DX) dV. The definition returns zero for measures failing compact finiteness. No Hausdorff measure or integer multiplicity is specified."
               },
               {
                 "module": "TauCeti.Analysis.PDE.Parabolic.Holder.Solvability",
                 "declaration": "TauCeti.ParabolicC2HolderSpace.euclideanInitialDataCLE",
                 "source": "https://github.com/TauCetiProject/TauCeti/blob/f84473ed07d942eadb7c03b49f24256837200ab6/TauCeti/Analysis/PDE/Parabolic/Holder/Solvability.lean#L127-L139",
-                "scope": "EuclideanSpace ℝ ι 全空间，ι 有限可判等，T > 0，0 < α < 1；a、b、c 属于时空 slab 的有界 Hölder 空间，a 一致正椭圆。把标量线性方程 Pu 与初值组成有界线性同构，应用至非线性 MCF 需另立归约。"
+                "scope": "All of EuclideanSpace ℝ ι with ι finite and decidable equality, T > 0, 0 < α < 1. Coefficients a,b,c lie in bounded Hölder spaces on the spacetime slab and a is uniformly positive elliptic. The scalar linear operator Pu paired with initial data gives a bounded linear isomorphism. Nonlinear MCF requires a separate reduction."
               }
             ],
             "lean_toolchain": "leanprover/lean4:v4.37.0-rc1",
@@ -946,12 +946,12 @@
           }
         ],
         "verification": {
-          "source": "GitHub annotated tags 解析至 commit，查该 commit 的 git/trees?recursive=1、lean-toolchain、lakefile.toml、lake-manifest.json、LICENSE 与目标源文件。",
-          "build": "未运行，匹配基线 tag 的目标路径缺失；含路径的 nightly 声明不同 Lean/Mathlib，目前无调用者。",
-          "axioms": "未运行",
-          "statement_review": "已核对目标版本的四条源码端点和主要适用条件；未与原始论文逐项审定。"
+          "source": "Resolved GitHub annotated tags to commits. Inspected git/trees?recursive=1, lean-toolchain, lakefile.toml, lake-manifest.json, LICENSE and the target sources there.",
+          "build": "Not run. Target paths were absent at the matching baseline tag. The nightly containing them specified different Lean/Mathlib versions and had no current caller.",
+          "axioms": "Not run",
+          "statement_review": "Checked four source declarations and main hypotheses at the target version without a line-by-line review against the original papers."
         },
-        "next": "遇到首个具体调用时，优先筛选带所需模块的正式 toolchain 或 nightly tag，以其 manifest 和同一 Lean 版本在最小 public import 中试编，记录端点与公理。"
+        "next": "For the first concrete application select a release or nightly tag containing the modules and test a minimal public import with its manifest and matching Lean. Record declarations and axioms."
       },
       "package_version": "v4.36.0",
       "module_migration": "TauCeti.Geometry.Manifold.Riemannian.FirstVariation → TauCeti.Geometry.Manifold.Riemannian.FirstVariation.Basic"
@@ -964,11 +964,11 @@
         "spdx": "Apache-2.0",
         "source": "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/LICENSE"
       },
-      "kind": "上游复用",
+      "kind": "Upstream reuse",
       "last_checked": "2026-12-04",
       "lean_toolchain": "leanprover/lean4:v4.36.0",
       "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
-      "status": "已接入。Brunn–Minkowski 以及高斯 Poincaré 的原生证明端点均经项目公共入口调用。",
+      "status": "Integrated. Applied the native proofs of Brunn–Minkowski and Gaussian Poincaré through the project public entry point.",
       "upstream_environment": {
         "lean_toolchain": "leanprover/lean4:v4.35.0-rc2",
         "mathlib_revision": "065356127b1dc0016f66b7283ce0ce2c4055aa55",
@@ -978,9 +978,9 @@
         "manifest": "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/lake-manifest.json"
       },
       "integration": {
-        "source": "官方 Git 原生模块",
+        "source": "Native modules from the official Git repository",
         "patch": null,
-        "scope": "两个官方原生模块分别通过 LeanGeometry.Imports.GMT 与 LeanGeometry.Imports.PDE 提供。"
+        "scope": "LeanGeometry.Imports.GMT and LeanGeometry.Imports.PDE expose the two official native modules respectively."
       },
       "endpoints": [
         {
@@ -995,33 +995,33 @@
               "Amélie Loher"
             ],
             "title": "Elliptic Regularity",
-            "revision": "仓库所附 PDF，元数据日期 2026-10-23",
-            "locator": "手稿印刷页 7，Theorem 1.3，式 (1.5)",
+            "revision": "Bundled PDF dated 2026-10-23 in the metadata",
+            "locator": "Manuscript printed p. 7, Theorem 1.3, equation (1.5)",
             "source": "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/manuscript/ellipticregularity.pdf"
           },
-          "normalization": "Vec d = Fin d → ℝ，带有限乘积拓扑及默认 sup 范数。volume 是标准乘积 Lebesgue 测度。A + B 是逐点 Minkowski 和 {a + b | a ∈ A, b ∈ B}，量值在 ℝ≥0∞，幂采用 ENNReal.rpow 实指数 1/d。非空紧集及它们的和的体积均有限，可以为零。无凸性、正体积、光滑边界或 Hausdorff 测度假设。此端点仅涉及体积与加法。",
-          "statement_review": "核对了所附手稿定理及式、#check @ 的显式维数/正性、两个集合、两项紧性与两项非空性，以及坐标模型、乘积测度和幂的约定。上游将方向改写为 ≤；没有本地论文定理待冻结。",
+          "normalization": "Vec d = Fin d → ℝ with finite product topology and default sup norm. volume is standard product Lebesgue measure. A + B is the pointwise Minkowski sum {a + b | a ∈ A, b ∈ B}. Values lie in ℝ≥0∞ and ENNReal.rpow uses real exponent 1/d. Nonempty compact sets and their sum have finite, possibly zero volume. No convexity, positive volume, smooth boundary or Hausdorff measure assumption. Only volume and addition enter.",
+          "statement_review": "Checked the bundled manuscript theorem and equation against explicit dimension and positivity in #check @, both sets, compactness and nonemptiness of each, the coordinate model, product measure and power convention. Upstream writes the inequality in the ≤ direction. No local paper theorem to freeze.",
           "public_entry": "LeanGeometry.Imports.GMT",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
             "line": 276,
             "application": "exact PDE.brunn_minkowski d hd A A hA hA hne hne",
-            "purpose": "令两集相同，由 Minkowski 和的体积不等式控制二倍 |A|^(1/d)。"
+            "purpose": "Set the two sets equal to bound twice |A|^(1/d) using the volume of the Minkowski sum."
           },
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext",
               "Classical.choice",
               "Quot.sound"
             ]
           },
-          "scope": "正整数维数；A、B 是坐标模型中的非空紧集，使用标准乘积 Lebesgue 体积和逐点集合和。",
+          "scope": "Positive integer dimension. A and B are nonempty compact sets in the coordinate model with standard product Lebesgue volume and pointwise set addition.",
           "definitions": [
             "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/PDEFoundation/Ambient/Basic.lean#L17-L22",
             "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/PDEFoundation/FunctionalInequalities/BrunnMinkowskiProof.lean#L20-L40"
           ],
-          "status": "正式项目公共入口已调用。"
+          "status": "Applied through the project's public entry point."
         },
         {
           "module": "PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final",
@@ -1036,12 +1036,12 @@
               "Amélie Loher"
             ],
             "title": "Elliptic Regularity",
-            "locator": "§1.2，印刷页 22，Proposition 1.21",
+            "locator": "§1.2, printed p. 22, Proposition 1.21",
             "source": "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/manuscript/ellipticregularity.pdf",
             "sha256": "aa7a0a807eb206bca347c9072d8dec791217ec948ef9d24b49ee31fd889c8b1c"
           },
-          "scope": "正整数维 d，t>0；实值函数 u 在整个坐标空间 PDE.Vec d 上 C∞ 且紧支。结论是高斯方差的能量上界。仅测试的专门化使用零高斯均值。",
-          "normalization": "Vec d = Fin d → ℝ；积分取标准乘积 Lebesgue 测度。Φ_t(x)=(4πt)^(-d/2) exp(-Σᵢxᵢ²/(4t))。梯度第 i 分量是 fderiv 在第 i 个坐标标准基上的值，梯度长度按 ℓ² 计算。能量上界为 2t 乘以 ∫ |∇u|² Φ_t。",
+          "scope": "Positive integer dimension d, t>0 and a smooth compactly supported real function u on all of PDE.Vec d. Energy bounds the Gaussian variance. Only the test specialization assumes zero Gaussian mean.",
+          "normalization": "Vec d = Fin d → ℝ with standard product Lebesgue measure. Φ_t(x)=(4πt)^(-d/2) exp(-Σᵢxᵢ²/(4t)). Gradient component i evaluates fderiv on the ith standard coordinate vector. The length uses ℓ². The bound is 2t times ∫ |∇u|² Φ_t.",
           "definitions": [
             "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/PDEFoundation/Analysis/Inequalities/GaussianPoincare/Basic.lean#L20-L22",
             "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/PDEFoundation/Ambient/EuclideanNorm.lean#L26-L37",
@@ -1050,12 +1050,12 @@
           "sample": {
             "file": "test/LeanGeometryTests.lean",
             "application": "gaussian_poincare_full d hd t ht u hu hc",
-            "purpose": "给定 ∫u Φ_t=0，将上游方差估计化为 ∫u² Φ_t ≤ 2t∫|∇u|² Φ_t。",
+            "purpose": "Given ∫u Φ_t=0, reduce the upstream variance bound to ∫u² Φ_t ≤ 2t∫|∇u|² Φ_t.",
             "line": 294,
             "assertion_line": 297,
             "simplification": {
               "tactic": "simpa only [hmean, zero_pow (by decide : 2 ≠ 0), sub_zero] using h",
-              "scope": "零均值是测试的附加前提。两个化简引理在同一锁下以独立公开入口的 #check @、assert_no_sorry 和 #print axioms 核查。",
+              "scope": "Zero mean is an extra test hypothesis. Checked the two simplification lemmas through independent public imports at the same lock with #check @, assert_no_sorry and #print axioms.",
               "calls": [
                 {
                   "declaration": "zero_pow",
@@ -1074,43 +1074,43 @@
               ]
             }
           },
-          "statement_review": "已按固定手稿 Prop. 1.21 逐项核对量词、维数和时间的正性、全空间光滑紧支条件、乘积 Lebesgue 测度、欧氏梯度与系数 2t。零均值是下游专门化的额外假设。",
+          "statement_review": "Compared quantifiers, positive dimension and time, global smoothness and compact support, product Lebesgue measure, Euclidean gradient and factor 2t with the pinned manuscript Prop. 1.21. Zero mean is an extra downstream hypothesis.",
           "axiom_check": {
-            "assert_no_sorry": "通过",
+            "assert_no_sorry": "Passed",
             "print_axioms": [
               "propext",
               "Classical.choice",
               "Quot.sound"
             ]
           },
-          "status": "正式项目公共入口已调用。"
+          "status": "Applied through the project's public entry point."
         }
       ],
       "verification": {
         "commands": [
           {
             "command": "lake build --wfail +ScottProbe",
-            "result": "独立下游入口仅 public import Ch1Statements.BrunnMinkowski；2610 jobs，通过。"
+            "result": "Independent downstream module with only public import Ch1Statements.BrunnMinkowski passed, 2610 jobs."
           },
           {
-            "command": "lake env lean --stdin（仅导入 ScottProbe 和 Mathlib.Util.AssertNoSorry）",
-            "result": "真实调用、完整类型与公理核查均通过。"
+            "command": "lake env lean --stdin importing only ScottProbe and Mathlib.Util.AssertNoSorry",
+            "result": "Applications, full types and axiom checks all passed."
           },
           {
             "command": "lake env lean test/LeanGeometryTests.lean",
-            "result": "经 import LeanGeometry 调用 gaussian_poincare_full，在零高斯均值处消去方差中的均值平方项；对应 assert_no_sorry 通过，公理详见该端点的 axiom_check。"
+            "result": "Applied gaussian_poincare_full via import LeanGeometry and eliminated the squared mean in the variance under zero Gaussian mean. Passed assert_no_sorry. See axiom_check for this declaration."
           }
         ],
-        "project_build": "根 build、下游测试、assert_no_sorry、#print axioms 的命令和结果见 project.verification。",
+        "project_build": "See project.verification for commands and results of root build, downstream tests, assert_no_sorry and #print axioms.",
         "module_selection": {
           "official_module": "PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final",
-          "proof": "官方原生证明模块的 Scott 依赖闭包含 12 个源文件。",
-          "alternative_checks": "在当前 Mathlib 上，较宽的上层 Ch1Statements.GaussianPoincare 还会编译 PDEFoundation.Geometry.EuclideanBall.Topology，其第 26 行 contDiff_apply 类型不匹配。独立尝试 Ch2Statements.AlmgrenMonotonicity 时，PDEFoundation/Sobolev/Cutoff/Profile.lean:179:16 的 HasFDerivAtFilter.div 等接口编译失败。Almgren 仍处于未接入状态。"
+          "proof": "The official native proof module has a dependency closure of 12 Scott source files.",
+          "alternative_checks": "The broader Ch1Statements.GaussianPoincare also builds PDEFoundation.Geometry.EuclideanBall.Topology, whose line 26 has a contDiff_apply type mismatch on the Mathlib used here. A separate Ch2Statements.AlmgrenMonotonicity attempt failed on HasFDerivAtFilter.div and other interfaces at PDEFoundation/Sobolev/Cutoff/Profile.lean:179:16. Almgren remains unintegrated."
         }
       },
       "previous_survey": {
         "last_checked": "2026-12-03",
-        "status": "候选，未接入",
+        "status": "Candidate, not integrated",
         "targets": [
           {
             "module": "Ch2Statements.AlmgrenMonotonicity",
@@ -1118,12 +1118,12 @@
             "source": "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/Ch2Statements/AlmgrenMonotonicity.lean"
           }
         ],
-        "scope": "手稿 Thm 2.2：对 d>0、R>0 和欧氏球上 C² 标量坐标调和函数，Almgren 频率在 (0,R) 单调，并刻画导数为零的情形。PDE.Vec d = Fin d → ℝ 有乘积 sup 范数，PDE.euclideanBall 用 vecNormSq(x−x₀)<R² 定义显式圆球。",
-        "compatibility": "该端点采用 module；Lean/Mathlib 均钉于 4.35.0-rc2。",
-        "statement_review": "已定位固定版定义与目标；未冻结文献陈述",
-        "build": "未运行；本轮没有依赖此包的端点",
-        "axioms": "未运行",
-        "next": "出现具体频率估计需求时先验证坐标模型、圆球和测度转换，再尝试同锁端点。"
+        "scope": "Manuscript Thm 2.2. For d>0, R>0 and a C² scalar coordinate-harmonic function on a Euclidean ball, Almgren frequency is monotone on (0,R), with a characterization of vanishing derivative. PDE.Vec d = Fin d → ℝ has the product sup norm. PDE.euclideanBall uses vecNormSq(x−x₀)<R² for the round ball.",
+        "compatibility": "This declaration uses module. Both Lean and Mathlib are pinned to 4.35.0-rc2.",
+        "statement_review": "Located pinned definitions and target. No literature statement was frozen.",
+        "build": "Not run. No declaration in this round depended on this package.",
+        "axioms": "Not run",
+        "next": "When a frequency estimate is needed, first check conversions for coordinates, round balls and measures, then try the declaration with a matching lock."
       }
     }
   ],
@@ -1148,13 +1148,13 @@
           "source": "https://github.com/scottnarmstrong/A-free-measures/blob/353dcb64de5c35eee96d73c6d752e0e1b34cfaa5/AFreeStatements/MetricCurrentAC.lean"
         }
       ],
-      "scope": "De Philippis–Rindler Thm 1.15。对 ℝᵈ 上 d 维 metric current T、满足 IsAKMass T μ 的最小容许有限测度得 μ ≪ volume。IsEuclLipschitzWith 用 vecEuclideanNorm；该端点无 Hausdorff 归一化或整数重数前提。",
-      "compatibility": "此库原生固定已采用的 Scott 提交及 rc2 Mathlib。采用 Scott 一个端点并未验证 AFree 本身；详见其 manifest。",
-      "next": "选定 AK currents 或绝对连续性任务时，再验证与根项目共享同一 Mathlib 的源码闭包。",
-      "status": "候选，未接入",
-      "statement_review": "已定位固定版定义与目标；未冻结文献陈述",
-      "build": "未运行；本轮没有依赖此包的端点",
-      "axioms": "未运行",
+      "scope": "De Philippis–Rindler Thm 1.15. For a d-dimensional metric current T on ℝᵈ and the least admissible finite measure μ satisfying IsAKMass T μ, one has μ ≪ volume. IsEuclLipschitzWith uses vecEuclideanNorm. No Hausdorff normalization or integer multiplicity is assumed.",
+      "compatibility": "This library pins the selected Scott commit and rc2 Mathlib natively. Using a Scott declaration did not verify AFree itself. See its manifest.",
+      "next": "For an AK current or absolute continuity task, check the source closure against the same Mathlib as the root.",
+      "status": "Candidate, not integrated",
+      "statement_review": "Located pinned definitions and target. No literature statement was frozen.",
+      "build": "Not run. No declaration in this round depended on this package.",
+      "axioms": "Not run",
       "last_checked": "2026-12-04",
       "lean_toolchain": "leanprover/lean4:v4.35.0-rc2",
       "mathlib_revision": "065356127b1dc0016f66b7283ce0ce2c4055aa55"
@@ -1169,23 +1169,23 @@
       "manifest": null,
       "license": {
         "source": "https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/LICENSE",
-        "scope": "根 LICENSE 是框架 MIT；README 要求数学贡献各自记录出处与许可。"
+        "scope": "The root LICENSE covers the framework under MIT. The README requires separate provenance and licensing for mathematical contributions."
       },
       "targets": [],
-      "scope": "按文献 stable labels 检索 Hausdorff 测度、rectifiable varifold、first variation 与 smooth MCF。",
-      "compatibility": "该仓库无 Lean toolchain、Lake 包或可导入 Lean 端点。",
-      "next": "选定具体结论后回到引用的原始版本核对。",
-      "status": "仅作文献索引",
-      "statement_review": "查阅指定定义和归一化",
-      "build": "不适用",
-      "axioms": "不适用",
+      "scope": "Search by stable literature labels for Hausdorff measure, rectifiable varifolds, first variation and smooth MCF.",
+      "compatibility": "This repository has no Lean toolchain, Lake package or importable Lean declaration.",
+      "next": "Check the cited original version once a specific result is selected.",
+      "status": "Literature index only",
+      "statement_review": "Consulted the specified definitions and normalizations.",
+      "build": "Not applicable",
+      "axioms": "Not applicable",
       "references": {
         "def:hausdorff-measure": "https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/measures.tex",
         "def:rectifiable-varifold": "https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/varifolds.tex",
         "def:first-variation": "https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/varifolds.tex",
         "ex:shrinking-sphere": "https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mean-curvature-flow.tex"
       },
-      "conventions": "在欧氏距离下 m≥1 采用 ωₘ(diam/2)^m，在 m 平面上等于 Lebesgue；m=0 为计数。rectifiable 权重为 θ·ℋᵐ 限于 M，integral 要求 θ 几乎处处取正整数。无奇异边界项时 δV(X)=−∫H·X d‖V‖。smooth MCF 采用迹，单位外法向球的 H=n/R、速度 −Hν；平均值约定需额外 n。",
+      "conventions": "In Euclidean distance use ωₘ(diam/2)^m for m≥1, agreeing with Lebesgue measure on an m-plane, and counting measure for m=0. Rectifiable weight is θ·ℋᵐ restricted to M. Integrality requires positive integer θ almost everywhere. Without a singular boundary term δV(X)=−∫H·X d‖V‖. Smooth MCF takes the trace. With outward unit normal a sphere has H=n/R and velocity −Hν. The average convention requires an extra n.",
       "last_checked": "2026-12-03",
       "lean_toolchain": null,
       "mathlib_revision": null
@@ -1194,7 +1194,7 @@
   "excluded": [
     {
       "project": "ShortTime",
-      "status": "项目已明确排除该库，后续不再使用。依赖、公开入口和研究计划均已排除该项。"
+      "status": "Explicitly excluded from dependencies, public entry points and research plans. The project will not use this library going forward."
     }
   ]
 }
