@@ -97,23 +97,25 @@ condition for $m>0$. The [half-plane edge](../test/LeanGeometryTests/TangentCone
 has both cone bounds but density one half. The pointwise converse needs
 more hypotheses. The almost-everywhere question stays open.
 
-**Pointwise transfer.** Two [reviewed pilot proofs](README.md#p6-integration-and-recovery)
-are available outside the main library. Use one interface if integrating
-them. For measurable $N\subseteq M$ with locally finite
-area at $x$, transfer unit blow-up at $x$ from $N$ to $M$ when
+**Pointwise transfer is available.** Import
+[`LeanGeometry.GMT.Rectifiable.TangentTransfer`](../LeanGeometry/GMT/Rectifiable/TangentTransfer.lean).
+For Borel $N\subseteq M$, use `ht.of_subset_of_tendsto_sdiff` with
+`ht : HasUnitTangentAt N x P`, finite area of $M$ near $x$ and
 $\mathcal H^m((M\setminus N)\cap B_r(x))=o(r^m)$ as $r\downarrow 0$.
-For a test supported in $B_R(0)$, bound the error by its supremum norm
-times the omitted area in $B_{Rr}(x)$ divided by $r^m$. Test with a plane
-and an extra set at positive distance from $x$. For the application, prove
-blow-up on the chart pieces inside $M$ and adapt Tau Ceti's
-[closed-ball estimate for the omitted area](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/MeasureTheory/Rectifiable/MeasurableTangent.lean#L141-L154)
-to this normalization.
+The [crossing lines test](../test/LeanGeometryTests/TangentTransfer.lean)
+shows why $O(r^m)$ fails. The theorem works on our pins without the
+unmerged [Tau Ceti PR #58039](https://github.com/TauCetiProject/TauCeti/pull/58039).
 
-**Possible shortcut.** [Tau Ceti PR #58039](https://github.com/TauCetiProject/TauCeti/pull/58039)
-closed unmerged. Its [patch estimate](https://github.com/TauCetiProject/TauCeti/blob/097e09d2cdd55889380f62f15a1ad3b6e73136b0/TauCeti/Geometry/MeasureTheory/Rectifiable/Tangent/BlowUp.lean#L256-L331)
-uses closed balls and assumes local finiteness on the entire space. Check normalization, plane
-model and [localization](../LeanGeometry/GMT/Rectifiable/Density.lean#L37-L69)
-before adapting it at one point. It is unavailable on our pin.
+**Resume on one piece.** For a Borel piece $N$ of a locally finite Borel
+carrier, [`ae_transfer_on_piece`](../test/LeanGeometryTests/TangentTransfer.lean)
+already supplies the omitted-area limit almost everywhere on $N$ using
+[Tau Ceti's closed-ball estimate](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/MeasureTheory/Rectifiable/MeasurableTangent.lean#L141-L154).
+It bounds the open ball from above, so no null-sphere assumption is needed.
+Show unit blow-up on the pieces themselves, for example first on a Borel
+subset of a regular graph at its area density points. Justify a countable
+cover up to null sets, then take the union of the exceptional sets. For
+the source's larger class of Hausdorff-measurable sets, justify replacement
+by Borel representatives and invariance of the restricted measures.
 
 ### First variation
 

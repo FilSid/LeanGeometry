@@ -14,6 +14,14 @@ for narrow imports. Names below are relative to `LeanGeometry`.
   multiplicity are unique. `GMT.HasUnitTangentAt` specializes to normalized
   Hausdorff measure on a set and multiplicity one. It gives density one
   for both [open and closed balls](../../LeanGeometry/GMT/Rectifiable/Density.lean).
+  Our [pointwise transfer lemma](../../LeanGeometry/GMT/Rectifiable/TangentTransfer.lean)
+  preserves this unit limit under Borel enlargement with added area $o(r^m)$
+  in open balls. It works in dimension zero and only requires finite area
+  in one neighbourhood of the centre. Neither set needs to contain the centre.
+  The [chart application](../../test/LeanGeometryTests/TangentTransfer.lean)
+  uses a locally finite carrier. Existence on the pieces and the source's
+  full almost-everywhere result for Hausdorff-measurable sets remain
+  [open](../../roadmap/gmt-and-mcf.md#resuming-the-tangent-plane-problem).
   In positive dimension it implies [PaperLib's cone criterion](../../LeanGeometry/Compat/Rectifiable/Cone.lean).
   This uses closed balls and a strict exterior inequality. The
   [general Radon measure statement](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/rectifiable-cone-characterization.tex#L64-L77)
