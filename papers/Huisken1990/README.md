@@ -1,15 +1,31 @@
-# Huisken (1990): Mean curvature flow monotonicity
+# Huisken (1990) · Monotonicity for mean curvature flow
 
-Gerhard Huisken, [*Asymptotic behavior for singularities of the mean curvature flow*](https://doi.org/10.4310/jdg/1214444099), JDG 31 (1990), pp. 285–299. 本库已验收范围为定理 3.1 与推论 3.2。
+Gerhard Huisken, [*Asymptotic behavior for singularities of the mean curvature flow*](https://doi.org/10.4310/jdg/1214444099), *J. Differential Geom.* **31** (1990), 285–299.
 
-下列声明位于 `LeanGeometry.Huisken1990.SmoothHypersurfaceFlow` 命名空间。推荐 `import LeanGeometry.MeanCurvatureFlow.Monotonicity`；`import LeanGeometry` 和旧的直接导入 `LeanGeometry.Huisken1990.NativeMonotonicity` 仍然可用。此表登记原文陈述；同一主题入口也提供任意空间极点的普通流单调公式。
+Import `LeanGeometry.MeanCurvatureFlow.Monotonicity`. The following declarations belong to
+`LeanGeometry.Huisken1990.SmoothHypersurfaceFlow`.
+The [flow](../../LeanGeometry/Huisken1990/ClassicalFlow.lean#L36-L58) consists of smooth hypersurface immersions of a nonempty compact manifold without boundary, with a global unit normal $\nu$. Integrals count material sheets. The mean curvature vector is $-H\nu$. The time lies inside the regular interval.
 
-| 原文位置 | Lean 声明 | 对应内容 |
+| Source | Lean declaration | Identity |
 | --- | --- | --- |
-| 定理 3.1，第 288 页 | [`gaussianArea_derivative`](../../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87) | 普通光滑流的反向高斯加权面积导数，极点为 \((0,t_0)\)。 |
-| 推论 3.2，第 289 页 | [`rescaledArea_derivative`](../../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L116) | 满足原文式 (4) 的重标度流的加权面积导数。 |
-| 推论 3.2 与第 287 页式 (3) | [`rescaledArea_derivative_of_ordinary`](../../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L143) | 将 3.2 直接应用于按式 (3) 变换的普通流；与上一行是同一文献结果。 |
+| Theorem 3.1, p. 288 | [`gaussianArea_derivative`](../../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87) | Derivative of backward Gaussian area at pole $(0,T)$, for $t<T$. |
+| Corollary 3.2, p. 289 | [`rescaledArea_derivative`](../../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L116) | Derivative for the rescaled evolution (4), with weight $e^{-\lVert F\rVert^2/2}$. |
+| Corollary 3.2 applied using (3), p. 287 | [`rescaledArea_derivative_of_ordinary`](../../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L143) | Applies the same corollary to an ordinary flow at $t=T-e^{-2s}$. |
 
-声明使用紧致无边界材料流形与光滑超曲面浸入，在开放时间域内求导。推论 3.2 中引用的重标度速度是原文式 (4)，面积积分取相应重标度时间切片。3.4、3.5 和 5.4 不属于此次验收范围。
+For an arbitrary spatial center $y$, the [translated identity](../../LeanGeometry/Huisken1990/Translation.lean#L26-L33) reads
 
-[完整陈述审计](../../docs/research-progress.md#huisken-单调公式-31-和-32-已冻结) · [公开入口测试](../../test/LeanGeometryTests.lean#L67) · [验收 PR #3](https://github.com/FilSid/LeanGeometry/pull/3)
+$$
+\frac{d}{dt}\int_{M_t}\rho_{y,T}\,d\mu_t
+= -\int_{M_t}\left(H-\frac{\langle F-y,\nu\rangle}{2(T-t)}\right)^2\rho_{y,T}\,d\mu_t,
+\qquad
+\rho_{y,T}=(4\pi(T-t))^{-n/2}e^{-\lVert F-y\rVert^2/(4(T-t))}.
+$$
+
+Here $n$ is the dimension of the moving hypersurface.
+See the [single-import client](../../test/LeanGeometryTests/MCFMonotonicityOnly.lean)
+and [application to density](../../LeanGeometry/GMT/MeanCurvatureFlow/GaussianDensity.lean#L35-L63).
+`LeanGeometry` and the original `LeanGeometry.Huisken1990.NativeMonotonicity` still expose the three declarations in the table.
+
+[PR #3](https://github.com/FilSid/LeanGeometry/pull/3) covers 3.1 and 3.2. The centered extension followed in [PR #10](https://github.com/FilSid/LeanGeometry/pull/10).
+Results 3.4, 3.5 and 5.4 lie outside that review.
+See the [statement audit and readings on p. 289](../../docs/research-progress.md#huisken-单调公式-31-和-32-已冻结) and [public tests](../../test/LeanGeometryTests.lean#L201-L236).

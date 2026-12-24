@@ -85,7 +85,7 @@ PR 基线为 `dec193a9667f12b12db1bf480d620c8570bd59ee`。开始时工作树干�
 
 ### Huang 已确认冻结的声明
 
-Huang 已确认冻结以下三条完整 Lean 声明，包括隐式参数和类型类。三个导出均在 `LeanGeometry.Huisken1990.SmoothHypersurfaceFlow` 下。前两条分别对应原文定理 3.1 和推论 3.2，第三条是 3.2 对按式 (3) 重标度的普通流的直接应用。[声明源码](../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87) · [公开接口测试](../test/LeanGeometryTests.lean#L73)
+Huang 已确认冻结以下三条完整 Lean 声明，包括隐式参数和类型类。三个导出均在 `LeanGeometry.Huisken1990.SmoothHypersurfaceFlow` 下。前两条分别对应原文定理 3.1 和推论 3.2，第三条是 3.2 对按式 (3) 重标度的普通流的直接应用。[声明源码](../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87) · [公开接口测试](../test/LeanGeometryTests.lean#L201-L236)
 
 已审数学源码提交的 Git 树为 `3baf8e232748adc05bc9b4c507ad4e57ab1a3b71`。本次交付限于 3.1–3.2 及其几何桥接。3.4、3.5、5.4 和全部探索草稿均在交付范围之外。[已审提交 861fb94](https://github.com/FilSid/LeanGeometry/commit/861fb94e29f9d377ccf6d051668b56624c356646)
 

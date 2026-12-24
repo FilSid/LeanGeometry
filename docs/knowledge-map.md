@@ -149,7 +149,7 @@ Qin 的度量作为显式参数，Mathlib 的 Levi-Civita 构造从切丛度量�
 
 ## Huisken 1990 已冻结的本地结果
 
-Huisken，JDG 31 (1990)，原文第 288–289 页。作者确认的三个导出位于 `LeanGeometry.Huisken1990.SmoothHypersurfaceFlow`。普通速度为 −Hν 的流使用 `gaussianArea_derivative`（定理 3.1）；方程 (4) 的重标度流使用 `rescaledArea_derivative`（推论 3.2）；对普通流按式 (3) 重标度后可应用 `rescaledArea_derivative_of_ordinary`。三者是既有本地证明。曲率标量 H 按迹取值，面积取材料浸入的诱导测度，自交处按材料重数累计。TauCeti 的曲线能量、OpenGA 的二维参数面积和 Scott 的体积不等式各用自己的载体；本轮没有新增它们到 Huisken 接口的等价证明。[冻结声明及量词](../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87-L156) · [陈述与公理审阅记录](research-progress.md#huisken-单调公式-31-和-32-已冻结) · [合入记录](https://github.com/FilSid/LeanGeometry/pull/3)
+Huisken，JDG 31 (1990)，原文第 288–289 页。The project maintainer Hong-Rui (formerly Huang) confirmed the scope of three declarations in `LeanGeometry.Huisken1990.SmoothHypersurfaceFlow`. 普通速度为 −Hν 的流使用 `gaussianArea_derivative`（定理 3.1）；方程 (4) 的重标度流使用 `rescaledArea_derivative`（推论 3.2）；对普通流按式 (3) 重标度后可应用 `rescaledArea_derivative_of_ordinary`。三者是既有本地证明。曲率标量 H 按迹取值，面积取材料浸入的诱导测度，自交处按材料重数累计。TauCeti 的曲线能量、OpenGA 的二维参数面积和 Scott 的体积不等式各用自己的载体；本轮没有新增它们到 Huisken 接口的等价证明。[冻结声明及量词](../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87-L156) · [陈述与公理审阅记录](research-progress.md#huisken-单调公式-31-和-32-已冻结) · [合入记录](https://github.com/FilSid/LeanGeometry/pull/3)
 
 ## 建库样例依赖
 
