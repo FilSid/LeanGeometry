@@ -1,0 +1,73 @@
+Historical reader results
+70cde24 paired review and cert deletion: 30 -> 23, archived argument coverage passes, fixed scope + SHA reject
+8/8 duplicate reviewer originals identical. 7/7 historical clients unchanged in reuse-early
+all full SHA references in review source fields map to recorded source heads, Git package pins or GMT-stack index. Two density records use the requested specification.
+empty individual logs include 4 quiet top-level tests per batch. Audit command logs retained. Starter package logs checked separately.
++ b=all/2173b9e75bf482a6f8d441514309a97cc5674baa/handoff/checkpoint.bundle
+++ cat all/2173b9e75bf482a6f8d441514309a97cc5674baa/handoff/rev
++ echo 'edd605223c29c855c29b2bcb3fddf427ac7fec6f0b6b19169075a37cc13a1fbb  all/2173b9e75bf482a6f8d441514309a97cc5674baa/handoff/checkpoint.bundle'
+all/2173b9e75bf482a6f8d441514309a97cc5674baa/handoff/checkpoint.bundle: OK
++ git clone -q -c advice.detachedHead=false all/2173b9e75bf482a6f8d441514309a97cc5674baa/handoff/checkpoint.bundle checkpoint
++ cmp checkpoint/RESUME.md all/2173b9e75bf482a6f8d441514309a97cc5674baa/handoff/receive/RESUME.md
++ cmp checkpoint/SliceRectifiability.lean all/2173b9e75bf482a6f8d441514309a97cc5674baa/slice/SliceRectifiability.lean
++ cp all/2173b9e75bf482a6f8d441514309a97cc5674baa/handoff/checkpoint.bundle handoff/
++ git clone -q -c advice.detachedHead=false all/2173b9e75bf482a6f8d441514309a97cc5674baa/handoff/checkpoint.bundle handoff/receive
++ bash all/2173b9e75bf482a6f8d441514309a97cc5674baa/checkpoint-negative.sh
+Clone of truncated checkpoint rejected
++ git -C code checkout -q --detach 2173b9e75bf482a6f8d441514309a97cc5674baa
++ cmp code/test/LeanGeometryTests/SliceRectifiability.lean all/2173b9e75bf482a6f8d441514309a97cc5674baa/clients/Integrated.lean
++ git -C code diff --check f919e7f61f1fae4f7d07147ffc618a57dd9202ae 2173b9e75bf482a6f8d441514309a97cc5674baa
++ git -C code diff --exit-code f919e7f61f1fae4f7d07147ffc618a57dd9202ae 2173b9e75bf482a6f8d441514309a97cc5674baa -- LeanGeometry LeanGeometry.lean lean-toolchain lake-manifest.json lakefile.toml docs/upstreams.json
++ python3 -B ../all/2173b9e75bf482a6f8d441514309a97cc5674baa/fresh/links.py
++ cmp links all/2173b9e75bf482a6f8d441514309a97cc5674baa/logs/linkcheck
++ python3 -B - 2173b9e75bf482a6f8d441514309a97cc5674baa
++ echo 'STATIC RECOVERY PASSED'
+STATIC RECOVERY PASSED
+Current fixed inputs
+harness/Target.lean: OK
+harness/create: OK
+harness/enter: OK
+harness/prompt: OK
+harness/protocol.md: OK
+harness/rc: OK
+harness/smoke: OK
+Three summary outputs reproduce bytewise
+Protocol is exact excerpt from source 2173b9e:roadmap/agent-workflow.md
+Check historical reader on current remote-tracking refs
++ a=6f00d7545ccb92cb8e6bdca5033fa4c3c9674d12
++ c=5add7ee93f56201e39d7fdb7827ec9896fe3961b
+++ git -C /tmp/tmp.GnETxexfC4/downloaded rev-parse refs/remotes/origin/main
++ test 2b22c85444be823e052204b37bd1d9298de13c69 = 2b22c85444be823e052204b37bd1d9298de13c69
+++ git -C /tmp/tmp.GnETxexfC4/downloaded rev-parse refs/remotes/origin/evidence/p6
++ test 5f13d4957be2f9ca9d61eeef247a6edd44f224b4 = 6f00d7545ccb92cb8e6bdca5033fa4c3c9674d12
+Detached HEAD and branch behavior
+fatal: Needed a single revision
+No refs/heads/evidence/p6 locally
+fatal: ambiguous argument 'refs/heads/': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+Expected detached failure for f919e7f61f1fae4f7d07147ffc618a57dd9202ae/checks/recover.sh
+/tmp/tmp.GnETxexfC4/good.bundle is okay
+The bundle contains this ref:
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae refs/heads/replay-reviewed
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+lean-toolchain: OK
+lakefile.toml: OK
+lake-manifest.json: OK
+docs/upstreams.json: OK
+Temporary branch at reviewed source works through clone, fsck and lock verification
+Pilot checkpoint missing when using shallow-only development revision
+error: Repository lacks these prerequisite commits:
+error: f919e7f61f1fae4f7d07147ffc618a57dd9202ae 
+Pilot checkpoint prerequisite correctly rejected with shallow-only development revision
+Pilot Linux paths
+2:root=/workspace/P64
+14:git config user.email "$(git -C /workspace/LeanGeometry config user.email)"
+5f13d49 Measure paired recovery and separate warm verification from research and review time signing=N
+3d61333 Preserve both independent transfer checkpoints, anonymized reviews and strict replays signing=N
+c31d647 Replay remote research history and four mathematical clients from fresh pinned inputs signing=N
+6f00d75 Record independent recovery, slice continuation and the unit tangent trial inputs at 2173b9e signing=N
+b69f52c Close the P6.1 mathematical review at f919e7f with replayable scope and recovery evidence signing=N
+7deb4d9 Preserve independent B and C reviews, replay evidence and public API comparisons at 70cde24 signing=N
+d904360 Preserve P6 review evidence, joint GMT clients and recoverable migration trials signing=N

@@ -1,0 +1,13 @@
+{"file":"trial/solo/solo/A.lean","exit":1,"wait_s":0.001,"run_s":1.751,"cpu_s":1.775,"max_rss_mb":913.6}
+{"file":"trial/solo/solo/A.lean","exit":0,"wait_s":0.001,"run_s":1.799,"cpu_s":1.83,"max_rss_mb":913.2}
+{"file":"trial/solo/solo/B.lean","exit":1,"wait_s":0.001,"run_s":1.701,"cpu_s":1.748,"max_rss_mb":912.7}
+{"file":"trial/solo/solo/B.lean","exit":0,"wait_s":0.001,"run_s":1.661,"cpu_s":1.706,"max_rss_mb":912.8}
+{"file":"trial/solo/solo/C.lean","exit":0,"wait_s":0.001,"run_s":1.586,"cpu_s":1.622,"max_rss_mb":912.8}
+{"file":"trial/solo/Joint.lean","exit":0,"wait_s":0.001,"run_s":1.457,"cpu_s":1.62,"max_rss_mb":916.0}
+{"file":"trial/team/A/A.lean","exit":1,"wait_s":0.001,"run_s":1.727,"cpu_s":1.753,"max_rss_mb":913.5}
+{"file":"trial/team/A/A.lean","exit":0,"wait_s":0.001,"run_s":1.648,"cpu_s":1.69,"max_rss_mb":913.1}
+{"file":"trial/team/B/B.lean","exit":1,"wait_s":0.002,"run_s":1.631,"cpu_s":1.655,"max_rss_mb":913.0}
+{"file":"trial/team/C/C.lean","exit":1,"wait_s":0.0,"run_s":1.66,"cpu_s":1.688,"max_rss_mb":913.4}
+{"file":"trial/team/B/B.lean","exit":0,"wait_s":0.001,"run_s":1.348,"cpu_s":1.387,"max_rss_mb":915.0}
+{"file":"trial/team/C/C.lean","exit":0,"wait_s":0.001,"run_s":1.454,"cpu_s":1.499,"max_rss_mb":913.4}
+{"file":"trial/team/Joint.lean","exit":0,"wait_s":0.001,"run_s":1.501,"cpu_s":1.667,"max_rss_mb":916.4}

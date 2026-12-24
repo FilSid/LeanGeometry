@@ -1,0 +1,41 @@
+theorem LeanGeometry.GMT.Varifold.Trial.weight_restrict_preimage.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] {m : ℕ} {S : Set E}
+  (V : Measure (E × OpenGA.Grassmannian E m)),
+  MeasurableSet S → weight (V.restrict (Prod.fst ⁻¹' S)) = (weight V).restrict S
+'LeanGeometry.GMT.Varifold.Trial.weight_restrict_preimage' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.Varifold.Trial.isOn_restrict.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] {m : ℕ} {U S : Set E}
+  {V : Measure (E × OpenGA.Grassmannian E m)} [OpensMeasurableSpace E],
+  IsOn U V → IsOpen S → S ⊆ U → IsOn S (V.restrict (Prod.fst ⁻¹' S))
+'LeanGeometry.GMT.Varifold.Trial.isOn_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.Varifold.Trial.weight_add.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] {m : ℕ}
+  (V W : Measure (E × OpenGA.Grassmannian E m)), weight (V + W) = weight V + weight W
+'LeanGeometry.GMT.Varifold.Trial.weight_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.Varifold.Trial.isOn_add.{u_1} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] {m : ℕ} {U : Set E}
+  {V W : Measure (E × OpenGA.Grassmannian E m)}, IsOn U V → IsOn U W → IsOn U (V + W)
+'LeanGeometry.GMT.Varifold.Trial.isOn_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.Varifold.Trial.weight_map.{u_1, u_2} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] {m : ℕ} {X : Type u_2}
+  [inst_4 : MeasurableSpace X] {μ : Measure X} {F : X → E} {T : X → OpenGA.Grassmannian E m},
+  AEMeasurable F μ → AEMeasurable T μ → weight (Measure.map (fun x => (F x, T x)) μ) = Measure.map F μ
+'LeanGeometry.GMT.Varifold.Trial.weight_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.Varifold.Trial.isOn_map.{u_1, u_2} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] {m : ℕ} {U : Set E}
+  {X : Type u_2} [inst_4 : MeasurableSpace X] {μ : Measure X} {F : X → E} {T : X → OpenGA.Grassmannian E m}
+  [OpensMeasurableSpace E] [IsFiniteMeasure μ],
+  IsOpen U →
+    AEMeasurable F μ → AEMeasurable T μ → (∀ᵐ (x : X) ∂μ, F x ∈ U) → IsOn U (Measure.map (fun x => (F x, T x)) μ)
+'LeanGeometry.GMT.Varifold.Trial.isOn_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem LeanGeometry.GMT.Varifold.Trial.local_sum.{u_1, u_2} : ∀ {E : Type u_1} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] {m : ℕ} {U S : Set E}
+  {V : Measure (E × OpenGA.Grassmannian E m)} {X : Type u_2} [inst_4 : MeasurableSpace X] {μ : Measure X} {F : X → E}
+  {T : X → OpenGA.Grassmannian E m} [OpensMeasurableSpace E] [IsFiniteMeasure μ],
+  IsOn U V →
+    IsOpen S →
+      S ⊆ U →
+        AEMeasurable F μ →
+          AEMeasurable T μ →
+            (∀ᵐ (x : X) ∂μ, F x ∈ U) → IsOn S ((V + Measure.map (fun x => (F x, T x)) μ).restrict (Prod.fst ⁻¹' S))
+'LeanGeometry.GMT.Varifold.Trial.local_sum' depends on axioms: [propext, Classical.choice, Quot.sound]

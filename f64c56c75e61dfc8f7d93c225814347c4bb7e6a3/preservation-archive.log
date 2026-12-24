@@ -1,0 +1,18 @@
+70c15d prefix matches 16333b and reviewer reconstruction matches reveal digest
+7684e4 prefix matches e6b978 and reviewer reconstruction matches reveal digest
+Named refs disaster test
+8166104 named.bundle
+6257820ffa1762e7322bcc21f8ee176a7c1773e0fcc3f27ad585962c2e15053c  named.bundle
+/tmp/tmp.GnETxexfC4/named.bundle is okay
+The bundle contains these 3 refs:
+2b22c85444be823e052204b37bd1d9298de13c69 refs/remotes/origin/main
+f64c56c75e61dfc8f7d93c225814347c4bb7e6a3 refs/remotes/origin/refactor/architecture-and-workflow
+5f13d4957be2f9ca9d61eeef247a6edd44f224b4 refs/remotes/origin/evidence/p6
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+From /tmp/tmp.GnETxexfC4/named.bundle
+ * [new ref]         origin/evidence/p6 -> origin/evidence/p6
+ * [new ref]         origin/refactor/architecture-and-workflow -> origin/refactor/architecture-and-workflow
+ * [new ref]         origin/main        -> origin/main
+Verified current evidence, historical chain, claim inventory source and candidate migration bases
+Restored export exactly matches names and contents. SHA256SUMS verified

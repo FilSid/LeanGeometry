@@ -1,0 +1,7 @@
+'LeanGeometry.GMT.Varifold.Trial.weight_restrict_preimage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.Trial.isOn_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.Trial.weight_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.Trial.isOn_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.Trial.weight_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.Trial.isOn_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.GMT.Varifold.Trial.local_sum' depends on axioms: [propext, Classical.choice, Quot.sound]

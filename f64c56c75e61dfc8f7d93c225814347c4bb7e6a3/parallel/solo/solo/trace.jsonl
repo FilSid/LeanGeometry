@@ -1,0 +1,11 @@
+{"action": "start", "time": 17284.626170878}
+{"action": "begin", "time": 17304.326293168, "label": "A"}
+{"action": "end", "time": 17306.117975489, "label": "A", "code": 1}
+{"action": "begin", "time": 17323.74059533, "label": "A"}
+{"action": "end", "time": 17325.574960413, "label": "A", "code": 0}
+{"action": "begin", "time": 17329.653470484, "label": "B"}
+{"action": "end", "time": 17331.392280712, "label": "B", "code": 1}
+{"action": "begin", "time": 17341.413154572, "label": "B"}
+{"action": "end", "time": 17343.110830529, "label": "B", "code": 0}
+{"action": "begin", "time": 17343.15210918, "label": "C"}
+{"action": "end", "time": 17344.781824447, "label": "C", "code": 0}

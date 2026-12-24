@@ -1,4 +1,9 @@
-# LeanGeometry · P6 验收与研究资料
+# LeanGeometry P6 evidence
+
+[Remote history audit and independent-machine procedure](f64c56c75e61dfc8f7d93c225814347c4bb7e6a3/README.md)
+· [Research time and reuse](f64c56c75e61dfc8f7d93c225814347c4bb7e6a3/efficiency.md)
+
+## Historical snapshots
 
 [远端恢复与重放](pilot/recovery.md) · [P6.4 单位切平面转移，两组同机可行性试验](pilot/README.md)
 

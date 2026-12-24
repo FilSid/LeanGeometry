@@ -1,0 +1,6 @@
+{"action": "start", "time": 17368.721023739}
+{"action": "begin", "time": 17392.641951727, "label": "B"}
+{"action": "end", "time": 17394.335434509, "label": "B", "code": 1}
+{"action": "begin", "time": 17406.602926471, "label": "B"}
+{"action": "end", "time": 17407.983598093, "label": "B", "code": 0}
+{"action": "handoff", "time": 17408.009502064}

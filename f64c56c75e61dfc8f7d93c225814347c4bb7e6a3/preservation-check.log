@@ -1,0 +1,77 @@
+tmp /tmp/tmp.GnETxexfC4
+git version 2.56.1
+5f13d4957be2f9ca9d61eeef247a6edd44f224b4 refs/remotes/origin/evidence/p6
+2b22c85444be823e052204b37bd1d9298de13c69 refs/remotes/origin/main
+f64c56c75e61dfc8f7d93c225814347c4bb7e6a3 refs/remotes/origin/refactor/architecture-and-workflow
+M	README.md
+M	docs/knowledge-map.md
+M	examples/proof-view/README.md
+M	examples/proof-view/plane.json
+M	papers/Tosatti-KAWA/docs/Errata.md
+M	papers/Tosatti-KAWA/docs/Verification.md
+M	roadmap/README.md
+M	roadmap/agent-workflow.md
+M	roadmap/gmt-and-mcf.md
+M	roadmap/research-planning.md
+M	test/LeanGeometryTests.lean
+A	test/LeanGeometryTests/SliceRectifiability.lean
+d904360703245332be116f141433359c0b255736 111 paths 111 added 0 changed/deleted []
+7deb4d9536a64ab4f4932c4233b74b8fe31f0552 285 paths 174 added 2 changed/deleted ['README.md', 'SHA256SUMS']
+b69f52c3292e2a958bca31bde1a04c6713e31c1b 487 paths 202 added 2 changed/deleted ['README.md', 'SHA256SUMS']
+6f00d7545ccb92cb8e6bdca5033fa4c3c9674d12 583 paths 96 added 2 changed/deleted ['README.md', 'SHA256SUMS']
+c31d64768df8e14a290ff6eb7788cc406f9bf4a3 626 paths 43 added 2 changed/deleted ['README.md', 'SHA256SUMS']
+3d613334dc6191953382e033c5c7c8dc84fdec44 1027 paths 401 added 2 changed/deleted ['README.md', 'SHA256SUMS']
+5f13d4957be2f9ca9d61eeef247a6edd44f224b4 1030 paths 3 added 6 changed/deleted ['README.md', 'SHA256SUMS', 'pilot/README.md', 'pilot/milestones.py', 'pilot/recovery.md', 'pilot/times.txt']
+Latest snapshot: 825 unique blobs 94 reused blobs, 205 extra placements 3767750 bytes, 3463914 unique bytes, 303836 bytes repeated, 51 empty files
+File links
+broken 5f13d4957be2f9ca9d61eeef247a6edd44f224b4/pilot/harness/protocol.md gmt-and-mcf.md#resuming-the-tangent-plane-problem
+broken 5f13d4957be2f9ca9d61eeef247a6edd44f224b4/pilot/harness/protocol.md ../papers/GMT-stack/README.md#local-gmt
+broken 5f13d4957be2f9ca9d61eeef247a6edd44f224b4/pilot/harness/protocol.md ../LeanGeometry/GMT/Rectifiable/TangentPlane.lean
+broken 5f13d4957be2f9ca9d61eeef247a6edd44f224b4/pilot/harness/protocol.md ../docs/acceptance.md
+407 local destinations (no anchor check)
+Pilot fetches in separate fresh repositories
+579e77154351bcb703d83a7ad8d768da31931ed62cd768ec6cf1f696980602cd  /tmp/tmp.GnETxexfC4/5f13d4957be2f9ca9d61eeef247a6edd44f224b4/pilot/record/16333b.bundle
+/tmp/tmp.GnETxexfC4/5f13d4957be2f9ca9d61eeef247a6edd44f224b4/pilot/record/16333b.bundle is okay
+The bundle contains this ref:
+4117b9a20031fcc58b996c2bee3ce5f7b40a9cab HEAD
+The bundle requires this ref:
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae 
+The bundle uses this hash algorithm: sha1
+4117b9a20031fcc58b996c2bee3ce5f7b40a9cab f919e7f61f1fae4f7d07147ffc618a57dd9202ae Save the checked estimate and specify the remaining transfer problem
+PASS 16333b
+eb9323b93be08dbd6350030d2d1887695f5af4ead5586a16f5f803b5477837c8  /tmp/tmp.GnETxexfC4/5f13d4957be2f9ca9d61eeef247a6edd44f224b4/pilot/record/e6b978.bundle
+/tmp/tmp.GnETxexfC4/5f13d4957be2f9ca9d61eeef247a6edd44f224b4/pilot/record/e6b978.bundle is okay
+The bundle contains this ref:
+9e8ab83159ba81a34e34ca112e55c016e2b6d48e HEAD
+The bundle requires this ref:
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae 
+The bundle uses this hash algorithm: sha1
+9e8ab83159ba81a34e34ca112e55c016e2b6d48e f919e7f61f1fae4f7d07147ffc618a57dd9202ae Save the checked estimate and specify the remaining transfer problem
+PASS e6b978
+afbbd89baf9b0ca2d299c9aad588f60374261aa180e9bcd143057d48bbcdd4fb  /tmp/tmp.GnETxexfC4/5f13d4957be2f9ca9d61eeef247a6edd44f224b4/pilot/record/78d344-1.bundle
+/tmp/tmp.GnETxexfC4/5f13d4957be2f9ca9d61eeef247a6edd44f224b4/pilot/record/78d344-1.bundle is okay
+The bundle contains this ref:
+5fc756f3d5b8288f97c31297631eaf3a5163d20b HEAD
+The bundle requires this ref:
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae 
+The bundle uses this hash algorithm: sha1
+Confirmed 70c15d review input and exact prefix
+5fc756f3d5b8288f97c31297631eaf3a5163d20b 4117b9a20031fcc58b996c2bee3ce5f7b40a9cab Submit unit tangent transfer, applications and scope checks for review
+4117b9a20031fcc58b996c2bee3ce5f7b40a9cab f919e7f61f1fae4f7d07147ffc618a57dd9202ae Save the checked estimate and specify the remaining transfer problem
+PASS 78d344-1
+287a673cf43688348cd2911a11a87e6fc7b4fc007059569676b6a4783d6512f0  /tmp/tmp.GnETxexfC4/5f13d4957be2f9ca9d61eeef247a6edd44f224b4/pilot/record/a4d5ed-1.bundle
+/tmp/tmp.GnETxexfC4/5f13d4957be2f9ca9d61eeef247a6edd44f224b4/pilot/record/a4d5ed-1.bundle is okay
+The bundle contains this ref:
+6bf0370ac80914a989110fa7dfca40bcae34323a HEAD
+The bundle requires this ref:
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae 
+The bundle uses this hash algorithm: sha1
+Confirmed 7684e4 review input and exact prefix
+6bf0370ac80914a989110fa7dfca40bcae34323a 9e8ab83159ba81a34e34ca112e55c016e2b6d48e Submit unit tangent transfer, applications and scope checks for review
+9e8ab83159ba81a34e34ca112e55c016e2b6d48e f919e7f61f1fae4f7d07147ffc618a57dd9202ae Save the checked estimate and specify the remaining transfer problem
+PASS a4d5ed-1
++ date -u +%FT%TZ
+2026-12-24T04:06:53Z
++ echo 'STATIC RECOVERY PASSED'
+STATIC RECOVERY PASSED
+Reader recovered using three Git objects without external bundle
