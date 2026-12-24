@@ -118,8 +118,8 @@ for the current refactor. Preserve work and evidence alongside review.
    reviewed source hash. Record the evidence commit separately. Before
    release, verify build provenance, scope and replay from an independent
    copy. Retain both histories beyond PR edits and artifact expiry.
-6. **P6.5.** Preserve [attribution and third-party terms](../README.md#许可与署名). Use
-   Hong-Rui for that contributor's commits (formerly Huang). Polish README,
+6. **P6.5.** Preserve [attribution and third-party terms](../README.md#credit-and-license). Use
+   Hong-Rui for that contributor's commits (formerly Huang). Maintain the [homepage](../README.md) and [errata index](../ERRATA.md). Polish
    citations, versions and onboarding. Link author errata separately from
    project findings and formalization limits. Retire redundant mechanisms
    after testing equivalent safeguards.
