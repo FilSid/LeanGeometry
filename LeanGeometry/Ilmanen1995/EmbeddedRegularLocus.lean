@@ -211,7 +211,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- Shrink the ambient open window of `HasUnitSmoothShrinkerGraphAt` to any
 smaller open neighborhood `U₁ ⊆ U₀` of `x`. -/
-private theorem HasUnitSmoothShrinkerGraphAt.shrink
+public theorem HasUnitSmoothShrinkerGraphAt.shrink
     {Z : Measure (SurfaceVarifoldPoint E)} {U₀ U₁ : Set E} {x : E}
     (hx : HasUnitSmoothShrinkerGraphAt Z U₀ x)
     (hU₁o : IsOpen U₁) (hxU₁ : x ∈ U₁) (hU₁sub : U₁ ⊆ U₀) :
@@ -340,7 +340,7 @@ private theorem HasUnitSmoothShrinkerGraphAt.shrink
 
 /-- Two unit-density component limits with equal mass supports on an open
 subset `U₀ ⊆ Metric.ball p s` have equal marked varifold restrictions on `U₀`. -/
-private theorem HasLocalUnitComponents.marked_eq_of_support_eq
+public theorem HasLocalUnitComponents.marked_eq_of_support_eq
     {W : Measure (SurfaceVarifoldPoint E)} {A : Set E} {θ : E → ℝ}
     {τ : A → SurfacePlane E} {p : E} {s : ℝ} {m : ℕ}
     {V : Fin m → Measure (SurfaceVarifoldPoint E)}
@@ -394,7 +394,7 @@ omit [MeasurableSpace E] [BorelSpace E] in
 /-- In a 3-dimensional inner product space, any 2-plane `Q : SurfacePlane E`
 admits an orthonormal basis `e : OrthonormalBasis (Fin 3) ℝ E` whose third
 vector `e 2` is orthogonal to `Q`. -/
-private theorem exists_tangentAdapted_orthonormalBasis
+public theorem exists_tangentAdapted_orthonormalBasis
     (hdim : Module.finrank ℝ E = 3) (Q : SurfacePlane E) :
     ∃ e : OrthonormalBasis (Fin 3) ℝ E, ∀ v : E, ⟪Q.val v, e 2⟫_ℝ = 0 := by
   let P : Submodule ℝ E := LinearMap.range Q.val.toLinearMap
@@ -449,7 +449,7 @@ private theorem exists_tangentAdapted_orthonormalBasis
 /-- In a 3-dimensional inner product space with an orthonormal basis `e`,
 the Lebesgue volume of an `ε`-slab around a measurable graph `u` inside a
 frame cylinder `frameCylinder e p δ h` tends to `0` as `ε → 0`. -/
-private theorem volume_slab_tendsto_zero
+public theorem volume_slab_tendsto_zero
     (e : OrthonormalBasis (Fin 3) ℝ E) {p : E} {δ h : ℝ} (hδ : 0 < δ)
     {u : Plane → ℝ} (hu : Measurable u)
     {ε : ℕ → ℝ} (hε : Tendsto ε atTop (𝓝 0)) :
@@ -577,7 +577,7 @@ private theorem volume_slab_tendsto_zero
 
 /-- Finite-pigeonhole passage from separating phases on `B_i` to a null
 limiting quadrant on an open preconnected subset `U₀ ⊆ B_i`. -/
-private theorem exists_null_sheetSide_inter_of_phase_limits
+public theorem exists_null_sheetSide_inter_of_phase_limits
     {U₀ L₁ L₂ : Set E} (hU₀_pre : IsPreconnected U₀)
     {P₁ P₂ : ℕ → Set E}
     (hsep : ∀ᶠ i in atTop, ∃ b₁ b₂ : Bool,
@@ -615,7 +615,7 @@ private theorem exists_null_sheetSide_inter_of_phase_limits
 `u₁` (in frame `e₁`) through `p` have a null limiting quadrant inside an open
 neighborhood `B₀` of `p`, then their supports coincide on a smaller open
 neighborhood `U_eq ⊆ B₀` of `p`. -/
-private theorem support_eq_of_null_sheetSide_inter
+public theorem support_eq_of_null_sheetSide_inter
     (hdim : Module.finrank ℝ E = 3)
     (e₀ e₁ : OrthonormalBasis (Fin 3) ℝ E)
     {Z₀ Z₁ : Measure (SurfaceVarifoldPoint E)} {U₀₀ U₀₁ : Set E} {p : E}
@@ -1102,7 +1102,7 @@ private theorem support_eq_of_null_sheetSide_inter
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- A smooth `ProperImmersedSurfaceSlice` with `ContMDiff` position has injective
 manifold derivative `mfderiv` at every point of `M`. -/
-private theorem mfderiv_injective_of_slice {M : Type*} [TopologicalSpace M]
+public theorem mfderiv_injective_of_slice {M : Type*} [TopologicalSpace M]
     [ChartedSpace Plane M] [MeasurableSpace M]
     {S : ProperImmersedSurfaceSlice M E}
     (hsm : ContMDiff IP 𝓘(ℝ, E) ∞ S.position) (x : M) :
@@ -1171,7 +1171,7 @@ a tangent-adapted orthonormal basis `e`, cylinder dimensions `δ, h > 0`, and a 
 height function `u : Plane → ℝ` on `Metric.ball (frameCoord e p) δ` such that
 `frameCylinder e p δ h ⊆ Metric.ball p (s / 2)`, `|u y - ⟪p, e 2⟫_ℝ| ≤ h / 4`, and
 `(surfaceVarifoldMass Z).support ∩ frameCylinder e p δ h` is the exact graph of `u`. -/
-private theorem frame_graph_cylinder_setup
+public theorem frame_graph_cylinder_setup
     (hdim : Module.finrank ℝ E = 3)
     {Z : Measure (SurfaceVarifoldPoint E)} {p : E} {s : ℝ} (hs : 0 < s)
     (hgr : HasUnitSmoothShrinkerGraphAt Z (Metric.ball p s) p) :
@@ -1440,7 +1440,7 @@ private theorem frame_graph_cylinder_setup
 
 /-- The image of a compact interval `[a, b]` under a Lipschitz map `f : ℝ → Plane`
 has zero 2D Lebesgue measure. -/
-private theorem volume_image_Icc_eq_zero_of_lipschitzOnWith
+public theorem volume_image_Icc_eq_zero_of_lipschitzOnWith
     {f : ℝ → Plane} {a b : ℝ} {K : ℝ≥0}
     (hK : LipschitzOnWith K f (Icc a b)) :
     volume (f '' Icc a b) = 0 := by
@@ -1552,7 +1552,7 @@ omit [BorelSpace E] in
 /-- Given a regular material cut labeling `A` of `S.position ⁻¹' closedBall p r` in a 3D
 ambient space, each component boundary `S.position '' (A j \ (A j ∩ S.position ⁻¹' ball p r))`
 misses at least one point `q ∈ Metric.sphere p r`. -/
-private theorem exists_sphere_miss_of_regular_cut
+public theorem exists_sphere_miss_of_regular_cut
     {M : Type*} [TopologicalSpace M] [ChartedSpace Plane M] [MeasurableSpace M]
     {S : ProperImmersedSurfaceSlice M E}
     {p : E} {a r : ℝ} {m : ℕ} {A : Fin m → Set M}
