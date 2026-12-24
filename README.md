@@ -96,7 +96,7 @@ example {E : Type*} [NormedAddCommGroup E] (n : ℕ) (x : E)
   mul_nonneg hw (backwardGaussian_pos n ht x).le
 ```
 
-**Explore the full library.** Install Python 3.11 or newer for the setup scripts. Use the [pinned toolchain](lean-toolchain) (Lean 4.36.0). For a [smaller PaperLib checkout](docs/paperlib-integration.md#依赖与复现), run `python3 scripts/prepare_paperlib_checkout.py` before resolving the full dependencies. Run `lake exe mathlib/cache --cache-from=master get` and `lake build --wfail` at the root. Save this as `Example.lean` and run `lake env lean Example.lean`.
+**Explore the full library.** Install Python 3.11 or newer for the setup scripts. Use the [pinned toolchain](lean-toolchain) (Lean 4.36.0). For a [smaller PaperLib checkout](docs/paperlib-integration.md#dependencies-and-reproduction), run `python3 scripts/prepare_paperlib_checkout.py` before resolving the full dependencies. Run `lake exe mathlib/cache --cache-from=master get` and `lake build --wfail` at the root. Save this as `Example.lean` and run `lake env lean Example.lean`.
 
 ```lean
 module

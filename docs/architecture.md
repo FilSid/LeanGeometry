@@ -245,41 +245,41 @@ LEAN
 
 ## Existing interfaces and pinned dependencies
 
-### MCF 的公共入口与依赖
+### Public MCF imports and dependencies
 
-- [`LeanGeometry.MeanCurvatureFlow`](../LeanGeometry/MeanCurvatureFlow.lean) 汇总 `Monotonicity` 与 `Density`；下游可只导入其所需入口，不必导入整库。
-- [`Monotonicity`](../LeanGeometry/MeanCurvatureFlow/Monotonicity.lean) 提供原有符号流的中心平移、精确单调及重标度恒等式，并公开一般向量流的导数非正性。两种流的几何假设不同，不假定它们的接口等价。
-- [`Density`](../LeanGeometry/MeanCurvatureFlow/Density.lean) 直接重导出半开域的 `InitialGaussianDensity`；该导入链已包含旧有符号流与一般向量流的密度声明，不重复定义。
-- [`Gaussian`](../LeanGeometry/MeanCurvatureFlow/Gaussian.lean) 是仅依赖 Mathlib 的公共叶模块，保留热核定义和演算。旧 `LeanGeometry.Huisken1990.Gaussian` 是转发入口，完全限定名不变；其他 Huisken/Ilmanen 路径保持原样。
+- [`LeanGeometry.MeanCurvatureFlow`](../LeanGeometry/MeanCurvatureFlow.lean) collects `Monotonicity` and `Density`. Clients can import either separately.
+- [`Monotonicity`](../LeanGeometry/MeanCurvatureFlow/Monotonicity.lean) gives center translation, exact monotonicity and rescaling identities for the original signed flow, and nonpositivity of the derivative for general vector flows. The geometric hypotheses differ. No equivalence of the interfaces is assumed.
+- [`Density`](../LeanGeometry/MeanCurvatureFlow/Density.lean) re-exports `InitialGaussianDensity` on a half-open domain. This chain already includes density declarations for both signed and vector flows.
+- [`Gaussian`](../LeanGeometry/MeanCurvatureFlow/Gaussian.lean) is a public Mathlib-only leaf with heat kernel definitions and calculus. The legacy `LeanGeometry.Huisken1990.Gaussian` forwards it without changing qualified names. Other Huisken and Ilmanen paths are unchanged.
 
-当前不拆 `ClassicalFlow → AtlasFlow → Monotonicity` 的历史内部依赖；一般向量流沿用 Ilmanen 模块中的向量第一变分。这些是现存的实现依赖，不是新的两套几何定义。旧导入和新入口分别由单独的模块客户端测试，避免根入口掩盖不完整的重导出。
+The internal chain `ClassicalFlow → AtlasFlow → Monotonicity` remains intact. General vector flows use vector first variation from the Ilmanen modules. These historical dependencies add no duplicate geometric definitions. Separate module clients test old imports and new entries independently so the root cannot mask incomplete re-exports.
 
-来源追溯：[Huisken (1990)](../papers/Huisken1990/README.md) · [GMT-stack 14.4.4](../papers/GMT-stack/README.md)。
+Sources · [Huisken (1990)](../papers/Huisken1990/README.md) · [GMT-stack 14.4.4](../papers/GMT-stack/README.md)
 
-### Q 值函数的公共入口与依赖
+### Public Q-valued imports and dependencies
 
-[`LeanGeometry.GMT.QValued`](../LeanGeometry/GMT/QValued.lean) 汇总 `LeanGeometry.QValued` 命名空间中的声明。单独使用[匹配距离](../LeanGeometry/GMT/QValued/Matching.lean)或[内蕴 Sobolev 定义](../LeanGeometry/GMT/QValued/Sobolev.lean)时可直接导入对应叶模块。需要在 `Sym E Q` 上使用匹配度量时，在本地启用 `attribute [local instance] LeanGeometry.QValued.matchingMetric`。
+[`LeanGeometry.GMT.QValued`](../LeanGeometry/GMT/QValued.lean) collects declarations in `LeanGeometry.QValued`. For [matching distance](../LeanGeometry/GMT/QValued/Matching.lean) or the [intrinsic Sobolev definition](../LeanGeometry/GMT/QValued/Sobolev.lean) alone, import the corresponding leaf. To use the matching metric on `Sym E Q`, enable `attribute [local instance] LeanGeometry.QValued.matchingMetric`.
 
-- **边界迹。** 在有界 Lipschitz 开集上，实值 W¹,² 函数具有[标量平均迹](../LeanGeometry/GMT/QValued/DLSSobolevTrace.lean#L68-L76)，零迹函数可由[紧支光滑函数逼近](../LeanGeometry/GMT/QValued/DLSSobolevTrace.lean#L54-L64)。[定理 0.8](../LeanGeometry/GMT/QValued/DLSTheorem08.lean#L88-L97)通过 [`sameTrace_iff`](../LeanGeometry/GMT/QValued/DLSTheorem08.lean#L42-L46) 把变分迹比较转为边界迹比较。重建边界映射时，[`dls_boundary_reconstruction`](../LeanGeometry/GMT/QValued/DLSBoundaryReconstruction.lean#L99) 保留原 L² 参数顺序，一般 Lᵖ 版本使用 [`dls_boundary_reconstruction_all`](../LeanGeometry/GMT/QValued/DLSBoundaryReconstruction.lean#L69)。
-- **从正则性到奇异集。** [统一能量比较](../LeanGeometry/GMT/QValued/DLSUniformComparison.lean)给出局部 Hölder 代表。[奇异集维数估计](../LeanGeometry/GMT/QValued/DLSSingularInduction.lean)用满重集估计和局部分裂对 Q 归纳。[平面孤立性](../LeanGeometry/GMT/QValued/DLSIsolatedCentered.lean)另用齐次分类与切映射唯一性。
+- **Boundary traces.** Real W¹,² functions on bounded Lipschitz domains have [scalar mean traces](../LeanGeometry/GMT/QValued/DLSSobolevTrace.lean#L68-L76). Functions of zero trace admit [smooth compactly supported approximants](../LeanGeometry/GMT/QValued/DLSSobolevTrace.lean#L54-L64). [Theorem 0.8](../LeanGeometry/GMT/QValued/DLSTheorem08.lean#L88-L97) uses [`sameTrace_iff`](../LeanGeometry/GMT/QValued/DLSTheorem08.lean#L42-L46) to turn variational trace comparison into boundary trace comparison. For boundary reconstruction [`dls_boundary_reconstruction`](../LeanGeometry/GMT/QValued/DLSBoundaryReconstruction.lean#L99) retains the original L² argument order. Use [`dls_boundary_reconstruction_all`](../LeanGeometry/GMT/QValued/DLSBoundaryReconstruction.lean#L69) for general Lᵖ.
+- **From regularity to the singular set.** [Uniform energy comparison](../LeanGeometry/GMT/QValued/DLSUniformComparison.lean) gives local Hölder representatives. The [singular dimension bound](../LeanGeometry/GMT/QValued/DLSSingularInduction.lean) uses an estimate on the full multiplicity set and local splitting to induct on Q. [Isolation in the plane](../LeanGeometry/GMT/QValued/DLSIsolatedCentered.lean) also uses homogeneous classification and uniqueness of tangent maps.
 
-[综合调用](../test/LeanGeometryTests/QValuedIntegration.lean)随常规测试运行。独立检查分为三项。[DLSMain](../test/independent/DLSMain.lean) 从根入口按预期类型调用引言的五项结果，[QValuedAxioms](../test/independent/QValuedAxioms.lean) 遍历 Q 值模块的公开和私有声明，[DLSIntrinsic](../test/independent/DLSIntrinsic.lean) 追踪第 4 章和勘误所选证明的依赖，以定理 2.4 检验能否识别嵌入的使用。
+The [integration client](../test/LeanGeometryTests/QValuedIntegration.lean) runs in the regular tests. Three checks run independently. [DLSMain](../test/independent/DLSMain.lean) applies the five introductory results at their expected types via the root. [QValuedAxioms](../test/independent/QValuedAxioms.lean) traverses public and private Q-valued declarations. [DLSIntrinsic](../test/independent/DLSIntrinsic.lean) traces dependencies of selected Chapter 4 and errata proofs, using Theorem 2.4 to check that it detects use of an embedding.
 
-## 版本选择与接入范围
+## Version choices and integration scope
 
-项目使用 [Lean 4.36.0](../lean-toolchain)。[根锁](../lake-manifest.json) 共 18 项，含 16 个 Git 包和 2 个仓内相对路径包。Mathlib 固定在 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`。[Lake 配置](../lakefile.toml) 直接固定 Qin，统一解析 OpenGA 与 QinCompat 所需的版本。PaperLib 接入时新增 `FormalPapers` 及其传递依赖 `cslib`、`«cslib-frontier»`。迁移前的 Lean 4.35.0 与 Mathlib `56a00585` 基线、依赖变更和回归检查见[迁移记录](toolchain-migration-v4.36.0.md)。
+The project uses [Lean 4.36.0](../lean-toolchain). The [root lock](../lake-manifest.json) lists 16 Git packages and 2 in-tree path packages. Mathlib is pinned at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The [Lake configuration](../lakefile.toml) pins Qin directly for OpenGA and QinCompat. PaperLib brought in `FormalPapers` and its transitive dependencies `cslib` and `«cslib-frontier»`. See the [migration record](toolchain-migration-v4.36.0.md) for changes since Lean 4.35.0 and Mathlib `56a00585` and regression checks.
 
-| 官方库与选定 revision | 上游环境与本项目实际选择 |
+| Upstream and revision | Environment and scope |
 | --- | --- |
-| Qin `13c41a632efb8fbf93101c8a20f2a9214ab33240` | 上游使用 Lean 4.35.0-rc3。QinCompat 提供度量、Euler 特征与简单多边形三角剖分所需模块。平凡联络的通用光滑性证明由本库从 Qin 适配。[原版实验与适配范围](qin-integration.md) |
-| OpenGA `91145620382c5e7d138ebaa77f921b316161b95d` | 上游使用 Lean 4.33.1。OpenGACompat 从固定提交提取参数化 varifold 及其 6 个依赖文件，调整模块头、导入路径与可见性，并将证明中的 `Measure.add_apply` 换为 `add_apply`。保留数学声明与 Apache-2.0 署名。[补丁](../compat/openga/openga-9114562-module.patch) · [构建规则](../compat/openga/lakefile.lean) |
-| TauCeti `d91980bdc255e6e50506be147ad9bcb88eb9fcc0` | 官方标签 `v4.36.0` 与根项目使用相同的 Lean 及 Mathlib。直接导入诱导度量、`FirstVariation.Basic` 的曲线能量第一变分和平凡丛联络。根入口未引入 TauCeti 的外在平均曲率或 varifold 第一变分。[上游版本记录](upstreams.json) |
-| EllipticRegularityLean `1e29da02bcc6e3c2359a5b8e0559e76d02ec4002` | 原 Lean 4.35.0-rc2、Mathlib `065356127b1dc0016f66b7283ce0ce2c4055aa55`。直接使用两项未经修改的原版证明：Brunn–Minkowski 定理，以及高斯 Poincaré 命题 1.21 的完整提供者。Scott 的 A-free-measures 另行登记于候选索引。[上游声明及文献](knowledge-map.md) |
-| FormalPapers `91adefe6461210c45db016e24d90cbff62062886` | 与根项目共用 Lean 4.36.0、Mathlib 和 TauCeti。测试直接使用 PaperLib 的投影 Grassmannian、varifold、Brakke 流、光滑平均曲率流、子流形第一变分、单调性与第二基本形式模块。[接入边界与公理审计](paperlib-integration.md) |
+| Qin `13c41a632efb8fbf93101c8a20f2a9214ab33240` | Upstream uses Lean 4.35.0-rc3. QinCompat supplies metric, Euler characteristic and simple polygon triangulation modules. LeanGeometry adapts Qin's general regularity proof for the trivial connection. [Experiments and adaptation](qin-integration.md) |
+| OpenGA `91145620382c5e7d138ebaa77f921b316161b95d` | Upstream uses Lean 4.33.1. OpenGACompat extracts the parametrized varifold module and 6 dependencies, adjusts headers, import paths and visibility, and replaces `Measure.add_apply` by `add_apply` in proofs. It preserves statements and Apache-2.0 attribution. [Patch](../compat/openga/openga-9114562-module.patch) · [Build rules](../compat/openga/lakefile.lean) |
+| TauCeti `d91980bdc255e6e50506be147ad9bcb88eb9fcc0` | Release `v4.36.0` shares the root Lean and Mathlib. Native imports provide induced metrics, curve energy variation in `FirstVariation.Basic` and the trivial connection. The root does not import TauCeti's extrinsic mean curvature or varifold first variation. [Version record](upstreams.json) |
+| EllipticRegularityLean `1e29da02bcc6e3c2359a5b8e0559e76d02ec4002` | Originally Lean 4.35.0-rc2 and Mathlib `065356127b1dc0016f66b7283ce0ce2c4055aa55`. We use two unmodified proofs, Brunn–Minkowski and the full Gaussian Poincaré Proposition 1.21. Scott's A-free-measures is a separate candidate. [Declarations and literature](knowledge-map.md) |
+| FormalPapers `91adefe6461210c45db016e24d90cbff62062886` | Shares Lean 4.36.0, Mathlib and TauCeti with the root. Tests use PaperLib modules for the projection Grassmannian, varifolds, Brakke flow, smooth mean curvature flow, submanifold first variation, monotonicity and the second fundamental form. [Integration and axiom audit](paperlib-integration.md) |
 
-Scott 的高斯 Poincaré 公共入口直接导入 `PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final`，保留原名 `PDE.GaussianPoincare.gaussian_poincare_full`。[高斯估计及数学前提](knowledge-map.md) · [CI](../.github/workflows/lean.yml)
+Scott's public Gaussian Poincaré entry directly imports `PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final` and retains `PDE.GaussianPoincare.gaussian_poincare_full`. [Gaussian estimate and hypotheses](knowledge-map.md) · [CI](../.github/workflows/lean.yml)
 
-**历史兼容性实验（Lean 4.35.0）。** 当时使用 TauCeti `v4.35.0+patch1`（`040e460d`）。另测 `main-2026-12-02` 时，`TauCeti.Algebra.Star.PartialIsometry` 缺少 `Mathlib.Algebra.Order.Star.Projection`。OpenGA 的原版参数化模块可以编译，但无法直接被 `module` 文件导入。Scott 的 `Ch1Statements.GaussianPoincare` 和 Almgren 频率入口分别在 `EuclideanBall/Topology.lean:26` 和 `Cutoff/Profile.lean:179` 失败。这些实验仅说明当时的选型依据，详见[上游索引](upstreams.json)。
+**Historical compatibility tests (Lean 4.35.0).** We used TauCeti `v4.35.0+patch1` (`040e460d`). On `main-2026-12-02`, `TauCeti.Algebra.Star.PartialIsometry` lacked `Mathlib.Algebra.Order.Star.Projection`. The original OpenGA parametrization compiled but a `module` file could not import it. Scott's `Ch1Statements.GaussianPoincare` and Almgren frequency entry failed at `EuclideanBall/Topology.lean:26` and `Cutoff/Profile.lean:179` respectively. These observations explain the choices at the time. See the [upstream index](upstreams.json).
 
 ### First variation on newer dependencies
 
@@ -295,7 +295,7 @@ Keep the current pins. The varifold decomposition below was compared from source
   Check the [Brakke comparison](../LeanGeometry/Compat/Varifold/FirstVariation.lean#L4)
   and the [package rename](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/lakefile.toml#L1) to `PaperLib`
   with the [repository-based lookup](../scripts/prepare_paperlib_checkout.py).
-  See the [three original calls and recovery limits](paperlib-integration.md#上游缩减公开范围时).
+  See the [three original calls and recovery limits](paperlib-integration.md#when-public-modules-disappear).
 - For [trace charts](../LeanGeometry/GMT/QValued/DLSTraceChart.lean), the isolated
   4.37 trial built [QValuedTrace](../test/LeanGeometryTests/QValuedTrace.lean)
   and its 74 main modules using [GraphFlattening.Basic](https://github.com/TauCetiProject/TauCeti/blob/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/Analysis/Calculus/GraphFlattening/Basic.lean).
@@ -312,14 +312,14 @@ Keep the current pins. The varifold decomposition below was compared from source
   source paths, mark changes and replace the port once the upstream passes
   the same clients.
 
-## Qin 的构建与导入边界
+## Building and importing Qin
 
-Lake 从官方仓库获取固定提交。`prepareQin` 调用[生成器](../compat/qin/prepare.py) 校验 HEAD，用 `git cat-file` 读取度量叶模块及 Euler 特征、三角剖分所需的传递依赖，再应用三份补丁。[构建规则](../compat/qin/lakefile.lean) 将结果写入 `compat/qin/.lake/build/qin-src/`。三个入口分别为 `QinCompat.Geometry.Metric.Basic`、`QinCompat.Topology.SimplicialComplex.GeometricEulerCharacteristic` 和 `QinCompat.External.ClassificationOfSurfaces.PrePolygonTriangulation`。[版本和实验记录](qin-integration.md)
+Lake fetches the official pinned commit. `prepareQin` invokes the [generator](../compat/qin/prepare.py) to check HEAD, read the metric leaf and transitive dependencies of Euler characteristic and triangulation via `git cat-file` and apply three patches. The [build rules](../compat/qin/lakefile.lean) write to `compat/qin/.lake/build/qin-src/`. The roots are `QinCompat.Geometry.Metric.Basic`, `QinCompat.Topology.SimplicialComplex.GeometricEulerCharacteristic` and `QinCompat.External.ClassificationOfSurfaces.PrePolygonTriangulation`. [Versions and experiments](qin-integration.md)
 
-[Riemannian](../LeanGeometry/Imports/Riemannian.lean) 公开导入度量模块。Ilmanen 证明也用到 Qin 的拓扑结果。[MaterialSimplicialEuler](../LeanGeometry/Ilmanen1995/MaterialSimplicialEuler.lean) 用普通 `import` 引入 Euler 特征，[InscribedPolygonInsideComplex](../LeanGeometry/Ilmanen1995/InscribedPolygonInsideComplex.lean) 用 `public import` 引入三角剖分。
+[Riemannian](../LeanGeometry/Imports/Riemannian.lean) publicly imports the metric. Ilmanen proofs use Qin topology. [MaterialSimplicialEuler](../LeanGeometry/Ilmanen1995/MaterialSimplicialEuler.lean) uses ordinary `import` for Euler characteristic. [InscribedPolygonInsideComplex](../LeanGeometry/Ilmanen1995/InscribedPolygonInsideComplex.lean) uses `public import` for triangulation.
 
-此前 `QinCompat.Geometry.Connection.Trivial` 与 PaperLib 间接导入的 TauCeti 模块都会声明同名平凡联络。接入 PaperLib 后，生成器停用旧联络模块。`CovariantDerivative.trivial` 与 `CovariantDerivative.trivial_apply` 统一由 TauCeti 提供。原调用 `CovariantDerivative.trivial I M F` 现写为 `CovariantDerivative.trivial (I := I) (M := M) F`。
+`QinCompat.Geometry.Connection.Trivial` and a TauCeti module imported indirectly by PaperLib used to declare the same names. Once PaperLib was integrated, the generator stopped producing the old connection. TauCeti now supplies `CovariantDerivative.trivial` and `CovariantDerivative.trivial_apply`. Replace `CovariantDerivative.trivial I M F` by `CovariantDerivative.trivial (I := I) (M := M) F`.
 
-TauCeti 为实数域上的 `C²` 流形提供光滑性实例。[Bundles](../LeanGeometry/Imports/Bundles.lean) 从 Qin 适配的 `CovariantDerivative.trivial_contMDiff` 则适用于任意非平凡赋范域、`[IsManifold I 1 M]` 和任意阶 `n : ℕ∞ω`。该实例以优先级 900 补充上游实例，证明使用 `contMDiffAt_section_iff`。[下游用例](../test/LeanGeometryTests.lean) 分别检查联络求值和一般情形的实例推断。
+TauCeti gives a smoothness instance for real `C²` manifolds. [Bundles](../LeanGeometry/Imports/Bundles.lean) adapts Qin's `CovariantDerivative.trivial_contMDiff` for any nontrivially normed field, `[IsManifold I 1 M]` and order `n : ℕ∞ω`. This supplementary instance has priority 900 and uses `contMDiffAt_section_iff`. [Downstream tests](../test/LeanGeometryTests.lean) check connection evaluation and inference in the general case.
 
-普通 Lean 文件还会载入间接依赖中的私有声明。[标准单纯形的两个 Qin 实例](qin-integration.md)使用独立名称，与 TauCeti 一同载入时优先采用上游的实例。后续引入其他 Qin 模块时，仍须检查其传递依赖，避免把旧联络或另一份度量实现重新带入。Qin 全库及深层 Levi-Civita、曲率或特征类结果仍需各自的端点验证。
+Legacy Lean files also load private declarations from indirect dependencies. [Two Qin standard simplex instances](qin-integration.md) have distinct names and yield precedence to TauCeti when loaded together. Check new Qin imports transitively to avoid reintroducing the old connection or a second metric implementation. The full Qin library and deeper Levi-Civita, curvature or characteristic class results need their own verification.

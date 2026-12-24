@@ -42,7 +42,7 @@ and artifact directories per toolchain. Compare `lean --githash` with the
 chosen revision, then try [the starter](../examples/starter/README.md)
 against a matching Mathlib lock. This can expose import and deprecation
 changes before all geometry upstreams are ready. Recheck actual package
-paths in the [PaperLib tree](../docs/paperlib-integration.md#依赖与复现)
+paths in the [PaperLib tree](../docs/paperlib-integration.md#dependencies-and-reproduction)
 and run the full projects at their respective pins before switching.
 
 Lean [4.38.0-rc2](https://github.com/leanprover/lean4/blob/f0762daa887268d43a6198ba4c4eed7f8e3ad59b/src/Lean/Util/CollectAxioms.lean#L228-L270)
