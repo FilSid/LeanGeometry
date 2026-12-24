@@ -35,6 +35,7 @@ isolation. The source comparisons and client tests cover the intended types.
 | [MeanCurvatureFlow.Brakke.Examples.Plane](../LeanGeometry/MeanCurvatureFlow/Brakke/Examples/Plane.lean) | `MeanCurvatureFlow.Brakke.disappearing_plane` | [At the last endpoint](../test/LeanGeometryTests/BrakkePlane.lean#L13-L23) a multiplicity-one positive-dimensional linear hyperplane may disappear. The reverse jump is excluded on the same slab. This direction needs no dimension hypotheses at the call site. The flow predicate itself requires positive dimension and codimension one. |
 | [MeanCurvatureFlow.Brakke.Shrinker](../LeanGeometry/MeanCurvatureFlow/Brakke/Shrinker.lean) | `Ilmanen1995.HasRectifiableShrinkerEvolution.brakke_equality` | [Shrinker case](../LeanGeometry/Ilmanen1995/ShrinkerBrakkeEquality.lean) for negative times. The [general program](../roadmap/README.md) remains open. |
 | [MeanCurvatureFlow.TangentFlow.UnitComponents](../LeanGeometry/MeanCurvatureFlow/TangentFlow/UnitComponents.lean) | `Ilmanen1995.HasIntegralGaussianBlowup.unit_component_limits` | [Ilmanen progress](research-progress.md), an intermediate result toward Theorem 1 |
+| [MeanCurvatureFlow.TangentFlow.UnitComponents](../LeanGeometry/MeanCurvatureFlow/TangentFlow/UnitComponents.lean) | `Ilmanen1995.HasIntegralGaussianBlowup.unit_component_smooth_graphs` | [Ilmanen progress](research-progress.md), local smooth self-shrinker graphs and negative-time evolution on individual sheets toward Theorem 1 |
 
 ## Varifold first variation
 

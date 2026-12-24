@@ -24,8 +24,8 @@ The [chart versions](../../LeanGeometry/Ilmanen1995/RelativeImmersedSurfaceSlice
 ## Partial results toward Theorems 1, 2 and 4
 
 - **Local sheets.** Import `LeanGeometry.MeanCurvatureFlow.TangentFlow.UnitComponents`.
-  Outside concentration, a [local decomposition](../../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean#L44-L62) counts unit-density components through a point, including coincident labels.
-  The [further subsequence](../../test/LeanGeometryTests/IlmanenUnitComponents.lean#L23-L62) can depend on the ball. [Crossing and coincident planes](../../test/LeanGeometryTests/IlmanenCrossing.lean#L708-L754) illustrate why counting sheets matters.
+  Outside concentration, a [local decomposition](../../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean#L44-L62) counts unit-density components through a point, including coincident labels, and [each individual sheet](../../LeanGeometry/Ilmanen1995/UnitComponentSmoothGraphs.lean#L201-L225) carries smooth projected self-shrinker graph patches, uniform small-scale tangent height bounds, unique strong tangent planes and negative-time self-similar classical mean curvature flow evolution.
+  The [further subsequence](../../test/LeanGeometryTests/IlmanenUnitComponentGraphs.lean#L29-L77) can still depend on the ball. [Crossing and coincident planes](../../test/LeanGeometryTests/IlmanenCrossing.lean#L756-L838) illustrate how distinct smooth sheets coexist at a transverse crossing where no single whole-support graph exists.
 - **Embedded flows.** The [graph comparison](../../LeanGeometry/Ilmanen1995/EmbeddedShrinkerGraphLimits.lean#L72) assumes local graph data. Constructing those graphs from a blow-up and proving global regularity remain open.
 - **Space-time curvature.** The [cylinder estimate](../../LeanGeometry/Ilmanen1995/SlicewiseIntegralCurvature.lean#L44-L66) covers smooth flows proper on each slice, under centered initial area control and a finite capped genus bound. Here (11) allows all $\varepsilon\gt 0$. The unrestricted genus case remains open.
 

@@ -3,6 +3,7 @@ module
 import LeanGeometry.Ilmanen1995.MaterialCutsAtDensity
 import LeanGeometry.Ilmanen1995.NestedUnitLimits
 import LeanGeometry.Ilmanen1995.SmoothGraphLocus
+import LeanGeometry.Ilmanen1995.UnitComponentSmoothGraphs
 import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 import Mathlib.Geometry.Manifold.ContMDiff.Constructions
 import Mathlib.Tactic.Positivity
@@ -752,6 +753,92 @@ example :
   rw [indicator_of_mem hmem] at hm
   norm_num at hm
   exact_mod_cast hm.symm
+
+-- At the transverse crossing, the total varifold W admits neither a weak nor
+-- a smooth single-sheet shrinker graph at 0, yet every individual unit-density
+-- component limit V j admits a smooth unit-multiplicity self-shrinker graph
+-- patch on B_s(0), with distinct unique strong tangent planes at 0.
+example :
+    let W := (S T U).varifold
+    ∃ θ, θ 0 = 2 ∧ ¬HasWeakShrinkerGraphAt W θ 0 ∧ ¬HasSmoothShrinkerGraphAt W θ 0 ∧
+      ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ s ∈ Icc a (a * 2),
+        ∃ V : Fin 2 → Measure (SurfaceVarifoldPoint Z),
+          HasLocalUnitComponents W θ 0 s V ∧
+          (surfaceVarifoldMass W).support ∩ Metric.ball 0 s =
+            ⋃ j, (surfaceVarifoldMass (V j)).support ∩ Metric.ball 0 s ∧
+          (∀ j : Fin 2, HasUnitSmoothShrinkerGraphAt (V j) (Metric.ball 0 s) 0 ∧
+            ∀ z ∈ (surfaceVarifoldMass (V j)).support ∩ Metric.ball 0 s,
+              HasUnitSmoothShrinkerGraphAt (V j) (Metric.ball 0 s) z) ∧
+          ∃ P₀ P₁ : SurfacePlane Z, P₀ ≠ P₁ ∧
+            (∀ Q, HasStrongSurfaceTangent (surfaceVarifoldMass (V 0)).support 0 Q ↔ Q = P₀) ∧
+            (∀ Q, HasStrongSurfaceTangent (surfaceVarifoldMass (V 1)).support 0 Q ↔ Q = P₁) := by
+  intro W
+  let := (S T U).isFiniteMeasureOnCompacts_varifold
+  obtain ⟨hh, hd, hE⟩ := prepared T U
+  obtain ⟨_, hw, θ, ht, A₀, τ, hg⟩ := integral T U
+  have hv : VagueMeasureTendsto (fun _ : ℕ ↦ (S T U).varifold) atTop W :=
+    fun _ _ _ ↦ tendsto_const_nhds
+  have hm := tendsto_nhds_unique (ht 0 origin).2.1 hd
+  have hnw : ¬HasWeakShrinkerGraphAt W θ 0 := by
+    intro h
+    obtain ⟨P, hP, _⟩ := h.unique_tangent hw ht
+    exact noPlane P ((hP _).mpr rfl)
+  refine ⟨θ, by simpa using hm, hnw, fun h ↦ hnw h.weak, ?_⟩
+  filter_upwards [hh.exists_unit_limits hv hE ht origin hm zero_lt_one] with a ha
+  obtain ⟨s, hs, V, _, hc⟩ := ha
+  have hg₀ := hc.smooth_center_graph hg 0
+  have hg₁ := hc.smooth_center_graph hg 1
+  obtain ⟨_, p₀, _, G₀, h₀, hp₀, _, _, _, _, _, htan₀, _⟩ := hg₀.tangent_graph
+  obtain ⟨_, p₁, _, G₁, h₁, hp₁, _, _, _, _, _, htan₁, _⟩ := hg₁.tangent_graph
+  let P₀ := chartSurfacePlane G₀ (p₀ 0) (h₀.regular.2.2 (p₀ 0) hp₀).2.2.2
+  let P₁ := chartSurfacePlane G₁ (p₁ 0) (h₁.regular.2.2 (p₁ 0) hp₁).2.2.2
+  refine ⟨s, hs, V, hc, hc.support_inter_ball,
+    fun j ↦ ⟨hc.smooth_center_graph hg j, fun _ hz ↦ hc.smooth_graph hg j hz⟩,
+    P₀, P₁, ?_, htan₀, htan₁⟩
+  intro hEq
+  apply noPlane P₀
+  have hst₀ : HasStrongSurfaceTangent (surfaceVarifoldMass (V 0)).support 0 P₀ :=
+    (htan₀ P₀).mpr rfl
+  have hst₁ : HasStrongSurfaceTangent (surfaceVarifoldMass (V 1)).support 0 P₀ :=
+    hEq ▸ (htan₁ P₁).mpr rfl
+  intro ε hε
+  filter_upwards [hst₀ ε hε, hst₁ ε hε, Metric.ball_mem_nhds (0 : Z) hc.1] with z hz₀ hz₁ hzb hzW
+  have hmem : z ∈ ⋃ j, (surfaceVarifoldMass (V j)).support ∩ Metric.ball 0 s := by
+    rw [← hc.support_inter_ball]
+    exact ⟨hzW, hzb⟩
+  obtain ⟨j, hj, _⟩ := mem_iUnion.mp hmem
+  rcases (Fin.exists_fin_two (p := fun j ↦ z ∈ (surfaceVarifoldMass (V j)).support)).mp ⟨j, hj⟩ with h0 | h1
+  · exact hz₀ h0
+  · exact hz₁ h1
+
+-- Coincident doubled sheets also decompose into two unit-multiplicity smooth
+-- self-shrinker graph patches on B_s(0), here sharing the same strong tangent plane.
+example :
+    let W := (S T T).varifold
+    ∃ θ, θ 0 = 2 ∧ ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ s ∈ Icc a (a * 2),
+      ∃ V : Fin 2 → Measure (SurfaceVarifoldPoint Z),
+        HasLocalUnitComponents W θ 0 s V ∧
+        (∀ j : Fin 2, HasUnitSmoothShrinkerGraphAt (V j) (Metric.ball 0 s) 0) ∧
+        Nat.card {j // (0 : Z) ∈ (surfaceVarifoldMass (V j)).support} = 2 := by
+  intro W
+  let := (S T T).isFiniteMeasureOnCompacts_varifold
+  obtain ⟨hh, hd, hE⟩ := prepared T T
+  obtain ⟨_, _, θ, ht, A₀, τ, hg⟩ := integral T T
+  have hv : VagueMeasureTendsto (fun _ : ℕ ↦ (S T T).varifold) atTop W :=
+    fun _ _ _ ↦ tendsto_const_nhds
+  have hp : (0 : Z) ∈ (surfaceVarifoldMass W).support := by
+    unfold W
+    rw [(S T T).support_surfaceVarifoldMass_eq_range]
+    exact ⟨Sum.inl 0, (G T).map_zero⟩
+  have hm := tendsto_nhds_unique (ht 0 hp).2.1 hd
+  have hθ0 : θ 0 = 2 := by simpa using hm
+  refine ⟨θ, hθ0, ?_⟩
+  filter_upwards [hh.exists_unit_limits hv hE ht hp hm zero_lt_one] with a ha
+  obtain ⟨s, hs, V, _, hc⟩ := ha
+  refine ⟨s, hs, V, hc, fun j ↦ hc.smooth_center_graph hg j, ?_⟩
+  have hcount := (hc.2.2.2 0 (Metric.mem_ball_self hc.1)).2 hp
+  rw [hθ0] at hcount
+  exact_mod_cast hcount.symm
 
 end TwoPlanes
 
