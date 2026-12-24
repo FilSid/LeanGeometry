@@ -1,0 +1,48 @@
++ git status --short
++ git rev-parse HEAD
+0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2
++ git diff --check f64c56c HEAD
++ lean --version
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
++ lake --version
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+++ lean --githash
+++ jq -er .project.lean_revision docs/upstreams.json
++ test 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9 = 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
++ python3 -B scripts/check_dependency_lock.py
+leanprover/lean4:v4.36.0 with 18 locked Lake packages
++ python3 -B scripts/check_imports.py
+Checked 1538 library modules and 127 test modules.
++ python3 -B .agents/scripts/verify_repository.py
+OK: 13 skills; metadata, Python resources, and local links verified
++ python3 -B -m unittest discover -s scripts -p 'test_*.py'
+.......................................................................................
+----------------------------------------------------------------------
+Ran 87 tests in 2.156s
+
+OK
+Public clients reproduced the recorded types and axiom lists.
++ python3 -B -m unittest discover -s .agents/skills/lean-orchestrator/tests/pipeline -p test_lean_check.py -k PureTests
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.004s
+
+OK
++ python3 /workspace/P64finish/original/2173b9e75bf482a6f8d441514309a97cc5674baa/fresh/links.py
+Lean blocks .agents/skills/lean-elaboration/SKILL.md 2
+Lean blocks .agents/skills/lean-learnings/references/Lean4_EuclideanSpace_Elaboration_Guide.md 4
+Lean blocks .agents/skills/lean-learnings/references/advanced_analysis_patterns.md 11
+Lean blocks .agents/skills/lean-learnings/references/lean_learnings.md 3
+Lean blocks .agents/skills/lean-naming-style/references/naming-and-style.md 8
+Lean blocks .agents/skills/lean-orchestrator/SKILL.md 1
+Lean blocks .agents/skills/lean-orchestrator/references/landing-guards.md 1
+Lean blocks .agents/skills/lean-project-architecture/references/module-system.md 1
+Lean blocks .agents/skills/lean-project-architecture/references/project-architecture.md 2
+Lean blocks .agents/skills/lean-proof-patterns/references/math-to-lean.md 1
+Lean blocks .agents/skills/lean-proof-patterns/references/tactics-and-automation.md 22
+Lean blocks .agents/skills/lean-search-discovery/references/search-and-discovery.md 6
+Lean blocks README.md 3
+Lean blocks docs/knowledge-map.md 2
+Lean blocks docs/paperlib-integration.md 1
+Lean blocks roadmap/research-planning.md 1
+Markdown, inline local links, line ranges, flags: [82, 2225, 732, 0]

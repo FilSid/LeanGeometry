@@ -1,0 +1,28 @@
+Checking old certificate
+Expected a certificate for this revision.
+Checking 0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2 against f64c56c75e61dfc8f7d93c225814347c4bb7e6a3 (f64c56c75e61dfc8f7d93c225814347c4bb7e6a3).
+Planning for 9 file(s). Every PR into main needs CI verification.
+- main needs independent review and scripts/acceptance.py at the PR head.
+Compare these targets with the diff. Copy the following lines into the PR body.
+Claim: LeanGeometry.GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff
+Check docs/acceptance.md and verify that each new module enters the build and audit.
+Rejected, exit 1
+Checking missing certificate
+Missing current evidence for main
+Checking 0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2 against f64c56c75e61dfc8f7d93c225814347c4bb7e6a3 (f64c56c75e61dfc8f7d93c225814347c4bb7e6a3).
+Planning for 9 file(s). Every PR into main needs CI verification.
+- main needs independent review and scripts/acceptance.py at the PR head.
+Compare these targets with the diff. Copy the following lines into the PR body.
+Claim: LeanGeometry.GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff
+Check docs/acceptance.md and verify that each new module enters the build and audit.
+Rejected, exit 1
+Checking extra unrelated claim
+No current certificate for LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt
+Checking 0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2 against f64c56c75e61dfc8f7d93c225814347c4bb7e6a3 (f64c56c75e61dfc8f7d93c225814347c4bb7e6a3).
+Planning for 9 file(s). Every PR into main needs CI verification.
+- main needs independent review and scripts/acceptance.py at the PR head.
+Compare these targets with the diff. Copy the following lines into the PR body.
+Claim: LeanGeometry.GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff
+Claim: LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt
+Check docs/acceptance.md and verify that each new module enters the build and audit.
+Rejected, exit 1

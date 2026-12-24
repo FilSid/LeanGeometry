@@ -1,0 +1,9 @@
+0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+lean -DautoImplicit=false -DwarningAsError=true LeanGeometry/GMT/Rectifiable/TangentTransfer.lean
+9f3ba3d785a218d2be4a26184cc7a5482386e2737c9fff78bcf8a7418c902d8f  LeanGeometry/GMT/Rectifiable/TangentTransfer.lean
+Lean exit 0
+lean -DautoImplicit=false -DwarningAsError=true test/LeanGeometryTests/TangentTransfer.lean
+f163ab6188a70df381200b995373757ddde899bb2da5d293bf016c53d1dfcfe1  test/LeanGeometryTests/TangentTransfer.lean
+Lean exit 0
+0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2

@@ -1,7 +1,23 @@
 # LeanGeometry P6 evidence
 
+[Unit tangent transfer, review and replay at 0e54ddf](0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2/README.md)
+· [Certificate](0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2/certificate.md)
+
 [Remote history audit and independent-machine procedure](f64c56c75e61dfc8f7d93c225814347c4bb7e6a3/README.md)
 · [Research time and reuse](f64c56c75e61dfc8f7d93c225814347c4bb7e6a3/efficiency.md)
+
+Find the folder named by the **full source commit**. Keep the evidence commit separately.
+For historical P6.1 use the [fixed scope](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/claims.txt).
+A newer tree can contain older records. Check the revision in each report. Historical analyses
+describe their own dates. In a full clone after fetching both branches, with a separately
+verified evidence commit in `EVIDENCE`, run in Bash
+
+```bash
+set -euo pipefail
+snapshot=$(mktemp -d)
+git archive "${EVIDENCE:?supply the full evidence commit}" | tar -xC "$snapshot"
+(cd "$snapshot" && sha256sum --quiet -c SHA256SUMS)
+```
 
 ## Historical snapshots
 

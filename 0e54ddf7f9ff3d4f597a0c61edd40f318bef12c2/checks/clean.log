@@ -1,0 +1,27 @@
+HEAD is now at 0e54ddf Keep one frozen trial protocol and separate recovery from throughput
+0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2
+lean-toolchain: OK
+lakefile.toml: OK
+lake-manifest.json: OK
+docs/upstreams.json: OK
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+leanprover/lean4:v4.36.0 with 18 locked Lake packages
+✔ [6689/6700] Built LeanGeometry.GMT.Density.Basic (1.9s)
+✔ [6691/6700] Built OpenGACompat.GeometricMeasureTheory.Grassmannian (2.3s)
+✔ [6693/6700] Built LeanGeometry.GMT.Rectifiable.TangentPlane (1.8s)
+✔ [6695/6700] Built LeanGeometry.GMT.Rectifiable.TangentTransfer (1.7s)
+✔ [6697/6700] Built LeanGeometry.GMT.Rectifiable.Density (2.3s)
+✔ [6699/6700] Built LeanGeometryTests.TangentTransfer (1.9s)
+Build completed successfully (6700 jobs).
+1da7f83205c2de8542cf0d5f15b9ca341025c836e755f9ad4b1dda77436b8e2b  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/TangentTransfer.olean
+336a13b0e9e495072278947156d60d92402bb9ac4bbb7e35ef35de490982f612  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/TangentTransfer.olean.private
+9586d18fa834c60bf6c946538e69bc2b702b18dbf95679be90a3c14b4db13a6f  .lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/TangentTransfer.olean.server
+3c309b68eaf1ae807e356946991f4fa18a68e921d9c355a539442a7c537f03b3  .lake/build/lib/lean/LeanGeometryTests/TangentTransfer.olean
+074f30afb9f86ca5b83707c76acf44aec33014718964131009cc1da602c2f028  .lake/build/lib/lean/LeanGeometryTests/TangentTransfer.olean.private
+64e00482fce6cafe09454fed7c5f131146a88884e218f416fa68138ae3c060cf  .lake/build/lib/lean/LeanGeometryTests/TangentTransfer.olean.server
+.lake/build/lib/lean/LeanGeometry/GMT/Density/Basic.olean
+.lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/Density.olean
+.lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/TangentPlane.olean
+.lake/build/lib/lean/LeanGeometry/GMT/Rectifiable/TangentTransfer.olean
+.lake/build/lib/lean/LeanGeometryTests/TangentTransfer.olean
+compat/openga/.lake/build/lib/lean/OpenGACompat/GeometricMeasureTheory/Grassmannian.olean

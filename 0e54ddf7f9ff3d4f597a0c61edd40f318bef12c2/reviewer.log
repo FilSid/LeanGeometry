@@ -1,0 +1,22 @@
+0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+lean -DautoImplicit=false -DwarningAsError=true /workspace/P64finish/reviewer.lean
+3c19165c855ca1bf730f03b7443c481aab842febcf5579f721448792fcc86c4f  /workspace/P64finish/reviewer.lean
+9f3ba3d785a218d2be4a26184cc7a5482386e2737c9fff78bcf8a7418c902d8f  LeanGeometry/GMT/Rectifiable/TangentTransfer.lean
+'LeanGeometry.GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private._stdin.0.IndependentTransferReview.strictEnlargement' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@HasUnitTangentAt.of_subset_of_tendsto_sdiff : ∀ {E : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]
+  {m : ℕ} {N M : Set E} {x : E} {P : OpenGA.Grassmannian E m},
+  MeasurableSet N →
+    MeasurableSet M →
+      N ⊆ M →
+        (∃ s ∈ 𝓝 x, (μHE[m].restrict M) s < ∞) →
+          HasUnitTangentAt N x P →
+            Tendsto (fun r => μHE[m] (M \ N ∩ Metric.ball x r) / ENNReal.ofReal r ^ m) (𝓝[>] 0) (𝓝 0) →
+              HasUnitTangentAt M x P
+Lean exit 0

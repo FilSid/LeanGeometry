@@ -1,0 +1,9 @@
+M	LeanGeometry/GMT.lean
+A	LeanGeometry/GMT/Rectifiable/TangentTransfer.lean
+M	docs/knowledge-map.md
+M	papers/GMT-stack/README.md
+M	roadmap/README.md
+M	roadmap/agent-workflow.md
+M	roadmap/gmt-and-mcf.md
+M	test/LeanGeometryTests.lean
+A	test/LeanGeometryTests/TangentTransfer.lean
