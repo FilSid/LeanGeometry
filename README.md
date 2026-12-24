@@ -132,6 +132,9 @@ Lean verifies the stated theorem. Independent review checks its correspondence t
 
 When citing a result, give its original reference, the Lean declaration and the exact repository revision. Credit the mathematicians, formalizers and [upstream projects](docs/upstreams.json) involved.
 
-Hong-Rui (also credited as Huang) developed the mean curvature flow, Brakke flow and local GMT results. Yijie Miao contributed the Q-valued theory ([#6](https://github.com/FilSid/LeanGeometry/pull/6), [#14](https://github.com/FilSid/LeanGeometry/pull/14), [#16](https://github.com/FilSid/LeanGeometry/pull/16)) and [KAWA and QinBridge](https://github.com/FilSid/LeanGeometry/pull/25). See also [integration tests and documentation](https://github.com/FilSid/LeanGeometry/pull/15).
+Hong-Rui developed the mean curvature flow, Brakke flow and local GMT results. Yijie Miao contributed the Q-valued theory ([#6](https://github.com/FilSid/LeanGeometry/pull/6), [#14](https://github.com/FilSid/LeanGeometry/pull/14), [#16](https://github.com/FilSid/LeanGeometry/pull/16)) and [KAWA and QinBridge](https://github.com/FilSid/LeanGeometry/pull/25). See also [integration tests and documentation](https://github.com/FilSid/LeanGeometry/pull/15).
 
 All original LeanGeometry contributions, including both contributors’ earlier work, are licensed under the [Apache License 2.0](LICENSE). Retain attribution and applicable notices. Upstream and adapted materials retain their own terms, including [OpenGA](compat/openga/LICENSE), [Qin](compat/qin/LICENSE) and its [NOTICE](compat/qin/NOTICE), [research skills](.agents/LICENSE), [skill sources](.agents/UPSTREAM.md) and [third-party notices](.agents/THIRD_PARTY_NOTICES.md). Papers and quoted texts, including separately credited GMT-stack material, remain subject to their own terms.
+
+##Acknowleghement
+Huang would like to thank Zhenlei Zhang for sponsoring and Kailin Lu for donating additional computing power.
