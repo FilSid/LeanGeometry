@@ -705,7 +705,7 @@ variable {M E : Type*} [TopologicalSpace M] [T2Space M] [SecondCountableTopology
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Lift `(y, h)` to a point of `E` in the orthonormal frame `e`. -/
-private noncomputable def frameLift (e : OrthonormalBasis (Fin 3) ℝ E) (y : Plane) (h : ℝ) : E :=
+@[expose] public noncomputable def frameLift (e : OrthonormalBasis (Fin 3) ℝ E) (y : Plane) (h : ℝ) : E :=
   y.1 • e 0 + y.2 • e 1 + h • e 2
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
