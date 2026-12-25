@@ -427,9 +427,9 @@ public theorem area_trapped_under_gauss_level_le
     (hball_in : ∀ v ∈ t_both, Metric.closedBall (p_both v) (d_both v) ⊆ Metric.ball c₀ R')
     (hSph_avoid : ∀ z ∈ comp, S.position z ∈ Metric.sphere y R_clip →
       ((Submodule.span ℝ (range e₀)).orthogonalProjectionOnto ∘ S.position) z ∉ Metric.ball c₀ R')
-    (_hSeam_cov : ((Submodule.span ℝ (range e₀)).orthogonalProjectionOnto ∘ S.position) ''
+    (_hSeam_cov : (((Submodule.span ℝ (range e₀)).orthogonalProjectionOnto ∘ S.position) ''
         (S.position ⁻¹' Metric.closedBall y R_clip ∩
-          S.gaussTilt e₀ (1 / 256) ⁻¹' {L₀.value}) ⊆
+          S.gaussTilt e₀ (1 / 256) ⁻¹' {L₀.value})) ∩ Metric.ball c₀ R' ⊆
       ⋃ v ∈ t_both, Metric.closedBall (p_both v) (d_both v))
     (hEmpty :
       (comp ∩ S.position ⁻¹' Metric.ball y R_clip ∩
@@ -1107,9 +1107,10 @@ public theorem card_eq_one_on_U_low_of_area_lower
     (hSph_avoid : ∀ z ∈ comp, S.position z ∈ Metric.sphere y R_clip →
       ((Submodule.span ℝ (range e₀)).orthogonalProjectionOnto ∘ S.position) z ∉
         Metric.ball ((Submodule.span ℝ (range e₀)).orthogonalProjectionOnto x₀) R')
-    (hSeam_cov : ((Submodule.span ℝ (range e₀)).orthogonalProjectionOnto ∘ S.position) ''
+    (hSeam_cov : (((Submodule.span ℝ (range e₀)).orthogonalProjectionOnto ∘ S.position) ''
         (S.position ⁻¹' Metric.closedBall y R_clip ∩
-          S.gaussTilt e₀ (1 / 256) ⁻¹' {L₀.value}) ⊆
+          S.gaussTilt e₀ (1 / 256) ⁻¹' {L₀.value})) ∩
+        Metric.ball ((Submodule.span ℝ (range e₀)).orthogonalProjectionOnto x₀) R' ⊆
       ⋃ v ∈ t_both, Metric.closedBall (p_both v) (d_both v))
     (hArclength : L₀.arclength (S.position ⁻¹' Metric.ball y R_clip) ≤ ENNReal.ofReal (κ * r))
     (hArea_lo : ENNReal.ofReal ((1 / 2) * Real.pi * (r / 4) ^ 2) ≤
@@ -1195,7 +1196,7 @@ public theorem card_eq_one_on_U_low_of_area_lower
     by_cases hSph : S.position z ∈ Metric.sphere y R_clip
     · exact hSph_avoid z hz_c hSph hzB.1
     by_cases hLvl : S.gaussTilt e₀ (1 / 256) z = L₀.value
-    · exact hzB.2 (hSeam_cov ⟨z, ⟨hz_cb, hLvl⟩, rfl⟩)
+    · exact hzB.2 (hSeam_cov ⟨⟨z, ⟨hz_cb, hLvl⟩, rfl⟩, hzB.1⟩)
     have hz_ball : S.position z ∈ Metric.ball y R_clip :=
       Metric.mem_ball.mpr (lt_of_le_of_ne (Metric.mem_closedBall.mp hz_cb)
         fun h ↦ hSph (Metric.mem_sphere.mpr h))
