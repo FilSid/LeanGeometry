@@ -605,6 +605,13 @@ public structure UnconditionalShrinkerAtlasData (M E : Type*)
     ∀ z ∈ atlas.U i, ∀ r ∈ Ioc (0 : ℝ) R_i,
       (S (diag k)).area.real (compSet i k ∩ (S (diag k)).position ⁻¹' Metric.ball z r) <
         Real.pi * (1 + 1 / 8) * r ^ 2
+  /-- Off the overlap set `atlas.O i j`, `compSet i k` and `compSet j k` are eventually disjoint
+  over a small open ball around any point of `(atlas.D i ∩ atlas.U i) ∩ (atlas.D j ∩ atlas.U j)`. -/
+  O_compl_eventually_disjoint : ∀ i j,
+    ∀ z ∈ (atlas.D i ∩ atlas.U i) ∩ (atlas.D j ∩ atlas.U j),
+      z ∉ atlas.O i j →
+      ∃ r > 0, ∀ᶠ k in atTop,
+        compSet i k ∩ compSet j k ∩ (S (diag k)).position ⁻¹' Metric.ball z r = ∅
 
 omit [Nonempty M] in
 set_option maxHeartbeats 1600000 in
@@ -806,6 +813,7 @@ public theorem exists_unconditional_shrinker_chart_atlas
       O_imp_area_lower := fun i ↦ i.elim
       smooth_graph_at := fun i ↦ i.elim
       eventually_embedded_compSet := fun i ↦ i.elim
+      O_compl_eventually_disjoint := fun i ↦ i.elim
     }⟩
   -- Step 2: Cantor diagonalization across `IB`.
   have : Nonempty IB := not_isEmpty_iff.mp hIB_empty
@@ -2305,6 +2313,57 @@ public theorem exists_unconditional_shrinker_chart_atlas
     O_imp_area_lower := hO_area
     smooth_graph_at := hsmooth_at
     eventually_embedded_compSet := hev_emb
+    O_compl_eventually_disjoint := fun i j z hz hz_not ↦ by
+      have hz_diff := hmem_diff i hz.1
+      obtain ⟨m_z, a_z, r_z, L_z, _, _, ha_z, hcb_U, _, _, hsingle⟩ :=
+        hlocal_cut z hz_diff ((patch i).coreBall ∩ (patch j).coreBall)
+          (Metric.isOpen_ball.inter Metric.isOpen_ball) ⟨hz.1.2, hz.2.2⟩
+      have hev_i := hsingle i hz.1 (hcb_U.trans inter_subset_left)
+      have hev_j := hsingle j hz.2 (hcb_U.trans inter_subset_right)
+      obtain ⟨B_set, hB_mem, hzB, hB_sub⟩ :=
+        hbasis_is.mem_nhds_iff.mp (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self ha_z))
+      obtain ⟨r_B, hr_B_pos, hr_B_sub⟩ :=
+        Metric.isOpen_iff.mp (hbasis_is.isOpen hB_mem) z hzB
+      have hev_ne : ∀ᶠ k in atTop,
+          compSet i k ∩ (S' k).position ⁻¹' B_set ≠
+          compSet j k ∩ (S' k).position ⁻¹' B_set := by
+        rcases hbasis_dich i j ⟨B_set, hB_mem⟩ with hev_eq | hev_ne
+        · exfalso
+          refine hz_not ⟨hz, r_B, hr_B_pos, ?_, ?_⟩
+          · exact hr_B_sub.trans (hB_sub.trans
+              ((Metric.ball_subset_closedBall.trans
+                (Metric.closedBall_subset_closedBall (by linarith))).trans hcb_U))
+          · filter_upwards [hev_eq] with k hk
+            have hpre : (S' k).position ⁻¹' Metric.ball z r_B ⊆ (S' k).position ⁻¹' B_set :=
+              preimage_mono hr_B_sub
+            have := congrArg (· ∩ (S' k).position ⁻¹' Metric.ball z r_B) hk
+            simpa only [inter_assoc, inter_eq_self_of_subset_right hpre] using this
+        · exact hev_ne
+      refine ⟨a_z, ha_z, ?_⟩
+      filter_upwards [hev_ne, hev_i, hev_j] with k hne hi hj
+      obtain ⟨li, hli, _⟩ := hi
+      obtain ⟨lj, hlj, _⟩ := hj
+      have hl_ne : li ≠ lj := by
+        intro heq
+        have hball_eq : compSet i k ∩ (S' k).position ⁻¹' Metric.ball z a_z =
+            compSet j k ∩ (S' k).position ⁻¹' Metric.ball z a_z := by
+          rw [hli.2.2, hlj.2.2, heq]
+        have hpre : (S' k).position ⁻¹' B_set ⊆ (S' k).position ⁻¹' Metric.ball z a_z :=
+          preimage_mono hB_sub
+        have := congrArg (· ∩ (S' k).position ⁻¹' B_set) hball_eq
+        simp only [inter_assoc, inter_eq_self_of_subset_right hpre] at this
+        exact hne this
+      have hdisj : Disjoint (L_z k li) (L_z k lj) :=
+        ((hli.2.1 lj hl_ne.symm).mono_right hli.1).symm
+      ext x
+      simp only [mem_inter_iff, mem_empty_iff_false, iff_false, not_and]
+      intro hxi hxb
+      obtain ⟨hxi, hxj⟩ := hxi
+      have hmem_i : x ∈ L_z k li ∩ (S' k).position ⁻¹' Metric.ball z a_z :=
+        hli.2.2 ▸ (⟨hxi, hxb⟩ : x ∈ compSet i k ∩ (S' k).position ⁻¹' Metric.ball z a_z)
+      have hmem_j : x ∈ L_z k lj ∩ (S' k).position ⁻¹' Metric.ball z a_z :=
+        hlj.2.2 ▸ (⟨hxj, hxb⟩ : x ∈ compSet j k ∩ (S' k).position ⁻¹' Metric.ball z a_z)
+      exact Set.disjoint_left.mp hdisj hmem_i.1 hmem_j.1
   }⟩
 
 end AtlasResult
