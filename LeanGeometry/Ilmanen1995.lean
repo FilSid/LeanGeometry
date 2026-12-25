@@ -43,6 +43,8 @@ public import LeanGeometry.Ilmanen1995.ReciprocalDivergence
 public import LeanGeometry.Ilmanen1995.EmbeddedUnitCuts
 public import LeanGeometry.Ilmanen1995.GaussianUnitComponents
 public import LeanGeometry.Ilmanen1995.UnitComponentSmoothGraphs
+public import LeanGeometry.Ilmanen1995.Theorem1BranchedShrinker
+public import LeanGeometry.Ilmanen1995.Theorem2EmbeddedSmoothness
 
 /-! # Compatibility imports for the Ilmanen development
 

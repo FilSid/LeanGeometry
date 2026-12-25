@@ -11,6 +11,8 @@ public import LeanGeometry.MeanCurvatureFlow
 public import LeanGeometry.MeanCurvatureFlow.Brakke.Shrinker
 public import LeanGeometry.MeanCurvatureFlow.IntegralCurvature
 public import LeanGeometry.MeanCurvatureFlow.TangentFlow.UnitComponents
+public import LeanGeometry.MeanCurvatureFlow.TangentFlow.BranchedShrinker
+public import LeanGeometry.MeanCurvatureFlow.TangentFlow.EmbeddedSmoothness
 public import LeanGeometry.Ilmanen1995
 public import LeanGeometry.Smoke
 

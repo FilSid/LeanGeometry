@@ -21,12 +21,42 @@ The correction counts components of the **whole surface** meeting the unit ball.
 The [chart versions](../../LeanGeometry/Ilmanen1995/RelativeImmersedSurfaceSlice.lean#L27) require nonempty material because they supply inverse maps. Equation (9) is used on regular spherical cuts. The reviewed scope does not include a separate theorem for arbitrary compact immersions.
 [PR #5](https://github.com/FilSid/LeanGeometry/pull/5) · [Empty surface and disk clients](../../test/LeanGeometryTests/IlmanenSmoothImmersion.lean#L126-L156) · [Direct module](../../LeanGeometry/Ilmanen1995/SmoothMaterialLocalCurvatureEstimate.lean)
 
-## Partial results toward Theorems 1, 2 and 4
+## Theorem 4 · Space-time integral curvature estimate (unrestricted genus)
 
-- **Local sheets.** Import `LeanGeometry.MeanCurvatureFlow.TangentFlow.UnitComponents`.
-  Outside concentration, a [local decomposition](../../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean#L44-L62) counts unit-density components through a point, including coincident labels, and [each individual sheet](../../LeanGeometry/Ilmanen1995/UnitComponentSmoothGraphs.lean#L201-L225) carries smooth projected self-shrinker graph patches, uniform small-scale tangent height bounds, unique strong tangent planes and negative-time self-similar classical mean curvature flow evolution.
-  The [further subsequence](../../test/LeanGeometryTests/IlmanenUnitComponentGraphs.lean#L29-L77) can still depend on the ball. [Crossing and coincident planes](../../test/LeanGeometryTests/IlmanenCrossing.lean#L756-L838) illustrate how distinct smooth sheets coexist at a transverse crossing where no single whole-support graph exists.
-- **Embedded flows.** The [graph comparison](../../LeanGeometry/Ilmanen1995/EmbeddedShrinkerGraphLimits.lean#L72) assumes local graph data. Constructing those graphs from a blow-up and proving global regularity remain open.
-- **Space-time curvature.** The [cylinder estimate](../../LeanGeometry/Ilmanen1995/SlicewiseIntegralCurvature.lean#L44-L66) covers smooth flows proper on each slice, under centered initial area control and a finite capped genus bound. Here (11) allows all $\varepsilon\gt 0$. The unrestricted genus case remains open.
+Import `LeanGeometry.MeanCurvatureFlow.IntegralCurvature`.
+Equation (11) on pp. 6 and 11 bounds $(1-\varepsilon)$ times the time-averaged integral of $\lVert A\rVert^2$ on $B_r(y)\times[t-r^2, t)$ for every $\varepsilon\gt 0$ on slicewise proper smooth mean curvature flows of 2-manifolds, without any finiteness restriction on global genus.
 
-See the [roadmap](../../roadmap/README.md) for ongoing research.
+| Declaration in `LeanGeometry.Ilmanen1995` | Scope |
+| --- | --- |
+| [`unrestricted_integral_curvature_of_slicewise_proper_flow`](../../LeanGeometry/Ilmanen1995/UnrestrictedIntegralCurvature.lean) | Strong ($\varepsilon=0$) `ℝ≥0∞` bound and all-$\varepsilon\gt 0$ `EReal` equation (11) in terms of extended capped genus `materialTwiceCappedGenus ∞ univ`. |
+| [`local_integral_curvature_of_slicewise_proper_flow`](../../LeanGeometry/Ilmanen1995/UnrestrictedIntegralCurvature.lean) | Finite `IntervalIntegrable` real Bochner integral bound whenever the doubled-ball cylinder genus on $B_{2r}(y)$ is finite, even if global genus is infinite. |
+| [`unrestricted_integral_curvature_of_global_area_ratio`](../../LeanGeometry/Ilmanen1995/UnrestrictedIntegralCurvature.lean) | Specialization under the global initial area-ratio condition (6) across all spacetime cylinders. |
+
+[Client tests](../../test/LeanGeometryTests/IlmanenTheorem4.lean)
+
+## Theorem 1 · Branched conformal self-shrinker tangent flows
+
+Import `LeanGeometry.MeanCurvatureFlow.TangentFlow.BranchedShrinker` (and `LeanGeometry.MeanCurvatureFlow.TangentFlow.UnitComponents` for the local unit-density sheet decomposition).
+Theorem 1 on pp. 20–27 constructs a smooth conformal branched self-shrinker immersion realizing any tangent flow of a slicewise proper smooth mean curvature flow of a 2-manifold with finite capped genus and global initial area-ratio bounds, with locally finite branch set, exact fiber multiplicity counts, self-similar negative-time evolution, and non-increasing genus.
+
+| Declaration in `LeanGeometry.Ilmanen1995` | Scope |
+| --- | --- |
+| [`theorem1_blowup_branched_shrinker`](../../LeanGeometry/Ilmanen1995/Theorem1BranchedShrinker.lean) | Constructs the puncture-filled smooth surface and conformal branched self-shrinker immersion from an integral Gaussian blow-up and its slice selection. |
+| [`theorem1_slicewise_proper_flow_branched_shrinker`](../../LeanGeometry/Ilmanen1995/Theorem1BranchedShrinker.lean) | End-to-end Theorem 1 directly from a slicewise proper smooth mean curvature flow with global initial area-ratio bounds and finite capped genus. |
+
+[Client tests](../../test/LeanGeometryTests/IlmanenTheorem1.lean) · [Local sheet tests](../../test/LeanGeometryTests/IlmanenUnitComponentGraphs.lean) · [Crossing and coincident planes](../../test/LeanGeometryTests/IlmanenCrossing.lean#L756-L838)
+
+## Theorem 2 · Smoothness of embedded tangent flows in three dimensions
+
+Import `LeanGeometry.MeanCurvatureFlow.TangentFlow.EmbeddedSmoothness`.
+Theorem 2 on pp. 27–28 proves that in ambient dimension 3 (`Module.finrank ℝ E = 3`), every tangent flow of a slicewise proper embedded (or compact initially embedded) smooth mean curvature flow of a 2-manifold is everywhere a smooth embedded self-shrinker submanifold with no branch points or isolated singularities and self-similar negative-time evolution.
+
+| Declaration in `LeanGeometry.Ilmanen1995` | Scope |
+| --- | --- |
+| [`theorem2_blowup_embedded_shrinker_smooth`](../../LeanGeometry/Ilmanen1995/Theorem2EmbeddedSmoothness.lean) | Global smoothness at every support point (including the curvature concentration set) from an integral Gaussian blow-up with embedded slices in dimension 3. |
+| [`theorem2_slicewise_proper_embedded_tangent_flow_smooth`](../../LeanGeometry/Ilmanen1995/Theorem2EmbeddedSmoothness.lean) | End-to-end Theorem 2 from a slicewise proper embedded smooth mean curvature flow in dimension 3. |
+| [`theorem2_compact_embedded_tangent_flow_smooth`](../../LeanGeometry/Ilmanen1995/Theorem2EmbeddedSmoothness.lean) | End-to-end Theorem 2 from a compact initially embedded smooth mean curvature flow in dimension 3, using preservation of embeddedness (`compact_mcf_preserves_embeddedness`). |
+
+[Client tests](../../test/LeanGeometryTests/IlmanenTheorem2.lean)
+
+See the [roadmap](../../roadmap/README.md) for ongoing research across the rest of the library.

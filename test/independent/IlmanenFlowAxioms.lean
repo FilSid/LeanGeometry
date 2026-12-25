@@ -401,6 +401,11 @@ library, including the geometric prerequisites and private declarations. -/
 #print axioms LeanGeometry.Ilmanen1995.unrestricted_cylinder_integral_curvature_of_slicewise_proper_flow
 #print axioms LeanGeometry.Ilmanen1995.unrestricted_integral_curvature_of_slicewise_proper_flow
 #print axioms LeanGeometry.Ilmanen1995.unrestricted_integral_curvature_of_global_area_ratio
+#print axioms LeanGeometry.Ilmanen1995.theorem1_blowup_branched_shrinker
+#print axioms LeanGeometry.Ilmanen1995.theorem1_slicewise_proper_flow_branched_shrinker
+#print axioms LeanGeometry.Ilmanen1995.theorem2_blowup_embedded_shrinker_smooth
+#print axioms LeanGeometry.Ilmanen1995.theorem2_slicewise_proper_embedded_tangent_flow_smooth
+#print axioms LeanGeometry.Ilmanen1995.theorem2_compact_embedded_tangent_flow_smooth
 
 open Lean Elab Command
 

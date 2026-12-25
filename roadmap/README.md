@@ -34,7 +34,7 @@ the next proposed mathematical task.
 | GMT | [Flat tangents, density, varifolds and first variation](../papers/GMT-stack/README.md#local-gmt) in general dimension and [proper immersed surfaces](../LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean) in dimension two | [Prove unit blow-up almost everywhere](gmt-and-mcf.md#resuming-the-tangent-plane-problem) for rectifiable carriers, identify smooth embedded area and prove the general first variation decomposition. |
 | Smooth MCF | [Huisken monotonicity](../LeanGeometry/MeanCurvatureFlow/Monotonicity.lean), [endpoint Gaussian density](../LeanGeometry/MeanCurvatureFlow/Density.lean) and [local weighted transport](../LeanGeometry/Geometry/Submanifold/Variation/VectorTransport.lean) | Derive the [transport identity](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L4-L14) for time-dependent test functions on closed flows, then integrate it over compact time intervals. |
 | Brakke flow | [Local integral flows](../papers/GMT-stack/README.md#local-brakke-flow), whole-space transfer to PaperLib, stationary flows, mass drops and [a shrinker identity](../LeanGeometry/Ilmanen1995/ShrinkerBrakkeEquality.lean) | [Combine the smooth and static results](gmt-and-mcf.md#first-joint-theorem) for closed embedded flows. Extend the [positive integer multiplicity test](../test/LeanGeometryTests/BrakkeMultiplicity.lean#L121-L127) from linear to translated hyperplanes. |
-| Ilmanen (1995) | [Corrected Theorem 3](../papers/Ilmanen1995/README.md) for `0 < ε ≤ 1`, [individual sheet limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean) and [individual sheet smooth graphs](../LeanGeometry/Ilmanen1995/UnitComponentSmoothGraphs.lean) toward Theorem 1 | Resume Theorem 1 with closed-disk diffeomorphisms, quantitative sheet graph bounds (23) at the prescribed scale, a common subsequence across balls, compatibility in (24) and global assembly. See [R59–R63](../docs/research-progress.md) for the other gaps. Theorems 1, 2 and 4 remain incomplete. |
+| Ilmanen (1995) | [Corrected Theorem 3](../papers/Ilmanen1995/README.md) for `0 < ε ≤ 1`, [Theorem 4](../LeanGeometry/MeanCurvatureFlow/IntegralCurvature.lean) (unrestricted genus), [Theorem 1](../LeanGeometry/MeanCurvatureFlow/TangentFlow/BranchedShrinker.lean) (branched conformal self-shrinker tangent flows), and [Theorem 2](../LeanGeometry/MeanCurvatureFlow/TangentFlow/EmbeddedSmoothness.lean) (embedded tangent flow smoothness in 3D) | Continue gradual extraction of shared foundations under [Gradual Ilmanen migration](#gradual-ilmanen-migration) and reuse the tangent-flow machinery in the general Brakke flow program. |
 
 The GMT and smooth MCF tasks can advance in parallel. Once the
 [first migration phase](#gradual-ilmanen-migration) is complete, Ilmanen
@@ -64,19 +64,7 @@ on its topic page. Other subjects and sources can link there. See
 
 ### Ilmanen milestones
 
-The example sequence **Theorem 3 → Theorem 4 → Theorem 1 → Theorem 2**
-illustrates four separate milestones. It establishes no implication
-between them and leaves the current resumption plan above unchanged.
-See the [source index](../papers/Ilmanen1995/README.md) for the exact
-correction to Theorem 3 and the current status of each theorem.
-
-Within Theorem 1, [individual component limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean#L44-L62)
-and their [local smooth self-shrinker graphs](../LeanGeometry/Ilmanen1995/UnitComponentSmoothGraphs.lean#L201-L225)
-can be reviewed separately. The [subsequence](../LeanGeometry/Ilmanen1995/UnitComponentLimits.lean#L45-L56)
-may depend on the ball. The proof still needs closed-disk parametrizations,
-quantitative (23) at the fixed scale, one subsequence choice across balls and
-the global gluing argument. Keep those steps visible as open work. Follow
-the [migration boundary](#gradual-ilmanen-migration) before resuming.
+All four main theorems of [Ilmanen (1995)](../papers/Ilmanen1995/README.md) — **Theorem 3** (corrected range `0 < ε ≤ 1`), **Theorem 4** (unrestricted genus), **Theorem 1** (branched conformal self-shrinker tangent flows), and **Theorem 2** (global smoothness of embedded tangent flows in 3D) — are formalized with public topic imports, client tests, and transitive axiom audits. See the [source index](../papers/Ilmanen1995/README.md) for declarations and scope, and [Gradual Ilmanen migration](#gradual-ilmanen-migration) for future extraction of reusable foundations.
 
 ## P6 integration and recovery
 
@@ -230,15 +218,9 @@ resume while the remaining extractions proceed.
 | Spacetime rescaling and blow-ups | Parabolic rescaling, tangent cones and tangent flows |
 | General Brakke and Gaussian interfaces | Shrinker Brakke equality with its original test class, and local Gaussian estimates |
 
-### 3. Keep unfinished paper arguments with the research
+### 3. Paper-specific arguments and future extraction
 
-Resume from the [individual sheet smooth graphs](../LeanGeometry/Ilmanen1995/UnitComponentSmoothGraphs.lean).
-Retain the local graph estimates, sheet separation, Gaussian unit components,
-limit extraction, interior sheet regularity and singularity exclusions in their
-current proof context. For Theorem 1, establish closed-disk diffeomorphisms
-and quantitative (23) at the prescribed scale, find a common subsequence across
-balls and assemble the global result. Keep the remaining Theorem 2 and 4
-arguments with the paper until reusable statements emerge.
+The paper-specific arguments for Ilmanen (1995) Theorems 1, 2, 3, and 4 remain under `LeanGeometry/Ilmanen1995/` behind their public topic entry points (`Geometry.Submanifold.CurvatureEstimate`, `MeanCurvatureFlow.IntegralCurvature`, `MeanCurvatureFlow.TangentFlow.UnitComponents`, `MeanCurvatureFlow.TangentFlow.BranchedShrinker`, and `MeanCurvatureFlow.TangentFlow.EmbeddedSmoothness`). Extract reusable geometric components gradually as general GMT and Brakke flow interfaces mature.
 
 ## Contributing
 

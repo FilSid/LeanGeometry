@@ -127,6 +127,8 @@ import LeanGeometryTests.MCFMonotonicityOnly
 import LeanGeometryTests.MCFLegacyFlow
 import LeanGeometryTests.MCFLegacyGaussian
 import LeanGeometryTests.IlmanenTheorem4
+import LeanGeometryTests.IlmanenTheorem1
+import LeanGeometryTests.IlmanenTheorem2
 import Mathlib.Util.AssertNoSorry
 
 /-! Downstream applications of the local and upstream APIs exported by `LeanGeometry`. -/
@@ -891,3 +893,12 @@ assert_no_sorry LeanGeometry.Ilmanen1995.local_integral_curvature_of_slicewise_p
 assert_no_sorry LeanGeometry.Ilmanen1995.unrestricted_cylinder_integral_curvature_of_slicewise_proper_flow
 assert_no_sorry LeanGeometry.Ilmanen1995.unrestricted_integral_curvature_of_slicewise_proper_flow
 assert_no_sorry LeanGeometry.Ilmanen1995.unrestricted_integral_curvature_of_global_area_ratio
+
+-- Ilmanen (1995), Theorem 1 (branched conformal self-shrinker tangent flows).
+assert_no_sorry LeanGeometry.Ilmanen1995.theorem1_blowup_branched_shrinker
+assert_no_sorry LeanGeometry.Ilmanen1995.theorem1_slicewise_proper_flow_branched_shrinker
+
+-- Ilmanen (1995), Theorem 2 (global smoothness of embedded tangent flows in dimension 3).
+assert_no_sorry LeanGeometry.Ilmanen1995.theorem2_blowup_embedded_shrinker_smooth
+assert_no_sorry LeanGeometry.Ilmanen1995.theorem2_slicewise_proper_embedded_tangent_flow_smooth
+assert_no_sorry LeanGeometry.Ilmanen1995.theorem2_compact_embedded_tangent_flow_smooth
