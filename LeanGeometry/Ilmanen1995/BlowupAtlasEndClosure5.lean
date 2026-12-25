@@ -38,7 +38,7 @@ local notation "frame" => (![(1, 0), (0, 1)] : Fin 2 → Plane)
 
 /-- If an open set `U` is covered by finitely many closed sets `F : Fin m → Set X`, then
 every point of `U` lies in `closure (interior (F l))` for some `l : Fin m`. -/
-private theorem mem_closure_interior_of_finite_closed_cover {X : Type*} [TopologicalSpace X] :
+public theorem mem_closure_interior_of_finite_closed_cover {X : Type*} [TopologicalSpace X] :
     ∀ {m : ℕ} {U : Set X} {F : Fin m → Set X},
       IsOpen U → (∀ l, IsClosed (F l)) → U ⊆ ⋃ l, F l →
       ∀ a ∈ U, ∃ l : Fin m, a ∈ closure (interior (F l))
@@ -75,7 +75,7 @@ private theorem mem_closure_interior_of_finite_closed_cover {X : Type*} [Topolog
 /-- Secant-sequence lemma: if `G : Plane → E` is differentiable at `a` and
 `a ∈ interior (G ⁻¹' S)`, then every tangent vector `fderiv ℝ G a v` is a limit of
 positive-time secants `(t n)⁻¹ • (x n - G a)` with `x n ∈ S`. -/
-private theorem exists_secant_sequence_of_mem_interior
+public theorem exists_secant_sequence_of_mem_interior
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {G : Plane → E} {S : Set E} {a : Plane}
     (hdiff : DifferentiableAt ℝ G a) (hint : a ∈ interior (G ⁻¹' S)) (v : Plane) :
@@ -119,7 +119,7 @@ private theorem exists_secant_sequence_of_mem_interior
 in any finite-dimensional real inner product space `E`, two 2-planes `L_star, L_tan`
 cannot satisfy `∀ v ∈ L_starᗮ, ‖v‖ = 1 → ∃ w ∈ L_tanᗮ, ‖v - w‖ ≤ 1 / 8` when a unit vector
 `u_n` is within `1 / 4` of `L_star` and has `‖L_tan.starProjection u_n‖ < 1 / 16`. -/
-private theorem false_of_normal_approx_and_radial_orthogonal
+public theorem false_of_normal_approx_and_radial_orthogonal
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     {L_star L_tan : Submodule ℝ E}
     (hL_star : Module.finrank ℝ L_star = 2)
@@ -255,7 +255,7 @@ variable {M E : Type*} [TopologicalSpace M] [T2Space M] [SecondCountableTopology
 
 /-- Macroscopic covering cut at a fixed small curvature threshold `ε_thr` (without needing
 curvature energy to tend to `0` at fixed scale). -/
-private theorem eventually_exists_covering_cut_of_small_curv
+public theorem eventually_exists_covering_cut_of_small_curv
     {X : ℕ → ProperImmersedSurfaceSlice M E}
     {W : Measure (SurfaceVarifoldPoint E)} [W.Regular]
     {p : E} {a : ℝ} {m : ℕ}
@@ -375,7 +375,7 @@ private theorem eventually_exists_covering_cut_of_small_curv
 omit [SecondCountableTopology M] [IsManifold IP ∞ M] [Nonempty M] in
 /-- From `S.curvatureEnergyMeasure (closedBall p (2 * a)) < ofReal (δ^2 / 4)` and `R < 2 * a`,
 we obtain the mean-curvature integral bound `∫ x in pos⁻¹(ball p R), ‖H‖^2 ≤ δ^2`. -/
-private theorem meanCurvature_ball_le_of_curvatureEnergy_lt
+public theorem meanCurvature_ball_le_of_curvatureEnergy_lt
     (S : ProperImmersedSurfaceSlice M E) {p : E} {a R δ : ℝ}
     (hR_lt : R < 2 * a) (_hδ : 0 ≤ δ)
     (hcurv : S.curvatureEnergyMeasure (closedBall p (2 * a)) < ENNReal.ofReal (δ ^ 2 / 4)) :
@@ -410,7 +410,7 @@ private theorem meanCurvature_ball_le_of_curvatureEnergy_lt
   exact (ENNReal.ofReal_le_ofReal_iff (sq_nonneg δ)).mp htop
 
 /-- Existence of universal macro parameters `(δ_sl, δ_in, ε_thr)` depending only on `(m, η_H)`. -/
-private theorem exists_macro_thresholds (m : ℕ) {η_H : ℝ} (hη : 0 < η_H) :
+public theorem exists_macro_thresholds (m : ℕ) {η_H : ℝ} (hη : 0 < η_H) :
     ∃ (δ_sl δ_in ε_thr : ℝ),
       δ_sl ∈ Ioo (0 : ℝ) 1 ∧
       δ_in ∈ Ioo (0 : ℝ) (1 / 2) ∧
@@ -445,7 +445,7 @@ at a fixed center `p` and scale `a > 0` where `W` satisfies the macroscopic mass
 `X i` has curvature energy `< ofReal ε_thr` on `closedBall p (2 * a)`, there exists a local
 component decomposition `V : Fin m → Measure (SurfaceVarifoldPoint E)` of `W` on `ball p (a * δ_in)`
 such that every component `V l` has upper ball mass `≤ π * (1 + η_H) * s²` on `closedBall p (a * δ_in)`. -/
-private theorem exists_macro_unit_components
+public theorem exists_macro_unit_components
     {X : ℕ → ProperImmersedSurfaceSlice M E}
     {W : Measure (SurfaceVarifoldPoint E)} [W.Regular]
     {p : E} {a δ_sl δ_in ε_thr η_H : ℝ} {m : ℕ}
