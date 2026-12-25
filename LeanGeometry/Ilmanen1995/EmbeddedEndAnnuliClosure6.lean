@@ -64,7 +64,7 @@ variable [MeasurableSpace E] [BorelSpace E]
 /-- Convert a local `SurfaceHeight.Disk` on a weak static shrinker into a
 quantitative projection-operator tilt bound `‖Q_y.val x - P_v.val x‖ ≤ 256 * b * ‖x‖`
 via `normal_tilt_le_of_height_estimate` and `operator_tilt_le_of_normal_tilt`. -/
-public theorem operator_tilt_le_of_height_estimate
+theorem operator_tilt_le_of_height_estimate
     (hdim : Module.finrank ℝ E = 3)
     {V : Measure (SurfaceVarifoldPoint E)} {U₀ : Set E}
     (h : IsWeakStaticSurfaceShrinkerOn V U₀)
@@ -109,7 +109,7 @@ curvature energy on `closedBall p (2 * a)`, and macroscopic ball mass
 `m`-component material labelings with radii `t_i → s ∈ [a, 2 * a]` and joint
 vague component limits `V : Fin m → Measure (SurfaceVarifoldPoint E)` satisfying
 `(∑ j, V j) + R = W` and `R (Prod.fst ⁻¹' ball p s) = 0`. -/
-public theorem exists_macro_component_limits_of_density
+theorem exists_macro_component_limits_of_density
     {X : ℕ → ProperImmersedSurfaceSlice M E}
     {W : Measure (SurfaceVarifoldPoint E)} [W.Regular]
     {p : E} {a : ℝ} {m : ℕ}

@@ -255,7 +255,7 @@ variable {M E : Type*} [TopologicalSpace M] [T2Space M] [SecondCountableTopology
 
 /-- Macroscopic covering cut at a fixed small curvature threshold `ε_thr` (without needing
 curvature energy to tend to `0` at fixed scale). -/
-public theorem eventually_exists_covering_cut_of_small_curv
+theorem eventually_exists_covering_cut_of_small_curv
     {X : ℕ → ProperImmersedSurfaceSlice M E}
     {W : Measure (SurfaceVarifoldPoint E)} [W.Regular]
     {p : E} {a : ℝ} {m : ℕ}
@@ -375,7 +375,7 @@ public theorem eventually_exists_covering_cut_of_small_curv
 omit [SecondCountableTopology M] [IsManifold IP ∞ M] [Nonempty M] in
 /-- From `S.curvatureEnergyMeasure (closedBall p (2 * a)) < ofReal (δ^2 / 4)` and `R < 2 * a`,
 we obtain the mean-curvature integral bound `∫ x in pos⁻¹(ball p R), ‖H‖^2 ≤ δ^2`. -/
-public theorem meanCurvature_ball_le_of_curvatureEnergy_lt
+theorem meanCurvature_ball_le_of_curvatureEnergy_lt
     (S : ProperImmersedSurfaceSlice M E) {p : E} {a R δ : ℝ}
     (hR_lt : R < 2 * a) (_hδ : 0 ≤ δ)
     (hcurv : S.curvatureEnergyMeasure (closedBall p (2 * a)) < ENNReal.ofReal (δ ^ 2 / 4)) :
@@ -410,7 +410,7 @@ public theorem meanCurvature_ball_le_of_curvatureEnergy_lt
   exact (ENNReal.ofReal_le_ofReal_iff (sq_nonneg δ)).mp htop
 
 /-- Existence of universal macro parameters `(δ_sl, δ_in, ε_thr)` depending only on `(m, η_H)`. -/
-public theorem exists_macro_thresholds (m : ℕ) {η_H : ℝ} (hη : 0 < η_H) :
+theorem exists_macro_thresholds (m : ℕ) {η_H : ℝ} (hη : 0 < η_H) :
     ∃ (δ_sl δ_in ε_thr : ℝ),
       δ_sl ∈ Ioo (0 : ℝ) 1 ∧
       δ_in ∈ Ioo (0 : ℝ) (1 / 2) ∧
@@ -445,7 +445,7 @@ at a fixed center `p` and scale `a > 0` where `W` satisfies the macroscopic mass
 `X i` has curvature energy `< ofReal ε_thr` on `closedBall p (2 * a)`, there exists a local
 component decomposition `V : Fin m → Measure (SurfaceVarifoldPoint E)` of `W` on `ball p (a * δ_in)`
 such that every component `V l` has upper ball mass `≤ π * (1 + η_H) * s²` on `closedBall p (a * δ_in)`. -/
-public theorem exists_macro_unit_components
+theorem exists_macro_unit_components
     {X : ℕ → ProperImmersedSurfaceSlice M E}
     {W : Measure (SurfaceVarifoldPoint E)} [W.Regular]
     {p : E} {a δ_sl δ_in ε_thr η_H : ℝ} {m : ℕ}
