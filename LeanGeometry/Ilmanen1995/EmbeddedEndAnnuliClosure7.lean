@@ -301,7 +301,7 @@ private theorem eventually_macro_mass_bounds_of_vague_tendsto
       Real.pi * ((m₀ : ℝ) - 1 / 8) * (a₀ * r n * δ_sl) ^ 2 by ring] using h1
   · have h1 := hscale_gt n isOpen_ball.measurableSet (hpt k)
     rw [preimage_ball_parabolicRescale q x₀ (hr n)] at h1
-    convert h1 using 2 <;> ring
+    convert h1 using 2 <;> ring_nf
 
 /-- **Macroscopic unit-component decomposition along a spatial blowup sequence**:
 for any `r n → 0⁺` with `parabolicSurfaceVarifoldRescale q (r n) W → C_W` vaguely,
