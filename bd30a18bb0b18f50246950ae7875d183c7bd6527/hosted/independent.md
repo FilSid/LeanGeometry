@@ -1,0 +1,11 @@
+# Independent review of the first rollout
+
+**No discrepancy found in the hosted verification of [PR #27](https://github.com/FilSid/LeanGeometry/pull/27).** I compared GitHub records with the workflow, collector, local Git objects and archived evidence. GitHub reports the same ordered parents (`2b22c85`, `bd30a18`) for test merge `9060b41` and actual merge `dd0a3ff`. Both share the head's tree `b0ecbc1d9922c04fa1ab81e1050a1fd1523f315e`.
+
+- [PR run 51551415729](https://github.com/FilSid/LeanGeometry/actions/runs/51551415729), attempt 1, and [main push 51576098176](https://github.com/FilSid/LeanGeometry/actions/runs/51576098176) passed planning, root verification, KAWA followed by QinBridge under its own lock, and aggregate `check`. Earlier PR run 51550793865 was cancelled. Pushes skip PR evidence collection.
+- The base lacked both selector and collector. The workflow selected all three projects. The [aggregate log](https://github.com/FilSid/LeanGeometry/actions/runs/51551415729/job/159360718892) confirms the bootstrap warning and read-only contents and PR permissions. The proposed merge supplied the workflow and checker. I independently checked the merge parents because bootstrap does not validate them.
+- GitHub's artifact digest for 17758710792 matched the ZIP. All 28 normalized live comments matched its files, recorded hashes and archived reports. The 107 distinct targets matched the PR and frozen list. The Starter log digest and archive checksum manifest verified.
+- [Ruleset 28813586](https://github.com/FilSid/LeanGeometry/rules/28813586) was active in the saved and live observations. It requires a PR and `check` from Actions app 15368, with zero required approvals, no strict update requirement and no listed bypass actors. These snapshots cannot establish continuous enforcement or independent review.
+- Observed `main` at `6230611` differs from `dd0a3ff` only in README.md. [PR #28](https://github.com/FilSid/LeanGeometry/actions/runs/51620352024) used the base checker without bootstrap. Its [push](https://github.com/FilSid/LeanGeometry/actions/runs/51620464497) also passed. Both skipped Lean for documentation.
+
+This read-only review checked provenance and declared coverage. It did not rerun Lean, authenticate unsigned reports, or assess mathematical completeness. Comments can change after collection.

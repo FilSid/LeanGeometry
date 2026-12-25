@@ -1,0 +1,134 @@
+# Run 51551415729 • job 159324345515 • plan
+2026-12-24T09:03:49.9916784Z Contents: read
+2026-12-24T09:03:49.9917754Z Metadata: read
+2026-12-24T09:03:52.2155423Z 9060b41754101dec6e82cbc53d577b7d1feefb18
+2026-12-24T09:03:52.3918227Z   BASE_SHA: 2b22c85444be823e052204b37bd1d9298de13c69
+2026-12-24T09:03:52.3918746Z   PR_HEAD: bd30a18bb0b18f50246950ae7875d183c7bd6527
+2026-12-24T09:03:52.4938046Z leanprover/lean4:v4.36.0 with 18 locked Lake packages
+2026-12-24T09:03:52.6911978Z OK: 13 skills; metadata, Python resources, and local links verified
+2026-12-24T09:03:55.2409291Z Ran 87 tests in 2.321s
+2026-12-24T09:03:55.3537303Z Ran 6 tests in 0.005s
+2026-12-24T09:03:55.3766941Z   SCOPE: [".","papers/Tosatti-KAWA","papers/Tosatti-KAWA/QinBridge"]
+
+# Run 51551415729 • job 159324433824 • lean (.)
+2026-12-24T09:04:00.6371412Z Contents: read
+2026-12-24T09:04:00.6371846Z Metadata: read
+2026-12-24T09:04:07.1393665Z 9060b41754101dec6e82cbc53d577b7d1feefb18
+2026-12-24T09:04:18.2945126Z Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+2026-12-24T09:04:18.6355818Z Checked 1538 library modules and 127 test modules.
+2026-12-24T09:05:05.4923846Z Prepared 48 PaperLib modules at 91adefe6461210c45db016e24d90cbff62062886, without changing any source
+2026-12-24T09:05:05.5430406Z Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+2026-12-24T10:06:12.7738283Z Build completed successfully (16782 jobs).
+2026-12-24T10:06:39.3406314Z Checked 23919 declarations (14960 private) in 1538 modules. Axioms [Quot.sound, Classical.choice, propext]
+2026-12-24T10:06:49.6350165Z Checked 14451 declarations (8794 private) in 954 modules. Axioms [Quot.sound, Classical.choice, propext]
+2026-12-24T10:06:52.1090892Z Checked 8533 declarations (5886 private) in 493 modules. Axioms [Quot.sound, Classical.choice, propext]
+2026-12-24T10:07:09.1203287Z Checked 16 topic entries through 16 built imports.
+2026-12-24T10:07:13.7009156Z   PRIMARY: success
+2026-12-24T10:07:13.7009316Z   DOWNSTREAM: skipped
+
+# Run 51551415729 • job 159324433852 • lean (papers/Tosatti-KAWA, papers/Tosatti-KAWA/QinBridge)
+2026-12-24T09:03:59.8647582Z Contents: read
+2026-12-24T09:03:59.8648040Z Metadata: read
+2026-12-24T09:04:02.8599281Z 9060b41754101dec6e82cbc53d577b7d1feefb18
+2026-12-24T09:04:17.4511837Z Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+2026-12-24T09:04:17.6609087Z Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+2026-12-24T09:09:38.7344888Z Build completed successfully (6919 jobs).
+2026-12-24T09:13:22.1827657Z 2628 declarations in 186 modules, 12164 edges, 163 test files.
+2026-12-24T09:13:22.3195183Z Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+2026-12-24T10:06:37.7116794Z Build completed successfully (12641 jobs).
+2026-12-24T10:08:42.9799772Z 432 declarations in 35 modules, 3102 edges, 33 test files.
+2026-12-24T10:08:43.1670540Z   PRIMARY: success
+2026-12-24T10:08:43.1670699Z   DOWNSTREAM: success
+
+# Run 51551415729 • job 159360718892 • check
+2026-12-24T10:08:49.0142133Z Contents: read
+2026-12-24T10:08:49.0143109Z Metadata: read
+2026-12-24T10:08:49.0143695Z PullRequests: read
+2026-12-24T10:08:49.9074928Z   PLAN: success
+2026-12-24T10:08:49.9075497Z   SCOPE: [".","papers/Tosatti-KAWA","papers/Tosatti-KAWA/QinBridge"]
+2026-12-24T10:08:49.9076220Z   LEAN_RESULT: success
+2026-12-24T10:08:50.6874971Z 2b22c85444be823e052204b37bd1d9298de13c69
+2026-12-24T10:08:50.9999591Z 2b22c85444be823e052204b37bd1d9298de13c69
+2026-12-24T10:08:51.7278223Z 9060b41754101dec6e82cbc53d577b7d1feefb18
+2026-12-24T10:08:52.0776609Z 9060b41754101dec6e82cbc53d577b7d1feefb18
+2026-12-24T10:08:52.2284149Z   CI_SCOPE: [".","papers/Tosatti-KAWA","papers/Tosatti-KAWA/QinBridge"]
+2026-12-24T10:08:52.2285363Z   PR_HEAD: bd30a18bb0b18f50246950ae7875d183c7bd6527
+2026-12-24T10:08:52.2286005Z   PR_BASE: 2b22c85444be823e052204b37bd1d9298de13c69
+2026-12-24T10:08:52.2374114Z ##[warning]First rollout. Review the proposed checker and all evidence independently.
+2026-12-24T10:09:09.7292342Z SHA256 digest of uploaded artifact zip is 8c39ad8c24c817f13c94abdc62d78ad66f37fb06e3985207e9e86c323b00b20b
+2026-12-24T10:09:10.1277237Z Artifact pr-certificate-bd30a18bb0b18f50246950ae7875d183c7bd6527-1.zip successfully finalized. Artifact ID 17758710792
+2026-12-24T10:09:10.5731618Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+# Run 51576098176 • job 159406360324 • plan
+2026-12-24T11:32:26.2817740Z Contents: read
+2026-12-24T11:32:26.2818298Z Metadata: read
+2026-12-24T11:32:31.5964252Z dd0a3ff9f3a15ac7e389c6ecf06b932ae013e105
+2026-12-24T11:32:31.7982811Z dd0a3ff9f3a15ac7e389c6ecf06b932ae013e105
+2026-12-24T11:32:31.9489455Z   BASE_SHA: 2b22c85444be823e052204b37bd1d9298de13c69
+2026-12-24T11:32:31.9489643Z   PR_HEAD: 
+2026-12-24T11:32:32.0347056Z leanprover/lean4:v4.36.0 with 18 locked Lake packages
+2026-12-24T11:32:32.1667242Z OK: 13 skills; metadata, Python resources, and local links verified
+2026-12-24T11:32:34.2143452Z Ran 87 tests in 1.801s
+2026-12-24T11:32:34.2998141Z Ran 6 tests in 0.004s
+2026-12-24T11:32:34.3207572Z   SCOPE: [".","papers/Tosatti-KAWA","papers/Tosatti-KAWA/QinBridge"]
+
+# Run 51576098176 • job 159406482321 • lean (.)
+2026-12-24T11:32:39.1841832Z Contents: read
+2026-12-24T11:32:39.1842177Z Metadata: read
+2026-12-24T11:32:41.4871014Z dd0a3ff9f3a15ac7e389c6ecf06b932ae013e105
+2026-12-24T11:32:41.6334869Z dd0a3ff9f3a15ac7e389c6ecf06b932ae013e105
+2026-12-24T11:32:54.1224712Z Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+2026-12-24T11:32:54.4495045Z Checked 1538 library modules and 127 test modules.
+2026-12-24T11:33:30.9391214Z Prepared 48 PaperLib modules at 91adefe6461210c45db016e24d90cbff62062886, without changing any source
+2026-12-24T11:33:30.9904779Z Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+2026-12-24T12:34:11.9423082Z Build completed successfully (16782 jobs).
+2026-12-24T12:34:41.5441603Z Checked 23919 declarations (14960 private) in 1538 modules. Axioms [Quot.sound, Classical.choice, propext]
+2026-12-24T12:34:53.1314753Z Checked 14451 declarations (8794 private) in 954 modules. Axioms [Quot.sound, Classical.choice, propext]
+2026-12-24T12:34:55.5971281Z Checked 8533 declarations (5886 private) in 493 modules. Axioms [Quot.sound, Classical.choice, propext]
+2026-12-24T12:35:13.3672337Z Checked 16 topic entries through 16 built imports.
+2026-12-24T12:35:18.2157861Z   PRIMARY: success
+2026-12-24T12:35:18.2158004Z   DOWNSTREAM: skipped
+
+# Run 51576098176 • job 159406482455 • lean (papers/Tosatti-KAWA, papers/Tosatti-KAWA/QinBridge)
+2026-12-24T11:32:39.6545577Z Contents: read
+2026-12-24T11:32:39.6546394Z Metadata: read
+2026-12-24T11:32:42.6158352Z dd0a3ff9f3a15ac7e389c6ecf06b932ae013e105
+2026-12-24T11:32:42.8352984Z dd0a3ff9f3a15ac7e389c6ecf06b932ae013e105
+2026-12-24T11:32:54.6350070Z Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+2026-12-24T11:32:54.9364765Z Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+2026-12-24T11:38:40.8706086Z Build completed successfully (6919 jobs).
+2026-12-24T11:42:19.0559428Z 2628 declarations in 186 modules, 12164 edges, 163 test files.
+2026-12-24T11:42:19.1661995Z Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+2026-12-24T12:42:08.2818374Z Build completed successfully (12641 jobs).
+2026-12-24T12:44:21.8951079Z 432 declarations in 35 modules, 3102 edges, 33 test files.
+2026-12-24T12:44:22.0218218Z   PRIMARY: success
+2026-12-24T12:44:22.0218442Z   DOWNSTREAM: success
+
+# Run 51576098176 • job 159444922307 • check
+2026-12-24T12:44:27.3072257Z Contents: read
+2026-12-24T12:44:27.3072728Z Metadata: read
+2026-12-24T12:44:27.3073243Z PullRequests: read
+2026-12-24T12:44:28.1002903Z   PLAN: success
+2026-12-24T12:44:28.1003486Z   SCOPE: [".","papers/Tosatti-KAWA","papers/Tosatti-KAWA/QinBridge"]
+2026-12-24T12:44:28.1004170Z   LEAN_RESULT: success
+
+# Run 51620464497 • job 159554736394 • plan
+2026-12-24T16:01:58.8014757Z Contents: read
+2026-12-24T16:01:58.8015397Z Metadata: read
+2026-12-24T16:02:00.9042090Z 6230611fd2cc03ed4a32dbb502b2986fc4a7aa3f
+2026-12-24T16:02:01.0513013Z 6230611fd2cc03ed4a32dbb502b2986fc4a7aa3f
+2026-12-24T16:02:01.1589935Z   BASE_SHA: dd0a3ff9f3a15ac7e389c6ecf06b932ae013e105
+2026-12-24T16:02:01.1590651Z   PR_HEAD: 
+2026-12-24T16:02:01.2513883Z leanprover/lean4:v4.36.0 with 18 locked Lake packages
+2026-12-24T16:02:01.3891912Z OK: 13 skills; metadata, Python resources, and local links verified
+2026-12-24T16:02:03.1669897Z Ran 87 tests in 1.663s
+2026-12-24T16:02:03.2635246Z Ran 6 tests in 0.004s
+2026-12-24T16:02:03.2846106Z   SCOPE: []
+
+# Run 51620464497 • job 159554824231 • check
+2026-12-24T16:02:09.2935085Z Contents: read
+2026-12-24T16:02:09.2935464Z Metadata: read
+2026-12-24T16:02:09.2935880Z PullRequests: read
+2026-12-24T16:02:10.8568770Z   PLAN: success
+2026-12-24T16:02:10.8569534Z   SCOPE: []
+2026-12-24T16:02:10.8569979Z   LEAN_RESULT: skipped

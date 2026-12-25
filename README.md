@@ -1,5 +1,7 @@
 # LeanGeometry P6 evidence
 
+[PR 27, first deployment and main verification](bd30a18bb0b18f50246950ae7875d183c7bd6527/hosted/README.md) · [GitHub verification record](bd30a18bb0b18f50246950ae7875d183c7bd6527/hosted/verification.md)
+
 [Formal acceptance at bd30a18 before hosted verification](bd30a18bb0b18f50246950ae7875d183c7bd6527/formal/README.md) · [Certificates](bd30a18bb0b18f50246950ae7875d183c7bd6527/formal/certificates) · [Starter](bd30a18bb0b18f50246950ae7875d183c7bd6527/formal/starter/starter-report.md)
 
 [First use, final development and P6.6 preflight at bd30a18](bd30a18bb0b18f50246950ae7875d183c7bd6527/README.md) (no new certificates)
