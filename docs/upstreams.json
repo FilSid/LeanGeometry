@@ -53,6 +53,72 @@
         "lake test --wfail"
       ],
       "exit": "Replace only after reproducing the mass, area, plane and joint convergence interfaces."
+    },
+    "differential-geometry": {
+      "revision": "260d78bde1734eea2c25ed8b015c254d680f481f",
+      "scope": "snapshot",
+      "from": {
+        "original/build.yml": ".github/workflows/build.yml",
+        "original/gitignore": ".gitignore",
+        "original/lakefile.toml": "lakefile.toml",
+        "original/lake-manifest.json": "lake-manifest.json"
+      },
+      "local": [
+        "DifferentialGeometry/External/GrushkoNeumannTheorem/LICENSE",
+        "DifferentialGeometry/External/LICENSE-GraphCoveringTheory",
+        "provenance/GrushkoNeumannTheorem-PROVENANCE.md",
+        "provenance/LICENSE-HopfProblem",
+        "provenance/README.md",
+        "provenance/SOURCES.json",
+        "provenance/TauCeti-680bd1855971.json",
+        "provenance/nested.py",
+        "provenance/verify.py"
+      ],
+      "package": "DifferentialGeometry",
+      "repo": "https://github.com/qinz1yang/differential-geometry",
+      "tag": "v1.0.0",
+      "original_toolchain": "leanprover/lean4:v4.36.0",
+      "license": "Apache-2.0",
+      "notices": [
+        "NOTICE",
+        "CITATION.cff",
+        "provenance/README.md",
+        "provenance/SOURCES.json"
+      ],
+      "status": "candidate",
+      "roots": [
+        "DifferentialGeometry"
+      ],
+      "dependencies": [
+        "TauCeti",
+        "mathlib"
+      ],
+      "options": {
+        "autoImplicit": false,
+        "maxSynthPendingDepth": 3
+      },
+      "entries": [],
+      "maintained": [],
+      "nested": [
+        "DeGiorgi",
+        "Schoenflies",
+        "CanonicalTopology",
+        "ClassificationOfSurfaces",
+        "RiemannMapping",
+        "GraphCoveringTheory",
+        "GrushkoNeumannTheorem",
+        "TauCeti"
+      ],
+      "origin_record": "external/differential-geometry/provenance/README.md",
+      "exceptions": [
+        "The internal GraphCoveringTheory and GrushkoNeumannTheorem baseline record was unavailable. Public sources and licences are mapped separately.",
+        "Historical migration maps refer to earlier stages. Compare current objects with SOURCE_MAP.json."
+      ],
+      "checks": [
+        "python3 scripts/check_external.py --origin differential-geometry \"$upstream\"",
+        "python3 scripts/check_external.py --build"
+      ],
+      "exit": "Retire individual ports only after exact statement, provider and client comparison. Never enable the umbrella as a shortcut."
     }
   },
   "project": {

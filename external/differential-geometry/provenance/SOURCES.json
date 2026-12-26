@@ -1,0 +1,349 @@
+{
+  "projects": {
+    "qinz1yang/differential-geometry": {
+      "commit": "260d78bde1734eea2c25ed8b015c254d680f481f"
+    },
+    "Arthur742Ramos/GraphCoveringTheory": {
+      "commit": "c918a72c5170503c98fd66a0f3116b7bfcd1250c",
+      "authors": [
+        "Arthur Freitas Ramos",
+        "David Barros Hulak",
+        "Ruy J. G. B. de Queiroz"
+      ],
+      "formalization_sha256": "6f110e17cffb1541537ac6560a451250a411642b558acfe18a2e2422e9126181"
+    },
+    "Arthur742Ramos/GrushkoNeumannTheorem": {
+      "commit": "ef1f70db49792bb9bdb0c40eeec48168fca53393",
+      "authors": [
+        "Arthur Freitas Ramos",
+        "David Barros Hulak",
+        "Ruy J. G. B. de Queiroz"
+      ],
+      "formalization_sha256": "be93a4e0a14e1525ed669eb8c7759738f5bdeeb18b0fa04f67ad9907ff50df4e"
+    },
+    "Arthur742Ramos/MarshallHallTheorem": {
+      "commit": "449124d5b5659f0c34b5fbb46ffb671eeac4e08e",
+      "authors": [
+        "Arthur Freitas Ramos",
+        "David Barros Hulak",
+        "Ruy J. G. B. de Queiroz"
+      ],
+      "formalization_sha256": "f138d59b949b4367cc6f8e63244df9a9a38b30fd9f31ddfdf644d37ec5525158"
+    }
+  },
+  "apache_2_0_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+  "wrapper_provenance_sha256": "bb0421ef3384507129a13d34ad0edb7ce0726dd1e07c904a24690fbe182bb7bc",
+  "files": [
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/Kurosh.lean",
+      "qin_sha256": "3cc0172d713983114271452b19058660728aeecd6bb26f97720be4d4611daf5f",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/Kurosh.lean",
+      "source_sha256": "e7a698defc8479028518cb5d6209494b3891d59fc31812592b4c7251f3ac9947",
+      "header_pin": true,
+      "lexical_names": 209
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshActive.lean",
+      "qin_sha256": "85bf0b6faa10424769e1cade14fde1e58949b0ed66c02ab2699fbdb93859aa4d",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshActive.lean",
+      "source_sha256": "d758b93be300de4a08273f573423cd3f1e9d3621550c95fb71eb5feabb6f8837",
+      "header_pin": true,
+      "lexical_names": 18
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshCover.lean",
+      "qin_sha256": "3007ab993d7e23d10341c7a17fe12f7ec8a3bf54904d0e0a349421904c89d58b",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshCover.lean",
+      "source_sha256": "e277de6501cf14315fdecfc3209198cae2b430458a11c1e75758c52f2de5baf0",
+      "header_pin": true,
+      "lexical_names": 37
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshCoverAction.lean",
+      "qin_sha256": "bf0014df180b536826d84baa76086111be5abe5e931fbeec8fe8d835cc3e1be8",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshCoverAction.lean",
+      "source_sha256": "6d970b67916ecfef9f97df03a7a38ca80a294efeeca0149a304ed78804ea3d24",
+      "header_pin": true,
+      "lexical_names": 12
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshCoverConnected.lean",
+      "qin_sha256": "70f0e04774b4fe8ba08029212ecd336d9aa7393fc143f47df7a17f1224891ca9",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshCoverConnected.lean",
+      "source_sha256": "3dbab5163e3ebb8919b686eab759d257ca842a6cb0b3030b0b0f0979dd2c60c2",
+      "header_pin": true,
+      "lexical_names": 4
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshCoverLift.lean",
+      "qin_sha256": "a918668977bdf741a54ed48b6b95666318f61bd4cb0bfe174cb7e10d64f6a6bb",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshCoverLift.lean",
+      "source_sha256": "ea2b13c51c902718add438c2e681f1faae4ad5b07903808c2444ce0d2d0bd95c",
+      "header_pin": true,
+      "lexical_names": 16
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshCoverLocal.lean",
+      "qin_sha256": "c3298152daa4e029e0b175e1a35f98e34a6b5885c52de74d83fd32bf561cbfb9",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshCoverLocal.lean",
+      "source_sha256": "6037aa7ae33b3030399bd708ad93ee6f4d62b3550d6870634c82b660ffaba07d",
+      "header_pin": true,
+      "lexical_names": 12
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshCoverStar.lean",
+      "qin_sha256": "87cac7afdbc375b906965a9728be86a75ee1d636fede3383ccdec2b6a6582b63",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshCoverStar.lean",
+      "source_sha256": "bb8869dcc3909969e85578de6ad861bd33ca053472574eeafcb6b803c2bcc786",
+      "header_pin": true,
+      "lexical_names": 20
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshFreeCorollary.lean",
+      "qin_sha256": "3ab56a2f28838935b2bf205af714779031cefe1833aa0d756987cd598fd90900",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshFreeCorollary.lean",
+      "source_sha256": "ac2a64271e2f53811bd37ea389e46d9e21baeb3b4116f08288b05f82032dcacf",
+      "header_pin": true,
+      "lexical_names": 11
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshFreeFiber.lean",
+      "qin_sha256": "f91e364a04cf39b780eaf2a60daef348150af348d3b2ed2f515454c135fb0835",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshFreeFiber.lean",
+      "source_sha256": "bfe3a8c5d3b08e3e7966be65b763d36d3ec2405f9dcc478651ba97971d4fdf0f",
+      "header_pin": true,
+      "lexical_names": 2
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshFreePart.lean",
+      "qin_sha256": "38a635aa2440aee46103e296a4e22746ba86d24c37b7ccaca63652a886b3a09c",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshFreePart.lean",
+      "source_sha256": "735c48d3525ed53e9f1d6990ac62c6b163b5527a655e6998e75e39de24885877",
+      "header_pin": true,
+      "lexical_names": 40
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshKernel.lean",
+      "qin_sha256": "06124f86690135d40664121b405faad886bd84b373923f6caba1f1bad4cf891b",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshKernel.lean",
+      "source_sha256": "d87898acf03a1e40997d0783bab668299615450c944371372e5e2d60ec1d9856",
+      "header_pin": true,
+      "lexical_names": 7
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshPathEndpoint.lean",
+      "qin_sha256": "73fd34086c8c9bc4741075df0b6e79e68c23849894e73a5a4dbfee0ebf6b8586",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshPathEndpoint.lean",
+      "source_sha256": "465f4123780508c6e37e413a81a36f9432b982982f73702b292cb00ceb8600de",
+      "header_pin": true,
+      "lexical_names": 4
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshPathInjective.lean",
+      "qin_sha256": "f736fce5a10be3eb08ca1a819b678ca8cfd7f3f80c3b2286ab8c620163939a8b",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshPathInjective.lean",
+      "source_sha256": "387c9aef816c6c2b7241dc15ad4caa009ab3c4be17901e2b028aac39605be7fe",
+      "header_pin": true,
+      "lexical_names": 6
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshPathRelation.lean",
+      "qin_sha256": "440a5cf0eb47fb2eb2e7d551fe2c46d86dfb5d6c0c650ee64c6abacef043325a",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshPathRelation.lean",
+      "source_sha256": "4647a80b5aa016199772b4b0ee0b88d732793dbd04f1d13f5b51e79e3b40450e",
+      "header_pin": true,
+      "lexical_names": 1
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshPathRelationInvariant.lean",
+      "qin_sha256": "30675af05fc55618ae36993f618db5b74b005cf235610b3980d314d40b168b99",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshPathRelationInvariant.lean",
+      "source_sha256": "4f9a34031d298f44e6e29eaa691e1ae3be5525db2e05a8aff814754deb287b46",
+      "header_pin": true,
+      "lexical_names": 2
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshRawPathValue.lean",
+      "qin_sha256": "eb4ec4fd2425e3ebf297765b45e3774b2b83609d656577b51c197084a5e87b90",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshRawPathValue.lean",
+      "source_sha256": "beff70caf8ca2dc34c010e5e3d60d6d528a51935f4ba6a6f3eccc414cc3eeafd",
+      "header_pin": true,
+      "lexical_names": 1
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshTheorem.lean",
+      "qin_sha256": "5f990d5b99b46f1a30376cd6c1f054927e1d3290b5627dbe562b4786144185f2",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshTheorem.lean",
+      "source_sha256": "076a79e44fa047143653fa343d4df6aea1568b95373eea04c0fd2544cc04c7f5",
+      "header_pin": true,
+      "lexical_names": 5
+    },
+    {
+      "qin": "DifferentialGeometry/External/GraphCoveringTheory/KuroshTree.lean",
+      "qin_sha256": "6f5b0fd4e3a4a77919f4ce4b2c3153eafdd2a5cb4e6310d6f0c6aa9b6be04036",
+      "repository": "Arthur742Ramos/GraphCoveringTheory",
+      "source": "GraphCoveringTheory/KuroshTree.lean",
+      "source_sha256": "5283fc5a38f9acdfb6847ecd3f427ff47909fddb2ddf9ce3944940a00b95c197",
+      "header_pin": true,
+      "lexical_names": 105
+    },
+    {
+      "qin": "DifferentialGeometry/External/GrushkoNeumannTheorem/MarshallHall/Grushko.lean",
+      "qin_sha256": "6935ed929d0496cff8243679c3675164152079bf3d4fa10ce3cdbd8817b8000c",
+      "repository": "Arthur742Ramos/GrushkoNeumannTheorem",
+      "source": "MarshallHall/Grushko.lean",
+      "source_sha256": "0940efe070878eaa47bb1f2c2aec436cfe1e26c8c09b35013267d646a5fe76af",
+      "header_pin": false,
+      "lexical_names": 21,
+      "marshall_hall_sha256": "0940efe070878eaa47bb1f2c2aec436cfe1e26c8c09b35013267d646a5fe76af"
+    },
+    {
+      "qin": "DifferentialGeometry/External/GrushkoNeumannTheorem/MarshallHall/GrushkoEdge.lean",
+      "qin_sha256": "6a569295aa128c09886022c7b7369e85ac9237f5b9b3a891e5e337330f2b88a3",
+      "repository": "Arthur742Ramos/GrushkoNeumannTheorem",
+      "source": "MarshallHall/GrushkoEdge.lean",
+      "source_sha256": "b390b4a176be36edc4e7be9bd4f40c1b7cfe9bab7fa884fe2af8232cb9af5c45",
+      "header_pin": true,
+      "lexical_names": 20,
+      "marshall_hall_sha256": "b390b4a176be36edc4e7be9bd4f40c1b7cfe9bab7fa884fe2af8232cb9af5c45"
+    },
+    {
+      "qin": "DifferentialGeometry/External/GrushkoNeumannTheorem/MarshallHall/GrushkoFold.lean",
+      "qin_sha256": "727e624916df416497f44b0f87bde5f918e6e360eae65487b88849f31fcd541d",
+      "repository": "Arthur742Ramos/GrushkoNeumannTheorem",
+      "source": "MarshallHall/GrushkoFold.lean",
+      "source_sha256": "924c32160b8c2d43c09e62e2198891edee75ca6d2b236255c3f6d50a9b73963c",
+      "header_pin": true,
+      "lexical_names": 25,
+      "marshall_hall_sha256": "924c32160b8c2d43c09e62e2198891edee75ca6d2b236255c3f6d50a9b73963c"
+    },
+    {
+      "qin": "DifferentialGeometry/External/GrushkoNeumannTheorem/MarshallHall/GrushkoFoldStep.lean",
+      "qin_sha256": "f810d30ed4b9565eec2d0cbe586407e4ee59f7d2d030590e0d00d79b74298e75",
+      "repository": "Arthur742Ramos/GrushkoNeumannTheorem",
+      "source": "MarshallHall/GrushkoFoldStep.lean",
+      "source_sha256": "8d13da0ad660fafe37a9d85da817c3d81b4a2d33361248c9460d789b82a14a22",
+      "header_pin": true,
+      "lexical_names": 111,
+      "marshall_hall_sha256": "8d13da0ad660fafe37a9d85da817c3d81b4a2d33361248c9460d789b82a14a22"
+    },
+    {
+      "qin": "DifferentialGeometry/External/GrushkoNeumannTheorem/MarshallHall/GrushkoFull.lean",
+      "qin_sha256": "68dbc2489b91ba65136ee7831925eb8ea686cf5966d7460fb2ffee86e28e8b6c",
+      "repository": "Arthur742Ramos/GrushkoNeumannTheorem",
+      "source": "MarshallHall/GrushkoFull.lean",
+      "source_sha256": "b1710697b3748c75537139e13da011d5bc2655648bd20847c2d1a39f2b9de9a3",
+      "header_pin": true,
+      "lexical_names": 12,
+      "marshall_hall_sha256": "b1710697b3748c75537139e13da011d5bc2655648bd20847c2d1a39f2b9de9a3"
+    },
+    {
+      "qin": "DifferentialGeometry/External/GrushkoNeumannTheorem/MarshallHall/GrushkoGeneral.lean",
+      "qin_sha256": "7bebf9a1f72fb52905960fa65bac0feebc748ce0f796e12af23fd72099da9ec3",
+      "repository": "Arthur742Ramos/GrushkoNeumannTheorem",
+      "source": "MarshallHall/GrushkoGeneral.lean",
+      "source_sha256": "63877732b28e6189ec0dd92b880bd7f6ad149f16889051a7392ec44d925cd76a",
+      "header_pin": false,
+      "lexical_names": 41,
+      "marshall_hall_sha256": "63877732b28e6189ec0dd92b880bd7f6ad149f16889051a7392ec44d925cd76a"
+    },
+    {
+      "qin": "DifferentialGeometry/External/GrushkoNeumannTheorem/MarshallHall/GrushkoGraph.lean",
+      "qin_sha256": "d38d2ef9d379b500e6b47caa64b576e968496ad6e037250cb451fb7939b7f565",
+      "repository": "Arthur742Ramos/GrushkoNeumannTheorem",
+      "source": "MarshallHall/GrushkoGraph.lean",
+      "source_sha256": "93b6a5cf43d8d3ea0636170469cd014aa46290c71d7cc7cfe388cdccf3e9fa3d",
+      "header_pin": true,
+      "lexical_names": 84,
+      "marshall_hall_sha256": "93b6a5cf43d8d3ea0636170469cd014aa46290c71d7cc7cfe388cdccf3e9fa3d"
+    },
+    {
+      "qin": "DifferentialGeometry/External/GrushkoNeumannTheorem/MarshallHall/GrushkoInvariant.lean",
+      "qin_sha256": "9780a9b542a7cb50659d7ef0c707b3ed2008ce6c2e123e94fadbc9dca77b6dc4",
+      "repository": "Arthur742Ramos/GrushkoNeumannTheorem",
+      "source": "MarshallHall/GrushkoInvariant.lean",
+      "source_sha256": "6dec227bd5970431e03f59f356e2fadf4f068fbdf309d58ecaacac32d41c0de6",
+      "header_pin": true,
+      "lexical_names": 12,
+      "marshall_hall_sha256": "6dec227bd5970431e03f59f356e2fadf4f068fbdf309d58ecaacac32d41c0de6"
+    },
+    {
+      "qin": "DifferentialGeometry/External/GrushkoNeumannTheorem/MarshallHall/GrushkoReduction.lean",
+      "qin_sha256": "f27eb8328dfbc68c3ff4b7336cc36e2a2329d0a299fd5217b528a9fc2ec531f4",
+      "repository": "Arthur742Ramos/GrushkoNeumannTheorem",
+      "source": "MarshallHall/GrushkoReduction.lean",
+      "source_sha256": "55d451f47f3b102d7da4ee8b084cba820bdbd1cbc4dbd84717ec7ab453340fc2",
+      "header_pin": true,
+      "lexical_names": 96,
+      "marshall_hall_sha256": "55d451f47f3b102d7da4ee8b084cba820bdbd1cbc4dbd84717ec7ab453340fc2"
+    },
+    {
+      "qin": "DifferentialGeometry/External/GrushkoNeumannTheorem/MarshallHall/GrushkoReductionChain.lean",
+      "qin_sha256": "a612577e4d2dfd918ed7278e8b7cdb68b9d7e55f375e41ca748edac89b948d39",
+      "repository": "Arthur742Ramos/GrushkoNeumannTheorem",
+      "source": "MarshallHall/GrushkoReductionChain.lean",
+      "source_sha256": "67da28aee9470703aaf00f2e9ea0b52b5ad81e5d9c972467cba0578530e225c9",
+      "header_pin": true,
+      "lexical_names": 5,
+      "marshall_hall_sha256": "2fd3f8166dcdbd13a0035b68df73c114a2f0818af1754799169bdceadbc93c0f"
+    },
+    {
+      "qin": "DifferentialGeometry/External/GrushkoNeumannTheorem/MarshallHall/GrushkoRemove.lean",
+      "qin_sha256": "40685cecef875f3f4a47aecc66a11ef78847b9fdce3f1a7456ee3ecd132cadb3",
+      "repository": "Arthur742Ramos/GrushkoNeumannTheorem",
+      "source": "MarshallHall/GrushkoRemove.lean",
+      "source_sha256": "ced2981dc322cc9008b52c711bd2a5fa113a1c48cd2ea874a9ba9adc11a65d72",
+      "header_pin": true,
+      "lexical_names": 65,
+      "marshall_hall_sha256": "85bae91cc88c26350fbb3fc719403ad6d3595779b22f9d82c93a1fad177f03df"
+    },
+    {
+      "qin": "DifferentialGeometry/External/GrushkoNeumannTheorem/MarshallHall/GrushkoRose.lean",
+      "qin_sha256": "3ab7d85925733f52cde50d6eb42dac3c17e7e567eb50d4a4526870848a37e76d",
+      "repository": "Arthur742Ramos/GrushkoNeumannTheorem",
+      "source": "MarshallHall/GrushkoRose.lean",
+      "source_sha256": "34c9508ab4c0ef833bbfcc474bb8118dcc42fca6ad71e07c53c4af474c60c96d",
+      "header_pin": true,
+      "lexical_names": 32,
+      "marshall_hall_sha256": "34c9508ab4c0ef833bbfcc474bb8118dcc42fca6ad71e07c53c4af474c60c96d"
+    },
+    {
+      "qin": "DifferentialGeometry/External/GrushkoNeumannTheorem/MarshallHall/GrushkoUnfold.lean",
+      "qin_sha256": "ee21ee68ae3063e75b6627e2ee357b7f0d4f35b64ac3959ae2ed99fbafbd2815",
+      "repository": "Arthur742Ramos/GrushkoNeumannTheorem",
+      "source": "MarshallHall/GrushkoUnfold.lean",
+      "source_sha256": "f0a03d19ce314351bd25435a6050fc463e67f3f19c5c7d95b2b74eed26088314",
+      "header_pin": true,
+      "lexical_names": 91,
+      "marshall_hall_sha256": "0d02fc42462c7d492e6b17fd6d060424e4324c0e5870422be9e4f70775402e2c"
+    },
+    {
+      "qin": "DifferentialGeometry/External/GrushkoNeumannTheorem/MarshallHall/GrushkoUnsafe.lean",
+      "qin_sha256": "918c980be17ef64ae6d6f1ea3e87a652fb6a33c1370620e4ecd4d2f04213ce70",
+      "repository": "Arthur742Ramos/GrushkoNeumannTheorem",
+      "source": "MarshallHall/GrushkoUnsafe.lean",
+      "source_sha256": "386ef8a1cc4bbe7d65b4e49c8807ab528fc3c9df18787db206e8ec5c6a781756",
+      "header_pin": true,
+      "lexical_names": 6,
+      "marshall_hall_sha256": "07fa1045eda28d5f745f1f0fe4825060996ea40098fca019f31c0a65e5f4050c"
+    }
+  ]
+}

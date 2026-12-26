@@ -52,3 +52,18 @@ by the strict module and declaration audit plus root tests. The selected
 Mathlib-only graph contains no nested sources or exceptions.
 [Entries and reproduction](openga/UPSTREAM.md) ·
 [Modifications](openga/MODIFICATIONS.md) · [Source map](openga/SOURCE_MAP.json)
+
+## DifferentialGeometry · candidate
+
+[Qin and contributors](https://github.com/qinz1yang/differential-geometry) v1.0.0 at
+`260d78bde1734eea2c25ed8b015c254d680f481f`. Lean 4.36.0 throughout,
+[Apache-2.0](differential-geometry/LICENSE), [NOTICE](differential-geometry/NOTICE).
+All 27,130 Lean files are preserved. No module in this copy is active yet.
+Verify the original tree with `--origin` and reproduce the
+[nested checks and exceptions](differential-geometry/provenance/README.md).
+The original guide flags missing provenance for two projects. The supplement
+identifies public originals, records licence texts and explains the limits
+of the reconstruction. Historical maps remain intact.
+[Entries and reproduction](differential-geometry/UPSTREAM.md) ·
+[Modifications](differential-geometry/MODIFICATIONS.md) ·
+[Source map](differential-geometry/SOURCE_MAP.json)

@@ -1,0 +1,47 @@
+{
+  "repository": "TauCetiProject/TauCeti",
+  "commit": "680bd1855971ac82971b9d18f2f85914d62270de",
+  "license_git_blob": "8dada3edaf50dbc082c9a125058f25def75e625a",
+  "files": [
+    {
+      "source": "TauCeti/Geometry/Manifold/IntegralCurve/Basic.lean",
+      "git_blob": "21a0603d1eeca2c28ebdc8da3a4ee7018425b94a",
+      "qin": "DifferentialGeometry/External/TauCeti/Geometry/Manifold/IntegralCurve/Basic.lean"
+    },
+    {
+      "source": "TauCeti/Geometry/Manifold/IntegralCurve/Extension.lean",
+      "git_blob": "6a90b156bd2f2e81442919b3a513c7cfeff3f46d",
+      "qin": "DifferentialGeometry/External/TauCeti/Geometry/Manifold/IntegralCurve/Extension.lean"
+    },
+    {
+      "source": "TauCeti/Geometry/Manifold/IntegralCurve/Maximal.lean",
+      "git_blob": "e8f15547a70aac858ed8f2900093e1e050c6f05a",
+      "qin": "DifferentialGeometry/External/TauCeti/Geometry/Manifold/IntegralCurve/Maximal.lean"
+    },
+    {
+      "source": "TauCeti/Geometry/Manifold/MFDeriv/Curve.lean",
+      "git_blob": "08a6c07f135537bf10ab5a55ae0f5170e343d3ff",
+      "qin": "DifferentialGeometry/External/TauCeti/Geometry/Manifold/MFDeriv/Curve.lean"
+    },
+    {
+      "source": "TauCeti/Analysis/ODE/Regularity.lean",
+      "git_blob": "4a0d3228d5efff7e459f251fda5d2e92b9d320fe",
+      "qin": "DifferentialGeometry/External/TauCeti/Analysis/ODE/Regularity.lean"
+    },
+    {
+      "source": "TauCeti/Analysis/ODE/UniformTime.lean",
+      "git_blob": "a70bea9a24b7b8ebd3c2d4d10b35e6bfe33332dc",
+      "qin": "DifferentialGeometry/External/TauCeti/Analysis/ODE/UniformTime.lean"
+    },
+    {
+      "source": "TauCeti/Geometry/Manifold/IntegralCurve/Flow.lean",
+      "git_blob": "ab2af67a9e2ad8a6818535eb3473a1146ca0164d",
+      "qin": "DifferentialGeometry/Geometry/Manifold/IntegralCurve/Flow.lean"
+    },
+    {
+      "source": "TauCeti/Geometry/Manifold/IntegralCurve/SmoothDependence.lean",
+      "git_blob": "db7cf71122f67bfab9c978b203d1324da20702d1",
+      "qin": "DifferentialGeometry/Geometry/Manifold/IntegralCurve/SmoothDependence.lean"
+    }
+  ]
+}
