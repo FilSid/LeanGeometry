@@ -39,9 +39,10 @@ def preview(paths, claims, *, diff=None):
         print("CI only by path. Include independent evidence for any mathematical claim.")
     if claims:
         pr_certificate.validate_claims(claims)
-        print("Compare these targets with the diff. Copy the following lines into the PR body.")
-        for name in claims:
-            print("Claim:", name)
+        if diff is None:
+            print("Preview only. Check the committed branch and reports with --base before delivery.")
+            for name in claims:
+                print("Claim:", name)
     elif "main" in scopes:
         print("Identify delivered public results with --expect NAME before comparing reports.")
     if scopes - {"main"}:
@@ -102,6 +103,10 @@ def check(base, reports, claims, logs, replay):
     if clean_head() != head or ci_scope.commit(base) != target:
         raise ValueError("Base or HEAD changed while checking reports.")
     print("Local file and report checks passed. Review scope, independence and logs before merging.")
+    if claims:
+        print("Compare these targets with the diff. With authorization, copy them into the PR body.")
+        for name in claims:
+            print("Claim:", name)
 
 
 def main():
@@ -129,11 +134,12 @@ def main():
             check(args.base, args.report, args.expect, args.log, args.replay)
     except subprocess.CalledProcessError:
         print("Check the repository, base ref and available Git history.", file=sys.stderr)
-        return 1
     except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
-        return 1
-    return 0
+    else:
+        return 0
+    print("NOT READY. See AGENTS.md and CONTRIBUTING.md#before-opening-a-pr.", file=sys.stderr)
+    return 1
 
 
 if __name__ == "__main__":

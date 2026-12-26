@@ -40,6 +40,12 @@ class ContributionTests(unittest.TestCase):
         result = subprocess.run([sys.executable, "-B", SCRIPT, *args], cwd=self.repo,
                                 env=self.env, capture_output=True, text=True)
         self.assertEqual(result.returncode == 0, ok, (args, result.stdout, result.stderr))
+        if not ok and "--base" in args:
+            self.assertNotIn("Claim:", result.stdout)
+            self.assertNotIn("PR body", result.stdout)
+            self.assertIn("NOT READY", result.stderr)
+            self.assertIn("AGENTS.md", result.stderr)
+            self.assertIn("CONTRIBUTING.md#before-opening-a-pr", result.stderr)
         return result.stdout
 
     def git(self, *args):
@@ -78,7 +84,10 @@ class ContributionTests(unittest.TestCase):
         self.assertGreater(plan.count("main"), docs.count("main"))
         self.assertIn(BRIDGE, plan)
         target = "LeanGeometry.GMT.Varifold.weight_apply"
-        self.assertIn("Claim: " + target, self.check("--plan", MAIN, "--expect", target))
+        preview = self.check("--plan", MAIN, "--expect", target)
+        self.assertIn("Claim: " + target, preview)
+        self.assertIn("Preview only", preview)
+        self.assertNotIn("PR body", preview)
         self.check("--plan", MAIN, "--expect", "broken..name", ok=False)
         self.check("--plan", MAIN, "--replay", ok=False)
         (self.repo / "LeanGeometry").mkdir()
@@ -132,10 +141,12 @@ class ContributionTests(unittest.TestCase):
         report = self.repo.parent / "main.md"
         report.write_text(main_report().replace(HEAD, head))
         args = ("--base", base, "--report", report)
+        self.check("--base", base, "--expect", TARGET, ok=False)
         self.check(*args, ok=False)
         self.check(*args, "--expect", TARGET + "_extra", ok=False)
         self.check(*args, "--expect", TARGET, "--expect", TARGET + "_extra", ok=False)
-        self.assertIn("Claim: " + TARGET, self.check(*args, "--expect", TARGET))
+        output = self.check(*args, "--expect", TARGET)
+        self.assertLess(output.index("checks passed"), output.index("Claim: " + TARGET))
 
     def test_replay_compares_actual_output(self):
         module = "LeanGeometry.GMT.Varifold.Basic"
