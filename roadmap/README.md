@@ -16,7 +16,7 @@ curvature flow (MCF) and Brakke flow. The [GMT and flow roadmap](gmt-and-mcf.md)
 records the mathematical conventions and next steps.
 
 **Current work** · [P8 plan and handoff](p8-workflow.md#current-task).
-Plan approved. Implementation is on hold before W0.
+P8 is active on the integration branch. Follow the handoff for the current milestone.
 The [historical dispositions](p8-workflow.md#historical-dispositions)
 assign each of 104 findings to one outcome or stage.
 See the [P7 closing record](p7-upstreams.md) for the migration baseline.
@@ -40,8 +40,7 @@ already distinguish mass loss from spontaneous creation at a time endpoint.
 | [P9](gmt-and-mcf.md#p9-research-sequence) | Use the integrated library for GMT and smooth and weak MCF. Verify each claim, prioritizing Proposition 14.6.2. |
 
 Follow the [single PR decision](p7-upstreams.md#publication-decision).
-P7 closed at its verified push. Resume P8 only on the requester's
-instruction. P9 still requires a separate start. Move the current link
+P7 closed at its verified push. P8 resumed from the approved plan. P9 still requires a separate start. Move the current link
 above to the active topic at each transition. Close its predecessor.
 Keep one current handoff and follow the [publication and language rules](p7-upstreams.md#publishing-and-resuming)
 across stages and collaborating sessions.

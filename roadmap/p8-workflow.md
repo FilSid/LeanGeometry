@@ -4,22 +4,21 @@
 
 ## Current task
 
-**2026-12-26 · P8 plan approved. Implementation on hold.** The plan and
-[104 historical dispositions](#historical-dispositions) are complete.
-**P8-W0 has not started.** Wait for the requester to resume implementation.
-Do not run trials, change contributor instructions, start migration or
-open a PR during this hold.
+**2026-12-26 UTC · W0 in progress.** The requester resumed P8 from
+`1b92fe2e` through P8.5 and authorized one cumulative PR after completion.
+The earlier implementation hold is lifted. Preserve the [104 decisions](#historical-dispositions).
+The first local axiom check passed for its selected declaration only.
+Finish the unaided baseline and historical comparisons before changing
+the contributor workflow.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
   Trusted main at planning was `a6d0c3930d7b0a6a75501775e6d28d19f2d80874`.
   Keep [P7 evidence](../docs/p7-verification.md#p7-final-evidence-boundary)
-  at its own SHA. These planning commits carry no acceptance verdict.
+  at its own SHA. No P7 certificate transfers to a new head.
 - **On resumption** follow the [recovery steps](p7-upstreams.md#publishing-and-resuming).
   Verify both remote tips, local changes, active checks and evidence.
   Keep the unchanged P7 control separate from the working branch.
-  Start W0 with the local axiom counterexample below and capture unaided
-  behavior before changing the workflow.
 - **During P8** after each context compaction fetch the integration branch,
   follow its remote [current work link](README.md) and read the complete
   current task from that remote revision. While this page is active use
