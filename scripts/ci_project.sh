@@ -7,12 +7,7 @@ lean --version
 lake --version
 if [[ "$1" == . ]]; then
   # Paper packages have their own toolchain pins.
-  expected=$(jq -er '.project.lean_revision' docs/upstreams.json)
-  actual=$(lean --githash)
-  if [[ "$actual" != "$expected" ]]; then
-    echo "Lean revision $actual differs from docs/upstreams.json ($expected)" >&2
-    exit 1
-  fi
+  python3 scripts/check_independent.py --compiler-only
 fi
 lake exe mathlib/cache --cache-from=master get
 
@@ -25,11 +20,7 @@ case "$1" in
     lake env bash --noprofile --norc -exo pipefail <<'LEAN_CHECKS'
 lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
 lean -DautoImplicit=false -DwarningAsError=true examples/starter/GeometryStarter.lean
-lean -DwarningAsError=true test/independent/PaperLibImports.lean
-lean -DwarningAsError=true test/independent/DLSMain.lean
-lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
-lean -DwarningAsError=true test/independent/QValuedAxioms.lean
-lean -DwarningAsError=true test/independent/DLSIntrinsic.lean
+python3 scripts/check_independent.py
 python3 scripts/check_knowledge_map.py
 LEAN_CHECKS
     # Also run the documented Mathlib-only entry without the root's LEAN_PATH.

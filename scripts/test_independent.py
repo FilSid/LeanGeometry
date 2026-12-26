@@ -1,0 +1,101 @@
+"""Exercise the issuer and root CI command paths with recording tools, without Lean."""
+
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+if __package__:
+    from . import acceptance
+else:
+    import acceptance
+
+
+class IndependentTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.clients = self.root / "test/independent"
+        shutil.copytree(acceptance.ROOT / "test/independent", self.clients)
+        (self.root / "scripts").mkdir()
+        for name in ("acceptance.py", "ci_project.sh", "check_independent.py"):
+            shutil.copy(acceptance.ROOT / "scripts" / name, self.root / "scripts")
+        for name in ("check_imports", "check_dependency_lock", "check_knowledge_map"):
+            (self.root / f"scripts/{name}.py").touch()
+        (self.root / "lakefile.toml").write_text('testDriver = "Fixture"\n')
+        (self.root / "docs").mkdir()
+        (self.root / "docs/upstreams.json").write_text(json.dumps({"project": {"lean_revision": "a"*40}}))
+        for name, script in {
+            "git": "exit 0",
+            "lake": 'if [ "$1" = env ]; then shift; exec "$@"; fi',
+            "lean": r"""
+echo "$@" >> calls
+if [ "$1" = --githash ]; then echo "$HASH"; exit; fi
+case "$*" in
+  *"$FAIL_CLIENT") exit 1 ;;
+  *GaussianAxioms.lean)
+    if [ "$OMIT_OUTPUT" = 1 ]; then exit 0; fi
+    awk '/^#print axioms / {print "\047" $3 "\047 depends on axioms: [propext]"}' "$2" ;;
+esac
+""",
+        }.items():
+            executable = self.root / name
+            executable.write_text("#!/bin/sh\n" + script + "\n")
+            executable.chmod(0o755)
+
+    def replay(self, ci, *, ok=True, **overrides):
+        calls = self.root / "calls"
+        calls.write_text("")
+        env = dict(os.environ)
+        env.update(PATH=str(self.root) + os.pathsep + env["PATH"], HASH="a"*40, FAIL_CLIENT="none")
+        env.update(overrides)
+        commands = [("bash", "scripts/ci_project.sh", ".")] if ci else acceptance.CHECKS
+        for command in commands:
+            result = subprocess.run(command, cwd=self.root, env=env, capture_output=True, text=True)
+            if result.returncode:
+                break
+        self.assertEqual(result.returncode == 0, ok, (result.args, result.stdout, result.stderr))
+        return calls.read_text().splitlines(), result.stdout + result.stderr
+
+    def test_every_independent_file_is_executed(self):
+        for ci in (False, True):
+            with self.subTest(ci=ci):
+                calls, _ = self.replay(ci)
+                self.assertIn("--githash", calls)
+                actual = [line for line in calls if "test/independent/" in line]
+                expected = ["-DwarningAsError=true " + ("--run " if f.name == "LibraryAxioms.lean" else "")
+                            + str(f.relative_to(self.root)) for f in self.clients.rglob("*.lean")]
+                self.assertCountEqual(actual, expected)
+
+    def test_wrong_compiler_and_failing_client(self):
+        for ci in (False, True):
+            with self.subTest(ci=ci, failure="compiler"):
+                _, log = self.replay(ci, ok=False, HASH="b"*40)
+                self.assertIn("Lean revision", log)
+            with self.subTest(ci=ci, failure="client"):
+                _, log = self.replay(ci, ok=False, FAIL_CLIENT="GaussianDensityPublic.lean")
+                self.assertIn("GaussianDensityPublic.lean", log)
+
+    def test_incomplete_axiom_output(self):
+        _, log = self.replay(False, ok=False, OMIT_OUTPUT="1")
+        self.assertIn("Missing or mismatched axiom evidence", log)
+
+    def test_inventory_and_named_projection_check(self):
+        extra = self.clients / "Unregistered.lean"
+        extra.touch()
+        _, log = self.replay(False, ok=False)
+        self.assertIn(extra.name, log)
+        extra.unlink()
+        client = self.clients / "GaussianAxioms.lean"
+        target = "continuousAt_chart_normalProjection"
+        client.write_text(client.read_text().replace(target, "continuousAt_normalHessian"))
+        _, log = self.replay(False, ok=False)
+        self.assertIn(target, log)
+
+
+if __name__ == "__main__":
+    unittest.main()

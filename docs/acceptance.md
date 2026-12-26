@@ -278,6 +278,27 @@ agent or session labels. The script cannot authenticate identities or
 decide mathematical fidelity. Never compose a review on
 someone else's behalf. Only a zero exit with a complete certificate counts.
 
+The issuer and root CI share the [independent client list](../scripts/check_independent.py).
+Both verify the installed Lean commit against [the pin](upstreams.json)
+before building and again in the Lake environment. Every Lean file under
+`test/independent/` must be accounted for. The library audit uses `--run`
+separately so the issuer can record its summary. The two Gaussian public
+clients test the advertised interfaces. The two Gaussian axiom clients
+must print the requested names in order, including
+`LeanGeometry.GMT.MeanCurvatureFlow.continuousAt_chart_normalProjection`
+from its own module. To repeat the client checks after a strict build, run
+
+```sh
+lake env python3 scripts/check_independent.py
+lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
+```
+
+Retain the issuance log with each report. It records the compiler and
+additional checks outside the existing Markdown certificate format.
+Root CI also tests Starter in both configurations, verifies the knowledge
+map and checks the manifest for changes. Other packages have their own
+runners. A certificate by itself cannot establish those CI results.
+
 If the review, revision or checks are unavailable, interrupted or fail,
 report **NOT READY**, the exact claim, missing evidence and next step.
 Do not commit just to issue a certificate without authorization. For a

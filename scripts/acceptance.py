@@ -16,13 +16,24 @@ from textwrap import dedent, indent
 
 ROOT = Path(__file__).resolve().parents[1]
 STANDARD_AXIOMS = frozenset({"Quot.sound", "Classical.choice", "propext"})
-CHECKS = (
+CERTIFICATE_CHECKS = (
     ("python3", "scripts/check_dependency_lock.py"),
     ("python3", "scripts/check_imports.py"),
     ("lake", "build", "--wfail"),
     ("lake", "test", "--wfail"),
     ("lake", "env", "lean", "-DwarningAsError=true", "--run", "test/independent/LibraryAxioms.lean"),
 )
+
+# Keep the deployed base checker and historical certificates readable.
+# Additional mandatory checks are recorded in the issuance log.
+CHECKS = (
+    ("python3", "scripts/check_independent.py", "--compiler-only"),
+    *CERTIFICATE_CHECKS[:-1],
+    ("lake", "env", "python3", "scripts/check_independent.py"),
+    CERTIFICATE_CHECKS[-1],
+)
+AXIOM_RECORD = re.compile(r"^'(\S+)' (?:does not depend on any axioms|depends on axioms: "
+                          r"\[([\w.]+(?:,\s+[\w.]+)*)\])$", re.MULTILINE)
 
 # Keep issuance and intake on the same Markdown format.
 REVIEW_FIELDS = ("claim", "source", "author", "reviewer", "verdict", "comparison")
@@ -31,7 +42,7 @@ HEADER = """# LeanGeometry formalization certificate
 **READY FOR FORMAL ACCEPTANCE** at `{revision}` for the following main-library claim only.
 
 ## Independent fidelity review"""
-CHECKLIST = "\n".join(f"- `{shlex.join(command)}`" for command in CHECKS)
+CHECKLIST = "\n".join(f"- `{shlex.join(command)}`" for command in CERTIFICATE_CHECKS)
 CLIENT_HEADING = "Public client with defining modules, `assert_no_sorry`, signatures and transitive axioms"
 MODULE = re.compile(r"LeanGeometry(?:\.[A-Za-z][A-Za-z0-9_]*)*")
 IDENTIFIER = re.compile(r"[^\W\d][\w']*(?:\.[^\W\d][\w']*)*")
@@ -161,8 +172,7 @@ def _check_lean_output(audit, client, names, providers):
     summary = re.fullmatch(r"Checked ([1-9]\d*) declarations \((\d+) private\) in [1-9]\d* modules\. "
                            r"Axioms \[([^\]\n]*)\]", audit)
     # Lean wraps long lists after commas, especially for long declaration names.
-    records = list(re.finditer(r"^'(\S+)' (?:does not depend on any axioms|depends on axioms: "
-                               r"\[([\w.]+(?:,\s+[\w.]+)*)\])$", client, re.MULTILINE))
+    records = list(AXIOM_RECORD.finditer(client))
     if (not summary or [record[1] for record in records] != names
             or len(re.findall(r"^'\S+' ", client, re.MULTILINE)) != len(names)):
         raise ValueError("Incomplete or mismatched axiom evidence.")
@@ -313,6 +323,8 @@ def certificates(reviews):
 
     rev = reviews[0]["revision"]
     check_revision(rev)
+    print("Root CI also verifies Starter in two configurations, the knowledge map and lock cleanliness.",
+          file=sys.stderr)
     for command in CHECKS[:-1]:
         print(run(*command), file=sys.stderr)
     audit = run(*CHECKS[-1])
