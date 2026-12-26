@@ -22,7 +22,7 @@ An exact signed Gaussian dissipation formula needs more structure.
 | Responsibility | Location and convention |
 | --- | --- |
 | Upstream APIs | Use standard Mathlib objects first, then compatible pinned upstream APIs, then shared local definitions. Put curated re-exports in [Imports](../LeanGeometry/Imports/). |
-| Comparison of mathematical models | Use `LeanGeometry/Compat/` when a conversion is needed. Prove its domain, direction and any equivalence. Reserve [compat/](../compat/) for build compatibility with specific upstream revisions. |
+| Comparison of mathematical models | Use `LeanGeometry/Compat/` when a conversion is needed. Prove its domain, direction and any equivalence. See [external/](../external/) for pinned sources and the [retirement manifest](package-retirements.json) for the former build adapters. |
 | Shared foundations | Follow Mathlib and Tau Ceti subject names where practical, such as `Geometry/Submanifold`, `Analysis` and `Algebra`. Create directories as results arrive. |
 | Established fields | [GMT](../LeanGeometry/GMT.lean) and [MeanCurvatureFlow](../LeanGeometry/MeanCurvatureFlow.lean) have their own top-level entries. Further fields can follow the same pattern as they mature. |
 | Independent projects | Separate Lake packages can use the library or pin their own dependencies. Keep the main package independent of them. [Tosatti–KAWA](../papers/Tosatti-KAWA/README.md) and QinBridge are in progress and retain their own builds. |

@@ -92,7 +92,7 @@ Put an additional client under `GeometryStarter/`, e.g. `GeometryStarter/Wider.l
 and build it with `lake build --wfail +GeometryStarter.Wider`.
 Use [public imports](../../docs/architecture.md#public-imports-and-compatibility)
 for names in exported theorem statements. Cross-package imports can require
-Python 3.11+, generated compatibility sources and
+Python 3.11+, pinned local dependencies and
 [more Mathlib artifacts](../../docs/agent-feedback.md#starting-with-a-single-topic).
 
 ### Reproduce a result from a source revision

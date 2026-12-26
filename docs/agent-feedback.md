@@ -425,10 +425,11 @@ to the exact revision being delivered.
 The [optional configuration](../scripts/lean-geometry-pipeline.example.json)
 uses the root package and disables pushing. The static checker compares
 configuration with the reviewed commit and a separately protected,
-prebuilt read-only snapshot. Both local path packages must match, including
-generated files. During audit, temporary copies let their generators run
-without changing the snapshot. Allow about 191 MiB for these copies on
-this pin, in addition to the checkout and normal build space.
+prebuilt read-only snapshot. Check every local path dependency against
+that snapshot. In the original two-adapter rehearsal, the audit ran the
+generators on temporary copies to protect the snapshot. Those copies
+took about 191 MiB on that historical pin. Recheck disk needs for the
+current [pinned sources](../external/).
 
 We checked the real manifest's 18 package paths and rehearsed queue
 verification on a small fixture with two local packages. Missing review
