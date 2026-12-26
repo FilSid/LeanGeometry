@@ -379,3 +379,58 @@ Both closures use only the three allowed axioms. The Python suite
 passed 141 tests. A premature reference check ran during the rebuild
 before the test index existed. After the build all 17 elaborated
 references passed. Repeat the full revision checks at Final.
+
+## Cumulative interface review
+
+The export from `461f6e95` to `424e1610` retained all 1,538 previous
+entries and added six PDE modules. The trial cutover changes no library
+source or public imports. Re-export at the delivery revision, compare
+the actual declaration records and reconcile the [interface report](public-interface.md)
+with the independent verdicts and certificates there.
+
+| Change by distinct name | Count | Review boundary |
+| --- | ---: | --- |
+| Extra visibility exclusively through new PDE modules | 319,611 | Inherited public imports, unchanged providers and axioms |
+| Wider Ray visibility | 13 | Additional Ilmanen entries |
+| Qin or OpenGA provider prefix | 2,240 | 2,104 Qin and 136 OpenGA |
+| Generated congruence moving from Qin to Mathlib | 1 | Public signature retained |
+| Local generated binder | 1 | Hygiene path only |
+| Elliptic to local providers | 97 | 90 handwritten results and seven generated names |
+| Selection among duplicate Mathlib generators | 7 | Same type expressions and transitive axioms |
+| Additions | 45 | 43 convexity names and two generated equations |
+| Losses | 44 | [Gaussian interpolation inventory](elliptic-integration.md#original-elliptic-records-outside-the-replacement) |
+
+None of the 8,958 previous local provider/name pairs disappeared.
+Of 365 type digest differences, 361 involve generated binder names.
+Four `congr_simp` records changed how their proof bodies appear to
+metaprograms. Lean can export a hidden proof as an axiom signature.
+The affected generators belong to `AddSubmonoid.comap`,
+`Function.Involutive.toPerm`, `LinearEquiv.ofEq` and `AffineMap.mk'`.
+The first two now expose theorem records in place of hidden signatures.
+The latter two change in the other direction. All four retain their
+transitive axiom sets, empty except for `propext` and `Quot.sound`
+in the linear equivalence case. No new axiom follows from the change.
+
+Distinguish inherited foundational declarations from proofs depending
+on them. The six new entries also expose 134 existing external records
+listing compiler primitives or the declaration of `sorryAx` itself.
+These records have the same providers and axioms and gain no visibility
+at an old entry. Never whitelist them in a library or source audit.
+
+## P7-Final evidence boundary
+
+The checker from [main](https://github.com/FilSid/LeanGeometry/commit/461f6e950c93249e4cbe4a466df317e739947c34)
+selected all three projects on the `d5e5240e` branch diff. The complete
+27,674 paths matched an independent NUL-delimited enumeration, including
+27,130 Qin Lean files. The [main run](https://github.com/FilSid/LeanGeometry/actions/runs/51931662729)
+passed on that base. It provides no result for the migration.
+
+Keep the final evidence directory outside the tree under the exact
+delivery SHA. Match its manifest, logs, independent reviews, claims,
+local certificates and replay to that revision. Include both retired
+compatibility packages and all five current source packages. Check
+the unmodified KAWA and QinBridge suites separately and verify the
+bridge's own Qin pin against original source. A Git commit by itself
+establishes neither a passing run nor a review. Any change to the
+candidate invalidates the delivery certificates. The next publication
+requires new cumulative evidence and the then-current trusted base.

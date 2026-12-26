@@ -1,11 +1,13 @@
 # P7 upstream migration
 
-**Current handoff · P7-Final.** [Both opt-in clients](../docs/p7-verification.md#upstream-trials--2026-12-26)
-passed at `c8c01a72`. The cumulative diff spans 27,674 paths.
-The last rollback boundary is `424e1610`. Complete the clean rebuild,
-QinBridge checks, independent review and cumulative acceptance.
-Retain exact evidence outside the tree. Push and stop without a PR.
-See the [publication decision](#publication-decision).
+**Current handoff · P7-Final.** All migration sources are recoverable
+through `d5e5240e`. The [delivery evidence](../docs/p7-verification.md#p7-final-evidence-boundary)
+belongs to the exact final branch tip. Verify it before reuse. If
+interrupted, resume the independent paper checks, clean root build,
+interface reconciliation and formal replay at that SHA. The branch
+spans 27,674 paths from `461f6e95`. Revert the opt-in switch first
+for a rollback to `424e1610`. [Publication](#publication-decision)
+is deferred until after P8.5. Stop here until P8 is authorized.
 
 [Sequence](README.md#delivery-sequence) · [Source decisions](#six-source-decisions) ·
 [Checks](#verification-at-every-stage) · [Module lists](#module-inventories) ·
@@ -119,11 +121,11 @@ dependent changes first and restore switch commits as units.
 | [P7.2](#p72-openga) · verified | Seven equivalent modules, three additions, generator retired | `5a053dc..129040b` · [results](../docs/p7-verification.md#openga--2026-12-26) |
 | [P7.3a](#p73a-qin-snapshot) · verified | Account for the entire distributable snapshot | `a9bb3a2..8ee686f` · [distribution](../docs/p7-verification.md#qin-source-snapshot--2026-12-26) |
 | [P7.3b](#p73b-isolated-qin-adaptation) · verified | Verify adapted entries and affected consumers in isolation | `1d025b0..5a03d006` · [checks and limits](../docs/p7-verification.md#qin-isolated-adaptation--2026-12-26) |
-| [P7.3c](#p73c-qin-cutover) · root verified, papers running | One active Qin, no QinCompat | `11ed3a27..e95b18d4` · [switch and replay](../docs/p7-verification.md#qin-root-cutover--2026-12-26) |
+| [P7.3c](#p73c-qin-cutover) · root verified, paper results in Final evidence | One active Qin, no QinCompat | `11ed3a27..e95b18d4` · [switch and replay](../docs/p7-verification.md#qin-root-cutover--2026-12-26) |
 | [P7.4a](#p74a-paperlib) · verified | Local full required closure, explicit imports | `53f23d5b..5890ee04` · [clients and costs](../docs/p7-verification.md#paperlib--2026-12-26) |
 | [P7.4b](#p74b-ellipticregularitylean) · verified | Prove replacements and retain only required sources | `bc52b892..483e0268` · [proofs and limits](../docs/p7-verification.md#elliptic-replacements--2026-12-26) |
 | [P7.5](#p75-upstream-trials) · verified | Decide each experiment from applications | `424e1610..c8c01a72` · [outcomes and gaps](../docs/p7-verification.md#upstream-trials--2026-12-26) |
-| [P7-Final](#p7-final) · pending | Whole revision accepted locally before P8-W0 | Exact reviews, reports and verified branch tip |
+| [P7-Final](#p7-final) · revision-bound delivery | Whole revision accepted locally before P8-W0 | [Evidence for the branch tip](../docs/p7-verification.md#p7-final-evidence-boundary), with rollback at `d5e5240e` |
 
 ## Six source decisions
 
