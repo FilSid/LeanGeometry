@@ -70,3 +70,14 @@ of the reconstruction. Historical maps remain intact.
 [Entries and reproduction](differential-geometry/UPSTREAM.md) ·
 [Modifications](differential-geometry/MODIFICATIONS.md) ·
 [Source map](differential-geometry/SOURCE_MAP.json)
+
+## PaperLib · adopted
+
+[Google DeepMind and contributors](https://github.com/google-deepmind/formal-papers)
+at `91adefe6461210c45db016e24d90cbff62062886`. Lean 4.36.0 throughout,
+[Apache-2.0](paperlib/LICENSE). Explicit imports only. The 15 library
+modules and 33 additional test modules all receive strict builds, client
+checks and declaration audits. No nested source or licence exception
+in the selection. Review all nine direct imports before changing it.
+[Entries and reproduction](paperlib/UPSTREAM.md) ·
+[Modifications](paperlib/MODIFICATIONS.md) · [Source map](paperlib/SOURCE_MAP.json)

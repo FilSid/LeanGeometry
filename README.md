@@ -98,7 +98,7 @@ example {E : Type*} [NormedAddCommGroup E] (n : ℕ) (x : E)
   mul_nonneg hw (backwardGaussian_pos n ht x).le
 ```
 
-**Explore the full library.** Install Python 3.11 or newer for the setup scripts. Use the [pinned toolchain](lean-toolchain) (Lean 4.36.0). For a [smaller PaperLib checkout](docs/paperlib-integration.md#dependencies-and-reproduction), run `python3 scripts/prepare_paperlib_checkout.py` before resolving the full dependencies. Run `lake exe mathlib/cache --cache-from=master get` and `lake build --wfail` at the root. Save this as `Example.lean` and run `lake env lean Example.lean`.
+**Explore the full library.** Install Python 3.11 or newer for the setup scripts. Use the [pinned toolchain](lean-toolchain) (Lean 4.36.0). The [PaperLib selection](docs/paperlib-integration.md#dependencies-and-reproduction) is included. Run `lake exe mathlib/cache --cache-from=master get` and `lake build --wfail` at the root. Save this as `Example.lean` and run `lake env lean Example.lean`.
 
 ```lean
 module
@@ -138,7 +138,7 @@ for differential geometry, connections and variation. Lake resolves both at fixe
 | --- | --- | --- |
 | [CloK-Lab and OpenGA contributors](https://github.com/CloK-Lab/OpenGA) | Grassmannians and parametrized varifolds | [Local path](external/openga/UPSTREAM.md), ten maintained modules, including three opt-in extensions |
 | [Yuan Liao, Ziyang Qin and contributors](https://github.com/qinz1yang/differential-geometry) | Metrics, triangulation and Euler characteristic | [Local v1.0.0 snapshot](external/differential-geometry/UPSTREAM.md), 120 maintained modules |
-| [Google DeepMind and FormalPapers contributors](https://github.com/google-deepmind/formal-papers) | PaperLib comparisons for geometric flows and GMT | Pinned Git, explicit imports |
+| [Google DeepMind and FormalPapers contributors](https://github.com/google-deepmind/formal-papers) | PaperLib comparisons for geometric flows and GMT | [Local path](external/paperlib/UPSTREAM.md), 15 library modules and 33 more for tests, explicit imports |
 | [Scott Armstrong and EllipticRegularityLean contributors](https://github.com/scottnarmstrong/EllipticRegularityLean) | Brunn–Minkowski and Gaussian Poincaré | Pinned Git, two entries |
 
 Source availability, tested modules and default exports have different
@@ -152,7 +152,7 @@ When citing a result, give its original reference, the Lean declaration and the 
 
 Hong-Rui developed the mean curvature flow, Brakke flow and local GMT results. Yijie Miao contributed the Q-valued theory ([#6](https://github.com/FilSid/LeanGeometry/pull/6), [#14](https://github.com/FilSid/LeanGeometry/pull/14), [#16](https://github.com/FilSid/LeanGeometry/pull/16)) and [KAWA and QinBridge](https://github.com/FilSid/LeanGeometry/pull/25). See also [integration tests and documentation](https://github.com/FilSid/LeanGeometry/pull/15).
 
-All original LeanGeometry contributions, including both contributors’ earlier work, are licensed under the [Apache License 2.0](LICENSE). Retain attribution and applicable notices, including the [source records](external/README.md). Upstream and adapted materials retain their own terms, including [OpenGA](external/openga/LICENSE), [Qin](external/differential-geometry/LICENSE) and its [NOTICE](external/differential-geometry/NOTICE), [research skills](.agents/LICENSE), [skill sources](.agents/UPSTREAM.md) and [third-party notices](.agents/THIRD_PARTY_NOTICES.md). Papers and quoted texts, including separately credited GMT-stack material, remain subject to their own terms.
+All original LeanGeometry contributions, including both contributors’ earlier work, are licensed under the [Apache License 2.0](LICENSE). Retain attribution and applicable notices, including the [source records](external/README.md). Upstream and adapted materials retain their own terms, including [OpenGA](external/openga/LICENSE), [PaperLib](external/paperlib/LICENSE), [Qin](external/differential-geometry/LICENSE) and its [NOTICE](external/differential-geometry/NOTICE), [research skills](.agents/LICENSE), [skill sources](.agents/UPSTREAM.md) and [third-party notices](.agents/THIRD_PARTY_NOTICES.md). Papers and quoted texts, including separately credited GMT-stack material, remain subject to their own terms.
 
 ## Acknowleghement
 

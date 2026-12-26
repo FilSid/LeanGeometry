@@ -133,10 +133,6 @@ jobs:
         if: matrix.package == fromJSON(needs.plan.outputs.runners)[0].package
         run: python3 scripts/check_imports.py
 
-      - name: Prepare the root's sparse dependency with Lean's import parser
-        if: matrix.package == '.'
-        run: python3 scripts/prepare_paperlib_checkout.py
-
       - name: Verify the selected Lake project
         id: primary
         run: bash scripts/ci_project.sh "$PACKAGE"

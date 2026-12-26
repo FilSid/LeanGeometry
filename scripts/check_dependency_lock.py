@@ -5,11 +5,6 @@ import json
 import re
 import tomllib
 
-if __package__:
-    from .prepare_paperlib_checkout import paperlib_pin
-else:
-    from prepare_paperlib_checkout import paperlib_pin
-
 root = Path(__file__).resolve().parents[1]
 
 
@@ -81,14 +76,14 @@ for provider in upstreams["adopted"]:
 if local:
     raise SystemExit(f"Missing provider metadata for {sorted(local)}")
 
-# PaperLib pins the cslib packages by release tag. Compare their resolved
-# commits without requiring those inherited inputRev values to be commit IDs.
+# The retained PaperLib graph uses only the shared foundations.
+if {"QinCompat", "OpenGACompat", "cslib", "«cslib-frontier»", "cslib-frontier"} & packages.keys():
+    raise SystemExit("Obsolete dependency in root Lake graph")
 paperlib = upstreams["project"]["paperlib_integration"]
-pins = paperlib["locked_upstreams"]
-paperlib_pin(requirements, lock, paperlib)
-for name, revision in pins.items():
-    actual = packages.get(name, {})
-    if actual.get("type") != "git" or actual.get("rev") != revision:
-        raise SystemExit(f"{name}: PaperLib dependency differs from docs/upstreams.json")
+origin = upstreams["vendored"]["paperlib"]
+if (paperlib["repo"] != origin["repo"] or
+        paperlib["source"] != f"{origin['repo']}/tree/{origin['revision']}/PaperLib" or
+        paperlib["manifest"] != f"{origin['repo']}/blob/{origin['revision']}/lake-manifest.json"):
+    raise SystemExit("Inconsistent PaperLib source references")
 
 print(f"{toolchain} with {len(packages)} locked Lake packages")

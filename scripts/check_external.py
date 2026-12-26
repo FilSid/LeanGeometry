@@ -189,6 +189,28 @@ def register(providers, roots, slug):
     providers.update(dict.fromkeys(roots, slug))
 
 
+def check_paperlib(info, graph, clients):
+    """Keep all direct clients, library reachability and the default entry distinct."""
+    def selected(modules):
+        return {dep for mod in modules for dep in graph.get(mod, ()) if dep.startswith("PaperLib.")}
+
+    def closure(modules):
+        found = set()
+        todo = list(modules)
+        while todo:
+            mod = todo.pop()
+            if mod not in found:
+                found.add(mod)
+                todo.extend(graph.get(mod, ()))
+        return {mod for mod in found if mod.startswith("PaperLib.")}
+
+    library = {mod for mod in clients if mod.startswith("LeanGeometry.")}
+    require(not closure(["LeanGeometry"]), "PaperLib must stay opt-in")
+    require(selected(clients) == set(info["entries"]), "Stale direct PaperLib entries")
+    require(closure(library) == set(info["library"]), "Stale PaperLib library coverage")
+    require(closure(clients) == set(info["maintained"]), "Stale PaperLib test coverage")
+
+
 def validate(index, args):
     external = ROOT / "external"
     packages = index["vendored"]
@@ -233,6 +255,7 @@ def validate(index, args):
             clients.update({str(p): p for p in ROOT.glob(pattern)})
         owners = {n: slug for n, slug in providers.items() if slug}
         graph = boundaries(files, owners, clients, packages=packages)
+        check_paperlib(packages["paperlib"], graph, clients)
         for info in packages.values():
             if info["status"] != "adopted":
                 continue

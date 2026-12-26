@@ -76,7 +76,8 @@ class BuildTests(unittest.TestCase):
         # This is why a parent source change includes the bridge and not vice versa.
         root = Path(__file__).resolve().parents[1]
         for project, paths in [
-            (ci_scope.ROOT, {"DifferentialGeometry": "external/differential-geometry", "OpenGALib": "external/openga"}),
+            (ci_scope.ROOT, {"DifferentialGeometry": "external/differential-geometry",
+                             "OpenGALib": "external/openga", "FormalPapers": "external/paperlib"}),
             (ci_scope.KAWA, {}),
             (ci_scope.BRIDGE, {"KAWA": ".."}),
         ]:

@@ -2,6 +2,8 @@ module
 
 import LeanGeometry
 import LeanGeometryTests.PaperLibSmoke
+import LeanGeometryTests.PaperLibEndpoints
+import LeanGeometryTests.PaperLibOptIn
 import LeanGeometryTests.ImmersionMeanCurvature
 import LeanGeometryTests.GrassmannianCompat
 import LeanGeometryTests.OpenGAConvergence

@@ -269,6 +269,136 @@
         "python3 scripts/check_external.py --build"
       ],
       "exit": "Retire individual ports only after exact statement, provider and client comparison. Never enable the umbrella as a shortcut."
+    },
+    "paperlib": {
+      "package": "FormalPapers",
+      "repo": "https://github.com/google-deepmind/formal-papers",
+      "revision": "91adefe6461210c45db016e24d90cbff62062886",
+      "scope": "selection",
+      "status": "adopted",
+      "original_toolchain": "leanprover/lean4:v4.36.0",
+      "roots": [
+        "PaperLib"
+      ],
+      "dependencies": [
+        "mathlib",
+        "TauCeti"
+      ],
+      "license": "Apache-2.0",
+      "notices": [],
+      "entries": [
+        "PaperLib.Geometry.BrakkeFlow.IntegralBrakkeFlow",
+        "PaperLib.Geometry.GeometricFlow.MeanCurvatureFlows",
+        "PaperLib.Geometry.GeometricFlowsMinMax.VarifoldMonotonicity",
+        "PaperLib.Geometry.MinimalSurface.SubmanifoldMeanCurvature",
+        "PaperLib.Geometry.Riemannian.SecondFundamentalForm",
+        "PaperLib.Geometry.Riemannian.SubmanifoldVariation.FirstVariation",
+        "PaperLib.MeasureTheory.Geometric.ProjectionGrassmannian",
+        "PaperLib.MeasureTheory.Geometric.Varifold",
+        "PaperLib.MeasureTheory.Geometric.VarifoldExcess"
+      ],
+      "maintained": [
+        "PaperLib.Analysis.EllipticPDE.NonDivergence",
+        "PaperLib.Analysis.NonlinearPotentialPDE.ManifoldSobolevSpace",
+        "PaperLib.Analysis.NonlinearPotentialPDE.NeumannPLaplacian",
+        "PaperLib.Analysis.NonlinearPotentialPDE.PLaplacian.Vector",
+        "PaperLib.Geometry.BrakkeFlow.IntegralBrakkeFlow",
+        "PaperLib.Geometry.BrakkeFlow.ParabolicGeometry",
+        "PaperLib.Geometry.BrakkeFlow.SphereEntropy",
+        "PaperLib.Geometry.Contact.AlmostContactMetric",
+        "PaperLib.Geometry.Contact.CompatibleMetric",
+        "PaperLib.Geometry.Contact.LegendrianSphere",
+        "PaperLib.Geometry.Contact.SasakianSphere",
+        "PaperLib.Geometry.DifferentialGeometry.MeanCurvature",
+        "PaperLib.Geometry.GeometricFlow.MeanCurvatureFlows",
+        "PaperLib.Geometry.GeometricFlow.MinimalCMCSubmanifolds",
+        "PaperLib.Geometry.GeometricFlowsMinMax.CurvatureEvolution",
+        "PaperLib.Geometry.GeometricFlowsMinMax.CurvatureObservables",
+        "PaperLib.Geometry.GeometricFlowsMinMax.CurvatureVariation",
+        "PaperLib.Geometry.GeometricFlowsMinMax.HawkingMass",
+        "PaperLib.Geometry.GeometricFlowsMinMax.RicciFlowVolume",
+        "PaperLib.Geometry.GeometricFlowsMinMax.TensorLaplacian",
+        "PaperLib.Geometry.GeometricFlowsMinMax.VarifoldMonotonicity",
+        "PaperLib.Geometry.HyperkahlerHarmonicMorphisms.TensionField",
+        "PaperLib.Geometry.Lie.BiInvariant",
+        "PaperLib.Geometry.MeanCurvatureBernstein.GraphicalHypersurface",
+        "PaperLib.Geometry.MeasureTheory.RectifiableCurrent.Basic",
+        "PaperLib.Geometry.MinimalSurface.SubmanifoldMeanCurvature",
+        "PaperLib.Geometry.Riemannian.BiharmonicMap",
+        "PaperLib.Geometry.Riemannian.BoundaryCodimOne",
+        "PaperLib.Geometry.Riemannian.BoundaryDivergence",
+        "PaperLib.Geometry.Riemannian.BoundaryGeometry",
+        "PaperLib.Geometry.Riemannian.BoundaryGreenSobolev",
+        "PaperLib.Geometry.Riemannian.ClosedBallMetric",
+        "PaperLib.Geometry.Riemannian.CodimOneGauss",
+        "PaperLib.Geometry.Riemannian.IsometricEmbedding",
+        "PaperLib.Geometry.Riemannian.IsometryLaplacian",
+        "PaperLib.Geometry.Riemannian.PolarAction",
+        "PaperLib.Geometry.Riemannian.PullbackConnection",
+        "PaperLib.Geometry.Riemannian.SecondFundamentalForm",
+        "PaperLib.Geometry.Riemannian.SelfShrinker",
+        "PaperLib.Geometry.Riemannian.SubmanifoldGeometry",
+        "PaperLib.Geometry.Riemannian.SubmanifoldVariation.FirstVariation",
+        "PaperLib.MeasureTheory.Geometric.ProjectionGrassmannian",
+        "PaperLib.MeasureTheory.Geometric.PurelyUnrectifiable",
+        "PaperLib.MeasureTheory.Geometric.Varifold",
+        "PaperLib.MeasureTheory.Geometric.VarifoldExcess",
+        "PaperLib.Topology.GeometricManifolds.HyperboloidModel",
+        "PaperLib.Topology.GeometricManifolds.LorentzGeometry",
+        "PaperLib.Topology.MetricSpace.BiLipschitz"
+      ],
+      "local": [],
+      "options": {
+        "pp": {
+          "unicode": {
+            "fun": true
+          }
+        },
+        "autoImplicit": false,
+        "relaxedAutoImplicit": false,
+        "maxSynthPendingDepth": 3,
+        "warn": {
+          "sorry": true
+        },
+        "warningAsError": true,
+        "weak": {
+          "linter": {
+            "flexible": true,
+            "mathlibStandardSet": true,
+            "sorryStatement": true,
+            "structurePropField": true,
+            "style": {
+              "header": false,
+              "longFile": 1500,
+              "longFileDefValue": 1500
+            }
+          }
+        }
+      },
+      "checks": [
+        "python3 scripts/check_external.py --build",
+        "lake test --wfail",
+        "lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean"
+      ],
+      "exit": "Retire a module after migrating all of its library and test clients and rechecking both import orders.",
+      "nested": [],
+      "library": [
+        "PaperLib.Analysis.EllipticPDE.NonDivergence",
+        "PaperLib.Geometry.BrakkeFlow.IntegralBrakkeFlow",
+        "PaperLib.Geometry.BrakkeFlow.ParabolicGeometry",
+        "PaperLib.Geometry.BrakkeFlow.SphereEntropy",
+        "PaperLib.Geometry.DifferentialGeometry.MeanCurvature",
+        "PaperLib.Geometry.GeometricFlowsMinMax.VarifoldMonotonicity",
+        "PaperLib.Geometry.MeanCurvatureBernstein.GraphicalHypersurface",
+        "PaperLib.Geometry.MeasureTheory.RectifiableCurrent.Basic",
+        "PaperLib.Geometry.MinimalSurface.SubmanifoldMeanCurvature",
+        "PaperLib.Geometry.Riemannian.IsometricEmbedding",
+        "PaperLib.MeasureTheory.Geometric.ProjectionGrassmannian",
+        "PaperLib.MeasureTheory.Geometric.PurelyUnrectifiable",
+        "PaperLib.MeasureTheory.Geometric.Varifold",
+        "PaperLib.MeasureTheory.Geometric.VarifoldExcess",
+        "PaperLib.Topology.MetricSpace.BiLipschitz"
+      ]
     }
   },
   "project": {
@@ -370,7 +500,7 @@
       "consumer": "A new downstream Lake project required only LeanGeometry via Git. Starting without a manifest, it resolved the same 13 external Git revisions and two local paths. Passed lake build --wfail (3325 jobs). Importing only LeanGeometry and Mathlib.Util.AssertNoSorry covered the Gaussian zero-mean example and other public calls."
     },
     "compatibility_packages": [],
-    "ci_cache": "CI fetches the official Mathlib cache with lake exe mathlib/cache get to avoid the executable of the same name in FormalPapers.",
+    "ci_cache": "Fetch the official Mathlib cache with lake exe mathlib/cache. Local packages build from source.",
     "migration_record": "toolchain-migration-v4.36.0.md",
     "history_note": "The compatibility package, phase results, verification and clean rebuild describe former integrations. See vendored and the root manifest for current resolution and endpoints for current applications.",
     "trivial_connection_migration": {
@@ -383,24 +513,21 @@
       "history": "See historical_endpoints under DifferentialGeometry for the original Qin interface and review. That interface took I and M explicitly.",
       "regularity_source": "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/DifferentialGeometry/Geometry/Connection/Trivial.lean#L35-L56",
       "regularity_implementation": "LeanGeometry/Imports/Bundles.lean#L30-L62",
-      "regularity_test": "test/LeanGeometryTests.lean#L188-L197"
+      "regularity_test": "test/LeanGeometryTests.lean#L190-L199"
     },
     "paperlib_integration": {
       "docs": "paperlib-integration.md",
       "repo": "https://github.com/google-deepmind/formal-papers",
       "source": "https://github.com/google-deepmind/formal-papers/tree/91adefe6461210c45db016e24d90cbff62062886/PaperLib",
       "manifest": "https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/lake-manifest.json",
-      "scope": "The root depends directly on FormalPapers. Tests import seven PaperLib modules explicitly and apply ten upstream declarations. The LeanGeometry root does not re-export PaperLib.",
-      "test": "test/LeanGeometryTests/PaperLibSmoke.lean",
-      "checkout": "scripts/prepare_paperlib_checkout.py recursively selects 48 PaperLib files from the test imports. Mathlib and TauCeti modules are counted separately.",
-      "resolution": "FormalPapers brings in cslib and «cslib-frontier» and shares Mathlib and TauCeti with the root.",
-      "locked_upstreams": {
-        "FormalPapers": "91adefe6461210c45db016e24d90cbff62062886",
-        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
-        "TauCeti": "d91980bdc255e6e50506be147ad9bcb88eb9fcc0",
-        "«cslib-frontier»": "3edaa3ebf95cb6efbcf06b44c874b0aa74d90b6c",
-        "cslib": "22b39634cb3dc80d829683ad1f65c5680b722309"
-      }
+      "scope": "Fifteen library modules and 33 additional test modules. Explicit imports only.",
+      "resolution": "Local FormalPapers package under external/paperlib with the pinned Mathlib and Tau Ceti. See vendored.paperlib for sources and scope.",
+      "tests": [
+        "test/LeanGeometryTests/PaperLibSmoke.lean",
+        "test/LeanGeometryTests/PaperLibEndpoints.lean",
+        "test/LeanGeometryTests/PaperLibOptIn.lean",
+        "test/independent/PaperLibImports.lean"
+      ]
     },
     "historical_compatibility_package": {
       "package": "QinCompat",
@@ -446,7 +573,7 @@
           ],
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 152,
+            "line": 154,
             "application": "norm_tangentSpace_vectorSpace.trans_le h",
             "purpose": "Transfer an ambient norm bound to the tangent vector with the same bound."
           },
@@ -476,7 +603,7 @@
           ],
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 162,
+            "line": 164,
             "application": "rw [CovariantDerivative.torsion_leviCivitaConnection_eq_zero]",
             "purpose": "Rewrite torsion as the zero tensor and evaluate at x, u, v."
           },
@@ -503,7 +630,7 @@
           ],
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 175,
+            "line": 177,
             "application": "Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)",
             "purpose": "Reduce the square of the square root of the fiber inner product to the original quadratic form."
           },
@@ -536,7 +663,7 @@
           },
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 363,
+            "line": 365,
             "application": "rw [TauCeti.inducedRiemannianMetric_inner, real_inner_self_eq_norm_sq]",
             "purpose": "Obtain the squared norm of the immersion velocity from its self-inner product in the Euclidean target."
           }
@@ -560,7 +687,7 @@
           },
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 375,
+            "line": 377,
             "application": "(TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_energy hF).deriv",
             "purpose": "Use a witnessed derivative formula to evaluate deriv."
           }
@@ -737,7 +864,7 @@
           "public_entry": "LeanGeometry.Imports.Riemannian",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 175,
+            "line": 177,
             "application": "Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)",
             "purpose": "Use Qin's nonnegativity theorem to recover the fiber quadratic form from squared length."
           },
@@ -897,7 +1024,7 @@
           "source": "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L100",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 343,
+            "line": 345,
             "application": "rw [OpenGA.Varifold.mass_ofParametrization]",
             "purpose": "Construct a finite-area parametrized varifold on a compact parameter domain and prove finiteness of mass."
           },
@@ -929,7 +1056,7 @@
           "source": "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L78",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 344,
+            "line": 346,
             "application": "exact OpenGA.Varifold.finite_area_of_isCompact hf hK",
             "purpose": "Construct a finite-area parametrized varifold on a compact parameter domain and prove finiteness of mass."
           },
@@ -1032,7 +1159,7 @@
           "normalization": "The induced inner product pulls the ambient real inner product back by df at a common base point. No mean curvature dimension factor or pre-existing source metric is involved.",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 363,
+            "line": 365,
             "application": "rw [TauCeti.inducedRiemannianMetric_inner, real_inner_self_eq_norm_sq]",
             "purpose": "Set v=w to recover the squared ambient speed."
           },
@@ -1064,7 +1191,7 @@
           "normalization": "E(γ)=½∫ₐᵇ‖γ′‖² uses an oriented interval integral. V is the s-velocity and covariant acceleration uses the source metric's Levi-Civita connection. The energy derivative is −∫⟨V,Dₜγ′⟩. This concerns parametrized curve energy only. It gives no higher-dimensional area variation or varifold result.",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 375,
+            "line": 377,
             "application": "(TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_energy hF).deriv",
             "purpose": "Deduce an equality for deriv from the witnessed derivative value."
           },
@@ -1088,7 +1215,7 @@
           "public_entry": "LeanGeometry.Imports.Bundles",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 183,
+            "line": 185,
             "application": "rw [CovariantDerivative.trivial_apply]",
             "purpose": "Express the trivial bundle connection on any section as differentiation along the given tangent vector."
           },
@@ -1258,7 +1385,7 @@
           "public_entry": "LeanGeometry.Imports.GMT",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 393,
+            "line": 395,
             "application": "exact PDE.brunn_minkowski d hd A A hA hA hne hne",
             "purpose": "Set the two sets equal to bound twice |A|^(1/d) using the volume of the Minkowski sum."
           },
@@ -1305,8 +1432,8 @@
             "file": "test/LeanGeometryTests.lean",
             "application": "gaussian_poincare_full d hd t ht u hu hc",
             "purpose": "Given ∫u Φ_t=0, reduce the upstream variance bound to ∫u² Φ_t ≤ 2t∫|∇u|² Φ_t.",
-            "line": 411,
-            "assertion_line": 414,
+            "line": 413,
+            "assertion_line": 416,
             "simplification": {
               "tactic": "simpa only [hmean, zero_pow (by decide : 2 ≠ 0), sub_zero] using h",
               "scope": "Zero mean is an extra test hypothesis. Checked the two simplification lemmas through independent public imports at the same lock with #check @, assert_no_sorry and #print axioms.",
@@ -1379,6 +1506,20 @@
         "axioms": "Not run",
         "next": "When a frequency estimate is needed, first check conversions for coordinates, round balls and measures, then try the declaration with a matching lock."
       }
+    },
+    {
+      "package": "FormalPapers",
+      "repo": "https://github.com/google-deepmind/formal-papers",
+      "revision": "91adefe6461210c45db016e24d90cbff62062886",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "status": "Fifteen library modules and 33 additional test modules. Explicit imports only.",
+      "license": {
+        "spdx": "Apache-2.0",
+        "source": "external/paperlib/LICENSE"
+      },
+      "integration": "project.paperlib_integration",
+      "endpoints": []
     }
   ],
   "candidates": [
