@@ -230,9 +230,17 @@ class CertificateTests(unittest.TestCase):
 
     def test_audit_counts_and_local_axiom_subset(self):
         self.assertNotEqual(self.issue(audit=self.audit.replace("2 private", "6 private")), 0)
+        self.assertNotEqual(self.issue(audit=self.audit.replace("2 private", "5 private")), 0)
         client = self.client.replace(self.axioms, f"'{self.name}' depends on axioms: [propext]")
         self.assertEqual(self.issue(client=client), 0)
         self.assertNotEqual(self.issue(client=client, audit=self.audit.replace("[propext]", "[]")), 0)
+
+    def test_public_inventory_is_shared_across_a_batch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "reports"
+            audit = "Checked 5 declarations (4 private) in 2 modules. Axioms [propext]"
+            self.assertNotEqual(self.issue_batch(output, audit=audit), 0)
+            self.assertFalse(output.exists())
 
     def test_batch_consistency_before_publication(self):
         documents = [json.dumps(self.review), json.dumps(dict(self.review, reviewer="Reader B"))]
@@ -263,6 +271,8 @@ class CertificateTests(unittest.TestCase):
         field = (f"@[reducible, expose] def {second}.{{u}} : {{M : Type u}} → Surface M → M\n"
                  f"'{second}' depends on axioms: [propext]")
         self.assertEqual(self.issue(declarations=[first, second], client=structure + "\n" + field), 0)
+        self.assertNotEqual(self.issue(declarations=[first, second], client=structure + "\n" + field,
+                                       audit=self.audit.replace("2 private", "4 private")), 0)
         self.assertNotEqual(self.issue(declarations=[first, second],
                                        client=structure + "\n" + field.replace(second, first, 1)), 0)
 

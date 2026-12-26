@@ -9,9 +9,10 @@ import tempfile
 import unittest
 
 if __package__:
-    from . import acceptance
+    from . import acceptance, check_independent
 else:
     import acceptance
+    import check_independent
 
 
 class IndependentTests(unittest.TestCase):
@@ -83,6 +84,23 @@ esac
     def test_incomplete_axiom_output(self):
         _, log = self.replay(False, ok=False, OMIT_OUTPUT="1")
         self.assertIn("Missing or mismatched axiom evidence", log)
+
+    def test_gaussian_targets_survive_joint_client_and_output_changes(self):
+        for filename in ("GaussianAxioms.lean", "InitialGaussianAxioms.lean"):
+            client = self.clients / filename
+            names = [line.split()[2] for line in client.read_text().splitlines()
+                     if line.startswith("#print axioms ")]
+            keep = check_independent.PROJECTION if filename == "GaussianAxioms.lean" else names[0]
+
+            def check(targets):
+                client.write_text("".join(f"#print axioms {name}\n" for name in targets))
+                output = "".join(f"'{name}' depends on axioms: [propext,\n Quot.sound]\n" for name in targets)
+                check_independent.check_gaussian(client, output)
+
+            check([*names, "LeanGeometry.extra"])
+            for targets in ([keep], [*names[:-1], "LeanGeometry.extra"], [*names, keep]):
+                with self.subTest(filename=filename, size=len(targets)), self.assertRaises(ValueError):
+                    check(targets)
 
     def test_inventory_and_named_projection_check(self):
         extra = self.clients / "Unregistered.lean"

@@ -26,7 +26,103 @@ CLIENTS = (
     "GaussianAxioms.lean",
     "InitialGaussianAxioms.lean",
 )
-PROJECTION = "LeanGeometry.GMT.MeanCurvatureFlow.continuousAt_chart_normalProjection"
+MCF = "LeanGeometry.GMT.MeanCurvatureFlow."
+HUISKEN = "LeanGeometry.Huisken1990."
+PROJECTION = MCF + "continuousAt_chart_normalProjection"
+
+# Reviewed client targets from 461f6e95. Keep this independent of the Lean
+# source so that shortening both the client and its output cannot drop checks.
+GAUSSIAN_TARGETS = {
+    "GaussianAxioms.lean": {
+        MCF + "inducedMeasure_integral_eq_sum_chart",
+        MCF + "normalHessian",
+        MCF + "chartMeanCurvatureVector_eq_sum_orthonormal",
+        MCF + "normalHessian_comp",
+        MCF + "exists_orthonormal_inducedChartFrame",
+        MCF + "chartMeanCurvatureVector_comp_basis",
+        MCF + "chartMeanCurvatureVector_eq_of_chart_overlap",
+        MCF + "normalProjection_eq_sub_dual_sum",
+        MCF + "continuousAt_normalHessian",
+        MCF + "continuousAt_chartMeanCurvatureVector",
+        MCF + "continuous_chartTangentDivergence",
+        MCF + "continuous_surfaceDensity",
+        MCF + "continuous_chart_transport_and_variation",
+        HUISKEN + "SmoothHypersurfaceFlow.gaussianAreaAt",
+        HUISKEN + "SmoothHypersurfaceFlow.gaussianAreaAt_nonneg",
+        HUISKEN + "SmoothHypersurfaceFlow.gaussianAreaAt_antitoneOn",
+        HUISKEN + "SmoothHypersurfaceFlow.exists_gaussianDensity",
+        HUISKEN + "SmoothHypersurfaceFlow.radius_limit_iff",
+        HUISKEN + "SmoothHypersurfaceFlow.gaussianRatio_monotoneOn",
+        HUISKEN + "SmoothHypersurfaceFlow.exists_gaussianDensity_radius",
+        PROJECTION,
+        MCF + "contDiffOn_centeredBackwardGaussian",
+        MCF + "fderiv_centeredBackwardGaussian_time",
+        MCF + "gaussian_square_identity",
+        MCF + "gaussian_material_space_deriv",
+        MCF + "gaussian_divergence_expansion",
+        MCF + "gaussian_point_identity",
+        MCF + "centered_gaussian_point_identity",
+        MCF + "GeneralSmoothFlow",
+        MCF + "GeneralSmoothFlow.inducedArea",
+        MCF + "GeneralSmoothFlow.normal_velocity_chart",
+        MCF + "GeneralSmoothFlow.smooth_chart_position",
+        MCF + "GeneralSmoothFlow.smooth_material_position",
+        MCF + "GeneralSmoothFlow.chart_position_fderiv_injective",
+        MCF + "GeneralSmoothFlow.chart_tangent_linearIndependent",
+        MCF + "GeneralSmoothFlow.material_velocity_eq",
+        MCF + "GeneralSmoothFlow.smooth_chart_velocity",
+        MCF + "GeneralSmoothFlow.continuous_velocity",
+        MCF + "GeneralSmoothFlow.chart_position_contDiffOn",
+        MCF + "GeneralSmoothFlow.material_spatial_fderiv",
+        MCF + "GeneralSmoothFlow.material_frame_linearIndependent",
+        MCF + "GeneralSmoothFlow.gaussianAreaAt",
+        MCF + "GeneralSmoothFlow.gaussianAreaAt_nonneg",
+        MCF + "GeneralSmoothFlow.gaussianAreaAt_antitoneOn",
+        MCF + "GeneralSmoothFlow.exists_gaussianDensity",
+        MCF + "GeneralSmoothFlow.gaussianRatio_monotoneOn",
+        MCF + "GeneralSmoothFlow.exists_gaussianDensity_radius",
+        MCF + "GeneralSmoothFlow.gaussianArea_has_nonpositive_derivative",
+        MCF + "GeneralSmoothFlow.gaussian_chart_pointwise_comparison",
+        MCF + "firstVariation_material_with_cutoff",
+        MCF + "sum_integrals_sub_nonpos",
+        MCF + "sum_integral_nonpos_of_pointwise_le",
+        MCF + "sum_material_firstVariation",
+        MCF + "exists_material_partition",
+        MCF + "hasDerivAt_integral_chartArea_of_vector_velocity",
+        HUISKEN + "SmoothHypersurfaceFlow.gaussianArea_derivative_centered",
+        HUISKEN + "HasClosedFirstVariation.translate",
+    },
+    "InitialGaussianAxioms.lean": {
+        MCF + "continuousOn_integral_compact",
+        MCF + "tendsto_integral_nhdsGT_of_continuousOn_compact",
+        MCF + "GeneralInitialFlow",
+        MCF + "GeneralInitialFlow.of_contMDiffOn",
+        MCF + "GeneralInitialFlow.inducedArea",
+        MCF + "GeneralInitialFlow.immersion_on",
+        MCF + "GeneralInitialFlow.smooth_chart_position_on",
+        MCF + "GeneralInitialFlow.chart_differential_continuous_cover",
+        MCF + "GeneralInitialFlow.chart_position_fderiv_injective_on",
+        MCF + "GeneralInitialFlow.chart_tangent_linearIndependent_on",
+        MCF + "slice_contDiff",
+        MCF + "slice_fderiv_eq_fderivWithin",
+        MCF + "continuousOn_slice_fderiv",
+        MCF + "continuousOn_slice_fderiv_map",
+        MCF + "material_chart_contDiffOn",
+        MCF + "inducedGaussianArea_continuousOn",
+        MCF + "GeneralInitialFlow.gaussianArea_continuousOn",
+        MCF + "GeneralInitialFlow.tendsto_gaussianArea_initial",
+        MCF + "GeneralInitialFlow.exists_gaussianDensity",
+        MCF + "GeneralInitialFlow.exists_gaussianDensity_radius",
+        MCF + "GeneralInitialFlow.gaussianRatio_monotoneOn",
+        MCF + "GeneralInitialFlow.gaussianRatio_le_initialArea",
+        HUISKEN + "MaterialCoordinates.areaRatio_continuousOn_of_joint_spatial_fderiv",
+        MCF + "GeneralInitialFlow.mk",
+        MCF + "GeneralInitialFlow.toGeneralSmoothFlow",
+        MCF + "GeneralInitialFlow.initial_immersion",
+        MCF + "GeneralInitialFlow.position_continuous",
+        MCF + "GeneralInitialFlow.chart_differential_continuous",
+    },
+}
 
 
 def check_compiler():
@@ -39,8 +135,11 @@ def check_compiler():
 
 def check_gaussian(path, output):
     names = re.findall(r"^#print axioms (\S+)$", path.read_text(), re.MULTILINE)
-    if path.name == "GaussianAxioms.lean" and PROJECTION not in names:
-        raise ValueError(f"Missing named audit of {PROJECTION}")
+    missing = GAUSSIAN_TARGETS[path.name].difference(names)
+    if missing:
+        raise ValueError(f"Missing named audits in {path.name}: {sorted(missing)}")
+    if len(set(names)) != len(names):
+        raise ValueError(f"Duplicate named audit in {path.name}")
     records = list(AXIOM_RECORD.finditer(output))
     if not names or [record[1] for record in records] != names:
         raise ValueError(f"Missing or mismatched axiom evidence in {path.name}")
@@ -62,7 +161,7 @@ def run_clients():
         result = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, text=True)
         print(result.stdout, end="", flush=True)
         result.check_returncode()
-        if name in ("GaussianAxioms.lean", "InitialGaussianAxioms.lean"):
+        if name in GAUSSIAN_TARGETS:
             check_gaussian(path, result.stdout)
 
 

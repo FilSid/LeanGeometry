@@ -171,14 +171,15 @@ def _check_lean_output(audit, client, names, providers):
         owners[name] = owner
     if re.search(r"^Provider\b", client, re.MULTILINE):
         raise ValueError("Unexpected extra provider evidence.")
-    summary = re.fullmatch(r"Checked ([1-9]\d*) declarations \((\d+) private\) in [1-9]\d* modules\. "
+    summary = re.fullmatch(r"Checked ([1-9]\d*) declarations \((\d+) private\) in ([1-9]\d*) modules\. "
                            r"Axioms \[([^\]\n]*)\]", audit)
     # Lean wraps long lists after commas, especially for long declaration names.
     records = list(AXIOM_RECORD.finditer(client))
     if (not summary or [record[1] for record in records] != names
             or len(re.findall(r"^'\S+' ", client, re.MULTILINE)) != len(names)):
         raise ValueError("Incomplete or mismatched axiom evidence.")
-    if int(summary[2]) > int(summary[1]):
+    total, private, modules = map(int, summary.groups()[:3])
+    if private > total:
         raise ValueError("More private declarations than total declarations.")
 
     def axiom_set(entries):
@@ -187,7 +188,7 @@ def _check_lean_output(audit, client, names, providers):
             raise ValueError("Unexpected axiom in certificate.")
         return used
 
-    library_axioms = axiom_set(summary[3])
+    library_axioms = axiom_set(summary[4])
     signatures, axioms = {}, {}
 
     # Each #print sig precedes its own #print axioms. Structures can print
@@ -219,7 +220,21 @@ def _check_lean_output(audit, client, names, providers):
         start = record.end()
     if client[start:].strip():
         raise ValueError("Unexpected trailing client evidence.")
-    return owners, signatures, axioms
+    return owners, signatures, axioms, (total, private, modules, tuple(sorted(library_axioms)))
+
+
+def _check_library_audit(seen, review):
+    """LibraryAxioms counts each local definition once per defining module."""
+    audit = review["library_audit"]
+    key = review["revision"], "main"
+    previous, local = seen.setdefault(key, (audit, set()))
+    if previous != audit:
+        raise ValueError(f"Conflicting library audits for {review['revision']}: {previous} and {audit}.")
+    local.update((owner, name) for name, owner in review["owners"].items() if MODULE.fullmatch(owner))
+    total, private, _, _ = audit
+    if len(local) > total - private:
+        raise ValueError(f"Certified {len(local)} local definitions but the library audit lists "
+                         f"only {total - private} nonprivate declarations.")
 
 
 def parse_certificate(report, revision):
@@ -253,13 +268,14 @@ def parse_certificate(report, revision):
     review.update(revision=revision, module=imported[1], declarations=names, summary=summary,
                   providers=providers, client_output=result)
     _validate_main_review(review)
-    review["owners"], review["signatures"], review["axioms"] = _check_lean_output(
+    review["owners"], review["signatures"], review["axioms"], review["library_audit"] = _check_lean_output(
         audit.removeprefix(CHECKLIST + "\n\n"), result, names, providers)
+    _check_library_audit({}, review)
     return review
 
 
 def check_consistency(seen, review):
-    """Compare the same declaration through the same import within one batch or PR."""
+    """Compare per-entry evidence and the shared library audit within one batch or PR."""
     for name, owner in review["owners"].items():
         key = review["revision"], review["module"], name
         evidence = owner, review["signatures"][name], review["axioms"][name]
@@ -268,6 +284,7 @@ def check_consistency(seen, review):
             if old != new:
                 raise ValueError(f"Conflicting {label} for {name} through {review['module']}. "
                                  "Replay both clients in the same trusted Lean environment.")
+    _check_library_audit(seen, review)
 
 
 def run_client(review):

@@ -284,7 +284,10 @@ before building and again in the Lake environment. Every Lean file under
 `test/independent/` must be accounted for. The library audit uses `--run`
 separately so the issuer can record its summary. The two Gaussian public
 clients test the advertised interfaces. The two Gaussian axiom clients
-must print the requested names in order, including
+must retain the independent target sets in `GAUSSIAN_TARGETS` (57 for
+`GaussianAxioms.lean` and 28 for `InitialGaussianAxioms.lean`). Each
+requested name must occur once and the output must follow the client
+order, including any new checks. The first client checks
 `LeanGeometry.GMT.MeanCurvatureFlow.continuousAt_chart_normalProjection`
 from its own module. To repeat the client checks after a strict build, run
 
@@ -422,7 +425,12 @@ and independent review of every mathematical contribution remain required.
    current main certificate. The issuer and collector require one library
    audit and a defining module, printed type and axiom list for each declaration in
    order. Only standard axioms are allowed. Private counts cannot
-   exceed totals. Each locally defined target's axioms must occur in the
+   exceed totals. Every main report for the same revision in a batch or
+   PR must give the same total, private and module counts and the same
+   library axiom set. The nonprivate count must cover all certified local
+   definitions. Count each defining module and name pair once across
+   imports and exclude pure upstream re-exports.
+   Each locally defined target's axioms must occur in the
    library audit. An upstream declaration
    re-exported without a local use may have other standard axioms.
    Repeated reports in a batch or PR must agree on the defining module,

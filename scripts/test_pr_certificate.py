@@ -118,6 +118,9 @@ class CollectorTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "No current certificate"):
                     pr_certificate.check_coverage({"main"}, [expected], [report], HEAD)
             pr_certificate.check_coverage({"main"}, [module + "::" + name], [report], HEAD)
+            # A pure re-export consumes no local declaration, even inside our namespace.
+            pr_certificate.check_coverage({"main"}, [module + "::" + name],
+                                          [report.replace("0 private", "1 private")], HEAD)
             with self.assertRaisesRegex(ValueError, "Conflicting providers"):
                 pr_certificate.check_coverage({"main"}, [module + "::" + name, name],
                                               [report, report.replace(owner, module).replace(
@@ -140,6 +143,33 @@ class CollectorTests(unittest.TestCase):
             with self.subTest(new=new), self.assertRaisesRegex(ValueError, error):
                 other["body"] = report.replace(old, new)
                 self.collect()
+
+    def test_whole_library_summary_agrees_across_imports(self):
+        report = self.report.replace("Axioms [propext]", "Axioms [propext, Quot.sound]")
+        root = report.replace("public import LeanGeometry.GMT.Rectifiable.Density", "public import LeanGeometry")
+        self.attach(10, report)
+        second = self.attach(11, root.replace("propext, Quot.sound", "Quot.sound, propext"))
+        self.assertEqual(len(self.collect()), 2)
+        for old, new in [
+            ("5 declarations", "6 declarations"),
+            ("2 private", "3 private"),
+            ("1 modules", "2 modules"),
+            ("propext, Quot.sound", "propext, Classical.choice"),
+        ]:
+            with self.subTest(new=new), self.assertRaisesRegex(ValueError, "Conflicting library audits"):
+                second["body"] = root.replace(old, new)
+                self.collect()
+
+    def test_public_inventory_counts_distinct_local_definitions(self):
+        with self.assertRaisesRegex(ValueError, "nonprivate"):
+            pr_certificate.check_coverage({"main"}, [TARGET], [self.report.replace("2 private", "5 private")], HEAD)
+        report = self.report.replace("2 private", "4 private").replace("1 modules", "2 modules")
+        root = report.replace("public import LeanGeometry.GMT.Rectifiable.Density", "public import LeanGeometry")
+        pr_certificate.check_coverage({"main"}, [TARGET], [report, root], HEAD)
+        for other in (root.replace(TARGET, OTHER_TARGET),
+                      root.replace("LeanGeometry.GMT.Rectifiable.Density", "LeanGeometry.Other")):
+            with self.subTest(other=other), self.assertRaisesRegex(ValueError, "nonprivate"):
+                pr_certificate.check_coverage({"main"}, [TARGET], [report, other], HEAD)
 
     def test_axiom_order_and_import_context(self):
         report = self.report.replace("Axioms [propext]", "Axioms [propext, Quot.sound]")
