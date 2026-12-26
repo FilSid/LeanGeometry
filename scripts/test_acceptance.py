@@ -1,6 +1,6 @@
 """Regression checks for the main-library certificate. Run with unittest discover."""
 
-from contextlib import redirect_stdout, redirect_stderr
+from contextlib import nullcontext, redirect_stdout, redirect_stderr
 from io import StringIO
 import json
 from pathlib import Path
@@ -16,6 +16,9 @@ else:
 
 class CertificateTests(unittest.TestCase):
     def setUp(self):
+        # Producer bytes and the full CLI path have separate integration tests.
+        self.enterContext(patch.object(acceptance.production(), "verified_build",
+                                      side_effect=lambda *args: nullcontext({})))
         self.review = dict(
             revision="a" * 40, claim="Density one at the given point", source="Test specification",
             author="Writer", reviewer="Reader", comparison="Tested density, no existence claim.",
@@ -42,7 +45,7 @@ class CertificateTests(unittest.TestCase):
         remaining = list(self.clients if clients is None else clients)
         self.calls.clear()
 
-        def run(*command, source=None):
+        def run(*command, source=None, env=None):
             self.calls.append((command, source))
             if command == fail or (fail == "client" and source is not None):
                 raise ValueError("failed")
@@ -65,13 +68,13 @@ class CertificateTests(unittest.TestCase):
             path.write_text(json.dumps({**self.review, **changes}))
             out = StringIO()
             with redirect_stdout(out), redirect_stderr(StringIO()):
-                code = acceptance.main([str(path)])
+                code = acceptance.main(["--provenance", d, str(path)])
             self.assertEqual(code == 0, "**READY FOR FORMAL ACCEPTANCE**" in out.getvalue())
             self.assertEqual(code != 0, "**NOT READY**" in out.getvalue())
             return code
 
     def issue_batch(self, output, documents=None, **options):
-        args = ["--batch", str(output)]
+        args = ["--provenance", str(output.parent), "--batch", str(output)]
         if documents is None:
             documents = map(json.dumps, self.reviews)
         for index, document in enumerate(documents, 1):

@@ -68,12 +68,9 @@ class ReaderTests(unittest.TestCase):
                       author="Writer", reviewer="Reader", verdict="pass", source="Fixture",
                       claim="A disappearing linear plane\nwith multiplicity one.",
                       comparison="Uses stationarity and drop.\n\nThe affine case remains open.")
-        evidence = ["fixture"] * (len(acceptance.CHECKS) - 1) + [
-            "Checked 4 declarations (0 private) in 2 modules. Axioms []",
-            f"Provider {name} {review['module']}\ntheorem {name} : True\n'{name}' does not depend on any axioms"]
-        with patch("sys.stderr"), patch.object(acceptance, "run", side_effect=evidence), \
-                patch.object(acceptance, "check_revision"):
-            report = acceptance.certificate(review)
+        report = acceptance._report(
+            review, "Checked 4 declarations (0 private) in 2 modules. Axioms []",
+            f"Provider {name} {review['module']}\ntheorem {name} : True\n'{name}' does not depend on any axioms")
         return report, rev, name
 
     def test_certificate_is_scoped_to_selected_clients(self):

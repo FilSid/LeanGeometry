@@ -1,7 +1,9 @@
 """Issue main-library reports from independent reviews at one clean revision.
 
-    python3 scripts/acceptance.py REVIEW.json > REPORT.md
-    python3 scripts/acceptance.py --batch NEW_DIR REVIEW1.json REVIEW2.json ...
+    python3 scripts/acceptance.py --provenance DIR REVIEW.json > REPORT.md
+    python3 scripts/acceptance.py --provenance DIR --batch NEW_DIR REVIEW1.json REVIEW2.json ...
+
+See docs/acceptance.md#build-provenance for the reviewed strict build record.
 """
 
 import json
@@ -53,13 +55,28 @@ the stated claim only. Other packages, parent claims and merge decisions
 require separate evidence."""
 
 
-def run(*args, source=None):
+def production():
+    # Parsing archived reports and invoking independent clients need no producer module.
+    if __package__:
+        from . import build_provenance
+    else:
+        import build_provenance
+    return build_provenance
+
+
+def run(*args, source=None, env=None):
     print("Checking", shlex.join(args), file=sys.stderr, flush=True)
-    proc = subprocess.run(args, cwd=ROOT, input=source, text=True,
+    proc = subprocess.run(args, cwd=ROOT, input=source, text=True, env=env,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if proc.returncode:
         print(proc.stdout, file=sys.stderr)
         raise ValueError(f"Failed command `{shlex.join(args)}`")
+    if env is not None:
+        try:
+            production().check_diagnostics(proc.stdout)
+        except ValueError:
+            print(proc.stdout, file=sys.stderr)
+            raise
     return proc.stdout.strip()
 
 
@@ -287,11 +304,11 @@ def check_consistency(seen, review):
     _check_library_audit(seen, review)
 
 
-def run_client(review):
+def run_client(review, *, env=None):
     """Regenerate the probe from checked identifiers. Never run submitted text."""
     validate(review)
     return run("lake", "env", "lean", "-DautoImplicit=false", "-DwarningAsError=true",
-               "--stdin", source=public_client(review["module"], review["declarations"], review.get("providers")))
+               "--stdin", env=env, source=public_client(review["module"], review["declarations"], review.get("providers")))
 
 
 def _report(review, audit, client, *, seen=None):
@@ -328,7 +345,7 @@ def _report(review, audit, client, *, seen=None):
     return report
 
 
-def certificates(reviews):
+def certificates(reviews, provenance=None):
     """Share only this run's repository checks. Return all reports or raise."""
     if not reviews:
         raise ValueError("Supply at least one independent review.")
@@ -342,27 +359,28 @@ def certificates(reviews):
 
     rev = reviews[0]["revision"]
     check_revision(rev)
-    print("Root CI also verifies Starter in two configurations, the knowledge map and lock cleanliness.",
-          file=sys.stderr)
-    for command in CHECKS[:-1]:
-        print(run(*command), file=sys.stderr)
-    audit = run(*CHECKS[-1])
-    print(audit, file=sys.stderr)
+    with production().verified_build(ROOT, provenance, rev) as env:
+        print("Root CI also verifies Starter in two configurations, the knowledge map and lock cleanliness.",
+              file=sys.stderr)
+        for command in CHECKS[:-1]:
+            print(run(*command, env=env), file=sys.stderr)
+        audit = run(*CHECKS[-1], env=env)
+        print(audit, file=sys.stderr)
 
-    reports, seen = [], {}
-    for i, review in enumerate(reviews, 1):
-        if len(reviews) > 1:
-            check_revision(rev)
-        try:
-            reports.append(_report(review, audit, run_client(review), seen=seen))
-        except ValueError as error:
-            raise ValueError(f"Review {i} ({review['module']}): {error}") from error
-    check_revision(rev)
+        reports, seen = [], {}
+        for i, review in enumerate(reviews, 1):
+            if len(reviews) > 1:
+                check_revision(rev)
+            try:
+                reports.append(_report(review, audit, run_client(review, env=env), seen=seen))
+            except ValueError as error:
+                raise ValueError(f"Review {i} ({review['module']}): {error}") from error
+        check_revision(rev)
     return reports
 
 
-def certificate(review):
-    return certificates([review])[0]
+def certificate(review, provenance=None):
+    return certificates([review], provenance)[0]
 
 
 def unique_fields(pairs):
@@ -379,7 +397,7 @@ def _read_review(name):
         raise ValueError(f"{name}: {error}") from error
 
 
-def _issue_batch(output, inputs):
+def _issue_batch(output, inputs, provenance):
     if output.resolve().is_relative_to(ROOT.resolve()):
         raise ValueError("Keep the batch output outside the checkout.")
     if output.exists() or output.is_symlink():
@@ -387,7 +405,7 @@ def _issue_batch(output, inputs):
     reviews = [_read_review(name) for name in inputs]
     # Stage beside the destination so a failed write cannot publish a subset.
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
-        reports = certificates(reviews)
+        reports = certificates(reviews, provenance)
         staged = Path(tmp) / "reports"
         staged.mkdir(mode=0o700)
         for i, report in enumerate(reports, 1):
@@ -405,14 +423,17 @@ def main(args):
         if args in (["-h"], ["--help"]):
             print(__doc__)
             return 0
+        if args[:1] != ["--provenance"] or len(args) < 3:
+            raise ValueError("Supply --provenance DIR first. See docs/acceptance.md#build-provenance.")
+        provenance, args = Path(args[1]), args[2:]
         if args[:1] == ["--batch"] and len(args) >= 4:
-            _issue_batch(Path(args[1]), args[2:])
+            _issue_batch(Path(args[1]), args[2:], provenance)
             return 0
         if len(args) != 1 or args[0] == "--batch":
             raise ValueError(__doc__)
         review = _read_review(args[0])
-        report = certificate(review)
-    except (OSError, ValueError) as error:
+        report = certificate(review, provenance)
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print("# LeanGeometry formalization report\n\n**NOT READY**\n")
         print(error)
         if isinstance(review, dict):
