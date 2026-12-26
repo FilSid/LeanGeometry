@@ -1,11 +1,13 @@
 # P7 upstream migration
 
-**Current handoff · P7.1a.** The [P7.0 handoff](#p70-handoff) passed
-on main at `461f6e95`. Integrated that revision at `a96bc28c`.
-[Recover the branch](#publishing-and-resuming) and complete the
-[comparison baseline](#p71a-comparison-baseline) before changing dependencies.
-The [main CI run](https://github.com/FilSid/LeanGeometry/actions/runs/51931662729)
-was in progress at inspection. Its result is separate from the local replay.
+**Current handoff · P7.1b.** Main `461f6e95` and the comparison
+[baseline](../docs/p7-verification.md) passed local replay through
+`fc76197` (112 tests, identical export payloads). The original page for
+F1 still needs independent inspection. The revised summary states the
+narrower coverage. Resolve F6 and test source drift before the first
+switch. Roll back the repairs to `34d4d09` only as a reviewed unit.
+The [main run](https://github.com/FilSid/LeanGeometry/actions/runs/51931662729)
+was still in progress at this milestone.
 
 [Sequence](README.md#delivery-sequence) · [Source decisions](#six-source-decisions) ·
 [Checks](#verification-at-every-stage) · [Module lists](#module-inventories) ·
@@ -94,7 +96,7 @@ dependent changes first and restore switch commits as units.
 | --- | --- | --- |
 | P7-Plan · verified | Remote-only recovery above | `6230611f..a179824`, then this handoff |
 | [P7.0](#p70-handoff) · verified | Maintainer merge and successful current-main replay | `461f6e95` integrated at `a96bc28c` |
-| [P7.1a](#p71a-comparison-baseline) · in progress | Reproduce F1–F5, establish pre-migration comparison | Baseline exports, tests, fixes and coverage notes before dependency edits |
+| [P7.1a](#p71a-comparison-baseline) · comparison verified | Reproduce F1–F5, establish pre-migration comparison | `34d4d09..fc76197` · [evidence and source gap](../docs/p7-verification.md) |
 | [P7.1b](#p71b-source-and-maintenance-rules) · pending | Validate source rules, F6 and unchanged interfaces | Three documentation levels, architecture, source checks and failure cases |
 | [P7.2](#p72-openga) · pending | Seven equivalent modules, three additions, generator retired | File comparisons, joint clients and separate expansion commit |
 | [P7.3a](#p73a-qin-snapshot) · pending | Account for the entire distributable snapshot | Licence inventory, original hashes and exclusions, old provider active |

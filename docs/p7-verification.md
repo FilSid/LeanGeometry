@@ -1,0 +1,79 @@
+# P7 migration evidence
+
+## Comparison baseline · 2026-12-26
+
+Start at [main](https://github.com/FilSid/LeanGeometry/tree/461f6e950c93249e4cbe4a466df317e739947c34)
+and the [checker replay](../roadmap/p7-upstreams.md#p70-handoff).
+The nine paths changed since `6230611f` concern acceptance and CI.
+All Lean sources, locks and package recipes were unchanged. The saved
+[architecture branch](https://github.com/FilSid/LeanGeometry/tree/61a81860f80d983dfd59dd83dbf190501ea47804)
+has the same pins and different exports, with 1,547 library files including
+the root. Keep its reviews separate. Its duplicate-claim check and cache
+provenance work do not fix F1–F6. Do not reuse its compiled library.
+
+Lean **4.36.0** (`611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`), Lake
+**5.0.0-src+611c117**. The root resolved 16 matching Git commits and
+two local generators. [Source records at baseline](https://github.com/FilSid/LeanGeometry/blob/461f6e950c93249e4cbe4a466df317e739947c34/docs/upstreams.json)
+give the pins. SHA-256 of the three original manifests follows.
+
+| Project | Lock digest |
+| --- | --- |
+| Root | `70a3820751ad80f9f5aa3148db9b76b2f615098fc5732ce99590e5093887f024` |
+| KAWA | `22e948edcfd4dc3de3717816c2c69d4ca95e57a446a5dd2777f5737e5d78f128` |
+| QinBridge | `a1c0b973adf064da32d3f0a868ad030a69b1cb851601771914016414e5ceda3f` |
+
+Lean header traversal through the generated sources and the pinned
+PaperLib and elliptic blobs gave the following **static** closure counts.
+The original seven OpenGA files also reproduced byte for byte from
+the pinned Git blobs and patch. Neither paper imports the root.
+
+| Inputs | Local library | QinCompat | OpenGACompat | PaperLib | Elliptic |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| LeanGeometry | 1,510 | 119 | 7 | 0 | 21 |
+| All library files | 1,538 | 119 | 7 | 15 | 21 |
+| 127 test modules | 1,537 | 119 | 7 | 48 | 21 |
+| 10 independent files and Starter | 1,513 | 119 | 7 | 48 | 21 |
+
+### Controls and repairs
+
+The findings apply to main and the saved revision unless qualified.
+See [the workflow matrix](../roadmap/p8-workflow.md#main-branch-findings).
+
+* **F1.** The previous coverage summary omitted the effect of changing
+  the radius set. Inspection found positive-radius control in both
+  formulations. [Errata](../ERRATA.md) and [the paper entry](../papers/Ilmanen1995/README.md)
+  now separate this from the epsilon correction and capped genus. The
+  reported printed interval comes from the earlier comparison. A fresh
+  check of the original page remains open. No stronger proof is claimed.
+* **F2.** Before repair nine negative assertions failed across issuer
+  and collector tests. The old parsers accepted impossible counts, local
+  axiom sets exceeding the audit and contradictory types or axioms.
+  Conflicting providers already failed. [Consistency checks](../scripts/acceptance.py)
+  now keep valid upstream reuse separate from local coverage.
+* **F3.** Two changed modules with one reported result could pass the
+  path check, as could a lock change without mathematical claims. Compare
+  actual visible names through every import with independent claims and
+  reports using [the interface tool](public-interface.md).
+  At `283f8c314536f1800b88b649ae8fea4cb876c6b4` the exported payload
+  matched main byte for byte after removing revision metadata. Both
+  exports contained 1,538 entries, 7,172 modules and 425,113 declaration
+  records. This stage changes no library claims or providers.
+* **F4 and F5.** Six failing assertions exposed gaps in runner coverage.
+  CI named six of ten independent files. Issuance ran only the library
+  audit among those ten and missed the compiler check. Both now verify
+  the compiler and invoke all ten, including 57 and 28 named Gaussian
+  outputs and the projection continuity check. See [CI differences](acceptance.md#build-provenance).
+* **F6.** All thirteen live references had moved. Resolve them at
+  P7.1b, retaining historical examples with their old revisions.
+
+### Build limits
+
+An initial warm check found five stale build targets. Replacing the
+outputs with the matching pre-migration snapshot made
+`lake --no-cache build --no-build --wfail @ @/LeanGeometryTests` report
+16,782 up-to-date jobs on the unchanged inputs. Lock, import and individual
+client checks passed. The library audit covered 23,919 declarations,
+including 14,960 private, across 1,538 modules. Only `propext`,
+`Classical.choice` and `Quot.sound` occurred. These are local comparison
+results from restored outputs. A cold build, independent review and
+certificates for the migration remain separate requirements.
