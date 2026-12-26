@@ -1,6 +1,6 @@
 # P8 verification record
 
-[Current task](p8-workflow.md#current-task) · [Historical decisions](p8-workflow.md#historical-dispositions)
+[Current task](p8-architecture.md#current-task) · [Historical decisions](p8-workflow.md#historical-dispositions)
 
 ## W0 · 2026-12-26 UTC
 

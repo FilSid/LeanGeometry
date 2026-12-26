@@ -2,31 +2,11 @@
 
 [Research roadmap](README.md) · [Working with agents](agent-workflow.md) · [Acceptance](../docs/acceptance.md)
 
-## Current task
+## W handoff closed
 
-**2026-12-26 UTC · W4 in progress.** P8 started at `1b92fe2e`.
-[First cross-model delivery](p8-results.md#strict-delivery) passed
-strict local issuance and simulated intake at `cbe38cf4`. Complete
-West, North (updated head `a2eeac03`) and South under the same standard.
-Preserve the reviewed cold producer, incremental siblings, local Git
-bundles, author confirmations and verdicts. Recheck registration with
-built products before closing W4. Then proceed to P8.0. W3 smoke is
-separate from the joint run in P8.4. One PR after P8.5. No P9 or merge.
-
-- **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
-  `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
-  Trusted main at planning was `a6d0c3930d7b0a6a75501775e6d28d19f2d80874`.
-  Keep [P7 evidence](../docs/p7-verification.md#p7-final-evidence-boundary)
-  at its own SHA. No P7 certificate transfers to a new head.
-- **On resumption** follow the [recovery steps](p7-upstreams.md#publishing-and-resuming).
-  Verify both remote tips, local changes, active checks and evidence.
-  Keep the unchanged P7 control separate from the working branch.
-- **During P8** after each context compaction fetch the integration branch,
-  follow its remote [current work link](README.md) and read the complete
-  current task from that remote revision. While this page is active use
-  `git show origin/refactor/p7-upstreams:roadmap/p8-workflow.md`.
-  Reconcile with the checkout, running work and evidence. Ordinary
-  contributors keep the [short handoff](agent-workflow.md#p26-leave-a-short-usable-handoff).
+[W0 through W4 passed](p8-results.md#w4-decision) at the
+`eafd47b` checkpoint. Continue from the [current task](p8-architecture.md#current-task).
+Use this page for the decisions and historical dispositions.
 
 ## Approved sequence
 
@@ -43,8 +23,7 @@ for solo work. The handoff trial left the model unspecified. Missed evidence and
 changes prompted four decisions. Every agent must read AGENTS.md. Key
 formal work requires a separate source reviewer even for a solo prover.
 W4 requires a real cross-model transfer. P8.4 requires joint hosted
-verification before retirement. These requirements govern the work
-ahead. The existing tools and deployed checks have not changed.
+verification before retirement. The branch includes the tested changes. Deployed checks still come from the trusted base.
 
 Proceed in order through W0 → W1 → W2 → W3 → W4, then
 [P8.0 through P8.5](p8-architecture.md). Keep a single current handoff.

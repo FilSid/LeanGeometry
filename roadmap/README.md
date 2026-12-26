@@ -15,7 +15,7 @@ Our current priorities are geometric measure theory (GMT), smooth mean
 curvature flow (MCF) and Brakke flow. The [GMT and flow roadmap](gmt-and-mcf.md)
 records the mathematical conventions and next steps.
 
-**Current work** · [P8 plan and handoff](p8-workflow.md#current-task).
+**Current work** · [P8 plan and handoff](p8-architecture.md#current-task).
 P8 is active on the integration branch. Follow the handoff for the current milestone.
 The [historical dispositions](p8-workflow.md#historical-dispositions)
 assign each of 104 findings to one outcome or stage.

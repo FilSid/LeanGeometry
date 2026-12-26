@@ -10,7 +10,7 @@ The P7 delivery record is the external evidence bundle named for
 the verified P7-Final SHA. Keep the earlier `e80dafef` evidence separate.
 The entries below describe earlier decisions and checks at their named
 revisions. P7 closed at [5ef2f37e](https://github.com/FilSid/LeanGeometry/commit/5ef2f37e9f3cdfe76b5ac2f723e99c003f747487)
-without a migration PR. The [P8 handoff](p8-workflow.md#current-task)
+without a migration PR. The [P8 handoff](p8-architecture.md#current-task)
 records the approved plan, the resumption and the next action.
 Keep the [historical dispositions](p8-workflow.md#historical-dispositions)
 with the roadmap. Publish the cumulative change only after P8.5 passes.

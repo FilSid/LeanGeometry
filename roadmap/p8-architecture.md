@@ -1,21 +1,40 @@
 # P8.0–P8.5 · Shared foundations and a single library
 
-**Planned.** Follow the [current handoff](p8-workflow.md#current-task).
-Begin only after verifying the remote [P7-Final](p7-upstreams.md#p7-final)
-checkpoint and passing P8-W4, including its cross-model handoff.
-Start from the revision incorporating both sets of changes.
-W0 reads the historical work, W3 adapts applicable acceptance fixes
-and P8.0 ports the architecture. Use the [historical dispositions](p8-workflow.md#historical-dispositions)
-throughout. Keep the [independent source review](p8-workflow.md#independent-source-review)
-for key mathematical work, including changes to old definitions and callers.
+## Current task
 
+**2026-12-26 UTC · P8.0 active.** Resume from `eafd47b`, incorporating
+P7-Final, the approved plan at `1b92fe2e` and [W0 through W4](p8-results.md#w4-decision).
+Reconcile the 74 historical paths, start independent review of the shared
+mathematics, record the package inventories and baseline, then port
+the shared foundations in dependency order. Keep both paper projects
+active. Use the [P8.0 checks](#p80--reconcile-the-earlier-work-and-extract-shared-foundations).
+Preserve the reviewed W4 producer chain through `31f1121c`. Do not
+transfer trial certificates. W3 hosted smoke is separate from the
+joint run required in P8.4. One cumulative PR after P8.5. No P9 or merge.
+
+- **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
+  `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
+  Trusted main at planning was `a6d0c3930d7b0a6a75501775e6d28d19f2d80874`.
+  Keep [P7 evidence](../docs/p7-verification.md#p7-final-evidence-boundary)
+  at its own SHA. No P7 certificate transfers to a new head.
+- **On resumption** follow the [recovery steps](p7-upstreams.md#publishing-and-resuming).
+  Verify both remote tips, local changes, active checks and evidence.
+  Keep the unchanged P7 control separate from the working branch.
+- **During P8** after each context compaction fetch the integration branch,
+  follow its remote [current work link](README.md) and read the complete
+  current task from that remote revision. While this page is active use
+  `git show origin/refactor/p7-upstreams:roadmap/p8-architecture.md`.
+  Reconcile with the checkout, running work and evidence. Ordinary
+  contributors keep the [short handoff](agent-workflow.md#p26-leave-a-short-usable-handoff).
+
+## Integration rules
+
+Follow the [historical dispositions](p8-workflow.md#historical-dispositions)
+and [independent source review](p8-workflow.md#independent-source-review)
+for key mathematical work, including changes to old definitions and callers.
 All six steps are required. If a prerequisite fails, record the precise
 gap, remedy and test for resuming. Proceed with unaffected work.
-When W4 passes, point the [roadmap index](README.md) here, close
-the W handoff and maintain just one current task on this page.
-After each context compaction during P8 read the complete current task
-from the remote integration branch and reconcile the checkout and
-evidence. Keep commits small. Push at each milestone, verify the remote tip and link the
+Keep one current task on this page. Keep commits small. Push at each milestone, verify the remote tip and link the
 comparison, tests, independent review, rollback commit and remaining
 work. Follow the P7 recovery and publication rules under the authorization
 for this phase. Apply [formal acceptance](../docs/acceptance.md) to the
