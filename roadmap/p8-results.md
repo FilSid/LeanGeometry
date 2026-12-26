@@ -800,3 +800,55 @@ from the source graph, which also follows private imports.
   This comparison covers migration differences only. It cannot supply
   delivery certificates or guarantee unchanged tactic and instance
   selection in arbitrary clients.
+
+### Isolated Poisson experiment
+
+At the unchanged paper pin `260d78bd`, nine direct Qin imports reach
+1,383 modules. All matched vendored source bytes before the experiment.
+Only `Geometry.Metric.Basic` overlaps the 120 existing roots, giving
+1,502 distinct modules in the union. The first joint import failed on
+`ContinuousAlternatingMap.compContinuousLinearMap_compContinuousLinearMap`.
+
+- Compiled references identified 24 colliding names with Tau Ceti and
+  one with LeanGeometry. Retain both implementations. The experiment
+  renamed 25 Qin declarations and 92 resolved references in 27 isolated
+  sources. It rebuilt the 790 affected modules with warnings as errors
+  in 3,266 seconds using existing unaffected products, then checked
+  all 35 child modules and the test driver against that closure.
+- Type, provider and axiom probes for all 50 declarations and application
+  tests distinguish four alternating and permutation interfaces, three
+  determinant and differentiability results, four metric and partial
+  chart results, nine bundle maps, three connection names and two
+  section instances. Keep domain and codomain norms, regularity orders,
+  factorial normalization and connection arguments explicit.
+- Reversing imports changed the selected section action and module.
+  Giving the Qin instances priority 900 in a separate module stabilized
+  both orders. Use module extensionality to transport an already elaborated
+  linear map across the two actions. Priority alone does not supply that
+  equality. The tangent model norm also blocked the inner product on
+  a Riemannian bundle. Priority 70 for both Qin tangent norm instances
+  lets the scoped bundle instance at 80 supply the norm while retaining
+  the fallback when no metric is given. The dedicated client checked
+  both cases. Module-mode simplex tests also need an explicit
+  `DifferentialGeometry.Topology.Simplex.Coordinates` import.
+- All eight combinations passed with the adjusted providers, including
+  ordinary and module mode, both import orders, with and without the
+  LeanGeometry root. They include the child, Poisson, Tau Ceti and seven
+  explicit PaperLib imports. These changes are isolated experiments.
+  Repeat the actual provider, application and order checks when adopting
+  the corresponding changes in P8.3. Both paper projects and all vendor
+  trees and locks remain unchanged. There is no hosted or retirement
+  verdict here.
+
+The 186 script tests and repository checks for 13 skills passed.
+Rollback to `41b9f83f` by reverting the dependent groups in reverse order.
+Preserve earlier safeguards, records and the two independent reviews
+scheduled before retirement. The remaining formal delivery covers the
+final cumulative head.
+
+Private evidence bundle `LeanGeometry-P8-0-evidence.zip` contains
+2,079 verified files. SHA-256
+`3f6cda3e0d916c2949d30949dc1d3b25104710b1d52dbbb1ccac52aababd7b3d`.
+Retain the W4 chain alongside it. Use the [inventory reproduction](../docs/p8-inventory.md#reproducing-the-baseline)
+and the [current import map](../papers/Ilmanen1995/README.md#shared-foundations)
+to repeat the checks from source.
