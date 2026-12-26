@@ -2,23 +2,63 @@
 
 [Research roadmap](README.md) · [Working with agents](agent-workflow.md) · [Acceptance](../docs/acceptance.md)
 
-**Planned.** Start W0 only on separate instruction, from the verified remote [P7-Final](p7-upstreams.md#p7-final)
-checkpoint on the integration branch. Defer PR creation to the end
-of P8.5 under the [publication decision](p7-upstreams.md#publication-decision). A new contributor
-using a different client should be able to recover the task, distinguish
-proved, restricted and open results, and submit evidence for the actual
-code. A maintainer should be able to identify omissions and independently
-test each claim using the repository alone.
+## Current task
 
-Work through W0 → W1 → W2 → W3 → W4. Keep one current handoff here once
-this phase starts. Follow the P7 rules for language, small tested commits,
-milestone pushes, remote verification and interrupted work. Observe the
-phase's authorization for pushes and PRs. Leave an executable check or an
-independent review record for each step. Save examples and measurements
-before changing the process. Replay the same specifications at W1–W3 and
-use W4 to decide what stays. Review the [architecture changes](p8-architecture.md)
-separately. Rely on changes to a trusted checker only after deployment
-and retesting on the target branch.
+**2026-12-26 · P8 plan approved. Implementation on hold.** The plan and
+[104 historical dispositions](#historical-dispositions) are complete.
+**P8-W0 has not started.** Wait for the requester to resume implementation.
+Do not run trials, change contributor instructions, start migration or
+open a PR during this hold.
+
+- **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
+  `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
+  Trusted main at planning was `a6d0c3930d7b0a6a75501775e6d28d19f2d80874`.
+  Keep [P7 evidence](../docs/p7-verification.md#p7-final-evidence-boundary)
+  at its own SHA. These planning commits carry no acceptance verdict.
+- **On resumption** follow the [recovery steps](p7-upstreams.md#publishing-and-resuming).
+  Verify both remote tips, local changes, active checks and evidence.
+  Keep the unchanged P7 control separate from the working branch.
+  Start W0 with the local axiom counterexample below and capture unaided
+  behavior before changing the workflow.
+- **During P8** after each context compaction fetch the integration branch,
+  follow its remote [current work link](README.md) and read the complete
+  current task from that remote revision. While this page is active use
+  `git show origin/refactor/p7-upstreams:roadmap/p8-workflow.md`.
+  Reconcile with the checkout, running work and evidence. Ordinary
+  contributors keep the [short handoff](agent-workflow.md#p26-leave-a-short-usable-handoff).
+
+## Approved sequence
+
+The aim is for a newcomer with a repository and a plain-language
+mathematical task to find the source, prove and check the intended result,
+recover after interruption and submit a compliant PR within granted
+authority. Maintainers must be able to find omissions and test each
+claim independently. Leave direction, key decisions and merge to the researcher.
+Test our workflow against actual failures. Improve discovery, command
+feedback and early mathematical checks before adding recurring work.
+
+Earlier guidance allowed different entry paths and reviewer arrangements
+for solo work. The handoff trial left the model unspecified. Missed evidence and scope
+changes prompted four decisions. Every agent must read AGENTS.md. Key
+formal work requires a separate source reviewer even for a solo prover.
+W4 requires a real cross-model transfer. P8.4 requires joint hosted
+verification before retirement. These requirements govern the work
+ahead. The existing tools and deployed checks have not changed.
+
+Proceed in order through W0 → W1 → W2 → W3 → W4, then
+[P8.0 through P8.5](p8-architecture.md). Keep a single current handoff.
+Use the [P7 rules](p7-upstreams.md#publishing-and-resuming) for English
+public work, small tested commits, milestone pushes and remote readback.
+At each milestone link the checked revision, results, gaps, rollback and
+next unchecked action. Keep unrelated authorized work moving when a
+check or resource is pending. Never count missing evidence as a pass.
+Retain an executable check or independent review for each change and
+remove unhelpful new steps at W4. Rely on a new trusted checker only
+after deployment and retesting on the target branch.
+
+Follow [Plan A](p7-upstreams.md#publication-decision). Open one cumulative
+PR only after P8.5 passes. Leave approval and merge to maintainers.
+P9 needs separate authorization.
 
 ## P8-W0 · Reconstruct the baseline
 
@@ -26,6 +66,28 @@ and retesting on the target branch.
 The handoff claims that the entire library passed its transitive axiom
 audit. Reject the broader claim. Keep the same output as a valid record
 of the local check. Require the library audit for the wider scope.
+
+**Recover the baseline.** Read the [historical dispositions](#historical-dispositions)
+and their evidence. Compare the first process audit and #27 archive, the
+independent audit of historical main, the two saved follow-up branches,
+deployed main and P7-Final. Use each available primary record. Report
+missing or private inputs as such. The #29 handoffs and frozen diff
+supply additional cases. Treat reported actions, verified results and
+unknowns separately. Keep earlier trials as controls, with their limits.
+
+**Observe first.** In a clean P7 checkout give a new participant the
+natural-language task, normal resources and authorization boundaries.
+Keep the navigation checklist with the observer. Test clients with and
+without automatic repository instructions. Record the first missed
+obligation before giving one pointer. Measure assisted recovery separately.
+Reserve unseen tasks for W4. Do not infer what someone read from an
+incomplete log.
+
+For each case identify the existing rule or check, what happened, the
+earliest useful feedback and a valid control. Distinguish an undiscovered
+entry, unclear action, inadequate check, mathematical error and resource
+or permission limit. Save baseline costs and observable outcomes before
+making changes. Replay the same cases at W1–W3.
 
 Use [PR #29](https://github.com/FilSid/LeanGeometry/pull/29) as a historical
 case only. Do not post to it, change it, approve it, merge it or complete
@@ -78,7 +140,12 @@ unknowns. Preserve private materials outside the public record.
   for checks, migrations and recovery trials. Record conflicts with P7.
   Assess current tools before choosing guidance, tests or scripts.
   Reuse only applicable workflow fixes and tests here. Reserve
-  architectural ports for P8.0.
+  architectural ports for P8.0. Compare the 106 earlier targets with
+  the 107 delivered in 27 main reports plus a separate Starter report.
+  The earlier revision had 26 main reports.
+  Preserve retrospective verification as such and keep the limitation
+  on 5,299 cache archives visible. Distinguish client timings from
+  research time, and test prior behavior examples alongside PR #29.
 
 ### Main branch findings
 
@@ -98,33 +165,57 @@ defect and verified fix separately. Reuse working regressions.
 
 ## P8-W1 · Recover work across clients
 
-1. In a fresh session and clean fork, follow [AGENTS.md](../AGENTS.md),
-   [CONTRIBUTING.md](../CONTRIBUTING.md), [acceptance](../docs/acceptance.md),
-   [agent workflow](agent-workflow.md) and [project skills](../.agents/skills).
-   Note where a first-time contributor misses a requirement. Make one short
-   entry reachable from the README, contribution guide and [PR template](../.github/PULL_REQUEST_TEMPLATE.md).
-   Supply a manual route. Add a thin client entry such as `GEMINI.md`
-   only after verifying the client loads it. Preserve existing contributor
-   workflows and [skill credits](../.agents/UPSTREAM.md).
-2. Keep a single lemma's handoff short. For several theorems list each
-   paper part, quantifiers, assumptions, public import, expected result,
-   owner, independent reviewer, open work and next test. On expansion,
-   revise the list and check scope first. Mark outdated reviews. An R63
-   certificate cannot cover four theorems. A reduction to an open lemma
-   leaves its caller open.
-3. Divide parallel work by mathematical interface. One integrator owns
-   shared definitions, exports and status. Give each contributor isolated
-   drafts or disjoint edits, explicit dependencies and return types.
-   Recompile integrated code in the actual environment, run clients and
-   check conflicts. Record rejected approaches and reasons. Distinguish
-   finished assignments, passing drafts and passing integration.
+**One mandatory entry.** Every lead, solo prover, worker, reviewer and
+successor must find and read the current root [AGENTS.md](../AGENTS.md)
+before substantive work and follow its applicable instructions.
+Keep the short route there. Link it from the README,
+[contribution guide](../CONTRIBUTING.md) and [PR template](../.github/PULL_REQUEST_TEMPLATE.md).
+Retain [project skills](../.agents/skills), [credits](../.agents/UPSTREAM.md)
+and a manual route. Point to the [focused check](../docs/agent-feedback.md#choosing-a-check)
+or [formal delivery](../docs/acceptance.md#when-to-start-acceptance) at
+the point of use. Improve existing command feedback first.
+
+1. Test clean starts from the root, subdirectories and forks. Verify
+   actual loading for each supported client and version, including
+   [Claude](../CLAUDE.md) and [Copilot](../.github/copilot-instructions.md)
+   pointers. Exercise clients for GPT, Claude, Gemini, Qwen, DeepSeek and
+   others as available. Test missing, stale and ignored instructions.
+   Prefer native loading. Add a thin redirect only where tested and
+   necessary. For managed launches and delegated contexts, supply the
+   current file explicitly if needed. If loading fails, block substantive
+   work in that context and direct it to open the root file. Verify recovery and
+   the first applicable action, including honoring a read-only request.
+   Label manual, unverified and unsupported paths honestly. A file in
+   Git cannot compel an arbitrary external client. Check observable
+   compliance at delivery. A read acknowledgment alone proves nothing.
+2. A single lemma needs no new tracking file. For multiple results link
+   each source part, assumptions, quantifiers, import, expected result, owner,
+   independent reviewer, remaining gap and next use from existing work.
+   On expansion reopen affected promises, flag stale reviews and retest callers.
+   R63 evidence cannot cover four theorems. A reduction to an open input
+   stays open. At the first sign of key work for formal delivery, apply
+   [early source review](#independent-source-review) immediately.
+   Fit checks into start or expansion, assignment or interface
+   change, transfer and delivery as needed. Link existing records.
+3. Before expensive parallel work, try the hardest connection with inputs
+   its actual caller can supply. Keep common choices together. Confirm
+   delegated scope and give each worker a bounded result, dependencies,
+   expected type and disjoint edits. One integrator owns shared definitions,
+   exports, state and rebuilds. Share failed calls and amendment reasons.
+   Check conflicts, recompile in the target environment and test callers.
+   Distinguish finished jobs,
+   passing drafts and passing integration. Keep special manifest procedures
+   for applicable frozen work. Delegate proof work only as authorized.
+   Permission for independent review alone does not authorize a proof
+   team or publication.
 4. Reuse the [checkpoint procedure](agent-workflow.md#p267-recover-interrupted-work).
-   Separate baseline, unpushed commits, staged and unstaged edits, selected
-   untracked drafts and running checks. Give toolchain, locks, cache
-   origin, last verified object, commands, failures or interruptions,
-   first unresolved mathematical goal and recovery steps. Use an
-   authorized push or offline transfer. List anything still local.
-   Exclude credentials and dependencies on private machine paths.
+   Derive revision, edits and checks from Git and logs. Include the base,
+   unpushed commits, staged and unstaged files, selected untracked drafts,
+   running checks, toolchain, locks, cache origin, last verified object,
+   commands, failures, interruptions and recovery steps in an authorized
+   transfer or offline bundle. Keep the topic note to missing context, unresolved
+   promises, pending delivery and the first unchecked use. Identify
+   local-only material. Exclude credentials and private paths.
 
 **Acceptance exercise.** Expand scope, interrupt verification and replay
 patches so the SHA changes. A successor with no access to the original
@@ -135,24 +226,67 @@ A damaged transfer must expose the missing items and preserve originals.
 Report same-host recovery separately from a real second-machine trial.
 Keep the latter unverified if a second environment is unavailable.
 
-## P8-W2 · Fix the target before independent review
+## P8-W2 · Verify fidelity to the original source
 
-Before implementation, record the edition, printed page and part, given
-objects, quantifier order, constant dependencies, conclusion and allowed
-equivalences. Map each promise to its public import, full Lean type,
-critical definitions, proof or gap, independent client and public wording.
-Distinguish original scope, proved equivalent, restricted version, weaker
-corollary, open and corrected. A precisely named partial result can stand
-alone while the original goal stays open.
+### Independent source review
 
-A reviewer independent of the proof chain first reads the paper and
-task, writes the expected statement and constructs distinguishing examples.
-Disclose any contribution to auxiliary lemmas. Inspect the candidate
-definitions, public interface, dependencies and evidence next. Record
-a judgment before consulting author reports and earlier audits. Replaying
-a known answer is regression review. Reserve blind review for unseen
-cases. A different session, model or translation cannot establish
-independence.
+For a key mathematical task intended for formal delivery, require a
+**separate agent in a fresh, independent context** to judge fidelity to
+the original source. This applies equally to a solo prover and an
+orchestrated team. As soon as delivery intent is recognized, launch this
+review in parallel as early as authorization and resources permit.
+Reassess on expansion or promotion of exploratory work. Align the entry,
+skills, contribution guide and [review guidance](../docs/acceptance.md#issue-the-result-automatically)
+with this rule during W1–W2. Keep human review and author confirmation
+where required. Bundle routine helpers with their caller. A reviewer
+may cover related claims in one pass. Exploratory lemmas alone require
+only the existing focused checks.
+
+Before implementing a source claim, the prover records the intended
+statement and passage in the existing index. Keep that interpretation
+out of the independent reviewer's initial inputs.
+
+1. **Independent expectation first.** Supply only standing instructions,
+   the original request, primary source, applicable errata and agreed
+   decisions. Isolate the reviewer from inherited chat, proposed types,
+   implementation, solution hints, author reports and earlier verdicts.
+   Record the edition, passage and expected use before exposure. Specify given
+   objects, hypotheses, quantifier order, dependencies of constants,
+   shared choices, full conclusion and allowed equivalences.
+2. **Then compare.** With that expectation fixed, inspect the candidate
+   definitions, full types, instances, proof dependencies and clients.
+   Require a real call for every delivered result using the original
+   inputs. Check shared witnesses in a joint conclusion. Reuse an
+   adequate characterization, consumer or equivalence proof. Add the
+   smallest distinguishing example or weaken an isolated copy only
+   where doubt remains. A different proof may meet the target unless
+   the task specifies the argument.
+3. **Judge and reconcile.** Record an initial judgment before consulting
+   author reports or previous reviews. Then address every material
+   objection and issue an independent verdict for the actual revision.
+   Resolve differences using the passage, an explicit derivation or a
+   failed use. Escalate only unresolved mathematical choices. Reopen
+   affected comparisons when the source, definitions or claims change.
+
+Require independent statement review and author confirmation before
+freezing a key claim. A prover, integrator responsible for that proof,
+or contributor to its helper chain cannot supply its independent verdict.
+Disclose participation. Replace a reviewer who implements a fix or saw
+the candidate before recording the expectation. A second session, model
+or translation alone cannot establish independence. If parallel launch
+is unavailable, arrange an isolated independent agent as soon as
+authorized and feasible. Delivery intent alone grants no permissions.
+Without that review keep the affected freeze and formal delivery
+**NOT READY**. Continue authorized independent work. Test both execution
+modes, including unavailable review, leaked context and attempted self-review.
+
+Use the existing source index, client and review record. Link the printed
+page and part to the public import, expected type, critical definitions,
+proof or gap and public claim. Distinguish original scope, proved equivalent,
+restricted version, weaker corollary, open and corrected. An accurately
+named partial result can stand alone while the original goal stays open.
+
+### Source fidelity controls
 
 Use [Ilmanen (1995)](https://arxiv.org/pdf/2601.21133) with the frozen
 revision above and [source index](../papers/Ilmanen1995/README.md).
@@ -179,11 +313,18 @@ the same result for correction if advertised as the full theorem. Retain
 positive controls against false rejection. Record what Lean detected and
 what required independent reading. Align statement lists, README, source
 indexes, module descriptions, knowledge map, progress and PR wording.
-Correct any overstatement now and list missing proofs as research tasks.
+Correct overstatements in scope and list missing proofs as research
+tasks. Keep historical PRs and their records intact.
 
 ## P8-W3 · Verify a contribution from a fork
 
-**At start and delivery.** Check actual options with
+**At start and delivery.** Check the intended destination, publication
+rights and independent review capacity early. Run the W2 review when
+due. An access gap blocks only the affected action. Keep the exact
+materials recoverable, including a ready-to-submit package if publication
+rights are missing.
+
+Check actual options with
 `python3 scripts/check_contribution.py --help`. Preview paths with
 `python3 scripts/check_contribution.py --plan PATH ...`. At delivery
 refresh the destination and run the [branch check](../CONTRIBUTING.md#before-opening-a-pr)
@@ -194,13 +335,41 @@ Reconcile the complete diff, affected projects, main results and F2–F5.
 Demonstrate main library, independent package, prose-only and lock-only
 changes separately.
 
-**Run records.** For each check record expected scope, actual object,
+Compare promises with actual work even when a result was never started.
+Reconcile delivered results, declared claims and current evidence. Reuse
+[interface comparison](../docs/public-interface.md) for public interface changes,
+dependency pins, migrations and unresolved coverage. Review unchanged
+signatures with changed meanings. Explain grouped helpers. Block delivery
+on unresolved material gaps. A green check on supplied names alone cannot
+find missing promises.
+
+Use existing tools first. Previews and failures must give no instructions
+to publish. Offer validated claim lines only after a successful branch
+check. Keep any compact retirement claim for the PR and verify its full
+expansion and each provider locally. Exercise body, comment and receipt
+sizes and readback at realistic volumes. Preserve compatibility with the
+deployed certificate format. Reuse facts already present in Git or logs.
+Give the affected object, unmet requirement and next action on failure.
+
+**Run records.** Reuse logs and batch shared checks at one clean revision.
+For each check retain expected scope, actual object,
 command, exit status, log reference, environment and gaps. Separate static
 scans, local `#print axioms`, strict builds and tests, library-wide and
 topic-specific transitive axiom audits, independent mathematical review,
 formal certificates, hosted CI and merge status. Mark unrun, skipped,
 failed, interrupted and historically reused checks explicitly. Verify
 actual execution of new registrations.
+
+**Prior intake fixes.** Reuse the [intake findings](https://github.com/FilSid/LeanGeometry/blob/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/61a81860f80d983dfd59dd83dbf190501ea47804/intake-review.md).
+Bind the reviewed build decision and digest once per shared run. Verify
+actual strict producer evidence. A positive label with arbitrary text
+cannot establish it. Prevent unreviewed cache overrides or restores during
+verification. Exercise historical parsing and failed batch behavior.
+Reject repeated input claims and repeated retirement tokens. Distinct
+mappings may share a target. Preserve each package and provider check
+before comparing their union. A shared target must still satisfy the
+deployed rule against collapsing different historical names. Preserve
+distinct upstream reuse imports.
 
 **Provenance.** Identify worktree state, commit, tree, base, PR head and
 tested merge separately. Record actual `lean --githash`, locks, cache
@@ -225,44 +394,102 @@ others or change branch protection.
 as required, reporting actual scope even after a final README edit. If
 the base advances, recompute the diff and tested merge, then reconsider
 affected checks and evidence. Recheck changes to the body, certificate
-comments or CI scope. Record combinations tested and residual risk.
+comments or CI scope. A comment-only edit may leave an earlier run in
+place. Record combinations tested and residual risk.
 Maintainers decide any stricter merge policy.
 
 **Exit tests.** In temporary repositories or sanitized fixtures exercise
 an untouched PR template, a stale head certificate, omitted main result,
 contradictory reports, a local audit advertised as complete, absent
-producer logs and the F4–F6 failures. Check the rejection reason and a
-corrected passing control for each. Preserve P7.0 large diffs, cross-package
+producer logs, ambiguous review provenance and the F4–F6 failures.
+Check the rejection reason and a corrected passing control for each.
+Preserve P7.0 large diffs, cross-package
 renames and fork regressions. Label which cases the checker rejects,
 which raise preflight warnings and which need reviewer judgment.
+Test candidate behavior directly and separately from current main.
+Rehearse authorization, publication and remote readback with fixtures
+until the single cumulative PR window.
+
+### Joint CI for P8.4
+
+In W3 validate a temporary read-only hosted workflow on explicitly
+selected pushes to `refactor/p7-upstreams`. Test triggering and isolation
+before relying on it. Use a distinct job name and concurrency group.
+Leave the required PR check, its triggers and branch protection intact.
+A branch-only workflow cannot assume manual dispatch is available.
+
+- Independently verify the workflow contents and the fetched trusted
+  main SHA. Use that policy with full history. Never trust the previous
+  development push or fall back to the candidate as policy. Run candidate
+  builds in isolation without secrets, persisted credentials or write
+  access. Keep trusted evaluation separate from candidate execution.
+- Confirm the head, tested tree, expected projects, exact commands,
+  results and complete logs against the run ID and attempt from outside
+  the job. Reject mismatched revisions, omitted jobs and partial logs.
+  Distinguish this rehearsal, the local cumulative comparison with
+  ordered base and head parents, and the final hosted PR result.
+- Require actual passing hosted evidence for the frozen coexistence
+  revision in P8.4. No early PR or certificate verdict. An unavailable
+  rehearsal holds the dependent retirement and final publication open.
+  Continue independent work. Remove the temporary trigger in P8.5.
 
 ## P8-W4 · Measure independent recovery
 
-Replay #29 for known defects, then run a small unseen transfer trial
-with an independent successor. Seal expected decisions before the trial.
-Exclude case designers and anyone who knows the answers from blind review.
-Cover a complete valid result, a correctly labeled restriction, an
-overstatement and a delivery missing evidence. Compare old and new
-procedures with comparable tasks, acceptance targets and resources.
-Avoid familiarity effects from repeating the same task with one person.
+Replay #29 and the archived exercises as known controls. Seal the
+expected decisions for unseen work before the trial. Exclude designers
+and anyone who knows the answers from blind evaluation. Use fresh
+participants without navigation hints. Cover a complete valid result,
+an accurately labeled restriction, an overstatement and a delivery
+missing evidence. Small controlled variants may cover individual errors.
+
+**Required cross-model handoff.** At least one end-to-end trial must
+transfer a genuinely unseen mathematical task between two distinct
+models. The first starts from the repository and a plain-language task,
+does real Lean work and stops at an unfinished step. A new agent using
+a different model must recover using the ordinary handoff and repository
+alone, locate what remains, advance the proof and reach the same formal
+delivery standard. Require the independent W2 reviewer, full checks,
+current evidence and a submission-ready contribution. Exercise the PR
+steps with fixtures only. The successor is a contributor, never the
+independent judge of that work.
+
+Record the actual models, roles and isolation in the trial evidence.
+Two sessions of one model or two aliases do not qualify. Prioritize
+capable non-flagship models where available, including as coordinators.
+Seek coverage across vendors and clients. If no distinct pair is
+available, leave W4 open and continue independent checks. A specified
+model, a particular vendor pairing, a second machine and longitudinal
+statistics are separate measurements. Mark untested configurations.
+
+Compare the earlier and revised workflows on equivalent tasks with the
+same acceptance criteria. Match the model or ordered model pair, total
+resources, tools, access and cache conditions within each comparison.
+Use independent participants to avoid familiarity effects. Compare
+workflow versions within solo and coordinated modes before drawing
+conclusions about orchestration.
 
 Use the [existing measurement method](agent-workflow.md#measuring-the-100-goal).
 Record when the first scope error surfaced, misses and false rejections,
-restart and recovery time, rework, independent review, integration, waits
-and total time to an equally accepted result. Include failed attempts,
+restart and recovery time, rework, independent review, integration, waits,
+extra user interventions and total time to an equally accepted result.
+Separate agreed research decisions from avoidable assistance. Observers
+collect measurements from ordinary artifacts. Include failed attempts,
 unmeasured items and environment differences. Count overlapping elapsed
 time once. Agent count, lines, declarations or one success cannot
 establish a general speedup.
 
 **Before P8.0**, verify that known overstatements are detected at the
 intended step, valid and restricted work passes for its actual scope,
-and a successor can recover and locate gaps without the original chat.
+and the required cross-model handoff reaches formal delivery without
+the original chat. Fix and retest missed obligations or false rejections.
 Link the decisions and retests for F1–F6. Retain the smallest tested
 changes to entry points, templates, acceptance guidance, scripts and
-necessary project skills. Remove duplicate steps. Identify and complete
-missing independent review or critical regressions. Record outstanding
-cross-machine or long-term measurements separately. Ongoing statistics
-need not delay integration. Preserve a reproducible baseline for P8.5.
+necessary project skills. Drop duplicate work and unhelpful new steps.
+Retain a new burden only for demonstrated safety or delivery benefit.
+Identify and complete missing independent review or critical regressions.
+Record outstanding cross-machine or long-term measurements separately.
+Ongoing statistics need not delay integration. Preserve a reproducible
+baseline for P8.5.
 
 ## Historical dispositions
 
