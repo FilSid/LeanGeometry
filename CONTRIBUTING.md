@@ -35,7 +35,10 @@ Check that the client applies the root file, including in a fork.
 [Claude](CLAUDE.md) and [Copilot](.github/copilot-instructions.md) have
 pointers. If loading is uncertain, supply the current file explicitly.
 Check the first action against the request, including any read-only limit.
-Confirm the intended destination and compare the right revisions.
+Confirm the intended destination, review capacity and permission to
+push a topic branch, open the PR, comment and edit its body. Proceed
+with authorized work when one action is unavailable. Preserve the
+exact head, draft, reports, logs and pending steps for a publisher.
 
 > I want to contribute [results and source]. Check existing work and try
 > the proposed interface. Return the evidence or identify what's missing.
@@ -57,7 +60,11 @@ the scope check.
 Check the whole diff against the destination's current `main`. Identify
 the promised public results independently of any reports. Group internal
 helpers with their callers. Follow [formal acceptance](docs/acceptance.md)
-on the clean PR head. The issuer runs the full main-library checks.
+on the clean PR head, including the [reviewed build](docs/acceptance.md#build-provenance).
+Compare the original task with the source index, callers, claims and
+evidence. A missing promise can be absent from all reports. Check
+[public effects](docs/public-interface.md) even for lock-only changes
+and review changed definitions behind unchanged signatures.
 [Batch multiple reviews](docs/acceptance.md#several-reviews-at-one-revision)
 to run shared checks once. Keep reports outside Git.
 
@@ -97,11 +104,25 @@ review of the replacement at the same head and rehearse the entire
 [cumulative diff](docs/package-retirement.md#repeatable-cumulative-preflight).
 The file preview alone cannot establish a valid transition.
 
-With authorization, copy the printed `Claim:` lines and attach the reports
-[on the PR](docs/acceptance.md#before-merging-into-main). Keep incomplete
-work in draft. Fix gaps on the same PR and supply current evidence for
-each new head. The [receiving team](docs/acceptance.md#receiving-a-contribution)
-can reuse sound independent review. No second certificate is needed.
+With authorization, use only the successful branch check's `Claim:`
+lines. List each claim or retirement token once. For a large PR, use
+[compact mapped claims](docs/package-retirement.md) and check the
+expanded providers. Keep each complete comment and the description
+within 65,536 characters. Split large reviews at issuance, preserving
+each claim. Never truncate evidence.
+
+1. Open the PR at the verified head. Keep it pending while incomplete.
+   Post each complete report separately and put its `Certificate:` link
+   outside Markdown comments in the body.
+2. Read the actual body and linked comments back from GitHub. Check
+   the destination, origin, SHA and contents against the saved files.
+   Add `--body FILE` to the branch check to test the saved description's
+   size, claims and link inventory offline. It cannot verify the live PR.
+3. Check the [required job and receipt](docs/acceptance.md#how-ci-reads-the-whole-pr).
+   Reissue for a new head, even after a README edit. Recompute coverage
+   if the base advances. Recheck after edits to the body or comments.
+   The [receiving team](docs/acceptance.md#receiving-a-contribution)
+   can reuse current sound independent review. Leave merge to maintainers.
 
 ## Working from a fork
 

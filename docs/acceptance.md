@@ -284,16 +284,45 @@ also a verified subject. For a Lake export cover both the mapping and
 the archives. A restored trace can omit the original inputs and command.
 Keep the producer's diagnostics and successful result independently.
 
-If origin is uncertain, use a separate clean checkout with empty build
-directories for the library, its local packages and any affected dependencies.
-Use a fresh private `LAKE_CACHE_DIR` and isolate `MATHLIB_CACHE_DIR` when
-fetching Mathlib from a different source. Changing the remote or overwriting
-a cache mapping can leave earlier local outputs in use. `--no-cache` alone
-still permits local reuse. Trusted pinned upstream builds may stay in place.
-Run from the root of the trusted, clean checkout.
+For main-library issuance, record a strict build at the clean head.
+Use a trusted checkout with the pinned Git sources at their locked
+commits. Start with empty Lake build and config directories for the
+root and all dependencies. If they have uncertain origin, leave them in
+place for exploration and use a separate checkout. Do not seed it with
+downloaded Mathlib products. Keep the output in a new directory
+outside Git. Here `$work` is a private directory outside the checkout.
 
 ```sh
-python3 scripts/acceptance.py "$review" > "$report" 2> "$log"
+python3 scripts/build_provenance.py "$work/run"
+```
+
+Review the commit, tree, Lean distribution and commit, toolchain and
+lock digests in `record.json`. Inspect `0.log`, `1.log` and `2.log` for the
+actual strict build, test and external checks. Confirm the inputs and
+producer, including any earlier records, and the absence of unexpected
+restores or warnings. Check the exit of each command. A successful
+incremental test can have no output. A log from another build cannot
+supply a missing exit. If satisfied, bind that decision to these bytes.
+
+```sh
+sha256sum "$work/run/record.json" | cut -d' ' -f1 > "$work/run/approved.sha256"
+```
+
+The digest cannot authenticate the producer or establish mathematical
+review. Keep the whole directory with the issuance log. To reuse a
+verified build for a later clean commit on the same pins, run
+`python3 scripts/build_provenance.py "$work/next" --reuse "$work/run"`
+before other builds change the outputs. Review and approve the new
+record separately. Retain the sibling directories. If a product lacks
+a verified origin, rebuild in isolation. A failed run authorizes no reuse.
+
+Issue against the approved build. The recorder and issuer use private
+cache directories with automatic restoration disabled. The issuer
+checks producer logs and product digests before and after the shared
+checks and all clients. Keep the checkout and outputs idle throughout.
+
+```sh
+python3 scripts/acceptance.py --provenance "$work/run" "$review" > "$report" 2> "$log"
 ```
 
 Use fresh output paths outside the checkout. Return the report and link the
@@ -347,7 +376,7 @@ outside the checkout, with an existing parent. For example, with two
 review files and a private working directory outside the repository,
 
 ```sh
-python3 scripts/acceptance.py --batch "$work/reports" "$review1" "$review2" 2> "$work/checks.log"
+python3 scripts/acceptance.py --provenance "$work/run" --batch "$work/reports" "$review1" "$review2" 2> "$work/checks.log"
 ```
 
 Each input keeps its independent judgment and runs its own Lean client.
@@ -511,6 +540,15 @@ checker. The merge ref must still match the workflow SHA. Before and after
 collecting evidence the GitHub API must identify the same open PR, base
 repository, `main` branch, base SHA, head SHA, test merge and PR body.
 Certificate links must identify comments belonging to that PR.
+The new collector rereads their origins and text during collection.
+A later edit to a comment alone may leave an old green result visible.
+Before merge, compare the live body and every linked comment with the
+archived receipt at the actual head, destination and tested merge. If
+these change, refresh the affected verification and have the required
+check run on the current combination. The deployed base governs a PR
+that changes its own checks. Test the proposed reader separately.
+For a large receipt, use the full `verification.md` artifact and verify
+its digest when only a summary fits in Actions.
 
 ### Receiving a contribution
 
