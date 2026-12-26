@@ -23,8 +23,8 @@ local notation "IR" => 𝓘(ℝ, ℝ)
 local notation "J°" => Ioo (0 : ℝ) 1
 
 set_option maxHeartbeats 1300000 in
-/-- Equation (10) on the globally proper material subclass with the
-corrected parameter range. The signed topological term counts precisely
+/-- Version of (10) for globally proper material surfaces with `0 < ε ≤ 1`
+and area control on `(0,R]` in place of `[1,R]`. The topological term counts precisely
 the ambient material components meeting the inner unit ball. The global
 genus bound also applies to every compact material cut in the proof. -/
 public theorem sharp_localCurvatureEstimate

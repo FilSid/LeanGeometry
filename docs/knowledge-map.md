@@ -20,7 +20,7 @@ isolation. The source comparisons and client tests cover the intended types.
 | Public import below `LeanGeometry` | Declaration below `LeanGeometry` | Source and scope |
 | --- | --- | --- |
 | [GMT.QValued.Dirichlet](../LeanGeometry/GMT/QValued/Dirichlet.lean) | `QValued.dls_theorem_0_8` | [De Lellis–Spadaro](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md), Theorem 0.8 on bounded Lipschitz domains |
-| [Geometry.Submanifold.CurvatureEstimate](../LeanGeometry/Geometry/Submanifold/CurvatureEstimate.lean) | `Ilmanen1995.correctedLocalCurvatureEstimate_of_smoothImmersion` | [Ilmanen (1995)](../papers/Ilmanen1995/README.md), Theorem 3 with the correction `0 < ε ≤ 1` |
+| [Geometry.Submanifold.CurvatureEstimate](../LeanGeometry/Geometry/Submanifold/CurvatureEstimate.lean) | `Ilmanen1995.correctedLocalCurvatureEstimate_of_smoothImmersion` | [Ilmanen (1995)](../papers/Ilmanen1995/README.md), a version of Theorem 3 with `0 < ε ≤ 1`, the area ratio supremum over `0 < s ≤ R` and capped Euler genus |
 | [GMT.Rectifiable.Density](../LeanGeometry/GMT/Rectifiable/Density.lean) | `GMT.HasUnitTangentAt.hasDensityAt` | [Unit blow-up](../papers/GMT-stack/README.md#local-gmt) gives density one |
 | [GMT.Rectifiable.TangentTransfer](../LeanGeometry/GMT/Rectifiable/TangentTransfer.lean) | `GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff` | Enlarge a Borel piece by negligible area at one point. [Chart estimate and crossing lines](../test/LeanGeometryTests/TangentTransfer.lean) |
 | [Compat.Rectifiable.Cone](../LeanGeometry/Compat/Rectifiable/Cone.lean) | `Compat.approximateTangentPlaneAt_of_unit` | [PaperLib cone criterion](../test/LeanGeometryTests/TangentConeCompat.lean) in positive dimension, with a counterexample to the converse |

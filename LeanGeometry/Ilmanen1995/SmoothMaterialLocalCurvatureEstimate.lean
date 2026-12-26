@@ -105,7 +105,7 @@ public theorem materialImmersionArea_spec (F : M → E)
 
 variable [FiniteDimensional ℝ E]
 
-/-- Ilmanen (1995), Equation (10) with the corrected range `0 < ε ≤ 1`,
+/-- Ilmanen (1995), (10) with `0 < ε ≤ 1` and area ratios on `(0,R]` instead of `[1,R]`,
 for a proper smooth immersion into the original open outer ball.
 The measure and curvatures are induced by the given map on the material
 surface, which may be empty. The component correction is on the left so
