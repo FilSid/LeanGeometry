@@ -166,56 +166,28 @@ comparison. Fix the target and independent acceptance criteria first.
 Separate a replay of a known checkpoint from a blind continuation.
 Use fresh contexts on separate machines, the same model and reasoning
 effort, identical pins, cache conditions and resource limits, randomized
-order and a fixed budget. Include timeouts and deviations.
+order and a fixed budget. Include timeouts and deviations. Use several
+levels of difficulty, from a local estimate through a proof that combines
+subjects to a sustained argument with an interrupted handoff. For each,
+save the input commits, commands, raw timings and independent verdict
+with the research evidence. If the raw data for an older tool experiment
+are unavailable, rerun it before using its numbers to justify a change.
 
 ### First parallel proof trial
 
-At [508ac15](https://github.com/FilSid/LeanGeometry/commit/508ac1576473d212e32b95106320dfc66216407e)
-we tested three independent pairs of lemmas over
-[varifold weight and local finiteness](../LeanGeometry/GMT/Varifold/Basic.lean).
-Show how weight behaves under restriction to a smaller open set,
-addition, and mapping a finite measure to positions and planes. For
-each operation prove the corresponding `IsOn` property. The one shared
-client adds the mapped measure to a local varifold, then restricts the
-sum. Its position and plane maps are almost everywhere measurable,
-and positions lie in the original open set almost everywhere.
+In the [varifold trial](https://github.com/FilSid/LeanGeometry/blob/5046501c6917de84c3ed6d3d2c6f55991253511c/f64c56c75e61dfc8f7d93c225814347c4bb7e6a3/parallel/README.md),
+one prover and then three provers checked the same six results and a joint
+client. Elapsed time fell from 61.68 to 56.37 seconds while summed worker
+time rose from 60.16 to 110.85 seconds. This single warm trial excluded
+setup and independent review. The timed traces retain exit codes
+but omit failed drafts and diagnostics.
 
-One fresh agent solved all three pairs first. Then three fresh agents
-each solved one pair without reading other solutions. The arms used the
-same signatures, prebuilt imports, two compilation slots and final
-client. Independent review reran both files with warnings fatal and
-checked the seven statements and standard axioms. Neither trial entered
-the main library.
-
-| One warm run per arm | One prover | Three provers |
-| --- | ---: | ---: |
-| First worker start to passing joint client | 61.68 s | 56.37 s |
-| Sum of worker windows before joint check | 60.16 s | 110.85 s |
-| Joint check including assembly | 1.49 s | 1.54 s |
-| Lean invocations including retries and client | 6 | 7 |
-| Failed invocations | 2 | 3 |
-| Total gate wait | 0.006 s | 0.007 s |
-| Total compiler CPU time | 10.30 s | 11.34 s |
-
-Workers started 16.40 s apart from first to last. With only 0.007 s of
-gate wait, there was little time to recover by adding compile slots.
-All three workers repaired the same unused `BorelSpace E` warning.
-
-We replayed those proofs separately from the timing experiment. Using
-`measurable_fst` with the original section variables reproduced three
-warnings. One common proof via `continuous_fst.measurable` preserved the
-fixed signatures. With the interface open to revision, the three weight
-formulas and addition of local varifolds needed only `MeasurableSpace E`
-for the ambient measurable structure. The other three results used
-`OpensMeasurableSpace E`. The original Borel client still passed. This
-shows why [sharing a checked use](#p24-coordinate-around-mathematical-statements)
-can also prompt a review of the assumptions. We did not time that change.
-
-These times exclude common setup, dispatch before first start, separate
-review and formal delivery. Worker windows include waiting and are not
-billed usage. The single observation, fixed order and warm caches leave
-the effect of varying agent count uncertain. Repeat in alternating order
-on larger independent tasks before choosing a higher concurrency limit.
+The original account reports that all three workers removed the same
+unused Borel assumption. In a separate replay, the three weight formulas
+and addition of local varifolds needed
+only `MeasurableSpace E`. The other results used `OpensMeasurableSpace E`.
+[Sharing a checked use](#p24-coordinate-around-mathematical-statements)
+can prompt a review of the assumptions before parallel work starts.
 
 ### First local observations
 

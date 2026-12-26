@@ -1,10 +1,12 @@
 """Issue main-library reports from independent reviews at one clean revision.
 
-    python3 scripts/acceptance.py REVIEW.json > REPORT.md
-    python3 scripts/acceptance.py --batch NEW_DIR REVIEW1.json REVIEW2.json ...
+    python3 scripts/acceptance.py --provenance BUILD.md REVIEW.json > REPORT.md
+    python3 scripts/acceptance.py --provenance BUILD.md --batch NEW_DIR REVIEW1.json REVIEW2.json ...
 """
 
+import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shlex
@@ -42,7 +44,10 @@ require separate evidence."""
 
 def run(*args, source=None):
     print("Checking", shlex.join(args), file=sys.stderr, flush=True)
-    proc = subprocess.run(args, cwd=ROOT, input=source, text=True,
+    # Keep the verified checkout in use. These flags cannot validate existing artifacts.
+    env = dict(os.environ, LAKE_NO_CACHE="1", LAKE_ARTIFACT_CACHE="false",
+               MATHLIB_NO_CACHE_ON_UPDATE="1")
+    proc = subprocess.run(args, cwd=ROOT, input=source, text=True, env=env,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if proc.returncode:
         print(proc.stdout, file=sys.stderr)
@@ -268,7 +273,19 @@ def _report(review, audit, client):
     return report
 
 
-def certificates(reviews):
+def check_provenance(record, revision):
+    """Bind the lead's decision to the issuer log. The underlying logs need human review."""
+    lines = record.decode("utf-8").splitlines()
+    decisions = [line for line in lines if line.strip().startswith("Build provenance:")]
+    if (decisions != [f"Build provenance: PASS {revision}"]
+            or not any(line.strip() and line not in decisions for line in lines)):
+        raise ValueError("Missing positive build provenance decision and evidence for this revision. "
+                         "See docs/acceptance.md#build-provenance.")
+    print("Build provenance record", revision, "SHA-256", hashlib.sha256(record).hexdigest(),
+          file=sys.stderr, flush=True)
+
+
+def certificates(reviews, provenance):
     """Share only this run's repository checks. Return all reports or raise."""
     if not reviews:
         raise ValueError("Supply at least one independent review.")
@@ -281,6 +298,7 @@ def certificates(reviews):
             raise ValueError(f"Review {i}: {error}") from error
 
     rev = reviews[0]["revision"]
+    check_provenance(provenance, rev)
     check_revision(rev)
     for command in CHECKS[:-1]:
         print(run(*command), file=sys.stderr)
@@ -299,8 +317,8 @@ def certificates(reviews):
     return reports
 
 
-def certificate(review):
-    return certificates([review])[0]
+def certificate(review, provenance):
+    return certificates([review], provenance)[0]
 
 
 def unique_fields(pairs):
@@ -317,7 +335,7 @@ def _read_review(name):
         raise ValueError(f"{name}: {error}") from error
 
 
-def _issue_batch(output, inputs):
+def _issue_batch(output, inputs, provenance):
     if output.resolve().is_relative_to(ROOT.resolve()):
         raise ValueError("Keep the batch output outside the checkout.")
     if output.exists() or output.is_symlink():
@@ -325,7 +343,7 @@ def _issue_batch(output, inputs):
     reviews = [_read_review(name) for name in inputs]
     # Stage beside the destination so a failed write cannot publish a subset.
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
-        reports = certificates(reviews)
+        reports = certificates(reviews, provenance)
         staged = Path(tmp) / "reports"
         staged.mkdir(mode=0o700)
         for i, report in enumerate(reports, 1):
@@ -343,13 +361,17 @@ def main(args):
         if args in (["-h"], ["--help"]):
             print(__doc__)
             return 0
+        if args[:1] != ["--provenance"] or len(args) < 3:
+            raise ValueError("Supply --provenance BUILD.md first. See docs/acceptance.md#build-provenance.")
+        provenance = Path(args[1]).read_bytes()
+        args = args[2:]
         if args[:1] == ["--batch"] and len(args) >= 4:
-            _issue_batch(Path(args[1]), args[2:])
+            _issue_batch(Path(args[1]), args[2:], provenance)
             return 0
         if len(args) != 1 or args[0] == "--batch":
             raise ValueError(__doc__)
         review = _read_review(args[0])
-        report = certificate(review)
+        report = certificate(review, provenance)
     except (OSError, ValueError) as error:
         print("# LeanGeometry formalization report\n\n**NOT READY**\n")
         print(error)

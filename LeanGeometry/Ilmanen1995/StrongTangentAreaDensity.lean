@@ -2,7 +2,7 @@ module
 
 public import LeanGeometry.Ilmanen1995.StrongTangentOfLowDefect
 public import Mathlib.Geometry.Euclidean.Volume.Measure
-import all LeanGeometry.Ilmanen1995.StrongTangentProjectionPatches
+import all LeanGeometry.GMT.Rectifiable.SurfacePatches
 import LeanGeometry.Ilmanen1995.C1TangentGraphMetric
 import Mathlib.MeasureTheory.Covering.BesicovitchVectorSpace
 import Mathlib.MeasureTheory.Constructions.Polish.Basic

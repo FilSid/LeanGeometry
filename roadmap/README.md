@@ -15,7 +15,7 @@ Our current priorities are geometric measure theory (GMT), smooth mean
 curvature flow (MCF) and Brakke flow. The [GMT and flow roadmap](gmt-and-mcf.md)
 records the mathematical conventions and next steps.
 
-For the infrastructure review before merging, resume [P6](#p6-integration-and-recovery).
+For the merged refactor and its verification limits, see [P6](#p6-integration-and-recovery).
 
 Our first joint goal is [Proposition 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/).
 Show that a smooth closed embedded MCF gives an
@@ -36,9 +36,10 @@ the next proposed mathematical task.
 | Brakke flow | [Local integral flows](../papers/GMT-stack/README.md#local-brakke-flow), whole-space transfer to PaperLib, stationary flows, mass drops and [a shrinker identity](../LeanGeometry/Ilmanen1995/ShrinkerBrakkeEquality.lean) | [Combine the smooth and static results](gmt-and-mcf.md#first-joint-theorem) for closed embedded flows. Extend the [positive integer multiplicity test](../test/LeanGeometryTests/BrakkeMultiplicity.lean#L121-L127) from linear to translated hyperplanes. |
 | Ilmanen (1995) | [Corrected Theorem 3](../papers/Ilmanen1995/README.md) for `0 < ε ≤ 1` and [individual sheet limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean) toward Theorem 1 | Resume Theorem 1 by applying the local graph and interior regularity arguments to each limiting sheet. A common subsequence across balls and global assembly remain open. See [R59–R62](../docs/research-progress.md) for the other gaps. Theorems 1, 2 and 4 remain incomplete. |
 
-The GMT and smooth MCF tasks can advance in parallel. Once the
-[first migration phase](#gradual-ilmanen-migration) is complete, Ilmanen
-work can resume from the existing sheet limits while Brakke theory develops.
+The GMT and smooth MCF tasks can advance in parallel. The
+[shared foundations](#gradual-ilmanen-migration) are now available
+independently of the paper proofs. The next Ilmanen step starts from
+the existing sheet limits.
 
 ## Start from a source
 
@@ -73,61 +74,62 @@ correction to Theorem 3 and the current status of each theorem.
 Within Theorem 1, [individual component limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean#L44-L62)
 can be reviewed separately. The [subsequence](../LeanGeometry/Ilmanen1995/UnitComponentLimits.lean#L45-L56)
 may depend on the ball. The proof still needs one choice across balls. Keep
-that common choice and the global argument visible as open work. Follow
-the [migration boundary](#gradual-ilmanen-migration) before resuming.
+that common choice and the global argument visible as open work. Use the
+[subject imports](#gradual-ilmanen-migration) when resuming.
 
 ## P6 integration and recovery
 
-Can a new researcher recover a mathematical argument, its limits and its
-evidence without the original chat, machine or model? Use this sequence
-for the current refactor. Preserve work and evidence alongside review.
+[PR #27](https://github.com/FilSid/LeanGeometry/pull/27) merged on
+2026-12-24. The [final scope](https://github.com/FilSid/LeanGeometry/blob/5046501c6917de84c3ed6d3d2c6f55991253511c/bd30a18bb0b18f50246950ae7875d183c7bd6527/formal/claims66.txt)
+covers **107 distinct targets** in 27 main-library certificates, including
+[unit tangent transfer](gmt-and-mcf.md#resuming-the-tangent-plane-problem).
+Starter has a separate report. The earlier 106-target review belongs to
+`f919e7f`. The [scope audit](https://github.com/FilSid/LeanGeometry/blob/5046501c6917de84c3ed6d3d2c6f55991253511c/bd30a18bb0b18f50246950ae7875d183c7bd6527/formal/audit/scope.md)
+compared all 287 changed paths with the final inventory.
 
-1. **P6.1 closed for the reviewed scope.** The [106 claims](https://github.com/FilSid/LeanGeometry/tree/b69f52c3292e2a958bca31bde1a04c6713e31c1b/f919e7f61f1fae4f7d07147ffc618a57dd9202ae)
-   include the original ten, 91 candidates and five extra ownership or
-   reuse checks. The review also accounted for 32 other changed library
-   files. Keep the [half-plane edge](../test/LeanGeometryTests/TangentConeCompat.lean)
-   distinct from the [half-weight plane](../test/LeanGeometryTests/BrakkeMultiplicity.lean).
-2. **P6.2–3.** Restore these three commits together for historical replay.
-   The 26 certificates and Starter report apply only to that source.
-   Revisit affected conclusions and reissue evidence for a new revision.
+- **Before merge**, local reviews and certificates covered `bd30a18`.
+  The [replacement PR run](https://github.com/FilSid/LeanGeometry/actions/runs/51551415729)
+  passed on test merge `9060b41`.
+- **At merge**, the maintainer merged `dd0a3ff` at 11:32 UTC. The proposed
+  head and both merges share tree `b0ecbc1d9922c04fa1ab81e1050a1fd1523f315e`.
+- **After merge**, [main CI](https://github.com/FilSid/LeanGeometry/actions/runs/51576098176)
+  passed. The [hosted review](https://github.com/FilSid/LeanGeometry/tree/5046501c6917de84c3ed6d3d2c6f55991253511c/bd30a18bb0b18f50246950ae7875d183c7bd6527/hosted)
+  was archived afterwards. This retrospective check cannot serve as a
+  pre-merge approval. The subsequent `6230611` changed only the README.
+- **Provenance limit.** The [build record](https://github.com/FilSid/LeanGeometry/blob/5046501c6917de84c3ed6d3d2c6f55991253511c/bd30a18bb0b18f50246950ae7875d183c7bd6527/formal/provenance.md)
+  identifies 5,299 official Mathlib archives. The link to their producers'
+  strict job results is incomplete. Apply the [provenance rule](../docs/acceptance.md#build-provenance)
+  before reusing them for formal acceptance.
 
-   | Role | Commit |
-   | --- | --- |
-   | Comparison base | `2b22c85444be823e052204b37bd1d9298de13c69` |
-   | Reviewed source | `f919e7f61f1fae4f7d07147ffc618a57dd9202ae` |
-   | [Evidence](https://github.com/FilSid/LeanGeometry/tree/b69f52c3292e2a958bca31bde1a04c6713e31c1b) | `b69f52c3292e2a958bca31bde1a04c6713e31c1b` |
+A new task on 2026-12-26 verified the published LG4 image at `6230611`
+before edits or recovery. The no-rebuild check, combined import, hot
+build and tests passed. This check covers the prepared root project at
+that revision. Recheck the image after future updates.
 
-   Fetch `evidence/p6` or use a verified bundle. Export the **pinned**
-   evidence commit with `git archive` into an empty directory. Check
-   `sha256sum -c SHA256SUMS` before using the snapshot. Check the source
-   and locks in the reviewed checkout. Use its matching evidence folder's
-   `claims.txt` as the expected scope even if a review and its certificate
-   are both missing. The [research archive](https://github.com/FilSid/LeanGeometry/tree/b69f52c3292e2a958bca31bde1a04c6713e31c1b/research)
-   has separate reproduction instructions and pins.
-3. **P6.2.** Keep reusable proofs in Lean, as for the [fixed-time slice](research-planning.md#fixed-time-slice).
-   Preserve useful partial proofs, counterexamples and migration trials.
-   Use the existing research notes to identify the next genuine gap.
-4. **P6.4 with P6.2.** The [paired pilot](agent-workflow.md#p64-unit-tangent-transfer-trial)
-   established same-host continuation. The [library result and next gap](gmt-and-mcf.md#resuming-the-tangent-plane-problem)
-   have a separate scope from the historical 106 claims. For the next
-   recovery use a new host, a full clone and a saved checkpoint. Rebuild
-   from pinned upstreams, replay the prefix, then require new checked
-   progress. Keep [the earlier cold replay](https://github.com/FilSid/LeanGeometry/blob/5f13d4957be2f9ca9d61eeef247a6edd44f224b4/pilot/recovery.md)
-   separate from independent-machine evidence, which remains open.
-5. **P6.3.** [Evidence by source revision](https://github.com/FilSid/LeanGeometry/tree/evidence/p6)
-   lives outside the source tree. Find the directory named by the full
-   reviewed source hash. Record the evidence commit separately. Before
-   merging, verify build provenance, scope and replay from an independent
-   copy. Retain both histories beyond PR edits and artifact expiry.
-6. **P6.5.** Preserve [attribution and third-party terms](../README.md#credit-and-license). Use
-   Hong-Rui for that contributor's commits (formerly Huang). Maintain the [homepage](../README.md) and [errata index](../ERRATA.md). Improve
-   discoverability, reproducibility, feedback and onboarding. Link author errata separately from
-   project findings and formalization limits. Retire redundant mechanisms
-   after testing equivalent safeguards.
-7. **P6.6.** Freeze a commit, repeat [formal acceptance](../docs/acceptance.md)
-   including audits, Starter and affected papers, and reissue exact evidence.
-   With authorization, [verify actual PR runs](mathematical-review.md#p6-follow-up)
-   on the head, base and test merge, merge and verify `main`. Update LG4 separately after merge.
+For historical replay fetch both histories, export the pinned evidence
+into an empty directory and verify its manifest. Match the source, base
+and locks before following the snapshot's `formal/README.md`.
+
+| Role | Commit |
+| --- | --- |
+| Comparison base | `2b22c85444be823e052204b37bd1d9298de13c69` |
+| Reviewed source | `bd30a18bb0b18f50246950ae7875d183c7bd6527` |
+| [Evidence](https://github.com/FilSid/LeanGeometry/tree/5046501c6917de84c3ed6d3d2c6f55991253511c) | `5046501c6917de84c3ed6d3d2c6f55991253511c` |
+
+```bash
+set -euo pipefail
+git fetch origin main evidence/p6
+snapshot=$(mktemp -d)
+git archive 5046501c6917de84c3ed6d3d2c6f55991253511c | tar -xC "$snapshot"
+(cd "$snapshot" && sha256sum --quiet -c SHA256SUMS)
+```
+
+The [continuation trial](agent-workflow.md#p64-unit-tangent-transfer-trial)
+used one host. The [independent-host procedure](https://github.com/FilSid/LeanGeometry/blob/5046501c6917de84c3ed6d3d2c6f55991253511c/f64c56c75e61dfc8f7d93c225814347c4bb7e6a3/README.md)
+still needs a separate machine. Use the merged commit `dd0a3ff` to check
+baseline ancestry if the development branch has gone away. Preserve a
+verified copy outside the working environment. Long-term protected
+storage and an end-to-end speedup remain open.
 
 ## Long-term direction
 
@@ -141,82 +143,35 @@ for the current refactor. Preserve work and evidence alongside review.
 
 ## Architecture follow-up
 
-Two implementation tasks remain open after the P1 design review.
-Only the first is a prerequisite for resuming the Ilmanen proofs.
-
-1. **Extract the shared Ilmanen foundations.** Start with the dependency of
-   [smooth MCF](../LeanGeometry/MeanCurvatureFlow/Basic.lean) on
-   [VectorFirstVariation](../LeanGeometry/Ilmanen1995/VectorFirstVariation.lean).
-   Follow [phase 1 and its stopping criteria](#gradual-ilmanen-migration)
-   below. Preserve the old imports and names while testing the new ones
-   independently. Leave the paper-specific arguments for later phases.
-2. **Review topic imports as the interfaces mature.** Revisit
-   [GMT.Varifold](../LeanGeometry/GMT/Varifold.lean) and
-   [MeanCurvatureFlow](../LeanGeometry/MeanCurvatureFlow.lean) first.
-   Compare the imports and downstream clients with `scripts/check_imports.py`
-   before and after each change. Test root compatibility and narrow imports
-   separately, keep PaperLib opt-in, and correct affected entries in the
-   [public import table](../docs/architecture.md#public-imports-and-compatibility)
-   and [knowledge map](../docs/knowledge-map.md#topic-and-source-index).
+[GMT.Varifold](../LeanGeometry/GMT/Varifold.lean) exports the general
+theory and retains the old proper-immersion theorem. For lighter imports
+see the [public import table](../docs/architecture.md#public-imports-and-compatibility).
+Keep [smooth flow](../LeanGeometry/MeanCurvatureFlow.lean) and
+[local weak flow](../LeanGeometry/MeanCurvatureFlow/Brakke.lean) available
+separately. A comparison between these notions remains a research goal.
 
 ## Gradual Ilmanen migration
 
-Keep Ilmanen in the main package. This plan covers future extractions.
-The [R50–R52 comparison](../docs/ilmanen-migration.md) records an earlier
-migration. Check the [paper index](../papers/Ilmanen1995/README.md) and
-[research log](../docs/research-progress.md) before selecting a batch.
+Keep Ilmanen in the main package. Follow the [R50–R52 comparison](../docs/ilmanen-migration.md)
+and the [research log](../docs/research-progress.md) for earlier stages.
 
 ### 1. Extract shared foundations before resuming research
 
-Start with the chart curvature used by the [smooth flow equation](../LeanGeometry/MeanCurvatureFlow/Basic.lean).
-The table gives target subjects under `LeanGeometry/`. Some already expose
-historical results through imports. Track where each implementation lives.
-Apply the [naming rules](../docs/architecture.md#naming) to new modules.
+The [paper index](../papers/Ilmanen1995/README.md#shared-foundations)
+maps the first batch to its subject modules. The chart chain rule,
+vector curvature, first variation and area evolution no longer bring
+Ilmanen proofs into smooth MCF. Surface varifolds, tangency, projection
+patches and squared-cutoff bounds can also be imported independently.
+The corrected Theorem 3 range remains `0 < ε ≤ 1`. Theorems 1, 2 and 4
+remain open.
 
-| Source under `Ilmanen1995/` | Extract and preserve | Target subject |
-| --- | --- | --- |
-| [MaterialSecondFundamental](../LeanGeometry/Ilmanen1995/MaterialSecondFundamental.lean) | The second derivative chain rule `fderiv₂_chart_comp` used by [ChartCurvature](../LeanGeometry/GMT/MeanCurvatureFlow/ChartCurvature.lean) | `Analysis/Calculus` |
-| [VectorFirstVariation](../LeanGeometry/Ilmanen1995/VectorFirstVariation.lean) | `chartMeanCurvatureVector`, `chartTangentDivergence`, cutoff first variation, area evolution for arbitrary velocity and chart area regularity. Keep the two vector MCF corollaries with the flow equation. | `Geometry/Submanifold/MeanCurvature` and `Variation` |
-| [SurfaceVarifold](../LeanGeometry/Ilmanen1995/SurfaceVarifold.lean) | `SurfacePlane`, `SurfaceVarifoldPoint`, `surfaceVarifoldMass` and `materialSurfaceVarifold`. Retain dimension two and sheet multiplicity. | `GMT/Varifold` under `Grassmannian`, `Basic`, `Weight` and `Smooth` |
-| [MaterialVarifoldFirstVariation](../LeanGeometry/Ilmanen1995/MaterialVarifoldFirstVariation.lean), [WeakVarifoldFirstVariation](../LeanGeometry/Ilmanen1995/WeakVarifoldFirstVariation.lean), [StaticShrinkerSpatialTangents](../LeanGeometry/Ilmanen1995/StaticShrinkerSpatialTangents.lean) | `surfaceVarifoldDivergence`, `surfaceVarifoldFirstVariation` and `IsStationarySurfaceVarifold` with compactly supported test fields | `GMT/Varifold/FirstVariation` and `Stationary` |
-| [IntegralSurfaceVarifold](../LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean), [StrongTangentOfLowDefect](../LeanGeometry/Ilmanen1995/StrongTangentOfLowDefect.lean), [StrongTangentProjectionPatches](../LeanGeometry/Ilmanen1995/StrongTangentProjectionPatches.lean) | `IsCountablySurfaceRectifiable`, `HasApproximateSurfaceTangent` and `HasStrongSurfaceTangent`, then the projection patches and Lipschitz cover from strong tangents. Preserve each density and cone condition. | `GMT/Rectifiable` |
-| [BrakkeTestSlope](../LeanGeometry/Ilmanen1995/BrakkeTestSlope.lean) | The pointwise estimate `squaredCutoff_firstVariation_le`. Keep derivative assumptions explicit in its applications. | `MeanCurvatureFlow/Brakke` |
-
-**For each batch**
-
-1. Identify the smallest coherent group and its subject entry point. Run
-   `python3 scripts/check_imports.py LeanGeometry.Ilmanen1995.VectorFirstVariation`
-   with the relevant module names. Inspect direct imports and private
-   declarations reached via `import all`. At `4554103`, `VectorFirstVariation`
-   had 20 direct library importers, including eight using `import all`,
-   and affected 684 downstream library modules and 29 tests. Recompute
-   the graph for the revision under review. For example, `MixedSurfaceVariation`
-   uses `integral_cutoff_divergence_on_open` and `StrongTangentAreaDensity`
-   uses `inverse_projection_patch`. Account for those callers in the same batch.
-2. Move prerequisites first. Keep one implementation, preserve fully
-   qualified public names and re-export them from the old paths. Check
-   that the new entry point can stand alone without importing its legacy
-   wrapper. Consider renaming separately after clients migrate.
-3. Register separate clients for the old and new imports in
-   [the test driver](../test/LeanGeometryTests.lean). Check the same expected
-   types and `assert_no_sorry` from each. Test root visibility separately.
-   Run the import check, `lake build --wfail`, `lake test --wfail` and both
-   transitive axiom audits from the repository root.
-
-   ```sh
-   lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
-   lake env lean -DwarningAsError=true test/independent/IlmanenFlowAxioms.lean
-   ```
-
-4. Link the old and new declarations in the paper index. Keep any next
-   step on the topic roadmap.
-
-**Stop and hand off** once the shared first variation, varifold and
-rectifiability interfaces above work independently, general MCF no longer
-imports paper-specific proofs for these prerequisites, and the compatibility
-checks and audits pass. Preserve the corrected Theorem 3 range
-`0 < ε ≤ 1` and the open status of Theorems 1, 2 and 4. Research can
-resume while the remaining extractions proceed.
+For each later batch, use [the import checker](../docs/architecture.md#import-checks-and-verification)
+to compare the affected clients. Follow private helpers across `import all`,
+including `inverse_projection_patch` and `integral_cutoff_divergence_on_open`.
+Keep one implementation and re-export existing names from the old paths.
+Run separate old, new and root clients with expected types and `assert_no_sorry`,
+the strict build and tests, and the library and subject axiom audits.
+Update the paper index and name the next mathematical step.
 
 ### 2. Migrate as the corresponding theory becomes available
 

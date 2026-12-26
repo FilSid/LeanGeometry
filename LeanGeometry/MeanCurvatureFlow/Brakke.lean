@@ -2,6 +2,7 @@ module
 
 public import LeanGeometry.MeanCurvatureFlow.Brakke.MassDrop
 public import LeanGeometry.MeanCurvatureFlow.Brakke.Stationary
+public import LeanGeometry.MeanCurvatureFlow.Brakke.SquaredCutoff
 
 /-! # Local integral Brakke flow
 

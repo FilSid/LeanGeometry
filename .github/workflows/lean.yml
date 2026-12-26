@@ -189,17 +189,6 @@ jobs:
           persist-credentials: false
           sparse-checkout: scripts
 
-      # Only the rollout PR lacks a base checker. Run on an ordinary read-only
-      # pull_request runner and explicitly flag that case for manual review.
-      - name: Bootstrap the first checker
-        if: github.event_name == 'pull_request' && github.base_ref == 'main' && hashFiles('scripts/pr_certificate.py') == ''
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          ref: ${{ github.sha }}
-          path: bootstrap
-          persist-credentials: false
-          sparse-checkout: scripts
-
       - name: Bind PR evidence to the current head
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         env:
@@ -208,12 +197,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          if [ ! -f scripts/pr_certificate.py ]; then
-            echo '::warning::First rollout. Review the proposed checker and all evidence independently.'
-            cd bootstrap
-          fi
-          python3 -B scripts/pr_certificate.py
+        run: python3 -B scripts/pr_certificate.py
 
       - name: Preserve the PR certificate and referenced records
         if: github.event_name == 'pull_request' && github.base_ref == 'main'

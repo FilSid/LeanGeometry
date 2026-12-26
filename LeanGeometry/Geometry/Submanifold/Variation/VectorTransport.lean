@@ -1,6 +1,7 @@
 module
 
-public import LeanGeometry.Ilmanen1995.VectorFirstVariation
+public import LeanGeometry.Geometry.Submanifold.Variation.Chart
+import all LeanGeometry.Geometry.Submanifold.Variation.Chart
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Tactic.Linarith
@@ -10,7 +11,7 @@ import Mathlib.Tactic.Ring
 
 For compactly supported chart weights, the derivative is determined by the
 actual material velocity, without assuming any curvature flow equation.
-The dominated differentiation follows the existing local vector-MCF proof.
+The vector mean curvature flow identity specializes this formula.
 -/
 
 open Filter Function MeasureTheory Set
@@ -23,14 +24,6 @@ namespace LeanGeometry.GMT.MeanCurvatureFlow
 
 variable {ι X E : Type*} [Fintype ι] [DecidableEq ι]
     [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-
-
-omit [NormedSpace ℝ X] in
-private theorem continuous_mul_of_tsupport_subset {U : Set X} (hU : IsOpen U)
-    {f g : X → ℝ} (hf : Continuous f) (hg : ContinuousOn g U)
-    (hSupport : tsupport f ⊆ U) : Continuous (fun x ↦ f x * g x) :=
-  (hf.continuousOn.mul hg).continuous_of_tsupport_subset hU
-    (tsupport_mul_subset_left.trans hSupport)
 
 /-- Differentiate weighted chart area for an arbitrary actual material velocity. -/
 public theorem hasDerivAt_integral_chartArea_of_vector_velocity [FiniteDimensional ℝ X]
@@ -60,10 +53,10 @@ public theorem hasDerivAt_integral_chartArea_of_vector_velocity [FiniteDimension
   have hχ0 (x : X) (hx : x ∉ K) : χ x = 0 :=
     notMem_support.mp fun hn ↦ hx (subset_tsupport χ hn)
   have hACont (s : ℝ) (hs : s ∈ I) : Continuous (A s) :=
-    continuous_mul_of_tsupport_subset hU hχ
+    Ilmanen1995.continuous_mul_of_tsupport_subset hU hχ
       (hP.continuousOn.comp (continuous_const.prodMk continuous_id).continuousOn (fun _ hx ↦ ⟨hs, hx⟩)) hχU
   have hdACont (s : ℝ) (hs : s ∈ I) : Continuous (dA s) :=
-    continuous_mul_of_tsupport_subset hU hχ
+    Ilmanen1995.continuous_mul_of_tsupport_subset hU hχ
       (hdP.comp (continuous_const.prodMk continuous_id).continuousOn (fun _ hx ↦ ⟨hs, hx⟩)) hχU
   have hTime (s : ℝ) (hs : s ∈ I) (x : X) : HasDerivAt (fun r ↦ A r x) (dA s x) s := by
     by_cases hx : x ∈ K

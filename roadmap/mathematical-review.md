@@ -90,18 +90,15 @@ hypotheses. The following decisions illustrate different benefits.
 
 ### Simplifying a repeated step
 
-In [material variation](../LeanGeometry/Geometry/Submanifold/Variation/MaterialVariation.lean#L23-L27),
-[vector transport](../LeanGeometry/Geometry/Submanifold/Variation/VectorTransport.lean#L29-L33)
-and Ilmanen's [first variation](../LeanGeometry/Ilmanen1995/VectorFirstVariation.lean#L155-L159)
-and [Gaussian variation](../LeanGeometry/Ilmanen1995/FixedGaussianChartVariation.lean#L202-L206),
-the same argument split into cases inside and outside an open set.
-Searching by the two mathematical steps sufficed. `ContinuousOn.mul` gives
-continuity of the product on the open set. By `tsupport_mul_subset_left`
-the topological support of the product lies in that of the cutoff, so
-`ContinuousOn.continuous_of_tsupport_subset` gives global continuity.
-The four private statements and imports stay in place, including the
-[use from a fifth module](../LeanGeometry/Ilmanen1995/FrozenChartVariation.lean#L48).
-The shortened proofs and callers build together.
+[Material variation](../LeanGeometry/Geometry/Submanifold/Variation/MaterialVariation.lean)
+and [vector transport](../LeanGeometry/Geometry/Submanifold/Variation/VectorTransport.lean)
+reuse the [chart helper](../LeanGeometry/Geometry/Submanifold/Variation/Chart.lean#L146-L151).
+`ContinuousOn.mul` gives continuity on the open set.
+`tsupport_mul_subset_left` puts the support of the product inside the
+support of the cutoff. Then `ContinuousOn.continuous_of_tsupport_subset`
+gives global continuity. Check private callers such as
+[frozen chart variation](../LeanGeometry/Ilmanen1995/FrozenChartVariation.lean)
+when moving a helper.
 
 ### When to revisit a short interface
 
@@ -116,7 +113,7 @@ everywhere assertion. Only the restricting set needs to be measurable.
 Even similar calls can concern different objects. The
 [ball](../LeanGeometry/Ilmanen1995/UnitComponentArea.lean#L114-L122) and
 [chart](../LeanGeometry/Ilmanen1995/MarkedProjectedGraph.lean#L93-L96)
-proofs use [surface planes](../LeanGeometry/Ilmanen1995/SurfaceVarifold.lean#L17-L23).
+proofs use [surface planes](../LeanGeometry/GMT/Varifold/Surface.lean#L17-L23).
 Mathlib's projection formula applies to both plane models. A lemma for
 `OpenGA.Grassmannian E 2` alone cannot be applied directly to the surface
 model.
@@ -152,7 +149,7 @@ singleton `{1}`. Lean verified mass one in the first case and zero in the
 second. This distinguishes the two candidates. A candidate that is right at
 `1` could still be wrong elsewhere.
 
-The [existing client](../test/LeanGeometryTests/VarifoldVariation.lean#L14-L20)
+The [existing client](../test/LeanGeometryTests/VarifoldVariation.lean#L15-L21)
 uses [`weight_apply`](../LeanGeometry/GMT/Varifold/Basic.lean) in one
 direction and Mathlib's [`Measure.ext`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean#L143-L146)
 in the other. A measure satisfying this law on every measurable set
@@ -247,24 +244,12 @@ including the definition of the tangent and normalization of density.
 
 ## P6 follow-up
 
-- [ ] Confirm on GitHub what reruns when a PR is edited to link certificates.
-  The [workflow](../.github/workflows/lean.yml) handles `edited` and recomputes
-  the scope even for the same head. Local plan replay cannot confirm a hosted run.
-  Keep the [library audit](../docs/architecture.md#import-checks-and-verification)
-  and the two independent topic checks. The Ilmanen and Q-valued scans each
-  reached every source in their topic through their own imports and printed
-  named axiom dependencies. The library audit discovers sources independently,
-  including modules outside the root import. The DLS intrinsic check tests a
-  different restriction on proof dependencies.
-- [ ] Before integrating the development branch, check the full diff
-  against the then-current upstream `main`. At `5d7be8b` the comparison
-  with `2b22c85` spanned 244 files. The cutoff review covered only the
-  four private rewrites and five named callers. Check the remaining
-  mathematical scope and obtain current evidence for the final head,
-  including the [separate report and log](../docs/acceptance.md#separate-packages)
-  for `examples/starter`. The initial report covers `0a5a969` only.
-  Reuse [unaffected analysis](../docs/acceptance.md#reusing-a-review).
-  See the [P6 sequence](README.md#p6-integration-and-recovery).
+- [x] Editing PR #27 to link the reports cancelled the opening run.
+  Its [replacement](https://github.com/FilSid/LeanGeometry/actions/runs/51551415729)
+  ran all three projects and the required check.
+- [x] The [final comparison](README.md#p6-integration-and-recovery) covered
+  the full diff, main claims and separate Starter report. Keep the recorded
+  Mathlib provenance limitation with any reuse of that evidence.
 - [x] Support independent review of
   [an instance in another namespace](../LeanGeometry/Imports/Bundles.lean#L42)
   or [upstream imports](../LeanGeometry/Imports/Riemannian.lean).

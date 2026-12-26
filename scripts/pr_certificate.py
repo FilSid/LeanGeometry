@@ -60,7 +60,11 @@ def required_scopes(files):
 
 
 def validate_claims(claims):
+    seen = set()
     for claim in claims:
+        if claim in seen:
+            raise ValueError(f"Duplicate claim: {claim}")
+        seen.add(claim)
         module, sep, name = claim.rpartition("::")
         if not acceptance.identifier(name) or (sep and not acceptance.MODULE.fullmatch(module)):
             raise ValueError("Expected a local NAME or upstream reuse IMPORT::NAME.")
@@ -182,9 +186,10 @@ def main():
     lines = ["## LeanGeometry PR verification certificate", "",
              f"{repo} #{number} · head `{head}`", "",
              f"{result} on test merge `{merge}` against base `{base}`.", "",
-             "CI checks report structure, revision and declared coverage. "
-             "The maintainer checks the diff, review independence and package logs. "
-             "CI makes no mathematical verdict."]
+             f"CI checked the revision, report structure and coverage of {len(claims)} "
+             "distinct declared main targets. The maintainer checks the full diff for omissions, "
+             "review independence, package logs and build provenance. "
+             "CI makes no mathematical verdict and cannot attest to upstream cache production."]
     if not reports:
         lines.append("\nChecks only. No mathematical claim certified.")
     targets = set(claims)

@@ -31,9 +31,14 @@ skill edits with `python3 .agents/scripts/verify_repository.py`.
 
 Use [strict checks](docs/agent-feedback.md#choosing-a-check) for the changed
 code and its callers, including for ordinary research commits. Report scope
-and gaps. For new public library results, test the intended type and
-`assert_no_sorry` in `test/LeanGeometryTests/` and register the test in
-`test/LeanGeometryTests.lean`. Test root compatibility separately.
+and gaps. Register public clients in `test/LeanGeometryTests.lean` and
+test root compatibility separately. For each new public theorem, test the
+intended type and `assert_no_sorry` in `test/LeanGeometryTests/`. For a
+definition or structure, exercise its mathematical contract through a
+registered client that distinguishes plausible mistakes. Include a direct
+type check and `assert_no_sorry` when the client does not cover the name
+or its intended type. The library audit checks every declaration. Formal
+certificates still check every named target directly.
 
 When finalizing mathematics, meeting an agreed delivery milestone or
 [contributing results](CONTRIBUTING.md), start [formal acceptance](docs/acceptance.md#when-to-start-acceptance)

@@ -1,11 +1,11 @@
 module
 
+public import LeanGeometry.GMT.Varifold.SurfaceVariation
 public import LeanGeometry.Ilmanen1995.MaterialMeanCurvature
 public import LeanGeometry.Ilmanen1995.MaterialSurfaceVarifold
 public import LeanGeometry.Ilmanen1995.GaussianSquare
 public import LeanGeometry.Ilmanen1995.CompactPartitionFlux
 public import LeanGeometry.Ilmanen1995.MaterialCutoffPartition
-public import Mathlib.Analysis.InnerProductSpace.Trace
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -23,12 +23,6 @@ local notation "planeModel" => 𝓘(ℝ, Plane)
 local notation "frame" => (![(1, 0), (0, 1)] : Fin 2 → Plane)
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-
-/-- Tangential divergence on position and plane, expressed by the trace
-of the ambient derivative composed with the orthogonal projection. -/
-@[expose] public noncomputable def surfaceVarifoldDivergence (Y : E → E)
-    (q : SurfaceVarifoldPoint E) : ℝ :=
-  LinearMap.trace ℝ E ((fderiv ℝ Y q.1).toLinearMap ∘ₗ q.2.val.toLinearMap)
 
 /-- The projection trace equals the ambient derivative traced in any
 orthonormal basis of the underlying tangent plane. -/
@@ -56,27 +50,6 @@ public theorem surfaceVarifoldDivergence_chartSurfacePlane_eq_chart
   let b := (stdOrthonormalBasis ℝ K).reindex (finCongr hK)
   exact (surfaceVarifoldDivergence_ofSubmodule_eq_frame Y (F z) K hK b).trans
     (frameTangentialDivergence_eq_material_dual_trace frame hF hY hImm b)
-
-/-- A `C¹` ambient field gives a continuous plane-sensitive trace. -/
-public theorem continuous_surfaceVarifoldDivergence {Y : E → E} (hY : ContDiff ℝ 1 Y) :
-    Continuous (surfaceVarifoldDivergence Y) := by
-  let b := stdOrthonormalBasis ℝ E
-  have hD (q : SurfaceVarifoldPoint E) :
-      surfaceVarifoldDivergence Y q =
-        ∑ i, ⟪b i, (fderiv ℝ Y q.1) (q.2.val (b i))⟫_ℝ :=
-    LinearMap.trace_eq_sum_inner _ b
-  rw [funext hD]
-  refine continuous_finsetSum _ (fun i _ ↦ continuous_const.inner ?_)
-  exact ((hY.continuous_fderiv one_ne_zero).comp continuous_fst).clm_apply
-    ((continuous_subtype_val.comp continuous_snd).clm_apply continuous_const)
-
-/-- Outside the ambient support of the derivative, each plane trace
-vanishes. In particular its pullback is supported over the test field. -/
-public theorem surfaceVarifoldDivergence_eq_zero_of_notMem_tsupport {Y : E → E}
-    {q : SurfaceVarifoldPoint E} (hq : q.1 ∉ tsupport Y) :
-    surfaceVarifoldDivergence Y q = 0 := by
-  rw [surfaceVarifoldDivergence, fderiv_of_notMem_tsupport ℝ hq]
-  simp
 
 /-- First variation only needs compactness over the support of the given
 field. In particular the immersion may be an open material restriction. -/

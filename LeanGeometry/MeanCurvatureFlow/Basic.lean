@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Geometry.Manifold.Immersion
-public import LeanGeometry.Ilmanen1995.VectorFirstVariation
+public import LeanGeometry.Geometry.Submanifold.MeanCurvature
 
 /-! # Smooth immersed mean curvature flows
 
@@ -12,7 +12,7 @@ velocity may have a tangential component and no global normal is chosen.
 
 namespace LeanGeometry.GMT.MeanCurvatureFlow
 
-open Set Function Filter Topology MeasureTheory
+open Set Function Topology
 open scoped Manifold ContDiff InnerProductSpace
 
 noncomputable section

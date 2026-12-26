@@ -51,8 +51,9 @@ the scope check.
 
 Check the whole diff against the destination's current `main`. Identify
 the promised public results independently of any reports. Group internal
-helpers with their callers. Follow [formal acceptance](docs/acceptance.md)
-on the clean PR head. The issuer runs the full main-library checks.
+helpers with their callers. For mathematics, follow [formal acceptance](docs/acceptance.md)
+on the clean PR head. Verify [build provenance](docs/acceptance.md#build-provenance)
+before the issuer runs the full main-library checks.
 [Batch multiple reviews](docs/acceptance.md#several-reviews-at-one-revision)
 to run shared checks once. Keep reports outside Git.
 
@@ -78,10 +79,11 @@ recheck main clients in a trusted checkout with current build products.
 Fresh local issuance already ran those clients.
 
 With authorization, copy the printed `Claim:` lines and attach the reports
-[on the PR](docs/acceptance.md#before-merging-into-main). Keep incomplete
-work in draft. Fix gaps on the same PR and supply current evidence for
-each new head. The [receiving team](docs/acceptance.md#receiving-a-contribution)
-can reuse sound independent review. No second certificate is needed.
+[on the PR](docs/acceptance.md#before-merging-into-main). CI checks the
+claims you list. The [receiving team](docs/acceptance.md#receiving-a-contribution)
+checks for omissions against the whole diff and can reuse sound independent
+review. No second certificate is needed. Keep incomplete work in draft.
+Fix gaps on the same PR and supply current evidence for each new head.
 
 ## Working from a fork
 

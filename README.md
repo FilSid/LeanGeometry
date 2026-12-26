@@ -136,6 +136,6 @@ Hong-Rui developed the mean curvature flow, Brakke flow and local GMT results. Y
 
 All original LeanGeometry contributions, including both contributors’ earlier work, are licensed under the [Apache License 2.0](LICENSE). Retain attribution and applicable notices. Upstream and adapted materials retain their own terms, including [OpenGA](compat/openga/LICENSE), [Qin](compat/qin/LICENSE) and its [NOTICE](compat/qin/NOTICE), [research skills](.agents/LICENSE), [skill sources](.agents/UPSTREAM.md) and [third-party notices](.agents/THIRD_PARTY_NOTICES.md). Papers and quoted texts, including separately credited GMT-stack material, remain subject to their own terms.
 
-## Acknowleghement
+## Acknowledgments
 
-Huang would like to thank Zhenlei Zhang for sponsoring and Kailin Lu for donating additional computing power.
+Hong-Rui thanks Zhenlei Zhang for sponsorship and Kailin Lu for donating additional computing power.

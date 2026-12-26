@@ -3,6 +3,9 @@
 # Never inherit the bridge's LEAN_PATH when checking its parent.
 set -euo pipefail
 cd "$1"
+# Keep inherited Mathlib settings from redirecting CI to a different cache.
+# A successful fetch establishes no producer-side strict build result.
+unset MATHLIB_CACHE_GET_URL MATHLIB_CACHE_BASE_URL MATHLIB_CACHE_FROM MATHLIB_CACHE_REPO_SCOPE
 lean --version
 lake --version
 if [[ "$1" == . ]]; then

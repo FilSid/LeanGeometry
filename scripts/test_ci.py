@@ -1,8 +1,10 @@
 """Protect the assumptions behind the CI shortcuts without installing Lean."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
+import tempfile
 import tomllib
 import unittest
 from unittest.mock import patch
@@ -14,6 +16,25 @@ else:
 
 
 class BuildTests(unittest.TestCase):
+    def test_ci_cache_fetch_ignores_inherited_overrides(self):
+        # Stop at the fetch. No toolchain, packages or network needed.
+        root = Path(__file__).resolve().parents[1]
+        overrides = {"MATHLIB_CACHE_GET_URL": "https://example.invalid",
+                     "MATHLIB_CACHE_BASE_URL": "https://example.invalid",
+                     "MATHLIB_CACHE_FROM": "forks", "MATHLIB_CACHE_REPO_SCOPE": "a" * 40}
+        with tempfile.TemporaryDirectory() as temp:
+            for name in ("lean", "lake"):
+                stub = Path(temp) / name
+                stub.write_text('#!/bin/sh\n[ "$1" = --version ] && exit 0\necho "$@"\nenv\nexit 17\n')
+                stub.chmod(0o700)
+            env = dict(overrides, PATH=temp + os.pathsep + os.environ["PATH"])
+            run = subprocess.run(["bash", "scripts/ci_project.sh", ci_scope.KAWA],
+                                 cwd=root, env=env, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 17, run.stderr)
+        self.assertIn("exe mathlib/cache --cache-from=master get", run.stdout.splitlines())
+        for name in overrides:
+            self.assertNotIn(name + "=", run.stdout)
+
     def test_tracked_papers_have_ci_coverage(self):
         # An unknown change can select ALL, but ALL only covers registered projects.
         files = subprocess.check_output(

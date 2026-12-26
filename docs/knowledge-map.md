@@ -24,12 +24,16 @@ isolation. The source comparisons and client tests cover the intended types.
 | [GMT.Rectifiable.Density](../LeanGeometry/GMT/Rectifiable/Density.lean) | `GMT.HasUnitTangentAt.hasDensityAt` | [Unit blow-up](../papers/GMT-stack/README.md#local-gmt) gives density one |
 | [GMT.Rectifiable.TangentTransfer](../LeanGeometry/GMT/Rectifiable/TangentTransfer.lean) | `GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff` | Enlarge a Borel piece by negligible area at one point. [Chart estimate and crossing lines](../test/LeanGeometryTests/TangentTransfer.lean) |
 | [Compat.Rectifiable.Cone](../LeanGeometry/Compat/Rectifiable/Cone.lean) | `Compat.approximateTangentPlaneAt_of_unit` | [PaperLib cone criterion](../test/LeanGeometryTests/TangentConeCompat.lean) in positive dimension, with a counterexample to the converse |
-| [GMT.Varifold.Basic](../LeanGeometry/GMT/Varifold/Basic.lean) | `GMT.Varifold.weight_apply` | [Values on measurable sets](../test/LeanGeometryTests/VarifoldVariation.lean#L14-L20) determine the spatial weight uniquely. The projection forgets the plane component. [Restriction via Mathlib](#varifold-restriction) |
+| [GMT.Varifold](../LeanGeometry/GMT/Varifold.lean) | `GMT.Varifold.IsIntegralOn.rectifiable` | [General varifolds and the original surface theorem](../test/LeanGeometryTests/VarifoldTopicOnly.lean) |
+| [GMT.Rectifiable.SurfacePatches](../LeanGeometry/GMT/Rectifiable/SurfacePatches.lean) | `Ilmanen1995.isCountablySurfaceRectifiable_of_strong_tangent` | [Strong tangent planes at every point](../papers/Ilmanen1995/README.md#shared-foundations) on a Borel set |
+| [Geometry.Submanifold.MeanCurvature](../LeanGeometry/Geometry/Submanifold/MeanCurvature.lean) | `Ilmanen1995.chartMeanCurvatureVector` | Full normal trace in the [smooth flow equation](../test/LeanGeometryTests/MCFBasicOnly.lean) |
+| [MeanCurvatureFlow.ChartArea](../LeanGeometry/MeanCurvatureFlow/ChartArea.lean) | `Ilmanen1995.hasDerivAt_integral_chartArea_of_vector_mcf` | Weighted chart area under the full vector velocity equation. [General transport](../LeanGeometry/Geometry/Submanifold/Variation/VectorTransport.lean) allows arbitrary velocity. |
+| [GMT.Varifold.Basic](../LeanGeometry/GMT/Varifold/Basic.lean) | `GMT.Varifold.weight_apply` | [Values on measurable sets](../test/LeanGeometryTests/VarifoldVariation.lean#L15-L21) determine the spatial weight uniquely. The projection forgets the plane component. [Restriction via Mathlib](#varifold-restriction) |
 | [GMT.Varifold.Integral](../LeanGeometry/GMT/Varifold/Integral.lean) | `GMT.Varifold.RepresentsOn.weight_eq` | [Weight of a rectifiable varifold](../papers/GMT-stack/README.md#local-gmt) including multiplicity |
 | [GMT.Varifold.FirstVariation](../LeanGeometry/GMT/Varifold/FirstVariation.lean) | `GMT.Varifold.HasFirstVariationDecompositionOn.locallyBounded` | [First variation](../papers/GMT-stack/README.md#local-gmt) given the decomposition |
 | [MeanCurvatureFlow.Brakke](../LeanGeometry/MeanCurvatureFlow/Brakke.lean) | `MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.drop` | [Local Brakke flows](../papers/GMT-stack/README.md#local-brakke-flow) permit an abrupt loss of mass |
 | [Compat.Brakke.PaperLib](../LeanGeometry/Compat/Brakke/PaperLib.lean) | `Compat.toPaperLib_brakke` | [Whole-space comparison](../papers/GMT-stack/README.md#local-brakke-flow) from LeanGeometry to PaperLib |
-| [GMT.Varifold.Surface](../LeanGeometry/GMT/Varifold/Surface.lean) | `Ilmanen1995.surfaceVarifoldMass_materialSurfaceVarifold` | [Surface varifolds](../LeanGeometry/Ilmanen1995/SurfaceVarifold.lean), spatial mass with multiplicity |
+| [GMT.Varifold.Surface](../LeanGeometry/GMT/Varifold/Surface.lean) | `Ilmanen1995.surfaceVarifoldMass_materialSurfaceVarifold` | [Surface varifolds](../LeanGeometry/GMT/Varifold/Surface.lean), spatial mass with multiplicity |
 | [MeanCurvatureFlow.Monotonicity](../LeanGeometry/MeanCurvatureFlow/Monotonicity.lean) | `Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative_centered` | [Huisken (1990)](../papers/Huisken1990/README.md), signed smooth hypersurface flows |
 | [MeanCurvatureFlow.Density](../LeanGeometry/MeanCurvatureFlow/Density.lean) | `GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity` | [GMT-stack](../papers/GMT-stack/README.md), Corollary 14.4.4 with the documented initial regularity |
 | [MeanCurvatureFlow.Brakke.Examples.Plane](../LeanGeometry/MeanCurvatureFlow/Brakke/Examples/Plane.lean) | `MeanCurvatureFlow.Brakke.disappearing_plane` | [At the last endpoint](../test/LeanGeometryTests/BrakkePlane.lean#L13-L23) a multiplicity-one positive-dimensional linear hyperplane may disappear. The reverse jump is excluded on the same slab. This direction needs no dimension hypotheses at the call site. The flow predicate itself requires positive dimension and codimension one. |
@@ -42,8 +46,10 @@ Start with a measure on pairs $(x,P)$ of a position and an unoriented
 $m$-plane in a finite-dimensional real inner product space with its Borel sets. Assume [`IsOn U V`](../LeanGeometry/GMT/Varifold/Basic.lean#L25-L29).
 The spatial weight vanishes outside the open set $U$ and is finite on
 compact subsets of $U$. Projecting to
-$x$ gives the weight $\lVert V\rVert$. [Two different planes over one point](../test/LeanGeometryTests/VarifoldVariation.lean#L76)
-give the same weight. How does the plane enter the geometry?
+$x$ gives the weight $\lVert V\rVert$. [Two different planes over one point](../test/LeanGeometryTests/VarifoldVariation.lean#L113)
+give the same weight. For positive plane dimension a
+[shrinking cutoff at an atom](../test/LeanGeometryTests/VarifoldVariation.lean#L25-L72)
+gives unbounded first variation even though the test fields have norm at most one.
 
 For a $C^1$ ambient vector field $X$ compactly supported inside the open
 domain, [`GMT.Varifold.FirstVariation`](../LeanGeometry/GMT/Varifold/FirstVariation.lean)
@@ -75,7 +81,9 @@ orthogonality to the plane, a separate condition in `HasOrthogonalMeanCurvatureO
   [below](#curve-energy-parametric-area-and-analysis) differentiates a different functional.
 - **Moving measures.** [Integral Brakke flow](../papers/GMT-stack/README.md#local-brakke-flow)
   adds time and curvature requirements. [Sudden disappearance](../test/LeanGeometryTests/BrakkePlane.lean)
-  distinguishes its one-sided inequality from smooth equality.
+  distinguishes its one-sided inequality from smooth equality. With zero curvature
+  [time-independent tests](../test/LeanGeometryTests/LocalBrakke.lean#L21-L36)
+  give nonincreasing integrals even at exceptional endpoints.
   The [general comparison](../roadmap/gmt-and-mcf.md#first-joint-theorem) remains open.
 
 ## Geometry in Mathlib

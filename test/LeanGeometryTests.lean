@@ -118,6 +118,12 @@ import LeanGeometryTests.MCFBasicOnly
 import LeanGeometryTests.MaterialLegacy
 import LeanGeometryTests.SubmanifoldVariation
 import LeanGeometryTests.VarifoldSurface
+import LeanGeometryTests.VarifoldTopicOnly
+import LeanGeometryTests.ChartFoundations
+import LeanGeometryTests.SurfaceFoundations
+import LeanGeometryTests.IlmanenChartLegacy
+import LeanGeometryTests.IlmanenFoundations
+import LeanGeometryTests.GeometryRoot
 import LeanGeometryTests.BrakkeShrinker
 import LeanGeometryTests.QValuedDirichletOnly
 import LeanGeometryTests.MCFTopicOnly

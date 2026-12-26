@@ -74,8 +74,24 @@ def closure(graph: dict[str, set[str]], start: str) -> set[str]:
         node = todo.pop()
         if node not in seen:
             seen.add(node)
-            todo.extend(graph[node])
+            todo.extend(graph.get(node, ()))  # External packages are leaves.
     return seen
+
+
+def check_topic_boundaries(graph: dict[str, set[str]]) -> None:
+    """Guard the extracted subjects, including indirect and proof-only imports."""
+    for topic in (
+        "MeanCurvatureFlow", "MeanCurvatureFlow.Brakke", "Geometry.Submanifold.Variation",
+        "GMT.Rectifiable.SurfacePatches", "GMT.Varifold.SurfaceVariation",
+        "GMT.Varifold.IntegralSurface",
+    ):
+        entry = f"{LIB}.{topic}"
+        for dep in sorted(closure(graph, entry)):
+            if dep == "LeanGeometry.Ilmanen1995" or dep.startswith("LeanGeometry.Ilmanen1995."):
+                raise SystemExit(f"{entry} depends on paper module {dep}")
+    for dep in sorted(closure(graph, LIB)):
+        if dep == "PaperLib" or dep.startswith("PaperLib."):
+            raise SystemExit(f"Keep PaperLib opt-in: {LIB} reaches {dep}")
 
 
 def show_clients(graph: dict[str, set[str]], library: set[str], tests: set[str],
@@ -127,6 +143,7 @@ def main() -> None:
         paths.append(Path("examples/starter/GeometryStarter.lean"))
         extra = {str(path): path for path in paths}
     graph = imports(files | extra)
+    check_topic_boundaries(graph)
     excluded = independent_roots()
     for name, deps in graph.items():
         for dep in sorted(deps):

@@ -12,9 +12,11 @@ the destination branch. Link checks once and explain failures or gaps.
 All PRs require CI. Stop here for non-mathematical changes when
 the branch check reports CI only. -->
 
-<!-- For mathematics, reuse the independent review and verification for
-this head. Include public calls, axiom checks and any exceptions. Link
-matching logs for separate packages. A pending report keeps work in draft.
+<!-- For mathematics, compare the claims with the whole diff. CI cannot
+detect omitted results. Link the independent review and build provenance
+for this head, including strict build logs for reused outputs. Include
+public calls, axiom checks, exceptions and matching logs for separate
+packages. A pending report keeps work in draft.
 
 For each delivered main result, paste the plain Claim: line from the
 checker below. Post each complete certificate alone in its own comment

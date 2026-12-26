@@ -8,6 +8,7 @@ public import LeanGeometry.Imports.Riemannian
 public import LeanGeometry.Geometry.Submanifold.Variation
 public import LeanGeometry.Geometry.Submanifold.CurvatureEstimate
 public import LeanGeometry.MeanCurvatureFlow
+public import LeanGeometry.MeanCurvatureFlow.Brakke
 public import LeanGeometry.MeanCurvatureFlow.Brakke.Shrinker
 public import LeanGeometry.MeanCurvatureFlow.TangentFlow.UnitComponents
 public import LeanGeometry.Ilmanen1995

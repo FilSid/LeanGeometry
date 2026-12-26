@@ -1,7 +1,8 @@
 module
 
-public import LeanGeometry.Ilmanen1995.VectorFirstVariation
-public import LeanGeometry.Ilmanen1995.MaterialSecondFundamental
+public import LeanGeometry.Geometry.Submanifold.Variation.Chart
+public import LeanGeometry.Analysis.Calculus.SecondDerivative
+import Mathlib.LinearAlgebra.Matrix.Basis
 
 /-! # Chart invariance of the vector mean curvature
 

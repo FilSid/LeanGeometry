@@ -73,7 +73,7 @@ class ReaderTests(unittest.TestCase):
             f"Provider {name} {review['module']}\ntheorem {name} : True\n'{name}' does not depend on any axioms"]
         with patch("sys.stderr"), patch.object(acceptance, "run", side_effect=evidence), \
                 patch.object(acceptance, "check_revision"):
-            report = acceptance.certificate(review)
+            report = acceptance.certificate(review, f"Build provenance: PASS {rev}\nFixture log".encode())
         return report, rev, name
 
     def test_certificate_is_scoped_to_selected_clients(self):
@@ -102,7 +102,7 @@ class ReaderTests(unittest.TestCase):
             acceptance.validate(review)
         with patch.object(acceptance, "run") as run:
             with self.assertRaisesRegex(ValueError, "no current library source"):
-                acceptance.certificate(review)
+                acceptance.certificate(review, f"Build provenance: PASS {rev}\nFixture log".encode())
             run.assert_not_called()
         with self.assertRaisesRegex(ValueError, "no current library source"):
             view.attached_review(report, rev, False, dict(self.case, module=module))

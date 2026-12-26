@@ -181,7 +181,7 @@ supplies that input. Neither a graph nor a task selector is needed here.
 Consider the [smooth-to-Brakke milestone](gmt-and-mcf.md#first-joint-theorem).
 For one slice with area measure μ, position F and plane map T, the weight
 of the joint pushforward should be the position pushforward. Searching for
-"varifold" finds a [surface version](../LeanGeometry/Ilmanen1995/SurfaceVarifold.lean#L107-L124)
+"varifold" finds a [surface version](../LeanGeometry/GMT/Varifold/Surface.lean#L122-L139)
 and a [graph formula](../LeanGeometry/GMT/Varifold/Integral.lean#L56-L62)
 that already assumes a rectifiable representation. Neither forces us to
 wait for the general area formula.

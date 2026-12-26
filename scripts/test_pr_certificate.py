@@ -41,7 +41,7 @@ def main_report():
         f"Provider {name} {review['module']}\ntheorem {name} : True\n'{name}' depends on axioms: [propext]"]
     with patch("sys.stderr"), patch.object(acceptance, "run", side_effect=evidence), \
             patch.object(acceptance, "check_revision"):
-        return acceptance.certificate(review).strip()
+        return acceptance.certificate(review, f"Build provenance: PASS {HEAD}\nFixture log".encode()).strip()
 
 
 class CollectorTests(unittest.TestCase):
@@ -240,6 +240,14 @@ class CollectorTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.collect(**change)
 
+    def test_duplicate_claim_is_not_extra_coverage(self):
+        self.attach(7, self.report)
+        self.pr["body"] += f"Claim: {TARGET}  \n"
+        with self.assertRaisesRegex(ValueError, "Duplicate claim"):
+            self.collect()
+        # The same upstream declaration can be advertised through two different imports.
+        pr_certificate.validate_claims(["LeanGeometry.A::foo", "LeanGeometry.B::foo"])
+
     def test_repeated_comment(self):
         self.attach(11, self.report)
         self.pr["body"] *= 2
@@ -264,6 +272,9 @@ class CollectorTests(unittest.TestCase):
             for value in [HEAD, BASE, "f"*40, "#issuecomment-22"]:
                 self.assertIn(value, receipt)
             self.assertIn(f"passed for LeanGeometry, {BRIDGE} on test merge", receipt)
+            self.assertIn("2 distinct declared main targets", receipt)
+            self.assertIn("full diff for omissions", receipt)
+            self.assertIn("cannot attest to upstream cache production", receipt)
             self.assertNotIn(REVIEW["claim"], receipt)
             _, first, package, second, unusual = receipt.split("[Record ")
             self.assertIn(TARGET, first)

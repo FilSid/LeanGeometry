@@ -22,6 +22,7 @@ class CertificateTests(unittest.TestCase):
             verdict="pass", module="LeanGeometry.GMT.Rectifiable.Density",
             declarations=["LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt"],
         )
+        self.provenance = f"Build provenance: PASS {self.review['revision']}\nFixture build log.".encode()
         self.calls = []
         self.name = self.review["declarations"][0]
         self.audit = "Checked 5 declarations (2 private) in 1 modules. Axioms [propext]"
@@ -58,20 +59,27 @@ class CertificateTests(unittest.TestCase):
 
         return run
 
-    def issue(self, fail=None, dirty=False, audit=None, client=None, **changes):
+    def issue(self, fail=None, dirty=False, audit=None, client=None, record=True, **changes):
         run = self.runner([self.client if client is None else client], fail=fail, dirty=dirty, audit=audit)
         with tempfile.TemporaryDirectory() as d, patch.object(acceptance, "run", run):
             path = Path(d) / "review.json"
             path.write_text(json.dumps({**self.review, **changes}))
             out = StringIO()
             with redirect_stdout(out), redirect_stderr(StringIO()):
-                code = acceptance.main([str(path)])
+                args = []
+                if record is not None:
+                    evidence = Path(d) / "build.md"
+                    evidence.write_bytes(self.provenance if record is True else record)
+                    args = ["--provenance", str(evidence)]
+                code = acceptance.main([*args, str(path)])
             self.assertEqual(code == 0, "**READY FOR FORMAL ACCEPTANCE**" in out.getvalue())
             self.assertEqual(code != 0, "**NOT READY**" in out.getvalue())
             return code
 
     def issue_batch(self, output, documents=None, **options):
-        args = ["--batch", str(output)]
+        record = output.parent / "build.md"
+        record.write_bytes(self.provenance)
+        args = ["--provenance", str(record), "--batch", str(output)]
         if documents is None:
             documents = map(json.dumps, self.reviews)
         for index, document in enumerate(documents, 1):
@@ -94,7 +102,7 @@ class CertificateTests(unittest.TestCase):
 
     def test_batch_shares_only_repository_checks(self):
         with patch.object(acceptance, "run", self.runner()), redirect_stderr(StringIO()):
-            reports = acceptance.certificates(self.reviews)
+            reports = acceptance.certificates(self.reviews, self.provenance)
         self.assert_batch_calls()
         for review, client, report in zip(self.reviews, self.clients, reports, strict=True):
             parsed = acceptance.parse_certificate(report, review["revision"])
@@ -114,7 +122,7 @@ class CertificateTests(unittest.TestCase):
                         [self.review, dict(self.reviews[1], revision="b" * 40)]):
             with self.subTest(reviews=reviews), patch.object(acceptance, "run", self.runner()):
                 with self.assertRaises(ValueError):
-                    acceptance.certificates(reviews)
+                    acceptance.certificates(reviews, self.provenance)
                 self.assertFalse(any(cmd in acceptance.CHECKS or src for cmd, src in self.calls))
 
     def test_batch_rejects_partial_results(self):
@@ -164,6 +172,24 @@ class CertificateTests(unittest.TestCase):
             (output / "1.md").write_text("previous report")
             self.assertNotEqual(self.issue_batch(output), 0)
             self.assertEqual({p.name: p.read_text() for p in output.iterdir()}, {"1.md": "previous report"})
+
+    def test_missing_or_ambiguous_build_record_stops_before_checks(self):
+        decision = self.provenance.splitlines()[0]
+        for record in (None, b"", decision, b"\xff", self.provenance.replace(b"PASS", b"pending"),
+                       self.provenance.replace(b"a" * 40, b"b" * 40), self.provenance + b"\n" + decision,
+                       self.provenance + b"\nBuild provenance: NOT READY"):
+            with self.subTest(record=record):
+                self.assertNotEqual(self.issue(record=record), 0)
+                self.assertFalse(self.calls)
+
+    def test_issuer_disables_automatic_downloads(self):
+        with patch.object(acceptance.subprocess, "run") as run, redirect_stderr(StringIO()):
+            run.return_value.returncode = 0
+            acceptance.run("lake", "build", "--wfail")
+        env = run.call_args.kwargs["env"]
+        self.assertEqual(env["LAKE_NO_CACHE"], "1")
+        self.assertEqual(env["LAKE_ARTIFACT_CACHE"], "false")
+        self.assertEqual(env["MATHLIB_NO_CACHE_ON_UPDATE"], "1")
 
     def test_complete_review(self):
         self.assertEqual(self.issue(), 0)

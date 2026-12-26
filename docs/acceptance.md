@@ -84,6 +84,9 @@ callers. If that settles the question, stop. Otherwise reuse a
 [distinguishing example](../roadmap/mathematical-review.md#what-does-an-executable-property-check)
 or add the smallest useful property for the remaining doubt. An example
 only rules out the alternatives it separates. There is no example quota.
+Keep [regression tests](../AGENTS.md#verification) in the library's test
+suite. At delivery the issuer checks every named target directly, including
+definitions and structures.
 
 For formal delivery independently review changes to mathematical meaning,
 including affected uses of public interfaces and substantive revisions
@@ -237,39 +240,68 @@ after [confirming the review](#reusing-a-review) at the current revision.
 
 ### Build provenance
 
-A clean Git status does not establish the origin of ignored build products.
+**Research and CI** may use the official Mathlib cache with the project's
+locked inputs. [CI](../scripts/ci_project.sh) uses
+`lake exe mathlib/cache --cache-from=master get`. Check the actual endpoint
+(`https://cache.mathlib.org` at this pin). Both `MATHLIB_CACHE_GET_URL`
+and `MATHLIB_CACHE_BASE_URL` can redirect reads. The CI script clears
+those overrides before calling Lake. Mathlib's
+[master container](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Cache/SECURITY.md)
+restricts who can upload. Its keys describe inputs and can span commits.
+A green status at the pinned commit alone cannot identify which job
+produced a particular archive.
+
+**Formal acceptance** requires evidence for the actual build products,
+including Mathlib. Before issuing, link the following in the delivery
+record once per shared build. The issuer cannot establish this history.
+
+- Match the actual source revisions and configuration to the lock. Record
+  the toolchain distribution, producer, strict command, diagnostics and
+  successful exit for the build that produced each reused set of outputs.
+- For downloaded build caches retain the origin, fetch log and a manifest
+  mapping modules and archive SHA-256 digests to those production jobs
+  and attempts. Cover both the mapping and archives for a Lake export.
+  If using [GitHub attestations](https://cli.github.com/manual/gh_attestation_verify),
+  verify each subject before unpacking and match the repository, revision
+  and workflow. A signature on a CLI release covers only the listed files.
+  The signing job can be separate from the strict build.
+
+**Missing evidence.** Rebuild affected dependencies and their callers from
+the locked sources with `lake build --wfail` in a separate clean checkout.
+Start with empty build directories for them and fresh private `LAKE_CACHE_DIR` and
+`MATHLIB_CACHE_DIR`. Set `LAKE_NO_CACHE=1`, `LAKE_ARTIFACT_CACHE=false`
+and `MATHLIB_NO_CACHE_ON_UPDATE=1`. Skip explicit cache downloads for
+those inputs. Keep the strict build log and exit status. If the evidence
+still falls short, report **NOT READY**, even if the issuer or CI passed.
+A failed build can leave usable outputs. Clean Git status, matching
+`.olean` bytes and a later `lake build --wfail` over restored files or
 [Beam checkpoints](https://github.com/leanprover/lean-beam/blob/10c7238efd7915bba2a7cca951c32b8485b8fa2e/docs/SYNC_AND_DIAGNOSTICS.md#L337-L366)
-and restored artifacts can leave `lake build --wfail` without the original
-warning log. Even byte-identical `.olean` files can differ in this respect.
-For pinned upstream products, check the producer, exact inputs, toolchain
-distribution, strict job result and corresponding logs. Even a failed
-strict build can leave a usable archive. A successful transfer or signature
-alone cannot establish that the build passed.
+cannot recover missing diagnostics.
 
-For [GitHub attestations](https://cli.github.com/manual/gh_attestation_verify),
-verify the exact file before unpacking. Match its digest, repository, source
-commit and signer workflow to the expected release. Compare the signed
-run and attempt with the successful production job and its strict logs.
-A signing job can run on a different machine. A signature on a CLI release
-does not cover a package cache from the same run unless that file is
-also a verified subject. For a Lake export cover both the mapping and
-the archives. A restored trace can omit the original inputs and command.
-Keep the producer's diagnostics and successful result independently.
+### Run the issuer
 
-If origin is uncertain, use a separate clean checkout with empty build
-directories for the library, its local packages and any affected dependencies.
-Use a fresh private `LAKE_CACHE_DIR` and isolate `MATHLIB_CACHE_DIR` when
-fetching Mathlib from a different source. Changing the remote or overwriting
-a cache mapping can leave earlier local outputs in use. `--no-cache` alone
-still permits local reuse. Trusted pinned upstream builds may stay in place.
-Run from the root of the trusted, clean checkout.
+After verifying the producer evidence, the lead adds one line to the
+existing UTF-8 build record, `Build provenance: PASS <full source commit>`.
+Use the 40 hexadecimal digits without brackets. Supply the file as
+`$provenance` and keep it with the issuer log. The issuer requires one
+positive decision at the reviewed revision and accompanying text. It
+records the file's SHA-256 in the log. Compare the digest when reviewing
+the linked record. The script cannot authenticate the decision or check
+the substance of the text. Never mark a cache download alone as a pass.
+
+Keep the verified checkout and private cache directories in use through
+issuance. The script sets the three cache flags above. A package can opt
+into local caching. Investigate any unexpected restore and check its
+provenance before accepting the result.
+
+From the root of the trusted, clean checkout run
 
 ```sh
-python3 scripts/acceptance.py "$review" > "$report" 2> "$log"
+python3 scripts/acceptance.py --provenance "$provenance" "$review" > "$report" 2> "$log"
 ```
 
 Use fresh output paths outside the checkout. Return the report and link the
-log if needed. The [script](../scripts/acceptance.py) checks the revision,
+build record and log. The [script](../scripts/acceptance.py) checks the revision,
 builds and tests the main package with warnings fatal, runs the library
 audit and probes the listed declarations from the advertised import. It
 checks for a recorded verdict and distinct names. When two agents share
@@ -295,7 +327,7 @@ outside the checkout, with an existing parent. For example, with two
 review files and a private working directory outside the repository,
 
 ```sh
-python3 scripts/acceptance.py --batch "$work/reports" "$review1" "$review2" 2> "$work/checks.log"
+python3 scripts/acceptance.py --provenance "$provenance" --batch "$work/reports" "$review1" "$review2" 2> "$work/checks.log"
 ```
 
 Each input keeps its independent judgment and runs its own Lean client.
@@ -395,12 +427,13 @@ and independent review of every mathematical contribution remain required.
    checks the live PR revision, comment origin, report structure and package
    coverage. It rejects file lists requiring any untested project. A downstream
    CI test does not by itself add a claim to the contributed package report.
-   A main-library change requires named targets. Each must appear in a
-   current main certificate. The issuer and collector require one library
+   A main-library change requires distinct named targets. The local checker
+   and CI reject duplicate claims. Each target must appear in a current
+   main certificate. The issuer and collector require one library
    audit and a defining module, printed type and axiom list for each declaration in
    order. They reject reported extra axioms. The collector checks the
-   submitted text. It does not replay the client or compare its type
-   with the source theorem.
+   submitted text. It cannot discover omitted claims, replay clients,
+   verify upstream build history or judge mathematical fidelity.
    Its summary links each report to covered local names or upstream
    import/name pairs, or to the package and reported log digest. The run
    artifact preserves the checked text and its digest. Editing the PR
@@ -409,18 +442,36 @@ and independent review of every mathematical contribution remain required.
    trigger CI, so rerun the check after changing evidence. A push requires
    review and reports for the new head.
 5. **The maintainer** [checks the actual scope](#receiving-a-contribution)
-   against the diff and evidence at the current head. Compare the review
-   trail with the archived evidence if a comment changed. Require fresh
-   evidence when the comparison changes. Withhold the merge on any
-   unresolved discrepancy.
+   against the diff, reviews, [build provenance](#build-provenance) and
+   evidence at the current head. Compare edited comments with the archived
+   evidence. Require fresh evidence when the comparison changes. Withhold
+   the merge on any unresolved discrepancy.
+
+### Recording the merge decision
+
+Use the existing PR or delivery report. Before requesting maintainer
+approval, link the required `check` and its artifact for the current head,
+base and tested merge. Include the completed reviews and scope comparison
+for mathematical contributions. If asked to
+stop for approval, report **READY FOR MAINTAINER APPROVAL** only after
+these checks pass, then wait. A certificate or passing CI grants no
+permission to merge.
+
+After a merge, record who merged and when, the actual commit, its tree
+compared with the tested merge and the separate `main` CI result. Flag
+differences for review. If resuming after a maintainer already merged,
+separate evidence available at merge time from later checks and archival
+work. Label any later verdict retrospective. Leave gaps visible.
 
 ### Receiving a contribution
 
 Use the same standard for a fork and for the maintainers' own work.
-Start with the promised mathematics and actual diff, including changes
-outside the named claims. Match them to the reviewed source, assumptions,
-conclusions, working client and CI evidence at this head. An independent
-review supplied by the contributor can satisfy the review requirement.
+Derive the expected results from the task and whole diff before reading
+the claim list. Include changed definitions, instances and upstream reuse
+even outside library paths. Reconcile this list with the claims and reviews,
+accounting for helpers under their callers. Match each result to the source,
+assumptions, conclusions, working client and CI evidence at this head.
+An independent review supplied by the contributor can satisfy the requirement.
 When it covers the contribution and the evidence checks out, reuse it
 directly. The maintainer decides if the result fits the public library.
 
@@ -452,12 +503,9 @@ explain just the decisive check or remaining gap in the PR discussion.
 A narrower claim needs matching evidence. No second certificate or
 transcription of the same finding is required.
 
-Neither the path check nor the name check can detect omitted claims or
-establish that a definition matches the mathematical source. Include all
-mathematical contributions even in paths classified as tools. Keep durable
-links to the reviews, since Actions artifacts expire. The records are
-unsigned. Name normalization catches some obvious self-reviews. No
-contributor signing key is required.
+Keep durable links to the reviews, since Actions artifacts expire. The
+records are unsigned. Name normalization catches some obvious self-reviews.
+No contributor signing key is required.
 
 On a trusted checkout, [local replay](../CONTRIBUTING.md#before-opening-a-pr)
 checks current build products and runs a client regenerated from validated
@@ -508,9 +556,9 @@ verdict on that revision. Permission to run CI for an unfamiliar fork is
 a separate GitHub permission.
 
 The [workflow](../.github/workflows/lean.yml) uses the base branch's
-checker once present. On first installation, review the proposed checker
-itself and verify the rollout PR manually. Treat
-changes to the workflow and its trust settings as requiring special review.
+checker. A missing base checker fails the job. The one-time installation
+exception ended with PR #27. Review changes to the workflow and its trust
+settings independently.
 The job uses `pull_request` with read permissions. No signing keys or
 write token are supplied. A passing check alone cannot authenticate a
 human or agent.
