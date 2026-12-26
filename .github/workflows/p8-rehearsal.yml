@@ -1,0 +1,154 @@
+# Temporary. Remove after the P8.4 coexistence run. This never certifies a PR.
+name: P8 rehearsal
+on:
+  push:
+    branches: [refactor/p7-upstreams]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p8-rehearsal-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  # Review the deployment and update this pin before testing a newer main.
+  POLICY_SHA: a6d0c3930d7b0a6a75501775e6d28d19f2d80874
+  GIT_NO_REPLACE_OBJECTS: "1"
+  GIT_NO_LAZY_FETCH: "1"
+  MODE: ${{ startsWith(github.event.head_commit.message, '[p8:joint] ') && 'joint' || 'smoke' }}
+
+jobs:
+  policy:
+    name: P8 deployed scope
+    if: >-
+      github.repository == 'FilSid/LeanGeometry' &&
+      (startsWith(github.event.head_commit.message, '[p8:w3] ') ||
+       startsWith(github.event.head_commit.message, '[p8:joint] '))
+    runs-on: ubuntu-24.04
+    outputs:
+      mode: ${{ steps.scope.outputs.mode }}
+      tree: ${{ steps.scope.outputs.tree }}
+      digest: ${{ steps.scope.outputs.digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify main and plan from Git objects
+        id: scope
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$POLICY_SHA"
+          test "$(git rev-parse refs/remotes/origin/main)" = "$POLICY_SHA"
+          tree=$(git rev-parse "$GITHUB_SHA^{tree}")
+          digest=$(cd scripts && sha256sum ci_scope.py retirement.py RetirementAudit.lean | sha256sum | cut -d' ' -f1)
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          python3 -I -B - <<'PY'
+          import os, sys
+          sys.path.insert(0, os.path.abspath("scripts"))
+          import ci_scope as ci
+          base, head = os.environ["POLICY_SHA"], os.environ["GITHUB_SHA"]
+          diff = ci.proposed_changes(base, head)
+          if (diff.projects != {".", ci.KAWA, ci.BRIDGE}
+                  or diff.inactive != {"compat/openga", "compat/qin"}):
+              sys.exit("Expected the root, KAWA and QinBridge to coexist after both compat retirements")
+          print("Projects:", *sorted(diff.projects))
+          print("Changed paths:", len(diff.files))
+          PY
+          echo "P8 policy $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT $POLICY_SHA $GITHUB_SHA $tree"
+
+  candidate:
+    name: P8 candidate ${{ matrix.part }}
+    needs: policy
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [root, papers]
+    env:
+      PART: ${{ matrix.part }}
+      TREE: ${{ needs.policy.outputs.tree }}
+      DIGEST: ${{ needs.policy.outputs.digest }}
+      LAKE_ARTIFACT_CACHE: "false"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check isolation and pins
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$TREE"
+          test "$(git rev-parse refs/remotes/origin/main)" = "$POLICY_SHA"
+          test -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}"
+          if git config --get-regexp '^http\..*\.extraheader$|^credential\.helper$' >/dev/null; then exit 1; fi
+          test -z "$(git ls-files -- ':(glob)**/.lake' ':(glob)**/.lake/**')"
+          cache=$(mktemp -d)
+          echo "LAKE_CACHE_DIR=$cache/lake" >> "$GITHUB_ENV"
+          echo "MATHLIB_CACHE_DIR=$cache/mathlib" >> "$GITHUB_ENV"
+          for p in . papers/Tosatti-KAWA papers/Tosatti-KAWA/QinBridge; do
+            sha256sum "$p"/{lakefile.toml,lake-manifest.json,lean-toolchain}
+          done
+          if [[ "$PART" == root ]]; then
+            python3 -B scripts/check_dependency_lock.py
+          else
+            python3 -B -m unittest scripts.test_ci.BuildTests
+          fi
+
+      - name: Install Lean for joint verification
+        if: needs.policy.outputs.mode == 'joint'
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+
+      - name: Root and replacement audits
+        if: needs.policy.outputs.mode == 'joint' && matrix.part == 'root'
+        run: |
+          set -euo pipefail
+          python3 -B scripts/check_imports.py
+          bash scripts/ci_project.sh .
+          policy=$(mktemp -d)
+          for file in ci_scope.py retirement.py RetirementAudit.lean; do
+            git cat-file blob "$POLICY_SHA:scripts/$file" > "$policy/$file"
+          done
+          test "$(cd "$policy" && sha256sum ci_scope.py retirement.py RetirementAudit.lean | sha256sum | cut -d' ' -f1)" = "$DIGEST"
+          BASE_SHA="$POLICY_SHA" POLICY="$policy" python3 -I -B -c '
+          import os, sys
+          sys.path.insert(0, os.environ["POLICY"])
+          import ci_scope as ci
+          ci.verify_replacements("push", os.environ["BASE_SHA"], os.environ["GITHUB_SHA"], None)'
+          # P8.4 supplies the independently reviewed coexistence inventory,
+          # replacement clients, axiom audits and kernel replay. Fail if absent.
+          bash scripts/p8_coexistence.sh
+
+      - name: KAWA then QinBridge and kernel replay
+        if: needs.policy.outputs.mode == 'joint' && matrix.part == 'papers'
+        run: |
+          set -euo pipefail
+          bash scripts/ci_project.sh papers/Tosatti-KAWA
+          bash scripts/ci_project.sh papers/Tosatti-KAWA/QinBridge
+          cd papers/Tosatti-KAWA/QinBridge
+          export LEAN_NUM_THREADS=1
+          lake env lean -j1 -s65536 -DwarningAsError=true --run ../scripts/ReplayImports.lean --project-only LeanWorkspace.KAWA KAWANegative KawaQin
+          lake env python3 ../scripts/ExternalReplay/verify.py
+
+      - name: Record the checked tree
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$TREE"
+          git diff --exit-code HEAD
+          echo "P8 verified $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT $MODE $PART $GITHUB_SHA $TREE"
