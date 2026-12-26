@@ -1,5 +1,31 @@
 # LeanGeometry P6 evidence
 
+## Integration and limits
+
+[PR 27](https://github.com/FilSid/LeanGeometry/pull/27) merged on 2026-12-24.
+The maintainer merged `dd0a3ff` at 11:32:15 UTC. The reviewed head
+`bd30a18`, the successful replacement test merge and the actual merge
+share tree `b0ecbc1d9922c04fa1ab81e1050a1fd1523f315e`.
+[Main CI](https://github.com/FilSid/LeanGeometry/actions/runs/51576098176)
+passed. The final hosted verification and archival work were retrospective.
+They cannot fill in a missing pre-merge handoff.
+
+The [107 targets](bd30a18bb0b18f50246950ae7875d183c7bd6527/formal/claims66.txt) include 103 local declarations
+and four explicit upstream uses in 27 certificates. Starter is separate.
+The earlier inventory of 106 describes a different revision. The
+[original provenance record](bd30a18bb0b18f50246950ae7875d183c7bd6527/formal/provenance.md) identifies 5,299
+Mathlib cache archives without a full mapping to their producers' strict
+build logs. The formal provenance requirement remains unmet for those
+archives. Earlier certificates retain their original wording and scope.
+
+- [LG4 first start at `6230611`](6230611fd2cc03ed4a32dbb502b2986fc4a7aa3f/README.md)
+- [Local follow-up at `61a8186`](61a81860f80d983dfd59dd83dbf190501ea47804/README.md) including the public API
+  comparison, migration, trial proofs and outstanding checks. This branch
+  descends from the historical evidence snapshot
+  `5046501c6917de84c3ed6d3d2c6f55991253511c`.
+
+## Records for the merged source
+
 [PR 27, first deployment and main verification](bd30a18bb0b18f50246950ae7875d183c7bd6527/hosted/README.md) · [GitHub verification record](bd30a18bb0b18f50246950ae7875d183c7bd6527/hosted/verification.md)
 
 [Formal acceptance at bd30a18 before hosted verification](bd30a18bb0b18f50246950ae7875d183c7bd6527/formal/README.md) · [Certificates](bd30a18bb0b18f50246950ae7875d183c7bd6527/formal/certificates) · [Starter](bd30a18bb0b18f50246950ae7875d183c7bd6527/formal/starter/starter-report.md)
@@ -35,10 +61,9 @@ git archive "${EVIDENCE:?supply the full evidence commit}" | tar -xC "$snapshot"
 
 [Remote recovery and replay](pilot/recovery.md) · [P6.4 unit tangent transfer, a paired feasibility study on one machine](pilot/README.md)
 
-P6.1 closed for the mathematical scope under review. At that point P6.2 and
-P6.3 were continuing and the merge decision was **NOT READY**. For current
-plans follow “P6 integration and recovery” in `roadmap/README.md` in the
-development tree. Each snapshot here describes the identified source.
+At the P6.1 checkpoint the initial scope review had closed. Recovery,
+replay and the decision to merge were still pending at that time.
+Each snapshot describes its own source revision.
 
 - [P6.2 checkpoint recovery, P6.3 replay and P6.4 problem](2173b9e75bf482a6f8d441514309a97cc5674baa/README.md) at `2173b9e75bf482a6f8d441514309a97cc5674baa` includes two mathematical continuations and independent reviews. Earlier certificates remain tied to their original revisions.
 - [Joint D and E review and reassessment of the entire scope](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/README.md) at [f919e7f](https://github.com/FilSid/LeanGeometry/commit/f919e7f61f1fae4f7d07147ffc618a57dd9202ae) includes [101 entries](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/scope.tsv), [five additional attribution and reuse decisions](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/extra.tsv), 26 main library certificates, Starter and [independent replay](f919e7f61f1fae4f7d07147ffc618a57dd9202ae/checks/replay.log).
@@ -47,17 +72,17 @@ development tree. Each snapshot here describes the identified source.
 - [Six earlier certificates and Starter evidence](0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b/README.md) apply only to [0a5a969](https://github.com/FilSid/LeanGeometry/commit/0a5a96949da3c54f54bcfbfcbd982f7779b9ef7b).
 - [Separate research materials](research/README.md) include static-plane Brakke flow, migration of three upstream entry points and candidate-version patches. These experiments were outside the main library acceptance scope.
 
-Use a repository or saved Git bundle containing this snapshot. From a development
-checkout, `git fetch origin refs/heads/evidence/p6` retrieves the branch.
-Compare `git rev-parse FETCH_HEAD` (or `git rev-parse refs/heads/evidence/p6`
-for the local branch) with an independent record before using the verified
-hash as `EVIDENCE` above. For the historical full review, check the entry with
+Use a repository or saved Git bundle containing this snapshot. The remote
+`evidence/p6` branch contains historical evidence. To verify the local
+follow-up, use the `evidence/audit-follow-up` ref from its bundle. Check
+the evidence commit against an independent record before using its hash
+as `EVIDENCE` above. For the historical full review, check the entry with
 `git cat-file -e "$EVIDENCE":f919e7f61f1fae4f7d07147ffc618a57dd9202ae/README.md`.
 
 Replay each check at its source commit with its matching lock. Digests check
 file integrity. Branches can move. Keep the evidence commit and a separate
-export. A protected long-term archive, recovery on a different machine and
-actual merge CI remain open. Historical materials retain their original
+export. A protected long-term archive and recovery on a different machine
+remain open. Historical materials retain their original
 languages, timestamps, paths and author names. Inspect paths and inputs
 before using historical scripts to reconstruct an experiment.
 

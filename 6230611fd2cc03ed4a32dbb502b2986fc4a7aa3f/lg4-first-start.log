@@ -1,0 +1,159 @@
+## main...origin/main
+6230611fd2cc03ed4a32dbb502b2986fc4a7aa3f
+setup-lean-geometry.py: OK
+accept-lean-geometry.sh: OK
+LG4 307597b4fa1d436895851fdb069a9143 6230611fd2cc03ed4a32dbb502b2986fc4a7aa3f
+leanprover/lean4:v4.36.0 with 18 locked Lake packages
+PASS python3 scripts/check_dependency_lock.py 0.044 s
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+Existing PaperLib checkout covers 48 modules at 91adefe6461210c45db016e24d90cbff62062886
+PASS python3 scripts/prepare_paperlib_checkout.py 0.966 s
+通过核对的 Git 包共 16 个，仓内路径包共 2 个。
+LG4 检查通过。
+setup-lean-geometry.py: OK
+LG4 307597b4fa1d436895851fdb069a9143 6230611fd2cc03ed4a32dbb502b2986fc4a7aa3f
+leanprover/lean4:v4.36.0 with 18 locked Lake packages
+PASS python3 scripts/check_dependency_lock.py 0.037 s
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+Existing PaperLib checkout covers 48 modules at 91adefe6461210c45db016e24d90cbff62062886
+PASS python3 scripts/prepare_paperlib_checkout.py 0.612 s
+通过核对的 Git 包共 16 个，仓内路径包共 2 个。
+ℹ [2365/2809] Replayed LeanGeometry.ClosedBall
+info: LeanGeometry/ClosedBall.lean:17:0: 'LeanGeometry.dist_le_two_mul_of_mem_closedBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [13643/13804] Replayed LeanGeometry.Smoke
+info: LeanGeometry/Smoke.lean:14:0: 'LeanGeometry.undoUnitHorizontalTranslation' depends on axioms: [propext]
+ℹ [16522/16782] Replayed LeanGeometryTests.PaperLibSmoke
+info: test/LeanGeometryTests/PaperLibSmoke.lean:130:0: 'MeasureTheory.isCompact_projectionGrassmannian' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:131:0: 'MeasureTheory.IsVarifoldOn.varifoldWeight_eq_map_fst' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:132:0: 'MeasureTheory.brakkeGaussianDensity_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:133:0: 'MeasureTheory.tendsto_brakkeGaussianDensityRatio_of_monotoneOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:134:0: 'PaperLib.CurvatureFlows.isSmoothMeanCurvatureFlowOn_shrinkingSphere' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:135:0: 'PaperLib.Geometry.Riemannian.SubmanifoldVariation.hasDerivAt_inducedTotalVolume_univ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:136:0: 'MeasureTheory.IsIntegralBrakkeFlowOn.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:137:0: 'MeasureTheory.IsStationaryVarifoldOn.monotoneOn_varifoldVolumeRatio' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:138:0: 'MeasureTheory.gaussianAreaFunctional_flatPlaneVarifold' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:139:0: 'TauCeti.Manifold.manifoldSecondFundamentalForm_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:141:0: 'CovariantDerivative.trivial' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:142:0: 'CovariantDerivative.trivial_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:143:0: 'CovariantDerivative.trivial_contMDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [16526/16782] Replayed LeanGeometryTests.GrassmannianCompat
+info: test/LeanGeometryTests/GrassmannianCompat.lean:35:0: 'LeanGeometry.Compat.projectionGrassmannianEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/GrassmannianCompat.lean:36:0: 'LeanGeometry.Compat.surfacePlaneEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [16536/16782] Replayed LeanGeometryTests.HalfPlaneTangent
+info: test/LeanGeometryTests/HalfPlaneTangent.lean:25:0: 'LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/HalfPlaneTangent.lean:26:0: 'LeanGeometry.GMT.hasDensityAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [16770/16782] Replayed LeanGeometryTests.MCFTopicOnly
+info: test/LeanGeometryTests/MCFTopicOnly.lean:5:0: @LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative_centered : ∀ {n : ℕ} {P : Type u_1}
+  [inst : TopologicalSpace P] [inst_1 : ChartedSpace (EuclideanSpace ℝ (Fin n)) P]
+  [inst_2 : IsManifold (modelWithCornersSelf ℝ (EuclideanSpace ℝ (Fin n))) (↑⊤) P] [inst_3 : CompactSpace P] [T2Space P]
+  [inst_5 : MeasurableSpace P] [inst_6 : BorelSpace P] [Nonempty P] {U : Set ℝ}
+  (A : LeanGeometry.Huisken1990.SmoothHypersurfaceFlow n P U 0),
+  IsOpen U →
+    ∀ (y : EuclideanSpace ℝ (Fin (n + 1))) {t₀ t : ℝ},
+      t ∈ U →
+        t < t₀ →
+          HasDerivAt
+            (fun u =>
+              ∫ (p : P), LeanGeometry.Huisken1990.backwardGaussian n t₀ (A.position (u, p) - y) u ∂A.inducedArea u)
+            (-∫ (p : P),
+                LeanGeometry.Huisken1990.backwardGaussian n t₀ (A.position (t, p) - y) t *
+                  (A.mean (t, p) - (2 * (t₀ - t))⁻¹ * inner ℝ (A.position (t, p) - y) (A.normal (t, p))) ^
+                    2 ∂A.inducedArea t)
+            t
+info: test/LeanGeometryTests/MCFTopicOnly.lean:6:0: @LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity : ∀ {n : ℕ} {P : Type u_1}
+  [inst : TopologicalSpace P] [inst_1 : ChartedSpace (EuclideanSpace ℝ (Fin n)) P]
+  [inst_2 : IsManifold (modelWithCornersSelf ℝ (EuclideanSpace ℝ (Fin n))) (↑⊤) P] [inst_3 : CompactSpace P] [T2Space P]
+  [inst_5 : MeasurableSpace P] [inst_6 : BorelSpace P] {a T : ℝ}
+  (A : LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow n P a T) (y : EuclideanSpace ℝ (Fin (n + 1))),
+  a < T →
+    ∃ L,
+      0 ≤ L ∧
+        Filter.Tendsto
+          (fun t => ∫ (p : P), LeanGeometry.Huisken1990.backwardGaussian n T (A.position (t, p) - y) t ∂A.inducedArea t)
+          (nhdsWithin T (Set.Iio T)) (nhds L)
+All targets up-to-date (16782 jobs).
+PASS lake --no-cache build --no-build --wfail LeanGeometry LeanGeometryTests 17.557 s
+Real.sqrt (x : ℝ) : ℝ
+LeanGeometry.dist_le_two_mul_of_mem_closedBall.{u_1} {X : Type u_1} [PseudoMetricSpace X] {c x y : X} {r : ℝ}
+  (hx : x ∈ Metric.closedBall c r) (hy : y ∈ Metric.closedBall c r) : dist x y ≤ 2 * r
+PASS lake env lean -DwarningAsError=true --stdin 8.638 s
+ℹ [2319/2753] Replayed LeanGeometry.ClosedBall
+info: LeanGeometry/ClosedBall.lean:17:0: 'LeanGeometry.dist_le_two_mul_of_mem_closedBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [13643/14130] Replayed LeanGeometry.Smoke
+info: LeanGeometry/Smoke.lean:14:0: 'LeanGeometry.undoUnitHorizontalTranslation' depends on axioms: [propext]
+Build completed successfully (14601 jobs).
+PASS lake build --wfail 4.785 s
+ℹ [2319/2751] Replayed LeanGeometry.ClosedBall
+info: LeanGeometry/ClosedBall.lean:17:0: 'LeanGeometry.dist_le_two_mul_of_mem_closedBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [13643/13870] Replayed LeanGeometry.Smoke
+info: LeanGeometry/Smoke.lean:14:0: 'LeanGeometry.undoUnitHorizontalTranslation' depends on axioms: [propext]
+ℹ [16458/16776] Replayed LeanGeometryTests.PaperLibSmoke
+info: test/LeanGeometryTests/PaperLibSmoke.lean:130:0: 'MeasureTheory.isCompact_projectionGrassmannian' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:131:0: 'MeasureTheory.IsVarifoldOn.varifoldWeight_eq_map_fst' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:132:0: 'MeasureTheory.brakkeGaussianDensity_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:133:0: 'MeasureTheory.tendsto_brakkeGaussianDensityRatio_of_monotoneOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:134:0: 'PaperLib.CurvatureFlows.isSmoothMeanCurvatureFlowOn_shrinkingSphere' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:135:0: 'PaperLib.Geometry.Riemannian.SubmanifoldVariation.hasDerivAt_inducedTotalVolume_univ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:136:0: 'MeasureTheory.IsIntegralBrakkeFlowOn.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:137:0: 'MeasureTheory.IsStationaryVarifoldOn.monotoneOn_varifoldVolumeRatio' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:138:0: 'MeasureTheory.gaussianAreaFunctional_flatPlaneVarifold' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:139:0: 'TauCeti.Manifold.manifoldSecondFundamentalForm_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:141:0: 'CovariantDerivative.trivial' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:142:0: 'CovariantDerivative.trivial_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/PaperLibSmoke.lean:143:0: 'CovariantDerivative.trivial_contMDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [16468/16776] Replayed LeanGeometryTests.GrassmannianCompat
+info: test/LeanGeometryTests/GrassmannianCompat.lean:35:0: 'LeanGeometry.Compat.projectionGrassmannianEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/GrassmannianCompat.lean:36:0: 'LeanGeometry.Compat.surfacePlaneEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [16492/16776] Replayed LeanGeometryTests.HalfPlaneTangent
+info: test/LeanGeometryTests/HalfPlaneTangent.lean:25:0: 'LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: test/LeanGeometryTests/HalfPlaneTangent.lean:26:0: 'LeanGeometry.GMT.hasDensityAt_halfPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [16766/16776] Replayed LeanGeometryTests.MCFTopicOnly
+info: test/LeanGeometryTests/MCFTopicOnly.lean:5:0: @LeanGeometry.Huisken1990.SmoothHypersurfaceFlow.gaussianArea_derivative_centered : ∀ {n : ℕ} {P : Type u_1}
+  [inst : TopologicalSpace P] [inst_1 : ChartedSpace (EuclideanSpace ℝ (Fin n)) P]
+  [inst_2 : IsManifold (modelWithCornersSelf ℝ (EuclideanSpace ℝ (Fin n))) (↑⊤) P] [inst_3 : CompactSpace P] [T2Space P]
+  [inst_5 : MeasurableSpace P] [inst_6 : BorelSpace P] [Nonempty P] {U : Set ℝ}
+  (A : LeanGeometry.Huisken1990.SmoothHypersurfaceFlow n P U 0),
+  IsOpen U →
+    ∀ (y : EuclideanSpace ℝ (Fin (n + 1))) {t₀ t : ℝ},
+      t ∈ U →
+        t < t₀ →
+          HasDerivAt
+            (fun u =>
+              ∫ (p : P), LeanGeometry.Huisken1990.backwardGaussian n t₀ (A.position (u, p) - y) u ∂A.inducedArea u)
+            (-∫ (p : P),
+                LeanGeometry.Huisken1990.backwardGaussian n t₀ (A.position (t, p) - y) t *
+                  (A.mean (t, p) - (2 * (t₀ - t))⁻¹ * inner ℝ (A.position (t, p) - y) (A.normal (t, p))) ^
+                    2 ∂A.inducedArea t)
+            t
+info: test/LeanGeometryTests/MCFTopicOnly.lean:6:0: @LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow.exists_gaussianDensity : ∀ {n : ℕ} {P : Type u_1}
+  [inst : TopologicalSpace P] [inst_1 : ChartedSpace (EuclideanSpace ℝ (Fin n)) P]
+  [inst_2 : IsManifold (modelWithCornersSelf ℝ (EuclideanSpace ℝ (Fin n))) (↑⊤) P] [inst_3 : CompactSpace P] [T2Space P]
+  [inst_5 : MeasurableSpace P] [inst_6 : BorelSpace P] {a T : ℝ}
+  (A : LeanGeometry.GMT.MeanCurvatureFlow.GeneralInitialFlow n P a T) (y : EuclideanSpace ℝ (Fin (n + 1))),
+  a < T →
+    ∃ L,
+      0 ≤ L ∧
+        Filter.Tendsto
+          (fun t => ∫ (p : P), LeanGeometry.Huisken1990.backwardGaussian n T (A.position (t, p) - y) t ∂A.inducedArea t)
+          (nhdsWithin T (Set.Iio T)) (nhds L)
+PASS lake test --wfail 5.322 s
+热验收通过，未改变编译文件和缓存归档 21565
+LG4 检查通过。

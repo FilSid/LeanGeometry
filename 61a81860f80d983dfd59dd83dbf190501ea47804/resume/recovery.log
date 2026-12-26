@@ -1,0 +1,40 @@
+From /workspace/LeanGeometry
+ * branch            f919e7f61f1fae4f7d07147ffc618a57dd9202ae -> FETCH_HEAD
+/workspace/scratch/p6/pilot/record/16333b.bundle is okay
+The bundle contains this ref:
+4117b9a20031fcc58b996c2bee3ce5f7b40a9cab HEAD
+The bundle requires this ref:
+f919e7f61f1fae4f7d07147ffc618a57dd9202ae
+The bundle uses this hash algorithm: sha1
+From /workspace/scratch/p6/pilot/record/16333b.bundle
+ * branch            HEAD       -> FETCH_HEAD
+Switched to a new branch 'resume'
+Target.lean: OK
+d57792f18f60823e2cd58e7906fef513751dc37ee3164245d3a1213e68408053  Transfer.lean
+582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean-toolchain
+70a3820751ad80f9f5aa3148db9b76b2f615098fc5732ce99590e5093887f024  lake-manifest.json
+c301949c7da28eab63289f5fc8f99451c310a384251fe72b8e0af1ef8b93daf2  lakefile.toml
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+leanprover/lean4:v4.36.0 with 18 locked Lake packages
+
+real	0m3.668s
+user	0m2.290s
+sys	0m0.466s
+
+real	0m3.034s
+user	0m1.498s
+sys	0m0.556s
+∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E]
+  [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E] {m : ℕ} {N M : Set E} {x : E} {P : OpenGA.Grassmannian E m},
+  MeasurableSet N →
+    MeasurableSet M →
+      N ⊆ M →
+        (∃ s ∈ 𝓝 x, (μHE[m].restrict M) s < ∞) →
+          HasUnitTangentAt N x P →
+            Tendsto (fun r => μHE[m] (M \ N ∩ Metric.ball x r) / ENNReal.ofReal r ^ m) (𝓝[>] 0) (𝓝 0) →
+              HasUnitTangentAt M x P : Prop
+
+real	0m2.527s
+user	0m1.058s
+sys	0m0.487s
+Verified historical prefix and target

@@ -1,0 +1,27 @@
+Sat Dec 26 05:50:50 UTC 2026
+
+real	0m6.939s
+user	0m2.138s
+sys	0m1.952s
+Sat Dec 26 05:50:57 UTC 2026
+
+real	0m12.108s
+user	0m2.397s
+sys	0m3.308s
+Sat Dec 26 05:51:09 UTC 2026
+Sat Dec 26 05:51:27 UTC 2026
+'LeanGeometry.Compat.tangentialDivergence_surfacePlaneEquiv_symm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Compat.weight_map_surfacePlaneEquiv_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.firstVariation_map_surfacePlaneEquiv_symm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Compat.isStationaryOn_univ_map_surfacePlaneEquiv_symm_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+real	0m7.350s
+user	0m1.957s
+sys	0m3.841s
+Sat Dec 26 05:51:35 UTC 2026

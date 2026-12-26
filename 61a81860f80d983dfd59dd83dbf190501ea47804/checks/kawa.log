@@ -1,0 +1,387 @@
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+No files to download
+Already decompressed 9117 file(s)
+✔ [5085/5109] Built LeanWorkspace.KAWA.ParabolicComparison (3.2s)
+✔ [5730/5755] Built LeanWorkspace.KAWA.AnalyticSet (3.7s)
+✔ [5736/5755] Built LeanWorkspace.KAWA.Irreducible (2.3s)
+✔ [5738/5755] Built LeanWorkspace.KAWA.DeterminantOrder (3.2s)
+✔ [5744/5767] Built LeanWorkspace.KAWA.AnalyticEquivalence (4.2s)
+✔ [5756/5785] Built LeanWorkspace.KAWA.AnalyticOperations (4.9s)
+✔ [6170/6211] Built LeanWorkspace.KAWA.LogDetComparison (4.3s)
+✔ [6181/6287] Built LeanWorkspace.KAWA.ConeTime (5.8s)
+✔ [6190/6287] Built LeanWorkspace.KAWA.PositiveOpen (2.8s)
+✔ [6191/6287] Built LeanWorkspace.KAWA.ChartHessian (9.3s)
+✔ [6198/6287] Built LeanWorkspace.KAWA.JacobiDet (4.5s)
+✔ [6200/6379] Built LeanWorkspace.KAWA.Wirtinger (9.4s)
+✔ [6380/6581] Built LeanWorkspace.KAWA.SpectralEstimate (4.6s)
+✔ [6381/6581] Built LeanWorkspace.KAWA.LeviTransform (13s)
+✔ [6389/6581] Built LeanWorkspace.KAWA.SingularMaximum (3.5s)
+✔ [6392/6581] Built LeanWorkspace.KAWA.TraceSquare (4.6s)
+✔ [6393/6581] Built LeanWorkspace.KAWA.HilbertSchmidt (4.2s)
+✔ [6394/6581] Built LeanWorkspace.KAWA.ChartMaximum (4.0s)
+✔ [6395/6581] Built LeanWorkspace.KAWA.LogJacobian (4.8s)
+✔ [6396/6587] Built LeanWorkspace.KAWA.ClosedForms (5.2s)
+✔ [6404/6589] Built LeanWorkspace.KAWA.SingularNormalization (4.3s)
+✔ [6406/6589] Built LeanWorkspace.KAWA.Symmetric (3.9s)
+✔ [6408/6589] Built LeanWorkspace.KAWA.GlobalPotential (8.3s)
+✔ [6409/6589] Built LeanWorkspace.KAWA.ParameterIntegral (23s)
+✔ [6411/6589] Built LeanWorkspace.KAWA.PositiveForms (5.5s)
+✔ [6421/6597] Built LeanWorkspace.KAWA.TraceDet (4.2s)
+✔ [6422/6611] Built LeanWorkspace.KAWA.FormOpen (8.3s)
+✔ [6423/6611] Built LeanWorkspace.KAWA.KahlerClass (14s)
+✔ [6424/6635] Built LeanWorkspace.KAWA.ChartJacobian (3.4s)
+✔ [6427/6635] Built LeanWorkspace.KAWA.MetricDensity (5.1s)
+✔ [6438/6635] Built LeanWorkspace.KAWA.Pluriharmonic (6.1s)
+✔ [6439/6635] Built LeanWorkspace.KAWA.Boundary (6.8s)
+✔ [6440/6635] Built LeanWorkspace.KAWA.ExactForms (20s)
+✔ [6441/6635] Built LeanWorkspace.KAWA.Nef (11s)
+✔ [6449/6635] Built LeanWorkspace.KAWA.RealModel (4.1s)
+✔ [6452/6635] Built LeanWorkspace.KAWA.MetricConjugate (2.0s)
+✔ [6453/6635] Built LeanWorkspace.KAWA.Volume (3.7s)
+✔ [6459/6635] Built LeanWorkspace.KAWA.MetricTrace (6.6s)
+✔ [6462/6635] Built LeanWorkspace.KAWA.Cartan (8.0s)
+✔ [6463/6639] Built LeanWorkspace.KAWA.KahlerVolume (4.7s)
+✔ [6464/6639] Built LeanWorkspace.KAWA.VolumeFrame (6.6s)
+✔ [6466/6639] Built LeanWorkspace.KAWA.KahlerTime (18s)
+✔ [6471/6639] Built LeanWorkspace.KAWA.VolumeRicci (6.2s)
+✔ [6472/6639] Built LeanWorkspace.KAWA.MetricGradient (8.8s)
+✔ [6473/6639] Built LeanWorkspace.KAWA.JetCompactness (11s)
+✔ [6475/6641] Built LeanWorkspace.KAWA.MetricOrder (4.2s)
+✔ [6481/6641] Built LeanWorkspace.KAWA.MetricLogDerivative (4.9s)
+✔ [6482/6641] Built LeanWorkspace.KAWA.MetricTraceDet (2.9s)
+✔ [6483/6641] Built LeanWorkspace.KAWA.KahlerDual (9.3s)
+✔ [6484/6641] Built LeanWorkspace.KAWA.VolumeWedge (5.4s)
+✔ [6485/6647] Built LeanWorkspace.KAWA.PotentialComparison (4.5s)
+✔ [6494/6647] Built LeanWorkspace.KAWA.SmoothFamily (6.1s)
+✔ [6495/6647] Built LeanWorkspace.KAWA.ComponentPotential (6.0s)
+✔ [6496/6647] Built LeanWorkspace.KAWA.FirstChern (11s)
+✔ [6497/6647] Built LeanWorkspace.KAWA.PrimitiveForms (4.6s)
+✔ [6502/6669] Built LeanWorkspace.KAWA.ClosedFormCompactness (6.6s)
+✔ [6506/6669] Built LeanWorkspace.KAWA.HolomorphicSubmersion (7.0s)
+✔ [6511/6669] Built LeanWorkspace.KAWA.TimePrimitive (4.2s)
+✔ [6513/6669] Built LeanWorkspace.KAWA.DualField (7.0s)
+✔ [6514/6669] Built LeanWorkspace.KAWA.FiberEstimate (3.1s)
+✔ [6515/6669] Built LeanWorkspace.KAWA.RicciNormalization (3.0s)
+✔ [6516/6669] Built LeanWorkspace.KAWA.TorusWinding (2.6s)
+✔ [6517/6669] Built LeanWorkspace.KAWA.GHClose (2.2s)
+✔ [6518/6669] Built LeanWorkspace.KAWA.RicciScale (3.3s)
+✔ [6520/6671] Built LeanWorkspace.KAWA.ChernCurvature (4.0s)
+✔ [6530/6671] Built LeanWorkspace.KAWA.FiberAtlas (3.6s)
+✔ [6534/6671] Built LeanWorkspace.KAWA.GHConverges (2.4s)
+✔ [6535/6675] Built LeanWorkspace.KAWA.FlowEquation (7.1s)
+✔ [6543/6675] Built LeanWorkspace.KAWA.FiberJacobian (4.1s)
+✔ [6545/6689] Built LeanWorkspace.KAWA.RicciContraction (5.0s)
+✔ [6551/6689] Built LeanWorkspace.KAWA.MongeAmpere (4.6s)
+✔ [6554/6689] Built LeanWorkspace.KAWA.CanonicalLine (4.0s)
+✔ [6555/6689] Built LeanWorkspace.KAWA.CurvatureNorm (3.4s)
+✔ [6556/6689] Built LeanWorkspace.KAWA.FlowEvolution (7.0s)
+✔ [6557/6689] Built LeanWorkspace.KAWA.LoweredCurvature (5.5s)
+✔ [6558/6689] Built LeanWorkspace.KAWA.ChernSymmetry (5.7s)
+✔ [6561/6699] Built LeanWorkspace.KAWA.MetricTracePositive (6.7s)
+✔ [6569/6699] Built LeanWorkspace.KAWA.ExteriorWedge (4.0s)
+✔ [6570/6699] Built LeanWorkspace.KAWA.SpeedVolume (3.6s)
+✔ [6572/6699] Built LeanWorkspace.KAWA.FlowUniqueness (5.2s)
+✔ [6573/6699] Built LeanWorkspace.KAWA.FiberAdjunction (5.7s)
+✔ [6574/6699] Built LeanWorkspace.KAWA.FlowJets (6.4s)
+✔ [6575/6699] Built LeanWorkspace.KAWA.BackgroundCurvature (6.6s)
+✔ [6576/6699] Built LeanWorkspace.KAWA.ScalarEvolution (12s)
+✔ [6577/6699] Built LeanWorkspace.KAWA.TraceDerivatives (6.2s)
+✔ [6583/6701] Built LeanWorkspace.KAWA.TraceContraction (3.7s)
+✔ [6594/6701] Built LeanWorkspace.KAWA.TraceTime (5.2s)
+✔ [6596/6701] Built LeanWorkspace.KAWA.KahlerCoordinates (5.6s)
+✔ [6597/6701] Built LeanWorkspace.KAWA.PotentialBound (4.8s)
+✔ [6598/6701] Built LeanWorkspace.KAWA.BarrierHessian (5.8s)
+✔ [6599/6701] Built LeanWorkspace.KAWA.FlowClass (12s)
+✔ [6603/6703] Built LeanWorkspace.KAWA.FiniteTime (3.0s)
+✔ [6610/6703] Built LeanWorkspace.KAWA.HolderShift (2.8s)
+✔ [6612/6757] Built LeanWorkspace.KAWA.Bisectional (4.5s)
+✔ [6613/6757] Built LeanWorkspace.KAWA.GromovHausdorff (2.4s)
+✔ [6614/6757] Built LeanWorkspace.KAWA.FlowMaximal (5.2s)
+✔ [6617/6757] Built LeanWorkspace.KAWA.FiniteBackground (7.1s)
+✔ [6624/6757] Built LeanWorkspace.KAWA.Lemma518 (3.2s)
+✔ [6625/6757] Built LeanWorkspace.KAWA.Maclaurin (4.7s)
+✔ [6626/6757] Built LeanWorkspace.KAWA.BoundedPotential (8.5s)
+✔ [6627/6757] Built LeanWorkspace.KAWA.NormalizedConvergence (2.8s)
+✔ [6632/6757] Built LeanWorkspace.KAWA.NegativeEinstein (5.1s)
+✔ [6635/6759] Built LeanWorkspace.KAWA.ParabolicSymbol (5.5s)
+✔ [6636/6759] Built LeanWorkspace.KAWA.FlatTorus (4.4s)
+✔ [6637/6767] Built LeanWorkspace.KAWA.FlowBound (5.4s)
+✔ [6642/6767] Built LeanWorkspace.KAWA.ScalarLogFlow (6.7s)
+✔ [6645/6773] Built LeanWorkspace.KAWA.MatrixApplication (2.5s)
+✔ [6648/6773] Built LeanWorkspace.KAWA.MaclaurinBounds (4.6s)
+✔ [6650/6773] Built LeanWorkspace.KAWA.FlatGeometry (3.2s)
+✔ [6652/6773] Built LeanWorkspace.KAWA.FlowInterval (4.8s)
+✔ [6662/6777] Built LeanWorkspace.KAWA.SpeedBarrier (4.4s)
+✔ [6663/6777] Built LeanWorkspace.KAWA.MaclaurinMatrix (1.9s)
+✔ [6664/6777] Built LeanWorkspace.KAWA.LengthComparison (1.0s)
+✔ [6666/6777] Built LeanWorkspace.KAWA.IntervalPotential (3.2s)
+✔ [6669/6777] Built LeanWorkspace.KAWA.Normalization (3.5s)
+✔ [6675/6781] Built LeanWorkspace.KAWA.VolumeGrowth (3.1s)
+✔ [6678/6781] Built LeanWorkspace.KAWA.FlowSpeed (5.6s)
+✔ [6681/6789] Built LeanWorkspace.KAWA.InitialJets (15s)
+✔ [6684/6789] Built LeanWorkspace.KAWA.PositivePolynomial (2.0s)
+✔ [6687/6789] Built LeanWorkspace.KAWA.NormalizedFlow (9.7s)
+✔ [6690/6789] Built LeanWorkspace.KAWA.PolynomialIntegral (3.4s)
+✔ [6691/6789] Built LeanWorkspace.KAWA.FlowHeat (5.6s)
+✔ [6692/6789] Built LeanWorkspace.KAWA.SingularComparison (3.9s)
+✔ [6693/6789] Built LeanWorkspace.KAWA.UniformEstimates (3.9s)
+✔ [6697/6793] Built LeanWorkspace.KAWA.TraceBarrier (16s)
+✔ [6706/6793] Built LeanWorkspace.KAWA.ApproxBarrier (6.6s)
+✔ [6708/6793] Built LeanWorkspace.KAWA.MetricEquivalence (3.3s)
+✔ [6710/6793] Built LeanWorkspace.KAWA.SingularSpeed (3.7s)
+✔ [6716/6799] Built LeanWorkspace.KAWA.LogTraceLaplacian (5.2s)
+✔ [6717/6799] Built LeanWorkspace.KAWA.EndpointApprox (9.0s)
+✔ [6721/6799] Built LeanWorkspace.KAWA.DifferencePotential (4.0s)
+✔ [6722/6799] Built LeanWorkspace.KAWA.SingularPotential (5.1s)
+✔ [6726/6799] Built LeanWorkspace.KAWA.TraceSpatial (4.9s)
+✔ [6729/6801] Built LeanWorkspace.KAWA.RealMetric (17s)
+✔ [6733/6801] Built LeanWorkspace.KAWA.ScalarApplication (8.3s)
+✔ [6735/6803] Built LeanWorkspace.KAWA.TraceEvolution (4.2s)
+✔ [6741/6803] Built LeanWorkspace.KAWA.RealGradient (5.7s)
+✔ [6742/6803] Built LeanWorkspace.KAWA.LongPotential (5.6s)
+✔ [6743/6803] Built LeanWorkspace.KAWA.NormalizedMaximum (5.9s)
+✔ [6744/6803] Built LeanWorkspace.KAWA.CalabiControl (6.2s)
+✔ [6746/6811] Built LeanWorkspace.KAWA.TraceEstimate (3.9s)
+✔ [6754/6815] Built LeanWorkspace.KAWA.LocalMetric (9.5s)
+✔ [6755/6815] Built LeanWorkspace.KAWA.UniformComparison (4.6s)
+✔ [6756/6815] Built LeanWorkspace.KAWA.NormalizedPotential (5.3s)
+✔ [6763/6815] Built LeanWorkspace.KAWA.SingularTrace (2.9s)
+✔ [6766/6815] Built LeanWorkspace.KAWA.ScalarBlowup (6.1s)
+✔ [6771/6815] Built LeanWorkspace.KAWA.NormalizedUpper (5.9s)
+✔ [6773/6815] Built LeanWorkspace.KAWA.BarrierWeight (5.1s)
+✔ [6778/6815] Built LeanWorkspace.KAWA.SingularitySet (5.1s)
+✔ [6779/6815] Built LeanWorkspace.KAWA.NormalizedSpeed (3.9s)
+✔ [6782/6815] Built LeanWorkspace.KAWA.NormalizedOrder (5.0s)
+✔ [6785/6815] Built LeanWorkspace.KAWA.NormalizedLower (7.7s)
+✔ [6787/6815] Built LeanWorkspace.KAWA.CurvatureChange (11s)
+✔ [6789/6815] Built LeanWorkspace.KAWA.NormalizedReverse (7.5s)
+✔ [6790/6815] Built LeanWorkspace.KAWA.NormalizedLimit (7.4s)
+✔ [6791/6815] Built LeanWorkspace.KAWA.NormalizedMix (6.9s)
+✔ [6792/6815] Built LeanWorkspace.KAWA.AsymptoticComparison (4.3s)
+✔ [6793/6815] Built LeanWorkspace.KAWA.BisectionalChange (3.6s)
+✔ [6796/6835] Built LeanWorkspace.KAWA.CurvatureScale (6.4s)
+✔ [6801/6835] Built LeanWorkspace.KAWA.CurvatureContinuity (8.7s)
+✔ [6803/6841] Built LeanWorkspace.KAWA.NormalizedComparison (6.8s)
+✔ [6807/6841] Built LeanWorkspace.KAWA.NormalizedTrace (10s)
+✔ [6808/6843] Built LeanWorkspace.KAWA.NormalizedIndependence (5.2s)
+✔ [6814/6845] Built LeanWorkspace.KAWA.CalabiInvariant (8.8s)
+✔ [6815/6845] Built LeanWorkspace.KAWA.NormalizedMetric (5.1s)
+✔ [6838/6916] Built LeanWorkspace.KAWA.NormalizedRegular (5.4s)
+✔ [6839/6916] Built LeanWorkspace.KAWA.RelativeDet (4.2s)
+✔ [6840/6916] Built LeanWorkspace.KAWA.RescaledLimit (7.4s)
+✔ [6841/6916] Built LeanWorkspace.KAWA.ShiftJets (8.7s)
+✔ [6842/6916] Built LeanWorkspace.KAWA.SingularApplication (6.9s)
+✔ [6843/6916] Built LeanWorkspace.KAWA.SingularMetric (6.1s)
+✔ [6844/6916] Built LeanWorkspace.KAWA.TerminalPotential (5.3s)
+✔ [6845/6916] Built LeanWorkspace.KAWA.SingularityTypes (7.0s)
+✔ [6846/6916] Built LeanWorkspace.KAWA.TraceIdentity (5.6s)
+✔ [6847/6916] Built LeanWorkspace.KAWA.TraceDivergence (7.9s)
+✔ [6848/6916] Built LeanWorkspace.KAWA.VerticalBlock (5.1s)
+✔ [6849/6916] Built LeanWorkspace.KAWA.TraceRigidity (7.7s)
+✔ [6869/6919] Built LeanWorkspace.KAWA.WedgeEstimate (3.1s)
+✔ [6872/6919] Built LeanWorkspace.KAWA.WeightedBarrier (5.1s)
+✔ [6878/6919] Built LeanWorkspace.KAWA.TerminalJets (4.2s)
+✔ [6886/6919] Built LeanWorkspace.KAWA.WedgeSpectrum (2.3s)
+✔ [6906/6919] Built LeanWorkspace.KAWA.VerticalFamily (3.5s)
+✔ [6908/6919] Built LeanWorkspace.KAWA.RealGram (4.2s)
+✔ [6910/6919] Built LeanWorkspace.KAWA.TerminalMetric (5.5s)
+✔ [6912/6919] Built LeanWorkspace.KAWA (1.8s)
+ℹ [6914/6919] Built KAWANegative (9.0s)
+info: KAWANegative.lean:91:0: '_private.KAWANegative.0.compare_forward_shifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:93:0: '_private.KAWANegative.0.uniform_of_shift_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:225:0: '_private.KAWANegative.0.KAWA.negative_volume_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:226:0: '_private.KAWANegative.0.KAWA.negative_time_shift_at_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:370:0: '_private.KAWANegative.0.KAWA.negative_class_background' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:371:0: '_private.KAWANegative.0.KAWA.negative_class_zero_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:372:0: '_private.KAWANegative.0.KAWA.negative_class_common_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:373:0: '_private.KAWANegative.0.KAWA.negative_class_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:374:0: 'KAWA.negative_class_potentials' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:431:0: 'KAWA.negative_uniform_convergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:521:0: '_private.KAWANegative.0.KAWA.negative_smul_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KAWANegative.lean:523:0: 'KAWA.negative_uniform_rescaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [6917/6919] Built KAWATest (1.9s)
+Build completed successfully (6919 jobs).
+passed checks-inspect
+passed LeanWorkspace.KAWA.BarrierHessian-KAWA.complexLaplacian.congr_simp
+passed LeanWorkspace.KAWA.TraceEvolution-KAWA.complexLaplacian.congr_simp
+passed LeanWorkspace.KAWA.ScalarEvolution-KAWA.leviMatrix.eq_1
+passed LeanWorkspace.KAWA.BarrierHessian-KAWA.leviMatrix.eq_1
+passed LeanWorkspace.KAWA.ParabolicSymbol-KAWA.leviMatrix.eq_1
+passed LeanWorkspace.KAWA.MetricTraceDet-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.BarrierHessian-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.TraceBarrier-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.TraceTime-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.RelativeDet-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.TraceRigidity-KAWA.metricTrace.congr_simp
+passed LeanWorkspace.KAWA.ScalarEvolution-KAWA.scalarCurvature.congr_simp
+passed LeanWorkspace.KAWA.NormalizedMaximum-KAWA.scalarCurvature.congr_simp
+passed LeanWorkspace.KAWA.VolumeWedge-Matrix.col.eq_1
+passed LeanWorkspace.KAWA.TraceDivergence-Matrix.col.eq_1
+passed checks-edges
+passed checks-Analytic
+passed checks-ApproxBarrier
+passed checks-AsymptoticComparison
+passed checks-BackgroundCurvature
+passed checks-BarrierHessian
+passed checks-BarrierWeight
+passed checks-BisectionalChange
+passed checks-Bisectional
+passed checks-Boundary
+passed checks-BoundedPotential
+passed checks-CalabiInvariant
+passed checks-CalabiControl
+passed checks-CanonicalLine
+passed checks-Cartan
+passed checks-ChartJacobian
+passed checks-ChernCurvature
+passed checks-ChernSymmetry
+passed checks-ClosedFormCompactness
+passed checks-ClassRay
+passed checks-Collapse
+passed checks-ComponentPotential
+passed checks-Corollary310
+passed checks-CurvatureChange
+passed checks-CurvatureContinuity
+passed checks-CurvatureNorm
+passed checks-CurvatureScale
+passed checks-DifferencePotential
+passed checks-Eigen
+passed checks-DualField
+passed checks-EndpointApprox
+passed checks-ExactForms
+passed checks-ExteriorWedge
+passed checks-FiberAdjunction
+passed checks-FiberAtlas
+passed checks-FiberJacobian
+passed checks-FiniteBackground
+passed checks-FirstChern
+passed checks-FlowEquation
+passed checks-FlowClass
+passed checks-FlowEvolution
+passed checks-FlowHeat
+passed checks-FlowInterval
+passed checks-FlowJets
+passed checks-FlowMaximal
+passed checks-GH
+passed checks-HolderShift
+passed checks-Independent
+passed checks-HolomorphicSubmersion
+passed checks-IntervalPotential
+passed checks-InitialJets
+passed checks-JacobiDet
+passed checks-JetCompactness
+passed checks-KahlerCoordinates
+passed checks-KahlerDual
+passed checks-KahlerVolume
+passed checks-Lemma33
+passed checks-Lemma37
+passed checks-Lemma38
+passed checks-Lemma410
+passed checks-Lemma411
+passed checks-Lemma46
+passed checks-LocalBound
+passed checks-LocalMetric
+passed checks-LogJacobian
+passed checks-LogTraceLaplacian
+passed checks-LongPotential
+passed checks-LoweredCurvature
+passed checks-Maclaurin
+passed checks-Matrix518
+passed checks-Maximum
+passed checks-MetricConjugate
+passed checks-MetricDensity
+passed checks-MetricEquivalence
+passed checks-MetricGradient
+passed checks-MetricLogDerivative
+passed checks-MetricOrder
+passed checks-MetricTrace
+passed checks-MetricTraceDet
+passed checks-MetricTracePositive
+passed checks-NegativeEinstein
+passed checks-Normalization
+passed checks-Nef
+passed checks-NormalizedComparison
+passed checks-NormalizedConvergence
+passed checks-NormalizedFlow
+passed checks-NormalizedIndependence
+passed checks-NormalizedLimit
+passed checks-NormalizedLower
+passed checks-NormalizedMaximum
+passed checks-NormalizedMetric
+passed checks-NormalizedMix
+passed checks-NormalizedOrder
+passed checks-NormalizedPotential
+passed checks-NormalizedRegular
+passed checks-NormalizedReverse
+passed checks-NormalizedSpeed
+passed checks-NormalizedTrace
+passed checks-NormalizedUpper
+passed checks-ParabolicSymbol
+passed checks-ParameterIntegral
+passed checks-Pluriharmonic
+passed checks-PolynomialIntegral
+passed checks-PositivePolynomial
+passed checks-PotentialBound
+passed checks-PotentialComparison
+passed checks-PrimitiveForms
+passed checks-Proposition415
+passed checks-RealGradient
+passed checks-RealGram
+passed checks-RealModel
+passed checks-RealMetric
+passed checks-RelativeDet
+passed checks-RescaledLimit
+passed checks-RicciContraction
+passed checks-RicciScale
+passed checks-ScalarApplication
+passed checks-ScalarBlowup
+passed checks-ScalarEvolution
+passed checks-ScalarLogFlow
+passed checks-ShiftJets
+passed checks-SingularComparison
+passed checks-SingularApplication
+passed checks-SingularMaximum
+passed checks-SingularMetric
+passed checks-SingularNormalization
+passed checks-SingularPotential
+passed checks-SingularSpeed
+passed checks-SingularTrace
+passed checks-SingularityTypes
+passed checks-SingularitySet
+passed checks-SmoothFamily
+passed checks-SpeedBarrier
+passed checks-SpeedVolume
+passed checks-TerminalJets
+passed checks-TerminalMetric
+passed checks-TerminalPotential
+passed checks-Theorem34
+passed checks-Theorem39
+passed checks-TimePrimitive
+passed checks-TraceBarrier
+passed checks-TraceContraction
+passed checks-TraceDerivatives
+passed checks-TraceDet
+passed checks-TraceDivergence
+passed checks-TraceEstimate
+passed checks-TraceEvolution
+passed checks-TraceIdentity
+passed checks-TraceRigidity
+passed checks-TraceSpatial
+passed checks-TraceSquare
+passed checks-TraceTime
+passed checks-UniformComparison
+passed checks-UniformEstimates
+passed checks-Volume
+passed checks-VolumeFrame
+passed checks-VolumeWedge
+passed checks-VolumeRicci
+passed checks-Wirtinger
+passed checks-WeightedBarrier
+passed review-normalized-uniqueness
+passed review-negative-exports
+passed review-numbered-exports
+passed review-trace-application
+2628 declarations in 186 modules, 12164 edges, 163 test files.

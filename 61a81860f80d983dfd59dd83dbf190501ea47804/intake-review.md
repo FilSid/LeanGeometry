@@ -1,0 +1,9 @@
+# Independent review of issuance and CI intake
+
+I reviewed the working diff against `6230611fd2cc03ed4a32dbb502b2986fc4a7aa3f` in `scripts/`, `.github/`, `docs/acceptance.md` and `CONTRIBUTING.md` only. The SHA-256 of `git diff --binary HEAD -- scripts .github docs/acceptance.md CONTRIBUTING.md` was `fa6e4400887e425b525aa1661dea142e8ef08dc6123267ad97b50cf41239a0a8`.
+
+**No blocking regression found.** Both issuer paths require a single matching lead decision and accompanying text. The issuer logs the original file digest. Even one arbitrary extra line satisfies the text check. The maintainer still has to compare the record to actual strict production logs and the full diff. The report and PR collector alone cannot prove this check took place. The documentation applies that rule even to official Mathlib downloads and distinguishes CI from formal delivery. Duplicate claims fail locally and in the new collector. A PR targeting the previous base still runs its earlier checker.
+
+**One precaution.** Keep the verified checkout and isolated cache settings through issuance, even when some downloads were verified. Lake 4.36 can fetch missing dependency builds automatically, and the pinned `cslib-frontier` enables artifact caching explicitly. An unexpected restore after the decision needs fresh evidence before acceptance.
+
+All 91 script tests passed. The import checker covered 1,547 library and 133 test modules. Shell syntax and scoped diff whitespace passed. A synthetic provider-format certificate round-tripped identically between the base and current parser. A separate UTF-8/CRLF fixture confirmed the byte digest. I checked Mathlib's pinned cache endpoint and overrides in its local sources. I did not run hosted CI, issue a real certificate, verify real producer logs, rebuild dependencies or assess mathematical correctness.

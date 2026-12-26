@@ -1,0 +1,6 @@
+deduplicated _private.LeanGeometry.Geometry.Submanifold.Variation.MaterialVariation.0.LeanGeometry.GMT.MeanCurvatureFlow.continuous_mul_of_tsupport_subset True
+deduplicated _private.LeanGeometry.Geometry.Submanifold.Variation.MaterialVariation.0.LeanGeometry.GMT.MeanCurvatureFlow.integral_cutoff_divergence_on_open True
+deduplicated _private.LeanGeometry.Geometry.Submanifold.Variation.VectorTransport.0.LeanGeometry.GMT.MeanCurvatureFlow.continuous_mul_of_tsupport_subset True
+total Counter({('moved public', 'theorem', True): 26, ('moved public', 'def', True): 14, ('direct public', 'theorem', True): 13, ('moved private', 'theorem', True): 11, ('direct public', 'abbrev', True): 5, ('moved public', 'abbrev', True): 2, ('direct public', 'inductive', True): 1, ('direct public', 'ctor', True): 1, ('direct public', 'rec', True): 1, ('direct public', 'def', True): 1, ('moved private', 'def', True): 1})
+moved declarations 54
+unchanged 22

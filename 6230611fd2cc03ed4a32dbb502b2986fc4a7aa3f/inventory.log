@@ -1,0 +1,5 @@
+setup-lean-geometry.py: OK
+accept-lean-geometry.sh: OK
+install-lean-geometry.sh: OK
+start-lean-geometry.md: OK
+LeanGeometry-6230611-prebuilt.tar.zst: OK

@@ -1,0 +1,37 @@
+Sat Dec 26 05:50:50 UTC 2026
+
+real	0m6.939s
+user	0m2.138s
+sys	0m1.952s
+Sat Dec 26 05:50:57 UTC 2026
+
+real	0m12.108s
+user	0m2.397s
+sys	0m3.308s
+Sat Dec 26 05:51:09 UTC 2026
+/workspace/scratch/bridge-trial/Client.lean:36:72: error: type class instance expected
+  ?m.64
+/workspace/scratch/bridge-trial/Client.lean:35:39: error: unsolved goals
+E : Type u_1
+inst✝⁵ : NormedAddCommGroup E
+inst✝⁴ : InnerProductSpace ℝ E
+inst✝³ : FiniteDimensional ℝ E
+inst✝² : MeasurableSpace E
+V : Measure (SurfaceVarifoldPoint E)
+inst✝¹ : BorelSpace E
+inst✝ : IsFiniteMeasureOnCompacts V
+⊢ IsFiniteMeasureOnCompacts V ∧ IsStationarySurfaceVarifold V ↔ IsStationarySurfaceVarifold V
+'LeanGeometry.Compat.tangentialDivergence_surfacePlaneEquiv_symm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Compat.weight_map_surfacePlaneEquiv_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanGeometry.Compat.firstVariation_map_surfacePlaneEquiv_symm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanGeometry.Compat.isStationaryOn_univ_map_surfacePlaneEquiv_symm_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+real	0m9.478s
+user	0m2.288s
+sys	0m2.816s

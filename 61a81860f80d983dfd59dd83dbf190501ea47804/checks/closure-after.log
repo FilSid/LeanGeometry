@@ -1,0 +1,9 @@
+outside root ['LeanGeometry.Compat.Brakke.PaperLib', 'LeanGeometry.Compat.Grassmannian.PaperLib', 'LeanGeometry.Compat.Grassmannian.Surface', 'LeanGeometry.Compat.Immersion.MeanCurvature', 'LeanGeometry.Compat.Rectifiable.Cone', 'LeanGeometry.Compat.Rectifiable.Surface', 'LeanGeometry.Compat.Varifold.Basic', 'LeanGeometry.Compat.Varifold.Density', 'LeanGeometry.Compat.Varifold.FirstVariation', 'LeanGeometry.Compat.Varifold.FirstVariation.Basic', 'LeanGeometry.Compat.Varifold.Integral', 'LeanGeometry.Compat.Varifold.Plane', 'LeanGeometry.Compat.Varifold.Stationary', 'LeanGeometry.GMT.MeanCurvatureFlow.GaussianDissipationContinuity', 'LeanGeometry.GMT.MeanCurvatureFlow.MaterialVariation', 'LeanGeometry.GMT.MeanCurvatureFlow.VectorTransport', 'LeanGeometry.GMT.Rectifiable.HalfPlane', 'LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane']
+LeanGeometry 1529 ['ActualPolygonChordTracks', 'ActualRefinedSpliceComplement', 'AffineEdgeCollarPhase', 'AffineHeightMeanValue', 'AffineHeightMonotonicity', 'AffineHeightTest', 'AffineTriangleCenterFan', 'AmbientCurvatureScaling'] 953
+LeanGeometry.GMT.Varifold 75 ['AmbientCurvatureScaling', 'C1TangentGraphMetric', 'ChartArea', 'ChartShrinker', 'CoareaDensity', 'CompactPartitionFlux', 'CountableAreaScaling', 'GaussEquation'] 53
+LeanGeometry.GMT.Varifold.Basic 1 [] 0
+LeanGeometry.MeanCurvatureFlow 50 [] 0
+LeanGeometry.MeanCurvatureFlow.Brakke 10 [] 0
+LeanGeometry.MeanCurvatureFlow.Basic 2 [] 0
+LeanGeometry.Geometry.Submanifold.Variation 9 [] 0
+LeanGeometry.GMT.MeanCurvatureFlow.ChartCurvature 8 [] 0
