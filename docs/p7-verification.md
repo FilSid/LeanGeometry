@@ -212,3 +212,49 @@ comparison deliberately has no claims or certificates.
 KAWA and QinBridge keep their original sources and locks. Both projects
 run separately from the root. The cold KAWA build passed. Independent
 clients and the dependent bridge still require successful completion.
+
+### Independent digest review
+
+All 8,958 local provider records retained their names, public reachability,
+type expressions modulo generated binder names and transitive axioms.
+Of the changed type digests, 226 came from Qin, 131 from OpenGA and
+one from the local generated `OpenGA.Grassmannian.congr_simp`. These
+358 differ only in hygienic names carrying a module path. The other
+record, `AffineMap.mk'.congr_simp`, had an identical type expression
+and moved from Qin to Mathlib. A separate four-way source test through
+`InscribedPolygonInsideComplex` saw a theorem on the old import, a
+hidden theorem body on the new public export and a theorem in both
+legacy clients. All four axiom sets were empty.
+
+The upstream [triangulation import](../external/differential-geometry/DifferentialGeometry/External/ClassificationOfSurfaces/PrePolygonTriangulation.lean#L19)
+exposes 43 additional declarations of StrictConvexBetween and
+StrictConvexSpace at 215 entries, including `Real.instStrictConvexSpace`.
+This expands available instance search. Thirteen existing Ray results
+also reach 36 more Ilmanen modules. Retain Qin's public import. No
+formerly available instance disappeared.
+
+## PaperLib · 2026-12-26
+
+`06fdc02f` preserves 52 Git blobs including all 48 Lean sources.
+`3f7e543d` selects the local path and removes the sparse checkout
+and the two unused cslib packages. The remaining Git pins match.
+[Direct clients and support](../external/paperlib/UPSTREAM.md) account
+for 15 library and 33 additional test modules. No new or missing module
+relative to the baseline. The prior pack occupied 1,062,937 KiB locally.
+The selected Lean sources occupy 2,875,065 bytes before and after.
+No network cost or old cold-build time was measured.
+
+On the same host under concurrent load, explicit targets took 15.31 s
+warm before migration. With clean local outputs and verified pinned
+foundations the isolated path package took 1,734.08 s cold (12,143 jobs),
+7.31 s warm and 32.78 s for 4,854 declarations including 1,963 private.
+All 288 compared outputs across six Lean file types matched the former
+artifacts by SHA-256. These observations are not a speed benchmark.
+
+The root used the new strict outputs, with no old checkout on the search
+path. The strict build (16,798 jobs), tests, legacy client, 13 reference
+checks and 139 Python tests passed. The combined audit counted 9,096
+declarations, including 2,812 private, over 178 modules. Both audits used
+only the standard three axioms. The independent downstream project and
+full cumulative acceptance remain for Final. One trailing blank line
+in the original TensionField is preserved to match its source.
