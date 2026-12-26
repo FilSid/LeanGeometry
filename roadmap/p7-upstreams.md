@@ -1,13 +1,14 @@
 # P7 upstream migration
 
-**Current handoff · P7-Final.** All migration sources are recoverable
-through `d5e5240e`. The [delivery evidence](../docs/p7-verification.md#p7-final-evidence-boundary)
-belongs to the exact final branch tip. Verify it before reuse. If
-interrupted, resume the independent paper checks, clean root build,
-interface reconciliation and formal replay at that SHA. The branch
-spans 27,674 paths from `461f6e95`. Revert the opt-in switch first
-for a rollback to `424e1610`. [Publication](#publication-decision)
-is deferred until after P8.5. Stop here until P8 is authorized.
+**Current handoff · P7-Final and P7.0b.** Protect the frozen P7
+revision `e80dafef6819c654e4a21ce2129e8c078b996a2c`. The
+[local evidence](../docs/p7-verification.md#p7-final-evidence-boundary)
+is bound to that SHA. Its 27,674 paths from `461f6e95` passed local
+preflight, including the old reader and a two-parent test merge.
+The separate QinBridge run is in progress. Planning commits after
+the freeze carry no inherited certificate. Run the infrastructure
+exception [in parallel](#p70b-retirement-and-cumulative-preflight).
+P8 still needs separate authorization.
 
 [Sequence](README.md#delivery-sequence) · [Source decisions](#six-source-decisions) ·
 [Checks](#verification-at-every-stage) · [Module lists](#module-inventories) ·
@@ -83,13 +84,14 @@ git log -1 --format=%H -- roadmap/p7-upstreams.md
 
 ### Publication decision
 
-**2026-12-26.** The maintainer deferred the proposed P7 migration PR
-until completion of **P8.5** to review the full optimization together.
-Keep small commits and verified milestone pushes on the same branch.
-This assignment ends with the verified P7-Final push. Stop there
-without a PR. Begin P8 only under separate authorization. Then use
-that checkpoint for P8-W0, following W0–W4 and P8.0–P8.5 in order. No intermediate PR, draft, merge or main
-push is authorized. P9 stays separate.
+**2026-12-26 · Plan A.** The maintainer retained the single cumulative
+migration PR after P8.5 and authorized one exception for infrastructure,
+P7.0b. Previously there was no intermediate PR. Its purpose is to
+land the trusted retirement policy before removing the independent
+paper projects. P7-Final ends with local acceptance, push and handoff.
+Do not open a migration PR at that milestone. Begin P8 only under
+separate authorization. No direct main push, force push, bypass or
+self-merge. P9 stays separate.
 
 The change supersedes the intervening P7 merge and main replay as a
 condition for P8. It changes no mathematical, trust or acceptance
@@ -100,6 +102,38 @@ cannot certify that head. Preserve every required scope including both
 paper packages and verify their actual replacements before retirement.
 If new trusted-base support is indispensable, retain affected projects
 until it is available. Continue all independent work.
+
+### P7.0b retirement and cumulative preflight
+
+Branch `fix/p7-0b-package-retirement` starts at trusted
+`origin/main` (`461f6e95`) in its own worktree. Include only CI,
+acceptance tools, tests and related guidance. The maintainer owns
+hosted follow-up and merge. Report the PR link, head and local results
+on submission. Check status at natural milestones only.
+
+* Keep active runners, retired source history, migrated mathematical
+  obligations and live replacement audits distinct. Trusted base code
+  must enforce a transition before omitting any old job. Preserve
+  actual builds, tests, independent clients, axiom checks, reviews
+  and SHA-bound evidence. Test both compat packages, child-first and
+  joint paper retirement, illegal parent-first removal, incomplete
+  evidence, new projects, moves and post-retirement pushes and PRs.
+* Compare the main, migration and candidate readers on the cumulative
+  diff and an isolated merge with ordered parents. Include missing
+  evidence cases, all external packages and both retired adapters.
+  Measure real temporary histories at 50,000 and 100,000 paths.
+  Distinguish live Git inputs, local simulations, synthetic evidence
+  and hosted verification. Repeat at P7-Final, after major P8 changes,
+  before and after P8.4 and before the P8.5 cumulative PR.
+* Keep the frozen P7 revision and evidence. Add dated handoffs rather
+  than altering an ongoing verification. When P7.0b lands, integrate
+  main by merge at a safe boundary, reconcile both checkers and the
+  workflow, then verify the effective base and refresh affected
+  evidence. Old certificates cannot cover a new head.
+* Only dependent work waits for the trusted policy. The paper project
+  removals in P8.4 and final P8.5 submission require it. Keep P7
+  verification and other authorized independent work moving. Record
+  any pending formal gate without claiming it passed.
 
 ## Milestones and evidence
 
