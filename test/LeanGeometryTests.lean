@@ -4,6 +4,9 @@ import LeanGeometry
 import LeanGeometryTests.PaperLibSmoke
 import LeanGeometryTests.ImmersionMeanCurvature
 import LeanGeometryTests.GrassmannianCompat
+import LeanGeometryTests.OpenGAConvergence
+import LeanGeometryTests.OpenGAOptIn
+import LeanGeometryTests.OpenGAParametrization
 import LeanGeometryTests.RectifiableCompat
 import LeanGeometryTests.TangentPlane
 import LeanGeometryTests.TangentTransfer

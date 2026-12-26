@@ -1,6 +1,11 @@
-import OpenGALib.GeometricMeasureTheory.Varifold
-import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
-import Mathlib.Topology.Maps.Proper.Basic
+/- Copyright 2026 OpenGA contributors. Apache-2.0.
+From CloK-Lab/OpenGA at 91145620382c5e7d138ebaa77f921b316161b95d, OpenGALib/GeometricMeasureTheory/Varifold/Convergence.lean.
+Modified by LeanGeometry for Lean module names and visibility. -/
+module
+
+public import OpenGALib.GeometricMeasureTheory.Varifold
+public import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
+public import Mathlib.Topology.Maps.Proper.Basic
 
 /-!
 # Varifold convergence
@@ -15,6 +20,8 @@ Colding-Minicozzi, *Width and finite extinction time of Ricci flow*, arXiv:0707.
 Section 1.3. The latter works on a compact manifold's Grassmann bundle. No quantitative
 bound for a particular metrization is asserted by this qualitative convergence interface.
 -/
+
+@[expose] public section
 
 noncomputable section
 

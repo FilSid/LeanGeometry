@@ -1,4 +1,9 @@
-import OpenGALib.GeometricMeasureTheory.Varifold.Convergence
+/- Copyright 2026 OpenGA contributors. Apache-2.0.
+From CloK-Lab/OpenGA at 91145620382c5e7d138ebaa77f921b316161b95d, OpenGALib/GeometricMeasureTheory/Varifold/Atomic.lean.
+Modified by LeanGeometry for Lean module names and visibility. -/
+module
+
+public import OpenGALib.GeometricMeasureTheory.Varifold.Convergence
 
 /-!
 # Atomic varifolds
@@ -7,6 +12,8 @@ Point masses on positions and planes are legitimate general varifolds. They
 provide simple examples showing why weight measures alone cannot determine
 a varifold. These are not asserted to be rectifiable varifolds of positive dimension.
 -/
+
+@[expose] public section
 
 noncomputable section
 

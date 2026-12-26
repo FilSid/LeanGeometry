@@ -1,4 +1,9 @@
-import OpenGALib.GeometricMeasureTheory.Varifold.Parametrization
+/- Copyright 2026 OpenGA contributors. Apache-2.0.
+From CloK-Lab/OpenGA at 91145620382c5e7d138ebaa77f921b316161b95d, OpenGALib/GeometricMeasureTheory/Varifold/AreaEnergy.lean.
+Modified by LeanGeometry for Lean module names and visibility. -/
+module
+
+public import OpenGALib.GeometricMeasureTheory.Varifold.Parametrization
 
 /-!
 # Area-energy control of a parametrized varifold
@@ -13,6 +18,8 @@ Reference: Colding-Minicozzi, arXiv:0707.0108, equation (1.4), p. 3, and
 Section 1.3, p. 5. This is the Euclidean parameter-domain version; it does not
 assert a global frame on a sphere or construct a Sobolev derivative.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -5,9 +5,12 @@
 "OpenGALib/Analysis/AreaEnergy/LinearMap.lean": ["4bf3d1bafce511c6d33a8b4a56ef46e7cd9b0b98", "430cc77df800822fb2bac215d73ea39b1ce0d154"],
 "OpenGALib/GeometricMeasureTheory/Grassmannian.lean": ["4f462ff0b42f8410a98cb7ee220c6fcdb84155de", "06167a959daa5aeaa1788ea4284c5a1c6c6052af"],
 "OpenGALib/GeometricMeasureTheory/Varifold.lean": ["503c6ae4b6f5293ecf1261cbea74a222fd4554d1", "27c29ca62bbad7863cb1af5c6578c3a4eae1ea1d"],
+"OpenGALib/GeometricMeasureTheory/Varifold/AreaEnergy.lean": ["ac13e7389f80aa305f61f7f4155ed89f0116410a", "a82403fb07a6ee317e52e262ab377bfee3a7d110"],
+"OpenGALib/GeometricMeasureTheory/Varifold/Atomic.lean": ["c671b797e850612b7095f4c4f4f39c8f9d0daa3c", "02cc6c7d75e7053dc037c8a6abe97912455d7dbe"],
+"OpenGALib/GeometricMeasureTheory/Varifold/Convergence.lean": ["e2e02d226f705ea4bd570566838edb44ffcc5558", "15d8760b1f6e034dff9a7b5ab802ad805acfaf4b"],
 "OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean": ["e5149a9a80619fcb921f5d8a7d67ae3323fb7ec5", "3d71437ea4baf0d30bd1e1c04336545f35010e06"],
 "OpenGALib/GeometricMeasureTheory/Varifold/WeightedMap.lean": ["66ad18b18f7ae48c78492273feacbded66340086", "f43e18961236a8630df4b7b6cd7ed18276e85026"],
 "README.md": ["e31411b6df4179be0a25511cd34dca08280ffacd", "e31411b6df4179be0a25511cd34dca08280ffacd"],
-"lakefile.toml": [null, "8ad96aff38ee83202de88549d58cabb088705f96"],
+"lakefile.toml": [null, "6b8bfd8dad80165c08cdacc9917c0b4011420598"],
 "lean-toolchain": [null, "00f848359b1cdaf7c12cd6b7acc5b4364752e154"]
 }}

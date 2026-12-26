@@ -20,3 +20,18 @@ the GMT imports, tangent planes, varifolds and surface and PaperLib
 comparisons. Verify those clients and the test driver together.
 Revert extensions first, then revert the root switch, recipe retirement,
 consumer prefixes and lock together.
+
+## Opt-in extensions
+
+The [three original modules](https://github.com/FilSid/LeanGeometry/commit/a21dfde)
+receive a change notice, module header, public imports and an exposed
+public section. No mathematical expression changed. Import
+`OpenGALib.GeometricMeasureTheory.Varifold.AreaEnergy`,
+`.Convergence` or `.Atomic` explicitly. The latter two introduce a
+topology on joint position and plane measures. Equal weights need not
+determine the joint measure. No local open-set varifold is extended to
+a regular measure on the whole space by these results.
+
+Use the [parameter tests](../../test/LeanGeometryTests/OpenGAParametrization.lean),
+[convergence tests](../../test/LeanGeometryTests/OpenGAConvergence.lean)
+and [root isolation test](../../test/LeanGeometryTests/OpenGAOptIn.lean).

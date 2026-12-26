@@ -136,7 +136,7 @@ for differential geometry, connections and variation. Lake resolves both at fixe
 
 | Source and contributors | Mathematical use | How the root obtains it |
 | --- | --- | --- |
-| [CloK-Lab and OpenGA contributors](https://github.com/CloK-Lab/OpenGA) | Grassmannians and parametrized varifolds | [Local path](external/openga/UPSTREAM.md), seven maintained modules |
+| [CloK-Lab and OpenGA contributors](https://github.com/CloK-Lab/OpenGA) | Grassmannians and parametrized varifolds | [Local path](external/openga/UPSTREAM.md), ten maintained modules, including three opt-in extensions |
 | [Yuan Liao, Ziyang Qin and contributors](https://github.com/qinz1yang/differential-geometry) | Metrics, triangulation and Euler characteristic | Pinned Git, generated compatibility modules |
 | [Google DeepMind and FormalPapers contributors](https://github.com/google-deepmind/formal-papers) | PaperLib comparisons for geometric flows and GMT | Pinned Git, explicit imports |
 | [Scott Armstrong and EllipticRegularityLean contributors](https://github.com/scottnarmstrong/EllipticRegularityLean) | Brunn–Minkowski and Gaussian Poincaré | Pinned Git, two entries |

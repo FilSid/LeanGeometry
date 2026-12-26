@@ -47,7 +47,7 @@ source that has consumers.
 
 [CloK-Lab/OpenGA](https://github.com/CloK-Lab/OpenGA) at
 `91145620382c5e7d138ebaa77f921b316161b95d`. Lean 4.33.1 to 4.36.0,
-[Apache-2.0](openga/LICENSE). All seven files are supported and checked
+[Apache-2.0](openga/LICENSE). All ten files are supported and checked
 by the strict module and declaration audit plus root tests. The selected
 Mathlib-only graph contains no nested sources or exceptions.
 [Entries and reproduction](openga/UPSTREAM.md) ·

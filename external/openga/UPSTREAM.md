@@ -21,6 +21,9 @@ OpenGALib.GeometricMeasureTheory.Grassmannian
 OpenGALib.GeometricMeasureTheory.Varifold
 OpenGALib.GeometricMeasureTheory.Varifold.WeightedMap
 OpenGALib.GeometricMeasureTheory.Varifold.Parametrization
+OpenGALib.GeometricMeasureTheory.Varifold.AreaEnergy
+OpenGALib.GeometricMeasureTheory.Varifold.Convergence
+OpenGALib.GeometricMeasureTheory.Varifold.Atomic
 ```
 
 ## Reproduction
