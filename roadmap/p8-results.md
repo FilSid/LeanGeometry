@@ -757,3 +757,46 @@ At `b0b0dc6c`, the trusted and integration readers agreed on all 27,758
 paths and three projects in the PR comparison and ordered local merge
 against `a6d0c393`. They retained both compat retirements, all five
 vendored scopes and the main scope. This was a local scope check only.
+
+### Compiled public exports
+
+The [interface comparison](../docs/public-interface.md) used the built
+trees at `31f1121c` and `1708970c`. Each yielded 425,114 declaration
+records. No name disappeared globally and no axiom list changed. The
+initial comparison flagged 329,863 names, of which 295,706 only became
+visible through newly added entries. Keep the export comparison separate
+from the source graph, which also follows private imports.
+
+| Root public reach | Before | After |
+| --- | ---: | ---: |
+| Local modules | 1,423 | 1,442 |
+| Upstream modules | 5,176 | 5,178 |
+| Names | 398,426 | 398,557 |
+
+- The root lost no names. It gained 103 local names and 28 from the
+  pinned Tau Ceti rectifiable and Haar Lipschitz imports. No new package
+  or PaperLib dependency entered the root. Sixty local provider changes
+  cover the 42 moves and 18 generated names. Root and reversed-order
+  clients confirmed the generated `IsOn.eq_1` and `weight.eq_1` providers.
+  The root selects `Integral`. Reversing the narrow imports can select
+  `FirstVariation`. The type and axioms match for each name.
+- At 24 narrower entries 489 local and 32,709 upstream names lost
+  incidental visibility. A fresh Lean environment per entry confirmed
+  all 825 local and 35,875 upstream entry/name pairs were absent. Another
+  24 environments recovered all pairs with the documented imports.
+  The compiled local count supersedes a source projection of 813.
+- Independent expression comparison covered all 80 changed type
+  fingerprints. For 42 public moves and 23 generated local names, only
+  hygienic binder names and the order-preserving relabeling of three
+  universe parameters in `fderiv₂_chart_comp` differed. Among 41 generated
+  Mathlib names with changed providers outside the root, 15 changed
+  between public theorem and axiom tags. The existing providers have
+  matching type expressions and transitive axioms. Tools inspecting
+  internal names, proof opacity or provider identity can observe changes.
+- The reconciled report at these exact revisions has no unexplained
+  differences. Its 80 groups list affected names, entry changes and
+  reasons. Decisions SHA-256
+  `f130fe743b02d72418f8a42cfbc6548bc6abd32115c16ea7d550eaec35bca336`.
+  This comparison covers migration differences only. It cannot supply
+  delivery certificates or guarantee unchanged tactic and instance
+  selection in arbitrary clients.
