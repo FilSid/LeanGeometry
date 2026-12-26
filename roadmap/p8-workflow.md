@@ -263,3 +263,166 @@ necessary project skills. Remove duplicate steps. Identify and complete
 missing independent review or critical regressions. Record outstanding
 cross-machine or long-term measurements separately. Ongoing statistics
 need not delay integration. Preserve a reproducible baseline for P8.5.
+
+## Historical dispositions
+
+The planning review reconciled **104** items on 2026-12-26. Each ID has
+one disposition at the P7 baseline. A later test keeps the same ID.
+Record the new revision, evidence, remaining gap and rollback point in
+the relevant milestone. No additional form is needed for a contribution.
+Counts describe individual findings. They carry no mathematical verdict.
+
+Use the ID prefix to recover the source and the row to locate the test
+or decision. Keep private reviews and working records outside the repository.
+
+- **H** · The first process audit, [P6 and PR #27 evidence](https://github.com/FilSid/LeanGeometry/blob/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/README.md),
+  [published environment trial](https://github.com/FilSid/LeanGeometry/blob/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/6230611fd2cc03ed4a32dbb502b2986fc4a7aa3f/README.md)
+  and earlier [measurements](agent-workflow.md#measuring-the-100-goal).
+- **S** · [Saved source and evidence](p8-architecture.md#historical-branches-and-evidence).
+  Compare the [intake review](https://github.com/FilSid/LeanGeometry/blob/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/61a81860f80d983dfd59dd83dbf190501ea47804/intake-review.md),
+  [tooling review](https://github.com/FilSid/LeanGeometry/blob/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/61a81860f80d983dfd59dd83dbf190501ea47804/tooling-review.md), [migration review](https://github.com/FilSid/LeanGeometry/blob/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/61a81860f80d983dfd59dd83dbf190501ea47804/migration-review.md),
+  [fingerprints](https://github.com/FilSid/LeanGeometry/blob/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/61a81860f80d983dfd59dd83dbf190501ea47804/abi/validated.tsv), [coverage](https://github.com/FilSid/LeanGeometry/blob/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/61a81860f80d983dfd59dd83dbf190501ea47804/coverage.md)
+  and [trials](https://github.com/FilSid/LeanGeometry/blob/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/61a81860f80d983dfd59dd83dbf190501ea47804/trials.md) with the actual final trees.
+- **F, M** · The independent audit of [historical main](https://github.com/FilSid/LeanGeometry/tree/6230611fd2cc03ed4a32dbb502b2986fc4a7aa3f)
+  sampled #27. See [F1–F6](#main-branch-findings), the [source indexes](README.md#start-from-a-source)
+  and [KAWA review disclosures](../papers/Tosatti-KAWA/docs/IndependentReview.md).
+- **P** · [P7 verification at the baseline](https://github.com/FilSid/LeanGeometry/blob/5ef2f37e9f3cdfe76b5ac2f723e99c003f747487/docs/p7-verification.md),
+  [deployed policy](https://github.com/FilSid/LeanGeometry/blob/a6d0c3930d7b0a6a75501775e6d28d19f2d80874/scripts/retirement.py)
+  and [migration obligations](../docs/package-retirement.md).
+- **R** · The [frozen #29 comparison](https://github.com/FilSid/LeanGeometry/compare/6230611fd2cc03ed4a32dbb502b2986fc4a7aa3f...0ac62b1cdb5c9513275c767c80c858b6d609f9ea),
+  the historical CI run cited in W0 and related regressions. Reproduce R10 separately
+  at the P7 baseline with the [branch check](../scripts/check_contribution.py),
+  `--base a6d0c393 --expect PDE.brunn_minkowski` and no reports.
+- **L** · Open work from the process and main audits, the saved trials,
+  [P7 limits](../docs/p7-verification.md#cumulative-interface-review)
+  and the [later research sequence](gmt-and-mcf.md#p9-research-sequence).
+  Deferral grants no new authority and cannot excuse an affected P8 check.
+
+### Resolved in P7 · 15
+
+| ID | Scope | Decision and follow-up |
+| --- | --- | --- |
+| H23 | P6 still shown as active | The P7 index placed P6 in history. Keep its replay links when advancing the handoff. |
+| S07 | Temporary bootstrap and 3,000-path limit | Deployed full Git comparison uses trusted base policy and both diff scopes. Preserve parent order, fork, missing-object and registration tests. |
+| F1 | Scope of (10) | Disclosure separates the two radius intervals, ε correction and genus. W2 retests the distinction. L01 owns the stronger proof. |
+| F2 | Certificate consistency | Counts, local axioms, types and provider conflicts are checked on the branch. In W3, test both readers and a valid upstream use. |
+| F3 | Coverage comparison | P7 compared actual exports, claims and evidence. W3 must still surface undeclared promises under H11. |
+| F4 | Gaussian clients | P7 registered four independent checks and a named projection check. In W3, remove a registration or change a name to test detection. |
+| F5 | Compiler and client parity | The issuer checks the actual compiler and main clients. In W3, detect skipped checks and identify CI-only tasks. |
+| F6 | Sample drift | P7 verified 17 active references. In W3, test shifted names. In P8.0, recheck 13 driver references. Retest after integration in P8.5. |
+| P01 | OpenGA and Qin | The branch maintains ten and 120 modules respectively and retires both adapters. Preserve mappings, provider evidence and logs. |
+| P02 | PaperLib | The pinned 48-module closure is local and opt-in. Retain explicit import and default dependency tests. |
+| P03 | Two elliptic endpoints | Six PDE modules restore Brunn–Minkowski and positive-time Gaussian Poincaré. In P8.1, retest coordinates and scaling. |
+| P04 | Codimension-one unit tangents | Retain the GMT Foundations application with local finiteness, dimension and almost-everywhere hypotheses. See L03. |
+| P05 | Equal-dimensional area formula | Keep the RemovableSingularity application, multiplicity and noninjective cases. L05 covers a different identification. |
+| P06 | Retirement and large diffs | Deployed #31 supports the transition. Repeat the 27,680-path baseline comparison at current scope. Separate synthetic 50k and 100k stress runs. |
+| P07 | P7-Final evidence | At `5ef2f37e` the local delivery covered 93 targets, 11 main certificates and seven package reports. Issue anew at final delivery. |
+
+### Assigned to P8-W · 31
+
+| ID | Scope | Decision and follow-up |
+| --- | --- | --- |
+| H01 | Strict build provenance | In W3, verify producers, inputs, compiler and strict logs once per batch or rebuild in isolation. See H24. |
+| H03 | Timing of #27 handoff | In W3, present gaps before merge. In P8.5, distinguish pre-merge review, maintainer action and retrospective verification. |
+| H05 | Plan versus delivery | In W1, link the earlier 106 targets and 26 reports to the final 107 and 27 plus Starter. Keep one active handoff. |
+| H11 | Missing main claims | In W3, compare request to results and changes to claims and certificates, including lock-only changes. F3 supplies the comparison tool. |
+| H13 | Acknowledgment wording after #28 | In W1, reconcile the saved README correction with current credits. Preserve P7 source links and H02. |
+| H15 | Maintenance and research cost | In W0, retain elapsed and aggregate effort separately. In W4, include setup, failed attempts, review and intervention. |
+| H17 | Hosted results and equal trees | In W3, identify actual tested objects, replacement test merges and skipped runs, including prose-only changes. |
+| H18 | Proof reader and dependency views | In W4, assess optional uses, distinguish type from proof dependencies and consolidate repeated timings. Test replacements first. |
+| H19 | Draft safety and shared feedback | In W1, exercise recovery with one build owner. In W4, measure bounded parallelism, queue and feedback costs on actual tasks. |
+| H21 | Incomplete historical observations | In W0, distinguish reproducible objects, earlier reports and unknowns. Verify what earlier reviews covered at their own revisions. |
+| S02 | Build decision at issuance | In W3, bind the reviewed decision and digest to the run. Reject unsupported positive labels, wrong revisions, contradictions and damaged logs. |
+| S03 | Automatic artifact restoration | In W3, keep isolation through the last issuance step. Detect unexpected downloads and recheck provenance. |
+| S04 | Mathlib cache redirection | In W3, adapt the four environment controls in the saved CI script. Test overrides without changing the approved source. |
+| S05 | Duplicate input and legitimate shared targets | In W3, reject repeated raw claims or tokens. Verify each mapping and provider before comparing the union. Preserve distinct upstream entries. |
+| S06 | Intake guidance and batch evidence | In W1, link the route. In W3, preserve readable old reports, shared verification, individual clients, atomic failure and visible remaining duties. |
+| S18 | Unit tangent continuation | In W1, try intact and damaged transfers including dimension zero. In W4 and P8.5, treat the one-host proof as a known control. |
+| S20 | Intermediate test counts | In W0, distinguish the 91-test review from the final 92 plus six checks and the later cache changes. |
+| M08 | Base or evidence changes after CI | In W3 and P8.5, recheck the latest combination. Comment edits alone may leave old CI results visible. |
+| P09 | Hosted verification before a single PR | In W3, test an isolated read-only route. In P8.4, verify coexistence on a real hosted run. In P8.5, remove the temporary trigger. |
+| P11 | Large PR body | In W3, test compact claims, all expanded targets and providers, comment sizes and receipts. A name-only simulation already used 63,066 characters. |
+| R01 | R63 expanded to four theorems | In W1, reopen affected obligations at expansion. In W2, compare actual conclusions with all public descriptions. |
+| R02 | Parallel drafts failed at assembly | In W1, attempt the real caller first, especially common indices, varying bad balls and target disk coverage. |
+| R03 | Interrupted work and replay | In W1, distinguish drafts, replayed commits, trees, final head and tested merge. Locate the first unchecked use and stale evidence. |
+| R04 | Local axiom check overclaimed | In W0, keep the local success and reject the global inference. In W3, compare claimed scope with the run. |
+| R05 | Theorem 1 | In W2, distinguish sheets, support, uniformity, extension of the same map and the required region and diffeomorphism. |
+| R06 | Theorems 2 and 3 | In W2, test initial embedding alone, the specified limit and radius assumptions. Accept accurately labeled restrictions. |
+| R07 | Theorem 4 and (23) | In W2, distinguish extended-real bounds from finite integrability. Test endpoints, scales and coefficients. |
+| R08 | Inferring expected types from the candidate | In W2, use a prewritten consumer. Test a genuine weakening and a justified equivalent implementation. |
+| R09 | Fork access and actual PR content | In W1, preserve delivery gaps. In W3, rehearse denied access, unchanged template, missing evidence and remote readback. |
+| R10 | Premature publication prompt | In W3, suppress copy instructions in preview and on failure. Omitting reports at P7-Final rejected eight scopes but still printed the prompt. |
+| R11 | Attribution and independence | In W0, mark missing evidence and count each review once. In W4, measure actual independent work without inferring historical model performance. |
+
+### Assigned to P8.0–P8.5 · 22
+
+| ID | Scope | Decision and follow-up |
+| --- | --- | --- |
+| H07 | Broad varifold imports | In P8.0, preserve the proper immersion theorem, measure the remaining Ilmanen closure and test narrow entries independently. |
+| H08 | Smooth MCF imports paper proofs | In P8.0, port chart and variation foundations. Remove three Ilmanen dependencies from the smooth entry and one from Basic. |
+| H09 | Root versus opt-in imports | In P8.0–P8.1, account for the 28 of 1,544 modules outside the root closure. In P8.5, verify access and audit coverage separately. |
+| H10 | 27 local targets with behavioral coverage only | In P8.0, review every name in the coverage record. Test type, name stability and behavior independently. |
+| H16 | #27 replay inventory | In P8.0, check the 103 local names, four upstream uses and Starter through real clients at the new revision. |
+| S11 | Analysis, geometry and flow extraction | In P8.0, preserve the chain rule, trace convention, arbitrary velocity, flow specializations and derivative assumptions at cutoff zeros. |
+| S12 | Surface and rectifiability extraction | In P8.0, check multiplicity, stationarity, density and cone assumptions. Distinguish strong and approximate tangents. |
+| S13 | 11 sources and ten destinations | In P8.0, recompute the inventory. The 79 historical comparisons omit theorem proof bodies. Recheck private uses, instances and axioms. |
+| S14 | Implicit imports and registration | In P8.0, test the six final clients, old paths, narrow imports, root and real consumers independently. Reconcile F6 on driver changes. |
+| S15 | Behavioral tests | In P8.0, port the positive-dimensional atom, affine Brakke probes and zero-curvature endpoints. Preserve named checks. |
+| S16 | Restricting strong tangents | In P8.5, replay the cone and measurable subset example. Check lower density separately. |
+| S17 | Surface first variation | In P8.1 and P8.5, test the projection and trace comparison. Keep integrability and finiteness on compact sets explicit. |
+| M01 | Huisken and Gaussian conventions | In P8.0 and P8.5, preserve normal projection, full trace, sign, squares, time scale and initial limits. |
+| M02 | GMT and weak flow interfaces | In P8.1 and P8.5, preserve multiplicity, boundary examples, density assumptions, endpoint tests and the one-way whole-space PaperLib comparison. |
+| M03 | Q-valued results | In P8.5, run DLSMain and DLSIntrinsic. Preserve the common trace, exponent, representative and singular set conclusions. |
+| M04 | KAWA scope | In P8.2, remap all 52 historical items, corrections, partial results, counterexamples and open goals along with the negative class supplement. |
+| M05 | KAWA mathematical strength | In P8.3, test Lemma 2.1 and Proposition 6.4 from the original inputs, including components, signs, factors and quantifier order. |
+| M06 | Review of auxiliary proofs | In P8.0, identify participation along both proof chains. In P8.2–P8.3, obtain missing independent verdicts before retirement. |
+| M07 | Kernel checks versus table checks | In P8.0, establish baselines for both projects. In P8.4, port direct and external replay, inspect timeouts and identify independent recompilation separately. |
+| P08 | Compat ownership | In P8.0, inventory all 19 modules. In P8.1, split conversions and independent mathematics, including six PDE modules. Test old and new clients. |
+| P10 | Parent and child ownership | In P8.0, map 1,728 public rows by owner and module, and each of 200 text clients. In P8.4, verify both transitions and cumulative deletion. |
+| R12 | Slow proofs and numbered Closure files | In P8.5, measure integrated bottlenecks before splitting. Leave the historical PR untouched. |
+
+### No longer applicable · 10
+
+| ID | Scope | Decision and follow-up |
+| --- | --- | --- |
+| H02 | Historical attribution inquiry | Closed by scope decision. Keep credits, third-party terms and Apache 2.0 for original contributions. |
+| H04 | Stale merge status | The archive index at `6a57bcc7` records the actual merge and main CI. Preserve earlier snapshots. |
+| H12 | Earlier language drift | Corrected in the delivered tree. Keep English for public work and preserve historical records and originals. |
+| H14 | Missing first start of LG4 | The later archive records a successful new task on the released configuration at `6230611f`. Its scope excludes physical host independence. |
+| H22 | Fixed team, mode, full runs per edit or second account | These former proposals add routine cost or fail to establish independence. Use scoped checks and a genuinely independent reviewer. |
+| S01 | Wholesale port or inherited acceptance | The saved work was locally tested with open provenance. Resolve overlaps by group and preserve both historical branches. |
+| S08 | Old sparse collector and candidate bootstrap | They predate the complete trusted reader. Port only compatible fixes from the saved branch. |
+| S09 | New certificate format for shared builds | Existing batch issuance supports shared work. Preserve the format read by deployed main. |
+| S10 | Reapplying the draft-loss patch | The shared workspace already has the protection. Retain the recovery regression. |
+| S19 | Known solutions as blind tasks | The transfer proof and #29 issues are public. Reserve unseen work for W4. |
+
+### Deferred with reasons · 26
+
+| ID | Scope | Reason and condition for revisiting |
+| --- | --- | --- |
+| H06 | Early Beam, reuse and LG4 measurements | Raw experiments are incomplete. Recover the originals or repeat under matched conditions before quoting gains. |
+| H20 | First start of a future environment | A future release needs its own authorized update and independent first run against the actual merged revision. |
+| H24 | Missing producer diagnostics for 5,299 archives | Only original producer records could close the historical gap. A new build covers its own inputs only. |
+| M09 | Stricter branch rules and approval counts | Maintainers control this policy and its rebuild cost. Leave protections intact. |
+| L01 | Stronger (10) | P9 must address the original radius hypothesis, ε range and genus separately. Correcting the description did not prove it. |
+| L02 | Full original Huisken and DLS review | Obtain missing primary material and commission full coverage separately. Review affected P8 work at its own milestone. |
+| L03 | General codimension and measurable selection | P9.1 addresses generality beyond the current realization. Upstream alternatives still have version and finiteness constraints. |
+| L04 | General first variation decomposition | P9.1 needs a construction beyond the existing definitions and special cases. |
+| L05 | Embedded area and Hausdorff measure | P9.1 needs a Gram area comparison beyond the equal-dimensional formula. |
+| L06 | GMT-stack Proposition 14.6.2 | P9.1 needs area, variation and transport for closed embedded flows. Keep broader comparison separate. |
+| L07 | Remaining Ilmanen proofs | From P9.2 pursue the global arguments of Theorems 1, 2 and 4. P8 extracts foundations only. |
+| L08 | Further weak-flow theory | P9 and later research must address representatives, test classes, density, translated examples, converse directions, compactness and regularity. |
+| L09 | Full Qin archive | Unselected modules have incomplete chains and source limitations. Reaudit on activation. The Poisson closure needed in P8 is due in P8.0. |
+| L10 | 44 old Gaussian interpolation entries and dimension zero | The replacement covers agreed positive-dimensional endpoints. Extend separately on demonstrated demand. |
+| L11 | Toolchain changes | A new compiler would change the comparison baseline. Require a separate upgrade trial and authorization. |
+| L12 | Future PaperLib entries | Recheck missing entries at the next upstream change. Preserve today's pinned selection. |
+| L13 | Physical second-host transfer | Repeat when independent hardware is available. This cannot waive W4's cross-model handoff. |
+| L14 | Long-term or 100× speedup | Accumulate comparable independently accepted results and reuse data before extrapolating. |
+| L15 | Replacing local tools with future upstream features | Wait for available equivalents and compare regressions, compatibility and cost. |
+| L16 | Documentation site and doc-gen4 | Existing links suffice for P8. Revisit with a deployment need and operating authority. |
+| L17 | Citation metadata and persistent identifiers | CITATION.cff, DOI, Zenodo and ORCID require separate publication and attribution decisions. |
+| L18 | GitHub Releases | Release policy, versions and publication authority belong to a separate release. |
+| L19 | Additional academic contributor roles | Revisit under a separate governance decision. Preserve current attribution. |
+| L20 | Knowledge database, complex API or permanent scheduler | Existing tools cover current needs. Require a demonstrated gap and maintenance capacity. |
+| L21 | Digital review signatures | Identity and trust changes need separate governance. Keep current review and comment provenance checks. |
+| L22 | Protected off-site archive | Storage, retention and access require a separate arrangement. Preserve existing branches, manifests and offline copies. |
