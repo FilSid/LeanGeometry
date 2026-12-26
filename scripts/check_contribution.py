@@ -7,10 +7,11 @@ import subprocess
 import sys
 
 if __package__:
-    from . import acceptance, ci_scope, pr_certificate
+    from . import acceptance, ci_scope, package_evidence, pr_certificate
 else:
     import acceptance
     import ci_scope
+    import package_evidence
     import pr_certificate
 
 
@@ -24,10 +25,14 @@ def planned_path(path):
     return str(name)
 
 
-def preview(paths, claims):
-    scopes = pr_certificate.required_scopes(paths)
+def preview(paths, claims, *, diff=None):
+    scopes = pr_certificate.required_scopes(paths) if diff is None else pr_certificate.evidence_scopes(diff)
     print(f"Planning for {len(paths)} path(s). Every PR into main needs CI verification.")
     for scope in sorted(scopes):
+        if diff and scope in diff.retirements:
+            dest = diff.retirements[scope]["destination"]
+            print(f"- Retiring {scope} needs a current retirement report verifying {dest}.")
+            continue
         evidence = "scripts/acceptance.py" if scope == "main" else "a separate package report"
         print(f"- {scope} needs independent review and {evidence} at the PR head.")
     if not scopes:
@@ -71,16 +76,24 @@ def check(base, reports, claims, logs, replay):
     target = ci_scope.commit(base)
     proposed = ci_scope.proposed_changes(target, head)
     print(f"Checking {head} against {base} ({target}).")
-    required = preview(proposed.files, claims)
+    expanded = pr_certificate.expand_claims(claims, proposed)
+    required = preview(proposed.files, expanded, diff=proposed)
     reviews = pr_certificate.check_coverage(
-        required, claims, (path.read_text(encoding="utf-8").strip() for path in reports), head)
-    digests = set()
+        required, expanded, (path.read_text(encoding="utf-8").strip() for path in reports), head,
+        retirements=proposed.retirements, inactive=proposed.inactive)
+    digests = {}
     for path in logs:
         with path.open("rb") as stream:
-            digests.add(hashlib.file_digest(stream, "sha256").hexdigest())
+            digests[hashlib.file_digest(stream, "sha256").hexdigest()] = path
+    bound = package_evidence.log_entries(proposed.retirements)
     for review in reviews:
         if "package" in review and review["log_sha256"] not in digests:
             raise ValueError(f"Missing or mismatched --log for {review['package']}.")
+        if "package" in review and review["package"] in bound:
+            data = digests[review["log_sha256"]].read_bytes()
+            if hashlib.sha256(data).hexdigest() != review["log_sha256"]:
+                raise ValueError("Retirement log changed while checking.")
+            package_evidence.check_log(data, review, bound[review["package"]])
     main = [review for review in reviews if "package" not in review]
     if replay:
         replay_clients(main, head)

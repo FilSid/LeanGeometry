@@ -86,6 +86,12 @@ For a report from elsewhere or a changed environment, `--replay` can
 recheck main clients in a trusted checkout with current build products.
 Fresh local issuance already ran those clients.
 
+Before retiring a Lake project, follow the [migration and evidence
+procedure](docs/package-retirement.md). Keep the old scope, supply a
+review of the replacement at the same head and rehearse the entire
+[cumulative diff](docs/package-retirement.md#repeatable-cumulative-preflight).
+The file preview alone cannot establish a valid transition.
+
 With authorization, copy the printed `Claim:` lines and attach the reports
 [on the PR](docs/acceptance.md#before-merging-into-main). Keep incomplete
 work in draft. Fix gaps on the same PR and supply current evidence for
