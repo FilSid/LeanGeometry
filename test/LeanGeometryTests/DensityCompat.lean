@@ -45,3 +45,8 @@ assert_no_sorry LeanGeometry.Compat.toPaperLib_stationary_iff
 assert_no_sorry LeanGeometry.Compat.monotoneOn_massRatio_of_stationary
 assert_no_sorry LeanGeometry.Compat.hasDensityAt_of_stationary
 assert_no_sorry LeanGeometry.Compat.lowerDensity_lt_top_of_stationary
+
+assert_no_sorry LeanGeometry.GMT.massRatio
+assert_no_sorry LeanGeometry.GMT.lowerDensity
+assert_no_sorry LeanGeometry.GMT.upperDensity
+assert_no_sorry LeanGeometry.GMT.Varifold.IsStationaryOn

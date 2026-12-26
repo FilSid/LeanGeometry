@@ -24,3 +24,7 @@ assert_no_sorry LeanGeometry.GMT.halfPlane_outsideCone_eq_empty
 assert_no_sorry LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane
 #print axioms LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane
 #print axioms LeanGeometry.GMT.hasDensityAt_halfPlane
+
+assert_no_sorry LeanGeometry.GMT.HasDensityAt
+assert_no_sorry LeanGeometry.GMT.HasUnitTangentAt
+assert_no_sorry LeanGeometry.GMT.halfPlane

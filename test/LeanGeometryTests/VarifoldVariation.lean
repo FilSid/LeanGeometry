@@ -136,3 +136,14 @@ assert_no_sorry LeanGeometry.Compat.toPaperLib_firstVariation
 assert_no_sorry LeanGeometry.Compat.toPaperLib_curvature
 assert_no_sorry LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn.locallyBounded
 assert_no_sorry LeanGeometry.GMT.Varifold.HasMeanCurvatureOn.locallyBounded
+
+assert_no_sorry LeanGeometry.GMT.Varifold.IsTestFieldOn
+assert_no_sorry LeanGeometry.GMT.Varifold.tangentialDivergence
+assert_no_sorry LeanGeometry.GMT.Varifold.firstVariation
+assert_no_sorry LeanGeometry.GMT.Varifold.HasLocallyBoundedFirstVariationOn
+assert_no_sorry LeanGeometry.GMT.Varifold.HasMeanCurvatureOn
+assert_no_sorry LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn
+assert_no_sorry LeanGeometry.GMT.Varifold.HasOrthogonalMeanCurvatureOn
+assert_no_sorry LeanGeometry.Compat.toPaperLib
+assert_no_sorry LeanGeometry.GMT.Varifold.weight
+assert_no_sorry LeanGeometry.GMT.Varifold.IsOn

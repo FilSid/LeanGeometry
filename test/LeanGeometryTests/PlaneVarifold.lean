@@ -52,3 +52,6 @@ assert_no_sorry LeanGeometry.Compat.isStationaryOn_planeVarifold
 
 -- The original Plane → Density path still exports the curvature comparison.
 assert_no_sorry LeanGeometry.Compat.toPaperLib_curvature
+
+assert_no_sorry LeanGeometry.Compat.planeVarifold
+assert_no_sorry LeanGeometry.GMT.HasFlatTangentAt

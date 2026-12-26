@@ -58,3 +58,9 @@ assert_no_sorry LeanGeometry.MeanCurvatureFlow.Brakke.zero_flow
 assert_no_sorry LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.mono
 assert_no_sorry LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.drop
 assert_no_sorry LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.no_creation
+
+assert_no_sorry LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn
+assert_no_sorry LeanGeometry.MeanCurvatureFlow.Brakke.IsTestOn
+assert_no_sorry LeanGeometry.MeanCurvatureFlow.Brakke.SatisfiesInequality
+assert_no_sorry LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature
+assert_no_sorry LeanGeometry.MeanCurvatureFlow.Brakke.integrand
