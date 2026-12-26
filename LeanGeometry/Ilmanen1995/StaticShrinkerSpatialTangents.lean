@@ -15,11 +15,6 @@ open scoped ContDiff ENNReal InnerProductSpace NNReal Topology
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E]
 
-/-- Stationarity means zero first variation against every compactly
-supported C¹ ambient vector field. -/
-@[expose] public def IsStationarySurfaceVarifold (V : Measure (SurfaceVarifoldPoint E)) : Prop :=
-  ∀ Y : E → E, ContDiff ℝ 1 Y → HasCompactSupport Y → surfaceVarifoldFirstVariation V Y = 0
-
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 private noncomputable def spatialZoomHomeomorph (y : E) {r : ℝ} (hr : r ≠ 0) : E ≃ₜ E :=
   (Homeomorph.subRight y).trans (Homeomorph.smulOfNeZero r⁻¹ (inv_ne_zero hr))

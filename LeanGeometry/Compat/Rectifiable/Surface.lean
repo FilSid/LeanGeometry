@@ -1,6 +1,6 @@
 module
 
-public import LeanGeometry.Ilmanen1995.IntegralSurfaceVarifold
+public import LeanGeometry.GMT.Rectifiable.Surface
 public import TauCeti.Geometry.MeasureTheory.Rectifiable.Basic
 
 /-! # Two-dimensional rectifiability
