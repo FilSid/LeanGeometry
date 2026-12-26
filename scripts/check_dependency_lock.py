@@ -69,12 +69,18 @@ for provider in upstreams["adopted"]:
             "PDE.GaussianPoincare.gaussian_poincare_full": "LeanGeometry.Analysis.PDE.GaussianPoincare",
         }
         integration = provider["integration"]
-        # Keep compatibility imports out of the proof inventory.
-        providers = sorted(
-            ".".join(f.relative_to(root).with_suffix("").parts)
-            for topic in ("Analysis", "Bridges")
-            for f in (root / "LeanGeometry" / topic / "PDE").rglob("*.lean")
-        )
+        # These subjects can also contain unrelated mathematics. Pin the
+        # proof modules here and check their import closure in check_imports.
+        providers = [
+            "LeanGeometry.Analysis.PDE.BrunnMinkowski",
+            "LeanGeometry.Analysis.PDE.Coordinates",
+            "LeanGeometry.Analysis.PDE.Euclidean",
+            "LeanGeometry.Analysis.PDE.GaussianPoincare",
+            "LeanGeometry.Analysis.PDE.Gradient",
+            "LeanGeometry.Analysis.PDE.PrekopaLeindler",
+            "LeanGeometry.Bridges.PDE.Euclidean",
+            "LeanGeometry.Bridges.PDE.Gradient",
+        ]
         clients = [f"test/LeanGeometryTests/{topic}Interface.lean"
                    for topic in ("BrunnMinkowski", "GaussianPoincare")]
         if (name in packages or name in local or integration["residual_modules"]
@@ -87,6 +93,7 @@ for provider in upstreams["adopted"]:
                 or not all((root / f).is_file() for f in [integration["source"], *integration["tests"]])
                 or not set(expected.values()) <= set(integration["providers"])
                 or sorted(integration["providers"]) != providers
+                or not all((root / p.replace(".", "/")).with_suffix(".lean").is_file() for p in providers)
                 or any(e["replacement"] != e["module"].replace(".", "/") + ".lean"
                        for e in provider["endpoints"])):
             raise SystemExit("Stale Elliptic replacement or residual dependency")

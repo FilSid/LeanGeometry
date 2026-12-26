@@ -19,6 +19,16 @@ CLIENT = "test/independent/Example.lean"
 
 
 class ClientTests(unittest.TestCase):
+    def test_elliptic_proof_imports_follow_the_actual_endpoints(self):
+        support, other = "LeanGeometry.Support", "LeanGeometry.Unrelated"
+        graph = {TOPIC: {BASE}, BASE: {support}, support: {"Mathlib.Init"}, other: set()}
+        record = {"endpoints": [{"module": TOPIC}, {"module": BASE}],
+                  "integration": {"providers": [TOPIC, BASE, support]}}
+        ci.check_elliptic_providers(graph, record)
+        for deps in (set(), {support, other}):
+            with self.subTest(deps=deps), self.assertRaisesRegex(SystemExit, "Elliptic proof"):
+                ci.check_elliptic_providers({**graph, BASE: deps}, record)
+
     def test_extracted_topics_are_independent_but_legacy_imports_still_work(self):
         smooth = "LeanGeometry.MeanCurvatureFlow"
         old = "LeanGeometry.Ilmanen1995.VectorFirstVariation"

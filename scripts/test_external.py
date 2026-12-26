@@ -216,6 +216,11 @@ class SourceTests(unittest.TestCase):
                 self.assert_lock("Stale Elliptic")
                 missing.rename(target)
 
+    def test_unrelated_pde_module_is_not_an_elliptic_provider(self):
+        self.lock_fixture()
+        (self.root / "LeanGeometry/Analysis/PDE/Independent.lean").write_text("module\n")
+        self.assert_lock()
+
     def test_elliptic_forward_is_not_the_implementation(self):
         self.lock_fixture()
         path = self.root / "docs/upstreams.json"
