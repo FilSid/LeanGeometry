@@ -88,8 +88,16 @@ actual clients before sharing earlier verdicts. Both reviews remain open.
 `papers[owner]` maps every old input to a proposed destination and every
 public row to its existing name. The script groups geometry, analysis,
 flow and conversions by subject. Revise `destination` and split mixed
-modules by declaration before porting. Recheck standalone PDE results in
-the six proposed Bridges entries. Preserve all exports of aggregate entries.
+modules by declaration before porting. For Compat, use the [actual P8.1 split](architecture.md#mathematical-comparisons)
+in place of the proposed homes. The six PDE entries have six analysis and
+two comparison implementations. All 19 original entries still forward.
+To recover each current provider, compare public exports at `1708970c`
+and `6fbf1b07` with the [public reader](public-interface.md). For each of
+the 147 public rows look up the name in `changes` and confirm the old module in `before`.
+Read the unique owner in `after`, including for generated equations whose
+provider may differ from that of the underlying definition. The
+[stage report](../roadmap/p8-results.md#p81--subject-results-and-comparisons)
+explains type fingerprints and the one change to a legacy entry's exports.
 The proposed modules anchoring drivers, scripts and aggregates only identify
 where to exercise them. Port the tools and their own checks separately.
 

@@ -852,3 +852,76 @@ Private evidence bundle `LeanGeometry-P8-0-evidence.zip` contains
 Retain the W4 chain alongside it. Use the [inventory reproduction](../docs/p8-inventory.md#reproducing-the-baseline)
 and the [current import map](../papers/Ilmanen1995/README.md#shared-foundations)
 to repeat the checks from source.
+
+## P8.1 · Subject results and comparisons
+
+The [entry map and hypotheses](../docs/architecture.md#mathematical-comparisons)
+cover 19 retained imports and 25 new entries. Use the
+[elliptic comparison](../docs/elliptic-integration.md) for the endpoint
+statements. The implementations at `6fbf1b07` keep the qualified names.
+Use `c8625d91` as rollback, reverting clients before providers. No Lake
+requirement, upstream source, compiler, paper project or retirement
+record changed.
+
+- **Interface.** Compare `1708970c` and `6fbf1b07` with the W3 public
+  reader. Both export 425,114 records, including the external closure.
+  All 1,553 earlier entries survive. Of 397,453 affected names, 397,306
+  reflect visibility through new imports alone. The other 147 correspond
+  to 125 written and 22 generated names changing providers. No old entry
+  loses a name. Only the old Gradient entry gains names, the four listed
+  coordinate estimates. The root keeps all 398,557 names and the same
+  5,178 external public modules. There are 99 local provider moves at the
+  root, no change in a competing provider and no transitive axiom changes.
+- **Types.** Compare the expression trees of all 50 changed fingerprints.
+  48 have only hygienic names on 231 universal and three lambda binders.
+  In `PDE.GaussianPoincare.abs_classicalGradient_le` and
+  `bound_vecNormSq_gradient`, two occurrences each of the normed space
+  structure on ℝ use the normed field route in place of the real inner
+  product route. A strict client proved the exact two terms equal by
+  reflexivity. All other subterms agree. This comparison includes ten
+  generated declarations.
+- **Callers.** Strict clients tested each legacy entry. The direct imports,
+  explicit PaperLib, mixed and reversed orders gave identical signatures
+  and axiom lists for all 125 written names. The initial attempt to find
+  all 125 at the root failed on opt-in names. Testing the old root graph's
+  90 written exports reproduced the direct results. All 107 historical
+  targets matched with 35 provider moves. All 27 application clients and
+  12 updated variants matched P8.0. Both versions of the historical surface
+  trial passed the unchanged client. The registered
+  [surface test](../test/LeanGeometryTests/SurfaceProjection.lean)
+  separates cyclic trace, integrability and compact finiteness. The
+  elliptic clients distinguish 1 from √2 on the diagonal, check the
+  dilation Jacobian, and exercise the two original endpoints.
+- **Verification.** Strict producer `bridges` after `foundations` at
+  `6fbf1b07` passed the build, tests and external builds. Its reviewed
+  record SHA-256 is
+  `be750b226107b979f2202158dd0034253c5f2e2edabcb97bdc671c8a4ddaa999`.
+  The independent clients including DLSMain and DLSIntrinsic, 17 samples,
+  147 test modules and 20 knowledge map imports passed. Recursive audit
+  covered 24,039 declarations including 14,981 private in 1,578 modules
+  with only propext, Classical.choice and Quot.sound.
+- **Workflow.** `ff3aad8a` clarifies the one-way inequality.
+  `a223105c` checks the eight proof files against the actual library
+  dependency closure of both elliptic endpoints. An unrelated PDE module
+  is allowed. A missing or undeclared proof dependency is rejected.
+  The initial ordering obscured the diagnostic for an unregistered test
+  in a synthetic graph. Registration is now checked first. The final
+  lock and import checks, 190 script tests, six pipeline tests and
+  repository checks for 13 skills passed.
+- **Scope only.** At `6fbf1b07` and `1843f155`, the readers from trusted
+  main `a6d0c393` and the candidate found 27,801 paths and eight evidence
+  scopes. Both the PR diff and the locally ordered merge selected the
+  root and both paper projects. This is local evidence, with no hosted
+  verdict or final certificate.
+
+The independent reviewer sealed the preservation expectations before
+exposure, then recorded an initial source comparison before consulting
+earlier verdicts. The final mathematical review passed at `6fbf1b07`.
+Author confirmation covers this preservation scope, the Gradient
+exposure and the one-way Brakke inequality. The three review SHA-256
+digests in order are
+`3bcbc4cabd19eaf30776bf6b6fad933f4150d8f1ffc05bb1eb073bf0f3e23e86`,
+`5007f03fe290b8fc962acfdb15315f55560830b34ec78992e214178a4497c04a`
+and `ff8c03b160c1369ee8a57f9c1dfa6038b0000155539cf83135597c6546151517`.
+All 75 named groups reproduced with no unexplained differences or
+retirements. Recheck the final delivery separately.
