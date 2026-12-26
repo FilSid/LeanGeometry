@@ -187,18 +187,27 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
-          sparse-checkout: scripts
+          fetch-depth: 0
 
-      # Only the rollout PR lacks a base checker. Run on an ordinary read-only
-      # pull_request runner and explicitly flag that case for manual review.
-      - name: Bootstrap the first checker
-        if: github.event_name == 'pull_request' && github.base_ref == 'main' && hashFiles('scripts/pr_certificate.py') == ''
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          ref: ${{ github.sha }}
-          path: bootstrap
-          persist-credentials: false
-          sparse-checkout: scripts
+      # Fetch the base repository's synthetic merge with both histories.
+      # The head can belong to a fork. Never check out its files in this job.
+      - name: Verify the tested merge without changing the base checkout
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PR_BASE"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+            fetch --no-tags --no-recurse-submodules origin "refs/pull/$PR_NUMBER/merge"
+          if [[ "$(git rev-parse --verify 'FETCH_HEAD^{commit}')" != "$GITHUB_SHA" ||
+                "$(git rev-list --parents -1 "$GITHUB_SHA")" != "$GITHUB_SHA $PR_BASE $PR_HEAD" ]]; then
+            echo '::error::PR merge revision or ordered parents changed. Check the current PR again.'
+            exit 1
+          fi
 
       - name: Bind PR evidence to the current head
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
@@ -208,12 +217,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          if [ ! -f scripts/pr_certificate.py ]; then
-            echo '::warning::First rollout. Review the proposed checker and all evidence independently.'
-            cd bootstrap
-          fi
-          python3 -B scripts/pr_certificate.py
+        run: python3 -B scripts/pr_certificate.py
 
       - name: Preserve the PR certificate and referenced records
         if: github.event_name == 'pull_request' && github.base_ref == 'main'

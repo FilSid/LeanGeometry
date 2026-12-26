@@ -7,10 +7,11 @@ import unittest
 from unittest.mock import patch
 
 if __package__:
-    from . import acceptance, pr_certificate
+    from . import acceptance, ci_scope, pr_certificate
     from .test_package_evidence import make_report
 else:
     import acceptance
+    import ci_scope
     import pr_certificate
     from test_package_evidence import make_report
 
@@ -18,10 +19,10 @@ else:
 REPO = "owner/geometry"
 HEAD, BASE = "a" * 40, "b" * 40
 PULL = f"repos/{REPO}/pulls/7"
-FILES = PULL + "/files?per_page=100&page="
-MAIN = dict(filename="LeanGeometry/GMT/Rectifiable/Density.lean", status="modified")
+MERGE = "c" * 40
+MAIN = "LeanGeometry/GMT/Rectifiable/Density.lean"
 BRIDGE = "papers/Tosatti-KAWA/QinBridge"
-OTHER = dict(filename=f"{BRIDGE}/KawaQin.lean", status="modified")
+OTHER = f"{BRIDGE}/KawaQin.lean"
 REVIEW = dict(revision=HEAD, claim="Fixture claim", source="Test specification",
               author="Writer", reviewer="Reader", comparison="Fixture comparison", verdict="pass")
 TARGET = "LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt"
@@ -50,13 +51,15 @@ class CollectorTests(unittest.TestCase):
         cls.report = main_report()
 
     def setUp(self):
-        self.pr = dict(head=dict(sha=HEAD), state="open", changed_files=1, body=f"Claim: {TARGET}\n",
+        self.pr = dict(number=7, head=dict(sha=HEAD), state="open", merge_commit_sha=MERGE,
+                       body=f"Claim: {TARGET}\n",
                        base=dict(sha=BASE, ref="main", repo=dict(full_name=REPO)))
-        self.responses = {FILES + "1": [MAIN]}
+        self.files = {MAIN: "M"}
+        self.responses = {}
 
     def attach(self, cid, report):
         self.pr["body"] += f"Certificate: https://github.com/{REPO}/pull/7#issuecomment-{cid}\n"
-        comment = dict(body=report, issue_url=f"https://api.github.com/repos/{REPO}/issues/7")
+        comment = dict(id=cid, body=report, issue_url=f"https://api.github.com/repos/{REPO}/issues/7")
         self.responses[f"repos/{REPO}/issues/comments/{cid}"] = comment
         return comment
 
@@ -66,7 +69,10 @@ class CollectorTests(unittest.TestCase):
         def fetch(path):
             return next(snapshots) if path == PULL else self.responses[path]
 
-        return pr_certificate.collect(REPO, 7, HEAD, BASE, fetch=fetch, checked=checked)[0]
+        diff = ci_scope.Diff(self.files, set().union(*(ci_scope.projects(p) for p in self.files)))
+        with patch.object(ci_scope, "commit", return_value=BASE), \
+                patch.object(ci_scope, "proposed_changes", return_value=diff):
+            return pr_certificate.collect(REPO, 7, HEAD, BASE, merge=MERGE, fetch=fetch, checked=checked)[0]
 
     def test_mixed_import_evidence_is_bound_to_role_and_entry(self):
         module = "LeanGeometry.Imports.Bundles"
@@ -114,20 +120,18 @@ class CollectorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "provider"):
                 acceptance._report(dict(review, providers={}), audit, output)
 
-    def test_documentation_scope_rechecks_the_live_file_list(self):
+    def test_documentation_scope_rechecks_git_paths(self):
         self.pr["body"] = None
-        self.responses[FILES + "1"] = [dict(filename="README.md", status="modified")]
+        self.files = {"README.md": "M"}
         self.assertEqual(self.collect(checked=set()), {})
         for path in ["test/Check.lean", "docs/knowledge-map.md", "lake-manifest.json"]:
-            self.responses[FILES + "1"] = [dict(filename="README.md", previous_filename=path,
-                                                status="renamed")]
+            self.files = {"README.md": "A", path: "D"}
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "additional Lean"):
                 self.collect(checked=set())
 
     def test_paper_report_cannot_cover_an_omitted_dependency_check(self):
         self.pr["body"] = None
-        self.responses[FILES + "1"] = [dict(filename="papers/Tosatti-KAWA/KAWANegative.lean",
-                                           status="modified")]
+        self.files = {"papers/Tosatti-KAWA/KAWANegative.lean": "M"}
         with self.assertRaisesRegex(ValueError, "additional Lean"):
             self.collect(checked={"papers/Tosatti-KAWA"})
 
@@ -144,7 +148,7 @@ class CollectorTests(unittest.TestCase):
 
     def test_tooling_only(self):
         self.pr["body"] = None
-        self.responses[FILES + "1"] = [dict(filename="scripts/ProofDependencies.lean", status="added")]
+        self.files = {"scripts/ProofDependencies.lean": "A"}
         self.assertEqual(self.collect(), {})
         self.pr["body"] = (acceptance.ROOT / ".github/PULL_REQUEST_TEMPLATE.md").read_text()
         self.assertEqual(self.collect(), {})
@@ -155,8 +159,7 @@ class CollectorTests(unittest.TestCase):
             gh.assert_called_once_with(["gh", "api", PULL], text=True)
 
     def test_mixed_packages(self):
-        self.pr["changed_files"] = 2
-        self.responses[FILES + "1"] = [MAIN, OTHER]
+        self.files = {MAIN: "M", OTHER: "M"}
         self.attach(11, self.report.replace("\n", "\r\n"))
         with self.assertRaisesRegex(ValueError, BRIDGE):
             self.collect()
@@ -182,20 +185,19 @@ class CollectorTests(unittest.TestCase):
 
     def test_package_configuration_alone(self):
         for package in ("examples/starter", "papers/Tosatti-KAWA", BRIDGE, "compat/qin", "compat/openga"):
-            files = [dict(filename=package + "/lake-manifest.json", status="modified")]
+            files = [package + "/lake-manifest.json"]
             self.assertEqual(pr_certificate.required_scopes(files), {package})
 
     def test_starter_alternative_lakefile_also_requires_evidence(self):
         config = "examples/starter/mathlib.toml"
-        for change in (dict(filename=config, status="modified"),
-                       dict(filename="README.md", previous_filename=config, status="renamed")):
-            self.assertEqual(pr_certificate.required_scopes([change]), {"examples/starter"})
+        for paths in ([config], [config, "README.md"]):
+            self.assertEqual(pr_certificate.required_scopes(paths), {"examples/starter"})
 
     def test_new_paper_rollout_needs_full_matrix_and_own_report(self):
         paper = "papers/Fourth.1"
         old = pr_certificate.ci_scope.ALL
         self.pr["body"] = ""
-        self.responses[FILES + "1"] = [dict(filename=paper + "/lakefile.toml", status="copied")]
+        self.files = {paper + "/lakefile.toml": "A"}
         with self.assertRaisesRegex(ValueError, "Missing current evidence"):
             self.collect(checked=old | {paper})
         self.attach(11, separate(package=paper))
@@ -209,24 +211,23 @@ class CollectorTests(unittest.TestCase):
         for package in (paper, BRIDGE):
             for folder in ("checks", "review"):
                 path = f"{package}/{folder}/client.txt"
-                changes = [dict(filename=path, status="modified")]
+                changes = [path]
                 self.assertEqual(pr_certificate.required_scopes(changes), {package})
-                changes = [dict(filename="README.md", previous_filename=path, status="renamed")]
+                changes = [path, "README.md"]
                 self.assertEqual(pr_certificate.required_scopes(changes), {package})
-        logs = [dict(filename=paper + "/docs/KernelReplay.txt", status="added")]
+        logs = [paper + "/docs/KernelReplay.txt"]
         self.assertFalse(pr_certificate.required_scopes(logs))
 
     def test_nested_paper_sources_follow_the_closest_lakefile(self):
         child = "papers/Tosatti-KAWA/Extra"
-        changes = [dict(filename=f"{child}/{f}", status="added") for f in
+        changes = [f"{child}/{f}" for f in
                    ("Lib/Nested.lean", "lean-toolchain", "lakefile.toml")]
         self.assertEqual(pr_certificate.required_scopes(changes), {child})
-        changes.append(dict(filename="papers/Tosatti-KAWA/KAWANegative.lean", status="modified"))
+        changes.append("papers/Tosatti-KAWA/KAWANegative.lean")
         self.assertEqual(pr_certificate.required_scopes(changes), {child, "papers/Tosatti-KAWA"})
 
     def test_rename_needs_both_packages(self):
-        rename = dict(OTHER, status="renamed", previous_filename=MAIN["filename"])
-        self.responses[FILES + "1"] = [rename]
+        self.files = {MAIN: "D", OTHER: "A"}
         self.attach(12, separate())
         with self.assertRaisesRegex(ValueError, "main"):
             self.collect()
@@ -236,6 +237,7 @@ class CollectorTests(unittest.TestCase):
         for change in (dict(head=dict(sha=BASE)), dict(base=dict(self.pr["base"], sha=HEAD)),
                        dict(base=dict(self.pr["base"], ref="other")),
                        dict(base=dict(self.pr["base"], repo={"full_name": "other/repo"})),
+                       dict(number=8), dict(merge_commit_sha=None), dict(merge_commit_sha=BASE),
                        dict(state="closed"), dict(body="Edited")):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.collect(**change)
@@ -321,7 +323,7 @@ class CollectorTests(unittest.TestCase):
                 self.collect()
 
     def test_invalid_separate_evidence(self):
-        self.responses[FILES + "1"] = [OTHER]
+        self.files = {OTHER: "M"}
         comment = self.attach(12, "")
         for change in (dict(revision=BASE), dict(verdict="pending"), dict(reviewer="writer"),
                        dict(client=""), dict(build="failed"), dict(tests="not run"), dict(axioms="N/A")):
@@ -329,19 +331,11 @@ class CollectorTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.collect()
 
-    def test_paginated_files(self):
-        self.pr["changed_files"] = 101
-        docs = [dict(filename=f"docs/{i}.md", status="added") for i in range(100)]
-        self.responses[FILES + "1"] = docs
-        for invalid in ([], docs[:1]):
-            self.responses[FILES + "2"] = invalid
-            with self.assertRaisesRegex(ValueError, "Incomplete"):
-                self.collect()
-        self.responses[FILES + "2"] = [MAIN]
-        with self.assertRaisesRegex(ValueError, "main"):
+    def test_rejects_wrong_comment_identity(self):
+        comment = self.attach(11, self.report)
+        comment["id"] = 12
+        with self.assertRaisesRegex(ValueError, "another PR"):
             self.collect()
-        self.attach(11, self.report)
-        self.assertEqual(self.collect(), {"11": self.report})
 
 
 if __name__ == "__main__":
