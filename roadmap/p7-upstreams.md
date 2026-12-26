@@ -1,16 +1,11 @@
 # P7 upstream migration
 
-**Current handoff · P7-Plan verified, migration paused.** Recovered the
-[plan at a179824](https://github.com/FilSid/LeanGeometry/commit/a1798242d23afd504ab3696be7bb83f57db9169c)
-from a fresh remote clone (eight documentation paths, five inventories,
-290 relative links). At 2026-12-26 09:35 UTC the separate
-[P7.0 PR #30](https://github.com/FilSid/LeanGeometry/pull/30) was open
-from [9fed789](https://github.com/FilSid/LeanGeometry/commit/9fed789ff840d5d6d2aad729b2ca560947d25a20)
-to [main at 6230611](https://github.com/FilSid/LeanGeometry/tree/6230611fd2cc03ed4a32dbb502b2986fc4a7aa3f).
-The maintainer handles CI and merge. P7.1a investigation is read-only.
-[Resume from the remote branch](#publishing-and-resuming), then
-[verify merge and replay the checker on latest main](#p70-handoff)
-before integrating that revision or changing acceptance or dependencies.
+**Current handoff · P7.1a.** The [P7.0 handoff](#p70-handoff) passed
+on main at `461f6e95`. Integrated that revision at `a96bc28c`.
+[Recover the branch](#publishing-and-resuming) and complete the
+[comparison baseline](#p71a-comparison-baseline) before changing dependencies.
+The [main CI run](https://github.com/FilSid/LeanGeometry/actions/runs/51931662729)
+was in progress at inspection. Its result is separate from the local replay.
 
 [Sequence](README.md#delivery-sequence) · [Source decisions](#six-source-decisions) ·
 [Checks](#verification-at-every-stage) · [Module lists](#module-inventories) ·
@@ -98,8 +93,8 @@ dependent changes first and restore switch commits as units.
 | Stage and initial status | Exit test | Evidence or rollback boundary |
 | --- | --- | --- |
 | P7-Plan · verified | Remote-only recovery above | `6230611f..a179824`, then this handoff |
-| [P7.0](#p70-handoff) · awaiting merge | Maintainer merge and successful current-main replay | PR, merge, main, workflow and test matrix in handoff |
-| [P7.1a](#p71a-comparison-baseline) · pending | Reproduce F1–F5, establish pre-migration comparison | Baseline exports, tests, fixes and coverage notes before dependency edits |
+| [P7.0](#p70-handoff) · verified | Maintainer merge and successful current-main replay | `461f6e95` integrated at `a96bc28c` |
+| [P7.1a](#p71a-comparison-baseline) · in progress | Reproduce F1–F5, establish pre-migration comparison | Baseline exports, tests, fixes and coverage notes before dependency edits |
 | [P7.1b](#p71b-source-and-maintenance-rules) · pending | Validate source rules, F6 and unchanged interfaces | Three documentation levels, architecture, source checks and failure cases |
 | [P7.2](#p72-openga) · pending | Seven equivalent modules, three additions, generator retired | File comparisons, joint clients and separate expansion commit |
 | [P7.3a](#p73a-qin-snapshot) · pending | Account for the entire distributable snapshot | Licence inventory, original hashes and exclusions, old provider active |
@@ -144,6 +139,24 @@ or historical Ilmanen extraction. Trace every source addition, removal
 or replacement to mathematical use, origin and validation.
 
 ## P7.0 handoff
+
+**Verified on 2026-12-26 at 10:03 UTC.** The [plan at a179824](https://github.com/FilSid/LeanGeometry/commit/a1798242d23afd504ab3696be7bb83f57db9169c)
+was recovered from a fresh clone including all five inventories and 290
+relative links. [PR #30](https://github.com/FilSid/LeanGeometry/pull/30)
+merged into FilSid/LeanGeometry main at 10:00:27 UTC as
+[461f6e950c93249e4cbe4a466df317e739947c34](https://github.com/FilSid/LeanGeometry/commit/461f6e950c93249e4cbe4a466df317e739947c34).
+The first parent was `6230611fd2cc03ed4a32dbb502b2986fc4a7aa3f`.
+The second was the recorded head below. The entire tree matched the head.
+On that exact main checkout the discovery command below passed all 97
+tests, including all 12 [Git fixtures](https://github.com/FilSid/LeanGeometry/blob/461f6e950c93249e4cbe4a466df317e739947c34/scripts/test_pr_diff.py).
+The large cases covered 2,999, 3,000, 3,001, 5,001 and 20,000 paths,
+late mathematics and package evidence and missing coverage. This was
+a local replay. Hosted runs at that scale remain unverified. The
+[workflow](https://github.com/FilSid/LeanGeometry/blob/461f6e950c93249e4cbe4a466df317e739947c34/.github/workflows/lean.yml)
+checks out the full base and fetches the merge read-only. The scope,
+local preflight and collector all use `ci_scope.proposed_changes`.
+
+### Repeat verification
 
 The maintainer owns CI follow-up and merge. Leave the original worktree,
 branch, PR and runs alone. While the merge is pending, check its status once per milestone
