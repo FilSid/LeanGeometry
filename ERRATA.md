@@ -22,7 +22,9 @@ $$
 0\le -8\pi + \frac{96\pi}{13}=-\frac{8\pi}{13}.
 $$
 
-**Proved repair.** Taking $0\lt \varepsilon\le 1$ preserves the constants and component term. The [comparison on the inner ball](LeanGeometry/Ilmanen1995/WeightedSliceCurvature.lean#L300-L304) uses $1-\varepsilon\ge 0$. This sufficient range carries no sharpness claim. The [paper index](papers/Ilmanen1995/README.md) links the reviewed theorem and PR. The calculation above is on paper. The [Lean clients](test/LeanGeometryTests/IlmanenSmoothImmersion.lean#L126-L156) test the corrected theorem on the disk and the empty surface.
+**Scope of the formalization.** Keep the parameter error separate from the area bound. The comparison for (10) reports $1\le s\le R$. The [Lean definition](LeanGeometry/Ilmanen1995/RelativeExtendedCurvature.lean#L23-L26) uses $0\lt s\le R$, so the supremum may be larger. Both give one on this disk. The proof uses the [capped Euler genus](docs/research-progress.md#equation-9-and-capped-genus) defined through compact subsurfaces.
+
+**Proved parameter range for this version.** Taking $0\lt \varepsilon\le 1$ preserves the constants and component term. The [comparison on the inner ball](LeanGeometry/Ilmanen1995/WeightedSliceCurvature.lean#L300-L304) uses $1-\varepsilon\ge 0$. This sufficient range carries no sharpness claim. The [paper index](papers/Ilmanen1995/README.md) links the reviewed theorem and PR. The calculation above is on paper. The [Lean clients](test/LeanGeometryTests/IlmanenSmoothImmersion.lean#L126-L156) test the corrected theorem on the disk and the empty surface.
 
 **Readings used in work toward Theorem 1.** These are local choices in an unfinished argument. See the [blow-up notes](docs/research-progress.md#2026-12-15--ilmanen-r54-tangent-planes-for-rectifiable-limits-and-spatial-first-variation-in-theorem-1), [threshold discussion](docs/research-progress.md#mathematical-statements-and-source-coverage), [Gaussian test](docs/research-progress.md#scope-and-parameters) and [area bounds](docs/research-progress.md#source-passages).
 
