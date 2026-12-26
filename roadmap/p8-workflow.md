@@ -4,11 +4,11 @@
 
 ## Current task
 
-**2026-12-26 UTC · W0 complete. Next W1.** P8 resumed at `1b92fe2e`.
-See [measurements and limitations](p8-results.md#w0--2026-12-26-utc).
-Start with entry discovery and an interrupted transfer on a disposable
-checkout. Preserve the control and private notes. Work in order through
-P8.5. Open one cumulative PR after completion. No P9 or merge.
+**2026-12-26 UTC · W1 complete. Next W2.** P8 resumed at `1b92fe2e`.
+[W0 and W1 results](p8-results.md) include the entry and transfer tests.
+Use the independent expectations and frozen #29 comparison to test
+source fidelity and review isolation. Preserve private notes. Work
+through P8.5 in order. One cumulative PR after completion, no P9 or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.

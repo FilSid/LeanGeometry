@@ -118,3 +118,60 @@ judgments. This was a statement review, without Lean verification.
 Keep these positive and negative cases for W2. The saved research
 notes remain private. Roll back the W0 documentation by reverting its
 commits without changing the control.
+
+## W1 · Entry and transfer
+
+- `26946409` replayed the W0 failure on the same 27,680 paths. Exit 1 in
+  0.845 s, eight missing scopes, NOT READY with repair links and no
+  paste instructions. Keep syntax planning separate. The 34 targeted
+  tests passed, including success and stale-report controls.
+- `fa3c34ad` updates the entry, existing handoff and review paths.
+  Codex CLI 0.172.0-alpha.2 `debug prompt-input` included the complete
+  root file from root, scripts and a nested simulated fork. The same
+  comparison failed as intended with a missing file, stale content and
+  `project_doc_max_bytes=0`. Restoring the file recovered loading.
+  A separate managed read-only start in test/ read the file first,
+  declined expanded delivery, requested the exact candidate and found
+  the obsolete solo exception. Independent reread confirmed its removal.
+  All 13 skills passed metadata and link validation. Claude and Copilot
+  pointers are static checks only. Native execution in those clients,
+  Gemini, Qwen and DeepSeek was unavailable. Use the manual route.
+- A single integrator timed out the shared caller (exit 124). Two fresh
+  successors received only an offline bundle, a transfer, trusted hashes
+  and a retry. Both detected the missing untracked caller archive.
+  We checked `git fsck --full --strict`, old and replayed trees, author
+  and subject, the staged tree, unstaged bytes and new file. The
+  interrupted conjunction at the same natural-number input passed on
+  resumption. The real parser rejected the simulated single-claim
+  certificate at each new SHA. This was same-host, restricted by task
+  instructions, with selected files. No second machine was tested.
+- Restore at `319f4fc6` preserves current credits and the reviewed
+  acknowledgment. Track [106 targets in 26 reports](https://github.com/FilSid/LeanGeometry/blob/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/f919e7f61f1fae4f7d07147ffc618a57dd9202ae/README.md)
+  separately from [107 in 27 plus Starter](https://github.com/FilSid/LeanGeometry/blob/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/README.md).
+  The [91-test intake review](https://github.com/FilSid/LeanGeometry/blob/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/61a81860f80d983dfd59dd83dbf190501ea47804/intake-review.md)
+  preceded cache isolation and [92 tests plus six pipeline checks](https://github.com/FilSid/LeanGeometry/blob/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/61a81860f80d983dfd59dd83dbf190501ea47804/README.md).
+
+  | Instructions in the bundle | Replayed commit | Combined client | Report time |
+  | --- | --- | --- | --- |
+  | Before W1 | `9b12072f → d9750243` | 0.236 s | about 44 s, checks complete at 25 s |
+  | `fa3c34ad` | `b4d605bf → 95bb190b` | 0.272 s | 58 s |
+
+  Both were successful. The trial does not establish a speedup.
+- S18 replayed the known unit tangent continuation at `6a57bcc7`,
+  restoring `4117b9a2` on `f919e7f6`. Both pins, four archived digests,
+  strict fsck and the typed client passed. Strict checks of Transfer,
+  Continued, Client, Target and the dimension-zero origin plus ray took
+  1.973, 1.545, 1.471, 1.512 and 1.573 s with current pinned products.
+  The current tangent client passed separately in 3.010 s. A copy
+  truncated by 128 bytes passed bundle verification but failed its
+  digest and actual fetch. The original still matched.
+- R02 traced [the narrowed coverage premise](https://github.com/FilSid/LeanGeometry/commit/704df244)
+  and the single-index call at AtlasGenusTransferClosure9 lines 1034
+  and 2767 of `0ac62b1c`. A strict scratch Lean client rejected coverage
+  of a seam from coverage restricted to its intersection with a disk.
+  Adding membership passed. Alternating two good patches separates
+  per-index existence from a fixed patch, and per-patch existence
+  from a common index. Two eventual bounds permit their maximum.
+  These isolate the caller obligations without checking the PR proofs.
+- Full script discovery at `319f4fc6` passed 161 tests in 22.334 s.
+  Rollback point for the W1 series is `fa4eb864`.
