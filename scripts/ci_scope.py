@@ -7,11 +7,22 @@ import subprocess
 import sys
 from typing import NamedTuple
 
+if __package__:
+    from . import retirement
+else:
+    import retirement
+
 
 ROOT = "."
-KAWA = "papers/Tosatti-KAWA"
-BRIDGE = KAWA + "/QinBridge"
+KAWA, BRIDGE = retirement.KAWA, retirement.BRIDGE
 ALL = frozenset({ROOT, KAWA, BRIDGE})
+
+
+def paper_config(path):
+    directory, _, name = path.rpartition("/")
+    if directory.startswith("papers/") and name in retirement.CONFIGS:
+        return directory
+    return None
 
 
 def paper_client(path):
@@ -51,7 +62,7 @@ def projects(path):
     if path.startswith(KAWA + "/"):
         # QinBridge imports both parent libraries and runs the parent check.py.
         return {KAWA, BRIDGE}
-    if path in {"scripts/ci_scope.py", "scripts/ci_project.sh"}:
+    if path in {"scripts/ci_scope.py", "scripts/retirement.py", "scripts/ci_project.sh"}:
         return ALL
     if path.startswith(("LeanGeometry/", "test/", "compat/", "examples/", "scripts/",
                         ".agents/", "docs/", "roadmap/")) or path in {
@@ -65,6 +76,8 @@ def projects(path):
 class Diff(NamedTuple):
     files: dict[str, str]  # Repository-relative path to Git status letter.
     projects: set[str]
+    retirements: dict | None = None
+    inactive: frozenset[str] = frozenset()
 
 
 def git(*args):
@@ -137,6 +150,22 @@ def changes(start, end):
     return diff
 
 
+def plan(start, end):
+    diff = changes(start, end)
+    before, after = retirement.Tree(git, start), retirement.Tree(git, end)
+    retired = retirement.transitions(before, after)
+    inactive = frozenset(after.registry)
+    new = {p for path, status in diff.files.items()
+           if status != "D" and (p := paper_config(path))} - ALL
+    if new or retired:
+        selected = (ALL - inactive) | new
+    else:
+        selected = diff.projects - inactive
+        if diff.projects & inactive:
+            selected.add(ROOT)
+    return Diff(diff.files, set(selected), retired, inactive)
+
+
 def proposed_changes(base, head, *, merge=None):
     """Use the same PR paths locally and in both CI jobs."""
     if merge is None:
@@ -149,14 +178,16 @@ def proposed_changes(base, head, *, merge=None):
     ancestors = git("merge-base", "--all", base, head).decode("ascii").splitlines()
     if len(ancestors) != 1 or not re.fullmatch("[a-f0-9]{40}", ancestors[0]):
         raise ValueError("Expected exactly one merge base for this PR.")
-    proposed = changes(ancestors[0], head)
+    proposed = plan(ancestors[0], head)
     if not proposed.files:
         raise ValueError("No changes from the merge base. Check the target branch.")
     if merge is None:
         return proposed
     # Evidence follows the PR. Builds also cover the actual integration result.
-    merged = changes(base, merge)
-    return Diff(proposed.files, proposed.projects | merged.projects)
+    merged = plan(base, merge)
+    if proposed.retirements != merged.retirements or proposed.inactive != merged.inactive:
+        raise ValueError("PR and test merge disagree about package retirement. Refresh the head.")
+    return proposed._replace(projects=proposed.projects | merged.projects)
 
 
 def scope(event, base, sha, head):
@@ -165,20 +196,48 @@ def scope(event, base, sha, head):
             raise ValueError("PR checkout does not match the tested merge.")
         return proposed_changes(base, head, merge=sha).projects
     # Pushes can lack a usable previous tip. Never omit builds in that case.
-    if event == "push" and base and sha:
+    if event == "push" and sha and re.fullmatch("[0-9a-f]{40}", sha):
+        if commit("HEAD") != sha:
+            raise ValueError("Push checkout does not match the tested revision.")
+        try:
+            verify_history(base or "", sha)
+        except ValueError:
+            verify_history(sha)
+            # This is already a trusted main tip. Rebuild every active project.
+            return ALL - retirement.Tree(git, sha).registry.keys()
+        diff = plan(base, sha)
+        if commit(sha + "^1") == base:
+            return diff.projects
+        return (ALL - diff.inactive) | diff.projects
+    return ALL
+
+
+def verify_replacements(event, base, sha, head):
+    if commit("HEAD") != sha:
+        raise ValueError("Replacement checkout does not match the tested revision.")
+    if event == "pull_request":
+        retired = proposed_changes(base, head, merge=sha).retirements
+    elif event == "push":
+        verify_history(sha)
         try:
             verify_history(base, sha)
-            if commit("HEAD") == sha and commit(sha + "^1") == base:
-                return changes(base, sha).projects
-        except ValueError:
-            pass
-    return ALL
+        except (TypeError, ValueError):
+            retired = retirement.Tree(git, sha).registry
+        else:
+            retired = plan(base, sha).retirements
+    else:
+        raise ValueError("Unknown replacement build event.")
+    retirement.run(retired)
 
 
 if __name__ == "__main__":
     try:
-        selected = scope(os.getenv("GITHUB_EVENT_NAME"), os.getenv("BASE_SHA"),
-                         os.getenv("GITHUB_SHA"), os.getenv("PR_HEAD"))
+        event = (os.getenv("GITHUB_EVENT_NAME"), os.getenv("BASE_SHA"),
+                 os.getenv("GITHUB_SHA"), os.getenv("PR_HEAD"))
+        if sys.argv[1:] == ["--verify-replacements"]:
+            verify_replacements(*event)
+            sys.exit(0)
+        selected = scope(*event)
     except ValueError as error:
         sys.exit(f"Cannot verify CI scope. {error}")
     print(json.dumps(sorted(selected), separators=(",", ":")))
