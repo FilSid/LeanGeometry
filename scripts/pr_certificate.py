@@ -79,7 +79,7 @@ def claim_keys(review):
             yield name
 
 
-def check_coverage(required, claims, reports, head, *, retirements=None):
+def check_coverage(required, claims, reports, head, *, retirements=None, inactive=()):
     """Return checked records in input order so CI can link each target to its evidence."""
     validate_claims(claims)
     entries = retirements or {}
@@ -96,6 +96,8 @@ def check_coverage(required, claims, reports, head, *, retirements=None):
             scopes.add("main")
         else:
             review = package_evidence.parse(report, head)
+            if review["package"] in inactive and review["package"] not in entries:
+                raise ValueError("Do not report a current build for an already retired package.")
             scopes.add(review["package"])
         reviews.append(review)
     if required - scopes:
@@ -160,7 +162,8 @@ def collect(repo, number, head, base, *, merge, checked, fetch=api):
             raise ValueError("Certificate belongs to another PR.")
         report = comment["body"].replace("\r\n", "\n").strip()
         reports[cid] = report
-    reviews = check_coverage(required, claims, reports.values(), head, retirements=proposed.retirements)
+    reviews = check_coverage(required, claims, reports.values(), head,
+                             retirements=proposed.retirements, inactive=proposed.inactive)
     if current_pr()["body"] != pr["body"]:
         raise ValueError("PR changed while collecting evidence.")
     return reports, claims, reviews

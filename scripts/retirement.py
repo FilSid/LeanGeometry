@@ -160,6 +160,17 @@ def library(config, name, directory="."):
     return libs[0]
 
 
+def header(text):
+    """Only the leading plain import block can register a test or probe."""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if lines[:1] == ["module"]:
+        lines.pop(0)
+    imports = set()
+    while lines and re.fullmatch(r"(?:public )?import [\w.']+", lines[0]):
+        imports.add(lines.pop(0).split()[-1])
+    return imports, lines
+
+
 def modules(values, root):
     if (not isinstance(values, list) or not values or not all(
             isinstance(v, str) and re.fullmatch(root + r"(?:\.[A-Za-z_][A-Za-z0-9_']*)+", v)
@@ -216,26 +227,26 @@ def successor(tree, package, entry, *, initial):
     if (not isinstance(client, str)
             or not re.fullmatch(r"test/independent/[A-Za-z0-9_]+\.lean", client)):
         raise ValueError(f"Expected an independent Lean client for {package}.")
-    driver = tree.text("test/LeanGeometryTests.lean")
+    driver, _ = header(tree.text("test/LeanGeometryTests.lean"))
     for module in entry["tests"]:
-        if not re.search(r"(?m)^(?:public )?import " + re.escape(module) + r"\s*$", driver):
+        if module not in driver:
             raise ValueError(f"Unregistered replacement test {module}.")
     module, _, name = entry["probe"].partition("::")
     if (module not in live or not re.fullmatch(r"[\w.']+", name)
             or entry["declarations"] and name not in entry["declarations"].values()):
         raise ValueError("Expected a mapped replacement probe.")
     # A fixed prefix avoids attempting to parse arbitrary Lean strings or comments.
+    exercises = set()
     for path in [client, *("test/" + module_path(m) for m in entry["tests"])]:
-        lines = [line.strip() for line in tree.text(path).splitlines() if line.strip()]
-        if lines[:1] == ["module"]:
-            lines.pop(0)
-        imports = []
-        while lines and re.fullmatch(r"(?:public )?import [\w.']+", lines[0]):
-            imports.append(lines.pop(0).split()[-1])
+        imports, lines = header(tree.text(path))
         if module not in imports or lines[:1] != ["#check " + name]:
             raise ValueError(f"Missing direct replacement probe in {path}.")
         if len(lines) < 2 or not re.match(r"^(?:example|theorem|lemma|#guard)\b", lines[1]):
             raise ValueError(f"Missing independent replacement exercise in {path}.")
+        body = " ".join(" ".join(lines[1:]).split())
+        if body in exercises:
+            raise ValueError(f"Duplicate replacement exercise in {path}.")
+        exercises.add(body)
 
 
 def transitions(before, after):
@@ -353,7 +364,8 @@ def validate_audit(output, entry):
             names.add((module, row[2:]))
     if not next(lines, "").startswith("Checked ") or next(lines, None) is not None:
         raise ValueError("Unexpected replacement audit output.")
-    if (tuple(entry["probe"].split("::")) not in names or
+    if (sum(n.startswith("_private.") for _, n in names) != int(private)
+            or tuple(entry["probe"].split("::")) not in names or
             set(entry["declarations"].values()) - {name for _, name in names}):
         raise ValueError("Missing replacement audit target.")
     return used

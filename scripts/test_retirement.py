@@ -189,6 +189,17 @@ class RetirementTests(History):
         with self.assertRaises(ValueError):
             ci_scope.scope("push", "0" * 40, merge, None)
 
+    def test_registration_comments_and_copied_exercises_do_not_count(self):
+        files, entries = self.plan(BRIDGE)
+        driver = "test/LeanGeometryTests.lean"
+        for path, text in [
+            (driver, "/-\n" + files[driver] + "-/\n"),
+            (entries[BRIDGE]["client"], files["test/LeanGeometryTests/KawaQin.lean"]),
+        ]:
+            head, _ = self.propose({**files, path: text}, entries)
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                ci_scope.proposed_changes(self.base, head)
+
     def test_source_contract_and_test_merge_agree(self):
         files, entries = self.plan(QIN, BRIDGE)
         head, _ = self.propose(files, entries)
@@ -414,3 +425,6 @@ class RetirementTests(History):
                 self.assertEqual(self.scope(head, merge, "pull_request"), projects)
                 self.assertEqual(self.scope(head, merge, "push"), projects)
                 self.assertEqual(self.history.collect(head, merge, checked=projects), ({}, [], []))
+                with self.assertRaisesRegex(ValueError, "already retired"):
+                    self.history.collect(head, merge, checked=projects,
+                                         reports=[make_report(dict(REVIEW, revision=head), BRIDGE)])

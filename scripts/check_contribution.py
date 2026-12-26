@@ -80,7 +80,7 @@ def check(base, reports, claims, logs, replay):
     required = preview(proposed.files, expanded, diff=proposed)
     reviews = pr_certificate.check_coverage(
         required, expanded, (path.read_text(encoding="utf-8").strip() for path in reports), head,
-        retirements=proposed.retirements)
+        retirements=proposed.retirements, inactive=proposed.inactive)
     digests = {}
     for path in logs:
         with path.open("rb") as stream:

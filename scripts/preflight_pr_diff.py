@@ -96,7 +96,9 @@ def check_logs(records, digests):
 
 def check_evidence(reader, diff, required, head, claims, reports, digests):
     entries = getattr(diff, "retirements", None) or {}
-    coverage = partial(reader.check_coverage, retirements=entries) if entries else reader.check_coverage
+    coverage = reader.check_coverage
+    if hasattr(diff, "inactive"):
+        coverage = partial(coverage, retirements=entries, inactive=diff.inactive)
     reviews = coverage(required, claims, reports.values(), head)
     records = dict(zip(reports, reviews, strict=True))
     check_logs(records, digests)
