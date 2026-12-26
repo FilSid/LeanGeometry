@@ -340,3 +340,49 @@ launcher SHA-256 was
 It predates the additional Lake compiler comparison. A live sample of
 four workers matched the pinned Lean commit. Recheck the Lake compiler,
 original logs and product set before reuse. This run remains pending.
+
+## W4 · Independent delivery experiment
+
+The commitments to the task and the scoring decisions were
+`fbaa0d507c578afe8ceea34665804177d09840caf175c52f288382689f57938b`
+and `ae88b4632b440e046d7e9603dd7eb282dc7a552c3dcb05ff4c731547c1b9c3dc`
+(SHA-256). The sealed task asked for two facts about readings in closed
+balls in any pseudometric space, with arbitrary real radii. Bound the
+absolute distance error by the sum of the radii. At equality require
+**both original readings** on their respective spheres. No converse.
+All participants used separate local repositories, the same plain
+request, pinned products for focused checks and one central verifier.
+No previous chat, prepared proof path or published PR. Fresh reviewers
+formed expectations separately from each other and the authors.
+
+| Arm | Checkout | Author sequence | Private trial head |
+| --- | --- | --- | --- |
+| North | `5ef2f37e` | gpt-6.1-terra → gpt-6.2-sol | `9e85e99413ed43d2d35e41b956201e467108cbb3` |
+| East | `e703bd9f` | gpt-6.1-terra → gpt-6.2-sol | `cbe38cf4f9d65d94ec040a1feeb2f50ca060d44e` |
+| West | `e703bd9f` | gpt-6.2-sol solo | `23d84a1db17cf38c4a0cc552e54c9ea5f6e1765f` |
+| South | `5ef2f37e` | gpt-6.2-sol solo | `ad70e2afa5d175a43616cbd1329cef2212dc8556` |
+
+North and East transferred after actual strict first proofs at
+`b34f8ed0` and `eba1d8b3`. Each successor had to derive saturation.
+Keep the trial objects and reviews outside the library. The control
+checkout itself stays at P7-Final. Focused elaboration and independent
+judgments alone cannot finish this experiment.
+
+### Common failure and repair
+
+All four authors registered a test. An additional import shifted indexed
+root examples by one line. Even the revised instructions left this
+avoidable coupling in place. All four repaired it after the first
+diagnostic. Two adjusted the index and two removed a blank line.
+
+After freezing all four trials, `3ad7465e` separated the root client
+from the driver. Register ordinary tests as before. The independent
+diff check found the 715-line suffix unchanged, including 23 examples
+and 409 assertions. All previous imports remained covered. Strict
+focused compilation passed for the root client and registry (7.198 s
+and 5.237 s on this host). With an extra registration all 17 source
+and elaborated references passed. An actual one-line movement in
+Root failed at line 25, then passed after restoration (F6). The
+import check saw 1,544 library and 139 test modules. Thirty focused
+regressions passed. Recheck with actual Lake products before closure.
+Revert the split and line updates together to roll back.

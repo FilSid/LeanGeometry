@@ -4,13 +4,14 @@
 
 ## Current task
 
-**2026-12-26 UTC · W3 complete. Next W4.** P8 resumed at `1b92fe2e`.
-[Results through W3](p8-results.md) distinguish hosted smoke from the
-joint run due in P8.4. Seal unseen expectations before launching fresh
-participants. Keep the full-source producer on `fd2c16d3` undisturbed.
-Verify its provenance separately before formal delivery. Preserve the
-unchanged control. W4 needs actual cross-model delivery before P8.0.
-One cumulative PR after P8.5. No P9 or merge.
+**2026-12-26 UTC · W4 in progress.** P8 started at `1b92fe2e`.
+[Four isolated trials](p8-results.md#w4--independent-delivery-experiment)
+are frozen. Complete the cold strict production at `fd2c16d3`, verify
+its compiler, logs and products, then verify each trial at its own
+head. Retain local bundles and reviews. Exercise delivery and rejection
+fixtures, the registration fix and the remaining W4 controls. Do not
+begin P8.0 until W4 meets its delivery gate. Keep the W3 hosted smoke
+separate from the joint run due in P8.4. One PR after P8.5. No P9 or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
