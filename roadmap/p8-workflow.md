@@ -5,13 +5,14 @@
 ## Current task
 
 **2026-12-26 UTC · W4 in progress.** P8 started at `1b92fe2e`.
-[Four isolated trials](p8-results.md#w4--independent-delivery-experiment)
-are frozen. Complete the cold strict production at `fd2c16d3`, verify
-its compiler, logs and products, then verify each trial at its own
-head. Retain local bundles and reviews. Exercise delivery and rejection
-fixtures, the registration fix and the remaining W4 controls. Do not
-begin P8.0 until W4 meets its delivery gate. Keep the W3 hosted smoke
-separate from the joint run due in P8.4. One PR after P8.5. No P9 or merge.
+[Independent reviews and controls](p8-results.md#rechecks-at-the-frozen-trial-revisions)
+are recorded. Use the updated North head `a2eeac03`. Preserve the
+source producer at `fd2c16d3`, check the pinned compiler, all logs and
+products before any reuse. Complete strict production and issuance
+for each trial, rehearse the corrected submissions locally and retest
+the registration change with built products. W4 remains open until
+formal delivery. Then proceed to P8.0. Keep W3 smoke separate from the
+joint run in P8.4. One PR after P8.5. No P9 or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.

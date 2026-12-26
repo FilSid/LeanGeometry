@@ -386,3 +386,89 @@ Root failed at line 25, then passed after restoration (F6). The
 import check saw 1,544 library and 139 test modules. Thirty focused
 regressions passed. Recheck with actual Lake products before closure.
 Revert the split and line updates together to roll back.
+
+### Rechecks at the frozen trial revisions
+
+A separate observer found two stale prose links after North's first
+repair. The author corrected only those links in
+`a2eeac037dce0039a98632e83eab61ebc2a9d15e`. The same independent
+reviewer compared both destinations and reran the clients. Use this
+later revision for issuance. Keep the earlier verdict at its original
+revision. South's amendment from `9a210970` is retained in its bundle.
+
+| Arm | Independent reviewer | SHA-256 of verdict at delivery head |
+| --- | --- | --- |
+| North | w4_independent | `9622cc6c3a69c8b7ffcb6f2e72bcc65123f88a7135820b584867945c20e6e5ac` |
+| East | w4_east_review | `90b31b8c797aea2eef0ae2e61e768e136d93d5d0eef4e29d6ca59e44ef31e944` |
+| South | w4_south_review | `bd71567d3e210de0812ed2556aa202b8a58faf7746b912c7b39311b32cfd31aa` |
+| West | w4_west_review | `f408fb283cd80b99fea42f674e39c7911c95490eb5e554981d58f98f1d440b26` |
+
+The four reviewers independently passed both results and checked
+standard axioms. The operator arranged those contexts separately.
+These trials do not establish that an unattended client would launch
+a reviewer. East recorded its expectation 11 seconds after the bound
+commit and 76 seconds before the second result. Its reviewer saw no
+candidate before recording that expectation.
+
+A fresh strict caller accepted the bound alone at `eba1d8b3`. The
+complete caller detected the missing second result. At each of the
+four later heads the exact root caller passed. Projecting to one side
+passed for that side and failed against the required conjunction.
+An initial overlay hid unrelated root imports. Exposing the unchanged
+dependencies alongside each newly compiled topic and root fixed the
+harness. This used exploratory products. Reserve formal claims until
+the independent production run and certificate checks finish.
+
+Offline intake used a real ordered Git merge per trial, the exact
+control or W3 reader and simulated requests. Missing main evidence,
+insufficient CI, a wrong base and a wrong head all failed in every
+arm. Pending and self reviews failed validation. Both index edits
+also scheduled the two paper builds. No paper certificate was due.
+The other arms scheduled the root only. No GitHub PR was opened.
+
+### Timing and controls
+
+Seconds since each isolated checkout began, including setup and
+waiting. Verdict times for solo runs use file modification times.
+
+| Arm | Setup | Bound commit | Both results | Registration repaired | First focused verdict | Latest verdict |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| North | 10 | 97 | 174 | 225 | 351 | 854 |
+| East | 6 | 94 | 181 | 220 | 313 | 313 |
+| South | 6 | — | 118 | 174 | 407 | 407 |
+| West | 5 | — | 115 | 163 | 246 | 246 |
+
+Transfer-to-proof intervals of 77 and 87 seconds include scheduling
+and proof work. Recovery time alone is unknown. Initial repair took
+51 and 39 seconds in the team arms and 56 and 48 seconds solo.
+The overlapping windows covered 729 seconds through first reviews,
+854 through re-review (17:49:18–18:03:32 UTC). No extra user decision
+was needed. The operator relayed diagnostics, requested the link repair
+and owned integration. No original mathematical overclaim or false
+rejection surfaced in these four arms. The intentional errors above
+were detected. One task on one host cannot establish a speedup or
+reliability across model vendors.
+
+- **H18.** Keep proof dependencies optional. The public signature and
+  axiom checks took median 1.291 and 1.365 s in East and North. A
+  batched private read added 4.049 and 3.937 s. Separate calls once
+  took 6.504 and 5.196 s for the same rows. Both proofs directly use
+  Mathlib's displacement estimate. Neither saturation proof calls
+  the new bound. In the positive control `disappearing_plane` called
+  `stationary_flow` and `IsIntegralBrakkeFlowOn.drop` only in its proof.
+  An empty overlay first hid the plane module. The corrected run and
+  15 reader tests passed. These timings omit Lake freshness and HTML.
+- **H19, S18, F1.** Rebuilt the archived tangent continuation (3.905
+  and 3.985 s for the shared prefix). Compared one and two workers
+  on its independent caller, dimension zero and the two area-ratio
+  clients, under concurrent cold production. In order, elapsed times
+  were 17.028, 11.630, 7.550 and 16.045 s with 1, 2, 2 and 1 workers.
+  Last starts queued 14.001, 7.585, 4.042 and 12.088 s. All decisions
+  matched. A caller requiring the stronger bound on all positive
+  radii failed when given only the estimate from radius one.
+- **F2–F6.** The W3 regression cases and all 180 script tests passed
+  at `31f1121c` in 56.198 s. See the [W3 comparisons](#what-each-check-establishes)
+  and [registration retest](#common-failure-and-repair). Replayed the
+  two historical manifests (1,253 and 1,304 entries) and #29's exact
+  100-file diff, ordered parents and head tree. The [W0 limitations](#frozen-contribution)
+  still apply. No new mathematical verdict on #29.
