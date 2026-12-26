@@ -1,0 +1,112 @@
+"""Offline controls for source inventories, use boundaries and acceptance scope."""
+
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+if __package__:
+    from . import check_external as ext, ci_scope, pr_certificate
+else:
+    import check_external as ext
+    import ci_scope
+    import pr_certificate
+
+
+class SourceTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo = Path(tmp.name) / "upstream"
+        self.root = Path(tmp.name) / "selected"
+        self.root.mkdir()
+        subprocess.run(["git", "init", "-q", self.repo], check=True)
+        for name in ("A.lean", "B.lean"):
+            (self.repo / name).write_text("import Init\n")
+        self.git("add", ".")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", "source")
+        self.info = {"scope": "selection", "revision": self.git("rev-parse", "HEAD"),
+                     "local": ["LICENSE"]}
+        (self.root / "LICENSE").write_text("test fixture")
+        self.file = self.root / "A.lean"
+        self.file.write_text("import Init\n")
+        ext.verify_map(self.root, self.info, self.repo, True)
+
+    def git(self, *args):
+        return subprocess.check_output(["git", "-C", self.repo, *args], text=True).strip()
+
+    def test_replay_and_wrong_original(self):
+        self.assertEqual(ext.verify_map(self.root, self.info, self.repo), {"A.lean", "LICENSE"})
+        path = self.root / ext.MAP
+        data = ext.read(path)
+        data["files"]["A.lean"][0] = "0" * 40
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "Upstream mapping mismatch"):
+            ext.verify_map(self.root, self.info, self.repo)
+
+    def test_extra_or_missing_file(self):
+        extra = self.root / "B.lean"
+        extra.touch()
+        with self.assertRaisesRegex(ValueError, "extra"):
+            ext.verify_map(self.root, self.info)
+        extra.unlink()
+        self.file.unlink()
+        with self.assertRaisesRegex(ValueError, "Missing"):
+            ext.verify_map(self.root, self.info)
+
+    def test_changed_source_and_missing_marker(self):
+        self.file.write_text("import Lean\n")
+        with self.assertRaisesRegex(ValueError, "Unrecorded modification"):
+            ext.verify_map(self.root, self.info)
+        with self.assertRaisesRegex(ValueError, "change notice"):
+            ext.verify_map(self.root, self.info, self.repo, True)
+
+    def test_full_snapshot_requires_exact_exclusions(self):
+        self.info["scope"] = "snapshot"
+        with self.assertRaisesRegex(ValueError, "omissions"):
+            ext.verify_map(self.root, self.info, self.repo)
+        self.info["removed"] = {"B.lean": "Replaced by official provider"}
+        ext.verify_map(self.root, self.info, self.repo, True)
+        self.info["removed"] = {}
+        with self.assertRaisesRegex(ValueError, "removals"):
+            ext.verify_map(self.root, self.info)
+
+    def test_duplicate_or_missing_targets(self):
+        info = dict(package="Foo", roots=["Foo"], maintained=["Foo.A", "Foo.A"], entries=["Foo.A"])
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            ext.support(self.root, info, set(), {})
+        info["maintained"].pop()
+        with self.assertRaisesRegex(ValueError, "Missing maintained"):
+            ext.support(self.root, info, set(), {})
+
+    def test_forbidden_or_unregistered_import(self):
+        files = {"Foo.A": self.file}
+        clients = {"LeanGeometry.Test": self.file}
+        graph = {"Foo.A": {"Init"}, "LeanGeometry.Test": {"Foo.A"}}
+        ext.boundaries(files, {"Foo"}, clients, lambda _: graph)
+        for mod, dep in (("Foo.A", "LeanGeometry.Test"), ("LeanGeometry.Test", "Foo.Other"),
+                         ("Foo.A", "DifferentialGeometry")):
+            with self.subTest(mod=mod, dep=dep), self.assertRaisesRegex(ValueError, "import"):
+                ext.boundaries(files, {"Foo", "DifferentialGeometry"}, clients,
+                               lambda _: graph | {mod: {dep}})
+
+    def test_stale_maintainer_record(self):
+        info = dict(revision="a" * 40, repo="https://example.org/bar")
+        summary = f"{info['revision']} {info['repo']} " + " ".join(
+            f"(foo/{name})" for name in ext.DOCS | {ext.MAP})
+        ext.check_summary(summary, "foo", info)
+        for key in (info["revision"], "UPSTREAM.md", ext.MAP):
+            with self.assertRaisesRegex(ValueError, "Stale maintainer"):
+                ext.check_summary(summary.replace(key, ""), "foo", info)
+
+    def test_package_scope_never_disappears(self):
+        for name in ("Test.lean", "lakefile.toml", "lake-manifest.json", ext.MAP):
+            path = f"external/geometry/{name}"
+            with self.subTest(path=path):
+                self.assertEqual(pr_certificate.required_scopes({path}), {"external/geometry"})
+                self.assertEqual(ci_scope.projects(path), ci_scope.ALL)
+
+
+if __name__ == "__main__":
+    unittest.main()

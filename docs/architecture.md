@@ -285,6 +285,59 @@ Sources · [Huisken (1990)](../papers/Huisken1990/README.md) · [GMT-stack 14.4.
 
 The [integration client](../test/LeanGeometryTests/QValuedIntegration.lean) runs in the regular tests. Three checks run independently. [DLSMain](../test/independent/DLSMain.lean) applies the five introductory results at their expected types via the root. [QValuedAxioms](../test/independent/QValuedAxioms.lean) traverses public and private Q-valued declarations. [DLSIntrinsic](../test/independent/DLSIntrinsic.lean) traces dependencies of selected Chapter 4 and errata proofs, using Theorem 2.4 to check that it detects use of an embedding.
 
+## Maintaining upstream source
+
+1. **Ownership.** Put a local package in `external/<lowercase-kebab-name>`
+   with a relative Lake requirement. Preserve original Lean roots, names
+   and required compiler options. Resolve a single provider per module
+   and definition, using shared, pinned foundations. Never put the main
+   library on an upstream import path or override the search path.
+   New owned mathematics belongs in `LeanGeometry/`, curated imports
+   in `Imports/` and mathematical comparisons in `Compat/`.
+2. **Origin.** Follow the [maintainer index](../external/README.md).
+   Pin the Git source separately from the root path resolution. Keep
+   licence, NOTICE, original README, nested maps, authors and change
+   markers. Review the source diff against the original blobs. Do not
+   fetch, regenerate or patch local source at build time.
+3. **Support.** List entry modules and their closure including test and
+   proof imports in [the index](upstreams.json). Maintain every selected
+   file. For a whole snapshot such as Qin, distinguish the explicitly
+   built subset from the remaining archive. Recompute reachability for
+   new imports, check joint imports and instance order and extend
+   support before relying on a new file. Keep the archive umbrella and
+   audit-only clients out of default exports.
+4. **Semantics.** Verify hypotheses, quantifiers, types, constants, units,
+   visibility, normalization, proof dependencies and instance selection.
+   Use the [public interface comparison](public-interface.md), strict
+   downstream clients and independent review. Count owned claims,
+   comparisons and third-party declarations separately. An import graph
+   cannot establish mathematical fidelity.
+5. **Updates.** Document why a specific fix is needed, source differences,
+   reverse dependencies, changed mathematics and rollback. Check pins
+   and toolchain changes separately. For a replacement with Mathlib or
+   Tau Ceti, first prove the original interface, test existing clients,
+   then retire duplicate implementations and keep credit.
+
+Automated checks run from the repository root.
+
+```sh
+python3 scripts/check_dependency_lock.py
+python3 scripts/check_external.py --files-only
+python3 scripts/check_external.py --build
+lake build --wfail @ @/LeanGeometryTests
+python3 scripts/check_samples.py --built
+```
+
+The offline checks cover source inventories, marked edits, pins, support
+lists, documentation links and unique application lines. The Lean checks
+parse imports, build precise targets, enumerate declarations by defining
+module (including private and generated ones), traverse axiom dependencies
+and resolve sample references in compiled clients. Verify origin separately
+with the pinned upstream checkout. CI uses isolated caches. Rebuild affected
+artifacts after input changes, including the `external` tree in review
+fingerprints. Keep actual review and producer logs under the
+[acceptance rules](acceptance.md#build-provenance).
+
 ## Version choices and integration scope
 
 The project uses [Lean 4.36.0](../lean-toolchain). The [root lock](../lake-manifest.json) lists 16 Git packages and 2 in-tree path packages. Mathlib is pinned at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The [Lake configuration](../lakefile.toml) pins Qin directly for OpenGA and QinCompat. PaperLib brought in `FormalPapers` and its transitive dependencies `cslib` and `«cslib-frontier»`. See the [migration record](toolchain-migration-v4.36.0.md) for changes since Lean 4.35.0 and Mathlib `56a00585` and regression checks.

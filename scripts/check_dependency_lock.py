@@ -56,14 +56,28 @@ for req in requirements:
 upstreams = json.loads(read("docs/upstreams.json"))
 if upstreams["project"]["lean_toolchain"] != toolchain:
     raise SystemExit("lean-toolchain differs from docs/upstreams.json")
+if upstreams["project"]["direct_dependencies"] != [req["name"] for req in requirements]:
+    raise SystemExit("Direct dependencies differ from docs/upstreams.json")
+local = {rec["package"]: (slug, rec) for slug, rec in upstreams["vendored"].items()
+         if rec["status"] == "adopted"}
 for provider in upstreams["adopted"]:
     name = provider["package"]
-    check_git(name, provider["repo"], provider["revision"], "docs/upstreams.json")
+    if name in local:
+        slug, rec = local.pop(name)
+        actual = packages.get(name, {})
+        if (actual.get("type") != "path" or actual.get("dir") != f"external/{slug}"
+                or any(provider[k] != rec[k] for k in ("repo", "revision"))):
+            raise SystemExit(f"{name}: inconsistent vendored source or Lake path")
+    else:
+        check_git(name, provider["repo"], provider["revision"], "docs/upstreams.json")
     if (
         provider["lean_toolchain"] != toolchain
         or provider["mathlib_revision"] != packages["mathlib"]["rev"]
     ):
         raise SystemExit(f"{name}: inconsistent Lean or Mathlib version in docs/upstreams.json")
+
+if local:
+    raise SystemExit(f"Missing provider metadata for {sorted(local)}")
 
 # PaperLib pins the cslib packages by release tag. Compare their resolved
 # commits without requiring those inherited inputRev values to be commit IDs.

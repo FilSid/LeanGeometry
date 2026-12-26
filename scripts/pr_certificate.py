@@ -33,7 +33,11 @@ def required_scopes(paths):
     scopes = set()
     for path in paths:
         directory, _, name = path.rpartition("/")
-        if path == "examples/starter/mathlib.toml" or (name in PACKAGE_INPUTS and directory in packages):
+        if path.startswith("external/") and path.count("/") >= 2 and (
+            name in PACKAGE_INPUTS or name == "SOURCE_MAP.json" or path.endswith(".lean")
+        ):
+            scopes.add("/".join(path.split("/")[:2]))
+        elif path == "examples/starter/mathlib.toml" or (name in PACKAGE_INPUTS and directory in packages):
             scopes.add(directory)
         elif client := ci_scope.paper_client(path):
             scopes.add(client)

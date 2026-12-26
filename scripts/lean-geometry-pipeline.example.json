@@ -15,7 +15,7 @@
   "approvals_dir": "$CAMPAIGN_HOME/approvals",
   "packages_dir": "$CAMPAIGN_HOME/snapshot/.lake/packages",
   "require_review": true,
-  "protected_globs": ["AGENTS.md", ".agents/*", ".github/*", "compat/*", "docs/upstreams.json", "test/*"],
+  "protected_globs": ["AGENTS.md", ".agents/*", ".github/*", "compat/*", "external/*", "docs/upstreams.json", "test/*"],
   "lake_cmd": "\"$CAMPAIGN_HOME/toolchain/bin/lake\" -R",
   "build_threads": 2,
   "static_cmd": ["python3", "-I", "$CAMPAIGN_HOME/checkers/static_checks.py", "--config", "scripts/guards/guards.json", "--trusted-base", "$CAMPAIGN_HOME/snapshot", "--base", "{base}"],

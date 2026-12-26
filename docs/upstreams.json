@@ -1,5 +1,6 @@
 {
-  "last_checked": "2026-12-12",
+  "last_checked": "2026-12-26",
+  "vendored": {},
   "project": {
     "lean_toolchain": "leanprover/lean4:v4.36.0",
     "lean_revision": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
