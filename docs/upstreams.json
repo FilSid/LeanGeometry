@@ -513,7 +513,7 @@
       "history": "See historical_endpoints under DifferentialGeometry for the original Qin interface and review. That interface took I and M explicitly.",
       "regularity_source": "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/DifferentialGeometry/Geometry/Connection/Trivial.lean#L35-L56",
       "regularity_implementation": "LeanGeometry/Imports/Bundles.lean#L30-L62",
-      "regularity_test": "test/LeanGeometryTests.lean#L190-L199"
+      "regularity_test": "test/LeanGeometryTests.lean#L192-L201"
     },
     "paperlib_integration": {
       "docs": "paperlib-integration.md",
@@ -573,7 +573,7 @@
           ],
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 154,
+            "line": 156,
             "application": "norm_tangentSpace_vectorSpace.trans_le h",
             "purpose": "Transfer an ambient norm bound to the tangent vector with the same bound."
           },
@@ -603,7 +603,7 @@
           ],
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 164,
+            "line": 166,
             "application": "rw [CovariantDerivative.torsion_leviCivitaConnection_eq_zero]",
             "purpose": "Rewrite torsion as the zero tensor and evaluate at x, u, v."
           },
@@ -630,7 +630,7 @@
           ],
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 177,
+            "line": 179,
             "application": "Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)",
             "purpose": "Reduce the square of the square root of the fiber inner product to the original quadratic form."
           },
@@ -663,7 +663,7 @@
           },
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 365,
+            "line": 367,
             "application": "rw [TauCeti.inducedRiemannianMetric_inner, real_inner_self_eq_norm_sq]",
             "purpose": "Obtain the squared norm of the immersion velocity from its self-inner product in the Euclidean target."
           }
@@ -687,7 +687,7 @@
           },
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 377,
+            "line": 379,
             "application": "(TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_energy hF).deriv",
             "purpose": "Use a witnessed derivative formula to evaluate deriv."
           }
@@ -864,7 +864,7 @@
           "public_entry": "LeanGeometry.Imports.Riemannian",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 177,
+            "line": 179,
             "application": "Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)",
             "purpose": "Use Qin's nonnegativity theorem to recover the fiber quadratic form from squared length."
           },
@@ -1024,7 +1024,7 @@
           "source": "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L100",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 345,
+            "line": 347,
             "application": "rw [OpenGA.Varifold.mass_ofParametrization]",
             "purpose": "Construct a finite-area parametrized varifold on a compact parameter domain and prove finiteness of mass."
           },
@@ -1056,7 +1056,7 @@
           "source": "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L78",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 346,
+            "line": 348,
             "application": "exact OpenGA.Varifold.finite_area_of_isCompact hf hK",
             "purpose": "Construct a finite-area parametrized varifold on a compact parameter domain and prove finiteness of mass."
           },
@@ -1159,7 +1159,7 @@
           "normalization": "The induced inner product pulls the ambient real inner product back by df at a common base point. No mean curvature dimension factor or pre-existing source metric is involved.",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 365,
+            "line": 367,
             "application": "rw [TauCeti.inducedRiemannianMetric_inner, real_inner_self_eq_norm_sq]",
             "purpose": "Set v=w to recover the squared ambient speed."
           },
@@ -1191,7 +1191,7 @@
           "normalization": "E(γ)=½∫ₐᵇ‖γ′‖² uses an oriented interval integral. V is the s-velocity and covariant acceleration uses the source metric's Levi-Civita connection. The energy derivative is −∫⟨V,Dₜγ′⟩. This concerns parametrized curve energy only. It gives no higher-dimensional area variation or varifold result.",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 377,
+            "line": 379,
             "application": "(TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_energy hF).deriv",
             "purpose": "Deduce an equality for deriv from the witnessed derivative value."
           },
@@ -1215,7 +1215,7 @@
           "public_entry": "LeanGeometry.Imports.Bundles",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 185,
+            "line": 187,
             "application": "rw [CovariantDerivative.trivial_apply]",
             "purpose": "Express the trivial bundle connection on any section as differentiation along the given tangent vector."
           },
@@ -1385,7 +1385,7 @@
           "public_entry": "LeanGeometry.Imports.GMT",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 395,
+            "line": 397,
             "application": "exact PDE.brunn_minkowski d hd A A hA hA hne hne",
             "purpose": "Set the two sets equal to bound twice |A|^(1/d) using the volume of the Minkowski sum."
           },
@@ -1432,8 +1432,8 @@
             "file": "test/LeanGeometryTests.lean",
             "application": "gaussian_poincare_full d hd t ht u hu hc",
             "purpose": "Given ∫u Φ_t=0, reduce the upstream variance bound to ∫u² Φ_t ≤ 2t∫|∇u|² Φ_t.",
-            "line": 413,
-            "assertion_line": 416,
+            "line": 415,
+            "assertion_line": 418,
             "simplification": {
               "tactic": "simpa only [hmean, zero_pow (by decide : 2 ≠ 0), sub_zero] using h",
               "scope": "Zero mean is an extra test hypothesis. Checked the two simplification lemmas through independent public imports at the same lock with #check @, assert_no_sorry and #print axioms.",

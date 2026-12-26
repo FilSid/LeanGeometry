@@ -4,6 +4,8 @@ import LeanGeometry
 import LeanGeometryTests.PaperLibSmoke
 import LeanGeometryTests.PaperLibEndpoints
 import LeanGeometryTests.PaperLibOptIn
+import LeanGeometryTests.BrunnMinkowskiInterface
+import LeanGeometryTests.GaussianPoincareInterface
 import LeanGeometryTests.ImmersionMeanCurvature
 import LeanGeometryTests.GrassmannianCompat
 import LeanGeometryTests.OpenGAConvergence
