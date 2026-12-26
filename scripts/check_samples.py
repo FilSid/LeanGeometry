@@ -37,6 +37,33 @@ def at_use(usages, number, line, name):
     return False
 
 
+def check_regularity(record, client, built):
+    """The general-field instance is a local supplement to upstream reuse."""
+    def excerpt(field):
+        match = re.fullmatch(r"(.+\.lean)#L([1-9]\d*)-L([1-9]\d*)", record.get(field, ""))
+        if not match:
+            raise ValueError(f"Invalid or missing {field}")
+        path, start, end = Path(match[1]), int(match[2]), int(match[3])
+        lines, resolved = client(path)
+        if not (start <= end <= len(lines)):
+            raise ValueError(f"Invalid {field} range")
+        return path, start, lines[start - 1:end], resolved
+
+    module = record["public_entry"]
+    source, _, code, _ = excerpt("regularity_implementation")
+    name = "CovariantDerivative.trivial_contMDiff"
+    if source != Path(module.replace(".", "/") + ".lean") or not any(
+            "instance (priority := 900) trivial_contMDiff" in line for line in code):
+        raise ValueError("Stale regularity implementation")
+    path, row, lines, refs = excerpt("regularity_test")
+    if (lines[0].strip() != f"assert_no_sorry {name}" or lines[-1].strip() != "inferInstance"
+            or not all(token in "\n".join(lines) for token in
+                       ("[NontriviallyNormedField 𝕜]", "[IsManifold I 1 M]", "CovariantDerivative.trivial "))):
+        raise ValueError(f"{path}:{row}: expected the general-field regularity test")
+    if built and not at_use(refs.get((module, name), []), row, lines[0], name):
+        raise ValueError(f"{path}:{row}: no Lean reference to {name} from {module}")
+
+
 def check(root=ROOT, *, built=False):
     index = json.loads((root / "docs/upstreams.json").read_text(encoding="utf-8"))
     required = set(index["project"]["phase_results"]["upstream_reuse"])
@@ -77,6 +104,8 @@ def check(root=ROOT, *, built=False):
                     raise ValueError(f"{path}:{number}: no Lean reference to {name} from {module}")
     if not seen or required - seen:
         raise ValueError(f"Missing active endpoints {sorted(required - seen)}")
+    if "CovariantDerivative.trivial_apply" in seen:
+        check_regularity(index["project"]["trivial_connection_migration"], client, built)
     return len(seen)
 
 

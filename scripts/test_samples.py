@@ -85,6 +85,24 @@ class SampleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "wrong client module"):
             self.check()
 
+    def test_regularity_reference_at_an_existing_unrelated_line(self):
+        record = dict(public_entry="Lib", regularity_implementation="Lib.lean#L1-L1",
+                      regularity_test="test/Client.lean#L2-L4")
+        name = "CovariantDerivative.trivial_contMDiff"
+        def client(path):
+            if path.name == "Lib.lean":
+                return ["instance (priority := 900) trivial_contMDiff :"], {}
+            return ["import Lib", f"assert_no_sorry {name}",
+                    "[NontriviallyNormedField 𝕜] [IsManifold I 1 M] CovariantDerivative.trivial X",
+                    "inferInstance"], {("Lib", name): [[1, 16, 1, 16 + len(name)]]}
+        check_samples.check_regularity(record, client, True)
+        record["regularity_test"] = "test/Client.lean#L1-L4"
+        with self.assertRaisesRegex(ValueError, "general-field"):
+            check_samples.check_regularity(record, client, False)
+        del record["regularity_test"]
+        with self.assertRaisesRegex(ValueError, "missing"):
+            check_samples.check_regularity(record, client, False)
+
     def test_missing_or_duplicated_endpoint(self):
         self.endpoints.pop()
         with self.assertRaisesRegex(ValueError, "Missing active endpoints"):

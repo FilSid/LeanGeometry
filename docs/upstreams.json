@@ -260,7 +260,7 @@
       "history": "See historical_endpoints under DifferentialGeometry for the original Qin interface and review. That interface took I and M explicitly.",
       "regularity_source": "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/DifferentialGeometry/Geometry/Connection/Trivial.lean#L35-L56",
       "regularity_implementation": "LeanGeometry/Imports/Bundles.lean#L30-L62",
-      "regularity_test": "test/LeanGeometryTests.lean#L71-L80"
+      "regularity_test": "test/LeanGeometryTests.lean#L188-L197"
     },
     "paperlib_integration": {
       "docs": "paperlib-integration.md",
@@ -593,7 +593,7 @@
         "simplex_instances": "In QinCompat.Topology.Simplex.Coordinates, qinContractibleSpaceOfFinite and qinLocallyPathConnectedSpaceOfFinite use priority 900 to avoid collisions with the original instances of the same names in TauCeti. Joint import regression in test/independent/PaperLibImports.lean.",
         "resolved_dependencies": "../lake-manifest.json",
         "release": "The Git tree includes the compatibility package configuration, generator, license and three patches. The official dependency uses a pinned HTTPS Git revision.",
-        "resolution": "The root uses the same Qin commit as the previous QinCompat. The root pin satisfies QinCompat and overrides OpenGALib's older request.",
+        "resolution": "The root uses the same Qin commit as the previous QinCompat. Only QinCompat requires that pin. OpenGALib now depends on Mathlib alone.",
         "topology_patches": [
           "compat/qin/qin-13c41a6-euler.patch",
           "compat/qin/qin-13c41a6-polygon.patch"
