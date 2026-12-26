@@ -5,9 +5,11 @@ revision `e80dafef6819c654e4a21ce2129e8c078b996a2c`. The
 [local evidence](../docs/p7-verification.md#p7-final-evidence-boundary)
 is bound to that SHA. Its 27,674 paths from `461f6e95` passed local
 preflight, including the old reader and a two-parent test merge.
-The separate QinBridge run is in progress. Planning commits after
-the freeze carry no inherited certificate. Run the infrastructure
-exception [in parallel](#p70b-retirement-and-cumulative-preflight).
+The root, KAWA and QinBridge local checks passed. Planning commits
+after the freeze carry no inherited certificate. [PR #31](https://github.com/FilSid/LeanGeometry/pull/31)
+is the infrastructure exception. The maintainer owns its hosted checks
+and merge. Recheck the [pending policy](#p70b-retirement-and-cumulative-preflight)
+at the next authorized handoff before synchronizing main.
 P8 still needs separate authorization.
 
 [Sequence](README.md#delivery-sequence) · [Source decisions](#six-source-decisions) ·
@@ -169,6 +171,47 @@ Those local runs cannot certify a future revision. Keep KAWA and
 QinBridge intact through P7. The later paper migration must compare each
 source, statement, client and proof dependency independently. No P8
 or P9 work has been started by this decision.
+
+### P7-Final local handoff · 2026-12-26
+
+**Evidence revision** [e80dafef](https://github.com/FilSid/LeanGeometry/tree/e80dafef6819c654e4a21ce2129e8c078b996a2c)
+against [461f6e95](https://github.com/FilSid/LeanGeometry/commit/461f6e950c93249e4cbe4a466df317e739947c34).
+All later roadmap-only commits record decisions and results. They carry
+no inherited certificates. Reproduce the measurements on the exact code
+revision. The [migration evidence](../docs/p7-verification.md) and
+[scope of the Elliptic replacement](../docs/elliptic-integration.md)
+give the source decisions and limits. No migration PR has been opened.
+
+- Local preflight with replay, independent source, proof and change reviews,
+  11 main certificates, seven package reports with matching logs and
+  93 separately identified targets passed under the original rules.
+  The complete export comparison reconciled 322,059 changes, including
+  44 documented losses in Gaussian interpolation. No original library
+  entry or original local provider/name pair disappeared.
+- The root check completed 16,931 jobs. Audit totals were 24,041
+  declarations in 1,544 root modules and 9,431 in 189 external modules.
+  Only the three standard axioms occurred in checked proofs. Ten
+  downstream probes covered 45 providers and three instance choices.
+  The P7 suite passed 141 tests, 13 skill checks, 17 sample references
+  and 16 knowledge-map topics.
+- KAWA passed 2,628 declarations in 186 modules, 12,164 edges and 163
+  tests. The independent QinBridge build completed 12,641 jobs. Its
+  own lock and both committed tables matched. It passed 432
+  declarations in 35 modules, 3,102 edges and 33 test files.
+  The separate source check matched all 1,383 original Qin modules
+  at `260d78bde1734eea2c25ed8b015c254d680f481f`. The
+  original closure audit covered 30,978 safe roots and 115,297
+  transitive constants with only the standard axioms. Source replay
+  at index 770 reproduced all 21 entries.
+  This did not replay all modules in a fresh segmented kernel run.
+  The supported root Qin selection remains 120 modules.
+- Keep the SHA-specific evidence and export archives outside the repository.
+  The two adapter retirements still require the new policy, new mappings,
+  dedicated checks and fresh evidence on the synchronized revision.
+  The [P7.0b checkpoint](#p70b-retirement-and-cumulative-preflight) describes the
+  blocking scope and repeatable rehearsal. Roll back in reverse provider
+  order with each related lock and all consumers. Keep both paper
+  environments and the trusted cumulative-diff gate.
 
 ## Milestones and evidence
 
