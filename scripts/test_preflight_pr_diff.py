@@ -140,7 +140,7 @@ class PreflightTests(unittest.TestCase):
         for key, report in test_retirement.reports_for(self.head, diff.retirements).items():
             path = directory / ("old.md" if key == old else "new.md")
             path.write_text(report)
-            log = test_retirement.log_for(self.head, old, entry) if key == old else key.encode()
+            log = test_retirement.log_for(self.head, key, entry)
             path.with_suffix(".log").write_bytes(log)
 
         def check():

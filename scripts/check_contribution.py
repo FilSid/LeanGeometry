@@ -85,14 +85,15 @@ def check(base, reports, claims, logs, replay):
     for path in logs:
         with path.open("rb") as stream:
             digests[hashlib.file_digest(stream, "sha256").hexdigest()] = path
+    bound = package_evidence.log_entries(proposed.retirements)
     for review in reviews:
         if "package" in review and review["log_sha256"] not in digests:
             raise ValueError(f"Missing or mismatched --log for {review['package']}.")
-        if "package" in review and review["package"] in proposed.retirements:
+        if "package" in review and review["package"] in bound:
             data = digests[review["log_sha256"]].read_bytes()
             if hashlib.sha256(data).hexdigest() != review["log_sha256"]:
                 raise ValueError("Retirement log changed while checking.")
-            package_evidence.check_log(data, review, proposed.retirements[review["package"]])
+            package_evidence.check_log(data, review, bound[review["package"]])
     main = [review for review in reviews if "package" not in review]
     if replay:
         replay_clients(main, head)

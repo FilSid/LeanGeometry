@@ -73,7 +73,7 @@ def log_for(head, package, entry):
         lines.append("$ " + " ".join(argv))
         if field == "axioms":
             module, = entry["modules"]
-            name = TARGET if package in PAPERS else COMPAT[package][2] + ".live"
+            name = entry["probe"].partition("::")[2]
             lines.extend([f"Module {module} (1 declarations)", "  " + name,
                           "Checked 1 declarations (0 private) in 1 modules. Axioms [propext]"])
         lines.append("Exit 0")
@@ -91,7 +91,7 @@ def reports_for(head, entries):
                                        retirement=retirement.digest(entry), **commands)
         dest = entry["destination"]
         reports[dest] = (main_report().replace(HEAD, head) if dest == "main" else
-                         make_report(review, dest, log=dest.encode(), **commands))
+                         make_report(review, dest, log=log_for(head, dest, entry), **commands))
     return reports
 
 
@@ -171,6 +171,84 @@ class History(unittest.TestCase):
 
 
 class RetirementTests(History):
+    def test_registration_cannot_disappear_behind_a_surviving_directory(self):
+        for path in ("lakefile.toml", "lake-manifest.json", BRIDGE + "/KawaQin.lean"):
+            with self.subTest(path=path):
+                files = self.original.copy()
+                if path.endswith(".lean"):
+                    del files[path]
+                else:
+                    files[path] = files[path].replace("compat/qin", "placeholder")
+                head, _ = self.propose(files, None)
+                with self.assertRaises(ValueError):
+                    ci_scope.proposed_changes(self.base, head)
+        head, merge = self.propose(self.original, {BRIDGE: {}})
+        git("update-ref", "--no-deref", "HEAD", merge)
+        with self.assertRaises(ValueError):
+            ci_scope.scope("push", "0" * 40, merge, None)
+
+    def test_source_contract_and_test_merge_agree(self):
+        files, entries = self.plan(QIN, BRIDGE)
+        head, _ = self.propose(files, entries)
+        tip = self.snapshot({**files, LEDGER: json.dumps(entries), MAIN: "def unrelated := 0\n"},
+                            self.base, head)
+        with self.assertRaisesRegex(ValueError, "inputs changed"):
+            ci_scope.proposed_changes(self.base, head, merge=tip)
+        tip = self.snapshot(self.original, self.base, head)
+        with self.assertRaisesRegex(ValueError, "disagree"):
+            ci_scope.proposed_changes(self.base, head, merge=tip)
+        for bad in ["import LeanGeometry\n#check Nat\n", "/-\nimport " + MODULE + "\n#check " + TARGET + "\n-/"]:
+            for path in (entries[BRIDGE]["client"], "test/LeanGeometryTests/KawaQin.lean"):
+                with self.subTest(path=path, bad=bad):
+                    tip, _ = self.propose({**files, path: bad}, entries)
+                    with self.assertRaisesRegex(ValueError, "probe"):
+                        ci_scope.proposed_changes(self.base, tip)
+        # Deployed replacements remain obligations on later branches.
+        self.base = head
+        del files[MAIN]
+        tip, _ = self.propose(files, entries)
+        with self.assertRaisesRegex(ValueError, MAIN):
+            ci_scope.proposed_changes(head, tip)
+
+    def test_digest_claims_and_exact_audit_rows(self):
+        files, entries = self.plan(BRIDGE)
+        head, merge = self.propose(files, entries)
+        entry = entries[BRIDGE]
+        reports = reports_for(head, entries)
+        group = "retirement/" + retirement.digest(entry)
+        _, names, _ = self.history.collect(head, merge, checked={".", KAWA}, claims=[group],
+                                           reports=reports.values(), fork="someone/fork")
+        self.assertEqual(names, [TARGET])
+        with self.assertRaises(ValueError):
+            self.history.collect(head, merge, checked={".", KAWA}, claims=[group[:-1]],
+                                 reports=reports.values())
+        valid = log_for(head, BRIDGE, entry).decode().split("$ ")[-1].split("\n", 1)[1].split("Exit 0")[0]
+        self.assertEqual(retirement.validate_audit(valid, entry), {"propext"})
+        for output in (valid.replace(TARGET, "Other"), valid.replace("  " + TARGET + "\n", ""),
+                       valid.replace("propext", "sorryAx"), valid.replace(MODULE, "LeanGeometry.Other"),
+                       valid.replace("1 declarations", "2 declarations").replace(TARGET, TARGET + "\n  " + TARGET)):
+            with self.subTest(output=output), self.assertRaises(ValueError):
+                retirement.validate_audit(output, entry)
+
+    def test_declared_roots_and_historical_names_cannot_shrink(self):
+        files, entries = self.plan(QIN)
+        suffix = QIN + "/lakefile.lean"
+        self.base = self.snapshot({**self.original, suffix: self.original[suffix].replace(".Live", ".Old")},
+                                  self.base)
+        entries[QIN]["source"] = self.base
+        head, _ = self.propose(files, entries)
+        with self.assertRaisesRegex(ValueError, "historical root"):
+            ci_scope.proposed_changes(self.base, head)
+        files, entries = self.plan(BRIDGE)
+        table = KAWA + "/docs/qin-axioms.tsv"
+        self.base = self.snapshot({**self.original, table: self.original[table] + "Old\tOther\tpublic\t[]\n"},
+                                  self.base)
+        entries[BRIDGE]["source"] = self.base
+        entries[BRIDGE]["declarations"]["Old::Other"] = TARGET
+        head, _ = self.propose(files, entries)
+        with self.assertRaisesRegex(ValueError, "collapse"):
+            ci_scope.proposed_changes(self.base, head)
+
     def test_individual_and_simultaneous_retirements(self):
         for packages in ((OPENGA,), (QIN,), (BRIDGE,), (KAWA, BRIDGE), (OPENGA, QIN, KAWA, BRIDGE)):
             with self.subTest(packages=packages):
@@ -262,7 +340,7 @@ class RetirementTests(History):
         review = dict(REVIEW, revision=head)
         digest = retirement.digest(entries[QIN])
         original = sha256(log_for(head, QIN, entries[QIN])).hexdigest()
-        reused = sha256(b"external/differential-geometry").hexdigest()
+        reused = sha256(log_for(head, "external/differential-geometry", entries[QIN])).hexdigest()
         for invalid in (make_report(review, QIN),
                         reports[QIN].replace(digest, "0" * 64),
                         reports[QIN].replace(original, reused),
@@ -295,8 +373,8 @@ class RetirementTests(History):
             reports.append(report)
             if package != "main":
                 log = report.with_suffix(".log")
-                log.write_bytes(log_for(head, package, entries[package])
-                                if package in entries else package.encode())
+                entry = entries.get(package, entries[OPENGA])
+                log.write_bytes(log_for(head, package, entry))
                 logs.append(log)
         git("update-ref", "refs/heads/topic", head)
         clone = self.history.root / "local"

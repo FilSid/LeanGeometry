@@ -76,6 +76,10 @@ def check_retirements(reviews, entries, claims):
                 raise ValueError(f"Missing replacement claims or providers for {package}.")
 
 
+def log_entries(retired):
+    return {**retired, **{e["destination"]: e for e in retired.values() if e["destination"] != "main"}}
+
+
 def check_log(data, report, entry):
     """Check local log bytes and all four phases. CI never fetches contributor URLs."""
     header = [f"Revision {report['revision']}", f"Package {report['package']}",

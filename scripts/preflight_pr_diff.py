@@ -100,12 +100,13 @@ def check_evidence(reader, diff, required, head, claims, reports, digests):
     reviews = coverage(required, claims, reports.values(), head)
     records = dict(zip(reports, reviews, strict=True))
     check_logs(records, digests)
+    bound = reader.package_evidence.log_entries(entries) if entries else {}
     for path, record in records.items():
-        if record.get("package") in entries:
+        if record.get("package") in bound:
             data = path.with_suffix(".log").read_bytes()
             if hashlib.sha256(data).hexdigest() != record["log_sha256"]:
                 raise ValueError("Retirement log changed while checking.")
-            reader.package_evidence.check_log(data, record, entries[record["package"]])
+            reader.package_evidence.check_log(data, record, bound[record["package"]])
     keys = {p: list(reader.claim_keys(r)) for p, r in records.items() if "package" not in r}
     if set(claims) != set().union(*keys.values()) or len(set(claims)) != len(claims):
         raise ValueError("Expected one entry in claims.txt for every certified target.")
