@@ -355,9 +355,11 @@ and independent review of every mathematical contribution remain required.
    The [base revision's policy](../scripts/ci_scope.py) takes the union of
    projects affected by the PR from its merge base and by the tested merge
    against its first parent. Renames include the previous path. Only
-   recognized prose can omit Lean. Uncertain history, unfamiliar locations
-   and changes to the selection policy or workflow select all projects.
-   If the base policy is missing or changes, Git lists the tracked paper
+   recognized prose can omit Lean. Unfamiliar locations, unusual file
+   modes and changes to the selection policy or workflow select all
+   projects. [Incomplete PR history](#how-ci-reads-the-whole-pr) blocks
+   acceptance even when every build ran. If the base policy is missing
+   or changes, Git lists the tracked paper
    Lake files alongside the root project. A newly registered paper needs
    its own runner coverage and report along with checks of all existing projects.
 
@@ -393,7 +395,7 @@ and independent review of every mathematical contribution remain required.
 
    On a separate read-only runner the [collector](../scripts/pr_certificate.py)
    checks the live PR revision, comment origin, report structure and package
-   coverage. It rejects file lists requiring any untested project. A downstream
+   coverage. It rejects any untested project required by either diff. A downstream
    CI test does not by itself add a claim to the contributed package report.
    A main-library change requires named targets. Each must appear in a
    current main certificate. The issuer and collector require one library
@@ -413,6 +415,39 @@ and independent review of every mathematical contribution remain required.
    trail with the archived evidence if a comment changed. Require fresh
    evidence when the comparison changes. Withhold the merge on any
    unresolved discrepancy.
+
+### How CI reads the whole PR
+
+The local `--base` check and CI use the same
+[Git comparison](../scripts/ci_scope.py). GitHub's
+[PR files endpoint](https://docs.github.com/en/rest/pulls/pulls#list-pull-requests-files)
+stops at 3,000 files. Neither the endpoint nor its file count controls
+audit coverage. Use the full Git history for large and small contributions.
+
+- **Evidence** follows every change from the unique merge base of the
+  destination and PR head to that head. Advancing the destination alone
+  does not add claims to the PR. Renames are deletions and additions, so
+  moving across projects requires checking both owners. A deleted paper
+  configuration still counts for evidence. Only a surviving configuration
+  can justify registering a new runner.
+- **Build coverage** also includes the diff from the destination to the
+  exact tested merge. The collector verifies both parents in order and
+  checks the union against the projects actually selected for testing.
+- **Completeness** requires full commit IDs, reachable Git objects and a
+  single merge base. Git must finish both NUL-delimited comparisons
+  successfully. The raw status and path records must agree with the
+  complete name list, including spaces, tabs and newlines. A missing
+  object, ambiguous base, empty proposal or malformed stream blocks
+  acceptance. Fetch the full history and resolve any ambiguity before
+  rerunning the check.
+
+The required job checks out the trusted base and fetches
+`refs/pull/<number>/merge` from the destination repository. This supplies
+the head history for a fork without checking out its files or running its
+checker. The merge ref must still match the workflow SHA. Before and after
+collecting evidence the GitHub API must identify the same open PR, base
+repository, `main` branch, base SHA, head SHA, test merge and PR body.
+Certificate links must identify comments belonging to that PR.
 
 ### Receiving a contribution
 
@@ -508,9 +543,11 @@ verdict on that revision. Permission to run CI for an unfamiliar fork is
 a separate GitHub permission.
 
 The [workflow](../.github/workflows/lean.yml) uses the base branch's
-checker once present. On first installation, review the proposed checker
-itself and verify the rollout PR manually. Treat
-changes to the workflow and its trust settings as requiring special review.
+checker. A missing checker fails the job. A PR changing the checker
+still receives its certificate under the previous policy. Test the proposed
+implementation directly with `python3 -B -m unittest discover -s scripts -p 'test_*.py'`
+and review workflow changes separately. Before relying on the new policy
+for a large PR, verify that it is present on the merged destination branch.
 The job uses `pull_request` with read permissions. No signing keys or
 write token are supplied. A passing check alone cannot authenticate a
 human or agent.
