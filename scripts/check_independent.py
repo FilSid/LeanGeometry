@@ -16,6 +16,8 @@ else:
 
 # LibraryAxioms.lean has a separate --run invocation. Its output goes in each certificate.
 CLIENTS = (
+    "OpenGARetirement.lean",
+    "QinRetirement.lean",
     "PaperLibImports.lean",
     "DLSMain.lean",
     "IlmanenFlowAxioms.lean",

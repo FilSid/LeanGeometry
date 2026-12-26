@@ -13,6 +13,8 @@ import LeanGeometryTests.GrassmannianCompat
 import LeanGeometryTests.OpenGAConvergence
 import LeanGeometryTests.OpenGAOptIn
 import LeanGeometryTests.OpenGAParametrization
+import LeanGeometryTests.OpenGARetirement
+import LeanGeometryTests.QinRetirement
 import LeanGeometryTests.RectifiableCompat
 import LeanGeometryTests.TangentPlane
 import LeanGeometryTests.TangentTransfer
