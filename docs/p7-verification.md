@@ -258,3 +258,34 @@ declarations, including 2,812 private, over 178 modules. Both audits used
 only the standard three axioms. The independent downstream project and
 full cumulative acceptance remain for Final. One trailing blank line
 in the original TensionField is preserved to match its source.
+
+## Elliptic replacements · 2026-12-26
+
+`c7f01e01` registers separate clients that also passed against the
+original entries. `e013444a` replaces both proofs at their original
+strength. The only lock removal is elliptic_regularity. There are 13
+Lake packages including three local sources. Only Mathlib and Tau Ceti
+remain direct Git requirements. Both curated entries retain their old
+Mathlib module sets in isolated client tests. A public Haar import in
+the first trial added five modules. Keeping it proof-only and preserving
+two former calculus imports eliminated that difference.
+
+See [proofs and the omission ledger](elliptic-integration.md). The six
+local modules need zero residual Elliptic modules. They recover 97 of
+141 original public records including all 90 retained handwritten names
+tested via narrow imports. Keep the 44 removed two-copy helpers visible
+in the final review, including the dimension-zero limitation of the
+old interpolation comparison. The original full inequality requires
+positive dimension. No current client used the removed proof chain.
+
+The strict build (16,885 jobs), tests, independent joint import, 13
+source references, 141 Python tests and root audit passed. The six
+modules account for the full increase from 23,919 declarations to
+24,041 in 1,544 modules (14,983 private). Both the isolated and combined
+audits used only the three permitted axioms. Fixtures now reject
+retired remote sources under alternate package names and missing
+comparisons or clients. Complete the full export comparison at Final.
+
+The independent KAWA runner verified 2,628 declarations in 186 modules,
+12,164 dependency edges and 163 test files. Both audit tables matched.
+The independent bridge started after the parent passed.

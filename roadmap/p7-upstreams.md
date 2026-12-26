@@ -1,10 +1,10 @@
 # P7 upstream migration
 
-**Current handoff · P7.4b.** [PaperLib passed](../docs/p7-verification.md#paperlib--2026-12-26)
-through `5890ee04`. The [digest review](../docs/p7-verification.md#independent-digest-review)
-accounts for the Qin and OpenGA changes. Prove and test the two elliptic
-interfaces on the existing pins. Finish both paper replays separately.
-Roll back PaperLib to `53f23d5b`. The cumulative diff spans 27,636 paths.
+**Current handoff · P7.5.** [The two elliptic replacements](../docs/p7-verification.md#elliptic-replacements--2026-12-26)
+passed through `483e0268`. Preserve the list of 44 retired interpolation
+helpers. Run the area and tangent trials on the fixed foundations,
+finish the independent bridge and repeat all checks at Final.
+Rollback boundary `bc52b892`. The cumulative diff spans 27,646 paths.
 At P7-Final push and stop. See [publication](#publication-decision).
 
 [Sequence](README.md#delivery-sequence) · [Source decisions](#six-source-decisions) ·
@@ -121,7 +121,7 @@ dependent changes first and restore switch commits as units.
 | [P7.3b](#p73b-isolated-qin-adaptation) · verified | Verify adapted entries and affected consumers in isolation | `1d025b0..5a03d006` · [checks and limits](../docs/p7-verification.md#qin-isolated-adaptation--2026-12-26) |
 | [P7.3c](#p73c-qin-cutover) · root verified, papers running | One active Qin, no QinCompat | `11ed3a27..e95b18d4` · [switch and replay](../docs/p7-verification.md#qin-root-cutover--2026-12-26) |
 | [P7.4a](#p74a-paperlib) · verified | Local full required closure, explicit imports | `53f23d5b..5890ee04` · [clients and costs](../docs/p7-verification.md#paperlib--2026-12-26) |
-| [P7.4b](#p74b-ellipticregularitylean) · pending | Prove replacements and retain only required sources | Declaration comparison, residual closure and restored clients |
+| [P7.4b](#p74b-ellipticregularitylean) · verified | Prove replacements and retain only required sources | `bc52b892..483e0268` · [proofs and limits](../docs/p7-verification.md#elliptic-replacements--2026-12-26) |
 | [P7.5](#p75-upstream-trials) · pending | Decide each experiment from applications | Trial outcomes, source index and gaps for P9 |
 | [P7-Final](#p7-final) · pending | Whole revision accepted locally before P8-W0 | Exact reviews, reports and verified branch tip |
 
