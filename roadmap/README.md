@@ -30,12 +30,12 @@ already distinguish mass loss from spontaneous creation at a time endpoint.
 | --- | --- |
 | [P7-Plan](p7-upstreams.md#publishing-and-resuming) | Start from current main. Verify the remote plan and recover all four stages from it. |
 | [P7.0 handoff](p7-upstreams.md#p70-handoff) | Verify the separate maintainer merge and replay the complete PR checks on current main before any migration or acceptance changes. |
-| [P7.1a through P7-Final](p7-upstreams.md#milestones-and-evidence) | Preserve the public mathematics while changing upstream sources. Verify the whole revision and submit one migration PR. Track acceptance, merge and main verification separately. |
-| [P8-W0 through W4](p8-workflow.md) | After P7 has landed and been verified, replay PR #29, test recovery, independent mathematical review and contribution checks. Require both successful and rejected examples and an independent handoff. |
-| [P8.0 through P8.5](p8-architecture.md) | After W4, port shared foundations, move comparisons to Bridges, integrate KAWA and QinBridge by subject, retire both packages and recheck the clients and evidence. |
+| [P7.1a through P7-Final](p7-upstreams.md#milestones-and-evidence) | Preserve the public mathematics while changing upstream sources. Verify and push the whole revision as the P8-W baseline. Defer PR creation to the end of P8.5. |
+| [P8-W0 through W4](p8-workflow.md) | After verifying the pushed P7-Final revision, replay PR #29, test recovery, independent mathematical review and contribution checks. Require both successful and rejected examples and an independent handoff. |
+| [P8.0 through P8.5](p8-architecture.md) | After W4, port shared foundations, move comparisons to Bridges, integrate KAWA and QinBridge by subject, retire both packages and recheck the clients and evidence. Open one cumulative PR only after P8.5 passes. |
 | [P9](gmt-and-mcf.md#p9-research-sequence) | Use the integrated library for GMT and smooth and weak MCF. Verify each claim, prioritizing Proposition 14.6.2. |
 
-P8 and P9 require a separate start. Move the current link above to the
+Follow the [single PR decision](p7-upstreams.md#publication-decision). P9 requires a separate start. Move the current link above to the
 active topic at each transition. Leave a closing record on its predecessor.
 Keep one current handoff and follow the [publication and language rules](p7-upstreams.md#publishing-and-resuming)
 across stages and collaborating sessions.

@@ -2,8 +2,9 @@
 
 [Research roadmap](README.md) · [Working with agents](agent-workflow.md) · [Acceptance](../docs/acceptance.md)
 
-**Planned.** Start W0 under separate authorization after [P7](p7-upstreams.md)
-has merged and passed verification on the target branch. A new contributor
+**Planned.** Start W0 from the verified remote [P7-Final](p7-upstreams.md#p7-final)
+checkpoint on the integration branch. Defer PR creation to the end
+of P8.5 under the [publication decision](p7-upstreams.md#publication-decision). A new contributor
 using a different client should be able to recover the task, distinguish
 proved, restricted and open results, and submit evidence for the actual
 code. A maintainer should be able to identify omissions and independently

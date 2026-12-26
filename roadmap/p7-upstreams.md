@@ -2,10 +2,12 @@
 
 **Current handoff · P7.2.** The [baseline and source checks](../docs/p7-verification.md)
 passed locally through `d4a54a3`. Library and package inputs are still
-unchanged. Verify the seven OpenGA consumers before enabling the
-three additional entries. See [maintenance](../external/README.md).
+unchanged. Seven original OpenGA modules and five direct
+consumers passed. The opt-in tests passed at `129040b`. Complete the
+joint build, external audit and downstream check before closing P7.2. See [maintenance](../external/README.md).
 Direct inspection of p. 6 has confirmed F1. The rollback
-point before source policy is `9686095`.
+point before the OpenGA import is `5a053dc`. Defer the cumulative
+PR until [P8.5](#publication-decision).
 
 [Sequence](README.md#delivery-sequence) · [Source decisions](#six-source-decisions) ·
 [Checks](#verification-at-every-stage) · [Module lists](#module-inventories) ·
@@ -79,6 +81,25 @@ git log -1 --format=%H -- roadmap/p7-upstreams.md
   missing review, save recoverable progress and state exactly what would
   unblock it. Never advance a dependent step on failed evidence.
 
+### Publication decision
+
+**2026-12-26.** The maintainer deferred the proposed P7 migration PR
+until completion of **P8.5** to review the full optimization together.
+Keep small commits and verified milestone pushes on the same branch.
+Freeze and verify P7-Final on that branch for P8-W0. Follow W0–W4
+and P8.0–P8.5 in order. No intermediate PR, draft, merge or main
+push is authorized. P9 stays separate.
+
+The change supersedes the intervening P7 merge and main replay as a
+condition for P8. It changes no mathematical, trust or acceptance
+standard. No proposed P7 PR or hosted result exists to carry forward.
+Keep SHA-specific evidence and repeat the cumulative checks at the
+final head against the then-current trusted base. Earlier certificates
+cannot certify that head. Preserve every required scope including both
+paper packages and verify their actual replacements before retirement.
+If new trusted-base support is indispensable, retain affected projects
+until it is available. Continue all independent work.
+
 ## Milestones and evidence
 
 Each row owns the requirements under its linked heading, together with
@@ -96,14 +117,14 @@ dependent changes first and restore switch commits as units.
 | [P7.0](#p70-handoff) · verified | Maintainer merge and successful current-main replay | `461f6e95` integrated at `a96bc28c` |
 | [P7.1a](#p71a-comparison-baseline) · comparison verified | Reproduce F1–F5, establish pre-migration comparison | `34d4d09..fc76197` · [evidence and source comparison](../docs/p7-verification.md) |
 | [P7.1b](#p71b-source-and-maintenance-rules) · verified | Validate source rules, F6 and unchanged interfaces | `9686095..d4a54a3` · [controls](../docs/p7-verification.md#source-policy-and-sample-locations) |
-| [P7.2](#p72-openga) · pending | Seven equivalent modules, three additions, generator retired | File comparisons, joint clients and separate expansion commit |
+| [P7.2](#p72-openga) · in progress | Seven equivalent modules, three additions, generator retired | File comparisons, joint clients and separate expansion commit |
 | [P7.3a](#p73a-qin-snapshot) · pending | Account for the entire distributable snapshot | Licence inventory, original hashes and exclusions, old provider active |
 | [P7.3b](#p73b-isolated-qin-adaptation) · pending | Verify adapted entries and affected consumers in isolation | Provider map, patch history and consumer results before cutover |
 | [P7.3c](#p73c-qin-cutover) · pending | One active Qin, no QinCompat | Atomic lock and import change, root and paper regressions |
 | [P7.4a](#p74a-paperlib) · pending | Local full required closure, explicit imports | Closure diff, clean consumer, removed fetch and measured costs |
 | [P7.4b](#p74b-ellipticregularitylean) · pending | Prove replacements and retain only required sources | Declaration comparison, residual closure and restored clients |
 | [P7.5](#p75-upstream-trials) · pending | Decide each experiment from applications | Trial outcomes, source index and gaps for P9 |
-| [P7-Final](#p7-final) · pending | Whole revision accepted locally before one migration PR | Exact reviews, reports, PR, CI and separate post-merge verification |
+| [P7-Final](#p7-final) · pending | Whole revision accepted locally before P8-W0 | Exact reviews, reports and verified branch tip |
 
 ## Six source decisions
 
@@ -223,7 +244,7 @@ plan at the first unchecked condition. Reuse evidence only if applicable
 to the exact revision. Once confirmed, integrate the verified main SHA
 into this clean branch preserving plan history, recheck the tree and
 continue through P7-Final. A failed P7.0 gate stays separate from the
-migration PR.
+cumulative PR.
 
 ## P7.1a comparison baseline
 
@@ -552,23 +573,22 @@ lake env python3 scripts/check_knowledge_map.py
    `python3 scripts/check_contribution.py --base origin/main` with the
    applicable `--report`, `--log` and trusted `--replay` inputs. Require
    independent review, actual client evidence and current certificates.
-   Use one migration PR from this branch to main, reusing only a verified
-   PR for this migration. Never reuse #30 or a stale certificate.
-3. Follow the [template](../.github/PULL_REQUEST_TEMPLATE.md). Include
+   Save the evidence and verify the milestone push. Do not open a PR
+   at P7-Final. Never reuse #30 or a stale certificate.
+3. Prepare the P7 portion of the eventual [PR](../.github/PULL_REQUEST_TEMPLATE.md). Include
    scope, sources, licences, nested exceptions, interface changes, review
    boundaries, exact `Claim:` lines, current `Certificate:` links, checks,
    gaps and rollback order. Respect authority for publication and comments.
    Never sign for another reviewer, submit unauthorized reviews, approve
    or merge. Revalidate fixes in small commits and refresh evidence at
-   the new head. Keep closure in the PR and evidence archive to avoid
-   changing an accepted SHA just to record it.
+   the new head. Record evidence outside the code tree at its exact SHA.
 4. Report the actual baseline, roadmap links, milestone SHAs, six outcomes,
    replacement proofs and residual closures, active versus archived scope,
-   interface and axiom differences, verification gaps, PR and status,
+   interface and axiom differences, verification gaps, remote tip,
    rollback points and next action. Distinguish local verification,
    independent verdicts, certificates, hosted CI, merge and verification
-   on main. End P7 here. Only a merged and reverified migration can serve
-   as the baseline for a separately started P8-W0.
+   on main. Hand the verified P7-Final branch revision to P8-W0.
+   Follow the [publication decision](#publication-decision) through P8.5.
 
 ## Module inventories
 

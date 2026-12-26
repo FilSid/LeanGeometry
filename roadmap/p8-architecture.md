@@ -1,8 +1,7 @@
 # P8.0–P8.5 · Shared foundations and a single library
 
-**Planned.** Begin this work separately, after [P7](p7-upstreams.md)
-has merged and passed verification on `main` and
-[P8-W4](p8-workflow.md) has passed. Start from the revision incorporating
+**Planned.** Begin after the remote [P7-Final](p7-upstreams.md#p7-final)
+checkpoint has been verified and [P8-W4](p8-workflow.md) has passed. Start from the revision incorporating
 both sets of changes. W0 reads the historical work. W3 can reuse the
 acceptance fixes it needs. Keep the architectural changes for this phase.
 
@@ -224,3 +223,17 @@ the following through the new public imports.
   interfaces and their exit conditions. Update the [P9 starting point](gmt-and-mcf.md).
   Toolchain upgrades, persistent scheduling, remote storage and automation
   platforms remain separate work.
+
+### Publish the combined change
+
+Only after P8.5 passes, follow the [publication decision](p7-upstreams.md#publication-decision).
+Refresh the target, verify the complete diff and tested scopes and
+repeat local acceptance and independent reviews at the exact final head.
+Submit one cumulative PR from `refactor/p7-upstreams` to `main` using
+the [template](../.github/PULL_REQUEST_TEMPLATE.md). Cover all stages,
+including retired scopes, claims, source records, current certificates,
+remaining limitations and ordered rollback points. Observe the
+[contribution rules](../CONTRIBUTING.md#before-opening-a-pr) on evidence
+and comments. Track hosted CI separately, refresh evidence for any
+revision and leave approval and merge to the maintainers. Verify main
+after a maintainer merge before relying on newly deployed checks.
