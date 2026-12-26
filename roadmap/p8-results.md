@@ -570,3 +570,84 @@ revisions. The local archive `LeanGeometry-P8-W4-evidence.zip` contains
 producer chain, certificates and fixtures. SHA-256
 `b55d32629ac983a71a10233c28ab934b866d344f19a83819894b11e439ccac69`.
 The separate temporary-file archive is not needed to read the records.
+
+## P8.0 · Shared foundations and active projects
+
+Work on the integration branch starts from `41b9f83f` after W4.
+The [74-path comparison](#historical-source-comparison) uses both historical
+branches. All 1,304 checksums in the pinned evidence matched. The historical
+record is **NOT READY** for reuse as formal acceptance. See the
+[original limitations](p8-architecture.md#historical-branches-and-evidence).
+
+### Historical source comparison
+
+The [saved diff](https://github.com/FilSid/LeanGeometry/compare/6230611fd2cc03ed4a32dbb502b2986fc4a7aa3f...61a81860f80d983dfd59dd83dbf190501ea47804)
+has 74 paths. Intersect its names with `git diff --name-only 6230611f REV`.
+Six also changed on trusted main `a6d0c393` (workflow, contribution and
+acceptance guides, PR reader and the CI and PR tests). The intersection
+grew from 19 at P7-Final `5ef2f37e` to 23 at `41b9f83f`. The four additions
+were the PR template, AGENTS, mathematical review and proof reader tests.
+The isolated `git merge-tree --write-tree --name-only 41b9f83f 61a81860`
+reported 14 conflicts, up from seven at P7-Final. No merge was applied.
+
+Counts below give **paths / overlaps / conflicts** at the start of P8.0.
+Read test names as checks to reproduce. Byte comparisons use `1708970c` before the follow-up link edits.
+For rollback, undo dependent ports first and compare each change with
+its first parent. The complete pre-port tree is `41b9f83f`. Retain P7
+and W0–W4 safeguards even on rollback.
+
+| Paths | Group | Decision, destination and check |
+| --- | --- | --- |
+| 2 / 0 / 0 | Chain rule | Reuse at `1e9c2832`. Check the calculus entry and the old material second fundamental import. |
+| 17 / 0 / 0 | Chart, transport and smooth MCF | Reuse at `6bba07ef`. Test full-vector and arbitrary velocity interfaces, private callers and smooth closure. |
+| 17 / 0 / 0 | Surface, variation and rectifiability | Reuse at `c38f4eb8`. Test multiplicity, tangency and stationarity, including the proper immersion theorem via the broad entry. |
+| 4 / 0 / 0 | Brakke cutoff and root | Reuse at `71774738`. Test zeros and derivative hypotheses independently of the paper, then check root access. |
+| 7 / 0 / 0 | Six new test modules and GaussianChartRegularity | Reuse at `6bba07ef`, `c38f4eb8`, `71774738`. Run the narrow, legacy and root clients separately. Keep the explicit calculus import. |
+| 2 / 0 / 0 | LocalBrakke and VarifoldVariation | Keep the affine, endpoint and positive-dimensional atom examples. `0fd2a6c6` adds exact-name checks here and in four other clients outside the 74. Check all 27 named assertions alongside behavior. |
+| 1 / 1 / 0 | Test driver | Add only six registrations by `71774738`. Preserve the separate Root client from `3ad7465e` and verify sample locations and uses. |
+| 2 / 1 / 1 | check_imports and test | Adapt at `7f1628f6`. Guard three additional entries. Test indirect Ilmanen and root PaperLib leaks without reviving the sparse checkout. |
+| 1 / 1 / 1 | lean.yml | Bootstrap already removed at `fd4d7d23`. Keep full Git and retirement policy via `90287b31`. Test ordered merges, missing objects and runner coverage. |
+| 2 / 2 / 2 | ci_project and test_ci | Adapt at `fd2c16d3`. Test all four inherited cache overrides with stubs while keeping active project routing. |
+| 3 / 3 / 3 | acceptance, test_acceptance and test_proof_view | Replace prose approval with verified build records at `0c38414f` and `55c23920`. Test log tampering, atomic issuance and reading earlier reports. |
+| 2 / 2 / 2 | pr_certificate and test | Adapt at `5e28b757`. Reject repeated raw claims and tokens. Check separate providers, overlapping mapped targets and the receipt's limits. |
+| 4 / 3 / 0 | Architecture, knowledge map, Ilmanen index and research planning | `1708970c` adapts three to P7 and W2 and takes the research link directly. Check public imports and live source locations. |
+| 2 / 2 / 2 | Research progress and Huisken index | Replace driver offsets with the separate Root client at `3ad7465e`. Recheck all three Huisken exports. |
+| 3 / 3 / 1 | Roadmap index, agent workflow and mathematical review | Keep P6 replay and W0 measurements at `fa4eb864`, W2 source review at `a122302d` and the active index at `41b9f83f`. Check chart, plane and weight references updated at `b4a79175` against the actual callers. |
+| 2 / 2 / 0 | README and AGENTS | `319f4fc6` restores the acknowledgment with current credits. Keep the short entry at `a122302d`. Test direct names even where behavior tests pass. |
+| 3 / 3 / 2 | PR template, contribution and acceptance guides | Keep the entry at `fa3c34ad` and follow `dcb76ae7` for reviewed producers, full-diff reconciliation, compact claims and live readback. Test missing evidence and an incomplete submitted body. |
+| **74 / 23 / 14** | **Total** | **48 paths byte-identical to the saved tip at `1708970c`** |
+
+The 48 are all 40 library files, seven clients and the research planning
+link. The 40 inputs matched `6230611f` before porting. Neither a clean
+merge nor identical source proves import compatibility, mathematical
+equivalence or current evidence. Keep the [historical evidence](https://github.com/FilSid/LeanGeometry/tree/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/61a81860f80d983dfd59dd83dbf190501ea47804)
+at its reviewed revision with its producer limitation.
+
+### Active projects and deployed transitions
+
+Run the existing build and test drivers with `--wfail` in each package,
+then the paper checker and compare both emitted tables. The warm runs used
+compiler `611c117b` and the unmodified package trees at `41b9f83f` and
+`1e9c2832`, in parent-first order. All four tables matched byte for byte.
+
+| Project | Library declarations | Modules | Edges | Tests | Additional audit inputs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Tosatti–KAWA | 2,628 | 186 | 12,164 | 163 | 2 |
+| QinBridge | 432 | 35 | 3,102 | 33 | 2 |
+
+The [inventory and review assignments](../docs/p8-inventory.md) include
+the 15 additional private cross-package edges and 200 text inputs. Retain
+both owners for `KAWA.logDensityDiff.eq_1` and
+`KAWA.kahlerVolume.congr_simp`. A count of distinct names alone cannot
+account for these two generated declarations. Check the actual providers
+under both sets of replacement modules when building the final map.
+
+The CI, retirement, certificate, Git diff, package evidence and preflight
+suites passed 68 tests on trusted main `a6d0c393` and 77 on integration
+`1708970c` through `cc070ebe` with identical relevant integration files.
+Both readers accepted the historical inputs and rejected an incomplete
+matrix. The parent library selects both projects. The child tables in the
+parent's documentation select the child. Retirement selects all remaining
+projects, retains prior records and runs the trusted replacement audit.
+Tests include simulated reports and temporary histories. They do not
+authorize deletion. Repeat on the then-current trusted main in P8.4.
