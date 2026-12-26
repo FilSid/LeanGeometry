@@ -9,10 +9,14 @@ import unittest
 from unittest.mock import patch
 
 if __package__:
-    from . import ci_scope
+    from . import ci_scope, pr_certificate
+    from .test_package_evidence import make_report
+    from .test_pr_certificate import REPO, REVIEW
 else:
     import ci_scope
-
+    import pr_certificate
+    from test_package_evidence import make_report
+    from test_pr_certificate import REPO, REVIEW
 
 def git(*args, data=b""):
     return subprocess.check_output(["git", *args], input=data).decode("ascii").strip()
@@ -21,14 +25,14 @@ def git(*args, data=b""):
 class GitDiffTests(unittest.TestCase):
     def setUp(self):
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+        env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+                   GIT_AUTHOR_NAME="Fixture", GIT_COMMITTER_NAME="Fixture",
+                   GIT_AUTHOR_EMAIL="test@example.org", GIT_COMMITTER_EMAIL="test@example.org")
         self.enterContext(patch.dict(os.environ, env, clear=True))
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.repo = self.root / "repo"
         git("init", "-q", "-b", "main", str(self.repo))
         self.enterContext(chdir(self.repo))
-        git("config", "user.name", "Fixture")
-        git("config", "user.email", "test@example.org")
         self.blob = git("hash-object", "-w", "--stdin", data=b"fixture\n")
         self.base = self.commit(["README.md"])
         git("update-ref", "refs/heads/main", self.base)
@@ -42,10 +46,29 @@ class GitDiffTests(unittest.TestCase):
         args = [a for parent in parents for a in ("-p", parent)]
         return git("commit-tree", git("write-tree"), *args, "-m", "fixture")
 
+    def collect(self, head, merge, *, checked=ci_scope.ALL, reports=(), claims=(), fork=REPO):
+        base = ci_scope.commit("refs/heads/main")
+        pull = f"repos/{REPO}/pulls/7"
+        body = [f"Claim: {name}" for name in claims]
+        responses = {}
+        for cid, text in enumerate(reports, 1):
+            body.append(f"Certificate: https://github.com/{REPO}/pull/7#issuecomment-{cid}")
+            responses[f"repos/{REPO}/issues/comments/{cid}"] = dict(
+                id=cid, body=text, issue_url=f"https://api.github.com/repos/{REPO}/issues/7")
+        responses[pull] = dict(number=7, state="open", body="\n".join(body), merge_commit_sha=merge,
+                               head=dict(sha=head, repo=dict(full_name=fork)),
+                               base=dict(sha=base, ref="main", repo=dict(full_name=REPO)))
+        # Only PR metadata and certificate comments are available through the API.
+        return pr_certificate.collect(REPO, 7, head, base, merge=merge, checked=checked,
+                                      fetch=responses.__getitem__)
+
     def test_docs_and_special_modes(self):
         head = self.commit(["docs/Guide.md"], self.base)
         merge = self.commit(["docs/Guide.md"], self.base, head)
+        self.assertEqual(self.collect(head, merge, checked=set()), ({}, [], []))
         git("checkout", "-q", "--detach", merge)
+        with self.assertRaisesRegex(ValueError, "checker checkout"):
+            self.collect(head, merge)
         self.assertEqual(ci_scope.scope("push", self.base, merge, None), set())
         self.assertEqual(ci_scope.scope("pull_request", self.base, merge, head), set())
         for mode in ("120000", "100755"):
@@ -64,6 +87,9 @@ class GitDiffTests(unittest.TestCase):
         self.assertEqual(proposed.files, {path: "A"})
         self.assertEqual(proposed.projects, {ci_scope.BRIDGE})
         self.assertEqual(ci_scope.proposed_changes(base, head, merge=merge).projects, ci_scope.ALL)
+        git("update-ref", "refs/heads/main", base)
+        with self.assertRaisesRegex(ValueError, "additional Lean"):
+            self.collect(head, merge, checked={ci_scope.BRIDGE})
         git("checkout", "-q", "--detach", merge)
         self.assertEqual(ci_scope.scope("pull_request", base, merge, head), ci_scope.ALL)
 
@@ -109,3 +135,44 @@ class GitDiffTests(unittest.TestCase):
         (Path(".git/objects") / self.blob[:2] / self.blob[2:]).rename(self.root / "missing")
         with self.assertRaisesRegex(ValueError, "Git rev-list"):
             ci_scope.proposed_changes(self.base, tip)
+
+    def test_fork_merge_ref_keeps_checker_on_base(self):
+        # The upstream has no branch for this head. As on GitHub, only the
+        # synthetic merge ref needs to be fetched by the trusted job.
+        fork = self.root / "fork"
+        git("clone", "-q", "--no-local", str(self.repo), str(fork))
+        with chdir(fork):
+            head = self.commit(["scripts/pr_certificate.py"], self.base)
+        git("fetch", "-q", str(fork), head)
+        merge = self.commit(["scripts/pr_certificate.py"], self.base, head)
+        git("update-ref", "refs/pull/7/merge", merge)
+        checker = self.root / "checker"
+        git("clone", "-q", "--no-local", str(self.repo), str(checker))
+        with chdir(checker):
+            self.assertNotEqual(subprocess.run(["git", "cat-file", "-e", head]).returncode, 0)
+            git("fetch", "-q", "--no-tags", "--no-recurse-submodules", "origin", "refs/pull/7/merge")
+            self.assertEqual(ci_scope.commit("FETCH_HEAD"), merge)
+            self.assertEqual(self.collect(head, merge, checked={"."}, fork="other/fork"), ({}, [], []))
+            self.assertEqual(ci_scope.commit("HEAD"), self.base)
+            self.assertFalse(Path("scripts/pr_certificate.py").exists())
+
+    def test_new_and_removed_paper_config(self):
+        paper = "papers/New"
+        paths = ["README.md", paper + "/lakefile.toml"]
+        head = self.commit(paths, self.base)
+        merge = self.commit(paths, self.base, head)
+        report = make_report(dict(REVIEW, revision=head), paper)
+        with self.assertRaisesRegex(ValueError, "registration"):
+            self.collect(head, merge, reports=[report])
+        checked = ci_scope.ALL | {paper}
+        with self.assertRaisesRegex(ValueError, "Missing current evidence"):
+            self.collect(head, merge, checked=checked)
+        self.collect(head, merge, reports=[report], checked=checked)
+        git("update-ref", "refs/heads/main", head)
+        removed = self.commit(["README.md"], head)
+        tested = self.commit(["README.md"], head, removed)
+        with self.assertRaisesRegex(ValueError, "Missing current evidence"):
+            self.collect(removed, tested)
+        with self.assertRaisesRegex(ValueError, "registration"):
+            self.collect(removed, tested, checked=checked)
+        self.collect(removed, tested, reports=[make_report(dict(REVIEW, revision=removed), paper)])

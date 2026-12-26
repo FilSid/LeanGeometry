@@ -7,26 +7,26 @@ import subprocess
 import sys
 
 if __package__:
-    from . import acceptance, pr_certificate
+    from . import acceptance, ci_scope, pr_certificate
 else:
     import acceptance
+    import ci_scope
     import pr_certificate
 
 
-def git(*args):
-    return subprocess.check_output(["git", *args], text=True)
+def planned_path(path):
+    # This validation is for typed paths only. Git names are already relative
+    # and can contain literal backslashes, colons and non-UTF-8 bytes.
+    name = PurePosixPath(path)
+    if (not name.name or name.is_absolute() or PureWindowsPath(path).drive
+            or ".." in name.parts or "\\" in path or path.endswith("/")):
+        raise ValueError(f"Use a repository-relative file path for {path!r}.")
+    return str(name)
 
 
 def preview(paths, claims):
-    files = []
-    for path in paths:
-        name = PurePosixPath(path)
-        if (not name.name or name.is_absolute() or PureWindowsPath(path).drive
-                or ".." in name.parts or "\\" in path or path.endswith("/")):
-            raise ValueError(f"Use a repository-relative file path for {path!r}.")
-        files.append(dict(filename=str(name), status="proposed"))
-    scopes = pr_certificate.required_scopes(files)
-    print(f"Planning for {len(files)} file(s). Every PR into main needs CI verification.")
+    scopes = pr_certificate.required_scopes(paths)
+    print(f"Planning for {len(paths)} path(s). Every PR into main needs CI verification.")
     for scope in sorted(scopes):
         evidence = "scripts/acceptance.py" if scope == "main" else "a separate package report"
         print(f"- {scope} needs independent review and {evidence} at the PR head.")
@@ -46,9 +46,9 @@ def preview(paths, claims):
 
 
 def clean_head():
-    if git("status", "--porcelain", "--untracked-files=all"):
+    if ci_scope.git("status", "--porcelain", "-z", "--untracked-files=all"):
         raise ValueError("Review the working tree first. Use --plan for uncommitted work.")
-    return git("rev-parse", "HEAD").strip()
+    return ci_scope.commit("HEAD")
 
 
 def replay_clients(reviews, head):
@@ -68,20 +68,10 @@ def replay_clients(reviews, head):
 
 def check(base, reports, claims, logs, replay):
     head = clean_head()
-    target = git("rev-parse", "--verify", "--end-of-options", base + "^{commit}").strip()
-    ancestor = git("merge-base", target, head).strip()
-    # Seeing a move as a deletion and addition checks both packages.
-    diff = ("diff", "--no-relative", "--name-only", "-z")
-    paths = git(*diff, "--no-renames", ancestor, head, "--").split("\0")[:-1]
-    if not paths:
-        raise ValueError("No changes from the merge base. Check the target branch.")
-    if len(paths) > pr_certificate.MAX_PR_FILES:
-        # Match the PR file count more closely by counting a move once.
-        moved = git(*diff, "--find-renames", ancestor, head, "--")
-        if moved.count("\0") > pr_certificate.MAX_PR_FILES:
-            raise ValueError("The GitHub PR file list would be incomplete. Split the change.")
+    target = ci_scope.commit(base)
+    proposed = ci_scope.proposed_changes(target, head)
     print(f"Checking {head} against {base} ({target}).")
-    required = preview(paths, claims)
+    required = preview(proposed.files, claims)
     reviews = pr_certificate.check_coverage(
         required, claims, (path.read_text(encoding="utf-8").strip() for path in reports), head)
     digests = set()
@@ -96,8 +86,8 @@ def check(base, reports, claims, logs, replay):
         replay_clients(main, head)
     elif main:
         print("Client output not replayed. Use --replay only in a trusted checkout.")
-    if clean_head() != head:
-        raise ValueError("HEAD changed while checking reports.")
+    if clean_head() != head or ci_scope.commit(base) != target:
+        raise ValueError("Base or HEAD changed while checking reports.")
     print("Local file and report checks passed. Review scope, independence and logs before merging.")
 
 
@@ -121,7 +111,7 @@ def main():
         if args.plan:
             if any(Path(p).is_dir() for p in args.plan):
                 parser.error("List individual proposed files, not directories.")
-            preview(args.plan, args.expect)
+            preview([planned_path(p) for p in args.plan], args.expect)
         else:
             check(args.base, args.report, args.expect, args.log, args.replay)
     except subprocess.CalledProcessError:
