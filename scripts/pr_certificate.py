@@ -9,21 +9,18 @@ import subprocess
 import sys
 
 if __package__:
-    from . import acceptance, ci_scope, package_evidence
+    from . import acceptance, ci_scope, package_evidence, retirement
 else:
     import acceptance
     import ci_scope
     import package_evidence
+    import retirement
 
 
 PACKAGE_INPUTS = {"lakefile.toml", "lakefile.lean", "lean-toolchain", "lake-manifest.json"}
 
 
-def paper_config(path):
-    directory, _, name = path.rpartition("/")
-    if directory.startswith("papers/") and name in {"lakefile.toml", "lakefile.lean"}:
-        return directory
-    return None
+paper_config = ci_scope.paper_config
 
 
 def required_scopes(paths):
@@ -33,7 +30,11 @@ def required_scopes(paths):
     scopes = set()
     for path in paths:
         directory, _, name = path.rpartition("/")
-        if path == "examples/starter/mathlib.toml" or (name in PACKAGE_INPUTS and directory in packages):
+        if path.startswith("external/") and path.count("/") >= 2 and (
+            name in PACKAGE_INPUTS or name == "SOURCE_MAP.json" or path.endswith(".lean")
+        ):
+            scopes.add("/".join(path.split("/")[:2]))
+        elif path == "examples/starter/mathlib.toml" or (name in PACKAGE_INPUTS and directory in packages):
             scopes.add(directory)
         elif client := ci_scope.paper_client(path):
             scopes.add(client)
@@ -48,6 +49,18 @@ def required_scopes(paths):
                 fallback = "/".join(path.split("/")[:2]) if path.count("/") >= 2 else "."
                 scopes.add(max(owners, key=len, default=fallback))
     return scopes
+
+
+def evidence_scopes(diff):
+    entries = diff.retirements or {}
+    return required_scopes(diff.files) | entries.keys() | {r["destination"] for r in entries.values()}
+
+
+def expand_claims(claims, diff):
+    """Permit a digest-bound set of mapped targets when the PR body would overflow."""
+    groups = {"retirement/" + retirement.digest(entry): sorted(set(entry["declarations"].values()))
+              for entry in (diff.retirements or {}).values() if entry["destination"] == "main"}
+    return [target for name in claims for target in groups.get(name, [name])]
 
 
 def validate_claims(claims):
@@ -66,9 +79,11 @@ def claim_keys(review):
             yield name
 
 
-def check_coverage(required, claims, reports, head):
+def check_coverage(required, claims, reports, head, *, retirements=None, inactive=()):
     """Return checked records in input order so CI can link each target to its evidence."""
     validate_claims(claims)
+    entries = retirements or {}
+    required = required | entries.keys() | {r["destination"] for r in entries.values()}
     reviews, scopes, covered = [], set(), set()
     providers = {}
     for report in reports:
@@ -81,6 +96,8 @@ def check_coverage(required, claims, reports, head):
             scopes.add("main")
         else:
             review = package_evidence.parse(report, head)
+            if review["package"] in inactive and review["package"] not in entries:
+                raise ValueError("Do not report a current build for an already retired package.")
             scopes.add(review["package"])
         reviews.append(review)
     if required - scopes:
@@ -90,6 +107,7 @@ def check_coverage(required, claims, reports, head):
     missing = set(claims) - covered
     if missing:
         raise ValueError("No current certificate for " + ", ".join(sorted(missing)))
+    package_evidence.check_retirements(reviews, entries, claims)
     return reviews
 
 
@@ -119,14 +137,16 @@ def collect(repo, number, head, base, *, merge, checked, fetch=api):
     # every extra runner to an actual paper configuration on this PR.
     new = {p for path, status in proposed.files.items() if status != "D"
            if (p := paper_config(path))} - ci_scope.ALL
-    if checked - ci_scope.ALL != new or (new and not ci_scope.ALL <= checked):
+    active = ci_scope.ALL - proposed.inactive
+    if checked - active != new or (new and not active <= checked):
         raise ValueError("Invalid CI scope for paper registration.")
     if not proposed.projects <= checked:
         raise ValueError("PR or test merge requires additional Lean verification.")
-    required = required_scopes(proposed.files)
+    required = evidence_scopes(proposed)
     body = [line.strip() for line in (pr["body"] or "").splitlines()]
     links = [line.removeprefix("Certificate:").strip() for line in body if line.startswith("Certificate:")]
-    claims = [line.removeprefix("Claim:").strip() for line in body if line.startswith("Claim:")]
+    claims = expand_claims([line.removeprefix("Claim:").strip() for line in body if line.startswith("Claim:")],
+                           proposed)
     reports = {}
     for link in links:
         match = re.fullmatch(re.escape(f"https://github.com/{repo}/pull/{number}#issuecomment-")
@@ -142,10 +162,29 @@ def collect(repo, number, head, base, *, merge, checked, fetch=api):
             raise ValueError("Certificate belongs to another PR.")
         report = comment["body"].replace("\r\n", "\n").strip()
         reports[cid] = report
-    reviews = check_coverage(required, claims, reports.values(), head)
+    reviews = check_coverage(required, claims, reports.values(), head,
+                             retirements=proposed.retirements, inactive=proposed.inactive)
     if current_pr()["body"] != pr["body"]:
         raise ValueError("PR changed while collecting evidence.")
     return reports, claims, reviews
+
+
+def verify_matrix(targets, runners):
+    if (not isinstance(targets, list) or not all(isinstance(t, str) and re.fullmatch(r"[\w./ -]+", t)
+                                                 for t in targets)
+            or len(targets) != len(set(targets)) or not isinstance(runners, list)):
+        raise ValueError("Invalid CI scope.")
+    assigned = []
+    for row in runners:
+        if not isinstance(row, dict) or not isinstance(row.get("package"), str):
+            raise ValueError("Invalid runner.")
+        assigned.append(row["package"])
+        if row == {"package": ci_scope.KAWA, "also": ci_scope.BRIDGE}:
+            assigned.append(ci_scope.BRIDGE)
+        elif set(row) != {"package"}:
+            raise ValueError("Invalid downstream runner.")
+    if sorted(assigned) != sorted(targets):
+        raise ValueError("Runner matrix does not match CI scope.")
 
 
 def main():
@@ -154,8 +193,7 @@ def main():
     head, base, merge = env["PR_HEAD"], env["PR_BASE"], env["GITHUB_SHA"]
     try:
         targets = json.loads(env["CI_SCOPE"])
-        if not isinstance(targets, list) or not all(re.fullmatch(r"[\w./ -]+", t) for t in targets):
-            raise ValueError("Invalid CI scope.")
+        verify_matrix(targets, json.loads(env["CI_RUNNERS"], object_pairs_hook=acceptance.unique_fields))
         reports, claims, reviews = collect(repo, number, head, base, merge=merge, checked=set(targets))
     except (KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
         # Avoid interpreting untrusted report text as runner commands.
@@ -185,7 +223,12 @@ def main():
         if "package" in review:
             package = review["package"]
             scope = f"`{package}`" if re.fullmatch(r"[\w./-]+", package) else "see archived record"
-            lines.append(f"- Separate package {scope} · reported log SHA-256 `{review['log_sha256']}`")
+            if "retirement" in review:
+                dest = retirement.SUCCESSORS[package][0]
+                lines.append(f"- Retired {scope} · replacement `{dest}` · mapping SHA-256 `{review['retirement']}`"
+                             f" · reported log SHA-256 `{review['log_sha256']}`")
+            else:
+                lines.append(f"- Separate package {scope} · reported log SHA-256 `{review['log_sha256']}`")
         else:
             lines.append(f"- Submitted import `{review['module']}`")
             matched = targets.intersection(claim_keys(review))
