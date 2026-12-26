@@ -19,6 +19,18 @@ CLIENT = "test/independent/Example.lean"
 
 
 class ClientTests(unittest.TestCase):
+    def test_extracted_topics_are_independent_but_legacy_imports_still_work(self):
+        smooth = "LeanGeometry.MeanCurvatureFlow"
+        old = "LeanGeometry.Ilmanen1995.VectorFirstVariation"
+        compat = "LeanGeometry.TestOptIn"
+        graph = {ci.LIB: {smooth, old}, old: {BASE}, smooth: {BASE},
+                 BASE: {"Mathlib.Analysis"}, compat: {"PaperLib.Flow"}}
+        ci.check_topic_boundaries(graph)
+        with self.assertRaisesRegex(SystemExit, "paper module"):
+            ci.check_topic_boundaries({**graph, BASE: {"LeanGeometry.Ilmanen1995.Other"}})
+        with self.assertRaisesRegex(SystemExit, "opt-in"):
+            ci.check_topic_boundaries({**graph, old: {compat}})
+
     def test_paperlib_split_keeps_each_direct_client_and_test_import(self):
         graph = {
             LIBRARY: set(), TOPIC: {"PaperLib.Plane"}, DIRECT: {"PaperLib.Flow"},
