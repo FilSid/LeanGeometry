@@ -289,3 +289,93 @@ comparisons or clients. Complete the full export comparison at Final.
 The independent KAWA runner verified 2,628 declarations in 186 modules,
 12,164 dependency edges and 163 test files. Both audit tables matched.
 The independent bridge started after the parent passed.
+
+## Upstream trials · 2026-12-26
+
+The supported foundations remain Lean 4.36.0, Mathlib `fc4f59e5` and
+Tau Ceti `d91980bd`. The [index](upstreams.json) records the accepted
+sources, further candidates with concrete evaluation triggers, the
+literature index and development tools. No other candidate enters Lake.
+
+### Equal-dimensional multiplicity
+
+[AreaFormula](../external/removable-singularity/UPSTREAM.md) passed unmodified
+on Lean 4.36.0 and the root Mathlib. Its two public results and six private
+declarations, including a generated helper, use only the permitted axioms.
+The sole selected module is opt-in. It adds no dependency beyond Mathlib.
+
+The [square tests](../test/LeanGeometryTests/AreaFormula.lean) prove the
+fiber sizes at positive, zero and negative values and the weighted integral
+two, both on the whole real line and over its disjoint negative and
+nonnegative parts. Both target images contain every positive value. Closing
+both source halves invalidates disjointness. The tests prove the failure of
+global Lipschitz continuity and of derivative injectivity at zero. Neither
+direct multiplicity hypothesis in pinned Tau Ceti covers this whole domain.
+For absolute value off zero both routes give the same count against each
+measurable nonnegative weight after matching Jacobians and normalization.
+The arbitrary-codimension Gram problem remains separate.
+
+### General tangent route
+
+The [pinned projection result](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/MeasureTheory/Rectifiable/MeasurableTangent.lean#L121)
+and density theorem yield cone and density conclusions. The full integral
+limit used by `HasUnitTangentAt` needs another argument. The later
+[blow-up theorem](https://github.com/TauCetiProject/TauCeti/blob/097e09d2cdd55889380f62f15a1ad3b6e73136b0/TauCeti/Geometry/MeasureTheory/Rectifiable/Tangent/BlowUp.lean#L390-L421)
+targets Lean 4.37.0-rc1 and Mathlib `9a422c5b`. The original modules
+failed on the project pins. The isolated adaptation of the two new files
+grew from 879 to 1,085 lines. It supplies the missing subspace area
+identities, disjoint chart refinement, Jacobian estimates and integral
+transfer locally. The exact almost-everywhere conclusion with uniqueness
+then passed, including a two-plane in dimension five, a whole plane and
+a half-plane in dimension three. The audit of four trial modules covered
+112 declarations, 62 private, with only the three allowed axioms.
+
+The trial needs a shared directory with the pinned Tau Ceti modules.
+A lookup test in both orders confirmed [Lean's single-root resolution](https://github.com/leanprover/lean4/blob/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/lean/Lean/Util/Path.lean#L61-L77).
+A second path package under that prefix hides the other provider.
+The trial also assumes local finiteness throughout the ambient space.
+A deployable result on an open region with only interior compact-set
+bounds was still needed. Keep the isolated patch outside the project.
+Reassess it when a single supported Tau Ceti supplies this interface.
+
+### Local tangents in codimension one
+
+The ten [GMT Foundations modules](../external/gmt-foundations/UPSTREAM.md)
+compiled together at the original Lean and Mathlib pins. Joint import
+with the pinned Tau Ceti initially failed because both declared
+`LipschitzOnWith.euclideanHausdorffMeasure_image_le`. Publicly importing
+the Tau Ceti theorem and dropping the duplicate resolved the conflict.
+The three direct applications use dot notation. The [binder changes](../external/gmt-foundations/MODIFICATIONS.md#one-provider-for-the-lipschitz-image-bound)
+matter for callers supplying implicit arguments explicitly.
+
+The [client](../test/LeanGeometryTests/GMTTangent.lean) takes a measurable
+Tau Ceti countably (n − 1)-rectifiable set S inside an open Ω in ℝⁿ,
+n ≥ 2. It requires finite area only on compact subsets of Ω. The
+Lipschitz cover transfers using equivalence of null sets. The good-piece
+and integral blow-up theorems use normalized Euclidean Hausdorff measure
+directly. Their conclusion and local uniqueness give a unique unit
+tangent plane for almost every point under the restricted measure.
+A measurable choice of planes and general codimension remain separate.
+
+No extra normalization hypothesis is needed. Equivalence of null sets
+suffices to transfer the countable cover. Both limit integrals already
+use the same Euclidean measure as the local predicate. In dimension
+three, the whole-plane test identifies the original plane. The half-plane
+has a unique unit tangent almost everywhere and none at the origin.
+The [remaining research](../roadmap/gmt-and-mcf.md#resuming-the-tangent-plane-problem)
+includes a measurable selection on the ambient space.
+
+### Cutover and rollback
+
+`437f4414` and `b7fc7c6e` preserve original inputs. `0fc94ef1` resolves
+the one shared name. `c8c01a72` adds the two path requirements and
+registered clients. The other thirteen lock records match byte for byte.
+Revert the switch before removing these sources. No umbrella import
+was added. The strict root build completed 16,931 jobs and the test
+driver passed. The five source records cover 189 maintained modules.
+The external audit counted 9,431 declarations, 2,916 private. A separate
+audit of both new test modules counted 42 declarations, 41 private.
+Both closures use only the three allowed axioms. The Python suite
+passed 141 tests. A premature reference check ran during the rebuild
+before the test index existed. After the build all 17 elaborated
+references passed. Repeat the full revision checks at Final.

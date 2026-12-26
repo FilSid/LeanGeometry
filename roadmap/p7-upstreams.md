@@ -1,11 +1,11 @@
 # P7 upstream migration
 
-**Current handoff · P7.5.** [The two elliptic replacements](../docs/p7-verification.md#elliptic-replacements--2026-12-26)
-passed through `483e0268`. Preserve the list of 44 retired interpolation
-helpers. Run the area and tangent trials on the fixed foundations,
-finish the independent bridge and repeat all checks at Final.
-Rollback boundary `bc52b892`. The cumulative diff spans 27,646 paths.
-At P7-Final push and stop. See [publication](#publication-decision).
+**Current handoff · P7-Final.** [Both opt-in clients](../docs/p7-verification.md#upstream-trials--2026-12-26)
+passed at `c8c01a72`. The cumulative diff spans 27,674 paths.
+The last rollback boundary is `424e1610`. Complete the clean rebuild,
+QinBridge checks, independent review and cumulative acceptance.
+Retain exact evidence outside the tree. Push and stop without a PR.
+See the [publication decision](#publication-decision).
 
 [Sequence](README.md#delivery-sequence) · [Source decisions](#six-source-decisions) ·
 [Checks](#verification-at-every-stage) · [Module lists](#module-inventories) ·
@@ -122,7 +122,7 @@ dependent changes first and restore switch commits as units.
 | [P7.3c](#p73c-qin-cutover) · root verified, papers running | One active Qin, no QinCompat | `11ed3a27..e95b18d4` · [switch and replay](../docs/p7-verification.md#qin-root-cutover--2026-12-26) |
 | [P7.4a](#p74a-paperlib) · verified | Local full required closure, explicit imports | `53f23d5b..5890ee04` · [clients and costs](../docs/p7-verification.md#paperlib--2026-12-26) |
 | [P7.4b](#p74b-ellipticregularitylean) · verified | Prove replacements and retain only required sources | `bc52b892..483e0268` · [proofs and limits](../docs/p7-verification.md#elliptic-replacements--2026-12-26) |
-| [P7.5](#p75-upstream-trials) · pending | Decide each experiment from applications | Trial outcomes, source index and gaps for P9 |
+| [P7.5](#p75-upstream-trials) · verified | Decide each experiment from applications | `424e1610..c8c01a72` · [outcomes and gaps](../docs/p7-verification.md#upstream-trials--2026-12-26) |
 | [P7-Final](#p7-final) · pending | Whole revision accepted locally before P8-W0 | Exact reviews, reports and verified branch tip |
 
 ## Six source decisions

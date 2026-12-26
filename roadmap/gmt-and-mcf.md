@@ -122,7 +122,17 @@ Positive flat blow-ups are unique.
 
 #### Resuming the tangent-plane problem
 
-**Open goal.** For a measurable countably $m$-rectifiable carrier $M$ with
+**P7.5 evidence.** The [codimension-one test](../test/LeanGeometryTests/GMTTangent.lean)
+derives almost-everywhere existence and uniqueness in Euclidean n-space
+for n ≥ 2 on an open domain, assuming a Borel carrier, Tau Ceti
+rectifiability and finite area on compact subsets inside the domain.
+[GMT Foundations](../external/gmt-foundations/UPSTREAM.md) supplies the
+blow-up proof. This test defines no public LeanGeometry theorem.
+The [area client](../test/LeanGeometryTests/AreaFormula.lean) verifies
+weighted multiplicity in equal dimensions with a critical point.
+The higher-codimension Gram Jacobian argument remains separate.
+
+**General goal.** For a measurable countably $m$-rectifiable carrier $M$ with
 locally finite $\mathcal H^m$, first prove that for almost every $x\in M$
 there exists a plane $P$ with [unit blow-up](../LeanGeometry/GMT/Rectifiable/TangentPlane.lean).
 For [`LeanGeometry.GMT.Varifold.RepresentsOn`](../LeanGeometry/GMT/Varifold/Integral.lean),
@@ -137,7 +147,7 @@ gives a cone estimate almost everywhere. Locally,
 `LeanGeometry.Compat.approximateTangentPlaneAt_of_unit` gives the cone
 condition for $m\gt 0$. The [half-plane edge](../test/LeanGeometryTests/TangentConeCompat.lean)
 has both cone bounds but density one half. The pointwise converse needs
-more hypotheses. The almost-everywhere question stays open.
+more hypotheses. The general almost-everywhere conclusion still needs a supported proof on the pins.
 
 **Pointwise transfer is available.** Import
 [`LeanGeometry.GMT.Rectifiable.TangentTransfer`](../LeanGeometry/GMT/Rectifiable/TangentTransfer.lean).
@@ -147,6 +157,12 @@ $\mathcal H^m((M\setminus N)\cap B_r(x))=o(r^m)$ as $r\downarrow 0$.
 The [crossing lines test](../test/LeanGeometryTests/TangentTransfer.lean)
 shows why $O(r^m)$ fails. The theorem works on our pins without the
 unmerged [Tau Ceti PR #58039](https://github.com/TauCetiProject/TauCeti/pull/58039).
+
+**General route.** Reassess the later Tau Ceti blow-up theorem once
+the shared dependency provides it. The [isolated port](../docs/p7-verification.md#upstream-trials--2026-12-26)
+requires extra lemmas and a single module root. Relate its measurable
+projection to the unique unit tangent and prove the required localization.
+Keep the following transfer argument as an alternative.
 
 **Resume on one piece.** For a Borel piece $N$ of a locally finite Borel
 carrier, [`ae_transfer_on_piece`](../test/LeanGeometryTests/TangentTransfer.lean)
