@@ -179,3 +179,36 @@ The independent tooling review led to stricter package options, a live
 connection test range, import-specific interface evidence, consistency of
 library totals and mandatory Gaussian targets. All 138 Python tests passed.
 Full public export comparison and formal acceptance remain separate.
+
+## Qin root cutover · 2026-12-26
+
+`68ea785a` switched all five imports with their original visibility and
+the lock, removed the generator and preserved the original attribution.
+The two path-package warnings during resolution referred to missing
+nested manifests. The root lock has 16 records. No Git pin changed
+except the removal of old Qin. `0e9c1d5f` added four provider checks to
+the routine source audit. Former LICENSE and NOTICE files match v1.0.0
+byte for byte. See [client mapping and limits](qin-integration.md).
+
+The strict root and driver build used the freshly verified 120-module
+Qin outputs and the original pinned foundations. It completed 16,794
+jobs. The test driver, no-build replay, independent PaperLib import,
+13 elaborated sample checks and 139 Python tests passed. The library
+audit counted 23,919 declarations, including 14,960 private. The
+separate external audit covered 4,242 declarations including 849 private
+over 130 maintained modules. Only the standard three axioms occurred.
+
+An independent lexical comparison flagged 49 old short names and
+namespace changes in 26 files in the proof-only Euler dependency.
+This does not measure the public LeanGeometry API. A compiled comparison
+of `461f6e95` and `e95b18d4` across all 1,538 library entries found
+no removed names, visibility losses or changed axiom sets. It recorded
+1,883 provider-only changes, 358 changes to both provider and type digest,
+one type digest change for a generated congruence lemma and 56 gains
+of Mathlib visibility (43 additions, 13 wider exposures).
+Reconcile type digests independently and repeat at Final. The first
+comparison deliberately has no claims or certificates.
+
+KAWA and QinBridge keep their original sources and locks. Both projects
+run separately from the root. The cold KAWA build passed. Independent
+clients and the dependent bridge still require successful completion.
