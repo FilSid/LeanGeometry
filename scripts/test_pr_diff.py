@@ -4,6 +4,7 @@ from contextlib import chdir
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -11,12 +12,16 @@ from unittest.mock import patch
 if __package__:
     from . import ci_scope, pr_certificate
     from .test_package_evidence import make_report
-    from .test_pr_certificate import REPO, REVIEW
+    from .test_pr_certificate import HEAD, MAIN, REPO, REVIEW, TARGET, main_report
 else:
     import ci_scope
     import pr_certificate
     from test_package_evidence import make_report
-    from test_pr_certificate import REPO, REVIEW
+    from test_pr_certificate import HEAD, MAIN, REPO, REVIEW, TARGET, main_report
+
+
+CHECK = Path(__file__).resolve().with_name("check_contribution.py")
+
 
 def git(*args, data=b""):
     return subprocess.check_output(["git", *args], input=data).decode("ascii").strip()
@@ -38,7 +43,7 @@ class GitDiffTests(unittest.TestCase):
         git("update-ref", "refs/heads/main", self.base)
 
     def commit(self, paths, *parents, mode="100644", blob=None):
-        # Build real trees in one pass, without creating thousands of worktree files.
+        # Populate the index in one pass. Only local preflight needs files on disk.
         git("read-tree", "--empty")
         prefix = f"{mode} {blob or self.blob}\t".encode()
         git("update-index", "-z", "--index-info",
@@ -176,3 +181,96 @@ class GitDiffTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "registration"):
             self.collect(removed, tested, checked=checked)
         self.collect(removed, tested, reports=[make_report(dict(REVIEW, revision=removed), paper)])
+
+    def preflight(self, head, *, reports=(), claims=(), error=None):
+        checkout = self.root / head
+        if not checkout.exists():
+            git("update-ref", "refs/heads/topic", head)
+            git("clone", "-q", "-b", "topic", str(self.repo), str(checkout))
+        args = [sys.executable, "-B", str(CHECK), "--base", "origin/main"]
+        for name in claims:
+            args.extend(["--expect", name])
+        for i, text in enumerate(reports):
+            report = self.root / f"{i}.md"
+            report.write_text(text)
+            args.extend(["--report", str(report)])
+        if reports:
+            log = self.root / "combined.log"
+            log.write_bytes(b"fixture")
+            args.extend(["--log", str(log)])
+        result = subprocess.run(args, cwd=checkout, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0 if error is None else 1, result)
+        if error:
+            self.assertIn(error, result.stderr)
+        return result.stdout
+
+    def test_file_counts_around_the_former_boundary(self):
+        for count in (2999, 3000, 3001):
+            with self.subTest(count=count):
+                paths = ["README.md"] + [f"docs/{i:05}.md" for i in range(count)]
+                head = self.commit(paths, self.base)
+                merge = self.commit(paths, self.base, head)
+                self.assertEqual(len(ci_scope.proposed_changes(self.base, head).files), count)
+                self.assertEqual(self.collect(head, merge, checked=set()), ({}, [], []))
+                self.assertIn(f"{count} path(s)", self.preflight(head))
+
+    def test_last_path_adds_paper_checks_and_evidence(self):
+        paths = ["README.md"] + [f"docs/{i:05}.md" for i in range(5000)]
+        paths.append(ci_scope.KAWA + "/checks/tail.txt")
+        head = self.commit(paths, self.base)
+        merge = self.commit(paths, self.base, head)
+        paper = ci_scope.KAWA
+        report = make_report(dict(REVIEW, revision=head), paper)
+        with self.assertRaisesRegex(ValueError, "additional Lean"):
+            self.collect(head, merge, reports=[report], checked=set())
+        with self.assertRaisesRegex(ValueError, paper):
+            self.collect(head, merge, checked={paper})
+        self.preflight(head, error=paper)
+        self.collect(head, merge, reports=[report], checked={paper})
+        self.assertIn("5001 path(s)", self.preflight(head, reports=[report]))
+
+    def test_twenty_thousand_paths_and_late_math(self):
+        # All 3,000 leading paths precede both mathematical packages in Git order.
+        paths = [f"000/{i:05}.txt" for i in range(3000)] + [MAIN, "README.md"]
+        paths.extend(f"external/Example/{i:05}.lean" for i in range(16999))
+        head = self.commit(paths, self.base)
+        merge = self.commit(paths, self.base, head)
+        diff = ci_scope.proposed_changes(self.base, head, merge=merge)
+        self.assertEqual(len(diff.files), 20000)
+        self.assertEqual(list(diff.files)[3000], MAIN)
+        self.assertEqual(pr_certificate.required_scopes(diff.files), {"main", "external/Example"})
+        main = main_report().replace(HEAD, head)
+        package = make_report(dict(REVIEW, revision=head), "external/Example")
+        for missing, reports in (("main", [package]), ("external/Example", [main])):
+            with self.subTest(missing=missing):
+                with self.assertRaisesRegex(ValueError, missing):
+                    self.collect(head, merge, reports=reports, claims=[TARGET])
+                self.preflight(head, reports=reports, claims=[TARGET], error=missing)
+        reports = [main, package]
+        with self.assertRaisesRegex(ValueError, "Claim:"):
+            self.collect(head, merge, reports=reports)
+        with self.assertRaisesRegex(ValueError, "additional Lean"):
+            self.collect(head, merge, reports=reports, claims=[TARGET], checked={"."})
+        self.collect(head, merge, reports=reports, claims=[TARGET])
+        self.assertIn("20000 path(s)", self.preflight(head, reports=reports, claims=[TARGET]))
+
+    def test_move_deletion_and_unusual_names_reach_both_checkers(self):
+        paper, child = ci_scope.KAWA, ci_scope.BRIDGE
+        old = paper + "/A.lean"
+        new = child + "/file\nwith\ttab\\and space.lean"
+        deleted = "examples/starter/Old.lean"
+        base = self.commit([old, deleted], self.base)
+        git("update-ref", "refs/heads/main", base)
+        head = self.commit([new], base)
+        merge = self.commit([new], base, head)
+        files = ci_scope.proposed_changes(base, head).files
+        self.assertEqual(files, {old: "D", deleted: "D", new: "A"})
+        packages = {paper, child, "examples/starter"}
+        reports = {p: make_report(dict(REVIEW, revision=head), p) for p in packages}
+        for missing in packages:
+            remaining = [reports[p] for p in packages - {missing}]
+            with self.assertRaisesRegex(ValueError, missing):
+                self.collect(head, merge, reports=remaining)
+            self.preflight(head, reports=remaining, error=missing)
+        self.collect(head, merge, reports=reports.values())
+        self.assertIn("3 path(s)", self.preflight(head, reports=reports.values()))
