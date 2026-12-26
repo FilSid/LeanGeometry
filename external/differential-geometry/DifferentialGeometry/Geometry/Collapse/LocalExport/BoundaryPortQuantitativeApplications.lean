@@ -1,0 +1,84 @@
+module
+
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryLocalChartFamilyWithEdgeFamily
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundarySlimCutoffOn
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Function Metric Bundle Manifold Filter
+open scoped ContDiff Manifold Topology
+
+namespace DifferentialGeometry.Geometry.Collapse
+
+local notation "E3" => EuclideanSpace ℝ (Fin 3)
+
+universe u
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace
+
+namespace LocalChartFamilyWithEdgeFamilyOn
+
+variable {X : Type} [mX : MetricSpace X] [ChartedSpace E3 X] [IsManifold 𝓘(ℝ, E3) ∞ X]
+  [CompleteSpace X] [SigmaCompactSpace X] {g : SmoothRiemannianMetric 𝓘(ℝ, E3) X}
+  {hmetric : ∀ a b : X, riemannianEDistOf g a b = ENNReal.ofReal (dist a b)}
+  {ρ : X → ℝ} {hρ : ∀ p, 0 < ρ p} {Λ : ℝ} {β : ℕ → ℝ} {Δ σs : ℝ} {K : ℕ}
+  {σc μ b s b' s' ε γc βc Lmax : ℝ}
+  {τ γ δ εr e T V vs ζ Λz : ℝ} {U₁ U₂ Ue₁ Ue₂ : Set X}
+
+theorem slim_cutoff_apply
+    (L : LocalChartFamilyWithEdgeFamilyOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs U₁ U₂ Ue₁ Ue₂)
+    {j : X} (hj : j ∈ L.slim.centres) (x : X) :
+    (L.slim.centre j hj).cutoff x =
+      if dist x j < 10 ^ 6 * Δ * ρ j then
+        slimCutoffProfile ((L.slim.centre j hj).coord x / (10 ^ 5 * Δ)) else 0 := by
+  classical
+  have hmem : dist x j < 10 ^ 6 * Δ * ρ j ↔ (ρ j)⁻¹ * dist x j < 10 ^ 6 * Δ := by
+    rw [inv_mul_lt_iff₀ (hρ j)]
+    constructor <;> intro h <;> linarith
+  have h := L.slim_cutoff_eq j hj
+  have h2 : (L.slim.centre j hj).cutoff x = Set.indicator {y | (ρ j)⁻¹ * dist y j < 10 ^ 6 * Δ}
+      (fun y => slimCutoffProfile ((L.slim.centre j hj).coord y / (10 ^ 5 * Δ))) x :=
+    congrFun h x
+  rw [h2, indicator_apply]
+  by_cases hx : (ρ j)⁻¹ * dist x j < 10 ^ 6 * Δ
+  · have hx' := hmem.mpr hx
+    simp only [Set.mem_ofPred_eq, hx, hx', ↓reduceIte]
+  · have hx' : ¬ dist x j < 10 ^ 6 * Δ * ρ j := fun h => hx (hmem.mp h)
+    simp only [Set.mem_ofPred_eq, hx, hx', ↓reduceIte]
+
+theorem circle_cutoff_apply
+    (L : LocalChartFamilyWithEdgeFamilyOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs U₁ U₂ Ue₁ Ue₂)
+    {j : X} (hj : j ∈ L.circle.centres) (x : X) :
+    let c := L.circle.chart j hj
+    let ζ := L.circle.cutoff j
+    letI := mX.rescale (ρ j)⁻¹ (inv_pos.mpr (hρ j))
+    ζ x = if @dist X mX.toDist x j < 200 * ρ j then circleCutoffBump (c.coord x) else 0 := by
+  classical
+  have hcen := L.circle.chart_center j hj
+  have h := L.circle_cutoff_eq j hj
+  intro c ζ
+  let mR : MetricSpace X := mX.rescale (ρ j)⁻¹ (inv_pos.mpr (hρ j))
+  have hcen' : c.center = j := hcen
+  have h' : ζ = c.formulaCutoff := h
+  have hmem : x ∈ ball c.center 200 ↔ @dist X mX.toDist x j < 200 * ρ j := by
+    rw [hcen']
+    change (ρ j)⁻¹ * @dist X mX.toDist x j < 200 ↔ _
+    rw [inv_mul_lt_iff₀ (hρ j)]
+    constructor <;> intro h <;> linarith
+  rw [h']
+  change (ball c.center 200).indicator (fun y => circleCutoffBump (c.coord y)) x = _
+  rw [indicator_apply]
+  by_cases hx : @dist X mX.toDist x j < 200 * ρ j
+  · have hx' := hmem.mpr hx
+    simp only [hx, hx', ↓reduceIte]
+  · have hx' : x ∉ ball c.center 200 := fun h => hx (hmem.mp h)
+    simp only [hx, hx', ↓reduceIte]
+
+end LocalChartFamilyWithEdgeFamilyOn
+
+end DifferentialGeometry.Geometry.Collapse

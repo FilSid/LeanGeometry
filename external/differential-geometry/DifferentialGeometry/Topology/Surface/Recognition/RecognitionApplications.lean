@@ -1,0 +1,32 @@
+module
+
+public import DifferentialGeometry.Topology.Surface.Recognition.DiskFaceRecognition
+
+public section
+
+set_option autoImplicit false
+
+open Set Function
+
+namespace DifferentialGeometry.Topology.Surface
+
+
+theorem sphereTwo_not_single_bundle_face :
+    ¬ ∃ p : ↥(univ : Set SphereTwo) → Circle, Continuous p ∧ IsOpenMap p := by
+  rintro ⟨p, hp, hpo⟩
+  have h := disk_face_count_sphereTwo (Homeomorph.refl SphereTwo) (ι := Fin 0) (κ := Unit)
+    (fun i => i.elim0) (fun _ => univ) (fun i => i.elim0) (fun _ => isClosed_univ)
+    (fun _ => ⟨sphereTwoNorth, trivial⟩) (by simp [iUnion_const]) (fun i => i.elim0)
+    (fun i j hij => (hij (Subsingleton.elim i j)).elim) (fun i => i.elim0) (fun i => i.elim0)
+    (fun _ => Or.inl (by simp)) (fun _ _ => ⟨p, hp, hpo⟩)
+  simp at h
+
+theorem circle_prod_circle_disk_face_count :
+    Fintype.card Unit = 1 ∧ Fintype.card (Fin 0) = 0 :=
+  disk_face_count_torus (Homeomorph.refl (Circle × Circle)) (ι := Fin 0) (κ := Unit)
+    (fun i => i.elim0) (fun _ => univ) (fun i => i.elim0) (fun _ => isClosed_univ)
+    (fun _ => ⟨(1, 1), trivial⟩) (by simp [iUnion_const]) (fun i => i.elim0)
+    (fun i j hij => (hij (Subsingleton.elim i j)).elim) (fun i => i.elim0) (fun i => i.elim0)
+    (fun _ => Or.inl (by simp)) (fun i => i.elim0) (fun _ h => by simp at h)
+
+end DifferentialGeometry.Topology.Surface

@@ -1,0 +1,75 @@
+module
+
+public import Mathlib.Analysis.InnerProductSpace.ProdL2
+public import DifferentialGeometry.Geometry.Metric.Approximation.CoarseBorderDistance
+
+public section
+
+set_option autoImplicit false
+
+open Set Metric
+
+namespace DifferentialGeometry.Geometry.Metric.Approximation
+
+variable {X : Type*} [MetricSpace X]
+
+theorem coarseBorder_source_slab_subset_ball {Q : X → WithLp 2 (ℝ × ℝ)} {p : X} {A : Set X}
+    {f F ρ : X → ℝ} {Δ τ μ lam : ℝ} (hΔ : 0 < Δ) (hτ : τ ≤ 1 / 10000) (hμ : μ ≤ 1 / 100)
+    (hlam : lam ≤ 1 / 100) (hQp : Q p = 0)
+    (hdist : ∀ x ∈ ball p (200 * Δ), ∀ y ∈ ball p (200 * Δ),
+      |dist (Q x) (Q y) - dist x y| ≤ τ * Δ)
+    (hheight : ∀ x ∈ ball p (200 * Δ), 0 ≤ (Q x).snd)
+    (hpA : p ∈ A) (hborder : ∀ a ∈ A ∩ ball p (190 * Δ), (Q a).snd ≤ τ * Δ)
+    (hf : ∀ x ∈ ball p (100 * Δ), |f x - (Q x).fst| ≤ μ * Δ)
+    (hF : ∀ x ∈ ball p (100 * Δ), |F x - infDist x A| ≤ μ * Δ)
+    (hρ : ∀ x ∈ ball p (100 * Δ), 0 < ρ x ∧ ρ x ≤ 1 + lam)
+    {x : X} (hx : x ∈ ball p (100 * Δ)) (hfx : |f x| ≤ 4 * Δ) (hηx : F x / ρ x ≤ 4 * Δ) :
+    dist x p < 6 * Δ := by
+  have hp : p ∈ ball p (200 * Δ) := mem_ball_self (by positivity)
+  have hτ0 : 0 ≤ τ * Δ := by simpa using hdist p hp p hp
+  have hx200 : x ∈ ball p (200 * Δ) := (show dist x p < 200 * Δ by
+    have hx' := hx
+    rw [mem_ball] at hx'
+    linarith)
+  have hτ1 : τ ≤ 1 := by linarith
+  obtain ⟨hρ0, hρ1⟩ := hρ x hx
+  have hu : |(Q x).fst| ≤ (4 + μ) * Δ := by
+    have h := abs_le.mp (hf x hx)
+    have h' := abs_le.mp hfx
+    rw [abs_le]
+    constructor <;> nlinarith
+  have hFx : F x ≤ 4 * Δ * (1 + lam) := by
+    rw [div_le_iff₀ hρ0] at hηx
+    nlinarith
+  have hax : infDist x A ≤ (4 * (1 + lam) + μ) * Δ := by
+    have h := (abs_le.mp (hF x hx)).1
+    nlinarith
+  have hinf : infDist x A ≤ 70 * Δ := hax.trans (by nlinarith)
+  have hb := coarseBorder_snd_sub_infDist_le hΔ hdist hheight hpA hborder hx hinf
+  have hb' : (Q x).snd ≤ (4 * (1 + lam) + μ + 2 * τ) * Δ := by
+    nlinarith
+  have hb0 := hheight x hx200
+  have hnorm : ‖Q x‖ < 29 / 5 * Δ := by
+    have hsq := WithLp.prod_norm_sq_eq_of_L2 (Q x)
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs] at hsq
+    have h1 : (Q x).fst ^ 2 ≤ ((4 + μ) * Δ) ^ 2 := by
+      rw [← sq_abs]
+      exact pow_le_pow_left₀ (abs_nonneg _) hu 2
+    have h2 : (Q x).snd ^ 2 ≤ ((4 * (1 + lam) + μ + 2 * τ) * Δ) ^ 2 :=
+      pow_le_pow_left₀ hb0 hb' 2
+    have hlt : ‖Q x‖ ^ 2 < (29 / 5 * Δ) ^ 2 := by
+      rw [hsq]
+      have hc1 : (4 + μ) * Δ ≤ 401 / 100 * Δ := by nlinarith
+      have hc2 : (4 * (1 + lam) + μ + 2 * τ) * Δ ≤ 40502 / 10000 * Δ := by nlinarith
+      have hc1' : 0 ≤ (4 + μ) * Δ := by nlinarith [abs_nonneg (Q x).fst]
+      have hc2' : 0 ≤ (4 * (1 + lam) + μ + 2 * τ) * Δ := hb0.trans hb'
+      nlinarith [pow_le_pow_left₀ hc1' hc1 2, pow_le_pow_left₀ hc2' hc2 2]
+    exact (sq_lt_sq₀ (norm_nonneg _) (by positivity)).mp hlt
+  have h := (abs_le.mp (hdist x hx200 p hp)).1
+  rw [hQp, dist_zero_right] at h
+  have hτΔ : τ * Δ ≤ Δ / 10000 := by
+    nlinarith [mul_le_mul_of_nonneg_right hτ hΔ.le]
+  change dist x p < 6 * Δ
+  linarith
+
+end DifferentialGeometry.Geometry.Metric.Approximation

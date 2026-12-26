@@ -1,0 +1,531 @@
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.Convex.Cone.InnerDual
+public import Mathlib.Analysis.Convex.Exposed
+public import Mathlib.Analysis.ODE.Basic
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Geometry.Manifold.Riemannian.Basic
+public import DifferentialGeometry.Analysis.Calculus.AncientLimit
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.HamiltonHarnack.ExactBlockEvolution
+public import DifferentialGeometry.Analysis.Spectral.TraceHarnackAlgebra
+public import DifferentialGeometry.Analysis.Spectral.BlockReaction
+public import DifferentialGeometry.Analysis.Spectral.HamiltonTraceQuadratic
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.HamiltonHarnack.BlockInterface.Defs
+
+public section
+
+open DifferentialGeometry.Analysis.Calculus
+
+set_option autoImplicit false
+
+noncomputable section
+
+namespace DifferentialGeometry.RicciFlow
+
+open _root_.Bundle DifferentialGeometry.Geometry.TensorField
+open DifferentialGeometry.Geometry.Curvature
+open DifferentialGeometry.Analysis.Spectral
+open scoped _root_.Manifold ContDiff BigOperators
+
+variable {Idx : Type*} [Fintype Idx]
+
+theorem hamiltonBlockQuadratic_eq_hamiltonQuadraticForm
+    (K : Idx -> Idx -> Idx -> Idx -> Real)
+    (P : Idx -> Idx -> Idx -> Real)
+    (M : Idx -> Idx -> Real)
+    (U : Idx -> Idx -> Real) (W : Idx -> Real) :
+    hamiltonBlockQuadratic K P M U W =
+      hamiltonQuadraticForm K P M U W := by
+  unfold hamiltonBlockQuadratic
+  exact hamiltonBlockPolarized_diag K P M U W
+
+theorem hamiltonBlockQuadratic_nonneg_of_gram
+    {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (Y : κ -> ι -> ι -> Real) (X : κ -> ι -> Real)
+    (U : ι -> ι -> Real) (W : ι -> Real) :
+    0 ≤ hamiltonBlockQuadratic
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramK Y)
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramP Y X)
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramM X) U W := by
+  unfold hamiltonBlockQuadratic
+  exact hamiltonBlockPolarized_diag_nonneg_of_gram Y X U W
+
+theorem hamiltonBlockPosSemidef_of_gram
+    {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (Y : κ -> ι -> ι -> Real) (X : κ -> ι -> Real) :
+    hamiltonBlockPosSemidef
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramK Y)
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramP Y X)
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramM X) := by
+  intro U W
+  rw [hamiltonBlockQuadratic_eq_hamiltonQuadraticForm]
+  exact DifferentialGeometry.Analysis.LinearAlgebra.QuadraticForm.blockQuadraticForm_gram_nonneg Y X U W
+
+theorem hamiltonBlockPosSemidef_iff_hamiltonQuadratic_nonneg
+    (K : Idx -> Idx -> Idx -> Idx -> Real)
+    (P : Idx -> Idx -> Idx -> Real)
+    (M : Idx -> Idx -> Real) :
+    hamiltonBlockPosSemidef K P M ↔
+      ∀ (U : Idx -> Idx -> Real) (W : Idx -> Real),
+        0 ≤ hamiltonQuadraticForm K P M U W := by
+  constructor
+  · intro h U W
+    rw [← hamiltonBlockQuadratic_eq_hamiltonQuadraticForm K P M U W]
+    exact h U W
+  · intro h U W
+    rw [hamiltonBlockQuadratic_eq_hamiltonQuadraticForm K P M U W]
+    exact h U W
+
+theorem hamiltonBlockPosSemidef_iff_exists_gram_factorization
+    {K : Idx -> Idx -> Idx -> Idx -> Real}
+    {P : Idx -> Idx -> Idx -> Real}
+    {M : Idx -> Idx -> Real}
+    (hKPair : ∀ a b c d, K a b c d = K c d a b)
+    (hKSkew : ∀ a b c d, K a b c d = -K b a c d)
+    (hPSkew : ∀ a b c, P a b c = -P b a c)
+    (hMSymm : ∀ a b, M a b = M b a) :
+    hamiltonBlockPosSemidef K P M ↔
+      ∃ (m : Nat) (Y : Fin m -> Idx -> Idx -> Real)
+          (X : Fin m -> Idx -> Real),
+        (∀ r a b, Y r a b = -Y r b a) ∧
+        K = hamiltonGramK Y ∧
+        P = hamiltonGramP Y X ∧
+        M = hamiltonGramM X := by
+  constructor
+  · intro hPSD
+    apply DifferentialGeometry.Analysis.LinearAlgebra.QuadraticForm.exists_gram_factorization K P M
+      hKPair hKSkew hPSkew hMSymm
+    intro U W
+    have h := hPSD U W
+    rw [hamiltonBlockQuadratic_eq_hamiltonQuadraticForm] at h
+    exact h
+  · rintro ⟨m, Y, X, hY, rfl, rfl, rfl⟩
+    intro U W
+    rw [hamiltonBlockQuadratic_eq_hamiltonQuadraticForm]
+    exact DifferentialGeometry.Analysis.LinearAlgebra.QuadraticForm.blockQuadraticForm_gram_nonneg Y X U W
+
+theorem hamiltonBlockPosSemidef_reaction_nonneg_of_gram
+    {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (Y : κ -> ι -> ι -> Real) (X : κ -> ι -> Real)
+    (U : ι -> ι -> Real) (W : ι -> Real)
+    (hY : ∀ r a b, Y r a b = -Y r b a)
+    (hU : ∀ a b, U a b = -U b a) :
+    0 ≤ hamiltonBlockExactEvolution
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramK Y)
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramP Y X)
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramM X) U W := by
+  unfold hamiltonBlockExactEvolution
+  exact hamiltonBlock_pre_square_nonneg_of_gram Y X U W hY hU
+
+theorem hamiltonBlockJ_nonneg_of_gram_quadratic_eq_zero
+    {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (Y : κ -> ι -> ι -> Real) (X : κ -> ι -> Real)
+    (U : ι -> ι -> Real) (W : ι -> Real)
+    (hY : ∀ r a b, Y r a b = -Y r b a)
+    (hU : ∀ a b, U a b = -U b a)
+    (hzero : hamiltonBlockQuadratic
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramK Y)
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramP Y X)
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramM X) U W = 0) :
+    0 ≤ hamiltonBlockJ
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramK Y)
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramP Y X)
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramM X) U W := by
+  rw [hamiltonBlockJ_eq_gram_reaction Y X U W hY hU]
+  apply DifferentialGeometry.Analysis.Spectral.hamiltonGram_reaction_tangent_nonneg_of_quadratic_eq_zero
+    Y X U W
+  rw [hamiltonBlockQuadratic_eq_hamiltonQuadraticForm] at hzero
+  rw [DifferentialGeometry.Analysis.Spectral.hamiltonGram_quadratic_eq_hamiltonQuadraticForm
+    Y X U W]
+  exact hzero
+
+theorem hamiltonBlockJ_nonneg_of_psd_quadratic_eq_zero
+    (K : Idx -> Idx -> Idx -> Idx -> Real)
+    (P : Idx -> Idx -> Idx -> Real)
+    (M : Idx -> Idx -> Real)
+    (U : Idx -> Idx -> Real) (W : Idx -> Real)
+    (hKPair : forall a b c d, K a b c d = K c d a b)
+    (hKSkew : forall a b c d, K a b c d = -K b a c d)
+    (hPSkew : forall a b c, P a b c = -P b a c)
+    (hMSymm : forall a b, M a b = M b a)
+    (hPSD : hamiltonBlockPosSemidef K P M)
+    (hU : forall a b, U a b = -U b a)
+    (hzero : hamiltonBlockQuadratic K P M U W = 0) :
+    0 <= hamiltonBlockJ K P M U W := by
+  obtain ⟨m, Y, X, hY, hK, hP, hM⟩ :=
+    (hamiltonBlockPosSemidef_iff_exists_gram_factorization
+      (K := K) (P := P) (M := M) hKPair hKSkew hPSkew hMSymm).mp hPSD
+  rw [hK, hP, hM] at hzero ⊢
+  exact hamiltonBlockJ_nonneg_of_gram_quadratic_eq_zero
+    Y X U W hY hU hzero
+
+theorem hamiltonBlock_exact_evolution_eq_pre_square
+    (K : Idx -> Idx -> Idx -> Idx -> Real)
+    (P : Idx -> Idx -> Idx -> Real)
+    (M : Idx -> Idx -> Real)
+    (U : Idx -> Idx -> Real) (W : Idx -> Real) :
+    hamiltonBlockExactEvolution K P M U W =
+      hamiltonBlockPreSquare K P M U W := by
+  rfl
+
+theorem hamiltonBlock_exact_evolution_eq_j_add_sigma_square
+    (K : Idx -> Idx -> Idx -> Idx -> Real)
+    (P : Idx -> Idx -> Idx -> Real)
+    (M : Idx -> Idx -> Real)
+    (U : Idx -> Idx -> Real) (W : Idx -> Real) :
+    hamiltonBlockExactEvolution K P M U W =
+      hamiltonBlockJ K P M U W + hamiltonBlockSigmaSquare K P U W := by
+  unfold hamiltonBlockExactEvolution
+  exact hamiltonBlock_pre_square_eq_j_add_sigma_square K P M U W
+
+theorem hamiltonBlockExactEvolution_eq_gram_reaction_add_sigma_square
+    {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (Y : κ -> ι -> ι -> Real) (X : κ -> ι -> Real)
+    (U : ι -> ι -> Real) (W : ι -> Real)
+    (hY : ∀ r a b, Y r a b = -Y r b a)
+    (hU : ∀ a b, U a b = -U b a) :
+    hamiltonBlockExactEvolution
+        (DifferentialGeometry.Analysis.Spectral.hamiltonGramK Y)
+        (DifferentialGeometry.Analysis.Spectral.hamiltonGramP Y X)
+        (DifferentialGeometry.Analysis.Spectral.hamiltonGramM X) U W =
+      DifferentialGeometry.Analysis.Spectral.hamiltonGramReaction Y X U W +
+        hamiltonBlockSigmaSquare
+          (DifferentialGeometry.Analysis.Spectral.hamiltonGramK Y)
+          (DifferentialGeometry.Analysis.Spectral.hamiltonGramP Y X) U W := by
+  rw [hamiltonBlock_exact_evolution_eq_j_add_sigma_square,
+    hamiltonBlockJ_eq_gram_reaction Y X U W hY hU]
+
+theorem hamiltonBlock_exact_evolution_nonneg_of_psd
+    (K : Idx -> Idx -> Idx -> Idx -> Real)
+    (P : Idx -> Idx -> Idx -> Real)
+    (M : Idx -> Idx -> Real)
+    (U : Idx -> Idx -> Real) (W : Idx -> Real)
+    (hKPair : ∀ a b c d, K a b c d = K c d a b)
+    (hKSkew : ∀ a b c d, K a b c d = -K b a c d)
+    (hPSkew : ∀ a b c, P a b c = -P b a c)
+    (hMSymm : ∀ a b, M a b = M b a)
+    (hPSD : hamiltonBlockPosSemidef K P M)
+    (hU : ∀ a b, U a b = -U b a) :
+    0 ≤ hamiltonBlockExactEvolution K P M U W := by
+  obtain ⟨m, Y, X, hY, hK, hP, hM⟩ :=
+    (hamiltonBlockPosSemidef_iff_exists_gram_factorization
+      (K := K) (P := P) (M := M) hKPair hKSkew hPSkew hMSymm).mp hPSD
+  rw [hK, hP, hM]
+  exact hamiltonBlockPosSemidef_reaction_nonneg_of_gram Y X U W hY hU
+
+theorem hamiltonBlockSigma_eq_zero_of_psd_quadratic_eq_zero
+    (K : Idx -> Idx -> Idx -> Idx -> Real)
+    (P : Idx -> Idx -> Idx -> Real)
+    (M : Idx -> Idx -> Real)
+    (U : Idx -> Idx -> Real) (W : Idx -> Real)
+    (hKPair : ∀ a b c d, K a b c d = K c d a b)
+    (hKSkew : ∀ a b c d, K a b c d = -K b a c d)
+    (hPSkew : ∀ a b c, P a b c = -P b a c)
+    (hMSymm : ∀ a b, M a b = M b a)
+    (hPSD : hamiltonBlockPosSemidef K P M)
+    (hzero : hamiltonBlockQuadratic K P M U W = 0)
+    (a b : Idx) :
+    hamiltonBlockSigma K P U W a b = 0 := by
+  obtain ⟨m, Y, X, hY, hK, hP, hM⟩ :=
+    (hamiltonBlockPosSemidef_iff_exists_gram_factorization
+      (K := K) (P := P) (M := M) hKPair hKSkew hPSkew hMSymm).mp hPSD
+  rw [hK, hP, hM] at hzero
+  rw [hK, hP]
+  exact hamiltonBlockSigma_eq_zero_of_gram_quadratic_eq_zero
+    Y X U W hzero a b
+
+theorem hamiltonShiftedBlockQuadratic_expand
+    (clock : Analysis.Multilinear.Alternating.HarnackClock)
+    (K : Idx -> Idx -> Idx -> Idx -> Real)
+    (P : Idx -> Idx -> Idx -> Real)
+    (M Ric : Idx -> Idx -> Real)
+    (U : Idx -> Idx -> Real) (W : Idx -> Real) :
+    hamiltonShiftedBlockQuadratic clock K P M Ric U W =
+      hamiltonBlockQuadratic K P M U W +
+        (1 / (2 * clock.elapsed) : Real) *
+          (∑ a, ∑ b, Ric a b * W a * W b) := by
+  unfold hamiltonShiftedBlockQuadratic hamiltonBlockQuadratic hamiltonShiftedM
+    hamiltonBlockPolarized
+  simp only [add_mul, mul_add, Finset.sum_add_distrib]
+  have hscale :
+      (∑ a, ∑ b,
+          (1 / (2 * clock.elapsed) : Real) * Ric a b * W a * W b) =
+        (1 / (2 * clock.elapsed) : Real) *
+          (∑ a, ∑ b, Ric a b * W a * W b) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    ring
+  rw [hscale]
+  ring_nf
+
+theorem hamiltonShiftedBlockQuadratic_nonneg_of_origin
+    (clock : Analysis.Multilinear.Alternating.HarnackClock)
+    (K : Idx -> Idx -> Idx -> Idx -> Real)
+    (P : Idx -> Idx -> Idx -> Real)
+    (M Ric : Idx -> Idx -> Real)
+    (U : Idx -> Idx -> Real) (W : Idx -> Real)
+    (hQ : 0 ≤ hamiltonBlockQuadratic K P M U W)
+    (hRic : 0 ≤ ∑ a, ∑ b, Ric a b * W a * W b) :
+    0 ≤ hamiltonShiftedBlockQuadratic clock K P M Ric U W := by
+  rw [hamiltonShiftedBlockQuadratic_expand]
+  exact add_nonneg hQ (mul_nonneg (le_of_lt (by
+    exact one_div_pos.mpr (mul_pos (by norm_num) clock.elapsed_pos))) hRic)
+
+theorem hamiltonShiftedBlockPosSemidef_of_origin
+    (clock : Analysis.Multilinear.Alternating.HarnackClock)
+    (K : Idx -> Idx -> Idx -> Idx -> Real)
+    (P : Idx -> Idx -> Idx -> Real)
+    (M Ric : Idx -> Idx -> Real)
+    (hPSD : hamiltonBlockPosSemidef K P M)
+    (hRic : ∀ (W : Idx -> Real), 0 ≤ ∑ a, ∑ b, Ric a b * W a * W b) :
+    hamiltonBlockPosSemidef K P (hamiltonShiftedM clock M Ric) := by
+  intro U W
+  change 0 ≤ hamiltonShiftedBlockQuadratic clock K P M Ric U W
+  exact hamiltonShiftedBlockQuadratic_nonneg_of_origin clock K P M Ric U W
+    (hPSD U W) (hRic W)
+
+theorem hamiltonBlockQuadratic_nonneg_of_shifted_family
+    (t : Real)
+    (K : Idx -> Idx -> Idx -> Idx -> Real)
+    (P : Idx -> Idx -> Idx -> Real)
+    (M Ric : Idx -> Idx -> Real)
+    (U : Idx -> Idx -> Real) (W : Idx -> Real)
+    (hshift : ∀ (α : Real) (hα : α < t),
+      0 ≤ hamiltonShiftedBlockQuadratic
+        ⟨α, t, hα⟩ K P M Ric U W)
+    (hRic : 0 ≤ ∑ a, ∑ b, Ric a b * W a * W b) :
+    0 ≤ hamiltonBlockQuadratic K P M U W := by
+  apply hamilton_ancient_matrix_limit (q := hamiltonBlockQuadratic K P M U W)
+    (c := ∑ a, ∑ b, Ric a b * W a * W b)
+  · intro α hα
+    have h := hshift α hα
+    rw [hamiltonShiftedBlockQuadratic_expand] at h
+    change 0 ≤ hamiltonBlockQuadratic K P M U W +
+      (1 / (2 * (t - α)) : Real) *
+        (∑ a, ∑ b, Ric a b * W a * W b) at h
+    convert h using 1
+    ring
+  · exact hRic
+
+theorem hamiltonShiftedBlockPosSemidef_of_gram
+    {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (clock : Analysis.Multilinear.Alternating.HarnackClock)
+    (Y : κ -> ι -> ι -> Real) (X : κ -> ι -> Real)
+    (Ric : ι -> ι -> Real)
+    (hRic : ∀ (W : ι -> Real), 0 ≤ ∑ a, ∑ b, Ric a b * W a * W b) :
+    hamiltonBlockPosSemidef
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramK Y)
+      (DifferentialGeometry.Analysis.Spectral.hamiltonGramP Y X)
+      (hamiltonShiftedM clock
+        (DifferentialGeometry.Analysis.Spectral.hamiltonGramM X) Ric) := by
+  exact hamiltonShiftedBlockPosSemidef_of_origin clock
+    (DifferentialGeometry.Analysis.Spectral.hamiltonGramK Y)
+    (DifferentialGeometry.Analysis.Spectral.hamiltonGramP Y X)
+    (DifferentialGeometry.Analysis.Spectral.hamiltonGramM X) Ric
+    (hamiltonBlockPosSemidef_of_gram Y X) hRic
+
+theorem hamiltonBlockPosSemidef_of_shifted_family
+    {ι : Type*} [Fintype ι]
+    (t : Real)
+    (K : ι -> ι -> ι -> ι -> Real)
+    (P : ι -> ι -> ι -> Real)
+    (M Ric : ι -> ι -> Real)
+    (hshift : ∀ (α : Real) (hα : α < t),
+      hamiltonBlockPosSemidef K P (hamiltonShiftedM ⟨α, t, hα⟩ M Ric))
+    (hRic : ∀ (W : ι -> Real), 0 ≤ ∑ a, ∑ b, Ric a b * W a * W b) :
+    hamiltonBlockPosSemidef K P M := by
+  intro U W
+  exact hamiltonBlockQuadratic_nonneg_of_shifted_family t K P M Ric
+    U W (fun α hα => hshift α hα U W) (hRic W)
+
+theorem hamilton_trace_from_shifted_quadratic_nonneg
+    {ι : Type*} [Fintype ι]
+    (t : Real)
+    (R : ι -> ι -> ι -> ι -> Real)
+    (P : ι -> ι -> ι -> Real)
+    (M Ric : ι -> ι -> Real)
+    (v dR : ι -> Real)
+    (hshift : ∀ (α : Real) (hα : α < t)
+      (U : ι -> ι -> Real) (W : ι -> Real),
+      0 ≤ hamiltonShiftedBlockQuadratic
+        ⟨α, t, hα⟩ (fun a b c d => R a b d c) P M Ric U W)
+    (hRic : ∀ (W : ι -> Real), 0 ≤ ∑ a, ∑ b, Ric a b * W a * W b)
+    (hPFirst : ∀ a, (∑ c, P c a c) = -(1 / 2 : Real) * dR a)
+    (hPSecond : ∀ a, (∑ c, P a c c) = (1 / 2 : Real) * dR a)
+    (hRFirst : ∀ a b c d, R a b c d = -R b a c d)
+    (hRLast : ∀ a b c d, R a b c d = -R a b d c)
+    (hRPair : ∀ a b c d, R a b c d = R c d a b) :
+    0 ≤ (∑ a, M a a) + ∑ a, dR a * v a +
+      ∑ a, ∑ b, Analysis.Spectral.ricciContraction R a b * v a * v b := by
+  apply hamilton_trace_from_quadratic_nonneg R P M v dR
+  · intro U W
+    rw [← hamiltonBlockQuadratic_eq_hamiltonQuadraticForm
+      (fun a b c d => R a b d c) P M U W]
+    exact hamiltonBlockQuadratic_nonneg_of_shifted_family t
+      (fun a b c d => R a b d c) P M Ric U W
+      (fun α hα => hshift α hα U W) (hRic W)
+  · exact hPFirst
+  · exact hPSecond
+  · exact hRFirst
+  · exact hRLast
+  · exact hRPair
+
+theorem hamilton_trace_from_shifted
+    {ι : Type*} [Fintype ι]
+    (t : Real)
+    (R : ι -> ι -> ι -> ι -> Real)
+    (P : ι -> ι -> ι -> Real)
+    (M Ric : ι -> ι -> Real)
+    (v dR : ι -> Real)
+    (hshift : ∀ (α : Real) (hα : α < t),
+      hamiltonBlockPosSemidef (fun a b c d => R a b d c) P
+        (hamiltonShiftedM ⟨α, t, hα⟩ M Ric))
+    (hRic : ∀ (W : ι -> Real), 0 ≤ ∑ a, ∑ b, Ric a b * W a * W b)
+    (hPFirst : ∀ a, (∑ c, P c a c) = -(1 / 2 : Real) * dR a)
+    (hPSecond : ∀ a, (∑ c, P a c c) = (1 / 2 : Real) * dR a)
+    (hRFirst : ∀ a b c d, R a b c d = -R b a c d)
+    (hRLast : ∀ a b c d, R a b c d = -R a b d c)
+    (hRPair : ∀ a b c d, R a b c d = R c d a b) :
+    0 ≤ (∑ a, M a a) + ∑ a, dR a * v a +
+      ∑ a, ∑ b, Analysis.Spectral.ricciContraction R a b * v a * v b := by
+  apply hamilton_trace_from_shifted_quadratic_nonneg t R P M Ric v dR
+  · intro α hα U W
+    exact hshift α hα U W
+  · exact hRic
+  · exact hPFirst
+  · exact hPSecond
+  · exact hRFirst
+  · exact hRLast
+  · exact hRPair
+
+private theorem sum_fin_two_fun {A : Type*} [Fintype A]
+    {B : Type*} [AddCommMonoid B] (F : (Fin 2 -> A) -> B) :
+    (∑ slots : Fin 2 -> A, F slots) =
+      ∑ a, ∑ b, F ![a, b] := by
+  rw [DifferentialGeometry.Geometry.Metric.TensorInner.Tensor0S.Coordinates.sum_fin_succ_fun 1]
+  apply Finset.sum_congr rfl
+  intro a _
+  rw [DifferentialGeometry.Geometry.Metric.TensorInner.Tensor0S.Coordinates.sum_fin_one_fun]
+  apply Finset.sum_congr rfl
+  intro b _
+  congr 1
+  funext i
+  fin_cases i <;> rfl
+
+private theorem sum_fin_four_fun {A : Type*} [Fintype A]
+    {B : Type*} [AddCommMonoid B] (F : (Fin 4 -> A) -> B) :
+    (∑ slots : Fin 4 -> A, F slots) =
+      ∑ a, ∑ b, ∑ c, ∑ d, F ![a, b, c, d] := by
+  rw [DifferentialGeometry.Geometry.Metric.TensorInner.Tensor0S.Coordinates.sum_fin_succ_fun 3]
+  apply Finset.sum_congr rfl
+  intro a _
+  rw [DifferentialGeometry.Geometry.Metric.TensorInner.Tensor0S.Coordinates.sum_fin_three_eq_nested_sum]
+  apply Finset.sum_congr rfl
+  intro b _
+  apply Finset.sum_congr rfl
+  intro c _
+  apply Finset.sum_congr rfl
+  intro d _
+  rfl
+
+theorem hamiltonQuadraticAt_eq_hamiltonBlockQuadratic
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace Real E]
+    [FiniteDimensional Real E]
+    {H : Type*} [TopologicalSpace H]
+    {I : ModelWithCorners Real E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+    [IsManifold I ∞ M]
+    {A : Type*} [Fintype A] [DecidableEq A]
+    {x : M} (g : SmoothRiemannianMetric I M)
+    (R : algebraicCurvatureTensorSubmodule (I := I) (M := M) x)
+    (P : Tensor0SSpace 3 I x) (Mbar : Tensor0SSpace 2 I x)
+    (U : Analysis.Multilinear.Alternating.HamiltonHarnackTwoForm (TangentSpace I x))
+    (W : Tensor0SSpace 1 I x)
+    (basis : Module.Basis A Real (TangentSpace I x))
+    (hinv : DifferentialGeometry.Geometry.Metric.TensorInner.Cotangent.MetricInverseInBasis (I := I) g x basis
+      (DifferentialGeometry.Geometry.Metric.TensorInner.Tensor0S.Coordinates.identityInvMetric (Idx := A))) :
+    hamiltonQuadraticAt g R P Mbar U W =
+      hamiltonBlockQuadratic
+        (fun a b c d => tensor04StandardAt (I := I) (M := M)
+          (R : Tensor04At (I := I) (M := M) x)
+          (basis a) (basis b) (basis d) (basis c))
+        (fun a b c => P ![basis a, basis b, basis c])
+        (fun a b => Mbar ![basis a, basis b])
+        (fun a b => U ![basis a, basis b])
+        (fun a => W ![basis a]) := by
+  rw [hamiltonQuadraticAt, curvatureBlock_eq_sum g R U U basis hinv,
+    DifferentialGeometry.Geometry.Metric.TensorInner.FiberMetric.inner0S_identity_eq_sum (I := I) g x 3 basis hinv,
+    DifferentialGeometry.Geometry.Metric.TensorInner.FiberMetric.inner0S_identity_eq_sum (I := I) g x 2 basis hinv]
+  rw [sum_fin_four_fun]
+  rw [hamiltonBlockQuadratic_eq_hamiltonQuadraticForm]
+  unfold hamiltonQuadraticForm
+  simp only [Coordinates.component0S_apply]
+  rw [DifferentialGeometry.Geometry.Metric.TensorInner.Tensor0S.Coordinates.sum_fin_three_eq_nested_sum, sum_fin_two_fun]
+  have hPprod (a b c : A) :
+      (U.toTensor0S.product W) (fun i => basis (![a, b, c] i)) =
+        U ![basis a, basis b] * W ![basis c] := by
+    rw [Tensor0SSpace.product_apply,
+      Analysis.Multilinear.Alternating.HamiltonHarnackTwoForm.toTensor0S_apply]
+    congr 1
+    · congr 1
+      funext i
+      fin_cases i <;> rfl
+    · congr 1
+      funext i
+      fin_cases i
+      rfl
+  have hMprod (a b : A) :
+      (W.product W) (fun i => basis (![a, b] i)) =
+        W ![basis a] * W ![basis b] := by
+    rw [Tensor0SSpace.product_apply]
+    congr 1
+    · congr 1
+      funext i
+      fin_cases i
+      rfl
+    · congr 1
+      funext i
+      fin_cases i
+      rfl
+  have hvec2 (a b : A) :
+      (fun i => basis (![a, b] i)) = ![basis a, basis b] := by
+    funext i
+    fin_cases i <;> rfl
+  have hvec3 (a b c : A) :
+      (fun i => basis (![a, b, c] i)) = ![basis a, basis b, basis c] := by
+    funext i
+    fin_cases i <;> rfl
+  have hvec2' (a b : A) :
+      vec2 (I := I) (basis a) (basis b) = ![basis a, basis b] := by
+    funext i
+    fin_cases i <;> simp [vec2]
+  simp_rw [hPprod, hMprod]
+  simp_rw [hvec2, hvec3, hvec2']
+  simp
+  simp only [mul_assoc]
+
+theorem curvatureBlock_eq_hamiltonCoordinate_sum
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace Real E]
+    [FiniteDimensional Real E]
+    {H : Type*} [TopologicalSpace H]
+    {I : ModelWithCorners Real E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+    [IsManifold I ∞ M]
+    {x : M} [DecidableEq Idx] (g : SmoothRiemannianMetric I M)
+    (A : algebraicCurvatureTensorSubmodule (I := I) (M := M) x)
+    (U V : Analysis.Multilinear.Alternating.HamiltonHarnackTwoForm (TangentSpace I x))
+    (basis : Module.Basis Idx Real (TangentSpace I x))
+    (hinv : DifferentialGeometry.Geometry.Metric.TensorInner.Cotangent.MetricInverseInBasis (I := I) g x basis
+      (DifferentialGeometry.Geometry.Metric.TensorInner.Tensor0S.Coordinates.identityInvMetric (Idx := Idx))) :
+    curvatureBlock g A U V =
+      ∑ slots : Fin 4 → Idx,
+        hamiltonCoordinateCurvature A basis (slots 0) (slots 1)
+            (slots 2) (slots 3) *
+          (hamiltonCoordinateTwoForm basis U (slots 0) (slots 1) *
+            hamiltonCoordinateTwoForm basis V (slots 2) (slots 3)) := by
+  exact curvatureBlock_eq_sum g A U V basis hinv
+
+end DifferentialGeometry.RicciFlow

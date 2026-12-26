@@ -1,0 +1,855 @@
+module
+
+public import DifferentialGeometry.Geometry.Connection.LeviCivita.Metric
+
+public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
+public import Mathlib.Geometry.Manifold.VectorBundle.Hom
+public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
+public import Mathlib.Geometry.Manifold.MFDeriv.Basic
+public import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
+public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
+public import DifferentialGeometry.Geometry.Connection.TensorNabla.Differentiability.Cotangent
+public import DifferentialGeometry.Geometry.Connection.Hessian.SecondCovariantDerivative
+
+@[expose] public section
+
+
+noncomputable section
+
+open Bundle Manifold Set FiberBundle
+open scoped Manifold Topology ContDiff
+
+namespace DifferentialGeometry
+namespace Geometry
+namespace Connection
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E]
+  [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+
+def MDiffAtTensor02
+    (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M) : Prop :=
+  MDifferentiableAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ))
+    (fun b : M => TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+      (E := fun x : M => TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) b (T b)) x
+
+def tensor02Scalar
+    (cov : (Π x : M, TangentSpace I x) →
+      (Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x))
+    (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M)
+    (X Y Z : Π x : M, TangentSpace I x) : ℝ :=
+  mvfderiv (I := I) (fun b => T b (Y b) (Z b)) x (X x)
+    - T x (cov Y x (X x)) (Z x)
+    - T x (Y x) (cov Z x (X x))
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] [IsManifold I ∞ M] in
+lemma tensor02Scalar_def
+    (cov : (Π x : M, TangentSpace I x) →
+      (Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x))
+    (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M)
+    (X Y Z : Π x : M, TangentSpace I x) :
+    tensor02Scalar cov T x X Y Z =
+      mvfderiv (I := I) (fun b => T b (Y b) (Z b)) x (X x)
+        - T x (cov Y x (X x)) (Z x)
+        - T x (Y x) (cov Z x (X x)) := rfl
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] in
+lemma mdifferentiableAt_tensor02_pairing
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    {Y Z : Π x : M, TangentSpace I x} {x : M}
+    (hT : MDiffAtTensor02 T x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
+    MDifferentiableAt I 𝓘(ℝ, ℝ) (fun b : M => T b (Y b) (Z b)) x := by
+  have h1 : MDifferentiableAt I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ))
+      (fun b : M => TotalSpace.mk' (E →L[ℝ] ℝ)
+        (E := fun x : M => TangentSpace I x →L[ℝ] ℝ) b (T b (Y b))) x :=
+    MDifferentiableAt.clm_bundle_apply
+      (E₁ := fun x : M => TangentSpace I x)
+      (E₂ := fun x : M => TangentSpace I x →L[ℝ] ℝ)
+      (b := fun b : M => b)
+      (ϕ := fun b => T b) (v := fun b => Y b) hT hY
+  have h2 : MDifferentiableAt I (I.prod 𝓘(ℝ, ℝ))
+      (fun m => TotalSpace.mk' ℝ (E := fun _ : M => ℝ) m (T m (Y m) (Z m))) x :=
+    MDifferentiableAt.clm_bundle_apply
+      (E₁ := fun x : M => TangentSpace I x)
+      (E₂ := fun _ : M => ℝ)
+      (b := fun b : M => b)
+      (ϕ := fun b => T b (Y b)) (v := fun b => Z b) h1 hZ
+  rw [mdifferentiableAt_totalSpace] at h2
+  exact h2.2
+
+variable {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] in
+lemma tensor02Scalar_tensorialAt_X
+    (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
+    (x : M) (Y Z : Π x : M, TangentSpace I x)
+    :
+    TensorialAt I E (tensor02Scalar cov T x · Y Z) x where
+  smul {f X} _hf _hX := by
+    classical
+    unfold tensor02Scalar
+    have hfX : (f • X) x = f x • X x := rfl
+    rw [hfX]
+    rw [(mvfderiv (I := I) (fun b => T b (Y b) (Z b)) x).map_smul]
+    rw [(cov.toFun Y x).map_smul, (cov.toFun Z x).map_smul]
+    rw [(T x).map_smul, smul_apply,
+        ContinuousLinearMap.map_smul]
+    rw [smul_sub, smul_sub]
+  add {X X'} _hX _hX' := by
+    classical
+    unfold tensor02Scalar
+    have hXX' : (X + X') x = X x + X' x := rfl
+    rw [hXX']
+    rw [map_add, (cov.toFun Y x).map_add, (cov.toFun Z x).map_add]
+    rw [(T x).map_add, add_apply,
+        ContinuousLinearMap.map_add]
+    abel
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] in
+lemma tensor02Scalar_tensorialAt_Y
+    (covOn : IsCovariantDerivativeOn (V := (TangentSpace I : M → Type _)) E
+      (cov : (Π x : M, TangentSpace I x) →
+        (Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x))
+      Set.univ)
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
+    (hT : MDiffAtTensor02 T x)
+    (X : Π x : M, TangentSpace I x)
+    (Z : Π x : M, TangentSpace I x) (hZ : MDiffAt (T% Z) x) :
+    TensorialAt I E (tensor02Scalar cov T x X · Z) x where
+  smul {g Y} hg hY := by
+    classical
+    set h : M → ℝ := fun b => T b (Y b) (Z b) with hh_def
+    have hh : MDifferentiableAt I 𝓘(ℝ, ℝ) h x :=
+      mdifferentiableAt_tensor02_pairing hT hY hZ
+    have hg' : MDifferentiableAt I 𝓘(ℝ, ℝ) g x := hg
+    have hfun : (fun b : M => T b ((g • Y) b) (Z b)) = (fun b : M => g b * h b) := by
+      funext b
+      have : (g • Y) b = g b • Y b := rfl
+      rw [this, ContinuousLinearMap.map_smul, smul_apply, smul_eq_mul]
+    change mvfderiv (I := I) (fun b => T b ((g • Y) b) (Z b)) x (X x)
+        - T x (cov.toFun (g • Y) x (X x)) (Z x)
+        - T x ((g • Y) x) (cov.toFun Z x (X x)) =
+      g x • (mvfderiv (I := I) h x (X x)
+        - T x (cov.toFun Y x (X x)) (Z x)
+        - T x (Y x) (cov.toFun Z x (X x)))
+    rw [hfun, mvfderiv_mul_apply hg' hh, covOn.leibniz hY hg (Set.mem_univ x)]
+    rw [add_apply, smul_apply,
+        ContinuousLinearMap.smulRight_apply]
+    rw [ContinuousLinearMap.map_add, add_apply,
+        ContinuousLinearMap.map_smul, smul_apply]
+    have h_gY_x : (g • Y) x = g x • Y x := rfl
+    rw [h_gY_x, ContinuousLinearMap.map_smul, smul_apply,
+        ContinuousLinearMap.map_smul, smul_apply]
+    have hhx : h x = T x (Y x) (Z x) := rfl
+    rw [hhx]
+    simp only [smul_eq_mul]
+    ring
+  add {Y Y'} hY hY' := by
+    classical
+    change mvfderiv (I := I) (fun b => T b ((Y + Y') b) (Z b)) x (X x)
+        - T x (cov.toFun (Y + Y') x (X x)) (Z x)
+        - T x ((Y + Y') x) (cov.toFun Z x (X x)) =
+      (mvfderiv (I := I) (fun b => T b (Y b) (Z b)) x (X x)
+        - T x (cov.toFun Y x (X x)) (Z x)
+        - T x (Y x) (cov.toFun Z x (X x))) +
+      (mvfderiv (I := I) (fun b => T b (Y' b) (Z b)) x (X x)
+        - T x (cov.toFun Y' x (X x)) (Z x)
+        - T x (Y' x) (cov.toFun Z x (X x)))
+    have hadd_fun : (fun b : M => T b ((Y + Y') b) (Z b)) =
+        (fun b : M => T b (Y b) (Z b)) + (fun b : M => T b (Y' b) (Z b)) := by
+      funext b
+      change T b ((Y + Y') b) (Z b) = T b (Y b) (Z b) + T b (Y' b) (Z b)
+      have : (Y + Y') b = Y b + Y' b := rfl
+      rw [this, ContinuousLinearMap.map_add, add_apply]
+    have h1 : MDifferentiableAt I 𝓘(ℝ, ℝ) (fun b : M => T b (Y b) (Z b)) x :=
+      mdifferentiableAt_tensor02_pairing hT hY hZ
+    have h2 : MDifferentiableAt I 𝓘(ℝ, ℝ) (fun b : M => T b (Y' b) (Z b)) x :=
+      mdifferentiableAt_tensor02_pairing hT hY' hZ
+    have hext_add : mvfderiv (I := I) (fun b => T b ((Y + Y') b) (Z b)) x =
+        mvfderiv (I := I) (fun b => T b (Y b) (Z b)) x +
+        mvfderiv (I := I) (fun b => T b (Y' b) (Z b)) x := by
+      rw [hadd_fun, mvfderiv_add h1 h2]
+    rw [hext_add, add_apply]
+    rw [covOn.add hY hY' (Set.mem_univ x), add_apply,
+        ContinuousLinearMap.map_add, add_apply]
+    have h_YY' : (Y + Y') x = Y x + Y' x := rfl
+    rw [h_YY', ContinuousLinearMap.map_add, add_apply]
+    abel
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] in
+lemma tensor02Scalar_tensorialAt_Z
+    (covOn : IsCovariantDerivativeOn (V := (TangentSpace I : M → Type _)) E
+      (cov : (Π x : M, TangentSpace I x) →
+        (Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x))
+      Set.univ)
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
+    (hT : MDiffAtTensor02 T x)
+    (X : Π x : M, TangentSpace I x)
+    (Y : Π x : M, TangentSpace I x) (hY : MDiffAt (T% Y) x) :
+    TensorialAt I E (tensor02Scalar cov T x X Y ·) x where
+  smul {g Z} hg hZ := by
+    classical
+    set h : M → ℝ := fun b => T b (Y b) (Z b) with hh_def
+    have hh : MDifferentiableAt I 𝓘(ℝ, ℝ) h x :=
+      mdifferentiableAt_tensor02_pairing hT hY hZ
+    have hg' : MDifferentiableAt I 𝓘(ℝ, ℝ) g x := hg
+    have hfun : (fun b : M => T b (Y b) ((g • Z) b)) = (fun b : M => g b * h b) := by
+      funext b
+      have : (g • Z) b = g b • Z b := rfl
+      rw [this, ContinuousLinearMap.map_smul, smul_eq_mul]
+    change mvfderiv (I := I) (fun b => T b (Y b) ((g • Z) b)) x (X x)
+        - T x (cov.toFun Y x (X x)) ((g • Z) x)
+        - T x (Y x) (cov.toFun (g • Z) x (X x)) =
+      g x • (mvfderiv (I := I) h x (X x)
+        - T x (cov.toFun Y x (X x)) (Z x)
+        - T x (Y x) (cov.toFun Z x (X x)))
+    rw [hfun, mvfderiv_mul_apply hg' hh, covOn.leibniz hZ hg (Set.mem_univ x)]
+    rw [add_apply, smul_apply,
+        ContinuousLinearMap.smulRight_apply]
+    have h_gZ_x : (g • Z) x = g x • Z x := rfl
+    rw [h_gZ_x]
+    rw [ContinuousLinearMap.map_smul, ContinuousLinearMap.map_add,
+        ContinuousLinearMap.map_smul, (T x (Y x)).map_smul]
+    have hhx : h x = T x (Y x) (Z x) := rfl
+    rw [hhx]
+    simp only [smul_eq_mul]
+    ring
+  add {Z Z'} hZ hZ' := by
+    classical
+    change mvfderiv (I := I) (fun b => T b (Y b) ((Z + Z') b)) x (X x)
+        - T x (cov.toFun Y x (X x)) ((Z + Z') x)
+        - T x (Y x) (cov.toFun (Z + Z') x (X x)) =
+      (mvfderiv (I := I) (fun b => T b (Y b) (Z b)) x (X x)
+        - T x (cov.toFun Y x (X x)) (Z x)
+        - T x (Y x) (cov.toFun Z x (X x))) +
+      (mvfderiv (I := I) (fun b => T b (Y b) (Z' b)) x (X x)
+        - T x (cov.toFun Y x (X x)) (Z' x)
+        - T x (Y x) (cov.toFun Z' x (X x)))
+    have hadd_fun : (fun b : M => T b (Y b) ((Z + Z') b)) =
+        (fun b : M => T b (Y b) (Z b)) + (fun b : M => T b (Y b) (Z' b)) := by
+      funext b
+      change T b (Y b) ((Z + Z') b) = T b (Y b) (Z b) + T b (Y b) (Z' b)
+      have : (Z + Z') b = Z b + Z' b := rfl
+      rw [this, ContinuousLinearMap.map_add]
+    have h1 : MDifferentiableAt I 𝓘(ℝ, ℝ) (fun b : M => T b (Y b) (Z b)) x :=
+      mdifferentiableAt_tensor02_pairing hT hY hZ
+    have h2 : MDifferentiableAt I 𝓘(ℝ, ℝ) (fun b : M => T b (Y b) (Z' b)) x :=
+      mdifferentiableAt_tensor02_pairing hT hY hZ'
+    have hext_add : mvfderiv (I := I) (fun b => T b (Y b) ((Z + Z') b)) x =
+        mvfderiv (I := I) (fun b => T b (Y b) (Z b)) x +
+        mvfderiv (I := I) (fun b => T b (Y b) (Z' b)) x := by
+      rw [hadd_fun, mvfderiv_add h1 h2]
+    rw [hext_add, add_apply]
+    rw [covOn.add hZ hZ' (Set.mem_univ x), add_apply,
+        ContinuousLinearMap.map_add]
+    have h_ZZ' : (Z + Z') x = Z x + Z' x := rfl
+    rw [h_ZZ', ContinuousLinearMap.map_add]
+    abel
+
+noncomputable def tensor02BilinAt
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
+    (hT : MDiffAtTensor02 T x) (v : TangentSpace I x) :
+    TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
+  let X : Π x : M, TangentSpace I x := FiberBundle.extend E v
+  TensorialAt.mkHom₂
+    (Φ := fun Y Z => tensor02Scalar (cov.toFun) T x X Y Z)
+    x
+    (fun Z hZ =>
+      tensor02Scalar_tensorialAt_Y cov.isCovariantDerivativeOnUniv hT
+        X Z hZ)
+    (fun Y hY =>
+      tensor02Scalar_tensorialAt_Z cov.isCovariantDerivativeOnUniv hT
+        X Y hY)
+
+omit [NeZero (Module.finrank ℝ E)] in
+lemma tensor02BilinAt_apply_extend
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
+    (hT : MDiffAtTensor02 T x) (v : TangentSpace I x)
+    {Y Z : Π x : M, TangentSpace I x}
+    (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
+    tensor02BilinAt cov hT v (Y x) (Z x) =
+      tensor02Scalar (cov.toFun) T x (FiberBundle.extend E v) Y Z := by
+  classical
+  unfold tensor02BilinAt
+  exact TensorialAt.mkHom₂_apply _ _ hY hZ
+
+noncomputable def tensor02XSlot
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
+    (hT : MDiffAtTensor02 T x) :
+    TangentSpace I x →ₗ[ℝ]
+      (TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) where
+  toFun v := tensor02BilinAt cov hT v
+  map_add' v v' := by
+    classical
+    ext y z
+    set Y : Π x : M, TangentSpace I x := FiberBundle.extend E y
+    set Z : Π x : M, TangentSpace I x := FiberBundle.extend E z
+    have hY : MDiffAt (T% Y) x := mdifferentiableAt_extend ..
+    have hZ : MDiffAt (T% Z) x := mdifferentiableAt_extend ..
+    have hYx : Y x = y := FiberBundle.extend_apply_self E y
+    have hZx : Z x = z := FiberBundle.extend_apply_self E z
+    rw [show y = Y x from hYx.symm, show z = Z x from hZx.symm]
+    rw [add_apply, add_apply]
+    rw [tensor02BilinAt_apply_extend cov hT (v + v') hY hZ,
+        tensor02BilinAt_apply_extend cov hT v hY hZ,
+        tensor02BilinAt_apply_extend cov hT v' hY hZ]
+    have h1 : (FiberBundle.extend E (v + v') : Π x : M, TangentSpace I x) x = v + v' :=
+      FiberBundle.extend_apply_self E (v + v')
+    have h2 : (FiberBundle.extend E v : Π x : M, TangentSpace I x) x = v :=
+      FiberBundle.extend_apply_self E v
+    have h3 : (FiberBundle.extend E v' : Π x : M, TangentSpace I x) x = v' :=
+      FiberBundle.extend_apply_self E v'
+    unfold tensor02Scalar
+    rw [h1, h2, h3]
+    rw [(mvfderiv (I := I) (fun b => T b (Y b) (Z b)) x).map_add]
+    rw [(cov.toFun Y x).map_add, (cov.toFun Z x).map_add]
+    rw [(T x).map_add, add_apply,
+        ContinuousLinearMap.map_add]
+    abel
+  map_smul' c v := by
+    classical
+    ext y z
+    set Y : Π x : M, TangentSpace I x := FiberBundle.extend E y
+    set Z : Π x : M, TangentSpace I x := FiberBundle.extend E z
+    have hY : MDiffAt (T% Y) x := mdifferentiableAt_extend ..
+    have hZ : MDiffAt (T% Z) x := mdifferentiableAt_extend ..
+    have hYx : Y x = y := FiberBundle.extend_apply_self E y
+    have hZx : Z x = z := FiberBundle.extend_apply_self E z
+    rw [show y = Y x from hYx.symm, show z = Z x from hZx.symm]
+    rw [smul_apply, smul_apply]
+    rw [tensor02BilinAt_apply_extend cov hT (c • v) hY hZ,
+        tensor02BilinAt_apply_extend cov hT v hY hZ]
+    have h1 : (FiberBundle.extend E (c • v) : Π x : M, TangentSpace I x) x = c • v :=
+      FiberBundle.extend_apply_self E (c • v)
+    have h2 : (FiberBundle.extend E v : Π x : M, TangentSpace I x) x = v :=
+      FiberBundle.extend_apply_self E v
+    unfold tensor02Scalar
+    rw [h1, h2]
+    rw [(mvfderiv (I := I) (fun b => T b (Y b) (Z b)) x).map_smul]
+    rw [(cov.toFun Y x).map_smul, (cov.toFun Z x).map_smul]
+    rw [(T x).map_smul, smul_apply,
+        ContinuousLinearMap.map_smul]
+    simp only [smul_eq_mul, RingHom.id_apply]
+    ring
+
+def tensor02CovAt
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M) :
+    TangentSpace I x →L[ℝ] (TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) := by
+  classical
+  have : T2Space (TangentSpace I x) := inferInstanceAs (T2Space E)
+  by_cases hT : MDiffAtTensor02 T x
+  · exact LinearMap.toContinuousLinearMap (𝕜 := ℝ)
+      (E := TangentSpace I x)
+      (F' := TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
+      (tensor02XSlot cov hT)
+  · exact 0
+
+omit [NeZero (Module.finrank ℝ E)] in
+lemma tensor02CovAt_apply_of_diff
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
+    (hT : MDiffAtTensor02 T x) (v : TangentSpace I x) :
+    tensor02CovAt cov T x v = tensor02BilinAt cov hT v := by
+  classical
+  unfold tensor02CovAt
+  rw [dite_eq_left hT]
+  with_unfolding_all rfl
+
+omit [NeZero (Module.finrank ℝ E)] in
+lemma tensor02CovAt_apply_of_diff_extend
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
+    (hT : MDiffAtTensor02 T x) {X Y Z : Π x : M, TangentSpace I x}
+    (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
+    tensor02CovAt cov T x (X x) (Y x) (Z x) =
+      tensor02Scalar (cov.toFun) T x X Y Z := by
+  classical
+  rw [tensor02CovAt_apply_of_diff cov hT (X x)]
+  rw [tensor02BilinAt_apply_extend cov hT (X x) hY hZ]
+  unfold tensor02Scalar
+  have hext : (FiberBundle.extend E (X x) : Π x : M, TangentSpace I x) x = X x :=
+    FiberBundle.extend_apply_self E (X x)
+  rw [hext]
+
+omit [NeZero (Module.finrank ℝ E)] in
+@[simp] lemma tensor02CovAt_of_not_diff
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
+    (hT : ¬ MDiffAtTensor02 T x) :
+    tensor02CovAt cov T x = 0 := by
+  classical
+  unfold tensor02CovAt
+  rw [dite_eq_right hT]
+
+def tensor02CovFun
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) :
+    (Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) →
+      (Π x : M, TangentSpace I x →L[ℝ]
+        (TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) :=
+  fun T x => tensor02CovAt cov T x
+
+omit [NeZero (Module.finrank ℝ E)] in
+@[simp] lemma tensor02CovFun_apply
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M) :
+    tensor02CovFun cov T x = tensor02CovAt cov T x := rfl
+
+omit [NeZero (Module.finrank ℝ E)] in
+private lemma tensor02CovFun_add_of_mdiff
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    {T T' : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
+    (hT : MDiffAtTensor02 T x) (hT' : MDiffAtTensor02 T' x) :
+    tensor02CovFun cov (T + T') x = tensor02CovFun cov T x + tensor02CovFun cov T' x := by
+  classical
+  have hT_t : MDiffAtTensor02 T x := hT
+  have hT'_t : MDiffAtTensor02 T' x := hT'
+  have hsum_T : MDiffAtTensor02 (T + T') x :=
+    mdifferentiableAt_add_section hT hT'
+  apply ContinuousLinearMap.ext
+  intro v
+  apply ContinuousLinearMap.ext
+  intro y
+  apply ContinuousLinearMap.ext
+  intro z
+  set X : Π x : M, TangentSpace I x := FiberBundle.extend E v
+  set Y : Π x : M, TangentSpace I x := FiberBundle.extend E y
+  set Z : Π x : M, TangentSpace I x := FiberBundle.extend E z
+  have hX : MDiffAt (T% X) x := mdifferentiableAt_extend ..
+  have hY : MDiffAt (T% Y) x := mdifferentiableAt_extend ..
+  have hZ : MDiffAt (T% Z) x := mdifferentiableAt_extend ..
+  have hXx : X x = v := by simp [X]
+  have hYx : Y x = y := by simp [Y]
+  have hZx : Z x = z := by simp [Z]
+  change tensor02CovFun cov (T + T') x v y z =
+    ((tensor02CovFun cov T x) + (tensor02CovFun cov T' x)) v y z
+  rw [add_apply, add_apply,
+      add_apply]
+  change tensor02CovFun cov (T + T') x v y z =
+    tensor02CovFun cov T x v y z + tensor02CovFun cov T' x v y z
+  rw [show v = X x from hXx.symm, show y = Y x from hYx.symm,
+      show z = Z x from hZx.symm]
+  rw [tensor02CovFun_apply, tensor02CovFun_apply, tensor02CovFun_apply]
+  rw [tensor02CovAt_apply_of_diff_extend cov hsum_T hY hZ,
+      tensor02CovAt_apply_of_diff_extend cov hT_t hY hZ,
+      tensor02CovAt_apply_of_diff_extend cov hT'_t hY hZ]
+  change mvfderiv (I := I) (fun b => (T + T') b (Y b) (Z b)) x (X x)
+      - (T + T') x (cov.toFun Y x (X x)) (Z x)
+      - (T + T') x (Y x) (cov.toFun Z x (X x)) =
+    (mvfderiv (I := I) (fun b => T b (Y b) (Z b)) x (X x)
+      - T x (cov.toFun Y x (X x)) (Z x)
+      - T x (Y x) (cov.toFun Z x (X x))) +
+    (mvfderiv (I := I) (fun b => T' b (Y b) (Z b)) x (X x)
+      - T' x (cov.toFun Y x (X x)) (Z x)
+      - T' x (Y x) (cov.toFun Z x (X x)))
+  have hpair_T : MDifferentiableAt I 𝓘(ℝ, ℝ) (fun b : M => T b (Y b) (Z b)) x :=
+    mdifferentiableAt_tensor02_pairing hT_t hY hZ
+  have hpair_T' : MDifferentiableAt I 𝓘(ℝ, ℝ) (fun b : M => T' b (Y b) (Z b)) x :=
+    mdifferentiableAt_tensor02_pairing hT'_t hY hZ
+  have hpair_eq : (fun b : M => (T + T') b (Y b) (Z b)) =
+      (fun b : M => T b (Y b) (Z b)) + (fun b : M => T' b (Y b) (Z b)) := by
+    funext b
+    change (T + T') b (Y b) (Z b) = T b (Y b) (Z b) + T' b (Y b) (Z b)
+    have : (T + T') b = T b + T' b := rfl
+    rw [this, add_apply, add_apply]
+  have hext_add : mvfderiv (I := I) (fun b => (T + T') b (Y b) (Z b)) x =
+      mvfderiv (I := I) (fun b => T b (Y b) (Z b)) x +
+      mvfderiv (I := I) (fun b => T' b (Y b) (Z b)) x := by
+    rw [hpair_eq, mvfderiv_add hpair_T hpair_T']
+  rw [hext_add, add_apply]
+  have h_add_one : (T + T') x (cov.toFun Y x (X x)) =
+      T x (cov.toFun Y x (X x)) + T' x (cov.toFun Y x (X x)) := by
+    have : (T + T') x = T x + T' x := rfl
+    rw [this, add_apply]
+  have h_add_two : (T + T') x (Y x) =
+      T x (Y x) + T' x (Y x) := by
+    have : (T + T') x = T x + T' x := rfl
+    rw [this, add_apply]
+  rw [h_add_one, h_add_two]
+  rw [add_apply, add_apply]
+  ring
+
+omit [NeZero (Module.finrank ℝ E)] in
+private lemma tensor02CovFun_leibniz_of_mdiff
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    {g : M → ℝ} {x : M}
+    (hT : MDiffAtTensor02 T x) (hg : MDifferentiableAt I 𝓘(ℝ, ℝ) g x) :
+    tensor02CovFun cov (g • T) x =
+      g x • tensor02CovFun cov T x + (mvfderiv (I := I) g x).smulRight (T x) := by
+  classical
+  have hT_t : MDiffAtTensor02 T x := hT
+  have hsum_T : MDiffAtTensor02 (g • T) x := hg.smul_section hT
+  apply ContinuousLinearMap.ext
+  intro v
+  apply ContinuousLinearMap.ext
+  intro y
+  apply ContinuousLinearMap.ext
+  intro z
+  set X : Π x : M, TangentSpace I x := FiberBundle.extend E v
+  set Y : Π x : M, TangentSpace I x := FiberBundle.extend E y
+  set Z : Π x : M, TangentSpace I x := FiberBundle.extend E z
+  have hX : MDiffAt (T% X) x := mdifferentiableAt_extend ..
+  have hY : MDiffAt (T% Y) x := mdifferentiableAt_extend ..
+  have hZ : MDiffAt (T% Z) x := mdifferentiableAt_extend ..
+  have hXx : X x = v := by simp [X]
+  have hYx : Y x = y := by simp [Y]
+  have hZx : Z x = z := by simp [Z]
+  rw [show v = X x from hXx.symm, show y = Y x from hYx.symm,
+      show z = Z x from hZx.symm]
+  rw [tensor02CovFun_apply, tensor02CovFun_apply]
+  rw [tensor02CovAt_apply_of_diff_extend cov hsum_T hY hZ]
+  rw [add_apply, smul_apply,
+      ContinuousLinearMap.smulRight_apply,
+      add_apply, smul_apply,
+      add_apply, smul_apply,
+      smul_apply]
+  rw [tensor02CovAt_apply_of_diff_extend cov hT_t hY hZ]
+  change mvfderiv (I := I) (fun b => (g • T) b (Y b) (Z b)) x (X x)
+      - (g • T) x (cov.toFun Y x (X x)) (Z x)
+      - (g • T) x (Y x) (cov.toFun Z x (X x)) =
+    g x • (mvfderiv (I := I) (fun b => T b (Y b) (Z b)) x (X x)
+      - T x (cov.toFun Y x (X x)) (Z x)
+      - T x (Y x) (cov.toFun Z x (X x))) +
+    mvfderiv (I := I) g x (X x) • T x (Y x) (Z x)
+  set h : M → ℝ := fun b => T b (Y b) (Z b) with hh_def
+  have hh : MDifferentiableAt I 𝓘(ℝ, ℝ) h x :=
+    mdifferentiableAt_tensor02_pairing hT_t hY hZ
+  have hg' : MDifferentiableAt I 𝓘(ℝ, ℝ) g x := hg
+  have hpair_eq : (fun b : M => (g • T) b (Y b) (Z b)) = (fun b : M => g b * h b) := by
+    funext b
+    have : (g • T) b = g b • T b := rfl
+    rw [this, smul_apply, smul_apply, smul_eq_mul]
+  rw [hpair_eq, mvfderiv_mul_apply hg' hh]
+  have h_smul_one : (g • T) x (cov.toFun Y x (X x)) (Z x) =
+      g x • T x (cov.toFun Y x (X x)) (Z x) := by
+    have : (g • T) x = g x • T x := rfl
+    rw [this, smul_apply, smul_apply]
+  have h_smul_two : (g • T) x (Y x) (cov.toFun Z x (X x)) =
+      g x • T x (Y x) (cov.toFun Z x (X x)) := by
+    have : (g • T) x = g x • T x := rfl
+    rw [this, smul_apply, smul_apply]
+  rw [h_smul_one, h_smul_two]
+  have hhx : h x = T x (Y x) (Z x) := rfl
+  rw [hhx]
+  simp only [smul_eq_mul]
+  ring
+
+omit [NeZero (Module.finrank ℝ E)] in
+lemma tensor02CovFun_isCovariantDerivativeOn
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) :
+    IsCovariantDerivativeOn (V := (fun x : M =>
+        TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ))
+      (E →L[ℝ] E →L[ℝ] ℝ)
+      (tensor02CovFun cov) Set.univ where
+  add hT hT' _hx := tensor02CovFun_add_of_mdiff cov hT hT'
+  leibniz hT hg _hx := tensor02CovFun_leibniz_of_mdiff cov hT hg
+
+def tensor02Cov
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) :
+    CovariantDerivative I (E →L[ℝ] E →L[ℝ] ℝ)
+      (fun x : M => TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) where
+  toFun := tensor02CovFun cov
+  isCovariantDerivativeOnUniv := tensor02CovFun_isCovariantDerivativeOn cov
+
+omit [NeZero (Module.finrank ℝ E)] in
+lemma tensor02Cov_toFun
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) :
+    (tensor02Cov cov).toFun = tensor02CovFun cov := by rfl
+
+omit [NeZero (Module.finrank ℝ E)] in
+theorem tensor02Cov_pairing
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
+    (hT : MDiffAtTensor02 T x)
+    {Y Z : Π x : M, TangentSpace I x}
+    (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x)
+    (v : TangentSpace I x) :
+    mvfderiv (I := I) (fun b => T b (Y b) (Z b)) x v =
+      ((tensor02Cov cov).toFun T x v) (Y x) (Z x)
+        + T x (cov.toFun Y x v) (Z x)
+        + T x (Y x) (cov.toFun Z x v) := by
+  classical
+  set X : Π x : M, TangentSpace I x := FiberBundle.extend E v
+  have hX : MDiffAt (T% X) x := mdifferentiableAt_extend ..
+  have hXx : X x = v := by simp [X]
+  rw [show v = X x from hXx.symm]
+  rw [tensor02Cov_toFun, tensor02CovFun_apply,
+      tensor02CovAt_apply_of_diff_extend cov hT hY hZ]
+  unfold tensor02Scalar
+  ring
+
+variable [SigmaCompactSpace M] [T2Space M]
+
+variable [BoundarylessManifold I M]
+
+def metricTensor02 (g : SmoothRiemannianMetric I M) :
+    Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
+  fun x => g.inner x
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M]
+    [BoundarylessManifold I M] in
+@[simp] lemma metricTensor02_apply
+    (g : SmoothRiemannianMetric I M) (x : M) (v w : TangentSpace I x) :
+    metricTensor02 g x v w = g.inner x v w := rfl
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M]
+    [BoundarylessManifold I M] in
+lemma metricTensor02_mdiff
+    (g : SmoothRiemannianMetric I M) (x : M) :
+    MDiffAtTensor02 (metricTensor02 (I := I) g) x := by
+  have hg : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) ∞
+      (fun b : M => TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+        (E := fun (x : M) => TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) b
+        (g.inner b)) := g.contMDiff
+  exact (hg x).mdifferentiableAt (by simp)
+
+omit [NeZero (Module.finrank ℝ E)] in
+omit [SigmaCompactSpace M] in
+omit [T2Space M] [BoundarylessManifold I M] in
+theorem tensor02Cov_metric_zero
+    (g : SmoothRiemannianMetric I M) (x : M) (v y z : TangentSpace I x) :
+    ((tensor02Cov (leviCivitaConnection (I := I) g)).toFun (metricTensor02 (I := I) g) x v) y z = 0 := by
+  classical
+  set Y : Π x : M, TangentSpace I x := FiberBundle.extend E y
+  set Z : Π x : M, TangentSpace I x := FiberBundle.extend E z
+  have hY : MDiffAt (T% Y) x := mdifferentiableAt_extend ..
+  have hZ : MDiffAt (T% Z) x := mdifferentiableAt_extend ..
+  have hYx : Y x = y := by simp [Y]
+  have hZx : Z x = z := by simp [Z]
+  rw [show y = Y x from hYx.symm, show z = Z x from hZx.symm]
+  have hT : MDiffAtTensor02 (metricTensor02 (I := I) g) x :=
+    metricTensor02_mdiff (I := I) g x
+  have hpair :=
+    tensor02Cov_pairing (leviCivitaConnection (I := I) g) hT hY hZ v
+  have hpair_eq : (fun b : M => (metricTensor02 (I := I) g) b (Y b) (Z b)) =
+      (fun b : M => g.inner b (Y b) (Z b)) := by
+    funext b; rfl
+  rw [hpair_eq] at hpair
+  have hMC :=
+    (leviCivitaConnection_isMetricCompatible (I := I) g) hY hZ (Set.mem_univ x) v
+  have hext_eq : mvfderiv (I := I) (fun b => g.inner b (Y b) (Z b)) x v =
+      (mfderiv I 𝓘(ℝ) (fun b : M => g.inner b (Y b) (Z b)) x) v := rfl
+  rw [hext_eq] at hpair
+  have h_match_one : (metricTensor02 (I := I) g) x ((leviCivitaConnection (I := I) g).toFun Y x v) (Z x) =
+      g.inner x ((leviCivitaConnection (I := I) g).toFun Y x v) (Z x) := rfl
+  have h_match_two : (metricTensor02 (I := I) g) x (Y x) ((leviCivitaConnection (I := I) g).toFun Z x v) =
+      g.inner x (Y x) ((leviCivitaConnection (I := I) g).toFun Z x v) := rfl
+  rw [h_match_one, h_match_two] at hpair
+  have heq := hpair.symm.trans hMC
+  linear_combination heq
+
+def abstractHessian
+    (g : SmoothRiemannianMetric I M) (f : M → ℝ) :
+    Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
+  fun x => (cotangentCov (leviCivitaConnection (I := I) g)).toFun (mvfderiv (I := I) f) x
+
+omit [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] in
+omit [SigmaCompactSpace M] [T2Space M] in
+@[simp] lemma abstractHessian_apply
+    (g : SmoothRiemannianMetric I M) (f : M → ℝ) (x : M) (v w : TangentSpace I x) :
+    abstractHessian (I := I) g f x v w =
+      ((cotangentCov (leviCivitaConnection (I := I) g)).toFun
+        (mvfderiv (I := I) f) x v) w := rfl
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M]
+    [BoundarylessManifold I M] in
+private theorem tensor02Cov_apply_one_contMDiff
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    (hT : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) ∞
+      (fun b : M => TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+        (E := fun x : M => TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) b (T b)))
+    {Y : Π x : M, TangentSpace I x}
+    (hY : ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+      (fun b : M => TotalSpace.mk' E (E := TangentSpace I) b (Y b))) :
+    ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) ∞
+      (fun b : M => TotalSpace.mk' (E →L[ℝ] ℝ)
+        (E := fun x : M => TangentSpace I x →L[ℝ] ℝ) b (T b (Y b))) :=
+  ContMDiff.clm_bundle_apply
+    (E₁ := fun x : M => TangentSpace I x)
+    (E₂ := fun x : M => TangentSpace I x →L[ℝ] ℝ)
+    (b := fun b : M => b)
+    (ϕ := fun b => T b) (v := fun b => Y b) hT hY
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M]
+    [BoundarylessManifold I M] in
+private theorem tensor02Cov_pairing_contMDiff
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    (hT : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) ∞
+      (fun b : M => TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+        (E := fun x : M => TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) b (T b)))
+    {Y Z : Π x : M, TangentSpace I x}
+    (hY : ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+      (fun b : M => TotalSpace.mk' E (E := TangentSpace I) b (Y b)))
+    (hZ : ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+      (fun b : M => TotalSpace.mk' E (E := TangentSpace I) b (Z b))) :
+    ContMDiff I 𝓘(ℝ, ℝ) ∞ (fun b : M => T b (Y b) (Z b)) :=
+  cotangentCov_pairing_contMDiff (tensor02Cov_apply_one_contMDiff hT hY) hZ
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M] in
+private theorem tensor02Cov_triple_apply_smooth
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    [hcov : CovariantDerivative.ContMDiffCovariantDerivative cov ∞]
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    (hT : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) ∞
+      (fun b : M => TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+        (E := fun x : M => TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) b (T b)))
+    (Y Z W : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
+    ContMDiff I 𝓘(ℝ, ℝ) ∞
+      (fun x => (((tensor02Cov cov).toFun T x (Y x)) (Z x)) (W x)) := by
+  have h_eq : ∀ x : M,
+      (((tensor02Cov cov).toFun T x (Y x)) (Z x)) (W x) =
+        mvfderiv (I := I) (fun b => T b (Z b) (W b)) x (Y x)
+          - T x (cov.toFun Z x (Y x)) (W x)
+          - T x (Z x) (cov.toFun W x (Y x)) := by
+    intro x
+    have hTx : MDiffAtTensor02 T x := (hT x).mdifferentiableAt (by simp)
+    have hYx : MDiffAt (T% (fun y : M => Y y)) x :=
+      (Y.contMDiff x).mdifferentiableAt (by simp)
+    have hZx : MDiffAt (T% (fun y : M => Z y)) x :=
+      (Z.contMDiff x).mdifferentiableAt (by simp)
+    have hWx : MDiffAt (T% (fun y : M => W y)) x :=
+      (W.contMDiff x).mdifferentiableAt (by simp)
+    have h := tensor02CovAt_apply_of_diff_extend cov hTx (X := fun y => Y y) hZx hWx
+    rw [tensor02Cov_toFun, tensor02CovFun_apply]
+    rw [h]
+    rfl
+  have h_pair_TZW : ContMDiff I 𝓘(ℝ, ℝ) ∞ (fun b : M => T b (Z b) (W b)) :=
+    tensor02Cov_pairing_contMDiff hT Z.contMDiff W.contMDiff
+  have h_extDeriv : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) ∞
+      (fun x => TotalSpace.mk' (E →L[ℝ] ℝ)
+        (E := fun x : M => TangentSpace I x →L[ℝ] (Bundle.Trivial M ℝ) x)
+        x (mvfderiv (I := I) (fun b => T b (Z b) (W b)) x)) :=
+    cotangentCov_mvfderiv_smooth h_pair_TZW
+  have h_extDeriv_Y : ContMDiff I 𝓘(ℝ, ℝ) ∞
+      (fun x => mvfderiv (I := I) (fun b => T b (Z b) (W b)) x (Y x)) := by
+    have hap : ContMDiff I (I.prod 𝓘(ℝ, ℝ)) ∞
+        (fun x => TotalSpace.mk' ℝ (E := Bundle.Trivial M ℝ) x
+          (mvfderiv (I := I) (fun b => T b (Z b) (W b)) x (Y x))) :=
+      ContMDiff.clm_bundle_apply
+        (E₁ := fun x : M => TangentSpace I x)
+        (E₂ := fun x : M => (Bundle.Trivial M ℝ) x)
+        (b := fun x : M => x)
+        (ϕ := fun x => mvfderiv (I := I) (fun b => T b (Z b) (W b)) x)
+        (v := fun x => Y x) h_extDeriv Y.contMDiff
+    intro x
+    exact (contMDiffAt_section_iff (F := ℝ) (E := Bundle.Trivial M ℝ) x).mp (hap x)
+  have h_covZ : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞
+      (fun x => TotalSpace.mk' (E →L[ℝ] E)
+        (E := fun x : M => TangentSpace I x →L[ℝ] TangentSpace I x) x
+        (cov.toFun Z x)) :=
+    cotangentCov_covApply_smooth cov Z.contMDiff
+  have h_covZY : ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+      (fun x => TotalSpace.mk' E (E := TangentSpace I) x (cov.toFun Z x (Y x))) :=
+    ContMDiff.clm_bundle_apply
+      (E₁ := fun x : M => TangentSpace I x)
+      (E₂ := fun x : M => TangentSpace I x)
+      (b := fun x : M => x)
+      (ϕ := fun x => cov.toFun Z x) (v := fun x => Y x) h_covZ Y.contMDiff
+  have h_T_covZY_W : ContMDiff I 𝓘(ℝ, ℝ) ∞
+      (fun x => T x (cov.toFun Z x (Y x)) (W x)) :=
+    tensor02Cov_pairing_contMDiff hT h_covZY W.contMDiff
+  have h_covW : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞
+      (fun x => TotalSpace.mk' (E →L[ℝ] E)
+        (E := fun x : M => TangentSpace I x →L[ℝ] TangentSpace I x) x
+        (cov.toFun W x)) :=
+    cotangentCov_covApply_smooth cov W.contMDiff
+  have h_covWY : ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+      (fun x => TotalSpace.mk' E (E := TangentSpace I) x (cov.toFun W x (Y x))) :=
+    ContMDiff.clm_bundle_apply
+      (E₁ := fun x : M => TangentSpace I x)
+      (E₂ := fun x : M => TangentSpace I x)
+      (b := fun x : M => x)
+      (ϕ := fun x => cov.toFun W x) (v := fun x => Y x) h_covW Y.contMDiff
+  have h_T_Z_covWY : ContMDiff I 𝓘(ℝ, ℝ) ∞
+      (fun x => T x (Z x) (cov.toFun W x (Y x))) :=
+    tensor02Cov_pairing_contMDiff hT Z.contMDiff h_covWY
+  have h_combined : ContMDiff I 𝓘(ℝ, ℝ) ∞
+      (fun x => mvfderiv (I := I) (fun b => T b (Z b) (W b)) x (Y x)
+        - T x (cov.toFun Z x (Y x)) (W x)
+        - T x (Z x) (cov.toFun W x (Y x))) :=
+    (h_extDeriv_Y.sub h_T_covZY_W).sub h_T_Z_covWY
+  refine h_combined.congr ?_
+  intro x
+  exact h_eq x
+
+omit [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] in
+omit [SigmaCompactSpace M] in
+lemma tensor02Cov_toFun_contMDiff
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    [hcov : CovariantDerivative.ContMDiffCovariantDerivative cov ∞]
+    (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
+    (hT_inf : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) ∞
+      (fun x : M => TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+        (E := fun x : M => TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) x
+        (T x))) :
+    ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] (E →L[ℝ] (E →L[ℝ] ℝ)))) ∞
+      (fun x : M => TotalSpace.mk'
+        (E →L[ℝ] (E →L[ℝ] (E →L[ℝ] ℝ)))
+        (E := fun x : M => TangentSpace I x →L[ℝ]
+          (TangentSpace I x →L[ℝ] (TangentSpace I x →L[ℝ] ℝ))) x
+        ((tensor02Cov cov).toFun T x)) := by
+  apply contMDiff_continuousLinearMap_section_of_apply
+    (V₂ := fun x : M => TangentSpace I x →L[ℝ]
+      (TangentSpace I x →L[ℝ] ℝ))
+    (φ := fun x => (tensor02Cov cov).toFun T x)
+  intro Y
+  apply contMDiff_continuousLinearMap_section_of_apply
+    (V₂ := fun x : M => TangentSpace I x →L[ℝ] ℝ)
+    (φ := fun x => (tensor02Cov cov).toFun T x (Y x))
+  intro Z
+  apply contMDiff_continuousLinearMap_section_of_apply
+    (V₂ := fun _ : M => ℝ)
+    (φ := fun x => ((tensor02Cov cov).toFun T x (Y x)) (Z x))
+  intro W
+  have h_scalar : ContMDiff I 𝓘(ℝ, ℝ) ∞
+      (fun x => (((tensor02Cov cov).toFun T x (Y x)) (Z x)) (W x)) :=
+    tensor02Cov_triple_apply_smooth cov hT_inf Y Z W
+  intro x
+  rw [contMDiffAt_section_iff]
+  refine (h_scalar.contMDiffAt).congr_of_eventuallyEq ?_
+  filter_upwards with y
+  change (((tensor02Cov cov).toFun T y (Y y)) (Z y)) (W y) =
+    (trivializationAt ℝ (Bundle.Trivial M ℝ) x
+      ⟨y, (((tensor02Cov cov).toFun T y (Y y)) (Z y)) (W y)⟩).2
+  rfl
+
+instance tensor02Cov_isContMDiff
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    [hcov : CovariantDerivative.ContMDiffCovariantDerivative cov ∞] :
+    CovariantDerivative.ContMDiffCovariantDerivative (tensor02Cov cov) ∞ where
+  contMDiff :=
+    { contMDiff := by
+        intro T hT
+        have hT_inf : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) ∞
+            (fun x : M => TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+              (E := fun x : M => TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) x
+              (T x)) := by
+          have h_le : (∞ : WithTop ℕ∞) ≤ (∞ : WithTop ℕ∞) + 1 := by
+            rw [ENat.coe_top_add_one]
+          exact contMDiffOn_univ.mp (hT.of_le h_le)
+        exact (tensor02Cov_toFun_contMDiff cov T hT_inf).contMDiffOn }
+
+omit [NeZero (Module.finrank ℝ E)] in
+omit [SigmaCompactSpace M] in
+theorem abstractHessian_symm
+    (g : SmoothRiemannianMetric I M)
+    {f : M → ℝ} {x : M} (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) (v w : TangentSpace I x) :
+    abstractHessian (I := I) g f x v w = abstractHessian (I := I) g f x w v := by
+  have htf : IsTorsionFree (I := I) (leviCivitaConnection (I := I) g) :=
+    leviCivitaConnection_isTorsionFree (I := I) g
+  have hx_int : extChartAt I x x ∈ interior ((extChartAt I x).target : Set E) :=
+    (I.isInteriorPoint_iff (x := x)).mp BoundarylessManifold.isInteriorPoint
+  have h := hessian_symm_of_torsionFree_at (I := I) (leviCivitaConnection (I := I) g) htf hf hx_int v w
+  simpa [abstractHessian] using h
+
+end Connection
+end Geometry
+end DifferentialGeometry

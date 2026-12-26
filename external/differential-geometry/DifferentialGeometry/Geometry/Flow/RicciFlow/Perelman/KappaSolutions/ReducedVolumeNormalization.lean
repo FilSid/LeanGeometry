@@ -1,0 +1,92 @@
+module
+
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.KappaSolutions.ReducedVolumeNormalization.Defs
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Entropy.W.Scaling
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.LGeometry.ReducedVolume.Measure
+public import DifferentialGeometry.Geometry.Metric.RicciSoliton.Normalized
+public import DifferentialGeometry.Geometry.Metric.RicciSoliton.ShrinkerMass
+
+@[expose] public section
+
+set_option autoImplicit false
+noncomputable section
+
+namespace DifferentialGeometry.RicciFlow.Perelman.KappaSolutions
+
+open _root_.MeasureTheory
+open DifferentialGeometry.RicciFlow.Entropy
+open DifferentialGeometry.Geometry
+open DifferentialGeometry.Geometry.Metric.RicciSoliton
+open DifferentialGeometry.Analysis.Integration.Measure.Riemannian
+open scoped _root_.Manifold ContDiff _root_.Topology
+
+section Intrinsic
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] [T2Space M] [SigmaCompactSpace M]
+
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+theorem normalizedShrinkerMass_scaleMetric_inv_eq_lintegral_perelmanDensity
+    (g : SmoothRiemannianMetric I M) {tau : ℝ} (htau : 0 < tau) (f : M → ℝ) :
+    normalizedShrinkerMass (scaleMetric tau⁻¹ (inv_pos.mpr htau) g) f =
+      ∫⁻ x, ENNReal.ofReal (perelmanDensity (Module.finrank ℝ E) tau f x)
+        ∂riemannianVolumeMeasure (I := I) (M := M) g := by
+  calc
+    _ = ∫⁻ x, ENNReal.ofReal (perelmanDensity (Module.finrank ℝ E) 1 f x)
+        ∂riemannianVolumeMeasure (I := I) (M := M) (scaleMetric tau⁻¹ (inv_pos.mpr htau) g) := by
+      rw [normalizedShrinkerMass_eq_const_mul_lintegral,
+        ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      apply lintegral_congr
+      intro x
+      rw [← ENNReal.ofReal_mul (Real.rpow_nonneg (by positivity : (0 : ℝ) ≤ 4 * Real.pi) _)]
+      simp only [perelmanDensity, perelmanDensityPrefactor, mul_one]
+      rfl
+    _ = _ := by
+      simpa only [inv_mul_cancel₀ htau.ne', setLIntegral_univ] using
+        setLIntegral_perelmanDensity_scaleMetric g (inv_pos.mpr htau) htau f Set.univ
+
+theorem normalizedShrinkerMass_eq_lintegral_perelmanDensity_one
+    (g : SmoothRiemannianMetric I M) (f : M → ℝ) :
+    normalizedShrinkerMass g f = ∫⁻ x,
+      ENNReal.ofReal (perelmanDensity (Module.finrank ℝ E) 1 f x)
+      ∂riemannianVolumeMeasure (I := I) (M := M) g := by
+  have hg : scaleMetric 1 zero_lt_one g = g := by
+    apply SmoothRiemannianMetric.ext_inner
+    intro x v w
+    simp only [scaleMetric_inner, one_mul]
+  simpa only [inv_one, hg] using
+    normalizedShrinkerMass_scaleMetric_inv_eq_lintegral_perelmanDensity g zero_lt_one f
+
+end Intrinsic
+
+set_option backward.isDefEq.respectTransparency false in
+theorem intrinsicReducedVolume_eq_redVolume
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E]
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+    [IsManifold I ∞ M] [T2Space M] [SigmaCompactSpace M]
+    (S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M)) (T : ℝ) (p : M) (tau : ℝ) :
+    intrinsicReducedVolume S T p tau = redVolume S T p tau := rfl
+
+theorem exists_gradientRicciSoliton_isHamiltonNormalizedPotential
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    [T2Space M] [ConnectedSpace M]
+    {g : SmoothRiemannianMetric I M} {f : C^∞⟮I, M; ℝ⟯}
+    (hsol : gradientRicciSoliton (I := I) g f 1) :
+    ∃ f' : C^∞⟮I, M; ℝ⟯,
+      gradientRicciSoliton (I := I) g f' 1 ∧
+        IsHamiltonNormalizedPotential (I := I) g f' := by
+  obtain ⟨f', hsol', hham⟩ :=
+    DifferentialGeometry.Geometry.gradientRicciSoliton_exists_hamiltonNormalized hsol
+  refine ⟨f', hsol', fun x => ?_⟩
+  simpa only [one_mul, Connection.gradient_eq_gradFun] using hham x
+
+end DifferentialGeometry.RicciFlow.Perelman.KappaSolutions

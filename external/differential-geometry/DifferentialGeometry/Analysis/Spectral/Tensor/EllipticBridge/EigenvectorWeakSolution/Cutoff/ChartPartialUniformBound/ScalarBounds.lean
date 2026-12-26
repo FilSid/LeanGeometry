@@ -1,0 +1,81 @@
+module
+
+public import DifferentialGeometry.Analysis.Spectral.Tensor.EllipticBridge.EigenvectorWeakSolution.LowerOrder.ChartPartialBound
+public import DifferentialGeometry.Topology.Manifold.PartialDiffeomorph.Chart
+
+@[expose] public section
+
+
+noncomputable section
+
+open Bundle Manifold MeasureTheory Set Filter
+open scoped Manifold Topology ContDiff ENNReal NNReal BigOperators
+  RealInnerProductSpace InnerProductSpace
+
+namespace DifferentialGeometry.Analysis.Spectral.Tensor.EllipticBridge.EigenvectorWeakSolution.Cutoff.ChartPartialUniformBound
+
+
+
+
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [CompleteSpace E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [I.Boundaryless] [T2Space M] [SigmaCompactSpace M]
+
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+local notation "EuclN" => EuclideanSpace ℝ (Fin (Module.finrank ℝ E))
+
+lemma eLpNorm_add_add_sub_le
+    {β : Type*} [MeasurableSpace β] {ν : Measure β} {a b c : β → ℝ} :
+    eLpNorm (fun y => a y + b y - c y) 2 ν ≤
+      eLpNorm a 2 ν + eLpNorm b 2 ν + eLpNorm c 2 ν := by
+  have h_ab : eLpNorm (fun y => a y + b y) 2 ν ≤
+      eLpNorm a 2 ν + eLpNorm b 2 ν :=
+    eLpNorm_add_le (by norm_num)
+  have h_full : eLpNorm (fun y => (a y + b y) - c y) 2 ν ≤
+      eLpNorm (fun y => a y + b y) 2 ν + eLpNorm c 2 ν :=
+    eLpNorm_sub_le (by norm_num)
+  exact h_full.trans (by gcongr)
+
+lemma abs_prod_kronecker_le_one
+    {ι : Type*} (t : Finset ι) (f : ι → Prop) [DecidablePred f] :
+    |∏ i ∈ t, (if f i then (1 : ℝ) else 0)| ≤ 1 := by
+  classical
+  induction t using Finset.induction with
+  | empty => simp
+  | insert i t hi ih =>
+      rw [Finset.prod_insert hi, abs_mul]
+      by_cases hf : f i
+      · rw [ite_eq_left hf, abs_one, one_mul]; exact ih
+      · rw [ite_eq_right hf, abs_zero, zero_mul]; exact zero_le_one
+
+lemma abs_sum_coeff_kronecker_le
+    {ι : Type*} (t : Finset ι) (f : ι → ℝ) (P : ι → Prop) [DecidablePred P]
+    {Cχ : ℝ} (hCχ_nn : 0 ≤ Cχ) (hf : ∀ i ∈ t, |f i| ≤ Cχ) :
+    |∑ i ∈ t, f i * (if P i then (1 : ℝ) else 0)| ≤ t.card * Cχ := by
+  classical
+  have hbound : ∀ i ∈ t,
+      |f i * (if P i then (1 : ℝ) else 0)| ≤ Cχ := by
+    intro i hi
+    rw [abs_mul]
+    calc |f i| * |if P i then (1 : ℝ) else 0|
+        ≤ Cχ * 1 :=
+          mul_le_mul (hf i hi) LowerOrder.abs_kronecker_le_one (abs_nonneg _) hCχ_nn
+      _ = Cχ := mul_one _
+  calc |∑ i ∈ t, f i * (if P i then (1 : ℝ) else 0)|
+      ≤ ∑ i ∈ t, |f i * (if P i then (1 : ℝ) else 0)| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _i ∈ t, Cχ := Finset.sum_le_sum hbound
+    _ = t.card * Cχ := by rw [Finset.sum_const, nsmul_eq_mul]
+
+
+
+
+end DifferentialGeometry.Analysis.Spectral.Tensor.EllipticBridge.EigenvectorWeakSolution.Cutoff.ChartPartialUniformBound
+
+end

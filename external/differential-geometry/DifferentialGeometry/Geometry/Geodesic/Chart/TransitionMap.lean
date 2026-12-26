@@ -1,0 +1,287 @@
+module
+
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+public import Mathlib.Analysis.Calculus.Rademacher
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Normed.Module.Alternating.Curry
+public import Mathlib.Geometry.Manifold.DerivationBundle
+public import Mathlib.Geometry.Manifold.IntegralCurve.Transform
+public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
+public import Mathlib.Geometry.Manifold.Metrizable
+public import Mathlib.Geometry.Manifold.SmoothApprox
+public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
+public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
+public import Mathlib.LinearAlgebra.Alternating.DomCoprod
+public import Mathlib.LinearAlgebra.Alternating.Uncurry.Fin
+public import Mathlib.LinearAlgebra.Multilinear.FiniteDimensional
+public import Mathlib.MeasureTheory.Function.ContinuousMapDense
+public import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
+public import Mathlib.RingTheory.Derivation.Lie
+public import Mathlib.Tactic.Cases
+public import DifferentialGeometry.Analysis.Calculus.Inverse.CoordinateDerivativeEquiv
+public import DifferentialGeometry.Analysis.Integration.Measure.Jacobian.Derivative
+public import DifferentialGeometry.Geometry.Operator.DirectionalDerivative
+public import DifferentialGeometry.Geometry.TensorField.Multilinear.Bundle.Defs
+
+@[expose] public section
+
+noncomputable section
+
+open Bundle Manifold Set MeasureTheory
+open scoped Manifold Topology ContDiff
+
+
+namespace DifferentialGeometry.Geometry.Geodesic.Chart
+
+
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [Module.Finite ℝ E]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+def chartTransitionSource (α β : M) : Set E :=
+  ((extChartAt I α).symm ≫ extChartAt I β).source
+
+omit [Module.Finite ℝ E] [IsManifold I ∞ M] in
+lemma chartTransitionSource_def (α β : M) :
+    chartTransitionSource (I := I) α β =
+      ((extChartAt I α).symm ≫ extChartAt I β).source := rfl
+
+def chartTransitionMap (α β : M) : E → E :=
+  extChartAt I β ∘ (extChartAt I α).symm
+
+omit [Module.Finite ℝ E] [IsManifold I ∞ M] in
+lemma chartTransitionMap_def (α β : M) :
+    chartTransitionMap (I := I) α β =
+      extChartAt I β ∘ (extChartAt I α).symm := rfl
+
+omit [Module.Finite ℝ E] [IsManifold I ∞ M] in
+lemma chartTransitionMap_apply (α β : M) (x : E) :
+    chartTransitionMap (I := I) α β x =
+      extChartAt I β ((extChartAt I α).symm x) := rfl
+
+omit [Module.Finite ℝ E] [IsManifold I ∞ M] in
+lemma chartTransitionMap_apply_extChartAt
+    (α β : M) {x : M} (hx_α : x ∈ (chartAt H α).source) :
+    chartTransitionMap (I := I) α β ((extChartAt I α) x) = extChartAt I β x := by
+  unfold chartTransitionMap
+  have hx_source : x ∈ (extChartAt I α).source := by
+    rw [extChartAt_source (I := I)]
+    exact hx_α
+  change extChartAt I β ((extChartAt I α).symm ((extChartAt I α) x)) = extChartAt I β x
+  rw [(extChartAt I α).left_inv hx_source]
+
+omit [Module.Finite ℝ E] in
+theorem chartTransitionMap_contDiffOn (α β : M) :
+    ContDiffOn ℝ ∞ (chartTransitionMap (I := I) α β)
+      (chartTransitionSource (I := I) α β) := by
+  have h := (contDiffOn_ext_coord_change (I := I) (n := ∞) β α)
+  exact h
+
+omit [IsManifold I ∞ M] in
+omit [Module.Finite ℝ E] in
+lemma extChartAt_mem_chartTransitionSource
+    (α β : M) {x : M}
+    (hx_α : x ∈ (chartAt H α).source) (hx_β : x ∈ (chartAt H β).source) :
+    (extChartAt I α) x ∈ chartTransitionSource (I := I) α β := by
+  unfold chartTransitionSource
+  have hx_α_source : x ∈ (extChartAt I α).source := by
+    rw [extChartAt_source (I := I)]; exact hx_α
+  have hx_β_source : x ∈ (extChartAt I β).source := by
+    rw [extChartAt_source (I := I)]; exact hx_β
+  refine ⟨?_, ?_⟩
+  · exact (extChartAt I α).map_source hx_α_source
+  · have h_inv : (extChartAt I α).symm ((extChartAt I α) x) = x :=
+      (extChartAt I α).left_inv hx_α_source
+    change (extChartAt I α).symm ((extChartAt I α) x) ∈ (extChartAt I β).source
+    rw [h_inv]
+    exact hx_β_source
+
+omit [Module.Finite ℝ E] [IsManifold I ∞ M] in
+theorem chartTransitionSource_isOpen [I.Boundaryless] (α β : M) :
+    IsOpen (chartTransitionSource (I := I) α β) := by
+  unfold chartTransitionSource
+  have : ((extChartAt I α).symm ≫ extChartAt I β).source =
+      ((chartAt H α).extend I).symm.source ∩
+        ((chartAt H α).extend I).symm ⁻¹' ((chartAt H β).extend I).source := by
+    rfl
+  rw [this]
+  have h1 : IsOpen (((chartAt H α).extend I).symm.source) := by
+    change IsOpen ((chartAt H α).extend I).target
+    exact (chartAt H α).isOpen_extend_target (I := I)
+  have h2_cont : ContinuousOn ((chartAt H α).extend I).symm
+      ((chartAt H α).extend I).symm.source := by
+    change ContinuousOn ((chartAt H α).extend I).symm ((chartAt H α).extend I).target
+    exact (chartAt H α).continuousOn_extend_symm (I := I)
+  have h3 : IsOpen ((chartAt H β).extend I).source :=
+    (chartAt H β).isOpen_extend_source (I := I)
+  exact h2_cont.isOpen_inter_preimage h1 h3
+
+def chartTransitionAt (α β : M) (x : E) : E →L[ℝ] E :=
+  fderiv ℝ (chartTransitionMap (I := I) α β) x
+
+omit [Module.Finite ℝ E] [IsManifold I ∞ M] in
+lemma chartTransitionAt_def (α β : M) (x : E) :
+    chartTransitionAt (I := I) α β x =
+      fderiv ℝ (chartTransitionMap (I := I) α β) x := rfl
+
+omit [Module.Finite ℝ E] in
+theorem chartTransitionMap_contDiffAt [I.Boundaryless]
+    (α β : M) {x : E}
+    (hx : x ∈ chartTransitionSource (I := I) α β) :
+    ContDiffAt ℝ ∞ (chartTransitionMap (I := I) α β) x := by
+  have h_open : IsOpen (chartTransitionSource (I := I) α β) :=
+    chartTransitionSource_isOpen (I := I) α β
+  have h_on : ContDiffOn ℝ ∞ (chartTransitionMap (I := I) α β)
+      (chartTransitionSource (I := I) α β) :=
+    chartTransitionMap_contDiffOn (I := I) α β
+  exact (h_on.contDiffAt (h_open.mem_nhds hx))
+
+omit [Module.Finite ℝ E] in
+theorem chartTransitionMap_differentiableAt [I.Boundaryless]
+    (α β : M) {x : E}
+    (hx : x ∈ chartTransitionSource (I := I) α β) :
+    DifferentiableAt ℝ (chartTransitionMap (I := I) α β) x :=
+  (chartTransitionMap_contDiffAt (I := I) α β hx).differentiableAt (by
+    decide)
+
+omit [Module.Finite ℝ E] in
+theorem chartTransitionAt_smooth [I.Boundaryless] (α β : M) :
+    ContDiffOn ℝ ∞
+      (fun x => (chartTransitionAt (I := I) α β x : E →L[ℝ] E))
+      (chartTransitionSource (I := I) α β) := by
+  have h_open : IsOpen (chartTransitionSource (I := I) α β) :=
+    chartTransitionSource_isOpen (I := I) α β
+  have h_smooth :
+      ContDiffOn ℝ ∞ (chartTransitionMap (I := I) α β)
+        (chartTransitionSource (I := I) α β) :=
+    chartTransitionMap_contDiffOn (I := I) α β
+  have h_top : (∞ + 1) ≤ ∞ := by
+    simp
+  refine h_smooth.fderiv_of_isOpen h_open ?_
+  exact h_top
+
+omit [Module.Finite ℝ E] [IsManifold I ∞ M] in
+@[simp] lemma chartTransitionAt_apply_eq_fderiv (α β : M) (x : E) (v : E) :
+    chartTransitionAt (I := I) α β x v =
+      fderiv ℝ (chartTransitionMap (I := I) α β) x v := rfl
+
+omit [Module.Finite ℝ E] [IsManifold I ∞ M] in
+lemma chartTransitionMap_self_apply
+    (α : M) {x : E}
+    (hx : x ∈ (extChartAt I α).target) :
+    chartTransitionMap (I := I) α α x = x := by
+  unfold chartTransitionMap
+  change extChartAt I α ((extChartAt I α).symm x) = x
+  exact (extChartAt I α).right_inv hx
+
+omit [Module.Finite ℝ E] in
+theorem chartTransitionMap_continuousOn (α β : M) :
+    ContinuousOn (chartTransitionMap (I := I) α β)
+      (chartTransitionSource (I := I) α β) :=
+  (chartTransitionMap_contDiffOn (I := I) α β).continuousOn
+
+omit [Module.Finite ℝ E] in
+theorem chartTransitionMap_continuousAt [I.Boundaryless]
+    (α β : M) {x : E}
+    (hx : x ∈ chartTransitionSource (I := I) α β) :
+    ContinuousAt (chartTransitionMap (I := I) α β) x := by
+  have h_open : IsOpen (chartTransitionSource (I := I) α β) :=
+    chartTransitionSource_isOpen (I := I) α β
+  exact (chartTransitionMap_continuousOn (I := I) α β).continuousAt (h_open.mem_nhds hx)
+
+omit [Module.Finite ℝ E] [IsManifold I ∞ M] in
+lemma chartTransitionMap_comp_self_extChartAt
+    (α β : M) {p : M}
+    (hp_α : p ∈ (chartAt H α).source)
+    (hp_β : p ∈ (chartAt H β).source) :
+    chartTransitionMap (I := I) β α
+        (chartTransitionMap (I := I) α β ((extChartAt I α) p)) =
+      (extChartAt I α) p := by
+  have h1 : chartTransitionMap (I := I) α β ((extChartAt I α) p) =
+      extChartAt I β p :=
+    chartTransitionMap_apply_extChartAt (I := I) α β hp_α
+  rw [h1]
+  exact chartTransitionMap_apply_extChartAt (I := I) β α hp_β
+
+omit [Module.Finite ℝ E] [IsManifold I ∞ M] in
+lemma chartTransitionMap_comp_self_of_mem_source
+    (α β : M) {y : E} (hy : y ∈ chartTransitionSource (I := I) α β) :
+    chartTransitionMap (I := I) β α (chartTransitionMap (I := I) α β y) = y := by
+  obtain ⟨hy_target, hy_pre⟩ := hy
+  have hy_pre' : (extChartAt I α).symm y ∈ (extChartAt I β).source := hy_pre
+  change extChartAt I α
+      ((extChartAt I β).symm (extChartAt I β ((extChartAt I α).symm y))) = y
+  rw [(extChartAt I β).left_inv hy_pre']
+  exact (extChartAt I α).right_inv hy_target
+
+omit [Module.Finite ℝ E] [IsManifold I ∞ M] in
+lemma chartTransitionMap_mapsTo_source
+    (α β : M) :
+    Set.MapsTo (chartTransitionMap (I := I) α β)
+      (chartTransitionSource (I := I) α β)
+      (chartTransitionSource (I := I) β α) := by
+  intro y hy
+  obtain ⟨hy_target, hy_pre⟩ := hy
+  have hy_pre' : (extChartAt I α).symm y ∈ (extChartAt I β).source := hy_pre
+  refine ⟨?_, ?_⟩
+  · change extChartAt I β ((extChartAt I α).symm y) ∈ (extChartAt I β).target
+    exact (extChartAt I β).map_source hy_pre'
+  · change (extChartAt I β).symm
+        (extChartAt I β ((extChartAt I α).symm y)) ∈ (extChartAt I α).source
+    rw [(extChartAt I β).left_inv hy_pre']
+    exact (extChartAt I α).map_target hy_target
+
+omit [Module.Finite ℝ E] in
+theorem chartTransitionAt_comp_chartTransitionAt [I.Boundaryless]
+    (α β : M) {y : E} (hy : y ∈ chartTransitionSource (I := I) α β) :
+    (chartTransitionAt (I := I) β α (chartTransitionMap (I := I) α β y)).comp
+        (chartTransitionAt (I := I) α β y) =
+      ContinuousLinearMap.id ℝ E := by
+  let c : PartialDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) E E ∞ :=
+    { toPartialEquiv :=
+        { toFun := chartTransitionMap (I := I) α β
+          invFun := chartTransitionMap (I := I) β α
+          source := chartTransitionSource (I := I) α β
+          target := chartTransitionSource (I := I) β α
+          map_source' := chartTransitionMap_mapsTo_source (I := I) α β
+          map_target' := chartTransitionMap_mapsTo_source (I := I) β α
+          left_inv' := fun x hx =>
+            chartTransitionMap_comp_self_of_mem_source (I := I) α β hx
+          right_inv' := fun x hx =>
+            chartTransitionMap_comp_self_of_mem_source (I := I) β α hx }
+      open_source := chartTransitionSource_isOpen (I := I) α β
+      open_target := chartTransitionSource_isOpen (I := I) β α
+      contMDiffOn_toFun := (chartTransitionMap_contDiffOn (I := I) α β).contMDiffOn
+      contMDiffOn_invFun := (chartTransitionMap_contDiffOn (I := I) β α).contMDiffOn }
+  change (fderiv ℝ (chartTransitionMap (I := I) β α)
+      (chartTransitionMap (I := I) α β y)).comp
+      (fderiv ℝ (chartTransitionMap (I := I) α β) y) =
+    ContinuousLinearMap.id ℝ E
+  exact DifferentialGeometry.Analysis.fderiv_symm_comp_fderiv_of_partialDiffeomorph
+    (c := c) hy
+
+omit [Module.Finite ℝ E] in
+theorem chartTransitionAt_reverse_comp [I.Boundaryless]
+    (α β : M) {y : E} (hy : y ∈ chartTransitionSource (I := I) α β) :
+    (chartTransitionAt (I := I) α β y).comp
+        (chartTransitionAt (I := I) β α (chartTransitionMap (I := I) α β y)) =
+      ContinuousLinearMap.id ℝ E := by
+  have hy' : chartTransitionMap (I := I) α β y ∈ chartTransitionSource (I := I) β α :=
+    chartTransitionMap_mapsTo_source (I := I) α β hy
+  have hback : chartTransitionMap (I := I) β α (chartTransitionMap (I := I) α β y) = y :=
+    chartTransitionMap_comp_self_of_mem_source (I := I) α β hy
+  have h := chartTransitionAt_comp_chartTransitionAt (I := I) β α hy'
+  rw [hback] at h
+  exact h
+
+
+
+
+end DifferentialGeometry.Geometry.Geodesic.Chart

@@ -1,0 +1,323 @@
+module
+
+public import DifferentialGeometry.Analysis.Elliptic.ConnectionLaplacian.PointwiseBounds.UniformChartCoefficients
+public import DifferentialGeometry.Analysis.Spectral.Tensor.UniformChartBounds.FiberNorm.RawComponentBound
+
+@[expose] public section
+
+open DifferentialGeometry.Geometry.Metric.TensorInner.FiberNorm (riemannianFiberNormSq)
+open DifferentialGeometry.Geometry.Connection
+
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+
+open Bundle Manifold Set IsManifold ContinuousLinearMap Filter
+open scoped Manifold Topology Bundle ContDiff BigOperators
+
+namespace DifferentialGeometry
+namespace Analysis
+namespace Elliptic
+
+open DifferentialGeometry.Analysis.Integration.Measure.Riemannian
+open DifferentialGeometry.Analysis.Integration.L2.SmoothSections
+open DifferentialGeometry.Geometry.Coordinates.Tensor.Components
+open DifferentialGeometry.Geometry.Coordinates
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+private local instance : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+
+private local instance : MeasurableSpace E := borel E
+private local instance : BorelSpace E := ⟨rfl⟩
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] in
+lemma euclidPartial_sq_le_iteratedFDeriv_two_sq
+    {f : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) → ℝ}
+    {y : EuclideanSpace ℝ (Fin (Module.finrank ℝ E))}
+    (hf : ContDiffAt ℝ 2 f y)
+    (k l : Fin (Module.finrank ℝ E)) :
+    (euclidPartial (E := E) l (euclidPartial (E := E) k f) y) ^ 2 ≤
+      ‖iteratedFDeriv ℝ 2 f y‖ ^ 2 := by
+  classical
+  have hf_fderiv_cd1 : ContDiffAt ℝ 1 (fderiv ℝ f) y := by
+    have h2 : ContDiffAt ℝ ((1 : ℕ) + 1) f y := by
+      change ContDiffAt ℝ 2 f y
+      exact hf
+    exact h2.fderiv_right_succ
+  have hf_fderiv_diff : DifferentiableAt ℝ (fderiv ℝ f) y :=
+    hf_fderiv_cd1.differentiableAt_one
+  set ek : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) := EuclideanSpace.single k 1
+  set el : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) := EuclideanSpace.single l 1
+  set evalEk : (EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) →L[ℝ] ℝ) →L[ℝ] ℝ :=
+    ContinuousLinearMap.apply ℝ ℝ ek with hEvalEk_def
+  have h_apply_def :
+      (fun z => fderiv ℝ f z ek) = evalEk ∘ (fderiv ℝ f) := by
+    funext z; rfl
+  have h_diff_evalEk : DifferentiableAt ℝ evalEk (fderiv ℝ f y) :=
+    evalEk.differentiable.differentiableAt
+  have h_fderiv_evalEk_at :
+      fderiv ℝ evalEk (fderiv ℝ f y) = evalEk :=
+    ContinuousLinearMap.fderiv evalEk
+  have h_diff_app : DifferentiableAt ℝ
+      (fun z => fderiv ℝ f z ek) y :=
+    h_diff_evalEk.comp y hf_fderiv_diff
+  have h_fderiv_app :
+      fderiv ℝ (fun z => fderiv ℝ f z ek) y =
+        evalEk.comp (fderiv ℝ (fderiv ℝ f) y) := by
+    rw [h_apply_def]
+    rw [fderiv_comp y h_diff_evalEk hf_fderiv_diff]
+    rw [h_fderiv_evalEk_at]
+  have h_eval_el :
+      fderiv ℝ (fun z => fderiv ℝ f z ek) y el =
+        fderiv ℝ (fderiv ℝ f) y el ek := by
+    rw [h_fderiv_app]
+    simp [evalEk, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.apply_apply]
+  have h_two_apply :
+      iteratedFDeriv ℝ 2 f y (![el, ek] : Fin 2 → _) =
+        fderiv ℝ (fderiv ℝ f) y el ek := by
+    have := iteratedFDeriv_two_apply (𝕜 := ℝ) f y (![el, ek])
+    simpa using this
+  have h_lhs_value :
+      euclidPartial (E := E) l (euclidPartial (E := E) k f) y =
+        fderiv ℝ (fun z => fderiv ℝ f z ek) y el := by
+    unfold euclidPartial
+    rfl
+  have h_opNorm :
+      ‖iteratedFDeriv ℝ 2 f y (![el, ek] : Fin 2 → _)‖ ≤
+        ‖iteratedFDeriv ℝ 2 f y‖ *
+          ∏ i : Fin 2, ‖(![el, ek] : Fin 2 → _) i‖ :=
+    (iteratedFDeriv ℝ 2 f y).le_opNorm _
+  have h_norm_el : ‖el‖ = 1 := by simp [el]
+  have h_norm_ek : ‖ek‖ = 1 := by simp [ek]
+  have h_prod : (∏ i : Fin 2, ‖(![el, ek] : Fin 2 → _) i‖) = 1 := by
+    rw [Fin.prod_univ_two]
+    simp [h_norm_el, h_norm_ek]
+  have h_value :
+      euclidPartial (E := E) l (euclidPartial (E := E) k f) y =
+        iteratedFDeriv ℝ 2 f y (![el, ek] : Fin 2 → _) := by
+    rw [h_lhs_value, h_eval_el, ← h_two_apply]
+  have h_abs : |euclidPartial (E := E) l (euclidPartial (E := E) k f) y| ≤
+      ‖iteratedFDeriv ℝ 2 f y‖ := by
+    rw [h_value]
+    have h := h_opNorm
+    rw [h_prod, mul_one] at h
+    have h_norm_eq : ‖iteratedFDeriv ℝ 2 f y (![el, ek] : Fin 2 → _)‖ =
+        |iteratedFDeriv ℝ 2 f y (![el, ek] : Fin 2 → _)| := by rfl
+    rw [h_norm_eq] at h
+    exact h
+  have h_sq :
+      (euclidPartial (E := E) l (euclidPartial (E := E) k f) y) ^ 2 =
+        |euclidPartial (E := E) l (euclidPartial (E := E) k f) y| ^ 2 := by
+    rw [sq_abs]
+  rw [h_sq]
+  exact pow_le_pow_left₀ (abs_nonneg _) h_abs 2
+
+private lemma add_le_product_growth
+    {a c n q : ℝ} (ha : a ≤ n * q) (hc : 1 ≤ c) (hn : 0 ≤ n) (hq : 0 ≤ q) :
+    a + c ≤ c * (n + 1) * (q + 1) := by
+  have hnq : 0 ≤ n * q := mul_nonneg hn hq
+  calc
+    a + c ≤ n * q + c := by
+      simpa [add_comm] using add_le_add_right ha c
+    _ ≤ c * (n * q) + c :=
+      by
+        simpa [add_comm] using
+          add_le_add_right (mul_le_mul_of_nonneg_right hc hnq) c
+    _ = c * (n * q + 1) := by ring
+    _ ≤ c * ((n + 1) * (q + 1)) := by
+      exact mul_le_mul_of_nonneg_left (by nlinarith) (le_trans zero_le_one hc)
+    _ = c * (n + 1) * (q + 1) := by ring
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] in
+private lemma euclidPartial_sum_sq_le_iteratedFDeriv_two_sq
+    {f : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) → ℝ}
+    {y : EuclideanSpace ℝ (Fin (Module.finrank ℝ E))}
+    (hf : ContDiffAt ℝ 2 f y) :
+    (∑ k : Fin (Module.finrank ℝ E), ∑ l : Fin (Module.finrank ℝ E),
+      (euclidPartial (E := E) l (euclidPartial (E := E) k f) y) ^ 2) ≤
+        (Module.finrank ℝ E : ℝ) ^ 2 * ‖iteratedFDeriv ℝ 2 f y‖ ^ 2 := by
+  calc
+    _ ≤ ∑ _k : Fin (Module.finrank ℝ E), ∑ _l : Fin (Module.finrank ℝ E),
+        ‖iteratedFDeriv ℝ 2 f y‖ ^ 2 :=
+      Finset.sum_le_sum (fun k _ => Finset.sum_le_sum (fun l _ =>
+        euclidPartial_sq_le_iteratedFDeriv_two_sq hf k l))
+    _ = _ := by
+      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+        nsmul_eq_mul, pow_two, mul_assoc]
+
+private lemma tensor_index_sum_mul_add_one
+    (n r s : ℕ) (K : ℝ)
+    (f : (Fin r → Fin n) → (Fin s → Fin n) → ℝ) :
+    (∑ Idx, ∑ Jdx, K * (f Idx Jdx + 1)) =
+      K * ((∑ Idx, ∑ Jdx, f Idx Jdx) + (n : ℝ) ^ r * (n : ℝ) ^ s) := by
+  simp_rw [mul_add, mul_one, Finset.sum_add_distrib, ← Finset.mul_sum]
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun,
+    Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow]
+  ring
+
+private lemma tensor_index_bound_from_partials
+    (n r s : ℕ) (K N : ℝ) (hK : 0 ≤ K) (hN : 0 ≤ N)
+    (hc : 1 ≤ (n : ℝ) ^ r * (n : ℝ) ^ s)
+    (a p d v : (Fin r → Fin n) → (Fin s → Fin n) → ℝ)
+    (ha : ∀ i j, a i j ≤ K * (p i j + 1))
+    (hp : ∀ i j, p i j ≤ N * d i j)
+    (hd : ∀ i j, 0 ≤ d i j) (hv : ∀ i j, 0 ≤ v i j) :
+    (∑ i, ∑ j, a i j) ≤
+      K * ((n : ℝ) ^ r * (n : ℝ) ^ s * (N + 1) *
+        ((∑ i, ∑ j, (d i j + v i j)) + 1)) := by
+  have hsum : (∑ i, ∑ j, p i j) ≤ N * (∑ i, ∑ j, (d i j + v i j)) := by
+    simp only [Finset.mul_sum]
+    exact Finset.sum_le_sum (fun i _ => Finset.sum_le_sum (fun j _ =>
+      (hp i j).trans (mul_le_mul_of_nonneg_left
+        (le_add_of_nonneg_right (hv i j)) hN)))
+  have hnn : 0 ≤ ∑ i, ∑ j, (d i j + v i j) :=
+    Finset.sum_nonneg (fun i _ => Finset.sum_nonneg (fun j _ =>
+      add_nonneg (hd i j) (hv i j)))
+  calc
+    _ ≤ ∑ i, ∑ j, K * (p i j + 1) :=
+      Finset.sum_le_sum (fun i _ => Finset.sum_le_sum (fun j _ => ha i j))
+    _ = K * ((∑ i, ∑ j, p i j) + (n : ℝ) ^ r * (n : ℝ) ^ s) :=
+      tensor_index_sum_mul_add_one n r s K p
+    _ ≤ _ := mul_le_mul_of_nonneg_left
+      (add_le_product_growth hsum hc hN hnn) hK
+
+theorem rawTensorConnLap_riemannianFiberNormSq_le_second_derivative_and_value_on_pou_tsupport
+    [I.Boundaryless] [T2Space M] [SigmaCompactSpace M] [CompactSpace M]
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) (α : M)
+    (T₀ : SmoothCcTensor g r s) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ {b : M},
+        b ∈ tsupport (fun x : M =>
+            ((chartAtlasPOU I M α : C^∞⟮I, M; ℝ⟯) : M → ℝ) x) ∩
+          chartLeviCivitaGoodSet (I := I) α →
+        riemannianFiberNormSq (I := I) (M := M) g r s b
+            (rawTensorConnLap (I := I) g r s
+              (fun z : M => T₀.toSection z) b) ≤
+          C *
+            ((∑ Idx : Fin r → Fin (Module.finrank ℝ E),
+              ∑ Jdx : Fin s → Fin (Module.finrank ℝ E),
+                ((‖iteratedFDeriv ℝ 2
+                    (Integration.Measure.Chart.chartPushedRaw I α
+                      (tensorChartComponentRaw (I := I) (M := M) g r s T₀ α Idx Jdx))
+                    ((toEuclidean (E := E)) ((extChartAt I α) b))‖) ^ 2 +
+                  (Integration.Measure.Chart.chartPushedRaw I α
+                    (tensorChartComponentRaw (I := I) (M := M) g r s T₀ α Idx Jdx)
+                    ((toEuclidean (E := E)) ((extChartAt I α) b))) ^ 2)) + 1) := by
+  classical
+  set n : ℕ := Module.finrank ℝ E with hn_def
+  let pushed : (Fin r → Fin n) → (Fin s → Fin n) →
+      EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) → ℝ := fun Idx Jdx =>
+    Integration.Measure.Chart.chartPushedRaw I α
+      (tensorChartComponentRaw (I := I) (M := M) g r s T₀ α Idx Jdx)
+  obtain ⟨C_H, hC_H_nn, hH⟩ :=
+    Spectral.Tensor.UniformChartBounds.FiberNorm.riemannianFiberNormSq_le_raw_components_on_pouTsupport
+      (I := I) (M := M) g r s α
+  set S : SmoothCcTensor g r s :=
+    DifferentialGeometry.Geometry.Connection.Laplacian.rawTensorConnLapSmooth (I := I) g r s T₀ with hS_def
+  have hB_each := fun (Idx : Fin r → Fin n) (Jdx : Fin s → Fin n) =>
+    rawTensorConnLap_chartα_coeffs_uniform_bound_on_pouTsupport
+      (I := I) (M := M) g r s α Idx Jdx T₀
+  choose K_fn hK_fn_nn hK_fn_bd using hB_each
+  let IJ_set : Finset ((Fin r → Fin n) × (Fin s → Fin n)) := Finset.univ
+  have hIJ_ne : IJ_set.Nonempty := Finset.univ_nonempty
+  let K_max : ℝ := IJ_set.sup' hIJ_ne (fun p => K_fn p.1 p.2)
+  have hKmax_nn : 0 ≤ K_max := by
+    rcases hIJ_ne with ⟨p₀, hp₀⟩
+    exact (hK_fn_nn p₀.1 p₀.2).trans
+      (Finset.le_sup'_of_le (fun p => K_fn p.1 p.2) hp₀ (le_refl _))
+  have hKmax_bd : ∀ Idx : Fin r → Fin n, ∀ Jdx : Fin s → Fin n,
+      K_fn Idx Jdx ≤ K_max := fun Idx Jdx =>
+    Finset.le_sup'_of_le (fun p => K_fn p.1 p.2) (Finset.mem_univ (Idx, Jdx)) (le_refl _)
+  set cardIJ : ℝ := (n : ℝ) ^ r * (n : ℝ) ^ s with hcardIJ_def
+  have hcardIJ_nn : 0 ≤ cardIJ :=
+    mul_nonneg (pow_nonneg (Nat.cast_nonneg n) r) (pow_nonneg (Nat.cast_nonneg n) s)
+  let nSq : ℝ := (n : ℝ) ^ 2
+  have hnSq_nn : 0 ≤ nSq := pow_nonneg (Nat.cast_nonneg n) 2
+  set C : ℝ := C_H * cardIJ * K_max * (nSq + 1) with hC_def
+  have hC_nn : 0 ≤ C :=
+    mul_nonneg (mul_nonneg (mul_nonneg hC_H_nn hcardIJ_nn) hKmax_nn) (add_nonneg hnSq_nn zero_le_one)
+  refine ⟨C, hC_nn, ?_⟩
+  intro b hb_inter
+  have hH_at := hH (S := S) (b := b) hb_inter.1
+  have hS_value : S.toSection b =
+      rawTensorConnLap (I := I) g r s (fun z : M => T₀.toSection z) b := by
+    rw [hS_def]; exact DifferentialGeometry.Geometry.Connection.Laplacian.rawTensorConnLapSmooth_toSection_apply (I := I) g r s T₀ b
+  have hH_rewritten := hS_value ▸ hH_at
+  set y : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) :=
+    (toEuclidean (E := E)) ((extChartAt I α) b) with hy_def
+  let partialSq : (Fin r → Fin n) → (Fin s → Fin n) → ℝ := fun Idx Jdx =>
+    ∑ k : Fin n, ∑ l : Fin n,
+      (euclidPartial (E := E) l
+        (euclidPartial (E := E) k
+          (pushed Idx Jdx)) y) ^ 2
+  let compSq : (Fin r → Fin n) → (Fin s → Fin n) → ℝ := fun Idx Jdx =>
+    (tensorChartComponentRaw (I := I) (M := M) g r s
+      (DifferentialGeometry.Geometry.Connection.Laplacian.rawTensorConnLapSmooth (I := I) g r s T₀) α Idx Jdx b) ^ 2
+  let jetSq : (Fin r → Fin n) → (Fin s → Fin n) → ℝ := fun Idx Jdx =>
+    ‖iteratedFDeriv ℝ 2 (pushed Idx Jdx) y‖ ^ 2
+  let valSq : (Fin r → Fin n) → (Fin s → Fin n) → ℝ := fun Idx Jdx =>
+    (pushed Idx Jdx y) ^ 2
+  have hPartialSq_nn : ∀ Idx : Fin r → Fin n, ∀ Jdx : Fin s → Fin n,
+      0 ≤ partialSq Idx Jdx := fun _ _ =>
+    Finset.sum_nonneg (fun _ _ => Finset.sum_nonneg (fun _ _ => sq_nonneg _))
+  have hPerIJ : ∀ Idx : Fin r → Fin n, ∀ Jdx : Fin s → Fin n,
+      compSq Idx Jdx ≤ K_max * (partialSq Idx Jdx + 1) := by
+    intro Idx Jdx
+    have h_sum_nn : 0 ≤ partialSq Idx Jdx + 1 :=
+      add_nonneg (hPartialSq_nn Idx Jdx) zero_le_one
+    exact (hK_fn_bd Idx Jdx b hb_inter).trans
+      (mul_le_mul_of_nonneg_right (hKmax_bd Idx Jdx) h_sum_nn)
+  have hy_target : y ∈ Sobolev.Chart.chartTargetEuclid (I := I) (M := M) α := by
+    have hb_good : b ∈ chartLeviCivitaGoodSet (I := I) α := hb_inter.2
+    have hb_source : b ∈ (extChartAt I α).source :=
+      chartLeviCivitaGoodSet_mem_extChartAt_source (I := I) hb_good
+    have hb_target : (extChartAt I α) b ∈ (extChartAt I α).target :=
+      (extChartAt I α).map_source hb_source
+    exact ⟨(extChartAt I α) b, hb_target, rfl⟩
+  have h_open : IsOpen (Sobolev.Chart.chartTargetEuclid (I := I) (M := M) α) :=
+    Sobolev.Chart.chartTargetEuclid_isOpen (I := I) (M := M) α
+  have h_y_mem_nhds : Sobolev.Chart.chartTargetEuclid (I := I) (M := M) α ∈ nhds y :=
+    h_open.mem_nhds hy_target
+  have hPartialSum_le : ∀ Idx : Fin r → Fin n, ∀ Jdx : Fin s → Fin n,
+      partialSq Idx Jdx ≤ nSq * jetSq Idx Jdx := by
+    intro Idx Jdx
+    have h_cd_on :=
+      TensorRegularity.WeakSolution.chartPushedRaw_tensorChartComponentRaw_contDiffOn
+        (I := I) (M := M) g r s T₀ α Idx Jdx
+    have h_cd_at_inf := h_cd_on.contDiffAt h_y_mem_nhds
+    have h_cd_at_2 : ContDiffAt ℝ 2
+        (pushed Idx Jdx) y := by
+      apply h_cd_at_inf.of_le
+      decide
+    exact euclidPartial_sum_sq_le_iteratedFDeriv_two_sq (E := E) h_cd_at_2
+  have hCard_one_le : (1 : ℝ) ≤ cardIJ := by
+    have hN_pos : 0 < n := Nat.pos_of_ne_zero (NeZero.ne (Module.finrank ℝ E))
+    have h_n_one : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hN_pos
+    have h1 : (1 : ℝ) ≤ (n : ℝ) ^ r := one_le_pow₀ h_n_one
+    have h2 : (1 : ℝ) ≤ (n : ℝ) ^ s := one_le_pow₀ h_n_one
+    rw [hcardIJ_def]
+    calc (1 : ℝ) = 1 * 1 := by ring
+      _ ≤ (n : ℝ) ^ r * (n : ℝ) ^ s :=
+          mul_le_mul h1 h2 zero_le_one (le_trans zero_le_one h1)
+  have hSumIJ_rawCompSq := tensor_index_bound_from_partials n r s K_max nSq
+    hKmax_nn hnSq_nn hCard_one_le
+    compSq partialSq jetSq valSq
+    hPerIJ hPartialSum_le (fun _ _ => sq_nonneg _) (fun _ _ => sq_nonneg _)
+  refine hH_rewritten.trans ?_
+  have hstep := mul_le_mul_of_nonneg_left hSumIJ_rawCompSq hC_H_nn
+  refine hstep.trans ?_
+  rw [hC_def, ← hcardIJ_def]
+  simp only [mul_assoc]
+  rw [mul_left_comm K_max cardIJ]
+
+end Elliptic
+end Analysis
+end DifferentialGeometry
+
+end

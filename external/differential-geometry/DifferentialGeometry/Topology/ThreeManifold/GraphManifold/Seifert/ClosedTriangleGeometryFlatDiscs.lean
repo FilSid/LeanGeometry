@@ -1,0 +1,338 @@
+module
+
+public import DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.ClosedTriangleGeometryFlatInput
+public import DifferentialGeometry.Geometry.Euclidean.EuclidShapeFold
+public import DifferentialGeometry.Geometry.Euclidean.EuclideanTriangleGroup
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Order.CompletePartialOrder
+public import DifferentialGeometry.Analysis.Complex.NormSq
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+open Set Complex
+open scoped ComplexConjugate ContDiff
+
+namespace DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.ClosedTriangleGeometryFlatDiscs
+
+open DifferentialGeometry.Geometry.Euclidean
+
+
+
+variable {σ : Geometry.Euclidean.EuclidShape} (D : σ.toCompactShape.FoldData)
+
+section Constants
+
+variable (σ) in
+def sProd : ℝ := Real.sin σ.θ₁ * Real.sin σ.θ₂ * Real.sin σ.θ₃
+
+variable (σ) in
+def rhoZero : ℝ := sProd σ / 4
+
+def radOne : ℝ := min (min (rhoZero σ) (D.apexRadius 0)) (1 / 2)
+
+def radTwo : ℝ := min (min (rhoZero σ) (D.apexRadius 1)) (1 / 2)
+
+def radThree : ℝ := min (min (rhoZero σ) (D.apexRadius 2)) (1 / 2)
+
+def kap : ℝ := radOne D * radTwo D * radThree D * sProd σ / 2
+
+omit D in
+theorem sProd_pos : 0 < sProd σ :=
+  mul_pos (mul_pos σ.sin_θ₁_pos σ.sin_θ₂_pos) σ.sin_θ₃_pos
+
+omit D in
+theorem sProd_le_one : sProd σ ≤ 1 := by
+  unfold sProd
+  have h12 : Real.sin σ.θ₁ * Real.sin σ.θ₂ ≤ 1 * 1 :=
+    mul_le_mul (_root_.Real.sin_le_one σ.θ₁) (_root_.Real.sin_le_one σ.θ₂) (le_of_lt σ.sin_θ₂_pos)
+      (by norm_num)
+  have h123 : Real.sin σ.θ₁ * Real.sin σ.θ₂ * Real.sin σ.θ₃ ≤ 1 * 1 * 1 :=
+    mul_le_mul h12 (_root_.Real.sin_le_one σ.θ₃) (le_of_lt σ.sin_θ₃_pos) (by norm_num)
+  simpa using h123
+
+omit D in
+theorem rhoZero_pos : 0 < rhoZero σ := by
+  unfold rhoZero
+  exact div_pos (sProd_pos (σ := σ)) (by norm_num)
+
+omit D in
+theorem sProd_le_sin_thetaTwo_mul_sin_thetaThree : sProd σ ≤ Real.sin σ.θ₂ * Real.sin σ.θ₃ := by
+  unfold sProd
+  rw [mul_assoc]
+  simpa using
+    mul_le_mul_of_nonneg_right (_root_.Real.sin_le_one σ.θ₁)
+      (le_of_lt (mul_pos σ.sin_θ₂_pos σ.sin_θ₃_pos))
+
+omit D in
+theorem sProd_le_sin_thetaOne_mul_sin_thetaThree : sProd σ ≤ Real.sin σ.θ₁ * Real.sin σ.θ₃ := by
+  unfold sProd
+  simpa only [mul_one] using
+    mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (_root_.Real.sin_le_one σ.θ₂) (le_of_lt σ.sin_θ₁_pos))
+      (le_of_lt σ.sin_θ₃_pos)
+
+omit D in
+theorem sProd_le_sin_thetaOne_mul_sin_thetaTwo : sProd σ ≤ Real.sin σ.θ₁ * Real.sin σ.θ₂ := by
+  unfold sProd
+  simpa only [mul_one] using
+    mul_le_mul_of_nonneg_left (_root_.Real.sin_le_one σ.θ₃)
+      (le_of_lt (mul_pos σ.sin_θ₁_pos σ.sin_θ₂_pos))
+
+omit D in
+theorem sProd_le_sin1 : sProd σ ≤ Real.sin σ.θ₁ :=
+  (sProd_le_sin_thetaOne_mul_sin_thetaTwo (σ := σ)).trans (by
+    simpa only [mul_one] using
+      mul_le_mul_of_nonneg_left (_root_.Real.sin_le_one σ.θ₂) (le_of_lt σ.sin_θ₁_pos))
+
+omit D in
+theorem sProd_le_sin2 : sProd σ ≤ Real.sin σ.θ₂ :=
+  (sProd_le_sin_thetaOne_mul_sin_thetaTwo (σ := σ)).trans (by
+    simpa only [one_mul] using
+      mul_le_mul_of_nonneg_right (_root_.Real.sin_le_one σ.θ₁) (le_of_lt σ.sin_θ₂_pos))
+
+omit D in
+theorem sProd_le_sin3 : sProd σ ≤ Real.sin σ.θ₃ :=
+  (sProd_le_sin_thetaOne_mul_sin_thetaThree (σ := σ)).trans (by
+    simpa only [one_mul] using
+      mul_le_mul_of_nonneg_right (_root_.Real.sin_le_one σ.θ₁) (le_of_lt σ.sin_θ₃_pos))
+
+theorem radOne_pos : 0 < radOne D :=
+  lt_min (lt_min rhoZero_pos (D.apexRadius_pos 0)) (by norm_num)
+
+theorem radTwo_pos : 0 < radTwo D :=
+  lt_min (lt_min rhoZero_pos (D.apexRadius_pos 1)) (by norm_num)
+
+theorem radThree_pos : 0 < radThree D :=
+  lt_min (lt_min rhoZero_pos (D.apexRadius_pos 2)) (by norm_num)
+
+theorem radOne_le_rhoZero : radOne D ≤ rhoZero σ := (min_le_left _ _).trans (min_le_left _ _)
+
+theorem radTwo_le_rhoZero : radTwo D ≤ rhoZero σ := (min_le_left _ _).trans (min_le_left _ _)
+
+theorem radThree_le_rhoZero : radThree D ≤ rhoZero σ :=
+  (min_le_left _ _).trans (min_le_left _ _)
+
+theorem radOne_le_apex : radOne D ≤ D.apexRadius 0 := (min_le_left _ _).trans (min_le_right _ _)
+
+theorem radTwo_le_apex : radTwo D ≤ D.apexRadius 1 := (min_le_left _ _).trans (min_le_right _ _)
+
+theorem radThree_le_apex : radThree D ≤ D.apexRadius 2 :=
+  (min_le_left _ _).trans (min_le_right _ _)
+
+theorem radOne_le_half : radOne D ≤ 1 / 2 := min_le_right _ _
+
+theorem radTwo_le_half : radTwo D ≤ 1 / 2 := min_le_right _ _
+
+theorem radThree_le_half : radThree D ≤ 1 / 2 := min_le_right _ _
+
+theorem kap_pos : 0 < kap D := by
+  unfold kap
+  have := radOne_pos D
+  have := radTwo_pos D
+  have := radThree_pos D
+  have := sProd_pos (σ := σ)
+  positivity
+
+theorem kap_le_of {r : ℝ} (hr : 0 < r) (hrr : r = radOne D ∨ r = radTwo D ∨ r = radThree D)
+    {s : ℝ} (hs : sProd σ ≤ s) : kap D ≤ r * s / 2 := by
+  unfold kap
+  have hp := sProd_pos (σ := σ)
+  rcases hrr with rfl | rfl | rfl
+  · have h1 := radOne_pos D
+    have h3 := radThree_pos D
+    have h23 : radTwo D * radThree D ≤ 1 :=
+      (mul_le_mul (radTwo_le_half D) (radThree_le_half D) (le_of_lt h3) (by norm_num)).trans
+        (by norm_num)
+    have hmul : radTwo D * radThree D * sProd σ ≤ s :=
+      calc radTwo D * radThree D * sProd σ ≤ 1 * sProd σ :=
+            mul_le_mul_of_nonneg_right h23 (le_of_lt hp)
+        _ = sProd σ := one_mul _
+        _ ≤ s := hs
+    calc radOne D * radTwo D * radThree D * sProd σ / 2
+        = radOne D * (radTwo D * radThree D * sProd σ) / 2 := by ring
+      _ ≤ radOne D * s / 2 :=
+          div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hmul (le_of_lt h1))
+            (by norm_num)
+  · have h2 := radTwo_pos D
+    have h3 := radThree_pos D
+    have h13 : radOne D * radThree D ≤ 1 :=
+      (mul_le_mul (radOne_le_half D) (radThree_le_half D) (le_of_lt h3) (by norm_num)).trans
+        (by norm_num)
+    have hmul : radOne D * radThree D * sProd σ ≤ s :=
+      calc radOne D * radThree D * sProd σ ≤ 1 * sProd σ :=
+            mul_le_mul_of_nonneg_right h13 (le_of_lt hp)
+        _ = sProd σ := one_mul _
+        _ ≤ s := hs
+    calc radOne D * radTwo D * radThree D * sProd σ / 2
+        = radTwo D * (radOne D * radThree D * sProd σ) / 2 := by ring
+      _ ≤ radTwo D * s / 2 :=
+          div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hmul (le_of_lt h2))
+            (by norm_num)
+  · have h2 := radTwo_pos D
+    have h3 := radThree_pos D
+    have h12 : radOne D * radTwo D ≤ 1 :=
+      (mul_le_mul (radOne_le_half D) (radTwo_le_half D) (le_of_lt h2) (by norm_num)).trans
+        (by norm_num)
+    have hmul : radOne D * radTwo D * sProd σ ≤ s :=
+      calc radOne D * radTwo D * sProd σ ≤ 1 * sProd σ :=
+            mul_le_mul_of_nonneg_right h12 (le_of_lt hp)
+        _ = sProd σ := one_mul _
+        _ ≤ s := hs
+    calc radOne D * radTwo D * radThree D * sProd σ / 2
+        = radThree D * (radOne D * radTwo D * sProd σ) / 2 := by ring
+      _ ≤ radThree D * s / 2 :=
+          div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hmul (le_of_lt h3))
+            (by norm_num)
+
+end Constants
+
+section Discs
+
+def discOne : Set ℂ := {z | ‖z - σ.vertexOne‖ < radOne D}
+
+def discTwo : Set ℂ := {z | ‖z - σ.vertexTwo‖ < radTwo D}
+
+def discThree : Set ℂ := {z | ‖z‖ < radThree D}
+
+def discOneMirror : Set ℂ := {z | ‖z - conj σ.vertexOne‖ < radOne D}
+
+theorem isOpen_discOne : IsOpen (discOne D) :=
+  isOpen_lt (continuous_norm.comp (continuous_id.sub continuous_const)) continuous_const
+
+theorem isOpen_discTwo : IsOpen (discTwo D) :=
+  isOpen_lt (continuous_norm.comp (continuous_id.sub continuous_const)) continuous_const
+
+theorem isOpen_discThree : IsOpen (discThree D) :=
+  isOpen_lt continuous_norm continuous_const
+
+theorem isOpen_discOneMirror : IsOpen (discOneMirror D) :=
+  isOpen_lt (continuous_norm.comp (continuous_id.sub continuous_const)) continuous_const
+
+theorem mem_discOneMirror_iff {z : ℂ} : z ∈ discOneMirror D ↔ conj z ∈ discOne D := by
+  simp only [discOneMirror, discOne, mem_ofPred_eq]
+  rw [← Complex.norm_conj, map_sub, Complex.conj_conj]
+
+theorem im_pos_of_mem_discOne {z : ℂ} (hz : z ∈ discOne D) : 3 * rhoZero σ < z.im := by
+  have h := abs_im_le_norm (z - σ.vertexOne)
+  rw [sub_im, EuclidShape.vertexOne_im] at h
+  have hs := sProd_le_sin_thetaTwo_mul_sin_thetaThree (σ := σ)
+  have hr := radOne_le_rhoZero D
+  have := abs_lt.mp (h.trans_lt hz)
+  unfold rhoZero at hr ⊢
+  linarith [this.1]
+
+theorem im_neg_of_mem_discOneMirror {z : ℂ} (hz : z ∈ discOneMirror D) :
+    z.im < -(3 * rhoZero σ) := by
+  have h := im_pos_of_mem_discOne D ((mem_discOneMirror_iff D).1 hz)
+  rw [conj_im] at h
+  simpa using neg_lt_neg h
+
+theorem wallSide_one_of_mem_discTwo {z : ℂ} (hz : z ∈ discTwo D) :
+    3 * rhoZero σ < σ.wallSide 1 z := by
+  have h := σ.abs_wallSide_sub_le 1 z σ.vertexTwo
+  have hv : σ.wallSide 1 σ.vertexTwo = Real.sin σ.θ₃ * Real.sin σ.θ₁ := by
+    rw [Geometry.Euclidean.EuclidShape.wallSide_one_apply, Geometry.Euclidean.EuclidShape.vertexTwo, ofReal_re, ofReal_im]
+    ring
+  rw [hv] at h
+  have hr := radTwo_le_rhoZero D
+  have hs := sProd_le_sin_thetaOne_mul_sin_thetaThree (σ := σ)
+  have := abs_lt.mp (h.trans_lt hz)
+  unfold rhoZero at hr ⊢
+  linarith [this.1]
+
+theorem wallSide_two_of_mem_discThree {z : ℂ} (hz : z ∈ discThree D) :
+    3 * rhoZero σ < σ.wallSide 2 z := by
+  have h := σ.abs_wallSide_sub_le 2 z 0
+  have hv : σ.wallSide 2 0 = Real.sin σ.θ₁ * Real.sin σ.θ₂ := by
+    rw [Geometry.Euclidean.EuclidShape.wallSide_two_apply]
+    simp
+  rw [hv, sub_zero] at h
+  have hr := radThree_le_rhoZero D
+  have hs := sProd_le_sin_thetaOne_mul_sin_thetaTwo (σ := σ)
+  have := abs_lt.mp (h.trans_lt hz)
+  unfold rhoZero at hr ⊢
+  linarith [this.1]
+
+theorem wallSide_zero_of_mem_discOne {z : ℂ} (hz : z ∈ discOne D) :
+    3 * rhoZero σ < σ.wallSide 0 z := im_pos_of_mem_discOne D hz
+
+theorem disjoint_discOne_discTwo : Disjoint (discOne D) (discTwo D) := by
+  rw [Set.disjoint_left]
+  intro z h1 h2
+  have hd : Real.sin σ.θ₃ ≤ ‖σ.vertexOne - σ.vertexTwo‖ := by
+    rw [σ.norm_vertexOne_sub_vertexTwo]
+  have hs := sProd_le_sin3 (σ := σ)
+  have ha := radOne_le_rhoZero D
+  have hb := radTwo_le_rhoZero D
+  have := sProd_pos (σ := σ)
+  unfold rhoZero at ha hb
+  exact Complex.false_of_norm_sub_lt h1 h2 hd (by linarith)
+
+theorem disjoint_discOne_discThree : Disjoint (discOne D) (discThree D) := by
+  rw [Set.disjoint_left]
+  intro z h1 h3
+  have h3' : ‖z - 0‖ < radThree D := by rwa [sub_zero]
+  have hd : Real.sin σ.θ₂ ≤ ‖σ.vertexOne - 0‖ := by rw [sub_zero, σ.norm_vertexOne]
+  have hs := sProd_le_sin2 (σ := σ)
+  have ha := radOne_le_rhoZero D
+  have hb := radThree_le_rhoZero D
+  have := sProd_pos (σ := σ)
+  unfold rhoZero at ha hb
+  exact Complex.false_of_norm_sub_lt h1 h3' hd (by linarith)
+
+theorem disjoint_discTwo_discThree : Disjoint (discTwo D) (discThree D) := by
+  rw [Set.disjoint_left]
+  intro z h2 h3
+  have h3' : ‖z - 0‖ < radThree D := by rwa [sub_zero]
+  have hd : Real.sin σ.θ₁ ≤ ‖σ.vertexTwo - 0‖ := by rw [sub_zero, σ.norm_vertexTwo]
+  have hs := sProd_le_sin1 (σ := σ)
+  have ha := radTwo_le_rhoZero D
+  have hb := radThree_le_rhoZero D
+  have := sProd_pos (σ := σ)
+  unfold rhoZero at ha hb
+  exact Complex.false_of_norm_sub_lt h2 h3' hd (by linarith)
+
+theorem disjoint_discOne_discOneMirror : Disjoint (discOne D) (discOneMirror D) := by
+  rw [Set.disjoint_left]
+  intro z h1 h2
+  have := im_pos_of_mem_discOne D h1
+  have := im_neg_of_mem_discOneMirror D h2
+  have := rhoZero_pos (σ := σ)
+  linarith
+
+theorem disjoint_discTwo_discOneMirror : Disjoint (discTwo D) (discOneMirror D) := by
+  rw [Set.disjoint_left]
+  intro z h2 h1
+  have h2' : conj z ∈ discTwo D := by
+    simp only [discTwo, mem_ofPred_eq] at h2 ⊢
+    rw [← (show conj σ.vertexTwo = σ.vertexTwo from Complex.conj_ofReal _), ← map_sub, Complex.norm_conj]
+    exact h2
+  exact Set.disjoint_left.mp (disjoint_discOne_discTwo D) ((mem_discOneMirror_iff D).1 h1) h2'
+
+theorem disjoint_discThree_discOneMirror : Disjoint (discThree D) (discOneMirror D) := by
+  rw [Set.disjoint_left]
+  intro z h3 h1
+  have h3' : conj z ∈ discThree D := by
+    simp only [discThree, mem_ofPred_eq] at h3 ⊢
+    rwa [Complex.norm_conj]
+  exact Set.disjoint_left.mp (disjoint_discOne_discThree D) ((mem_discOneMirror_iff D).1 h1) h3'
+
+theorem f_of_mem_discOne {z : ℂ} (hz : z ∈ discOne D) : z ∈ D.U ∧ D.f z = σ.apexOne z :=
+  f_apexOne' D (lt_of_lt_of_le hz (radOne_le_apex D))
+
+theorem f_of_mem_discTwo {z : ℂ} (hz : z ∈ discTwo D) : z ∈ D.U ∧ D.f z = σ.apexTwo z :=
+  f_apexTwo' D (lt_of_lt_of_le hz (radTwo_le_apex D))
+
+theorem f_of_mem_discThree {z : ℂ} (hz : z ∈ discThree D) (h0 : z ≠ 0) :
+    z ∈ D.U ∧ D.f z = compactOuterGerm σ.p₃ z :=
+  f_outer' D (norm_pos_iff.mpr h0) (lt_of_lt_of_le hz (radThree_le_apex D))
+
+end Discs
+
+
+
+end DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.ClosedTriangleGeometryFlatDiscs

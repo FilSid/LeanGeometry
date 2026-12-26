@@ -1,0 +1,203 @@
+module
+
+public import DifferentialGeometry.Geometry.Curvature.Algebraic.SectionalCone
+public import DifferentialGeometry.Geometry.Curvature.Algebraic.CurvatureOperatorCone.Defs
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+namespace DifferentialGeometry.Geometry.Curvature
+
+open _root_.Bundle
+open DifferentialGeometry.Analysis.Convex
+open scoped Manifold ContDiff BigOperators
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace Real E]
+variable [FiniteDimensional Real E]
+variable {H : Type*} [TopologicalSpace H]
+variable {I : ModelWithCorners Real E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+variable [IsManifold I ∞ M]
+
+@[simp]
+theorem algebraicCurvatureOperatorQuadraticEvalCLM_apply {x : M} {n : Nat}
+    (c : Fin n → Real)
+    (v w : Fin n → TangentSpace I x)
+    (A : algebraicCurvatureTensorSubmodule (I := I) (M := M) x) :
+    algebraicCurvatureOperatorQuadraticEvalCLM
+        (I := I) (M := M) c v w A =
+      algebraicCurvatureOperatorQuadraticEval
+        (I := I) (M := M) A c v w := by
+  simp [algebraicCurvatureOperatorQuadraticEvalCLM,
+    algebraicCurvatureOperatorQuadraticEval, tensor04StandardAt]
+
+@[simp]
+theorem mem_algebraicCurvatureOperatorNonnegativeCone {x : M}
+    {A : algebraicCurvatureTensorSubmodule (I := I) (M := M) x} :
+    A ∈ algebraicCurvatureOperatorNonnegativeCone (I := I) (M := M) ↔
+      ∀ (n : Nat) (c : Fin n → Real)
+        (v w : Fin n → TangentSpace I x),
+        0 ≤ algebraicCurvatureOperatorQuadraticEval
+          (I := I) (M := M) A c v w := by
+  simp [algebraicCurvatureOperatorNonnegativeCone]
+
+theorem algebraicCurvatureOperatorQuadraticEvalCLM_isDualElement
+    {x : M} {n : Nat}
+    (c : Fin n → Real) (v w : Fin n → TangentSpace I x) :
+    ProperCone.IsDualElement
+      (C := algebraicCurvatureOperatorNonnegativeCone (I := I) (M := M))
+      (algebraicCurvatureOperatorQuadraticEvalCLM
+        (I := I) (M := M) c v w) := by
+  intro A hA
+  rw [algebraicCurvatureOperatorQuadraticEvalCLM_apply]
+  exact (mem_algebraicCurvatureOperatorNonnegativeCone.mp hA) n c v w
+
+theorem mem_algebraicCurvatureOperatorNonnegative_dualZeroFace
+    {x : M} {n : Nat}
+    {A : algebraicCurvatureTensorSubmodule (I := I) (M := M) x}
+    {c : Fin n → Real} {v w : Fin n → TangentSpace I x} :
+    A ∈ (algebraicCurvatureOperatorNonnegativeCone
+        (I := I) (M := M)).dualZeroFace
+          (algebraicCurvatureOperatorQuadraticEvalCLM
+            (I := I) (M := M) c v w) ↔
+      A ∈ algebraicCurvatureOperatorNonnegativeCone (I := I) (M := M) ∧
+        algebraicCurvatureOperatorQuadraticEval
+          (I := I) (M := M) A c v w = 0 := by
+  simp [ProperCone.mem_dualZeroFace]
+
+omit [FiniteDimensional Real E] [IsManifold I ∞ M] in
+theorem algebraicCurvatureOperatorQuadraticEval_singleton {x : M}
+    (A : algebraicCurvatureTensorSubmodule (I := I) (M := M) x)
+    (v w : TangentSpace I x) :
+    algebraicCurvatureOperatorQuadraticEval (I := I) (M := M) A
+        (fun _ : Fin 1 => 1) (fun _ : Fin 1 => v) (fun _ : Fin 1 => w) =
+      tensor04SectionalEval (I := I) (M := M)
+        (A : Tensor04At (I := I) (M := M) x) v w := by
+  simp only [algebraicCurvatureOperatorQuadraticEval, Fin.sum_univ_one,
+    mul_one, one_mul, tensor04StandardAt]
+  unfold tensor04SectionalEval
+  congr 1
+
+theorem algebraicCurvatureOperatorNonnegativeCone_le_sectionalNonnegativeCone
+    {x : M} :
+    (algebraicCurvatureOperatorNonnegativeCone (I := I) (M := M) :
+      ProperCone Real
+        (algebraicCurvatureTensorSubmodule (I := I) (M := M) x)) ≤
+      (algebraicSectionalNonnegativeCone (I := I) (M := M) :
+        ProperCone Real
+          (algebraicCurvatureTensorSubmodule (I := I) (M := M) x)) := by
+  intro A hA
+  apply mem_algebraicSectionalNonnegativeCone.mpr
+  intro v w
+  rw [← algebraicCurvatureOperatorQuadraticEval_singleton]
+  exact mem_algebraicCurvatureOperatorNonnegativeCone.mp hA 1
+    (fun _ => 1) (fun _ => v) (fun _ => w)
+
+theorem ricci_nonneg_of_curvatureOperator_nonneg {x : M}
+    {A : algebraicCurvatureTensorSubmodule (I := I) (M := M) x}
+    (hA : A ∈ algebraicCurvatureOperatorNonnegativeCone (I := I) (M := M))
+    {ι : Type*} [Fintype ι] (b : ι → TangentSpace I x) :
+    ∀ v : TangentSpace I x,
+      0 ≤ ∑ i, tensor04StandardAt (I := I) (M := M)
+        (A : Tensor04At (I := I) (M := M) x) (b i) v v (b i) := by
+  classical
+  intro v
+  apply Finset.sum_nonneg
+  intro i _
+  have h := (mem_algebraicCurvatureOperatorNonnegativeCone.mp hA)
+    1 (fun _ => 1) (fun _ => b i) (fun _ => v)
+  simpa only [algebraicCurvatureOperatorQuadraticEval, Fin.sum_univ_one,
+    one_mul] using h
+
+@[simp]
+theorem algebraicCurvatureOperatorQuadraticEval_pullback {x y : M} {n : Nat}
+    (e : TangentSpace I x ≃ₗ[Real] TangentSpace I y)
+    (A : algebraicCurvatureTensorSubmodule (I := I) (M := M) y)
+    (c : Fin n → Real)
+    (v w : Fin n → TangentSpace I x) :
+    algebraicCurvatureOperatorQuadraticEval (I := I) (M := M)
+        (algebraicCurvatureTensorPullbackCLE (I := I) (M := M) e A) c v w =
+      algebraicCurvatureOperatorQuadraticEval (I := I) (M := M) A c
+        (fun i => e (v i)) (fun i => e (w i)) := by
+  unfold algebraicCurvatureOperatorQuadraticEval
+  apply Finset.sum_congr rfl
+  intro i hi
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [algebraicCurvatureTensorPullbackCLE_apply, tensor04StandardAt_pullback]
+
+theorem algebraicCurvatureTensorPullbackCLE_mem_curvatureOperatorNonnegativeCone_iff
+    {x y : M}
+    (e : TangentSpace I x ≃ₗ[Real] TangentSpace I y)
+    (A : algebraicCurvatureTensorSubmodule (I := I) (M := M) y) :
+    algebraicCurvatureTensorPullbackCLE (I := I) (M := M) e A ∈
+        algebraicCurvatureOperatorNonnegativeCone (I := I) (M := M) ↔
+      A ∈ algebraicCurvatureOperatorNonnegativeCone (I := I) (M := M) := by
+  constructor
+  · intro hA
+    apply mem_algebraicCurvatureOperatorNonnegativeCone.mpr
+    intro n c v w
+    have h := mem_algebraicCurvatureOperatorNonnegativeCone.mp hA n c
+      (fun i => e.symm (v i)) (fun i => e.symm (w i))
+    rw [algebraicCurvatureOperatorQuadraticEval_pullback] at h
+    simpa using h
+  · intro hA
+    apply mem_algebraicCurvatureOperatorNonnegativeCone.mpr
+    intro n c v w
+    rw [algebraicCurvatureOperatorQuadraticEval_pullback]
+    exact mem_algebraicCurvatureOperatorNonnegativeCone.mp hA n c
+      (fun i => e (v i)) (fun i => e (w i))
+
+theorem algebraicCurvatureOperatorNonnegativeCone_map_pullback {x y : M}
+    (e : TangentSpace I x ≃ₗ[Real] TangentSpace I y) :
+    (algebraicCurvatureOperatorNonnegativeCone (I := I) (M := M) :
+      ProperCone Real
+        (algebraicCurvatureTensorSubmodule (I := I) (M := M) y)).map
+          (algebraicCurvatureTensorPullbackCLE
+            (I := I) (M := M) e).toContinuousLinearMap =
+      (algebraicCurvatureOperatorNonnegativeCone (I := I) (M := M) :
+        ProperCone Real
+          (algebraicCurvatureTensorSubmodule (I := I) (M := M) x)) := by
+  apply ProperCone.ext
+  intro A
+  rw [ProperCone.mem_map_continuousLinearEquiv_iff]
+  simpa using
+    algebraicCurvatureTensorPullbackCLE_mem_curvatureOperatorNonnegativeCone_iff
+      (I := I) (M := M) e.symm A
+
+theorem algebraicCurvatureOperatorNonnegative_dualZeroFace_map_pullback
+    {x y : M} {n : Nat}
+    (e : TangentSpace I x ≃ₗ[Real] TangentSpace I y)
+    (c : Fin n → Real) (v w : Fin n → TangentSpace I x) :
+    ((algebraicCurvatureOperatorNonnegativeCone (I := I) (M := M) :
+      ProperCone Real
+        (algebraicCurvatureTensorSubmodule (I := I) (M := M) y)).dualZeroFace
+          (algebraicCurvatureOperatorQuadraticEvalCLM
+            (I := I) (M := M) c (fun i => e (v i)) (fun i => e (w i)))).map
+              (algebraicCurvatureTensorPullbackCLE
+                (I := I) (M := M) e).toContinuousLinearMap =
+      ((algebraicCurvatureOperatorNonnegativeCone (I := I) (M := M) :
+        ProperCone Real
+          (algebraicCurvatureTensorSubmodule (I := I) (M := M) x)).dualZeroFace
+            (algebraicCurvatureOperatorQuadraticEvalCLM
+              (I := I) (M := M) c v w)) := by
+  rw [ProperCone.dualZeroFace_map_continuousLinearEquiv]
+  rw [algebraicCurvatureOperatorNonnegativeCone_map_pullback]
+  congr 1
+  apply ContinuousLinearMap.ext
+  intro A
+  rw [ContinuousLinearMap.comp_apply,
+    algebraicCurvatureOperatorQuadraticEvalCLM_apply,
+    algebraicCurvatureOperatorQuadraticEvalCLM_apply,
+    algebraicCurvatureTensorPullbackCLE_symm]
+  change algebraicCurvatureOperatorQuadraticEval (I := I) (M := M)
+      (algebraicCurvatureTensorPullbackCLE
+        (I := I) (M := M) e.symm A) c
+          (fun i => e (v i)) (fun i => e (w i)) = _
+  rw [algebraicCurvatureOperatorQuadraticEval_pullback]
+  simp
+
+end DifferentialGeometry.Geometry.Curvature

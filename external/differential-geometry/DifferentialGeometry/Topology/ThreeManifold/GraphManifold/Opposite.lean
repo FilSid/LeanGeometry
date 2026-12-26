@@ -1,0 +1,146 @@
+module
+
+public import DifferentialGeometry.Topology.ThreeManifold.Geometrization.NoCuts
+public import DifferentialGeometry.External.CanonicalTopology.LinearAlgebra.Orientation
+public import DifferentialGeometry.Topology.ThreeManifold.Geometrization.OrientationTransport
+public import DifferentialGeometry.Topology.ThreeManifold.Geometrization.SmoothTorusReconstruction
+public import DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Transport
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+open DifferentialGeometry DifferentialGeometry.Topology DifferentialGeometry.Topology.ThreeManifold
+open scoped Manifold ContDiff Topology
+namespace DifferentialGeometry.Topology.ThreeManifold.Geometrization.GraphPresentation
+universe u
+
+def CircleFibration.opposite {C : CompactCarrier.{u}} {U : TopologicalSpace.Opens C.Carrier}
+    (F : CircleFibration C U) : CircleFibration C.opposite U where
+  base := F.base
+  projection := F.projection
+  surjective := F.surjective
+  smooth := F.smooth
+  neighborhood := F.neighborhood
+  mem_neighborhood := F.mem_neighborhood
+  trivialization := F.trivialization
+  projection_trivialization := F.projection_trivialization
+
+def BoundaryTori.opposite {C : CompactCarrier.{u}} {n : ℕ} (T : BoundaryTori C n) :
+    BoundaryTori C.opposite n where
+  collar := T.collar
+  source_eq := T.source_eq
+  boundary_zero := T.boundary_zero
+  disjoint := T.disjoint
+
+@[simp] theorem BoundaryTori.opposite_collar {C : CompactCarrier.{u}} {n : ℕ}
+    (T : BoundaryTori C n) : T.opposite.collar = T.collar := rfl
+
+@[simp] theorem BoundaryTori.opposite_torusMap {C : CompactCarrier.{u}} {n : ℕ}
+    (T : BoundaryTori C n) : T.opposite.torusMap = T.torusMap := rfl
+
+@[simp] theorem BoundaryTori.opposite_image {C : CompactCarrier.{u}} {n : ℕ}
+    (T : BoundaryTori C n) : T.opposite.image = T.image := rfl
+
+theorem BoundaryTori.opposite_incompressible_iff {C : CompactCarrier.{u}} {n : ℕ}
+    (T : BoundaryTori C n) : T.opposite.incompressible ↔ T.incompressible := Iff.rfl
+
+def TorusPairing.opposite {C : CompactCarrier.{u}} (P : TorusPairing C) :
+    TorusPairing C.opposite where
+  count := P.count
+  gluing := P.gluing
+  leftParam := P.leftParam
+  rightParam := P.rightParam
+  matching := P.matching
+  matching_eq := P.matching_eq
+  leftCollar := P.leftCollar
+  rightCollar := P.rightCollar
+  left_source := P.left_source
+  right_source := P.right_source
+  left_zero := P.left_zero
+  right_zero := P.right_zero
+  reversing i := reversesBoundaryOrientation_opposite (P.reversing i)
+
+@[simp] theorem TorusPairing.opposite_count {C : CompactCarrier.{u}} (P : TorusPairing C) :
+    P.opposite.count = P.count := rfl
+
+@[simp] theorem TorusPairing.opposite_gluing {C : CompactCarrier.{u}} (P : TorusPairing C) :
+    P.opposite.gluing = P.gluing := rfl
+
+def RawGraphPresentation.opposite {W : CompactCarrier.{u}} (G : RawGraphPresentation W) :
+    RawGraphPresentation W.opposite where
+  cutCarrier := G.cutCarrier.opposite
+  components := G.components.opposite
+  fibration i := (G.fibration i).opposite
+  pairing := G.pairing.opposite
+  externalCount := G.externalCount
+  external := G.external.opposite
+  cutExternal := G.cutExternal.opposite
+  external_exhausted := G.external_exhausted
+  cut_boundary_exhausted := G.cut_boundary_exhausted
+  external_disjoint := G.external_disjoint
+  reconstruction := G.reconstruction
+  quotient_smooth := G.quotient_smooth
+  quotient_oriented := by
+    intro x
+    obtain ⟨L, hL, ho⟩ := G.quotient_oriented x
+    exact ⟨L, hL, (Orientation.map_neg _ _).trans (congrArg Neg.neg ho)⟩
+  interiorImage := G.interiorImage
+  interiorDiffeomorph := G.interiorDiffeomorph
+  interior_map := G.interior_map
+  seam := G.seam
+  seam_source := G.seam_source
+  seam_zero := G.seam_zero
+  seam_positive := G.seam_positive
+  seam_negative := G.seam_negative
+  seam_interior := G.seam_interior
+  seam_disjoint := G.seam_disjoint
+  marked_collar := G.marked_collar
+  external_seam_disjoint := G.external_seam_disjoint
+  leftPiece := G.leftPiece
+  rightPiece := G.rightPiece
+  left_owned := G.left_owned
+  right_owned := G.right_owned
+  externalPiece := G.externalPiece
+  external_owned := G.external_owned
+
+namespace RawGraphPresentation
+variable {W : CompactCarrier.{u}} (G : RawGraphPresentation W)
+
+@[simp] theorem opposite_cutCarrier : G.opposite.cutCarrier = G.cutCarrier.opposite := rfl
+
+@[simp] theorem opposite_components : G.opposite.components = G.components.opposite := rfl
+
+@[simp] theorem opposite_pairing : G.opposite.pairing = G.pairing.opposite := rfl
+
+@[simp] theorem opposite_externalCount : G.opposite.externalCount = G.externalCount := rfl
+
+@[simp] theorem opposite_external : G.opposite.external = G.external.opposite := rfl
+
+@[simp] theorem opposite_cutExternal : G.opposite.cutExternal = G.cutExternal.opposite := rfl
+
+@[simp] theorem opposite_interiorImage : G.opposite.interiorImage = G.interiorImage := rfl
+
+@[simp] theorem opposite_leftPiece : G.opposite.leftPiece = G.leftPiece := rfl
+
+@[simp] theorem opposite_rightPiece : G.opposite.rightPiece = G.rightPiece := rfl
+
+@[simp] theorem opposite_externalPiece : G.opposite.externalPiece = G.externalPiece := rfl
+
+theorem opposite_reconstruction_apply (q : G.pairing.QuotientSpace) :
+    G.opposite.reconstruction q = G.reconstruction q := rfl
+
+theorem opposite_seam_apply (i : Fin G.pairing.count) (p : Torus × ℝ) :
+    G.opposite.seam i p = G.seam i p := rfl
+
+theorem opposite_transport {W' : CompactCarrier.{u}}
+    (e : W.Carrier ≃ₘ⟮W.model, W'.model⟯ W'.Carrier)
+    (he : e.preservesOrientation W.orientation W'.orientation) :
+    (G.transport e he).opposite =
+      G.opposite.transport (W' := W'.opposite) e
+        (Diffeomorph.preservesOrientation_opposite he) := rfl
+
+end RawGraphPresentation
+
+end DifferentialGeometry.Topology.ThreeManifold.Geometrization.GraphPresentation

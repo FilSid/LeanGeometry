@@ -1,0 +1,76 @@
+module
+
+public import DifferentialGeometry.Geometry.Metric.Isometry.GeneralEllipticity
+
+public section
+
+set_option autoImplicit false
+
+open Filter Topology Set
+open scoped ContDiff
+
+namespace DifferentialGeometry.Geometry.Metric.Isometry
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+theorem exists_transition_jet_bound_of_uniform_metric_bounds (K : ℕ)
+    (H G : ℕ → E → E →L[ℝ] E →L[ℝ] ℝ) (τ : ℕ → E → E) {U V : Set E}
+    (hU : IsOpen U) (hV : IsOpen V)
+    (hH : ∀ i, ContDiffOn ℝ ∞ (H i) U) (hG : ∀ i, ContDiffOn ℝ ∞ (G i) V)
+    (hτ : ∀ i, ContDiffOn ℝ ∞ (τ i) U) (hmap : ∀ i, MapsTo (τ i) U V)
+    (hiso : ∀ i, ∀ x ∈ U, ∀ u v : E,
+      H i x u v = G i (τ i x) (fderiv ℝ (τ i) x u) (fderiv ℝ (τ i) x v))
+    (hGsymm : ∀ i, ∀ y ∈ V, ∀ a b : E, G i y a b = G i y b a)
+    (hHell : ∀ i, ∀ x ∈ U, ∀ v : E, (1 / 2 : ℝ) * ‖v‖ ^ 2 ≤ H i x v v ∧ H i x v v ≤ 2 * ‖v‖ ^ 2)
+    (hGell : ∀ i, ∀ y ∈ V, ∀ v : E, (1 / 2 : ℝ) * ‖v‖ ^ 2 ≤ G i y v v)
+    {A : ℝ} (hHb : ∀ i q, 1 ≤ q → q ≤ K → ∀ x ∈ U, ‖iteratedFDeriv ℝ q (H i) x‖ ≤ A)
+    (hGb : ∀ i q, 1 ≤ q → q ≤ K → ∀ y ∈ V, ‖iteratedFDeriv ℝ q (G i) y‖ ≤ A) :
+    ∃ M : ℝ, ∀ i r, 1 ≤ r → r ≤ K + 1 → ∀ x ∈ U, ‖iteratedFDeriv ℝ r (τ i) x‖ ≤ M := by
+  obtain ⟨M, hM⟩ := exists_transition_jet_bound_of_ellipticity (E := E) K (1 / 2) 2 A
+    (by norm_num) (by norm_num)
+  exact ⟨M, fun i r hr hrK x hx =>
+    hM H G τ U V hU hV hH hG hτ hmap hiso hGsymm hHell hGell hHb hGb
+      i r hr hrK x hx⟩
+
+theorem exists_transition_cK_subseq (K : ℕ)
+    (H G : ℕ → E → E →L[ℝ] E →L[ℝ] ℝ) (τ : ℕ → E → E) {U V : Set E}
+    (hU : IsOpen U) (hV : IsOpen V) (hVb : ∃ Z : ℝ, ∀ y ∈ V, ‖y‖ ≤ Z)
+    (hH : ∀ i, ContDiffOn ℝ ∞ (H i) U) (hG : ∀ i, ContDiffOn ℝ ∞ (G i) V)
+    (hτ : ∀ i, ContDiffOn ℝ ∞ (τ i) U) (hmap : ∀ i, MapsTo (τ i) U V)
+    (hiso : ∀ i, ∀ x ∈ U, ∀ u v : E,
+      H i x u v = G i (τ i x) (fderiv ℝ (τ i) x u) (fderiv ℝ (τ i) x v))
+    (hGsymm : ∀ i, ∀ y ∈ V, ∀ a b : E, G i y a b = G i y b a)
+    (hHell : ∀ i, ∀ x ∈ U, ∀ v : E, (1 / 2 : ℝ) * ‖v‖ ^ 2 ≤ H i x v v ∧ H i x v v ≤ 2 * ‖v‖ ^ 2)
+    (hGell : ∀ i, ∀ y ∈ V, ∀ v : E, (1 / 2 : ℝ) * ‖v‖ ^ 2 ≤ G i y v v)
+    {A : ℝ} (hHb : ∀ i q, 1 ≤ q → q ≤ K → ∀ x ∈ U, ‖iteratedFDeriv ℝ q (H i) x‖ ≤ A)
+    (hGb : ∀ i q, 1 ≤ q → q ≤ K → ∀ y ∈ V, ‖iteratedFDeriv ℝ q (G i) y‖ ≤ A) :
+    ∃ (φ : ℕ → ℕ) (τinf : E → E), StrictMono φ ∧ ContDiffOn ℝ K τinf U ∧
+      ∀ S : Set E, IsCompact S → S ⊆ U → Analysis.Calculus.MapConvergence.MapCPConvergenceOn S K (fun k => τ (φ k)) τinf := by
+  exact exists_transition_cK_subseq_of_ellipticity (E := E) K (1 / 2) 2
+    (by norm_num) (by norm_num) H G τ hU hV hVb hH hG hτ hmap hiso hGsymm hHell hGell hHb hGb
+
+omit [FiniteDimensional ℝ E] in
+theorem tendsto_of_mapCPConvergenceOn {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {S : Set E} {p : ℕ} {Φ : ℕ → E → F} {Φinf : E → F} (h : Analysis.Calculus.MapConvergence.MapCPConvergenceOn S p Φ Φinf)
+    {x : E} (hx : x ∈ S) : Tendsto (fun k => Φ k x) atTop (𝓝 (Φinf x)) := by
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨k0, hk0⟩ := h (ε / 2) (half_pos hε)
+  refine ⟨k0, fun k hk => ?_⟩
+  have h0 := hk0 k hk 0 (Nat.zero_le p) x hx
+  simp only [Analysis.Calculus.MapConvergence.mapDerivNorm, norm_iteratedFDeriv_zero] at h0
+  rw [dist_eq_norm]
+  linarith
+
+omit [FiniteDimensional ℝ E] in
+theorem eqOn_of_mapCPConvergenceOn_of_tendsto {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {U : Set E} {p : ℕ} {τ : ℕ → E → F} {τ₀ τinf : E → F} {φ : ℕ → ℕ}
+    (hφ : StrictMono φ)
+    (hconv : ∀ S : Set E, IsCompact S → S ⊆ U → Analysis.Calculus.MapConvergence.MapCPConvergenceOn S p (fun k => τ (φ k)) τinf)
+    (hpt : ∀ x ∈ U, Tendsto (fun k => τ k x) atTop (𝓝 (τ₀ x))) : EqOn τinf τ₀ U := by
+  intro x hx
+  have h1 := tendsto_of_mapCPConvergenceOn
+    (hconv {x} isCompact_singleton (singleton_subset_iff.2 hx)) (mem_singleton x)
+  exact tendsto_nhds_unique h1 ((hpt x hx).comp hφ.tendsto_atTop)
+
+end DifferentialGeometry.Geometry.Metric.Isometry

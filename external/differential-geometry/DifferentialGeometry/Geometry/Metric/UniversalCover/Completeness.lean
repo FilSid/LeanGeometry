@@ -1,0 +1,616 @@
+module
+
+public import Mathlib.Topology.Covering.Basic
+public import Mathlib.Topology.Homotopy.Lifting
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import Mathlib.Topology.UniformSpace.Cauchy
+public import Mathlib.Topology.EMetricSpace.Lipschitz
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Basic.Finite.Defs
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Analysis.Calculus.DerivativeTest
+public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+public import Mathlib.Analysis.Calculus.Rademacher
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.Trace
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Geometry.Manifold.DerivationBundle
+public import Mathlib.Geometry.Manifold.IntegralCurve.Transform
+public import Mathlib.Geometry.Manifold.SmoothApprox
+public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+public import Mathlib.MeasureTheory.Function.ContinuousMapDense
+public import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
+public import Mathlib.RingTheory.Derivation.Lie
+public import DifferentialGeometry.Geometry.Comparison.BonnetMyers.RicciBound
+public import DifferentialGeometry.Geometry.Metric.Completeness
+public import DifferentialGeometry.Geometry.Metric.UniversalCover.Metric
+public import DifferentialGeometry.Topology.Covering.Metric
+public import DifferentialGeometry.Topology.Covering.Smooth.LocalDiffeomorph
+
+public section
+
+
+open Set Function Filter Bundle
+open scoped Topology ContDiff
+open DifferentialGeometry (SmoothRiemannianMetric)
+
+
+noncomputable section
+
+namespace DifferentialGeometry.Topology.Covering.UniversalCover
+
+
+
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [I.Boundaryless]
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [T2Space M] [SigmaCompactSpace M] [ConnectedSpace M]
+  [LocallyPathConnectedSpace M]
+  [DifferentialGeometry.Topology.Covering.SemilocallySimplyConnectedSpace M]
+  [Inhabited M] [PseudoEMetricSpace M] [SecondCountableTopology M]
+
+section ProjLipschitz
+
+open _root_.Manifold MeasureTheory
+
+variable [Nonempty M]
+
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace in
+omit [Nonempty M] in
+omit [PseudoEMetricSpace M] [SecondCountableTopology M] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M]
+    [SigmaCompactSpace M] [ConnectedSpace M] in
+theorem proj_pathELength_eq
+    (g : SmoothRiemannianMetric I M)
+    [RiemannianBundle (fun (x : M) ↦ TangentSpace I x)]
+    [RiemannianBundle
+      (fun (x : DifferentialGeometry.Topology.Covering.UniversalCover M) ↦
+        TangentSpace I x)]
+    (hEnormBase : ∀ (x : M) (v : TangentSpace I x),
+        ‖v‖ₑ = ENNReal.ofReal (Real.sqrt (g.inner x v v)))
+    (hEnormCover : ∀ (x' : DifferentialGeometry.Topology.Covering.UniversalCover M)
+        (v : TangentSpace I x'),
+        ‖v‖ₑ = ENNReal.ofReal (Real.sqrt ((liftedMetric (I := I) g).inner x' v v)))
+    {γ : ℝ → DifferentialGeometry.Topology.Covering.UniversalCover M}
+    (hγ : ContMDiffOn 𝓘(ℝ, ℝ) I 1 γ (Set.Icc (0 : ℝ) 1)) :
+    pathELength I (proj ∘ γ) 0 1 = pathELength I γ 0 1 := by
+  exact pathELength_eq_of_isRiemannianCovering (p := proj)
+    (fun x => (proj_hasMFDerivAt_id (I := I) (M := M) x).mdifferentiableAt)
+    (fun x v => by
+      rw [(proj_hasMFDerivAt_id (I := I) (M := M) x).mfderiv, hEnormCover x v]
+      exact hEnormBase (proj x) ((ContinuousLinearMap.id ℝ E) v))
+    hγ
+
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace in
+omit [Nonempty M] in
+omit [SecondCountableTopology M] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M]
+    [SigmaCompactSpace M] [ConnectedSpace M] in
+theorem proj_lipschitzWith_one [RegularSpace
+      (DifferentialGeometry.Topology.Covering.UniversalCover M)]
+    (g : SmoothRiemannianMetric I M)
+    [RiemannianBundle (fun (x : M) ↦ TangentSpace I x)]
+    [IsRiemannianManifold I M]
+    (hEnormBase : ∀ (x : M) (v : TangentSpace I x),
+        ‖v‖ₑ = ENNReal.ofReal (Real.sqrt (g.inner x v v)))
+    (hEnormCover :
+        letI : RiemannianBundle
+            (fun (x : DifferentialGeometry.Topology.Covering.UniversalCover M) ↦
+              TangentSpace I x) :=
+          ⟨(liftedMetric (I := I) g).toRiemannianMetric⟩
+        ∀ (x' : DifferentialGeometry.Topology.Covering.UniversalCover M)
+          (v : TangentSpace I x'),
+          ‖v‖ₑ = ENNReal.ofReal (Real.sqrt ((liftedMetric (I := I) g).inner x' v v))) :
+    letI : PseudoEMetricSpace
+        (DifferentialGeometry.Topology.Covering.UniversalCover M) :=
+      ucPseudoEMetricSpace (I := I) (M := M) (liftedMetric (I := I) g)
+    LipschitzWith 1
+      (proj :
+        DifferentialGeometry.Topology.Covering.UniversalCover M → M) := by
+  let hRB : RiemannianBundle
+      (fun (x : DifferentialGeometry.Topology.Covering.UniversalCover M) ↦
+        TangentSpace I x) :=
+    ⟨(liftedMetric (I := I) g).toRiemannianMetric⟩
+  let hUCem : PseudoEMetricSpace
+      (DifferentialGeometry.Topology.Covering.UniversalCover M) :=
+    ucPseudoEMetricSpace (I := I) (M := M) (liftedMetric (I := I) g)
+  have hUCRiem :
+      IsRiemannianManifold I
+        (DifferentialGeometry.Topology.Covering.UniversalCover M) :=
+    ⟨fun _ _ ↦ rfl⟩
+  rw [LipschitzWith]
+  intro x' y'
+  rw [ENNReal.coe_one, one_mul]
+  rw [IsRiemannianManifold.out (I := I)
+        (M := DifferentialGeometry.Topology.Covering.UniversalCover M) x' y',
+      IsRiemannianManifold.out (I := I) (M := M) (proj (X := M) x') (proj (X := M) y')]
+  apply le_of_forall_gt_imp_ge_of_dense
+  intro r hr
+  obtain ⟨γ, hγ0, hγ1, hγ_smooth, hγlen⟩ :=
+    Manifold.exists_lt_of_riemannianEDist_lt (I := I)
+      (M := DifferentialGeometry.Topology.Covering.UniversalCover M) hr
+  have hbound :
+      riemannianEDist I (proj (X := M) x') (proj (X := M) y') ≤
+        pathELength I (proj (X := M) ∘ γ) 0 1 := by
+    apply Manifold.riemannianEDist_le_pathELength (I := I) (M := M)
+      (((proj_contMDiff (I := I) (M := M)).of_le (by norm_num)).comp_contMDiffOn hγ_smooth)
+    · simp [Function.comp_apply, hγ0]
+    · simp [Function.comp_apply, hγ1]
+    · exact zero_le_one
+  have hlen_eq : pathELength I (proj (X := M) ∘ γ) 0 1 = pathELength I γ 0 1 :=
+    proj_pathELength_eq (I := I) (M := M) g hEnormBase hEnormCover hγ_smooth
+  calc riemannianEDist I (proj (X := M) x') (proj (X := M) y')
+      ≤ pathELength I (proj (X := M) ∘ γ) 0 1 := hbound
+    _ = pathELength I γ 0 1 := hlen_eq
+    _ ≤ r := hγlen.le
+
+end ProjLipschitz
+
+open _root_.Manifold MeasureTheory in
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [InnerProductSpace ℝ E] [I.Boundaryless] [PseudoEMetricSpace M] [SecondCountableTopology M] [ConnectedSpace M] in
+theorem tail_in_single_sheet
+    [RegularSpace (DifferentialGeometry.Topology.Covering.UniversalCover M)]
+    (g : SmoothRiemannianMetric I M)
+    [RiemannianBundle (fun (x : M) ↦ TangentSpace I x)]
+    (hEnormBase : ∀ (x : M) (v : TangentSpace I x),
+        ‖v‖ₑ = ENNReal.ofReal (Real.sqrt (g.inner x v v)))
+    (hEnormCover :
+        letI : RiemannianBundle
+            (fun (x : DifferentialGeometry.Topology.Covering.UniversalCover M) ↦
+              TangentSpace I x) :=
+          ⟨(liftedMetric (I := I) g).toRiemannianMetric⟩
+        ∀ (x' : DifferentialGeometry.Topology.Covering.UniversalCover M)
+          (v : TangentSpace I x'),
+          ‖v‖ₑ = ENNReal.ofReal (Real.sqrt ((liftedMetric (I := I) g).inner x' v v)))
+    {x' : ℕ →
+      DifferentialGeometry.Topology.Covering.UniversalCover M}
+    (hCauchy :
+      letI : PseudoEMetricSpace
+          (DifferentialGeometry.Topology.Covering.UniversalCover M) :=
+        ucPseudoEMetricSpace (I := I) (M := M) (liftedMetric (I := I) g)
+      CauchySeq x')
+    {y : M}
+    (hlim : Filter.Tendsto (fun n => proj (x' n)) Filter.atTop (𝓝 y)) :
+    ∃ (y' : DifferentialGeometry.Topology.Covering.UniversalCover M)
+      (e : OpenPartialHomeomorph
+          (DifferentialGeometry.Topology.Covering.UniversalCover M) M),
+      proj (X := M) y' = y ∧ y' ∈ e.source ∧
+        (∀ z ∈ e.source, proj (X := M) z = e z) ∧
+        (∀ᶠ n in Filter.atTop, x' n ∈ e.source) := by
+  classical
+  let hRB : RiemannianBundle
+      (fun (x : DifferentialGeometry.Topology.Covering.UniversalCover M) ↦
+        TangentSpace I x) :=
+    ⟨(liftedMetric (I := I) g).toRiemannianMetric⟩
+  let hUCem : PseudoEMetricSpace
+      (DifferentialGeometry.Topology.Covering.UniversalCover M) :=
+    ucPseudoEMetricSpace (I := I) (M := M) (liftedMetric (I := I) g)
+  have hUCRiem :
+      IsRiemannianManifold I
+        (DifferentialGeometry.Topology.Covering.UniversalCover M) :=
+    ⟨fun _ _ ↦ rfl⟩
+  have hbundle_inner : ∀ (x : M) (v w : TangentSpace I x),
+      (inner ℝ v w : ℝ) = g.inner x v w := by
+    intro x v w
+    have hpos0 : ∀ z : TangentSpace I x, 0 ≤ g.inner x z z := by
+      intro z
+      rcases eq_or_ne z 0 with rfl | hz
+      · simp
+      · exact (g.pos x z hz).le
+    have hdiag : ∀ z : TangentSpace I x, (inner ℝ z z : ℝ) = g.inner x z z := by
+      intro z
+      have h1 : ‖z‖ = Real.sqrt (g.inner x z z) := by
+        have hz := hEnormBase x z
+        have hnn : 0 ≤ Real.sqrt (g.inner x z z) := Real.sqrt_nonneg _
+        rw [← ofReal_norm] at hz
+        exact (ENNReal.ofReal_eq_ofReal_iff (norm_nonneg z) hnn).mp hz
+      rw [real_inner_self_eq_norm_sq, h1, Real.sq_sqrt (hpos0 z)]
+    have hsymm_g : g.inner x v w = g.inner x w v := g.symm x v w
+    have hpolar : (inner ℝ v w : ℝ) =
+        ((inner ℝ (v + w) (v + w) : ℝ) - inner ℝ v v - inner ℝ w w) / 2 := by
+      rw [real_inner_add_add_self]; ring
+    have hpolar_g : g.inner x v w =
+        (g.inner x (v + w) (v + w) - g.inner x v v - g.inner x w w) / 2 := by
+      have e1 : g.inner x (v + w) (v + w) =
+          g.inner x v v + g.inner x v w + g.inner x w v + g.inner x w w := by
+        simp [map_add, add_apply]; ring
+      rw [e1, hsymm_g]; ring
+    rw [hpolar, hpolar_g, hdiag (v + w), hdiag v, hdiag w]
+  have hCRB : IsContinuousRiemannianBundle E (fun (x : M) ↦ TangentSpace I x) :=
+    ⟨g.inner, g.contMDiff.continuous, fun x v w => hbundle_inner x v w⟩
+  have hRegularityM : RegularSpace M := by
+    have : LocallyCompactSpace M :=
+      Manifold.locallyCompact_of_finiteDimensional (M := M) I
+    infer_instance
+  set p : DifferentialGeometry.Topology.Covering.UniversalCover M → M :=
+    proj (X := M) with hp_def
+  have hEC :
+      IsEvenlyCovered p y (p ⁻¹' {y}) :=
+    (UniversalCover.proj_isCoveringMap (X := M)) y
+  obtain ⟨t, hyU, _htail_source⟩ :=
+    eventually_mem_trivialization_source_of_cauchySeq
+      (p := p) (UniversalCover.proj_isCoveringMap (X := M))
+      (by simpa [p] using hlim)
+  set U : Set M := t.baseSet with hU_def
+  have hUopen : IsOpen U := t.open_baseSet
+  have hUnhds : U ∈ 𝓝 y := hUopen.mem_nhds hyU
+  obtain ⟨c, hc_pos, hc_sub⟩ :=
+    setOfPred_riemannianEDist_lt_subset_nhds' (I := I) (M := M) hUnhds
+  set ε : ENNReal := c / 2 with hε_def
+  have hε_pos : 0 < ε := ENNReal.half_pos (by exact_mod_cast hc_pos.ne')
+  have htwoε : ε + ε ≤ c := by
+    rw [hε_def, ENNReal.add_halves]
+  have hproj_eps : ∀ᶠ n in Filter.atTop,
+      Manifold.riemannianEDist I y (p (x' n)) < ε := by
+    have hball : {z : M | Manifold.riemannianEDist I y z < ε} ∈ 𝓝 y := by
+      have := eventually_riemannianEDist_lt (I := I) (M := M) y hε_pos
+      exact this
+    exact hlim.eventually hball
+  have hsheet :
+      ∀ z₁ z₂ :
+        DifferentialGeometry.Topology.Covering.UniversalCover M,
+        Manifold.riemannianEDist I y (p z₁) < ε →
+        edist z₁ z₂ < ε →
+        (t z₁).2 = (t z₂).2 := by
+    intro z₁ z₂ hz₁ball hz₁z₂
+    have hedist : Manifold.riemannianEDist I z₁ z₂ < ε := by
+      rw [← IsRiemannianManifold.out (I := I)
+            (M := DifferentialGeometry.Topology.Covering.UniversalCover M) z₁ z₂]
+      exact hz₁z₂
+    obtain ⟨γ, hγ0, hγ1, hγ_smooth, hγlen⟩ :=
+      Manifold.exists_lt_of_riemannianEDist_lt (I := I)
+        (M := DifferentialGeometry.Topology.Covering.UniversalCover M) hedist
+    have hin_source : ∀ s ∈ Set.Icc (0 : ℝ) 1, γ s ∈ t.source := by
+      intro s hs
+      have hproj_smooth_full :
+          ContMDiffOn 𝓘(ℝ, ℝ) I 1 (p ∘ γ) (Set.Icc (0 : ℝ) 1) :=
+        ((proj_contMDiff (I := I) (M := M)).of_le (by norm_num)).comp_contMDiffOn hγ_smooth
+      have hproj_smooth_s :
+          ContMDiffOn 𝓘(ℝ, ℝ) I 1 (p ∘ γ) (Set.Icc (0 : ℝ) s) :=
+        hproj_smooth_full.mono (Set.Icc_subset_Icc le_rfl hs.2)
+      have hbnd1 :
+          Manifold.riemannianEDist I (p z₁) (p (γ s)) ≤
+            pathELength I (p ∘ γ) 0 s := by
+        apply Manifold.riemannianEDist_le_pathELength (I := I) (M := M) hproj_smooth_s
+        · simp [Function.comp_apply, hγ0]
+        · simp [Function.comp_apply]
+        · exact hs.1
+      have hlen_le :
+          pathELength I (p ∘ γ) 0 s ≤ pathELength I (p ∘ γ) 0 1 :=
+        pathELength_mono le_rfl hs.2
+      have hlen_eq :
+          pathELength I (p ∘ γ) 0 1 = pathELength I γ 0 1 :=
+        proj_pathELength_eq (I := I) (M := M) g hEnormBase hEnormCover hγ_smooth
+      have hbnd2 :
+          Manifold.riemannianEDist I (p z₁) (p (γ s)) < ε := by
+        calc Manifold.riemannianEDist I (p z₁) (p (γ s))
+            ≤ pathELength I (p ∘ γ) 0 s := hbnd1
+          _ ≤ pathELength I (p ∘ γ) 0 1 := hlen_le
+          _ = pathELength I γ 0 1 := hlen_eq
+          _ < ε := hγlen
+      have hcomb : Manifold.riemannianEDist I y (p (γ s)) < c := by
+        calc Manifold.riemannianEDist I y (p (γ s))
+            ≤ Manifold.riemannianEDist I y (p z₁) +
+                Manifold.riemannianEDist I (p z₁) (p (γ s)) :=
+              Manifold.riemannianEDist_triangle
+          _ < ε + ε := ENNReal.add_lt_add hz₁ball hbnd2
+          _ ≤ c := htwoε
+      have hmemU : p (γ s) ∈ U := hc_sub hcomb
+      rw [t.mem_source]; exact hmemU
+    have hfib_const :
+        (t (γ 0)).2 = (t (γ 1)).2 := by
+      have hcont_g2 : ContinuousOn (fun s : ℝ => (t (γ s)).2) (Set.Icc (0:ℝ) 1) := by
+        have hγcont : ContinuousOn γ (Set.Icc (0:ℝ) 1) :=
+          hγ_smooth.continuousOn
+        have hmaps : Set.MapsTo γ (Set.Icc (0:ℝ) 1) t.source := hin_source
+        have htcont : ContinuousOn (fun z => t z) t.source :=
+          t.continuousOn_toFun
+        exact (continuous_snd.comp_continuousOn (htcont.comp hγcont hmaps))
+      have hpre : IsPreconnected (Set.Icc (0:ℝ) 1) := isPreconnected_Icc
+      have : DiscreteTopology (p ⁻¹' {y}) := hEC.discreteTopology_fiber
+      have h0 : (0:ℝ) ∈ Set.Icc (0:ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+      have h1 : (1:ℝ) ∈ Set.Icc (0:ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+      exact hpre.constant hcont_g2 h0 h1
+    rw [hγ0, hγ1] at hfib_const
+    exact hfib_const
+  rw [EMetric.cauchySeq_iff] at hCauchy
+  obtain ⟨N₁, hN₁⟩ := hCauchy ε hε_pos
+  obtain ⟨N₂, hN₂⟩ := Filter.eventually_atTop.mp hproj_eps
+  set N := max N₁ N₂ with hN_def
+  set pt : p ⁻¹' {y} := (t (x' N)).2 with hpt_def
+  have htail_fib : ∀ n, N ≤ n → (t (x' n)).2 = pt := by
+    intro n hn
+    have hnN₁ : N₁ ≤ n := le_trans (le_max_left _ _) hn
+    have hNN₁ : N₁ ≤ N := le_max_left _ _
+    have hNN₂ : N₂ ≤ N := le_max_right _ _
+    have hballN : Manifold.riemannianEDist I y (p (x' N)) < ε := hN₂ N hNN₂
+    have hdistNn : edist (x' N) (x' n) < ε := hN₁ N hNN₁ n hnN₁
+    exact (hsheet (x' N) (x' n) hballN hdistNn).symm
+  set slice : OpenPartialHomeomorph (M × (p ⁻¹' {y})) M :=
+    { toFun := Prod.fst
+      invFun := fun b => (b, pt)
+      source := U ×ˢ ({pt} : Set (p ⁻¹' {y}))
+      target := U
+      map_source' := fun q hq => hq.1
+      map_target' := fun b hb => ⟨hb, rfl⟩
+      left_inv' := fun q hq => by
+        obtain ⟨hq1, hq2⟩ := hq
+        simp only [Set.mem_singleton_iff] at hq2
+        exact Prod.ext rfl hq2.symm
+      right_inv' := fun b _ => rfl
+      open_source := hUopen.prod (by
+        have : DiscreteTopology (p ⁻¹' {y}) := hEC.discreteTopology_fiber
+        exact isOpen_discrete ({pt} : Set (p ⁻¹' {y})))
+      open_target := hUopen
+      continuousOn_toFun := continuousOn_fst
+      continuousOn_invFun := by fun_prop } with hslice_def
+  set e : OpenPartialHomeomorph
+      (DifferentialGeometry.Topology.Covering.UniversalCover M) M :=
+    t.toOpenPartialHomeomorph.trans slice with he_def
+  refine ⟨t.toOpenPartialHomeomorph.symm (y, pt), e, ?_, ?_, ?_, ?_⟩
+  · exact t.proj_symm_apply' hyU
+  · have hmemsrc : t.toOpenPartialHomeomorph.symm (y, pt) ∈ t.source :=
+      t.map_target (t.mem_target.2 hyU)
+    rw [he_def, OpenPartialHomeomorph.trans_source]
+    refine ⟨hmemsrc, ?_⟩
+    have happ : t (t.toOpenPartialHomeomorph.symm (y, pt)) = (y, pt) :=
+      t.apply_symm_apply (t.mem_target.2 hyU)
+    change t (t.toOpenPartialHomeomorph.symm (y, pt)) ∈ slice.source
+    rw [happ]
+    exact ⟨hyU, Set.mem_singleton _⟩
+  · intro z hz
+    rw [he_def, OpenPartialHomeomorph.trans_source] at hz
+    obtain ⟨hz_source, hz_slice⟩ := hz
+    have hez : e z = (t z).1 := rfl
+    rw [hez]
+    exact (t.coe_fst hz_source).symm
+  · filter_upwards [Filter.eventually_ge_atTop N] with n hn
+    have hnN₂ : N₂ ≤ n := le_trans (le_max_right _ _) hn
+    have hballn : Manifold.riemannianEDist I y (p (x' n)) < ε := hN₂ n hnN₂
+    have hcn : Manifold.riemannianEDist I y (p (x' n)) < c :=
+      lt_of_lt_of_le hballn (by rw [hε_def]; exact ENNReal.half_le_self)
+    have hmemU : p (x' n) ∈ U := hc_sub hcn
+    have hx_source : x' n ∈ t.source := t.mem_source.2 hmemU
+    rw [he_def, OpenPartialHomeomorph.trans_source]
+    refine ⟨hx_source, ?_⟩
+    change t (x' n) ∈ slice.source
+    have hfst : (t (x' n)).1 = p (x' n) := t.coe_fst hx_source
+    have hsnd : (t (x' n)).2 = pt := htail_fib n hn
+    rw [hslice_def]
+    refine ⟨?_, ?_⟩
+    · show (t (x' n)).1 ∈ U
+      rw [hfst]; exact hmemU
+    · show (t (x' n)).2 ∈ ({pt} : Set (p ⁻¹' {y}))
+      rw [hsnd]; exact Set.mem_singleton _
+
+omit [T2Space M] [SigmaCompactSpace M] [PseudoEMetricSpace M] [SecondCountableTopology M] in
+theorem sheet_homeomorph (y : M) :
+    ∃ (U : Set M) (_hU : IsOpen U) (_hyU : y ∈ U)
+      (y' : DifferentialGeometry.Topology.Covering.UniversalCover M)
+      (U' : Set (DifferentialGeometry.Topology.Covering.UniversalCover M))
+      (_hU' : IsOpen U') (_hy'U : y' ∈ U') (_hproj : proj (X := M) y' = y),
+      Nonempty (U' ≃ₜ U) := by
+  have hpc : PathConnectedSpace M :=
+    (pathConnectedSpace_iff_connectedSpace).mpr inferInstance
+  obtain ⟨γ⟩ := PathConnectedSpace.joined (default : M) y
+  set y' :
+      DifferentialGeometry.Topology.Covering.UniversalCover M :=
+    ⟨y, Path.Homotopic.Quotient.mk γ⟩ with hy'_def
+  have hLH :
+      IsLocalHomeomorph
+        (proj :
+          DifferentialGeometry.Topology.Covering.UniversalCover M → M) :=
+    UniversalCover.proj_isCoveringMap.isLocalHomeomorph
+  obtain ⟨e, hy'e, hfe⟩ := hLH y'
+  have hproj_y' : proj (X := M) y' = y := rfl
+  have hy_eq : (e : _ → M) y' = y := by
+    have h1 := congrFun hfe y'
+    exact h1.symm.trans hproj_y'
+  have hyU : y ∈ e.target := hy_eq ▸ e.map_source hy'e
+  refine ⟨e.target, e.open_target, hyU, y', e.source, e.open_source, hy'e,
+    hproj_y', ⟨e.toHomeomorphSourceTarget⟩⟩
+
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [InnerProductSpace ℝ E] [I.Boundaryless] [PseudoEMetricSpace M] [SecondCountableTopology M] [ConnectedSpace M] in
+theorem lift_the_limit
+    [RegularSpace (DifferentialGeometry.Topology.Covering.UniversalCover M)]
+    (g : SmoothRiemannianMetric I M)
+    [RiemannianBundle (fun (x : M) ↦ TangentSpace I x)]
+    (hEnormBase : ∀ (x : M) (v : TangentSpace I x),
+        ‖v‖ₑ = ENNReal.ofReal (Real.sqrt (g.inner x v v)))
+    (hEnormCover :
+        letI : RiemannianBundle
+            (fun (x : DifferentialGeometry.Topology.Covering.UniversalCover M) ↦
+              TangentSpace I x) :=
+          ⟨(liftedMetric (I := I) g).toRiemannianMetric⟩
+        ∀ (x' : DifferentialGeometry.Topology.Covering.UniversalCover M)
+          (v : TangentSpace I x'),
+          ‖v‖ₑ = ENNReal.ofReal (Real.sqrt ((liftedMetric (I := I) g).inner x' v v)))
+    {x' : ℕ →
+      DifferentialGeometry.Topology.Covering.UniversalCover M}
+    (hCauchy :
+      letI : PseudoEMetricSpace
+          (DifferentialGeometry.Topology.Covering.UniversalCover M) :=
+        ucPseudoEMetricSpace (I := I) (M := M) (liftedMetric (I := I) g)
+      CauchySeq x')
+    {y : M}
+    (hlim : Filter.Tendsto (fun n => proj (x' n)) Filter.atTop (𝓝 y)) :
+    ∃ y' : DifferentialGeometry.Topology.Covering.UniversalCover M,
+      proj (X := M) y' = y ∧
+        Filter.Tendsto x' Filter.atTop (𝓝 y') := by
+  classical
+  obtain ⟨y', e, hproj_y', hy'e, hproj_eq_e, htail⟩ :=
+    tail_in_single_sheet (I := I) (M := M) g hEnormBase hEnormCover hCauchy hlim
+  refine ⟨y', hproj_y', ?_⟩
+  have hey' : (e : _ → M) y' = y := (hproj_eq_e y' hy'e).symm.trans hproj_y'
+  have hytarget : y ∈ e.target := hey' ▸ e.map_source hy'e
+  have hy'_symm : e.symm y = y' := by
+    rw [← hey']; exact e.left_inv hy'e
+  have htail_eq : ∀ᶠ n in Filter.atTop, e.symm (proj (X := M) (x' n)) = x' n := by
+    filter_upwards [htail] with n hn
+    rw [hproj_eq_e (x' n) hn]
+    exact e.left_inv hn
+  have hcont : ContinuousAt (e.symm) y :=
+    e.continuousAt_symm hytarget
+  have hcomp : Filter.Tendsto (fun n => e.symm (proj (X := M) (x' n))) Filter.atTop
+      (𝓝 (e.symm y)) :=
+    (hcont.tendsto).comp hlim
+  rw [hy'_symm] at hcomp
+  exact hcomp.congr' htail_eq
+
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [InnerProductSpace ℝ E] [I.Boundaryless] [SecondCountableTopology M] [ConnectedSpace M] in
+theorem completeSpace_of_complete [CompleteSpace M]
+    [RegularSpace (DifferentialGeometry.Topology.Covering.UniversalCover M)]
+    (g : SmoothRiemannianMetric I M)
+    [RiemannianBundle (fun (x : M) ↦ TangentSpace I x)]
+    [IsRiemannianManifold I M]
+    (hEnormBase : ∀ (x : M) (v : TangentSpace I x),
+        ‖v‖ₑ = ENNReal.ofReal (Real.sqrt (g.inner x v v)))
+    (hEnormCover :
+        letI : RiemannianBundle
+            (fun (x : DifferentialGeometry.Topology.Covering.UniversalCover M) ↦
+              TangentSpace I x) :=
+          ⟨(liftedMetric (I := I) g).toRiemannianMetric⟩
+        ∀ (x' : DifferentialGeometry.Topology.Covering.UniversalCover M)
+          (v : TangentSpace I x'),
+          ‖v‖ₑ = ENNReal.ofReal (Real.sqrt ((liftedMetric (I := I) g).inner x' v v))) :
+    letI : PseudoEMetricSpace
+        (DifferentialGeometry.Topology.Covering.UniversalCover M) :=
+      ucPseudoEMetricSpace (I := I) (M := M) (liftedMetric (I := I) g)
+    CompleteSpace
+      (DifferentialGeometry.Topology.Covering.UniversalCover M) := by
+  let hUCem : PseudoEMetricSpace
+      (DifferentialGeometry.Topology.Covering.UniversalCover M) :=
+    ucPseudoEMetricSpace (I := I) (M := M) (liftedMetric (I := I) g)
+  have hLip :
+      LipschitzWith 1
+        (proj :
+          DifferentialGeometry.Topology.Covering.UniversalCover M → M) :=
+    proj_lipschitzWith_one (I := I) (M := M) g hEnormBase hEnormCover
+  have hUC :
+      UniformContinuous
+        (proj :
+          DifferentialGeometry.Topology.Covering.UniversalCover M → M) :=
+    hLip.uniformContinuous
+  refine UniformSpace.complete_of_cauchySeq_tendsto (fun u hu => ?_)
+  have huM : CauchySeq (fun n => proj (X := M) (u n)) :=
+    hUC.comp_cauchySeq hu
+  obtain ⟨y, hy⟩ := cauchySeq_tendsto_of_complete huM
+  have hRegularityM : RegularSpace M := by
+    have : LocallyCompactSpace M :=
+      Manifold.locallyCompact_of_finiteDimensional (M := M) I
+    infer_instance
+  have hbundle_inner : ∀ (x : M) (v w : TangentSpace I x),
+      (inner ℝ v w : ℝ) = g.inner x v w := by
+    intro x v w
+    have hpos0 : ∀ z : TangentSpace I x, 0 ≤ g.inner x z z := by
+      intro z
+      rcases eq_or_ne z 0 with rfl | hz
+      · simp
+      · exact (g.pos x z hz).le
+    have hdiag : ∀ z : TangentSpace I x, (inner ℝ z z : ℝ) = g.inner x z z := by
+      intro z
+      have h1 : ‖z‖ = Real.sqrt (g.inner x z z) := by
+        have hz := hEnormBase x z
+        have hnn : 0 ≤ Real.sqrt (g.inner x z z) := Real.sqrt_nonneg _
+        rw [← ofReal_norm] at hz
+        exact (ENNReal.ofReal_eq_ofReal_iff (norm_nonneg z) hnn).mp hz
+      rw [real_inner_self_eq_norm_sq, h1, Real.sq_sqrt (hpos0 z)]
+    have hsymm_g : g.inner x v w = g.inner x w v := g.symm x v w
+    have hpolar : (inner ℝ v w : ℝ) =
+        ((inner ℝ (v + w) (v + w) : ℝ) - inner ℝ v v - inner ℝ w w) / 2 := by
+      rw [real_inner_add_add_self]; ring
+    have hpolar_g : g.inner x v w =
+        (g.inner x (v + w) (v + w) - g.inner x v v - g.inner x w w) / 2 := by
+      have e1 : g.inner x (v + w) (v + w) =
+          g.inner x v v + g.inner x v w + g.inner x w v + g.inner x w w := by
+        simp [map_add, add_apply]; ring
+      rw [e1, hsymm_g]; ring
+    rw [hpolar, hpolar_g, hdiag (v + w), hdiag v, hdiag w]
+  have hCRB : IsContinuousRiemannianBundle E (fun (x : M) ↦ TangentSpace I x) :=
+    ⟨g.inner, g.contMDiff.continuous, fun x v w => hbundle_inner x v w⟩
+  have hy_eps := EMetric.tendsto_nhds.mp hy
+  have hyM : Filter.Tendsto (fun n => proj (X := M) (u n)) Filter.atTop (𝓝 y) := by
+    rw [Filter.tendsto_iff_forall_eventually_mem]
+    intro s hs
+    obtain ⟨c, hc_pos, hc_sub⟩ :=
+      setOfPred_riemannianEDist_lt_subset_nhds' (I := I) (M := M) hs
+    have hev := hy_eps c hc_pos
+    filter_upwards [hev] with n hn
+    have hrd : Manifold.riemannianEDist I y (proj (X := M) (u n)) < c := by
+      rw [← IsRiemannianManifold.out (I := I) (M := M) y (proj (X := M) (u n)),
+          edist_comm]
+      exact hn
+    exact hc_sub hrd
+  obtain ⟨y', _hproj, htend⟩ :=
+    lift_the_limit (I := I) (M := M) g hEnormBase hEnormCover hu hyM
+  exact ⟨y', htend⟩
+
+omit [InnerProductSpace ℝ E] [NeZero (Module.finrank ℝ E)] [I.Boundaryless]
+    [PseudoEMetricSpace M] [SecondCountableTopology M] in
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace in
+theorem liftedMetric_complete
+    (g : SmoothRiemannianMetric I M)
+    (hg : DifferentialGeometry.RiemannianMetricComplete (I := I) g) :
+    let _ : SecondCountableTopology H :=
+      ModelWithCorners.secondCountableTopology I
+    let _ : SecondCountableTopology M :=
+      ChartedSpace.secondCountable_of_sigmaCompact H M
+    DifferentialGeometry.RiemannianMetricComplete
+      (I := I) (liftedMetric (I := I) g) := by
+  let _ : SecondCountableTopology H :=
+    ModelWithCorners.secondCountableTopology I
+  let _ : SecondCountableTopology M :=
+    ChartedSpace.secondCountable_of_sigmaCompact H M
+  let : IsManifold I 1 M :=
+    IsManifold.of_le (I := I) (M := M) (n := ∞) (by norm_num)
+  let : TopologicalSpace.MetrizableSpace M := Manifold.metrizableSpace I M
+  let : T3Space M := inferInstance
+  let : RiemannianBundle (fun x : M => TangentSpace I x) :=
+    ⟨g.toRiemannianMetric⟩
+  let : IsContinuousRiemannianBundle E (fun x : M => TangentSpace I x) :=
+    ⟨⟨g.inner, g.contMDiff.continuous, by intro x v w; rfl⟩⟩
+  let : EMetricSpace M := EMetricSpace.ofRiemannianMetric I M
+  let : CompleteSpace M := hg.complete
+  refine ⟨?_⟩
+  let : RegularSpace (UniversalCover M) := uc_regularSpace (M := M) I
+  exact completeSpace_of_complete (I := I) (M := M) g
+    (by
+      intro x v
+      rw [← ofReal_norm, norm_eq_sqrt_real_inner]
+      rfl)
+    (by
+      let : RiemannianBundle
+          (fun x : UniversalCover M => TangentSpace I x) :=
+        ⟨(liftedMetric (I := I) g).toRiemannianMetric⟩
+      intro x v
+      rw [← ofReal_norm, norm_eq_sqrt_real_inner]
+      rfl)
+
+
+
+
+
+end DifferentialGeometry.Topology.Covering.UniversalCover
+
+end

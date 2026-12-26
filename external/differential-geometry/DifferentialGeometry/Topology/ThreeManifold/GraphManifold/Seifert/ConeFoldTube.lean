@@ -1,0 +1,404 @@
+module
+
+public import DifferentialGeometry.Geometry.Thurston.ScrewLift
+import DifferentialGeometry.Analysis.Complex.UnitCircle
+public import DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.ConeFoldApex
+public import DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.MobiusBlockPresentation
+public import DifferentialGeometry.Analysis.Complex.LocalPower
+
+public import DifferentialGeometry.Geometry.Hyperbolic.PoincareDisc
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Complex DifferentialGeometry.Geometry DifferentialGeometry.Topology.ThreeManifold.GraphManifold
+open scoped ComplexConjugate ContDiff Manifold
+
+universe u
+
+namespace DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert
+
+private theorem unitOf_three : unitOf (3 : ℂ) = 1 := by
+  have h := unitOf_smul (by norm_num : (0 : ℝ) < 3) (1 : Circle)
+  rwa [Circle.coe_one, Complex.real_smul, mul_one, Complex.ofReal_ofNat] at h
+
+def threeDiffeo : ℂ ≃ₘ⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ ℂ where
+  toFun w := 3 * w
+  invFun w := w / 3
+  left_inv w := by ring
+  right_inv w := by ring
+  contMDiff_toFun := (contDiff_const.mul contDiff_id : ContDiff ℝ ∞ fun w : ℂ => 3 * w).contMDiff
+  contMDiff_invFun := (contDiff_id.div_const 3 : ContDiff ℝ ∞ fun w : ℂ => w / 3).contMDiff
+
+def tubeLift : (ℂ × Circle) ≃ₘ⟮𝓘(ℝ, ℂ).prod (𝓡 1), PlaneCircleModel⟯ (PlaneLift.{u} × Circle) :=
+  (threeDiffeo.trans (DifferentialGeometry.Topology.uliftDiffeomorph 𝓘(ℝ, ℂ) ℂ)).prodCongr
+    (Diffeomorph.refl (𝓡 1) Circle ∞)
+
+theorem tubeLift_apply (y : ℂ × Circle) : tubeLift.{u} y = (ULift.up (3 * y.1), y.2) := rfl
+
+def ofPlaneLinear : (ℂ × ℝ) ≃ₗ[ℝ] ModelCoordinates where
+  toFun y := SolidTorus.ofPlane y.1 y.2
+  invFun x := (SolidTorus.planeOf x, x 2)
+  map_add' y y' := by
+    ext i
+    fin_cases i <;> simp [SolidTorus.ofPlane]
+  map_smul' r y := by
+    ext i
+    fin_cases i <;> simp [SolidTorus.ofPlane]
+  left_inv y := by simp
+  right_inv x := SolidTorus.modelCoordinates_ext (by simp) (by simp)
+
+def ofPlaneDiffeo : (ℂ × ℝ) ≃ₘ⟮𝓘(ℝ, ℂ × ℝ), 𝓡 3⟯ ModelCoordinates :=
+  ofPlaneLinear.toContinuousLinearEquiv.toDiffeomorph
+
+theorem ofPlaneDiffeo_apply (y : ℂ × ℝ) : ofPlaneDiffeo y = SolidTorus.ofPlane y.1 y.2 := rfl
+
+theorem ofPlaneDiffeo_symm_apply (x : ModelCoordinates) :
+    ofPlaneDiffeo.symm x = (SolidTorus.planeOf x, x 2) := rfl
+
+theorem isLocalDiffeomorph_untwist (θ ℓ : ℝ) [Fact (ℓ ≠ 0)] :
+    IsLocalDiffeomorph (𝓡 3) (𝓘(ℝ, ℂ).prod (𝓡 1)) ∞ (ScrewGroup.untwist θ ℓ) := fun x =>
+  (MulAction.isLocalDiffeomorph_quotientMk_of_properlyDiscontinuousSMul (G := ScrewGroup θ ℓ) (M := ModelCoordinates) (n := ∞) (𝓡 3) x).comp
+    (𝓘(ℝ, ℂ).prod (𝓡 1)) (ℂ × Circle)
+    (ScrewGroup.isLocalDiffeomorph_untwistQuotient (Quotient.mk'' x))
+
+namespace ConeFilling
+
+variable (c : ConeFilling)
+
+def tubePhase (w : ℂ) : Circle := unitOf w ^ c.q
+
+def tubeOf (w : ℂ) (s : ℝ) : PlaneLift.{u} × Circle :=
+  (ULift.up (3 * w * (Circle.exp (2 * Real.pi * c.a * s) : ℂ)),
+    Circle.exp (2 * Real.pi * c.p * s))
+
+def coneTube (v z : ℂ) (s : ℝ) : PlaneLift.{u} × Circle := c.tubeOf (Hyperbolic.coneDisc v z) s
+
+def tubeModel (x : ModelCoordinates) : PlaneLift.{u} × Circle := c.tubeOf (SolidTorus.planeOf x) (x 2)
+
+def pnat : ℕ+ := ⟨c.p, c.one_le⟩
+
+theorem tubeOf_fst_down (w : ℂ) (s : ℝ) :
+    (c.tubeOf.{u} w s).1.down = 3 * w * (Circle.exp (2 * Real.pi * c.a * s) : ℂ) := rfl
+
+theorem tubeOf_snd (w : ℂ) (s : ℝ) :
+    (c.tubeOf.{u} w s).2 = Circle.exp (2 * Real.pi * c.p * s) := rfl
+
+theorem coneTube_eq (v z : ℂ) (s : ℝ) : c.coneTube.{u} v z s = c.tubeOf (Hyperbolic.coneDisc v z) s := rfl
+
+theorem p_ne_zero : (c.p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne c.p)
+
+theorem det_eq_real : (c.p : ℝ) * c.b - c.a * c.q = 1 := by exact_mod_cast c.det_eq
+
+theorem coe_pnat : ((c.pnat : ℕ) : ℝ) = c.p := rfl
+
+theorem phase_pow_mul_zpow (s : ℝ) :
+    Circle.exp (2 * Real.pi * c.a * s) ^ c.p *
+      Circle.exp (2 * Real.pi * c.p * s) ^ (-c.a) = 1 := by
+  rw [← Circle.exp_natCast_mul, ← Circle.exp_intCast_mul, ← Circle.exp_add, ← Circle.exp_zero]
+  congr 1
+  push_cast
+  ring
+
+theorem conePoint_tubeOf (w : ℂ) (s : ℝ) :
+    c.conePoint (c.tubeOf.{u} w s) = 3 / 2 + w ^ c.p / 2 := by
+  have h := congrArg (fun u : Circle => (u : ℂ)) (c.phase_pow_mul_zpow s)
+  simp only [Circle.coe_mul, Circle.coe_pow, Circle.coe_zpow, Circle.coe_one] at h
+  simp only [conePoint, tubeOf, Circle.coe_zpow]
+  have e1 : 3 * w * (Circle.exp (2 * Real.pi * c.a * s) : ℂ) / 3 =
+      w * (Circle.exp (2 * Real.pi * c.a * s) : ℂ) := by ring
+  rw [e1, mul_pow, mul_assoc, h, mul_one]
+  push_cast
+  ring
+
+theorem conePoint_coneTube (v z : ℂ) (s : ℝ) :
+    c.conePoint (c.coneTube.{u} v z s) = 3 / 2 + Hyperbolic.coneDisc v z ^ c.p / 2 :=
+  c.conePoint_tubeOf _ s
+
+theorem conePoint_coneTube_vertexOne (σ : ConeShape) (z : ℂ) (s : ℝ) :
+    c.conePoint (c.coneTube.{u} σ.vertexOne z s) = σ.coneApexOne c.p z :=
+  c.conePoint_tubeOf _ s
+
+theorem tubeOf_rotate (w : ℂ) (s : ℝ) (k n : ℤ) :
+    c.tubeOf.{u} ((Circle.exp (2 * Real.pi * k / c.p) : ℂ) * w)
+      (s + (k * c.q + n * c.p) / c.p) = c.tubeOf w s := by
+  have hp := c.p_ne_zero
+  have hd := c.det_eq_real
+  refine Prod.ext (ULift.ext ?_) ?_
+  · change 3 * ((Circle.exp (2 * Real.pi * k / c.p) : ℂ) * w) *
+      (Circle.exp (2 * Real.pi * c.a * (s + (k * c.q + n * c.p) / c.p)) : ℂ) =
+      3 * w * (Circle.exp (2 * Real.pi * c.a * s) : ℂ)
+    have h : Circle.exp (2 * Real.pi * k / c.p) *
+        Circle.exp (2 * Real.pi * c.a * (s + (k * c.q + n * c.p) / c.p)) =
+        Circle.exp (2 * Real.pi * c.a * s) := by
+      rw [← Circle.exp_add]
+      have e : 2 * Real.pi * k / c.p + 2 * Real.pi * c.a * (s + (k * c.q + n * c.p) / c.p) =
+          2 * Real.pi * c.a * s + ((k * c.b + c.a * n : ℤ) : ℝ) * (2 * Real.pi) := by
+        push_cast
+        field_simp
+        linear_combination (-k) * hd
+      rw [e, Circle.exp_add, Circle.exp_int_mul_two_pi, mul_one]
+    have h' := congrArg (fun u : Circle => (u : ℂ)) h
+    simp only [Circle.coe_mul] at h'
+    calc 3 * ((Circle.exp (2 * Real.pi * k / c.p) : ℂ) * w) *
+          (Circle.exp (2 * Real.pi * c.a * (s + (k * c.q + n * c.p) / c.p)) : ℂ) =
+        3 * w * ((Circle.exp (2 * Real.pi * k / c.p) : ℂ) *
+          (Circle.exp (2 * Real.pi * c.a * (s + (k * c.q + n * c.p) / c.p)) : ℂ)) := by ring
+      _ = 3 * w * (Circle.exp (2 * Real.pi * c.a * s) : ℂ) := by rw [h']
+  · change Circle.exp (2 * Real.pi * c.p * (s + (k * c.q + n * c.p) / c.p)) =
+      Circle.exp (2 * Real.pi * c.p * s)
+    have hX : (c.p : ℝ) * ((k * c.q + n * c.p) / c.p) = k * c.q + n * c.p :=
+      mul_div_cancel₀ _ hp
+    have e : 2 * Real.pi * c.p * (s + (k * c.q + n * c.p) / c.p) =
+        2 * Real.pi * c.p * s + ((k * c.q + n * c.p : ℤ) : ℝ) * (2 * Real.pi) := by
+      push_cast
+      linear_combination (2 * Real.pi) * hX
+    rw [e, Circle.exp_add, Circle.exp_int_mul_two_pi, mul_one]
+
+theorem tubeOf_add_int (w : ℂ) (s : ℝ) (n : ℤ) : c.tubeOf.{u} w (s + n) = c.tubeOf w s := by
+  have h := c.tubeOf_rotate.{u} w s 0 n
+  have hp := c.p_ne_zero
+  simp only [Int.cast_zero, mul_zero, zero_div, Circle.exp_zero, Circle.coe_one, one_mul,
+    zero_mul, zero_add] at h
+  rwa [mul_div_assoc, div_self hp, mul_one] at h
+
+theorem tubeOf_eq_tubeOf_iff (w w' : ℂ) (s s' : ℝ) :
+    c.tubeOf.{u} w s = c.tubeOf w' s' ↔
+      ∃ k n : ℤ, w' = (Circle.exp (2 * Real.pi * k / c.p) : ℂ) * w ∧
+        s' = s + k * c.q / c.p + n := by
+  have hp := c.p_ne_zero
+  have hd := c.det_eq_real
+  constructor
+  · intro h
+    have h1 := congrArg (fun x : PlaneLift.{u} × Circle => x.1.down) h
+    have h2 := congrArg Prod.snd h
+    simp only [tubeOf] at h1 h2
+    obtain ⟨m, hm⟩ := Circle.exp_eq_exp.1 h2
+    have hm' : (c.p : ℝ) * s = c.p * s' + m := by
+      have h2π : (2 * Real.pi : ℝ) ≠ 0 := by positivity
+      apply mul_left_cancel₀ h2π
+      linear_combination hm
+    have hs : s = s' + m / c.p := by
+      field_simp
+      linear_combination hm'
+    refine ⟨c.a * m, -(c.b * m), ?_, ?_⟩
+    · have hE : (Circle.exp (2 * Real.pi * ((c.a * m : ℤ) : ℝ) / c.p) : ℂ) *
+          Circle.exp (2 * Real.pi * c.a * s') = Circle.exp (2 * Real.pi * c.a * s) := by
+        rw [← Circle.coe_mul, ← Circle.exp_add, hs]
+        congr 2
+        push_cast
+        field_simp
+        ring
+      have hne : (Circle.exp (2 * Real.pi * c.a * s') : ℂ) ≠ 0 := Circle.coe_ne_zero _
+      have h3 : 3 * w' * (Circle.exp (2 * Real.pi * c.a * s') : ℂ) =
+          3 * ((Circle.exp (2 * Real.pi * ((c.a * m : ℤ) : ℝ) / c.p) : ℂ) * w) *
+            (Circle.exp (2 * Real.pi * c.a * s') : ℂ) := by
+        calc 3 * w' * (Circle.exp (2 * Real.pi * c.a * s') : ℂ)
+            = 3 * w * (Circle.exp (2 * Real.pi * c.a * s) : ℂ) := h1.symm
+          _ = 3 * w * ((Circle.exp (2 * Real.pi * ((c.a * m : ℤ) : ℝ) / c.p) : ℂ) *
+                Circle.exp (2 * Real.pi * c.a * s')) := by rw [hE]
+          _ = _ := by ring
+      exact mul_left_cancel₀ three_ne_zero (mul_right_cancel₀ hne h3)
+    · rw [hs]
+      push_cast
+      field_simp
+      linear_combination m * hd
+  · rintro ⟨k, n, hw, hs⟩
+    rw [hw, hs, show s + k * c.q / c.p + n = s + (k * c.q + n * c.p) / c.p by
+      field_simp; ring, c.tubeOf_rotate]
+
+theorem coneTube_eq_coneTube_iff (v z z' : ℂ) (s s' : ℝ) :
+    c.coneTube.{u} v z s = c.coneTube v z' s' ↔
+      ∃ k n : ℤ, Hyperbolic.coneDisc v z' = (Circle.exp (2 * Real.pi * k / c.p) : ℂ) * Hyperbolic.coneDisc v z ∧
+        s' = s + k * c.q / c.p + n :=
+  c.tubeOf_eq_tubeOf_iff _ _ s s'
+
+theorem tubeOf_zero_eq_iff (s s' : ℝ) :
+    c.tubeOf.{u} 0 s = c.tubeOf 0 s' ↔ ∃ m : ℤ, s' = s + m / c.p := by
+  have hp := c.p_ne_zero
+  have hd := c.det_eq_real
+  rw [c.tubeOf_eq_tubeOf_iff]
+  constructor
+  · rintro ⟨k, n, -, hs⟩
+    refine ⟨k * c.q + n * c.p, ?_⟩
+    rw [hs]
+    push_cast
+    field_simp
+    ring
+  · rintro ⟨m, hm⟩
+    refine ⟨-(c.a * m), c.b * m, by simp, ?_⟩
+    rw [hm]
+    push_cast
+    field_simp
+    linear_combination (-m) * hd
+
+theorem coneTube_refl (σ : ConeShape) (hθ : σ.θ₁ * c.p = Real.pi) {z : ℂ} (hz : 0 < z.im)
+    (s : ℝ) :
+    c.coneTube.{u} σ.vertexOne (σ.refl 2 (σ.refl 1 z)) (s + c.q / c.p) =
+      c.coneTube σ.vertexOne z s := by
+  have hp := c.p_ne_zero
+  have hc : σ.refl 1 z ≠ σ.centre := by
+    intro h
+    have := congrArg Complex.im h
+    rw [σ.refl_one_eq] at this
+    simp at this
+    linarith
+  have hθ' : 2 * σ.θ₁ = 2 * Real.pi * 1 / c.p := by
+    rw [mul_one, eq_div_iff hp, mul_assoc, hθ]
+  have h := c.tubeOf_rotate.{u} (Hyperbolic.coneDisc σ.vertexOne z) s 1 0
+  rw [Int.cast_zero, zero_mul, add_zero, Int.cast_one, one_mul] at h
+  rw [coneTube_eq, coneTube_eq, σ.coneDisc_vertexOne_refl_two hc, σ.coneDisc_vertexOne_refl_one,
+    Complex.conj_conj, ← h]
+  congr 2
+  rw [Circle.coe_exp, show (2 : ℂ) * (σ.θ₁ : ℂ) * I = ((2 * σ.θ₁ : ℝ) : ℂ) * I by push_cast; ring,
+    hθ']
+
+theorem tubeOf_fst_ne_zero {w : ℂ} (hw : w ≠ 0) (s : ℝ) : (c.tubeOf.{u} w s).1.down ≠ 0 :=
+  mul_ne_zero (mul_ne_zero three_ne_zero hw) (Circle.coe_ne_zero _)
+
+theorem unitOf_tubeOf {w : ℂ} (hw : w ≠ 0) (s : ℝ) :
+    unitOf (c.tubeOf.{u} w s).1.down = unitOf w * Circle.exp (2 * Real.pi * c.a * s) := by
+  rw [tubeOf_fst_down, show unitOf (3 * w * (Circle.exp (2 * Real.pi * c.a * s) : ℂ)) =
+        unitOf (3 * w) * unitOf (Circle.exp (2 * Real.pi * c.a * s) : ℂ) from
+      Complex.unitOf_mul (mul_ne_zero three_ne_zero hw) (Circle.coe_ne_zero _),
+    show unitOf (3 * w) = unitOf (3 : ℂ) * unitOf w from
+      Complex.unitOf_mul three_ne_zero hw, unitOf_three, one_mul, show ∀ μ : Circle, unitOf (μ : ℂ) = μ from Complex.unitOf_circle]
+
+theorem coneChart_tubeOf {w : ℂ} (hw : w ≠ 0) (s : ℝ) :
+    c.coneChart (c.tubeOf.{u} w s) =
+      (ULift.up (3 / 2 + w ^ c.p / 2), Circle.exp (2 * Real.pi * s) * (c.tubePhase w)⁻¹) := by
+  have hd := c.det_eq_real
+  refine Prod.ext (ULift.ext ?_) ?_
+  · exact c.conePoint_tubeOf w s
+  · change (linearTorusMap c.chartMatrix
+      (unitOf (c.tubeOf.{u} w s).1.down, (c.tubeOf.{u} w s).2)).2 = _
+    rw [c.unitOf_tubeOf.{u} hw s, c.tubeOf_snd.{u}]
+    simp only [linearTorusMap, chartMatrix, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one, tubePhase, ← zpow_neg]
+    rw [mul_zpow, ← Circle.exp_intCast_mul, ← Circle.exp_intCast_mul, mul_assoc,
+      ← Circle.exp_add, mul_comm]
+    congr 2
+    push_cast
+    linear_combination (2 * Real.pi * s) * hd
+
+theorem coneLift_tubeOf {w : ℂ} (hw : w ≠ 0) (s : ℝ) :
+    c.coneLift (ULift.up (3 / 2 + w ^ c.p / 2), Circle.exp (2 * Real.pi * s) * (c.tubePhase w)⁻¹) =
+      c.tubeOf.{u} w s := by
+  rw [← c.coneChart_tubeOf hw s]
+  exact c.coneLift_coneChart _ (c.tubeOf_fst_ne_zero.{u} hw s)
+
+theorem tubeOf_eq_tubeLift (w : ℂ) (s : ℝ) :
+    c.tubeOf.{u} w s =
+      tubeLift (ScrewGroup.untwist (2 * Real.pi * (-c.a) / c.p) (1 / c.p) (SolidTorus.ofPlane w s)) := by
+  have hp := c.p_ne_zero
+  simp only [ScrewGroup.untwist, tubeLift_apply, SolidTorus.planeOf_ofPlane, SolidTorus.ofPlane_apply_two, tubeOf]
+  refine Prod.ext (ULift.ext ?_) ?_
+  · change 3 * w * (Circle.exp (2 * Real.pi * c.a * s) : ℂ) =
+      3 * ((Circle.exp (-(2 * Real.pi * (-c.a) / c.p * s / (1 / c.p))) : ℂ) * w)
+    rw [show -(2 * Real.pi * (-c.a) / c.p * s / (1 / c.p)) = 2 * Real.pi * c.a * s by
+      field_simp]
+    ring
+  · change Circle.exp (2 * Real.pi * c.p * s) = Circle.exp (2 * Real.pi * s / (1 / c.p))
+    congr 1
+    field_simp
+
+theorem tubeOf_comp_eq :
+    (fun y : ℂ × ℝ => c.tubeOf.{u} y.1 y.2) =
+      tubeLift ∘ ScrewGroup.untwist (2 * Real.pi * (-c.a) / c.p) (1 / c.p) ∘ ofPlaneDiffeo :=
+  funext fun y => c.tubeOf_eq_tubeLift y.1 y.2
+
+theorem isLocalDiffeomorph_tubeOf :
+    IsLocalDiffeomorph 𝓘(ℝ, ℂ × ℝ) PlaneCircleModel ∞
+      (fun y : ℂ × ℝ => c.tubeOf.{u} y.1 y.2) := by
+  have : Fact ((1 / (c.p : ℝ)) ≠ 0) := ⟨one_div_ne_zero c.p_ne_zero⟩
+  rw [c.tubeOf_comp_eq]
+  intro y
+  exact (ofPlaneDiffeo.isLocalDiffeomorph y).comp PlaneCircleModel (PlaneLift.{u} × Circle)
+    ((isLocalDiffeomorph_untwist _ _ _).comp PlaneCircleModel (PlaneLift.{u} × Circle)
+      (tubeLift.isLocalDiffeomorph _))
+
+theorem isLocalDiffeomorphAt_coneTube {v z : ℂ} (hv : 0 < v.im) (hz : 0 < z.im) (s : ℝ) :
+    IsLocalDiffeomorphAt 𝓘(ℝ, ℂ × ℝ) PlaneCircleModel ∞
+      (fun y : ℂ × ℝ => c.coneTube.{u} v y.1 y.2) (z, s) :=
+  (Geometry.Hyperbolic.isLocalDiffeomorphAt_coneDisc_prod hv hz s).comp PlaneCircleModel (PlaneLift.{u} × Circle)
+    (c.isLocalDiffeomorph_tubeOf _)
+
+theorem isLocalDiffeomorphOn_coneTube {v : ℂ} (hv : 0 < v.im) :
+    IsLocalDiffeomorphOn 𝓘(ℝ, ℂ × ℝ) PlaneCircleModel ∞
+      (fun y : ℂ × ℝ => c.coneTube.{u} v y.1 y.2) {y | 0 < y.1.im} :=
+  fun y => c.isLocalDiffeomorphAt_coneTube hv y.2 y.1.2
+
+theorem tubeModel_eq_comp :
+    c.tubeModel.{u} = (fun y : ℂ × ℝ => c.tubeOf y.1 y.2) ∘ ofPlaneDiffeo.symm := rfl
+
+theorem isLocalDiffeomorph_tubeModel :
+    IsLocalDiffeomorph (𝓡 3) PlaneCircleModel ∞ c.tubeModel.{u} := by
+  rw [tubeModel_eq_comp]
+  intro x
+  exact (ofPlaneDiffeo.symm.isLocalDiffeomorph x).comp PlaneCircleModel (PlaneLift.{u} × Circle)
+    (c.isLocalDiffeomorph_tubeOf _)
+
+theorem tubeModel_screwDiffeomorph (θ t : ℝ) (x : ModelCoordinates) :
+    c.tubeModel.{u} (screwDiffeomorph θ t x) =
+      c.tubeOf ((Circle.exp θ : ℂ) * SolidTorus.planeOf x) (x 2 + t) := by
+  change c.tubeOf (SolidTorus.planeOf ((⟨1⟩ : ScrewGroup θ t) • x)) (((⟨1⟩ : ScrewGroup θ t) • x) 2) = _
+  rw [ScrewGroup.planeOf_smul, ScrewGroup.smul_apply_two]
+  simp
+
+theorem tubeModel_screwGenerator (x : ModelCoordinates) :
+    c.tubeModel.{u} (screwGenerator c.pnat c.a 1 x) = c.tubeModel x := by
+  have hp := c.p_ne_zero
+  have hd := c.det_eq_real
+  rw [screwGenerator, tubeModel_screwDiffeomorph, tubeModel]
+  have h := c.tubeOf_rotate.{u} (SolidTorus.planeOf x) (x 2) (-c.a) c.b
+  have e1 : 2 * Real.pi * ((-c.a : ℤ) : ℝ) / c.p =
+      2 * Real.pi * (-(c.a : ℝ)) / ((c.pnat : ℕ) : ℝ) := by
+    simp only [coe_pnat, Int.cast_neg]
+  have e2 : (((-c.a : ℤ) : ℝ) * c.q + c.b * c.p) / c.p = 1 / ((c.pnat : ℕ) : ℝ) := by
+    rw [coe_pnat, div_eq_div_iff hp hp]
+    push_cast
+    linear_combination (c.p : ℝ) * hd
+  rw [e1, e2] at h
+  exact h
+
+theorem tubeModel_fibreTranslation (n : ℤ) (x : ModelCoordinates) :
+    c.tubeModel.{u} (fibreTranslation n x) = c.tubeModel x := by
+  rw [fibreTranslation, tubeModel_screwDiffeomorph, Circle.exp_zero, Circle.coe_one, one_mul,
+    tubeModel, c.tubeOf_add_int]
+
+theorem tubeModel_screwBase (x : ModelCoordinates) :
+    c.tubeModel.{u} (screwDiffeomorph (-2 * Real.pi / c.pnat) (-1 * c.q / c.pnat) x) =
+      c.tubeModel x := by
+  have hp := c.p_ne_zero
+  rw [tubeModel_screwDiffeomorph, tubeModel]
+  have h := c.tubeOf_rotate.{u} (SolidTorus.planeOf x) (x 2) (-1) 0
+  have e1 : 2 * Real.pi * ((-1 : ℤ) : ℝ) / c.p = -2 * Real.pi / ((c.pnat : ℕ) : ℝ) := by
+    rw [coe_pnat]
+    push_cast
+    ring
+  have e2 : (((-1 : ℤ) : ℝ) * c.q + ((0 : ℤ) : ℝ) * c.p) / c.p =
+      -1 * c.q / ((c.pnat : ℕ) : ℝ) := by
+    rw [coe_pnat]
+    push_cast
+    ring
+  rw [e1, e2] at h
+  exact h
+
+theorem tubeOf_discMap_eq (x : ModelCoordinates) :
+    c.tubeOf.{u} (discMap (SolidTorus.planeOf x)) (x 2) =
+      tubeLift (((scaledScrewTubeDiffeomorph c.pnat c.a 1 (Quotient.mk'' x)).1 : ℂ),
+        (scaledScrewTubeDiffeomorph c.pnat c.a 1 (Quotient.mk'' x)).2) := by
+  rw [scaledScrewTubeDiffeomorph_mk, tubeLift_apply]
+  simp only [discDiffeo_apply_coe, div_one, coe_pnat]
+  refine Prod.ext (ULift.ext ?_) rfl
+  change 3 * discMap (SolidTorus.planeOf x) * (Circle.exp (2 * Real.pi * c.a * x 2) : ℂ) =
+    3 * discMap ((Circle.exp (2 * Real.pi * c.a * x 2) : ℂ) * SolidTorus.planeOf x)
+  rw [discMap_circle_mul]
+  ring
+
+end ConeFilling
+
+end DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert

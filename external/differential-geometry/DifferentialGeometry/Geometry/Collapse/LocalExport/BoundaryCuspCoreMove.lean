@@ -1,0 +1,607 @@
+module
+
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryCuspCoreGraph
+public import DifferentialGeometry.Topology.Manifold.FiniteOrderFlow.RegularSublevelIsotopy
+public import DifferentialGeometry.Geometry.Manifold.Sublevel
+public import DifferentialGeometry.Analysis.Calculus.Sard
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Function Filter
+open scoped Manifold ContDiff Topology ENNReal
+open DifferentialGeometry DifferentialGeometry.Geometry.Hyperbolic DifferentialGeometry.Topology.ThreeManifold
+  DifferentialGeometry.Analysis
+  DifferentialGeometry.Topology.Manifold
+
+namespace DifferentialGeometry.Geometry.Collapse
+
+universe u
+
+variable {W : CompactCarrier.{u}} {g : SmoothRiemannianMetric W.model W.Carrier} {K : ℕ}
+  {A : ℝ → ℝ} {w₀ ε : ℝ}
+
+namespace BoundaryCollar
+
+variable (P : BoundaryCollar W g K A w₀ ε) (b : Fin P.cusp.count)
+
+def coreLevelT (u : W.Carrier → ℝ) (τ : ℝ) (x : W.Carrier) : ℝ :=
+  P.level b x + τ * P.coreCorrection b u x
+
+theorem coreLevelT_one (u : W.Carrier → ℝ) :
+    P.coreLevelT b u 1 = P.coreLevel b u := by
+  funext x
+  rw [coreLevelT, coreLevel, one_mul]
+
+theorem coreLevelT_zero (u : W.Carrier → ℝ) : P.coreLevelT b u 0 = P.level b := by
+  funext x
+  rw [coreLevelT, zero_mul, add_zero]
+
+theorem contMDiff_coreCorrection {u : W.Carrier → ℝ}
+    (hu : ContMDiff W.model 𝓘(ℝ, ℝ) ∞ u) :
+    ContMDiff W.model 𝓘(ℝ, ℝ) ∞ (P.coreCorrection b u) := by
+  have h := (P.contMDiff_coreLevel b hu).sub (P.contMDiff_level b)
+  convert h using 1
+  funext x
+  simp [coreLevel]
+
+theorem coreLevelT_eq_on_strip (u : W.Carrier → ℝ) (τ : ℝ) {x : W.Carrier}
+    (hx : x ∈ P.coreStrip b) :
+    P.coreLevelT b u τ x =
+      P.height b x + τ * (coreCutoff (P.height b x) * (u x - P.height b x)) := by
+  have hband := P.coreStrip_subset_band b hx
+  obtain ⟨p, hp, rfl⟩ := hx
+  rw [coreLevelT, coreCorrection, indicator_of_mem hband,
+    P.level_eq_height b p hp.1.le hp.2.le]
+
+variable {b}
+
+theorem coreLevelT_eq_forty_mem {u : W.Carrier → ℝ} {εd : ℝ} (hεd : εd < 1 / 10)
+    (hBIu : ∀ x ∈ P.safeBand b, |u x - (P.block b x).1| < εd) {τ : ℝ} (hτ0 : 0 ≤ τ)
+    (hτ1 : τ ≤ 1) {x : W.Carrier} (hx : P.coreLevelT b u τ x = 40) :
+    x ∈ (P.cusp.collar b).toFun '' {p : CuspHalfSpace | 37 ≤ p.2.val 0 ∧ p.2.val 0 ≤ 43} ∩
+      {y | 399 / 10 ≤ P.height b y ∧ P.height b y ≤ 401 / 10} := by
+  have hε1 := P.tolerance_le_one
+  by_cases hband : x ∈ P.collarBand b
+  · have hband' := hband
+    obtain ⟨p, hp, rfl⟩ := hband'
+    have hpd : p ∈ cuspDomain :=
+      cusp_mem_cuspDomain_of_le (b := 98) (by norm_num [cuspDepth]) hp.2.le
+    have hc := abs_lt.mp (P.height_contract b p hpd hp.1.le hp.2.le).1
+    have hQ : P.coreCorrection b u ((P.cusp.collar b).toFun p) =
+        coreCutoff (P.height b ((P.cusp.collar b).toFun p)) *
+          (u ((P.cusp.collar b).toFun p) - P.height b ((P.cusp.collar b).toFun p)) :=
+      indicator_of_mem hband _
+    set η := P.height b ((P.cusp.collar b).toFun p) with hη
+    by_cases hz95 : p.2.val 0 ≤ 95
+    · have hG : P.coreLevelT b u τ ((P.cusp.collar b).toFun p) =
+          η + τ * (coreCutoff η * (u ((P.cusp.collar b).toFun p) - η)) := by
+        rw [coreLevelT, hQ, P.level_eq_height b p hp.1.le hz95]
+      by_cases hκ : coreCutoff η = 0
+      · rw [hG, hκ, zero_mul, mul_zero, add_zero] at hx
+        rw [hx] at hκ
+        rw [coreCutoff_eq_one (by norm_num) (by norm_num)] at hκ
+        norm_num at hκ
+      · have hs := coreCutoff_mem_strip hκ
+        have hsafe : (P.cusp.collar b).toFun p ∈ P.safeBand b :=
+          ⟨hband, by linarith, by linarith⟩
+        have hu := hBIu _ hsafe
+        rw [P.block_eq_of_mem_safeBand b hsafe] at hu
+        have hu' := abs_lt.mp (show |u ((P.cusp.collar b).toFun p) - η| < εd from hu)
+        have hκ0 := coreCutoff_nonneg η
+        have hκ1 := coreCutoff_le_one η
+        rw [hG] at hx
+        have h1 : |τ * (coreCutoff η * (u ((P.cusp.collar b).toFun p) - η))| ≤ εd := by
+          rw [abs_mul, abs_mul, abs_of_nonneg hτ0, abs_of_nonneg hκ0]
+          have := abs_lt.mpr hu'
+          calc τ * (coreCutoff η * |u ((P.cusp.collar b).toFun p) - η|)
+              ≤ 1 * (1 * |u ((P.cusp.collar b).toFun p) - η|) := by
+                apply mul_le_mul hτ1 (mul_le_mul_of_nonneg_right hκ1 (abs_nonneg _))
+                  (by positivity) zero_le_one
+            _ ≤ εd := by linarith
+        have h2 := abs_le.mp h1
+        refine ⟨⟨p, ⟨by linarith, by linarith⟩, rfl⟩, by linarith, by linarith⟩
+    · exfalso
+      have h95 : 95 < p.2.val 0 := not_le.mp hz95
+      have hκ : coreCutoff η = 0 := coreCutoff_eq_zero_of_ge (by linarith)
+      have hlev := P.level_gt_ninety_of_height_gt b hpd h95 hp.2
+      rw [coreLevelT, hQ, hκ, zero_mul, mul_zero, add_zero] at hx
+      linarith
+  · exfalso
+    have hQ0 : P.coreCorrection b u x = 0 := indicator_of_notMem hband _
+    rw [coreLevelT, hQ0, mul_zero, add_zero] at hx
+    by_cases hlow : ∃ p ∈ cuspDomain, p.2.val 0 ≤ 2 ∧ (P.cusp.collar b).toFun p = x
+    · obtain ⟨p, hpd, hz2, rfl⟩ := hlow
+      linarith [P.level_lt_of_height_le_two b hpd hz2]
+    · linarith [P.level_gt_ninety_of_notMem b hband hlow]
+
+theorem mfderiv_coreLevelT_ne_zero (hε : ε ≤ 1 / 1000) {u : W.Carrier → ℝ}
+    (hu : ContMDiff W.model 𝓘(ℝ, ℝ) ∞ u) {εd c₃ : ℝ} (hc₃ : 0 ≤ c₃)
+    (hR : 80 * εd + 102 / 100 * c₃ < 1)
+    (hBIu : ∀ x ∈ P.safeBand b, |u x - (P.block b x).1| < εd)
+    (hBD : ∀ x ∈ P.collarBand b, 38 ≤ P.height b x → P.height b x ≤ 42 →
+      ∀ w : TangentSpace W.model x, |mvfderiv W.model (fun y => u y - P.height b y) x w| ≤
+        c₃ * Real.sqrt (g.inner x w w))
+    {τ : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1) {x : W.Carrier}
+    (hx : P.coreLevelT b u τ x ≤ 40) :
+    mfderiv W.model 𝓘(ℝ, ℝ) (P.coreLevelT b u τ) x ≠ 0 := by
+  by_cases hxT : x ∈ tsupport (P.coreCorrection b u)
+  · obtain ⟨hxK, h1, h2⟩ := P.tsupport_coreCorrection_subset b u hxT
+    have hxS : x ∈ P.coreStrip b := P.closedStrip_subset_coreStrip b hxK
+    have hband := P.coreStrip_subset_band b hxS
+    have hsafe : x ∈ P.safeBand b := ⟨hband, by linarith, by linarith⟩
+    have hux := hBIu x hsafe
+    rw [P.block_eq_of_mem_safeBand b hsafe] at hux
+    have hux' : |u x - P.height b x| < εd := hux
+    have heq : P.coreLevelT b u τ =ᶠ[𝓝 x] fun y =>
+        P.height b y + τ * (coreCutoff (P.height b y) * (u y - P.height b y)) := by
+      filter_upwards [(P.isOpen_coreStrip b).mem_nhds hxS] with y hy
+      exact P.coreLevelT_eq_on_strip b u τ hy
+    obtain ⟨w, hw1, hw2⟩ := P.exists_heightUnit b hε hband
+    apply mfderiv_ne_zero_of_mvfderiv (w := w)
+    rw [DifferentialGeometry.Analysis.mvfderiv_congr heq]
+    have hηd : MDifferentiableAt W.model 𝓘(ℝ, ℝ) (P.height b) x :=
+      ((P.contMDiff_height b) x).mdifferentiableAt (by simp)
+    have hud : MDifferentiableAt W.model 𝓘(ℝ, ℝ) u x := (hu x).mdifferentiableAt (by simp)
+    have hhd : MDifferentiableAt W.model 𝓘(ℝ, ℝ) (fun y => u y - P.height b y) x := hud.sub hηd
+    have hκd : MDifferentiableAt W.model 𝓘(ℝ, ℝ) (fun y => coreCutoff (P.height b y)) x :=
+      ((contDiff_coreCutoff.contMDiff.comp (P.contMDiff_height b)) x).mdifferentiableAt
+        (by simp)
+    have hτd : MDifferentiableAt W.model 𝓘(ℝ, ℝ) (fun _ : W.Carrier => τ) x :=
+      mdifferentiableAt_const
+    have hκdiff : DifferentiableAt ℝ coreCutoff (P.height b x) :=
+      (contDiff_coreCutoff.differentiable (by simp)) _
+    change mvfderiv W.model (P.height b + (fun _ => τ) * ((fun y => coreCutoff (P.height b y)) *
+      (fun y => u y - P.height b y))) x w ≠ 0
+    rw [mvfderiv_add hηd (hτd.mul (hκd.mul hhd)), add_apply, mvfderiv_mul hτd (hκd.mul hhd),
+      mvfderiv_const, add_apply, smul_apply, smul_apply, zero_apply, smul_zero, add_zero,
+      smul_eq_mul, mvfderiv_mul hκd hhd, add_apply, smul_apply, smul_apply, smul_eq_mul,
+      smul_eq_mul, DifferentialGeometry.Topology.Ehresmann.mvfderiv_comp_real hηd hκdiff w, hw1]
+    have hd := abs_le.mp (abs_deriv_coreCutoff_le (P.height b x))
+    have hκ0 := coreCutoff_nonneg (P.height b x)
+    have hκ1 := coreCutoff_le_one (P.height b x)
+    have hA : |mvfderiv W.model (fun y => u y - P.height b y) x w| ≤ c₃ * (101 / 100) :=
+      (hBD x hband (by linarith) (by linarith) w).trans (mul_le_mul_of_nonneg_left hw2 hc₃)
+    have hA' := abs_le.mp hA
+    have hu2 := abs_lt.mp hux'
+    have hεd0 : 0 < εd := (abs_nonneg _).trans_lt hux'
+    have e1 : -(101 / 100 * c₃) ≤ coreCutoff (P.height b x) *
+        mvfderiv W.model (fun y => u y - P.height b y) x w := by
+      calc
+        -(101 / 100 * c₃) ≤ coreCutoff (P.height b x) * (-(101 / 100 * c₃)) := by
+          simpa only [one_mul] using mul_le_mul_of_nonpos_right hκ1
+            (neg_nonpos.mpr (mul_nonneg (by norm_num) hc₃))
+        _ ≤ coreCutoff (P.height b x) *
+            mvfderiv W.model (fun y => u y - P.height b y) x w := by
+          simpa only [mul_comm c₃ (101 / 100)] using mul_le_mul_of_nonneg_left hA'.1 hκ0
+    have e2 : -(80 * εd) ≤ (u x - P.height b x) * (deriv coreCutoff (P.height b x) * 1) := by
+      have hprod : |(u x - P.height b x) * deriv coreCutoff (P.height b x)| ≤ εd * 80 := by
+        rw [abs_mul]
+        exact mul_le_mul hux'.le (abs_deriv_coreCutoff_le (P.height b x))
+          (abs_nonneg _) hεd0.le
+      simpa only [mul_one, mul_comm εd 80] using (abs_le.mp hprod).1
+    have e3 : -(101 / 100 * c₃ + 80 * εd) ≤ τ * (coreCutoff (P.height b x) *
+        mvfderiv W.model (fun y => u y - P.height b y) x w +
+          (u x - P.height b x) * (deriv coreCutoff (P.height b x) * 1)) := by
+      have h3 : -(101 / 100 * c₃ + 80 * εd) ≤ coreCutoff (P.height b x) *
+          mvfderiv W.model (fun y => u y - P.height b y) x w +
+            (u x - P.height b x) * (deriv coreCutoff (P.height b x) * 1) := by
+        linarith only [e1, e2]
+      have h4 : 0 ≤ 101 / 100 * c₃ + 80 * εd := by positivity
+      calc
+        -(101 / 100 * c₃ + 80 * εd) = 1 * (-(101 / 100 * c₃ + 80 * εd)) := (one_mul _).symm
+        _ ≤ τ * (-(101 / 100 * c₃ + 80 * εd)) :=
+          mul_le_mul_of_nonpos_right hτ1 (neg_nonpos.mpr h4)
+        _ ≤ _ := mul_le_mul_of_nonneg_left h3 hτ0
+    apply ne_of_gt
+    linarith only [e3, hR, hc₃]
+  · have hQ : P.coreCorrection b u =ᶠ[𝓝 x] 0 := notMem_tsupport_iff_eventuallyEq.mp hxT
+    have heq : P.coreLevelT b u τ =ᶠ[𝓝 x] P.level b := by
+      filter_upwards [hQ] with y hy
+      rw [coreLevelT, hy, Pi.zero_apply, mul_zero, add_zero]
+    have hQx : P.coreCorrection b u x = 0 := hQ.eq_of_nhds
+    have hlev : P.level b x ≤ 90 := by
+      have h : P.coreLevelT b u τ x = P.level b x := by
+        rw [coreLevelT, hQx, mul_zero, add_zero]
+      linarith
+    rw [← DifferentialGeometry.Analysis.mvfderiv_ne_zero_iff,
+      show mvfderiv W.model (P.coreLevelT b u τ) x = mvfderiv W.model (P.level b) x from
+        ContinuousLinearMap.ext (fun v => DifferentialGeometry.Analysis.mvfderiv_congr heq v),
+      DifferentialGeometry.Analysis.mvfderiv_ne_zero_iff]
+    exact P.mfderiv_level_ne_zero b hlev
+
+end BoundaryCollar
+
+section Interior
+
+attribute [local instance] DifferentialGeometry.Geometry.Boundary.interiorCharted DifferentialGeometry.Geometry.Boundary.interiorManifold
+
+local notation "E3" => EuclideanSpace ℝ (Fin 3)
+
+variable (W) in
+theorem contMDiff_val_interior :
+    ContMDiff (𝓡 3) W.model ∞ (Subtype.val : W.pieceInterior ⊤ → W.Carrier) :=
+  (contMDiff_subtype_val (I := W.model) (U := W.pieceInterior ⊤)).comp
+    (DifferentialGeometry.Manifold.contMDiff_interiorAtlas_id W.model ∞
+      (M := W.pieceInterior ⊤))
+
+theorem isInteriorPoint_of_mem_interior (x : W.pieceInterior ⊤) :
+    W.model.IsInteriorPoint (x : W.Carrier) := by
+  have h : (x : W.Carrier) ∈ ((W.pieceInterior ⊤ : TopologicalSpace.Opens W.Carrier) :
+      Set W.Carrier) := x.2
+  rw [DifferentialGeometry.Geometry.Boundary.coe_pieceInterior_top] at h
+  exact h
+
+theorem mem_pieceInterior_of_isInteriorPoint {y : W.Carrier}
+    (hy : W.model.IsInteriorPoint y) :
+    y ∈ ((W.pieceInterior ⊤ : TopologicalSpace.Opens W.Carrier) : Set W.Carrier) := by
+  rw [DifferentialGeometry.Geometry.Boundary.coe_pieceInterior_top]
+  exact hy
+
+theorem mfderiv_comp_val_ne_zero {f : W.Carrier → ℝ}
+    (hf : ContMDiff W.model 𝓘(ℝ, ℝ) ∞ f) (x : W.pieceInterior ⊤)
+    (h : mfderiv W.model 𝓘(ℝ, ℝ) f (x : W.Carrier) ≠ 0) :
+    mfderiv (𝓡 3) 𝓘(ℝ, ℝ) (fun y : W.pieceInterior ⊤ => f y) x ≠ 0 := by
+  intro h0
+  apply h
+  have hg : ContMDiff W.model 𝓘(ℝ, ℝ) ∞ (fun y : W.pieceInterior ⊤ => f y) :=
+    hf.comp contMDiff_subtype_val
+  have e1 := DifferentialGeometry.Manifold.mfderiv_interiorAtlas W.model hg x
+  have e2 := DifferentialGeometry.Manifold.mfderiv_openRestriction W.model hf x
+    (isInteriorPoint_of_mem_interior x)
+  have e3 : (show E3 →L[ℝ] ℝ from mfderiv W.model 𝓘(ℝ, ℝ) f (x : W.Carrier)) = 0 := by
+    rw [← e2, ← e1]
+    exact h0
+  exact e3
+
+namespace BoundaryCollar
+
+variable {P : BoundaryCollar W g K A w₀ ε} {b : Fin P.cusp.count}
+
+theorem exists_level_isotopy (hε : ε ≤ 1 / 1000) {u : W.Carrier → ℝ}
+    (hu : ContMDiff W.model 𝓘(ℝ, ℝ) ∞ u) {εd c₃ : ℝ} (hc₃ : 0 ≤ c₃)
+    (hR : 80 * εd + 102 / 100 * c₃ < 1)
+    (hBIu : ∀ x ∈ P.safeBand b, |u x - (P.block b x).1| < εd)
+    (hBD : ∀ x ∈ P.collarBand b, 38 ≤ P.height b x → P.height b x ≤ 42 →
+      ∀ w : TangentSpace W.model x, |mvfderiv W.model (fun y => u y - P.height b y) x w| ≤
+        c₃ * Real.sqrt (g.inner x w w)) :
+    ∃ (K' : Set (W.pieceInterior ⊤))
+      (Φ : ℝ → ℝ → Diffeomorph (𝓡 3) (𝓡 3) (W.pieceInterior ⊤) (W.pieceInterior ⊤) ∞),
+      IsCompact K' ∧
+      (∀ x ∈ K', (x : W.Carrier) ∈ P.collarBand b ∧ 38 < P.height b x ∧
+        P.height b x < 42) ∧
+      (∀ s t x, x ∉ K' → Φ s t x = x) ∧
+      ∀ s t, Φ s t '' {x : W.pieceInterior ⊤ |
+          P.coreLevelT b u (Real.smoothTransition s) (x : W.Carrier) = 40} =
+        {x : W.pieceInterior ⊤ |
+          P.coreLevelT b u (Real.smoothTransition t) (x : W.Carrier) = 40} := by
+  have hεd1 : εd < 1 / 10 := by linarith only [hR, hc₃]
+  set Ψ : ℝ × W.pieceInterior ⊤ → ℝ :=
+    fun q => P.coreLevelT b u (Real.smoothTransition q.1) q.2 - 40 with hΨdef
+  set B : ℝ × W.pieceInterior ⊤ → ℝ := fun _ => 1 with hBdef
+  have hval := contMDiff_val_interior W
+  have hQ := P.contMDiff_coreCorrection b hu
+  have hΨ : ContMDiff (𝓘(ℝ, ℝ).prod (𝓡 3)) 𝓘(ℝ, ℝ) ∞ Ψ := by
+    have h1 : ContMDiff (𝓘(ℝ, ℝ).prod (𝓡 3)) 𝓘(ℝ, ℝ) ∞
+        (fun q : ℝ × W.pieceInterior ⊤ => P.level b q.2) :=
+      ((P.contMDiff_level b).comp hval).comp contMDiff_snd
+    have h2 : ContMDiff (𝓘(ℝ, ℝ).prod (𝓡 3)) 𝓘(ℝ, ℝ) ∞
+        (fun q : ℝ × W.pieceInterior ⊤ => Real.smoothTransition q.1) :=
+      Real.smoothTransition.contDiff.contMDiff.comp contMDiff_fst
+    have h3 : ContMDiff (𝓘(ℝ, ℝ).prod (𝓡 3)) 𝓘(ℝ, ℝ) ∞
+        (fun q : ℝ × W.pieceInterior ⊤ => P.coreCorrection b u q.2) :=
+      (hQ.comp hval).comp contMDiff_snd
+    exact ((h1.add (h2.mul h3)).sub contMDiff_const)
+  have hB : ContMDiff (𝓘(ℝ, ℝ).prod (𝓡 3)) 𝓘(ℝ, ℝ) ∞ B := contMDiff_const
+  have htrans : ∀ q : ℝ × W.pieceInterior ⊤, Ψ q = 0 → 0 ≤ B q →
+      Surjective (mfderiv (𝓡 3) 𝓘(ℝ, ℝ) (fun y => Ψ (q.1, y)) q.2) := by
+    intro q hq _
+    have hτ0 := Real.smoothTransition.nonneg q.1
+    have hτ1 := Real.smoothTransition.le_one q.1
+    have h40 : P.coreLevelT b u (Real.smoothTransition q.1) q.2 = 40 := by
+      simp only [hΨdef] at hq
+      exact sub_eq_zero.mp hq
+    have hGs : ContMDiff W.model 𝓘(ℝ, ℝ) ∞
+        (fun x => P.coreLevelT b u (Real.smoothTransition q.1) x + (-40)) :=
+      ((P.contMDiff_level b).add (contMDiff_const.mul hQ)).add contMDiff_const
+    have hreg := P.mfderiv_coreLevelT_ne_zero hε hu hc₃ hR hBIu hBD hτ0 hτ1 h40.le
+    have hreg' : mfderiv W.model 𝓘(ℝ, ℝ)
+        (fun x => P.coreLevelT b u (Real.smoothTransition q.1) x + (-40))
+          (q.2 : W.Carrier) ≠ 0 := by
+      have hGd : MDifferentiableAt W.model 𝓘(ℝ, ℝ)
+          (P.coreLevelT b u (Real.smoothTransition q.1)) (q.2 : W.Carrier) :=
+        ((((P.contMDiff_level b).add (contMDiff_const.mul hQ))) _).mdifferentiableAt (by simp)
+      rw [← DifferentialGeometry.Analysis.mvfderiv_ne_zero_iff,
+        mvfderiv_fun_add hGd mdifferentiableAt_const, mvfderiv_const, add_zero,
+        DifferentialGeometry.Analysis.mvfderiv_ne_zero_iff]
+      exact hreg
+    have hne := mfderiv_comp_val_ne_zero hGs q.2 hreg'
+    have hfun : (fun y => Ψ (q.1, y)) = fun y : W.pieceInterior ⊤ =>
+        P.coreLevelT b u (Real.smoothTransition q.1) y + (-40) := by
+      funext y
+      simp only [hΨdef]
+      ring
+    rw [hfun]
+    exact surjective_scalar_of_ne_zero hne
+  have htransb : ∀ q : ℝ × W.pieceInterior ⊤, Ψ q = 0 → B q = 0 →
+      Surjective (mfderiv (𝓡 3) 𝓘(ℝ, ℝ × ℝ) (fun y => (Ψ (q.1, y), B (q.1, y))) q.2) := by
+    intro q _ hB0
+    simp only [hBdef] at hB0
+    norm_num at hB0
+  set S0 : Set W.Carrier :=
+    (P.cusp.collar b).toFun '' {p : CuspHalfSpace | 37 ≤ p.2.val 0 ∧ p.2.val 0 ≤ 43} ∩
+      {y | 399 / 10 ≤ P.height b y ∧ P.height b y ≤ 401 / 10} with hS0
+  have hS0c : IsCompact S0 :=
+    ((P.cusp.collar b).isCompact_image_band (by norm_num [cuspDepth])).inter_right
+      ((isClosed_le continuous_const (P.contMDiff_height b).continuous).inter
+        (isClosed_le (P.contMDiff_height b).continuous continuous_const))
+  have hS0r : S0 ⊆ range (Subtype.val : W.pieceInterior ⊤ → W.Carrier) := by
+    rintro _ ⟨⟨p, hp, rfl⟩, -⟩
+    have hpd : p ∈ cuspDomain :=
+      cusp_mem_cuspDomain_of_le (b := 43) (by norm_num [cuspDepth]) hp.2
+    exact ⟨⟨_, mem_pieceInterior_of_isInteriorPoint
+      (isInteriorPoint_of_height_pos (P.cusp.collar b) hpd (by linarith [hp.1]))⟩, rfl⟩
+  have hS : IsCompact ((Subtype.val : W.pieceInterior ⊤ → W.Carrier) ⁻¹' S0) :=
+    Topology.IsInducing.subtypeVal.isCompact_preimage' hS0c hS0r
+  have hWS : ∀ q : ℝ × W.pieceInterior ⊤, Ψ q = 0 → 0 ≤ B q →
+      q.2 ∈ (Subtype.val : W.pieceInterior ⊤ → W.Carrier) ⁻¹' S0 := by
+    intro q hq _
+    have h40 : P.coreLevelT b u (Real.smoothTransition q.1) q.2 = 40 := by
+      simp only [hΨdef] at hq
+      exact sub_eq_zero.mp hq
+    exact P.coreLevelT_eq_forty_mem hεd1 hBIu (Real.smoothTransition.nonneg q.1)
+      (Real.smoothTransition.le_one q.1) h40
+  set N0 : Set W.Carrier :=
+    P.collarBand b ∩ {y | 38 < P.height b y ∧ P.height b y < 42} with hN0
+  have hN : IsOpen ((Subtype.val : W.pieceInterior ⊤ → W.Carrier) ⁻¹' N0) :=
+    continuous_subtype_val.isOpen_preimage _ ((P.isOpen_collarBand b).inter
+      ((isOpen_lt continuous_const (P.contMDiff_height b).continuous).inter
+        (isOpen_lt (P.contMDiff_height b).continuous continuous_const)))
+  have hSN : (Subtype.val : W.pieceInterior ⊤ → W.Carrier) ⁻¹' S0 ⊆
+      (Subtype.val : W.pieceInterior ⊤ → W.Carrier) ⁻¹' N0 := by
+    rintro x ⟨⟨p, hp, hpx⟩, h1, h2⟩
+    exact ⟨⟨p, ⟨by linarith [hp.1], by linarith [hp.2]⟩, hpx⟩, by linarith, by linarith⟩
+  obtain ⟨K', Φ, hK'c, hK'N, -, -, hid, himg, -⟩ :=
+    DifferentialGeometry.Topology.Manifold.FiniteOrderFlow.exists_isotopy_regularSublevel_smooth hΨ hB htrans htransb
+      hS hWS hN hSN
+  refine ⟨K', Φ, hK'c, fun x hx => ?_, hid, fun s t => ?_⟩
+  · obtain ⟨h1, h2, h3⟩ := hK'N hx
+    exact ⟨h1, h2, h3⟩
+  · have hset : ∀ r : ℝ, {x : W.pieceInterior ⊤ | Ψ (r, x) = 0 ∧ 0 ≤ B (r, x)} =
+        {x : W.pieceInterior ⊤ |
+          P.coreLevelT b u (Real.smoothTransition r) (x : W.Carrier) = 40} := by
+      intro r
+      ext x
+      simp only [hΨdef, hBdef, mem_ofPred_eq, zero_le_one, and_true, sub_eq_zero]
+    rw [← hset s, ← hset t]
+    exact himg s t
+
+variable (P b) in
+theorem not_isInteriorPoint_of_mem_component {y : W.Carrier}
+    (hy : y ∈ P.cusp.component b) : ¬ W.model.IsInteriorPoint y := by
+  obtain ⟨t, rfl⟩ := (Set.ext_iff.mp (P.cusp.collar b).boundary_image y).mpr hy
+  intro hint
+  have hb : (P.cusp.collar b).toFun (t, halfZero) ∈ W.model.boundary W.Carrier :=
+    ((P.cusp.collar b).boundary_preimage (mem_cuspDomain_halfZero t)).mpr Topology.ThreeManifold.halfZero_coord
+  exact (W.model.isInteriorPoint_iff_not_isBoundaryPoint _).mp hint hb
+
+variable (P b) in
+theorem mem_component_of_level_le_of_not_interior {y : W.Carrier}
+    (hy : P.level b y ≤ 90) (hint : ¬ W.model.IsInteriorPoint y) : y ∈ P.cusp.component b := by
+  have hyl : y ∈ {y | P.level b y ≤ 90} := hy
+  rw [P.level_sublevel_eq b] at hyl
+  obtain ⟨q, ⟨hqd, -⟩, rfl⟩ := hyl
+  have hb : W.model.IsBoundaryPoint ((P.cusp.collar b).toFun q) :=
+    (W.model.isInteriorPoint_or_isBoundaryPoint _).resolve_left hint
+  have hz := ((P.cusp.collar b).boundary_preimage hqd).mp hb
+  rw [cusp_eq_halfZero_of_height_eq_zero hz]
+  exact (Set.ext_iff.mp (P.cusp.collar b).boundary_image _).mp ⟨q.1, rfl⟩
+
+theorem isPreconnected_lt_interior {f : W.Carrier → ℝ} {X : Set W.Carrier} {a r c : ℝ}
+    (D : Topology.Torus × Icc a r → {x : W.Carrier // f x ≤ r}) (hDc : Continuous D)
+    (hDs : Surjective D) (hDF : ∀ p, f (D p : W.Carrier) = p.2)
+    (hDX : ∀ p, (D p : W.Carrier) ∈ X ↔ (p.2 : ℝ) = a) (hac : a < c) (hcr : c ≤ r)
+    (hXW : ∀ y ∈ X, ¬ W.model.IsInteriorPoint y)
+    (hbd : ∀ y, f y ≤ r → ¬ W.model.IsInteriorPoint y → y ∈ X) :
+    IsPreconnected {x : W.pieceInterior ⊤ | f x < c} := by
+  have hset : (W.pieceInterior ⊤ : Set W.Carrier) = {x | W.model.IsInteriorPoint x} := by
+    ext x
+    simp [CompactCarrier.pieceInterior, CompactCarrier.interior, Manifold.intrinsicInterior,
+      ModelWithCorners.interior]
+  change IsPreconnected {x : {x : W.Carrier // x ∈ (W.pieceInterior ⊤ : Set W.Carrier)} |
+    f x < c}
+  rw [hset]
+  exact DifferentialGeometry.Geometry.Manifold.isPreconnected_sublevel_interior_of_product
+    (I := W.model) (W := W.Carrier) (T := Topology.Torus) D hDc hDs hDF hDX hac hcr hXW hbd
+
+theorem cuspCore_relative_move (hε : ε ≤ 1 / 1000)
+    {u v : Fin P.cusp.count → W.Carrier → ℝ} (hu : ContMDiff W.model 𝓘(ℝ, ℝ) ∞ (u b))
+    {εd c₃ : ℝ} (hεd : εd < 1 / 1000000) (hc₃ : 0 ≤ c₃) (hR : 80 * εd + 102 / 100 * c₃ < 1)
+    (hBI : ∀ x, |u b x - (P.block b x).1| < εd ∧ |v b x - (P.block b x).2| < εd)
+    (hBFM : ∀ x ∈ P.safeBand b, v b x = 1)
+    (hBD : ∀ x ∈ P.collarBand b, 38 ≤ P.height b x → P.height b x ≤ 42 →
+      ∀ w : TangentSpace W.model x, |mvfderiv W.model (fun y => u b y - P.height b y) x w| ≤
+        c₃ * Real.sqrt (g.inner x w w)) :
+    ∃ (K' : Set (W.pieceInterior ⊤))
+      (Φ : Diffeomorph (𝓡 3) (𝓡 3) (W.pieceInterior ⊤) (W.pieceInterior ⊤) ∞),
+      IsCompact K' ∧
+      (∀ x ∈ K', (x : W.Carrier) ∈ P.collarBand b ∧ 38 < P.height b x ∧
+        P.height b x < 42) ∧
+      (∀ x, x ∉ K' → Φ x = x) ∧
+      (fun x => (Φ x : W.Carrier)) '' {x : W.pieceInterior ⊤ | P.level b x ≤ 40} =
+        P.cuspCore b u v ∩
+          ((W.pieceInterior ⊤ : TopologicalSpace.Opens W.Carrier) : Set W.Carrier) ∧
+      (fun x => (Φ x : W.Carrier)) '' {x : W.pieceInterior ⊤ | P.level b x = 40} =
+        P.cuspFront b u v := by
+  obtain ⟨K', Φt, hK'c, hK'N, hid, himg⟩ :=
+    exists_level_isotopy hε hu hc₃ hR (fun x _ => (hBI x).1) hBD
+  set Φ := Φt 0 1 with hΦ
+  set G := P.coreLevel b (u b) with hG
+  have hL : Φ '' {x : W.pieceInterior ⊤ | P.level b x = 40} =
+      {x : W.pieceInterior ⊤ | G x = 40} := by
+    have h := himg 0 1
+    simp only [Real.smoothTransition.zero, Real.smoothTransition.one, coreLevelT_zero,
+      coreLevelT_one] at h
+    exact h
+  obtain ⟨θ₀⟩ := (inferInstance : Nonempty Topology.Torus)
+  set q₀ : CuspHalfSpace := (θ₀, halfSpaceOneLift 1) with hq₀
+  have hz₀ : q₀.2.val 0 = 1 := by
+    rw [hq₀]
+    change (halfSpaceOneLift 1).1 0 = 1
+    rw [halfSpaceOneLift_val_zero]
+    norm_num
+  have hq₀d : q₀ ∈ cuspDomain :=
+    cusp_mem_cuspDomain_of_le (b := 1) (by norm_num [cuspDepth]) hz₀.le
+  set x₀ : W.pieceInterior ⊤ := ⟨(P.cusp.collar b).toFun q₀,
+    mem_pieceInterior_of_isInteriorPoint
+      (isInteriorPoint_of_height_pos (P.cusp.collar b) hq₀d (by rw [hz₀]; norm_num))⟩
+    with hx₀
+  have hx₀band : (x₀ : W.Carrier) ∉ P.collarBand b := by
+    rintro ⟨q, hq, hqx⟩
+    have hqd : q ∈ cuspDomain :=
+      cusp_mem_cuspDomain_of_le (b := 98) (by norm_num [cuspDepth]) hq.2.le
+    have h := P.collar_bands_disjoint b hqd hq₀d hqx
+    have h2 : 2 < q₀.2.val 0 := by rw [← h]; exact hq.1
+    rw [hz₀] at h2
+    norm_num at h2
+  have hx₀K : x₀ ∉ K' := fun h => hx₀band (hK'N x₀ h).1
+  have hΦx₀ : Φ x₀ = x₀ := hid 0 1 x₀ hx₀K
+  have hlev₀ : P.level b (x₀ : W.Carrier) < 39 :=
+    P.level_lt_of_height_le_two b hq₀d (by rw [hz₀]; norm_num)
+  have hG₀ : G (x₀ : W.Carrier) = P.level b (x₀ : W.Carrier) := by
+    rw [hG, coreLevel, coreCorrection, indicator_of_notMem hx₀band, add_zero]
+  have ha39 := P.levelBase_lt_thirtyNine b
+  have hA₀ : IsPreconnected {x : W.pieceInterior ⊤ | P.level b x < 40} := by
+    have : Fact (P.levelBase b < 90) := ⟨P.levelBase_lt b⟩
+    obtain ⟨cs, -, -, -, D, hDF, hDX⟩ := P.retained b
+    let := cs
+    exact isPreconnected_lt_interior D D.continuous D.surjective hDF hDX
+      (ha39.trans (by norm_num)) (by norm_num)
+      (fun y hy => not_isInteriorPoint_of_mem_component P b hy)
+      (fun y hy hint => mem_component_of_level_le_of_not_interior P b hy hint)
+  have hA₁ : IsPreconnected {x : W.pieceInterior ⊤ | G x < 40} := by
+    have har : P.levelBase b < 40 := ha39.trans (by norm_num)
+    have : Fact (P.levelBase b < 40) := ⟨har⟩
+    have hF := P.contMDiff_coreLevel b hu
+    have hreg : ∀ x, P.coreLevel b (u b) x ≤ 40 →
+        mfderiv W.model 𝓘(ℝ, ℝ) (P.coreLevel b (u b)) x ≠ 0 := fun x hx =>
+      P.mfderiv_coreLevel_ne_zero b hε hu hc₃ hR (fun y _ => (hBI y).1) hBD hx
+    have hr := P.exists_coreLevel_eq_forty b hu
+    have hXa : ∀ x ∈ P.cusp.component b, P.coreLevel b (u b) x = P.levelBase b :=
+      fun x hx => P.coreLevel_eq_levelBase b (u b) hx
+    have hbdG : ∀ x, W.model.IsBoundaryPoint x → P.coreLevel b (u b) x ≤ 40 →
+        x ∈ P.cusp.component b := fun x hx hle =>
+      P.mem_component_of_isBoundaryPoint hεd hBI hBFM hx hle
+    obtain ⟨cs, -, -, -, D, hDF, hDX⟩ :=
+      (P.cusp.collar b).exists_sublevel_diffeomorph_torus_Icc har hF hreg hr hXa hbdG
+    let := cs
+    exact isPreconnected_lt_interior D D.continuous D.surjective hDF hDX
+      har le_rfl (fun y hy => not_isInteriorPoint_of_mem_component P b hy)
+      (fun y hy hint => hbdG y ((W.model.isInteriorPoint_or_isBoundaryPoint y).resolve_left hint)
+        hy)
+  have hGc : Continuous G := (P.contMDiff_coreLevel b hu).continuous
+  have hFc : Continuous (P.level b) := (P.contMDiff_level b).continuous
+  have hopen : ∀ (f : W.Carrier → ℝ), Continuous f →
+      IsOpen {x : W.pieceInterior ⊤ | f x < 40} ∧ IsOpen {x : W.pieceInterior ⊤ | 40 < f x} :=
+    fun f hf => ⟨isOpen_lt (hf.comp continuous_subtype_val) continuous_const,
+      isOpen_lt continuous_const (hf.comp continuous_subtype_val)⟩
+  have hdisj : ∀ f : W.Carrier → ℝ, Disjoint {x : W.pieceInterior ⊤ | f x < 40}
+      {x : W.pieceInterior ⊤ | 40 < f x} := fun f => by
+    rw [Set.disjoint_left]
+    intro x h1 h2
+    change f _ < 40 at h1
+    change 40 < f _ at h2
+    exact lt_asymm h1 h2
+  have hfwd : Φ '' {x : W.pieceInterior ⊤ | P.level b x < 40} ⊆
+      {x : W.pieceInterior ⊤ | G x < 40} := by
+    refine (hA₀.image _ Φ.continuous.continuousOn).subset_left_of_subset_union
+      (hopen G hGc).1 (hopen G hGc).2 (hdisj G) ?_ ⟨x₀, ⟨x₀, ?_, hΦx₀⟩, ?_⟩
+    · rintro _ ⟨x, hx, rfl⟩
+      rcases lt_trichotomy (G (Φ x)) 40 with h | h | h
+      · exact Or.inl h
+      · exfalso
+        have hmem : Φ x ∈ Φ '' {x : W.pieceInterior ⊤ | P.level b x = 40} := by
+          rw [hL]
+          exact h
+        obtain ⟨y, hy, hyx⟩ := hmem
+        rw [Φ.injective hyx] at hy
+        change P.level b _ = 40 at hy
+        change P.level b _ < 40 at hx
+        exact (ne_of_lt hx) hy
+      · exact Or.inr h
+    · change P.level b _ < 40
+      exact hlev₀.trans (by norm_num)
+    · change G _ < 40
+      rw [hG₀]
+      exact hlev₀.trans (by norm_num)
+  have hbwd : Φ.symm '' {x : W.pieceInterior ⊤ | G x < 40} ⊆
+      {x : W.pieceInterior ⊤ | P.level b x < 40} := by
+    have hΦsx₀ : Φ.symm x₀ = x₀ := by
+      calc Φ.symm x₀ = Φ.symm (Φ x₀) := by rw [hΦx₀]
+        _ = x₀ := Φ.symm_apply_apply x₀
+    refine (hA₁.image _ Φ.symm.continuous.continuousOn).subset_left_of_subset_union
+      (hopen _ hFc).1 (hopen _ hFc).2 (hdisj _) ?_ ⟨x₀, ⟨x₀, ?_, hΦsx₀⟩, ?_⟩
+    · rintro _ ⟨y, hy, rfl⟩
+      rcases lt_trichotomy (P.level b (Φ.symm y)) 40 with h | h | h
+      · exact Or.inl h
+      · exfalso
+        have hmem : Φ (Φ.symm y) ∈ Φ '' {x : W.pieceInterior ⊤ | P.level b x = 40} :=
+          ⟨_, h, rfl⟩
+        rw [hL, Φ.apply_symm_apply] at hmem
+        change G _ = 40 at hmem
+        change G _ < 40 at hy
+        exact (ne_of_lt hy) hmem
+      · exact Or.inr h
+    · change G _ < 40
+      rw [hG₀]
+      exact hlev₀.trans (by norm_num)
+    · change P.level b _ < 40
+      exact hlev₀.trans (by norm_num)
+  have hsides : Φ '' {x : W.pieceInterior ⊤ | P.level b x < 40} =
+      {x : W.pieceInterior ⊤ | G x < 40} := by
+    refine Subset.antisymm hfwd fun y hy => ⟨Φ.symm y, hbwd ⟨y, hy, rfl⟩, Φ.apply_symm_apply y⟩
+  have hsub : Φ '' {x : W.pieceInterior ⊤ | P.level b x ≤ 40} =
+      {x : W.pieceInterior ⊤ | G x ≤ 40} := by
+    have h1 : {x : W.pieceInterior ⊤ | P.level b x ≤ 40} =
+        {x : W.pieceInterior ⊤ | P.level b x < 40} ∪
+          {x : W.pieceInterior ⊤ | P.level b x = 40} := by
+      ext x
+      simp only [mem_union, mem_ofPred_eq]
+      exact le_iff_lt_or_eq
+    have h2 : {x : W.pieceInterior ⊤ | G x ≤ 40} =
+        {x : W.pieceInterior ⊤ | G x < 40} ∪ {x : W.pieceInterior ⊤ | G x = 40} := by
+      ext x
+      simp only [mem_union, mem_ofPred_eq]
+      exact le_iff_lt_or_eq
+    rw [h1, h2, image_union, hsides, hL]
+  have hcomp : ∀ S : Set (W.pieceInterior ⊤), (fun x => (Φ x : W.Carrier)) '' S =
+      Subtype.val '' (Φ '' S) := fun S => by
+    rw [← image_comp]
+    rfl
+  refine ⟨K', Φ, hK'c, hK'N, fun x hx => hid 0 1 x hx, ?_, ?_⟩
+  · rw [hcomp, hsub, P.cuspCore_eq hεd hBI hBFM]
+    ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      exact ⟨hx, x.2⟩
+    · rintro ⟨hy, hyW⟩
+      exact ⟨⟨y, hyW⟩, hy, rfl⟩
+  · rw [hcomp, hL]
+    ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      rw [P.cuspFront_eq hεd hBI hBFM]
+      exact hx
+    · intro hy
+      obtain ⟨-, hint⟩ := P.mem_strip_of_mem_front hεd hBI hy
+      rw [P.cuspFront_eq hεd hBI hBFM] at hy
+      exact ⟨⟨y, mem_pieceInterior_of_isInteriorPoint hint⟩, hy, rfl⟩
+
+end BoundaryCollar
+
+end Interior
+
+end DifferentialGeometry.Geometry.Collapse

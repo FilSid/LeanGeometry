@@ -1,0 +1,176 @@
+module
+
+public import DifferentialGeometry.Geometry.Connection.LeviCivita.DifferenceNormBounds
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Estimates.Shi.ConnectionDifferenceBound
+public import DifferentialGeometry.Geometry.Comparison.DifferenceDensity
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Uniqueness.Forward.Energy.Basic
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+namespace DifferentialGeometry.RicciFlow
+open DifferentialGeometry.Geometry.Connection
+
+open DifferentialGeometry.Geometry.Metric.TensorInner.Tensor0S.Algebra
+  (metricDiffSq)
+
+open _root_.Bundle _root_.Manifold Set DifferentialGeometry.Geometry.Metric.TensorInner.FiberMetric
+open DifferentialGeometry.Geometry.Curvature
+open scoped _root_.Manifold ContDiff
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
+
+theorem forwardUniqueDensity_le_of_metric_curvature_connection_bounds
+    (g₁ g₂ : ℝ → SmoothRiemannianMetric I M) (t : ℝ) (x : M)
+    {C R₁ R₂ A : ℝ} (hC : 1 ≤ C)
+    (heq : ∀ v : TangentSpace I x,
+      C⁻¹ * (g₁ t).inner x v v ≤ (g₂ t).inner x v v ∧
+        (g₂ t).inner x v v ≤ C * (g₁ t).inner x v v)
+    (hR₁ : normSq0S (I := I) (g₁ t) x 4 (metricRm04At (I := I) (g₁ t) x) ≤ R₁)
+    (hR₂ : normSq0S (I := I) (g₂ t) x 4 (metricRm04At (I := I) (g₂ t) x) ≤ R₂)
+    (hA : connectionDifferenceSq (I := I) (g₁ t) (g₂ t) x ≤ A) :
+    forwardUniqueDensity (I := I) g₁ g₂ t x ≤
+      (2 * (Module.finrank ℝ E : ℝ) + 2 * C ^ 2 * (Module.finrank ℝ E : ℝ)) + A +
+        (2 * R₁ + 2 * (Module.finrank ℝ E : ℝ) ^ 7 * C ^ 6 * R₂) := by
+  simpa only [forwardUniqueDensity,
+    DifferentialGeometry.Geometry.Comparison.metricDifferenceDensity]
+    using DifferentialGeometry.Geometry.Comparison.metricDifferenceDensity_le_of_curvature_connection_bounds
+      (I := I) (M := M) (g₁ t) (g₂ t) x hC heq hR₁ hR₂ hA
+
+theorem forwardUniqueDensity_uniform_bound_of_curvature_connection_bounds
+    (g₁ g₂ : ℝ → SmoothRiemannianMetric I M)
+    {J : Set ℝ} {C R₁ R₂ A : ℝ} (hC : 1 ≤ C)
+    (heq : ∀ t ∈ J, ∀ x : M, ∀ v : TangentSpace I x,
+      C⁻¹ * (g₁ t).inner x v v ≤ (g₂ t).inner x v v ∧
+        (g₂ t).inner x v v ≤ C * (g₁ t).inner x v v)
+    (hR₁ : ∀ t ∈ J, ∀ x : M,
+      normSq0S (I := I) (g₁ t) x 4 (metricRm04At (I := I) (g₁ t) x) ≤ R₁)
+    (hR₂ : ∀ t ∈ J, ∀ x : M,
+      normSq0S (I := I) (g₂ t) x 4 (metricRm04At (I := I) (g₂ t) x) ≤ R₂)
+    (hA : ∀ t ∈ J, ∀ x : M, connectionDifferenceSq (I := I) (g₁ t) (g₂ t) x ≤ A) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ t ∈ J, ∀ x : M, forwardUniqueDensity (I := I) g₁ g₂ t x ≤ B := by
+  let n : ℝ := Module.finrank ℝ E
+  let B : ℝ := (2 * n + 2 * C ^ 2 * n) + A + (2 * R₁ + 2 * n ^ 7 * C ^ 6 * R₂)
+  refine ⟨max 0 B, le_max_left _ _, fun t ht x => ?_⟩
+  exact (forwardUniqueDensity_le_of_metric_curvature_connection_bounds
+    g₁ g₂ t x hC (heq t ht x) (hR₁ t ht x) (hR₂ t ht x) (hA t ht x)).trans
+      (le_max_right _ _)
+
+end DifferentialGeometry.RicciFlow
+
+end
+
+set_option autoImplicit false
+
+noncomputable section
+
+namespace DifferentialGeometry.RicciFlow
+
+open _root_.Bundle Set DifferentialGeometry.Geometry.Metric.TensorInner.FiberMetric
+open DifferentialGeometry.Geometry.Curvature DifferentialGeometry.Geometry.Connection
+open DifferentialGeometry.Geometry.Metric.Convergence.CovariantDerivative.Bounds
+open scoped _root_.Manifold ContDiff
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [SigmaCompactSpace M] [T2Space M]
+
+theorem forwardUniqueDensity_uniform_bound_on_closed_interval
+    {D₁ D₂ : Analysis.TimeInterval.RealTimeInterval} (S₁ : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M))
+    (S₂ : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M))
+    (hS₁ : IsSolutionOn S₁ D₁) (hS₂ : IsSolutionOn S₂ D₂) {a b C₁ C₂ : ℝ}
+    (hab : a < b)
+    (hcarrier₁ : Icc a b ⊆ D₁.carrier) (hcarrier₂ : Icc a b ⊆ D₂.carrier)
+    (hregular₁ : Ioc a b ⊆ D₁.regular) (hregular₂ : Ioc a b ⊆ D₂.regular)
+    (hcomplete₁ : RiemannianMetricComplete (I := I) (S₁.metric a))
+    (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂)
+    (hcurv₁ : ∀ t ∈ Icc a b, ∀ x : M,
+      normSq0S (I := I) (S₁.metric t) x 4 (S₁.rm04 t x) ≤ C₁)
+    (hcurv₂ : ∀ t ∈ Icc a b, ∀ x : M,
+      normSq0S (I := I) (S₂.metric t) x 4 (S₂.rm04 t x) ≤ C₂)
+    (hinit : S₁.metric a = S₂.metric a) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ t ∈ Icc a b, ∀ x : M,
+      forwardUniqueDensity (I := I) S₁.metric S₂.metric t x ≤ B := by
+  have hcomplete₂ : RiemannianMetricComplete (I := I) (S₂.metric a) := by
+    rw [← hinit]
+    exact hcomplete₁
+  have hcurv₁' : ∀ t ∈ Icc a b, ∀ x : M,
+      nablaKRm04NormSqIntrinsic S₁ 0 t x ≤ C₁ := by
+    intro t ht x
+    simpa only [nablaKRm04NormSqIntrinsic, DifferentialGeometry.Geometry.Metric.Family.nablaKRm04Field_zero, Nat.add_zero] using hcurv₁ t ht x
+  have hcurv₂' : ∀ t ∈ Icc a b, ∀ x : M,
+      nablaKRm04NormSqIntrinsic S₂ 0 t x ≤ C₂ := by
+    intro t ht x
+    simpa only [nablaKRm04NormSqIntrinsic, DifferentialGeometry.Geometry.Metric.Family.nablaKRm04Field_zero, Nat.add_zero] using hcurv₂ t ht x
+  obtain ⟨P₁, hP₁, hconn₁⟩ := exists_connection_difference_sqrt_bound_of_complete_bounded_curvature
+    S₁ hS₁ hab hcarrier₁ hregular₁ hcomplete₁ hC₁ hcurv₁'
+  obtain ⟨P₂, hP₂, hconn₂⟩ := exists_connection_difference_sqrt_bound_of_complete_bounded_curvature
+    S₂ hS₂ hab hcarrier₂ hregular₂ hcomplete₂ hC₂ hcurv₂'
+  obtain ⟨Λ₁, hΛ₁, heq₁⟩ := exists_uniform_metric_equivalence_on_closed_interval_of_curvature_bound
+    S₁ hS₁ hab hcarrier₁ (fun t ht => hregular₁ ⟨ht.1, ht.2.le⟩) hcurv₁
+  obtain ⟨Λ₂, hΛ₂, heq₂⟩ := exists_uniform_metric_equivalence_on_closed_interval_of_curvature_bound
+    S₂ hS₂ hab hcarrier₂ (fun t ht => hregular₂ ⟨ht.1, ht.2.le⟩) hcurv₂
+  have hΛ₁0 : 0 ≤ Λ₁ := zero_le_one.trans hΛ₁
+  have hΛ₂0 : 0 ≤ Λ₂ := zero_le_one.trans hΛ₂
+  let L₁ : ℝ := P₁ * Real.sqrt (b - a)
+  let L₂ : ℝ := P₂ * Real.sqrt (b - a)
+  have hL₁ : 0 ≤ L₁ := mul_nonneg hP₁ (Real.sqrt_nonneg _)
+  have hL₂ : 0 ≤ L₂ := mul_nonneg hP₂ (Real.sqrt_nonneg _)
+  let A : ℝ := (Module.finrank ℝ E : ℝ) ^ 3 * Λ₁ ^ 3 * (L₁ + L₂) ^ 2
+  have hA : 0 ≤ A := by dsimp only [A]; positivity
+  have hbound : ∀ t ∈ Icc a b, ∀ x : M,
+      connectionDifferenceSq (I := I) (S₁.metric t) (S₂.metric t) x ≤ A := by
+    intro t ht x
+    rcases ht.1.eq_or_lt with ha | ha
+    · subst t
+      rw [← hinit, connectionDifferenceSq_def, connectionDifferenceLowAt_self]
+      have hz : normSq0S (I := I) (S₁.metric a) x 3 0 = 0 :=
+        ((tensor0SMetricData (I := I) (S₁.metric a) x 3).inner_self_eq_zero_iff 0).2 rfl
+      rw [hz]
+      exact hA
+    · have ht' : t ∈ Ioc a b := ⟨ha, ht.2⟩
+      apply connectionDifferenceSq_le_of_common_connection_bounds
+        (S₁.metric a) (S₁.metric t) (S₂.metric t)
+        (metricCov (I := I) (S₁.metric a)) x hΛ₁ hL₁ hL₂
+        ((heq₁ t ht).2 x (mem_univ x))
+      · intro u w
+        have h := hconn₁ t ht' x u w
+        refine h.trans ?_
+        apply mul_le_mul_of_nonneg_right _ (Real.sqrt_nonneg _)
+        apply mul_le_mul_of_nonneg_right _ (Real.sqrt_nonneg _)
+        exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (sub_le_sub_right ht.2 a)) hP₁
+      · intro u w
+        have h := hconn₂ t ht' x u w
+        rw [← hinit] at h
+        refine h.trans ?_
+        apply mul_le_mul_of_nonneg_right _ (Real.sqrt_nonneg _)
+        apply mul_le_mul_of_nonneg_right _ (Real.sqrt_nonneg _)
+        exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (sub_le_sub_right ht.2 a)) hP₂
+  have hpair : ∀ t ∈ Icc a b,
+      MetricUniformEquivalentOn (I := I) univ
+        (S₁.metric t) (S₂.metric t) (Λ₁ * Λ₂) := by
+    intro t ht
+    have heq₂' : MetricUniformEquivalentOn (I := I) univ
+        (S₁.metric a) (S₂.metric t) Λ₂ := by
+      rw [hinit]
+      exact heq₂ t ht
+    exact (DifferentialGeometry.Geometry.Metric.Convergence.CovariantDerivative.metricUniformEquivalentOn_symm (heq₁ t ht)).trans heq₂'
+  apply forwardUniqueDensity_uniform_bound_of_curvature_connection_bounds
+    S₁.metric S₂.metric
+    (C := Λ₁ * Λ₂) (R₁ := C₁) (R₂ := C₂) (A := A)
+    (by simpa only [one_mul] using mul_le_mul hΛ₁ hΛ₂ (by norm_num) hΛ₁0)
+    (fun t ht x v => (hpair t ht).2 x (mem_univ x) v)
+  · intro t ht x
+    exact hcurv₁ t ht x
+  · intro t ht x
+    exact hcurv₂ t ht x
+  · exact hbound
+
+end DifferentialGeometry.RicciFlow

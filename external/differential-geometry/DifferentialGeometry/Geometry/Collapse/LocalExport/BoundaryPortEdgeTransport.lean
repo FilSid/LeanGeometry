@@ -1,0 +1,339 @@
+module
+
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryPortEdgeGraph
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryInterfaceAugmented
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryPortEdgeAffineComparison
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryPortSlimTransport
+public import DifferentialGeometry.Analysis.Normed.Homogeneous
+public import DifferentialGeometry.Analysis.Normed.FiniteBlock
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Function Metric Bundle Manifold Filter
+open scoped ContDiff Manifold Topology ENNReal
+open DifferentialGeometry.Topology.Manifold
+open DifferentialGeometry DifferentialGeometry.Topology.ThreeManifold
+
+namespace DifferentialGeometry.Geometry.Collapse
+
+local notation "E3" => EuclideanSpace ℝ (Fin 3)
+local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace
+
+attribute [local instance] DifferentialGeometry.Geometry.Boundary.interiorCharted DifferentialGeometry.Geometry.Boundary.interiorManifold
+
+variable {K : ℕ} {A : ℝ → ℝ} {β : ℕ → ℝ}
+  {βd εN Λ w Δ σs σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz θ : ℝ}
+  {W : CompactCarrier.{0}} [ConnectedSpace W.Carrier] {g : SmoothRiemannianMetric W.model W.Carrier}
+  {δn : ℝ} {n : ℕ} {B : NearlyCuspidalBoundary W g K δn}
+  {oM : ManifoldOrientation 𝓘(ℝ, E3) (W.pieceInterior ⊤) 3}
+
+namespace BoundarySupply
+
+variable (S : BoundarySupply K A β βd εN Λ w Δ σs σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz
+  θ W g δn n B oM)
+
+theorem stageTags_one_eq_edgeModelBlockTags :
+    letI := inducedMetricSpace S.completion.metric
+    letI := S.completion.complete
+    letI := S.family.instMetricN
+    letI := S.family.instChartedN
+    letI := S.family.instMetricC
+    zeroSlimEdgeTags S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero = S.stageTags 1 := by
+  ext t
+  rw [BoundarySupplyCore.mem_stageTags_one]
+  simp only [zeroSlimEdgeTags, Finset.mem_filter, Finset.mem_univ, true_and]
+  rcases t with j | j | j | k | bb <;> rfl
+
+theorem blockProjection_eq_blockRestrict_stageTags_one (x : W.pieceInterior ⊤) :
+    letI := inducedMetricSpace S.completion.metric
+    letI := S.completion.complete
+    letI := S.family.instMetricN
+    letI := S.family.instChartedN
+    letI := S.family.instMetricC
+    Collapse.projectedGlobalMap S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero
+      (zeroSlimEdgeTags S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero) x =
+      (DifferentialGeometry.Geometry.Metric.blockRestrict (S.stageTags 1) (S.interiorMapOn x) :
+        DifferentialGeometry.Geometry.Metric.BlockSpace (fun _ : S.IntTag => ℝ²)) := by
+  unfold Collapse.projectedGlobalMap
+  rw [← S.interiorMapOn_eq_cgpGlobalMap]
+  exact DifferentialGeometry.Analysis.blockRestrict_congr _ _ (S.stageTags_one_eq_edgeModelBlockTags) _
+
+def edgeModelOf (a : S.EdgeIdx) (sgn c : S.IntTag → ℝ) :
+    ℝ → DifferentialGeometry.Geometry.Metric.BlockSpace (fun _ : S.IntTag => ℝ²) :=
+  letI := inducedMetricSpace S.completion.metric
+  letI := S.completion.complete
+  letI := S.family.instMetricN
+  letI := S.family.instChartedN
+  letI := S.family.instMetricC
+  edgeModelGraph S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero a.1 sgn c
+
+variable (a : S.EdgeIdx) (sgn c : S.IntTag → ℝ)
+
+theorem edgeModelOf_circle (j : S.CircleIdx) (u : ℝ) :
+    S.edgeModelOf a sgn c u (.inl j) = 0 :=
+  rfl
+
+theorem edgeModelOf_own (u : ℝ) :
+    S.edgeModelOf a sgn c u (.inr (.inr (.inl a))) = WithLp.toLp 2 (planeAxis u, 1) :=
+  letI := inducedMetricSpace S.completion.metric
+  letI := S.completion.complete
+  letI := S.family.instMetricN
+  letI := S.family.instChartedN
+  letI := S.family.instMetricC
+  edgeModelGraph_own_block S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero a.1 sgn c a rfl u
+
+theorem edgeModelOf_blockRestrict (u : ℝ) :
+    DifferentialGeometry.Geometry.Metric.blockRestrict (S.stageTags 1) (S.edgeModelOf a sgn c u) =
+      S.edgeModelOf a sgn c u := by
+  let _ := inducedMetricSpace S.completion.metric
+  let _ := S.completion.complete
+  let _ := S.family.instMetricN
+  let _ := S.family.instChartedN
+  let _ := S.family.instMetricC
+  have h := blockRestrict_edgeModelGraph S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero a.1 sgn c u
+  rw [← S.stageTags_one_eq_edgeModelBlockTags]
+  exact (DifferentialGeometry.Analysis.blockRestrict_congr _ _ rfl _).trans h
+
+theorem contDiff_edgeModelOf : ContDiff ℝ ∞ (S.edgeModelOf a sgn c) :=
+  letI := inducedMetricSpace S.completion.metric
+  letI := S.completion.complete
+  letI := S.family.instMetricN
+  letI := S.family.instChartedN
+  letI := S.family.instMetricC
+  contDiff_edgeModelGraph S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero a.1 sgn c
+
+theorem edgeModelOf_eq (a : S.EdgeIdx) (sgn c : S.IntTag → ℝ) :
+    S.edgeModelOf a sgn c =
+      (letI := inducedMetricSpace S.completion.metric
+       letI := S.completion.complete
+       letI := S.family.instMetricN
+       letI := S.family.instChartedN
+       letI := S.family.instMetricC
+       edgeModelGraph S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero a.1 sgn c) :=
+  rfl
+
+theorem edgeValue_of_cgp (i : S.EdgeIdx) (sgn c : S.IntTag → ℝ)
+    {x : W.pieceInterior ⊤} {eg : ℝ}
+    (h : letI := inducedMetricSpace S.completion.metric
+      letI := S.completion.complete
+      letI := S.family.instMetricN
+      letI := S.family.instChartedN
+      letI := S.family.instMetricC
+      ‖(S.rho i.1)⁻¹ • Collapse.projectedGlobalMap S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero
+          (zeroSlimEdgeTags S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero) x -
+        edgeModelGraph S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero i.1 sgn c
+          (S.family.edgeB.coord i.1 x)‖ < eg) :
+    ‖(S.rho i.1)⁻¹ • DifferentialGeometry.Geometry.Metric.blockRestrict (S.stageTags 1) (S.interiorMapOn x) -
+      S.edgeModelOf i sgn c (S.edgeEta i.1 x)‖ < eg := by
+  have hi := (Set.Finite.mem_toFinset _).mp i.2
+  have hpoint := S.blockProjection_eq_blockRestrict_stageTags_one x
+  have hsmul := congrArg (fun z => (S.rho i.1)⁻¹ • z) hpoint
+  have hmodel := congrArg (S.edgeModelOf i sgn c)
+    (congrFun (S.edgeEta_eq_coord_of_mem hi) x)
+  have hsub := congrArg₂ (fun u v => u - v) hsmul hmodel.symm
+  exact Eq.mp (congrArg (fun z => ‖z‖ < eg) hsub) h
+
+theorem edgeDerivUnit_of_cgp (i : S.EdgeIdx) (sgn c : S.IntTag → ℝ)
+    {x : W.pieceInterior ⊤} {eg : ℝ}
+    (h : letI := inducedMetricSpace S.completion.metric
+      letI := S.completion.complete
+      letI := S.family.instMetricN
+      letI := S.family.instChartedN
+      letI := S.family.instMetricC
+      ∀ w : TangentSpace 𝓘(ℝ, E3) x, (S.rho i.1)⁻¹ ^ 2 * S.completion.metric.inner x w w = 1 →
+        ‖(S.rho i.1)⁻¹ • mvfderiv 𝓘(ℝ, E3) (Collapse.projectedGlobalMap S.family.toLocalChartFamilyWithEdgeFamilyOn
+            S.family.zero (zeroSlimEdgeTags S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero)) x w -
+          fderiv ℝ (edgeModelGraph S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero i.1 sgn c)
+            (S.family.edgeB.coord i.1 x)
+            (mvfderiv 𝓘(ℝ, E3) (S.family.edgeB.coord i.1) x w)‖ < eg) :
+    ∀ w : TangentSpace 𝓘(ℝ, E3) x, (S.rho i.1)⁻¹ ^ 2 * S.completion.metric.inner x w w = 1 →
+      ‖(S.rho i.1)⁻¹ • mvfderiv 𝓘(ℝ, E3)
+          (fun y => DifferentialGeometry.Geometry.Metric.blockRestrict (S.stageTags 1) (S.interiorMapOn y)) x w -
+        fderiv ℝ (S.edgeModelOf i sgn c) (S.edgeEta i.1 x)
+          (mvfderiv 𝓘(ℝ, E3) (S.edgeEta i.1) x w)‖ < eg := by
+  have hi := (Set.Finite.mem_toFinset _).mp i.2
+  have hfun := funext S.blockProjection_eq_blockRestrict_stageTags_one
+  rw [S.edgeEta_eq_coord_of_mem hi, ← hfun]
+  exact h
+
+theorem edgeDeriv_homog (i : S.EdgeIdx) (sgn c : S.IntTag → ℝ)
+    {x : W.pieceInterior ⊤} {eg : ℝ}
+    (h : ∀ w : TangentSpace 𝓘(ℝ, E3) x, (S.rho i.1)⁻¹ ^ 2 * S.completion.metric.inner x w w = 1 →
+      ‖(S.rho i.1)⁻¹ • mvfderiv 𝓘(ℝ, E3)
+          (fun y => DifferentialGeometry.Geometry.Metric.blockRestrict (S.stageTags 1) (S.interiorMapOn y)) x w -
+        fderiv ℝ (S.edgeModelOf i sgn c) (S.edgeEta i.1 x)
+          (mvfderiv 𝓘(ℝ, E3) (S.edgeEta i.1) x w)‖ < eg) :
+    ∀ w : TangentSpace 𝓘(ℝ, E3) x,
+      ‖(S.rho i.1)⁻¹ • mvfderiv 𝓘(ℝ, E3)
+          (fun y => DifferentialGeometry.Geometry.Metric.blockRestrict (S.stageTags 1) (S.interiorMapOn y)) x w -
+        fderiv ℝ (S.edgeModelOf i sgn c) (S.edgeEta i.1 x)
+          (mvfderiv 𝓘(ℝ, E3) (S.edgeEta i.1) x w)‖ ≤
+        eg * Real.sqrt ((S.rho i.1)⁻¹ ^ 2 * S.completion.metric.inner x w w) := by
+  have hri := S.rho_pos i.1
+  have hr2 : (S.rho i.1)⁻¹ ^ 2 ≠ 0 := pow_ne_zero 2 (inv_ne_zero hri.ne')
+  intro w
+  refine DifferentialGeometry.Analysis.norm_le_mul_sqrt_of_unit
+    (fun w => (S.rho i.1)⁻¹ • mvfderiv 𝓘(ℝ, E3)
+      (fun y => DifferentialGeometry.Geometry.Metric.blockRestrict (S.stageTags 1) (S.interiorMapOn y)) x w -
+        fderiv ℝ (S.edgeModelOf i sgn c) (S.edgeEta i.1 x)
+          (mvfderiv 𝓘(ℝ, E3) (S.edgeEta i.1) x w))
+    (fun w => (S.rho i.1)⁻¹ ^ 2 * S.completion.metric.inner x w w) ?_ ?_ ?_ ?_ h w
+  · intro c' w'
+    simp only [map_smul, smul_sub, smul_comm (S.rho i.1)⁻¹ c']
+  · intro c' w'
+    simp only [map_smul, smul_apply, smul_eq_mul]
+    ring
+  · intro w'
+    exact mul_nonneg (pow_nonneg (inv_nonneg.mpr hri.le) 2)
+      (metric_inner_self_nonneg S.completion.metric x w')
+  · intro w' hw'
+    have hzero : w' = 0 := by
+      by_contra hne
+      have hpos := S.completion.metric.pos x w' hne
+      have hz : S.completion.metric.inner x w' w' = 0 := by
+        rcases mul_eq_zero.mp hw' with h0 | h0
+        · exact absurd h0 hr2
+        · exact h0
+      exact hpos.ne' hz
+    rw [hzero]
+    simp
+
+theorem edgeModel_props_of_cgp (i : S.EdgeIdx) (sgn c : S.IntTag → ℝ)
+    (h : letI := inducedMetricSpace S.completion.metric
+      letI := S.completion.complete
+      letI := S.family.instMetricN
+      letI := S.family.instChartedN
+      letI := S.family.instMetricC
+      ContDiff ℝ ∞ (edgeModelGraph S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero i.1 sgn c) ∧
+        ∀ u, ‖fderiv ℝ (edgeModelGraph S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero i.1 sgn c) u‖ ≤
+            egpGraphConst ∧
+          ‖fderiv ℝ (fderiv ℝ (edgeModelGraph S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero i.1 sgn
+            c)) u‖ ≤ egpGraphConst) :
+    ContDiff ℝ ∞ (S.edgeModelOf i sgn c) ∧
+      ∀ u, ‖fderiv ℝ (S.edgeModelOf i sgn c) u‖ ≤ egpGraphConst ∧
+        ‖fderiv ℝ (fderiv ℝ (S.edgeModelOf i sgn c)) u‖ ≤ egpGraphConst := by
+  rw [S.edgeModelOf_eq]
+  exact h
+
+end BoundarySupply
+
+theorem full_supply {Δ β₂ eg : ℝ} (hΔ : 1 ≤ Δ) (hβ₂ : 0 < β₂) (hβ₂1 : β₂ < 1 / 1000000)
+    (heg : 0 < eg) (heg1 : eg < 1 / 100) :
+    ∃ Lc η₀ : ℝ, 0 < Lc ∧ 0 < η₀ ∧
+      ∀ {K : ℕ} {A : ℝ → ℝ} {β : ℕ → ℝ}
+        {βd εN Λ w σs σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz θ : ℝ}
+        {W : CompactCarrier.{0}} [ConnectedSpace W.Carrier]
+        {g : SmoothRiemannianMetric W.model W.Carrier} {δn : ℝ} {n : ℕ}
+        {B : NearlyCuspidalBoundary W g K δn}
+        {oM : ManifoldOrientation 𝓘(ℝ, E3) (W.pieceInterior ⊤) 3}
+        (S : BoundarySupply K A β βd εN Λ w Δ σs σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz
+          θ W g δn n B oM),
+        b ≤ η₀ → s < 1 / 1000000 → β 1 ≤ η₀ → Lc ≤ Lmax → 0 ≤ Λ →
+        1000000 * Δ * Λ < 1 / 100000 → μ ≤ 1 / 100 → τ ≤ 1 / 100 →
+        σc ≤ (eg / (20 * egpGraphConst)) ^ 2 / 10 ^ 8 →
+        μ * Δ < eg / (20 * egpGraphConst) / 100 → 0 < σs →
+        σs ≤ (eg / (20 * egpGraphConst)) ^ 2 / 10 ^ 8 →
+        vs < eg / (20 * egpGraphConst) / 100 → e < 1 / 40 →
+        1600 * (1000000 * Δ) ≤ T → 20 * Λz ≤ T → 0 < ζ →
+        ζ ≤ (eg / (20 * egpGraphConst)) ^ 2 / 10 ^ 8 → ζ ≤ 1 / (1000 * (1000000 * Δ)) →
+        εr < eg / (20 * egpGraphConst) / (100 * (1000000 * Δ)) →
+        letI := inducedMetricSpace S.completion.metric
+        letI := S.completion.complete
+        letI := S.family.instMetricN
+        letI := S.family.instChartedN
+        letI := S.family.instMetricC
+        ∀ i ∈ S.family.edgeB.centres,
+          ∃ sgn c : BlockTag S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero → ℝ,
+            (∀ t, |sgn t| ≤ 1) ∧
+            (ContDiff ℝ ∞ (edgeModelGraph S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero i sgn c) ∧
+              ∀ u, ‖fderiv ℝ (edgeModelGraph S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero i sgn c)
+                  u‖ ≤ egpGraphConst ∧
+                ‖fderiv ℝ (fderiv ℝ (edgeModelGraph S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero i
+                  sgn c)) u‖ ≤ egpGraphConst) ∧
+            ∀ x : W.pieceInterior ⊤, dist x i < 100 * Δ * S.rho i →
+              |S.family.edgeB.coord i x| ≤ 8 * Δ → S.edgeHeightRaw x ≤ 8 * Δ →
+              ‖(S.rho i)⁻¹ • Collapse.projectedGlobalMap S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero
+                  (zeroSlimEdgeTags S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero) x -
+                edgeModelGraph S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero i sgn c
+                  (S.family.edgeB.coord i x)‖ < eg ∧
+              ∀ w : TangentSpace 𝓘(ℝ, E3) x, (S.rho i)⁻¹ ^ 2 * S.completion.metric.inner x w w = 1 →
+                ‖(S.rho i)⁻¹ • mvfderiv 𝓘(ℝ, E3) (Collapse.projectedGlobalMap S.family.toLocalChartFamilyWithEdgeFamilyOn
+                    S.family.zero (zeroSlimEdgeTags S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero)) x w -
+                  fderiv ℝ (edgeModelGraph S.family.toLocalChartFamilyWithEdgeFamilyOn S.family.zero i sgn c)
+                    (S.family.edgeB.coord i x)
+                    (mvfderiv 𝓘(ℝ, E3) (S.family.edgeB.coord i) x w)‖ < eg := by
+  refine (edge_graph_model hΔ hβ₂ hβ₂1 heg heg1).elim fun Lc h1 => h1.elim fun η₀ h2 =>
+    ⟨Lc, η₀, h2.1, h2.2.1, ?_⟩
+  have hrow := h2.2.2
+  intro K A β βd εN Λ w σs σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz θ W _ g δn n B oM S
+    hb hs hβ1 hLmax hΛ hLΛ hμ hτ hσc hμΔ hσs0 hσs hvs he hT hTz hζ0 hζθ hζL hεr i hi
+  have h := @hrow (W.pieceInterior ⊤) (inducedMetricSpace S.completion.metric) _ _
+    S.completion.complete _ S.completion.metric (inducedMetricSpace_hmetric S.completion.metric)
+    (fun x => S.rho x) (fun x => S.rho_pos x) Λ β σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V
+    vs ζ Λz _ _ _ _ (letI := inducedMetricSpace S.completion.metric
+      letI := S.completion.complete
+      S.family.toLocalChartFamilyWithRankBoundOn.toLocalChartFamilyWithZeroCurvatureAndEdgeSectionsOn) hb hs hβ1 hLmax hΛ hLΛ hμ hτ hσc hμΔ hσs0
+    hσs hvs he hT hTz hζ0 hζθ hζL hεr i hi
+  refine h.elim fun sgn h1 => h1.elim fun c h2 => ⟨sgn, c, h2.1, ⟨h2.2.1, h2.2.2.1⟩,
+    fun x hx hη ht => ?_⟩
+  exact h2.2.2.2.2.2 x (show x ∈ (letI := inducedMetricSpace S.completion.metric
+    ball i (100 * Δ * S.rho i)) from hx) hη ht
+
+theorem edge_row_supply {Δ β₂ eg : ℝ} (hΔ : 1 ≤ Δ) (hβ₂ : 0 < β₂) (hβ₂1 : β₂ < 1 / 1000000)
+    (heg : 0 < eg) (heg1 : eg < 1 / 100) :
+    ∃ Lc η₀ : ℝ, 0 < Lc ∧ 0 < η₀ ∧
+      ∀ {K : ℕ} {A : ℝ → ℝ} {β : ℕ → ℝ}
+        {βd εN Λ w σs σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz θ : ℝ}
+        {W : CompactCarrier.{0}} [ConnectedSpace W.Carrier]
+        {g : SmoothRiemannianMetric W.model W.Carrier} {δn : ℝ} {n : ℕ}
+        {B : NearlyCuspidalBoundary W g K δn}
+        {oM : ManifoldOrientation 𝓘(ℝ, E3) (W.pieceInterior ⊤) 3}
+        (S : BoundarySupply K A β βd εN Λ w Δ σs σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz
+          θ W g δn n B oM),
+        b ≤ η₀ → s < 1 / 1000000 → β 1 ≤ η₀ → Lc ≤ Lmax → 0 ≤ Λ →
+        1000000 * Δ * Λ < 1 / 100000 → μ ≤ 1 / 100 → τ ≤ 1 / 100 →
+        σc ≤ (eg / (20 * egpGraphConst)) ^ 2 / 10 ^ 8 →
+        μ * Δ < eg / (20 * egpGraphConst) / 100 → 0 < σs →
+        σs ≤ (eg / (20 * egpGraphConst)) ^ 2 / 10 ^ 8 →
+        vs < eg / (20 * egpGraphConst) / 100 → e < 1 / 40 →
+        1600 * (1000000 * Δ) ≤ T → 20 * Λz ≤ T → 0 < ζ →
+        ζ ≤ (eg / (20 * egpGraphConst)) ^ 2 / 10 ^ 8 → ζ ≤ 1 / (1000 * (1000000 * Δ)) →
+        εr < eg / (20 * egpGraphConst) / (100 * (1000000 * Δ)) →
+        ∀ i : S.EdgeIdx, ∃ sgn c : S.IntTag → ℝ, (∀ t, |sgn t| ≤ 1) ∧
+          ContDiff ℝ ∞ (S.edgeModelOf i sgn c) ∧
+          (∀ u, ‖fderiv ℝ (S.edgeModelOf i sgn c) u‖ ≤ egpGraphConst ∧
+            ‖fderiv ℝ (fderiv ℝ (S.edgeModelOf i sgn c)) u‖ ≤ egpGraphConst) ∧
+          ∀ x : W.pieceInterior ⊤,
+            (letI := inducedMetricSpace S.completion.metric
+             dist x i.1 < 100 * Δ * S.rho i.1) →
+            |S.edgeEta i.1 x| ≤ 8 * Δ → S.edgeHeightRaw x ≤ 8 * Δ →
+            ‖(S.rho i.1)⁻¹ • DifferentialGeometry.Geometry.Metric.blockRestrict (S.stageTags 1) (S.interiorMapOn x) -
+              S.edgeModelOf i sgn c (S.edgeEta i.1 x)‖ < eg ∧
+            ∀ w : TangentSpace 𝓘(ℝ, E3) x,
+              ‖(S.rho i.1)⁻¹ • mvfderiv 𝓘(ℝ, E3)
+                  (fun y => DifferentialGeometry.Geometry.Metric.blockRestrict (S.stageTags 1) (S.interiorMapOn y)) x w -
+                fderiv ℝ (S.edgeModelOf i sgn c) (S.edgeEta i.1 x)
+                  (mvfderiv 𝓘(ℝ, E3) (S.edgeEta i.1) x w)‖ ≤
+                eg * Real.sqrt ((S.rho i.1)⁻¹ ^ 2 * S.completion.metric.inner x w w) :=
+  (full_supply hΔ hβ₂ hβ₂1 heg heg1).elim fun Lc h1 => h1.elim fun η₀ h2 =>
+    ⟨Lc, η₀, h2.1, h2.2.1, fun {K A β βd εN Λ w σs σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ
+        Λz θ W} [_] {g δn n B oM} S hb hs hβ1 hLmax hΛ hLΛ hμ hτ hσc hμΔ hσs0 hσs hvs he hT hTz hζ0
+        hζθ hζL hεr i =>
+      (h2.2.2 S hb hs hβ1 hLmax hΛ hLΛ hμ hτ hσc hμΔ hσs0 hσs hvs he hT hTz hζ0 hζθ hζL hεr i.1
+        ((Set.Finite.mem_toFinset _).mp i.2)).elim fun sgn h3 => h3.elim fun c h4 =>
+        let hprops := S.edgeModel_props_of_cgp i sgn c h4.2.1
+        ⟨sgn, c, h4.1, hprops.1, hprops.2, fun x hx hη ht =>
+          let hcomp := h4.2.2 x hx (by
+            rwa [S.edgeEta_eq_coord_of_mem ((Set.Finite.mem_toFinset _).mp i.2)] at hη) ht
+          ⟨S.edgeValue_of_cgp i sgn c hcomp.1,
+            S.edgeDeriv_homog i sgn c
+              (S.edgeDerivUnit_of_cgp i sgn c hcomp.2)⟩⟩⟩
+
+end DifferentialGeometry.Geometry.Collapse

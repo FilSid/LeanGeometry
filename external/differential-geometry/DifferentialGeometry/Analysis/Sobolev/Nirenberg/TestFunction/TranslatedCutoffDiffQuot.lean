@@ -1,0 +1,273 @@
+module
+
+public import DifferentialGeometry.Analysis.Sobolev.Nirenberg.TestFunction.CutoffDiffQuot
+
+@[expose] public section
+
+noncomputable section
+
+open MeasureTheory Metric Filter Topology Set Function
+open scoped ENNReal NNReal Convolution Pointwise BigOperators
+
+namespace DifferentialGeometry.Analysis.Sobolev.Nirenberg.TestFunction
+
+variable {d : ℕ} [NeZero d]
+
+local notation "EuclN" => EuclideanSpace ℝ (Fin d)
+
+noncomputable def translatedCutoffSqDiffQuot
+    (k : Fin d) (h : ℝ) (η u : EuclN → ℝ) : EuclN → ℝ :=
+  Sobolev.translate k (-h) (fun x => (η x)^2 * diffQuot k h u x)
+
+omit [NeZero d] in
+@[simp] lemma translatedCutoffSqDiffQuot_apply
+    (k : Fin d) (h : ℝ) (η u : EuclN → ℝ) (x : EuclN) :
+    translatedCutoffSqDiffQuot k h η u x =
+      (η (x + (-h) • EuclideanSpace.single k 1))^2 *
+        diffQuot k h u (x + (-h) • EuclideanSpace.single k 1) := rfl
+
+omit [NeZero d] in
+lemma translatedCutoffSqDiffQuot_apply_sub
+    (k : Fin d) (h : ℝ) (η u : EuclN → ℝ) (x : EuclN) :
+    translatedCutoffSqDiffQuot k h η u x =
+      (η (x - h • EuclideanSpace.single k 1))^2 *
+        diffQuot k h u (x - h • EuclideanSpace.single k 1) := by
+  simp [translatedCutoffSqDiffQuot, Sobolev.translate, sub_eq_add_neg, neg_smul]
+
+omit [NeZero d] in
+theorem translatedCutoffSqDiffQuot_support_subset
+    (k : Fin d) (h : ℝ) (η u : EuclN → ℝ) :
+    Function.support (translatedCutoffSqDiffQuot k h η u) ⊆
+      {x | x + (-h) • EuclideanSpace.single k 1 ∈ Function.support η} := by
+  intro x hx
+  change (η (x + (-h) • EuclideanSpace.single k 1))^2 *
+      diffQuot k h u (x + (-h) • EuclideanSpace.single k 1) ≠ 0 at hx
+  by_contra hxη
+  have hη_zero : η (x + (-h) • EuclideanSpace.single k 1) = 0 := by
+    by_contra hne
+    exact hxη hne
+  apply hx
+  have hη_sq_zero : (η (x + (-h) • EuclideanSpace.single k 1))^2 = 0 := by
+    rw [hη_zero]; ring
+  rw [hη_sq_zero, zero_mul]
+
+omit [NeZero d] in
+theorem translatedCutoffSqDiffQuot_tsupport_subset
+    (k : Fin d) (h : ℝ) (η u : EuclN → ℝ) :
+    tsupport (translatedCutoffSqDiffQuot k h η u) ⊆
+      {x | x + (-h) • EuclideanSpace.single k 1 ∈ tsupport η} := by
+  have htrans_cont : Continuous
+      (fun x : EuclN => x + (-h) • EuclideanSpace.single k 1) :=
+    continuous_id.add continuous_const
+  have h_closed_pre : IsClosed
+      {x : EuclN | x + (-h) • EuclideanSpace.single k 1 ∈ tsupport η} :=
+    isClosed_tsupport η |>.preimage htrans_cont
+  refine closure_minimal ?_ h_closed_pre
+  intro x hx
+  exact subset_tsupport η
+    (translatedCutoffSqDiffQuot_support_subset (d := d) k h η u hx)
+
+omit [NeZero d] in
+theorem translatedCutoffSqDiffQuot_hasCompactSupport
+    (k : Fin d) (h : ℝ) {η : EuclN → ℝ} (hη_cs : HasCompactSupport η)
+    (u : EuclN → ℝ) :
+    HasCompactSupport (translatedCutoffSqDiffQuot k h η u) := by
+  set v : EuclN := (-h) • EuclideanSpace.single k 1 with hv_def
+  set htrans_homeo : EuclN ≃ₜ EuclN :=
+    Homeomorph.addRight v with htrans_def
+  have h_sub : tsupport (translatedCutoffSqDiffQuot k h η u) ⊆
+      {x : EuclN | x + v ∈ tsupport η} :=
+    translatedCutoffSqDiffQuot_tsupport_subset (d := d) k h η u
+  have h_set_eq :
+      {x : EuclN | x + v ∈ tsupport η} = htrans_homeo ⁻¹' (tsupport η) := by
+    ext x
+    simp [htrans_homeo]
+  rw [h_set_eq] at h_sub
+  have h_pre_eq :
+      htrans_homeo ⁻¹' (tsupport η) = htrans_homeo.symm '' (tsupport η) := by
+    ext x
+    constructor
+    · intro hx
+      refine ⟨htrans_homeo x, hx, ?_⟩
+      exact htrans_homeo.symm_apply_apply x
+    · intro hx
+      obtain ⟨y, hy, hyx⟩ := hx
+      have : htrans_homeo x = y := by
+        rw [← hyx, htrans_homeo.apply_symm_apply]
+      rw [Set.mem_preimage, this]
+      exact hy
+  have h_pre_compact : IsCompact (htrans_homeo ⁻¹' (tsupport η)) := by
+    rw [h_pre_eq]
+    exact hη_cs.image htrans_homeo.symm.continuous
+  exact h_pre_compact.of_isClosed_subset (isClosed_tsupport _) h_sub
+
+omit [NeZero d] in
+theorem translatedCutoffSqDiffQuot_sq_le
+    (k : Fin d) (h : ℝ) {η u : EuclN → ℝ}
+    {M_η : ℝ} (hM_η : ∀ x, |η x| ≤ M_η) (x : EuclN) :
+    (translatedCutoffSqDiffQuot k h η u x)^2 ≤
+      M_η^4 *
+        (diffQuot k h u (x + (-h) • EuclideanSpace.single k 1))^2 := by
+  set y : EuclN := x + (-h) • EuclideanSpace.single k 1 with hy_def
+  have h_unfold :
+      (translatedCutoffSqDiffQuot k h η u x)^2 =
+        ((η y)^2)^2 * (diffQuot k h u y)^2 := by
+    rw [translatedCutoffSqDiffQuot_apply]
+    ring
+  rw [h_unfold]
+  have h_sq_le : (η y)^2 ≤ M_η^2 := by
+    have hY := hM_η y
+    have h_abs_sq : (η y)^2 = |η y|^2 := by rw [sq_abs]
+    rw [h_abs_sq]
+    exact pow_le_pow_left₀ (abs_nonneg _) hY 2
+  have h_quartic_le : ((η y)^2)^2 ≤ M_η^4 := by
+    have : ((η y)^2)^2 ≤ (M_η^2)^2 := by
+      have h_sq_nn : 0 ≤ (η y)^2 := sq_nonneg _
+      exact pow_le_pow_left₀ h_sq_nn h_sq_le 2
+    have hM4 : (M_η^2)^2 = M_η^4 := by ring
+    rw [← hM4]; exact this
+  have h_dq_sq_nn : 0 ≤ (diffQuot k h u y)^2 := sq_nonneg _
+  exact mul_le_mul_of_nonneg_right h_quartic_le h_dq_sq_nn
+
+omit [NeZero d] in
+theorem aestronglyMeasurable_translatedCutoffSqDiffQuot
+    (k : Fin d) (h : ℝ) {η u : EuclN → ℝ}
+    (hη : AEStronglyMeasurable η (volume : Measure EuclN))
+    (hu : AEStronglyMeasurable u (volume : Measure EuclN)) :
+    AEStronglyMeasurable (translatedCutoffSqDiffQuot k h η u)
+      (volume : Measure EuclN) := by
+  have hη_sq : AEStronglyMeasurable (fun y : EuclN => (η y)^2)
+      (volume : Measure EuclN) := hη.pow 2
+  have hdq : AEStronglyMeasurable (diffQuot k h u) (volume : Measure EuclN) :=
+    aestronglyMeasurable_diffQuot (d := d) k h hu
+  have hg : AEStronglyMeasurable
+      (fun y : EuclN => (η y)^2 * diffQuot k h u y)
+      (volume : Measure EuclN) := hη_sq.mul hdq
+  have hMP : MeasurePreserving
+      (fun x : EuclN => x + (-h) • EuclideanSpace.single k 1) volume volume :=
+    measurePreserving_add_right volume _
+  exact hg.comp_measurePreserving hMP
+
+omit [NeZero d] in
+theorem eLpNorm_translatedCutoffSqDiffQuot_le
+    (k : Fin d) (h : ℝ) {η u : EuclN → ℝ}
+    {M_η : ℝ} (hM_η : ∀ x, |η x| ≤ M_η)
+    (hf : AEStronglyMeasurable (translatedCutoffSqDiffQuot k h η u)
+      (volume : Measure EuclN)) :
+    eLpNorm (translatedCutoffSqDiffQuot k h η u) 2 (volume : Measure EuclN) ≤
+      ENNReal.ofReal (M_η^2) *
+        eLpNorm (diffQuot k h u) 2 (volume : Measure EuclN) := by
+  have hb : eLpNorm (translatedCutoffSqDiffQuot k h η u) 2 volume ≤
+      ENNReal.ofReal (M_η^2) *
+        eLpNorm (Sobolev.translate k (-h) (diffQuot k h u)) 2 volume := by
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hf ?_ 2
+    filter_upwards [] with x
+    rw [translatedCutoffSqDiffQuot_apply, norm_mul]
+    rw [Real.norm_eq_abs ((η (x + (-h) • EuclideanSpace.single k 1))^2),
+      abs_of_nonneg (sq_nonneg _)]
+    apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+    simpa only [sq_abs] using
+      pow_le_pow_left₀ (abs_nonneg _) (hM_η (x + (-h) • EuclideanSpace.single k 1)) 2
+  let τ : EuclN ≃ₜ EuclN := Homeomorph.addRight ((-h) • EuclideanSpace.single k 1)
+  have hMP : MeasurePreserving τ volume volume := measurePreserving_add_right volume _
+  have heq : eLpNorm (Sobolev.translate k (-h) (diffQuot k h u)) 2 volume =
+      eLpNorm (diffQuot k h u) 2 volume := by
+    change eLpNorm ((diffQuot k h u) ∘ τ) 2 volume = _
+    have ht := τ.measurableEmbedding.eLpNorm_map_measure
+      (g := diffQuot k h u) (p := 2) (μ := volume)
+    rw [hMP.map_eq] at ht
+    exact ht.symm
+  rwa [heq] at hb
+
+omit [NeZero d] in
+theorem eLpNorm_translatedCutoffSqDiffQuot_restrict_le
+    (k : Fin d) (h : ℝ) {η u : EuclN → ℝ}
+    {M_η : ℝ} (hM_η : ∀ x, |η x| ≤ M_η)
+    (Ω' : Set EuclN)
+    (hf : AEStronglyMeasurable (translatedCutoffSqDiffQuot k h η u)
+      ((volume : Measure EuclN).restrict Ω')) :
+    eLpNorm (translatedCutoffSqDiffQuot k h η u) 2 ((volume : Measure EuclN).restrict Ω') ≤
+      ENNReal.ofReal (M_η^2) *
+        eLpNorm (diffQuot k h u) 2 (volume : Measure EuclN) := by
+  have hb : eLpNorm (translatedCutoffSqDiffQuot k h η u) 2 (volume.restrict Ω') ≤
+      ENNReal.ofReal (M_η^2) *
+        eLpNorm (Sobolev.translate k (-h) (diffQuot k h u)) 2 (volume.restrict Ω') := by
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hf ?_ 2
+    filter_upwards [] with x
+    rw [translatedCutoffSqDiffQuot_apply, norm_mul]
+    rw [Real.norm_eq_abs ((η (x + (-h) • EuclideanSpace.single k 1))^2),
+      abs_of_nonneg (sq_nonneg _)]
+    apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+    simpa only [sq_abs] using
+      pow_le_pow_left₀ (abs_nonneg _) (hM_η (x + (-h) • EuclideanSpace.single k 1)) 2
+  have hrestrict :
+      eLpNorm (Sobolev.translate k (-h) (diffQuot k h u)) 2 (volume.restrict Ω') ≤
+        eLpNorm (Sobolev.translate k (-h) (diffQuot k h u)) 2 volume :=
+    eLpNorm_mono_measure _ Measure.restrict_le_self
+  let τ : EuclN ≃ₜ EuclN := Homeomorph.addRight ((-h) • EuclideanSpace.single k 1)
+  have hMP : MeasurePreserving τ volume volume := measurePreserving_add_right volume _
+  have heq : eLpNorm (Sobolev.translate k (-h) (diffQuot k h u)) 2 volume =
+      eLpNorm (diffQuot k h u) 2 volume := by
+    change eLpNorm ((diffQuot k h u) ∘ τ) 2 volume = _
+    have ht := τ.measurableEmbedding.eLpNorm_map_measure
+      (g := diffQuot k h u) (p := 2) (μ := volume)
+    rw [hMP.map_eq] at ht
+    exact ht.symm
+  exact (hb.trans (mul_le_mul_right hrestrict _)).trans_eq (congrArg _ heq)
+
+omit [NeZero d] in
+omit [NeZero d] in
+theorem hasWeakPartialDeriv_translatedCutoffSqDiffQuot
+    (k j : Fin d) (h : ℝ) {η u g_j : EuclN → ℝ}
+    (hη : ContDiff ℝ (⊤ : ℕ∞) η)
+    (hu_localInt :
+      LocallyIntegrable u ((volume : Measure EuclN).restrict Set.univ))
+    (hg_j_localInt :
+      LocallyIntegrable g_j ((volume : Measure EuclN).restrict Set.univ))
+    (hwp : DeGiorgi.HasWeakPartialDeriv (d := d) j g_j u Set.univ) :
+    DeGiorgi.HasWeakPartialDeriv (d := d) j
+      (Sobolev.translate k (-h)
+        (fun y => (η y)^2 * diffQuot k h g_j y +
+          ((fderiv ℝ (fun z => (η z)^2) y) (EuclideanSpace.single j 1)) *
+            diffQuot k h u y))
+      (translatedCutoffSqDiffQuot k h η u) Set.univ := by
+  have h_inner_wp :=
+    hasWeakPartialDeriv_cutoff_sq_mul_diffQuot (d := d) k j h hη
+      hu_localInt hg_j_localInt hwp
+  unfold translatedCutoffSqDiffQuot
+  exact hasWeakPartialDeriv_translate (d := d) k j (-h) h_inner_wp
+
+omit [NeZero d] in
+theorem hasWeakPartialDeriv_translatedCutoffSqDiffQuot_expanded
+    (k j : Fin d) (h : ℝ) {η u g_j : EuclN → ℝ}
+    (hη : ContDiff ℝ (⊤ : ℕ∞) η)
+    (hu_localInt :
+      LocallyIntegrable u ((volume : Measure EuclN).restrict Set.univ))
+    (hg_j_localInt :
+      LocallyIntegrable g_j ((volume : Measure EuclN).restrict Set.univ))
+    (hwp : DeGiorgi.HasWeakPartialDeriv (d := d) j g_j u Set.univ) :
+    DeGiorgi.HasWeakPartialDeriv (d := d) j
+      (Sobolev.translate k (-h)
+        (fun y =>
+          (η y)^2 * diffQuot k h g_j y +
+          2 * η y * (fderiv ℝ η y) (EuclideanSpace.single j 1) *
+            diffQuot k h u y))
+      (translatedCutoffSqDiffQuot k h η u) Set.univ := by
+  have h_general :=
+    hasWeakPartialDeriv_translatedCutoffSqDiffQuot (d := d) k j h hη
+      hu_localInt hg_j_localInt hwp
+  have h_eq :
+      (fun y : EuclN =>
+        (η y)^2 * diffQuot k h g_j y +
+          ((fderiv ℝ (fun z => (η z)^2) y) (EuclideanSpace.single j 1)) *
+            diffQuot k h u y) =
+      (fun y : EuclN =>
+        (η y)^2 * diffQuot k h g_j y +
+          2 * η y * (fderiv ℝ η y) (EuclideanSpace.single j 1) *
+            diffQuot k h u y) := by
+    funext y
+    rw [fderiv_cutoff_sq_apply (d := d) hη j y]
+  rw [h_eq] at h_general
+  exact h_general
+
+end DifferentialGeometry.Analysis.Sobolev.Nirenberg.TestFunction

@@ -1,0 +1,69 @@
+module
+
+public import DifferentialGeometry.Analysis.Elliptic.Regularity.ChartHk.H2NonSmooth
+public import DifferentialGeometry.Analysis.Spectral.Tensor.EllipticBridge.EigenvectorWeakSolution.VariationalIdentity.TensorChartBilinearData
+
+@[expose] public section
+
+noncomputable section
+
+open Bundle Manifold Set MeasureTheory Filter Topology Function
+open scoped Manifold Topology ContDiff Matrix InnerProductSpace BigOperators
+  RealInnerProductSpace ENNReal
+
+namespace DifferentialGeometry.Analysis.Spectral.Tensor.EllipticBridge
+
+
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+open DifferentialGeometry.Analysis.Elliptic
+open DifferentialGeometry.Analysis.Elliptic.Regularity.ChartHk
+
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+local notation "EuclN" => EuclideanSpace ℝ (Fin (Module.finrank ℝ E))
+
+omit [NeZero (Module.finrank ℝ E)] in
+theorem tensor_h2_chart_local_of_uniform_bound
+    [I.Boundaryless]
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : EigenvectorWeakSolution.VariationalIdentity.TensorChartBilinearH1ComplData (I := I) (M := M) g α)
+    {Ω'' : Set EuclN} (hΩ''_open : IsOpen Ω'')
+    (hΩ''_compact_closure : IsCompact (closure Ω''))
+    {h₀ : ℝ} (hh₀ : 0 < h₀)
+    (h_room : Metric.cthickening h₀ (closure Ω'') ⊆
+      chartTargetEuclid (I := I) (M := M) α)
+    {MBound : Fin (Module.finrank ℝ E) → Fin (Module.finrank ℝ E) → ℝ}
+    (hM_nn : ∀ i k, 0 ≤ MBound i k)
+    (h_uniform_bd :
+      ∀ (i : Fin (Module.finrank ℝ E)) (k : Fin (Module.finrank ℝ E))
+        (h : ℝ), 0 < |h| → |h| ≤ h₀ →
+          eLpNorm
+              (DifferentialGeometry.Analysis.Sobolev.diffQuot
+                (d := Module.finrank ℝ E) k h (D.weakPartial i)) 2
+              ((volume : Measure EuclN).restrict Ω'')
+            ≤ ENNReal.ofReal (MBound i k)) :
+    ∀ i k : Fin (Module.finrank ℝ E),
+    ∃ g_ik : EuclN → ℝ,
+      MemLp g_ik 2 ((volume : Measure EuclN).restrict Ω'') ∧
+      DeGiorgi.HasWeakPartialDeriv (d := Module.finrank ℝ E) k g_ik
+        (D.weakPartial i) Ω'' ∧
+      eLpNorm g_ik 2 ((volume : Measure EuclN).restrict Ω'') ≤
+        ENNReal.ofReal (MBound i k) := by
+  classical
+  exact exists_weak_second_partial_of_uniform_diffQuot_bound (I := I) (M := M)
+    (g := g) (α := α) D.toChartData
+    hΩ''_open hΩ''_compact_closure hh₀ h_room hM_nn h_uniform_bd
+
+
+
+
+end DifferentialGeometry.Analysis.Spectral.Tensor.EllipticBridge
+
+end

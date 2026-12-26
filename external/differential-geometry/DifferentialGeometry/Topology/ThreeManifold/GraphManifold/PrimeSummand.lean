@@ -1,0 +1,61 @@
+module
+
+public import DifferentialGeometry.Topology.Manifold.DiffeomorphOrientationDichotomy
+public import DifferentialGeometry.Topology.ThreeManifold.ConnectedSum.OrientedCongruence
+public import DifferentialGeometry.Topology.ThreeManifold.CutCapIncidenceCycleRank
+public import DifferentialGeometry.Topology.ThreeManifold.Geometrization.NoCuts
+public import DifferentialGeometry.Topology.ThreeManifold.Geometrization.SphereSummand
+public import DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Transport
+
+public section
+
+set_option autoImplicit false
+
+open DifferentialGeometry DifferentialGeometry.Topology DifferentialGeometry.Topology.ThreeManifold
+open scoped Manifold ContDiff
+
+universe u
+
+namespace DifferentialGeometry.Topology
+
+theorem nonempty_orientedDiffeomorph_standardThreeSphereLift_of_diffeomorph
+    (P : ConnectedClosedOrientedManifold.{u} 3)
+    (f : P.Carrier ≃ₘ⟮𝓡 3, 𝓡 3⟯ standardThreeSphereLift.{u}.Carrier) :
+    Nonempty (ClosedOrientedManifold.OrientedDiffeomorph P.toClosedOrientedManifold
+      standardThreeSphereLift.{u}.toClosedOrientedManifold) := by
+  rcases f.preservesOrientation_or_preservesOrientation_opposite P.orientation
+      standardThreeSphereLift.{u}.orientation with h | h
+  · exact ⟨⟨f, h⟩⟩
+  · obtain ⟨r⟩ := standardThreeSphereLift_orientationReversing_diffeomorph.{u}
+    let g : ClosedOrientedManifold.OrientedDiffeomorph P.toClosedOrientedManifold
+        standardThreeSphereLift.{u}.opposite.toClosedOrientedManifold := ⟨f, h⟩
+    exact ⟨g.trans r⟩
+
+theorem diffeomorph_sphere_or_orientedDiffeomorph_of_finiteConnectedSum_of_isPrime
+    {M : ConnectedClosedOrientedManifold.{u} 3} (hM : IsPrime M)
+    {L : List (ConnectedClosedOrientedManifold.{u} 3)}
+    (e : ClosedOrientedManifold.OrientedDiffeomorph
+      (finiteConnectedSum L).toClosedOrientedManifold M.toClosedOrientedManifold)
+    (i : Fin L.length) :
+    Nonempty ((L.get i).Carrier ≃ₘ⟮𝓡 3, 𝓡 3⟯ standardThreeSphereLift.{u}.Carrier) ∨
+      Nonempty (ClosedOrientedManifold.OrientedDiffeomorph
+        (L.get i).toClosedOrientedManifold M.toClosedOrientedManifold) := by
+  obtain ⟨F⟩ := finiteConnectedSum_perm (List.getElem_cons_eraseIdx_perm i.isLt)
+  have e' := F.trans e
+  generalize L.eraseIdx i = R at e'
+  change ClosedOrientedManifold.OrientedDiffeomorph
+    (finiteConnectedSum (L.get i :: R)).toClosedOrientedManifold M.toClosedOrientedManifold at e'
+  generalize L.get i = X at e' ⊢
+  cases R with
+  | nil => exact Or.inr ⟨e'⟩
+  | cons N K =>
+    rcases hM X (finiteConnectedSum (N :: K)) ⟨e'.1.symm⟩ with hX | hR
+    · exact Or.inl hX
+    · obtain ⟨f⟩ := hR
+      obtain ⟨s⟩ := nonempty_orientedDiffeomorph_standardThreeSphereLift_of_diffeomorph _ f
+      obtain ⟨c⟩ := nonempty_orientedDiffeomorph_connectedSum_of_orientedDiffeomorph
+        (ClosedOrientedManifold.OrientedDiffeomorph.refl X.toClosedOrientedManifold) s
+      obtain ⟨v⟩ := nonempty_orientedDiffeomorph_connectedSum_sphere_right_unit X
+      exact Or.inr ⟨v.symm.trans (c.symm.trans e')⟩
+
+end DifferentialGeometry.Topology

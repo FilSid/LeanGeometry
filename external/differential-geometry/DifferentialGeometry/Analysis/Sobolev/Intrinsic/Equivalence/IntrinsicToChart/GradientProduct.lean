@@ -1,0 +1,215 @@
+module
+
+public import DifferentialGeometry.Geometry.Operator.Gradient.Product
+public import DifferentialGeometry.Analysis.Sobolev.Intrinsic.Equivalence.ChartToIntrinsic.SmoothMembership
+public import DifferentialGeometry.Topology.Manifold.PartialDiffeomorph.Chart
+
+@[expose] public section
+
+
+noncomputable section
+
+open MeasureTheory Set Filter Topology Bundle Manifold Function
+open scoped Manifold ContDiff ENNReal NNReal
+
+namespace DifferentialGeometry.Analysis.Sobolev.Intrinsic.Equivalence.IntrinsicToChart
+
+
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+private local instance : MeasurableSpace E := borel E
+private local instance : BorelSpace E := ⟨rfl⟩
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+
+local notation "EuclN_E" =>
+  EuclideanSpace ℝ (Fin (Module.finrank ℝ E))
+
+lemma gradFun_mul_pointwise
+    (g : DifferentialGeometry.SmoothRiemannianMetric I M)
+    {ρ u : M → ℝ} {x : M}
+    (hρ : MDifferentiableAt I 𝓘(ℝ, ℝ) ρ x)
+    (hu : MDifferentiableAt I 𝓘(ℝ, ℝ) u x) :
+    DifferentialGeometry.Geometry.Operator.gradFun (I := I) g
+      (fun y : M => ρ y * u y) x =
+    ρ x • DifferentialGeometry.Geometry.Operator.gradFun (I := I) g u x +
+    u x • DifferentialGeometry.Geometry.Operator.gradFun (I := I) g ρ x := by
+  exact DifferentialGeometry.Geometry.Operator.gradFun_mul (I := I) g hρ hu
+
+lemma exists_continuous_sup_of_compactSpace
+    [CompactSpace M]
+    {f : M → ℝ} (hf : Continuous f) (hf_nn : ∀ x, 0 ≤ f x) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ x, f x ≤ C := by
+  by_cases hM : Nonempty M
+  · obtain ⟨x₀⟩ := hM
+    obtain ⟨x, -, hmax⟩ := (isCompact_univ (X := M)).exists_isMaxOn
+      ⟨x₀, Set.mem_univ x₀⟩ hf.continuousOn
+    exact ⟨f x, hf_nn x, fun y => hmax (Set.mem_univ y)⟩
+  · exact ⟨0, le_refl _, fun x => (hM ⟨x⟩).elim⟩
+
+lemma abs_chartAtlasPOU_le_one
+    [T2Space M] [SigmaCompactSpace M] (α : M) (x : M) :
+    |((DifferentialGeometry.Analysis.Integration.Measure.Riemannian.chartAtlasPOU I M α
+      : C^∞⟮I, M; ℝ⟯) : M → ℝ) x| ≤ 1 :=
+  abs_le.mpr ⟨(neg_nonpos.mpr zero_le_one).trans
+    ((DifferentialGeometry.Analysis.Integration.Measure.Riemannian.chartAtlasPOU I M).nonneg α x),
+    (DifferentialGeometry.Analysis.Integration.Measure.Riemannian.chartAtlasPOU I M).le_one α x⟩
+
+lemma sqrt_g_inner_gradFun_pou_mul_le
+    [I.Boundaryless] [T2Space M] [SigmaCompactSpace M] [CompactSpace M]
+    (g : DifferentialGeometry.SmoothRiemannianMetric I M)
+    (α : M) {u : M → ℝ} (hu : ContMDiff I 𝓘(ℝ, ℝ) ∞ u) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ x : M,
+      Real.sqrt
+        (g.inner x
+          (DifferentialGeometry.Geometry.Operator.gradFun (I := I) g
+            (fun y : M => ((DifferentialGeometry.Analysis.Integration.Measure.Riemannian.chartAtlasPOU I M α
+              : C^∞⟮I, M; ℝ⟯) : M → ℝ) y * u y) x)
+          (DifferentialGeometry.Geometry.Operator.gradFun (I := I) g
+            (fun y : M => ((DifferentialGeometry.Analysis.Integration.Measure.Riemannian.chartAtlasPOU I M α
+              : C^∞⟮I, M; ℝ⟯) : M → ℝ) y * u y) x)) ≤
+        K * (|u x| +
+          Real.sqrt
+            (g.inner x
+              (DifferentialGeometry.Geometry.Operator.gradFun (I := I) g u x)
+              (DifferentialGeometry.Geometry.Operator.gradFun (I := I) g u x))) := by
+  classical
+  set ρ : C^∞⟮I, M; ℝ⟯ :=
+    DifferentialGeometry.Analysis.Integration.Measure.Riemannian.chartAtlasPOU I M α
+  obtain ⟨K_grad_ρ, hK_grad_ρ_nn, hK_grad_ρ⟩ :=
+    exists_continuous_sup_of_compactSpace (M := M)
+      (f := fun x : M => Real.sqrt
+        (g.inner x
+          (DifferentialGeometry.Geometry.Operator.gradFun (I := I) g
+            ((ρ : C^∞⟮I, M; ℝ⟯) : M → ℝ) x)
+          (DifferentialGeometry.Geometry.Operator.gradFun (I := I) g
+            ((ρ : C^∞⟮I, M; ℝ⟯) : M → ℝ) x)))
+      (Equivalence.continuous_g_norm_gradFun (I := I) (M := M) g ρ.contMDiff)
+      (fun _ => Real.sqrt_nonneg _)
+  refine ⟨max 1 K_grad_ρ, le_trans zero_le_one (le_max_left _ _), ?_⟩
+  intro x
+  have hρ_diff : MDifferentiableAt I 𝓘(ℝ, ℝ) ((ρ : C^∞⟮I, M; ℝ⟯) : M → ℝ) x :=
+    ρ.contMDiff.mdifferentiable (by simp) x
+  have hu_diff : MDifferentiableAt I 𝓘(ℝ, ℝ) u x :=
+    hu.mdifferentiable (by simp) x
+  have h_grad_eq := DifferentialGeometry.Geometry.Operator.gradFun_mul (I := I) g
+    (ρ := (ρ : M → ℝ)) (u := u) (x := x) hρ_diff hu_diff
+  rw [h_grad_eq]
+  set gu : TangentSpace I x :=
+    DifferentialGeometry.Geometry.Operator.gradFun (I := I) g u x
+  set gρ : TangentSpace I x :=
+    DifferentialGeometry.Geometry.Operator.gradFun (I := I) g
+      ((ρ : C^∞⟮I, M; ℝ⟯) : M → ℝ) x
+  set a : TangentSpace I x := ((ρ : M → ℝ)) x • gu
+  set b : TangentSpace I x := u x • gρ
+  have ha_self_eq : g.inner x a a = ((ρ : M → ℝ) x)^2 * g.inner x gu gu := by
+    change (g.inner x ((((ρ : M → ℝ) x)) • gu)) ((((ρ : M → ℝ) x)) • gu) =
+      _ * g.inner x gu gu
+    rw [(g.inner x).map_smul, smul_apply]
+    rw [(g.inner x gu).map_smul]
+    simp [smul_eq_mul, sq]
+    ring
+  have hb_self_eq : g.inner x b b = (u x)^2 * g.inner x gρ gρ := by
+    change (g.inner x ((u x) • gρ)) ((u x) • gρ) =
+      _ * g.inner x gρ gρ
+    rw [(g.inner x).map_smul, smul_apply]
+    rw [(g.inner x gρ).map_smul]
+    simp [smul_eq_mul, sq]
+    ring
+  have h_sym : g.inner x a b = g.inner x b a := g.symm x a b
+  have h_inner_self_nn : ∀ z : TangentSpace I x, 0 ≤ g.inner x z z := by
+    intro z
+    by_cases hz : z = 0
+    · rw [hz]
+      change ((g.inner x) (0 : TangentSpace I x)) (0 : TangentSpace I x) ≥ 0
+      rw [(g.inner x).map_zero]
+      change (0 : TangentSpace I x →L[ℝ] ℝ) (0 : TangentSpace I x) ≥ 0
+      simp
+    · exact (g.pos x z hz).le
+  have h_a_nn : 0 ≤ g.inner x a a := h_inner_self_nn _
+  have h_b_nn : 0 ≤ g.inner x b b := h_inner_self_nn _
+  have h_apb_eq : g.inner x (a + b) (a + b) =
+      g.inner x a a + 2 * g.inner x a b + g.inner x b b := by
+    have h_step : g.inner x (a + b) (a + b) =
+        g.inner x a (a + b) + g.inner x b (a + b) := by
+      have h1 : (g.inner x) (a + b) = (g.inner x) a + (g.inner x) b :=
+        (g.inner x).map_add a b
+      change ((g.inner x) (a + b)) (a + b) = _
+      rw [h1]
+      rfl
+    rw [h_step, (g.inner x a).map_add, (g.inner x b).map_add]
+    rw [h_sym]
+    ring
+  have h_CS_ab := _root_.DifferentialGeometry.SmoothRiemannianMetric.abs_metric_inner_le_sqrt_metric_quadratic (I := I) g x a b
+  have h_apb_le_sum_sq :
+      g.inner x (a + b) (a + b) ≤
+        (Real.sqrt (g.inner x a a) + Real.sqrt (g.inner x b b))^2 := by
+    rw [h_apb_eq]
+    have h_sqrt_a_sq : Real.sqrt (g.inner x a a)^2 = g.inner x a a :=
+      Real.sq_sqrt h_a_nn
+    have h_sqrt_b_sq : Real.sqrt (g.inner x b b)^2 = g.inner x b b :=
+      Real.sq_sqrt h_b_nn
+    have h_2ab_le : 2 * g.inner x a b ≤
+        2 * (Real.sqrt (g.inner x a a) * Real.sqrt (g.inner x b b)) := by
+      have h_le_abs : g.inner x a b ≤ |g.inner x a b| := le_abs_self _
+      linarith
+    nlinarith only [h_2ab_le, h_sqrt_a_sq, h_sqrt_b_sq,
+      Real.sqrt_nonneg (g.inner x a a), Real.sqrt_nonneg (g.inner x b b)]
+  have h_sum_nn : 0 ≤ Real.sqrt (g.inner x a a) + Real.sqrt (g.inner x b b) :=
+    add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+  have h_sqrt_apb_le : Real.sqrt (g.inner x (a + b) (a + b)) ≤
+      Real.sqrt (g.inner x a a) + Real.sqrt (g.inner x b b) := by
+    have h := Real.sqrt_le_sqrt h_apb_le_sum_sq
+    rw [Real.sqrt_sq h_sum_nn] at h
+    exact h
+  refine h_sqrt_apb_le.trans ?_
+  have h_sqrt_a : Real.sqrt (g.inner x a a) =
+      |((ρ : M → ℝ)) x| * Real.sqrt (g.inner x gu gu) := by
+    rw [ha_self_eq]
+    rw [Real.sqrt_mul (sq_nonneg _)]
+    rw [Real.sqrt_sq_eq_abs]
+  have h_sqrt_b : Real.sqrt (g.inner x b b) =
+      |u x| * Real.sqrt (g.inner x gρ gρ) := by
+    rw [hb_self_eq]
+    rw [Real.sqrt_mul (sq_nonneg _)]
+    rw [Real.sqrt_sq_eq_abs]
+  rw [h_sqrt_a, h_sqrt_b]
+  have hρ_abs : |((ρ : M → ℝ)) x| ≤ 1 := abs_chartAtlasPOU_le_one (I := I) (M := M) α x
+  have hsqrt_gu_nn : 0 ≤ Real.sqrt (g.inner x gu gu) := Real.sqrt_nonneg _
+  have h_term1 : |((ρ : M → ℝ)) x| * Real.sqrt (g.inner x gu gu) ≤
+      Real.sqrt (g.inner x gu gu) := by
+    calc |((ρ : M → ℝ)) x| * Real.sqrt (g.inner x gu gu)
+        ≤ 1 * Real.sqrt (g.inner x gu gu) :=
+          mul_le_mul_of_nonneg_right hρ_abs hsqrt_gu_nn
+      _ = Real.sqrt (g.inner x gu gu) := one_mul _
+  have h_term2 : |u x| * Real.sqrt (g.inner x gρ gρ) ≤
+      |u x| * K_grad_ρ := by
+    apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
+    exact hK_grad_ρ x
+  have hM := le_max_left (1 : ℝ) K_grad_ρ
+  have hM' := le_max_right (1 : ℝ) K_grad_ρ
+  set K := max (1 : ℝ) K_grad_ρ
+  have h_step1 : Real.sqrt (g.inner x gu gu) ≤ K * Real.sqrt (g.inner x gu gu) := by
+    have := mul_le_mul_of_nonneg_right hM hsqrt_gu_nn
+    linarith
+  have h_step2 : K_grad_ρ * |u x| ≤ K * |u x| :=
+    mul_le_mul_of_nonneg_right hM' (abs_nonneg _)
+  calc |((ρ : M → ℝ)) x| * Real.sqrt (g.inner x gu gu) +
+        |u x| * Real.sqrt (g.inner x gρ gρ)
+      ≤ Real.sqrt (g.inner x gu gu) + |u x| * K_grad_ρ :=
+        add_le_add h_term1 h_term2
+    _ = Real.sqrt (g.inner x gu gu) + K_grad_ρ * |u x| := by ring
+    _ ≤ K * Real.sqrt (g.inner x gu gu) + K * |u x| :=
+        add_le_add h_step1 h_step2
+    _ = K * (|u x| + Real.sqrt (g.inner x gu gu)) := by ring
+
+
+
+
+end DifferentialGeometry.Analysis.Sobolev.Intrinsic.Equivalence.IntrinsicToChart

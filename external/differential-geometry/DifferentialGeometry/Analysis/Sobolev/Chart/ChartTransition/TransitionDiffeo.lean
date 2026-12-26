@@ -1,0 +1,640 @@
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Data.Nat.Choose.Bounds
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import DifferentialGeometry.Analysis.Sobolev.Chart.ChartTransition.TransitionDiffeo.Defs
+public import DifferentialGeometry.Analysis.Sobolev.Euclidean.ChainRule.Composition
+
+public section
+
+noncomputable section
+
+open MeasureTheory Set Filter Topology Bundle Manifold
+open scoped Manifold ContDiff ENNReal NNReal
+
+namespace DifferentialGeometry
+namespace Analysis
+namespace Sobolev
+namespace Chart.ChartTransition
+
+namespace TransitionDiffeo.SmoothDiffeoBoundedAtOrder
+
+variable {d : ℕ} {kmax : ℕ} {Ω Ω' : Set (EuclideanSpace ℝ (Fin d))}
+    (Φ : SmoothDiffeoBoundedAtOrder d Ω Ω' kmax)
+
+lemma continuous_toFun : Continuous Φ.toFun := Φ.toFun_smooth.continuous
+
+lemma derivBoundMaxOne_pos : 0 < Φ.derivBoundMaxOne := by
+  unfold derivBoundMaxOne
+  have h1 : (0 : ℝ) < 1 := by norm_num
+  exact lt_of_lt_of_le h1 (le_max_right _ _)
+
+lemma derivBoundMaxOne_ge_one : 1 ≤ Φ.derivBoundMaxOne :=
+  le_max_right _ _
+
+lemma deriv_bound_le_derivBoundMaxOne : Φ.derivBound ≤ Φ.derivBoundMaxOne :=
+  le_max_left _ _
+
+lemma toFun_preimage_inter_eq_invFun_image
+    (s : Set (EuclideanSpace ℝ (Fin d))) :
+    Φ.toFun ⁻¹' s ∩ Ω = Φ.invFun '' (s ∩ Ω') := by
+  ext x
+  simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_image]
+  constructor
+  · rintro ⟨hxs, hxΩ⟩
+    refine ⟨Φ.toFun x, ⟨hxs, Φ.bijOn.mapsTo hxΩ⟩, Φ.left_inv hxΩ⟩
+  · rintro ⟨y, ⟨hys, hyΩ'⟩, hxy⟩
+    refine ⟨?_, ?_⟩
+    · rw [← hxy, Φ.right_inv hyΩ']; exact hys
+    · rw [← hxy]; exact Φ.invFun_bijOn.mapsTo hyΩ'
+
+lemma toFun_preimage_null
+    {s : Set (EuclideanSpace ℝ (Fin d))} (hs : volume (s ∩ Ω') = 0) :
+    volume (Φ.toFun ⁻¹' s ∩ Ω) = 0 := by
+  rw [Φ.toFun_preimage_inter_eq_invFun_image]
+  exact MeasureTheory.addHaar_image_eq_zero_of_differentiableOn_of_addHaar_eq_zero
+    (volume) (Φ.invFun_smooth.differentiable (by simp : ((⊤ : ℕ∞) : WithTop ℕ∞) ≠ 0)).differentiableOn hs
+
+lemma toFun_quasiMeasurePreserving :
+    Measurable Φ.toFun ∧ MeasureTheory.QuasiMeasurePreserving Φ.toFun
+      (volume.restrict Ω) (volume.restrict Ω') := by
+  exact DifferentialGeometry.Analysis.Integration.Measure.quasiMeasurePreserving_of_measurable_of_differentiable_leftInverse
+    (d := d) (Ω := Ω) (Ω' := Ω')
+    Φ.continuous_toFun.measurable (Φ.invFun_smooth.differentiable (by simp : ((⊤ : ℕ∞) : WithTop ℕ∞) ≠ 0))
+    Φ.bijOn.mapsTo Φ.invFun_bijOn.mapsTo Φ.left_inv Φ.right_inv
+
+end TransitionDiffeo.SmoothDiffeoBoundedAtOrder
+
+lemma TransitionDiffeo.SmoothDiffeoBoundedAtOrder.lintegral_image_eq
+    {d kmax : ℕ} {Ω Ω' : Set (EuclideanSpace ℝ (Fin d))}
+    (hΩ : IsOpen Ω) (Φ : SmoothDiffeoBoundedAtOrder d Ω Ω' kmax)
+    (g : EuclideanSpace ℝ (Fin d) → ℝ≥0∞) :
+    ∫⁻ y in Ω', g y ∂(volume) =
+      ∫⁻ x in Ω, ENNReal.ofReal |(fderiv ℝ Φ.toFun x).det| * g (Φ.toFun x) ∂(volume) := by
+  have hΦ_image : Φ.toFun '' Ω = Ω' := Φ.bijOn.image_eq
+  have hΩ_meas : MeasurableSet Ω := hΩ.measurableSet
+  have h_inj : Set.InjOn Φ.toFun Ω := Φ.bijOn.injOn
+  have hΦ_diff : ∀ x, HasFDerivAt Φ.toFun (fderiv ℝ Φ.toFun x) x := fun x =>
+    ((Φ.toFun_smooth.differentiable (by simp : ((⊤ : ℕ∞) : WithTop ℕ∞) ≠ 0)) x).hasFDerivAt
+  have hΦ_deriv_within : ∀ x ∈ Ω, HasFDerivWithinAt Φ.toFun (fderiv ℝ Φ.toFun x) Ω x :=
+    fun x _hx => (hΦ_diff x).hasFDerivWithinAt
+  have h_chg :=
+    MeasureTheory.lintegral_image_eq_lintegral_abs_det_fderiv_mul (μ := volume)
+      (s := Ω) (f := Φ.toFun) (f' := fun x => fderiv ℝ Φ.toFun x)
+      hΩ_meas hΦ_deriv_within h_inj g
+  rw [hΦ_image] at h_chg
+  exact h_chg
+
+lemma TransitionDiffeo.SmoothDiffeoBoundedAtOrder.norm_iteratedFDeriv_comp_toFun_le
+    {d kmax : ℕ} {Ω Ω' : Set (EuclideanSpace ℝ (Fin d))}
+    (Φ : SmoothDiffeoBoundedAtOrder d Ω Ω' kmax)
+    {u : EuclideanSpace ℝ (Fin d) → ℝ} (hu : ContDiff ℝ (⊤ : ℕ∞) u)
+    {n : ℕ} (hn : n ≤ kmax) (x : EuclideanSpace ℝ (Fin d)) {C : ℝ}
+    (hC : ∀ i, i ≤ n → ‖iteratedFDeriv ℝ i u (Φ.toFun x)‖ ≤ C) :
+    ‖iteratedFDeriv ℝ n (fun y => u (Φ.toFun y)) x‖ ≤
+      n.factorial * C * Φ.derivBoundMaxOne ^ n := by
+  classical
+  set D := Φ.derivBoundMaxOne with hD_def
+  have hD_ge_1 : 1 ≤ D := Φ.derivBoundMaxOne_ge_one
+  have hD_pos : 0 < D := Φ.derivBoundMaxOne_pos
+  have hΦ_smooth_top : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) Φ.toFun := by
+    simpa using Φ.toFun_smooth
+  have hu_smooth_top : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) u := by
+    simpa using hu
+  have hn_le : (n : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := by
+    have h1 : (n : ℕ∞) ≤ (⊤ : ℕ∞) := le_top
+    exact_mod_cast h1
+  have hfun_eq : (fun y => u (Φ.toFun y)) = (u ∘ Φ.toFun) := rfl
+  rw [hfun_eq]
+  have hΦ_iter : ∀ i, 1 ≤ i → i ≤ n →
+      ‖iteratedFDeriv ℝ i Φ.toFun x‖ ≤ D ^ i := by
+    intro i hi1 hin
+    have hi_le_kmax : i ≤ kmax := hin.trans hn
+    have hbound := Φ.iter_deriv_bounded_at i hi_le_kmax x
+    have hbnd' : ‖iteratedFDeriv ℝ i Φ.toFun x‖ ≤ D :=
+      hbound.trans Φ.deriv_bound_le_derivBoundMaxOne
+    rcases i with _ | i
+    · exact (Nat.lt_irrefl 0 hi1).elim
+    · have h_pow_mono : D ≤ D ^ (i + 1) := by
+        have hpw : 1 ≤ D ^ i := one_le_pow₀ hD_ge_1
+        calc D = D * 1 := by ring
+          _ ≤ D * D ^ i := mul_le_mul_of_nonneg_left hpw (by linarith)
+          _ = D ^ (i + 1) := by ring
+      exact hbnd'.trans h_pow_mono
+  exact norm_iteratedFDeriv_comp_le (𝕜 := ℝ)
+    (g := u) (f := Φ.toFun) (n := n) (N := ((⊤ : ℕ∞) : WithTop ℕ∞))
+    (x := x) hu_smooth_top hΦ_smooth_top hn_le
+    (C := C) (D := D) (fun i hi => hC i hi) hΦ_iter
+
+theorem TransitionDiffeo.SmoothDiffeoBoundedAtOrder.eLpNorm_comp_toFun_le_const
+    {d kmax : ℕ}
+    {p : ℝ≥0∞} (hp_one : 1 ≤ p) (hp_top : p ≠ (⊤ : ℝ≥0∞))
+    {Ω Ω' : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsOpen Ω)
+    (Φ : SmoothDiffeoBoundedAtOrder d Ω Ω' kmax)
+    (f : EuclideanSpace ℝ (Fin d) → ℝ) :
+    eLpNorm (fun x => f (Φ.toFun x)) p (volume.restrict Ω) ≤
+      ENNReal.ofReal
+          ((1 / Φ.jacobianLowerBound) ^ (1 / p.toReal)) *
+        eLpNorm f p (volume.restrict Ω') := by
+  classical
+  have hp_zero : p ≠ 0 := by
+    intro hpz
+    rw [hpz] at hp_one
+    exact absurd hp_one (by norm_num)
+  have hjLB_pos : 0 < Φ.jacobianLowerBound := Φ.jacobian_lower_bound_pos
+  by_cases hf : AEStronglyMeasurable f (volume.restrict Ω')
+  swap
+  · rw [eLpNorm_of_not_aestronglyMeasurable hf,
+      ENNReal.mul_top (ne_of_gt (ENNReal.ofReal_pos.mpr
+        (Real.rpow_pos_of_pos (one_div_pos.mpr hjLB_pos) _)))]
+    exact le_top
+  have hPhi1 : ContDiffOn ℝ 1 Φ.toFun Ω := by
+    have hle : (1 : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := by simp
+    exact (Φ.toFun_smooth.of_le hle).contDiffOn
+  exact DifferentialGeometry.Analysis.Integration.Measure.eLpNorm_comp_le_of_jacobian_lower_bound
+    (d := d) (p := p) hp_one hp_top hΩ (Phi := Φ.toFun) hPhi1
+    Φ.bijOn.mapsTo Φ.bijOn.injOn
+    (c := Φ.jacobianLowerBound) hjLB_pos Φ.jacobian_lower f hf
+
+variable {d : ℕ} [NeZero d]
+
+local notation "E" => EuclideanSpace ℝ (Fin d)
+
+omit [NeZero d] in
+private lemma TransitionDiffeo.SmoothDiffeoBoundedAtOrder.norm_iteratedFDeriv_comp_toFun_le_sum
+    {kmax : ℕ} {Ω Ω' : Set E}
+    (Φ : SmoothDiffeoBoundedAtOrder d Ω Ω' kmax)
+    {ψ : E → ℝ} (hψ_smooth : ContDiff ℝ (⊤ : ℕ∞) ψ)
+    {j : ℕ} (hj : j ≤ kmax) (x : E) :
+    ‖iteratedFDeriv ℝ j (fun y => ψ (Φ.toFun y)) x‖ ≤
+      j.factorial * Φ.derivBoundMaxOne ^ j *
+        ∑ n ∈ Finset.range (j + 1), ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖ := by
+  classical
+  set C : ℝ := ∑ n ∈ Finset.range (j + 1),
+      ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖ with hC_def
+  have hC_bound : ∀ i, i ≤ j → ‖iteratedFDeriv ℝ i ψ (Φ.toFun x)‖ ≤ C := by
+    intro i hi
+    have hi_mem : i ∈ Finset.range (j + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_le hi)
+    exact Finset.single_le_sum
+      (f := fun n => ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖)
+      (fun n _ => norm_nonneg _) hi_mem
+  have h := Φ.norm_iteratedFDeriv_comp_toFun_le hψ_smooth hj x (C := C) hC_bound
+  have h_rearrange : (j.factorial : ℝ) * C * Φ.derivBoundMaxOne ^ j =
+      j.factorial * Φ.derivBoundMaxOne ^ j * C := by ring
+  rw [h_rearrange] at h
+  exact h
+
+omit [NeZero d] in
+private lemma TransitionDiffeo.SmoothDiffeoBoundedAtOrder.norm_iterClassicalPartial_comp_le_uniform
+    {kmax : ℕ} {Ω Ω' : Set E}
+    (Φ : SmoothDiffeoBoundedAtOrder d Ω Ω' kmax)
+    {ψ : E → ℝ} (hψ_smooth : ContDiff ℝ (⊤ : ℕ∞) ψ)
+    (k : ℕ) (hk : k ≤ kmax) :
+    ∀ (j : ℕ) (β : Fin j → Fin d), j ≤ k → ∀ x : E,
+      ‖Sobolev.Euclidean.iterClassicalPartial (d := d) j β (fun y => ψ (Φ.toFun y)) x‖ ≤
+        (k.factorial : ℝ) * Φ.derivBoundMaxOne ^ k *
+          ∑ n ∈ Finset.range (k + 1), ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖ := by
+  classical
+  intro j β hj x
+  have hj_le_kmax : j ≤ kmax := hj.trans hk
+  have hcomp_smooth : ContDiff ℝ (⊤ : ℕ∞) (fun y : E => ψ (Φ.toFun y)) :=
+    hψ_smooth.comp Φ.toFun_smooth
+  have h1 := Sobolev.Euclidean.norm_iterClassicalPartial_le_iteratedFDeriv (d := d) j β hcomp_smooth x
+  have h2 := Φ.norm_iteratedFDeriv_comp_toFun_le_sum hψ_smooth hj_le_kmax x
+  have h3 := h1.trans h2
+  set D : ℝ := Φ.derivBoundMaxOne with hD_def
+  have hD_ge_1 : 1 ≤ D := Φ.derivBoundMaxOne_ge_one
+  have hD_nonneg : 0 ≤ D := (lt_of_lt_of_le zero_lt_one hD_ge_1).le
+  have h_fact_le : (j.factorial : ℝ) ≤ (k.factorial : ℝ) := by
+    exact_mod_cast Nat.factorial_le hj
+  have h_pow_le : D ^ j ≤ D ^ k := pow_le_pow_right₀ hD_ge_1 hj
+  have h_inner_sum_le :
+      ∑ n ∈ Finset.range (j + 1), ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖ ≤
+      ∑ n ∈ Finset.range (k + 1), ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖ := by
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · intro n hn; rw [Finset.mem_range] at hn ⊢; omega
+    · intro _ _ _; exact norm_nonneg _
+  have h_pow_nn : (0 : ℝ) ≤ D ^ j := pow_nonneg hD_nonneg j
+  have h_sum_inner_nn : (0 : ℝ) ≤
+      ∑ n ∈ Finset.range (j + 1), ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖ :=
+    Finset.sum_nonneg (fun n _ => norm_nonneg _)
+  have h_left_le :
+      (j.factorial : ℝ) * D ^ j ≤ (k.factorial : ℝ) * D ^ k := by
+    have h_step : (j.factorial : ℝ) * D ^ j ≤ (k.factorial : ℝ) * D ^ j :=
+      mul_le_mul_of_nonneg_right h_fact_le h_pow_nn
+    refine h_step.trans ?_
+    have h_kf_nn : (0 : ℝ) ≤ (k.factorial : ℝ) := by exact_mod_cast Nat.zero_le _
+    exact mul_le_mul_of_nonneg_left h_pow_le h_kf_nn
+  refine h3.trans ?_
+  have h_left_step : (j.factorial : ℝ) * D ^ j *
+      ∑ n ∈ Finset.range (j + 1), ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖ ≤
+      (k.factorial : ℝ) * D ^ k *
+        ∑ n ∈ Finset.range (j + 1), ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖ :=
+    mul_le_mul_of_nonneg_right h_left_le h_sum_inner_nn
+  refine h_left_step.trans ?_
+  have h_outer_nn : (0 : ℝ) ≤ (k.factorial : ℝ) * D ^ k := by
+    have h_kf_nn : (0 : ℝ) ≤ (k.factorial : ℝ) := by exact_mod_cast Nat.zero_le _
+    exact mul_nonneg h_kf_nn (pow_nonneg hD_nonneg k)
+  exact mul_le_mul_of_nonneg_left h_inner_sum_le h_outer_nn
+
+omit [NeZero d] in
+private lemma TransitionDiffeo.SmoothDiffeoBoundedAtOrder.exists_cutoff_for_comp
+    {kmax : ℕ} {Ωsource Ωtarget : Set E}
+    (Φ : SmoothDiffeoBoundedAtOrder d Ωsource Ωtarget kmax) (hΩ_open : IsOpen Ωsource)
+    {ψ : E → ℝ} (hψ_compact : HasCompactSupport ψ)
+    (hψ_support : tsupport ψ ⊆ Ωtarget) :
+    ∃ (η : E → ℝ),
+      ContDiff ℝ (⊤ : ℕ∞) η ∧
+      HasCompactSupport η ∧
+      tsupport η ⊆ Ωsource ∧
+      (∀ x ∈ Ωsource, η x * ψ (Φ.toFun x) = ψ (Φ.toFun x)) := by
+  classical
+  set Ktarget : Set E := tsupport ψ with hKtarget_def
+  have hKtarget_compact : IsCompact Ktarget := hψ_compact
+  have hKtargetΩtarget : Ktarget ⊆ Ωtarget := hψ_support
+  set Ksource : Set E := Φ.invFun '' Ktarget with hKsource_def
+  have hKsource_compact : IsCompact Ksource :=
+    hKtarget_compact.image Φ.invFun_smooth.continuous
+  have hKsourceΩsource : Ksource ⊆ Ωsource := by
+    intro x hx
+    rcases hx with ⟨y, hy_in, hxy⟩
+    rw [← hxy]
+    exact Φ.invFun_bijOn.mapsTo (hKtargetΩtarget hy_in)
+  obtain ⟨δ, η, hδ_pos, _hδ_subset, hη_smooth, hη_compact, _hη_range, hη_one, hη_support⟩ :=
+    Sobolev.Euclidean.exists_smooth_cutoff_with_neighborhood (d := d) hKsource_compact hΩ_open
+      hKsourceΩsource
+  refine ⟨η, hη_smooth, hη_compact, hη_support, ?_⟩
+  intro x hx
+  by_cases hxK : x ∈ Ksource
+  · have hx_cthick : x ∈ Metric.cthickening δ Ksource :=
+      Metric.self_subset_cthickening _ hxK
+    have hη_x : η x = 1 := hη_one x hx_cthick
+    rw [hη_x, one_mul]
+  · have h_φx_not_Ktarget : Φ.toFun x ∉ Ktarget := by
+      intro h_in
+      apply hxK
+      refine ⟨Φ.toFun x, h_in, ?_⟩
+      exact Φ.left_inv hx
+    have hψ_zero : ψ (Φ.toFun x) = 0 :=
+      image_eq_zero_of_notMem_tsupport h_φx_not_Ktarget
+    rw [hψ_zero, mul_zero]
+
+omit [NeZero d] in
+private theorem TransitionDiffeo.SmoothDiffeoBoundedAtOrder.comp_smooth_compactSupport_memWkp
+    {kmax : ℕ} {Ωsource Ωtarget : Set E}
+    (Φ : SmoothDiffeoBoundedAtOrder d Ωsource Ωtarget kmax) (hΩ_open : IsOpen Ωsource)
+    {ψ : E → ℝ} (hψ_smooth : ContDiff ℝ (⊤ : ℕ∞) ψ)
+    (hψ_compact : HasCompactSupport ψ) (hψ_support : tsupport ψ ⊆ Ωtarget)
+    {p : ℝ≥0∞} (hp : 1 ≤ p) (k : ℕ) :
+    Sobolev.Euclidean.MemWkp (d := d) k p (fun x => ψ (Φ.toFun x)) Ωsource := by
+  classical
+  obtain ⟨η, hη_smooth, hη_compact, hη_support, h_eq_on_Ω⟩ :=
+    Φ.exists_cutoff_for_comp hΩ_open hψ_compact hψ_support
+  let g : E → ℝ := fun x => η x * ψ (Φ.toFun x)
+  have hg_smooth : ContDiff ℝ (⊤ : ℕ∞) g :=
+    hη_smooth.mul (hψ_smooth.comp Φ.toFun_smooth)
+  have hg_compact : HasCompactSupport g :=
+    HasCompactSupport.mul_right hη_compact
+  have hg_support : tsupport g ⊆ Ωsource :=
+    (tsupport_mul_subset_left (f := η) (g := fun x => ψ (Φ.toFun x))).trans hη_support
+  have hg_mem : Sobolev.Euclidean.MemWkp (d := d) k p g Ωsource :=
+    Sobolev.Euclidean.MemWkp_of_smooth_compactSupport (d := d) hΩ_open hg_smooth hg_compact hg_support hp k
+  have h_ae : (fun x => ψ (Φ.toFun x)) =ᵐ[volume.restrict Ωsource] g := by
+    refine (ae_restrict_iff' hΩ_open.measurableSet).mpr ?_
+    refine Filter.Eventually.of_forall ?_
+    intro x hx
+    change ψ (Φ.toFun x) = η x * ψ (Φ.toFun x)
+    rw [h_eq_on_Ω x hx]
+  exact (Sobolev.Euclidean.MemWkp_congr_ae (d := d) hp hΩ_open h_ae).mpr hg_mem
+
+omit [NeZero d] in
+private theorem TransitionDiffeo.SmoothDiffeoBoundedAtOrder.iterWeakPartial_comp_smooth_ae_eq_iterClassicalPartial
+    {kmax : ℕ} {p : ℝ≥0∞} (hp_one : 1 ≤ p)
+    {Ω Ω' : Set E} (hΩ : IsOpen Ω)
+    (Φ : SmoothDiffeoBoundedAtOrder d Ω Ω' kmax)
+    (j : ℕ) (β : Fin j → Fin d)
+    {ψ : E → ℝ} (hψ_smooth : ContDiff ℝ (⊤ : ℕ∞) ψ)
+    (hψ_compact : HasCompactSupport ψ) (hψ_support : tsupport ψ ⊆ Ω') :
+    Sobolev.Euclidean.iterWeakPartial (d := d) p j β (fun x => ψ (Φ.toFun x)) Ω
+      =ᵐ[volume.restrict Ω]
+      Sobolev.Euclidean.iterClassicalPartial (d := d) j β (fun x => ψ (Φ.toFun x)) := by
+  classical
+  obtain ⟨η, hη_smooth, hη_compact, hη_support, h_eq_on_Ω⟩ :=
+    Φ.exists_cutoff_for_comp hΩ hψ_compact hψ_support
+  let g : E → ℝ := fun x => η x * ψ (Φ.toFun x)
+  let comp_smooth : E → ℝ := fun x => ψ (Φ.toFun x)
+  have hcomp_smooth_smooth : ContDiff ℝ (⊤ : ℕ∞) comp_smooth :=
+    hψ_smooth.comp Φ.toFun_smooth
+  have hg_smooth : ContDiff ℝ (⊤ : ℕ∞) g :=
+    hη_smooth.mul hcomp_smooth_smooth
+  have hg_compact : HasCompactSupport g :=
+    HasCompactSupport.mul_right hη_compact
+  have hg_support : tsupport g ⊆ Ω :=
+    (tsupport_mul_subset_left (f := η) (g := comp_smooth)).trans hη_support
+  have h_g_ae :=
+    Sobolev.Euclidean.iterWeakPartial_smooth_ae_eq_iterClassicalPartial
+      (d := d) hp_one hΩ j β hg_smooth hg_compact hg_support
+  have h_comp_ae_g : comp_smooth =ᵐ[volume.restrict Ω] g := by
+    refine (ae_restrict_iff' hΩ.measurableSet).mpr ?_
+    refine Filter.Eventually.of_forall ?_
+    intro x hx
+    change ψ (Φ.toFun x) = η x * ψ (Φ.toFun x)
+    rw [h_eq_on_Ω x hx]
+  have h_weak_ae :=
+    Sobolev.Euclidean.iterWeakPartial_ae_congr (d := d) hp_one hΩ j β h_comp_ae_g
+  have h_classical_eqOn :
+      Set.EqOn (Sobolev.Euclidean.iterClassicalPartial (d := d) j β g)
+        (Sobolev.Euclidean.iterClassicalPartial (d := d) j β comp_smooth) Ω := by
+    have h_g_eqOn_comp : Set.EqOn g comp_smooth Ω := by
+      intro x hx
+      change η x * ψ (Φ.toFun x) = ψ (Φ.toFun x)
+      exact h_eq_on_Ω x hx
+    exact Sobolev.Euclidean.iterClassicalPartial_eqOn_of_eqOn (d := d) hΩ j β
+      hg_smooth hcomp_smooth_smooth h_g_eqOn_comp
+  refine h_weak_ae.trans (h_g_ae.trans ?_)
+  refine (ae_restrict_iff' hΩ.measurableSet).mpr ?_
+  refine Filter.Eventually.of_forall ?_
+  intro x hx
+  exact h_classical_eqOn hx
+
+omit [NeZero d] in
+private lemma TransitionDiffeo.SmoothDiffeoBoundedAtOrder.eLpNorm_iterWeakPartial_comp_le
+    {kmax : ℕ}
+    {p : ℝ≥0∞} (hp_one : 1 ≤ p)
+    {Ω Ω' : Set E} (hΩ : IsOpen Ω)
+    (Φ : SmoothDiffeoBoundedAtOrder d Ω Ω' kmax)
+    (k : ℕ) (hk : k ≤ kmax)
+    {ψ : E → ℝ} (hψ_smooth : ContDiff ℝ (⊤ : ℕ∞) ψ)
+    (hψ_compact : HasCompactSupport ψ) (hψ_support : tsupport ψ ⊆ Ω')
+    (j : ℕ) (β : Fin j → Fin d) (hj : j ≤ k) :
+    eLpNorm
+        (Sobolev.Euclidean.iterWeakPartial (d := d) p j β (fun x => ψ (Φ.toFun x)) Ω) p
+        (volume.restrict Ω) ≤
+      ENNReal.ofReal ((k.factorial : ℝ) * Φ.derivBoundMaxOne ^ k) *
+        ∑ n ∈ Finset.range (k + 1),
+          eLpNorm
+            (fun x => ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖) p
+            (volume.restrict Ω) := by
+  classical
+  have h_eq := Φ.iterWeakPartial_comp_smooth_ae_eq_iterClassicalPartial
+    hp_one hΩ j β hψ_smooth hψ_compact hψ_support
+  rw [eLpNorm_congr_ae h_eq]
+  have h_pt := Φ.norm_iterClassicalPartial_comp_le_uniform
+    hψ_smooth k hk j β hj
+  set D := Φ.derivBoundMaxOne with hD_def
+  set Const : ℝ := (k.factorial : ℝ) * D ^ k with hConst_def
+  have hConst_nonneg : 0 ≤ Const := by
+    refine mul_nonneg ?_ ?_
+    · exact_mod_cast Nat.zero_le _
+    · exact pow_nonneg
+        (lt_of_lt_of_le zero_lt_one Φ.derivBoundMaxOne_ge_one).le k
+  have h_eLp_le :
+      eLpNorm (Sobolev.Euclidean.iterClassicalPartial (d := d) j β
+          (fun x => ψ (Φ.toFun x))) p (volume.restrict Ω) ≤
+        eLpNorm (fun x => Const *
+          ∑ n ∈ Finset.range (k + 1), ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖) p
+          (volume.restrict Ω) := by
+    refine eLpNorm_mono_ae
+      (Sobolev.Euclidean.contDiff_iterClassicalPartial j β (hψ_smooth.comp Φ.toFun_smooth)).continuous.aestronglyMeasurable ?_
+    refine Filter.Eventually.of_forall ?_
+    intro x
+    have h_rhs_nonneg : 0 ≤ Const *
+        ∑ n ∈ Finset.range (k + 1), ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖ := by
+      refine mul_nonneg hConst_nonneg ?_
+      exact Finset.sum_nonneg (fun n _ => norm_nonneg _)
+    rw [Real.norm_eq_abs (Const * _)]
+    rw [abs_of_nonneg h_rhs_nonneg]
+    exact (h_pt x).trans_eq rfl
+  refine h_eLp_le.trans ?_
+  have h_smul_eq : (fun x => Const *
+      ∑ n ∈ Finset.range (k + 1), ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖) =
+      (Const : ℝ) • (fun x => ∑ n ∈ Finset.range (k + 1),
+        ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖) := by
+    funext x; simp [Pi.smul_apply, smul_eq_mul]
+  rw [h_smul_eq, eLpNorm_const_smul]
+  have hConst_norm : (‖Const‖ₑ : ℝ≥0∞) = ENNReal.ofReal Const :=
+    Real.eNorm_of_nonneg hConst_nonneg
+  rw [hConst_norm]
+  refine mul_le_mul_of_nonneg_left ?_ (zero_le)
+  have h_pointwise_eq : (fun x => ∑ n ∈ Finset.range (k + 1),
+        ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖) =
+      ∑ n ∈ Finset.range (k + 1),
+        (fun x => ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖) := by
+    funext x; rw [Finset.sum_apply]
+  rw [h_pointwise_eq]
+  exact eLpNorm_sum_le hp_one
+
+omit [NeZero d] in
+private lemma TransitionDiffeo.SmoothDiffeoBoundedAtOrder.eLpNorm_iteratedFDeriv_comp_le
+    {kmax : ℕ}
+    {p : ℝ≥0∞} (hp_one : 1 ≤ p) (hp_top : p ≠ (⊤ : ℝ≥0∞))
+    {Ω Ω' : Set E} (hΩ : IsOpen Ω)
+    (Φ : SmoothDiffeoBoundedAtOrder d Ω Ω' kmax)
+    {ψ : E → ℝ} (n : ℕ) :
+    eLpNorm (fun x => ‖iteratedFDeriv ℝ n ψ (Φ.toFun x)‖) p
+        (volume.restrict Ω) ≤
+      ENNReal.ofReal
+        ((1 / Φ.jacobianLowerBound) ^ (1 / p.toReal)) *
+      eLpNorm (fun y => ‖iteratedFDeriv ℝ n ψ y‖) p (volume.restrict Ω') :=
+  Φ.eLpNorm_comp_toFun_le_const hp_one hp_top hΩ
+    (fun y => ‖iteratedFDeriv ℝ n ψ y‖)
+
+private lemma TransitionDiffeo.SmoothDiffeoBoundedAtOrder.wkpCompositionConstant_pos
+    {kmax : ℕ} {Ω Ω' : Set E}
+    (Φ : SmoothDiffeoBoundedAtOrder d Ω Ω' kmax) (k : ℕ) (p : ℝ≥0∞)
+    (hp_one : 1 ≤ p) (hp_top : p ≠ (⊤ : ℝ≥0∞)) :
+    0 < Φ.wkpCompositionConstant k p := by
+  have hp_zero : p ≠ 0 := by
+    intro hpz; rw [hpz] at hp_one
+    exact absurd hp_one (by norm_num)
+  have hq_pos : 0 < p.toReal := ENNReal.toReal_pos hp_zero hp_top
+  have hjLB_pos : 0 < Φ.jacobianLowerBound := Φ.jacobian_lower_bound_pos
+  have hjLB_inv_pos : 0 < 1 / Φ.jacobianLowerBound := by positivity
+  have hKchg_pos : 0 < (1 / Φ.jacobianLowerBound) ^ (1 / p.toReal) :=
+    Real.rpow_pos_of_pos hjLB_inv_pos _
+  unfold wkpCompositionConstant
+  have h_zero_in : (0 : ℕ) ∈ Finset.range (k + 1) :=
+    Finset.mem_range.mpr (Nat.zero_lt_succ _)
+  have h_at_zero : (Fintype.card (Fin 0 → Fin d) : ℝ) = 1 := by
+    have h_card : Fintype.card (Fin 0 → Fin d) = 1 := by
+      rw [Fintype.card_fun]; simp
+    exact_mod_cast h_card
+  have h_card_pos : 0 < (Finset.range (k + 1)).sum
+      (fun j => (Fintype.card (Fin j → Fin d) : ℝ)) := by
+    have h_le := Finset.single_le_sum (s := Finset.range (k + 1))
+      (f := fun j => (Fintype.card (Fin j → Fin d) : ℝ))
+      (fun j _ => by positivity) h_zero_in
+    nlinarith [h_le, h_at_zero]
+  have h_kfact_D_pos : 0 < (k.factorial : ℝ) * Φ.derivBoundMaxOne ^ k := by
+    refine mul_pos ?_ ?_
+    · exact_mod_cast Nat.factorial_pos k
+    · exact pow_pos Φ.derivBoundMaxOne_pos k
+  have h_k1_pos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.zero_lt_succ k
+  positivity
+
+theorem TransitionDiffeo.SmoothDiffeoBoundedAtOrder.wkpNorm_comp_smooth_le
+    {kmax : ℕ}
+    {p : ℝ≥0∞} (hp_one : 1 ≤ p) (hp_top : p ≠ (⊤ : ℝ≥0∞))
+    {Ω Ω' : Set E} (hΩ : IsOpen Ω) (hΩ' : IsOpen Ω')
+    (Φ : SmoothDiffeoBoundedAtOrder d Ω Ω' kmax) (k : ℕ) (hk : k ≤ kmax)
+    {ψ : E → ℝ} (hψ_smooth : ContDiff ℝ (⊤ : ℕ∞) ψ)
+    (hψ_compact : HasCompactSupport ψ) (hψ_support : tsupport ψ ⊆ Ω') :
+    Sobolev.Euclidean.iteratedWeakSobolevNorm (d := d) k p (fun x => ψ (Φ.toFun x)) Ω ≤
+      ENNReal.ofReal (Φ.wkpCompositionConstant k p) *
+        Sobolev.Euclidean.iteratedWeakSobolevNorm (d := d) k p ψ Ω' := by
+  have hd : d ≠ 0 := NeZero.ne d
+  have h_omega : ∀ (j : ℕ), j < k + 1 → ¬ j ≤ k → False := by
+    intro j hj hnot
+    omega
+  have hderiv : ∀ i ≤ k, ∀ x : E, ‖iteratedFDeriv ℝ i Φ.toFun x‖ ≤ Φ.derivBound :=
+    fun i hi x => Φ.iter_deriv_bounded_at i (hi.trans hk) x
+  have h := Sobolev.Euclidean.wkpNorm_comp_smooth_le_of_bounds
+    hΩ hΩ' Φ.deriv_bound_pos Φ.jacobian_lower_bound_pos Φ.toFun_smooth hderiv
+    Φ.bijOn.injOn Φ.bijOn.image_eq Φ.jacobian_lower hp_one hp_top
+    hψ_smooth hψ_compact hψ_support
+  simpa [SmoothDiffeoBoundedAtOrder.wkpCompositionConstant,
+    Sobolev.Euclidean.wkpCompositionConstantOfBounds, SmoothDiffeoBoundedAtOrder.derivBoundMaxOne] using h
+
+theorem _root_.DifferentialGeometry.Analysis.Sobolev.Euclidean.MemWkp.comp_smoothDiffeoBoundedAtOrder
+    {kmax : ℕ} (k : ℕ) (hk : k ≤ kmax)
+    {p : ℝ≥0∞} (hp_one : 1 ≤ p) (hp_top : p ≠ (⊤ : ℝ≥0∞))
+    {Ω Ω' : Set E} (hΩ : IsOpen Ω) (hΩ' : IsOpen Ω')
+    (Φ : TransitionDiffeo.SmoothDiffeoBoundedAtOrder d Ω Ω' kmax)
+    {u : E → ℝ} (hu : Sobolev.Euclidean.MemWkp (d := d) k p u Ω')
+    (hu_compactSupport : HasCompactSupport u)
+    (hu_support : tsupport u ⊆ Ω') :
+    Sobolev.Euclidean.MemWkp (d := d) k p (fun x => u (Φ.toFun x)) Ω := by
+  have hd : d ≠ 0 := NeZero.ne d
+  have h_omega : ∀ ⦃j : ℕ⦄, j < 0 + 1 → ¬ j < k + 1 → False := by
+    intro j hj hnot
+    omega
+  have hderiv : ∀ i ≤ k, ∀ x : E, ‖iteratedFDeriv ℝ i Φ.toFun x‖ ≤ Φ.derivBound :=
+    fun i hi x => Φ.iter_deriv_bounded_at i (hi.trans hk) x
+  exact (Sobolev.Euclidean.wkpNorm_comp_le_of_bounded_derivatives_with_constant
+    hΩ hΩ' Φ.deriv_bound_pos Φ.jacobian_lower_bound_pos Φ.toFun_smooth hderiv
+    Φ.bijOn.injOn Φ.bijOn.image_eq Φ.jacobian_lower hp_one hp_top
+    hu hu_compactSupport hu_support).1
+
+omit [NeZero d] in
+theorem exists_iter_deriv_bound_of_smooth_compactSupport_atOrder
+    {f : E → E} (hf_smooth : ContDiff ℝ (⊤ : ℕ∞) f)
+    (hf_compact : HasCompactSupport f) (kmax : ℕ) :
+    ∃ Mf : ℝ, 0 < Mf ∧ ∀ i, i ≤ kmax → ∀ y : E, ‖iteratedFDeriv ℝ i f y‖ ≤ Mf := by
+  classical
+  have h_each : ∀ i, i ≤ kmax →
+      ∃ M : ℝ, 0 ≤ M ∧ ∀ y, ‖iteratedFDeriv ℝ i f y‖ ≤ M := by
+    intro i _
+    have hf_cont : Continuous (fun y => iteratedFDeriv ℝ i f y) :=
+      hf_smooth.continuous_iteratedFDeriv (m := i) (by exact_mod_cast le_top)
+    have hf_compact_i : HasCompactSupport (fun y => iteratedFDeriv ℝ i f y) :=
+      hf_compact.iteratedFDeriv (𝕜 := ℝ) i
+    obtain ⟨C, hC⟩ := hf_cont.bounded_above_of_compact_support hf_compact_i
+    refine ⟨max C 0, le_max_right _ _, ?_⟩
+    intro y
+    exact (hC y).trans (le_max_left _ _)
+  let M_seq : ℕ → ℝ := fun i =>
+    if hi : i ≤ kmax then (h_each i hi).choose else 0
+  have hM_nonneg : ∀ i, 0 ≤ M_seq i := by
+    intro i
+    by_cases hi : i ≤ kmax
+    · simp only [M_seq]
+      rw [dite_eq_left hi]
+      exact (h_each i hi).choose_spec.1
+    · simp [M_seq, dite_eq_right hi]
+  have hM_spec : ∀ i, i ≤ kmax → ∀ y, ‖iteratedFDeriv ℝ i f y‖ ≤ M_seq i := by
+    intro i hi y
+    simp only [M_seq]
+    rw [dite_eq_left hi]
+    exact (h_each i hi).choose_spec.2 y
+  let Mf : ℝ := ((Finset.range (kmax + 1)).sup'
+    ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ _)⟩ M_seq) + 1
+  have hMf_ge : ∀ i, i ≤ kmax → M_seq i ≤ Mf - 1 := by
+    intro i hi
+    have hi_in : i ∈ Finset.range (kmax + 1) :=
+      Finset.mem_range.mpr (Nat.lt_succ_of_le hi)
+    change M_seq i ≤ ((Finset.range (kmax + 1)).sup'
+      ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ _)⟩ M_seq + 1) - 1
+    have := Finset.le_sup' M_seq hi_in
+    linarith
+  refine ⟨Mf, ?_, ?_⟩
+  · change 0 < ((Finset.range (kmax + 1)).sup'
+      ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ _)⟩ M_seq) + 1
+    have h0 : (0 : ℝ) ≤ M_seq 0 := hM_nonneg 0
+    have h0_in : (0 : ℕ) ∈ Finset.range (kmax + 1) :=
+      Finset.mem_range.mpr (Nat.zero_lt_succ _)
+    have h_le := Finset.le_sup' M_seq h0_in
+    linarith
+  · intro i hi y
+    have h1 : ‖iteratedFDeriv ℝ i f y‖ ≤ M_seq i := hM_spec i hi y
+    have h2 : M_seq i ≤ Mf - 1 := hMf_ge i hi
+    linarith
+
+omit [NeZero d] in
+theorem mk_smoothDiffeoBoundedAtOrder_of_per_order_bounds
+    {kmax : ℕ} {Ω Ω' : Set E}
+    {T Tinv : E → E}
+    (hT_smooth : ContDiff ℝ (⊤ : ℕ∞) T)
+    (hTinv_smooth : ContDiff ℝ (⊤ : ℕ∞) Tinv)
+    (hbij : Set.BijOn T Ω Ω')
+    (hbij_inv : Set.BijOn Tinv Ω' Ω)
+    (hleft : Set.LeftInvOn Tinv T Ω)
+    (hright : Set.RightInvOn Tinv T Ω')
+    {derivBound : ℝ} (hbound_pos : 0 < derivBound)
+    (hT_iter_bound : ∀ i ≤ kmax, ∀ x, ‖iteratedFDeriv ℝ i T x‖ ≤ derivBound)
+    (hTinv_iter_bound : ∀ i ≤ kmax, ∀ x, ‖iteratedFDeriv ℝ i Tinv x‖ ≤ derivBound)
+    {jacobianLowerBound : ℝ} (hj_pos : 0 < jacobianLowerBound)
+    (hj_lower : ∀ x ∈ Ω, jacobianLowerBound ≤ |(fderiv ℝ T x).det|) :
+    Nonempty (TransitionDiffeo.SmoothDiffeoBoundedAtOrder d Ω Ω' kmax) :=
+  ⟨TransitionDiffeo.SmoothDiffeoBoundedAtOrder.mkFromConcrete
+    (d := d) T Tinv hT_smooth hTinv_smooth hbij hbij_inv hleft hright
+    derivBound hbound_pos hT_iter_bound hTinv_iter_bound
+    jacobianLowerBound hj_pos hj_lower⟩
+
+omit [NeZero d] in
+theorem iter_deriv_bound_of_eq_const_offCompactSupport_atOrder
+    {T : E → E} (hT_smooth : ContDiff ℝ (⊤ : ℕ∞) T)
+    {y₀ : E} (hT_diff_compact : HasCompactSupport (fun y => T y - y₀))
+    (kmax : ℕ) :
+    ∃ M : ℝ, 0 < M ∧
+      ∀ i, i ≤ kmax → ∀ x, ‖iteratedFDeriv ℝ i T x‖ ≤ M := by
+  classical
+  have hT_diff_smooth : ContDiff ℝ (⊤ : ℕ∞) (fun y => T y - y₀) :=
+    hT_smooth.sub contDiff_const
+  obtain ⟨M0, hM0_pos, hM0_bound⟩ :=
+    exists_iter_deriv_bound_of_smooth_compactSupport_atOrder
+      (d := d) hT_diff_smooth hT_diff_compact kmax
+  refine ⟨M0 + ‖y₀‖ + 1, by positivity, ?_⟩
+  intro i hi x
+  rcases i with _ | i
+  · rw [norm_iteratedFDeriv_zero]
+    have h1 : ‖T x‖ ≤ ‖T x - y₀‖ + ‖y₀‖ := by
+      calc ‖T x‖ = ‖(T x - y₀) + y₀‖ := by rw [sub_add_cancel]
+        _ ≤ ‖T x - y₀‖ + ‖y₀‖ := norm_add_le _ _
+    have h2 : ‖T x - y₀‖ ≤ M0 := by
+      have := hM0_bound 0 (Nat.zero_le _) x
+      rwa [norm_iteratedFDeriv_zero] at this
+    linarith
+  · have h_eq : iteratedFDeriv ℝ (i + 1) T x =
+        iteratedFDeriv ℝ (i + 1) (fun y => T y - y₀) x := by
+      have h_decomp : T = (fun y => T y - y₀) + (fun _ : E => y₀) := by
+        funext y; simp
+      have hT_diff_smooth_at :
+          ContDiffAt ℝ ((i + 1 : ℕ) : WithTop ℕ∞) (fun y => T y - y₀) x :=
+        (hT_diff_smooth.of_le (by exact_mod_cast (le_top : ((i + 1 : ℕ) : ℕ∞) ≤ ⊤))
+          ).contDiffAt
+      have hconst_smooth_at :
+          ContDiffAt ℝ ((i + 1 : ℕ) : WithTop ℕ∞) (fun _ : E => y₀) x :=
+        contDiff_const.contDiffAt
+      rw [h_decomp, iteratedFDeriv_add_apply hT_diff_smooth_at hconst_smooth_at]
+      rw [iteratedFDeriv_const_of_ne (Nat.succ_ne_zero _)]
+      simp
+    rw [h_eq]
+    have h1 := hM0_bound (i + 1) hi x
+    have hy0_nn : (0 : ℝ) ≤ ‖y₀‖ := norm_nonneg _
+    linarith
+
+end Chart.ChartTransition
+end Sobolev
+end Analysis
+end DifferentialGeometry

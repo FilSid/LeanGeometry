@@ -1,0 +1,131 @@
+module
+
+public import DifferentialGeometry.Analysis.Elliptic.ConnectionLaplacian.ChartCoordinateExpansion.LocalizedFrame.Basic
+public import DifferentialGeometry.Geometry.Connection.LeviCivita.Chart.Smoothness
+
+public section
+
+open DifferentialGeometry.Geometry.Connection
+
+noncomputable section
+
+open Bundle Manifold Set IsManifold ContinuousLinearMap Filter
+open scoped Manifold Topology Bundle ContDiff BigOperators
+
+namespace DifferentialGeometry
+namespace Analysis
+namespace Elliptic
+
+open DifferentialGeometry.Analysis.Integration.Measure.Riemannian
+open DifferentialGeometry.Analysis.Spectral.Tensor.ChartTensor.InnerBounds
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [I.Boundaryless] [BoundarylessManifold I M]
+  [T2Space M] [SigmaCompactSpace M]
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [BoundarylessManifold I M] [T2Space M]
+    [SigmaCompactSpace M] [FiniteDimensional ℝ E] [I.Boundaryless] in
+lemma ConnectionLaplacian.ChartRepresentationBounds.Operator.contDiffOn_comp_extChartAt_symm_on_chartLeviCivitaGoodSet
+    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (α : M) (F : M → V)
+    (hF : ContMDiffOn I (𝓘(ℝ, V)) ∞ F
+      (chartLeviCivitaGoodSet (I := I) α)) :
+    ContDiffOn ℝ ∞ (F ∘ (extChartAt I α).symm)
+      ((extChartAt I α) '' chartLeviCivitaGoodSet (I := I) α) := by
+  set φ := extChartAt I α
+  have hsymm_on : ContMDiffOn 𝓘(ℝ, E) I ∞ φ.symm φ.target :=
+    contMDiffOn_extChartAt_symm (I := I) (n := ∞) (x := α)
+  have hsub : φ '' chartLeviCivitaGoodSet (I := I) α ⊆ φ.target := by
+    rintro _ ⟨x, hx, rfl⟩
+    exact interior_subset
+      (chartLeviCivitaGoodSet_extChartAt_mem_interior (I := I) hx)
+  have hmaps : Set.MapsTo φ.symm
+      (φ '' chartLeviCivitaGoodSet (I := I) α)
+      (chartLeviCivitaGoodSet (I := I) α) := by
+    rintro _ ⟨x, hx, rfl⟩
+    have hx_source : x ∈ φ.source := by
+      rw [extChartAt_source]
+      exact chartLeviCivitaGoodSet_mem_chartAt_source (I := I) hx
+    rw [φ.left_inv hx_source]
+    exact hx
+  have hcomp : ContMDiffOn 𝓘(ℝ, E) (𝓘(ℝ, V)) ∞ (F ∘ φ.symm)
+      (φ '' chartLeviCivitaGoodSet (I := I) α) :=
+    hF.comp (hsymm_on.mono hsub) hmaps
+  exact contMDiffOn_iff_contDiffOn.mp hcomp
+
+omit [BoundarylessManifold I M] in
+lemma exists_bound_fderiv_chartESectionRepr_chartFrameNormGlobalSmooth
+    (g : SmoothRiemannianMetric I M) (α : M)
+    (i : Fin (Module.finrank ℝ E)) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ b ∈ tsupport (fun x : M =>
+          ((chartAtlasPOU I M α : C^∞⟮I, M; ℝ⟯) : M → ℝ) x),
+        ‖fderiv ℝ
+            (chartESectionRepr (I := I) α
+              ((chartFrameNormGlobalSmooth (I := I) (M := M) g α i).toFun) ∘
+              (extChartAt I α).symm)
+            (extChartAt I α b)‖ ≤ C := by
+  classical
+  set K_set : Set M := tsupport (fun x : M =>
+      ((chartAtlasPOU I M α : C^∞⟮I, M; ℝ⟯) : M → ℝ) x) with hK_set_def
+  have hK_compact : IsCompact K_set :=
+    pouTsupport_isCompact (I := I) (M := M) α
+  have hK_sub : K_set ⊆ (chartAt H α).source :=
+    (chartAtlasPOU_isSubordinate I M) α
+  set Background : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯ :=
+    chartFrameNormGlobalSmooth (I := I) (M := M) g α i with hBackground_def
+  have hU_open : IsOpen
+      ((extChartAt I α) '' chartLeviCivitaGoodSet (I := I) α) :=
+    chartLeviCivitaGoodSet_image_isOpen (I := I) α
+  have hBackground_total : ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+      (fun x : M => TotalSpace.mk' E
+        (E := fun y : M => TangentSpace I y) x (Background.toFun x)) := Background.contMDiff
+  have hBackground_on : ContMDiffOn I (I.prod 𝓘(ℝ, E)) ∞
+      (T% (Background.toFun : Π x : M, TangentSpace I x))
+      (chartLeviCivitaGoodSet (I := I) α) := hBackground_total.contMDiffOn
+  have hu_cd : ContDiffOn ℝ ∞
+      (chartESectionRepr (I := I) α Background.toFun ∘ (extChartAt I α).symm)
+      ((extChartAt I α) '' chartLeviCivitaGoodSet (I := I) α) :=
+    chartE_pullback_contDiffOn_goodSet (I := I) α hBackground_on
+  have h_le : (∞ : WithTop ℕ∞) + 1 ≤ ∞ := by rw [ENat.coe_top_add_one]
+  have hfd_cd : ContDiffOn ℝ ∞
+      (fderiv ℝ (chartESectionRepr (I := I) α Background.toFun ∘ (extChartAt I α).symm))
+      ((extChartAt I α) '' chartLeviCivitaGoodSet (I := I) α) :=
+    hu_cd.fderiv_of_isOpen hU_open h_le
+  have hcont_fd : ContinuousOn (fun y : E =>
+      ‖fderiv ℝ (chartESectionRepr (I := I) α Background.toFun ∘ (extChartAt I α).symm) y‖)
+      ((extChartAt I α) '' chartLeviCivitaGoodSet (I := I) α) :=
+    continuous_norm.comp_continuousOn hfd_cd.continuousOn
+  have hφ_cm : ContMDiffOn I 𝓘(ℝ, E) ∞ (extChartAt I α) (chartAt H α).source :=
+    contMDiffOn_extChartAt (I := I) (n := ∞) (x := α)
+  have hK_sub_good : K_set ⊆ chartLeviCivitaGoodSet (I := I) α := by
+    have h_eq :=
+      DifferentialGeometry.Geometry.Connection.chartLeviCivitaGoodSet_eq_extChartAt_source (I := I)
+      α
+    intro y hy
+    rw [h_eq, extChartAt_source_eq_chartAt_source (I := I)]
+    exact hK_sub hy
+  have hmaps : Set.MapsTo (extChartAt I α) K_set
+      ((extChartAt I α) '' chartLeviCivitaGoodSet (I := I) α) :=
+    fun b hb => ⟨b, hK_sub_good hb, rfl⟩
+  have hφ_cont : ContinuousOn (extChartAt I α) K_set :=
+    (hφ_cm.continuousOn).mono hK_sub
+  have hcont_fd_M : ContinuousOn (fun b : M =>
+      ‖fderiv ℝ
+        (chartESectionRepr (I := I) α Background.toFun ∘ (extChartAt I α).symm)
+        (extChartAt I α b)‖) K_set :=
+    hcont_fd.comp hφ_cont hmaps
+  obtain ⟨Cfd, hCfd_mem⟩ := hK_compact.bddAbove_image hcont_fd_M
+  refine ⟨max Cfd 0, le_max_right _ _, ?_⟩
+  intro b hb
+  have h := hCfd_mem ⟨b, hb, rfl⟩
+  exact le_trans h (le_max_left _ _)
+
+end Elliptic
+end Analysis
+end DifferentialGeometry
+
+end

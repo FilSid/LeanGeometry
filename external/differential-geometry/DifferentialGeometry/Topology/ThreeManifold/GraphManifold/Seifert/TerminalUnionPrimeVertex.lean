@@ -1,0 +1,347 @@
+module
+
+public import DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.TerminalUnionPrimeRegions
+public import DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.TwoFillingDetection
+public import DifferentialGeometry.Analysis.Calculus.Compactness.ClampedSubsequence
+public import DifferentialGeometry.Topology.VanKampen.OpenCover
+public import DifferentialGeometry.Topology.FundamentalGroup.BasepointChange
+public import DifferentialGeometry.Topology.FundamentalGroup.CommutativeCover
+public import DifferentialGeometry.Topology.FundamentalGroup.Conjugacy
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+open CategoryTheory DifferentialGeometry DifferentialGeometry.Topology DifferentialGeometry.Topology.ThreeManifold
+open DifferentialGeometry.Topology.ThreeManifold.GraphManifold DifferentialGeometry.Topology.VanKampen
+open scoped Topology ContinuousMap unitInterval
+
+universe u
+
+namespace DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert
+
+section Turn
+variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+
+def turnLoop (H : (ContinuousMap.id X).Homotopy (ContinuousMap.id X)) (x : X) :
+    FundamentalGroup X x :=
+  FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk (H.evalAt x))
+
+theorem commute_turnLoop (H : (ContinuousMap.id X).Homotopy (ContinuousMap.id X)) (x : X)
+    (g : FundamentalGroup X x) : g * turnLoop H x = turnLoop H x * g := by
+  obtain ⟨g⟩ := g
+  induction g using Path.Homotopic.Quotient.ind with
+  | mk p =>
+    let ℓ : Path x x := H.evalAt x
+    have h : (p.trans ℓ).Homotopic (ℓ.trans p) := by
+      have h' := Path.Homotopic.map_trans_evalAt H p
+      rw [show p.map (ContinuousMap.id X).continuous = p from Path.map_id p] at h'
+      exact h'
+    apply End.ext
+    change Path.Homotopic.Quotient.mk (ℓ.trans p) = Path.Homotopic.Quotient.mk (p.trans ℓ)
+    exact Path.Homotopic.Quotient.eq.mpr h.symm
+
+theorem turnLoop_naturality (H : (ContinuousMap.id X).Homotopy (ContinuousMap.id X))
+    (f : C(X, Y)) {x y : X} (γ : Path x y) :
+    Path.Homotopic.Quotient.trans (Path.Homotopic.Quotient.mk (γ.map f.continuous))
+        (FundamentalGroup.map f y (turnLoop H y)).toPath =
+      Path.Homotopic.Quotient.trans (FundamentalGroup.map f x (turnLoop H x)).toPath
+        (Path.Homotopic.Quotient.mk (γ.map f.continuous)) := by
+  let ℓx : Path x x := H.evalAt x
+  let ℓy : Path y y := H.evalAt y
+  have h : (γ.trans ℓy).Homotopic (ℓx.trans γ) := by
+    have h' := Path.Homotopic.map_trans_evalAt H γ
+    rw [show γ.map (ContinuousMap.id X).continuous = γ from Path.map_id γ] at h'
+    exact h'
+  change Path.Homotopic.Quotient.mk ((γ.map f.continuous).trans (ℓy.map f.continuous)) =
+    Path.Homotopic.Quotient.mk ((ℓx.map f.continuous).trans (γ.map f.continuous))
+  rw [← Path.map_trans, ← Path.map_trans]
+  exact Path.Homotopic.Quotient.eq.mpr (h.map f)
+
+end Turn
+
+section Circle
+
+def circleTurn (θ : I) : Circle := AddCircle.toCircle (((θ : ℝ) : UnitAddCircle))
+
+theorem circleTurn_zero : circleTurn 0 = 1 := by
+  simp [circleTurn]
+
+theorem circleTurn_one : circleTurn 1 = 1 := by
+  simp only [circleTurn, Set.Icc.coe_one]
+  rw [AddCircle.coe_period, AddCircle.toCircle_zero]
+
+def circleTurnLoop (u : Circle) : Path u u where
+  toFun θ := circleTurn θ * u
+  continuous_toFun := (AddCircle.continuous_toCircle.comp ((AddCircle.continuous_mk' (1 : ℝ)).comp continuous_subtype_val)).mul continuous_const
+  source' := by simp [circleTurn_zero]
+  target' := by simp [circleTurn_one]
+
+def torusTurnLoop (t : Torus) : Path t t where
+  toFun θ := (t.1, circleTurn θ * t.2)
+  continuous_toFun := continuous_const.prodMk ((AddCircle.continuous_toCircle.comp ((AddCircle.continuous_mk' (1 : ℝ)).comp continuous_subtype_val)).mul continuous_const)
+  source' := by simp [circleTurn_zero]
+  target' := by simp [circleTurn_one]
+
+theorem circleTurnLoop_ne_one (u : Circle) :
+    (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk (circleTurnLoop u)) :
+      FundamentalGroup Circle u) ≠ 1 := by
+  let e : UnitAddCircle ≃ₜ Circle :=
+    (AddCircle.homeomorphCircle (one_ne_zero : (1 : ℝ) ≠ 0)).trans (Homeomorph.mulRight u)
+  have he : e.symm u = 0 := by
+    rw [Homeomorph.symm_apply_eq]
+    change u = AddCircle.homeomorphCircle (one_ne_zero : (1 : ℝ) ≠ 0) 0 * u
+    rw [AddCircle.homeomorphCircle_apply, AddCircle.toCircle_zero, one_mul]
+  have hgen : FundamentalGroup.mapOfEq (e.symm : C(Circle, UnitAddCircle)) he
+      (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk (circleTurnLoop u))) =
+        FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk circleGeneratorPath) := by
+    rw [FundamentalGroup.mapOfEq_apply]
+    apply End.ext
+    change Path.Homotopic.Quotient.mk
+      (((circleTurnLoop u).map (e.symm : C(Circle, UnitAddCircle)).continuous).cast
+        he.symm he.symm) = Path.Homotopic.Quotient.mk circleGeneratorPath
+    congr 1
+    ext θ
+    change e.symm (circleTurn θ * u) = ((θ : ℝ) : UnitAddCircle)
+    rw [Homeomorph.symm_apply_eq]
+    change circleTurn θ * u =
+      AddCircle.homeomorphCircle (one_ne_zero : (1 : ℝ) ≠ 0) ((θ : ℝ) : UnitAddCircle) * u
+    rw [AddCircle.homeomorphCircle_apply]
+    rfl
+  intro h1
+  have h2 := congrArg (FundamentalGroup.mapOfEq (e.symm : C(Circle, UnitAddCircle)) he) h1
+  rw [hgen, map_one] at h2
+  have h3 := congrArg fundamentalGroupUnitAddCircleEquivInt h2
+  rw [fundamentalGroupUnitAddCircleEquivInt_generator,
+    map_one fundamentalGroupUnitAddCircleEquivInt] at h3
+  have h4 : (1 : ℤ) = 0 := congrArg Multiplicative.toAdd h3
+  exact one_ne_zero h4
+
+theorem torusTurnLoop_ne_one (t : Torus) :
+    (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk (torusTurnLoop t)) :
+      FundamentalGroup Torus t) ≠ 1 := by
+  intro h
+  have h2 := congrArg (FundamentalGroup.map (ContinuousMap.snd : C(Torus, Circle)) t) h
+  rw [map_one] at h2
+  apply circleTurnLoop_ne_one t.2
+  have he : (torusTurnLoop t).map (ContinuousMap.snd : C(Torus, Circle)).continuous =
+      circleTurnLoop t.2 := by
+    ext θ
+    rfl
+  rw [← he]
+  exact h2
+
+end Circle
+
+namespace ProductFibredPiece
+
+variable {W : CompactCarrier.{u}} {T : TorusPresentation.{u} W} {i : Fin T.components.count}
+  {k : ℕ}
+
+def turn (P : ProductFibredPiece T i k) :
+    (ContinuousMap.id (T.components.piece i)).Homotopy
+      (ContinuousMap.id (T.components.piece i)) where
+  toFun q := P.trivialization ((P.trivialization.symm q.2).1,
+    circleTurn q.1 * (P.trivialization.symm q.2).2)
+  continuous_toFun := P.trivialization.continuous.comp
+    ((continuous_fst.comp (P.trivialization.symm.continuous.comp continuous_snd)).prodMk
+      (((AddCircle.continuous_toCircle.comp ((AddCircle.continuous_mk' (1 : ℝ)).comp continuous_subtype_val)).comp continuous_fst).mul
+        (continuous_snd.comp (P.trivialization.symm.continuous.comp continuous_snd))))
+  map_zero_left q := by
+    change P.trivialization ((P.trivialization.symm q).1,
+      circleTurn 0 * (P.trivialization.symm q).2) = q
+    rw [circleTurn_zero, one_mul, Prod.mk.eta, Diffeomorph.apply_symm_apply]
+  map_one_left q := by
+    change P.trivialization ((P.trivialization.symm q).1,
+      circleTurn 1 * (P.trivialization.symm q).2) = q
+    rw [circleTurn_one, one_mul, Prod.mk.eta, Diffeomorph.apply_symm_apply]
+
+theorem turn_portMap (P : ProductFibredPiece T i k) (j : Fin k) (θ : I) (x : Torus) :
+    P.turn (θ, P.portMap j x) = P.portMap j (torusTurnLoop x θ) := by
+  change P.trivialization ((P.trivialization.symm (P.portMap j x)).1,
+    circleTurn θ * (P.trivialization.symm (P.portMap j x)).2) = _
+  rw [P.portMap_apply, Diffeomorph.symm_apply_apply, P.portMap_apply]
+  rfl
+
+theorem turnLoop_portMap (P : ProductFibredPiece T i k) (j : Fin k) (x : Torus) :
+    turnLoop P.turn (P.portMap j x) = FundamentalGroup.map (P.portMap j) x
+      (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk (torusTurnLoop x))) := by
+  apply End.ext
+  change Path.Homotopic.Quotient.mk (P.turn.evalAt (P.portMap j x)) =
+    Path.Homotopic.Quotient.mk ((torusTurnLoop x).map (P.portMap j).continuous)
+  congr 1
+  ext θ
+  exact congrArg Subtype.val (P.turn_portMap j θ x)
+
+end ProductFibredPiece
+
+namespace SeifertBlock
+
+variable {W : CompactCarrier.{u}} {d : Seifert.Data.SeifertData} (B : SeifertBlock W d)
+
+def fibreClass (p : B.presentation.components.piece (B.piece none)) :
+    FundamentalGroup W.Carrier (B.productToCarrier p) :=
+  FundamentalGroup.map B.productToCarrier p (turnLoop B.product.turn p)
+
+theorem fibreClass_commute_transfer (p q : B.presentation.components.piece (B.piece none))
+    (h : ∀ g : FundamentalGroup W.Carrier (B.productToCarrier p),
+      g * B.fibreClass p = B.fibreClass p * g) :
+    ∀ g : FundamentalGroup W.Carrier (B.productToCarrier q),
+      g * B.fibreClass q = B.fibreClass q * g := by
+  have := B.presentation.pathConnectedSpace_piece (B.piece none)
+  exact DifferentialGeometry.Topology.commute_iff_of_path_conj _ _ _
+    (turnLoop_naturality B.product.turn B.productToCarrier (PathConnectedSpace.somePath p q)) h
+
+theorem fibreClass_ne_one_transfer (p q : B.presentation.components.piece (B.piece none))
+    (h : B.fibreClass q ≠ 1) : B.fibreClass p ≠ 1 := by
+  have := B.presentation.pathConnectedSpace_piece (B.piece none)
+  exact fun hp => h (DifferentialGeometry.Topology.eq_one_of_conj _ _ _
+    (turnLoop_naturality B.product.turn B.productToCarrier (PathConnectedSpace.somePath q p)) hp)
+
+theorem injective_freePort (hB : B.IsGoodBlock) (r : Fin d.ports) (x : Torus) :
+    Function.Injective ((FundamentalGroup.map B.productToCarrier
+      (B.product.portMap (B.port (.inl r)) x)).comp
+        (FundamentalGroup.map (B.product.portMap (B.port (.inl r))) x)) := by
+  have hinj := (B.isGoodBlock_iff.mp hB) r x
+  rw [B.external_boundaryMap_free r, DifferentialGeometry.Topology.fundamentalGroup_map_comp] at hinj
+  exact hinj
+
+theorem fibreClass_freePort_ne_one (hB : B.IsGoodBlock) (r : Fin d.ports) (x : Torus) :
+    B.fibreClass (B.product.portMap (B.port (.inl r)) x) ≠ 1 := by
+  intro h
+  apply torusTurnLoop_ne_one x
+  apply B.injective_freePort hB r x
+  rw [MonoidHom.comp_apply, MonoidHom.comp_apply, ← ProductFibredPiece.turnLoop_portMap,
+    map_one, map_one]
+  exact h
+
+theorem fibreClass_commute_of_fillingCount_eq_zero (h0 : d.fillingCount = 0)
+    (p : B.presentation.components.piece (B.piece none))
+    (g : FundamentalGroup W.Carrier (B.productToCarrier p)) :
+    g * B.fibreClass p = B.fibreClass p * g := by
+  have : CompactSpace (B.presentation.components.piece (B.piece none)) :=
+    isCompact_iff_compactSpace.mp (B.presentation.components.piece_compact _)
+  let e := B.productToCarrier.continuous.homeoOfEquivCompactToT2
+    (f := Equiv.ofBijective _
+      ⟨B.productToCarrier_injective h0, B.productToCarrier_surjective h0⟩)
+  exact DifferentialGeometry.Topology.commute_fundamentalGroup_map_of_surjective _ p (bijective_fundamentalGroupMap_homeomorph e p).2 _
+    (commute_turnLoop _ p) g
+
+theorem exists_fibreClass_commute_of_fillingCount_eq_one (h1 : d.fillingCount = 1) :
+    ∃ p, ∀ g : FundamentalGroup W.Carrier (B.productToCarrier p),
+      g * B.fibreClass p = B.fibreClass p * g := by
+  have hW := B.connectedSpace
+  let m0 : Fin d.fillingCount := ⟨0, by omega⟩
+  have hc : B.presentation.pairing.count = 1 := B.pairing_count.trans h1
+  have hLR := B.leftPiece_ne_rightPiece (B.seam m0)
+  have hsep := B.isSeparating_seam m0
+  set G := B.presentation with hG
+  set j := B.seam m0 with hj
+  let t₀ : Torus := (1, 1)
+  let p₀ := B.product.portMap (B.port (.inr m0)) (G.pairing.matching j t₀)
+  refine ⟨p₀, ?_⟩
+  have hval : ∀ w : Torus, B.productToCarrier (B.product.portMap (B.port (.inr m0)) w) =
+      G.seamTorus j ((G.pairing.matching j).symm w) := by
+    intro w
+    rw [G.seamTorus_eq_cutMap_right, Diffeomorph.apply_symm_apply]
+    change G.cutMap (B.product.portMap (B.port (.inr m0)) w : G.cutCarrier.Carrier) = _
+    rw [B.portMap_filled_val]
+  have hmem : ∀ θ : I, B.productToCarrier (B.product.turn (θ, p₀)) ∈
+      G.leftRegion j ∩ G.rightRegion j := by
+    intro θ
+    rw [B.product.turn_portMap, hval]
+    exact G.seamTorus_mem_inter j _
+  have hx : B.productToCarrier p₀ ∈ G.leftRegion j ∩ G.rightRegion j := by
+    rw [hval]
+    exact G.seamTorus_mem_inter j _
+  let x : ↑(G.leftRegion j ∩ G.rightRegion j) := ⟨B.productToCarrier p₀, hx⟩
+  let γ : Path x x :=
+    { toFun := fun θ => ⟨B.productToCarrier (B.product.turn (θ, p₀)), hmem θ⟩
+      continuous_toFun := ((B.productToCarrier.continuous.comp B.product.turn.continuous).comp
+        (continuous_id.prodMk continuous_const)).subtype_mk _
+      source' := Subtype.ext (congrArg B.productToCarrier (B.product.turn.apply_zero p₀))
+      target' := Subtype.ext (congrArg B.productToCarrier (B.product.turn.apply_one p₀)) }
+  let c : FundamentalGroup ↑(G.leftRegion j ∩ G.rightRegion j) x :=
+    FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk γ)
+  have hcW : FundamentalGroup.map (subsetToAmbient _) x c = B.fibreClass p₀ := by
+    apply End.ext
+    change Path.Homotopic.Quotient.mk (γ.map (subsetToAmbient _).continuous) =
+      Path.Homotopic.Quotient.mk ((B.product.turn.evalAt p₀).map B.productToCarrier.continuous)
+    congr 1
+  have hr : G.rightPiece j = B.piece none := B.rightPiece_seam m0
+  have hfR := G.exists_rightRegionRetraction j hc hLR
+  have hPR := G.pieceImage_right_subset_rightRegion j hc hLR
+  rw [hr] at hfR hPR
+  obtain ⟨fR, hfRb, hfRx⟩ := hfR
+  let incl : C(G.components.piece (B.piece none), G.rightRegion j) :=
+    ⟨fun q => ⟨B.productToCarrier q, hPR ⟨q.1, q.2, rfl⟩⟩,
+      B.productToCarrier.continuous.subtype_mk _⟩
+  have hcomp : fR.comp incl = ContinuousMap.id _ := ContinuousMap.ext fun q => hfRx q _
+  have hid : Function.Bijective (FundamentalGroup.map (fR.comp incl) p₀) := by
+    rw [hcomp]
+    exact bijective_fundamentalGroupMap_homeomorph (Homeomorph.refl _) p₀
+  rw [DifferentialGeometry.Topology.fundamentalGroup_map_comp, MonoidHom.coe_comp] at hid
+  have hincl : Function.Bijective (FundamentalGroup.map incl p₀) :=
+    (Function.Bijective.of_comp_iff' (hfRb _) _).mp hid
+  have hl : G.leftPiece j = B.piece (some m0) := B.leftPiece_seam m0
+  have hfL := G.exists_leftRegionRetraction j hc hLR
+  rw [hl] at hfL
+  obtain ⟨fL, hfLb, -⟩ := hfL
+  have := isPathConnected_iff_pathConnectedSpace.mp (G.isPathConnected_leftRegion j)
+  have := isPathConnected_iff_pathConnectedSpace.mp (G.isPathConnected_rightRegion j)
+  have := G.pathConnectedSpace_inter j hsep
+  have hcU : ∀ a : FundamentalGroup (G.leftRegion j) (interToLeft _ _ x),
+      a * FundamentalGroup.map (interToLeft _ _) x c =
+        FundamentalGroup.map (interToLeft _ _) x c * a := by
+    have := (B.solid m0).isCyclic_fundamentalGroup (fL (interToLeft _ _ x))
+    exact fun a => DifferentialGeometry.Topology.Group.commute_of_injective_of_isCyclic (FundamentalGroup.map fL _) (hfLb _).1 _ _
+  have hcR : FundamentalGroup.map (interToRight (G.leftRegion j) (G.rightRegion j)) x c =
+      FundamentalGroup.map incl p₀ (turnLoop B.product.turn p₀) := by
+    apply End.ext
+    change Path.Homotopic.Quotient.mk (γ.map (interToRight _ _).continuous) =
+      Path.Homotopic.Quotient.mk ((B.product.turn.evalAt p₀).map incl.continuous)
+    congr 1
+  have hcV : ∀ b : FundamentalGroup (G.rightRegion j) (interToRight _ _ x),
+      b * FundamentalGroup.map (interToRight _ _) x c =
+        FundamentalGroup.map (interToRight _ _) x c * b := by
+    intro b
+    rw [hcR]
+    exact DifferentialGeometry.Topology.commute_fundamentalGroup_map_of_surjective incl p₀ hincl.2 _ (commute_turnLoop _ p₀) b
+  intro g
+  have key := DifferentialGeometry.Topology.commute_of_openCover (G.leftRegion j) (G.rightRegion j) (G.isOpen_leftRegion j)
+    (G.isOpen_rightRegion j) (G.leftRegion_union_rightRegion j) x c hcU hcV g
+  rw [hcW] at key
+  exact key
+
+theorem exists_fibreClass_commute_of_fillingCount_le_one (h : d.fillingCount ≤ 1) :
+    ∃ p, ∀ g : FundamentalGroup W.Carrier (B.productToCarrier p),
+      g * B.fibreClass p = B.fibreClass p * g := by
+  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp h with h0 | h1
+  · have := B.presentation.pathConnectedSpace_piece (B.piece none)
+    obtain ⟨p⟩ := (inferInstance : Nonempty (B.presentation.components.piece (B.piece none)))
+    exact ⟨p, B.fibreClass_commute_of_fillingCount_eq_zero h0 p⟩
+  · exact B.exists_fibreClass_commute_of_fillingCount_eq_one h1
+
+theorem indecomposableNoncyclic_of_commute (hB : B.IsGoodBlock) (hp : d.ports ≠ 0)
+    (hcen : ∃ p, ∀ g : FundamentalGroup W.Carrier (B.productToCarrier p),
+      g * B.fibreClass p = B.fibreClass p * g)
+    (x : W.Carrier) : IndecomposableNoncyclic (FundamentalGroup W.Carrier x) := by
+  obtain ⟨p, hp'⟩ := hcen
+  let r : Fin d.ports := ⟨0, Nat.pos_of_ne_zero hp⟩
+  let q := B.product.portMap (B.port (.inl r)) (1, 1)
+  have hq := B.fibreClass_commute_transfer p q hp'
+  have hz := B.fibreClass_freePort_ne_one hB r (1, 1)
+  have hnc : ¬ IsCyclic (FundamentalGroup W.Carrier (B.productToCarrier q)) :=
+    DifferentialGeometry.Topology.Group.not_isCyclic_of_injective _ (B.injective_freePort hB r (1, 1))
+      (indecomposableNoncyclic_torus _).2
+  have hq' : IndecomposableNoncyclic (FundamentalGroup W.Carrier (B.productToCarrier q)) :=
+    ⟨DifferentialGeometry.Topology.Algebra.Group.FreeProduct.freelyIndecomposable_of_center_nontrivial _ _ hz hq, hnc⟩
+  have := B.connectedSpace
+  have := Manifold.locallyPathConnectedSpace_of_modelWithCorners (M := W.Carrier) W.model
+  have : PathConnectedSpace W.Carrier := PathConnectedSpace.of_locallyPathConnectedSpace
+  exact hq'.of_mulEquiv (FundamentalGroup.fundamentalGroupMulEquivOfPathConnected _ x)
+
+end SeifertBlock
+
+end DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert

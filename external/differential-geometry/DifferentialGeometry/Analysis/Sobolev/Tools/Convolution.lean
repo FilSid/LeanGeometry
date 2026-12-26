@@ -1,0 +1,118 @@
+module
+
+public import DifferentialGeometry.Analysis.Integration.Convolution.Estimates
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+
+public section
+
+noncomputable section
+
+open MeasureTheory Metric Filter Topology Set Function
+open scoped ENNReal NNReal Convolution Pointwise
+
+namespace DifferentialGeometry.Analysis.Sobolev
+
+variable {d : ℕ} [NeZero d]
+
+local notation "E" => EuclideanSpace ℝ (Fin d)
+
+omit [NeZero d] in
+lemma lipschitz_of_contDiff_compactSupport
+    {η : E → ℝ} (hη_C1 : ContDiff ℝ 1 η) (hη_compact : HasCompactSupport η) :
+    ∃ L : ℝ, 0 ≤ L ∧ ∀ x y, ‖η x - η y‖ ≤ L * ‖x - y‖ := by
+  have hfderiv_cont : Continuous (fderiv ℝ η) := hη_C1.continuous_fderiv (by simp)
+  have hfderiv_compact : HasCompactSupport (fderiv ℝ η) := hη_compact.fderiv ℝ
+  rcases hfderiv_cont.bounded_above_of_compact_support hfderiv_compact with ⟨C, hC⟩
+  refine ⟨max C 0, le_max_right _ _, fun x y => ?_⟩
+  have hbnd : ∀ z, ‖fderiv ℝ η z‖ ≤ max C 0 := fun z =>
+    (hC z).trans (le_max_left _ _)
+  have hbnd_nn : ∀ z, ‖fderiv ℝ η z‖₊ ≤
+      NNReal.mk (max C 0) (le_max_right _ _) := by
+    intro z
+    change ‖fderiv ℝ η z‖ ≤ max C 0
+    exact hbnd z
+  have hLip : LipschitzWith (NNReal.mk (max C 0) (le_max_right _ _)) η :=
+    lipschitzWith_of_nnNorm_fderiv_le (𝕜 := ℝ)
+      (hη_C1.differentiable (by norm_cast)) hbnd_nn
+  have hdist : dist (η x) (η y) ≤ max C 0 * dist x y := by
+    have := hLip.dist_le_mul x y
+    change dist (η x) (η y) ≤ max C 0 * dist x y at this
+    exact this
+  rw [show ‖η x - η y‖ = dist (η x) (η y) from (Real.dist_eq _ _).symm,
+    show ‖x - y‖ = dist x y from (dist_eq_norm _ _).symm]
+  exact hdist
+
+omit [NeZero d] in
+theorem convolution_sup_le_holder
+    {f η : E → ℝ}
+    (hf_int : Integrable f volume)
+    (hη_meas : AEStronglyMeasurable η volume)
+    {M : ℝ} (hη_bnd : ∀ y, ‖η y‖ ≤ M) (x : E) :
+    ‖(f ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] η) x‖ ≤
+      M * ∫ t, ‖f t‖ ∂volume := by
+  classical
+  have hη_meas_sub :
+      AEStronglyMeasurable (fun t : E => η (x - t)) volume :=
+    hη_meas.comp_measurePreserving ((volume : Measure E).measurePreserving_sub_left x)
+  have hpt : ∀ t : E, ‖f t • η (x - t)‖ ≤ M * ‖f t‖ := by
+    intro t
+    rw [norm_smul, mul_comm M ‖f t‖]
+    exact mul_le_mul_of_nonneg_left (hη_bnd _) (norm_nonneg _)
+  have hint_smul :
+      Integrable (fun t : E => f t • η (x - t)) volume := by
+    refine Integrable.mono' (g := fun t => M * ‖f t‖) ?_ ?_ ?_
+    · exact hf_int.norm.const_mul M
+    · exact hf_int.aestronglyMeasurable.smul hη_meas_sub
+    · filter_upwards with t
+      exact hpt t
+  have hconv_eq :
+      (f ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] η) x =
+        ∫ t, f t • η (x - t) ∂volume := by
+    simp [MeasureTheory.convolution_def, ContinuousLinearMap.lsmul_apply]
+  rw [hconv_eq]
+  refine (norm_integral_le_integral_norm _).trans ?_
+  have hint_pt :
+      ∫ t, ‖f t • η (x - t)‖ ∂volume ≤
+        ∫ t, M * ‖f t‖ ∂volume := by
+    refine integral_mono_ae hint_smul.norm
+      (hf_int.norm.const_mul M) ?_
+    filter_upwards with t using hpt t
+  refine hint_pt.trans ?_
+  rw [integral_const_mul]
+
+omit [NeZero d] in
+theorem convolution_continuous_of_compact_support
+    {f η : E → ℝ}
+    (hf_local : LocallyIntegrable f volume)
+    (hη_cont : Continuous η) (hη_compact : HasCompactSupport η) :
+    Continuous (f ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] η : E → ℝ) :=
+  hη_compact.continuous_convolution_right
+    (L := ContinuousLinearMap.lsmul ℝ ℝ) hf_local hη_cont
+
+omit [NeZero d] in
+theorem convolution_lipschitz_with
+    {f η : E → ℝ}
+    (hf_int : Integrable f volume)
+    (hη_cont : Continuous η) (hη_compact : HasCompactSupport η)
+    {L : ℝ}
+    (hη_lip : ∀ x y, ‖η x - η y‖ ≤ L * ‖x - y‖) (x y : E) :
+    ‖(f ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] η) x -
+      (f ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] η) y‖ ≤
+      L * (∫ t, ‖f t‖ ∂volume) * ‖x - y‖ := by
+  classical
+  rcases hη_cont.bounded_above_of_compact_support hη_compact with ⟨M, hM_le⟩
+  have hM_nn : 0 ≤ max M 0 := le_max_right _ _
+  have hη_bnd : ∀ y, ‖η y‖ ≤ max M 0 :=
+    fun y =>
+      (show ‖η y‖ ≤ M from by simpa only [Real.norm_eq_abs] using hM_le y).trans
+        (le_max_left _ _)
+  exact MeasureTheory.norm_convolution_sub_le (μ := (volume : Measure E))
+    hf_int hη_lip hη_bnd x y
+
+
+end DifferentialGeometry.Analysis.Sobolev

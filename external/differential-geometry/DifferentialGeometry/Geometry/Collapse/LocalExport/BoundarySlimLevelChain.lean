@@ -1,0 +1,185 @@
+module
+
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryBasesStageSubmersionSlim
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Function Metric Bundle Manifold Filter
+open scoped ContDiff Manifold Topology
+open DifferentialGeometry.Topology.Manifold
+open DifferentialGeometry DifferentialGeometry.Topology.ThreeManifold
+open scoped ENNReal
+
+namespace DifferentialGeometry.Geometry.Collapse
+
+local notation "E3" => EuclideanSpace ℝ (Fin 3)
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace
+
+attribute [local instance] DifferentialGeometry.Geometry.Boundary.interiorCharted DifferentialGeometry.Geometry.Boundary.interiorManifold
+
+variable {K : ℕ} {A : ℝ → ℝ} {β : ℕ → ℝ}
+  {βd εN Λ w Δ σs σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz θ : ℝ}
+  {W : CompactCarrier.{0}} [ConnectedSpace W.Carrier] {g : SmoothRiemannianMetric W.model W.Carrier}
+  {δn : ℝ} {n : ℕ} {B : NearlyCuspidalBoundary W g K δn}
+  {oM : ManifoldOrientation 𝓘(ℝ, E3) (W.pieceInterior ⊤) 3}
+
+namespace BoundarySupplyCore
+
+variable (S : BoundarySupplyCore K A β βd εN Λ w Δ σs σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs
+  ζ Λz W g δn n B oM)
+
+def slimY (j : S.SlimIdx) : Set (W.pieceInterior ⊤) :=
+  letI := inducedMetricSpace S.completion.metric
+  {q | dist q j.1 < 1000000 * Δ * S.rho j.1 ∧ |S.slimEta j.1 q| < 5 * (10 ^ 5 * Δ)}
+
+theorem isOpen_slimY (j : S.SlimIdx) : IsOpen (S.slimY j) := by
+  let _ := inducedMetricSpace S.completion.metric
+  let _ := S.completion.complete
+  have hj : j.1 ∈ S.family.slim.centres := (Set.Finite.mem_toFinset _).mp j.2
+  have hη : ContinuousOn (S.slimEta j.1) (ball j.1 (1000000 * Δ * S.rho j.1)) := by
+    rw [S.slimEta_eq_coord_fun j]
+    have h := (S.family.slim.centre j.1 hj).contMDiffOn_coord.continuousOn
+    convert h using 3
+    norm_num
+  exact hη.isOpen_inter_preimage isOpen_ball
+    (isOpen_lt continuous_abs (continuous_const (y := (5 * (10 ^ 5 * Δ) : ℝ))))
+
+end BoundarySupplyCore
+
+namespace BoundaryStageChainWithBounds
+
+variable {S : BoundarySupply K A β βd εN Λ w Δ σs σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ
+  Λz θ W g δn n B oM} {Γ Sg eg : Fin 3 → ℝ}
+  {DP : BoundaryAugmentedPlaneModel S (actualSlots S) Γ Sg eg} {Kj : ℕ}
+  {Ξ c cw : Fin 3 → ℝ} {bcut bder κ cadj : ℝ}
+  (C : BoundaryStageChainWithBounds DP Kj Ξ c cw bcut bder κ cadj)
+
+theorem slim_adjusted_contMDiff (j : S.SlimIdx) :
+    ContMDiff (𝓡 3) 𝓘(ℝ, ℝ) ∞
+      (fun q : W.pieceInterior ⊤ => S.slimKappa j (C.toChain.stageMap 2 q.val)) :=
+  ((S.slimKappa j).comp ((actualSlots S).stageProj 2)).contDiff.comp_contMDiff
+    ((C.stage_smooth 3).comp (Comparison.Volume.BishopGromovBoundaryBuffer.isLocalDiffeomorph_pieceInterior_val W ⊤).contMDiff)
+
+theorem slimKappa_stageMap_two (j : S.SlimIdx) (p : W.Carrier) :
+    S.slimKappa j (C.toChain.stageMap 2 p) =
+      S.slimKappa j (C.toChain.stage (2 : Fin 3).succ p) :=
+  slimKappa_stageProj j _
+
+theorem slim_value_close (hc : c 2 < 1 / 1000) (j : S.SlimIdx)
+    {q : W.pieceInterior ⊤}
+    (hq : letI := inducedMetricSpace S.completion.metric; dist q j.1 < 1000000 * Δ * S.rho j.1)
+    (hη : |S.slimEta j.1 q| < 6 * (10 ^ 5 * Δ)) :
+    |S.slimKappa j (C.toChain.stageMap 2 q.val) - S.slimEta j.1 q| < 1 / 800 := by
+  obtain ⟨hΛ, hΔ, hμ, hτ, hΔΛ, hV, hβ1, hb, he, h1Δ, hΔΛ', -⟩ := C.std
+  have hr := S.rho_pos j.1
+  have hF : S.slimKappa j (S.boundaryOriginalMap q.val) = S.slimEta j.1 q :=
+    (S.slimKappa_boundaryOriginalMap_eventuallyEq j hq hη hΔ.le).self_of_nhds
+  have hE := C.stage_error_lt 2 q.val
+  have hcut := S.slim_cutoff_eq_one j hq hη hΔ.le
+  have hρq : S.rho q.val ≤ 5 / 4 * S.rho j.1 :=
+    (S.slim_scale_comparable hΛ h1Δ hΔΛ' hV hβ1 hb j q.val (by rw [hcut]; exact one_pos)).2.1
+  rw [C.slimKappa_stageMap_two j, ← hF, ← map_sub, ← Real.norm_eq_abs]
+  have hk := (S.slimKappa j).le_opNorm (C.toChain.stage (2 : Fin 3).succ q.val -
+    S.boundaryOriginalMap q.val)
+  have hkn := S.norm_slimKappa_le j
+  have hc2 : 0 < c 2 := by
+    by_contra hneg
+    push Not at hneg
+    have h0 : c 2 * S.rho q.val ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hneg (S.rho_pos q.val).le
+    exact absurd (hE.trans_le h0) (not_lt.mpr (norm_nonneg _))
+  have hstep : ‖S.slimKappa j (C.toChain.stage (2 : Fin 3).succ q.val -
+      S.boundaryOriginalMap q.val)‖ < (S.rho j.1)⁻¹ * (c 2 * S.rho q.val) := by
+    calc _ ≤ ‖S.slimKappa j‖ * ‖C.toChain.stage (2 : Fin 3).succ q.val -
+          S.boundaryOriginalMap q.val‖ := hk
+      _ ≤ (S.rho j.1)⁻¹ * ‖C.toChain.stage (2 : Fin 3).succ q.val -
+          S.boundaryOriginalMap q.val‖ := mul_le_mul_of_nonneg_right hkn (norm_nonneg _)
+      _ < (S.rho j.1)⁻¹ * (c 2 * S.rho q.val) :=
+          mul_lt_mul_of_pos_left hE (inv_pos.mpr hr)
+  refine hstep.trans_le ?_
+  have h54 : (S.rho j.1)⁻¹ * (c 2 * S.rho q.val) ≤ (S.rho j.1)⁻¹ * (c 2 * (5 / 4 * S.rho j.1)) :=
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hρq hc2.le) (inv_pos.mpr hr).le
+  have h55 : (S.rho j.1)⁻¹ * (c 2 * (5 / 4 * S.rho j.1)) = 5 / 4 * c 2 := by
+    field_simp
+  rw [h55] at h54
+  linarith
+
+theorem exists_slimKappa_comp_stageMap_deriv_close (hc : c 2 < 1 / 1000) :
+    ∃ H : ℝ, 0 ≤ H ∧ H < 1 / 1000 ∧ ∀ (j : S.SlimIdx) {q : W.pieceInterior ⊤},
+      (letI := inducedMetricSpace S.completion.metric; dist q j.1 < 1000000 * Δ * S.rho j.1) →
+      |S.slimEta j.1 q| < 6 * (10 ^ 5 * Δ) → ∀ u : TangentSpace (𝓡 3) q,
+      ‖mvfderiv (𝓡 3) (fun x : W.pieceInterior ⊤ =>
+          S.slimKappa j (C.toChain.stageMap 2 x.val)) q u -
+        mvfderiv (𝓡 3) (S.slimEta j.1) q u‖ ≤
+        H * ((S.rho j.1)⁻¹ * Real.sqrt (S.completion.metric.inner q u u)) := by
+  obtain ⟨Hd, hHd, hder⟩ := C.stage_derivative_lt 2
+  refine ⟨max Hd 0, le_max_right _ _, max_lt (hHd.trans hc) (by norm_num), ?_⟩
+  intro j q hq hη u
+  obtain ⟨hΛ, hΔ, hμ, hτ, hΔΛ, hV, hβ1, hb, he, -⟩ := C.std
+  let _ := inducedMetricSpace S.completion.metric
+  let _ := S.completion.complete
+  have hr := S.rho_pos j.1
+  have hD4 := S.four_le_distanceToBoundary_of_slim_plateau hΛ hΔ hμ hτ hΔΛ hV hβ1 hb he j
+    hq hη
+  have heq : ∀ y : W.pieceInterior ⊤, ENNReal.ofReal 4 ≤ distanceToBoundary W g y →
+      S.completion.metric.inner y = (Comparison.Volume.BishopGromovBoundaryBuffer.pieceInteriorMetric W g ⊤).inner y := fun y hy =>
+    S.completion.inner_eq_on_agree y (S.completion.far_subset_agree hy)
+  have hfun : (fun x : W.pieceInterior ⊤ => S.slimKappa j (C.toChain.stageMap 2 x.val)) =
+      fun x : W.pieceInterior ⊤ => S.slimKappa j (C.toChain.stage (2 : Fin 3).succ x.val) :=
+    funext fun x => C.slimKappa_stageMap_two j x.val
+  have hE : MDifferentiableAt W.model
+      𝓘(ℝ, BoundaryAmbient S.IntTag (Fin S.boundaryCollar.cusp.count))
+      (C.toChain.stage (2 : Fin 3).succ) q.val :=
+    ((C.stage_smooth (2 : Fin 3).succ) q.val).mdifferentiableAt (by simp)
+  have hκE : MDifferentiableAt W.model 𝓘(ℝ, ℝ)
+      (fun p => S.slimKappa j (C.toChain.stage (2 : Fin 3).succ p)) q.val :=
+    (S.slimKappa j).differentiableAt.comp_mdifferentiableAt hE
+  have e0 := congrArg (fun f => mvfderiv (𝓡 3) f q u) hfun
+  have e1 := mvfderiv_comp_val W
+    (fun p => S.slimKappa j (C.toChain.stage (2 : Fin 3).succ p)) q hκE u
+  have e2 := DifferentialGeometry.Analysis.mvfderiv_clm_comp (S.slimKappa j) hE
+    (mfderiv (𝓡 3) W.model Subtype.val q u)
+  have e3 := C.slimKappa_mvfderiv_eq j hq hη u
+  have key := congrArg₂ (fun a b => a - b) (e0.trans (e1.trans e2)) e3.symm
+  have hgv := inner_mfderiv_val W g S.completion.metric heq q hD4 u u
+  have hn := hder q.val (mfderiv (𝓡 3) W.model Subtype.val q u)
+  have hk := (S.slimKappa j).le_opNorm
+    (mvfderiv W.model (C.toChain.stage (2 : Fin 3).succ) q.val
+        (mfderiv (𝓡 3) W.model Subtype.val q u) -
+      mvfderiv W.model S.boundaryOriginalMap q.val (mfderiv (𝓡 3) W.model Subtype.val q u))
+  have hkn := S.norm_slimKappa_le j
+  have hsq : Real.sqrt (g.inner q.val (mfderiv (𝓡 3) W.model Subtype.val q u)
+      (mfderiv (𝓡 3) W.model Subtype.val q u)) =
+      Real.sqrt (S.completion.metric.inner q u u) := congrArg Real.sqrt hgv
+  have hmain : ‖S.slimKappa j
+      (mvfderiv W.model (C.toChain.stage (2 : Fin 3).succ) q.val
+        (mfderiv (𝓡 3) W.model Subtype.val q u) -
+      mvfderiv W.model S.boundaryOriginalMap q.val (mfderiv (𝓡 3) W.model Subtype.val q u))‖ ≤
+      max Hd 0 * ((S.rho j.1)⁻¹ * Real.sqrt (S.completion.metric.inner q u u)) := by
+    calc _ ≤ ‖S.slimKappa j‖ * ‖mvfderiv W.model (C.toChain.stage (2 : Fin 3).succ) q.val
+            (mfderiv (𝓡 3) W.model Subtype.val q u) -
+          mvfderiv W.model S.boundaryOriginalMap q.val
+            (mfderiv (𝓡 3) W.model Subtype.val q u)‖ := hk
+      _ ≤ (S.rho j.1)⁻¹ * (Hd * Real.sqrt (g.inner q.val (mfderiv (𝓡 3) W.model Subtype.val q u)
+            (mfderiv (𝓡 3) W.model Subtype.val q u))) :=
+          mul_le_mul hkn hn (norm_nonneg _) (inv_pos.mpr hr).le
+      _ ≤ (S.rho j.1)⁻¹ * (max Hd 0 * Real.sqrt (S.completion.metric.inner q u u)) := by
+          rw [hsq]
+          exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (le_max_left _ _)
+            (Real.sqrt_nonneg _)) (inv_pos.mpr hr).le
+      _ = max Hd 0 * ((S.rho j.1)⁻¹ * Real.sqrt (S.completion.metric.inner q u u)) := by ring
+  calc _ = ‖S.slimKappa j (mvfderiv W.model (C.toChain.stage (2 : Fin 3).succ) q.val
+        (mfderiv (𝓡 3) W.model Subtype.val q u)) -
+        S.slimKappa j (mvfderiv W.model S.boundaryOriginalMap q.val
+          (mfderiv (𝓡 3) W.model Subtype.val q u))‖ := congrArg norm key
+    _ = _ := congrArg norm (map_sub _ _ _).symm
+    _ ≤ _ := hmain
+
+end BoundaryStageChainWithBounds
+
+end DifferentialGeometry.Geometry.Collapse

@@ -1,0 +1,114 @@
+module
+
+public import DifferentialGeometry.Geometry.Metric.Approximation.SharedEdgeSmoothing
+public import DifferentialGeometry.Geometry.Metric.Approximation.EdgeBorderAdapters
+public import DifferentialGeometry.Geometry.Metric.Approximation.EdgeDiskCoverage
+public import DifferentialGeometry.Geometry.Metric.Scaling.Rescale
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Bundle Filter Manifold Set Metric
+open scoped Topology ContDiff Manifold NNReal
+open DifferentialGeometry.Geometry.Metric.TensorInner.Tangent
+open DifferentialGeometry.Geometry.Metric.Approximation DifferentialGeometry.Analysis
+
+universe u w
+
+namespace DifferentialGeometry.Geometry.Collapse
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u} [m : MetricSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [SigmaCompactSpace M]
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace
+
+variable [RiemannianBundle (fun x : M => TangentSpace I x)]
+  [IsRiemannianManifold I M] [CompleteSpace M]
+  [IsContinuousRiemannianBundle E (fun x : M => TangentSpace I x)]
+
+theorem exists_shared_smoothing_strong_edge_disk_cover (g : SmoothRiemannianMetric I M)
+    (hEnorm : IsMetricNorm g) {J : Finset M} (hJ : J.Nonempty)
+    {ρ : M → ℝ} (hρpos : ∀ x, 0 < ρ x) {Λ : ℝ≥0} (hρ : LipschitzWith Λ ρ)
+    (hρs : ContMDiff I 𝓘(ℝ, ℝ) ∞ ρ)
+    {Δ τ κ ε μ b s b' s' : ℝ} (hΔ : 1 ≤ Δ) (hτ : 0 < τ) (hτsmall : τ < 1 / 10000)
+    (hscale : (Λ : ℝ) < 1 / (1000000 * Δ))
+    (hend : (Λ : ℝ) < s' / (100000000 * Δ ^ 2))
+    (hb'domain : b' < 1 / (1000000 * Δ)) (hs'domain : s' < 1 / (1000000 * Δ))
+    (hb'error : b' < τ * Δ / 1000000000) (hs'error : s' < τ * Δ / 1000000000)
+    (hsb' : s < b' / 100000) (hss' : s < s' / 100000) (hbs : b < s / 100000)
+    (hb : b < 1 / 100) (hsource : 100 * Δ < b⁻¹)
+    (hJE : ∀ p ∈ J, @isEdgePoint.{u, w} M (m.rescale (ρ p)⁻¹ (inv_pos.mpr (hρpos p))) p Δ b s)
+    (hκ : 0 ≤ κ) (hκΔ : ∀ p ∈ J, κ * (Δ * ρ p) ≤ 1 / 100)
+    (hsec : ∀ p ∈ J, ∀ z ∈ ball p (1000 * (Δ * ρ p)), Comparison.SectionalBoundedBelowAt g z (-κ ^ 2))
+    (hε : 0 < ε) (hε1 : ε < 1 / 100) (hμ : 0 < μ) (hμ1 : μ ≤ 1 / 1000000)
+    (hθ : 30 * Real.sqrt τ < ε ^ 2 / 20) (hlam : 100 * Δ * Λ ≤ 1 / 100) :
+    let A : Set M := closure
+      {x | @isEdgePoint.{u, w} M (m.rescale (ρ x)⁻¹ (inv_pos.mpr (hρpos x))) x Δ b' s'}
+    ∃ F : M → ℝ, ∃ O : Set M, IsOpen O ∧ ContMDiffOn I 𝓘(ℝ, ℝ) ∞ F O ∧ (∀ x, 0 ≤ F x) ∧
+      LipschitzWith (Real.toNNReal (1 + ε)) F ∧
+      (∀ x y, |(F x - infDist x A) - (F y - infDist y A)| ≤ ε * dist x y) ∧
+      ∀ p ∈ J, (∀ x, |F x - infDist x A| < μ * (Δ * ρ p)) ∧
+        (closedBall p (20 * (Δ * ρ p)) ∩ {x | 3 / 4 * (Δ * ρ p) ≤ infDist x A ∧
+          infDist x A ≤ 21 / 2 * (Δ * ρ p)}) ⊆ O ∧
+        ∃ (Y : Type w) (mY : MetricSpace Y), letI := mY
+          ∃ (q : Y) (Fp : @KleinerLottApproximation.KleinerLottApprox M (WithLp 2 (ℝ × Y))
+              (m.rescale (ρ p)⁻¹ (inv_pos.mpr (hρpos p))) _ p (WithLp.toLp 2 ((0 : ℝ), q)) b),
+            letI := m.rescale (ρ p)⁻¹ (inv_pos.mpr (hρpos p))
+            ball p (3 * Δ) ⊆ edgeDiskDomain p Δ (fun x => (Fp.toFun x.val).fst)
+                (fun x => F x / ρ p) (fun x => ρ x / ρ p) ∧
+              EqOn ((Subtype.val : ball p (100 * Δ) → M).extend
+                (fun x => edgeCoordinateProfile ((Fp.toFun x.val).fst / Δ) *
+                  edgeHeightProfile (F x.val / ρ p / (Δ * (ρ x.val / ρ p)))) 0) 1
+                (ball p (3 * Δ)) := by
+  intro A
+  have hΔpos : 0 < Δ := by linarith
+  have hQex : ∀ p ∈ J, ∃ Q : M → WithLp 2 (ℝ × ℝ), Q p = 0 ∧
+      (∀ x ∈ ball p (200 * (Δ * ρ p)), ∀ y ∈ ball p (200 * (Δ * ρ p)),
+        |dist (Q x) (Q y) - dist x y| ≤ τ * (Δ * ρ p)) ∧
+      (∀ x ∈ ball p (200 * (Δ * ρ p)), 0 ≤ (Q x).snd) ∧
+      (∀ z : WithLp 2 (ℝ × ℝ), |z.fst| ≤ 100 * (Δ * ρ p) →
+        z.snd ∈ Icc 0 (100 * (Δ * ρ p)) →
+          ∃ x ∈ ball p (200 * (Δ * ρ p)), dist (Q x) z ≤ τ * (Δ * ρ p)) ∧
+      p ∈ A ∧ (∀ a ∈ A ∩ ball p (190 * (Δ * ρ p)), (Q a).snd ≤ τ * (Δ * ρ p)) ∧
+      (∀ t : ℝ, |t| ≤ 100 * (Δ * ρ p) → ∃ a ∈ A ∩ ball p (190 * (Δ * ρ p)),
+          dist (Q a) (WithLp.toLp 2 (t, (0 : ℝ))) ≤ τ * (Δ * ρ p)) := fun p hp =>
+    exists_coarse_border_chart_of_isEdgePoint (X := M) hρ hρpos hΔ hτ hτsmall hscale hend hb'domain
+      hs'domain hb'error hs'error hsb' hss' hbs p (hJE p hp)
+  choose! Q hQ using hQex
+  obtain ⟨F, O, hO, hFO, hF0, hFL, hdiff, hcent⟩ :=
+    exists_shared_edge_smoothing_with_profiles g hEnorm (A := A) isClosed_closure hJ hρpos hΔpos
+      hτ hτsmall (fun p hp => (hQ p hp).1) (fun p hp => (hQ p hp).2.1)
+      (fun p hp => (hQ p hp).2.2.1) (fun p hp => (hQ p hp).2.2.2.1)
+      (fun p hp => (hQ p hp).2.2.2.2.1) (fun p hp => (hQ p hp).2.2.2.2.2.1)
+      (fun p hp => (hQ p hp).2.2.2.2.2.2) hκ hκΔ hsec hε hε1 hμ (by linarith) hθ hρ hρs hlam
+  refine ⟨F, O, hO, hFO, hF0, hFL, hdiff, fun p hp => ?_⟩
+  obtain ⟨hval, hCO, -⟩ := hcent p hp
+  refine ⟨hval, hCO, ?_⟩
+  obtain ⟨Y, mY, q, C, hC, hCΔ, ⟨Fp⟩, -⟩ := hJE p hp
+  refine ⟨Y, mY, q, Fp, ?_⟩
+  have hscale' : Δ * (Λ : ℝ) ≤ 1 / 1000000 := by
+    have h := (lt_div_iff₀ (by positivity : (0 : ℝ) < 1000000 * Δ)).mp hscale
+    nlinarith
+  have hP : ∀ x ∈ @ball M (m.rescale (ρ p)⁻¹ (inv_pos.mpr (hρpos p))).toPseudoMetricSpace p
+      (100 * Δ), |F x / ρ p - @infDist M (m.rescale (ρ p)⁻¹
+        (inv_pos.mpr (hρpos p))).toPseudoMetricSpace x A| ≤ μ * Δ := by
+    intro x _
+    rw [Metric.infDist_rescale, div_eq_inv_mul, ← mul_sub, abs_mul, abs_of_pos (inv_pos.mpr (hρpos p))]
+    have h := hval x
+    rw [← div_eq_inv_mul, div_le_iff₀ (hρpos p)]
+    linarith
+  have hpA : p ∈ A := (hQ p hp).2.2.2.2.1
+  have hρ' := DifferentialGeometry.Geometry.Metric.Scaling.lipschitzWith_normalized_scale hρ (hρpos p)
+  let := m.rescale (ρ p)⁻¹ (inv_pos.mpr (hρpos p))
+  exact ball_subset_edgeDiskDomain_and_cutoff_one Fp hΔ hb hμ1 hsource
+    (fun x => ρ x / ρ p) (fun x => F x / ρ p) hρ' (fun x => div_pos (hρpos x) (hρpos p))
+    (div_self (hρpos p).ne') hscale' A hpA hP (fun x => (Fp.toFun x.val).fst)
+    (fun x => by rw [sub_self, abs_zero]; positivity)
+
+end DifferentialGeometry.Geometry.Collapse

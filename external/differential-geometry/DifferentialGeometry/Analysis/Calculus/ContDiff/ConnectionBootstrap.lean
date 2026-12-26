@@ -1,0 +1,105 @@
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.Comp
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set
+open scoped ContDiff
+
+namespace DifferentialGeometry.Analysis
+
+variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
+  [NormedSpace ℝ F]
+
+def connectionRHS (L : E →L[ℝ] F) (A : E →L[ℝ] E →L[ℝ] E) (B : F →L[ℝ] F →L[ℝ] F) :
+    E →L[ℝ] E →L[ℝ] F :=
+  (ContinuousLinearMap.compL ℝ E E F L).comp A -
+    ((ContinuousLinearMap.compL ℝ E F F).flip L).comp (B.comp L)
+
+@[simp] theorem connectionRHS_apply (L : E →L[ℝ] F) (A : E →L[ℝ] E →L[ℝ] E)
+    (B : F →L[ℝ] F →L[ℝ] F) (v w : E) :
+    connectionRHS L A B v w = L (A v w) - B (L v) (L w) := by
+  simp [connectionRHS]
+
+theorem contDiffOn_of_fderiv_fderiv_eq {U : Set E} (hU : IsOpen U) {V : Set F} {f : E → F}
+    {m : ℕ} {A : E → E →L[ℝ] E →L[ℝ] E} {B : F → F →L[ℝ] F →L[ℝ] F}
+    (hf : ContDiffOn ℝ 2 f U) (hfV : MapsTo f U V) (hA : ContDiffOn ℝ m A U)
+    (hB : ContDiffOn ℝ m B V)
+    (heq : ∀ z ∈ U, ∀ v w : E, fderiv ℝ (fderiv ℝ f) z v w =
+      fderiv ℝ f z (A z v w) - B (f z) (fderiv ℝ f z v) (fderiv ℝ f z w)) :
+    ContDiffOn ℝ ((m + 2 : ℕ) : WithTop ℕ∞) f U := by
+  have hD2 : ∀ z ∈ U, fderiv ℝ (fderiv ℝ f) z =
+      connectionRHS (fderiv ℝ f z) (A z) (B (f z)) := by
+    intro z hz
+    ext v w
+    rw [connectionRHS_apply]
+    exact heq z hz v w
+  have key : ∀ k : ℕ, k ≤ m → ContDiffOn ℝ ((k + 2 : ℕ) : WithTop ℕ∞) f U := by
+    intro k
+    induction k with
+    | zero => intro _; simpa using hf
+    | succ k ih =>
+      intro hk
+      have hfk := ih (by omega)
+      have hk1 : ((k + 1 : ℕ) : WithTop ℕ∞) ≤ (m : WithTop ℕ∞) := by exact_mod_cast hk
+      have hk2 : ((k + 1 : ℕ) : WithTop ℕ∞) ≤ ((k + 2 : ℕ) : WithTop ℕ∞) := by
+        exact_mod_cast (show k + 1 ≤ k + 2 by omega)
+      have hDf : ContDiffOn ℝ ((k + 1 : ℕ) : WithTop ℕ∞) (fderiv ℝ f) U :=
+        hfk.fderiv_of_isOpen hU (by push_cast; exact le_of_eq (by ring))
+      have hBf : ContDiffOn ℝ ((k + 1 : ℕ) : WithTop ℕ∞) (fun z => B (f z)) U :=
+        (hB.of_le hk1).comp (hfk.of_le hk2) hfV
+      have hRHS : ContDiffOn ℝ ((k + 1 : ℕ) : WithTop ℕ∞)
+          (fun z => connectionRHS (fderiv ℝ f z) (A z) (B (f z))) U :=
+        by
+          unfold connectionRHS
+          refine ContDiffOn.sub ?_ ?_
+          · exact ((ContinuousLinearMap.compL ℝ E E F).contDiff.comp_contDiffOn
+              hDf).clm_comp (hA.of_le hk1)
+          · exact (((ContinuousLinearMap.compL ℝ E F F).flip).contDiff.comp_contDiffOn
+              hDf).clm_comp (hBf.clm_comp hDf)
+      have hD2f : ContDiffOn ℝ ((k + 1 : ℕ) : WithTop ℕ∞) (fderiv ℝ (fderiv ℝ f)) U :=
+        hRHS.congr (fun z hz => hD2 z hz)
+      have hDf' : ContDiffOn ℝ ((k + 2 : ℕ) : WithTop ℕ∞) (fderiv ℝ f) U := by
+        rw [show ((k + 2 : ℕ) : WithTop ℕ∞) = ((k + 1 : ℕ) : WithTop ℕ∞) + 1 by push_cast; ring,
+          contDiffOn_succ_iff_fderiv_of_isOpen hU]
+        refine ⟨hDf.differentiableOn (by simp), fun h => ?_, hD2f⟩
+        exact absurd h (by simp)
+      rw [show ((k + 1 + 2 : ℕ) : WithTop ℕ∞) = ((k + 2 : ℕ) : WithTop ℕ∞) + 1 by push_cast; ring,
+        contDiffOn_succ_iff_fderiv_of_isOpen hU]
+      refine ⟨hfk.differentiableOn (by simp), fun h => ?_, hDf'⟩
+      exact absurd h (by simp)
+  exact key m le_rfl
+
+theorem contDiffOn_of_fderiv_fderiv_eq_enat {U : Set E} (hU : IsOpen U) {V : Set F} {f : E → F}
+    {m : ℕ∞} {A : E → E →L[ℝ] E →L[ℝ] E} {B : F → F →L[ℝ] F →L[ℝ] F}
+    (hf : ContDiffOn ℝ 2 f U) (hfV : MapsTo f U V) (hA : ContDiffOn ℝ m A U)
+    (hB : ContDiffOn ℝ m B V)
+    (heq : ∀ z ∈ U, ∀ v w : E, fderiv ℝ (fderiv ℝ f) z v w =
+      fderiv ℝ f z (A z v w) - B (f z) (fderiv ℝ f z v) (fderiv ℝ f z w)) :
+    ContDiffOn ℝ ((m : WithTop ℕ∞) + 2) f U := by
+  induction m using ENat.recTopCoe with
+  | top =>
+    have h : ((⊤ : ℕ∞) : WithTop ℕ∞) + 2 = ((⊤ : ℕ∞) : WithTop ℕ∞) := by
+      change (((⊤ : ℕ∞) + 2 : ℕ∞) : WithTop ℕ∞) = _
+      rfl
+    rw [h, contDiffOn_infty]
+    intro n
+    have hA' : ContDiffOn ℝ (n : ℕ) A U := hA.of_le (by exact_mod_cast le_top)
+    have hB' : ContDiffOn ℝ (n : ℕ) B V := hB.of_le (by exact_mod_cast le_top)
+    exact (contDiffOn_of_fderiv_fderiv_eq hU hf hfV hA' hB' heq).of_le
+      (by exact_mod_cast (show n ≤ n + 2 by omega))
+  | coe m =>
+    have h := contDiffOn_of_fderiv_fderiv_eq hU hf hfV (m := m) (by exact_mod_cast hA)
+      (by exact_mod_cast hB) heq
+    have he : (((m : ℕ∞) : WithTop ℕ∞) + 2) = ((m + 2 : ℕ) : WithTop ℕ∞) := by push_cast; rfl
+    rw [he]
+    exact h
+
+end DifferentialGeometry.Analysis

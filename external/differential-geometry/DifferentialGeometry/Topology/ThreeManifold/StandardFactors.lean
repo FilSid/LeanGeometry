@@ -1,0 +1,572 @@
+module
+
+public import DifferentialGeometry.Topology.ThreeManifold.StandardFactors.Defs
+public import Mathlib.Topology.Covering.Basic
+public import Mathlib.Analysis.InnerProductSpace.Dual
+public import Mathlib.Geometry.Manifold.PartitionOfUnity
+public import Mathlib.Geometry.Manifold.Riemannian.Basic
+public import Mathlib.Geometry.Manifold.VectorBundle.LocalFrame
+public import Mathlib.LinearAlgebra.Trace
+public import DifferentialGeometry.Topology.FundamentalGroup.SphericalQuotient
+public import DifferentialGeometry.Topology.Manifold.ProductOrientation
+public import DifferentialGeometry.Topology.Manifold.Quotient
+public import DifferentialGeometry.Topology.Manifold.SmoothOrientationCompatible
+public import DifferentialGeometry.Topology.ThreeManifold.ConnectedSum.Defs
+import all Mathlib.Algebra.Group.Basic
+import all Mathlib.Algebra.Group.Semigroup
+import all Mathlib.Algebra.Module.Defs
+import all Mathlib.Algebra.Module.Pi
+import all Mathlib.Algebra.Module.Prod
+import all Mathlib.Algebra.Order.Ring.Defs
+import all Mathlib.Algebra.Order.ZeroLEOne
+import all Mathlib.Algebra.Ring.Defs
+import all Mathlib.Analysis.Normed.Group.Constructions
+import all Mathlib.Analysis.Normed.Group.Defs
+import all Mathlib.Analysis.Normed.Group.Real
+import all Mathlib.Analysis.Normed.Module.Connected
+import all Mathlib.Analysis.RCLike.Lemmas
+import all Mathlib.Basic.FunLike.Basic
+import all Mathlib.Basic.FunLike.Equiv
+import all Mathlib.Geometry.Manifold.Algebra.SMul
+import all Mathlib.Geometry.Manifold.Instances.Quotient
+import all Mathlib.Geometry.Manifold.LocalDiffeomorph
+import all Mathlib.Order.Notation
+import all Mathlib.RingTheory.Finiteness.Prod
+import all Mathlib.Topology.MetricSpace.Basic
+import all Mathlib.Topology.MetricSpace.ProperSpace
+import all Mathlib.Topology.Metrizable.Basic
+import all Mathlib.Topology.Neighborhoods
+
+@[expose] public section
+
+noncomputable section
+
+open Manifold Metric
+open scoped Manifold ContDiff
+open scoped EuclideanSpace
+
+namespace DifferentialGeometry.Topology
+
+universe u
+
+attribute [instance] SphericalSpaceFormGroup.finite
+
+namespace SphericalSpaceFormGroup
+
+variable (G : SphericalSpaceFormGroup)
+
+theorem projection_eq_iff (x y : sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :
+    G.projection x = G.projection y ↔
+      ∃ γ : G.group, DifferentialGeometry.Topology.Manifold.SphereOrthogonalAction.sphereDiffeo (n := 3) γ.val x = y := by
+  rw [show G.projection x = G.projection y ↔
+      (MulAction.orbitRel G.group (sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)) x y from
+    Quotient.eq,
+    MulAction.orbitRel_apply, MulAction.mem_orbit_iff]
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · obtain ⟨γ, hγ⟩ := h
+    refine ⟨γ⁻¹, ?_⟩
+    change (γ⁻¹ : G.group) • x = y
+    rw [← hγ, inv_smul_smul]
+  · obtain ⟨γ, hγ⟩ := h
+    have hγ' : γ • x = y := hγ
+    refine ⟨γ⁻¹, ?_⟩
+    rw [← hγ', inv_smul_smul]
+
+theorem projection_surjective : Function.Surjective G.projection :=
+  Quotient.mk_surjective
+
+theorem projection_continuous : Continuous G.projection :=
+  (isQuotientMap_quotient_mk').continuous
+
+theorem projection_invariant (γ : G.group)
+    (x : sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :
+    G.projection (DifferentialGeometry.Topology.Manifold.SphereOrthogonalAction.sphereDiffeo (n := 3) γ.val x) = G.projection x := by
+  symm
+  exact (G.projection_eq_iff _ _).2 ⟨γ, rfl⟩
+
+private abbrev SphereThree : Type := sphere (0 : EuclideanSpace ℝ (Fin 4)) 1
+
+noncomputable instance StandardFactors.quotientChartedSpaceAux :
+    ChartedSpace (EuclideanSpace ℝ (Fin 3)) G.Orbit :=
+  MulAction.instChartedSpaceQuotient
+
+noncomputable instance StandardFactors.quotientIsManifoldAux : IsManifold (𝓡 3) ∞ G.Orbit :=
+  MulAction.isManifold_quotient_of_contMDiffConstSMul (M := SphereThree) (G := G.group)
+    (n := ∞) (𝓡 3)
+
+private theorem projection_localDiffeomorph_aux :
+    IsLocalDiffeomorph (𝓡 3) (𝓡 3) ∞ G.projection :=
+  MulAction.isLocalDiffeomorph_quotientMk_of_properlyDiscontinuousSMul (M := SphereThree)
+    (G := G.group) (n := ∞) (𝓡 3)
+
+private theorem projection_localHomeo_aux : IsLocalHomeomorph G.projection :=
+  ((isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul (G := G.group)
+    (E := SphereThree)).isCoveringMap).isLocalHomeomorph
+
+private noncomputable def quotientRep (q : G.Orbit) : SphereThree :=
+  (Quotient.mk_surjective (s := G.orbitSetoid)).hasRightInverse.choose q
+
+private theorem quotientRep_projection (q : G.Orbit) :
+    G.projection (quotientRep G q) = q :=
+  (Quotient.mk_surjective (s := G.orbitSetoid)).hasRightInverse.choose_spec q
+
+private noncomputable def quotientSection (q : G.Orbit) :
+    OpenPartialHomeomorph G.Orbit SphereThree :=
+  (projection_localHomeo_aux G).localInverseAt (quotientRep G q)
+
+private theorem chartAt_quotient_eq (q : G.Orbit) :
+    chartAt (EuclideanSpace ℝ (Fin 3)) q =
+      (quotientSection G q).trans (chartAt (EuclideanSpace ℝ (Fin 3)) (quotientRep G q)) :=
+  rfl
+
+private theorem quotientSection_self (q : G.Orbit) :
+    quotientSection G q q = quotientRep G q := by
+  have h := IsLocalHomeomorph.localInverseAt_apply_self (projection_localHomeo_aux G)
+    (x := quotientRep G q)
+  simpa [quotientSection, quotientRep_projection G q] using h
+
+private theorem quotientSection_projection {q : G.Orbit} {y : G.Orbit}
+    (hy : y ∈ (quotientSection G q).source) :
+    G.projection (quotientSection G q y) = y :=
+  IsLocalHomeomorph.apply_localInverseAt_of_mem (projection_localHomeo_aux G) hy
+
+private theorem quotientSection_chart_eq {q y : G.Orbit} :
+    (chartAt (EuclideanSpace ℝ (Fin 3)) q) y =
+      (chartAt (EuclideanSpace ℝ (Fin 3)) (quotientRep G q)) (quotientSection G q y) := by
+  rw [chartAt_quotient_eq G q, OpenPartialHomeomorph.trans_apply]
+
+private theorem quotientSection_mem_chart_source {q y : G.Orbit}
+    (hy : y ∈ (chartAt (EuclideanSpace ℝ (Fin 3)) q).source) :
+    quotientSection G q y ∈ (chartAt (EuclideanSpace ℝ (Fin 3)) (quotientRep G q)).source := by
+  have h := hy
+  rw [chartAt_quotient_eq G q, OpenPartialHomeomorph.trans_source] at h
+  exact h.2
+
+private theorem quotientSection_contMDiffAt {q y : G.Orbit}
+    (hy : y ∈ (chartAt (EuclideanSpace ℝ (Fin 3)) q).source) :
+    ContMDiffAt (𝓡 3) (𝓡 3) ∞ (quotientSection G q) y := by
+  have h1 : ContMDiffAt (𝓡 3) (𝓡 3) ∞ (chartAt (EuclideanSpace ℝ (Fin 3)) q) y :=
+    contMDiffAt_of_mem_maximalAtlas (IsManifold.chart_mem_maximalAtlas q) hy
+  have h2 : ContMDiffAt (𝓡 3) (𝓡 3) ∞
+      ((chartAt (EuclideanSpace ℝ (Fin 3)) (quotientRep G q)).symm)
+      ((chartAt (EuclideanSpace ℝ (Fin 3)) q) y) := by
+    rw [quotientSection_chart_eq (G := G) (q := q) (y := y)]
+    exact contMDiffAt_symm_of_mem_maximalAtlas
+      (IsManifold.chart_mem_maximalAtlas (quotientRep G q))
+      ((chartAt (EuclideanSpace ℝ (Fin 3)) (quotientRep G q)).map_source
+        (quotientSection_mem_chart_source G hy))
+  refine (h2.comp y h1).congr_of_eventuallyEq ?_
+  filter_upwards [(chartAt (EuclideanSpace ℝ (Fin 3)) q).open_source.mem_nhds hy] with z hz
+  simp only [Function.comp_apply]
+  rw [quotientSection_chart_eq (G := G) (q := q) (y := z)]
+  exact ((chartAt (EuclideanSpace ℝ (Fin 3)) (quotientRep G q)).left_inv
+    (quotientSection_mem_chart_source G hz)).symm
+
+private theorem quotientSection_mdifferentiableAt {q y : G.Orbit}
+    (hy : y ∈ (chartAt (EuclideanSpace ℝ (Fin 3)) q).source) :
+    MDifferentiableAt (𝓡 3) (𝓡 3) (quotientSection G q) y :=
+  (quotientSection_contMDiffAt G hy).mdifferentiableAt (by simp)
+
+private theorem quotient_tangent_trivialization {q y : G.Orbit}
+    (hy : y ∈ (chartAt (EuclideanSpace ℝ (Fin 3)) q).source)
+    (hb : quotientSection G q y ∈ (chartAt (EuclideanSpace ℝ (Fin 3)) (quotientRep G q)).source)
+    (v : TangentSpace (𝓡 3) y) :
+    (trivializationAt (EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3)) q).continuousLinearEquivAt ℝ y hy v =
+      (trivializationAt (EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3))
+        (quotientRep G q)).continuousLinearEquivAt ℝ (quotientSection G q y) hb
+        (mfderiv (𝓡 3) (𝓡 3) (quotientSection G q) y v) := by
+  rw [Bundle.Trivialization.coe_continuousLinearEquivAt_eq (R := ℝ) _ hy,
+    Bundle.Trivialization.coe_continuousLinearEquivAt_eq (R := ℝ) _ hb,
+    TangentBundle.continuousLinearMapAt_trivializationAt hy,
+    TangentBundle.continuousLinearMapAt_trivializationAt hb]
+  have heq : (extChartAt (𝓡 3) q : G.Orbit → EuclideanSpace ℝ (Fin 3)) =
+      (extChartAt (𝓡 3) (quotientRep G q) : SphereThree → EuclideanSpace ℝ (Fin 3)) ∘
+        (quotientSection G q : G.Orbit → SphereThree) := by
+    funext z
+    rw [Function.comp_apply]
+    exact quotientSection_chart_eq (G := G) (q := q) (y := z)
+  rw [heq]
+  exact mfderiv_comp_apply y (mdifferentiableAt_extChartAt hb)
+    (quotientSection_mdifferentiableAt G hy) v
+
+noncomputable def sphereOrientationField (x : SphereThree) :
+    Orientation ℝ (EuclideanSpace ℝ (Fin 3)) (Fin 3) :=
+  (sphereOrientation 3 (by decide)).orientation x
+
+private noncomputable def projectionDerivEquiv (x : SphereThree) :
+    TangentSpace (𝓡 3) x ≃ₗ[ℝ] TangentSpace (𝓡 3) (G.projection x) :=
+  ((projection_localDiffeomorph_aux G).mfderivToContinuousLinearEquiv (by simp) x).toLinearEquiv
+
+private noncomputable def actionTangentEquiv (γ : G.group) (x : SphereThree) :
+    TangentSpace (𝓡 3) x ≃ₗ[ℝ]
+      TangentSpace (𝓡 3) (DifferentialGeometry.Topology.Manifold.SphereOrthogonalAction.sphereDiffeo (n := 3) γ.val x) :=
+  ((DifferentialGeometry.Topology.Manifold.SphereOrthogonalAction.sphereDiffeo (n := 3) γ.val).mfderivToContinuousLinearEquiv (by simp) x).toLinearEquiv
+
+private noncomputable def pushforwardOrientation (x : SphereThree) :
+    Orientation ℝ (EuclideanSpace ℝ (Fin 3)) (Fin 3) :=
+  Orientation.map (Fin 3) (projectionDerivEquiv G x) (sphereOrientationField x)
+
+private theorem projectionDerivEquiv_action (γ : G.group) (x : SphereThree) :
+    (actionTangentEquiv G γ x).trans
+        (projectionDerivEquiv G (DifferentialGeometry.Topology.Manifold.SphereOrthogonalAction.sphereDiffeo (n := 3) γ.val x)) =
+      projectionDerivEquiv G x := by
+  apply LinearEquiv.ext
+  intro v
+  change mfderiv (𝓡 3) (𝓡 3) G.projection (DifferentialGeometry.Topology.Manifold.SphereOrthogonalAction.sphereDiffeo (n := 3) γ.val x)
+      (mfderiv (𝓡 3) (𝓡 3) (DifferentialGeometry.Topology.Manifold.SphereOrthogonalAction.sphereDiffeo (n := 3) γ.val) x v) =
+    mfderiv (𝓡 3) (𝓡 3) G.projection x v
+  rw [← mfderiv_comp_apply x
+    (((projection_localDiffeomorph_aux G) (DifferentialGeometry.Topology.Manifold.SphereOrthogonalAction.sphereDiffeo (n := 3) γ.val x)).mdifferentiableAt
+      (by simp))
+    ((DifferentialGeometry.Topology.Manifold.SphereOrthogonalAction.sphereDiffeo (n := 3) γ.val).mdifferentiable (by simp) x)]
+  rw [show G.projection ∘ ⇑(DifferentialGeometry.Topology.Manifold.SphereOrthogonalAction.sphereDiffeo (n := 3) γ.val) = G.projection from
+    funext (fun z => G.projection_invariant γ z)]
+
+private theorem pushforwardOrientation_action (γ : G.group) (x : SphereThree) :
+    pushforwardOrientation G (DifferentialGeometry.Topology.Manifold.SphereOrthogonalAction.sphereDiffeo (n := 3) γ.val x) =
+      pushforwardOrientation G x := by
+  have h_pi : sphereOrientationField (DifferentialGeometry.Topology.Manifold.SphereOrthogonalAction.sphereDiffeo (n := 3) γ.val x) =
+      Orientation.map (Fin 3) (actionTangentEquiv G γ x) (sphereOrientationField x) :=
+    (G.positive γ x).symm
+  rw [pushforwardOrientation, h_pi]
+  rw [← orientation_map_trans (actionTangentEquiv G γ x)
+    (projectionDerivEquiv G (DifferentialGeometry.Topology.Manifold.SphereOrthogonalAction.sphereDiffeo (n := 3) γ.val x)) (sphereOrientationField x)]
+  rw [projectionDerivEquiv_action G γ x, pushforwardOrientation]
+  rfl
+
+private noncomputable instance sphereThreeConnectedSpace : ConnectedSpace SphereThree :=
+  isConnected_iff_connectedSpace.mp
+    (isConnected_sphere (E := EuclideanSpace ℝ (Fin 4)) (by
+      rw [← Module.finrank_eq_rank]
+      norm_num) 0 zero_le_one)
+
+private theorem pushforwardOrientation_eq_of_orbitRel {x y : SphereThree}
+    (h : MulAction.orbitRel G.group SphereThree x y) :
+    pushforwardOrientation G x = pushforwardOrientation G y := by
+  obtain ⟨γ, hγ⟩ := h
+  rw [← hγ]
+  exact pushforwardOrientation_action G γ y
+
+private noncomputable def quotientOrientationField (q : G.Orbit) :
+    Orientation ℝ (TangentSpace (𝓡 3) q) (Fin 3) :=
+  Quotient.lift (fun x => pushforwardOrientation G x)
+    (fun _ _ hxy => pushforwardOrientation_eq_of_orbitRel G hxy) q
+
+private theorem quotientOrientationField_projection (x : SphereThree) :
+    quotientOrientationField G (G.projection x) = pushforwardOrientation G x := rfl
+
+private theorem mem_sphere_triv_baseSet (c z : SphereThree)
+    (hz : z ∈ (chartAt (EuclideanSpace ℝ (Fin 3)) c).source) :
+    z ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3)) c).baseSet := by
+  rwa [TangentBundle.trivializationAt_baseSet]
+
+theorem mem_quotient_triv_baseSet (c q : G.Orbit)
+    (hq : q ∈ (chartAt (EuclideanSpace ℝ (Fin 3)) c).source) :
+    q ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3)) c).baseSet := by
+  rwa [TangentBundle.trivializationAt_baseSet]
+
+private theorem sphere_triv_toLinearEquiv (c z : SphereThree)
+    (hz : z ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3)) c).baseSet) :
+    ((trivializationAt (EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3)) c).continuousLinearEquivAt ℝ z hz).toLinearEquiv =
+      tangentChartEquiv (𝓡 3) SphereThree c z hz := by
+  ext v
+  rw [ContinuousLinearEquiv.coe_toLinearEquiv, Bundle.Trivialization.continuousLinearEquivAt_apply,
+    tangentChartEquiv, Bundle.Trivialization.linearEquivAt_apply]
+
+private theorem quotientSection_mem_source {q : G.Orbit} {y : G.Orbit}
+    (hy : y ∈ (chartAt (EuclideanSpace ℝ (Fin 3)) q).source) :
+    y ∈ (quotientSection G q).source := by
+  have h := hy
+  rw [chartAt_quotient_eq G q, OpenPartialHomeomorph.trans_source] at h
+  exact h.1
+
+private theorem extChartAt_quotient_eq (q : G.Orbit) :
+    (extChartAt (𝓡 3) q : G.Orbit → EuclideanSpace ℝ (Fin 3)) =
+      (extChartAt (𝓡 3) (quotientRep G q) : SphereThree → EuclideanSpace ℝ (Fin 3)) ∘
+        (quotientSection G q : G.Orbit → SphereThree) := by
+  funext z
+  rw [Function.comp_apply]
+  exact quotientSection_chart_eq (G := G) (q := q) (y := z)
+
+private theorem extChartAt_quotient_comp (q : G.Orbit) :
+    (extChartAt (𝓡 3) q : G.Orbit → EuclideanSpace ℝ (Fin 3)) ∘ G.projection =
+      (extChartAt (𝓡 3) (quotientRep G q) : SphereThree → EuclideanSpace ℝ (Fin 3)) ∘
+        (fun z => quotientSection G q (G.projection z)) := by
+  rw [extChartAt_quotient_eq G q]
+  funext z
+  simp only [Function.comp_apply]
+
+private theorem quotientSection_comp_eventuallyEq' (q : G.Orbit) {z : SphereThree}
+    (hz : z ∈ (quotientSection G q).target) :
+    (fun w => quotientSection G q (G.projection w)) =ᶠ[nhds z] id := by
+  filter_upwards [(quotientSection G q).open_target.mem_nhds hz] with w hw
+  have h := (quotientSection G q).right_inv hw
+  rwa [show ⇑(quotientSection G q).symm = G.projection from
+    IsLocalHomeomorph.localInverseAt_symm (projection_localHomeo_aux G) (quotientRep G q)] at h
+
+private theorem mfderiv_quotientSection_comp' (q : G.Orbit) {z : SphereThree}
+    (hz : z ∈ (quotientSection G q).target) :
+    mfderiv (𝓡 3) (𝓡 3) (fun w => quotientSection G q (G.projection w)) z =
+      ContinuousLinearMap.id ℝ (TangentSpace (𝓡 3) z) := by
+  rw [(quotientSection_comp_eventuallyEq' (G := G) (q := q) hz).mfderiv_eq, mfderiv_id]
+  exact ContinuousLinearMap.ext fun _ => rfl
+
+private theorem quotientSection_comp_apply_self (q : G.Orbit) {z : SphereThree}
+    (hz : z ∈ (quotientSection G q).target) :
+    quotientSection G q (G.projection z) = z := by
+  have h := (quotientSection G q).right_inv hz
+  rwa [show ⇑(quotientSection G q).symm = G.projection from
+    IsLocalHomeomorph.localInverseAt_symm (projection_localHomeo_aux G) (quotientRep G q)] at h
+
+private theorem quotient_triv_comp_projection_apply (q : G.Orbit) {y : G.Orbit}
+    (hy : y ∈ (chartAt (EuclideanSpace ℝ (Fin 3)) q).source)
+    (v : TangentSpace (𝓡 3) (quotientSection G q y)) :
+    ((trivializationAt (EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3)) q).continuousLinearEquivAt ℝ y
+        (mem_quotient_triv_baseSet G q y hy))
+        ((projectionDerivEquiv G (quotientSection G q y)) v) =
+      ((trivializationAt (EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3)) (quotientRep G q)).continuousLinearEquivAt ℝ
+        (quotientSection G q y)
+        (mem_sphere_triv_baseSet (quotientRep G q) (quotientSection G q y)
+          (quotientSection_mem_chart_source G hy))) v := by
+  have hyS : quotientSection G q y ∈ (quotientSection G q).target :=
+    (quotientSection G q).map_source (quotientSection_mem_source G hy)
+  have hyproj : G.projection (quotientSection G q y) = y :=
+    quotientSection_projection G (quotientSection_mem_source G hy)
+  rw [Bundle.Trivialization.coe_continuousLinearEquivAt_eq (R := ℝ) _ (mem_quotient_triv_baseSet G q y hy),
+    Bundle.Trivialization.coe_continuousLinearEquivAt_eq (R := ℝ) _
+      (mem_sphere_triv_baseSet (quotientRep G q) (quotientSection G q y)
+        (quotientSection_mem_chart_source G hy)),
+    TangentBundle.continuousLinearMapAt_trivializationAt hy,
+    TangentBundle.continuousLinearMapAt_trivializationAt (quotientSection_mem_chart_source G hy)]
+  change mfderiv (𝓡 3) (𝓡 3) (extChartAt (𝓡 3) q) y
+      (mfderiv (𝓡 3) (𝓡 3) G.projection (quotientSection G q y) v) =
+    mfderiv (𝓡 3) (𝓡 3) (extChartAt (𝓡 3) (quotientRep G q)) (quotientSection G q y) v
+  have hchain := mfderiv_comp_apply (x := quotientSection G q y) (f := G.projection)
+    (g := ⇑(extChartAt (𝓡 3) q))
+    (by rw [hyproj]; exact mdifferentiableAt_extChartAt hy)
+    (((projection_localDiffeomorph_aux G) (quotientSection G q y)).mdifferentiableAt (by simp)) v
+  rw [hyproj] at hchain
+  refine hchain.symm.trans ?_
+  rw [extChartAt_quotient_comp G q]
+  have hchain2 := mfderiv_comp_apply (x := quotientSection G q y)
+    (f := fun z => quotientSection G q (G.projection z))
+    (g := ⇑(extChartAt (𝓡 3) (quotientRep G q)))
+    (by
+      rw [quotientSection_comp_apply_self G q hyS]
+      exact mdifferentiableAt_extChartAt (quotientSection_mem_chart_source G hy))
+    ((quotientSection_comp_eventuallyEq' G q hyS).mdifferentiableAt_iff.mpr mdifferentiableAt_id) v
+  refine hchain2.trans ?_
+  rw [quotientSection_comp_apply_self G q hyS]
+  rw [mfderiv_quotientSection_comp' (G := G) (q := q) hyS]
+  rfl
+
+private theorem quotient_triv_comp_projection (q : G.Orbit) {y : G.Orbit}
+    (hy : y ∈ (chartAt (EuclideanSpace ℝ (Fin 3)) q).source) :
+    (projectionDerivEquiv G (quotientSection G q y)).trans
+        (((trivializationAt (EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3)) q).continuousLinearEquivAt ℝ y
+          (mem_quotient_triv_baseSet G q y hy)).toLinearEquiv) =
+      ((trivializationAt (EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3)) (quotientRep G q)).continuousLinearEquivAt ℝ
+        (quotientSection G q y)
+        (mem_sphere_triv_baseSet (quotientRep G q) (quotientSection G q y)
+          (quotientSection_mem_chart_source G hy))).toLinearEquiv := by
+  apply LinearEquiv.ext
+  intro v
+  exact quotient_triv_comp_projection_apply G q hy v
+
+private theorem quotientChartOrientation_eq (q : G.Orbit) {y : G.Orbit}
+    (hy : y ∈ (chartAt (EuclideanSpace ℝ (Fin 3)) q).source) :
+    Orientation.map (Fin 3)
+      (((trivializationAt (EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3)) q).continuousLinearEquivAt ℝ y
+        (mem_quotient_triv_baseSet G q y hy)).toLinearEquiv)
+      (pushforwardOrientation G (quotientSection G q y)) =
+    Orientation.map (Fin 3)
+      (((trivializationAt (EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3)) (quotientRep G q)).continuousLinearEquivAt ℝ
+        (quotientSection G q y)
+        (mem_sphere_triv_baseSet (quotientRep G q) (quotientSection G q y)
+          (quotientSection_mem_chart_source G hy))).toLinearEquiv)
+      (sphereOrientationField (quotientSection G q y)) := by
+  rw [pushforwardOrientation]
+  exact (orientation_map_trans (projectionDerivEquiv G (quotientSection G q y))
+    (((trivializationAt (EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3)) q).continuousLinearEquivAt ℝ y
+      (mem_quotient_triv_baseSet G q y hy)).toLinearEquiv)
+    (sphereOrientationField (quotientSection G q y))).symm.trans
+    (congrArg (fun e => Orientation.map (Fin 3) e
+      (sphereOrientationField (quotientSection G q y)))
+      (quotient_triv_comp_projection G q hy))
+
+private theorem quotientOrientationField_compatible :
+    DifferentialGeometry.Topology.Orientation.VectorBundle.IsCompatibleOrientation (F := EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3))
+      (quotientOrientationField G) := by
+  intro q
+  obtain ⟨U₀, hU₀open, hcU₀, hU₀sub, hU₀const⟩ :=
+    (sphereOrientation 3 (by decide)).locally_constant (quotientRep G q) (quotientRep G q)
+      (mem_sphere_triv_baseSet (quotientRep G q) (quotientRep G q) (mem_chart_source _ _))
+  have hqU₀ : quotientSection G q q ∈ U₀ := by
+    rw [quotientSection_self G q]
+    exact hcU₀
+  have hqsrc : q ∈ (quotientSection G q).source := by
+    have h := mem_chart_source (EuclideanSpace ℝ (Fin 3)) q
+    rw [chartAt_quotient_eq G q, OpenPartialHomeomorph.trans_source] at h
+    exact h.1
+  refine ⟨trivializationAt (EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3)) q, ?_,
+    (chartAt (EuclideanSpace ℝ (Fin 3)) q).source ∩ (fun y => quotientSection G q y) ⁻¹' U₀,
+    ?_, ?_,
+    Orientation.map (Fin 3)
+      (((trivializationAt (EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3)) (quotientRep G q)).continuousLinearEquivAt ℝ
+        (quotientRep G q)
+        (mem_sphere_triv_baseSet (quotientRep G q) (quotientRep G q) (mem_chart_source _ _))).toLinearEquiv)
+      (sphereOrientationField (quotientRep G q)), ?_⟩
+  · change MemTrivializationAtlas
+      (trivializationAt (EuclideanSpace ℝ (Fin 3)) (TangentSpace (𝓡 3)) q)
+    infer_instance
+  · have hcont : ContinuousAt (quotientSection G q) q :=
+      (quotientSection G q).continuousOn_toFun.continuousAt
+        ((quotientSection G q).open_source.mem_nhds hqsrc)
+    exact Filter.inter_mem
+      ((chartAt (EuclideanSpace ℝ (Fin 3)) q).open_source.mem_nhds (mem_chart_source _ q))
+      (hcont.preimage_mem_nhds (hU₀open.mem_nhds hqU₀))
+  · intro y hy
+    rw [TangentBundle.trivializationAt_baseSet]
+    exact hy.1
+  · intro y hy
+    have hy1 : y ∈ (chartAt (EuclideanSpace ℝ (Fin 3)) q).source := hy.1
+    have hy2 : quotientSection G q y ∈ U₀ := hy.2
+    have hlift : quotientOrientationField G y =
+        pushforwardOrientation G (quotientSection G q y) := by
+      have h1 : quotientOrientationField G (G.projection (quotientSection G q y)) =
+          pushforwardOrientation G (quotientSection G q y) :=
+        quotientOrientationField_projection G (quotientSection G q y)
+      rwa [quotientSection_projection G (quotientSection_mem_source G hy1)] at h1
+    rw [hlift, quotientChartOrientation_eq G q hy1]
+    rw [sphere_triv_toLinearEquiv (quotientRep G q) (quotientSection G q y)
+        (mem_sphere_triv_baseSet (quotientRep G q) (quotientSection G q y)
+          (quotientSection_mem_chart_source G hy1)),
+      sphere_triv_toLinearEquiv (quotientRep G q) (quotientRep G q)
+        (mem_sphere_triv_baseSet (quotientRep G q) (quotientRep G q) (mem_chart_source _ _))]
+    exact hU₀const (quotientSection G q y) hy2
+
+namespace Manifold
+
+end Manifold
+
+theorem exists_smooth_quotient : Nonempty G.SmoothQuotient := by
+  classical
+  have hT2 : T2Space (Quotient (MulAction.orbitRel G.group SphereThree)) := inferInstance
+  obtain ⟨O, hO⟩ := Manifold.exists_manifoldOrientation_eq_of_compatibleOrientation
+    (E := EuclideanSpace ℝ (Fin 3)) (hdim := by simp)
+    (o := quotientOrientationField G) (ho := quotientOrientationField_compatible G)
+  refine ⟨{
+    charts := StandardFactors.quotientChartedSpaceAux G
+    smooth := StandardFactors.quotientIsManifoldAux G
+    hausdorff := hT2
+    compact := inferInstance
+    connected := inferInstance
+    local_diffeomorph := projection_localDiffeomorph_aux G
+    covering := (isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul (G := G.group)
+      (E := SphereThree)).isCoveringMap
+    orientation := O
+    positive := fun x => by
+      rw [hO]
+      exact (quotientOrientationField_projection G x).symm }⟩
+
+def smoothQuotient : G.SmoothQuotient := Classical.choice G.exists_smooth_quotient
+
+instance orbitChartedSpace : ChartedSpace (EuclideanSpace ℝ (Fin 3)) G.Orbit :=
+  G.smoothQuotient.charts
+
+instance orbitIsManifold : IsManifold (𝓡 3) ∞ G.Orbit := G.smoothQuotient.smooth
+
+instance orbitT2Space : T2Space G.Orbit := G.smoothQuotient.hausdorff
+
+instance orbitCompactSpace : CompactSpace G.Orbit := G.smoothQuotient.compact
+
+instance orbitConnectedSpace : ConnectedSpace G.Orbit := G.smoothQuotient.connected
+
+def manifold : ConnectedClosedOrientedManifold 3 where
+  Carrier := G.Orbit
+  orientation := G.smoothQuotient.orientation
+
+@[simp] theorem manifold_carrier : G.manifold.Carrier = G.Orbit := rfl
+
+theorem projection_isLocalDiffeomorph : IsLocalDiffeomorph (𝓡 3) (𝓡 3) ∞ G.projection :=
+  G.smoothQuotient.local_diffeomorph
+
+noncomputable def fundamentalGroupEquivOfFiber
+    {p : G.manifold.Carrier} (e : G.projection ⁻¹' {p}) :
+    FundamentalGroup G.manifold.Carrier p ≃* G.group :=
+  ((isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul (G := G.group)
+      (E := sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)).fundamentalGroupEquiv e).trans
+    (MulEquiv.inv' G.group).symm
+
+noncomputable def fundamentalGroupManifoldEquiv (p : G.manifold.Carrier) :
+    FundamentalGroup G.manifold.Carrier p ≃* G.group :=
+  G.fundamentalGroupEquivOfFiber
+    ⟨Classical.choose (G.projection_surjective p),
+      Classical.choose_spec (G.projection_surjective p)⟩
+
+theorem nonempty_fundamentalGroupManifoldEquiv (p : G.manifold.Carrier) :
+    Nonempty (FundamentalGroup G.manifold.Carrier p ≃* G.group) :=
+  ⟨G.fundamentalGroupManifoldEquiv p⟩
+
+theorem fundamentalGroupEquivOfFiber_north_eq :
+    G.fundamentalGroupEquivOfFiber ⟨sphereThreeNorth, rfl⟩ =
+      fundamentalGroupFiniteFreeSphereThreeQuotientEquiv (G := G.group) := rfl
+
+theorem projection_positive (x : sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :
+    Orientation.map (Fin 3)
+      (G.projection_isLocalDiffeomorph.mfderivToContinuousLinearEquiv (by simp) x).toLinearEquiv
+      ((sphereOrientation 3 (by decide)).orientation x) =
+        G.manifold.orientation.orientation (G.projection x) :=
+  G.smoothQuotient.positive x
+
+section OrbitLift
+
+variable {EN : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN]
+  {HN : Type*} [TopologicalSpace HN] {J : ModelWithCorners ℝ EN HN}
+  {N : Type*} [TopologicalSpace N] [ChartedSpace HN N]
+
+def orbitLift (f : sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 → N)
+    (hf : ∀ x y, G.projection x = G.projection y → f x = f y) : G.Orbit → N :=
+  Quotient.lift f fun a b hab => hf a b (Quotient.sound hab)
+
+omit [TopologicalSpace N] in
+theorem orbitLift_projection (f : sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 → N)
+    (hf : ∀ x y, G.projection x = G.projection y → f x = f y)
+    (x : sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :
+    G.orbitLift f hf (G.projection x) = f x := rfl
+
+theorem contMDiffAt_orbitLift (f : sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 → N)
+    (hf : ∀ x y, G.projection x = G.projection y → f x = f y)
+    (x : sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) (hx : ContMDiffAt (𝓡 3) J ∞ f x) :
+    ContMDiffAt (𝓡 3) J ∞ (G.orbitLift f hf) (G.projection x) := by
+  have hl := G.projection_isLocalDiffeomorph x
+  have hc : ContMDiffAt (𝓡 3) J ∞ f (hl.localInverse (G.projection x)) := by
+    rw [hl.localInverse_left_inv hl.localInverse_mem_target]
+    exact hx
+  have h := hc.comp (G.projection x) hl.contMDiffAt_localInverse
+  apply h.congr_of_eventuallyEq
+  filter_upwards [hl.localInverse_eventuallyEq_right] with q hq
+  change G.orbitLift f hf q = G.orbitLift f hf (G.projection (hl.localInverse q))
+  rw [show G.projection (hl.localInverse q) = q from hq]
+
+end OrbitLift
+
+end SphericalSpaceFormGroup
+
+theorem exists_fundamentalGroupMulEquivInt_sphereTwoTimesCircle
+    (p : SphereTwoTimesCircle) :
+    Nonempty (FundamentalGroup SphereTwoTimesCircle p ≃* Multiplicative ℤ) :=
+  ⟨fundamentalGroupProdSphereOneEquivInt p.1 p.2⟩
+
+def isStandardFactor (M : ConnectedClosedOrientedManifold.{u} 3) : Prop :=
+  (∃ G : SphericalSpaceFormGroup,
+    Nonempty (ClosedOrientedManifold.OrientedDiffeomorph
+      M.toClosedOrientedManifold G.manifold.toClosedOrientedManifold)) ∨
+  ∃ f : M.Carrier ≃ₘ⟮𝓡 3, (𝓡 2).prod (𝓡 1)⟯ SphereTwoTimesCircle,
+    f.preservesOrientation M.orientation sphereTwoTimesCircleOrientation
+
+theorem isStandardFactor_spherical (G : SphericalSpaceFormGroup) :
+    isStandardFactor G.manifold :=
+  Or.inl ⟨G, ⟨ClosedOrientedManifold.OrientedDiffeomorph.refl _⟩⟩
+
+end DifferentialGeometry.Topology

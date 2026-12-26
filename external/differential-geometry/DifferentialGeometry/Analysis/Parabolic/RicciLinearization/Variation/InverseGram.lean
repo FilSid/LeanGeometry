@@ -1,0 +1,180 @@
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Add
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
+public import Mathlib.Analysis.Calculus.FDeriv.Const
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import Mathlib.Analysis.Calculus.DerivativeTest
+public import Mathlib.Analysis.Calculus.FDeriv.ContinuousMultilinearMap
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.Trace
+public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+public import Mathlib.Tactic
+public import DifferentialGeometry.Analysis.Calculus.PartialDerivative.Algebra
+public import DifferentialGeometry.Analysis.Parabolic.PrincipalSymbol.Defs
+public import DifferentialGeometry.Geometry.Operator.Hessian.Trace.ChartInverseGramDerivative
+
+@[expose] public section
+
+open DifferentialGeometry.Geometry.Curvature
+open DifferentialGeometry.Geometry.Operator
+
+noncomputable section
+
+open Set Function
+open scoped Topology ContDiff Matrix Manifold
+
+namespace DifferentialGeometry.Analysis.Parabolic.RicciLinearization.Variation
+
+
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+variable [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M]
+structure ChartMetricPerturbation (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
+    where
+  toFun : Fin (Module.finrank ℝ E) → Fin (Module.finrank ℝ E) → (E → ℝ)
+  symmetric : ∀ i j y, toFun i j y = toFun j i y
+  contDiff : ∀ i j, ContDiff ℝ ∞ (toFun i j)
+
+namespace ChartMetricPerturbation
+
+instance : CoeFun (ChartMetricPerturbation E)
+    (fun _ => Fin (Module.finrank ℝ E) → Fin (Module.finrank ℝ E) → (E → ℝ)) :=
+  ⟨ChartMetricPerturbation.toFun⟩
+
+omit [NeZero (Module.finrank ℝ E)] [FiniteDimensional ℝ E] in
+lemma symm_fun (h : ChartMetricPerturbation E) (i j : Fin (Module.finrank ℝ E)) :
+    h i j = h j i := funext (h.symmetric i j)
+
+omit [NeZero (Module.finrank ℝ E)] [FiniteDimensional ℝ E] in
+lemma differentiableAt (h : ChartMetricPerturbation E)
+    (i j : Fin (Module.finrank ℝ E)) (y : E) :
+    DifferentiableAt ℝ (h i j) y :=
+  ((h.contDiff i j).differentiable (by simp)).differentiableAt
+
+instance : Zero (ChartMetricPerturbation E) :=
+  ⟨{ toFun := fun _ _ _ => 0
+     symmetric := fun _ _ _ => rfl
+     contDiff := fun _ _ => contDiff_const }⟩
+
+omit [NeZero (Module.finrank ℝ E)] [FiniteDimensional ℝ E] in
+@[simp] protected lemma zero_apply (i j : Fin (Module.finrank ℝ E)) (y : E) :
+    (0 : ChartMetricPerturbation E) i j y = 0 := rfl
+
+omit [NeZero (Module.finrank ℝ E)] [FiniteDimensional ℝ E] in
+@[ext] lemma ext {h h' : ChartMetricPerturbation E}
+    (hyperbolic : ∀ i j, (h i j) = (h' i j)) : h = h' := by
+  cases h; cases h'; congr 1; funext i j; exact hyperbolic i j
+
+end ChartMetricPerturbation
+
+section TraceAndRaising
+
+def raisedCovectorComp (g : SmoothRiemannianMetric I M) (x : M) (ξ : E)
+    (m : Fin (Module.finrank ℝ E)) : ℝ :=
+  ∑ n : Fin (Module.finrank ℝ E),
+    chartInvGramMatrix (I := I) g x x m n * (DifferentialGeometry.Analysis.Multilinear.Coordinates.chartModelBasis E).repr ξ n
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M] in
+@[simp] lemma raisedCovectorComp_def (g : SmoothRiemannianMetric I M) (x : M) (ξ : E)
+    (m : Fin (Module.finrank ℝ E)) :
+    raisedCovectorComp (I := I) g x ξ m =
+      ∑ n : Fin (Module.finrank ℝ E),
+        chartInvGramMatrix (I := I) g x x m n * (DifferentialGeometry.Analysis.Multilinear.Coordinates.chartModelBasis E).repr ξ n := rfl
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M] in
+lemma raisedCovectorComp_zero (g : SmoothRiemannianMetric I M) (x : M)
+    (m : Fin (Module.finrank ℝ E)) :
+    raisedCovectorComp (I := I) g x (0 : E) m = 0 := by
+  simp [raisedCovectorComp]
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M] in
+lemma sum_raisedCovectorComp_mul_repr
+    (g : SmoothRiemannianMetric I M) (x : M) (ξ : E) :
+    ∑ m : Fin (Module.finrank ℝ E),
+        raisedCovectorComp (I := I) g x ξ m * (DifferentialGeometry.Analysis.Multilinear.Coordinates.chartModelBasis E).repr ξ m =
+      PrincipalSymbol.metricCovectorNormSq (I := I) g x ξ := by
+  rw [PrincipalSymbol.metricCovectorNormSq_def]
+  refine Finset.sum_congr rfl (fun m _ => ?_)
+  rw [raisedCovectorComp_def, Finset.sum_mul]
+  refine Finset.sum_congr rfl (fun n _ => ?_)
+  ring
+
+def metricTrace (g : SmoothRiemannianMetric I M) (x : M)
+    (h : ChartMetricPerturbation E) : ℝ :=
+  ∑ m : Fin (Module.finrank ℝ E),
+    ∑ n : Fin (Module.finrank ℝ E),
+      chartInvGramMatrix (I := I) g x x m n * h m n (extChartAt I x x)
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M] in
+@[simp] lemma metricTrace_def (g : SmoothRiemannianMetric I M) (x : M)
+    (h : ChartMetricPerturbation E) :
+    metricTrace (I := I) g x h =
+      ∑ m : Fin (Module.finrank ℝ E),
+        ∑ n : Fin (Module.finrank ℝ E),
+          chartInvGramMatrix (I := I) g x x m n * h m n (extChartAt I x x) := rfl
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M] in
+lemma metricTrace_zero (g : SmoothRiemannianMetric I M) (x : M) :
+    metricTrace (I := I) g x (0 : ChartMetricPerturbation E) = 0 := by
+  simp [metricTrace]
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M] in
+lemma metricTrace_congr (g : SmoothRiemannianMetric I M) (x : M)
+    {h h' : ChartMetricPerturbation E}
+    (hyperbolic : ∀ m n, h m n (extChartAt I x x) = h' m n (extChartAt I x x)) :
+    metricTrace (I := I) g x h = metricTrace (I := I) g x h' := by
+  rw [metricTrace_def, metricTrace_def]
+  exact Finset.sum_congr rfl (fun m _ =>
+    Finset.sum_congr rfl (fun n _ => by rw [hyperbolic m n]))
+
+end TraceAndRaising
+
+section InvGramPerturbation
+
+def invGramPerturbation (g : SmoothRiemannianMetric I M) (α : M)
+    (h : ChartMetricPerturbation E) (l m : Fin (Module.finrank ℝ E)) (y : E) : ℝ :=
+  -∑ a : Fin (Module.finrank ℝ E),
+    ∑ b : Fin (Module.finrank ℝ E),
+      chartInvGramOnE (I := I) g α l a y *
+        chartInvGramOnE (I := I) g α b m y * h a b y
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M] in
+@[simp] lemma invGramPerturbation_def (g : SmoothRiemannianMetric I M) (α : M)
+    (h : ChartMetricPerturbation E) (l m : Fin (Module.finrank ℝ E)) (y : E) :
+    invGramPerturbation (I := I) g α h l m y =
+      -∑ a : Fin (Module.finrank ℝ E),
+        ∑ b : Fin (Module.finrank ℝ E),
+          chartInvGramOnE (I := I) g α l a y *
+            chartInvGramOnE (I := I) g α b m y * h a b y := rfl
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M] in
+lemma invGramPerturbation_zero (g : SmoothRiemannianMetric I M) (α : M)
+    (l m : Fin (Module.finrank ℝ E)) (y : E) :
+    invGramPerturbation (I := I) g α (0 : ChartMetricPerturbation E) l m y = 0 := by
+  simp [invGramPerturbation]
+
+omit [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M] in
+omit [NeZero (Module.finrank ℝ E)] in
+lemma invGramPerturbation_symm (g : SmoothRiemannianMetric I M) (α : M)
+    (h : ChartMetricPerturbation E) (l m : Fin (Module.finrank ℝ E)) (y : E) :
+    invGramPerturbation (I := I) g α h l m y =
+      invGramPerturbation (I := I) g α h m l y := by
+  rw [invGramPerturbation_def, invGramPerturbation_def]
+  congr 1
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl (fun a _ => ?_)
+  refine Finset.sum_congr rfl (fun b _ => ?_)
+  rw [chartInvGramOnE_symm (I := I) g α l b y,
+    chartInvGramOnE_symm (I := I) g α a m y, h.symmetric b a y]
+  ring
+
+end InvGramPerturbation
+
+
+
+end DifferentialGeometry.Analysis.Parabolic.RicciLinearization.Variation

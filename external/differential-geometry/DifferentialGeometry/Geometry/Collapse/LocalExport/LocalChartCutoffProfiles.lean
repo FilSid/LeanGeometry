@@ -1,0 +1,236 @@
+module
+
+public import DifferentialGeometry.Analysis.Calculus.Cutoff.IntervalProfiles
+public import DifferentialGeometry.Analysis.Calculus.FlatTailDerivativeBounds
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.CircleChart
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.SlimChart
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Function Metric Bundle Manifold Filter
+open scoped ContDiff Manifold Topology
+open DifferentialGeometry.Topology.Ehresmann
+open DifferentialGeometry.Geometry.Metric.TensorInner.Tangent DifferentialGeometry.Geometry.Metric.Approximation.KleinerLottApproximation
+open DifferentialGeometry.Analysis
+
+namespace DifferentialGeometry.Geometry.Collapse
+
+local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace
+
+def circleCutoffBump : ContDiffBump (0 : ℝ²) := ⟨8, 9, by norm_num, by norm_num⟩
+
+def slimCutoffProfile : ℝ → ℝ := intervalPlateauProfile (-89 / 10) (-8) 8 (89 / 10)
+
+theorem circleCutoffBump_budget : ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧ ∀ v : ℝ²,
+    ‖fderiv ℝ (circleCutoffBump : ℝ² → ℝ) v‖ ≤ A ∧
+      ‖fderiv ℝ (fderiv ℝ (circleCutoffBump : ℝ² → ℝ)) v‖ ≤ B := by
+  exact exists_fderiv_fderiv_bound_of_contDiff_two_of_hasCompactSupport
+    circleCutoffBump.contDiff circleCutoffBump.hasCompactSupport
+
+theorem slimCutoffProfile_budget : ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧ ∀ t : ℝ,
+    ‖fderiv ℝ slimCutoffProfile t‖ ≤ A ∧
+      ‖fderiv ℝ (fderiv ℝ slimCutoffProfile) t‖ ≤ B := by
+  obtain ⟨P, hP, hD, hDD⟩ := exists_derivative_bounds_of_constant_tails
+    ((contDiff_intervalPlateauProfile (-89 / 10 : ℝ) (-8) 8 (89 / 10)).of_le (by simp) :
+      ContDiff ℝ 2 slimCutoffProfile)
+    (fun x hx => intervalPlateauProfile_zero_left (a := (-89 / 10 : ℝ)) (b := -8) (c := 8)
+      (d := 89 / 10) (by norm_num) hx)
+    (fun x hx => intervalPlateauProfile_zero_right (a := (-89 / 10 : ℝ)) (b := -8) (c := 8)
+      (d := 89 / 10) (by norm_num) hx)
+  exact ⟨P, P, by linarith, by linarith, fun t => ⟨hD t, hDD t⟩⟩
+
+section Circle
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type*} [MetricSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+def CircleChart.formulaCutoff (c : CircleChart I M) : M → ℝ :=
+  (ball c.center 200).indicator (fun x => circleCutoffBump (c.coord x))
+
+theorem CircleChart.formulaCutoff_spec (c : CircleChart I M) :
+    ContMDiff I 𝓘(ℝ, ℝ) ∞ c.formulaCutoff ∧ (∀ x, c.formulaCutoff x ∈ Icc (0 : ℝ) 1) ∧
+      (∀ x ∈ ball c.center 200, ‖c.coord x‖ ≤ 8 → c.formulaCutoff x = 1) ∧
+      (∀ x, c.formulaCutoff x ≠ 0 → x ∈ ball c.center 200 ∧ ‖c.coord x‖ < 9) ∧
+      tsupport c.formulaCutoff ⊆ closedBall c.center 102 ∩ {x | ‖c.coord x‖ ≤ 9} ∧
+      tsupport c.formulaCutoff ⊆ (diskPreimageOpens (ball c.center 200) isOpen_ball c.coord
+        c.contMDiffOn_coord.continuousOn 100 : Set M) := by
+  classical
+  set ψ := circleCutoffBump
+  have hval : ∀ x, c.formulaCutoff x = if x ∈ ball c.center 200 then ψ (c.coord x) else 0 :=
+    fun x => by simp only [CircleChart.formulaCutoff, indicator_apply]; rfl
+  let T : Set M := closedBall c.center 102 ∩ c.coord ⁻¹' closedBall 0 9
+  have hT : IsClosed T :=
+    (c.contMDiffOn_coord.continuousOn.mono (closedBall_subset_ball (by norm_num))).preimage_isClosed_of_isClosed
+      isClosed_closedBall isClosed_closedBall
+  have hsupp : ∀ x, c.formulaCutoff x ≠ 0 → x ∈ ball c.center 200 ∧ ‖c.coord x‖ < 9 := by
+    intro x hx
+    rw [hval] at hx
+    by_cases hxW : x ∈ ball c.center 200
+    · refine ⟨hxW, ?_⟩
+      simp only [hxW, ↓reduceIte] at hx
+      have hmem : c.coord x ∈ support ψ := hx
+      rw [ψ.support_eq, mem_ball, dist_zero_right] at hmem
+      exact hmem
+    · simp only [hxW, ↓reduceIte] at hx
+      exact absurd rfl hx
+  have hsuppT : support c.formulaCutoff ⊆ T := by
+    intro x hx
+    obtain ⟨hxW, hx9⟩ := hsupp x hx
+    exact ⟨ball_subset_closedBall (c.enclosure x hxW (by linarith)), by
+      rw [mem_preimage, mem_closedBall, dist_zero_right]; exact hx9.le⟩
+  have htsupp : tsupport c.formulaCutoff ⊆ T := closure_minimal hsuppT hT
+  refine ⟨?_, ?_, ?_, hsupp, fun x hx => ⟨(htsupp hx).1, by
+    have h9 := (htsupp hx).2
+    rw [mem_preimage, mem_closedBall, dist_zero_right] at h9
+    exact h9⟩, ?_⟩
+  · intro x
+    by_cases hxW : x ∈ ball c.center 200
+    · have hcomp : ContMDiffAt I 𝓘(ℝ, ℝ) ∞ (fun y => ψ (c.coord y)) x :=
+        (ψ.contDiff.contMDiff.contMDiffAt).comp x
+          ((c.contMDiffOn_coord x hxW).contMDiffAt (isOpen_ball.mem_nhds hxW))
+      refine hcomp.congr_of_eventuallyEq ?_
+      filter_upwards [isOpen_ball.mem_nhds hxW] with y hy
+      rw [hval]; simp only [hy, ↓reduceIte]
+    · have hxT : x ∉ T := fun h => hxW (closedBall_subset_ball (by norm_num) h.1)
+      refine (contMDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq ?_
+      filter_upwards [hT.isOpen_compl.mem_nhds hxT] with y hy
+      by_contra hne
+      exact hy (hsuppT hne)
+  · intro x
+    rw [hval]
+    by_cases hxW : x ∈ ball c.center 200
+    · simp only [hxW, ↓reduceIte]
+      exact ⟨ψ.nonneg, ψ.le_one⟩
+    · simp only [hxW, ↓reduceIte]
+      exact ⟨le_rfl, zero_le_one⟩
+  · intro x hxW hx8
+    rw [hval]; simp only [hxW, ↓reduceIte]
+    exact ψ.one_of_mem_closedBall (by rwa [mem_closedBall, dist_zero_right])
+  · intro x hx
+    have hxT := htsupp hx
+    have hxW : x ∈ ball c.center 200 := closedBall_subset_ball (by norm_num) hxT.1
+    have hx9 : ‖c.coord x‖ ≤ 9 := by
+      have := hxT.2
+      rwa [mem_preimage, mem_closedBall, dist_zero_right] at this
+    refine ⟨hxW, ?_⟩
+    rw [mem_preimage, mem_ball, dist_zero_right]
+    linarith
+
+end Circle
+
+section Slim
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type*} [MetricSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [SigmaCompactSpace M]
+  [RiemannianBundle (fun x : M => TangentSpace I x)]
+  [IsRiemannianManifold I M] [CompleteSpace M]
+  [IsContinuousRiemannianBundle E (fun x : M => TangentSpace I x)]
+  {g : SmoothRiemannianMetric I M} {hEnorm : IsMetricNorm g} {Δ σ : ℝ}
+  {Y : Type*} [MetricSpace Y] {p : M} {y₀ : Y} {β : ℝ}
+  {α : KleinerLottApprox p (WithLp.toLp 2 ((0 : ℝ), y₀)) β}
+
+def SlimChart.formulaCutoff (c : SlimChart g hEnorm Δ σ α) : M → ℝ :=
+  (ball p (10 ^ 6 * Δ)).indicator (fun x => slimCutoffProfile (c.coord x / (10 ^ 5 * Δ)))
+
+open Classical in
+def SlimChart.withFormulaCutoff [CompactSpace M] (c : SlimChart g hEnorm Δ σ α) (hΔ : 0 < Δ) :
+    SlimChart g hEnorm Δ σ α :=
+  have hval : ∀ x, c.formulaCutoff x = if x ∈ ball p (10 ^ 6 * Δ) then
+      slimCutoffProfile (c.coord x / (10 ^ 5 * Δ)) else 0 := fun x => by
+    classical
+    simp only [SlimChart.formulaCutoff, indicator_apply]
+  have hsupp : ∀ x, c.formulaCutoff x ≠ 0 →
+      x ∈ ball p (10 ^ 6 * Δ) ∧ |c.coord x| < 89 * 10 ^ 4 * Δ := by
+    intro x hx
+    classical
+    rw [hval] at hx
+    by_cases hxW : x ∈ ball p (10 ^ 6 * Δ)
+    · refine ⟨hxW, ?_⟩
+      simp only [hxW, ↓reduceIte] at hx
+      have hl : (-89 / 10 : ℝ) < c.coord x / (10 ^ 5 * Δ) := by
+        by_contra h
+        exact hx (intervalPlateauProfile_zero_left (by norm_num) (not_lt.mp h))
+      have hr : c.coord x / (10 ^ 5 * Δ) < 89 / 10 := by
+        by_contra h
+        exact hx (intervalPlateauProfile_zero_right (by norm_num) (not_lt.mp h))
+      have hpos : (0 : ℝ) < 10 ^ 5 * Δ := by positivity
+      rw [lt_div_iff₀ hpos] at hl
+      rw [div_lt_iff₀ hpos] at hr
+      rw [abs_lt]
+      constructor <;> linarith
+    · simp only [hxW, ↓reduceIte] at hx
+      exact absurd rfl hx
+  let T : Set M := closedBall p (91 / 100 * (10 ^ 6 * Δ)) ∩ {x | |c.coord x| ≤ 89 * 10 ^ 4 * Δ}
+  have hT : IsClosed T :=
+    isClosed_closedBall.inter (isClosed_le (continuous_abs.comp c.lipschitz.continuous)
+      continuous_const)
+  have hsuppT : support c.formulaCutoff ⊆ T := by
+    intro x hx
+    obtain ⟨hxW, hx9⟩ := hsupp x hx
+    exact ⟨(c.enclosure x hxW (by linarith)).le, hx9.le⟩
+  have htsupp : tsupport c.formulaCutoff ⊆ T := closure_minimal hsuppT hT
+  { c with
+    cutoff := c.formulaCutoff
+    contMDiff_cutoff := by
+      classical
+      intro x
+      by_cases hxW : x ∈ ball p (10 ^ 6 * Δ)
+      · have hdom : x ∈ c.domain := c.closedBall_subset_domain (ball_subset_closedBall hxW)
+        have hη : ContMDiffAt I 𝓘(ℝ, ℝ) ∞ c.coord x :=
+          (c.contMDiffOn_coord x hdom).contMDiffAt (c.isOpen_domain.mem_nhds hdom)
+        have hcomp : ContMDiffAt I 𝓘(ℝ, ℝ) ∞
+            (fun y => slimCutoffProfile (c.coord y / (10 ^ 5 * Δ))) x :=
+          ((contDiff_intervalPlateauProfile _ _ _ _).contMDiff.contMDiffAt).comp x
+            (hη.div_const _)
+        refine hcomp.congr_of_eventuallyEq ?_
+        filter_upwards [isOpen_ball.mem_nhds hxW] with y hy
+        rw [hval]; simp only [hy, ↓reduceIte]
+      · have hxT : x ∉ T := fun h => hxW (mem_ball.mpr (lt_of_le_of_lt (mem_closedBall.mp h.1)
+          (by nlinarith)))
+        refine (contMDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq ?_
+        filter_upwards [hT.isOpen_compl.mem_nhds hxT] with y hy
+        by_contra hne
+        exact hy (hsuppT hne)
+    hasCompactSupport_cutoff := (hT.isCompact).of_isClosed_subset (isClosed_tsupport _) htsupp
+    cutoff_mem_Icc := by
+      classical
+      intro x
+      rw [hval]
+      by_cases hxW : x ∈ ball p (10 ^ 6 * Δ)
+      · simp only [hxW, ↓reduceIte]
+        exact intervalPlateauProfile_mem_Icc _ _ _ _ _
+      · simp only [hxW, ↓reduceIte]
+        exact ⟨le_rfl, zero_le_one⟩
+    cutoff_eq_one := by
+      classical
+      intro x hxW hx8
+      rw [hval]; simp only [hxW, ↓reduceIte]
+      have hpos : (0 : ℝ) < 10 ^ 5 * Δ := by positivity
+      refine intervalPlateauProfile_one (by norm_num) (by norm_num) ⟨?_, ?_⟩
+      · rw [le_div_iff₀ hpos]
+        linarith [(abs_le.mp hx8).1]
+      · rw [div_le_iff₀ hpos]
+        linarith [(abs_le.mp hx8).2]
+    cutoff_ne_zero := hsupp
+    tsupport_cutoff := fun x hx => ⟨mem_closedBall.mp (htsupp hx).1, (htsupp hx).2⟩ }
+
+theorem SlimChart.withFormulaCutoff_coord [CompactSpace M] (c : SlimChart g hEnorm Δ σ α) (hΔ : 0 < Δ) :
+    (c.withFormulaCutoff hΔ).coord = c.coord := rfl
+
+theorem SlimChart.withFormulaCutoff_cutoff [CompactSpace M] (c : SlimChart g hEnorm Δ σ α) (hΔ : 0 < Δ) :
+    (c.withFormulaCutoff hΔ).cutoff = c.formulaCutoff := rfl
+
+end Slim
+
+end DifferentialGeometry.Geometry.Collapse

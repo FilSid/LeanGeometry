@@ -1,0 +1,39 @@
+module
+
+public import DifferentialGeometry.Geometry.Connection.Laplacian.Iterates
+public import DifferentialGeometry.Geometry.Connection.CovariantGradient.Defs
+
+@[expose] public section
+
+open DifferentialGeometry.Geometry.Connection.Laplacian
+
+noncomputable section
+
+open Bundle Manifold MeasureTheory Set Filter
+open scoped Manifold Topology ContDiff ENNReal BigOperators
+
+namespace DifferentialGeometry
+namespace Geometry
+namespace Curvature
+
+open DifferentialGeometry.Analysis.Integration.L2.SmoothSections
+open DifferentialGeometry.Geometry.Connection.CovariantGradient
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [I.Boundaryless] [BoundarylessManifold I M]
+  [T2Space M]
+
+private local instance : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+
+noncomputable def pointwiseTensorCurvRS
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) (S : SmoothCcTensor g r s) :
+    SmoothCcTensor g r (s + 1) :=
+  rawTensorConnLapSmooth (I := I) g r (s + 1) (covGrad (I := I) (M := M) g r s S) -
+    covGrad (I := I) (M := M) g r s (rawTensorConnLapSmooth (I := I) g r s S)
+
+end Curvature
+end Geometry
+end DifferentialGeometry

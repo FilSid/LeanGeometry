@@ -1,0 +1,113 @@
+module
+
+public import DifferentialGeometry.Analysis.Elliptic.Regularity.Bochner.Polarised
+
+open DifferentialGeometry.Analysis.Elliptic.Regularity.Hessian.Pairing
+
+@[expose] public section
+
+open DifferentialGeometry.Geometry.Curvature
+open DifferentialGeometry.Geometry.Operator
+
+noncomputable section
+
+open Bundle Manifold Set MeasureTheory Filter Topology Function
+open scoped Manifold Topology ContDiff Matrix InnerProductSpace BigOperators
+  RealInnerProductSpace ENNReal
+
+namespace DifferentialGeometry.Analysis.Elliptic.Regularity.Bochner
+
+
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+
+open DifferentialGeometry.Analysis.Elliptic.Regularity.GradInner.Laplacian
+open DifferentialGeometry.Analysis.Elliptic.Regularity.Hessian.Pairing
+
+private local instance : MeasurableSpace E := borel E
+private local instance : BorelSpace E := ⟨rfl⟩
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+variable [CompactSpace M] [I.Boundaryless] [T2Space M] [SigmaCompactSpace M]
+
+omit [CompactSpace M] [T2Space M] [SigmaCompactSpace M] in
+omit [NeZero (Module.finrank ℝ E)] in
+lemma contMDiff_g_inner_grad_phi_grad_v
+    (g : SmoothRiemannianMetric I M) (φ v : C^∞⟮I, M; ℝ⟯) :
+    ContMDiff I 𝓘(ℝ) ∞ (fun b : M => g.inner b
+      (gradFun (I := I) g (φ : M → ℝ) b)
+      (gradFun (I := I) g (v : M → ℝ) b)) := by
+  have h := contMDiff_g_inner_of_smooth_sections (I := I) (M := M) g
+    (gradG (I := I) g φ) (gradG (I := I) g v)
+  refine h.congr ?_
+  intro b
+  simp only [grad_g_apply]
+
+omit [CompactSpace M] in
+omit [SigmaCompactSpace M] in
+theorem bochner_polarised_pointwise
+    (g : SmoothRiemannianMetric I M) (φ v : C^∞⟮I, M; ℝ⟯) (x : M) :
+    ΔG (I := I) g ⟨_, (contMDiff_g_inner_grad_phi_grad_v (I := I) (M := M) g φ v)⟩ x =
+      g.inner x
+          (gradFun (I := I) g (φ : M → ℝ) x)
+          (gradFun (I := I) g (ΔG (I := I) g v) x) +
+        g.inner x
+          (gradFun (I := I) g (v : M → ℝ) x)
+          (gradFun (I := I) g (ΔG (I := I) g φ) x) +
+        2 * hessPairingChart (I := I) g φ v x +
+        2 * ricciTensor (I := I) g x
+              (gradFun (I := I) g (φ : M → ℝ) x)
+              (gradFun (I := I) g (v : M → ℝ) x) :=
+  bochner_polarised_pointwise_of_smoothness (I := I) (M := M) g φ v
+    (Hessian.Pairing.contMDiff_add (I := I) (M := M) φ v)
+    (contMDiff_sub (I := I) (M := M) φ v)
+    (contMDiff_g_inner_grad_phi_grad_v (I := I) (M := M) g φ v) x
+
+omit [CompactSpace M] in
+omit [SigmaCompactSpace M] in
+theorem bochner_polarised_pointwise_oneSubLap
+    (g : SmoothRiemannianMetric I M) (φ v : C^∞⟮I, M; ℝ⟯) (x : M) :
+    g.inner x
+        (gradFun (I := I) g (φ : M → ℝ) x)
+        (gradFun (I := I) g (v : M → ℝ) x) -
+      ΔG (I := I) g ⟨_, (contMDiff_g_inner_grad_phi_grad_v (I := I) (M := M) g φ v)⟩ x =
+      g.inner x
+          (gradFun (I := I) g (φ : M → ℝ) x)
+          (gradFun (I := I) g (v : M → ℝ) x)
+        - g.inner x
+            (gradFun (I := I) g (v : M → ℝ) x)
+            (gradFun (I := I) g (ΔG (I := I) g φ) x)
+        - g.inner x
+            (gradFun (I := I) g (φ : M → ℝ) x)
+            (gradFun (I := I) g (ΔG (I := I) g v) x)
+        - 2 * hessPairingChart (I := I) g φ v x
+        - 2 * ricciTensor (I := I) g x
+              (gradFun (I := I) g (φ : M → ℝ) x)
+              (gradFun (I := I) g (v : M → ℝ) x) :=
+  bochner_polarised_pointwise_oneSubLap_of_smoothness (I := I) (M := M) g φ v
+    (Hessian.Pairing.contMDiff_add (I := I) (M := M) φ v)
+    (contMDiff_sub (I := I) (M := M) φ v)
+    (contMDiff_g_inner_grad_phi_grad_v (I := I) (M := M) g φ v) x
+
+omit [T2Space M] [CompactSpace M] [SigmaCompactSpace M] in
+omit [NeZero (Module.finrank ℝ E)] in
+lemma Δ_g_gradInnerSmoothBundle_eq_contMDiff_g_inner
+    (g : SmoothRiemannianMetric I M) (φ : C^∞⟮I, M; ℝ⟯) (v : SmoothScalar g) (x : M) :
+    ΔG (I := I) g ⟨(gradInnerSmoothBundle (I := I) (M := M) g φ v).toFun,
+      (gradInnerSmoothBundle (I := I) (M := M) g φ v).smooth⟩ x =
+      ΔG (I := I) g ⟨_, (contMDiff_g_inner_grad_phi_grad_v (I := I) (M := M) g φ ⟨v.toFun,
+        v.smooth⟩)⟩ x := by
+  apply Δ_g_congr_func
+
+
+
+
+end DifferentialGeometry.Analysis.Elliptic.Regularity.Bochner
+
+end

@@ -1,0 +1,156 @@
+module
+
+public import DifferentialGeometry.Analysis.InnerProductSpace.Coisometry
+public import DifferentialGeometry.Analysis.InnerProductSpace.EuclideanProduct
+public import DifferentialGeometry.Analysis.InnerProductSpace.AnchorAlignment
+public import DifferentialGeometry.Analysis.InnerProductSpace.AsymmetricTestSaturation
+public import DifferentialGeometry.Geometry.Comparison.RiemannianDirectionalComparison
+
+public section
+
+set_option autoImplicit false
+
+open scoped InnerProductSpace
+open Module
+
+namespace InnerProductSpace
+
+variable {k m : ℕ}
+
+theorem norm_sub_le_of_long_short_tests {T : Type*} [NormedAddCommGroup T] [InnerProductSpace ℝ T]
+    [CompleteSpace T] (f g : StrongDual ℝ T) (w : T) (hw : ‖w‖ = 1)
+    {αF αG ℓ ℓ₀ t β δ E Ψx Ψy Ψz Ux Uz b : ℝ} (hαF : 0 ≤ αF) (hℓ₀ : 0 < ℓ₀)
+    (hℓ : ℓ₀ ≤ ℓ) (ht : 0 < t) (hβ : 0 ≤ β) (hδ : 0 ≤ δ) (hE : 0 ≤ E)
+    (hf : ‖f‖ ≤ 1 + αF) (hg : ‖g‖ ≤ 1 + αG)
+    (hlong : ℓ - β ≤ Ψy - Ψx) (hcoarse : Ψy - Ψz ≤ ℓ - t + δ)
+    (hx : |Ψx - (Ux + b)| ≤ E) (hz : |Ψz - (Uz + b)| ≤ E)
+    (htestF : |f w - (Ψy - Ψx) / ℓ| ≤ αF) (htestG : |g w - (Uz - Ux) / t| ≤ αG) :
+    ‖f - g‖ ≤ 2 * Real.sqrt (4 * max (αF + β / ℓ₀) (αG + (β + δ + 2 * E) / t) +
+      max (αF + β / ℓ₀) (αG + (β + δ + 2 * E) / t) ^ 2) := by
+  set ε := max (αF + β / ℓ₀) (αG + (β + δ + 2 * E) / t)
+  have hsF := ContinuousLinearMap.saturation_of_test_gain hℓ₀ hℓ hβ htestF hlong
+  have hshort := ContinuousLinearMap.short_gain_of_long_tests hlong hcoarse hx hz
+  have hsG := ContinuousLinearMap.saturation_of_test_gain ht le_rfl (by linarith) htestG hshort
+  have h1 : αF + β / ℓ₀ ≤ ε := le_max_left _ _
+  have h2 : αG + (β + δ + 2 * E) / t ≤ ε := le_max_right _ _
+  have hβℓ : 0 ≤ β / ℓ₀ := div_nonneg hβ hℓ₀.le
+  have hε0 : 0 ≤ ε := (add_nonneg hαF hβℓ).trans h1
+  have hdiv : 0 ≤ (β + δ + 2 * E) / t := div_nonneg (by linarith) ht.le
+  exact ContinuousLinearMap.norm_sub_le_of_common_unit_saturation f g hε0 (by linarith)
+    (by linarith) w hw (by linarith) (by linarith)
+
+theorem norm_sub_comp_le_of_long_short_tests {T : Type*} [NormedAddCommGroup T]
+    [InnerProductSpace ℝ T] [CompleteSpace T] {X : Type*} (u : X → EuclideanSpace ℝ (Fin m))
+    (Ψ : X → EuclideanSpace ℝ (Fin k))
+    (A : EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin k))
+    (hA : A.comp (ContinuousLinearMap.adjoint A) = ContinuousLinearMap.id ℝ _)
+    (b₀ : EuclideanSpace ℝ (Fin k)) (dF : T →L[ℝ] EuclideanSpace ℝ (Fin k))
+    (dG : T →L[ℝ] EuclideanSpace ℝ (Fin m)) {αF αG ℓ₀ t β δ E : ℝ} (hαF : 0 ≤ αF)
+    (hℓ₀ : 0 < ℓ₀) (ht : 0 < t) (hβ : 0 ≤ β) (hδ : 0 ≤ δ) (hE : 0 ≤ E)
+    (hF : ∀ i, ‖(EuclideanSpace.proj i : StrongDual ℝ _).comp dF‖ ≤ 1 + αF)
+    (hG : ‖dG‖ ≤ 1 + αG) (x : X) (hx : ‖Ψ x - A (u x) - b₀‖ ≤ E)
+    (htests : ∀ i : Fin k, ∃ w : T, ‖w‖ = 1 ∧ ∃ y z : X, ∃ ℓ : ℝ, ℓ₀ ≤ ℓ ∧
+      ‖Ψ z - A (u z) - b₀‖ ≤ E ∧ ℓ - β ≤ Ψ y i - Ψ x i ∧ Ψ y i - Ψ z i ≤ ℓ - t + δ ∧
+      |dF w i - (Ψ y i - Ψ x i) / ℓ| ≤ αF ∧ ‖dG w - t⁻¹ • (u z - u x)‖ ≤ αG) :
+    ‖dF - A.comp dG‖ ≤ 2 * Real.sqrt (k * (4 * max (αF + β / ℓ₀) (αG + (β + δ + 2 * E) / t) +
+      max (αF + β / ℓ₀) (αG + (β + δ + 2 * E) / t) ^ 2)) := by
+  set ε := max (αF + β / ℓ₀) (αG + (β + δ + 2 * E) / t)
+  have hAn := _root_.ContinuousLinearMap.norm_le_one_of_comp_adjoint A hA
+  have hcoord : ∀ (v : EuclideanSpace ℝ (Fin k)) i, |v i| ≤ ‖v‖ := fun v i => by
+    simpa [Real.norm_eq_abs] using PiLp.norm_apply_le v i
+  have hrow : ∀ i, ‖(EuclideanSpace.proj i : StrongDual ℝ _).comp (dF - A.comp dG)‖ ≤
+      2 * Real.sqrt (4 * ε + ε ^ 2) := by
+    intro i
+    obtain ⟨w, hw, y, z, ℓ, hℓ, hz, hlong, hcoarse, htF, htG⟩ := htests i
+    let f : StrongDual ℝ T := (EuclideanSpace.proj i : StrongDual ℝ _).comp dF
+    let g : StrongDual ℝ T := (EuclideanSpace.proj i : StrongDual ℝ _).comp (A.comp dG)
+    have hg : ‖g‖ ≤ 1 + αG := by
+      calc ‖g‖ ≤ ‖(EuclideanSpace.proj i : StrongDual ℝ (EuclideanSpace ℝ (Fin k)))‖ *
+            (‖A‖ * ‖dG‖) :=
+            (ContinuousLinearMap.opNorm_comp_le _ _).trans
+              (mul_le_mul_of_nonneg_left (ContinuousLinearMap.opNorm_comp_le _ _) (norm_nonneg _))
+        _ ≤ 1 * (1 * (1 + αG)) := by
+            gcongr
+            · exact EuclideanSpace.norm_euclideanProj_le i
+        _ = 1 + αG := by ring
+    have hxi : |Ψ x i - ((A (u x)) i + b₀ i)| ≤ E := by
+      refine le_trans (le_of_eq ?_) ((hcoord _ i).trans hx)
+      simp only [PiLp.sub_apply]; ring_nf
+    have hzi : |Ψ z i - ((A (u z)) i + b₀ i)| ≤ E := by
+      refine le_trans (le_of_eq ?_) ((hcoord _ i).trans hz)
+      simp only [PiLp.sub_apply]; ring_nf
+    have htestG : |g w - ((A (u z)) i - (A (u x)) i) / t| ≤ αG := by
+      have hrw : g w - ((A (u z)) i - (A (u x)) i) / t =
+          (A (dG w - t⁻¹ • (u z - u x))) i := by
+        simp only [g, ContinuousLinearMap.comp_apply, map_sub, map_smul, PiLp.sub_apply,
+          PiLp.smul_apply, smul_eq_mul]
+        change (A (dG w)) i - ((A (u z)) i - (A (u x)) i) / t =
+          (A (dG w)) i - t⁻¹ * ((A (u z)) i - (A (u x)) i)
+        rw [div_eq_inv_mul]
+      rw [hrw]
+      refine (hcoord _ i).trans ((A.le_opNorm _).trans ?_)
+      calc ‖A‖ * ‖dG w - t⁻¹ • (u z - u x)‖ ≤ 1 * αG :=
+            mul_le_mul hAn htG (norm_nonneg _) zero_le_one
+        _ = αG := one_mul _
+    have htestF' : |f w - (Ψ y i - Ψ x i) / ℓ| ≤ αF := by
+      simpa [f] using htF
+    have key := norm_sub_le_of_long_short_tests f g w hw hαF hℓ₀ hℓ ht hβ hδ hE (hF i) hg
+      hlong hcoarse hxi hzi htestF' htestG
+    have hfg : (EuclideanSpace.proj i : StrongDual ℝ _).comp (dF - A.comp dG) = f - g := by
+      ext v; simp [f, g]
+    rw [hfg]; exact key
+  have hε0 : 0 ≤ ε := (add_nonneg hαF (div_nonneg hβ hℓ₀.le)).trans (le_max_left _ _)
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun h => ?_
+  have hsq : ‖(dF - A.comp dG) h‖ ^ 2 ≤
+      (2 * Real.sqrt (k * (4 * ε + ε ^ 2)) * ‖h‖) ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq, mul_pow, mul_pow, Real.sq_sqrt (by positivity)]
+    calc ∑ i, ‖((dF - A.comp dG) h) i‖ ^ 2 ≤
+          (Finset.univ : Finset (Fin k)).card • (2 * Real.sqrt (4 * ε + ε ^ 2) * ‖h‖) ^ 2 := by
+          refine Finset.sum_le_card_nsmul _ _ _ fun i _ => ?_
+          refine pow_le_pow_left₀ (norm_nonneg _) ?_ 2
+          have := ((EuclideanSpace.proj i : StrongDual ℝ _).comp (dF - A.comp dG)).le_opNorm h
+          have h' : ‖((dF - A.comp dG) h) i‖ ≤
+              ‖(EuclideanSpace.proj i : StrongDual ℝ _).comp (dF - A.comp dG)‖ * ‖h‖ := this
+          exact h'.trans (mul_le_mul_of_nonneg_right (hrow i) (norm_nonneg h))
+      _ = 2 ^ 2 * (k * (4 * ε + ε ^ 2)) * ‖h‖ ^ 2 := by
+          rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_pow, mul_pow,
+            Real.sq_sqrt (by positivity)]
+          ring
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp hsq
+
+theorem exists_coisometry_overlap_comparison {X : Type*} {T : X → Type*}
+    [∀ x, NormedAddCommGroup (T x)] [∀ x, InnerProductSpace ℝ (T x)] [∀ x, CompleteSpace (T x)]
+    (u : X → EuclideanSpace ℝ (Fin m)) (Ψ : X → EuclideanSpace ℝ (Fin k)) (S D : Set X)
+    (P : EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin k))
+    (hP : P.comp (ContinuousLinearMap.adjoint P) = ContinuousLinearMap.id ℝ _)
+    (c d : EuclideanSpace ℝ (Fin k)) {a δf ec : ℝ} (ha : 0 < a) (hδf : 0 ≤ δf)
+    (hδa : 20 * (k : ℝ) * δf ≤ a) (hec : 0 ≤ ec)
+    (f : EuclideanSpace ℝ (Fin k) → EuclideanSpace ℝ (Fin k)) (h0 : f 0 = 0)
+    (hdist : ∀ v w, ‖v‖ < 2 * a → ‖w‖ < 2 * a → |‖f v - f w‖ - ‖v - w‖| ≤ δf)
+    (hraw : ∀ x ∈ S, ‖Ψ x - f (P (u x) - c) - d‖ ≤ ec) (hball : ∀ x ∈ S, ‖P (u x) - c‖ ≤ a)
+    (dF : ∀ x, T x →L[ℝ] EuclideanSpace ℝ (Fin k)) (dG : ∀ x, T x →L[ℝ] EuclideanSpace ℝ (Fin m))
+    {αF αG ℓ₀ t β δ : ℝ} (hαF : 0 ≤ αF) (hℓ₀ : 0 < ℓ₀) (ht : 0 < t) (hβ : 0 ≤ β) (hδ : 0 ≤ δ)
+    (hF : ∀ x ∈ D, ∀ i, ‖(EuclideanSpace.proj i : StrongDual ℝ _).comp (dF x)‖ ≤ 1 + αF)
+    (hG : ∀ x ∈ D, ‖dG x‖ ≤ 1 + αG) (hDS : D ⊆ S)
+    (htests : ∀ x ∈ D, ∀ i : Fin k, ∃ w : T x, ‖w‖ = 1 ∧ ∃ y z : X, ∃ ℓ : ℝ, ℓ₀ ≤ ℓ ∧ z ∈ S ∧
+      ℓ - β ≤ Ψ y i - Ψ x i ∧ Ψ y i - Ψ z i ≤ ℓ - t + δ ∧
+      |dF x w i - (Ψ y i - Ψ x i) / ℓ| ≤ αF ∧ ‖dG x w - t⁻¹ • (u z - u x)‖ ≤ αG) :
+    ∃ A : EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin k), ∃ b₀,
+      A.comp (ContinuousLinearMap.adjoint A) = ContinuousLinearMap.id ℝ _ ∧
+      (∀ x ∈ S, ‖Ψ x - A (u x) - b₀‖ ≤ ec + 24 * k * δf) ∧
+      ∀ x ∈ D, ‖dF x - A.comp (dG x)‖ ≤ 2 * Real.sqrt (k * (4 * max (αF + β / ℓ₀)
+        (αG + (β + δ + 2 * (ec + 24 * k * δf)) / t) +
+          max (αF + β / ℓ₀) (αG + (β + δ + 2 * (ec + 24 * k * δf)) / t) ^ 2)) := by
+  obtain ⟨A, b₀, hA, hval⟩ := exists_coisometry_raw_factor_alignment
+    (fun x : S => u x) (fun x : S => Ψ x) P hP c d ha hδf
+    (by rwa [finrank_euclideanSpace_fin]) f h0 hdist (fun x => hraw x x.2) (fun x => hball x x.2)
+  rw [finrank_euclideanSpace_fin] at hval
+  have hval' : ∀ x ∈ S, ‖Ψ x - A (u x) - b₀‖ ≤ ec + 24 * k * δf := fun x hx => hval ⟨x, hx⟩
+  refine ⟨A, b₀, hA, hval', fun x hx => ?_⟩
+  have hE : 0 ≤ ec + 24 * (k : ℝ) * δf := by positivity
+  refine norm_sub_comp_le_of_long_short_tests u Ψ A hA b₀ (dF x) (dG x) hαF hℓ₀ ht hβ hδ hE
+    (hF x hx) (hG x hx) x (hval' x (hDS hx)) fun i => ?_
+  obtain ⟨w, hw, y, z, ℓ, hℓ, hz, h1, h2, h3, h4⟩ := htests x hx i
+  exact ⟨w, hw, y, z, ℓ, hℓ, hval' z hz, h1, h2, h3, h4⟩
+
+end InnerProductSpace

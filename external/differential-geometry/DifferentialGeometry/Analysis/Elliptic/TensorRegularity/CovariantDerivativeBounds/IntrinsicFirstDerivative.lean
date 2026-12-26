@@ -1,0 +1,225 @@
+module
+
+public import DifferentialGeometry.Analysis.Integration.L2.SmoothSections.Defs
+public import DifferentialGeometry.Analysis.Spectral.Tensor.ChartTensor.InnerBounds.InnerLowerBound
+public import DifferentialGeometry.Geometry.Connection.ChartTensorNabla.TensorRS.ChartTensorRSCovariantDerivative
+public import DifferentialGeometry.Geometry.Connection.LeviCivita.Chart.Smoothness
+public import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+public import DifferentialGeometry.Analysis.Elliptic.TensorRegularity.CovariantDerivativeBounds.SlotCorrection.OperatorNorm
+
+@[expose] public section
+
+open DifferentialGeometry.Geometry.Connection
+
+noncomputable section
+
+open Bundle Manifold Set IsManifold ContinuousLinearMap Filter
+open scoped Manifold Topology Bundle ContDiff BigOperators
+
+namespace DifferentialGeometry
+namespace Analysis
+namespace Elliptic
+
+open DifferentialGeometry.Geometry.TensorField
+open DifferentialGeometry.Analysis.Integration.Measure.Riemannian
+open DifferentialGeometry.Analysis.Integration.L2.SmoothSections
+open DifferentialGeometry.Analysis.Spectral.Tensor.ChartTensor.InnerBounds
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [I.Boundaryless] [T2Space M] [SigmaCompactSpace M]
+
+private local instance : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+
+local instance intrinsicPieceTensorRSModelNormedAddCommGroup (r s : ℕ) :
+    NormedAddCommGroup (TensorRSModel r s ℝ E) :=
+  DifferentialGeometry.Geometry.TensorField.tensorRSModelNormedAddCommGroup r s
+
+local instance intrinsicPieceTensorRSModelNormedSpace (r s : ℕ) :
+    NormedSpace ℝ (TensorRSModel r s ℝ E) :=
+  DifferentialGeometry.Geometry.TensorField.tensorRSModelNormedSpace r s
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] in
+private lemma norm_fderiv_fderiv_eq_iteratedFDeriv_two
+    {N : Type*} [NormedAddCommGroup N] [NormedSpace ℝ N]
+    (F : E → N) (x : E) :
+    ‖fderiv ℝ (fderiv ℝ F) x‖ = ‖iteratedFDeriv ℝ 2 F x‖ := by
+  have h1 : ‖fderiv ℝ (fderiv ℝ F) x‖
+      = ‖iteratedFDeriv ℝ 1 (fderiv ℝ F) x‖ :=
+    (norm_iteratedFDeriv_one (𝕜 := ℝ) (fderiv ℝ F) (x := x)).symm
+  have h2 : ‖iteratedFDeriv ℝ 1 (fderiv ℝ F) x‖
+      = ‖iteratedFDeriv ℝ 2 F x‖ :=
+    norm_iteratedFDeriv_fderiv (𝕜 := ℝ) (f := F) (x := x) (n := 1)
+  exact h1.trans h2
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] in
+private lemma fderiv_fderiv_apply_norm_le
+    {N : Type*} [NormedAddCommGroup N] [NormedSpace ℝ N]
+    (F : E → N) (u : E → E) (x : E)
+    (hF : DifferentiableAt ℝ (fderiv ℝ F) x)
+    (hu : DifferentiableAt ℝ u x) :
+    ‖fderiv ℝ (fun y : E => (fderiv ℝ F y) (u y)) x‖ ≤
+      ‖fderiv ℝ F x‖ * ‖fderiv ℝ u x‖ +
+        ‖iteratedFDeriv ℝ 2 F x‖ * ‖u x‖ := by
+  rw [fderiv_clm_apply hF hu]
+  refine le_trans (norm_add_le _ _) ?_
+  have h1 : ‖(fderiv ℝ F x).comp (fderiv ℝ u x)‖ ≤
+      ‖fderiv ℝ F x‖ * ‖fderiv ℝ u x‖ :=
+    ContinuousLinearMap.opNorm_comp_le _ _
+  have h2 : ‖(fderiv ℝ (fderiv ℝ F) x).flip (u x)‖ ≤
+      ‖iteratedFDeriv ℝ 2 F x‖ * ‖u x‖ := by
+    refine le_trans (ContinuousLinearMap.le_opNorm _ (u x)) ?_
+    rw [ContinuousLinearMap.opNorm_flip,
+      norm_fderiv_fderiv_eq_iteratedFDeriv_two (F := F) (x := x)]
+  exact add_le_add h1 h2
+
+private lemma two_product_sum_le
+    {C a b p q : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hp : p ≤ C) (hq : q ≤ C) :
+    b * p + a * q ≤ C * (a + b) := by
+  calc
+    b * p + a * q ≤ b * C + a * C :=
+      add_le_add (mul_le_mul_of_nonneg_left hp hb)
+        (mul_le_mul_of_nonneg_left hq ha)
+    _ = C * (a + b) := by ring
+
+omit [CompactSpace M] [I.Boundaryless] [T2Space M] [SigmaCompactSpace M] in
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] in
+lemma contDiffOn_chartESectionRepr_comp_extChartAt_symm_on_chartLeviCivitaGoodSet
+    (α : M) (B : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
+    ContDiffOn ℝ ∞
+      (chartESectionRepr (I := I) α B.toFun ∘ (extChartAt I α).symm)
+      ((extChartAt I α) '' chartLeviCivitaGoodSet (I := I) α) := by
+  classical
+  have hB_on : ContMDiffOn I (I.prod 𝓘(ℝ, E)) ∞
+      (T% (B.toFun : Π x : M, TangentSpace I x))
+      (chartLeviCivitaGoodSet (I := I) α) := B.contMDiff.contMDiffOn
+  exact chartE_pullback_contDiffOn_goodSet (I := I) α hB_on
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] in
+lemma pouTsupport_subset_goodSet (α : M) :
+    tsupport (fun x : M =>
+        ((chartAtlasPOU I M α : C^∞⟮I, M; ℝ⟯) : M → ℝ) x) ⊆
+      chartLeviCivitaGoodSet (I := I) α := by
+  intro b hb
+  have h_eq :=
+    DifferentialGeometry.Geometry.Connection.chartLeviCivitaGoodSet_eq_extChartAt_source
+    (I := I) α
+  rw [h_eq, extChartAt_source_eq_chartAt_source (I := I)]
+  exact (chartAtlasPOU_isSubordinate I M) α hb
+
+omit [NeZero (Module.finrank ℝ E)] in
+private lemma u_and_fderiv_u_bound
+    (α : M) (B : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ b ∈ tsupport (fun x : M =>
+          ((chartAtlasPOU I M α : C^∞⟮I, M; ℝ⟯) : M → ℝ) x),
+        ‖fderiv ℝ
+          (chartESectionRepr (I := I) α B.toFun ∘ (extChartAt I α).symm)
+          (extChartAt I α b)‖ ≤ C ∧
+        ‖(chartESectionRepr (I := I) α B.toFun ∘ (extChartAt I α).symm)
+          (extChartAt I α b)‖ ≤ C := by
+  classical
+  let u : E → E :=
+    chartESectionRepr (I := I) α B.toFun ∘ (extChartAt I α).symm
+  let G : Set E := (extChartAt I α) '' chartLeviCivitaGoodSet (I := I) α
+  set K_set : Set M := tsupport (fun x : M =>
+      ((chartAtlasPOU I M α : C^∞⟮I, M; ℝ⟯) : M → ℝ) x) with hK_set_def
+  have hK_compact : IsCompact K_set :=
+    pouTsupport_isCompact (I := I) (M := M) α
+  have hU_open : IsOpen G :=
+    chartLeviCivitaGoodSet_image_isOpen (I := I) α
+  have hu_cd : ContDiffOn ℝ ∞ u G :=
+    contDiffOn_chartESectionRepr_comp_extChartAt_symm_on_chartLeviCivitaGoodSet (I := I) α B
+  have hfd_cd : ContDiffOn ℝ ∞ (fderiv ℝ u) G := by
+    have h_le : (∞ : WithTop ℕ∞) + 1 ≤ ∞ := by rw [ENat.coe_top_add_one]
+    exact hu_cd.fderiv_of_isOpen hU_open h_le
+  have hcont_u : ContinuousOn (fun y : E => ‖u y‖) G :=
+    continuous_norm.comp_continuousOn hu_cd.continuousOn
+  have hcont_fd : ContinuousOn (fun y : E => ‖fderiv ℝ u y‖) G :=
+    continuous_norm.comp_continuousOn hfd_cd.continuousOn
+  have hK_sub_good : K_set ⊆ chartLeviCivitaGoodSet (I := I) α :=
+    pouTsupport_subset_goodSet (I := I) α
+  have hmaps : Set.MapsTo (extChartAt I α) K_set G :=
+    fun b hb => ⟨b, hK_sub_good hb, rfl⟩
+  have hφ_cont : ContinuousOn (extChartAt I α) K_set :=
+    ((contMDiffOn_extChartAt (I := I) (n := ∞) (x := α)).continuousOn).mono
+      ((chartAtlasPOU_isSubordinate I M) α)
+  have hcont_u_M : ContinuousOn (fun b : M => ‖u (extChartAt I α b)‖) K_set :=
+    hcont_u.comp hφ_cont hmaps
+  have hcont_fd_M : ContinuousOn (fun b : M =>
+      ‖fderiv ℝ u (extChartAt I α b)‖) K_set :=
+    hcont_fd.comp hφ_cont hmaps
+  obtain ⟨Cu, hCu⟩ := hK_compact.exists_bound_of_continuousOn hcont_u_M
+  obtain ⟨Cfd, hCfd⟩ := hK_compact.exists_bound_of_continuousOn hcont_fd_M
+  refine ⟨max (max Cu Cfd) 0, le_max_right _ _, ?_⟩
+  intro b hb
+  refine ⟨?_, ?_⟩
+  · have h1 : ‖fderiv ℝ u (extChartAt I α b)‖ ≤ Cfd := by
+      simpa only [norm_norm] using hCfd b hb
+    exact le_trans (le_trans h1 (le_max_right _ _)) (le_max_left _ _)
+  · have h1 : ‖u (extChartAt I α b)‖ ≤ Cu := by
+      simpa only [norm_norm] using hCu b hb
+    exact le_trans (le_trans h1 (le_max_left _ _)) (le_max_left _ _)
+
+omit [NeZero (Module.finrank ℝ E)] in
+theorem intrinsic_piece_fderiv_bound
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) (α : M)
+    (B : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
+    ∃ K : ℝ, 0 ≤ K ∧
+      ∀ (T : SmoothCcTensor g r s),
+      ∀ {b : M},
+        b ∈ tsupport (fun x : M =>
+            ((chartAtlasPOU I M α : C^∞⟮I, M; ℝ⟯) : M → ℝ) x) ∩
+            chartLeviCivitaGoodSet (I := I) α →
+        DifferentiableAt ℝ
+          (fderiv ℝ
+            (tensorRSChartESectionRepr (I := I) r s α
+              (fun y : M => T.toSection y)
+              ∘ (extChartAt I α).symm))
+          (extChartAt I α b) →
+        ‖fderiv ℝ
+          (fun y : E =>
+            fderiv ℝ (tensorRSChartESectionRepr (I := I) r s α
+                (fun y' : M => T.toSection y')
+                ∘ (extChartAt I α).symm) y
+              (trivToE (I := I) α ((extChartAt I α).symm y)
+                (B.toFun ((extChartAt I α).symm y))))
+          (extChartAt I α b)‖ ≤
+        K * (‖iteratedFDeriv ℝ 2 (tensorRSChartESectionRepr (I := I) r s α
+                (fun y : M => T.toSection y) ∘ (extChartAt I α).symm)
+                (extChartAt I α b)‖ +
+             ‖fderiv ℝ (tensorRSChartESectionRepr (I := I) r s α
+                (fun y : M => T.toSection y) ∘ (extChartAt I α).symm)
+                (extChartAt I α b)‖) := by
+  classical
+  obtain ⟨C, hC_nn, hC_bound⟩ := u_and_fderiv_u_bound (I := I) (M := M) α B
+  refine ⟨C, hC_nn, ?_⟩
+  intro T b hb hF2_diff
+  let F : E → TensorRSModel r s ℝ E :=
+    tensorRSChartESectionRepr (I := I) r s α
+      (fun y : M => T.toSection y) ∘ (extChartAt I α).symm
+  let u : E → E :=
+    chartESectionRepr (I := I) α B.toFun ∘ (extChartAt I α).symm
+  let x : E := extChartAt I α b
+  let G : Set E := (extChartAt I α) '' chartLeviCivitaGoodSet (I := I) α
+  have hx_mem : x ∈ G :=
+    ⟨b, hb.2, rfl⟩
+  have hU_open : IsOpen G :=
+    chartLeviCivitaGoodSet_image_isOpen (I := I) α
+  have hu_cd : ContDiffOn ℝ ∞ u G :=
+    contDiffOn_chartESectionRepr_comp_extChartAt_symm_on_chartLeviCivitaGoodSet (I := I) α B
+  have hu_diff : DifferentiableAt ℝ u x :=
+    ((hu_cd.differentiableOn (by simp)) x hx_mem).differentiableAt
+      (hU_open.mem_nhds hx_mem)
+  obtain ⟨hfd_le, hu_le⟩ := hC_bound b hb.1
+  exact (fderiv_fderiv_apply_norm_le F u x hF2_diff hu_diff).trans
+    (two_product_sum_le (norm_nonneg _) (norm_nonneg _) hfd_le hu_le)
+
+end Elliptic
+end Analysis
+end DifferentialGeometry
+
+end

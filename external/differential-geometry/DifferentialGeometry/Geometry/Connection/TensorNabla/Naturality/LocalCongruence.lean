@@ -1,0 +1,55 @@
+module
+
+public import DifferentialGeometry.Geometry.Connection.LeviCivita.Defs
+public import DifferentialGeometry.Geometry.Connection.TensorNabla.TensorRS.Basic
+
+public section
+
+
+noncomputable section
+
+open Bundle CovariantDerivative Filter DifferentialGeometry.Geometry.TensorField
+open scoped Manifold Topology ContDiff
+
+namespace DifferentialGeometry
+namespace Geometry
+namespace Connection
+
+
+variable
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] [CompleteSpace E]
+    [NeZero (Module.finrank ℝ E)]
+  {H : Type*} [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    [T2Space M] [BoundarylessManifold I M]
+
+omit [CompleteSpace E] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+theorem tensorRSCovariantDerivative_congr_of_eventuallyEq
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {σ σ' : Π b : M, TensorRSSpace r s I b}
+    {x : M} (hagree : ∀ᶠ y in 𝓝 x, σ y = σ' y)
+    (hσ : MDifferentiableAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+            (fun y : M =>
+              TotalSpace.mk' (TensorRSModel r s ℝ E) y (σ y)) x)
+    (hσ' : MDifferentiableAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+            (fun y : M =>
+              TotalSpace.mk' (TensorRSModel r s ℝ E) y (σ' y)) x) :
+    (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+        (leviCivitaConnection (I := I) g)).toFun σ x =
+      (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+        (leviCivitaConnection (I := I) g)).toFun σ' x := by
+  set cov := TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+    (leviCivitaConnection (I := I) g) with hcov_def
+  exact cov.isCovariantDerivativeOnUniv.congr_of_eventuallyEq
+    (σ := σ) (σ' := σ') (x := x)
+    hσ hσ' Filter.univ_mem hagree
+
+end Connection
+end Geometry
+end DifferentialGeometry
+
+end

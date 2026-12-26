@@ -1,0 +1,76 @@
+module
+
+public import DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.CompactFoldSphPolar
+public import DifferentialGeometry.Analysis.Complex.StereographicRotation
+public import DifferentialGeometry.Analysis.Complex.ConformalJacobian
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Complex Set Filter
+open scoped ComplexConjugate ContDiff Topology
+
+namespace DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.CompactShape
+
+
+
+variable {σ : CompactShape}
+
+def sphApexOne (σ : CompactShape) (z : ℂ) : ℂ := 3 / 2 + σ.rotOne z ^ σ.p₁ / 2
+
+def sphApexTwo (σ : CompactShape) (z : ℂ) : ℂ := -(3 / 2) + σ.rotTwo z ^ σ.p₂ / 2
+
+section Spherical
+
+variable (hs : σ.curv = .spherical)
+include hs
+
+theorem hasDerivAt_rotOne_sph {z : ℂ} (h : 1 + conj σ.vertexOne * z ≠ 0) :
+    HasDerivAt σ.rotOne (-exp (-((σ.θ₃ : ℂ) * I)) *
+      ((1 + conj σ.vertexOne * σ.vertexOne) / (1 + conj σ.vertexOne * z) ^ 2)) z := by
+  have e : σ.rotOne = fun w => -exp (-((σ.θ₃ : ℂ) * I)) * sphMoeb σ.vertexOne w :=
+    funext (rotOne_eq_mul_sph hs)
+  rw [e]
+  exact (Complex.hasDerivAt_sphMoeb h).const_mul _
+
+theorem hasDerivAt_rotTwo_sph {z : ℂ} (h : 1 + σ.vertexTwo * z ≠ 0) :
+    HasDerivAt σ.rotTwo (-exp ((σ.θ₂ : ℂ) * I) *
+      ((1 + conj σ.vertexTwo * σ.vertexTwo) / (1 + conj σ.vertexTwo * z) ^ 2)) z := by
+  rw [rotTwo_eq_fun_sph hs]
+  exact (Complex.hasDerivAt_sphMoeb (by rwa [conj_vertexTwo_sph])).const_mul _
+
+theorem det_fderiv_sphApexOne_pos {z : ℂ} (h : 1 + conj σ.vertexOne * z ≠ 0)
+    (hz : σ.rotOne z ≠ 0) : 0 < (fderiv ℝ σ.sphApexOne z).det := by
+  have hd : HasDerivAt σ.sphApexOne ((σ.p₁ : ℂ) * σ.rotOne z ^ (σ.p₁ - 1) *
+      (-exp (-((σ.θ₃ : ℂ) * I)) *
+        ((1 + conj σ.vertexOne * σ.vertexOne) / (1 + conj σ.vertexOne * z) ^ 2)) / 2) z :=
+    (((hasDerivAt_rotOne_sph hs h).pow σ.p₁).div_const 2).const_add (3 / 2)
+  rw [det_fderiv_of_hasDerivAt hd]
+  apply normSq_pos.2
+  have hp : (σ.p₁ : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by have := σ.two_le_p₁; omega)
+  exact div_ne_zero (mul_ne_zero (mul_ne_zero hp (pow_ne_zero _ hz))
+    (mul_ne_zero (neg_ne_zero.2 (Complex.exp_ne_zero _))
+      (div_ne_zero (one_add_conj_mul_self_ne_sph _) (pow_ne_zero _ h)))) two_ne_zero
+
+theorem det_fderiv_sphApexTwo_pos {z : ℂ} (h : 1 + σ.vertexTwo * z ≠ 0)
+    (hz : σ.rotTwo z ≠ 0) : 0 < (fderiv ℝ σ.sphApexTwo z).det := by
+  have hd : HasDerivAt σ.sphApexTwo ((σ.p₂ : ℂ) * σ.rotTwo z ^ (σ.p₂ - 1) *
+      (-exp ((σ.θ₂ : ℂ) * I) *
+        ((1 + conj σ.vertexTwo * σ.vertexTwo) / (1 + conj σ.vertexTwo * z) ^ 2)) / 2) z :=
+    (((hasDerivAt_rotTwo_sph hs h).pow σ.p₂).div_const 2).const_add (-(3 / 2))
+  rw [det_fderiv_of_hasDerivAt hd]
+  apply normSq_pos.2
+  have hp : (σ.p₂ : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by have := σ.two_le_p₂; omega)
+  have h' : 1 + conj σ.vertexTwo * z ≠ 0 := by rwa [conj_vertexTwo_sph]
+  exact div_ne_zero (mul_ne_zero (mul_ne_zero hp (pow_ne_zero _ hz))
+    (mul_ne_zero (neg_ne_zero.2 (Complex.exp_ne_zero _))
+      (div_ne_zero (one_add_conj_mul_self_ne_sph _) (pow_ne_zero _ h')))) two_ne_zero
+
+end Spherical
+
+
+
+end DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.CompactShape

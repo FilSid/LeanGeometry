@@ -1,0 +1,154 @@
+module
+
+public import DifferentialGeometry.Geometry.Thurston.ZeroCutHyperbolic
+public import DifferentialGeometry.Topology.ThreeManifold.TorusCut.ZeroCutDecomposition
+public import DifferentialGeometry.Topology.ThreeManifold.Geometrization.NoCuts
+public import DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Transport
+import all Mathlib.Algebra.Module.Defs
+import all Mathlib.Algebra.Module.Pi
+import all Mathlib.Algebra.Ring.Defs
+import all Mathlib.Analysis.Normed.Group.Defs
+import all Mathlib.Analysis.Normed.Group.Real
+import all Mathlib.Analysis.RCLike.Lemmas
+import all Mathlib.Basic.FunLike.Basic
+import all Mathlib.Basic.FunLike.Equiv
+import all Mathlib.Geometry.Manifold.LocalDiffeomorph
+import all Mathlib.LinearAlgebra.Ray
+import all Mathlib.Order.Notation
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open DifferentialGeometry DifferentialGeometry.Topology DifferentialGeometry.Topology.ThreeManifold DifferentialGeometry.Topology
+open scoped Manifold ContDiff Topology
+
+namespace DifferentialGeometry.Topology.TorusDecomposition
+
+universe u
+
+variable {M : ConnectedClosedOrientedManifold.{u} 3} (D : TorusDecomposition M)
+
+theorem mem_piece_of_count_eq_zero (h : D.boundary.count = 0) (i : Fin D.components.count)
+    (x : D.carrier.Carrier) : x ∈ D.components.piece i := by
+  rw [D.piece_eq_top_of_count_eq_zero h i]
+  trivial
+
+theorem carrierDiffeomorphOfCountEqZero_apply (h : D.boundary.count = 0)
+    (x : D.carrier.Carrier) :
+    D.carrierDiffeomorphOfCountEqZero h x = D.reconstruction.val (D.boundary.quotientMap x) := by
+  change D.reconstruction.val (D.reconstructionAtlas.interiorDiffeomorph
+    ⟨x, D.mem_interior_of_count_eq_zero h x⟩).val = _
+  rw [D.reconstructionAtlas.interior_map]
+
+theorem carrierDiffeomorphOfCountEqZero_preservesOrientation (h : D.boundary.count = 0) :
+    (D.carrierDiffeomorphOfCountEqZero h).preservesOrientation D.carrier.orientation
+      M.orientation := by
+  intro x
+  obtain ⟨L, hL, ho⟩ := D.reconstructionAtlas.quotient_oriented x
+  let q : D.carrier.Carrier → D.reconstructionAtlas.assembled.Carrier := D.boundary.quotientMap
+  have hq : MDifferentiableAt D.carrier.model (𝓡 3) q x := by
+    let := D.reconstructionAtlas.charts
+    let := D.reconstructionAtlas.smooth
+    exact D.reconstructionAtlas.quotient_smooth.mdifferentiable (by simp) _
+  let R := (D.reconstruction.val.mfderivToContinuousLinearEquiv (by simp) (q x)).toLinearEquiv
+  have hf : (⇑(D.carrierDiffeomorphOfCountEqZero h) : D.carrier.Carrier → M.Carrier) =
+      D.reconstruction.val ∘ q :=
+    funext (D.carrierDiffeomorphOfCountEqZero_apply h)
+  have hlin : ((D.carrierDiffeomorphOfCountEqZero h).mfderivToContinuousLinearEquiv
+      (by simp) x).toLinearEquiv = L.trans R := by
+    apply LinearEquiv.ext
+    intro v
+    change mfderiv D.carrier.model (𝓡 3) (D.carrierDiffeomorphOfCountEqZero h) x v =
+      mfderiv (𝓡 3) (𝓡 3) D.reconstruction.val (q x) (L v)
+    rw [hf, mfderiv_comp x (D.reconstruction.val.mdifferentiable (by simp) _) hq]
+    exact congrArg (mfderiv (𝓡 3) (𝓡 3) D.reconstruction.val (q x)) (hL v).symm
+  have hmap : ∀ o, Orientation.map (Fin 3) (L.trans R) o =
+      Orientation.map (Fin 3) R (Orientation.map (Fin 3) L o) := by
+    intro o
+    induction o using Module.Ray.ind with
+    | h v hv => rfl
+  rw [hlin]
+  refine (hmap _).trans ?_
+  rw [ho, D.carrierDiffeomorphOfCountEqZero_apply]
+  exact D.reconstruction.property (q x)
+
+def componentDiffeomorphOfCountEqZero (h : D.boundary.count = 0) (i : Fin D.components.count) :
+    D.components.piece i ≃ₘ⟮D.carrier.model, 𝓡 3⟯ M.Carrier :=
+  (Diffeomorph.opensOfForallMem (D.components.piece i) (D.mem_piece_of_count_eq_zero h i)).trans
+    (D.carrierDiffeomorphOfCountEqZero h)
+
+theorem componentDiffeomorphOfCountEqZero_apply (h : D.boundary.count = 0)
+    (i : Fin D.components.count) (x : D.components.piece i) :
+    D.componentDiffeomorphOfCountEqZero h i x =
+      D.reconstruction.val (D.boundary.quotientMap x.val) := by
+  change D.reconstruction.val (D.reconstructionAtlas.interiorDiffeomorph
+    ⟨x.val, D.mem_interior_of_count_eq_zero h x.val⟩).val = _
+  rw [D.reconstructionAtlas.interior_map]
+
+theorem componentDiffeomorphOfCountEqZero_preservesOrientation (h : D.boundary.count = 0)
+    (i : Fin D.components.count) :
+    (D.componentDiffeomorphOfCountEqZero h i).preservesOrientation
+      (D.carrier.orientation.restrictOpen (D.components.piece i)) M.orientation := by
+  intro x
+  obtain ⟨L, hL, ho⟩ := D.reconstructionAtlas.quotient_oriented x.val
+  let q : D.carrier.Carrier → D.reconstructionAtlas.assembled.Carrier := D.boundary.quotientMap
+  have hq : MDifferentiableAt D.carrier.model (𝓡 3) q x.val := by
+    let := D.reconstructionAtlas.charts
+    let := D.reconstructionAtlas.smooth
+    exact D.reconstructionAtlas.quotient_smooth.mdifferentiable (by simp) _
+  let R := (D.reconstruction.val.mfderivToContinuousLinearEquiv (by simp) (q x.val)).toLinearEquiv
+  have hf : (⇑(D.componentDiffeomorphOfCountEqZero h i) : D.components.piece i → M.Carrier) =
+      fun y => (D.reconstruction.val ∘ q) y.val :=
+    funext (D.componentDiffeomorphOfCountEqZero_apply h i)
+  have hlin : ((D.componentDiffeomorphOfCountEqZero h i).mfderivToContinuousLinearEquiv
+      (by simp) x).toLinearEquiv = L.trans R := by
+    apply LinearEquiv.ext
+    intro v
+    change mfderiv D.carrier.model (𝓡 3) (D.componentDiffeomorphOfCountEqZero h i) x v =
+      mfderiv (𝓡 3) (𝓡 3) D.reconstruction.val (q x.val) (L v)
+    rw [hf, DifferentialGeometry.mfderiv_restrict_open,
+      mfderiv_comp x.val (D.reconstruction.val.mdifferentiable (by simp) _) hq]
+    exact congrArg (mfderiv (𝓡 3) (𝓡 3) D.reconstruction.val (q x.val)) (hL v).symm
+  have hmap : ∀ o, Orientation.map (Fin 3) (L.trans R) o =
+      Orientation.map (Fin 3) R (Orientation.map (Fin 3) L o) := by
+    intro o
+    induction o using Module.Ray.ind with
+    | h v hv => rfl
+  rw [hlin]
+  refine (hmap _).trans ?_
+  change Orientation.map (Fin 3) R (Orientation.map (Fin 3) L
+    (D.carrier.orientation.orientation x.val)) = _
+  rw [ho, D.componentDiffeomorphOfCountEqZero_apply]
+  exact D.reconstruction.property (q x.val)
+
+def rawGraphPresentationOfCountEqZero (h : D.boundary.count = 0) (i : Fin D.components.count)
+    (G : Geometrization.GraphPresentation.RawGraphPresentation (componentCarrier D.carrier D.components i)) :
+    Geometrization.GraphPresentation.RawGraphPresentation (Geometrization.carrier M) :=
+  G.transport (D.componentDiffeomorphOfCountEqZero h i)
+    (D.componentDiffeomorphOfCountEqZero_preservesOrientation h i)
+
+end DifferentialGeometry.Topology.TorusDecomposition
+
+namespace DifferentialGeometry.Topology.ThreeManifold
+
+universe u
+
+theorem geometrizes_of_zeroCut_graph
+    (hgraph : ∀ N : ConnectedClosedOrientedManifold.{u} 3,
+      Geometrization.GraphPresentation.RawGraphPresentation (Geometrization.carrier N) → Geometrizes N)
+    (M : ConnectedClosedOrientedManifold.{u} 3) (D : TorusDecomposition M)
+    (h : D.boundary.count = 0) (i : Fin D.components.count)
+    (G : Geometrization.GraphPresentation.RawGraphPresentation (componentCarrier D.carrier D.components i)) : Geometrizes M :=
+  hgraph M (D.rawGraphPresentationOfCountEqZero h i G)
+
+theorem exists_prime_geometric_decomposition_of_geometrizes
+    {M : ConnectedClosedOrientedManifold.{u} 3} (hM : Geometrizes M) :
+    ∃ P : PrimeDecomposition M,
+      ∀ j : Fin P.factors.length, Nonempty (GeometricDecomposition (P.factors.get j)) := by
+  obtain ⟨C⟩ := hM
+  exact ⟨C.primeData, fun j => ⟨C.geometricFactors j⟩⟩
+
+end DifferentialGeometry.Topology.ThreeManifold

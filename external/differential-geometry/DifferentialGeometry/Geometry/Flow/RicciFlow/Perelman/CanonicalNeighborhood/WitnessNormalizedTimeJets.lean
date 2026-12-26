@@ -1,0 +1,134 @@
+module
+
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.WitnessPullbackTimeTower
+public import DifferentialGeometry.Geometry.Metric.Convergence.MetricComparisonTower
+public import DifferentialGeometry.Analysis.Calculus.IteratedDerivative.WithinTower
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.KappaSolutions.ComparisonTimeJets
+public import DifferentialGeometry.Analysis.Calculus.RescaledTimeTower
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.ModelWitness
+import all Mathlib.Algebra.Group.Basic
+import all Mathlib.Algebra.Group.Semigroup
+import all Mathlib.Algebra.GroupWithZero.Defs
+import all Mathlib.Algebra.Module.Defs
+import all Mathlib.Algebra.Order.GroupWithZero.Defs
+import all Mathlib.Algebra.Order.Ring.Defs
+import all Mathlib.Algebra.Ring.Defs
+import all Mathlib.Algebra.Ring.Nat
+import all Mathlib.Analysis.Normed.Group.Defs
+import all Mathlib.Analysis.Normed.Group.Real
+import all Mathlib.Analysis.Normed.Group.Uniform
+import all Mathlib.Basic.FunLike.Basic
+import all Mathlib.Algebra.Group.IsApply
+import all Mathlib.Geometry.Manifold.LocalDiffeomorph
+import all Mathlib.Order.Notation
+import all Mathlib.Tactic.Linarith.Lemmas
+import all Mathlib.Tactic.NormNum.Basic
+import all Mathlib.Tactic.NormNum.Result
+import all Mathlib.Tactic.Ring.Basic
+import all Mathlib.Tactic.Ring.Common
+import all Mathlib.Topology.Algebra.Module.ModuleTopology
+import all Mathlib.Topology.Algebra.Ring.Real
+
+@[expose] public section
+
+set_option autoImplicit false
+noncomputable section
+open Bundle Manifold Set Filter
+open scoped Manifold ContDiff Topology BigOperators
+
+namespace DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood
+
+open DifferentialGeometry.Geometry.TensorField.Coordinates.Field
+open DifferentialGeometry.Topology.Homotopy.LoopModel
+open DifferentialGeometry.RicciFlow
+open DifferentialGeometry.RicciFlow.Perelman.CanonicalNeighborhood
+open DifferentialGeometry.RicciFlow.Perelman.CanonicalNeighborhood
+
+section ChainRule
+
+theorem hasDerivWithinAt_rescaled_time_tower_parabolicTime
+    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (A : ℕ → ℝ → V) (t Q : ℝ) {J K : Set ℝ}
+    (hmap : MapsTo (parabolicTime t Q) J K)
+    (hA : ∀ q r, r ∈ K → HasDerivWithinAt (A q) (A (q + 1) r) K r)
+    (q : ℕ) (s : ℝ) (hs : s ∈ J) :
+    HasDerivWithinAt (fun r => (Q * Q⁻¹ ^ q) • A q (parabolicTime t Q r))
+      ((Q * Q⁻¹ ^ (q + 1)) • A (q + 1) (parabolicTime t Q s)) J s := by
+  have hφ : HasDerivAt (fun x : ℝ => t + x / Q) Q⁻¹ s := by
+    simpa only [one_div, id_eq] using ((hasDerivAt_id s).div_const Q).const_add t
+  exact DifferentialGeometry.Analysis.hasDerivWithinAt_rescaled_time_tower
+    A Q (parabolicTime t Q) q s hφ hmap hA hs
+
+end ChainRule
+
+section Fields
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [CompleteSpace E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
+  {N : Type*} [TopologicalSpace N] [ChartedSpace H N] [IsManifold I ∞ N] [T2Space N]
+
+def rescaledTensorTimeTower
+    (A : ℕ → ℝ → Tensor0SField (I := I) (M := N) (n := ∞) 2)
+    (t Q : ℝ) (q : ℕ) (s : ℝ) : Tensor0SField (I := I) (M := N) (n := ∞) 2 :=
+  (Q * Q⁻¹ ^ q) • A q (parabolicTime t Q s)
+
+omit [CompleteSpace E] [T2Space N] in
+theorem hasDerivWithinAt_rescaledTensorTimeTower
+    (A : ℕ → ℝ → Tensor0SField (I := I) (M := N) (n := ∞) 2)
+    (t Q : ℝ) {J K : Set ℝ} (hmap : MapsTo (parabolicTime t Q) J K)
+    (hA : ∀ q r, r ∈ K → ∀ y : N,
+      HasDerivWithinAt (fun s => A q s y) (A (q + 1) r y) K r)
+    (q : ℕ) (s : ℝ) (hs : s ∈ J) (y : N) :
+    HasDerivWithinAt (fun r => rescaledTensorTimeTower A t Q q r y)
+      (rescaledTensorTimeTower A t Q (q + 1) s y) J s := by
+  have hd := hasDerivWithinAt_rescaled_time_tower_parabolicTime (fun q r => A q r y) t Q hmap
+    (fun q r hr => hA q r hr y) q s hs
+  exact hd
+
+theorem _root_.DifferentialGeometry.RicciFlow.Perelman.CanonicalNeighborhood.exists_uniform_rescaled_pullback_time_tower
+    [I.Boundaryless] [SigmaCompactSpace M]
+    {D : Analysis.TimeInterval.RealTimeInterval} (S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M)) (hS : IsSolutionOn S D)
+    {a c b : ℝ} (hac : a < c) (hcb : c < b)
+    (hslab : Icc a b ⊆ D.carrier) (hreg : Ioo a b ⊆ D.regular)
+    (Phi : PartialDiffeomorph I I N M ∞)
+    (chi : N → ℝ) (hchi : ContMDiff I 𝓘(ℝ) ∞ chi)
+    (hsupp : tsupport chi ⊆ Phi.source) :
+    ∃ A : ℕ → ℝ → Tensor0SField (I := I) (M := N) (n := ∞) 2,
+      (∀ t Q (hQ : 0 < Q) s, ∀ y ∈ Phi.source, ∀ v : Fin 2 → TangentSpace I y,
+        rescaledTensorTimeTower A t Q 0 s y v =
+          chi y * (rescaledMetric S t Q hQ s).inner (Phi y)
+            (mfderiv I I Phi y (v 0)) (mfderiv I I Phi y (v 1))) ∧
+      ∀ t Q (J : Set ℝ), MapsTo (parabolicTime t Q) J (Icc c b) →
+        ∀ q s, s ∈ J → ∀ y : N,
+          HasDerivWithinAt (fun r => rescaledTensorTimeTower A t Q q r y)
+            (rescaledTensorTimeTower A t Q (q + 1) s y) J s := by
+  obtain ⟨A, hzero, _hout, hA⟩ := exists_closedWindow_pullback_metric_time_tower
+    S hS hac hcb hslab hreg Phi chi hchi hsupp
+  refine ⟨A, ?_, ?_⟩
+  · intro t Q hQ s y hy v
+    simp only [rescaledTensorTimeTower, pow_zero, mul_one, ContMDiffSection.coe_smul,
+      Pi.smul_apply, TensorField.Tensor0SSpace.smul_apply, smul_eq_mul, hzero _ y hy v,
+      rescaledMetric, scaleMetric_inner]
+    ring
+  · intro t Q J hmap q s hs y
+    exact hasDerivWithinAt_rescaledTensorTimeTower A t Q hmap hA q s hs y
+
+end Fields
+
+section Comparison
+
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace ThreeSpace M]
+  [IsManifold DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel ∞ M] [T2Space M] [SigmaCompactSpace M]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [CompleteSpace E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {N : Type*} [TopologicalSpace N] [ChartedSpace H N] [IsManifold I ∞ N]
+  [T2Space N] [SigmaCompactSpace N]
+
+end Comparison
+
+end DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood
+
+end

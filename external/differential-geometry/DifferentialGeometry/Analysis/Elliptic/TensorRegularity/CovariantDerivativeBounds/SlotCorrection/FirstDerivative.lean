@@ -1,0 +1,132 @@
+module
+
+public import DifferentialGeometry.Analysis.Elliptic.TensorRegularity.CovariantDerivativeBounds.SlotCorrection.Kernel
+public import DifferentialGeometry.Geometry.Connection.ChartTensorNabla.TensorRS.Smoothness
+
+public section
+
+open DifferentialGeometry.Geometry.Connection
+
+noncomputable section
+
+open Bundle Manifold Set IsManifold ContinuousLinearMap Filter
+open scoped Manifold Topology Bundle ContDiff BigOperators
+
+namespace DifferentialGeometry
+namespace Analysis
+namespace Elliptic
+
+open DifferentialGeometry.Geometry.TensorField
+open DifferentialGeometry.Analysis.Integration.L2.SmoothSections
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [I.Boundaryless] [T2Space M] [SigmaCompactSpace M]
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [I.Boundaryless] [T2Space M] [SigmaCompactSpace M] in
+lemma R_contDiffOn_goodSet
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) (α : M)
+    (T : SmoothCcTensor g r s) :
+    ContDiffOn ℝ ∞
+      (tensorRSChartESectionRepr (I := I) r s α
+          (fun y : M => T.toSection y) ∘ (extChartAt I α).symm)
+      ((extChartAt I α) '' chartLeviCivitaGoodSet (I := I) α) := by
+  change ContDiffOn ℝ ∞
+    (fun y : E => tensorRSChartESectionRepr (I := I) r s α
+      (fun x : M => T.toSection x) ((extChartAt I α).symm y))
+    ((extChartAt I α) '' chartLeviCivitaGoodSet (I := I) α)
+  exact tensorRSChartESectionRepr_contDiffOn (I := I) T.toSection α
+
+omit [CompactSpace M] [I.Boundaryless] [T2Space M] [SigmaCompactSpace M] in
+omit [NeZero (Module.finrank ℝ E)] in
+private lemma input_slot_pulled_eq_kernel_eventually
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) (α : M)
+    (T : SmoothCcTensor g r s)
+    (B : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) (k : Fin r)
+    {b : M} (hb_good : b ∈ chartLeviCivitaGoodSet (I := I) α) :
+    (fun y : E =>
+        (trivializationAt (TensorRSModel r s ℝ E)
+            (fun y' : M => TensorRSSpace r s I y') α).continuousLinearMapAt ℝ
+          ((extChartAt I α).symm y)
+          (chartTensorRSInputSlotCorrection (I := I) r s g α
+            (fun y' : M => T.toSection y') B.toFun
+            ((extChartAt I α).symm y) k)) =ᶠ[𝓝 (extChartAt I α b)]
+      (fun y : E =>
+        inputSlotChartKernel (I := I) g r s α B.toFun k
+          ((extChartAt I α).symm y)
+          (tensorRSChartESectionRepr (I := I) r s α
+            (fun y' : M => T.toSection y') ((extChartAt I α).symm y))) := by
+  classical
+  have hU_open :
+      IsOpen ((extChartAt I α) '' chartLeviCivitaGoodSet (I := I) α) :=
+    chartLeviCivitaGoodSet_image_isOpen (I := I) α
+  have hmem :
+      extChartAt I α b ∈
+        (extChartAt I α) '' chartLeviCivitaGoodSet (I := I) α :=
+    ⟨b, hb_good, rfl⟩
+  refine Filter.eventually_of_mem (hU_open.mem_nhds hmem) ?_
+  intro y hy
+  rcases hy with ⟨x, hx_good, hxy⟩
+  have hx_source : x ∈ (chartAt H α).source :=
+    chartLeviCivitaGoodSet_mem_chartAt_source (I := I) hx_good
+  have hx_extsrc : x ∈ (extChartAt I α).source := by
+    rw [extChartAt_source]; exact hx_source
+  have hx_inv : (extChartAt I α).symm y = x := by
+    rw [← hxy]; exact (extChartAt I α).left_inv hx_extsrc
+  exact
+    chartTensorRSInputSlotCorrection_chart_kernel_factorization
+      (I := I) (M := M) g r s α
+      (fun b' : M => T.toSection b') B.toFun
+      (b := (extChartAt I α).symm y)
+      (by rw [hx_inv]; exact hx_source) k
+
+omit [CompactSpace M] [I.Boundaryless] [T2Space M] [SigmaCompactSpace M] in
+omit [NeZero (Module.finrank ℝ E)] in
+private lemma output_slot_pulled_eq_kernel_eventually
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) (α : M)
+    (T : SmoothCcTensor g r s)
+    (B : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) (l : Fin s)
+    {b : M} (hb_good : b ∈ chartLeviCivitaGoodSet (I := I) α) :
+    (fun y : E =>
+        (trivializationAt (TensorRSModel r s ℝ E)
+            (fun y' : M => TensorRSSpace r s I y') α).continuousLinearMapAt ℝ
+          ((extChartAt I α).symm y)
+          (chartTensorRSOutputSlotCorrection (I := I) r s g α
+            (fun y' : M => T.toSection y') B.toFun
+            ((extChartAt I α).symm y) l)) =ᶠ[𝓝 (extChartAt I α b)]
+      (fun y : E =>
+        outputSlotChartKernel (I := I) g r s α B.toFun l
+          ((extChartAt I α).symm y)
+          (tensorRSChartESectionRepr (I := I) r s α
+            (fun y' : M => T.toSection y') ((extChartAt I α).symm y))) := by
+  classical
+  have hU_open :
+      IsOpen ((extChartAt I α) '' chartLeviCivitaGoodSet (I := I) α) :=
+    chartLeviCivitaGoodSet_image_isOpen (I := I) α
+  have hmem :
+      extChartAt I α b ∈
+        (extChartAt I α) '' chartLeviCivitaGoodSet (I := I) α :=
+    ⟨b, hb_good, rfl⟩
+  refine Filter.eventually_of_mem (hU_open.mem_nhds hmem) ?_
+  intro y hy
+  rcases hy with ⟨x, hx_good, hxy⟩
+  have hx_source : x ∈ (chartAt H α).source :=
+    chartLeviCivitaGoodSet_mem_chartAt_source (I := I) hx_good
+  have hx_extsrc : x ∈ (extChartAt I α).source := by
+    rw [extChartAt_source]; exact hx_source
+  have hx_inv : (extChartAt I α).symm y = x := by
+    rw [← hxy]; exact (extChartAt I α).left_inv hx_extsrc
+  exact
+    chartTensorRSOutputSlotCorrection_chart_kernel_factorization
+      (I := I) (M := M) g r s α
+      (fun b' : M => T.toSection b') B.toFun
+      (b := (extChartAt I α).symm y)
+      (by rw [hx_inv]; exact hx_source) l
+
+end Elliptic
+end Analysis
+end DifferentialGeometry
+
+end

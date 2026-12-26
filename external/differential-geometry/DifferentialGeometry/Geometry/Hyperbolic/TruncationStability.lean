@@ -1,0 +1,51 @@
+module
+
+public import DifferentialGeometry.Geometry.Hyperbolic.Stability
+public import DifferentialGeometry.Geometry.Hyperbolic.CkMetricError
+
+public section
+
+set_option autoImplicit false
+noncomputable section
+
+open scoped Manifold ContDiff
+
+namespace DifferentialGeometry.Geometry.Hyperbolic.FiniteVolumeHyperbolicModel
+
+universe u v
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace in
+theorem exists_isometry_close_of_truncation_count_le
+    (H : FiniteVolumeHyperbolicModel.{u}) (o : H.Carrier) {η : ℝ} (hη : 0 < η) :
+    letI : TopologicalSpace.MetrizableSpace H.Carrier := Manifold.metrizableSpace (𝓡 3) H.Carrier
+    letI : PseudoMetricSpace H.Carrier := H.metric.toPseudoMetricSpace
+    letI : MetricSpace H.Carrier := MetricSpace.ofT0PseudoMetricSpace H.Carrier
+    ∃ ξ : ℝ, 0 < ξ ∧ ∃ n : ℕ, ξ = 1 / ((n : ℝ) + 1) ∧ η⁻¹ < ξ⁻¹ ∧
+      ∀ (H' : FiniteVolumeHyperbolicModel.{v})
+        (Tr : HyperbolicTruncation H) (Tr' : HyperbolicTruncation H'),
+        Tr.count ≤ Tr'.count →
+        ∀ (Ω : Set H.Carrier) (f : Ω → H'.Carrier),
+          isMetricApproximationOnBall f H.metric H'.metric o ξ⁻¹ (n + 1) ξ →
+          letI : TopologicalSpace.MetrizableSpace H'.Carrier :=
+            Manifold.metrizableSpace (𝓡 3) H'.Carrier
+          letI : PseudoMetricSpace H'.Carrier := H'.metric.toPseudoMetricSpace
+          letI : MetricSpace H'.Carrier := MetricSpace.ofT0PseudoMetricSpace H'.Carrier
+          ∃ e : H.Carrier ≃ᵢ H'.Carrier,
+            sSup ((fun p : Ω => dist (e p) (f p)) ''
+              (Subtype.val ⁻¹' Metric.closedBall o η⁻¹)) < η := by
+  let _ : TopologicalSpace.MetrizableSpace H.Carrier := Manifold.metrizableSpace (𝓡 3) H.Carrier
+  let _ : PseudoMetricSpace H.Carrier := H.metric.toPseudoMetricSpace
+  let _ : MetricSpace H.Carrier := MetricSpace.ofT0PseudoMetricSpace H.Carrier
+  obtain ⟨ξ, hξ, n, hn, hr, hclose⟩ :=
+    hyperbolic_stability_of_cusp_count_le.{u, v} H.metric H.complete H.finite_volume
+      (curvature_identity H) o hη
+  refine ⟨ξ, hξ, n, hn, hr, ?_⟩
+  intro H' Tr Tr' hcount Ω f hf
+  have hends : DifferentialGeometry.Topology.Ends.endCount H.Carrier ≤ DifferentialGeometry.Topology.Ends.endCount H'.Carrier := by
+    rw [Tr.endCount_eq_count, Tr'.endCount_eq_count]
+    exact ENat.natCast_le_natCast.mpr hcount
+  exact hclose H'.Carrier H'.metric H'.complete H'.finite_volume
+    (curvature_identity H') hends Ω f hf
+
+end DifferentialGeometry.Geometry.Hyperbolic.FiniteVolumeHyperbolicModel

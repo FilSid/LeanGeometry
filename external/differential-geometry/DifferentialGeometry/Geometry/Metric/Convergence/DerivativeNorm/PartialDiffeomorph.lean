@@ -1,0 +1,112 @@
+module
+
+public import DifferentialGeometry.Geometry.Metric.Convergence.DerivativeNorm.Locality
+public import DifferentialGeometry.Topology.Manifold.PartialDiffeomorphTrans
+public import DifferentialGeometry.Geometry.Metric.Convergence.DerivativeNorm.Invariance
+
+public section
+
+set_option autoImplicit false
+noncomputable section
+
+namespace DifferentialGeometry.Geometry.Metric.Convergence.DerivativeNorm
+
+open scoped Manifold ContDiff _root_.Topology
+
+universe u uE uH
+variable {E : Type uE} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type uH} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type u} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] [T2Space M]
+
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  {G : Type*} [TopologicalSpace G] {J : ModelWithCorners ℝ F G}
+  {N : Type*} [TopologicalSpace N] [ChartedSpace G N] [IsManifold J ∞ N] [T2Space N]
+
+end DifferentialGeometry.Geometry.Metric.Convergence.DerivativeNorm
+
+namespace DifferentialGeometry.Geometry.Metric.Convergence.DerivativeNorm
+open Set Filter
+open scoped Manifold ContDiff _root_.Topology
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  [FiniteDimensional ℝ F]
+variable {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ F H'}
+variable {Q : Type*} [TopologicalSpace Q] [ChartedSpace H Q] [T2Space Q] [IsManifold I ∞ Q]
+variable {M N : Type*} [TopologicalSpace M] [ChartedSpace H' M] [T2Space M] [IsManifold J ∞ M]
+  [TopologicalSpace N] [ChartedSpace H' N] [T2Space N] [IsManifold J ∞ N]
+
+omit [T2Space N] in
+theorem metricDerivNorm_relative_pullback
+    (Φ : PartialDiffeomorph I J Q M (∞ : WithTop ℕ∞))
+    (Ψ : PartialDiffeomorph I J Q N (∞ : WithTop ℕ∞))
+    (U : TopologicalSpace.Opens Q) [SigmaCompactSpace U]
+    (hΦ : (U : Set Q) ⊆ Φ.source) (hΨ : (U : Set Q) ⊆ Ψ.source)
+    (g : SmoothRiemannianMetric J M) (h : SmoothRiemannianMetric J N)
+    (GΦ GΨ : SmoothRiemannianMetric I U)
+    (hGΦ : ∀ (z : U) (v w : TangentSpace I z),
+      GΦ.inner z v w = g.inner ((Φ : Q → M) z)
+        (mfderiv I J (Φ : Q → M) (z : Q) v) (mfderiv I J (Φ : Q → M) (z : Q) w))
+    (hGΨ : ∀ (z : U) (v w : TangentSpace I z),
+      GΨ.inner z v w = h.inner ((Ψ : Q → N) z)
+        (mfderiv I J (Ψ : Q → N) (z : Q) v) (mfderiv I J (Ψ : Q → N) (z : Q) w))
+    (A : SmoothRiemannianMetric J M) (a : ℕ) (x : U)
+    (hA : ∀ᶠ y in nhds ((Φ : Q → M) x), ∀ v w : TangentSpace J y,
+      A.inner y v w = h.inner ((Φ.symm.trans Ψ) y)
+        (mfderiv J J (Φ.symm.trans Ψ : M → N) y v)
+        (mfderiv J J (Φ.symm.trans Ψ : M → N) y w)) :
+    metricDerivNorm (I := J) a A g g ((Φ : Q → M) x) =
+      metricDerivNorm (I := I) a GΨ GΦ GΦ x := by
+  let W : TopologicalSpace.Opens M :=
+    ⟨(Φ : Q → M) '' (U : Set Q), image_opens_isOpen Φ hΦ⟩
+  let e : Diffeomorph I J U W (∞ : WithTop ℕ∞) := DifferentialGeometry.Topology.Manifold.PartialDiffeomorph.toOpensDiffeo Φ hΦ
+  let AΦ : SmoothRiemannianMetric I U := DifferentialGeometry.Geometry.Metric.Pullback.Cross.Diffeomorph.pullbackMetricCross (A.restrictOpen W) e
+  have hAΦ : ∀ (z : U) (v w : TangentSpace I z),
+      AΦ.inner z v w = A.inner ((Φ : Q → M) z)
+        (mfderiv I J (Φ : Q → M) (z : Q) v) (mfderiv I J (Φ : Q → M) (z : Q) w) := by
+    intro z v w
+    rw [DifferentialGeometry.Geometry.Metric.Pullback.Cross.Diffeomorph.pullbackMetricCross_inner, SmoothRiemannianMetric.restrictOpen_inner,
+      DifferentialGeometry.Topology.Manifold.PartialDiffeomorph.mfderiv_toOpensDiffeo, DifferentialGeometry.Topology.Manifold.PartialDiffeomorph.mfderiv_toOpensDiffeo]
+    rfl
+  have hinner : ∀ᶠ z : U in nhds x, ∀ v w : TangentSpace I z,
+      AΦ.inner z v w = GΨ.inner z v w := by
+    have hc : ContinuousAt (fun z : U => (Φ : Q → M) z) x :=
+      ((Φ.contMDiffOn_toFun.continuousOn.mono hΦ).continuousAt
+        (U.isOpen.mem_nhds x.2)).comp continuous_subtype_val.continuousAt
+    filter_upwards [hc.eventually hA] with z hz v w
+    rw [hAΦ z v w, hGΨ z v w]
+    have hmap : (Φ.symm.trans Ψ) ((Φ : Q → M) z) = (Ψ : Q → N) z := by
+      rw [_root_.PartialDiffeomorph.trans_apply, _root_.PartialDiffeomorph.symm_apply_apply Φ (hΦ z.2)]
+    have hΦd : MDifferentiableAt I J (Φ : Q → M) (z : Q) :=
+      (Φ.contMDiffOn_toFun.contMDiffAt (Φ.open_source.mem_nhds (hΦ z.2))).mdifferentiableAt (by decide)
+    have hmem : ((Φ : Q → M) z) ∈ (Φ.symm.trans Ψ).source := by
+      rw [_root_.PartialDiffeomorph.trans_source]
+      refine ⟨Φ.map_source (hΦ z.2), ?_⟩
+      simpa only [Set.mem_preimage, _root_.PartialDiffeomorph.symm_apply_apply Φ (hΦ z.2)] using hΨ z.2
+    have hFd : MDifferentiableAt J J (Φ.symm.trans Ψ : M → N) ((Φ : Q → M) z) :=
+      ((Φ.symm.trans Ψ).contMDiffOn_toFun.contMDiffAt
+        ((Φ.symm.trans Ψ).open_source.mem_nhds hmem)).mdifferentiableAt (by decide)
+    have hcomp : (mfderiv J J (Φ.symm.trans Ψ : M → N) ((Φ : Q → M) z)).comp
+          (mfderiv I J (Φ : Q → M) (z : Q)) = mfderiv I J (Ψ : Q → N) (z : Q) := by
+      rw [← mfderiv_comp (z : Q) hFd hΦd]
+      apply Filter.EventuallyEq.mfderiv_eq
+      filter_upwards [Φ.open_source.mem_nhds (hΦ z.2)] with q hq
+      rw [Function.comp_apply, _root_.PartialDiffeomorph.trans_apply,
+        _root_.PartialDiffeomorph.symm_apply_apply Φ hq]
+    rw [hz _ _]
+    change h.inner ((Φ.symm.trans Ψ) ((Φ : Q → M) z))
+      (((mfderiv J J (Φ.symm.trans Ψ : M → N) ((Φ : Q → M) z)).comp
+        (mfderiv I J (Φ : Q → M) (z : Q))) v)
+      (((mfderiv J J (Φ.symm.trans Ψ : M → N) ((Φ : Q → M) z)).comp
+        (mfderiv I J (Φ : Q → M) (z : Q))) w) = _
+    rw [hcomp, hmap]
+  have heqnorm : metricDerivNorm (I := I) a AΦ GΦ GΦ x =
+      metricDerivNorm (I := I) a GΨ GΦ GΦ x :=
+    metricDerivNorm_eq_of_metric_eventuallyEq (I := I) a AΦ GΨ GΦ GΦ x hinner
+  have hnorm := Invariance.metricDerivNorm_eq_of_partialDiffeomorph_inner_of_sigmaCompact Φ hΦ A g g AΦ GΦ GΦ hAΦ hGΦ hGΦ a x
+  exact hnorm.symm.trans heqnorm
+
+end DifferentialGeometry.Geometry.Metric.Convergence.DerivativeNorm

@@ -1,0 +1,438 @@
+module
+
+public import DifferentialGeometry.Topology.ThreeManifold.ConnectedSum.QuotientTransport
+public import DifferentialGeometry.Topology.ThreeManifold.ConnectedSum.UnitFillingSmooth
+public import DifferentialGeometry.Topology.Manifold.OpenSubtypeDiffeomorph
+
+@[expose] public section
+
+set_option autoImplicit false
+noncomputable section
+open Set Function Manifold Topology
+open scoped Manifold ContDiff Topology
+open DifferentialGeometry.Topology.ConnectedSumQuotient
+
+namespace DifferentialGeometry.Topology
+
+universe u v u' v'
+
+section SubtypeMap
+
+variable {M : Type u} [TopologicalSpace M] [ChartedSpace csModel M] [IsManifold (𝓡 3) ∞ M]
+  {M' : Type u'} [TopologicalSpace M'] [ChartedSpace csModel M'] [IsManifold (𝓡 3) ∞ M']
+
+omit [IsManifold (𝓡 3) ∞ M] [IsManifold (𝓡 3) ∞ M'] in
+theorem isLocalDiffeomorph_subtypeMap
+    (Φd : M ≃ₘ⟮𝓡 3, 𝓡 3⟯ M') (U : TopologicalSpace.Opens M)
+    (V : TopologicalSpace.Opens M') (hUV : ∀ x : U, Φd (x : M) ∈ V)
+    (hVU : ∀ y : V, Φd.symm (y : M') ∈ U) :
+    IsLocalDiffeomorph (𝓡 3) (𝓡 3) ∞
+      (fun x : U => (⟨Φd (x : M), hUV x⟩ : V)) := by
+  simpa only using
+    (DifferentialGeometry.Topology.Manifold.IsLocalDiffeomorph.subtypeMap (I := (𝓡 3)) Φd U V
+      (fun x hx => hUV ⟨x, hx⟩) (fun y hy => hVU ⟨y, hy⟩))
+
+end SubtypeMap
+
+section Transport
+
+variable {M : Type u} [TopologicalSpace M] [ChartedSpace csModel M]
+  {M' : Type u'} [TopologicalSpace M'] [ChartedSpace csModel M']
+  {N : Type v} [TopologicalSpace N] [ChartedSpace csModel N]
+  {N' : Type v'} [TopologicalSpace N'] [ChartedSpace csModel N']
+
+variable (c : BallChart 3 (𝓡 3) M) (c' : BallChart 3 (𝓡 3) M')
+variable (d : BallChart 3 (𝓡 3) N) (d' : BallChart 3 (𝓡 3) N')
+variable (aD : csSphere ≃ₘ⟮𝓡 2, 𝓡 2⟯ csSphere)
+variable (Φ : M ≃ₜ M') (Ψ : N ≃ₜ N')
+variable (hΦ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Φ (c.chart x) = c'.chart x)
+variable (hΨ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Ψ (d.chart x) = d'.chart x)
+
+omit [ChartedSpace csModel M] [ChartedSpace csModel M'] [ChartedSpace csModel N]
+  [ChartedSpace csModel N'] in
+theorem closedBall_two_subset_iff' {x : csModel} (hx : x ∈ Metric.closedBall (0 : csModel) 1) :
+    x ∈ Metric.closedBall (0 : csModel) 2 :=
+  _root_.Metric.closedBall_subset_closedBall (by norm_num) hx
+
+theorem chart_image_ball_of_closedBall_two'
+    (hΦ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Φ (c.chart x) = c'.chart x) :
+    Φ '' (c.chart '' Metric.ball (0 : csModel) 1) = c'.chart '' Metric.ball (0 : csModel) 1 := by
+  ext y
+  constructor
+  · rintro ⟨z, ⟨x, hx, rfl⟩, rfl⟩
+    exact ⟨x, hx, (hΦ x (closedBall_two_subset_iff' (Metric.ball_subset_closedBall hx))).symm⟩
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨c.chart x, ⟨x, hx, rfl⟩,
+      hΦ x (closedBall_two_subset_iff' (Metric.ball_subset_closedBall hx))⟩
+
+theorem chart_sphere_agreement_of_closedBall_two'
+    (hΦ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Φ (c.chart x) = c'.chart x)
+    (z : csSphere) : Φ (c.chart (z : csModel)) = c'.chart (z : csModel) :=
+  hΦ (z : csModel) (closedBall_two_subset_iff' (Metric.sphere_subset_closedBall z.2))
+
+def csTransport
+    (hΦ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Φ (c.chart x) = c'.chart x)
+    (hΨ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Ψ (d.chart x) = d'.chart x) :
+    ConnectedSumQuotient c d aD.toHomeomorph ≃ₜ ConnectedSumQuotient c' d' aD.toHomeomorph :=
+  homeomorphOfBallImage c c' d d' aD.toHomeomorph aD.toHomeomorph Φ Ψ
+    (chart_image_ball_of_closedBall_two' c c' Φ hΦ)
+    (chart_image_ball_of_closedBall_two' d d' Ψ hΨ)
+    (Homeomorph.refl csSphere)
+    (fun z => by simpa using chart_sphere_agreement_of_closedBall_two' c c' Φ hΦ z)
+    (fun z => by simpa using chart_sphere_agreement_of_closedBall_two' d d' Ψ hΨ (aD z))
+
+theorem puncturedHomeomorphOfImage_val (Φ : M ≃ₜ M')
+    (h : Φ '' (c.chart '' Metric.ball (0 : csModel) 1) =
+      c'.chart '' Metric.ball (0 : csModel) 1) (y : c.Punctured) :
+    ((BallChart.puncturedHomeomorphOfImage c c' Φ h y : c'.Punctured) : M') = Φ y := rfl
+
+theorem csTransport_inl
+    (hΦ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Φ (c.chart x) = c'.chart x)
+    (hΨ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Ψ (d.chart x) = d'.chart x)
+    (y : c.Punctured) :
+    csTransport c c' d d' aD Φ Ψ hΦ hΨ (inl c d aD.toHomeomorph y)
+      = inl c' d' aD.toHomeomorph (BallChart.puncturedHomeomorphOfImage c c' Φ
+          (chart_image_ball_of_closedBall_two' c c' Φ hΦ) y) := rfl
+
+theorem csTransport_inr
+    (hΦ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Φ (c.chart x) = c'.chart x)
+    (hΨ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Ψ (d.chart x) = d'.chart x)
+    (y : d.Punctured) :
+    csTransport c c' d d' aD Φ Ψ hΦ hΨ (inr c d aD.toHomeomorph y)
+      = inr c' d' aD.toHomeomorph (BallChart.puncturedHomeomorphOfImage d d' Ψ
+          (chart_image_ball_of_closedBall_two' d d' Ψ hΨ) y) := rfl
+
+end Transport
+
+section Interior
+
+variable {M : Type u} [TopologicalSpace M] [ChartedSpace csModel M]
+  {M' : Type u'} [TopologicalSpace M'] [ChartedSpace csModel M']
+  {N : Type v} [TopologicalSpace N] [ChartedSpace csModel N]
+  {N' : Type v'} [TopologicalSpace N'] [ChartedSpace csModel N']
+
+variable (c : BallChart 3 (𝓡 3) M) (c' : BallChart 3 (𝓡 3) M')
+variable (d : BallChart 3 (𝓡 3) N) (d' : BallChart 3 (𝓡 3) N')
+variable (aD : csSphere ≃ₘ⟮𝓡 2, 𝓡 2⟯ csSphere)
+variable (Φ : M ≃ₜ M') (Ψ : N ≃ₜ N')
+variable (hΦ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Φ (c.chart x) = c'.chart x)
+variable (hΨ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Ψ (d.chart x) = d'.chart x)
+
+variable [T2Space M] [T2Space M'] [T2Space N] [T2Space N']
+
+theorem map_mem_interior'
+    (hΦ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Φ (c.chart x) = c'.chart x)
+    (x : c.interior) : Φ (x : M) ∈ c'.interior := by
+  rw [BallChart.mem_interior]
+  rintro ⟨w, hw, hweq⟩
+  have hw2 : w ∈ Metric.closedBall (0 : csModel) 2 := closedBall_two_subset_iff' hw
+  have hxw : Φ (x : M) = Φ (c.chart w) := by
+    rw [← hweq]
+    exact (hΦ w hw2).symm
+  exact x.2 ⟨w, hw, (Φ.injective hxw).symm⟩
+
+theorem symm_map_mem_interior'
+    (hΦ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Φ (c.chart x) = c'.chart x)
+    (y : c'.interior) : Φ.symm (y : M') ∈ c.interior := by
+  rw [BallChart.mem_interior]
+  rintro ⟨w, hw, hweq⟩
+  have hw2 : w ∈ Metric.closedBall (0 : csModel) 2 := closedBall_two_subset_iff' hw
+  have hyw : (y : M') = c'.chart w := by
+    calc (y : M') = Φ (Φ.symm (y : M')) := (Φ.apply_symm_apply _).symm
+      _ = Φ (c.chart w) := by rw [← hweq]
+      _ = c'.chart w := hΦ w hw2
+  exact y.2 ⟨w, hw, hyw.symm⟩
+
+omit [T2Space N] [T2Space N'] in
+theorem csTransport_interiorLeft
+    (hΦ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Φ (c.chart x) = c'.chart x)
+    (hΨ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Ψ (d.chart x) = d'.chart x)
+    (x : c.interior) :
+    csTransport c c' d d' aD Φ Ψ hΦ hΨ (interiorLeft c d aD x)
+      = interiorLeft c' d' aD ⟨Φ (x : M), map_mem_interior' c c' Φ hΦ x⟩ := by
+  rw [interiorLeft, Function.comp_apply, csTransport_inl]
+  refine congrArg (inl c' d' aD.toHomeomorph) (Subtype.ext ?_)
+  rfl
+
+omit [T2Space M] [T2Space M'] in
+theorem csTransport_interiorRight
+    (hΦ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Φ (c.chart x) = c'.chart x)
+    (hΨ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Ψ (d.chart x) = d'.chart x)
+    (x : d.interior) :
+    csTransport c c' d d' aD Φ Ψ hΦ hΨ (interiorRight c d aD x)
+      = interiorRight c' d' aD ⟨Ψ (x : N), map_mem_interior' d d' Ψ hΨ x⟩ := by
+  rw [interiorRight, Function.comp_apply, csTransport_inr]
+  refine congrArg (inr c' d' aD.toHomeomorph) (Subtype.ext ?_)
+  rfl
+
+end Interior
+
+section Collar
+
+variable {M : Type u} [TopologicalSpace M] [ChartedSpace csModel M]
+  {M' : Type u'} [TopologicalSpace M'] [ChartedSpace csModel M']
+  {N : Type v} [TopologicalSpace N] [ChartedSpace csModel N]
+  {N' : Type v'} [TopologicalSpace N'] [ChartedSpace csModel N']
+
+variable (c : BallChart 3 (𝓡 3) M) (c' : BallChart 3 (𝓡 3) M')
+variable (d : BallChart 3 (𝓡 3) N) (d' : BallChart 3 (𝓡 3) N')
+variable (aD : csSphere ≃ₘ⟮𝓡 2, 𝓡 2⟯ csSphere)
+variable (Φ : M ≃ₜ M') (Ψ : N ≃ₜ N')
+variable (hΦ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Φ (c.chart x) = c'.chart x)
+variable (hΨ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Ψ (d.chart x) = d'.chart x)
+
+theorem norm_radial_le (z : csSphere) {r : ℝ} (hr : 0 ≤ r) :
+    ‖r • (z : csModel)‖ = r := BallChart.norm_radial z hr
+
+theorem csTransport_collarMap
+    (hΦ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Φ (c.chart x) = c'.chart x)
+    (hΨ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 → Ψ (d.chart x) = d'.chart x)
+    (p : CollarDomain) :
+    csTransport c c' d d' aD Φ Ψ hΦ hΨ (collarMap c d aD p) = collarMap c' d' aD p := by
+  rcases p with ⟨z, t⟩
+  by_cases ht : 0 ≤ (t : ℝ)
+  · rw [collarMap_of_nonneg c d aD _ ht, collarMap_of_nonneg c' d' aD _ ht, csTransport_inl]
+    refine congrArg (inl c' d' aD.toHomeomorph) (Subtype.ext ?_)
+    have hmem : (1 + (t : ℝ)) • (z : csModel) ∈ Metric.closedBall (0 : csModel) 2 := by
+      rw [Metric.mem_closedBall, dist_zero_right, norm_radial_le z (by linarith [t.2.1])]
+      linarith [t.2.2]
+    rw [puncturedHomeomorphOfImage_val]
+    exact hΦ _ hmem
+  · rw [collarMap_of_neg c d aD _ (lt_of_not_ge ht),
+      collarMap_of_neg c' d' aD _ (lt_of_not_ge ht), csTransport_inr]
+    refine congrArg (inr c' d' aD.toHomeomorph) (Subtype.ext ?_)
+    have hmem : (1 - (t : ℝ)) • (aD z : csModel) ∈ Metric.closedBall (0 : csModel) 2 := by
+      rw [Metric.mem_closedBall, dist_zero_right, norm_radial_le _ (by linarith [t.2.2])]
+      linarith [t.2.1]
+    rw [puncturedHomeomorphOfImage_val]
+    exact hΨ _ hmem
+
+end Collar
+
+section LocalDiff
+
+variable {M : ConnectedClosedOrientedManifold.{u} 3} {M' : ConnectedClosedOrientedManifold.{u'} 3}
+  {N : ConnectedClosedOrientedManifold.{v} 3} {N' : ConnectedClosedOrientedManifold.{v'} 3}
+variable (c : OrientedBallChart M.toClosedOrientedManifold)
+variable (c' : OrientedBallChart M'.toClosedOrientedManifold)
+variable (d : OrientedBallChart N.toClosedOrientedManifold)
+variable (d' : OrientedBallChart N'.toClosedOrientedManifold)
+variable (a : BoundaryAttachment)
+variable (Φd : M.Carrier ≃ₘ⟮𝓡 3, 𝓡 3⟯ M'.Carrier)
+  (Ψd : N.Carrier ≃ₘ⟮𝓡 3, 𝓡 3⟯ N'.Carrier)
+variable (hΦ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 →
+  Φd.toHomeomorph (c.toBallChart.chart x) = c'.toBallChart.chart x)
+variable (hΨ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 →
+  Ψd.toHomeomorph (d.toBallChart.chart x) = d'.toBallChart.chart x)
+
+theorem isLocalDiffeomorph_csTransport :
+    letI := csChartedSpace c.toBallChart d.toBallChart a.1.toHomeomorph
+    letI := csIsManifold c.toBallChart d.toBallChart a.1.toHomeomorph
+      (contDiffOn_reflectMap a.1) (contDiffOn_reflectMapInv a.1)
+    letI := csChartedSpace c'.toBallChart d'.toBallChart a.1.toHomeomorph
+    letI := csIsManifold c'.toBallChart d'.toBallChart a.1.toHomeomorph
+      (contDiffOn_reflectMap a.1) (contDiffOn_reflectMapInv a.1)
+    IsLocalDiffeomorph (𝓡 3) (𝓡 3) ∞
+      (csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart a.1
+        Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ) := by
+  let _ : ChartedSpace csModel (ConnectedSumQuotient c.toBallChart d.toBallChart a.1.toHomeomorph) :=
+    csChartedSpace c.toBallChart d.toBallChart a.1.toHomeomorph
+  let _ : IsManifold (𝓡 3) ∞ (ConnectedSumQuotient c.toBallChart d.toBallChart a.1.toHomeomorph) :=
+    csIsManifold c.toBallChart d.toBallChart a.1.toHomeomorph
+      (contDiffOn_reflectMap a.1) (contDiffOn_reflectMapInv a.1)
+  let _ : ChartedSpace csModel (ConnectedSumQuotient c'.toBallChart d'.toBallChart a.1.toHomeomorph) :=
+    csChartedSpace c'.toBallChart d'.toBallChart a.1.toHomeomorph
+  let _ : IsManifold (𝓡 3) ∞ (ConnectedSumQuotient c'.toBallChart d'.toBallChart a.1.toHomeomorph) :=
+    csIsManifold c'.toBallChart d'.toBallChart a.1.toHomeomorph
+      (contDiffOn_reflectMap a.1) (contDiffOn_reflectMapInv a.1)
+  intro z
+  rcases interior_collar_cover c.toBallChart d.toBallChart a.1 z with ⟨u, rfl⟩ | ⟨v, rfl⟩ | ⟨p, rfl⟩
+  · have hg : IsLocalDiffeomorphAt (𝓡 3) (𝓡 3) ∞
+        (interiorLeft c.toBallChart d.toBallChart a.1) u :=
+      (smoothConnectedSum M N c d a).interiorLeft_localDiffeomorph u
+    have hΦint : IsLocalDiffeomorphAt (𝓡 3) (𝓡 3) ∞
+        (fun x : c.toBallChart.interior =>
+          (⟨Φd.toHomeomorph (x : M.Carrier),
+            map_mem_interior' c.toBallChart c'.toBallChart Φd.toHomeomorph hΦ x⟩ :
+              c'.toBallChart.interior)) u :=
+      isLocalDiffeomorph_subtypeMap Φd c.toBallChart.interior c'.toBallChart.interior
+        (map_mem_interior' c.toBallChart c'.toBallChart Φd.toHomeomorph hΦ)
+        (symm_map_mem_interior' c.toBallChart c'.toBallChart Φd.toHomeomorph hΦ) u
+    have hcomposite : IsLocalDiffeomorphAt (𝓡 3) (𝓡 3) ∞
+        (fun x : c.toBallChart.interior =>
+          interiorLeft c'.toBallChart d'.toBallChart a.1
+            (⟨Φd.toHomeomorph (x : M.Carrier),
+              map_mem_interior' c.toBallChart c'.toBallChart Φd.toHomeomorph hΦ x⟩ :
+                c'.toBallChart.interior)) u :=
+      hΦint.comp (K := 𝓡 3)
+        (P := ConnectedSumQuotient c'.toBallChart d'.toBallChart a.1.toHomeomorph)
+        ((smoothConnectedSum M' N' c' d' a).interiorLeft_localDiffeomorph
+          (⟨Φd.toHomeomorph (u : M.Carrier),
+            map_mem_interior' c.toBallChart c'.toBallChart Φd.toHomeomorph hΦ u⟩ :
+              c'.toBallChart.interior))
+    have hEq : (fun x : c.toBallChart.interior =>
+        csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart a.1
+          Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ
+          (interiorLeft c.toBallChart d.toBallChart a.1 x))
+        = fun x : c.toBallChart.interior =>
+          interiorLeft c'.toBallChart d'.toBallChart a.1
+            (⟨Φd.toHomeomorph (x : M.Carrier),
+              map_mem_interior' c.toBallChart c'.toBallChart Φd.toHomeomorph hΦ x⟩ :
+                c'.toBallChart.interior) := by
+      funext x
+      exact csTransport_interiorLeft c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart
+        a.1 Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ x
+    have hFcomp : IsLocalDiffeomorphAt (𝓡 3) (𝓡 3) ∞
+        (fun x : c.toBallChart.interior =>
+          csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart a.1
+            Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ
+            (interiorLeft c.toBallChart d.toBallChart a.1 x)) u := hEq ▸ hcomposite
+    have hpt : hg.localInverse (interiorLeft c.toBallChart d.toBallChart a.1 u) = u :=
+      hg.localInverse_left_inv hg.localInverse_mem_target
+    have hFcomp' : IsLocalDiffeomorphAt (𝓡 3) (𝓡 3) ∞
+        (fun x : c.toBallChart.interior =>
+          csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart a.1
+            Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ
+            (interiorLeft c.toBallChart d.toBallChart a.1 x))
+        (hg.localInverse (interiorLeft c.toBallChart d.toBallChart a.1 u)) :=
+      (by rw [hpt]; exact hFcomp)
+    have h2 : IsLocalDiffeomorphAt (𝓡 3) (𝓡 3) ∞
+        (fun y => csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart
+          a.1 Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ
+          (interiorLeft c.toBallChart d.toBallChart a.1 (hg.localInverse y)))
+        (interiorLeft c.toBallChart d.toBallChart a.1 u) :=
+      (hg.localInverse_isLocalDiffeomorphAt).comp (K := 𝓡 3)
+        (P := ConnectedSumQuotient c'.toBallChart d'.toBallChart a.1.toHomeomorph) hFcomp'
+    refine isLocalDiffeomorphAt_of_eventuallyEq ?_ h2
+    filter_upwards [hg.localInverse_eventuallyEq_right] with y hy
+    simpa only [Function.comp_apply, id_eq] using
+      (congrArg (csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart
+        a.1 Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ) hy).symm
+  · have hg : IsLocalDiffeomorphAt (𝓡 3) (𝓡 3) ∞
+        (interiorRight c.toBallChart d.toBallChart a.1) v :=
+      (smoothConnectedSum M N c d a).interiorRight_localDiffeomorph v
+    have hΨint : IsLocalDiffeomorphAt (𝓡 3) (𝓡 3) ∞
+        (fun x : d.toBallChart.interior =>
+          (⟨Ψd.toHomeomorph (x : N.Carrier),
+            map_mem_interior' d.toBallChart d'.toBallChart Ψd.toHomeomorph hΨ x⟩ :
+              d'.toBallChart.interior)) v :=
+      isLocalDiffeomorph_subtypeMap Ψd d.toBallChart.interior d'.toBallChart.interior
+        (map_mem_interior' d.toBallChart d'.toBallChart Ψd.toHomeomorph hΨ)
+        (symm_map_mem_interior' d.toBallChart d'.toBallChart Ψd.toHomeomorph hΨ) v
+    have hcomposite : IsLocalDiffeomorphAt (𝓡 3) (𝓡 3) ∞
+        (fun x : d.toBallChart.interior =>
+          interiorRight c'.toBallChart d'.toBallChart a.1
+            (⟨Ψd.toHomeomorph (x : N.Carrier),
+              map_mem_interior' d.toBallChart d'.toBallChart Ψd.toHomeomorph hΨ x⟩ :
+                d'.toBallChart.interior)) v :=
+      hΨint.comp (K := 𝓡 3)
+        (P := ConnectedSumQuotient c'.toBallChart d'.toBallChart a.1.toHomeomorph)
+        ((smoothConnectedSum M' N' c' d' a).interiorRight_localDiffeomorph
+          (⟨Ψd.toHomeomorph (v : N.Carrier),
+            map_mem_interior' d.toBallChart d'.toBallChart Ψd.toHomeomorph hΨ v⟩ :
+              d'.toBallChart.interior))
+    have hEq : (fun x : d.toBallChart.interior =>
+        csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart a.1
+          Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ
+          (interiorRight c.toBallChart d.toBallChart a.1 x))
+        = fun x : d.toBallChart.interior =>
+          interiorRight c'.toBallChart d'.toBallChart a.1
+            (⟨Ψd.toHomeomorph (x : N.Carrier),
+              map_mem_interior' d.toBallChart d'.toBallChart Ψd.toHomeomorph hΨ x⟩ :
+                d'.toBallChart.interior) := by
+      funext x
+      exact csTransport_interiorRight c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart
+        a.1 Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ x
+    have hFcomp : IsLocalDiffeomorphAt (𝓡 3) (𝓡 3) ∞
+        (fun x : d.toBallChart.interior =>
+          csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart a.1
+            Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ
+            (interiorRight c.toBallChart d.toBallChart a.1 x)) v := hEq ▸ hcomposite
+    have hpt : hg.localInverse (interiorRight c.toBallChart d.toBallChart a.1 v) = v :=
+      hg.localInverse_left_inv hg.localInverse_mem_target
+    have hFcomp' : IsLocalDiffeomorphAt (𝓡 3) (𝓡 3) ∞
+        (fun x : d.toBallChart.interior =>
+          csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart a.1
+            Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ
+            (interiorRight c.toBallChart d.toBallChart a.1 x))
+        (hg.localInverse (interiorRight c.toBallChart d.toBallChart a.1 v)) :=
+      (by rw [hpt]; exact hFcomp)
+    have h2 : IsLocalDiffeomorphAt (𝓡 3) (𝓡 3) ∞
+        (fun y => csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart
+          a.1 Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ
+          (interiorRight c.toBallChart d.toBallChart a.1 (hg.localInverse y)))
+        (interiorRight c.toBallChart d.toBallChart a.1 v) :=
+      (hg.localInverse_isLocalDiffeomorphAt).comp (K := 𝓡 3)
+        (P := ConnectedSumQuotient c'.toBallChart d'.toBallChart a.1.toHomeomorph) hFcomp'
+    refine isLocalDiffeomorphAt_of_eventuallyEq ?_ h2
+    filter_upwards [hg.localInverse_eventuallyEq_right] with y hy
+    simpa only [Function.comp_apply, id_eq] using
+      (congrArg (csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart
+        a.1 Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ) hy).symm
+  · have hg : IsLocalDiffeomorphAt ((𝓡 2).prod 𝓘(ℝ, ℝ)) (𝓡 3) ∞
+        (collarMap c.toBallChart d.toBallChart a.1) p :=
+      (smoothConnectedSum M N c d a).collar_localDiffeomorph p
+    have hEq : (fun x => csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart
+          a.1 Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ
+          (collarMap c.toBallChart d.toBallChart a.1 x))
+        = fun x => collarMap c'.toBallChart d'.toBallChart a.1 x :=
+      funext fun x => csTransport_collarMap c.toBallChart c'.toBallChart d.toBallChart
+        d'.toBallChart a.1 Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ x
+    have hFcomp : IsLocalDiffeomorphAt ((𝓡 2).prod 𝓘(ℝ, ℝ)) (𝓡 3) ∞
+        (fun x => csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart
+          a.1 Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ
+          (collarMap c.toBallChart d.toBallChart a.1 x)) p := by
+      rw [hEq]
+      exact (smoothConnectedSum M' N' c' d' a).collar_localDiffeomorph p
+    have hpt : hg.localInverse (collarMap c.toBallChart d.toBallChart a.1 p) = p :=
+      hg.localInverse_left_inv hg.localInverse_mem_target
+    have hFcomp' : IsLocalDiffeomorphAt ((𝓡 2).prod 𝓘(ℝ, ℝ)) (𝓡 3) ∞
+        (fun x => csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart
+          a.1 Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ
+          (collarMap c.toBallChart d.toBallChart a.1 x))
+        (hg.localInverse (collarMap c.toBallChart d.toBallChart a.1 p)) :=
+      (by rw [hpt]; exact hFcomp)
+    have h2 : IsLocalDiffeomorphAt (𝓡 3) (𝓡 3) ∞
+        (fun y => csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart
+          a.1 Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ
+          (collarMap c.toBallChart d.toBallChart a.1 (hg.localInverse y)))
+        (collarMap c.toBallChart d.toBallChart a.1 p) :=
+      (hg.localInverse_isLocalDiffeomorphAt).comp (K := 𝓡 3)
+        (P := ConnectedSumQuotient c'.toBallChart d'.toBallChart a.1.toHomeomorph) hFcomp'
+    refine isLocalDiffeomorphAt_of_eventuallyEq ?_ h2
+    filter_upwards [hg.localInverse_eventuallyEq_right] with y hy
+    simpa only [Function.comp_apply, id_eq] using
+      (congrArg (csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart
+        a.1 Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ) hy).symm
+
+theorem csTransportDiffeomorph
+    (Φd : M.Carrier ≃ₘ⟮𝓡 3, 𝓡 3⟯ M'.Carrier) (Ψd : N.Carrier ≃ₘ⟮𝓡 3, 𝓡 3⟯ N'.Carrier)
+    (hΦ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 →
+      Φd.toHomeomorph (c.toBallChart.chart x) = c'.toBallChart.chart x)
+    (hΨ : ∀ x : csModel, x ∈ Metric.closedBall (0 : csModel) 2 →
+      Ψd.toHomeomorph (d.toBallChart.chart x) = d'.toBallChart.chart x) :
+    letI := csChartedSpace c.toBallChart d.toBallChart a.1.toHomeomorph
+    letI := csIsManifold c.toBallChart d.toBallChart a.1.toHomeomorph
+      (contDiffOn_reflectMap a.1) (contDiffOn_reflectMapInv a.1)
+    letI := csChartedSpace c'.toBallChart d'.toBallChart a.1.toHomeomorph
+    letI := csIsManifold c'.toBallChart d'.toBallChart a.1.toHomeomorph
+      (contDiffOn_reflectMap a.1) (contDiffOn_reflectMapInv a.1)
+    Nonempty (ConnectedSumQuotient c.toBallChart d.toBallChart a.1.toHomeomorph ≃ₘ⟮𝓡 3, 𝓡 3⟯
+      ConnectedSumQuotient c'.toBallChart d'.toBallChart a.1.toHomeomorph) := by
+  let _ : ChartedSpace csModel (ConnectedSumQuotient c.toBallChart d.toBallChart a.1.toHomeomorph) :=
+    csChartedSpace c.toBallChart d.toBallChart a.1.toHomeomorph
+  let _ : IsManifold (𝓡 3) ∞ (ConnectedSumQuotient c.toBallChart d.toBallChart a.1.toHomeomorph) :=
+    csIsManifold c.toBallChart d.toBallChart a.1.toHomeomorph
+      (contDiffOn_reflectMap a.1) (contDiffOn_reflectMapInv a.1)
+  let _ : ChartedSpace csModel (ConnectedSumQuotient c'.toBallChart d'.toBallChart a.1.toHomeomorph) :=
+    csChartedSpace c'.toBallChart d'.toBallChart a.1.toHomeomorph
+  let _ : IsManifold (𝓡 3) ∞ (ConnectedSumQuotient c'.toBallChart d'.toBallChart a.1.toHomeomorph) :=
+    csIsManifold c'.toBallChart d'.toBallChart a.1.toHomeomorph
+      (contDiffOn_reflectMap a.1) (contDiffOn_reflectMapInv a.1)
+  exact ⟨IsLocalDiffeomorph.diffeomorphOfBijective
+    (isLocalDiffeomorph_csTransport c c' d d' a Φd Ψd hΦ hΨ)
+    (csTransport c.toBallChart c'.toBallChart d.toBallChart d'.toBallChart a.1
+      Φd.toHomeomorph Ψd.toHomeomorph hΦ hΨ).bijective⟩
+
+end LocalDiff
+end DifferentialGeometry.Topology

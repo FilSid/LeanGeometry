@@ -1,0 +1,56 @@
+module
+
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryRegionalSlimValue
+public import DifferentialGeometry.Geometry.Collapse.Fibration.OriginalSlabs
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Function Metric Bundle Manifold Filter
+open scoped ContDiff Manifold Topology
+open DifferentialGeometry.Topology.Manifold
+
+namespace DifferentialGeometry.Geometry.Collapse
+
+local notation "E3" => EuclideanSpace ℝ (Fin 3)
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace
+
+variable {X : Type} [mX : MetricSpace X] [ChartedSpace E3 X] [IsManifold 𝓘(ℝ, E3) ∞ X]
+  [CompleteSpace X] [SigmaCompactSpace X] {g : SmoothRiemannianMetric 𝓘(ℝ, E3) X}
+  {hmetric : ∀ a b : X, riemannianEDistOf g a b = ENNReal.ofReal (dist a b)}
+  {ρ : X → ℝ} {hρ : ∀ p, 0 < ρ p} {β₁ Δ σs : ℝ} {K : ℕ} {j : X}
+
+namespace SlimCentreOn
+
+theorem isCompact_slab (c : SlimCentreOn X g hmetric ρ hρ β₁ Δ σs K j) {a : ℝ}
+    (ha : a < 905 * 10 ^ 3 * Δ) :
+    IsCompact {x | x ∈ ball j (10 ^ 6 * Δ * ρ j) ∧ |c.coord x| ≤ a} := by
+  have hr := hρ j
+  have hball1e6 : @ball X (mX.rescale (ρ j)⁻¹ (inv_pos.mpr hr)).toPseudoMetricSpace j (10 ^ 6 * Δ) =
+      @ball X mX.toPseudoMetricSpace j ((10 ^ 6 * Δ) * ρ j) := by
+    have h := MetricSpace.rescale_ball (m := mX) (ρ j)⁻¹ (inv_pos.mpr hr) j ((10 ^ 6 * Δ) * ρ j)
+    have hrad : (ρ j)⁻¹ * ((10 ^ 6 * Δ) * ρ j) = (10 ^ 6 * Δ) := by field_simp
+    simpa [hrad] using h
+  let P := c.zeroLevelChart
+  let iZ := c.instZ
+  let hMc : CompleteSpace X := ‹CompleteSpace X›
+  let mR : MetricSpace X := mX.rescale (ρ j)⁻¹ (inv_pos.mpr hr)
+  let bR := radialScaledBundle g (ρ j)⁻¹ (inv_pos.mpr hr)
+  let cR : IsContinuousRiemannianBundle E3 (fun x : X => TangentSpace 𝓘(ℝ, E3) x) :=
+    Bundle.instIsContinuousRiemannianBundle ((scaleMetric ((ρ j)⁻¹ ^ 2) (pow_pos (inv_pos.mpr hr) 2) g).toContinuousRiemannianMetric)
+  let iR : IsRiemannianManifold 𝓘(ℝ, E3) X :=
+    radialScaledManifold (m := mX) g hmetric (ρ j)⁻¹ (inv_pos.mpr hr)
+  let kR : CompleteSpace X := (mX.rescale_completeSpace_iff (ρ j)⁻¹ (inv_pos.mpr hr)).mpr hMc
+  have h1 := P.toSlimChart.isCompact_closedSlab ha
+  convert h1 using 1
+  ext x
+  exact and_congr_left' (Set.ext_iff.mp hball1e6 x).symm
+
+end SlimCentreOn
+
+end DifferentialGeometry.Geometry.Collapse

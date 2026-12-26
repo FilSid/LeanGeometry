@@ -1,0 +1,89 @@
+module
+
+public import DifferentialGeometry.Analysis.Elliptic.ConnectionLaplacian.ChartRepresentationBounds.Components.CovariantDerivative
+
+public section
+
+open DifferentialGeometry.Geometry.Connection
+
+noncomputable section
+
+open Bundle Manifold Set IsManifold ContinuousLinearMap Filter
+open scoped Manifold Topology Bundle ContDiff BigOperators
+
+namespace DifferentialGeometry
+namespace Analysis
+namespace Elliptic
+
+open DifferentialGeometry.Analysis.Integration.Measure.Riemannian
+open DifferentialGeometry.Analysis.Integration.L2.SmoothSections
+open DifferentialGeometry.Geometry.Coordinates.Tensor.Components
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [I.Boundaryless] [T2Space M] [SigmaCompactSpace M]
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] in
+theorem chart_pulled_tensor_repr_norm_le_chartComp_bounds
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) (α : M) :
+    ∃ K : ℝ, 0 ≤ K ∧
+      ∀ (T : SmoothCcTensor g r s),
+      ∀ {b : M}, b ∈ tsupport (fun x : M =>
+          ((chartAtlasPOU I M α : C^∞⟮I, M; ℝ⟯) : M → ℝ) x) →
+        ‖tensorRSChartESectionRepr (I := I) r s α
+            (fun y : M => T.toSection y) b‖ ≤
+          K * ∑ Idx : Fin r → Fin (Module.finrank ℝ E),
+            ∑ Jdx : Fin s → Fin (Module.finrank ℝ E),
+              |tensorChartComponentRaw (I := I) (M := M)
+                g r s T α Idx Jdx b| ∧
+        ‖fderiv ℝ
+            (tensorRSChartESectionRepr (I := I) r s α
+                (fun y : M => T.toSection y) ∘ (extChartAt I α).symm)
+            (extChartAt I α b)‖ ≤
+          K * ∑ Idx : Fin r → Fin (Module.finrank ℝ E),
+            ∑ Jdx : Fin s → Fin (Module.finrank ℝ E),
+              ‖fderiv ℝ (tensorChartComponentRaw (I := I) (M := M)
+                  g r s T α Idx Jdx ∘ (extChartAt I α).symm)
+                (extChartAt I α b)‖ := by
+  classical
+  set K_basis : ℝ := tensorChartBasisNormConstant (E := E) r s with hK_basis_def
+  have hK_basis_nn : 0 ≤ K_basis :=
+    DifferentialGeometry.Geometry.Coordinates.Tensor.tensorChartBasisNormConstant_nonneg (E := E) r s
+  set K_set : Set M := tsupport (fun x : M =>
+      ((chartAtlasPOU I M α : C^∞⟮I, M; ℝ⟯) : M → ℝ) x) with hK_set_def
+  have hK_sub : K_set ⊆ (chartAt H α).source :=
+    (chartAtlasPOU_isSubordinate I M) α
+  refine ⟨K_basis, hK_basis_nn, ?_⟩
+  intro T b hb
+  have hb_chart : b ∈ (chartAt H α).source := hK_sub hb
+  refine ⟨?_, ?_⟩
+  · refine le_trans
+      (reprNorm_le_sum_components (I := I) (M := M)
+        g r s T α b) ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum ?_
+    intro Idx _
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum ?_
+    intro Jdx _
+    rw [mul_comm K_basis _]
+  · refine le_trans
+      (fderiv_repr_opNorm_le_sum_fderiv_components (I := I) (M := M)
+        g r s T α (b := b) hb_chart) ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum ?_
+    intro Idx _
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum ?_
+    intro Jdx _
+    rw [mul_comm K_basis _]
+    refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+    exact DifferentialGeometry.Geometry.Coordinates.Tensor.tensorChartBasisElement_norm_le (E := E) r s Idx Jdx
+
+end Elliptic
+end Analysis
+end DifferentialGeometry
+
+end

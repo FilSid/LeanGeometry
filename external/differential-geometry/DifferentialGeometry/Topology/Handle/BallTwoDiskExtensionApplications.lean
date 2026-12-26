@@ -1,0 +1,74 @@
+module
+
+public import DifferentialGeometry.Topology.Handle.BallTwoDiskExtension
+public import DifferentialGeometry.Topology.Manifold.ClosedBall.Diffeomorph
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Metric Function
+open scoped ContDiff Manifold InnerProductSpace Topology
+
+namespace DifferentialGeometry.Topology.Handle
+
+attribute [local instance] closedCellChartedSpaceSucc closedCellIsManifold
+
+def closedCellDiffeomorphOfImageEq
+    (Q : EuclideanSpace ℝ (Fin 3) ≃ₘ[ℝ] EuclideanSpace ℝ (Fin 3))
+    (hQ : Q '' closedBall 0 1 = closedBall 0 1) :
+    Diffeomorph (𝓡∂ 3) (𝓡∂ 3) (ClosedCell 3) (ClosedCell 3) ∞ :=
+  DifferentialGeometry.Topology.Manifold.closedCellDiffeomorph (m := 2) Q hQ
+
+theorem closedCellDiffeomorphOfImageEq_val
+    (Q : EuclideanSpace ℝ (Fin 3) ≃ₘ[ℝ] EuclideanSpace ℝ (Fin 3))
+    (hQ : Q '' closedBall 0 1 = closedBall 0 1) (x : ClosedCell 3) :
+    ((closedCellDiffeomorphOfImageEq Q hQ x : ClosedCell 3) : EuclideanSpace ℝ (Fin 3)) =
+      Q (x : EuclideanSpace ℝ (Fin 3)) :=
+  rfl
+
+theorem exists_closedCell_diffeomorph_eqOn_two_boundary_disks
+    (F₀ F₁ : PartialDiffeomorph (𝓡 3) (𝓡 3) (EuclideanSpace ℝ (Fin 3))
+      (EuclideanSpace ℝ (Fin 3)) ∞)
+    (φ₀ φ₁ : PartialDiffeomorph (𝓡 2) (𝓡 2) (EuclideanSpace ℝ (Fin 2))
+      (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) ∞)
+    {R : ℝ} (hR : 0 < R) (hφ₀ : closedBall 0 R ⊆ φ₀.source) (hφ₁ : closedBall 0 R ⊆ φ₁.source)
+    (hF₀ : ∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin 2)) R,
+      (φ₀ x : EuclideanSpace ℝ (Fin 3)) ∈ F₀.source)
+    (hF₁ : ∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin 2)) R,
+      (φ₁ x : EuclideanSpace ℝ (Fin 3)) ∈ F₁.source)
+    (hbd₀ : MapsTo F₀ (sphere 0 1 ∩ F₀.source) (sphere 0 1))
+    (hbd₁ : MapsTo F₁ (sphere 0 1 ∩ F₁.source) (sphere 0 1))
+    (hside₀ : MapsTo F₀ (closedBall 0 1 ∩ F₀.source) (closedBall 0 1))
+    (hside₁ : MapsTo F₁ (closedBall 0 1 ∩ F₁.source) (closedBall 0 1))
+    (p₀ : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) {a : ℝ} (ha : -1 < a) (ha' : a < 1)
+    (hcap : {θ : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 |
+      a ≤ ⟪(θ : EuclideanSpace ℝ (Fin 3)), (p₀ : EuclideanSpace ℝ (Fin 3))⟫_ℝ} ⊆ φ₀ '' ball 0 R)
+    (hφ₁cap : ∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin 2)) R,
+      ⟪(φ₁ x : EuclideanSpace ℝ (Fin 3)), (p₀ : EuclideanSpace ℝ (Fin 3))⟫_ℝ < a)
+    (hdisj : ∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin 2)) R,
+      ∀ θ : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
+        a ≤ ⟪(θ : EuclideanSpace ℝ (Fin 3)), (p₀ : EuclideanSpace ℝ (Fin 3))⟫_ℝ →
+          F₁ (φ₁ x : EuclideanSpace ℝ (Fin 3)) ≠ F₀ (θ : EuclideanSpace ℝ (Fin 3)))
+    (hori : 0 < (fderiv ℝ F₀ (p₀ : EuclideanSpace ℝ (Fin 3))).det *
+      (fderiv ℝ F₁ (φ₁ 0 : EuclideanSpace ℝ (Fin 3))).det)
+    {K₁ : Set (EuclideanSpace ℝ (Fin 3))} (hK₁ : IsCompact K₁)
+    (hK₁φ : K₁ ⊆ Subtype.val '' (φ₁ '' ball 0 R)) :
+    ∃ D : Diffeomorph (𝓡∂ 3) (𝓡∂ 3) (ClosedCell 3) (ClosedCell 3) ∞,
+      (∃ V₀ : Set (EuclideanSpace ℝ (Fin 3)), IsOpen V₀ ∧
+        Subtype.val '' {θ : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 |
+          a ≤ ⟪(θ : EuclideanSpace ℝ (Fin 3)), (p₀ : EuclideanSpace ℝ (Fin 3))⟫_ℝ} ⊆ V₀ ∧
+        V₀ ⊆ F₀.source ∧ ∀ x : ClosedCell 3, (x : EuclideanSpace ℝ (Fin 3)) ∈ V₀ →
+          (D x : EuclideanSpace ℝ (Fin 3)) = F₀ (x : EuclideanSpace ℝ (Fin 3))) ∧
+      (∃ V₁ : Set (EuclideanSpace ℝ (Fin 3)), IsOpen V₁ ∧ K₁ ⊆ V₁ ∧ V₁ ⊆ F₁.source ∧
+        ∀ x : ClosedCell 3, (x : EuclideanSpace ℝ (Fin 3)) ∈ V₁ →
+          (D x : EuclideanSpace ℝ (Fin 3)) = F₁ (x : EuclideanSpace ℝ (Fin 3))) := by
+  obtain ⟨Q, hQ, ⟨V₀, hV₀, hKV₀, hV₀F, hQ₀⟩, ⟨V₁, hV₁, hKV₁, hV₁F, hQ₁⟩⟩ :=
+    exists_diffeomorph_closedBall_eqOn_two_boundary_disks F₀ F₁ φ₀ φ₁ hR hφ₀ hφ₁ hF₀ hF₁ hbd₀
+      hbd₁ hside₀ hside₁ p₀ ha ha' hcap hφ₁cap hdisj hori hK₁ hK₁φ
+  exact ⟨closedCellDiffeomorphOfImageEq Q hQ,
+    ⟨V₀, hV₀, hKV₀, hV₀F, fun x hx => hQ₀ hx⟩, ⟨V₁, hV₁, hKV₁, hV₁F, fun x hx => hQ₁ hx⟩⟩
+
+end DifferentialGeometry.Topology.Handle

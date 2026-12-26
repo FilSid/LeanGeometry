@@ -1,0 +1,119 @@
+module
+
+public import DifferentialGeometry.Analysis.Elliptic.MetricExtension
+public import DifferentialGeometry.Analysis.Elliptic.Regularity.ChartBilinear.H1Compl.Defs
+public import DifferentialGeometry.Analysis.Integration.Measure.WithDensity
+public import DifferentialGeometry.Analysis.Elliptic.Operator.ChartLocalLaplacian
+public import DifferentialGeometry.Analysis.Elliptic.Operator.ChartMeasureEquiv
+public import DifferentialGeometry.Geometry.TensorField.Multilinear.Bundle.Defs
+
+@[expose] public section
+
+noncomputable section
+
+open Bundle Manifold Set MeasureTheory Filter Topology Function
+open scoped Manifold Topology ContDiff Matrix InnerProductSpace BigOperators
+  RealInnerProductSpace ENNReal
+
+namespace DifferentialGeometry.Analysis.Elliptic.Regularity.ChartBilinear
+
+
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+
+private local instance : MeasurableSpace E := borel E
+private local instance : BorelSpace E := ⟨rfl⟩
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+local notation "EuclN" => EuclideanSpace ℝ (Fin (Module.finrank ℝ E))
+
+omit [NeZero (Module.finrank ℝ E)] in
+lemma densityOnEuclid_bounded_on_compact
+    (g : SmoothRiemannianMetric I M) (α : M)
+    {K : Set EuclN} (hK : IsCompact K)
+    (hK_in : K ⊆ chartTargetEuclid (I := I) (M := M) α) :
+    ∃ c_min c_max : ℝ, 0 < c_min ∧ c_min ≤ c_max ∧
+      ∀ y ∈ K, c_min ≤ densityOnEuclid (I := I) g α y ∧
+        densityOnEuclid (I := I) g α y ≤ c_max := by
+  classical
+  by_cases hK_empty : K = ∅
+  · refine ⟨1, 1, by norm_num, le_refl _, ?_⟩
+    intro y hy
+    rw [hK_empty] at hy
+    exact absurd hy (Set.notMem_empty y)
+  have h_dens_contOn : ContinuousOn (densityOnEuclid (I := I) g α)
+      (chartTargetEuclid (I := I) (M := M) α) :=
+    (densityOnEuclid_contDiffOn (I := I) g α).continuousOn
+  have h_dens_contOn_K : ContinuousOn (densityOnEuclid (I := I) g α) K :=
+    h_dens_contOn.mono hK_in
+  have h_dens_pos : ∀ y ∈ K, 0 < densityOnEuclid (I := I) g α y :=
+    fun y hy => densityOnEuclid_pos (I := I) g α (hK_in hy)
+  have h_K_ne : K.Nonempty := Set.nonempty_iff_ne_empty.mpr hK_empty
+  obtain ⟨y_min, hy_min, h_min_eq⟩ := hK.exists_isMinOn h_K_ne h_dens_contOn_K
+  obtain ⟨y_max, hy_max, h_max_eq⟩ := hK.exists_isMaxOn h_K_ne h_dens_contOn_K
+  set c_min : ℝ := densityOnEuclid (I := I) g α y_min with hcmin_def
+  set c_max : ℝ := densityOnEuclid (I := I) g α y_max with hcmax_def
+  have hc_min_pos : 0 < c_min := h_dens_pos y_min hy_min
+  have hc_min_le_max : c_min ≤ c_max := by
+    have h := h_min_eq hy_max
+    exact h
+  refine ⟨c_min, c_max, hc_min_pos, hc_min_le_max, ?_⟩
+  intro y hy
+  refine ⟨h_min_eq hy, h_max_eq hy⟩
+
+omit [NeZero (Module.finrank ℝ E)] in
+lemma densityOnEuclid_continuousOn (g : SmoothRiemannianMetric I M) (α : M) :
+    ContinuousOn (densityOnEuclid (I := I) g α)
+      (chartTargetEuclid (I := I) (M := M) α) :=
+  (densityOnEuclid_contDiffOn (I := I) g α).continuousOn
+
+omit [NeZero (Module.finrank ℝ E)] in
+lemma volume_restrict_compact_le_chartPulledWeightedMeasure
+    [I.Boundaryless]
+    {g : SmoothRiemannianMetric I M} (α : M)
+    {K : Set EuclN} (hK_compact : IsCompact K)
+    (hK_meas : MeasurableSet K)
+    (hK_in : K ⊆ chartTargetEuclid (I := I) (M := M) α) :
+    ∃ c : ℝ, 0 < c ∧
+      (volume : Measure EuclN).restrict K ≤
+        ENNReal.ofReal c •
+          ((H1Compl.chartPulledWeightedMeasure (I := I) g α).restrict
+            (chartTargetEuclid (I := I) (M := M) α)) := by
+  classical
+  obtain ⟨c, hc_pos, h_le⟩ :=
+    DifferentialGeometry.Analysis.Integration.exists_restrict_le_smul_withDensity
+      (mu := (volume : Measure EuclN))
+      (U := chartTargetEuclid (I := I) (M := M) α)
+      (chartTargetEuclid_isOpen (I := I) (M := M) α)
+      (densityOnEuclid_continuousOn (I := I) (M := M) g α)
+      (fun y hy => densityOnEuclid_pos (I := I) g α hy)
+      hK_compact hK_meas hK_in
+  exact ⟨c, hc_pos, by simpa [H1Compl.chartPulledWeightedMeasure] using h_le⟩
+
+omit [NeZero (Module.finrank ℝ E)] in
+lemma memLp_volume_restrict_of_memLp_chartPulledWeightedMeasure
+    [I.Boundaryless]
+    {g : SmoothRiemannianMetric I M} {α : M} {w : EuclN → ℝ}
+    (hw : MemLp w 2
+      ((H1Compl.chartPulledWeightedMeasure (I := I) g α).restrict
+        (chartTargetEuclid (I := I) (M := M) α)))
+    {K : Set EuclN} (hK_compact : IsCompact K)
+    (hK_meas : MeasurableSet K)
+    (hK_in : K ⊆ chartTargetEuclid (I := I) (M := M) α) :
+    MemLp w 2 ((volume : Measure EuclN).restrict K) := by
+  classical
+  obtain ⟨c, _hc_pos, h_le⟩ :=
+    volume_restrict_compact_le_chartPulledWeightedMeasure (I := I) (M := M)
+      α hK_compact hK_meas hK_in
+  exact hw.of_measure_le_smul (c := ENNReal.ofReal c) ENNReal.ofReal_ne_top h_le
+
+
+
+
+end DifferentialGeometry.Analysis.Elliptic.Regularity.ChartBilinear

@@ -1,0 +1,935 @@
+module
+
+public import DifferentialGeometry.Analysis.Spectral.Tensor.EllipticBridge.EigenvectorWeakSolution.Cross.RightDivergenceL2Bound
+public import DifferentialGeometry.Analysis.Spectral.Tensor.EllipticBridge.EigenvectorWeakSolution.LowerOrder.WeightedL2Bounds
+public import DifferentialGeometry.Analysis.Integration.Lp.FiniteSum
+public import DifferentialGeometry.Analysis.Spectral.Tensor.EllipticBridge.EigenvectorWeakSolution.EnergyBound.PartitionOfUnitySobolev.WeakPartials
+public import DifferentialGeometry.Analysis.Spectral.Tensor.EllipticBridge.EigenvectorWeakSolution.SmoothRepresentative.EigenIdxPos
+import all Mathlib.Algebra.Group.Action.Pi
+import all Mathlib.Algebra.Group.Basic
+import all Mathlib.Algebra.Group.Semigroup
+import all Mathlib.Algebra.GroupWithZero.Defs
+import all Mathlib.Algebra.GroupWithZero.Nat
+import all Mathlib.Algebra.Module.Defs
+import all Mathlib.Algebra.Order.GroupWithZero.Basic
+import all Mathlib.Algebra.Order.GroupWithZero.Defs
+import all Mathlib.Algebra.Order.IsBotOne
+import all Mathlib.Algebra.Order.Monoid.Canonical.Defs
+import all Mathlib.Algebra.Order.Monoid.Defs
+import all Mathlib.Algebra.Order.Ring.Defs
+import all Mathlib.Algebra.Ring.Defs
+import all Mathlib.Algebra.Ring.Nat
+import all Mathlib.Analysis.Normed.Group.Continuity
+import all Mathlib.Analysis.Normed.Group.Defs
+import all Mathlib.Analysis.Normed.Group.Real
+import all Mathlib.Analysis.Normed.Group.Uniform
+import all Mathlib.Data.Fintype.Prod
+import all Mathlib.Basic.FunLike.Basic
+import all Mathlib.Order.Notation
+import all Mathlib.Tactic.NormNum.Basic
+import all Mathlib.Tactic.NormNum.Ineq
+import all Mathlib.Tactic.NormNum.Result
+import all Mathlib.Tactic.Positivity.Core
+import all Mathlib.Tactic.Ring.Basic
+import all Mathlib.Tactic.Ring.Common
+import all Mathlib.Topology.Algebra.Ring.Real
+
+@[expose] public section
+
+open DifferentialGeometry.Analysis.Spectral
+
+noncomputable section
+
+open Bundle Manifold MeasureTheory Set Filter
+open scoped Manifold Topology ContDiff ENNReal NNReal BigOperators
+  RealInnerProductSpace InnerProductSpace
+
+namespace DifferentialGeometry.Analysis.Spectral.Tensor.EllipticBridge.EigenvectorWeakSolution.RightHandSide.Chart
+
+
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [CompleteSpace E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [I.Boundaryless] [T2Space M] [SigmaCompactSpace M]
+
+
+open DifferentialGeometry.Analysis.Sobolev.Chart
+open DifferentialGeometry.Analysis.Elliptic.TensorRegularity.CovDeriv.ChartForm
+
+open DifferentialGeometry.Analysis.Elliptic.Regularity.ChartBilinear.H1Compl
+
+private local instance : MeasurableSpace E := borel E
+private local instance : BorelSpace E := ⟨rfl⟩
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+local notation "EuclN" => EuclideanSpace ℝ (Fin (Module.finrank ℝ E))
+
+section Aggregate
+
+private lemma le_sixSum (a₁ a₂ a₃ a₄ a₅ a₆ : ℝ≥0∞) :
+    a₁ ≤ a₁ + a₂ + a₃ + a₄ + a₅ + a₆ ∧
+      a₂ ≤ a₁ + a₂ + a₃ + a₄ + a₅ + a₆ ∧
+      a₃ ≤ a₁ + a₂ + a₃ + a₄ + a₅ + a₆ ∧
+      a₄ ≤ a₁ + a₂ + a₃ + a₄ + a₅ + a₆ ∧
+      a₅ ≤ a₁ + a₂ + a₃ + a₄ + a₅ + a₆ ∧
+      a₆ ≤ a₁ + a₂ + a₃ + a₄ + a₅ + a₆ := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · calc a₁ ≤ a₁ + a₂ := le_self_add
+      _ ≤ a₁ + a₂ + a₃ := le_self_add
+      _ ≤ a₁ + a₂ + a₃ + a₄ := le_self_add
+      _ ≤ a₁ + a₂ + a₃ + a₄ + a₅ := le_self_add
+      _ ≤ a₁ + a₂ + a₃ + a₄ + a₅ + a₆ := le_self_add
+  · calc a₂ ≤ a₁ + a₂ := le_add_self
+      _ ≤ a₁ + a₂ + a₃ := le_self_add
+      _ ≤ a₁ + a₂ + a₃ + a₄ := le_self_add
+      _ ≤ a₁ + a₂ + a₃ + a₄ + a₅ := le_self_add
+      _ ≤ a₁ + a₂ + a₃ + a₄ + a₅ + a₆ := le_self_add
+  · calc a₃ ≤ a₁ + a₂ + a₃ := le_add_self
+      _ ≤ a₁ + a₂ + a₃ + a₄ := le_self_add
+      _ ≤ a₁ + a₂ + a₃ + a₄ + a₅ := le_self_add
+      _ ≤ a₁ + a₂ + a₃ + a₄ + a₅ + a₆ := le_self_add
+  · calc a₄ ≤ a₁ + a₂ + a₃ + a₄ := le_add_self
+      _ ≤ a₁ + a₂ + a₃ + a₄ + a₅ := le_self_add
+      _ ≤ a₁ + a₂ + a₃ + a₄ + a₅ + a₆ := le_self_add
+  · calc a₅ ≤ a₁ + a₂ + a₃ + a₄ + a₅ := le_add_self
+      _ ≤ a₁ + a₂ + a₃ + a₄ + a₅ + a₆ := le_self_add
+  · exact le_add_self
+
+end Aggregate
+
+section MainBound
+
+end MainBound
+
+section TermMemLp
+
+variable (g : SmoothRiemannianMetric I M) (r s : ℕ)
+  (i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s)
+  (α : M) (P₀ : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s)
+
+omit [CompleteSpace E] in
+private lemma weightedGradCoeffDivLimit_sum_memLp :
+    MemLp
+      (fun y => ∑ l : Fin (Module.finrank ℝ E),
+        LowerOrder.weightedGradCoeffDivLimit (I := I) (M := M)
+          g r s i α P₀ l y) 2
+      ((chartPulledWeightedMeasure (I := I) g α).restrict
+        (chartTargetEuclid (I := I) (M := M) α)) := by
+  classical
+  exact memLp_finsetSum _
+    (fun l _ => EnergyBound.weightedGradCoeffDivLimit_memLp_weighted
+      (I := I) (M := M) g r s i α P₀ l)
+
+omit [CompleteSpace E] in
+private lemma weightedGradCoeffDivLimit_sum_ae_zero_off_chartPouKernel :
+    ∀ᵐ y ∂((chartPulledWeightedMeasure (I := I) g α).restrict
+        (chartTargetEuclid (I := I) (M := M) α)),
+      y ∉ chartPouKernel (I := I) (M := M) α →
+        (∑ l : Fin (Module.finrank ℝ E),
+          LowerOrder.weightedGradCoeffDivLimit (I := I) (M := M)
+            g r s i α P₀ l y) = 0 :=
+  Filter.Eventually.of_forall (fun _y hy =>
+    Finset.sum_eq_zero (fun l _ =>
+      EnergyBound.weightedGradCoeffDivLimit_eq_zero_off_chartPouKernel
+        (I := I) (M := M) g r s i α P₀ l hy))
+
+end TermMemLp
+
+section Aggregate
+
+open DifferentialGeometry.Analysis.Spectral in
+private def eigenvectorChartComponentELpNorm
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s)
+    (α : M) (P₀ : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s) : ℝ≥0∞ :=
+  eLpNorm (eigenvectorChartComponentFun (I := I) (M := M)
+      g r s i α P₀) 2
+    ((chartPulledWeightedMeasure (I := I) g α).restrict
+      (chartTargetEuclid (I := I) (M := M) α))
+
+private def crossLeftLimitELpNormSum
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s)
+    (α : M) : ℝ≥0∞ :=
+  ∑ P : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r (s + 1),
+    eLpNorm ((EigenvectorWeakSolution.Cross.crossLeftLimitComponent (I := I) (M := M)
+        g r s i α P :
+        Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+      ((chartPulledWeightedMeasure (I := I) g α).restrict
+        (chartTargetEuclid (I := I) (M := M) α))
+
+private def crossRightLimitELpNormSum
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s)
+    (α : M) : ℝ≥0∞ :=
+  ∑ P : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+    eLpNorm ((EigenvectorWeakSolution.Cross.crossRightLimitComponent (I := I) (M := M)
+        g r s i α P :
+        Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+      ((chartPulledWeightedMeasure (I := I) g α).restrict
+        (chartTargetEuclid (I := I) (M := M) α))
+
+private def partialLimitELpNormSum
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s)
+    (α : M) : ℝ≥0∞ :=
+  ∑ P : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+    ∑ k : Fin (Module.finrank ℝ E),
+      eLpNorm ((LowerOrder.partialLpLimit (I := I) (M := M) g r s i α P k :
+          Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+        ((chartPulledWeightedMeasure (I := I) g α).restrict
+          (chartTargetEuclid (I := I) (M := M) α))
+
+private def componentLimitELpNormSum
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s)
+    (α : M) : ℝ≥0∞ :=
+  ∑ p : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+    eLpNorm ((LowerOrder.componentLpLimit (I := I) (M := M) g r s i α p :
+        Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+      ((chartPulledWeightedMeasure (I := I) g α).restrict
+        (chartTargetEuclid (I := I) (M := M) α))
+
+private def cutoffPartialLimitELpNormSum
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s)
+    (α : M) : ℝ≥0∞ :=
+  ∑ P : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+    ∑ l : Fin (Module.finrank ℝ E),
+      eLpNorm ((EigenvectorWeakSolution.Cross.cutoffPartialLpLimit (I := I) (M := M)
+          g r s i α P l :
+          Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+        ((chartPulledWeightedMeasure (I := I) g α).restrict
+          (chartTargetEuclid (I := I) (M := M) α))
+
+private def eigenvectorChartRHSELpControl
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s)
+    (α : M) (P₀ : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s) : ℝ≥0∞ :=
+  eigenvectorChartComponentELpNorm (I := I) (M := M) g r s i α P₀ +
+    crossLeftLimitELpNormSum (I := I) (M := M) g r s i α +
+    crossRightLimitELpNormSum (I := I) (M := M) g r s i α +
+    partialLimitELpNormSum (I := I) (M := M) g r s i α +
+    componentLimitELpNormSum (I := I) (M := M) g r s i α +
+    cutoffPartialLimitELpNormSum (I := I) (M := M) g r s i α
+
+omit [CompleteSpace E] in
+private lemma eigenvectorChartComponentELpNorm_le_rhsELpControl
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s)
+    (α : M) (P₀ : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s) :
+    eigenvectorChartComponentELpNorm (I := I) (M := M) g r s i α P₀
+      ≤ eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+  rw [eigenvectorChartRHSELpControl]
+  exact (le_sixSum _ _ _ _ _ _).1
+
+omit [CompleteSpace E] in
+private lemma crossLeftLimitELpNormSum_le_rhsELpControl
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s)
+    (α : M) (P₀ : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s) :
+    crossLeftLimitELpNormSum (I := I) (M := M) g r s i α
+      ≤ eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+  rw [eigenvectorChartRHSELpControl]
+  exact (le_sixSum _ _ _ _ _ _).2.1
+
+omit [CompleteSpace E] in
+private lemma crossRightLimitELpNormSum_le_rhsELpControl
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s)
+    (α : M) (P₀ : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s) :
+    crossRightLimitELpNormSum (I := I) (M := M) g r s i α
+      ≤ eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+  rw [eigenvectorChartRHSELpControl]
+  exact (le_sixSum _ _ _ _ _ _).2.2.1
+
+omit [CompleteSpace E] in
+private lemma partialLimitELpNormSum_le_rhsELpControl
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s)
+    (α : M) (P₀ : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s) :
+    partialLimitELpNormSum (I := I) (M := M) g r s i α
+      ≤ eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+  rw [eigenvectorChartRHSELpControl]
+  exact (le_sixSum _ _ _ _ _ _).2.2.2.1
+
+omit [CompleteSpace E] in
+private lemma componentLimitELpNormSum_le_rhsELpControl
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s)
+    (α : M) (P₀ : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s) :
+    componentLimitELpNormSum (I := I) (M := M) g r s i α
+      ≤ eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+  rw [eigenvectorChartRHSELpControl]
+  exact (le_sixSum _ _ _ _ _ _).2.2.2.2.1
+
+omit [CompleteSpace E] in
+private lemma cutoffPartialLimitELpNormSum_le_rhsELpControl
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s)
+    (α : M) (P₀ : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s) :
+    cutoffPartialLimitELpNormSum (I := I) (M := M) g r s i α
+      ≤ eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+  rw [eigenvectorChartRHSELpControl]
+  exact (le_sixSum _ _ _ _ _ _).2.2.2.2.2
+
+end Aggregate
+
+section TermBounds
+
+variable (g : SmoothRiemannianMetric I M) (r s : ℕ)
+  (α : M) (P₀ : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s)
+
+omit [CompleteSpace E] in
+private lemma eigenvectorChartComponentFun_eLpNorm_le_uniform :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s,
+        eLpNorm (eigenvectorChartComponentFun (I := I) (M := M) g r s i α P₀) 2
+            ((chartPulledWeightedMeasure (I := I) g α).restrict
+              (chartTargetEuclid (I := I) (M := M) α))
+          ≤ ENNReal.ofReal C *
+            eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+  refine ⟨1, by norm_num, fun i => ?_⟩
+  rw [_root_.ENNReal.ofReal_one, one_mul]
+  change eigenvectorChartComponentELpNorm (I := I) (M := M) g r s i α P₀ ≤
+    eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀
+  exact eigenvectorChartComponentELpNorm_le_rhsELpControl (I := I) (M := M)
+    g r s i α P₀
+
+omit [CompleteSpace E] in
+private lemma eigenvectorChartCrossLeftContraction_eLpNorm_le_uniform :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s,
+        eLpNorm (eigenvectorChartCrossLeftContraction (I := I) (M := M) g r s i α P₀) 2
+            ((chartPulledWeightedMeasure (I := I) g α).restrict
+              (chartTargetEuclid (I := I) (M := M) α))
+          ≤ ENNReal.ofReal C *
+            eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+  classical
+  set μw : Measure EuclN :=
+    (chartPulledWeightedMeasure (I := I) g α).restrict
+      (chartTargetEuclid (I := I) (M := M) α) with hμw_def
+  set F : (DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r (s + 1) ×
+      DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r (s + 1)) →
+      ChartPartial.TensorEigenIdx (I := I) (M := M) g r s → EuclN → ℝ :=
+    fun x i y =>
+      (covChartMetricGram (I := I) (M := M) g r (s + 1) α x.1 x.2 y *
+          VariationalIdentity.crossLeftTestCoeff (I := I) (M := M) g r s α P₀ x.2 y) *
+        ((EigenvectorWeakSolution.Cross.crossLeftLimitComponent (I := I) (M := M)
+          g r s i α x.1 :
+          Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) y
+    with hF_def
+  have hF_bd : ∀ x : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r (s + 1) ×
+      DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r (s + 1), ∃ C : ℝ, 0 ≤ C ∧
+      ∀ i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s,
+        eLpNorm (F x i) 2 μw
+          ≤ ENNReal.ofReal C *
+            eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+    intro x
+    obtain ⟨C, hC_nn, hC_bd⟩ := EnergyBound.eLpNorm_weighted_contDiffOn_mul_le_uniform
+      (I := I) (M := M) g α
+      ((Elliptic.TensorRegularity.CovDeriv.covChartMetricGram_contDiffOn (I := I) (M := M)
+          g r (s + 1) α x.1 x.2).mul
+        (VariationalIdentity.crossLeftTestCoeff_contDiffOn (I := I) (M := M) g r s α P₀ x.2))
+      (EnergyBound.cutoffChartKernelEuclid_isCompact (I := I) (M := M) α)
+      (EnergyBound.cutoffChartKernelEuclid_subset_chartTargetEuclid (I := I) (M := M) α)
+    refine ⟨C, hC_nn, fun i => ?_⟩
+    have h_aezero :
+        ∀ᵐ y ∂((chartPulledWeightedMeasure (I := I) g α).restrict
+            (chartTargetEuclid (I := I) (M := M) α)),
+          y ∉ EnergyBound.cutoffChartKernelEuclid (I := I) (M := M) α →
+            ((EigenvectorWeakSolution.Cross.crossLeftLimitComponent (I := I) (M := M)
+              g r s i α x.1 :
+              Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) :
+              EuclN → ℝ) y = 0 := by
+      rw [EigenvectorWeakSolution.Cross.crossLeftLimitComponent]
+      exact
+        EnergyBound.tensorL2ChartComponentCutoff_ae_zero_off_cutoffChartKernelEuclid_weighted
+          (I := I) (M := M) g r (s + 1)
+          (Integration.L2.tensorCovGradL2Compl (I := I) (M := M) g r s
+            (ChartPartial.eigenvectorResolvent (I := I) (M := M) g r s i)) α x.1
+    have h_atom_le :
+        eLpNorm ((EigenvectorWeakSolution.Cross.crossLeftLimitComponent (I := I) (M := M)
+            g r s i α x.1 :
+            Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2 μw
+          ≤ eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+      refine le_trans ?_
+        (crossLeftLimitELpNormSum_le_rhsELpControl (I := I) (M := M)
+          g r s i α P₀)
+      rw [hμw_def, crossLeftLimitELpNormSum]
+      exact Finset.single_le_sum
+        (f := fun P => eLpNorm ((EigenvectorWeakSolution.Cross.crossLeftLimitComponent
+            (I := I) (M := M) g r s i α P :
+            Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+          ((chartPulledWeightedMeasure (I := I) g α).restrict
+            (chartTargetEuclid (I := I) (M := M) α)))
+        (fun P _ => zero_le) (Finset.mem_univ x.1)
+    rw [hμw_def, hF_def]
+    refine le_trans (hC_bd _
+      (EnergyBound.crossLeftLimitComponent_memLp_weighted (I := I) (M := M)
+        g r s i α x.1) h_aezero) ?_
+    gcongr
+  obtain ⟨C, hC_nn, hC_bd⟩ := DifferentialGeometry.Analysis.Integration.Lp.exists_eLpNorm_sum_le_mul_uniform
+    (μ := μw) F
+    (fun i => eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀)
+    hF_bd
+  refine ⟨C, hC_nn, fun i => ?_⟩
+  have h_eq : (fun y => ∑ x : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r (s + 1) ×
+      DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r (s + 1), F x i y)
+      = eigenvectorChartCrossLeftContraction (I := I) (M := M) g r s i α P₀ := by
+    funext y
+    simp only [eigenvectorChartCrossLeftContraction, hF_def, Fintype.sum_prod_type]
+  rw [← h_eq, hμw_def]
+  exact hC_bd i
+
+omit [CompleteSpace E] in
+private lemma eigenvectorChartCrossRightContraction_eLpNorm_le_uniform :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s,
+        eLpNorm (eigenvectorChartCrossRightContraction (I := I) (M := M) g r s i α P₀) 2
+            ((chartPulledWeightedMeasure (I := I) g α).restrict
+              (chartTargetEuclid (I := I) (M := M) α))
+          ≤ ENNReal.ofReal C *
+            eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+  classical
+  set μw : Measure EuclN :=
+    (chartPulledWeightedMeasure (I := I) g α).restrict
+      (chartTargetEuclid (I := I) (M := M) α) with hμw_def
+  set F : (DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s ×
+      DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s) →
+      ChartPartial.TensorEigenIdx (I := I) (M := M) g r s → EuclN → ℝ :=
+    fun x i y =>
+      (covChartMetricGram (I := I) (M := M) g r s α x.1 x.2 y *
+          VariationalIdentity.crossRightTestValueCoeff (I := I) (M := M) g r s α P₀ x.2 y) *
+        ((EigenvectorWeakSolution.Cross.crossRightLimitComponent (I := I) (M := M)
+          g r s i α x.1 :
+          Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) y
+    with hF_def
+  have hF_bd : ∀ x : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s ×
+      DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s, ∃ C : ℝ, 0 ≤ C ∧
+      ∀ i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s,
+        eLpNorm (F x i) 2 μw
+          ≤ ENNReal.ofReal C *
+            eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+    intro x
+    obtain ⟨C, hC_nn, hC_bd⟩ := EnergyBound.eLpNorm_weighted_contDiffOn_mul_le_uniform
+      (I := I) (M := M) g α
+      ((Elliptic.TensorRegularity.CovDeriv.covChartMetricGram_contDiffOn (I := I) (M := M) g r s α x.1 x.2).mul
+        (VariationalIdentity.crossRightTestValueCoeff_contDiffOn (I := I) (M := M) g r s α P₀ x.2))
+      (EnergyBound.cutoffChartKernelEuclid_isCompact (I := I) (M := M) α)
+      (EnergyBound.cutoffChartKernelEuclid_subset_chartTargetEuclid (I := I) (M := M) α)
+    refine ⟨C, hC_nn, fun i => ?_⟩
+    have h_aezero :
+        ∀ᵐ y ∂((chartPulledWeightedMeasure (I := I) g α).restrict
+            (chartTargetEuclid (I := I) (M := M) α)),
+          y ∉ EnergyBound.cutoffChartKernelEuclid (I := I) (M := M) α →
+            ((EigenvectorWeakSolution.Cross.crossRightLimitComponent (I := I) (M := M)
+              g r s i α x.1 :
+              Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) :
+              EuclN → ℝ) y = 0 := by
+      rw [EigenvectorWeakSolution.Cross.crossRightLimitComponent]
+      exact
+        EnergyBound.tensorL2ChartComponentCutoff_ae_zero_off_cutoffChartKernelEuclid_weighted
+          (I := I) (M := M) g r s
+          (Variational.H1Compl.TensorH1ComplToTensorL2 (I := I) (M := M) g r s
+            (ChartPartial.eigenvectorResolvent (I := I) (M := M) g r s i)) α x.1
+    have h_atom_le :
+        eLpNorm ((EigenvectorWeakSolution.Cross.crossRightLimitComponent (I := I) (M := M)
+            g r s i α x.1 :
+            Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2 μw
+          ≤ eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+      refine le_trans ?_
+        (crossRightLimitELpNormSum_le_rhsELpControl (I := I) (M := M)
+          g r s i α P₀)
+      rw [hμw_def, crossRightLimitELpNormSum]
+      exact Finset.single_le_sum
+        (f := fun P => eLpNorm ((EigenvectorWeakSolution.Cross.crossRightLimitComponent
+            (I := I) (M := M) g r s i α P :
+            Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+          ((chartPulledWeightedMeasure (I := I) g α).restrict
+            (chartTargetEuclid (I := I) (M := M) α)))
+        (fun P _ => zero_le) (Finset.mem_univ x.1)
+    rw [hμw_def, hF_def]
+    refine le_trans (hC_bd _
+      (EnergyBound.crossRightLimitComponent_memLp_weighted (I := I) (M := M)
+        g r s i α x.1) h_aezero) ?_
+    gcongr
+  obtain ⟨C, hC_nn, hC_bd⟩ := DifferentialGeometry.Analysis.Integration.Lp.exists_eLpNorm_sum_le_mul_uniform
+    (μ := μw) F
+    (fun i => eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀)
+    hF_bd
+  refine ⟨C, hC_nn, fun i => ?_⟩
+  have h_eq : (fun y => ∑ x : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s ×
+      DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s, F x i y)
+      = eigenvectorChartCrossRightContraction (I := I) (M := M) g r s i α P₀ := by
+    funext y
+    simp only [eigenvectorChartCrossRightContraction, hF_def, Fintype.sum_prod_type]
+  rw [← h_eq, hμw_def]
+  exact hC_bd i
+
+omit [CompleteSpace E] in
+private lemma covPrincipalRotationCoeffLimit_eLpNorm_le_uniform :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s,
+        eLpNorm (LowerOrder.covPrincipalRotationCoeffLimit (I := I) (M := M) g r s i α P₀) 2
+            ((chartPulledWeightedMeasure (I := I) g α).restrict
+              (chartTargetEuclid (I := I) (M := M) α))
+          ≤ ENNReal.ofReal C *
+            eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+  obtain ⟨C, hC_nn, hC_bd⟩ :=
+    EigenvectorWeakSolution.Cross.eLpNorm_covPrincipalRotationCoeffLimit_le_uniform
+      (I := I) (M := M) g r s α P₀
+  refine ⟨C, hC_nn, fun i => ?_⟩
+  refine le_trans (hC_bd i) ?_
+  gcongr
+  exact partialLimitELpNormSum_le_rhsELpControl (I := I) (M := M) g r s i α P₀
+
+omit [CompleteSpace E] in
+private lemma covLowerOrderRotationValueCoeffLimit_eLpNorm_le_uniform :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s,
+        eLpNorm (LowerOrder.covLowerOrderRotationValueCoeffLimit (I := I) (M := M) g r s i α P₀) 2
+            ((chartPulledWeightedMeasure (I := I) g α).restrict
+              (chartTargetEuclid (I := I) (M := M) α))
+          ≤ ENNReal.ofReal C *
+            eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+  obtain ⟨C, hC_nn, hC_bd⟩ :=
+    LowerOrder.eLpNorm_covLowerOrderRotationValueCoeffLimit_le_uniform
+      (I := I) (M := M) g r s α P₀
+  refine ⟨2 * C, by positivity, fun i => ?_⟩
+  have h_sum_le :
+      (∑ P : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+          ∑ k : Fin (Module.finrank ℝ E),
+            eLpNorm ((LowerOrder.partialLpLimit (I := I) (M := M)
+                g r s i α P k :
+              Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+              ((chartPulledWeightedMeasure (I := I) g α).restrict
+                (chartTargetEuclid (I := I) (M := M) α)))
+        + (∑ p : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+            eLpNorm ((LowerOrder.componentLpLimit (I := I) (M := M)
+                g r s i α p :
+              Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+              ((chartPulledWeightedMeasure (I := I) g α).restrict
+                (chartTargetEuclid (I := I) (M := M) α)))
+      ≤ 2 * eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+    rw [two_mul]
+    exact add_le_add
+      (partialLimitELpNormSum_le_rhsELpControl (I := I) (M := M) g r s i α P₀)
+      (componentLimitELpNormSum_le_rhsELpControl (I := I) (M := M)
+        g r s i α P₀)
+  refine le_trans (hC_bd i) ?_
+  calc
+    ENNReal.ofReal C *
+        ((∑ P : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+            ∑ k : Fin (Module.finrank ℝ E),
+              eLpNorm ((LowerOrder.partialLpLimit (I := I) (M := M)
+                  g r s i α P k :
+                Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+                ((chartPulledWeightedMeasure (I := I) g α).restrict
+                  (chartTargetEuclid (I := I) (M := M) α)))
+          + (∑ p : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+              eLpNorm ((LowerOrder.componentLpLimit (I := I) (M := M)
+                  g r s i α p :
+                Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+                ((chartPulledWeightedMeasure (I := I) g α).restrict
+                  (chartTargetEuclid (I := I) (M := M) α))))
+        ≤ ENNReal.ofReal C *
+            (2 * eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀) := by
+          gcongr
+    _ = ENNReal.ofReal (2 * C) *
+          eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+        rw [← ENNReal.ofReal_ofNat 2, ← mul_assoc, ← ENNReal.ofReal_mul hC_nn,
+          mul_comm C 2]
+
+omit [CompleteSpace E] in
+private lemma weightedGradCoeffDivLimit_sum_eLpNorm_le_uniform :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s,
+        eLpNorm
+            (fun y => ∑ l : Fin (Module.finrank ℝ E),
+              LowerOrder.weightedGradCoeffDivLimit (I := I) (M := M)
+                g r s i α P₀ l y) 2
+            ((chartPulledWeightedMeasure (I := I) g α).restrict
+              (chartTargetEuclid (I := I) (M := M) α))
+          ≤ ENNReal.ofReal C *
+            eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+  classical
+  set μw : Measure EuclN :=
+    (chartPulledWeightedMeasure (I := I) g α).restrict
+      (chartTargetEuclid (I := I) (M := M) α) with hμw_def
+  set F : Fin (Module.finrank ℝ E) →
+      ChartPartial.TensorEigenIdx (I := I) (M := M) g r s → EuclN → ℝ :=
+    fun l i => LowerOrder.weightedGradCoeffDivLimit (I := I) (M := M)
+      g r s i α P₀ l with hF_def
+  have hF_bd : ∀ l : Fin (Module.finrank ℝ E), ∃ C : ℝ, 0 ≤ C ∧
+      ∀ i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s,
+        eLpNorm (F l i) 2 μw
+          ≤ ENNReal.ofReal C *
+            eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+    intro l
+    obtain ⟨C, hC_nn, hC_bd⟩ :=
+      LowerOrder.eLpNorm_weightedGradCoeffDivLimit_le_uniform
+        (I := I) (M := M) g r s α P₀ l
+    refine ⟨2 * C, by positivity, fun i => ?_⟩
+    rw [hμw_def, hF_def]
+    refine le_trans (hC_bd i) ?_
+    have h_sum_le :
+        (∑ p : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+            eLpNorm ((LowerOrder.componentLpLimit (I := I) (M := M)
+                g r s i α p :
+              Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+              ((chartPulledWeightedMeasure (I := I) g α).restrict
+                (chartTargetEuclid (I := I) (M := M) α)))
+          + (∑ p : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+              ∑ l' : Fin (Module.finrank ℝ E),
+                eLpNorm ((LowerOrder.partialLpLimit (I := I) (M := M)
+                    g r s i α p l' :
+                  Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+                  ((chartPulledWeightedMeasure (I := I) g α).restrict
+                    (chartTargetEuclid (I := I) (M := M) α)))
+        ≤ 2 * eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+      rw [two_mul]
+      exact add_le_add
+        (componentLimitELpNormSum_le_rhsELpControl (I := I) (M := M)
+          g r s i α P₀)
+        (partialLimitELpNormSum_le_rhsELpControl (I := I) (M := M)
+          g r s i α P₀)
+    calc
+      ENNReal.ofReal C *
+          ((∑ p : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+              eLpNorm ((LowerOrder.componentLpLimit (I := I) (M := M)
+                  g r s i α p :
+                Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+                ((chartPulledWeightedMeasure (I := I) g α).restrict
+                  (chartTargetEuclid (I := I) (M := M) α)))
+            + (∑ p : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+                ∑ l' : Fin (Module.finrank ℝ E),
+                  eLpNorm ((LowerOrder.partialLpLimit (I := I) (M := M)
+                      g r s i α p l' :
+                    Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) :
+                    EuclN → ℝ) 2
+                    ((chartPulledWeightedMeasure (I := I) g α).restrict
+                      (chartTargetEuclid (I := I) (M := M) α))))
+          ≤ ENNReal.ofReal C *
+              (2 * eigenvectorChartRHSELpControl (I := I) (M := M)
+                g r s i α P₀) := by
+            gcongr
+      _ = ENNReal.ofReal (2 * C) *
+            eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+          rw [← ENNReal.ofReal_ofNat 2, ← mul_assoc, ← ENNReal.ofReal_mul hC_nn,
+            mul_comm C 2]
+  obtain ⟨C, hC_nn, hC_bd⟩ := DifferentialGeometry.Analysis.Integration.Lp.exists_eLpNorm_sum_le_mul_uniform
+    (μ := μw) F
+    (fun i => eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀)
+    hF_bd
+  refine ⟨C, hC_nn, fun i => ?_⟩
+  rw [hμw_def] at hC_bd
+  exact hC_bd i
+
+omit [CompleteSpace E] in
+private lemma eigenvectorChartWeightedDivergence_eLpNorm_le_uniform :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s,
+        eLpNorm (eigenvectorChartWeightedDivergence (I := I) (M := M) g r s i α P₀) 2
+            ((chartPulledWeightedMeasure (I := I) g α).restrict
+              (chartTargetEuclid (I := I) (M := M) α))
+          ≤ ENNReal.ofReal C *
+            eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+  classical
+  obtain ⟨C₁, hC₁_nn, hC₁_bd⟩ := EnergyBound.eLpNorm_weighted_contDiffOn_mul_le_uniform
+    (I := I) (M := M) g α
+    (Elliptic.one_div_densityOnEuclid_contDiffOn (I := I) (M := M) g α)
+    (chartPouKernel_isCompact (I := I) (M := M) α)
+    (chartPouKernel_subset_chartTargetEuclid (I := I) (M := M) α)
+  obtain ⟨C₂, hC₂_nn, hC₂_bd⟩ :=
+    weightedGradCoeffDivLimit_sum_eLpNorm_le_uniform
+      (I := I) (M := M) g r s α P₀
+  refine ⟨C₁ * C₂, by positivity, fun i => ?_⟩
+  unfold eigenvectorChartWeightedDivergence
+  calc
+    eLpNorm
+        (fun y => (1 / Elliptic.densityOnEuclid (I := I) g α y) *
+          (∑ l : Fin (Module.finrank ℝ E),
+            LowerOrder.weightedGradCoeffDivLimit (I := I) (M := M)
+              g r s i α P₀ l y)) 2
+        ((chartPulledWeightedMeasure (I := I) g α).restrict
+          (chartTargetEuclid (I := I) (M := M) α))
+        ≤ ENNReal.ofReal C₁ *
+            eLpNorm
+              (fun y => ∑ l : Fin (Module.finrank ℝ E),
+                LowerOrder.weightedGradCoeffDivLimit (I := I) (M := M)
+                  g r s i α P₀ l y) 2
+              ((chartPulledWeightedMeasure (I := I) g α).restrict
+                (chartTargetEuclid (I := I) (M := M) α)) :=
+          hC₁_bd _
+            (weightedGradCoeffDivLimit_sum_memLp (I := I) (M := M)
+              g r s i α P₀)
+            (weightedGradCoeffDivLimit_sum_ae_zero_off_chartPouKernel
+              (I := I) (M := M) g r s i α P₀)
+    _ ≤ ENNReal.ofReal C₁ *
+          (ENNReal.ofReal C₂ *
+            eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀) := by
+        gcongr
+        exact hC₂_bd i
+    _ = ENNReal.ofReal (C₁ * C₂) *
+          eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+        rw [ENNReal.ofReal_mul hC₁_nn, mul_assoc]
+
+omit [CompleteSpace E] in
+private lemma eigenvectorChartCrossRightDivergence_eLpNorm_le_uniform :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s,
+        eLpNorm (eigenvectorChartCrossRightDivergence (I := I) (M := M) g r s i α P₀) 2
+            ((chartPulledWeightedMeasure (I := I) g α).restrict
+              (chartTargetEuclid (I := I) (M := M) α))
+          ≤ ENNReal.ofReal C *
+            eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+  classical
+  obtain ⟨C₁, hC₁_nn, hC₁_bd⟩ := EnergyBound.eLpNorm_weighted_contDiffOn_mul_le_uniform
+    (I := I) (M := M) g α
+    (Elliptic.one_div_densityOnEuclid_contDiffOn (I := I) (M := M) g α)
+    (chartPouKernel_isCompact (I := I) (M := M) α)
+    (chartPouKernel_subset_chartTargetEuclid (I := I) (M := M) α)
+  obtain ⟨C₂, hC₂_nn, hC₂_bd⟩ :=
+    EigenvectorWeakSolution.Cross.eLpNorm_crossRightGradCoeffDivLimit_le_uniform
+      (I := I) (M := M) g r s α P₀
+  refine ⟨C₁ * (2 * C₂), by positivity, fun i => ?_⟩
+  unfold eigenvectorChartCrossRightDivergence
+  have h_sum_le :
+      (∑ P : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+          eLpNorm ((EigenvectorWeakSolution.Cross.crossRightLimitComponent (I := I) (M := M)
+              g r s i α P :
+            Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+            ((chartPulledWeightedMeasure (I := I) g α).restrict
+              (chartTargetEuclid (I := I) (M := M) α)))
+        + (∑ P : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+            ∑ l : Fin (Module.finrank ℝ E),
+              eLpNorm ((EigenvectorWeakSolution.Cross.cutoffPartialLpLimit (I := I) (M := M)
+                  g r s i α P l :
+                Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+                ((chartPulledWeightedMeasure (I := I) g α).restrict
+                  (chartTargetEuclid (I := I) (M := M) α)))
+      ≤ 2 * eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+    rw [two_mul]
+    exact add_le_add
+      (crossRightLimitELpNormSum_le_rhsELpControl (I := I) (M := M)
+        g r s i α P₀)
+      (cutoffPartialLimitELpNormSum_le_rhsELpControl (I := I) (M := M)
+        g r s i α P₀)
+  calc
+    eLpNorm
+        (fun y => (1 / Elliptic.densityOnEuclid (I := I) g α y) *
+          EigenvectorWeakSolution.Cross.crossRightGradCoeffDivLimit (I := I) (M := M)
+            g r s i α P₀ y) 2
+        ((chartPulledWeightedMeasure (I := I) g α).restrict
+          (chartTargetEuclid (I := I) (M := M) α))
+        ≤ ENNReal.ofReal C₁ *
+            eLpNorm (EigenvectorWeakSolution.Cross.crossRightGradCoeffDivLimit (I := I) (M := M)
+                g r s i α P₀) 2
+              ((chartPulledWeightedMeasure (I := I) g α).restrict
+                (chartTargetEuclid (I := I) (M := M) α)) :=
+          hC₁_bd _
+            (crossRightGradCoeffDivLimit_memLp_weighted
+              (I := I) (M := M) g r s i α P₀)
+            (Filter.Eventually.of_forall (fun y hy =>
+              crossRightGradCoeffDivLimit_eq_zero_off_chartPouKernel
+                (I := I) (M := M) g r s i α P₀ hy))
+    _ ≤ ENNReal.ofReal C₁ *
+          (ENNReal.ofReal C₂ *
+            (2 * eigenvectorChartRHSELpControl (I := I) (M := M)
+              g r s i α P₀)) := by
+        gcongr
+        exact le_trans (hC₂_bd i) (by gcongr)
+    _ = ENNReal.ofReal (C₁ * (2 * C₂)) *
+          eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+        rw [ENNReal.ofReal_mul hC₁_nn,
+          ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat 2]
+        ring
+
+end TermBounds
+
+section BracketBound
+
+private lemma eLpNorm_sub_add_sub_sub_add_sub_le_const
+    {X : Type*} [MeasurableSpace X] (μ : Measure X)
+    (f₁ f₂ f₃ f₄ f₅ f₆ f₇ : X → ℝ) (A : ℝ≥0∞)
+    (D₁ D₂ D₃ D₄ D₅ D₆ D₇ : ℝ)
+    (hD₁_nn : 0 ≤ D₁) (hD₂_nn : 0 ≤ D₂) (hD₃_nn : 0 ≤ D₃)
+    (hD₄_nn : 0 ≤ D₄) (hD₅_nn : 0 ≤ D₅) (hD₆_nn : 0 ≤ D₆)
+    (hD₇_nn : 0 ≤ D₇)
+    (hD₁ : eLpNorm f₁ 2 μ ≤ ENNReal.ofReal D₁ * A)
+    (hD₂ : eLpNorm f₂ 2 μ ≤ ENNReal.ofReal D₂ * A)
+    (hD₃ : eLpNorm f₃ 2 μ ≤ ENNReal.ofReal D₃ * A)
+    (hD₄ : eLpNorm f₄ 2 μ ≤ ENNReal.ofReal D₄ * A)
+    (hD₅ : eLpNorm f₅ 2 μ ≤ ENNReal.ofReal D₅ * A)
+    (hD₆ : eLpNorm f₆ 2 μ ≤ ENNReal.ofReal D₆ * A)
+    (hD₇ : eLpNorm f₇ 2 μ ≤ ENNReal.ofReal D₇ * A) :
+    eLpNorm (fun y => f₁ y - f₂ y + f₃ y - f₄ y - f₅ y + f₆ y - f₇ y) 2 μ
+      ≤ ENNReal.ofReal (D₁ + D₂ + D₃ + D₄ + D₅ + D₆ + D₇) * A := by
+  have hp : (1 : ℝ≥0∞) ≤ 2 := by norm_num
+  have h_tri :
+      eLpNorm (fun y => f₁ y - f₂ y + f₃ y - f₄ y - f₅ y + f₆ y - f₇ y) 2 μ
+        ≤ eLpNorm f₁ 2 μ + eLpNorm f₂ 2 μ + eLpNorm f₃ 2 μ +
+          eLpNorm f₄ 2 μ + eLpNorm f₅ 2 μ + eLpNorm f₆ 2 μ + eLpNorm f₇ 2 μ := by
+    refine le_trans (eLpNorm_sub_le hp) ?_
+    refine add_le_add ?_ (le_refl _)
+    refine le_trans (eLpNorm_add_le hp) ?_
+    refine add_le_add ?_ (le_refl _)
+    refine le_trans (eLpNorm_sub_le hp) ?_
+    refine add_le_add ?_ (le_refl _)
+    refine le_trans (eLpNorm_sub_le hp) ?_
+    refine add_le_add ?_ (le_refl _)
+    refine le_trans (eLpNorm_add_le hp) ?_
+    refine add_le_add ?_ (le_refl _)
+    exact eLpNorm_sub_le hp
+  refine h_tri.trans ?_
+  refine (add_le_add (add_le_add (add_le_add (add_le_add (add_le_add
+    (add_le_add hD₁ hD₂) hD₃) hD₄) hD₅) hD₆) hD₇).trans ?_
+  have hD₁₂ := add_nonneg hD₁_nn hD₂_nn
+  have hD₁₂₃ := add_nonneg hD₁₂ hD₃_nn
+  have hD₁₂₃₄ := add_nonneg hD₁₂₃ hD₄_nn
+  have hD₁₂₃₄₅ := add_nonneg hD₁₂₃₄ hD₅_nn
+  have hD₁₂₃₄₅₆ := add_nonneg hD₁₂₃₄₅ hD₆_nn
+  rw [ENNReal.ofReal_add hD₁₂₃₄₅₆ hD₇_nn,
+    ENNReal.ofReal_add hD₁₂₃₄₅ hD₆_nn,
+    ENNReal.ofReal_add hD₁₂₃₄ hD₅_nn,
+    ENNReal.ofReal_add hD₁₂₃ hD₄_nn,
+    ENNReal.ofReal_add hD₁₂ hD₃_nn,
+    ENNReal.ofReal_add hD₁_nn hD₂_nn]
+  rw [add_mul, add_mul, add_mul, add_mul, add_mul, add_mul]
+
+variable (g : SmoothRiemannianMetric I M) (r s : ℕ)
+  (α : M) (P₀ : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s)
+
+omit [CompleteSpace E] in
+private lemma eigenvectorChartRHSNumerator_eLpNorm_le_uniform :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s,
+        eLpNorm (eigenvectorChartRHSNumerator (I := I) (M := M) g r s i α P₀) 2
+            ((chartPulledWeightedMeasure (I := I) g α).restrict
+              (chartTargetEuclid (I := I) (M := M) α))
+          ≤ ENNReal.ofReal C *
+            eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+  classical
+  obtain ⟨D1, hD1_nn, hD1⟩ := eigenvectorChartComponentFun_eLpNorm_le_uniform
+    (I := I) (M := M) g r s α P₀
+  obtain ⟨D2, hD2_nn, hD2⟩ := eigenvectorChartCrossLeftContraction_eLpNorm_le_uniform
+    (I := I) (M := M) g r s α P₀
+  obtain ⟨D3, hD3_nn, hD3⟩ := eigenvectorChartCrossRightContraction_eLpNorm_le_uniform
+    (I := I) (M := M) g r s α P₀
+  obtain ⟨D4, hD4_nn, hD4⟩ := covPrincipalRotationCoeffLimit_eLpNorm_le_uniform
+    (I := I) (M := M) g r s α P₀
+  obtain ⟨D5, hD5_nn, hD5⟩ := covLowerOrderRotationValueCoeffLimit_eLpNorm_le_uniform
+    (I := I) (M := M) g r s α P₀
+  obtain ⟨D6, hD6_nn, hD6⟩ := eigenvectorChartWeightedDivergence_eLpNorm_le_uniform
+    (I := I) (M := M) g r s α P₀
+  obtain ⟨D7, hD7_nn, hD7⟩ := eigenvectorChartCrossRightDivergence_eLpNorm_le_uniform
+    (I := I) (M := M) g r s α P₀
+  refine ⟨D1 + D2 + D3 + D4 + D5 + D6 + D7,
+    add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg
+      (add_nonneg hD1_nn hD2_nn) hD3_nn) hD4_nn) hD5_nn) hD6_nn) hD7_nn,
+    fun i => ?_⟩
+  rw [eigenvectorChartRHSNumerator]
+  exact eLpNorm_sub_add_sub_sub_add_sub_le_const _ _ _ _ _ _ _ _ _
+    D1 D2 D3 D4 D5 D6 D7
+    hD1_nn hD2_nn hD3_nn hD4_nn hD5_nn hD6_nn hD7_nn
+    (hD1 i) (hD2 i) (hD3 i) (hD4 i) (hD5 i) (hD6 i) (hD7 i)
+
+end BracketBound
+
+section MainBound
+
+open DifferentialGeometry.Analysis.Spectral in
+omit [CompleteSpace E] in
+theorem eigenvectorChartRHS_eLpNorm_le_uniform
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (α : M) (P₀ : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ i : ChartPartial.TensorEigenIdx (I := I) (M := M) g r s,
+        eLpNorm (eigenvectorChartRHS (I := I) (M := M)
+            g r s i α P₀) 2
+            ((chartPulledWeightedMeasure (I := I) g α).restrict
+              (chartTargetEuclid (I := I) (M := M) α))
+          ≤ ENNReal.ofReal ((i.fst.val)⁻¹ * C) *
+            (eLpNorm (eigenvectorChartComponentFun (I := I) (M := M)
+                  g r s i α P₀) 2
+                ((chartPulledWeightedMeasure (I := I) g α).restrict
+                  (chartTargetEuclid (I := I) (M := M) α))
+              + (∑ P : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r (s + 1),
+                  eLpNorm ((EigenvectorWeakSolution.Cross.crossLeftLimitComponent (I := I) (M := M)
+                      g r s i α P :
+                    Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+                    ((chartPulledWeightedMeasure (I := I) g α).restrict
+                      (chartTargetEuclid (I := I) (M := M) α)))
+              + (∑ P : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+                  eLpNorm ((EigenvectorWeakSolution.Cross.crossRightLimitComponent (I := I) (M := M)
+                      g r s i α P :
+                    Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+                    ((chartPulledWeightedMeasure (I := I) g α).restrict
+                      (chartTargetEuclid (I := I) (M := M) α)))
+              + (∑ P : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+                  ∑ k : Fin (Module.finrank ℝ E),
+                    eLpNorm ((LowerOrder.partialLpLimit (I := I) (M := M)
+                        g r s i α P k :
+                      Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) :
+                      EuclN → ℝ) 2
+                      ((chartPulledWeightedMeasure (I := I) g α).restrict
+                        (chartTargetEuclid (I := I) (M := M) α)))
+              + (∑ p : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+                  eLpNorm ((LowerOrder.componentLpLimit (I := I) (M := M)
+                      g r s i α p :
+                    Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) : EuclN → ℝ) 2
+                    ((chartPulledWeightedMeasure (I := I) g α).restrict
+                      (chartTargetEuclid (I := I) (M := M) α)))
+              + (∑ P : DifferentialGeometry.Geometry.Coordinates.Tensor.Components.TensorCompIdx (E := E) r s,
+                  ∑ l : Fin (Module.finrank ℝ E),
+                    eLpNorm ((EigenvectorWeakSolution.Cross.cutoffPartialLpLimit (I := I) (M := M)
+                        g r s i α P l :
+                      Lp ℝ 2 (chartLebesgueMeasure (I := I) (M := M) α)) :
+                      EuclN → ℝ) 2
+                      ((chartPulledWeightedMeasure (I := I) g α).restrict
+                        (chartTargetEuclid (I := I) (M := M) α)))) := by
+  classical
+  obtain ⟨C, hC_nn, hC_bd⟩ := eigenvectorChartRHSNumerator_eLpNorm_le_uniform
+    (I := I) (M := M) g r s α P₀
+  refine ⟨C, hC_nn, fun i => ?_⟩
+  set μw : Measure EuclN :=
+    (chartPulledWeightedMeasure (I := I) g α).restrict
+      (chartTargetEuclid (I := I) (M := M) α) with hμw_def
+  have hμ_pos : 0 < i.fst.val := SmoothRepresentative.tensorEigenIdx_val_pos (I := I) (M := M) i
+  have hμ_inv_nn : 0 ≤ (i.fst.val)⁻¹ := le_of_lt (inv_pos.mpr hμ_pos)
+  have hC_bd_i := hC_bd i
+  have h_smul_eq :
+      eLpNorm (eigenvectorChartRHS (I := I) (M := M)
+          g r s i α P₀) 2 μw
+        = ENNReal.ofReal (i.fst.val)⁻¹ *
+          eLpNorm (eigenvectorChartRHSNumerator (I := I) (M := M)
+            g r s i α P₀) 2 μw := by
+    rw [eigenvectorChartRHS_eq_eigenvalue_inv_smul_numerator (I := I) (M := M)
+      g r s i α P₀]
+    have h := eLpNorm_const_smul (μ := μw) (p := 2) (i.fst.val)⁻¹
+      (eigenvectorChartRHSNumerator (I := I) (M := M) g r s i α P₀)
+    rw [Real.eNorm_of_nonneg hμ_inv_nn] at h
+    exact h
+  rw [h_smul_eq]
+  have h_step :
+      ENNReal.ofReal (i.fst.val)⁻¹ *
+          eLpNorm (eigenvectorChartRHSNumerator (I := I) (M := M)
+            g r s i α P₀) 2 μw
+        ≤ ENNReal.ofReal ((i.fst.val)⁻¹ * C) *
+          eigenvectorChartRHSELpControl (I := I) (M := M) g r s i α P₀ := by
+    rw [ENNReal.ofReal_mul hμ_inv_nn, mul_assoc]
+    gcongr
+  exact h_step
+
+end MainBound
+
+
+
+end DifferentialGeometry.Analysis.Spectral.Tensor.EllipticBridge.EigenvectorWeakSolution.RightHandSide.Chart
+
+end

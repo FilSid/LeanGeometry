@@ -1,0 +1,140 @@
+module
+
+public import DifferentialGeometry.Geometry.Curvature.FiniteJetTransfer
+
+public section
+
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Bundle Set Filter TopologicalSpace DifferentialGeometry.Geometry.Connection.TensorNabla
+open DifferentialGeometry.Geometry.TensorField DifferentialGeometry.Geometry.Connection
+open scoped Manifold ContDiff Topology
+
+namespace DifferentialGeometry.Geometry.Curvature
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [CompleteSpace E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+omit [FiniteDimensional ℝ E] [CompleteSpace E] [IsManifold I ∞ M] in
+private theorem finiteJetI_center (U : Opens M) (x : U) :
+    extChartAt I x x = extChartAt I (x : M) x := by
+  simp only [extChartAt, OpenPartialHomeomorph.extend, PartialEquiv.coe_trans,
+    ModelWithCorners.toPartialEquiv_coe, OpenPartialHomeomorph.toFun_eq_coe, Function.comp_apply,
+    TopologicalSpace.Opens.chartAt_eq, OpenPartialHomeomorph.subtypeRestr_coe]
+  rfl
+
+omit [FiniteDimensional ℝ E] [CompleteSpace E] [IsManifold I ∞ M] in
+private theorem finiteJetI_target_mem_nhds (U : Opens M) (x : U)
+    (hx : I.IsInteriorPoint (x : M)) :
+    (extChartAt I x).target ∈ 𝓝 (extChartAt I (x : M) x) := by
+  have h := extChartAt_target_mem_nhdsWithin (I := I) x
+  rw [finiteJetI_center U x, nhdsWithin_eq_nhds.mpr (mem_interior_iff_mem_nhds.mp hx)] at h
+  exact h
+
+omit [CompleteSpace E] in
+private theorem finiteJetI_eventuallyEq {s : ℕ} (U : Opens M) (A : (x : M) → Tensor0SSpace s I x)
+    (x : U) (hx : I.IsInteriorPoint (x : M)) :
+    tensor0SModelInChart (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := U) s x
+        (fun z : U => Tensor0SSpace.ofModel (I := I) (x := z)
+          (Tensor0SSpace.toModel (A (z : M)))) =ᶠ[𝓝 (extChartAt I (x : M) x)]
+      tensor0SModelInChart (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := M) s (x : M) A := by
+  filter_upwards [finiteJetI_target_mem_nhds U x hx] with y hy
+  exact tensor0SModelInChart_openSubtype_eq U A x hy
+
+omit [FiniteDimensional ℝ E] [CompleteSpace E] [IsManifold I ∞ M] in
+private theorem finiteJetI_fderivWithin {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {f : E → F} {y₀ : E} (hy₀ : y₀ ∈ interior (range I)) :
+    fderivWithin ℝ f (range I) y₀ = fderiv ℝ f y₀ ∧
+      fderivWithin ℝ (fderivWithin ℝ f (range I)) (range I) y₀ = fderiv ℝ (fderiv ℝ f) y₀ := by
+  have hmem : range I ∈ 𝓝 y₀ := mem_interior_iff_mem_nhds.mp hy₀
+  refine ⟨fderivWithin_of_mem_nhds hmem, ?_⟩
+  have hev : fderivWithin ℝ f (range I) =ᶠ[𝓝 y₀] fderiv ℝ f := by
+    filter_upwards [isOpen_interior.mem_nhds hy₀] with y hy
+    exact fderivWithin_of_mem_nhds (mem_interior_iff_mem_nhds.mp hy)
+  rw [fderivWithin_of_mem_nhds hmem, hev.fderiv_eq]
+
+variable [T2Space M]
+
+theorem abs_metricRm04_sub_le_of_chart_jet_replacement_interior (G : SmoothRiemannianMetric I M)
+    (U : Opens M) [T2Space U] [BoundarylessManifold I U] (g' : SmoothRiemannianMetric I U)
+    (T T' : (x : M) → Tensor0SSpace 2 I x) (x : U) {ε K : ℝ} (hε : ε ≤ 1 / 2)
+    (hsmall : ∀ k : ℕ, k ≤ 2 → DifferentialGeometry.Geometry.Metric.TensorInner.FiberMetric.tensor0SFiberNorm G x (2 + k)
+      (iteratedMetricCovariantDerivative G 2 T k x) ≤ ε)
+    (hx : I.IsInteriorPoint (x : M))
+    (hT : ContDiffAt ℝ 2
+      (tensor0SModelInChart (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := M) 2 (x : M) T)
+      (extChartAt I (x : M) x))
+    (hT' : ContDiffAt ℝ 2
+      (tensor0SModelInChart (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := M) 2 (x : M) T')
+      (extChartAt I (x : M) x))
+    (h0 : tensor0SModelInChart (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := M) 2 (x : M) T
+        (extChartAt I (x : M) x) =
+      tensor0SModelInChart (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := M) 2 (x : M) T'
+        (extChartAt I (x : M) x))
+    (h1 : fderiv ℝ (tensor0SModelInChart (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := M) 2 (x : M) T)
+        (extChartAt I (x : M) x) =
+      fderiv ℝ (tensor0SModelInChart (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := M) 2 (x : M) T')
+        (extChartAt I (x : M) x))
+    (h2 : fderiv ℝ (fderiv ℝ
+        (tensor0SModelInChart (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := M) 2 (x : M) T))
+        (extChartAt I (x : M) x) =
+      fderiv ℝ (fderiv ℝ
+        (tensor0SModelInChart (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := M) 2 (x : M) T'))
+        (extChartAt I (x : M) x))
+    (hg' : ∀ z : U, finiteMetricDifference g' (G.restrictOpen U) z =
+      Tensor0SSpace.ofModel (I := I) (x := z) (Tensor0SSpace.toModel (T' (z : M))))
+    (hmodel : ∀ u v w : TangentSpace I x,
+      let r := riemannOp (leviCivitaConnection (G.restrictOpen U)) x u v w
+      Real.sqrt ((G.restrictOpen U).inner x r r) ≤
+        K * Real.sqrt ((G.restrictOpen U).inner x u u) *
+          Real.sqrt ((G.restrictOpen U).inner x v v) *
+          Real.sqrt ((G.restrictOpen U).inner x w w))
+    (v w : TangentSpace I x) :
+    |metricRm04StandardAt g' x v w w v - metricRm04StandardAt G (x : M) v w w v| ≤
+      ε * (360 + K) * G.inner x v v * G.inner x w w := by
+  have hc := finiteJetI_center (I := I) U x
+  have hrange : extChartAt I x x ∈ interior (range I) := by
+    rw [hc]
+    exact hx
+  have eT := finiteJetI_eventuallyEq U T x hx
+  have eT' := finiteJetI_eventuallyEq U T' x hx
+  have hS : finiteMetricDifference g' (G.restrictOpen U) =
+      fun z : U => Tensor0SSpace.ofModel (I := I) (x := z)
+        (Tensor0SSpace.toModel (T' (z : M))) := funext hg'
+  have eS : tensor0SModelInChart (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := U) 2 x
+      (finiteMetricDifference g' (G.restrictOpen U)) =ᶠ[𝓝 (extChartAt I (x : M) x)]
+      tensor0SModelInChart (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := M) 2 (x : M) T' := by
+    rw [hS]
+    exact eT'
+  obtain ⟨dT1, dT2⟩ := finiteJetI_fderivWithin (I := I)
+    (f := tensor0SModelInChart (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := U) 2 x
+      (fun z : U => Tensor0SSpace.ofModel (I := I) (x := z) (Tensor0SSpace.toModel (T (z : M)))))
+    hrange
+  obtain ⟨dS1, dS2⟩ := finiteJetI_fderivWithin (I := I)
+    (f := tensor0SModelInChart (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := U) 2 x
+      (finiteMetricDifference g' (G.restrictOpen U))) hrange
+  rw [hc] at dT1 dT2 dS1 dS2
+  refine abs_metricRm04_sub_le_of_chart_jet_replacement G U g' T x hε hsmall ?_ ?_ ?_ ?_ ?_
+    hmodel v w
+  · rw [hc]
+    exact (hT.congr_of_eventuallyEq eT).contDiffWithinAt
+  · rw [hc]
+    exact (hT'.congr_of_eventuallyEq eS).contDiffWithinAt
+  · rw [hc]
+    exact eT.eq_of_nhds.trans (h0.trans eS.eq_of_nhds.symm)
+  · rw [hc]
+    exact dT1.trans (eT.fderiv_eq.trans (h1.trans (eS.fderiv_eq.symm.trans dS1.symm)))
+  · rw [hc]
+    have e2 := eT.eventuallyEq_nhds.mono fun y hy =>
+      Filter.EventuallyEq.fderiv_eq (𝕜 := ℝ) hy
+    have e2' := eS.eventuallyEq_nhds.mono fun y hy =>
+      Filter.EventuallyEq.fderiv_eq (𝕜 := ℝ) hy
+    exact dT2.trans ((Filter.EventuallyEq.fderiv_eq e2).trans
+      (h2.trans ((Filter.EventuallyEq.fderiv_eq e2').symm.trans dS2.symm)))
+
+end DifferentialGeometry.Geometry.Curvature

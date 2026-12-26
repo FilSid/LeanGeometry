@@ -1,0 +1,92 @@
+module
+
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryChainEScaleB
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Function Metric Bundle Manifold Filter
+open scoped ContDiff Manifold Topology
+open DifferentialGeometry DifferentialGeometry.Topology.ThreeManifold
+open scoped ENNReal
+
+namespace DifferentialGeometry.Geometry.Collapse
+
+local notation "E3" => EuclideanSpace ℝ (Fin 3)
+local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace
+
+attribute [local instance] DifferentialGeometry.Geometry.Boundary.interiorCharted DifferentialGeometry.Geometry.Boundary.interiorManifold
+
+variable {K : ℕ} {A : ℝ → ℝ} {β : ℕ → ℝ}
+  {βd εN Λ w Δ σs σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz θ : ℝ}
+  {W : CompactCarrier.{0}} [ConnectedSpace W.Carrier] {g : SmoothRiemannianMetric W.model W.Carrier}
+  {δn : ℝ} {n : ℕ} {B : NearlyCuspidalBoundary W g K δn}
+  {oM : ManifoldOrientation 𝓘(ℝ, E3) (W.pieceInterior ⊤) 3}
+
+namespace BoundaryStageChainWithBounds
+
+variable {S : BoundarySupply K A β βd εN Λ w Δ σs σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ
+  Λz θ W g δn n B oM} {Γ Sg eg : Fin 3 → ℝ}
+  {DP : BoundaryAugmentedPlaneModel S (actualSlots S) Γ Sg eg} {Kj : ℕ}
+  {Ξ c cw : Fin 3 → ℝ} {bcut bder κ cadj : ℝ}
+  (C : BoundaryStageChainWithBounds DP Kj Ξ c cw bcut bder κ cadj)
+
+include C in
+theorem circle_value_close (hc : c 2 < 1 / 1000) (j : S.CircleIdx)
+    {q : W.pieceInterior ⊤}
+    (hq : letI := inducedMetricSpace S.completion.metric; dist q j.1 < 200 * S.rho j.1)
+    (hη : ‖S.circleEta j.1 q‖ < 6) :
+    ‖S.circleKappa j (C.toChain.stageMap 0 q.val) - S.circleEta j.1 q‖ < 1 / 800 := by
+  obtain ⟨hΛ, hΔ, hμ, hτ, hΔΛ, hV, hβ1, hb, he, h1Δ, hΔΛ', -⟩ := C.std
+  have hr := S.rho_pos j.1
+  have hF : S.circleKappa j (S.boundaryOriginalMap q.val) = S.circleEta j.1 q :=
+    (S.circleKappa_boundaryOriginalMap_eventuallyEq j hq hη).self_of_nhds
+  have hf : C.toChain.stageMap 0 q.val = C.toChain.stage (2 : Fin 3).succ q.val :=
+    stageProj_zero S _
+  have hE := C.stage_error_lt 2 q.val
+  have hρq : S.rho q.val ≤ 5 / 4 * S.rho j.1 := by
+    have h := S.rho_sub_le_circle hΛ hΔ hV hβ1 hb j q hq
+    have hd : (letI := inducedMetricSpace S.completion.metric; dist q j.1) <
+        200 * S.rho j.1 := hq
+    have hΛ200 : Λ * 200 ≤ 1 / 4 := by nlinarith
+    have : Λ * (letI := inducedMetricSpace S.completion.metric; dist q j.1) ≤
+        1 / 4 * S.rho j.1 := by
+      calc _ ≤ Λ * (200 * S.rho j.1) := mul_le_mul_of_nonneg_left hd.le hΛ
+        _ = (Λ * 200) * S.rho j.1 := by ring
+        _ ≤ 1 / 4 * S.rho j.1 := mul_le_mul_of_nonneg_right hΛ200 hr.le
+    have h2 := (abs_le.mp h).2
+    linarith
+  rw [hf, ← hF, ← map_sub]
+  have hk := (S.circleKappa j).le_opNorm (C.toChain.stage (2 : Fin 3).succ q.val -
+    S.boundaryOriginalMap q.val)
+  have hkn := S.norm_circleKappa_le j
+  have hc2 : 0 < c 2 := by
+    by_contra hneg
+    push Not at hneg
+    have h0 : c 2 * S.rho q.val ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hneg (S.rho_pos q.val).le
+    exact absurd (hE.trans_le h0) (not_lt.mpr (norm_nonneg _))
+  have hstep : ‖S.circleKappa j (C.toChain.stage (2 : Fin 3).succ q.val -
+      S.boundaryOriginalMap q.val)‖ < (S.rho j.1)⁻¹ * (c 2 * S.rho q.val) := by
+    calc _ ≤ ‖S.circleKappa j‖ * ‖C.toChain.stage (2 : Fin 3).succ q.val -
+          S.boundaryOriginalMap q.val‖ := hk
+      _ ≤ (S.rho j.1)⁻¹ * ‖C.toChain.stage (2 : Fin 3).succ q.val -
+          S.boundaryOriginalMap q.val‖ := mul_le_mul_of_nonneg_right hkn (norm_nonneg _)
+      _ < (S.rho j.1)⁻¹ * (c 2 * S.rho q.val) :=
+          mul_lt_mul_of_pos_left hE (inv_pos.mpr hr)
+  refine hstep.trans_le ?_
+  have h54 : (S.rho j.1)⁻¹ * (c 2 * S.rho q.val) ≤ (S.rho j.1)⁻¹ * (c 2 * (5 / 4 * S.rho j.1)) :=
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hρq hc2.le) (inv_pos.mpr hr).le
+  have h55 : (S.rho j.1)⁻¹ * (c 2 * (5 / 4 * S.rho j.1)) = 5 / 4 * c 2 := by
+    field_simp
+  rw [h55] at h54
+  linarith
+
+end BoundaryStageChainWithBounds
+
+end DifferentialGeometry.Geometry.Collapse

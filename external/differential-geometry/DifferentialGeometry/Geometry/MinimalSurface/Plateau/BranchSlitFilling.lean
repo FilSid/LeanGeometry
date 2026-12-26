@@ -1,0 +1,179 @@
+module
+
+public import DifferentialGeometry.Geometry.MinimalSurface.Plateau.SourceChartReplacement
+public import DifferentialGeometry.Topology.Planar.SlitRegluing
+
+public section
+
+set_option autoImplicit false
+noncomputable section
+
+open Set Filter Bundle Manifold MeasureTheory DifferentialGeometry
+open DifferentialGeometry.Geometry DifferentialGeometry.Topology
+open DifferentialGeometry.Topology.Planar.SlitRegluing
+open scoped Topology ContDiff Manifold NNReal ENNReal
+
+namespace DifferentialGeometry.Geometry
+
+private theorem slit_map_closedBall {R : ℝ} (hR : 0 < R) :
+    MapsTo (scaledSlitMap (R / 4)) (Metric.closedBall (0 : ℂ) R)
+      (Metric.closedBall (0 : ℂ) R) := by
+  have hr : 0 < R / 4 := by linarith
+  intro z hz
+  by_cases hs : z ∈ scaledSquare (R / 4)
+  · have hn := scaledSquare_norm_le hr (scaledSlitMap_mem_scaledSquare hr.ne' hs)
+    simp only [Metric.mem_closedBall, dist_zero_right]
+    linarith
+  · rw [scaledSlitMap_eq_self_of_notMem hr.ne' hs]
+    exact hz
+
+variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M]
+  [IsManifold 𝓘(ℝ, E) ∞ M] [T3Space M]
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace in
+theorem exists_branch_slit_filling
+    (g : SmoothRiemannianMetric 𝓘(ℝ, E) M) (u : C(closedDisk, M))
+    {L : ℝ≥0} (huLip : ∀ z w, riemannianEDistOf g (u z) (u w) ≤
+      (L : ℝ≥0∞) * edist z w)
+    (e S : OpenPartialHomeomorph ℂ ℂ) {R : ℝ} (hR : 0 < R)
+    (he : ContDiffOn ℝ 1 (e : ℂ → ℂ) e.source)
+    (hei : ContDiffOn ℝ 1 (e.symm : ℂ → ℂ) e.target)
+    (heSource : e.source ⊆ Metric.ball (0 : ℂ) 1)
+    (heBall : Metric.closedBall (0 : ℂ) R ⊆ e.target)
+    (hSnorm : ∀ z ∈ Metric.closedBall (0 : ℂ) R,
+      ‖S z‖ = ‖z‖ ∧ ‖S.symm z‖ = ‖z‖ ∧
+      S.symm (S z) = z ∧ S (S.symm z) = z)
+    {K J : ℝ≥0}
+    (hSLip : LipschitzOnWith K (S : ℂ → ℂ) (Metric.closedBall (0 : ℂ) R))
+    (hSiLip : LipschitzOnWith J (S.symm : ℂ → ℂ) (Metric.closedBall (0 : ℂ) R))
+    (hpair : ∀ t ∈ Icc (0 : ℝ) R,
+      diskExtension u (e.symm (S (t : ℂ))) =
+        diskExtension u (e.symm (S (-(t : ℂ))))) :
+    ∃ (χ : PartialDiffeomorph 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ℂ ℂ 1)
+      (d v : C(closedDisk, M)) (C A : ℝ≥0),
+      (∀ z, χ z = e.symm ((R : ℂ) * z)) ∧
+      (∀ z, χ.symm z = e z / (R : ℂ)) ∧
+      Metric.closedBall (0 : ℂ) 1 ⊆ χ.source ∧
+      χ '' Metric.closedBall (0 : ℂ) 1 ⊆ Metric.ball (0 : ℂ) 1 ∧
+      (∀ z ∈ Metric.closedBall (0 : ℂ) 1,
+        S (scaledSlitMap (R / 4) (S.symm ((R : ℂ) * z))) ∈ Metric.closedBall (0 : ℂ) R) ∧
+      (∀ z : closedDisk, d z = diskExtension u
+        (e.symm (S (scaledSlitMap (R / 4) (S.symm ((R : ℂ) * z)))))) ∧
+      (∀ z w, riemannianEDistOf g (d z) (d w) ≤ (C : ℝ≥0∞) * edist z w) ∧
+      (∀ z ∈ Metric.sphere (0 : ℂ) 1,
+        diskExtension d z = diskExtension u (χ z)) ∧
+      Set.range d ⊆ Set.range u ∧
+      (∀ z w, riemannianEDistOf g (v z) (v w) ≤ (A : ℝ≥0∞) * edist z w) ∧
+      diskTrace v = diskTrace u ∧ Set.range v ⊆ Set.range u ∧
+      (∀ z : closedDisk, (z : ℂ) ∈ χ '' Metric.closedBall (0 : ℂ) 1 →
+        v z = diskExtension d (χ.symm z)) ∧
+      (∀ z : closedDisk, (z : ℂ) ∉ interior (χ '' Metric.closedBall (0 : ℂ) 1) →
+        v z = u z) ∧
+      riemannianDiskArea g v = riemannianDiskArea g u -
+        riemannianArea g (diskExtension u) (χ '' Metric.closedBall (0 : ℂ) 1) +
+        riemannianDiskArea g d := by
+  classical
+  let : RiemannianBundle (TangentSpace 𝓘(ℝ, E) : M → Type _) := ⟨g.toRiemannianMetric⟩
+  have : IsContinuousRiemannianBundle E (TangentSpace 𝓘(ℝ, E) : M → Type _) :=
+    ⟨g.inner, g.contMDiff.continuous, fun _ _ _ => rfl⟩
+  let : PseudoEMetricSpace M := .ofRiemannianMetric 𝓘(ℝ, E) M
+  have hRc : (R : ℂ) ≠ 0 := by exact_mod_cast hR.ne'
+  have hnormR : ‖(R : ℂ)‖ = R := by
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hR]
+  have hscale : MapsTo (fun z : ℂ => (R : ℂ) * z) (Metric.closedBall (0 : ℂ) 1)
+      (Metric.closedBall (0 : ℂ) R) := by
+    intro z hz
+    simp only [Metric.mem_closedBall, dist_zero_right] at hz ⊢
+    rw [norm_mul, hnormR]
+    nlinarith
+  have hSmap : MapsTo (S : ℂ → ℂ) (Metric.closedBall (0 : ℂ) R)
+      (Metric.closedBall (0 : ℂ) R) := by
+    intro z hz
+    simpa only [Metric.mem_closedBall, dist_zero_right, (hSnorm z hz).1] using hz
+  have hSimap : MapsTo (S.symm : ℂ → ℂ) (Metric.closedBall (0 : ℂ) R)
+      (Metric.closedBall (0 : ℂ) R) := by
+    intro z hz
+    simpa only [Metric.mem_closedBall, dist_zero_right, (hSnorm z hz).2.1] using hz
+  let χ : PartialDiffeomorph 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ℂ ℂ 1 :=
+    { toFun := fun z => e.symm ((R : ℂ) * z)
+      invFun := fun z => e z / (R : ℂ)
+      source := (fun z : ℂ => (R : ℂ) * z) ⁻¹' e.target
+      target := e.source
+      map_source' := fun _ hz => e.map_target hz
+      map_target' := by
+        intro z hz
+        change (R : ℂ) * (e z / (R : ℂ)) ∈ e.target
+        rw [← mul_div_assoc, mul_div_cancel_left₀ _ hRc]
+        exact e.map_source hz
+      left_inv' := by
+        intro z hz
+        rw [e.right_inv hz, mul_div_cancel_left₀ _ hRc]
+      right_inv' := by
+        intro z hz
+        rw [← mul_div_assoc, mul_div_cancel_left₀ _ hRc]
+        exact e.left_inv hz
+      open_source := e.open_target.preimage (continuous_const.mul continuous_id)
+      open_target := e.open_source
+      contMDiffOn_toFun :=
+        (hei.comp (contDiff_const.mul contDiff_id).contDiffOn (fun _ hz => hz)).contMDiffOn
+      contMDiffOn_invFun := (he.div_const (R : ℂ)).contMDiffOn }
+  have hχsrc : Metric.closedBall (0 : ℂ) 1 ⊆ χ.source := fun _ hz => heBall (hscale hz)
+  have hχinside : χ '' Metric.closedBall (0 : ℂ) 1 ⊆ Metric.ball (0 : ℂ) 1 := by
+    rintro _ ⟨z, hz, rfl⟩
+    exact heSource (e.map_target (heBall (hscale hz)))
+  let f : ℂ → M := fun z => diskExtension u (e.symm (S z))
+  obtain ⟨B, hB⟩ := hei.exists_lipschitzOnWith_of_isCompact e.open_target
+    (isCompact_closedBall (0 : ℂ) R) heBall
+  have hU : LipschitzWith L (diskExtension u) := diskExtension_riemannian_lipschitz g huLip
+  have hf : LipschitzOnWith (L * (B * K)) f (Metric.closedBall (0 : ℂ) R) :=
+    hU.comp_lipschitzOnWith (hB.comp hSLip hSmap)
+  have hpair' : ∀ t ∈ Icc (0 : ℝ) (R / 8), f (t : ℂ) = f (-(t : ℂ)) := by
+    intro t ht
+    exact hpair t ⟨ht.1, by linarith [ht.2]⟩
+  obtain ⟨Bq, hq⟩ := DifferentialGeometry.Topology.Planar.lipschitzOnWith_comp_scaledSlitMap_closedBall hR hf hpair'
+  have hmul : LipschitzWith ‖(R : ℂ)‖₊ (fun z : ℂ => (R : ℂ) * z) := by
+    apply LipschitzWith.of_dist_le_mul
+    intro z w
+    rw [dist_eq_norm, dist_eq_norm]
+    change ‖(R : ℂ) * z - (R : ℂ) * w‖ ≤ ‖(R : ℂ)‖ * ‖z - w‖
+    rw [← mul_sub, norm_mul]
+  let D : ℂ → M := fun z => f (scaledSlitMap (R / 4) (S.symm ((R : ℂ) * z)))
+  have hD : LipschitzOnWith (Bq * (J * ‖(R : ℂ)‖₊)) D (Metric.closedBall (0 : ℂ) 1) :=
+    hq.comp (hSiLip.comp hmul.lipschitzOnWith hscale) (fun _ hz => hSimap (hscale hz))
+  let d : C(closedDisk, M) := ⟨fun z => D z, hD.to_restrict.continuous⟩
+  have hdLip : ∀ z w : closedDisk, riemannianEDistOf g (d z) (d w) ≤
+      ((Bq * (J * ‖(R : ℂ)‖₊) : ℝ≥0) : ℝ≥0∞) * edist z w :=
+    fun z w => hD z.property w.property
+  have hboundary : ∀ z ∈ Metric.sphere (0 : ℂ) 1,
+      diskExtension d z = diskExtension u (χ z) := by
+    intro z hz
+    have hzBall := Metric.sphere_subset_closedBall hz
+    have hzNorm : ‖z‖ = 1 := by simpa only [Metric.mem_sphere, dist_zero_right] using hz
+    have hn : ‖S.symm ((R : ℂ) * z)‖ = R := by
+      rw [(hSnorm _ (hscale hzBall)).2.1, norm_mul, hnormR, hzNorm, mul_one]
+    have hout : S.symm ((R : ℂ) * z) ∉ scaledSquare (R / 4) := by
+      intro hin
+      have hb := scaledSquare_norm_le (by linarith : 0 < R / 4) hin
+      rw [hn] at hb
+      linarith
+    rw [diskExtension_coe d ⟨z, hzBall⟩]
+    change diskExtension u (e.symm (S (scaledSlitMap (R / 4)
+      (S.symm ((R : ℂ) * z))))) = diskExtension u (e.symm ((R : ℂ) * z))
+    rw [scaledSlitMap_eq_self_of_notMem (by linarith : R / 4 ≠ 0) hout,
+      (hSnorm _ (hscale hzBall)).2.2.2]
+  have hdRange : Set.range d ⊆ Set.range u := by
+    rintro _ ⟨z, rfl⟩
+    exact mem_range_self (diskRetraction
+      (e.symm (S (scaledSlitMap (R / 4) (S.symm ((R : ℂ) * z))))))
+  obtain ⟨v, A, hvLip, hvTrace, hvRange, hvIn, hvOut, hvArea⟩ :=
+    exists_sourceChart_disk_replacement g u d huLip hdLip χ le_rfl hχsrc hχinside
+      hboundary (Set.Subset.rfl : Set.range u ⊆ Set.range u) hdRange
+  exact ⟨χ, d, v, Bq * (J * ‖(R : ℂ)‖₊), A, fun _ => rfl, fun _ => rfl,
+    hχsrc, hχinside,
+    (fun _ hz => hSmap (slit_map_closedBall hR (hSimap (hscale hz)))),
+    fun _ => rfl, hdLip, hboundary, hdRange,
+    hvLip, hvTrace, hvRange, hvIn, hvOut, hvArea⟩
+
+end DifferentialGeometry.Geometry

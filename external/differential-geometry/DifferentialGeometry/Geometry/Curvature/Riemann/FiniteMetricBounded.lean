@@ -1,0 +1,163 @@
+module
+
+public import DifferentialGeometry.Analysis.Calculus.MapConvergence.FiniteOrder
+public import DifferentialGeometry.Geometry.Curvature.Coordinates.MetricJet.UniformConvergence
+public import DifferentialGeometry.Geometry.Geodesic.FiniteMetric.Speed
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Filter Metric Bundle
+open scoped Topology ContDiff Manifold
+
+namespace DifferentialGeometry.Geometry.Curvature.Riemann
+
+open DifferentialGeometry.Analysis.Calculus.MapConvergence (MapCPConvergenceOn mapDerivNorm)
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+theorem exists_abs_coefficientSectional_le {U L : Set E} {c : E → E →L[ℝ] E →L[ℝ] ℝ}
+    (hU : IsOpen U) (hL : IsCompact L) (hLU : L ⊆ U) (hc : ContDiffOn ℝ 2 c U)
+    (hsymm : ∀ y ∈ U, ∀ u v, c y u v = c y v u) (hpos : ∀ y ∈ U, ∀ v, v ≠ 0 → 0 < c y v v) :
+    ∃ Λ : ℝ, 0 ≤ Λ ∧ ∀ y ∈ L, ∀ v w : E, |Coordinates.MetricJet.coefficientSectional c y v w| ≤ Λ := by
+  obtain ⟨C, hC0, hCev⟩ := Coordinates.MetricJet.exists_eventually_abs_coefficientRm04_le hU hL hLU (fun _ => hc) hc
+    hpos (MapCPConvergenceOn.const_seq c)
+  obtain ⟨k, hC⟩ := hCev.exists
+  obtain ⟨lam, hlam, hco⟩ := DifferentialGeometry.Analysis.Analytic.exists_pos_lower_bound hL (hc.continuousOn.mono hLU)
+    (fun y hy => hpos y (hLU hy))
+  refine ⟨C / lam ^ 2, by positivity, fun y hy v w => ?_⟩
+  have hyU := hLU hy
+  have hs := hsymm y hyU
+  by_cases hgram : c y v v * c y w w - (c y v w) ^ 2 = 0
+  · rw [Coordinates.MetricJet.coefficientSectional_def, hgram, div_zero, abs_zero]
+    positivity
+  have hv : v ≠ 0 := by
+    rintro rfl
+    apply hgram
+    simp
+  have hvv : 0 < c y v v := hpos y hyU v hv
+  set a : ℝ := c y v w / c y v v with ha
+  set w' : E := w - a • v with hw'
+  have hvw' : c y v w' = 0 := by
+    rw [hw', map_sub, map_smul, smul_eq_mul, ha]
+    field_simp
+    ring
+  have hw'w' : c y w' w' = (c y v v * c y w w - (c y v w) ^ 2) / c y v v := by
+    rw [hw']
+    simp only [map_sub, map_smul, sub_apply, smul_apply,
+      smul_eq_mul]
+    rw [hs w v, ha]
+    field_simp
+    ring
+  have hgram_pos : 0 < c y v v * c y w w - (c y v w) ^ 2 :=
+    lt_of_le_of_ne (Coordinates.MetricJet.bilin_gram_nonneg hs (fun z => by
+      by_cases hz : z = 0
+      · rw [hz]; simp
+      · exact (hpos y hyU z hz).le) v w) (Ne.symm hgram)
+  have hw'pos : 0 < c y w' w' := by
+    rw [hw'w']
+    exact div_pos hgram_pos hvv
+  have hli : LinearIndependent ℝ ![v, w'] := by
+    rw [LinearIndependent.pair_iff]
+    intro s t hst
+    have h1 := congrArg (fun z => c y v z) hst
+    simp only [map_add, map_smul, smul_eq_mul, map_zero, hvw', mul_zero, add_zero] at h1
+    have hs0 : s = 0 := by
+      rcases mul_eq_zero.mp h1 with h | h
+      · exact h
+      · exact absurd h hvv.ne'
+    refine ⟨hs0, ?_⟩
+    rw [hs0, zero_smul, zero_add] at hst
+    rcases smul_eq_zero.mp hst with h | h
+    · exact h
+    · rw [h] at hw'pos
+      simp at hw'pos
+  have hspan : Submodule.span ℝ ({v, w'} : Set E) = Submodule.span ℝ ({v, w} : Set E) := by
+    apply le_antisymm
+    · rw [Submodule.span_le]
+      intro z hz
+      rcases hz with rfl | rfl
+      · exact Submodule.subset_span (by simp)
+      · rw [hw']
+        exact Submodule.sub_mem _ (Submodule.subset_span (by simp))
+          (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+    · rw [Submodule.span_le]
+      intro z hz
+      rcases hz with rfl | rfl
+      · exact Submodule.subset_span (by simp)
+      · have : z = w' + a • v := by rw [hw']; abel
+        rw [this]
+        exact Submodule.add_mem _ (Submodule.subset_span (by simp))
+          (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+  have hcoy : IsCoercive (c y) := (c y).isCoercive_of_posDef (hpos y hyU)
+  have heq := Coordinates.MetricJet.coefficientSectional_eq_of_span_eq (hc.contDiffAt (hU.mem_nhds hyU))
+    (eventually_of_mem (hU.mem_nhds hyU) hsymm) hcoy hli hspan
+  rw [← heq, Coordinates.MetricJet.coefficientSectional_def, hvw']
+  have hden : 0 < c y v v * c y w' w' := mul_pos hvv hw'pos
+  have hnum := hC y hy v w'
+  have hv2 : lam * ‖v‖ ^ 2 ≤ c y v v := hco y hy v
+  have hw2 : lam * ‖w'‖ ^ 2 ≤ c y w' w' := hco y hy w'
+  rw [show c y v v * c y w' w' - (0 : ℝ) ^ 2 = c y v v * c y w' w' by ring, abs_div,
+    abs_of_pos hden, div_le_div_iff₀ hden (by positivity)]
+  have hprod : lam ^ 2 * (‖v‖ ^ 2 * ‖w'‖ ^ 2) ≤ c y v v * c y w' w' := by
+    have := mul_le_mul hv2 hw2 (by positivity) hvv.le
+    nlinarith
+  calc |DifferentialGeometry.Geometry.Metric.Convergence.Curvature.coefficientRm04 c y v w' w' v| * lam ^ 2 ≤ C * ‖v‖ ^ 2 * ‖w'‖ ^ 2 * lam ^ 2 :=
+        mul_le_mul_of_nonneg_right hnum (by positivity)
+    _ = C * (lam ^ 2 * (‖v‖ ^ 2 * ‖w'‖ ^ 2)) := by ring
+    _ ≤ C * (c y v v * c y w' w') := mul_le_mul_of_nonneg_left hprod hC0
+
+end DifferentialGeometry.Geometry.Curvature.Riemann
+
+namespace Bundle.ContMDiffRiemannianMetric
+
+variable {E H M : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+theorem exists_abs_sectionalCurvature_le_of_isCompact {r : ℕ∞}
+    (g : ContMDiffRiemannianMetric I ((r : ℕ∞ω) + 1) E (TangentSpace I : M → Type _))
+    (hr : 2 ≤ r) {K : Set M} (hK : IsCompact K) :
+    ∃ Λ : ℝ, 0 ≤ Λ ∧ ∀ q ∈ K, ∀ v w : TangentSpace I q, |g.sectionalCurvature q v w| ≤ Λ := by
+  have h2 : ((2 : ℕ∞) : ℕ∞ω) ≤ (r : ℕ∞ω) := by exact_mod_cast hr
+  have hn : (2 : ℕ∞ω) ≤ (r : ℕ∞ω) + 1 :=
+    calc (2 : ℕ∞ω) = ((2 : ℕ∞) : ℕ∞ω) := by norm_num
+      _ ≤ (r : ℕ∞ω) := h2
+      _ ≤ (r : ℕ∞ω) + 1 := le_self_add
+  refine hK.induction_on (p := fun s => ∃ Λ : ℝ, 0 ≤ Λ ∧ ∀ q ∈ s, ∀ v w : TangentSpace I q,
+      |g.sectionalCurvature q v w| ≤ Λ) ⟨0, le_rfl, fun q hq => absurd hq (notMem_empty q)⟩
+    (fun s t hst ⟨Λ, hΛ, h⟩ => ⟨Λ, hΛ, fun q hq => h q (hst hq)⟩)
+    (fun s t ⟨Λ₁, h₁0, h₁⟩ ⟨Λ₂, h₂0, h₂⟩ => ⟨max Λ₁ Λ₂, le_max_of_le_left h₁0, fun q hq v w => by
+      rcases hq with hq | hq
+      · exact (h₁ q hq v w).trans (le_max_left _ _)
+      · exact (h₂ q hq v w).trans (le_max_right _ _)⟩) ?_
+  intro q₀ _
+  set y₀ := extChartAt I q₀ q₀
+  have hT : IsOpen (extChartAt I q₀).target := isOpen_extChartAt_target q₀
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hT y₀ (mem_extChartAt_target q₀)
+  have hLsub : closedBall y₀ (ε / 2) ⊆ (extChartAt I q₀).target :=
+    (closedBall_subset_ball (by linarith)).trans hball
+  have hc : ContDiffOn ℝ 2 (g.chartInner q₀) (extChartAt I q₀).target :=
+    (g.contDiffOn_chartInner q₀).of_le (by
+      calc (2 : ℕ∞ω) = ((2 : ℕ∞) : ℕ∞ω) := by norm_num
+        _ ≤ (r : ℕ∞ω) := h2)
+  have hpos : ∀ y ∈ (extChartAt I q₀).target, ∀ v : E, v ≠ 0 → 0 < g.chartInner q₀ y v v := by
+    intro y hy v hv
+    obtain ⟨C, hC, hCv⟩ := g.isCoercive_chartInner q₀ hy
+    exact lt_of_lt_of_le (mul_pos (mul_pos hC (norm_pos_iff.mpr hv)) (norm_pos_iff.mpr hv))
+      (hCv v)
+  obtain ⟨Λ, hΛ, hbound⟩ := DifferentialGeometry.Geometry.Curvature.Riemann.exists_abs_coefficientSectional_le hT
+    (isCompact_closedBall y₀ (ε / 2)) hLsub hc (fun y _ u v => g.chartInner_symm q₀ y u v) hpos
+  refine ⟨(extChartAt I q₀).source ∩ extChartAt I q₀ ⁻¹' closedBall y₀ (ε / 2),
+    mem_nhdsWithin_of_mem_nhds (inter_mem (extChartAt_source_mem_nhds q₀)
+      ((continuousAt_extChartAt q₀).preimage_mem_nhds
+        (closedBall_mem_nhds y₀ (by linarith : (0 : ℝ) < ε / 2)))), Λ, hΛ, ?_⟩
+  intro q hq v w
+  rw [sectionalCurvature_eq_coefficientSectional g hn
+    (DifferentialGeometry.Topology.Manifold.PartialDiffeomorph.extChartAt I 3 q₀) hq.1 v w]
+  exact hbound _ hq.2 _ _
+
+end Bundle.ContMDiffRiemannianMetric

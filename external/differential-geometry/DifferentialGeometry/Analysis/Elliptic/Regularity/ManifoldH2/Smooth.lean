@@ -1,0 +1,108 @@
+module
+
+public import DifferentialGeometry.Analysis.Elliptic.Operator.ChartLocalLaplacian
+public import DifferentialGeometry.Analysis.Sobolev.Nirenberg.H2Regularity.SmoothWeakSolutionH2
+
+@[expose] public section
+
+noncomputable section
+
+open Bundle Manifold Set MeasureTheory Filter Topology Function
+open scoped Manifold Topology ContDiff Matrix InnerProductSpace BigOperators
+
+namespace DifferentialGeometry.Analysis.Elliptic.Regularity.ManifoldH2
+
+
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+open DifferentialGeometry.Analysis.Elliptic.Operator
+open DifferentialGeometry.Analysis.Sobolev.Nirenberg.H2Regularity
+open DifferentialGeometry.Analysis.Sobolev.Nirenberg.H2Regularity
+
+private local instance : MeasurableSpace E := borel E
+private local instance : BorelSpace E := ⟨rfl⟩
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+local notation "EuclN" => EuclideanSpace ℝ (Fin (Module.finrank ℝ E))
+
+omit [FiniteDimensional ℝ E] in
+theorem local_chart_pulled
+    (B : SmoothEllipticBilinearForm (Module.finrank ℝ E)
+      (Set.univ : Set EuclN))
+    {w F : EuclN → ℝ}
+    (h_weak : B.IsSmoothWeakSolution w F)
+    (hF_l2_local : ∀ {Ω' : Set EuclN}, IsCompact (closure Ω') →
+      MemLp F 2 ((volume : Measure EuclN).restrict Ω'))
+    {Ω'' : Set EuclN} (hΩ'' : IsOpen Ω'')
+    (hΩ''_compact_closure : IsCompact (closure Ω'')) :
+    ∀ i k : Fin (Module.finrank ℝ E), ∃ g : EuclN → ℝ,
+      MemLp g 2 ((volume : Measure EuclN).restrict Ω'') ∧
+      DeGiorgi.HasWeakPartialDeriv (d := Module.finrank ℝ E) k g
+        (fun y : EuclN => (fderiv ℝ w y) (EuclideanSpace.single i 1)) Ω'' ∧
+      ∃ Ω' : Set EuclN, IsOpen Ω' ∧ closure Ω'' ⊆ Ω' ∧
+        closure Ω' ⊆ (Set.univ : Set EuclN) ∧
+        IsCompact (closure Ω') ∧
+        ∃ C : ℝ, 0 ≤ C ∧
+          ∫ x in Ω'', g x ^ 2 ∂(volume : Measure EuclN) ≤
+            C * (∫ x in Ω',
+                  ∑ j : Fin (Module.finrank ℝ E),
+                    ((fderiv ℝ w x) (EuclideanSpace.single j 1))^2
+                ∂(volume : Measure EuclN) +
+              ∫ x in Ω', (w x)^2 ∂(volume : Measure EuclN) +
+              ∫ x in Ω', (F x)^2 ∂(volume : Measure EuclN)) := by
+  have h_room :
+      Metric.cthickening 2 (closure Ω'') ⊆ (Set.univ : Set EuclN) := by
+    intro y _; exact Set.mem_univ _
+  obtain ⟨C, hC_nn, h_eng⟩ := local_smooth_solution
+    (d := Module.finrank ℝ E)
+    B hΩ'' hΩ''_compact_closure h_room
+  intro i k
+  obtain ⟨g, hg_memLp, hg_weak, Ω', hΩ'_open, hΩ''_in_Ω', hΩ'_in,
+    hΩ'_compact, hbound⟩ := h_eng h_weak hF_l2_local i k
+  exact ⟨g, hg_memLp, hg_weak, Ω', hΩ'_open, hΩ''_in_Ω', hΩ'_in,
+    hΩ'_compact, C, hC_nn, hbound⟩
+
+theorem local_chart_pulled_manifold
+    (g : SmoothRiemannianMetric I M) (α : M)
+    {u : M → ℝ}
+    (B : SmoothEllipticBilinearForm (Module.finrank ℝ E)
+      (Set.univ : Set EuclN))
+    {F : EuclN → ℝ}
+    (h_weak : B.IsSmoothWeakSolution
+      (chartPullback (I := I) α u) F)
+    (hF_l2_local : ∀ {Ω' : Set EuclN}, IsCompact (closure Ω') →
+      MemLp F 2 ((volume : Measure EuclN).restrict Ω'))
+    {Ω'' : Set EuclN} (hΩ'' : IsOpen Ω'')
+    (hΩ''_compact_closure : IsCompact (closure Ω'')) :
+    ∀ i k : Fin (Module.finrank ℝ E), ∃ g_ik : EuclN → ℝ,
+      MemLp g_ik 2 ((volume : Measure EuclN).restrict Ω'') ∧
+      DeGiorgi.HasWeakPartialDeriv (d := Module.finrank ℝ E) k g_ik
+        (fun y : EuclN => (fderiv ℝ (chartPullback (I := I) α u) y)
+          (EuclideanSpace.single i 1)) Ω'' ∧
+      ∃ Ω' : Set EuclN, IsOpen Ω' ∧ closure Ω'' ⊆ Ω' ∧
+        closure Ω' ⊆ (Set.univ : Set EuclN) ∧
+        IsCompact (closure Ω') ∧
+        ∃ C : ℝ, 0 ≤ C ∧
+          ∫ x in Ω'', g_ik x ^ 2 ∂(volume : Measure EuclN) ≤
+            C * (∫ x in Ω',
+                  ∑ j : Fin (Module.finrank ℝ E),
+                    ((fderiv ℝ (chartPullback (I := I) α u) x)
+                      (EuclideanSpace.single j 1))^2
+                ∂(volume : Measure EuclN) +
+              ∫ x in Ω', (chartPullback (I := I) α u x)^2
+                ∂(volume : Measure EuclN) +
+              ∫ x in Ω', (F x)^2 ∂(volume : Measure EuclN)) := by
+  let _ := g
+  exact local_chart_pulled (E := E)
+    B h_weak hF_l2_local hΩ'' hΩ''_compact_closure
+
+
+
+
+end DifferentialGeometry.Analysis.Elliptic.Regularity.ManifoldH2

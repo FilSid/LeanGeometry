@@ -1,0 +1,435 @@
+module
+
+public import DifferentialGeometry.Geometry.Curvature.SectionalLowerBound
+public import DifferentialGeometry.Geometry.Neck.CylinderReference
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.ModelWitness
+public import DifferentialGeometry.Geometry.Metric.ConeChart.Defs
+public import DifferentialGeometry.Geometry.Neck.FiniteHornGeometry
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.FiniteHornGeometry.Defs
+public import DifferentialGeometry.Geometry.Neck.SpatialNeckWitnessExistence
+public import DifferentialGeometry.Geometry.Neck.CylinderReferenceModel
+public import DifferentialGeometry.Geometry.Metric.Cylinder.CylinderAxialNormalization
+public import DifferentialGeometry.Geometry.Neck.SpatialNeckMetric
+public import DifferentialGeometry.Geometry.Metric.Construction.TensorOpenExtension
+public import DifferentialGeometry.Geometry.Metric.Convergence.CovariantDerivative.Norm.Locality
+public import DifferentialGeometry.Geometry.Metric.Convergence.CovariantDerivative.Norm.Scaling
+public import DifferentialGeometry.Geometry.Metric.Convergence.Naturality.CrossTensorPullback
+public import DifferentialGeometry.Geometry.Metric.Convergence.Naturality.OpenTensorJets
+public import DifferentialGeometry.Geometry.Metric.PullbackScaling
+public import DifferentialGeometry.Geometry.Neck.Spatial
+public import DifferentialGeometry.Topology.Manifold.LocalDiffeomorph.Embedding
+public import DifferentialGeometry.Topology.Manifold.OpenSubtypeDiffeomorph
+import all Mathlib.Algebra.Group.Basic
+import all Mathlib.Algebra.Group.Nat.Defs
+import all Mathlib.Algebra.Group.Semigroup
+import all Mathlib.Algebra.GroupWithZero.Defs
+import all Mathlib.Algebra.GroupWithZero.Nat
+import all Mathlib.Algebra.GroupWithZero.NeZero
+import all Mathlib.Algebra.Module.Defs
+import all Mathlib.Algebra.Module.Pi
+import all Mathlib.Algebra.Module.Prod
+import all Mathlib.Algebra.Order.Group.Defs
+import all Mathlib.Algebra.Order.Group.Unbundled.Basic
+import all Mathlib.Algebra.Order.GroupWithZero.Basic
+import all Mathlib.Algebra.Order.GroupWithZero.Defs
+import all Mathlib.Algebra.Order.Monoid.Defs
+import all Mathlib.Algebra.Order.Ring.Defs
+import all Mathlib.Algebra.Order.Ring.Unbundled.Basic
+import all Mathlib.Algebra.Order.Star.Basic
+import all Mathlib.Algebra.Order.Star.Real
+import all Mathlib.Algebra.Ring.Defs
+import all Mathlib.Algebra.Ring.Nat
+import all Mathlib.Analysis.Normed.Group.Constructions
+import all Mathlib.Analysis.Normed.Group.Defs
+import all Mathlib.Analysis.Normed.Group.Real
+import all Mathlib.Analysis.Normed.Order.Lattice
+import all Mathlib.Analysis.RCLike.Lemmas
+import all Mathlib.Basic.Real.Star
+import all Mathlib.Basic.FunLike.Basic
+import all Mathlib.Basic.FunLike.Equiv
+import all Mathlib.Data.Nat.Basic
+import all Mathlib.Geometry.Manifold.Algebra.Structures
+import all Mathlib.Geometry.Manifold.LocalDiffeomorph
+import all Mathlib.Order.Notation
+import all Mathlib.RingTheory.Finiteness.Prod
+import all Mathlib.RingTheory.Flat.TorsionFree
+import all Mathlib.RingTheory.SimpleRing.Basic
+import all Mathlib.RingTheory.SimpleRing.Principal
+import all Mathlib.RingTheory.TotallySplit
+import all Mathlib.Tactic.CancelDenoms.Core
+import all Mathlib.Tactic.Linarith.Lemmas
+import all Mathlib.Tactic.Linarith.Preprocessing
+import all Mathlib.Tactic.NormNum.Abs
+import all Mathlib.Tactic.NormNum.Basic
+import all Mathlib.Tactic.NormNum.Ineq
+import all Mathlib.Tactic.NormNum.Inv
+import all Mathlib.Tactic.NormNum.Result
+import all Mathlib.Tactic.Positivity.Core
+import all Mathlib.Tactic.Ring.Basic
+import all Mathlib.Tactic.Ring.Common
+import all Mathlib.Topology.Algebra.Ring.Real
+import all Mathlib.Topology.Compactness.LocallyCompact
+import all Mathlib.Topology.MetricSpace.Basic
+import all Mathlib.Topology.MetricSpace.ProperSpace
+import all Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+import all Mathlib.Topology.Metrizable.Basic
+import all Mathlib.Topology.Neighborhoods
+import all Mathlib.Topology.Order.Compact
+import all Mathlib.Topology.Order.OrderClosed
+
+public section
+
+set_option autoImplicit false
+noncomputable section
+open Set
+open scoped Manifold ContDiff Topology
+open scoped EuclideanSpace
+
+set_option autoImplicit false
+noncomputable section
+open Set
+open scoped Manifold ContDiff Topology
+
+namespace DifferentialGeometry.RicciFlow.Perelman.CanonicalNeighborhood
+
+open DifferentialGeometry.Geometry.Neck
+
+open DifferentialGeometry.Geometry.Metric.Convergence.CovariantDerivative.Bounds DifferentialGeometry.Geometry.Connection.MetricCompatibility.Tensor
+open DifferentialGeometry.Geometry.Curvature
+open DifferentialGeometry.Topology.Homotopy.LoopModel
+open DifferentialGeometry.Geometry.Metric.Product
+
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace ThreeSpace M]
+  [IsManifold DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel ∞ M] [T2Space M] [SigmaCompactSpace M]
+  {g : SmoothRiemannianMetric DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel M} {yStar : SpatialNeckSphere} {p : M} {eta eps : ℝ}
+
+private theorem _root_.DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.spatialNeckWitness_partialDiffeomorph
+    (W : SpatialNeck.SpatialNeckWitness g yStar p eta) :
+    ∃ F : PartialDiffeomorph Geometry.Neck.CylinderModel DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel Cylinder M ∞,
+      F.source = SpatialNeck.spatialNeckBuffer eta ∧
+      ∀ z : SpatialNeck.spatialNeckBuffer eta, F z.val = W.embedding z := by
+  let U := SpatialNeck.spatialNeckBuffer eta
+  have hUne : Nonempty U := ⟨SpatialNeck.spatialNeckCentralPoint eta W.epsilon_pos yStar⟩
+  obtain ⟨V, C, _hV, hC, _⟩ :=
+    DifferentialGeometry.Topology.Manifold.exists_diffeomorph_onto_range_of_injective_immersion
+      W.embedding W.smooth_embedding.contMDiff W.smooth_embedding.isEmbedding.injective
+      W.differential_injective
+      (by simp [Module.finrank_prod, ThreeSpace])
+  have hVne : Nonempty V := ⟨C (SpatialNeck.spatialNeckCentralPoint eta W.epsilon_pos yStar)⟩
+  let iU := DifferentialGeometry.Manifold.openSubtypePartialDiffeomorph Geometry.Neck.CylinderModel U hUne
+  let iV := DifferentialGeometry.Manifold.openSubtypePartialDiffeomorph DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel V hVne
+  let F := (iU.symm.trans C.toPartialDiffeomorph).trans iV
+  have hsource : F.source = U := by
+    ext x
+    change ((x ∈ iU.target ∧ iU.symm x ∈ (univ : Set U)) ∧
+      C (iU.symm x) ∈ (univ : Set V)) ↔ x ∈ U
+    simp only [mem_univ, and_true, iU,
+      DifferentialGeometry.Manifold.openSubtypePartialDiffeomorph_target]
+    rfl
+  refine ⟨F, hsource, ?_⟩
+  intro z
+  change (C (iU.symm z.val) : M) = W.embedding z
+  rw [show iU.symm z.val = z from
+    DifferentialGeometry.Manifold.openSubtypePartialDiffeomorph_symm_apply
+      Geometry.Neck.CylinderModel U hUne z.property]
+  exact hC z
+
+private theorem _root_.DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.cylinderReference_zero_eq_inverse_axial :
+    Geometry.Neck.cylinderReferenceMetric 0 = scaleMetric 2 (by norm_num)
+      (DifferentialGeometry.Geometry.Metric.Pullback.Cross.Diffeomorph.pullbackMetricCross unitCylinderMetric
+        (Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity))) := by
+  rw [← DifferentialGeometry.Geometry.Metric.Diffeomorph.pullbackMetricCross_scaleMetric,
+    DifferentialGeometry.Geometry.Metric.Pullback.Diffeomorph.pullbackMetricCross_eq_pullbackMetric,
+    ← Geometry.Metric.Cylinder.cylinderAxialScale_symm]
+  change Geometry.Neck.cylinderReferenceMetric 0 = Geometry.Metric.Cylinder.doubleSphereCylinderMetric
+  apply SmoothRiemannianMetric.ext_inner
+  intro z v w
+  have hC := Geometry.Neck.cylinderReferenceMetric_zero_inner z v w
+  have hD := DifferentialGeometry.Geometry.Metric.Cylinder.doubleSphereCylinderMetric_inner z.1 z.2 v.1 w.1 v.2 w.2
+  exact hC.trans hD.symm
+
+private theorem _root_.DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.spatialNeckWitness_embedding_deriv
+    (W : SpatialNeck.SpatialNeckWitness g yStar p eta)
+    (F : PartialDiffeomorph Geometry.Neck.CylinderModel DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel Cylinder M ∞)
+    (hsource : F.source = SpatialNeck.spatialNeckBuffer eta)
+    (hmap : ∀ z : SpatialNeck.spatialNeckBuffer eta, F z.val = W.embedding z)
+    (x : SpatialNeck.spatialNeckBuffer eta) (v : TangentSpace SpatialNeckCylinderModel x) :
+    mfderiv SpatialNeckCylinderModel DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel W.embedding x v =
+      mfderiv SpatialNeckCylinderModel DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel F x.val v := by
+  have hfun : (F ∘ (Subtype.val : SpatialNeck.spatialNeckBuffer eta → Cylinder)) = W.embedding := funext hmap
+  have hF := F.mdifferentiableAt (by simp) (by rw [hsource]; exact x.property)
+  have hval : MDifferentiableAt SpatialNeckCylinderModel SpatialNeckCylinderModel
+      (Subtype.val : SpatialNeck.spatialNeckBuffer eta → Cylinder) x :=
+    (contMDiff_subtype_val (I := SpatialNeckCylinderModel) (U := SpatialNeck.spatialNeckBuffer eta)
+      (n := ∞)).mdifferentiableAt (by decide)
+  have h := mfderiv_comp x hF hval
+  rw [hfun, mfderiv_subtype_val] at h
+  exact DFunLike.congr_fun h v
+
+private theorem _root_.DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.spatialNeckWitness_inverse_derivNorm
+    (W : SpatialNeck.SpatialNeckWitness g yStar p eta)
+    (Eext : DifferentialGeometry.Geometry.TensorField.Coordinates.Field.Tensor0SField (I := Geometry.Neck.CylinderModel) (M := Cylinder) (n := ∞) 2)
+    (hEext : ∀ x : SpatialNeck.spatialNeckBuffer eta, x.val ∈ univ ×ˢ Icc (-eta⁻¹) eta⁻¹ →
+      ∀ v : Fin 2 → TangentSpace Geometry.Neck.CylinderModel x,
+        Eext x.val v =
+          (metricTensorField W.normalizedMetric -
+            metricTensorField (unitCylinderMetric.restrictOpen (SpatialNeck.spatialNeckBuffer eta))) x v)
+    (a : ℕ) (z : Cylinder)
+    (hz : Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity) z ∈ univ ×ˢ Ioo (-eta⁻¹) eta⁻¹)
+    (hzu : Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity) z ∈ SpatialNeck.spatialNeckBuffer eta) :
+    tensor02CovDerivNormWith a
+      ((2 : ℝ) • Geometry.Metric.Convergence.pullbackTensor02FieldCross
+        (Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity)) Eext)
+      (Geometry.Neck.cylinderReferenceMetric 0) (Geometry.Neck.cylinderReferenceMetric 0) z =
+    (Real.sqrt ((2 : ℝ)⁻¹ ^ (a + 2)) * 2) *
+      DifferentialGeometry.Geometry.Metric.Convergence.metricDerivNorm a W.normalizedMetric
+        (unitCylinderMetric.restrictOpen (SpatialNeck.spatialNeckBuffer eta))
+        (unitCylinderMetric.restrictOpen (SpatialNeck.spatialNeckBuffer eta))
+        ⟨Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity) z, hzu⟩ := by
+  let D := Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity)
+  let U := SpatialNeck.spatialNeckBuffer eta
+  let V : Set Cylinder := univ ×ˢ Ioo (-eta⁻¹) eta⁻¹
+  let E : DifferentialGeometry.Geometry.TensorField.Coordinates.Field.Tensor0SField (I := Geometry.Neck.CylinderModel) (M := U) (n := ∞) 2 :=
+    metricTensorField W.normalizedMetric - metricTensorField (unitCylinderMetric.restrictOpen U)
+  let x : U := ⟨D z, hzu⟩
+  have hnear : {w : U | w.val ∈ V} ∈ 𝓝 x :=
+    ((isOpen_univ.prod isOpen_Ioo).preimage continuous_subtype_val).mem_nhds hz
+  have heq : ∀ᶠ w : U in 𝓝 x, restrictOpen0S (I := Geometry.Neck.CylinderModel) 2 (V := U) Eext w = E w := by
+    filter_upwards [hnear] with w hw
+    ext v
+    exact hEext w ⟨hw.1, hw.2.1.le, hw.2.2.le⟩ v
+  calc
+    tensor02CovDerivNormWith a ((2 : ℝ) • Geometry.Metric.Convergence.pullbackTensor02FieldCross D Eext)
+        (Geometry.Neck.cylinderReferenceMetric 0) (Geometry.Neck.cylinderReferenceMetric 0) z =
+        (Real.sqrt ((2 : ℝ)⁻¹ ^ (a + 2)) * 2) *
+          tensor02CovDerivNormWith a Eext unitCylinderMetric unitCylinderMetric (D z) := by
+      rw [DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.cylinderReference_zero_eq_inverse_axial]
+      change tensor02CovDerivNormWith a ((2 : ℝ) • Geometry.Metric.Convergence.pullbackTensor02FieldCross D Eext)
+        (scaleMetric 2 (by norm_num)
+          (DifferentialGeometry.Geometry.Metric.Pullback.Cross.Diffeomorph.pullbackMetricCross unitCylinderMetric D))
+        (scaleMetric 2 (by norm_num)
+          (DifferentialGeometry.Geometry.Metric.Pullback.Cross.Diffeomorph.pullbackMetricCross unitCylinderMetric D)) z = _
+      rw [DifferentialGeometry.Geometry.Metric.Convergence.CovariantDerivative.Norm.tensor02CovDerivNormWith_smul_scaleMetric,
+        Geometry.Metric.Convergence.tensor02CovDerivNormWith_pullbackTensor02FieldCross]
+      norm_num
+    _ = (Real.sqrt ((2 : ℝ)⁻¹ ^ (a + 2)) * 2) *
+        tensor02CovDerivNormWith a (restrictOpen0S (I := Geometry.Neck.CylinderModel) 2 (V := U) Eext)
+          (unitCylinderMetric.restrictOpen U) (unitCylinderMetric.restrictOpen U) x := by
+      rw [Geometry.Metric.Convergence.tensor02CovDerivNormWith_restrictOpen0S]
+    _ = (Real.sqrt ((2 : ℝ)⁻¹ ^ (a + 2)) * 2) *
+        tensor02CovDerivNormWith a E (unitCylinderMetric.restrictOpen U)
+          (unitCylinderMetric.restrictOpen U) x := by
+      rw [DifferentialGeometry.Geometry.Metric.Convergence.CovariantDerivative.Norm.tensor02CovDerivNormWith_eq_of_eventuallyEq _ _ _ _ a x heq]
+    _ = _ := by
+      rw [DifferentialGeometry.Geometry.Metric.Convergence.tensor02CovDerivNormWith_metricTensorField_sub_eq_metricDerivNorm]
+
+private theorem _root_.DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.spatialNeckWitness_inverse_tensor
+    (W : SpatialNeck.SpatialNeckWitness g yStar p eta)
+    (F : PartialDiffeomorph Geometry.Neck.CylinderModel DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel Cylinder M ∞)
+    (hsource : F.source = SpatialNeck.spatialNeckBuffer eta)
+    (hmap : ∀ z : SpatialNeck.spatialNeckBuffer eta, F z.val = W.embedding z)
+    (Eext : DifferentialGeometry.Geometry.TensorField.Coordinates.Field.Tensor0SField (I := Geometry.Neck.CylinderModel) (M := Cylinder) (n := ∞) 2)
+    (hEext : ∀ x : SpatialNeck.spatialNeckBuffer eta, x.val ∈ univ ×ˢ Icc (-eta⁻¹) eta⁻¹ →
+      ∀ v : Fin 2 → TangentSpace Geometry.Neck.CylinderModel x,
+        Eext x.val v =
+          (metricTensorField W.normalizedMetric -
+            metricTensorField (unitCylinderMetric.restrictOpen (SpatialNeck.spatialNeckBuffer eta))) x v)
+    (z : Cylinder)
+    (hz : Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity) z ∈ univ ×ˢ Icc (-eta⁻¹) eta⁻¹)
+    (hzu : Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity) z ∈ SpatialNeck.spatialNeckBuffer eta)
+    (v : Fin 2 → TangentSpace SpatialNeckCylinderModel z) :
+    (((2 : ℝ) • Geometry.Metric.Convergence.pullbackTensor02FieldCross
+      (Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity)) Eext) +
+      metricTensorField (Geometry.Neck.cylinderReferenceMetric 0)) z v =
+      (scaleMetric (metricScalarAt g p) W.scalar_pos g).inner
+        (((Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity)).toPartialDiffeomorph.trans F) z)
+        (mfderiv SpatialNeckCylinderModel DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel
+          ((Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity)).toPartialDiffeomorph.trans F) z (v 0))
+        (mfderiv SpatialNeckCylinderModel DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel
+          ((Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity)).toPartialDiffeomorph.trans F) z (v 1)) := by
+  let D := Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity)
+  let Phi := D.toPartialDiffeomorph.trans F
+  let x : SpatialNeck.spatialNeckBuffer eta := ⟨D z, hzu⟩
+  have hF := F.mdifferentiableAt (by simp) (by rw [hsource]; exact x.property)
+  have hD := D.mdifferentiable (by simp) z
+  have hcomp (w : TangentSpace SpatialNeckCylinderModel z) :
+      mfderiv SpatialNeckCylinderModel DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel Phi z w =
+        mfderiv SpatialNeckCylinderModel DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel F (D z)
+          (mfderiv SpatialNeckCylinderModel SpatialNeckCylinderModel D z w) :=
+    mfderiv_comp_apply z hF hD w
+  have hnormalized := W.normalized_inner x
+    (mfderiv SpatialNeckCylinderModel SpatialNeckCylinderModel D z (v 0))
+    (mfderiv SpatialNeckCylinderModel SpatialNeckCylinderModel D z (v 1))
+  rw [spatialNeckScale_inv_sq g p W.scalar_pos] at hnormalized
+  erw [DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.spatialNeckWitness_embedding_deriv W F hsource hmap x
+      (mfderiv SpatialNeckCylinderModel SpatialNeckCylinderModel D z (v 0)),
+    DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.spatialNeckWitness_embedding_deriv W F hsource hmap x
+      (mfderiv SpatialNeckCylinderModel SpatialNeckCylinderModel D z (v 1))] at hnormalized
+  have href := congrArg (fun h : SmoothRiemannianMetric Geometry.Neck.CylinderModel Cylinder => h.inner z (v 0) (v 1))
+    DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.cylinderReference_zero_eq_inverse_axial
+  rw [scaleMetric_inner, DifferentialGeometry.Geometry.Metric.Pullback.Cross.Diffeomorph.pullbackMetricCross_inner] at href
+  change 2 * Geometry.Metric.Convergence.pullbackTensor02FieldCross D Eext z v +
+    (Geometry.Neck.cylinderReferenceMetric 0).inner z (v 0) (v 1) =
+    (scaleMetric (metricScalarAt g p) W.scalar_pos g).inner (Phi z)
+      (mfderiv SpatialNeckCylinderModel DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel Phi z (v 0))
+      (mfderiv SpatialNeckCylinderModel DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel Phi z (v 1))
+  rw [Geometry.Metric.Convergence.pullbackTensor02FieldCross_apply]
+  erw [hEext x hz (fun j => mfderiv SpatialNeckCylinderModel SpatialNeckCylinderModel D z (v j))]
+  change 2 * (W.normalizedMetric.inner x
+    (mfderiv SpatialNeckCylinderModel SpatialNeckCylinderModel D z (v 0))
+    (mfderiv SpatialNeckCylinderModel SpatialNeckCylinderModel D z (v 1)) -
+    unitCylinderMetric.inner (D z) (mfderiv SpatialNeckCylinderModel SpatialNeckCylinderModel D z (v 0))
+      (mfderiv SpatialNeckCylinderModel SpatialNeckCylinderModel D z (v 1))) + _ = _
+  rw [hnormalized, href, scaleMetric_inner, show Phi z = W.embedding x from hmap x]
+  erw [hcomp (v 0), hcomp (v 1)]
+  ring
+
+private theorem _root_.DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.spatialNeckWitness_inverse_weight_le_one (a : ℕ) :
+    Real.sqrt ((2 : ℝ)⁻¹ ^ (a + 2)) * 2 ≤ 1 := by
+  have hpow : (2 : ℝ)⁻¹ ^ (a + 2) ≤ (2 : ℝ)⁻¹ ^ 2 :=
+    pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
+  norm_num at hpow
+  nlinarith [Real.sq_sqrt (by positivity : 0 ≤ (2 : ℝ)⁻¹ ^ (a + 2)),
+    Real.sqrt_nonneg ((2 : ℝ)⁻¹ ^ (a + 2))]
+
+private theorem _root_.DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.spatialNeckWitness_zero_derivNorm
+    (h : SmoothRiemannianMetric Geometry.Neck.CylinderModel Cylinder) (a : ℕ) (z : Cylinder) :
+    tensor02CovDerivNormWith a (0 : DifferentialGeometry.Geometry.TensorField.Coordinates.Field.Tensor0SField (I := Geometry.Neck.CylinderModel) (M := Cylinder) (n := ∞) 2)
+      h h z = 0 := by
+  rw [tensor02CovDerivNormWith, DifferentialGeometry.Geometry.Metric.Convergence.CovariantDerivative.tensor02_cov_deriv_eq_cov_deriv_of_field,
+    DifferentialGeometry.Geometry.Metric.Convergence.CovariantDerivative.covDerivOfField_zero_tensor]
+  simp only [ContMDiffSection.coe_zero, Pi.zero_apply, DifferentialGeometry.Geometry.Metric.TensorInner.FiberMetric.normSq0S, DifferentialGeometry.Geometry.Metric.TensorInner.FiberMetric.inner0S,
+    DifferentialGeometry.Geometry.Metric.MetricFiberData.inner, map_zero, Real.sqrt_zero]
+
+theorem _root_.DifferentialGeometry.Geometry.Neck.SpatialNeck.SpatialNeckWitness.exists_spatialNeck
+    (W : SpatialNeck.SpatialNeckWitness g yStar p eta) (heps : 0 < eps)
+    (hsmall : eps < 1 / 11) (heta : eta ≤ eps) :
+    ∃ nk : SpatialNeck g eps p,
+      nk.center = yStar ∧
+      nk.map.source =
+        (Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity)) ⁻¹' SpatialNeck.spatialNeckBuffer eta ∧
+      ∀ z : Cylinder,
+        ∀ hz : Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity) z ∈ SpatialNeck.spatialNeckBuffer eta,
+          nk.map z = W.embedding ⟨Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity) z, hz⟩ := by
+  classical
+  let : IsManifold Geometry.Neck.CylinderModel ∞ Cylinder := inferInstance
+  let : T2Space Cylinder := inferInstance
+  let D := Geometry.Metric.Cylinder.cylinderAxialScale (Real.sqrt 2)⁻¹ (by positivity)
+  let U := SpatialNeck.spatialNeckBuffer eta
+  let : IsManifold Geometry.Neck.CylinderModel ∞ U := inferInstance
+  let : T2Space U := inferInstance
+  let K : Set Cylinder := univ ×ˢ Icc (-eta⁻¹) eta⁻¹
+  let V : Set Cylinder := univ ×ˢ Ioo (-eta⁻¹) eta⁻¹
+  let A : Set Cylinder := univ ×ˢ Ioo (-eps⁻¹) eps⁻¹
+  have hK : IsCompact K := isCompact_univ.prod isCompact_Icc
+  have hKU : K ⊆ U := by
+    intro z hz
+    change -eta⁻¹ - 1 < z.2 ∧ z.2 < eta⁻¹ + 1
+    constructor <;> linarith [hz.2.1, hz.2.2]
+  have hVK : V ⊆ K := fun z hz => ⟨hz.1, hz.2.1.le, hz.2.2.le⟩
+  have hinv : eps⁻¹ ≤ eta⁻¹ := inv_anti₀ W.epsilon_pos heta
+  have hord : Nat.ceil eps⁻¹ ≤ Nat.ceil eta⁻¹ := Nat.ceil_le_ceil hinv
+  have hcpos : 0 < (Real.sqrt (2 : ℝ))⁻¹ := by positivity
+  have hcle : (Real.sqrt (2 : ℝ))⁻¹ ≤ 1 := by
+    apply (inv_le_one₀ (by positivity : 0 < Real.sqrt (2 : ℝ))).2
+    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg (2 : ℝ)]
+  have hdomain (z : Cylinder) (hz : z ∈ A) : D z ∈ V := by
+    have hlo := mul_lt_mul_of_pos_left hz.2.1 hcpos
+    have hhi := mul_lt_mul_of_pos_left hz.2.2 hcpos
+    have hprod : (Real.sqrt (2 : ℝ))⁻¹ * eps⁻¹ ≤ eps⁻¹ := by
+      simpa only [one_mul] using
+        mul_le_mul_of_nonneg_right hcle (inv_nonneg.mpr heps.le)
+    refine ⟨mem_univ _, ?_, ?_⟩
+    · change -eta⁻¹ < (Real.sqrt (2 : ℝ))⁻¹ * z.2
+      calc
+        -eta⁻¹ ≤ -eps⁻¹ := neg_le_neg hinv
+        _ ≤ (Real.sqrt (2 : ℝ))⁻¹ * -eps⁻¹ := by
+          simpa only [mul_neg, neg_le_neg_iff] using hprod
+        _ < (Real.sqrt (2 : ℝ))⁻¹ * z.2 := hlo
+    · change (Real.sqrt (2 : ℝ))⁻¹ * z.2 < eta⁻¹
+      exact hhi.trans_le (hprod.trans hinv)
+  obtain ⟨F, hsource, hmap⟩ := DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.spatialNeckWitness_partialDiffeomorph W
+  let Phi := D.toPartialDiffeomorph.trans F
+  have hPhiSource : Phi.source = D ⁻¹' U := by
+    ext z
+    change (z ∈ (univ : Set Cylinder) ∧ D z ∈ F.source) ↔ D z ∈ U
+    rw [hsource]
+    simp only [mem_univ, true_and]
+    change D z ∈ (SpatialNeck.spatialNeckBuffer eta : Set _) ↔ D z ∈ (SpatialNeck.spatialNeckBuffer eta : Set _)
+    rfl
+  have hPhi (z : Cylinder) (hz : D z ∈ U) : Phi z = W.embedding ⟨D z, hz⟩ :=
+    hmap ⟨D z, hz⟩
+  let E : DifferentialGeometry.Geometry.TensorField.Coordinates.Field.Tensor0SField (I := Geometry.Neck.CylinderModel) (M := U) (n := ∞) 2 :=
+    metricTensorField W.normalizedMetric - metricTensorField (unitCylinderMetric.restrictOpen U)
+  obtain ⟨Eext, hEext⟩ := exists_tensor0SField_eqOn_openSubtype 2 U hK hKU E
+  let T : DifferentialGeometry.Geometry.TensorField.Coordinates.Field.Tensor0SField (I := Geometry.Neck.CylinderModel) (M := Cylinder) (n := ∞) 2 :=
+    (2 : ℝ) • Geometry.Metric.Convergence.pullbackTensor02FieldCross D Eext
+  let P : DifferentialGeometry.Geometry.TensorField.Coordinates.Field.Tensor0SField (I := Geometry.Neck.CylinderModel) (M := Cylinder) (n := ∞) 2 :=
+    T + metricTensorField (Geometry.Neck.cylinderReferenceMetric 0)
+  have hbound (a : ℕ) (ha : a ≤ Nat.ceil eps⁻¹) (z : Cylinder) (hz : z ∈ A) :
+      tensor02CovDerivNormWith a T (Geometry.Neck.cylinderReferenceMetric 0)
+        (Geometry.Neck.cylinderReferenceMetric 0) z ≤ eps := by
+    rw [DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.spatialNeckWitness_inverse_derivNorm W Eext hEext a z
+      (hdomain z hz) (hKU (hVK (hdomain z hz)))]
+    have hsqrt := DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.spatialNeckWitness_inverse_weight_le_one a
+    have hmetric := W.metricDerivNorm_lt a (ha.trans hord)
+      ⟨D z, hKU (hVK (hdomain z hz))⟩
+      ⟨(hdomain z hz).2.1.le, (hdomain z hz).2.2.le⟩
+    calc
+      _ ≤ (Real.sqrt ((2 : ℝ)⁻¹ ^ (a + 2)) * 2) * eta :=
+        mul_le_mul_of_nonneg_left hmetric.le (by positivity)
+      _ ≤ eta := (mul_le_mul_of_nonneg_right hsqrt W.epsilon_pos.le).trans_eq (one_mul eta)
+      _ ≤ eps := heta
+  let cmp : DifferentialGeometry.Geometry.Neck.MetricComparisonOn (fun _ => Geometry.Neck.cylinderReferenceMetric 0)
+      (fun _ => scaleMetric (metricScalarAt g p) W.scalar_pos g) Phi A {0}
+      (Nat.ceil eps⁻¹) eps :=
+    { pullback := fun _ => P
+      pullback_eq := fun _ z hz v => DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.spatialNeckWitness_inverse_tensor W F hsource hmap Eext hEext
+        z (hVK (hdomain z hz)) (hKU (hVK (hdomain z hz))) v
+      jet := fun b _ => if b = 0 then T else 0
+      jet_zero := by
+        intro s z v
+        change T z v = T z v + (Geometry.Neck.cylinderReferenceMetric 0).inner z (v 0) (v 1) -
+          (Geometry.Neck.cylinderReferenceMetric 0).inner z (v 0) (v 1)
+        ring
+      jet_succ := by
+        intro b s _hs z _hz v
+        simp only [ite_eq_right (Nat.add_one_ne_zero b)]
+        change 0 = derivWithin (fun _ => (if b = 0 then T else 0) z v) ({0} : Set ℝ) s
+        simp only [derivWithin_fun_const, Pi.zero_apply]
+      equivalence := by
+        intro s _hs z hz v
+        apply DifferentialGeometry.Geometry.Metric.Convergence.tensor_apply_bounds_of_metricTensorErrorNorm_le P (Geometry.Neck.cylinderReferenceMetric 0) _ v
+        have hPT : P - metricTensorField (Geometry.Neck.cylinderReferenceMetric 0) = T :=
+          add_sub_cancel_right T (metricTensorField (Geometry.Neck.cylinderReferenceMetric 0))
+        have hh := hbound 0 (by omega) z hz
+        rw [← hPT] at hh
+        exact hh
+      close := by
+        intro a b hab s _hs z hz
+        by_cases hb : b = 0
+        · simpa only [ite_eq_left hb] using hbound a (by omega) z hz
+        · rw [ite_eq_right hb, DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.spatialNeckWitness_zero_derivNorm]
+          exact heps.le }
+  refine ⟨{
+    eps_pos := heps
+    eps_small := hsmall
+    Q_pos := W.scalar_pos
+    cylinder := Geometry.Neck.cylinderReference
+    map := Phi
+    center := yStar
+    center_eq := ?_
+    domain := ?_
+    comparison := cmp }, rfl, hPhiSource, hPhi⟩
+  · have hz : D (yStar, 0) ∈ U := by
+      rw [Geometry.Metric.Cylinder.cylinderAxialScale_central]
+      exact (SpatialNeck.spatialNeckCentralPoint eta W.epsilon_pos yStar).property
+    rw [hPhi (yStar, 0) hz]
+    convert W.marked using 1
+    apply congrArg W.embedding
+    exact Subtype.ext (Geometry.Metric.Cylinder.cylinderAxialScale_central _ _ _)
+  · intro z hz
+    rw [hPhiSource]
+    exact hKU (hVK (hdomain z hz))
+
+end DifferentialGeometry.RicciFlow.Perelman.CanonicalNeighborhood

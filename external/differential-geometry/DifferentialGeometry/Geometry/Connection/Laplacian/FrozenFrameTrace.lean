@@ -1,0 +1,108 @@
+module
+
+public import DifferentialGeometry.Geometry.Curvature.SecondOrderDefect.PartialMetricTrace
+
+@[expose] public section
+
+open DifferentialGeometry.Geometry.Curvature
+
+noncomputable section
+
+open Bundle Manifold MeasureTheory Set Filter DifferentialGeometry.Geometry.TensorField
+    CovariantDerivative
+open scoped Manifold Topology ContDiff ENNReal BigOperators
+
+namespace DifferentialGeometry.Geometry.Connection.Laplacian
+
+
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E]
+  [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [I.Boundaryless] [BoundarylessManifold I M]
+  [T2Space M] [SigmaCompactSpace M]
+
+
+
+omit [CompactSpace M] [I.Boundaryless] in
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [BoundarylessManifold I M] in
+theorem firstSlotHessMap_eq_secondCovDeriv_field
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (X Y : Π b : M, TangentSpace I b) (T : Π b : M, TensorRSSpace r s I b) (y : M) :
+    firstSlotHessMap (I := I) g r s Y T y (X y) =
+      tensorSecondCovDeriv (I := I) g r s X Y T y := by
+  rw [tensorSecondCovDeriv_eq_firstSlotHessMap]
+
+noncomputable def frozenFrameTrace
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b) (x y : M) :
+    TensorRSSpace r s I y :=
+  ∑ i : Fin (Module.finrank ℝ E),
+    tensorSecondCovDeriv (I := I) g r s
+      (smoothOrthoFrame (I := I) g x i) (smoothOrthoFrame (I := I) g x i) T y
+
+omit [CompactSpace M] [I.Boundaryless] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [SigmaCompactSpace M] in
+omit [BoundarylessManifold I M] in
+lemma frozenFrameTrace_def
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b) (x y : M) :
+    frozenFrameTrace (I := I) g r s T x y =
+      ∑ i : Fin (Module.finrank ℝ E),
+        tensorSecondCovDeriv (I := I) g r s
+          (smoothOrthoFrame (I := I) g x i) (smoothOrthoFrame (I := I) g x i) T y := rfl
+
+omit [CompactSpace M] [I.Boundaryless] in
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] in
+omit [BoundarylessManifold I M] in
+theorem frozenFrameTrace_self_eq_metricTrace2
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b) (x : M) :
+    frozenFrameTrace (I := I) g r s T x x =
+      metricTrace2 (I := I) g r s (tensorSecondCovDeriv (I := I) g r s) T x := by
+  rw [frozenFrameTrace_def, metricTrace2_def]
+
+omit [CompactSpace M] [I.Boundaryless] [SigmaCompactSpace M] [BoundarylessManifold I M] in
+theorem frozenFrameTrace_eq_gWeighted_of_mem_neighborhood
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b) (x : M) {y : M}
+    (hy : y ∈ smoothOrthoFrameNeighborhood (I := I) (M := M) x) :
+    frozenFrameTrace (I := I) g r s T x y =
+      ∑ i : Fin (Module.finrank ℝ E), ∑ j : Fin (Module.finrank ℝ E),
+        g.inner y (smoothOrthoFrame (I := I) g x i y)
+            (smoothOrthoFrame (I := I) g x j y) •
+          firstSlotHessMap (I := I) g r s (smoothOrthoFrame (I := I) g x i) T y
+            (smoothOrthoFrame (I := I) g x j y) := by
+  classical
+  rw [frozenFrameTrace_def]
+  refine Finset.sum_congr rfl (fun i _ => ?_)
+  rw [tensorSecondCovDeriv_eq_firstSlotHessMap]
+  rw [show (∑ j : Fin (Module.finrank ℝ E),
+        g.inner y (smoothOrthoFrame (I := I) g x i y)
+            (smoothOrthoFrame (I := I) g x j y) •
+          firstSlotHessMap (I := I) g r s (smoothOrthoFrame (I := I) g x i) T y
+            (smoothOrthoFrame (I := I) g x j y)) =
+      ∑ j : Fin (Module.finrank ℝ E),
+        (if i = j then
+          firstSlotHessMap (I := I) g r s (smoothOrthoFrame (I := I) g x i) T y
+            (smoothOrthoFrame (I := I) g x j y)
+          else 0) from by
+    refine Finset.sum_congr rfl (fun j _ => ?_)
+    rw [smoothOrthoFrame_orthonormal (I := I) g x hy i j]
+    by_cases hij : i = j
+    · rw [ite_eq_left hij, ite_eq_left hij, one_smul]
+    · rw [ite_eq_right hij, ite_eq_right hij, zero_smul]]
+  rw [Finset.sum_ite_eq (Finset.univ) i
+    (fun j => firstSlotHessMap (I := I) g r s (smoothOrthoFrame (I := I) g x i) T y
+      (smoothOrthoFrame (I := I) g x j y))]
+  rw [ite_eq_left (Finset.mem_univ i)]
+
+
+
+end DifferentialGeometry.Geometry.Connection.Laplacian
+
+end

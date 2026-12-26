@@ -1,0 +1,47 @@
+module
+
+public import Mathlib.Analysis.InnerProductSpace.EuclideanDist
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Geometry.Manifold.Algebra.Structures
+public import Mathlib.Geometry.Manifold.VectorBundle.LocalFrame
+public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
+
+@[expose] public section
+
+noncomputable section
+
+open Bundle Manifold Set Filter
+open scoped Manifold Topology ContDiff
+
+namespace DifferentialGeometry.Geometry.Metric.VectorField
+
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+def chartConstVecFiber (x₀ : M) (c : E) (x : M) : TangentSpace I x :=
+  (trivializationAt E (TangentSpace I) x₀).symm x c
+
+omit [FiniteDimensional ℝ E] in
+lemma chartConstVec_contMDiffOn (x₀ : M) (c : E) :
+    ContMDiffOn I (I.prod 𝓘(ℝ, E)) ∞
+      (fun x => TotalSpace.mk' E (E := fun y : M => TangentSpace I y) x
+        (chartConstVecFiber (I := I) x₀ c x))
+      (trivializationAt E (TangentSpace I) x₀).baseSet := by
+  have hiff :=
+    ((trivializationAt E (TangentSpace I) x₀)).contMDiffOn_section_baseSet_iff
+      (IB := I) (n := ∞) (s := fun x => chartConstVecFiber (I := I) x₀ c x)
+  refine hiff.mpr ?_
+  refine (contMDiffOn_const (c := c)).congr ?_
+  intro x hx
+  have h := (trivializationAt E (TangentSpace I) x₀).apply_mk_symm hx c
+  simpa [chartConstVecFiber] using congrArg Prod.snd h
+
+
+
+end DifferentialGeometry.Geometry.Metric.VectorField
+
+end

@@ -1,0 +1,122 @@
+module
+
+public import Mathlib.Analysis.Calculus.Taylor
+public import Mathlib.Algebra.Field.Periodic
+public import DifferentialGeometry.Analysis.Calculus.LocalExtrema
+public import DifferentialGeometry.Geometry.Hyperbolic.Hyperboloid.BusemannPerturbation
+public import DifferentialGeometry.Analysis.Calculus.Taylor
+public import DifferentialGeometry.Geometry.Connection.Hessian.Geodesic
+
+public section
+
+noncomputable section
+
+open scoped Manifold ContDiff Topology
+
+namespace DifferentialGeometry.Hyperboloid
+
+section CurveCalculus
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I ∞ M] [T2Space M] in
+private theorem deriv_comp_eq_mvfderiv_velocity
+    {f : M → ℝ} {γ : ℝ → M} {t : ℝ}
+    (hf : ContMDiffAt I 𝓘(ℝ, ℝ) 2 f (γ t))
+    (hγ : ContMDiffAt 𝓘(ℝ, ℝ) I 2 γ t) :
+    deriv (f ∘ γ) t = mvfderiv I f (γ t) (mfderiv 𝓘(ℝ, ℝ) I γ t 1) := by
+  have hfm := hf.mdifferentiableAt (by norm_num : (2 : ℕ∞ω) ≠ 0)
+  have hγm := hγ.mdifferentiableAt (by norm_num : (2 : ℕ∞ω) ≠ 0)
+  have hd : deriv (f ∘ γ) t = mvfderiv 𝓘(ℝ, ℝ) (f ∘ γ) t (1 : TangentSpace 𝓘(ℝ, ℝ) t) := by
+    rw [mvfderiv_eq_fderiv]
+    exact (fderiv_apply_one_eq_deriv (f := f ∘ γ)).symm
+  rw [hd]
+  exact mvfderiv_comp_apply t hfm hγm _
+
+end CurveCalculus
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+theorem abs_two_mul_log_time_sub_inner_sub_le_of_isGeodesicOn
+    (U : TopologicalSpace.Opens (Hyperboloid E))
+    (h : SmoothRiemannianMetric 𝓘(ℝ, E) U) (ξ : Metric.sphere (0 : E) 1)
+    {K : Set U} {p : ℕ} (hp : 1 ≤ p)
+    (hsmall : DifferentialGeometry.Geometry.Metric.Convergence.metricCkENormOn K p h
+      ((scaleMetric 4 (by norm_num) riemannianMetric).restrictOpen U)
+      ((scaleMetric 4 (by norm_num) riemannianMetric).restrictOpen U) ≤ ENNReal.ofReal (1 / 100))
+    (γ : ℝ → U)
+    (hγ : ∀ t ∈ Set.Icc (0 : ℝ) 1, ContMDiffAt 𝓘(ℝ, ℝ) 𝓘(ℝ, E) 2 γ t)
+    (hgeo : DifferentialGeometry.Geometry.Geodesic.Equation.IsGeodesicOn h γ (Set.Icc (0 : ℝ) 1))
+    (hmem : ∀ t ∈ Set.Icc (0 : ℝ) 1, γ t ∈ K)
+    (hunit : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      h.inner (γ t) (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) γ t 1)
+        (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) γ t 1) = 1)
+    (hzero : mvfderiv 𝓘(ℝ, E)
+      (fun y : U => 2 * Real.log (y.val.time - inner ℝ (ξ : E) y.val.space)) (γ 0)
+        (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) γ 0 1) = 0) :
+    |2 * Real.log ((γ 1).val.time - inner ℝ (ξ : E) (γ 1).val.space) -
+      2 * Real.log ((γ 0).val.time - inner ℝ (ξ : E) (γ 0).val.space)| ≤ 1 / 3 := by
+  let ρ := fun y : U => 2 * Real.log (y.val.time - inner ℝ (ξ : E) y.val.space)
+  have hρ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ ρ :=
+    (contMDiff_const.mul (contMDiff_log_time_sub_inner ξ)).comp contMDiff_subtype_val
+  have hf : ∀ t ∈ Set.Icc (0 : ℝ) 1, ContDiffAt ℝ 2 (ρ ∘ γ) t := by
+    intro t ht
+    exact (hρ.contMDiffAt.of_le (by simp : (2 : ℕ∞ω) ≤ ∞) |>.comp t (hγ t ht)).contDiffAt
+  have hd0 : deriv (ρ ∘ γ) 0 = 0 := by
+    rw [deriv_comp_eq_mvfderiv_velocity
+      (hρ.contMDiffAt.of_le (by simp : (2 : ℕ∞ω) ≤ ∞)) (hγ 0 (by simp))]
+    exact hzero
+  apply DifferentialGeometry.abs_sub_le_third_of_deriv_eq_zero_of_second_deriv_bound hf hd0
+  intro t ht
+  rw [DifferentialGeometry.Geometry.Connection.deriv_deriv_comp_eq_hessFun h hρ (hγ t ht) (hgeo t ht)]
+  exact abs_hessFun_two_mul_log_time_sub_inner_le_of_metricCkENormOn
+    U h ξ hp hsmall (hmem t ht) _ (hunit t ht)
+
+theorem not_periodic_two_mul_log_time_sub_inner_of_isGeodesicOn
+    (U : TopologicalSpace.Opens (Hyperboloid E))
+    (h : SmoothRiemannianMetric 𝓘(ℝ, E) U) (ξ : Metric.sphere (0 : E) 1)
+    {K : Set U} {p : ℕ} (hp : 1 ≤ p)
+    (hsmall : DifferentialGeometry.Geometry.Metric.Convergence.metricCkENormOn K p h
+      ((scaleMetric 4 (by norm_num) riemannianMetric).restrictOpen U)
+      ((scaleMetric 4 (by norm_num) riemannianMetric).restrictOpen U) ≤ ENNReal.ofReal (1 / 100))
+    (γ : ℝ → U) {T : ℝ} (hT : 0 < T)
+    (hγ : ∀ t ∈ Set.Icc (0 : ℝ) T, ContMDiffAt 𝓘(ℝ, ℝ) 𝓘(ℝ, E) 2 γ t)
+    (hgeo : DifferentialGeometry.Geometry.Geodesic.Equation.IsGeodesicOn h γ (Set.Icc (0 : ℝ) T))
+    (hmem : ∀ t ∈ Set.Icc (0 : ℝ) T, γ t ∈ K)
+    (hunit : ∀ t ∈ Set.Icc (0 : ℝ) T,
+      h.inner (γ t) (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) γ t 1)
+        (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) γ t 1) = 1) :
+    ¬Function.Periodic
+      (fun t => 2 * Real.log ((γ t).val.time - inner ℝ (ξ : E) (γ t).val.space)) T := by
+  let ρ := fun y : U => 2 * Real.log (y.val.time - inner ℝ (ξ : E) y.val.space)
+  have hρ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ ρ :=
+    (contMDiff_const.mul (contMDiff_log_time_sub_inner ξ)).comp contMDiff_subtype_val
+  have hf : ∀ t ∈ Set.Icc (0 : ℝ) T, ContDiffAt ℝ 2 (ρ ∘ γ) t := by
+    intro t ht
+    exact (hρ.contMDiffAt.of_le (by simp : (2 : ℕ∞ω) ≤ ∞) |>.comp t (hγ t ht)).contDiffAt
+  intro hperiodic
+  change Function.Periodic (ρ ∘ γ) T at hperiodic
+  have hcont : ContinuousOn (ρ ∘ γ) (Set.Icc (0 : ℝ) T) :=
+    fun t ht => (hf t ht).continuousAt.continuousWithinAt
+  obtain ⟨t, ht, hmax⟩ := isCompact_Icc.exists_isMaxOn
+    (show (Set.Icc (0 : ℝ) T).Nonempty from ⟨0, by simp [hT.le]⟩) hcont
+  have hglobal : IsLocalMax (ρ ∘ γ) t := Filter.Eventually.of_forall fun s => by
+    obtain ⟨r, hr, heq⟩ := hperiodic.exists_mem_Ico₀ hT s
+    rw [heq]
+    exact hmax ⟨hr.1, hr.2.le⟩
+  have hzero : mvfderiv 𝓘(ℝ, E) ρ (γ t) (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) γ t 1) = 0 := by
+    rw [← deriv_comp_eq_mvfderiv_velocity
+      (hρ.contMDiffAt.of_le (by simp : (2 : ℕ∞ω) ≤ ∞)) (hγ t ht)]
+    exact hglobal.deriv_eq_zero
+  have hnonpos := hglobal.deriv_deriv_nonpos (hf t ht).continuousAt
+  rw [DifferentialGeometry.Geometry.Connection.deriv_deriv_comp_eq_hessFun h hρ (hγ t ht) (hgeo t ht)] at hnonpos
+  have hpos := hessFun_two_mul_log_time_sub_inner_lower_bound_of_metricCkENormOn
+    U h ξ hp hsmall (hmem t ht) _ (hunit t ht) hzero
+  set v : TangentSpace 𝓘(ℝ, E) (γ t) := mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) γ t 1
+  change ((Geometry.Operator.hessFun h ρ (γ t)) v) v ≤ 0 at hnonpos
+  change 39 / 110 ≤ ((Geometry.Operator.hessFun h ρ (γ t)) v) v at hpos
+  linarith only [hnonpos, hpos]
+
+end DifferentialGeometry.Hyperboloid

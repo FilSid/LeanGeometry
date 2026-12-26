@@ -1,0 +1,296 @@
+module
+
+public import Mathlib.MeasureTheory.Function.LocallyIntegrable
+public import Mathlib.MeasureTheory.Group.Measure
+public import Mathlib.Analysis.Calculus.FDeriv.Measurable
+public import Mathlib.Analysis.Normed.Group.Bounded
+public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+public import Mathlib.MeasureTheory.Function.StronglyMeasurable.Lemmas
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.Topology.Algebra.MetricSpace.Lipschitz
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import DifferentialGeometry.Analysis.Calculus.Derivative.WeakIdentification
+public import DifferentialGeometry.Geometry.Coordinates.Fields.ScalarDifferentiability
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Compactness.Fields.GradientCoefficients
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Compactness.Fields.JointVolumeDensity
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Compactness.Fields.SourceScalarContinuity
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.KappaSolutions.RegularPoleRescalings
+public import DifferentialGeometry.Analysis.Integration.LocallyIntegrable.QuadraticForm
+
+@[expose] public section
+
+noncomputable section
+
+open Filter MeasureTheory Set
+open scoped Topology
+
+namespace DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.KappaSolutions
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+private theorem locallyIntegrableOn_weak_log_coefficient
+    {Ω : Set (ℝ × E)} (hΩ : IsOpen Ω)
+    {f : (ℝ × E) → ℝ} (hf : LocallyLipschitzOn Ω f)
+    (rho R q : (ℝ × E) → ℝ)
+    (B : (ℝ × E) → (E →L[ℝ] ℝ) →L[ℝ] (E →L[ℝ] ℝ) →L[ℝ] ℝ)
+    (hrho : ContinuousOn rho Ω) (hR : ContinuousOn R Ω) (hq : ContinuousOn q Ω)
+    (hB : ContinuousOn B Ω)
+    (π : ((ℝ × E) →L[ℝ] ℝ) →L[ℝ] (E →L[ℝ] ℝ))
+    (μ : Measure (ℝ × E)) [IsFiniteMeasureOnCompacts μ] :
+    let d := fun z => π (fderiv ℝ f z)
+    LocallyIntegrableOn
+      (fun z => rho z * ((1 / 2 : ℝ) * B z (d z) (d z) - (1 / 2 : ℝ) * R z + q z))
+      Ω μ := by
+  dsimp only
+  exact DifferentialGeometry.Analysis.locallyIntegrableOn_mul_quadraticForm_fderiv
+    hΩ hf rho R q B hrho hR hq hB π μ
+
+end DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.KappaSolutions
+
+namespace DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.KappaSolutions
+
+open DifferentialGeometry.Geometry.Curvature
+open DifferentialGeometry.Geometry.Operator
+open DifferentialGeometry.Analysis.Integration.Measure.Chart
+open DifferentialGeometry.Analysis.Multilinear.Coordinates
+open DifferentialGeometry.RicciFlow.Perelman
+open DifferentialGeometry.RicciFlow.Perelman.KappaSolutions
+open scoped ContDiff _root_.Manifold BigOperators
+
+universe u uE uH
+
+variable {E : Type uE} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+  {H : Type uH} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {D : Analysis.TimeInterval.RealTimeInterval} (F : Compactness.Foundations.PointedFlowData.{u, uE, uH} (I := I) D)
+  (hcar : D.carrier = Iic 0) (hreg : D.regular = Iio 0)
+  (b : ℝ) (hbmem : b ∈ D.carrier) (tau : ℕ → ℝ) (q : ℕ → F.M)
+  (hsigma : ∀ i, 0 < tau i + b)
+  {P : Compactness.CheegerGromov.Pointed.PointedRiemannianManifold.{u, uE, uH} (I := I)} {phi : ℕ → ℕ}
+
+attribute [local instance] Compactness.Foundations.PointedFlowData.topology Compactness.Foundations.PointedFlowData.charted Compactness.Foundations.PointedFlowData.smooth
+private local instance : SigmaCompactSpace F.M := F.sigmaCompact
+private local instance : T2Space F.M := F.t2
+
+attribute [local instance] Compactness.CheegerGromov.Pointed.PointedRiemannianManifold.topology
+  Compactness.CheegerGromov.Pointed.PointedRiemannianManifold.charted Compactness.CheegerGromov.Pointed.PointedRiemannianManifold.smooth
+  Compactness.CheegerGromov.Pointed.PointedRiemannianManifold.t2 Compactness.CheegerGromov.Pointed.PointedRiemannianManifold.sigmaCompact
+
+local notation "U" => poleRescaledFlowSeq F hcar hreg b hbmem tau q hsigma
+local notation "Y" => poleEndpointRescaledFlowSeq F hcar hreg b hbmem tau q hsigma
+
+omit [MeasurableSpace E] [BorelSpace E] [I.Boundaryless] in
+private theorem continuousOn_chartInvGramOnE_of_chartGradientBilin
+    (g : ℝ × E → SmoothRiemannianMetric I P.M) (a : P.M) {Ω : Set (ℝ × E)}
+    (h : ContinuousOn (fun p => chartGradientBilin (g p) a ((extChartAt I a).symm p.2)) Ω)
+    (i j : Fin (Module.finrank ℝ E)) :
+    ContinuousOn (fun p => chartInvGramOnE (g p) a i j p.2) Ω := by
+  classical
+  let u : Fin (Module.finrank ℝ E) → E →L[ℝ] ℝ :=
+    fun m => ((chartModelBasis E).coord m).toContinuousLinearMap
+  have hu (m n : Fin (Module.finrank ℝ E)) :
+      u m (chartModelBasis E n) = if n = m then 1 else 0 := by
+    simp only [u, LinearMap.coe_toContinuousLinearMap', Module.Basis.coord_apply,
+      Module.Basis.repr_self_apply]
+  have hentry (p : ℝ × E) :
+      chartGradientBilin (g p) a ((extChartAt I a).symm p.2) (u j) (u i) =
+        chartInvGramOnE (g p) a i j p.2 := by
+    rw [chartGradientBilin_apply]
+    simp only [hu, mul_ite, mul_one, mul_zero, Finset.sum_ite_irrel,
+      Finset.sum_const_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+      chartInvGramOnE_def]
+  have hc := (h.clm_apply (g := fun _ => u j) continuousOn_const).clm_apply
+    (g := fun _ => u i) continuousOn_const
+  simpa only [hentry] using hc
+
+omit [MeasurableSpace E] [BorelSpace E] in
+private theorem continuousOn_poleEndpoint_chart_coefficients
+    (Phi : Compactness.Foundations.PointedCGHMaps Y P phi) (R : SmoothRiemannianMetric I P.M)
+    (bf : Compactness.Fields.BumpFamily Phi) (hsrc : Compactness.Fields.SourceIsSigmaCompact Phi) (htgt : Compactness.Fields.TargetIsSigmaCompact Phi)
+    (a : P.M)
+    (k : ℕ) {J : Set ℝ} {V : Set E} (hJ : J ⊆ Ici 1)
+    (hV : V ⊆ (extChartAt I a).target) :
+    ContinuousOn
+      (fun p : ℝ × E => chartDensityOnE (Compactness.Fields.gSeqExt Phi R bf hsrc k (1 - p.1)) a p.2)
+      (J ×ˢ V) ∧
+      ContinuousOn
+        (fun p : ℝ × E =>
+          chartGradientBilin (Compactness.Fields.gSeqExt Phi R bf hsrc k (1 - p.1)) a ((extChartAt I a).symm p.2))
+        (J ×ˢ V) := by
+  have hpair : ContinuousOn (fun p : ℝ × E => (1 - p.1, p.2)) (J ×ˢ V) :=
+    (continuousOn_const.sub continuousOn_fst).prodMk continuousOn_snd
+  have hpairMem : MapsTo (fun p : ℝ × E => (1 - p.1, p.2)) (J ×ˢ V)
+      ((Y).D.carrier ×ˢ (extChartAt I a).target) := by
+    intro p hp
+    refine ⟨?_, hV hp.2⟩
+    change 1 - p.1 ≤ 0
+    exact sub_nonpos.mpr (mem_Ici.mp (hJ hp.1))
+  constructor
+  · have h := Compactness.Fields.continuousOn_chartDensity_gSeqExt Phi R bf hsrc htgt k a
+      (K := (extChartAt I a).target) Subset.rfl
+    simpa only [chartDensityOnE, Function.comp_def] using h.comp hpair hpairMem
+  · have h := Compactness.Fields.continuousOn_smul_chartGradientBilin_gSeqExt Phi R bf hsrc htgt k a
+      (K := (extChartAt I a).target) Subset.rfl (fun _ => (1 : ℝ)) continuousOn_const
+    have hplain : ContinuousOn
+        (fun p : ℝ × E => chartGradientBilin (Compactness.Fields.gSeqExt Phi R bf hsrc k p.1)
+          a ((extChartAt I a).symm p.2))
+        ((Y).D.carrier ×ˢ (extChartAt I a).target) := by
+      simpa only [one_smul] using h
+    simpa only [Function.comp_def] using hplain.comp hpair hpairMem
+
+theorem eventually_locallyIntegrableOn_poleEndpoint_redLength_chart_laplacian_rhs
+    (Phi : Compactness.Foundations.PointedCGHMaps Y P phi) (R : SmoothRiemannianMetric I P.M)
+    (bf : Compactness.Fields.BumpFamily Phi) (hsrc : Compactness.Fields.SourceIsSigmaCompact Phi) (htgt : Compactness.Fields.TargetIsSigmaCompact Phi)
+    (p0 : F.M) (a : P.M) {K : Set P.M} (hK : IsCompact K)
+    {μ : Measure E} [Measure.IsAddHaarMeasure μ] :
+    ∀ᶠ k in atTop,
+      let metric : ℝ → SmoothRiemannianMetric I P.M :=
+        fun s => Compactness.Fields.gSeqExt Phi R bf hsrc k (1 - s)
+      let ell : ℝ → P.M → ℝ :=
+        fun s y => redLength ((U).term (phi k)).S 0 p0 (Phi.map k y) s
+      let f : ℝ × E → ℝ := fun p => scalarOnE (I := I) a (ell p.1) p.2
+      let RHS : ℝ × E → ℝ := fun p => chartDensityOnE (metric p.1) a p.2 *
+        ((1 / 2 : ℝ) * normGradSqFun (metric p.1) (ell p.1) ((extChartAt I a).symm p.2) -
+          (1 / 2 : ℝ) * ((U).term (phi k)).S.scalar (-p.1)
+            (Phi.map k ((extChartAt I a).symm p.2)) +
+          ((Module.finrank ℝ E : ℝ) - f p) / (2 * p.1))
+      ∀ (J : Set ℝ) (V : Set E), IsOpen J → IsOpen V →
+        J ⊆ Ioi 1 → V ⊆ (extChartAt I a).target →
+        MapsTo (extChartAt I a).symm V K → LocallyLipschitzOn (J ×ˢ V) f →
+        LocallyIntegrableOn RHS (J ×ˢ V) (volume.prod μ) := by
+  have hscalar := Phi.eventually_continuousOn_scalar (fun k => k) tendsto_id
+    (J := (Y).D.carrier) Subset.rfl hK
+  refine hscalar.mono ?_
+  intro k hk metric ell f RHS J V hJ hV hJpos hVt hVK hlip
+  let Ω := J ×ˢ V
+  let rho : ℝ × E → ℝ := fun p => chartDensityOnE (metric p.1) a p.2
+  let B : (ℝ × E) → (E →L[ℝ] ℝ) →L[ℝ] (E →L[ℝ] ℝ) →L[ℝ] ℝ :=
+    fun p => chartGradientBilin (metric p.1) a ((extChartAt I a).symm p.2)
+  let S : ℝ × E → ℝ := fun p =>
+    ((U).term (phi k)).S.scalar (-p.1) (Phi.map k ((extChartAt I a).symm p.2))
+  let qterm : ℝ × E → ℝ := fun p =>
+    ((Module.finrank ℝ E : ℝ) - f p) / (2 * p.1)
+  let π : ((ℝ × E) →L[ℝ] ℝ) →L[ℝ] (E →L[ℝ] ℝ) :=
+    (ContinuousLinearMap.compL ℝ E (ℝ × E) ℝ).flip (ContinuousLinearMap.inr ℝ ℝ E)
+  let dj : ℝ × E → E →L[ℝ] ℝ := fun p => π (fderiv ℝ f p)
+  let c : ℝ × E → ℝ := fun p => rho p *
+    ((1 / 2 : ℝ) * B p (dj p) (dj p) - (1 / 2 : ℝ) * S p + qterm p)
+  have hΩ : IsOpen Ω := hJ.prod hV
+  have htime {s : ℝ} (hs : s ∈ J) : 1 - s ∈ (Y).D.carrier := by
+    change 1 - s ≤ 0
+    exact sub_nonpos.mpr (le_of_lt (mem_Ioi.mp (hJpos hs)))
+  obtain ⟨hrho, hB⟩ := continuousOn_poleEndpoint_chart_coefficients
+    F hcar hreg b hbmem tau q hsigma Phi R bf hsrc htgt a k
+    (fun _ hs => mem_Ici.mpr (le_of_lt (mem_Ioi.mp (hJpos hs)))) hVt
+  have hS : ContinuousOn S Ω := by
+    have hchart : ContinuousOn (fun p : ℝ × E => (extChartAt I a).symm p.2) Ω :=
+      ((continuousOn_extChartAt_symm (I := I) a).mono hVt).comp
+        continuousOn_snd (fun _ hp => hp.2)
+    have hpull := hk.comp ((continuousOn_const.sub continuousOn_fst).prodMk hchart)
+      (fun p hp => ⟨htime hp.1, hVK hp.2⟩)
+    apply hpull.congr
+    intro p _
+    change metricScalarAt (((U).term (phi k)).S.metric (-p.1))
+        (Phi.map k ((extChartAt I a).symm p.2)) =
+      metricScalarAt (((Y).term (phi k)).S.metric (1 - p.1))
+        (Phi.map k ((extChartAt I a).symm p.2))
+    rw [poleEndpointRescaledFlowSeq_metric_eq_shift]
+    have heq : 1 - p.1 - 1 = -p.1 := by
+      rw [sub_right_comm, sub_self, zero_sub]
+    rw [heq]
+    rfl
+  have hqterm : ContinuousOn qterm Ω := by
+    apply (continuousOn_const.sub hlip.continuousOn).div
+      (continuousOn_const.mul continuousOn_fst)
+    intro p hp
+    exact mul_ne_zero two_ne_zero (ne_of_gt (lt_trans zero_lt_one (mem_Ioi.mp (hJpos hp.1))))
+  have hc : LocallyIntegrableOn c Ω (volume.prod μ) :=
+    DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.KappaSolutions.locallyIntegrableOn_weak_log_coefficient
+      hΩ hlip rho S qterm B hrho hS hqterm hB π (volume.prod μ)
+  apply hc.congr
+  refine ((ae_restrict_of_ae (hlip.ae_differentiableAt_of_isOpen
+    (μ := volume.prod μ) hΩ)).and (ae_restrict_mem hΩ.measurableSet)).mono ?_
+  intro p h
+  obtain ⟨hdiff, hp⟩ := h
+  have hjoint : DifferentiableAt ℝ f p := hdiff hp
+  have hspatial : HasFDerivAt (fun z : E => f (p.1, z))
+      ((fderiv ℝ f p).comp (ContinuousLinearMap.inr ℝ ℝ E)) p.2 :=
+    HasFDerivAt.comp (𝕜 := ℝ) (g := f) (f := fun z : E => (p.1, z)) p.2
+      hjoint.hasFDerivAt (hasFDerivAt_prodMk_right (𝕜 := ℝ) p.1 p.2)
+  have hdf : DifferentiableAt ℝ (fun z => f (p.1, z)) p.2 :=
+    hspatial.differentiableAt
+  have hsource : (extChartAt I a).symm p.2 ∈ (chartAt H a).source := by
+    simpa only [extChartAt_source] using (extChartAt I a).map_target (hVt hp.2)
+  have hmd : MDifferentiableAt I 𝓘(ℝ, ℝ) (ell p.1)
+      ((extChartAt I a).symm p.2) :=
+    Coordinates.Fields.mdifferentiableAt_of_differentiableAt_scalarOnE (hVt hp.2) hdf
+  have hds : fderiv ℝ (fun z => f (p.1, z)) p.2 = dj p := by
+    change fderiv ℝ (fun z => f (p.1, z)) p.2 =
+      (fderiv ℝ f p).comp (ContinuousLinearMap.inr ℝ ℝ E)
+    exact hspatial.fderiv
+  have hgrad : normGradSqFun (metric p.1) (ell p.1)
+      ((extChartAt I a).symm p.2) = B p (dj p) (dj p) := by
+    rw [normGradSqFun_def,
+      grad_norm_sq_eq_chartGradientBilin (metric p.1) a hmd hsource,
+      (extChartAt I a).right_inv (hVt hp.2)]
+    change B p (fderiv ℝ (fun z => f (p.1, z)) p.2)
+      (fderiv ℝ (fun z => f (p.1, z)) p.2) = _
+    rw [hds]
+  change rho p * ((1 / 2 : ℝ) * B p (dj p) (dj p) - (1 / 2 : ℝ) * S p + qterm p) = _
+  exact congrArg
+    (fun t : ℝ => rho p * ((1 / 2 : ℝ) * t - (1 / 2 : ℝ) * S p + qterm p)) hgrad.symm
+
+theorem locallyIntegrableOn_poleEndpoint_redLength_chart_laplacian_flux
+    (Phi : Compactness.Foundations.PointedCGHMaps Y P phi) (R : SmoothRiemannianMetric I P.M)
+    (bf : Compactness.Fields.BumpFamily Phi) (hsrc : Compactness.Fields.SourceIsSigmaCompact Phi) (htgt : Compactness.Fields.TargetIsSigmaCompact Phi)
+    (p0 : F.M) (a : P.M) (k : ℕ) {μ : Measure E} [Measure.IsAddHaarMeasure μ] :
+    let metric : ℝ → SmoothRiemannianMetric I P.M :=
+      fun s => Compactness.Fields.gSeqExt Phi R bf hsrc k (1 - s)
+    let ell : ℝ → P.M → ℝ :=
+      fun s y => redLength ((U).term (phi k)).S 0 p0 (Phi.map k y) s
+    let f : ℝ × E → ℝ := fun p => scalarOnE (I := I) a (ell p.1) p.2
+    ∀ {J : Set ℝ} {V : Set E}, IsOpen J → IsOpen V →
+      J ⊆ Ici 1 → V ⊆ (extChartAt I a).target → LocallyLipschitzOn (J ×ˢ V) f →
+      ∀ i j : Fin (Module.finrank ℝ E),
+        LocallyIntegrableOn
+          (fun p : ℝ × E =>
+            (chartDensityOnE (metric p.1) a p.2 *
+              chartInvGramOnE (metric p.1) a i j p.2) *
+              fderiv ℝ (fun z => f (p.1, z)) p.2 (chartModelBasis E i))
+          (J ×ˢ V) (volume.prod μ) := by
+  intro metric ell f J V hJ hV hJpos hVt hlip i j
+  classical
+  let C : ℝ × E → ℝ := fun p => chartDensityOnE (metric p.1) a p.2 *
+    chartInvGramOnE (metric p.1) a i j p.2
+  obtain ⟨hrho, hB⟩ := continuousOn_poleEndpoint_chart_coefficients
+    F hcar hreg b hbmem tau q hsigma Phi R bf hsrc htgt a k hJpos hVt
+  have hC : ContinuousOn C (J ×ˢ V) :=
+    hrho.mul (continuousOn_chartInvGramOnE_of_chartGradientBilin
+      (fun p => metric p.1) a hB i j)
+  have hd : LocallyIntegrableOn
+      (fun p : ℝ × E => fderiv ℝ f p (0, chartModelBasis E i))
+      (J ×ˢ V) (volume.prod μ) := by
+    have h := (ContinuousLinearMap.apply ℝ ℝ (0, chartModelBasis E i)).locallyIntegrableOn_comp
+      (hlip.locallyIntegrableOn_fderiv (μ := volume.prod μ) (hJ.prod hV))
+    simpa only [Function.comp_def, ContinuousLinearMap.apply_apply] using h
+  have hi : LocallyIntegrableOn
+      (fun p : ℝ × E => C p * fderiv ℝ f p (0, chartModelBasis E i))
+      (J ×ˢ V) (volume.prod μ) :=
+    hd.continuousOn_mul hC (hJ.prod hV).isLocallyClosed
+  apply hi.congr
+  filter_upwards [ae_restrict_of_ae (hlip.ae_differentiableAt_of_isOpen
+    (μ := volume.prod μ) (hJ.prod hV)), ae_restrict_mem (hJ.prod hV).measurableSet]
+    with p hp hpJV
+  have hjoint : DifferentiableAt ℝ f p := hp hpJV
+  have hs : fderiv ℝ (fun z => f (p.1, z)) p.2 =
+      (fderiv ℝ f p).comp (ContinuousLinearMap.inr ℝ ℝ E) :=
+    (HasFDerivAt.comp (𝕜 := ℝ) (g := f) (f := fun z : E => (p.1, z)) p.2
+      hjoint.hasFDerivAt (hasFDerivAt_prodMk_right (𝕜 := ℝ) p.1 p.2)).fderiv
+  rw [hs]
+  rfl
+
+end DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.KappaSolutions

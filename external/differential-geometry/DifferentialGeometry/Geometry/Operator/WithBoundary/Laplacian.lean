@@ -1,0 +1,224 @@
+module
+
+public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
+public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
+public import Mathlib.Topology.Algebra.Support
+public import DifferentialGeometry.Analysis.Integration.DivergenceTheorem.WithBoundary.Divergence.InteriorCompactSupport
+
+@[expose] public section
+
+noncomputable section
+
+open Bundle Manifold Set MeasureTheory
+open scoped Manifold Topology ContDiff Matrix
+
+namespace DifferentialGeometry
+namespace Geometry
+namespace Operator
+namespace WithBoundary
+
+open DifferentialGeometry.Analysis.Integration.DivergenceTheorem.WithBoundary.Divergence
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [Module.Finite ℝ E]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+
+private local instance : MeasurableSpace E := borel E
+private local instance : BorelSpace E := ⟨rfl⟩
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+private lemma gradFun_eq_zero_on_compl_tsupport
+    (g : SmoothRiemannianMetric I M) {f : M → ℝ}
+    {x : M} (hx : x ∈ (tsupport f)ᶜ) :
+    gradFun (I := I) g f x = (0 : TangentSpace I x) := by
+  have h_open : IsOpen (tsupport f)ᶜ := (isClosed_tsupport _).isOpen_compl
+  have hev : f =ᶠ[𝓝 x] (fun _ : M => (0 : ℝ)) := by
+    filter_upwards [h_open.mem_nhds hx] with y hy
+    by_contra hne
+    exact hy (subset_tsupport _ hne)
+  exact gradFun_eq_zero_of_eventuallyEq_zero (I := I) g hev
+
+private lemma gradFun_total_eq_zeroSection_on_compl_tsupport
+    (g : SmoothRiemannianMetric I M) {f : M → ℝ}
+    {y : M} (hy : y ∈ (tsupport f)ᶜ) :
+    TotalSpace.mk' E y (gradFun (I := I) g f y) =
+      (Bundle.zeroSection E (TangentSpace I : M → Type _) y) := by
+  have hzero : gradFun (I := I) g f y = (0 : TangentSpace I y) :=
+    gradFun_eq_zero_on_compl_tsupport (I := I) g hy
+  rw [hzero]
+  rfl
+
+private lemma gradFun_total_contMDiffOn_compl_tsupport
+    (g : SmoothRiemannianMetric I M) (f : M → ℝ) :
+    ContMDiffOn I (I.prod 𝓘(ℝ, E)) ∞
+      (fun x : M => TotalSpace.mk' E x (gradFun (I := I) g f x))
+      (tsupport f)ᶜ := by
+  have hzero : ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+      (Bundle.zeroSection E (TangentSpace I : M → Type _)) :=
+    contMDiff_zeroSection ℝ (TangentSpace I : M → Type _)
+  refine (hzero.contMDiffOn).congr ?_
+  intro y hy
+  exact gradFun_total_eq_zeroSection_on_compl_tsupport (I := I) g hy
+
+omit [Module.Finite ℝ E] [IsManifold I ∞ M] in
+private lemma interior_union_compl_tsupport_eq_univ
+    {f : M → ℝ} (hf_int : tsupport f ⊆ I.interior M) :
+    I.interior M ∪ (tsupport f)ᶜ = (Set.univ : Set M) := by
+  refine Set.eq_univ_of_forall ?_
+  intro x
+  by_cases hx : x ∈ I.interior M
+  · exact Or.inl hx
+  · refine Or.inr ?_
+    intro hx_support
+    exact hx (hf_int hx_support)
+
+def gradGWithBoundarySection (g : SmoothRiemannianMetric I M)
+    {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f)
+    (hf_int : tsupport f ⊆ I.interior M) :
+    Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯ :=
+  ⟨fun x : M => gradFun (I := I) g f x, by
+    have hs_open : IsOpen (I.interior M) := WithBoundary.isOpen_interior
+    have ht_open : IsOpen ((tsupport f)ᶜ) := (isClosed_tsupport _).isOpen_compl
+    have hs : ContMDiffOn I (I.prod 𝓘(ℝ, E)) ∞
+        (fun x : M => TotalSpace.mk' E x (gradFun (I := I) g f x))
+        (I.interior M) :=
+      gradFun_contMDiffOn_interior (I := I) g hf
+    have ht : ContMDiffOn I (I.prod 𝓘(ℝ, E)) ∞
+        (fun x : M => TotalSpace.mk' E x (gradFun (I := I) g f x))
+        ((tsupport f)ᶜ) :=
+      gradFun_total_contMDiffOn_compl_tsupport (I := I) g f
+    have hcover : I.interior M ∪ (tsupport f)ᶜ = (Set.univ : Set M) :=
+      interior_union_compl_tsupport_eq_univ (I := I) (M := M) hf_int
+    exact contMDiff_of_contMDiffOn_union_of_isOpen hs ht hcover hs_open ht_open⟩
+
+@[simp] lemma grad_g_with_boundary_section_apply (g : SmoothRiemannianMetric I M)
+    {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f)
+    (hf_int : tsupport f ⊆ I.interior M) (x : M) :
+    (gradGWithBoundarySection (I := I) g hf hf_int :
+      Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) x =
+      gradFun (I := I) g f x := rfl
+
+@[simp] lemma grad_g_with_boundary_section_coe (g : SmoothRiemannianMetric I M)
+    {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f)
+    (hf_int : tsupport f ⊆ I.interior M) (x : M) :
+    (gradGWithBoundarySection (I := I) g hf hf_int :
+      Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) x =
+      gradGWithBoundary (I := I) g f x := rfl
+
+lemma support_grad_g_with_boundary_section_subset (g : SmoothRiemannianMetric I M)
+    {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f)
+    (hf_int : tsupport f ⊆ I.interior M) :
+    Function.support
+        ((gradGWithBoundarySection (I := I) g hf hf_int :
+          Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
+          ∀ x, TangentSpace I x) ⊆ tsupport f :=
+  support_grad_g_with_boundary_subset (I := I) g f
+
+lemma tsupport_grad_g_with_boundary_section_subset (g : SmoothRiemannianMetric I M)
+    {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f)
+    (hf_int : tsupport f ⊆ I.interior M) :
+    tsupport ((gradGWithBoundarySection (I := I) g hf hf_int :
+      Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
+      ∀ x, TangentSpace I x) ⊆ tsupport f :=
+  closure_minimal
+    (support_grad_g_with_boundary_section_subset (I := I) g hf hf_int)
+    (isClosed_tsupport _)
+
+lemma tsupport_grad_g_with_boundary_section_subset_interior (g : SmoothRiemannianMetric I M)
+    {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f)
+    (hf_int : tsupport f ⊆ I.interior M) :
+    tsupport ((gradGWithBoundarySection (I := I) g hf hf_int :
+      Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
+      ∀ x, TangentSpace I x) ⊆ I.interior M :=
+  (tsupport_grad_g_with_boundary_section_subset (I := I) g hf hf_int).trans hf_int
+
+lemma hasCompactSupport_grad_g_with_boundary_section [T2Space M]
+    (g : SmoothRiemannianMetric I M)
+    {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f)
+    (hf_int : tsupport f ⊆ I.interior M)
+    (hf_cs : HasCompactSupport f) :
+    HasCompactSupport
+      ((gradGWithBoundarySection (I := I) g hf hf_int :
+        Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)) := by
+  refine HasCompactSupport.of_support_subset_isCompact (hf_cs : IsCompact (tsupport f)) ?_
+  intro x hx
+  exact support_grad_g_with_boundary_section_subset (I := I) g hf hf_int hx
+
+def ΔGWithBoundary (g : SmoothRiemannianMetric I M)
+    {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f)
+    (hf_int : tsupport f ⊆ I.interior M) : M → ℝ :=
+  divergenceGWithBoundary (I := I) g
+    (gradGWithBoundarySection (I := I) g hf hf_int)
+
+@[simp] lemma Δ_g_with_boundary_def (g : SmoothRiemannianMetric I M)
+    {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f)
+    (hf_int : tsupport f ⊆ I.interior M) (x : M) :
+    ΔGWithBoundary (I := I) g hf hf_int x =
+      divergenceGWithBoundary (I := I) g
+        (gradGWithBoundarySection (I := I) g hf hf_int) x := rfl
+
+theorem Δ_g_with_boundary_contMDiffOn_interior [T2Space M]
+    (g : SmoothRiemannianMetric I M)
+    {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f)
+    (hf_int : tsupport f ⊆ I.interior M) :
+    ContMDiffOn I 𝓘(ℝ, ℝ) ∞ (ΔGWithBoundary (I := I) g hf hf_int)
+      (I.interior M) :=
+  (divergence_g_with_boundary_contMDiff g
+    (gradGWithBoundarySection (I := I) g hf hf_int)).contMDiffOn
+
+lemma tsupport_Δ_g_with_boundary_subset (g : SmoothRiemannianMetric I M)
+    {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f)
+    (hf_int : tsupport f ⊆ I.interior M) :
+    tsupport (ΔGWithBoundary (I := I) g hf hf_int) ⊆ tsupport f := by
+  have h1 : tsupport (ΔGWithBoundary (I := I) g hf hf_int) ⊆
+      tsupport ((gradGWithBoundarySection (I := I) g hf hf_int :
+        Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) : ∀ x, TangentSpace I x) :=
+    tsupport_divergence_g_with_boundary_subset
+      (I := I) g (gradGWithBoundarySection (I := I) g hf hf_int)
+  exact h1.trans (tsupport_grad_g_with_boundary_section_subset (I := I) g hf hf_int)
+
+theorem Δ_g_with_boundary_continuous [T2Space M]
+    (g : SmoothRiemannianMetric I M)
+    {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f)
+    (hf_int : tsupport f ⊆ I.interior M) :
+    Continuous (ΔGWithBoundary (I := I) g hf hf_int) := by
+  classical
+  have hΔ_support_int : tsupport (ΔGWithBoundary (I := I) g hf hf_int) ⊆
+      I.interior M :=
+    (tsupport_Δ_g_with_boundary_subset (I := I) g hf hf_int).trans hf_int
+  rw [continuous_iff_continuousAt]
+  intro x
+  by_cases hx_support : x ∈ tsupport (ΔGWithBoundary (I := I) g hf hf_int)
+  · have hx_int : x ∈ I.interior M := hΔ_support_int hx_support
+    have hcont_int : ContinuousOn (ΔGWithBoundary (I := I) g hf hf_int)
+        (I.interior M) :=
+      (Δ_g_with_boundary_contMDiffOn_interior (I := I) g hf hf_int).continuousOn
+    exact (hcont_int x hx_int).continuousAt (WithBoundary.isOpen_interior.mem_nhds hx_int)
+  · have h_open : IsOpen (tsupport (ΔGWithBoundary (I := I) g hf hf_int))ᶜ :=
+      (isClosed_tsupport _).isOpen_compl
+    have hev_zero : (ΔGWithBoundary (I := I) g hf hf_int) =ᶠ[𝓝 x]
+        (fun _ => (0 : ℝ)) := by
+      filter_upwards [h_open.mem_nhds hx_support] with y hy
+      by_contra hne
+      exact hy (subset_tsupport _ hne)
+    exact (continuous_const.continuousAt.congr hev_zero.symm)
+
+lemma hasCompactSupport_Δ_g_with_boundary [T2Space M]
+    (g : SmoothRiemannianMetric I M)
+    {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f)
+    (hf_int : tsupport f ⊆ I.interior M)
+    (hf_cs : HasCompactSupport f) :
+    HasCompactSupport (ΔGWithBoundary (I := I) g hf hf_int) := by
+  refine HasCompactSupport.of_support_subset_isCompact (hf_cs : IsCompact (tsupport f)) ?_
+  intro x hx
+  have h1 : x ∈ tsupport (ΔGWithBoundary (I := I) g hf hf_int) :=
+    subset_tsupport _ hx
+  exact tsupport_Δ_g_with_boundary_subset (I := I) g hf hf_int h1
+
+end WithBoundary
+end Operator
+end Geometry
+end DifferentialGeometry

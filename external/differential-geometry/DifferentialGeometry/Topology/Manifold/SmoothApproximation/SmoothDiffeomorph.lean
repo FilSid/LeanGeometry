@@ -1,0 +1,57 @@
+module
+
+public import DifferentialGeometry.Topology.Manifold.SmoothApproximation.DiffeomorphOpenness
+public import DifferentialGeometry.Topology.Manifold.SmoothApproximation.NoncompactTarget
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Filter Function
+open scoped Manifold Topology ContDiff
+
+namespace DifferentialGeometry.Topology.Manifold.SmoothApproximation
+
+open DifferentialGeometry.Analysis.Calculus.MapConvergence
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {A : Type*} [TopologicalSpace A] [ChartedSpace H A] [IsManifold I ∞ A]
+  [T2Space A] [CompactSpace A]
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+  {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'} [J.Boundaryless]
+  {B : Type*} [TopologicalSpace B] [ChartedSpace H' B] [IsManifold J ∞ B]
+
+theorem exists_smooth_diffeomorph_seq_chart_tendsto
+    (k : ℕ) (hk : 1 ≤ k) (h : A ≃ₘ^k⟮I, J⟯ B) :
+    ∃ Φ : ℕ → A ≃ₘ⟮I, J⟯ B,
+      ∀ (p : A) (q : B) (K : Set E), IsCompact K → K ⊆ (extChartAt I p).target →
+        MapsTo (fun y => h ((extChartAt I p).symm y)) K (extChartAt J q).source →
+        (∀ᶠ j in atTop, MapsTo (fun y => Φ j ((extChartAt I p).symm y)) K
+            (extChartAt J q).source) ∧
+          MapCPConvergenceOn K k (fun j y => extChartAt J q (Φ j ((extChartAt I p).symm y)))
+            (fun y => extChartAt J q (h ((extChartAt I p).symm y))) := by
+  have : T2Space B := h.toHomeomorph.symm.isEmbedding.t2Space
+  obtain ⟨hs, hsm, hconv⟩ := exists_smooth_seq_chart_tendsto_noncompact k h.contMDiff
+  have hev := eventually_exists_diffeomorph_of_chart_tendsto (n := (k : ℕ∞ω))
+    (by exact_mod_cast hk) h (r := ⊤) le_top hk hsm hconv
+  obtain ⟨j₀, hj₀⟩ := eventually_atTop.mp hev
+  choose Φ hΦ using fun j : ℕ => hj₀ (j + j₀) (Nat.le_add_left j₀ j)
+  have hshift : StrictMono fun j : ℕ => j + j₀ := fun a b hab => Nat.add_lt_add_right hab j₀
+  refine ⟨Φ, fun p q K hK hKt hKmap => ?_⟩
+  obtain ⟨hev', hcv⟩ := hconv p q K hK hKt hKmap
+  refine ⟨?_, ?_⟩
+  · filter_upwards [(tendsto_add_atTop_nat j₀).eventually hev'] with j hj
+    rw [hΦ j]
+    exact hj
+  · have h' := hcv.comp_subseq hshift
+    simp only [← hΦ] at h'
+    exact h'
+
+theorem nonempty_diffeomorph_of_diffeomorph (k : ℕ) (hk : 1 ≤ k) (h : A ≃ₘ^k⟮I, J⟯ B) :
+    Nonempty (A ≃ₘ⟮I, J⟯ B) :=
+  ⟨(exists_smooth_diffeomorph_seq_chart_tendsto k hk h).choose 0⟩
+
+end DifferentialGeometry.Topology.Manifold.SmoothApproximation

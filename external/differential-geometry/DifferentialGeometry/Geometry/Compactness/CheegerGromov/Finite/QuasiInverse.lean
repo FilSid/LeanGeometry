@@ -1,0 +1,234 @@
+module
+
+public import DifferentialGeometry.Geometry.Compactness.CheegerGromov.Finite.CheegerGromovLimit
+public import DifferentialGeometry.Geometry.Metric.Approximation.ProductCoordinatePullback
+public import DifferentialGeometry.Geometry.Metric.Approximation.QuasiInverse
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Bundle Set Filter Metric
+open scoped Manifold ContDiff Topology ENNReal
+
+namespace DifferentialGeometry.Geometry.Compactness.CheegerGromov.Finite
+
+open DifferentialGeometry.Geometry DifferentialGeometry.Geometry.Metric.Approximation.FiniteMetric.Smoothing
+open DifferentialGeometry.Analysis.Integration.Measure.Riemannian DifferentialGeometry.Geometry.Metric.Approximation
+
+universe u v w
+
+theorem exists_quasiInverse_of_comparison_maps
+    {N : Type*} [MetricSpace N] {Y : ℕ → Type*} [∀ i, MetricSpace (Y i)]
+    (q : N) (p : ∀ i, Y i) (j : ∀ i, N → Y i) (hpt : ∀ i, j i q = p i)
+    (hinj : ∀ b : ℝ, ∀ᶠ i in atTop, InjOn (j i) (ball q b))
+    (hdist : ∀ R ε : ℝ, 0 < ε → ∀ᶠ i in atTop, ∀ x ∈ ball q R, ∀ y ∈ ball q R,
+      |dist (j i x) (j i y) - dist x y| < ε)
+    (hcov : ∀ a b : ℝ, 0 < a → a < b → ∀ᶠ i in atTop, ball (p i) a ⊆ j i '' ball q b) :
+    ∃ T : ℕ, ∃ R ε : ℕ → ℝ, Tendsto R atTop atTop ∧ Tendsto ε atTop (𝓝 0) ∧
+      ∃ h : ∀ i, PointedBallApprox (p (i + T)) q (R i) (ε i),
+        (∀ K : Set N, Bornology.IsBounded K →
+          ∀ᶠ i in atTop, ∀ x ∈ K, dist (j (i + T) x) (p (i + T)) ≤ R i) ∧
+        (∀ K : Set N, Bornology.IsBounded K →
+          ∀ᶠ i in atTop, ∀ x ∈ K, (h i).extendToWholeSpace (j (i + T) x) = x) := by
+  let P : ℕ → ℕ → Prop := fun m i =>
+    InjOn (j i) (ball q ((m : ℝ) + 3)) ∧
+    (∀ x ∈ ball q ((m : ℝ) + 3), ∀ y ∈ ball q ((m : ℝ) + 3),
+      |dist (j i x) (j i y) - dist x y| < 1 / ((m : ℝ) + 2)) ∧
+    ball (p i) ((m : ℝ) + 2) ⊆ j i '' ball q ((m : ℝ) + 3)
+  have hP : ∀ m, ∀ᶠ i in atTop, P m i := fun m =>
+    (hinj _).and ((hdist _ _ (by positivity)).and (hcov _ _ (by positivity) (by linarith)))
+  obtain ⟨s, hs, hPs⟩ := Filter.exists_tendsto_atTop_eventually_diagonal hP
+  obtain ⟨T, hT⟩ := eventually_atTop.mp hPs
+  have hPi : ∀ i, P (s (i + T)) (i + T) := fun i => hT (i + T) (Nat.le_add_left T i)
+  have hst : Tendsto (fun i => s (i + T)) atTop atTop := hs.comp (tendsto_add_atTop_nat T)
+  let m : ℕ → ℝ := fun i => (s (i + T) : ℝ)
+  have hm0 : ∀ i, 0 ≤ m i := fun i => Nat.cast_nonneg _
+  have hex : ∀ i, ∃ h : PointedBallApprox (p (i + T)) q (m i + 1) (1 / (m i + 2)),
+      ∀ x ∈ ball q (m i + 3), ∀ hx : dist (j (i + T) x) (p (i + T)) ≤ m i + 1,
+        h.toFun ⟨j (i + T) x, hx⟩ = x := by
+    intro i
+    obtain ⟨hi1, hi2, hi3⟩ := hPi i
+    have hm := hm0 i
+    have hlt : 1 / (m i + 2) < m i + 1 := by
+      rw [div_lt_iff₀ (by linarith only [hm])]
+      nlinarith only [hm]
+    have hle : 1 / (m i + 2) ≤ 1 := by
+      rw [div_le_one (by linarith only [hm])]
+      linarith only [hm]
+    exact DifferentialGeometry.Geometry.Metric.Approximation.PointedBallApprox.exists_of_injOn_of_distortion
+      (hpt (i + T)) (by positivity) hlt (by linarith only [hle]) hi1 hi2
+      ((closedBall_subset_ball (by linarith only [hm])).trans hi3)
+  choose h hh using hex
+  have hmt : Tendsto m atTop atTop := tendsto_natCast_atTop_atTop.comp hst
+  refine ⟨T, fun i => m i + 1, fun i => 1 / (m i + 2), tendsto_atTop_add_const_right _ 1 hmt,
+    ?_, h, ?_⟩
+  · have h2 : Tendsto (fun i => m i + 2) atTop atTop := tendsto_atTop_add_const_right _ 2 hmt
+    simpa only [one_div, Function.comp_def] using tendsto_inv_atTop_zero.comp h2
+  have hgood : ∀ K : Set N, Bornology.IsBounded K → ∀ᶠ i in atTop, ∀ x ∈ K,
+      x ∈ ball q (m i + 3) ∧ dist (j (i + T) x) (p (i + T)) ≤ m i + 1 := by
+    intro K hK
+    obtain ⟨C, hC⟩ := hK.subset_closedBall q
+    filter_upwards [hmt.eventually_ge_atTop (C + 1)] with i hi x hx
+    have hxq : dist x q ≤ C := mem_closedBall.mp (hC hx)
+    have hm := hm0 i
+    have hxb : x ∈ ball q (m i + 3) := mem_ball.mpr (by linarith only [hxq, hm, hi])
+    have hqb : q ∈ ball q (m i + 3) := mem_ball_self (by linarith only [hm])
+    refine ⟨hxb, ?_⟩
+    have hd := (hPi i).2.1 x hxb q hqb
+    rw [hpt (i + T)] at hd
+    have hle : 1 / (m i + 2) ≤ 1 := by
+      rw [div_le_one (by linarith only [hm])]
+      linarith only [hm]
+    linarith [(abs_lt.mp hd).2]
+  refine ⟨fun K hK => (hgood K hK).mono fun i hi x hx => (hi x hx).2, fun K hK => ?_⟩
+  filter_upwards [hgood K hK] with i hi x hx
+  rw [(h i).extendToWholeSpace_apply _ (hi x hx).2]
+  exact hh i x (hi x hx).1 (hi x hx).2
+
+theorem exists_finite_cheeger_gromov_limit_with_quasiInverse
+    (n K : ℕ) (hn : 2 ≤ n) (hK : 1 ≤ K) {r v : ℝ} (hr : 0 < r) (hv : 0 < v)
+    (A : ℝ → ℝ) (hA : ∀ R > 0, 0 < A R)
+    {X : ℕ → Type u} [∀ i, MetricSpace (X i)]
+    [∀ i, ChartedSpace (EuclideanSpace ℝ (Fin n)) (X i)]
+    [∀ i, IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) ∞ (X i)]
+    [∀ i, SigmaCompactSpace (X i)]
+    [∀ i, T2Space (TangentBundle 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) (X i))]
+    [∀ i, CompleteSpace (X i)] [∀ i, ConnectedSpace (X i)]
+    (g : ∀ i, SmoothRiemannianMetric 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) (X i))
+    (hmetric : ∀ i a b, riemannianEDistOf (g i) a b = ENNReal.ofReal (dist a b))
+    (p : ∀ i, X i)
+    (hvol : ∀ i, ENNReal.ofReal v ≤ riemannianVolumeMeasure 𝓘(ℝ, EuclideanSpace ℝ (Fin n))
+      (X i) (g i) (riemannianBallOf (g i) (p i) r))
+    (hcurv : ∀ R > 0, ∀ i, ∀ k ≤ K, ∀ y ∈ riemannianBallOf (g i) (p i) R,
+      Curvature.CurvatureOperator.Derivatives.curvDerivNorm k (g i) y ≤ A R) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧
+    ∃ (N : Type) (mN : MetricSpace N) (cN : ChartedSpace (EuclideanSpace ℝ (Fin n)) N),
+      letI := mN
+      letI := cN
+      ∃ (_ : IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) ∞ N)
+        (G : ContMDiffRiemannianMetric 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) ((K - 1 : ℕ) : ℕ∞ω)
+          (EuclideanSpace ℝ (Fin n))
+          (TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) : N → Type _))
+        (q : N)
+        (j : ∀ i, PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℝ (Fin n))
+          𝓘(ℝ, EuclideanSpace ℝ (Fin n)) N (X (φ i)) K),
+        ProperSpace N ∧ ConnectedSpace N ∧
+        (letI : RiemannianBundle (fun x : N => TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) x) :=
+          ⟨G.toRiemannianMetric⟩
+         IsRiemannianManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) N) ∧
+        PointedGHConverges (fun i => p (φ i)) q ∧
+        (∀ i, q ∈ (j i).source ∧ j i q = p (φ i)) ∧
+        (∀ C : Set N, IsCompact C → ∀ᶠ i in atTop, C ⊆ (j i).source) ∧
+        (∀ (x : N) (L : Set (EuclideanSpace ℝ (Fin n))), IsCompact L →
+          L ⊆ (extChartAt 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) x).target →
+          Analysis.Calculus.MapConvergence.MapCPConvergenceOn L (K - 1)
+            (fun i => pullbackMetricCoefficients (g (φ i))
+              ((j i : N → X (φ i)) ∘ (extChartAt 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) x).symm))
+            (chartCoeff G x)) ∧
+        (∀ R ε : ℝ, 0 < ε → ∀ᶠ i in atTop, ∀ x ∈ ball q R, ∀ y ∈ ball q R,
+          |dist (j i x) (j i y) - dist x y| < ε) ∧
+        (∀ a b : ℝ, 0 < a → a < b → ∀ᶠ i in atTop,
+          ball (p (φ i)) a ⊆ (j i : N → X (φ i)) '' ball q b) ∧
+        ∃ R ε : ℕ → ℝ, Tendsto R atTop atTop ∧ Tendsto ε atTop (𝓝 0) ∧
+          ∃ h : ∀ i, PointedBallApprox (p (φ i)) q (R i) (ε i),
+            (∀ C : Set N, Bornology.IsBounded C →
+              ∀ᶠ i in atTop, ∀ x ∈ C, dist (j i x) (p (φ i)) ≤ R i) ∧
+            (∀ C : Set N, Bornology.IsBounded C →
+              ∀ᶠ i in atTop, ∀ x ∈ C, (h i).extendToWholeSpace (j i x) = x) := by
+  obtain ⟨φ, hφ, N, mN, cN, hMN, G, q, j, hprop, hconn, hRiem, hGH, hpt, hexh, hconv, hdist,
+      hcov⟩ := exists_finite_cheeger_gromov_limit n K hn hK hr hv A hA g hmetric p hvol hcurv
+  let := mN
+  let := cN
+  have hinj : ∀ b : ℝ, ∀ᶠ i in atTop, InjOn (j i : N → X (φ i)) (ball q b) := fun b =>
+    (hexh _ (isCompact_closedBall q b)).mono fun i hi =>
+      (j i).toPartialEquiv.injOn.mono (ball_subset_closedBall.trans hi)
+  obtain ⟨T, R, ε, hR, hε, h, hdom, hinv⟩ := exists_quasiInverse_of_comparison_maps q
+    (fun i => p (φ i)) (fun i => (j i : N → X (φ i))) (fun i => (hpt i).2) hinj hdist hcov
+  have hT : Tendsto (fun i : ℕ => i + T) atTop atTop := tendsto_add_atTop_nat T
+  refine ⟨fun i => φ (i + T), hφ.comp (strictMono_id.add_const T), N, mN, cN, hMN, G, q,
+    fun i => j (i + T), hprop, hconn, hRiem,
+    hGH.subsequence (φ := fun i => i + T) (strictMono_id.add_const T), fun i => hpt (i + T),
+    fun C hC => hT.eventually (hexh C hC),
+    fun x L hL hLt => (hconv x L hL hLt).comp_tendsto_atTop hT,
+    fun R' ε' hε' => hT.eventually (hdist R' ε' hε'),
+    fun a b ha hab => hT.eventually (hcov a b ha hab), R, ε, hR, hε, h, hdom, hinv⟩
+
+theorem exists_finite_cheeger_gromov_limit_with_coordinate_pullback
+    (n K : ℕ) (hn : 2 ≤ n) (hK : 1 ≤ K) {r v : ℝ} (hr : 0 < r) (hv : 0 < v)
+    (A : ℝ → ℝ) (hA : ∀ R > 0, 0 < A R)
+    {X : ℕ → Type u} [∀ i, MetricSpace (X i)]
+    [∀ i, ChartedSpace (EuclideanSpace ℝ (Fin n)) (X i)]
+    [∀ i, IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) ∞ (X i)]
+    [∀ i, SigmaCompactSpace (X i)]
+    [∀ i, T2Space (TangentBundle 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) (X i))]
+    [∀ i, CompleteSpace (X i)] [∀ i, ConnectedSpace (X i)]
+    (g : ∀ i, SmoothRiemannianMetric 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) (X i))
+    (hmetric : ∀ i a b, riemannianEDistOf (g i) a b = ENNReal.ofReal (dist a b))
+    (p : ∀ i, X i)
+    (hvol : ∀ i, ENNReal.ofReal v ≤ riemannianVolumeMeasure 𝓘(ℝ, EuclideanSpace ℝ (Fin n))
+      (X i) (g i) (riemannianBallOf (g i) (p i) r))
+    (hcurv : ∀ R > 0, ∀ i, ∀ k ≤ K, ∀ y ∈ riemannianBallOf (g i) (p i) R,
+      Curvature.CurvatureOperator.Derivatives.curvDerivNorm k (g i) y ≤ A R)
+    {F : Type v} [MetricSpace F] [ProperSpace F] {a : F} {Z : ℕ → Type w}
+    [∀ i, MetricSpace (Z i)] {b : ∀ i, Z i} {δ : ℕ → ℝ}
+    (Φ : ∀ i, KleinerLottApproximation.KleinerLottApprox (p i) (WithLp.toLp 2 (a, b i)) (δ i))
+    (hδ : Tendsto δ atTop (𝓝 0)) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧
+    ∃ (N : Type) (mN : MetricSpace N) (cN : ChartedSpace (EuclideanSpace ℝ (Fin n)) N),
+      letI := mN
+      letI := cN
+      ∃ (_ : IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) ∞ N)
+        (G : ContMDiffRiemannianMetric 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) ((K - 1 : ℕ) : ℕ∞ω)
+          (EuclideanSpace ℝ (Fin n))
+          (TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) : N → Type _))
+        (q : N)
+        (j : ∀ i, PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℝ (Fin n))
+          𝓘(ℝ, EuclideanSpace ℝ (Fin n)) N (X (φ i)) K),
+        ProperSpace N ∧ ConnectedSpace N ∧
+        (letI : RiemannianBundle (fun x : N => TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) x) :=
+          ⟨G.toRiemannianMetric⟩
+         IsRiemannianManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) N) ∧
+        PointedGHConverges (fun i => p (φ i)) q ∧
+        (∀ i, q ∈ (j i).source ∧ j i q = p (φ i)) ∧
+        (∀ C : Set N, IsCompact C → ∀ᶠ i in atTop, C ⊆ (j i).source) ∧
+        (∀ (x : N) (L : Set (EuclideanSpace ℝ (Fin n))), IsCompact L →
+          L ⊆ (extChartAt 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) x).target →
+          Analysis.Calculus.MapConvergence.MapCPConvergenceOn L (K - 1)
+            (fun i => pullbackMetricCoefficients (g (φ i))
+              ((j i : N → X (φ i)) ∘ (extChartAt 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) x).symm))
+            (chartCoeff G x)) ∧
+        (∀ R ε : ℝ, 0 < ε → ∀ᶠ i in atTop, ∀ x ∈ ball q R, ∀ y ∈ ball q R,
+          |dist (j i x) (j i y) - dist x y| < ε) ∧
+        (∀ a b : ℝ, 0 < a → a < b → ∀ᶠ i in atTop,
+          ball (p (φ i)) a ⊆ (j i : N → X (φ i)) '' ball q b) ∧
+        ∃ (W : Type) (m : MetricSpace W), letI := m
+          ∃ (w : W) (χ : ℕ → ℕ), StrictMono χ ∧ ProperSpace W ∧ CompleteSpace W ∧
+            PointedGHConverges (fun i => b (φ (χ i))) w ∧
+            ∃ e : N ≃ᵢ WithLp 2 (F × W), e q = WithLp.toLp 2 (a, w) ∧
+              ∀ C : Set N, Bornology.IsBounded C →
+                TendstoUniformlyOn (fun i x => ((Φ (φ (χ i))).toFun (j (χ i) x)).fst)
+                  (fun x => (e x).fst) atTop C := by
+  obtain ⟨φ, hφ, N, mN, cN, hMN, G, q, j, hprop, hconn, hRiem, hGH, hpt, hexh, hconv, hdist,
+      hcov, R, ε, hR, hε, h, hdom, hinv⟩ :=
+    exists_finite_cheeger_gromov_limit_with_quasiInverse n K hn hK hr hv A hA g hmetric p hvol
+      hcurv
+  let := mN
+  let := cN
+  have := hprop
+  have hround : ∀ C : Set N, Bornology.IsBounded C →
+      TendstoUniformlyOn (fun i x => (h i).extendToWholeSpace (j i x)) id atTop C := by
+    intro C hC
+    refine Metric.tendstoUniformlyOn_iff.mpr fun η hη => ?_
+    filter_upwards [hinv C hC] with i hi x hx
+    rw [hi x hx, id_eq, dist_self]
+    exact hη
+  obtain ⟨W, m, w, χ, hχ, hWp, hWc, hzW, -, e, he, hcoord, -⟩ :=
+    exists_product_limit_with_coordinate_pullback h hR hε (fun i => Φ (φ i))
+      (hδ.comp hφ.tendsto_atTop) (fun i => (j i : N → X (φ i))) hdom hround
+  exact ⟨φ, hφ, N, mN, cN, hMN, G, q, j, hprop, hconn, hRiem, hGH, hpt, hexh, hconv, hdist, hcov,
+    W, m, w, χ, hχ, hWp, hWc, hzW, e, he, hcoord⟩
+
+end DifferentialGeometry.Geometry.Compactness.CheegerGromov.Finite

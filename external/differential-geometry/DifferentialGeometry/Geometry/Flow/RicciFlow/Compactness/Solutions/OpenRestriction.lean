@@ -1,0 +1,350 @@
+module
+
+public import DifferentialGeometry.Geometry.Curvature.RicciRestriction
+public import DifferentialGeometry.Geometry.Bundle.Tangent.OpenRestriction
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Solution.Basic
+public import DifferentialGeometry.Geometry.Metric.Family.Continuity
+public import DifferentialGeometry.Geometry.Metric.TensorInner.Tensor0S.Restriction
+public import DifferentialGeometry.Geometry.Connection.LeviCivita.Metric
+public import DifferentialGeometry.Geometry.Connection.LeviCivita.Smooth.CovariantDerivative
+
+@[expose] public section
+
+open DifferentialGeometry.RicciFlow
+open DifferentialGeometry.Geometry.Connection
+open DifferentialGeometry.Geometry.Curvature
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Function Filter Bundle Manifold DifferentialGeometry.Geometry.Metric.TensorInner.Tensor0S
+open scoped Manifold Topology ContDiff ENNReal
+
+open DifferentialGeometry.Geometry.Operator
+open DifferentialGeometry.Geometry.Metric.SolutionBasic (SolutionFamily SolutionFamily RicciAtFamily)
+open DifferentialGeometry.RicciFlow (IsSolutionOn MetricVariationEquationOn)
+open DifferentialGeometry.Geometry.Metric.Family (ricciNorm)
+
+namespace DifferentialGeometry.Geometry.Flow.RicciFlow.Compactness.Solutions
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [CompleteSpace E]
+  [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [T2Space M] [SigmaCompactSpace M] [BoundarylessManifold I M]
+  [IsManifold I 1 M] [IsManifold I 2 M]
+
+omit [FiniteDimensional ℝ E] [CompleteSpace E] [NeZero (Module.finrank ℝ E)]
+    [IsManifold I ∞ M] [T2Space M] [SigmaCompactSpace M] [I.Boundaryless]
+    [BoundarylessManifold I M] [IsManifold I 1 M] [IsManifold I 2 M] in
+private theorem mfderiv_subtype_val_eq_modelLift
+    (U : TopologicalSpace.Opens M) (x : U) (v : TangentSpace I x) :
+    mfderiv I I (Subtype.val : U → M) x v =
+      (tangentSpaceModelContinuousLinearEquiv (I := I) (x : M)).symm
+        (tangentSpaceModelContinuousLinearEquiv (I := I) x v) := by
+  apply (tangentSpaceModelContinuousLinearEquiv (I := I) (x : M)).injective
+  rw [mfderiv_subtype_val_apply, ContinuousLinearEquiv.apply_symm_apply]
+  exact (tangentSpaceModelContinuousLinearEquiv_apply (I := I) (x : M) v).trans
+    (tangentSpaceModelContinuousLinearEquiv_apply (I := I) x v).symm
+
+variable {D : DifferentialGeometry.Analysis.TimeInterval.RealTimeInterval}
+
+def solutionOnRestrictOpen
+    (S : SolutionFamily (I := I) (M := M)) (U : TopologicalSpace.Opens M)
+    [T2Space U] :
+    SolutionFamily (I := I) (M := U) := by
+  exact { metric := fun t => (S.metric t).restrictOpen (I := I) U }
+
+omit [I.Boundaryless] [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M]
+    [IsManifold I 2 M] in
+omit [SigmaCompactSpace M] in
+theorem frameCompSmooth_restrictOpen
+    (S : SolutionFamily (I := I) (M := M)) (hS : IsSolutionOn (I := I) S D)
+    (U : TopologicalSpace.Opens M)
+    [T2Space U]
+    [IsManifold I 1 U]
+    {Idx : Type} [Finite Idx] (frame : Idx → (x : U) → TangentSpace I x) {u : Set U}
+    (hframe : IsLocalFrameOn I E (∞ : WithTop ℕ∞) frame u) (i j : Idx) :
+    ContMDiffOn (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, ℝ) ∞
+      (fun p : ℝ × U =>
+        ((solutionOnRestrictOpen (I := I) S U).metric p.1).inner p.2
+          (frame i p.2) (frame j p.2))
+      (D.regular ×ˢ u) := by
+  classical
+  let _ := Fintype.ofFinite Idx
+  set frameM : Idx → (y : M) → TangentSpace I y :=
+    fun k (y : M) => if h : y ∈ U then
+      (tangentSpaceModelContinuousLinearEquiv (I := I) y).symm
+        (tangentSpaceModelContinuousLinearEquiv (I := I) (⟨y, h⟩ : U)
+          (frame k ⟨y, h⟩))
+    else 0 with hframeM_def
+  have hframeM : IsLocalFrameOn (V := (TangentSpace I : M → Type _)) I E (∞ : WithTop ℕ∞)
+      frameM (Subtype.val '' u) := DifferentialGeometry.Geometry.Bundle.isLocalFrameOn_restrictOpenPush (I := I) U hframe
+  have hpf := hS.smoothMetric.frameCompSmooth frameM hframeM i j
+  have hmap : ContMDiff (𝓘(ℝ, ℝ).prod I) (𝓘(ℝ, ℝ).prod I) (∞ : WithTop ℕ∞)
+      (fun p : ℝ × U => (p.1, (p.2 : M))) :=
+    contMDiff_fst.prodMk ((contMDiff_subtype_val (I := I) (U := U)).comp contMDiff_snd)
+  have hmaps : Set.MapsTo (fun p : ℝ × U => (p.1, (p.2 : M)))
+      (D.regular ×ˢ u) (D.regular ×ˢ (Subtype.val '' u)) :=
+    fun p hp => ⟨hp.1, Set.mem_image_of_mem _ hp.2⟩
+  have hcomp := hpf.comp hmap.contMDiffOn hmaps
+  refine hcomp.congr ?_
+  intro p hp
+  have hxU : (p.2 : M) ∈ U := p.2.2
+  have hval : ∀ k, frameM k (p.2 : M) =
+      mfderiv I I (Subtype.val : U → M) p.2 (frame k p.2) := by
+    intro k
+    rw [hframeM_def]
+    change (if h : (p.2 : M) ∈ U then
+      (tangentSpaceModelContinuousLinearEquiv (I := I) (p.2 : M)).symm
+        (tangentSpaceModelContinuousLinearEquiv (I := I) (⟨(p.2 : M), h⟩ : U)
+          (frame k ⟨(p.2 : M), h⟩))
+    else 0) = mfderiv I I (Subtype.val : U → M) p.2 (frame k p.2)
+    rw [dite_eq_left hxU]
+    exact (mfderiv_subtype_val_eq_modelLift (I := I) U p.2 (frame k p.2)).symm
+  simp only [Function.comp_apply, hval]
+  change ((S.metric p.1).restrictOpen (I := I) U).inner p.2
+      (frame i p.2) (frame j p.2) =
+    (S.metric p.1).inner (p.2 : M)
+      (mfderiv I I (Subtype.val : U → M) p.2 (frame i p.2))
+      (mfderiv I I (Subtype.val : U → M) p.2 (frame j p.2))
+  rw [SmoothRiemannianMetric.restrictOpen_inner,
+    mfderiv_subtype_val_apply, mfderiv_subtype_val_apply]
+
+omit [I.Boundaryless] [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M]
+    [IsManifold I 2 M] in
+omit [SigmaCompactSpace M] in
+theorem metricFamilySmoothOn_restrictOpen
+    (S : SolutionFamily (I := I) (M := M)) (hS : IsSolutionOn (I := I) S D)
+    (U : TopologicalSpace.Opens M)
+    [T2Space U]
+    [IsManifold I 1 U] [IsManifold I ((∞ : WithTop ℕ∞) + 1) U] :
+    DifferentialGeometry.Geometry.Metric.Family.MetricFamilySmoothOn (I := I) D (solutionOnRestrictOpen (I := I) S U).metric where
+  coeff x X Y := hS.smoothMetric.coeff (x : M) X Y
+  coeff_cont x X Y := hS.smoothMetric.coeff_cont (x : M) X Y
+  metricTensor_cont := by
+    apply DifferentialGeometry.Geometry.Metric.Family.tensor0SFamilyContinuousOnSet.congr
+      (DifferentialGeometry.Geometry.Metric.Family.tensor0SFamilyContinuousOnSet.restrictOpen (I := I)
+        (fun t x => MetricCompatibility.Tensor.metricTensorField (I := I) (S.metric t) x)
+        hS.smoothMetric.metricTensor_cont U)
+    intro t _ht x
+    ext slots
+    change MetricCompatibility.Tensor.metricTensorField (I := I) (S.metric t) (x : M)
+        (fun q => mfderiv I I (Subtype.val : U → M) x (slots q)) =
+      MetricCompatibility.Tensor.metricTensorField (I := I)
+        ((S.metric t).restrictOpen (I := I) U) x slots
+    rw [MetricCompatibility.Tensor.metricTensorField_apply, MetricCompatibility.Tensor.metricTensorField_apply,
+      SmoothRiemannianMetric.restrictOpen_inner, mfderiv_subtype_val_apply,
+      mfderiv_subtype_val_apply]
+  frameCompSmooth := by
+    intro Idx _ frame u hframe i j
+    exact frameCompSmooth_restrictOpen (I := I) S hS U frame hframe i j
+
+omit [I.Boundaryless] [IsManifold I 2 M] [SigmaCompactSpace M] in
+omit [NeZero (Module.finrank ℝ E)] in
+theorem metricVariationEquation_restrictOpen
+    (S : SolutionFamily (I := I) (M := M)) (hS : IsSolutionOn (I := I) S D)
+    (U : TopologicalSpace.Opens M)
+    [T2Space U] [BoundarylessManifold I U]
+    [IsManifold I 1 U] :
+    MetricVariationEquationOn (I := I) (solutionOnRestrictOpen (I := I) S U) D := by
+  intro t x X Y
+  have hric :
+      DifferentialGeometry.Geometry.Metric.SolutionBasic.RicciAtFamily.toTensorField (I := I)
+          (solutionOnRestrictOpen (I := I) S U).ricciAt (t : ℝ) x X Y
+        = DifferentialGeometry.Geometry.Metric.SolutionBasic.RicciAtFamily.toTensorField (I := I) S.ricciAt (t : ℝ) (x : M)
+          (mfderiv I I (Subtype.val : U → M) x X)
+          (mfderiv I I (Subtype.val : U → M) x Y) := by
+    simp only [DifferentialGeometry.Geometry.Metric.SolutionBasic.RicciAtFamily.toTensorField_apply]
+    change metricRicciAt (I := I)
+          ((S.metric (t : ℝ)).restrictOpen (I := I) U) x (vec2 X Y)
+        = metricRicciAt (I := I) (S.metric (t : ℝ)) (x : M)
+          (vec2 (mfderiv I I (Subtype.val : U → M) x X)
+            (mfderiv I I (Subtype.val : U → M) x Y))
+    rw [metricRicciAt_apply_eq_ricciTensor, metricRicciAt_apply_eq_ricciTensor]
+    exact RicciRestriction.ricciTensor_restrictOpen (I := I) (S.metric (t : ℝ)) U x X Y
+  rw [hric]
+  convert hS.equation t (x : M)
+      (mfderiv I I (Subtype.val : U → M) x X)
+      (mfderiv I I (Subtype.val : U → M) x Y) using 1
+  funext s
+  calc
+    _ = (S.metric s).inner (x : M) X Y :=
+      SmoothRiemannianMetric.restrictOpen_inner (S.metric s) U x X Y
+    _ = _ := by rw [mfderiv_subtype_val_apply, mfderiv_subtype_val_apply]
+
+omit [I.Boundaryless] [IsManifold I 2 M] [SigmaCompactSpace M] in
+omit [NeZero (Module.finrank ℝ E)] in
+theorem scalar_restrictOpen
+    (S : SolutionFamily (I := I) (M := M)) (U : TopologicalSpace.Opens M)
+    [T2Space U] [BoundarylessManifold I U]
+    [IsManifold I 1 U]
+    (t : ℝ) (x : U) :
+    (solutionOnRestrictOpen (I := I) S U).scalar t x = S.scalar t (x : M) := by
+  simp only [DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.scalar, solutionOnRestrictOpen]
+  exact RicciRestriction.metricScalarAt_restrictOpen (I := I) (S.metric t) U x
+
+omit [I.Boundaryless] [IsManifold I 2 M] [SigmaCompactSpace M] in
+omit [NeZero (Module.finrank ℝ E)] in
+theorem scalarCont_restrictOpen
+    (S : SolutionFamily (I := I) (M := M)) (hS : IsSolutionOn (I := I) S D)
+    (U : TopologicalSpace.Opens M)
+    [T2Space U] [BoundarylessManifold I U]
+    [IsManifold I 1 U] :
+    ContinuousOn (fun q : ℝ × U => (solutionOnRestrictOpen (I := I) S U).scalar q.1 q.2)
+      (D.carrier ×ˢ (Set.univ : Set U)) := by
+  have heq : (fun q : ℝ × U => (solutionOnRestrictOpen (I := I) S U).scalar q.1 q.2)
+      = (fun p : ℝ × M => S.scalar p.1 p.2)
+          ∘ (fun q : ℝ × U => ((q.1, (q.2 : M)) : ℝ × M)) := by
+    funext q; exact scalar_restrictOpen (I := I) S U q.1 q.2
+  rw [heq]
+  exact hS.scalarCont.comp
+    (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)).continuousOn
+    (fun q hq => ⟨hq.1, Set.mem_univ _⟩)
+
+omit [I.Boundaryless] [IsManifold I 2 M] [SigmaCompactSpace M] in
+omit [NeZero (Module.finrank ℝ E)] in
+theorem scalarTime_restrictOpen
+    (S : SolutionFamily (I := I) (M := M)) (hS : IsSolutionOn (I := I) S D)
+    (U : TopologicalSpace.Opens M)
+    [T2Space U] [BoundarylessManifold I U]
+    [IsManifold I 1 U]
+    {K : Set ℝ} {t : ℝ} (htK : t ∈ K) (hKsub : K ⊆ D.carrier) (x : U) :
+    DifferentiableWithinAt ℝ
+      (fun s : ℝ => (solutionOnRestrictOpen (I := I) S U).scalar s x) K t := by
+  have heq : (fun s : ℝ => (solutionOnRestrictOpen (I := I) S U).scalar s x)
+      = fun s : ℝ => S.scalar s (x : M) := by
+    funext s; exact scalar_restrictOpen (I := I) S U s x
+  rw [heq]
+  exact hS.scalarTime htK hKsub (x : M)
+
+omit [I.Boundaryless] [IsManifold I 2 M] [SigmaCompactSpace M] in
+omit [NeZero (Module.finrank ℝ E)] in
+theorem ricciCont_restrictOpen
+    (S : SolutionFamily (I := I) (M := M)) (hS : IsSolutionOn (I := I) S D)
+    (U : TopologicalSpace.Opens M)
+    [T2Space U] [BoundarylessManifold I U]
+    [IsManifold I 1 U] :
+    DifferentialGeometry.Geometry.Metric.Family.tensor0SFamilyContinuousOnSet (I := I) (M := U) 2 D.carrier
+      (fun t x => (solutionOnRestrictOpen (I := I) S U).ricci t x) := by
+  apply DifferentialGeometry.Geometry.Metric.Family.tensor0SFamilyContinuousOnSet.congr
+    (DifferentialGeometry.Geometry.Metric.Family.tensor0SFamilyContinuousOnSet.restrictOpen (I := I)
+      (fun t x => S.ricci t x) hS.ricciCont U)
+  intro t _ht x
+  ext slots
+  change metricRicci (I := I) (M := M) (S.metric t) (x : M)
+      (fun q => mfderiv I I (Subtype.val : U → M) x (slots q)) =
+    metricRicci (I := I) (M := U) ((S.metric t).restrictOpen (I := I) U) x slots
+  exact (RicciRestriction.metricRicci_restrictOpen_eval (I := I) (S.metric t) U x slots).symm
+
+omit [I.Boundaryless] [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M]
+    [IsManifold I 2 M] in
+omit [SigmaCompactSpace M] in
+theorem rm04Cont_restrictOpen
+    (S : SolutionFamily (I := I) (M := M)) (hS : IsSolutionOn (I := I) S D)
+    (U : TopologicalSpace.Opens M)
+    [T2Space U]
+    [IsManifold I 1 U] :
+    DifferentialGeometry.Geometry.Metric.Family.tensor0SFamilyContinuousOnSet (I := I) (M := U) 4 D.carrier
+      (fun t x => (solutionOnRestrictOpen (I := I) S U).rm04 t x) := by
+  apply DifferentialGeometry.Geometry.Metric.Family.tensor0SFamilyContinuousOnSet.congr
+    (DifferentialGeometry.Geometry.Metric.Family.tensor0SFamilyContinuousOnSet.restrictOpen (I := I)
+      (fun t x => S.rm04 t x) hS.rm04Cont U)
+  intro t _ht x
+  ext slots
+  change metricRm04 (I := I) (M := M) (S.metric t) (x : M)
+      (fun q => mfderiv I I (Subtype.val : U → M) x (slots q)) =
+    metricRm04 (I := I) (M := U) ((S.metric t).restrictOpen (I := I) U) x slots
+  exact (RicciRestriction.metricRm04_restrictOpen_eval (I := I) (S.metric t) U x slots).symm
+
+omit [I.Boundaryless] [IsManifold I 2 M] [SigmaCompactSpace M] in
+omit [NeZero (Module.finrank ℝ E)] in
+theorem ricciNorm_restrictOpen
+    (S : SolutionFamily (I := I) (M := M)) (U : TopologicalSpace.Opens M)
+    [T2Space U] [BoundarylessManifold I U]
+    [IsManifold I 1 U]
+    (t : ℝ) (x : U) :
+    ricciNorm (I := I) (solutionOnRestrictOpen (I := I) S U) t x
+      = ricciNorm (I := I) S t (x : M) := by
+  have hsec : metricRicci (I := I) (M := U) ((S.metric t).restrictOpen (I := I) U) x
+      = metricRicci (I := I) (M := M) (S.metric t) (x : M) := by
+    ext slots
+    change metricRicci (I := I) (M := U)
+        ((S.metric t).restrictOpen (I := I) U) x slots =
+      metricRicci (I := I) (M := M) (S.metric t) (x : M) slots
+    convert RicciRestriction.metricRicci_restrictOpen_eval (I := I) (S.metric t) U x slots using 1
+    congr 1
+    funext q
+    rw [mfderiv_subtype_val_apply]
+  have hnorm := normSq0S_restrictOpen_apply (I := I) (S.metric t) U 2 x
+    (metricRicci (I := I) (M := U) ((S.metric t).restrictOpen (I := I) U) x)
+  simp only [ricciNorm, DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.ricci_apply,
+    DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.ricciAt, metricRicci_apply, solutionOnRestrictOpen] at *
+  rw [hnorm, hsec]
+
+omit [NeZero (Module.finrank ℝ E)] [T2Space M] [SigmaCompactSpace M] [I.Boundaryless]
+    [BoundarylessManifold I M] [IsManifold I 1 M] [IsManifold I 2 M] in
+theorem ricciNormSpace_restrictOpen
+    (S : SolutionFamily (I := I) (M := M)) (U : TopologicalSpace.Opens M)
+    [T2Space U] [IsManifold I 1 U]
+    (t : ℝ) (x : U) :
+    MDifferentiableAt I 𝓘(ℝ, ℝ)
+      (ricciNorm (I := I) (solutionOnRestrictOpen (I := I) S U) t) x := by
+  have hsmooth : ContMDiff I 𝓘(ℝ, ℝ) (∞ : WithTop ℕ∞)
+      (ricciNorm (I := I) (solutionOnRestrictOpen (I := I) S U) t) := by
+    refine (DifferentialGeometry.Geometry.Connection.MetricTrace.contMDiff_normSq_twoTensor (I := I) (M := U)
+      ((solutionOnRestrictOpen (I := I) S U).metric t)
+      (metricRicci (I := I) (M := U)
+        ((solutionOnRestrictOpen (I := I) S U).metric t))).congr ?_
+    intro y
+    simp only [ricciNorm,
+      DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.ricci_apply, DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.ricciAt, metricRicci_apply]
+  exact hsmooth.contMDiffAt.mdifferentiableAt (by simp)
+
+omit [NeZero (Module.finrank ℝ E)] [T2Space M] [SigmaCompactSpace M] [I.Boundaryless]
+    [BoundarylessManifold I M] [IsManifold I 1 M] [IsManifold I 2 M] in
+omit [CompleteSpace E] in
+theorem smoothConnection_restrictOpen
+    (S : SolutionFamily (I := I) (M := M)) (U : TopologicalSpace.Opens M)
+    [T2Space U] [IsManifold I 1 U] :
+    ConnectionFamilySmoothOn (I := I) ((solutionOnRestrictOpen (I := I) S U).family D) := by
+  intro t
+  exact leviCivitaConnection_contMDiffCovariantDerivative (I := I)
+    ((solutionOnRestrictOpen (I := I) S U).metric (t : ℝ))
+
+omit [I.Boundaryless] [IsManifold I 2 M] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [SigmaCompactSpace M] in
+theorem isSolutionOn_restrictOpen
+    (S : SolutionFamily (I := I) (M := M)) (hS : IsSolutionOn (I := I) S D)
+    (U : TopologicalSpace.Opens M)
+    [T2Space U] [BoundarylessManifold I U]
+    [IsManifold I 1 U] [IsManifold I ((∞ : WithTop ℕ∞) + 1) U] :
+    IsSolutionOn (I := I) (solutionOnRestrictOpen (I := I) S U) D where
+  smoothMetric := metricFamilySmoothOn_restrictOpen (I := I) S hS U
+  smoothConnection := smoothConnection_restrictOpen (I := I) S U
+  equation := metricVariationEquation_restrictOpen (I := I) S hS U
+  scalarCont := scalarCont_restrictOpen (I := I) S hS U
+  scalarTime := fun htK hKsub x => scalarTime_restrictOpen (I := I) S hS U htK hKsub x
+  ricciCont := ricciCont_restrictOpen (I := I) S hS U
+  rm04Cont := rm04Cont_restrictOpen (I := I) S hS U
+  ricciNormSpace := fun t _ht x => ricciNormSpace_restrictOpen (I := I) S U t x
+  ricciNormGrad := by
+    intro t _ht x
+    have hsmooth : ContMDiff I 𝓘(ℝ, ℝ) (∞ : WithTop ℕ∞)
+        (ricciNorm (I := I) (solutionOnRestrictOpen (I := I) S U) t) := by
+      refine (DifferentialGeometry.Geometry.Connection.MetricTrace.contMDiff_normSq_twoTensor (I := I) (M := U)
+        ((solutionOnRestrictOpen (I := I) S U).metric t)
+        (metricRicci (I := I) (M := U)
+          ((solutionOnRestrictOpen (I := I) S U).metric t))).congr ?_
+      intro y
+      simp only [ricciNorm,
+        DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.ricci_apply, DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.ricciAt, metricRicci_apply]
+    exact DifferentialGeometry.Geometry.Operator.gradientFun_mdiffAt (I := I)
+      ((solutionOnRestrictOpen (I := I) S U).metric t) hsmooth x
+
+
+end DifferentialGeometry.Geometry.Flow.RicciFlow.Compactness.Solutions
