@@ -1,0 +1,158 @@
+# P8.0 active package inventory
+
+The [inventory reader](../scripts/p8_inventory.py) anchors the initial map to
+`41b9f83f82b9b9f058e908204d0cb4e05916b116`. Both paper trees and all four
+audit tables match trusted main at `a6d0c3930d7b0a6a75501775e6d28d19f2d80874`.
+The [historical reader](../scripts/retirement.py) checked these ancestral
+inputs separately for each owner. Keep the JSON output outside Git and the
+[retirement register](package-retirements.json) unchanged while active.
+The later extraction at `c38f4eb8` changes the `Compat.Rectifiable.Surface`
+import from `Ilmanen1995.IntegralSurfaceVarifold` to `GMT.Rectifiable.Surface`.
+Keep that delta separate when comparing against this baseline.
+
+| Owner | Owned files | Migration inputs | Text clients | Library modules | Public rows | Private rows | Named assertions | Direct passage links |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| KAWA | 384 | 357 | 165 | 186 | 1,516 | 1,112 | 494 | 392 |
+| QinBridge | 75 | 71 | 35 | 35 | 212 | 220 | 115 | 101 |
+| Compat | — | — | — | 19 | 147 | 37 | 123 | — |
+
+The last two columns count public rows with at least one match. Read
+`assertions` as static `assert_no_sorry` candidates, including omitted
+`KAWA.` prefixes. `mentions` also finds tokens in examples and comments.
+Neither proves elaboration or provider selection. Each paper driver has
+three examples and a dynamic audit. `KAWATest` contributes no declarations
+and `KawaQinTests` has two private instances, recorded under `clients`.
+The 200 text clients include `inspect.txt` and `edges.txt` in each project.
+
+## Using the map
+
+- Follow `order`, `imports`, `import_all` and `direct_users` before moving
+  `modules[oldName]`. Each record gives the subject, path, owner, contributors
+  from Git, evidence, projected home and declarations. `uses` includes
+  direct constants from types and bodies, including external names.
+  Preserve `owner` and `module::name`. The 1,728 public paper rows give
+  1,716 distinct names. Ten extra rows occur inside KAWA. Both projects
+  supply `KAWA.logDensityDiff.eq_1` and `KAWA.kahlerVolume.congr_simp`.
+- The compiled projection reproduces all 12,164 parent and 3,102 child
+  pairs in the original edge tables. `extra_parent_edges` retains 15 more
+  uses outside the child filter. `ComponentTrace` reaches seven private
+  `ComponentPotential` helpers in 13 edges. `NegativeMass` reaches
+  `uniform_test_derivative` and `denormalized_value` in `UniformComparison`
+  in the other two. Use the defining module, even when the name suggests
+  another provider. The generated `restrictedData.congr_simp` with the
+  parent's private prefix belongs to `KawaQin.ComponentTrace`.
+- Join `passages` by ID to the [v5 source index](../papers/Tosatti-KAWA/docs/progress.tsv).
+  It distinguishes the lecture's prerequisites, corrections and open scope
+  from Lean dependencies. Of the 219 declaring paper modules, 188 have
+  a direct index link. For the other 31, `supports` gives one shortest
+  dependency path from an indexed result, skipping ambiguous providers.
+  Check those supporting results separately. `LeanWorkspace.KAWA`,
+  `KawaQin` and `Compat.Varifold.Density` only re-export other modules.
+- Preserve [formalizer credits](../README.md#credit-and-license), the
+  [upstream records](upstreams.json), [elliptic source passages](elliptic-integration.md)
+  and [PaperLib conventions](paperlib-integration.md). Git authors alone
+  cannot settle credit or independence. The [statement reviewer](../papers/Tosatti-KAWA/docs/IndependentReview.md)
+  helped implement `ComponentPotential`, `VolumeNormalization` and
+  `Disconnected`. Lemma 2.1 reaches `exists_ddC_of_connected` via
+  `exists_exact_potential`. Proposition 6.4 reaches the same reduction via
+  `h11ToDeRham_injective`, uses `bounded_topPower_iff_bounded_volume`
+  and also reaches the private component trace glue. Require independent
+  helper review before retirement.
+
+## Reviews to commission before retirement
+
+The [participation disclosure](../papers/Tosatti-KAWA/docs/IndependentReview.md)
+matches all three modules. No substitute independent review covering
+their helpers was found. Their five public declarations and 16 further
+public consumers need review. Keep the earlier credit and disclosure.
+
+- At P8.2 start the review of Tosatti v5 p. 4 before moving
+  `ComponentPotential`. Follow the private restriction and gluing steps,
+  the connected reduction, and their P8.3 uses in `Potential`, including
+  dimension zero, uniqueness and the real cohomology injection. Check both
+  `Disconnected` witnesses and the connectedness correction separately.
+- At P8.3 commission the review of pp. 78–79 and the class convention.
+  Include the private parent calls in `ComponentTrace`, the centered
+  Poisson argument, ray rigidity, both volume implications, the Chern
+  criterion, the factorial and uniform bounds in `VolumeNormalization`,
+  and the other trace consumers. Reconcile the two reviews at the
+  cohomology injection.
+
+Give each [independent reviewer](acceptance.md#independent-source-review)
+the source and task first. Withhold this analysis and the candidate until
+expectations are recorded. Require judgments on the implementations and
+actual clients before sharing earlier verdicts. Both reviews remain open.
+
+## Maintaining the plan
+
+`papers[owner]` maps every old input to a proposed destination and every
+public row to its existing name. The script groups geometry, analysis,
+flow and conversions by subject. Revise `destination` and split mixed
+modules by declaration before porting. Recheck standalone PDE results in
+the six proposed Bridges entries. Preserve all exports of aggregate entries.
+The proposed modules anchoring drivers, scripts and aggregates only identify
+where to exercise them. Port the tools and their own checks separately.
+
+Use one distinct registered test per text client. The two proposed independent
+clients probe `exists_ddC_of_connected` and
+`bounded_topPower_iff_deRham_firstChern_zero` respectively. Each replacement
+test and independent client must import its owner's probe module, check the
+name and exercise the interface with its own inputs. The names here reserve
+work. No replacements are registered or certified. Recheck the [full policy](package-retirement.md)
+and fresh outputs after splits and before either retirement.
+
+## Reproducing the baseline
+
+Use a full clone and clean, previously built projects at the source above,
+with KAWA built and tested before QinBridge. Follow the [public export](public-interface.md)
+instructions to put the snapshot in `$out/base.gz`. Set `out` to an absolute
+directory outside both trees and `reader` to the checkout containing this
+guide. Run the commands below at the baseline root in Bash. The original
+Compat query and export used `31f1121c87608eaa335561a5da3ee15fdffa3f3a`
+with identical library, external sources and build inputs. The paper
+checks started at `41b9f83f` and `1e9c2832` respectively with identical
+package trees. Verify build provenance separately. The reader cannot
+authenticate supplied dumps or turn an earlier run into a new certificate.
+
+```sh
+set -euo pipefail
+sed -n '/^```lean$/,/^```$/p' "$reader/docs/p8-inventory.md" | sed '1d;$d' > "$out/Inspect.lean"
+capture_p8_modules() {
+  local tag=$1
+  shift
+  git ls-files -- "$@" | sed 's|/|.|g;s|\.lean$||' > "$out/$tag-modules"
+  mapfile -t names < "$out/$tag-modules"
+  lake --no-build env lean -j1 -DwarningAsError=true --run "$out/Inspect.lean" "${names[@]}" > "$out/$tag.jsonl"
+}
+capture_p8_modules compat 'LeanGeometry/Compat/*.lean'
+(cd papers/Tosatti-KAWA && capture_p8_modules kawa 'LeanWorkspace/*.lean' KAWANegative.lean KAWATest.lean)
+(cd papers/Tosatti-KAWA/QinBridge && capture_p8_modules qin 'KawaQin/*.lean' KawaQin.lean KawaQinTests.lean)
+python3 -B "$reader/scripts/test_p8_inventory.py"
+python3 -B "$reader/scripts/p8_inventory.py" "$out/base.gz" "$out"/{compat,kawa,qin}.jsonl > "$out/inventory.json"
+```
+
+The query uses the same private import level and constant traversal as
+[RetirementAudit](../scripts/RetirementAudit.lean), including empty entries.
+
+```lean
+import Lean
+
+open Lean
+
+def main (args : List String) : IO Unit := do
+  initSearchPath (← findSysroot)
+  let imports := args.toArray.map fun mod => ({module := mod.toName} : Import)
+  let env ← importModules imports {} (level := .private) (leakEnv := true)
+  for arg in args do
+    let mod := arg.toName
+    let some idx := env.getModuleIdx? mod | throw (IO.userError s!"Missing module {mod}")
+    let data := env.header.moduleData[idx.toNat]!
+    unless data.constNames.size == data.constants.size do
+      throw (IO.userError s!"Incomplete records for {mod}")
+    let mut decls := #[]
+    for ci in data.constants do
+      let deps := ci.getUsedConstantsAsSet.toList.map Name.toString
+      decls := decls.push <| Json.arr #[toJson ci.name.toString, toJson (isPrivateName ci.name),
+        toJson deps]
+    IO.println (Json.arr #[toJson arg, Json.arr decls]).compress
+```
