@@ -70,13 +70,11 @@ def check_coverage(required, claims, reports, head):
     """Return checked records in input order so CI can link each target to its evidence."""
     validate_claims(claims)
     reviews, scopes, covered = [], set(), set()
-    providers = {}
+    seen = {}
     for report in reports:
         if report.startswith("# LeanGeometry formalization certificate"):
             review = acceptance.parse_certificate(report, head)
-            for name, owner in review["owners"].items():
-                if providers.setdefault((review["module"], name), owner) != owner:
-                    raise ValueError(f"Conflicting providers for {name} through {review['module']}.")
+            acceptance.check_consistency(seen, review)
             covered.update(claim_keys(review))
             scopes.add("main")
         else:

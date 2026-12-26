@@ -400,7 +400,14 @@ and independent review of every mathematical contribution remain required.
    A main-library change requires named targets. Each must appear in a
    current main certificate. The issuer and collector require one library
    audit and a defining module, printed type and axiom list for each declaration in
-   order. They reject reported extra axioms. The collector checks the
+   order. Only standard axioms are allowed. Private counts cannot
+   exceed totals. Each locally defined target's axioms must occur in the
+   library audit. An upstream declaration
+   re-exported without a local use may have other standard axioms.
+   Repeated reports in a batch or PR must agree on the defining module,
+   printed signature and axiom set for each revision, import and name.
+   Replay apparent formatting discrepancies in the same trusted Lean
+   environment and reissue consistent evidence. The collector checks the
    submitted text. It does not replay the client or compare its type
    with the source theorem.
    Its summary links each report to covered local names or upstream

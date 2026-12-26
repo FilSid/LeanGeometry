@@ -158,7 +158,7 @@ def _check_lean_output(audit, client, names, providers):
         owners[name] = owner
     if re.search(r"^Provider\b", client, re.MULTILINE):
         raise ValueError("Unexpected extra provider evidence.")
-    summary = re.fullmatch(r"Checked [1-9]\d* declarations \(\d+ private\) in [1-9]\d* modules\. "
+    summary = re.fullmatch(r"Checked ([1-9]\d*) declarations \((\d+) private\) in [1-9]\d* modules\. "
                            r"Axioms \[([^\]\n]*)\]", audit)
     # Lean wraps long lists after commas, especially for long declaration names.
     records = list(re.finditer(r"^'(\S+)' (?:does not depend on any axioms|depends on axioms: "
@@ -166,9 +166,17 @@ def _check_lean_output(audit, client, names, providers):
     if (not summary or [record[1] for record in records] != names
             or len(re.findall(r"^'\S+' ", client, re.MULTILINE)) != len(names)):
         raise ValueError("Incomplete or mismatched axiom evidence.")
-    for entries in [summary[1], *(record[2] for record in records)]:
-        if entries and set(re.split(r",\s+", entries)) - STANDARD_AXIOMS:
+    if int(summary[2]) > int(summary[1]):
+        raise ValueError("More private declarations than total declarations.")
+
+    def axiom_set(entries):
+        used = set(re.split(r",\s+", entries)) if entries else set()
+        if used - STANDARD_AXIOMS:
             raise ValueError("Unexpected axiom in certificate.")
+        return used
+
+    library_axioms = axiom_set(summary[3])
+    signatures, axioms = {}, {}
 
     # Each #print sig precedes its own #print axioms. Structures can print
     # binders before the type, and levels and attributes appear in real output.
@@ -188,10 +196,18 @@ def _check_lean_output(audit, client, names, providers):
         has_binders = signature["kind"] in {"class", "structure", "recursor"}
         if not re.search(r"\s:\s+\S" if has_binders else r"^\s+:\s+\S", typed):
             raise ValueError(f"Missing type for {record[1]}.")
+        name = record[1]
+        used = axiom_set(record[2])
+        # The library audit traverses local definitions, including those
+        # outside our namespace. A pure re-export need not be reachable.
+        if MODULE.fullmatch(owners[name]) and not used <= library_axioms:
+            raise ValueError(f"Local axioms for {name} exceed the library audit.")
+        signatures[name] = block[signature.start():].rstrip()
+        axioms[name] = sorted(used)
         start = record.end()
     if client[start:].strip():
         raise ValueError("Unexpected trailing client evidence.")
-    return owners
+    return owners, signatures, axioms
 
 
 def parse_certificate(report, revision):
@@ -225,8 +241,21 @@ def parse_certificate(report, revision):
     review.update(revision=revision, module=imported[1], declarations=names, summary=summary,
                   providers=providers, client_output=result)
     _validate_main_review(review)
-    review["owners"] = _check_lean_output(audit.removeprefix(CHECKLIST + "\n\n"), result, names, providers)
+    review["owners"], review["signatures"], review["axioms"] = _check_lean_output(
+        audit.removeprefix(CHECKLIST + "\n\n"), result, names, providers)
     return review
+
+
+def check_consistency(seen, review):
+    """Compare the same declaration through the same import within one batch or PR."""
+    for name, owner in review["owners"].items():
+        key = review["revision"], review["module"], name
+        evidence = owner, review["signatures"][name], review["axioms"][name]
+        previous = seen.setdefault(key, evidence)
+        for label, old, new in zip(("providers", "signatures", "axiom sets"), previous, evidence):
+            if old != new:
+                raise ValueError(f"Conflicting {label} for {name} through {review['module']}. "
+                                 "Replay both clients in the same trusted Lean environment.")
 
 
 def run_client(review):
@@ -236,7 +265,7 @@ def run_client(review):
                "--stdin", source=public_client(review["module"], review["declarations"], review.get("providers")))
 
 
-def _report(review, audit, client):
+def _report(review, audit, client, *, seen=None):
     rev = review["revision"]
     probe = public_client(review["module"], review["declarations"], review.get("providers"))
     summary = "\n".join(indent(f"{k.title():12}{review[k]}", "    ") for k in REVIEW_FIELDS)
@@ -264,7 +293,9 @@ def _report(review, audit, client):
 """
     # A successful process can still produce truncated or unexpected output.
     # Enforce the same format here, at PR intake and in the proof reader.
-    parse_certificate(report, rev)
+    parsed = parse_certificate(report, rev)
+    if seen is not None:
+        check_consistency(seen, parsed)
     return report
 
 
@@ -287,12 +318,12 @@ def certificates(reviews):
     audit = run(*CHECKS[-1])
     print(audit, file=sys.stderr)
 
-    reports = []
+    reports, seen = [], {}
     for i, review in enumerate(reviews, 1):
         if len(reviews) > 1:
             check_revision(rev)
         try:
-            reports.append(_report(review, audit, run_client(review)))
+            reports.append(_report(review, audit, run_client(review), seen=seen))
         except ValueError as error:
             raise ValueError(f"Review {i} ({review['module']}): {error}") from error
     check_revision(rev)

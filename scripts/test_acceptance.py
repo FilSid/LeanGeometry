@@ -228,11 +228,32 @@ class CertificateTests(unittest.TestCase):
             with self.subTest(client=client):
                 self.assertNotEqual(self.issue(client=client), 0)
 
+    def test_audit_counts_and_local_axiom_subset(self):
+        self.assertNotEqual(self.issue(audit=self.audit.replace("2 private", "6 private")), 0)
+        client = self.client.replace(self.axioms, f"'{self.name}' depends on axioms: [propext]")
+        self.assertEqual(self.issue(client=client), 0)
+        self.assertNotEqual(self.issue(client=client, audit=self.audit.replace("[propext]", "[]")), 0)
+
+    def test_batch_consistency_before_publication(self):
+        documents = [json.dumps(self.review), json.dumps(dict(self.review, reviewer="Reader B"))]
+        for client, passed in [
+            (self.client, True),
+            (self.client.replace("x = x", "False"), False),
+            (self.client.replace(self.axioms, f"'{self.name}' depends on axioms: [propext]"), False),
+            (self.client.replace(self.owner, f"Provider {self.name} LeanGeometry"), False),
+        ]:
+            with self.subTest(client=client), tempfile.TemporaryDirectory() as temp:
+                output = Path(temp) / "reports"
+                code = self.issue_batch(output, documents, clients=[self.client, client])
+                self.assertEqual(code == 0, passed)
+                self.assertEqual(output.exists(), passed)
+
     def test_wrapped_axiom_lists(self):
         client = (f"{self.signature}\n'{self.name}' depends on axioms: "
                   "[propext,\n Classical.choice,\n Quot.sound]")
-        self.assertEqual(self.issue(client=client), 0)
-        self.assertNotEqual(self.issue(client=client.replace("Classical.choice", "sorryAx")), 0)
+        audit = self.audit.replace("[propext]", "[propext, Classical.choice, Quot.sound]")
+        self.assertEqual(self.issue(client=client, audit=audit), 0)
+        self.assertNotEqual(self.issue(client=client.replace("Classical.choice", "sorryAx"), audit=audit), 0)
 
     def test_lean_output_pairs_each_signature_with_its_axioms(self):
         first, second = "LeanGeometry.Surface", "LeanGeometry.Surface.x"

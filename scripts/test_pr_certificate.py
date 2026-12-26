@@ -84,12 +84,16 @@ class CollectorTests(unittest.TestCase):
         client = "\n".join(f"Provider {name} {owner}" for name, owner in expected.items())
         for name in expected:
             client += f"\ntheorem {name} : True\n'{name}' depends on axioms: [propext]"
-        report = acceptance._report(review, "Checked 1 declarations (0 private) in 1 modules. Axioms []",
+        report = acceptance._report(review, "Checked 1 declarations (0 private) in 1 modules. Axioms [propext]",
                                     client).strip()
         self.pr["body"] = f"Claim: {local}\nClaim: {module}::{reused}\n"
         comment = self.attach(14, report)
         self.assertEqual(self.collect(), {"14": report})
         self.assertEqual(acceptance.parse_certificate(report, HEAD)["providers"], expected)
+        comment["body"] = report.replace("Axioms [propext]", "Axioms []")
+        with self.assertRaisesRegex(ValueError, "axiom"):
+            self.collect()
+        comment["body"] = report
         body = self.pr["body"]
         for wrong in (reused, f"LeanGeometry::{reused}", f"{module}::{local}"):
             self.pr["body"] = body.replace(f"{module}::{reused}", wrong)
@@ -116,9 +120,36 @@ class CollectorTests(unittest.TestCase):
             pr_certificate.check_coverage({"main"}, [module + "::" + name], [report], HEAD)
             with self.assertRaisesRegex(ValueError, "Conflicting providers"):
                 pr_certificate.check_coverage({"main"}, [module + "::" + name, name],
-                                              [report, report.replace(owner, module)], HEAD)
+                                              [report, report.replace(owner, module).replace(
+                                                  "Axioms []", "Axioms [propext]")], HEAD)
             with self.assertRaisesRegex(ValueError, "provider"):
                 acceptance._report(dict(review, providers={}), audit, output)
+
+    def test_consistent_declarations_across_reports(self):
+        report = self.report.replace("Axioms [propext]", "Axioms [propext, Quot.sound]")
+        self.attach(10, report)
+        other = self.attach(11, report)
+        self.assertEqual(len(self.collect()), 2)
+        for old, new, error in [
+            ("2 private", "6 private", "private"),
+            ("Axioms [propext, Quot.sound]", "Axioms [Quot.sound]", "axiom"),
+            (f"theorem {TARGET} : True", f"theorem {TARGET} : False", "signature"),
+            (f"theorem {TARGET} : True", f"theorem {TARGET} :\n  True", "Replay both clients"),
+            ("axioms: [propext]", "axioms: [Quot.sound]", "axiom"),
+        ]:
+            with self.subTest(new=new), self.assertRaisesRegex(ValueError, error):
+                other["body"] = report.replace(old, new)
+                self.collect()
+
+    def test_axiom_order_and_import_context(self):
+        report = self.report.replace("Axioms [propext]", "Axioms [propext, Quot.sound]")
+        complete = report.replace("axioms: [propext]", "axioms: [propext, Quot.sound]")
+        self.attach(10, complete)
+        self.attach(11, report.replace("axioms: [propext]", "axioms: [Quot.sound,\n propext]"))
+        # A separate entry may pretty-print the same type differently.
+        root = complete.replace("public import LeanGeometry.GMT.Rectifiable.Density", "public import LeanGeometry")
+        self.attach(12, root.replace(" : True", " :\n  True"))
+        self.assertEqual(len(self.collect()), 3)
 
     def test_documentation_scope_rechecks_git_paths(self):
         self.pr["body"] = None
