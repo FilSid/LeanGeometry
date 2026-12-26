@@ -2,9 +2,11 @@
 Copyright (c) 2026 William M. Feldman. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: William M. Feldman
+Modified by LeanGeometry to reuse the pinned Tau Ceti Lipschitz bound.
 -/
 module
 
+public import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 public import GMTFoundations.Defs.GMT
 public import GMTFoundations.GMT.Polar
 public import GMTFoundations.Common.Hyperplane
@@ -111,15 +113,6 @@ theorem euclideanHausdorffMeasure_eq_zero_iff {X : Type*} [EMetricSpace X] [Meas
 theorem hausdorffN_eq_zero_iff_euclidean {d : ℕ} {s : Set (Rn n)} :
     hausdorffN n d s = 0 ↔ (μHE[d] : Measure (Rn n)) s = 0 := by
   rw [hausdorffN_eq_zero_iff, euclideanHausdorffMeasure_eq_zero_iff]
-
-/-- A Lipschitz map increases `μHE[d]` by at most the factor `K ^ d`. -/
-theorem _root_.LipschitzOnWith.euclideanHausdorffMeasure_image_le {X Y : Type*} [EMetricSpace X]
-    [MeasurableSpace X] [BorelSpace X] [EMetricSpace Y] [MeasurableSpace Y] [BorelSpace Y]
-    {f : X → Y} {K : ℝ≥0} {s : Set X} (h : LipschitzOnWith K f s) (d : ℕ) :
-    (μHE[d] : Measure Y) (f '' s) ≤ (K : ℝ≥0∞) ^ d * (μHE[d] : Measure X) s := by
-  rw [euclideanHausdorffMeasure_apply, euclideanHausdorffMeasure_apply, mul_left_comm]
-  gcongr
-  simpa [ENNReal.rpow_natCast] using h.hausdorffMeasure_image_le (d := (d : ℝ)) (Nat.cast_nonneg d)
 
 /-! ### Hyperplanes -/
 
