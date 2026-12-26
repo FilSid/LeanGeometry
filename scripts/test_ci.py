@@ -77,7 +77,9 @@ class BuildTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         for project, paths in [
             (ci_scope.ROOT, {"DifferentialGeometry": "external/differential-geometry",
-                             "OpenGALib": "external/openga", "FormalPapers": "external/paperlib"}),
+                             "OpenGALib": "external/openga", "FormalPapers": "external/paperlib",
+                             "RemovableSingularityLean": "external/removable-singularity",
+                             "gmt_foundations": "external/gmt-foundations"}),
             (ci_scope.KAWA, {}),
             (ci_scope.BRIDGE, {"KAWA": ".."}),
         ]:

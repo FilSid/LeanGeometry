@@ -1,0 +1,17 @@
+{"removed": {}, "revision": "bc1a40b12ff43e48f27b9bdb966a2fd89e05be71", "files": {
+"GMTFoundations/Common/Hyperplane.lean": ["41b087496cdad38918650d49cb489d8390c36d59", "41b087496cdad38918650d49cb489d8390c36d59"],
+"GMTFoundations/Defs/Calculus.lean": ["c7895fd74782c3a61ebfd489d6dca809a21a203d", "c7895fd74782c3a61ebfd489d6dca809a21a203d"],
+"GMTFoundations/Defs/GMT.lean": ["208ba70058961a3ca96b8dbd7aecae7a1ff80025", "208ba70058961a3ca96b8dbd7aecae7a1ff80025"],
+"GMTFoundations/Defs/Setup.lean": ["a9dcf7b998d7a431e01172aae9d17b94f17991ad", "a9dcf7b998d7a431e01172aae9d17b94f17991ad"],
+"GMTFoundations/GMT/ApproxTangent.lean": ["cba2511fd4609d8492fe71d3c2e8ab5c42710bcb", "cba2511fd4609d8492fe71d3c2e8ab5c42710bcb"],
+"GMTFoundations/GMT/Basic.lean": ["142254ae6cf2b83b3c1a593b7694a3567f0d598c", "19a772802ce31c64d81819b6dd05985e5e7bbeb5"],
+"GMTFoundations/GMT/FlatPiece.lean": ["d9ca0403a94c5046c0808ca9785e087b4a83cfad", "d9ca0403a94c5046c0808ca9785e087b4a83cfad"],
+"GMTFoundations/GMT/Packing.lean": ["3bf4083aacf2b4c2bd8ffbd107d1e3d1fb259727", "3bf4083aacf2b4c2bd8ffbd107d1e3d1fb259727"],
+"GMTFoundations/GMT/Polar.lean": ["ee195766a4558b656355ad74bdecb958efafaa7c", "ee195766a4558b656355ad74bdecb958efafaa7c"],
+"GMTFoundations/GMT/Rectifiable.lean": ["273273a06c421be41947f7e16740ade962a8c7eb", "273273a06c421be41947f7e16740ade962a8c7eb"],
+"LICENSE": ["261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64", "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"],
+"README.md": ["42a2e8313e0580fa8b6ea36021bbcf8627056113", "42a2e8313e0580fa8b6ea36021bbcf8627056113"],
+"THIRD_PARTY_NOTICES.md": ["a4cdc585fc75ce55f4705634e6090ba6d74211bd", "a4cdc585fc75ce55f4705634e6090ba6d74211bd"],
+"lakefile.toml": ["0a5dbad3976faa5e8d985e819c71cc3b1214eeee", "30686d01efb6877e7cd918335a292fb07a09dc99"],
+"lean-toolchain": ["00f848359b1cdaf7c12cd6b7acc5b4364752e154", "00f848359b1cdaf7c12cd6b7acc5b4364752e154"]
+}}

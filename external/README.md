@@ -8,8 +8,9 @@ for the fixed source choices. The root uses Lean 4.36.0 throughout.
 ## Distribution and support
 
 Support covers OpenGA (seven client modules and three opt-in extensions),
-Qin v1.0.0 (whole snapshot with selected entries) and PaperLib (explicit
-library and test closure). The [elliptic replacements](../docs/elliptic-integration.md)
+Qin v1.0.0 (whole snapshot with selected entries), PaperLib (explicit
+library and test closure), one equal-dimensional area formula module
+and the ten-module tangent closure from GMT Foundations. The [elliptic replacements](../docs/elliptic-integration.md)
 need no remaining upstream package. The roadmap records repository URLs,
 full commits and module lists. A candidate is outside the root graph.
 An adopted source has its own records below. Only imports deliberately
@@ -81,3 +82,30 @@ checks and declaration audits. No nested source or licence exception
 in the selection. Review all nine direct imports before changing it.
 [Entries and reproduction](paperlib/UPSTREAM.md) ·
 [Modifications](paperlib/MODIFICATIONS.md) · [Source map](paperlib/SOURCE_MAP.json)
+
+## RemovableSingularityLean · adopted
+
+[De Rosa, Halavati, Wang and contributors](https://github.com/lwmath/RemovableSingularity)
+at `707c171f82c819c1fdc1cf8373f3be1ea1e0fc83`. Lean 4.36.0 throughout,
+[Apache-2.0](removable-singularity/LICENSE). One explicit import,
+`RemovableSingularityLean.FiniteGenus.AreaFormula`, provides weighted
+fiber counts for equal-dimensional maps and disjoint source charts.
+The original Lean file depends only on Mathlib. No nested sources,
+separate notices or exceptions occur in this selection. Run the
+strict declaration audit and the square and Tau Ceti comparison tests.
+[Entry and reproduction](removable-singularity/UPSTREAM.md) ·
+[Modifications](removable-singularity/MODIFICATIONS.md) · [Source map](removable-singularity/SOURCE_MAP.json)
+
+## GMT Foundations · adopted
+
+[William M. Feldman](https://github.com/willmfeldman/gmt-foundations) at
+`bc1a40b12ff43e48f27b9bdb966a2fd89e05be71`. Lean 4.36.0 throughout,
+[Apache-2.0](gmt-foundations/LICENSE),
+[third-party notices](gmt-foundations/THIRD_PARTY_NOTICES.md).
+The explicit entry `GMTFoundations.GMT.ApproxTangent` and its nine
+dependencies supply the codimension-one tangent argument. Run the
+strict module and declaration audit and the local tangent tests. The
+shared Tau Ceti supplies the Lipschitz image bound. No nested sources
+or licence exceptions apply to these ten files.
+[Entry and reproduction](gmt-foundations/UPSTREAM.md) ·
+[Modifications](gmt-foundations/MODIFICATIONS.md) · [Source map](gmt-foundations/SOURCE_MAP.json)

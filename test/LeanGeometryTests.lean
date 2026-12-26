@@ -1,6 +1,8 @@
 module
 
 import LeanGeometry
+import LeanGeometryTests.AreaFormula
+import LeanGeometryTests.GMTTangent
 import LeanGeometryTests.PaperLibSmoke
 import LeanGeometryTests.PaperLibEndpoints
 import LeanGeometryTests.PaperLibOptIn

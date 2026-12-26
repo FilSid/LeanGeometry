@@ -82,8 +82,9 @@ lake exe mathlib/cache --cache-from=master get \
 lake build --wfail
 ```
 
-At this pin Lake can warn about missing manifests **inside** `DifferentialGeometry`
-and the other two path packages, `OpenGALib` and `FormalPapers`, in LeanGeometry. Check that the
+Lake can warn about missing manifests **inside** the five local packages,
+`DifferentialGeometry`, `OpenGALib`, `FormalPapers`, `RemovableSingularityLean`
+and `gmt_foundations`. Check that the
 new project's `lake-manifest.json` records them under the pinned checkout
 and commit that manifest. Subsequent builds need no update.
 

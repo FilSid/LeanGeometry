@@ -85,7 +85,7 @@ The baseline was `898f3384407755fd54a62463bb320c46bb654e89`. The source is Huisk
 
 ### Statements confirmed by Huang
 
-Huang confirmed the freeze of three complete Lean declarations, including implicit arguments and typeclasses. All three exports lie in `LeanGeometry.Huisken1990.SmoothHypersurfaceFlow`. The first two correspond to Theorem 3.1 and Corollary 3.2 respectively. The third applies 3.2 directly to an ordinary flow rescaled by (3). [Declaration source](../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87) · [Public interface tests](../test/LeanGeometryTests.lean#L207-L243)
+Huang confirmed the freeze of three complete Lean declarations, including implicit arguments and typeclasses. All three exports lie in `LeanGeometry.Huisken1990.SmoothHypersurfaceFlow`. The first two correspond to Theorem 3.1 and Corollary 3.2 respectively. The third applies 3.2 directly to an ordinary flow rescaled by (3). [Declaration source](../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87) · [Public interface tests](../test/LeanGeometryTests.lean#L209-L245)
 
 The reviewed mathematical source commit had Git tree `3baf8e232748adc05bc9b4c507ad4e57ab1a3b71`. This delivery covered only 3.1–3.2 and their geometric bridges. It excluded 3.4, 3.5, 5.4 and all exploratory drafts. [Reviewed commit 861fb94](https://github.com/FilSid/LeanGeometry/commit/861fb94e29f9d377ccf6d051668b56624c356646)
 

@@ -399,6 +399,94 @@
         "PaperLib.MeasureTheory.Geometric.VarifoldExcess",
         "PaperLib.Topology.MetricSpace.BiLipschitz"
       ]
+    },
+    "removable-singularity": {
+      "package": "RemovableSingularityLean",
+      "repo": "https://github.com/lwmath/RemovableSingularity",
+      "revision": "707c171f82c819c1fdc1cf8373f3be1ea1e0fc83",
+      "original_toolchain": "leanprover/lean4:v4.36.0",
+      "license": "Apache-2.0",
+      "notices": [],
+      "status": "adopted",
+      "scope": "selection",
+      "roots": [
+        "RemovableSingularityLean"
+      ],
+      "entries": [
+        "RemovableSingularityLean.FiniteGenus.AreaFormula"
+      ],
+      "maintained": [
+        "RemovableSingularityLean.FiniteGenus.AreaFormula"
+      ],
+      "dependencies": [
+        "mathlib"
+      ],
+      "options": {
+        "autoImplicit": false
+      },
+      "local": [],
+      "nested": [],
+      "checks": [
+        "python3 scripts/check_external.py --build",
+        "lake test --wfail"
+      ],
+      "exit": "Replace after recovering weighted equal-dimensional counts with critical points and the disjoint source chart formula, and replaying the square and overlap tests."
+    },
+    "gmt-foundations": {
+      "package": "gmt_foundations",
+      "repo": "https://github.com/willmfeldman/gmt-foundations",
+      "revision": "bc1a40b12ff43e48f27b9bdb966a2fd89e05be71",
+      "original_toolchain": "leanprover/lean4:v4.36.0",
+      "license": "Apache-2.0",
+      "notices": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "status": "adopted",
+      "scope": "selection",
+      "roots": [
+        "GMTFoundations"
+      ],
+      "entries": [
+        "GMTFoundations.GMT.ApproxTangent"
+      ],
+      "maintained": [
+        "GMTFoundations.Common.Hyperplane",
+        "GMTFoundations.Defs.Calculus",
+        "GMTFoundations.Defs.GMT",
+        "GMTFoundations.Defs.Setup",
+        "GMTFoundations.GMT.ApproxTangent",
+        "GMTFoundations.GMT.Basic",
+        "GMTFoundations.GMT.FlatPiece",
+        "GMTFoundations.GMT.Packing",
+        "GMTFoundations.GMT.Polar",
+        "GMTFoundations.GMT.Rectifiable"
+      ],
+      "dependencies": [
+        "mathlib",
+        "TauCeti"
+      ],
+      "options": {
+        "pp": {
+          "unicode": {
+            "fun": true
+          }
+        },
+        "relaxedAutoImplicit": false,
+        "autoImplicit": false,
+        "weak": {
+          "linter": {
+            "mathlibStandardSet": true
+          }
+        },
+        "maxSynthPendingDepth": 3
+      },
+      "local": [],
+      "nested": [],
+      "checks": [
+        "python3 scripts/check_external.py --build",
+        "lake test --wfail"
+      ],
+      "exit": "Replace after recovering almost-everywhere codimension-one unit tangent planes with finiteness only on compact subsets of the open region and rerunning the application and edge tests."
     }
   },
   "project": {
@@ -410,7 +498,9 @@
       "TauCeti",
       "DifferentialGeometry",
       "mathlib",
-      "FormalPapers"
+      "FormalPapers",
+      "RemovableSingularityLean",
+      "gmt_foundations"
     ],
     "sample_paths": "In sample, .lean paths are relative to the repository root and document names to docs/.",
     "phase_results": {
@@ -512,7 +602,7 @@
       "history": "See historical_endpoints under DifferentialGeometry for the original Qin interface and review. That interface took I and M explicitly.",
       "regularity_source": "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/DifferentialGeometry/Geometry/Connection/Trivial.lean#L35-L56",
       "regularity_implementation": "LeanGeometry/Imports/Bundles.lean#L30-L62",
-      "regularity_test": "test/LeanGeometryTests.lean#L192-L201"
+      "regularity_test": "test/LeanGeometryTests.lean#L194-L203"
     },
     "paperlib_integration": {
       "docs": "paperlib-integration.md",
@@ -572,7 +662,7 @@
           ],
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 156,
+            "line": 158,
             "application": "norm_tangentSpace_vectorSpace.trans_le h",
             "purpose": "Transfer an ambient norm bound to the tangent vector with the same bound."
           },
@@ -602,7 +692,7 @@
           ],
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 166,
+            "line": 168,
             "application": "rw [CovariantDerivative.torsion_leviCivitaConnection_eq_zero]",
             "purpose": "Rewrite torsion as the zero tensor and evaluate at x, u, v."
           },
@@ -629,7 +719,7 @@
           ],
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 179,
+            "line": 181,
             "application": "Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)",
             "purpose": "Reduce the square of the square root of the fiber inner product to the original quadratic form."
           },
@@ -662,7 +752,7 @@
           },
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 367,
+            "line": 369,
             "application": "rw [TauCeti.inducedRiemannianMetric_inner, real_inner_self_eq_norm_sq]",
             "purpose": "Obtain the squared norm of the immersion velocity from its self-inner product in the Euclidean target."
           }
@@ -686,7 +776,7 @@
           },
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 379,
+            "line": 381,
             "application": "(TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_energy hF).deriv",
             "purpose": "Use a witnessed derivative formula to evaluate deriv."
           }
@@ -863,7 +953,7 @@
           "public_entry": "LeanGeometry.Imports.Riemannian",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 179,
+            "line": 181,
             "application": "Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)",
             "purpose": "Use Qin's nonnegativity theorem to recover the fiber quadratic form from squared length."
           },
@@ -1023,7 +1113,7 @@
           "source": "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L100",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 347,
+            "line": 349,
             "application": "rw [OpenGA.Varifold.mass_ofParametrization]",
             "purpose": "Construct a finite-area parametrized varifold on a compact parameter domain and prove finiteness of mass."
           },
@@ -1055,7 +1145,7 @@
           "source": "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L78",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 348,
+            "line": 350,
             "application": "exact OpenGA.Varifold.finite_area_of_isCompact hf hK",
             "purpose": "Construct a finite-area parametrized varifold on a compact parameter domain and prove finiteness of mass."
           },
@@ -1158,7 +1248,7 @@
           "normalization": "The induced inner product pulls the ambient real inner product back by df at a common base point. No mean curvature dimension factor or pre-existing source metric is involved.",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 367,
+            "line": 369,
             "application": "rw [TauCeti.inducedRiemannianMetric_inner, real_inner_self_eq_norm_sq]",
             "purpose": "Set v=w to recover the squared ambient speed."
           },
@@ -1190,7 +1280,7 @@
           "normalization": "E(γ)=½∫ₐᵇ‖γ′‖² uses an oriented interval integral. V is the s-velocity and covariant acceleration uses the source metric's Levi-Civita connection. The energy derivative is −∫⟨V,Dₜγ′⟩. This concerns parametrized curve energy only. It gives no higher-dimensional area variation or varifold result.",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 379,
+            "line": 381,
             "application": "(TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_energy hF).deriv",
             "purpose": "Deduce an equality for deriv from the witnessed derivative value."
           },
@@ -1214,7 +1304,7 @@
           "public_entry": "LeanGeometry.Imports.Bundles",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 187,
+            "line": 189,
             "application": "rw [CovariantDerivative.trivial_apply]",
             "purpose": "Express the trivial bundle connection on any section as differentiation along the given tangent vector."
           },
@@ -1402,7 +1492,7 @@
           "public_entry": "LeanGeometry.Imports.GMT",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
-            "line": 397,
+            "line": 399,
             "application": "exact PDE.brunn_minkowski d hd A A hA hA hne hne",
             "purpose": "Set the two sets equal to bound twice |A|^(1/d) using the volume of the Minkowski sum."
           },
@@ -1451,8 +1541,8 @@
             "file": "test/LeanGeometryTests.lean",
             "application": "gaussian_poincare_full d hd t ht u hu hc",
             "purpose": "Given ∫u Φ_t=0, reduce the upstream variance bound to ∫u² Φ_t ≤ 2t∫|∇u|² Φ_t.",
-            "line": 415,
-            "assertion_line": 418,
+            "line": 417,
+            "assertion_line": 420,
             "simplification": {
               "tactic": "simpa only [hmean, zero_pow (by decide : 2 ≠ 0), sub_zero] using h",
               "scope": "Zero mean is an extra test hypothesis. Checked the two simplification lemmas through independent public imports at the same lock with #check @, assert_no_sorry and #print axioms.",
@@ -1541,6 +1631,90 @@
       },
       "integration": "project.paperlib_integration",
       "endpoints": []
+    },
+    {
+      "package": "RemovableSingularityLean",
+      "repo": "https://github.com/lwmath/RemovableSingularity",
+      "revision": "707c171f82c819c1fdc1cf8373f3be1ea1e0fc83",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "status": "Explicit import for weighted counts and disjoint source charts only.",
+      "license": {
+        "spdx": "Apache-2.0",
+        "source": "external/removable-singularity/LICENSE"
+      },
+      "integration": "vendored.removable-singularity",
+      "endpoints": [
+        {
+          "module": "RemovableSingularityLean.FiniteGenus.AreaFormula",
+          "declaration": "RemovableSingularityLean.FiniteGenus.area_formula_count",
+          "sample": {
+            "file": "test/LeanGeometryTests/AreaFormula.lean",
+            "line": 79,
+            "application": "have h := area_formula_count (f := square) volume MeasurableSet.univ"
+          }
+        },
+        {
+          "module": "RemovableSingularityLean.FiniteGenus.AreaFormula",
+          "declaration": "RemovableSingularityLean.FiniteGenus.area_formula_charts",
+          "sample": {
+            "file": "test/LeanGeometryTests/AreaFormula.lean",
+            "line": 114,
+            "application": "have h := area_formula_charts (p := fun _ => id) (F := fun _ => square) volume hm"
+          }
+        }
+      ]
+    },
+    {
+      "package": "gmt_foundations",
+      "repo": "https://github.com/willmfeldman/gmt-foundations",
+      "revision": "bc1a40b12ff43e48f27b9bdb966a2fd89e05be71",
+      "package_version": "0.7.0",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "status": "One explicit tangent entry and its ten-module closure for the codimension-one client.",
+      "license": {
+        "spdx": "Apache-2.0",
+        "source": "external/gmt-foundations/LICENSE",
+        "notices": "external/gmt-foundations/THIRD_PARTY_NOTICES.md"
+      },
+      "upstream_environment": {
+        "lean_toolchain": "leanprover/lean4:v4.36.0",
+        "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "manifest": "https://github.com/willmfeldman/gmt-foundations/blob/bc1a40b12ff43e48f27b9bdb966a2fd89e05be71/lake-manifest.json",
+        "direct_dependencies": {
+          "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+        }
+      },
+      "integration": {
+        "package": "gmt_foundations",
+        "path": "external/gmt-foundations",
+        "source": "external/gmt-foundations/SOURCE_MAP.json",
+        "changes": "external/gmt-foundations/MODIFICATIONS.md",
+        "entry": "GMTFoundations.GMT.ApproxTangent",
+        "test": "test/LeanGeometryTests/GMTTangent.lean",
+        "provider": "The shared Tau Ceti supplies LipschitzOnWith.euclideanHausdorffMeasure_image_le."
+      },
+      "endpoints": [
+        {
+          "module": "GMTFoundations.GMT.ApproxTangent",
+          "declaration": "GMTFoundations.GMT.measure_not_forall_exists_isGoodPiece",
+          "sample": {
+            "file": "test/LeanGeometryTests/GMTTangent.lean",
+            "line": 25,
+            "application": "have hgood := measure_not_forall_exists_isGoodPiece hn hΩ hS hSΩ hrect"
+          }
+        },
+        {
+          "module": "GMTFoundations.GMT.ApproxTangent",
+          "declaration": "GMTFoundations.GMT.exists_tendsto_integral_blowup",
+          "sample": {
+            "file": "test/LeanGeometryTests/GMTTangent.lean",
+            "line": 33,
+            "application": "obtain ⟨ν, hν, ht⟩ := exists_tendsto_integral_blowup hn h"
+          }
+        }
+      ]
     }
   ],
   "candidates": [
@@ -1612,5 +1786,63 @@
       "project": "ShortTime",
       "status": "Explicitly excluded from dependencies, public entry points and research plans. The project will not use this library going forward."
     }
-  ]
+  ],
+  "candidate_triggers": [
+    {
+      "project": "scalar-curvature-cartan-data",
+      "evaluate_only_if": "An actual scalar curvature comparison needs Cartan data absent from the pins."
+    },
+    {
+      "project": "or4nge19/pseudo-riemannian",
+      "evaluate_only_if": "A geometric argument needs an indefinite metric or a specified signature."
+    },
+    {
+      "project": "drdedge/pseudo-riemannian-lean",
+      "evaluate_only_if": "An indefinite metric calculation needs a compatible Levi-Civita or curvature convention."
+    },
+    {
+      "project": "PDEAtlas",
+      "evaluate_only_if": "A required local PDE estimate is missing in Mathlib and Tau Ceti at the chosen regularity."
+    },
+    {
+      "project": "viscosity-solution-theory",
+      "evaluate_only_if": "A proposed flow comparison requires a viscosity subsolution or supersolution test."
+    },
+    {
+      "project": "SphericalBernstein",
+      "evaluate_only_if": "A spherical rigidity argument needs an explicit Bernstein-type theorem."
+    },
+    {
+      "project": "FormalizingGMT",
+      "evaluate_only_if": "An identified current, mass or area construction needs an additional GMT result."
+    },
+    {
+      "project": "parabolic-rectifiability",
+      "evaluate_only_if": "A singular-set argument needs rectifiability in a parabolic metric."
+    },
+    {
+      "project": "A-free-measures",
+      "evaluate_only_if": "A measure with a specified differential constraint needs polar structure or absolute continuity. Check the historical survey before selecting any source."
+    },
+    {
+      "project": "BV-and-BD-in-Lean",
+      "evaluate_only_if": "A variation or deformation estimate requires a precise BV or BD interface."
+    },
+    {
+      "project": "FormalCommons/symplectic-geometry",
+      "evaluate_only_if": "A concrete comparison requires a symplectic form with matching normalization."
+    },
+    {
+      "project": "calabi-yau",
+      "evaluate_only_if": "A Kähler geometry application needs a missing complex Monge–Ampère or Calabi–Yau interface."
+    },
+    {
+      "project": "FormalFrontier/vector-bundles",
+      "evaluate_only_if": "An actual bundle or section construction cannot be stated with the current Mathlib and Tau Ceti interfaces."
+    }
+  ],
+  "non_dependencies": {
+    "GMT-stack": "Literature index only. See literature_indexes for source pins.",
+    "Agent Skills": "Development tools only. See .agents/UPSTREAM.md for attribution."
+  }
 }

@@ -1,0 +1,7 @@
+{"removed": {}, "revision": "707c171f82c819c1fdc1cf8373f3be1ea1e0fc83", "files": {
+"LICENSE": ["8dada3edaf50dbc082c9a125058f25def75e625a", "8dada3edaf50dbc082c9a125058f25def75e625a"],
+"README.md": ["78f75546bca6568001ee7af17707d546e9d1a87f", "78f75546bca6568001ee7af17707d546e9d1a87f"],
+"RemovableSingularityLean/FiniteGenus/AreaFormula.lean": ["a15322f2c2ee6cc54d20a51d1348fbe46f557a8e", "a15322f2c2ee6cc54d20a51d1348fbe46f557a8e"],
+"lakefile.toml": ["f50619304544872634f0f08bfe6b21b83889f12f", "1b24e34b1ff1ff6f98ff3e5ef96bdab0123bed4c"],
+"lean-toolchain": ["00f848359b1cdaf7c12cd6b7acc5b4364752e154", "00f848359b1cdaf7c12cd6b7acc5b4364752e154"]
+}}

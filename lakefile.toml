@@ -30,6 +30,15 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 name = "FormalPapers"
 path = "external/paperlib"
 
+# Independent area and tangent clients use explicit imports.
+[[require]]
+name = "RemovableSingularityLean"
+path = "external/removable-singularity"
+
+[[require]]
+name = "gmt_foundations"
+path = "external/gmt-foundations"
+
 [[lean_lib]]
 name = "LeanGeometry"
 globs = ["LeanGeometry.*"]
