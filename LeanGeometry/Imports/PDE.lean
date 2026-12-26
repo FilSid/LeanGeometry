@@ -1,6 +1,9 @@
 module
 
-public import PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final
+public import LeanGeometry.Compat.PDE.GaussianPoincare
+-- Keep the calculus interfaces previously exposed by the interpolation proof.
+public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+public import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-!
 # Gaussian energy estimates

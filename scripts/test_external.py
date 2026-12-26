@@ -156,21 +156,60 @@ class SourceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Stale maintainer"):
                 ext.check_summary(summary.replace(key, ""), "foo", info)
 
-    def test_lock_cannot_redirect_the_package_config(self):
-        for filename in ("docs/upstreams.json", "lakefile.toml", "lean-toolchain"):
+    def lock_fixture(self):
+        for filename in ("docs/upstreams.json", "docs/elliptic-integration.md", "lakefile.toml",
+                         "lake-manifest.json", "lean-toolchain", "scripts/check_dependency_lock.py",
+                         "test/LeanGeometryTests/BrunnMinkowskiInterface.lean",
+                         "test/LeanGeometryTests/GaussianPoincareInterface.lean"):
             (self.root / filename).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ext.ROOT / filename, self.root / filename)
-        (self.root / "scripts").mkdir()
-        for file in (ext.ROOT / "scripts").glob("*.py"):
-            shutil.copy(file, self.root / "scripts")
-        lock = ext.read(ext.ROOT / "lake-manifest.json")
+        directory = "LeanGeometry/Compat/PDE"
+        shutil.copytree(ext.ROOT / directory, self.root / directory)
+        self.assert_lock()
+
+    def assert_lock(self, error=None):
+        result = subprocess.run([sys.executable, "-B", "scripts/check_dependency_lock.py"],
+                                cwd=self.root, capture_output=True, text=True)
+        if error is None:
+            self.assertEqual(result.returncode, 0, result.stderr)
+        else:
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(error, result.stderr)
+
+    def test_lock_cannot_redirect_the_package_config(self):
+        self.lock_fixture()
+        lock = ext.read(self.root / "lake-manifest.json")
         package = next(item for item in lock["packages"] if item.get("dir", "").startswith("external/"))
         package["configFile"] = "missing.toml"
         (self.root / "lake-manifest.json").write_text(json.dumps(lock))
-        result = subprocess.run([sys.executable, "-B", "scripts/check_dependency_lock.py"],
-                                cwd=self.root, capture_output=True, text=True)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("inconsistent vendored source", result.stderr)
+        self.assert_lock("inconsistent vendored source")
+
+    def test_retired_remote_cannot_return_under_an_alias(self):
+        self.lock_fixture()
+        index = ext.read(self.root / "docs/upstreams.json")
+        path = self.root / "lake-manifest.json"
+        for package in ("elliptic_regularity", "FormalPapers", "OpenGALib", "DifferentialGeometry"):
+            provider = next(p for p in index["adopted"] if p["package"] == package)
+            lock = ext.read(ext.ROOT / "lake-manifest.json")
+            lock["packages"].append({"name": "Duplicate", "type": "git", "inherited": True,
+                                     "rev": provider["revision"], "url": provider["repo"] + ".git"})
+            path.write_text(json.dumps(lock))
+            with self.subTest(package=package):
+                self.assert_lock("retired Git source")
+
+    def test_elliptic_comparison_requires_current_proofs_and_both_clients(self):
+        self.lock_fixture()
+        path = self.root / "docs/upstreams.json"
+        for field in ("providers", "tests"):
+            index = ext.read(ext.ROOT / "docs/upstreams.json")
+            provider = next(p for p in index["adopted"] if p["package"] == "elliptic_regularity")
+            provider["integration"][field].pop()
+            path.write_text(json.dumps(index))
+            with self.subTest(field=field):
+                self.assert_lock("Stale Elliptic")
+        shutil.copyfile(ext.ROOT / "docs/upstreams.json", path)
+        (self.root / "LeanGeometry/Compat/PDE/Coordinates.lean").rename(self.root / "missing.lean")
+        self.assert_lock("Stale Elliptic")
 
     def test_package_scope_never_disappears(self):
         for name in ("Test.lean", "lakefile.toml", "lake-manifest.json", ext.MAP):

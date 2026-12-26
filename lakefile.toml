@@ -17,11 +17,6 @@ git = "https://github.com/TauCetiProject/TauCeti.git"
 rev = "d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
 
 [[require]]
-name = "elliptic_regularity"
-git = "https://github.com/scottnarmstrong/EllipticRegularityLean.git"
-rev = "1e29da02bcc6e3c2359a5b8e0559e76d02ec4002"
-
-[[require]]
 name = "DifferentialGeometry"
 path = "external/differential-geometry"
 

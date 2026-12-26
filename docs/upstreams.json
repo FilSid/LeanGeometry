@@ -408,7 +408,6 @@
     "direct_dependencies": [
       "OpenGALib",
       "TauCeti",
-      "elliptic_regularity",
       "DifferentialGeometry",
       "mathlib",
       "FormalPapers"
@@ -1345,11 +1344,11 @@
         "spdx": "Apache-2.0",
         "source": "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/LICENSE"
       },
-      "kind": "Upstream reuse",
-      "last_checked": "2026-12-04",
+      "kind": "Proved replacement",
+      "last_checked": "2026-12-26",
       "lean_toolchain": "leanprover/lean4:v4.36.0",
       "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
-      "status": "Integrated. Applied the native proofs of Brunn–Minkowski and Gaussian Poincaré through the project public entry point.",
+      "status": "Two original endpoints proved on the pinned foundations. No remaining Lake dependency. The literature, original sources and old verification are retained for comparison.",
       "upstream_environment": {
         "lean_toolchain": "leanprover/lean4:v4.35.0-rc2",
         "mathlib_revision": "065356127b1dc0016f66b7283ce0ce2c4055aa55",
@@ -1359,13 +1358,31 @@
         "manifest": "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/lake-manifest.json"
       },
       "integration": {
-        "source": "Native modules from the official Git repository",
-        "patch": null,
-        "scope": "LeanGeometry.Imports.GMT and LeanGeometry.Imports.PDE expose the two official native modules respectively."
+        "source": "docs/elliptic-integration.md",
+        "package": null,
+        "providers": [
+          "LeanGeometry.Compat.PDE.BrunnMinkowski",
+          "LeanGeometry.Compat.PDE.Coordinates",
+          "LeanGeometry.Compat.PDE.Euclidean",
+          "LeanGeometry.Compat.PDE.GaussianPoincare",
+          "LeanGeometry.Compat.PDE.Gradient",
+          "LeanGeometry.Compat.PDE.PrekopaLeindler"
+        ],
+        "reused": [
+          "TauCeti.MeasureTheory.Measure.Lebesgue.BrunnMinkowski.Basic",
+          "TauCeti.Probability.Distributions.Gaussian.Poincare",
+          "TauCeti.MeasureTheory.Integral.PrekopaLeindler.Basic"
+        ],
+        "tests": [
+          "test/LeanGeometryTests/BrunnMinkowskiInterface.lean",
+          "test/LeanGeometryTests/GaussianPoincareInterface.lean"
+        ],
+        "residual_modules": [],
+        "removed_helpers": "docs/elliptic-integration.md#original-elliptic-records-outside-the-replacement"
       },
       "endpoints": [
         {
-          "module": "Ch1Statements.BrunnMinkowski",
+          "module": "LeanGeometry.Compat.PDE.BrunnMinkowski",
           "declaration": "PDE.brunn_minkowski",
           "type": "∀ (d : ℕ) (hd : 0 < d) (A B : Set (PDE.Vec d)) (hA : IsCompact A) (hB : IsCompact B) (hAne : A.Nonempty) (hBne : B.Nonempty), MeasureTheory.volume A ^ ((1 : ℝ) / d) + MeasureTheory.volume B ^ ((1 : ℝ) / d) ≤ MeasureTheory.volume (A + B) ^ ((1 : ℝ) / d)",
           "source": "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/Ch1Statements/BrunnMinkowski.lean#L12-L16",
@@ -1402,10 +1419,12 @@
             "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/PDEFoundation/Ambient/Basic.lean#L17-L22",
             "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/PDEFoundation/FunctionalInequalities/BrunnMinkowskiProof.lean#L20-L40"
           ],
-          "status": "Applied through the project's public entry point."
+          "status": "Original application via the same curated import. The provider is now a local proof.",
+          "original_module": "Ch1Statements.BrunnMinkowski",
+          "replacement": "LeanGeometry/Compat/PDE/BrunnMinkowski.lean"
         },
         {
-          "module": "PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final",
+          "module": "LeanGeometry.Compat.PDE.GaussianPoincare",
           "declaration": "PDE.GaussianPoincare.gaussian_poincare_full",
           "public_entry": "LeanGeometry.Imports.PDE",
           "source": "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/PDEFoundation/Analysis/Inequalities/GaussianPoincare/Final.lean#L78-L93",
@@ -1464,10 +1483,29 @@
               "Quot.sound"
             ]
           },
-          "status": "Applied through the project's public entry point."
+          "status": "Original application via the same curated import. The provider is now a local proof.",
+          "original_module": "PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final",
+          "replacement": "LeanGeometry/Compat/PDE/GaussianPoincare.lean"
         }
       ],
-      "verification": {
+      "previous_survey": {
+        "last_checked": "2026-12-03",
+        "status": "Candidate, not integrated",
+        "targets": [
+          {
+            "module": "Ch2Statements.AlmgrenMonotonicity",
+            "declaration": "PDE.almgren_monotonicity",
+            "source": "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/Ch2Statements/AlmgrenMonotonicity.lean"
+          }
+        ],
+        "scope": "Manuscript Thm 2.2. For d>0, R>0 and a C² scalar coordinate-harmonic function on a Euclidean ball, Almgren frequency is monotone on (0,R), with a characterization of vanishing derivative. PDE.Vec d = Fin d → ℝ has the product sup norm. PDE.euclideanBall uses vecNormSq(x−x₀)<R² for the round ball.",
+        "compatibility": "This declaration uses module. Both Lean and Mathlib are pinned to 4.35.0-rc2.",
+        "statement_review": "Located pinned definitions and target. No literature statement was frozen.",
+        "build": "Not run. No declaration in this round depended on this package.",
+        "axioms": "Not run",
+        "next": "When a frequency estimate is needed, first check conversions for coordinates, round balls and measures, then try the declaration with a matching lock."
+      },
+      "historical_verification": {
         "commands": [
           {
             "command": "lake build --wfail +ScottProbe",
@@ -1488,23 +1526,6 @@
           "proof": "The official native proof module has a dependency closure of 12 Scott source files.",
           "alternative_checks": "The broader Ch1Statements.GaussianPoincare also builds PDEFoundation.Geometry.EuclideanBall.Topology, whose line 26 has a contDiff_apply type mismatch on the Mathlib used here. A separate Ch2Statements.AlmgrenMonotonicity attempt failed on HasFDerivAtFilter.div and other interfaces at PDEFoundation/Sobolev/Cutoff/Profile.lean:179:16. Almgren remains unintegrated."
         }
-      },
-      "previous_survey": {
-        "last_checked": "2026-12-03",
-        "status": "Candidate, not integrated",
-        "targets": [
-          {
-            "module": "Ch2Statements.AlmgrenMonotonicity",
-            "declaration": "PDE.almgren_monotonicity",
-            "source": "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/Ch2Statements/AlmgrenMonotonicity.lean"
-          }
-        ],
-        "scope": "Manuscript Thm 2.2. For d>0, R>0 and a C² scalar coordinate-harmonic function on a Euclidean ball, Almgren frequency is monotone on (0,R), with a characterization of vanishing derivative. PDE.Vec d = Fin d → ℝ has the product sup norm. PDE.euclideanBall uses vecNormSq(x−x₀)<R² for the round ball.",
-        "compatibility": "This declaration uses module. Both Lean and Mathlib are pinned to 4.35.0-rc2.",
-        "statement_review": "Located pinned definitions and target. No literature statement was frozen.",
-        "build": "Not run. No declaration in this round depended on this package.",
-        "axioms": "Not run",
-        "next": "When a frequency estimate is needed, first check conversions for coordinates, round balls and measures, then try the declaration with a matching lock."
       }
     },
     {

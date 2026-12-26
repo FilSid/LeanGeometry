@@ -47,7 +47,7 @@ for req in requirements:
     if "path" in req and (actual["type"] != "path" or actual["dir"] != req["path"]):
         raise SystemExit(f"{name}: path differs from lakefile.toml")
 
-# Also cover the adopted providers reached through local compatibility packages.
+# Source provenance and the active Lake graph have different roles.
 upstreams = json.loads(read("docs/upstreams.json"))
 if upstreams["project"]["lean_toolchain"] != toolchain:
     raise SystemExit("lean-toolchain differs from docs/upstreams.json")
@@ -55,9 +55,36 @@ if upstreams["project"]["direct_dependencies"] != [req["name"] for req in requir
     raise SystemExit("Direct dependencies differ from docs/upstreams.json")
 local = {rec["package"]: (slug, rec) for slug, rec in upstreams["vendored"].items()
          if rec["status"] == "adopted"}
+retired = {rec["repo"].removesuffix(".git").lower() for _, rec in local.values()}
+retired.add("https://github.com/scottnarmstrong/ellipticregularitylean")
+for name, item in packages.items():
+    if item["type"] == "git" and item["url"].rstrip("/").removesuffix(".git").lower() in retired:
+        raise SystemExit(f"{name}: retired Git source returned to the root lock")
+
 for provider in upstreams["adopted"]:
     name = provider["package"]
-    if name in local:
+    if name == "elliptic_regularity":
+        expected = {
+            "PDE.brunn_minkowski": "LeanGeometry.Compat.PDE.BrunnMinkowski",
+            "PDE.GaussianPoincare.gaussian_poincare_full": "LeanGeometry.Compat.PDE.GaussianPoincare",
+        }
+        integration = provider["integration"]
+        clients = [f"test/LeanGeometryTests/{topic}Interface.lean"
+                   for topic in ("BrunnMinkowski", "GaussianPoincare")]
+        if (name in packages or name in local or integration["residual_modules"]
+                or integration["tests"] != clients or integration["package"] is not None
+                or provider["repo"] != "https://github.com/scottnarmstrong/EllipticRegularityLean"
+                or provider["kind"] != "Proved replacement"
+                or provider["revision"] != "1e29da02bcc6e3c2359a5b8e0559e76d02ec4002"
+                or len(provider["endpoints"]) != len(expected)
+                or {e["declaration"]: e["module"] for e in provider["endpoints"]} != expected
+                or not all((root / f).is_file() for f in [integration["source"], *integration["tests"]])
+                or not set(expected.values()) <= set(integration["providers"])
+                or sorted(integration["providers"]) != sorted(
+                    ".".join(f.relative_to(root).with_suffix("").parts)
+                    for f in (root / "LeanGeometry/Compat/PDE").rglob("*.lean"))):
+            raise SystemExit("Stale Elliptic replacement or residual dependency")
+    elif name in local:
         slug, rec = local.pop(name)
         actual = packages.get(name, {})
         if (actual.get("type") != "path" or actual.get("dir") != f"external/{slug}"
@@ -73,6 +100,8 @@ for provider in upstreams["adopted"]:
     ):
         raise SystemExit(f"{name}: inconsistent Lean or Mathlib version in docs/upstreams.json")
 
+if not any(item["package"] == "elliptic_regularity" for item in upstreams["adopted"]):
+    raise SystemExit("Missing Elliptic source comparison")
 if local:
     raise SystemExit(f"Missing provider metadata for {sorted(local)}")
 

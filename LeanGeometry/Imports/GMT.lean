@@ -1,6 +1,6 @@
 module
 
-public import Ch1Statements.BrunnMinkowski
+public import LeanGeometry.Compat.PDE.BrunnMinkowski
 public import OpenGALib.GeometricMeasureTheory.Varifold.Parametrization
 
 /-!
