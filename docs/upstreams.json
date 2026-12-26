@@ -1,12 +1,60 @@
 {
   "last_checked": "2026-12-26",
-  "vendored": {},
+  "vendored": {
+    "openga": {
+      "package": "OpenGALib",
+      "repo": "https://github.com/CloK-Lab/OpenGA",
+      "revision": "91145620382c5e7d138ebaa77f921b316161b95d",
+      "original_toolchain": "leanprover/lean4:v4.33.1",
+      "license": "Apache-2.0",
+      "notices": [],
+      "status": "adopted",
+      "scope": "selection",
+      "roots": [
+        "OpenGALib"
+      ],
+      "entries": [
+        "OpenGALib.Algebraic.Auxiliary.OrthonormalBasisDiagonal",
+        "OpenGALib.Analysis.AreaEnergy",
+        "OpenGALib.Analysis.AreaEnergy.LinearMap",
+        "OpenGALib.GeometricMeasureTheory.Grassmannian",
+        "OpenGALib.GeometricMeasureTheory.Varifold",
+        "OpenGALib.GeometricMeasureTheory.Varifold.WeightedMap",
+        "OpenGALib.GeometricMeasureTheory.Varifold.Parametrization"
+      ],
+      "maintained": [
+        "OpenGALib.Algebraic.Auxiliary.OrthonormalBasisDiagonal",
+        "OpenGALib.Analysis.AreaEnergy",
+        "OpenGALib.Analysis.AreaEnergy.LinearMap",
+        "OpenGALib.GeometricMeasureTheory.Grassmannian",
+        "OpenGALib.GeometricMeasureTheory.Varifold",
+        "OpenGALib.GeometricMeasureTheory.Varifold.WeightedMap",
+        "OpenGALib.GeometricMeasureTheory.Varifold.Parametrization"
+      ],
+      "dependencies": [
+        "mathlib"
+      ],
+      "options": {
+        "autoImplicit": false
+      },
+      "local": [
+        "lakefile.toml",
+        "lean-toolchain"
+      ],
+      "nested": [],
+      "checks": [
+        "python3 scripts/check_external.py --build",
+        "lake test --wfail"
+      ],
+      "exit": "Replace only after reproducing the mass, area, plane and joint convergence interfaces."
+    }
+  },
   "project": {
     "lean_toolchain": "leanprover/lean4:v4.36.0",
     "lean_revision": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
     "lockfile": "lake-manifest.json",
     "direct_dependencies": [
-      "OpenGACompat",
+      "OpenGALib",
       "TauCeti",
       "elliptic_regularity",
       "QinCompat",
@@ -80,7 +128,7 @@
         "local_source_urls": "Temporary snapshot paths simulated downstream use only. External Git dependencies use public URLs and QinCompat resolves by a repository-relative path."
       }
     },
-    "resolution": "The root pins mathlib and DifferentialGeometry ahead of OpenGALib's older requests. Qin resolves once across the graph. The two in-tree recipes QinCompat and OpenGACompat follow the repository revision.",
+    "resolution": "One shared set of foundation pins. Local packages resolve relative to the repository checkout. See vendored for original Git sources.",
     "reference_baseline": {
       "lean_toolchain": "leanprover/lean4:v4.35.0",
       "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
@@ -120,12 +168,6 @@
         "path": "compat/qin",
         "upstream": "DifferentialGeometry",
         "details": "adopted → DifferentialGeometry → integration"
-      },
-      {
-        "package": "OpenGACompat",
-        "path": "compat/openga",
-        "upstream": "OpenGALib",
-        "details": "adopted → OpenGALib → integration"
       }
     ],
     "ci_cache": "CI fetches the official Mathlib cache with lake exe mathlib/cache get to avoid the executable of the same name in FormalPapers.",
@@ -614,7 +656,7 @@
         "spdx": "Apache-2.0",
         "source": "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/LICENSE"
       },
-      "last_checked": "2026-12-12",
+      "last_checked": "2026-12-26",
       "kind": "Upstream reuse",
       "upstream_environment": {
         "lean_toolchain": "leanprover/lean4:v4.33.1",
@@ -629,15 +671,15 @@
       "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "status": "Integrated. LeanGeometry publicly exports the following declarations. Applications and axiom checks passed.",
       "integration": {
-        "package": "OpenGACompat",
-        "patch": "compat/openga/openga-9114562-module.patch",
-        "source": "Read pinned official OpenGALib Git blobs, ignoring edits in the cache.",
-        "coverage": "Parametrization and its 6 OpenGA dependencies. Adjusted headers, import paths and visibility. Two Varifold proofs use add_apply. The seven files depend only on Mathlib and each other, without legacy Qin declarations.",
-        "resolved_dependencies": "../lake-manifest.json"
+        "package": "OpenGALib",
+        "path": "external/openga",
+        "source": "external/openga/SOURCE_MAP.json",
+        "changes": "external/openga/MODIFICATIONS.md",
+        "coverage": "7 modules. The root exports the parametrization and its prerequisites."
       },
       "endpoints": [
         {
-          "module": "OpenGACompat.GeometricMeasureTheory.Varifold.Parametrization",
+          "module": "OpenGALib.GeometricMeasureTheory.Varifold.Parametrization",
           "upstream_module": "OpenGALib.GeometricMeasureTheory.Varifold.Parametrization",
           "declaration": "OpenGA.Varifold.mass_ofParametrization",
           "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]\n  (f : EuclideanSpace ℝ (Fin 2) → E) (hf : ContDiff ℝ 1 f) (Ω : Set (EuclideanSpace ℝ (Fin 2)))\n  (P : OpenGA.Varifold.SurfaceTangentLift f)\n  (hfinite : ∫⁻ (x : EuclideanSpace ℝ (Fin 2)) in Ω, ↑(OpenGA.Varifold.surfaceJacobian f x) < ⊤),\n  (OpenGA.Varifold.ofParametrization f hf Ω P hfinite).mass =\n    ∫⁻ (x : EuclideanSpace ℝ (Fin 2)) in Ω, ↑(OpenGA.Varifold.surfaceJacobian f x)",
@@ -669,7 +711,7 @@
           "status": "Applied through the project's public entry point."
         },
         {
-          "module": "OpenGACompat.GeometricMeasureTheory.Varifold.Parametrization",
+          "module": "OpenGALib.GeometricMeasureTheory.Varifold.Parametrization",
           "upstream_module": "OpenGALib.GeometricMeasureTheory.Varifold.Parametrization",
           "declaration": "OpenGA.Varifold.finite_area_of_isCompact",
           "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] {f : EuclideanSpace ℝ (Fin 2) → E},\n  ContDiff ℝ 1 f →\n    ∀ {K : Set (EuclideanSpace ℝ (Fin 2))},\n      IsCompact K → ∫⁻ (x : EuclideanSpace ℝ (Fin 2)) in K, ↑(OpenGA.Varifold.surfaceJacobian f x) < ⊤",

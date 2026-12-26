@@ -1,6 +1,11 @@
-import OpenGALib.GeometricMeasureTheory.Varifold.WeightedMap
-import OpenGALib.Analysis.AreaEnergy.LinearMap
-import Mathlib.Analysis.Calculus.ContDiff.Defs
+/- Copyright 2026 OpenGA contributors. Apache-2.0.
+From CloK-Lab/OpenGA at 91145620382c5e7d138ebaa77f921b316161b95d, OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean.
+Modified by LeanGeometry for Lean module names and visibility. -/
+module
+
+public import OpenGALib.GeometricMeasureTheory.Varifold.WeightedMap
+public import OpenGALib.Analysis.AreaEnergy.LinearMap
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 
 /-!
 # Varifolds of parametrized surfaces in Euclidean space
@@ -19,6 +24,8 @@ actual derivative, rather than an unconstrained surrogate for it.
 References: Simon, *Introduction to Geometric Measure Theory*, 2018, Chapters 2
 and 8; Colding-Minicozzi, arXiv:0707.0108, Section 1.3, p. 5.
 -/
+
+@[expose] public section
 
 noncomputable section
 

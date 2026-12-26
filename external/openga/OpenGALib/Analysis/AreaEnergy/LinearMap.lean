@@ -1,6 +1,11 @@
-import OpenGALib.Analysis.AreaEnergy
+/- Copyright 2026 OpenGA contributors. Apache-2.0.
+From CloK-Lab/OpenGA at 91145620382c5e7d138ebaa77f921b316161b95d, OpenGALib/Analysis/AreaEnergy/LinearMap.lean.
+Modified by LeanGeometry for Lean module names and visibility. -/
+module
+
+public import OpenGALib.Analysis.AreaEnergy
 import OpenGALib.Algebraic.Auxiliary.OrthonormalBasisDiagonal
-import Mathlib.Analysis.InnerProductSpace.NormDet
+public import Mathlib.Analysis.InnerProductSpace.NormDet
 
 /-!
 # Area and energy densities of a linear map
@@ -20,6 +25,8 @@ Colding-Minicozzi, *Width and Finite Extinction Time of Ricci Flow*,
 arXiv:0707.0108v1, equation (1.4), p. 3. Applying it to manifold derivatives
 and constructing global surface integrals remain separate steps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

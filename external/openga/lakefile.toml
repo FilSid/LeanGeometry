@@ -1,0 +1,23 @@
+name = "OpenGALib"
+defaultTargets = ["OpenGALib"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "OpenGALib"
+roots = [
+  "OpenGALib.Algebraic.Auxiliary.OrthonormalBasisDiagonal",
+  "OpenGALib.Analysis.AreaEnergy",
+  "OpenGALib.Analysis.AreaEnergy.LinearMap",
+  "OpenGALib.GeometricMeasureTheory.Grassmannian",
+  "OpenGALib.GeometricMeasureTheory.Varifold",
+  "OpenGALib.GeometricMeasureTheory.Varifold.WeightedMap",
+  "OpenGALib.GeometricMeasureTheory.Varifold.Parametrization",
+]

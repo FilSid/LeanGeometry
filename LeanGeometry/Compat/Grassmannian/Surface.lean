@@ -1,6 +1,6 @@
 module
 
-public import OpenGACompat.GeometricMeasureTheory.Grassmannian
+public import OpenGALib.GeometricMeasureTheory.Grassmannian
 public import LeanGeometry.GMT.Varifold.Surface
 
 /-! # OpenGA two-planes and the surface varifold model

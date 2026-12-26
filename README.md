@@ -136,7 +136,7 @@ for differential geometry, connections and variation. Lake resolves both at fixe
 
 | Source and contributors | Mathematical use | How the root obtains it |
 | --- | --- | --- |
-| [CloK-Lab and OpenGA contributors](https://github.com/CloK-Lab/OpenGA) | Grassmannians and parametrized varifolds | Pinned Git, seven generated modules |
+| [CloK-Lab and OpenGA contributors](https://github.com/CloK-Lab/OpenGA) | Grassmannians and parametrized varifolds | [Local path](external/openga/UPSTREAM.md), seven maintained modules |
 | [Yuan Liao, Ziyang Qin and contributors](https://github.com/qinz1yang/differential-geometry) | Metrics, triangulation and Euler characteristic | Pinned Git, generated compatibility modules |
 | [Google DeepMind and FormalPapers contributors](https://github.com/google-deepmind/formal-papers) | PaperLib comparisons for geometric flows and GMT | Pinned Git, explicit imports |
 | [Scott Armstrong and EllipticRegularityLean contributors](https://github.com/scottnarmstrong/EllipticRegularityLean) | Brunn–Minkowski and Gaussian Poincaré | Pinned Git, two entries |
@@ -152,7 +152,7 @@ When citing a result, give its original reference, the Lean declaration and the 
 
 Hong-Rui developed the mean curvature flow, Brakke flow and local GMT results. Yijie Miao contributed the Q-valued theory ([#6](https://github.com/FilSid/LeanGeometry/pull/6), [#14](https://github.com/FilSid/LeanGeometry/pull/14), [#16](https://github.com/FilSid/LeanGeometry/pull/16)) and [KAWA and QinBridge](https://github.com/FilSid/LeanGeometry/pull/25). See also [integration tests and documentation](https://github.com/FilSid/LeanGeometry/pull/15).
 
-All original LeanGeometry contributions, including both contributors’ earlier work, are licensed under the [Apache License 2.0](LICENSE). Retain attribution and applicable notices, including the [source records](external/README.md). Upstream and adapted materials retain their own terms, including [OpenGA](compat/openga/LICENSE), [Qin](compat/qin/LICENSE) and its [NOTICE](compat/qin/NOTICE), [research skills](.agents/LICENSE), [skill sources](.agents/UPSTREAM.md) and [third-party notices](.agents/THIRD_PARTY_NOTICES.md). Papers and quoted texts, including separately credited GMT-stack material, remain subject to their own terms.
+All original LeanGeometry contributions, including both contributors’ earlier work, are licensed under the [Apache License 2.0](LICENSE). Retain attribution and applicable notices, including the [source records](external/README.md). Upstream and adapted materials retain their own terms, including [OpenGA](external/openga/LICENSE), [Qin](compat/qin/LICENSE) and its [NOTICE](compat/qin/NOTICE), [research skills](.agents/LICENSE), [skill sources](.agents/UPSTREAM.md) and [third-party notices](.agents/THIRD_PARTY_NOTICES.md). Papers and quoted texts, including separately credited GMT-stack material, remain subject to their own terms.
 
 ## Acknowleghement
 

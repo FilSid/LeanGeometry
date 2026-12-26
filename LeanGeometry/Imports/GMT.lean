@@ -1,7 +1,7 @@
 module
 
 public import Ch1Statements.BrunnMinkowski
-public import OpenGACompat.GeometricMeasureTheory.Varifold.Parametrization
+public import OpenGALib.GeometricMeasureTheory.Varifold.Parametrization
 
 /-!
 # Volume and parametrized area

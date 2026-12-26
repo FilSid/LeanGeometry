@@ -1,5 +1,10 @@
-import Mathlib.Analysis.InnerProductSpace.Continuous
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+/- Copyright 2026 OpenGA contributors. Apache-2.0.
+From CloK-Lab/OpenGA at 91145620382c5e7d138ebaa77f921b316161b95d, OpenGALib/Analysis/AreaEnergy.lean.
+Modified by LeanGeometry for Lean module names and visibility. -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Continuous
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -21,6 +26,8 @@ Reference: Colding-Minicozzi, *Width and Finite Extinction Time of Ricci Flow*,
 arXiv:0707.0108v1, equation (1.4) and the following equality discussion, p. 3.
 https://arxiv.org/pdf/0707.0108v1#page=3
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

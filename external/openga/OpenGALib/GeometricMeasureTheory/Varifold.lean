@@ -1,8 +1,13 @@
-import OpenGALib.GeometricMeasureTheory.Grassmannian
-import Mathlib.MeasureTheory.Measure.Regular
-import Mathlib.MeasureTheory.Measure.Support
-import Mathlib.MeasureTheory.Integral.CompactlySupported
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+/- Copyright 2026 OpenGA contributors. Apache-2.0.
+From CloK-Lab/OpenGA at 91145620382c5e7d138ebaa77f921b316161b95d, OpenGALib/GeometricMeasureTheory/Varifold.lean.
+Modified by LeanGeometry for Lean module names and visibility. -/
+module
+
+public import OpenGALib.GeometricMeasureTheory.Grassmannian
+public import Mathlib.MeasureTheory.Measure.Regular
+public import Mathlib.MeasureTheory.Measure.Support
+public import Mathlib.MeasureTheory.Integral.CompactlySupported
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Euclidean varifolds and their weight measures
@@ -17,6 +22,8 @@ Chapter 8, Section 1, pp. 235-236. This module treats the Euclidean ambient
 space. It does not identify the product with the Grassmann bundle of an
 arbitrary manifold, and does not impose rectifiability or stationarity.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -88,7 +95,7 @@ theorem mem_support_iff (V : Varifold E k) (x : E) :
 instance : Zero (Varifold E k) := ⟨⟨0, inferInstance⟩⟩
 instance : Add (Varifold E k) := ⟨fun V W => by
   haveI : IsFiniteMeasureOnCompacts (V.measure + W.measure) := ⟨fun K hK => by
-    rw [Measure.add_apply]
+    rw [add_apply]
     exact ENNReal.add_lt_top.mpr ⟨hK.measure_lt_top, hK.measure_lt_top⟩⟩
   exact ⟨V.measure + W.measure, inferInstance⟩⟩
 instance : SMul ℝ≥0 (Varifold E k) := ⟨fun c V => ⟨c • V.measure, inferInstance⟩⟩
@@ -107,7 +114,7 @@ instance : SMul ℝ≥0 (Varifold E k) := ⟨fun c V => ⟨c • V.measure, infe
 
 @[simp] theorem mass_zero : (0 : Varifold E k).mass = 0 := by simp [mass]
 @[simp] theorem mass_add (V W : Varifold E k) : (V + W).mass = V.mass + W.mass :=
-  Measure.add_apply _ _ _
+  add_apply _ _ _
 
 /-- Pairing with a continuous, compactly supported test function on positions and planes. -/
 def testIntegral (V : Varifold E k) (φ : C_c(E × Grassmannian E k, ℝ)) : ℝ :=

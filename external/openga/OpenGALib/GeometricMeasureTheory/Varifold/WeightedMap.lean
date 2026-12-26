@@ -1,4 +1,9 @@
-import OpenGALib.GeometricMeasureTheory.Varifold
+/- Copyright 2026 OpenGA contributors. Apache-2.0.
+From CloK-Lab/OpenGA at 91145620382c5e7d138ebaa77f921b316161b95d, OpenGALib/GeometricMeasureTheory/Varifold/WeightedMap.lean.
+Modified by LeanGeometry for Lean module names and visibility. -/
+module
+
+public import OpenGALib.GeometricMeasureTheory.Varifold
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
@@ -13,6 +18,8 @@ The choice of plane where `J = 0` does not affect the varifold. This is the
 extension-independence needed at degenerate differentials in CM Section 1.3.
 Reference: Colding-Minicozzi, arXiv:0707.0108, Section 1.3, p. 5.
 -/
+
+@[expose] public section
 
 noncomputable section
 

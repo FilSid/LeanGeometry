@@ -7,8 +7,8 @@ testDriver = "LeanGeometryTests"
 autoImplicit = false
 
 [[require]]
-name = "OpenGACompat"
-path = "compat/openga"
+name = "OpenGALib"
+path = "external/openga"
 
 [[require]]
 name = "TauCeti"
@@ -25,8 +25,7 @@ rev = "1e29da02bcc6e3c2359a5b8e0559e76d02ec4002"
 name = "QinCompat"
 path = "compat/qin"
 
-# OpenGA was developed against an older Qin revision. Keep the tested Qin API
-# and its compatibility modules on the same revision throughout this workspace.
+# Use a single Qin revision while the compatibility package is active.
 [[require]]
 name = "DifferentialGeometry"
 git = "https://github.com/qinz1yang/differential-geometry.git"

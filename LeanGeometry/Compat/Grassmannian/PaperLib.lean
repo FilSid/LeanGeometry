@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousLinearMap
-public import OpenGACompat.GeometricMeasureTheory.Grassmannian
+public import OpenGALib.GeometricMeasureTheory.Grassmannian
 public import PaperLib.MeasureTheory.Geometric.ProjectionGrassmannian
 
 /-! # Unoriented planes and PaperLib projections

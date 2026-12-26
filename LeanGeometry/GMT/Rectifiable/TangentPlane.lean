@@ -1,6 +1,6 @@
 module
 
-public import OpenGACompat.GeometricMeasureTheory.Grassmannian
+public import OpenGALib.GeometricMeasureTheory.Grassmannian
 public import Mathlib.Geometry.Euclidean.Volume.Measure
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Topology.ContinuousMap.CompactlySupported

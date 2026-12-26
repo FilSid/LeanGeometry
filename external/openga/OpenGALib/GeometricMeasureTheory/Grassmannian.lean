@@ -1,9 +1,14 @@
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.Topology.MetricSpace.Isometry
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+/- Copyright 2026 OpenGA contributors. Apache-2.0.
+From CloK-Lab/OpenGA at 91145620382c5e7d138ebaa77f921b316161b95d, OpenGALib/GeometricMeasureTheory/Grassmannian.lean.
+Modified by LeanGeometry for Lean module names and visibility. -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.Topology.MetricSpace.Isometry
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 
 /-!
 # The Grassmannian of unoriented planes
@@ -18,6 +23,8 @@ we use the operator norm, another norm on the same finite-dimensional operator s
 The compactness proof below uses the closed, bounded set of self-adjoint idempotents
 of trace `k`. This is distinct from Mathlib's algebraic, quotient-rank Grassmannian.
 -/
+
+@[expose] public section
 
 noncomputable section
 

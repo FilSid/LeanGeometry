@@ -1,7 +1,12 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Orthonormal
-import Mathlib.LinearAlgebra.BilinearMap
-import Mathlib.Algebra.BigOperators.Pi
+/- Copyright 2026 OpenGA contributors. Apache-2.0.
+From CloK-Lab/OpenGA at 91145620382c5e7d138ebaa77f921b316161b95d, OpenGALib/Algebraic/Auxiliary/OrthonormalBasisDiagonal.lean.
+Modified by LeanGeometry for Lean module names and visibility. -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Orthonormal
+public import Mathlib.LinearAlgebra.BilinearMap
+public import Mathlib.Algebra.BigOperators.Pi
 
 /-!
 # Basis invariance of the diagonal of a bilinear map over orthonormal bases
@@ -29,6 +34,8 @@ $(v, w) \mapsto \mathrm{secondCovDerivAt}\,(\nabla f)\,\alpha\,v\,w$
 and the basis-invariance bridges `smoothOrthoFrame g α · α` to
 `stdOrthonormalBasis ℝ (TangentSpace I α)`.
 -/
+
+@[expose] public section
 
 namespace OrthonormalBasis
 

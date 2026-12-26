@@ -42,3 +42,13 @@ import orders. Check actual dependency and licence changes manually.
 Update the dated modification record, source index and user table
 together. Revert the switch and its lock as a unit before removing a
 source that has consumers.
+
+## OpenGA · adopted
+
+[CloK-Lab/OpenGA](https://github.com/CloK-Lab/OpenGA) at
+`91145620382c5e7d138ebaa77f921b316161b95d`. Lean 4.33.1 to 4.36.0,
+[Apache-2.0](openga/LICENSE). All seven files are supported and checked
+by the strict module and declaration audit plus root tests. The selected
+Mathlib-only graph contains no nested sources or exceptions.
+[Entries and reproduction](openga/UPSTREAM.md) ·
+[Modifications](openga/MODIFICATIONS.md) · [Source map](openga/SOURCE_MAP.json)
