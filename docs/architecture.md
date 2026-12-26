@@ -188,11 +188,14 @@ from this library. The signed and general flows share a
 Some narrow imports shed incidental exports. If a client used
 `MeanCurvatureFlow.Basic` for chart variation, add
 `Geometry.Submanifold.Variation.Chart`. For the two MCF area corollaries
-formerly visible through `Basic` or `Geometry.Submanifold.Variation`, use
-`MeanCurvatureFlow.ChartArea`. For the surface Gauss equation formerly
-visible through `GMT.MeanCurvatureFlow.ChartCurvature`, import
-`Ilmanen1995.MaterialSecondFundamental`. For the proper-immersion theorem
-formerly visible through `Compat.Rectifiable.Surface`, import
+add `MeanCurvatureFlow.ChartArea` when using `Basic`,
+`Geometry.Submanifold.Variation` or their narrow callers. This includes
+`GMT.MeanCurvatureFlow.ChartCurvature`, `ChartIntegrandContinuity` and
+`GaussianDissipationContinuity`. To recover the surface Gauss equation
+also import `Ilmanen1995.MaterialSecondFundamental`. Its import alone
+does not supply the two flow corollaries. For the proper-immersion
+theorem formerly visible through `Compat.Rectifiable.Surface`, import
+`Ilmanen1995.IntegralSurfaceVarifold` or the broader
 `GMT.Varifold`. Import upstream calculus rules [directly](../test/LeanGeometryTests/GaussianChartRegularity.lean)
 when needed.
 
