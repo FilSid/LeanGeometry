@@ -5,11 +5,41 @@ the first statement in LeanGeometry and forks. Use the [delivery](#issue-the-res
 and [PR](#before-merging-into-main) procedures when those tasks arise.
 Authors self-check. A different reviewer examines the source and final
 Lean code independently. Key mathematical deliverables require a
-[separate agent](#issue-the-result-automatically), including for a solo
+[separate agent](#independent-source-review), including for a solo
 prover. Preserve required human review and author confirmation. A complete PR form establishes reporting coverage
 only. A successful build establishes what Lean proved.
 
 ## One standard for both readers
+
+### Independent source review
+
+For a key formal result, even with a solo prover, start a separate agent
+in a fresh context in parallel as soon as authorization and resources
+permit. Reassess when an experiment becomes a deliverable or grows.
+Keep human review and author confirmation where required. Without the
+independent review, leave the affected freeze and delivery **NOT READY**
+and continue other authorized work.
+
+1. **Before exposure.** Give the reviewer only standing instructions,
+   the request, source, applicable errata and agreed decisions. Start
+   without inherited chat (in Codex use `fork_turns="none"`). Keep the
+   prover's interpretation in the existing index separate. The reviewer
+   records the edition, passage, inputs and expected use before receiving
+   proposed types, solutions or opinions. Preserve that first version.
+2. **Then share the candidate.** Use the criteria below. Prewrite the
+   client's goal from the source. Use only the stated inputs and require
+   common witnesses in one conclusion. A printed or inferred type can
+   help diagnose a mismatch but cannot set the target. A different proof
+   is fine unless the proof method is part of the request.
+3. **Before earlier reviews or the author's report**, record the initial
+   judgment. Reconcile each material objection and give the verdict for
+   the actual revision. Link the expectation and decision in the existing
+   comparison. Name any participation. Replace reviewers who saw the
+   candidate too early or helped prove, integrate or fix this result or
+   its helpers. Changing sessions or translating a review cannot cure
+   prior involvement.
+
+### Comparing the statement and proof
 
 For a fresh review, [reconstruct the target independently](../.agents/skills/lean-statement-audit/SKILL.md#reconstruct-the-mathematics-independently).
 Use the source passage and applicable errata or the user's specification.
@@ -183,14 +213,9 @@ project. Never create an alias just to obtain a certificate. An anonymous
 example documents the application and still needs the independent review
 and evidence for the named result.
 
-As soon as you recognize a key mathematical task intended for delivery,
-start a separate agent in a fresh context in parallel when authorized and
-feasible (Codex `fork_turns="none"`). Apply this even in solo work.
-Have the reviewer [derive the expected use](#one-standard-for-both-readers)
-from the source first. Follow the [review order](../roadmap/p8-workflow.md#independent-source-review).
-If unavailable, continue independent work and arrange review as soon
-as possible. Without it keep the affected freeze and delivery **NOT READY**.
-Anyone who produced the result cannot give its independent verdict.
+Check [review independence and order](#independent-source-review).
+A report can cover related results together. A reviewer's name alone
+cannot establish independence.
 
 The reviewer returns one small record per public import. Use existing
 review evidence and a temporary file outside the checkout. The agent

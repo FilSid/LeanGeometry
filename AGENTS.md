@@ -24,8 +24,9 @@ outside the library and its imports.
 Reuse existing results. Generalize when the source, proof or a concrete
 application warrants it. Preserve the intended hypotheses, quantifiers
 and conclusion. Relate distinct notions by explicit results. Record the
-source version, passage, corrections and coverage in its index. For key formal deliverables, even solo,
-start a [fresh independent source reviewer](roadmap/p8-workflow.md#independent-source-review)
+source version, passage, corrections and coverage in its index.
+For key formal deliverables, even solo,
+start a [fresh independent source reviewer](docs/acceptance.md#independent-source-review)
 in parallel as soon as authorized and feasible. Record the expected
 mathematics before seeing the candidate or prior verdicts. Without that
 review and author confirmation keep the claim unfrozen. Link the verdict

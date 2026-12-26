@@ -26,7 +26,7 @@ cannot cover four main theorems.
 
 When a key result is intended for delivery, even with a solo prover,
 start a separate agent in a fresh context for
-[independent source review](p8-workflow.md#independent-source-review)
+[independent source review](../docs/acceptance.md#independent-source-review)
 in parallel as soon as authorization and resources permit. Have the
 reviewer record the expected statement from the source before seeing
 any solution or prior discussion. Without this review keep the affected

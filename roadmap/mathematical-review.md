@@ -7,7 +7,9 @@ covers submission and evidence.
 ## How much of an outside review should we repeat?
 
 Under [P2.5.7](../docs/acceptance.md#receiving-a-contribution), a contributor's
-independent review can suffice. Distinguish the account that posted it from
+independent review can suffice if it meets the
+[source-first requirements](../docs/acceptance.md#independent-source-review)
+for its scope. Distinguish the account that posted it from
 the person or agent that examined the mathematics. A contributor can relay
 a review from a fresh agent on the same account. A second account copying a
 verdict adds no mathematical evidence. Look for what the reviewer derived

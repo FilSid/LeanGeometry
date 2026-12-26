@@ -6,7 +6,7 @@ description: Use in LeanGeometry or a fork to start, resume, review or deliver m
 # Geometry research in LeanGeometry
 
 Every participant must first read the current [project rules](../../../AGENTS.md).
-For key formal work, even solo, arrange a fresh [source review](../../../roadmap/p8-workflow.md#independent-source-review)
+For key formal work, even solo, arrange a fresh [source review](../../../docs/acceptance.md#independent-source-review)
 as soon as authorized and feasible. Keep candidates and previous judgments
 out of the initial review. Reopen affected checks when scope grows.
 

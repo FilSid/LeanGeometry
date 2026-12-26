@@ -41,7 +41,7 @@ Confirm the intended destination and compare the right revisions.
 > the proposed interface. Return the evidence or identify what's missing.
 > Leave publication to me.
 
-For a key formal result, arrange [independent source review](roadmap/p8-workflow.md#independent-source-review)
+For a key formal result, arrange [independent source review](docs/acceptance.md#independent-source-review)
 early, even for one prover. Authorizing the separate reviewer alone
 grants no permission for a proof team or publication. If unavailable,
 continue exploration and leave the affected delivery pending.
