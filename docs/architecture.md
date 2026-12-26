@@ -141,17 +141,22 @@ public API. Use ordinary `import` for proof dependencies. Both count
 toward the build graph. Use the [starter](../examples/starter/README.md)
 to try a single module.
 
-The root and subject entries preserve existing imports. For newer
-topics, import the module listed in the
-[knowledge map](knowledge-map.md#topic-and-source-index) directly. In
-particular, `MeanCurvatureFlow` covers smooth flows, and `GMT.Varifold`
-still covers the historical surface model. Import the general interfaces
-below for other dimensions or weak flows.
+The root includes the local density, varifold and Brakke interfaces.
+`MeanCurvatureFlow` collects smooth flows. Use `MeanCurvatureFlow.Brakke`
+for weak flows. [GMT.Varifold](../LeanGeometry/GMT/Varifold.lean) combines
+general dimensions and the historical projection model. Its theorem for
+proper immersions still loads the paper development. For general dimensions
+alone, `Integral` and `FirstVariation` both export `Basic`.
+[Examples and comparisons](knowledge-map.md#topic-and-source-index) have
+their own imports.
 
 | Import below `LeanGeometry` | Use it for |
 | --- | --- |
 | [GMT.Varifold.Surface](../LeanGeometry/GMT/Varifold/Surface.lean) | The two-plane model and the mass of a material pushforward |
-| [GMT.Varifold](../LeanGeometry/GMT/Varifold.lean) | Integrality for proper immersed surfaces |
+| [GMT.Varifold](../LeanGeometry/GMT/Varifold.lean) | Weight, integrality and first variation in general dimension, plus integrality for proper immersed surfaces |
+| [GMT.Varifold.SurfaceVariation](../LeanGeometry/GMT/Varifold/SurfaceVariation.lean) | First variation and stationarity in the projection model |
+| [GMT.Varifold.IntegralSurface](../LeanGeometry/GMT/Varifold/IntegralSurface.lean) | The surface integrality predicate independent of the immersion theorem |
+| [GMT.Rectifiable.SurfacePatches](../LeanGeometry/GMT/Rectifiable/SurfacePatches.lean) | Lipschitz covers from strong tangent two-planes |
 | [GMT.Rectifiable.Density](../LeanGeometry/GMT/Rectifiable/Density.lean) | Density from a unit tangent blow-up |
 | [GMT.Varifold.Integral](../LeanGeometry/GMT/Varifold/Integral.lean) | Rectifiable and integral varifolds on open sets |
 | [GMT.Varifold.FirstVariation](../LeanGeometry/GMT/Varifold/FirstVariation.lean) | First variation, stationarity and curvature |
@@ -174,13 +179,22 @@ uses Theorem 0.8 with a normed target and no other geometry import.
 
 The [Ilmanen compatibility entry](../LeanGeometry/Ilmanen1995.lean)
 preserves access to earlier results, including progress toward open goals.
-Checked modules under historical author names belong to the main package.
-They can supply prerequisites if the dependency graph stays acyclic.
-For example, `MeanCurvatureFlow.Basic` still uses the curvature vector from
-[VectorFirstVariation](../LeanGeometry/Ilmanen1995/VectorFirstVariation.lean).
-The signed and general flows now share a [material cover](../LeanGeometry/Geometry/Submanifold/MaterialCover.lean).
-The [migration plan](../roadmap/README.md#gradual-ilmanen-migration) keeps
-old names usable as more definitions move to subject modules.
+The [migration table](../papers/Ilmanen1995/README.md#shared-foundations)
+links the original imports to their implementations. The smooth flow
+equation imports only [chart mean curvature](../LeanGeometry/Geometry/Submanifold/MeanCurvature.lean)
+from this library. The signed and general flows share a
+[material cover](../LeanGeometry/Geometry/Submanifold/MaterialCover.lean).
+
+Some narrow imports shed incidental exports. If a client used
+`MeanCurvatureFlow.Basic` for chart variation, add
+`Geometry.Submanifold.Variation.Chart`. For the two MCF area corollaries
+formerly visible through `Basic` or `Geometry.Submanifold.Variation`, use
+`MeanCurvatureFlow.ChartArea`. For the surface Gauss equation formerly
+visible through `GMT.MeanCurvatureFlow.ChartCurvature`, import
+`Ilmanen1995.MaterialSecondFundamental`. For the proper-immersion theorem
+formerly visible through `Compat.Rectifiable.Surface`, import
+`GMT.Varifold`. Import upstream calculus rules [directly](../test/LeanGeometryTests/GaussianChartRegularity.lean)
+when needed.
 
 PaperLib remains an explicit opt-in import. The [integration test](../test/LeanGeometryTests/PaperLibSmoke.lean)
 checks seven pinned modules alongside the root. See [PaperLib integration](paperlib-integration.md)
@@ -217,7 +231,9 @@ A shared name alone cannot certify equivalence.
 When changing main-library imports, paths or test registration, run
 `python3 scripts/check_imports.py` from the root. It uses the native
 `lean --deps-json --stdin` parser to check missing modules,
-cycles, package boundaries and test registration. To find candidate clients
+cycles, package boundaries and test registration. It also checks that
+the root avoids PaperLib imports and the extracted subjects stay independent
+of the Ilmanen modules, including proof dependencies. To find candidate clients
 without building, pass one or more modules, for example
 
 ```sh
@@ -267,12 +283,12 @@ LEAN
 
 ### Public MCF imports and dependencies
 
-- [`LeanGeometry.MeanCurvatureFlow`](../LeanGeometry/MeanCurvatureFlow.lean) collects `Monotonicity` and `Density`. Clients can import either separately.
+- [`LeanGeometry.MeanCurvatureFlow`](../LeanGeometry/MeanCurvatureFlow.lean) collects `ChartArea`, `Monotonicity` and `Density`. Clients can import each separately.
 - [`Monotonicity`](../LeanGeometry/MeanCurvatureFlow/Monotonicity.lean) gives center translation, exact monotonicity and rescaling identities for the original signed flow, and nonpositivity of the derivative for general vector flows. The geometric hypotheses differ. No equivalence of the interfaces is assumed.
 - [`Density`](../LeanGeometry/MeanCurvatureFlow/Density.lean) re-exports `InitialGaussianDensity` on a half-open domain. This chain already includes density declarations for both signed and vector flows.
 - [`Gaussian`](../LeanGeometry/MeanCurvatureFlow/Gaussian.lean) is a public Mathlib-only leaf with heat kernel definitions and calculus. The legacy `LeanGeometry.Huisken1990.Gaussian` forwards it without changing qualified names. Other Huisken and Ilmanen paths are unchanged.
 
-The internal chain `ClassicalFlow → AtlasFlow → Monotonicity` remains intact. General vector flows use vector first variation from the Ilmanen modules. These historical dependencies add no duplicate geometric definitions. Separate module clients test old imports and new entries independently so the root cannot mask incomplete re-exports.
+The internal chain `ClassicalFlow → AtlasFlow → Monotonicity` remains intact. General vector flows use the [chart variation](../LeanGeometry/Geometry/Submanifold/Variation/Chart.lean) results in their original namespace. Separate module clients test old imports and new entries independently so the root cannot mask incomplete re-exports.
 
 Sources · [Huisken (1990)](../papers/Huisken1990/README.md) · [GMT-stack 14.4.4](../papers/GMT-stack/README.md)
 
