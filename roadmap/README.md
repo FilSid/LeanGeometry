@@ -35,7 +35,7 @@ already distinguish mass loss from spontaneous creation at a time endpoint.
 | [P8.0 through P8.5](p8-architecture.md) | After W4, port shared foundations, move comparisons to Bridges, integrate KAWA and QinBridge by subject, retire both packages and recheck the clients and evidence. Open one cumulative PR only after P8.5 passes. |
 | [P9](gmt-and-mcf.md#p9-research-sequence) | Use the integrated library for GMT and smooth and weak MCF. Verify each claim, prioritizing Proposition 14.6.2. |
 
-Follow the [single PR decision](p7-upstreams.md#publication-decision). P9 requires a separate start. Move the current link above to the
+Follow the [single PR decision](p7-upstreams.md#publication-decision). Stop at the verified P7-Final push. P8 and P9 each require a separate start. Move the current link above to the
 active topic at each transition. Leave a closing record on its predecessor.
 Keep one current handoff and follow the [publication and language rules](p7-upstreams.md#publishing-and-resuming)
 across stages and collaborating sessions.

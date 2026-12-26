@@ -2,7 +2,7 @@
 
 [Research roadmap](README.md) · [Working with agents](agent-workflow.md) · [Acceptance](../docs/acceptance.md)
 
-**Planned.** Start W0 from the verified remote [P7-Final](p7-upstreams.md#p7-final)
+**Planned.** Start W0 only on separate instruction, from the verified remote [P7-Final](p7-upstreams.md#p7-final)
 checkpoint on the integration branch. Defer PR creation to the end
 of P8.5 under the [publication decision](p7-upstreams.md#publication-decision). A new contributor
 using a different client should be able to recover the task, distinguish

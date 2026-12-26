@@ -1,8 +1,7 @@
 # P7 upstream migration
 
 **Current handoff · P7.2.** The [baseline and source checks](../docs/p7-verification.md)
-passed locally through `d4a54a3`. Library and package inputs are still
-unchanged. Seven original OpenGA modules and five direct
+passed locally through `d4a54a3` with unchanged library and package inputs. Seven original OpenGA modules and five direct
 consumers passed. The opt-in tests passed at `129040b`. Complete the
 joint build, external audit and downstream check before closing P7.2. See [maintenance](../external/README.md).
 Direct inspection of p. 6 has confirmed F1. The rollback
@@ -86,8 +85,9 @@ git log -1 --format=%H -- roadmap/p7-upstreams.md
 **2026-12-26.** The maintainer deferred the proposed P7 migration PR
 until completion of **P8.5** to review the full optimization together.
 Keep small commits and verified milestone pushes on the same branch.
-Freeze and verify P7-Final on that branch for P8-W0. Follow W0–W4
-and P8.0–P8.5 in order. No intermediate PR, draft, merge or main
+This assignment ends with the verified P7-Final push. Stop there
+without a PR. Begin P8 only under separate authorization. Then use
+that checkpoint for P8-W0, following W0–W4 and P8.0–P8.5 in order. No intermediate PR, draft, merge or main
 push is authorized. P9 stays separate.
 
 The change supersedes the intervening P7 merge and main replay as a
@@ -587,8 +587,8 @@ lake env python3 scripts/check_knowledge_map.py
    interface and axiom differences, verification gaps, remote tip,
    rollback points and next action. Distinguish local verification,
    independent verdicts, certificates, hosted CI, merge and verification
-   on main. Hand the verified P7-Final branch revision to P8-W0.
-   Follow the [publication decision](#publication-decision) through P8.5.
+   on main. Save the verified revision for a separately authorized
+   P8-W0 and end this phase. Follow the [publication decision](#publication-decision).
 
 ## Module inventories
 
