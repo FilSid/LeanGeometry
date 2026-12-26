@@ -15,7 +15,11 @@ Our current priorities are geometric measure theory (GMT), smooth mean
 curvature flow (MCF) and Brakke flow. The [GMT and flow roadmap](gmt-and-mcf.md)
 records the mathematical conventions and next steps.
 
-**Current work** · [P7 upstream migration and handoff](p7-upstreams.md).
+**Current work** · [P8 plan and handoff](p8-workflow.md#current-task).
+Plan approved. Implementation is on hold before W0.
+The [historical dispositions](p8-workflow.md#historical-dispositions)
+assign each of 104 findings to one outcome or stage.
+See the [P7 closing record](p7-upstreams.md) for the migration baseline.
 Keep [P6](#p6-integration-and-recovery) for historical replay.
 
 Our first joint goal is [Proposition 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/).
@@ -31,12 +35,14 @@ already distinguish mass loss from spontaneous creation at a time endpoint.
 | [P7-Plan](p7-upstreams.md#publishing-and-resuming) | Start from current main. Verify the remote plan and recover all four stages from it. |
 | [P7.0 handoff](p7-upstreams.md#p70-handoff) | Verify the separate maintainer merge and replay the complete PR checks on current main before any migration or acceptance changes. |
 | [P7.1a through P7-Final](p7-upstreams.md#milestones-and-evidence) | Preserve the public mathematics while changing upstream sources. Verify and push the whole revision as the P8-W baseline. Defer PR creation to the end of P8.5. |
-| [P8-W0 through W4](p8-workflow.md) | After verifying the pushed P7-Final revision, replay PR #29, test recovery, independent mathematical review and contribution checks. Require both successful and rejected examples and an independent handoff. |
-| [P8.0 through P8.5](p8-architecture.md) | After W4, port shared foundations, move comparisons to Bridges, integrate KAWA and QinBridge by subject, retire both packages and recheck the clients and evidence. Open one cumulative PR only after P8.5 passes. |
+| [P8-W0 through W4](p8-workflow.md#approved-sequence) | Compare the two audits, saved work and #29 against P7. Test mandatory AGENTS.md discovery, fresh independent source review, recovery and delivery from a fork. Require passing and failing controls and a real cross-model handoff on unseen mathematics. |
+| [P8.0 through P8.5](p8-architecture.md) | After W4, port shared foundations, move comparisons to Bridges and integrate KAWA and QinBridge by subject. Verify replacements in joint hosted CI before retiring the child then the parent. Recheck the integrated library and workflow. Open one cumulative PR only after P8.5 passes. |
 | [P9](gmt-and-mcf.md#p9-research-sequence) | Use the integrated library for GMT and smooth and weak MCF. Verify each claim, prioritizing Proposition 14.6.2. |
 
-Follow the [single PR decision](p7-upstreams.md#publication-decision). Stop at the verified P7-Final push. P8 and P9 each require a separate start. Move the current link above to the
-active topic at each transition. Leave a closing record on its predecessor.
+Follow the [single PR decision](p7-upstreams.md#publication-decision).
+P7 closed at its verified push. Resume P8 only on the requester's
+instruction. P9 still requires a separate start. Move the current link
+above to the active topic at each transition. Close its predecessor.
 Keep one current handoff and follow the [publication and language rules](p7-upstreams.md#publishing-and-resuming)
 across stages and collaborating sessions.
 

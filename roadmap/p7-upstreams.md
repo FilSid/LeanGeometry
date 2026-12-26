@@ -6,11 +6,14 @@
 The migration branch integrated main at `90287b31`, added the registered
 and independent clients at `96b330ef` and recorded both historical
 mappings at `d778a9bd`. See [retirement verification](../docs/p7-verification.md#deployed-retirement-policy).
-The current delivery record is the external evidence bundle named for
-the verified branch SHA. Keep the earlier `e80dafef` evidence separate.
+The P7 delivery record is the external evidence bundle named for
+the verified P7-Final SHA. Keep the earlier `e80dafef` evidence separate.
 The entries below describe earlier decisions and checks at their named
-revisions. No migration PR at P7-Final. P8 needs separate authorization
-and cumulative publication remains scheduled for P8.5.
+revisions. P7 closed at [5ef2f37e](https://github.com/FilSid/LeanGeometry/commit/5ef2f37e9f3cdfe76b5ac2f723e99c003f747487)
+without a migration PR. The [P8 handoff](p8-workflow.md#current-task)
+records the approved plan, the hold before W0 and the next action.
+Keep the [historical dispositions](p8-workflow.md#historical-dispositions)
+with the roadmap. Publish the cumulative change only after P8.5 passes.
 
 [Sequence](README.md#delivery-sequence) · [Source decisions](#six-source-decisions) ·
 [Checks](#verification-at-every-stage) · [Module lists](#module-inventories) ·
@@ -237,7 +240,7 @@ dependent changes first and restore switch commits as units.
 | [P7.4a](#p74a-paperlib) · verified | Local full required closure, explicit imports | `53f23d5b..5890ee04` · [clients and costs](../docs/p7-verification.md#paperlib--2026-12-26) |
 | [P7.4b](#p74b-ellipticregularitylean) · verified | Prove replacements and retain only required sources | `bc52b892..483e0268` · [proofs and limits](../docs/p7-verification.md#elliptic-replacements--2026-12-26) |
 | [P7.5](#p75-upstream-trials) · verified | Decide each experiment from applications | `424e1610..c8c01a72` · [outcomes and gaps](../docs/p7-verification.md#upstream-trials--2026-12-26) |
-| [P7-Final](#p7-final) · revision-bound delivery | Whole revision accepted locally before P8-W0 | [Evidence for the branch tip](../docs/p7-verification.md#p7-final-evidence-boundary), with rollback at `d5e5240e` |
+| [P7-Final](#p7-final) · closed | Accepted locally at `5ef2f37e` after the #31 replay, with no migration PR | [Evidence boundary](../docs/p7-verification.md#p7-final-evidence-boundary) and [deployed policy](../docs/p7-verification.md#deployed-retirement-policy), with rollback at `d5e5240e` |
 
 ## Six source decisions
 

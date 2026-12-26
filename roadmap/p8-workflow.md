@@ -540,9 +540,9 @@ or decision. Keep private reviews and working records outside the repository.
 | P01 | OpenGA and Qin | The branch maintains ten and 120 modules respectively and retires both adapters. Preserve mappings, provider evidence and logs. |
 | P02 | PaperLib | The pinned 48-module closure is local and opt-in. Retain explicit import and default dependency tests. |
 | P03 | Two elliptic endpoints | Six PDE modules restore Brunn–Minkowski and positive-time Gaussian Poincaré. In P8.1, retest coordinates and scaling. |
-| P04 | Codimension-one unit tangents | Retain the GMT Foundations application with local finiteness, dimension and almost-everywhere hypotheses. See L03. |
+| P04 | Codimension-one unit tangents | Keep the almost-everywhere result for measurable countably rectifiable sets in open Ω, n ≥ 2, with finite area on compact subsets of Ω. See L03. |
 | P05 | Equal-dimensional area formula | Keep the RemovableSingularity application, multiplicity and noninjective cases. L05 covers a different identification. |
-| P06 | Retirement and large diffs | Deployed #31 supports the transition. Repeat the 27,680-path baseline comparison at current scope. Separate synthetic 50k and 100k stress runs. |
+| P06 | Retirement and large diffs | The #31 policy covered 27,680 real paths at P7-Final. Recount at each new comparison. Report 50,000 and 100,000 synthetic paths separately. |
 | P07 | P7-Final evidence | At `5ef2f37e` the local delivery covered 93 targets, 11 main certificates and seven package reports. Issue anew at final delivery. |
 
 ### Assigned to P8-W · 31
@@ -568,7 +568,7 @@ or decision. Keep private reviews and working records outside the repository.
 | S20 | Intermediate test counts | In W0, distinguish the 91-test review from the final 92 plus six checks and the later cache changes. |
 | M08 | Base or evidence changes after CI | In W3 and P8.5, recheck the latest combination. Comment edits alone may leave old CI results visible. |
 | P09 | Hosted verification before a single PR | In W3, test an isolated read-only route. In P8.4, verify coexistence on a real hosted run. In P8.5, remove the temporary trigger. |
-| P11 | Large PR body | In W3, test compact claims, all expanded targets and providers, comment sizes and receipts. A name-only simulation already used 63,066 characters. |
+| P11 | Large PR body | In W3, test compact claims, expanded targets and providers, comment sizes and receipts. One simulated `Claim:` line per distinct name took 63,066 characters including line breaks, before other prose. |
 | R01 | R63 expanded to four theorems | In W1, reopen affected obligations at expansion. In W2, compare actual conclusions with all public descriptions. |
 | R02 | Parallel drafts failed at assembly | In W1, attempt the real caller first, especially common indices, varying bad balls and target disk coverage. |
 | R03 | Interrupted work and replay | In W1, distinguish drafts, replayed commits, trees, final head and tested merge. Locate the first unchecked use and stale evidence. |
@@ -621,7 +621,7 @@ or decision. Keep private reviews and working records outside the repository.
 | S08 | Old sparse collector and candidate bootstrap | They predate the complete trusted reader. Port only compatible fixes from the saved branch. |
 | S09 | New certificate format for shared builds | Existing batch issuance supports shared work. Preserve the format read by deployed main. |
 | S10 | Reapplying the draft-loss patch | The shared workspace already has the protection. Retain the recovery regression. |
-| S19 | Known solutions as blind tasks | The transfer proof and #29 issues are public. Reserve unseen work for W4. |
+| S19 | Known solutions as blind tasks | The archived transfer proof and #29 are known controls. Reserve unseen work for W4. |
 
 ### Deferred with reasons · 26
 
