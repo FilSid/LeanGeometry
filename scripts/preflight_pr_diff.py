@@ -184,6 +184,14 @@ def compare(args):
             try:
                 revision, reader = load_reader(worktree, None if index else base)
                 result["revision"] = revision
+                # Show both original path selections even if a transition
+                # subsequently fails. Only the validated union can be scheduled.
+                raw_pr = reader.ci_scope.changes(ancestor, head)
+                raw_merge = reader.ci_scope.changes(base, merge)
+                result["raw_pr"] = dict(paths=len(raw_pr.files), projects=sorted(raw_pr.projects),
+                                        scopes=sorted(reader.required_scopes(raw_pr.files)))
+                result["raw_merge"] = dict(paths=len(raw_merge.files), projects=sorted(raw_merge.projects))
+                del raw_pr, raw_merge
                 diff = reader.ci_scope.proposed_changes(base, head, merge=merge)
                 if b"".join(status.encode() + b"\0" + os.fsencode(p) + b"\0"
                             for p, status in diff.files.items()) != raw:

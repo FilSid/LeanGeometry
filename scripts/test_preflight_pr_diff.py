@@ -88,6 +88,8 @@ class PreflightTests(unittest.TestCase):
         self.assertNotEqual(first["tree"], git(self.source, "--no-replace-objects", "rev-parse", "HEAD^{tree}"))
         for reader in first["readers"]:
             self.assertEqual(reader["status"], "scope only")
+            self.assertEqual(reader["raw_pr"]["paths"], 3)
+            self.assertEqual(reader["raw_merge"]["paths"], 3)
             self.assertEqual(reader["scopes"], ["main", PAPER])
             self.assertEqual(reader["projects"], [".", PAPER])
         self.assertNotEqual(subprocess.run(["git", "cat-file", "-e", first["local_merge"]],

@@ -229,9 +229,12 @@ def successor(tree, package, entry, *, initial):
         lines = [line.strip() for line in tree.text(path).splitlines() if line.strip()]
         if lines[:1] == ["module"]:
             lines.pop(0)
-        if lines[:2] != ["import " + module, "#check " + name]:
+        imports = []
+        while lines and re.fullmatch(r"(?:public )?import [\w.']+", lines[0]):
+            imports.append(lines.pop(0).split()[-1])
+        if module not in imports or lines[:1] != ["#check " + name]:
             raise ValueError(f"Missing direct replacement probe in {path}.")
-        if not any(re.match(r"^(?:example|theorem|lemma|#guard)\b", line) for line in lines[2:]):
+        if len(lines) < 2 or not re.match(r"^(?:example|theorem|lemma|#guard)\b", lines[1]):
             raise ValueError(f"Missing independent replacement exercise in {path}.")
 
 

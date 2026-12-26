@@ -149,7 +149,7 @@ class History(unittest.TestCase):
             test, client = "LeanGeometryTests." + label, f"test/independent/{label}.lean"
             files["test/LeanGeometryTests.lean"] += f"import {test}\n"
             files[f"test/LeanGeometryTests/{label}.lean"] = f"import {module}\n#check {target}\nexample := {target}\n"
-            files[client] = f"import {module}\n#check {target}\nexample : True := {target}\n"
+            files[client] = f"import {module}\nimport Mathlib.Util.AssertNoSorry\n#check {target}\nexample : True := {target}\n"
             entries[pkg] = dict(source=self.base, destination=dest, modules=[module],
                                 probe=module + "::" + target,
                                 files={p: test if p.endswith(".txt") else module for p in inputs},
