@@ -2,15 +2,20 @@
 
 ## Current task
 
-**2026-12-26 UTC · P8.0 active.** Resume from `eafd47b`, incorporating
-P7-Final, the approved plan at `1b92fe2e` and [W0 through W4](p8-results.md#w4-decision).
-Reconcile the 74 historical paths, start independent review of the shared
-mathematics, record the package inventories and baseline, then port
-the shared foundations in dependency order. Keep both paper projects
-active. Use the [P8.0 checks](#p80--reconcile-the-earlier-work-and-extract-shared-foundations).
-Preserve the reviewed W4 producer chain through `31f1121c`. Do not
-transfer trial certificates. W3 hosted smoke is separate from the
-joint run required in P8.4. One cumulative PR after P8.5. No P9 or merge.
+**2026-12-26 UTC · P8.0 in verification.** Follow [W0 through W4](p8-results.md#w4-decision)
+and the [P8.0 checks](#p80--reconcile-the-earlier-work-and-extract-shared-foundations).
+Starting from `41b9f83f`, the four dependency groups through `71774738`
+port all 40 shared library paths. `0fd2a6c6` adds 27 named checks.
+`7f1628f6` checks topic boundaries. Verify production at `1708970c` against
+the W4 producer chain through `31f1121c`. Recheck interfaces, actual clients,
+source review and the 74-path disposition before closing the stage.
+Both paper suites passed independently with prepared artifacts.
+The [inventory](../docs/p8-inventory.md) at `cc070ebe` includes the
+private cross-project uses. Resolve the 25 collisions in the isolated
+Poisson expansion experiment. Keep both projects active and no changes
+to their pins. Repeat cumulative preflight. No inherited certificates.
+The W3 smoke run does not cover P8.4 coexistence. One cumulative PR
+after P8.5. No P9 or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
