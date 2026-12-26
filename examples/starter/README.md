@@ -82,7 +82,7 @@ lake exe mathlib/cache --cache-from=master get \
 lake build --wfail
 ```
 
-At this pin Lake can warn about missing manifests **inside** `QinCompat`
+At this pin Lake can warn about missing manifests **inside** `DifferentialGeometry`
 and `OpenGALib`. Both are path packages in LeanGeometry. Check that the
 new project's `lake-manifest.json` records them under the pinned checkout
 and commit that manifest. Subsequent builds need no update.

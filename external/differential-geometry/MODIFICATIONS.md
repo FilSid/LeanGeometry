@@ -42,3 +42,11 @@ Those adaptations are outside the 120 supported modules. The archived
 geodesic, variation and exponential-map chains have separate validation
 limits. Original and adapted Git IDs are in [the map](SOURCE_MAP.json).
 Restore the source and its mapping together on rollback.
+
+## 2026-12-26 · Root cutover
+
+All five source imports now use the upstream prefix, with unchanged
+visibility. The root resolves this local package directly. The former
+compatibility package and this release have byte-identical LICENSE and
+NOTICE files. Retain the old revision credit in Bundles. The independent
+QinBridge still uses its original Git dependency.

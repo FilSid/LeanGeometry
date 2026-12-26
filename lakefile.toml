@@ -22,14 +22,8 @@ git = "https://github.com/scottnarmstrong/EllipticRegularityLean.git"
 rev = "1e29da02bcc6e3c2359a5b8e0559e76d02ec4002"
 
 [[require]]
-name = "QinCompat"
-path = "compat/qin"
-
-# Use a single Qin revision while the compatibility package is active.
-[[require]]
 name = "DifferentialGeometry"
-git = "https://github.com/qinz1yang/differential-geometry.git"
-rev = "13c41a632efb8fbf93101c8a20f2a9214ab33240"
+path = "external/differential-geometry"
 
 [[require]]
 name = "mathlib"

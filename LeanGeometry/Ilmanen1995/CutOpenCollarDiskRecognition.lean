@@ -1,6 +1,6 @@
 module
 
-public import QinCompat.External.Schoenflies.PolygonalJordan
+public import DifferentialGeometry.External.Schoenflies.PolygonalJordan
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-! # A separation criterion for a compact planar realization

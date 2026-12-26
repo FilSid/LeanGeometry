@@ -3,7 +3,7 @@ module
 public import LeanGeometry.Ilmanen1995.MaterialTriangleRealization
 public import LeanGeometry.Ilmanen1995.CompactSurfaceGenus
 public import LeanGeometry.Ilmanen1995.SimplicialEulerGluing
-import QinCompat.Topology.SimplicialComplex.GeometricEulerCharacteristic
+import DifferentialGeometry.Topology.SimplicialComplex.GeometricEulerCharacteristic
 import Mathlib.Tactic.Abel
 
 /-! # The singular Euler characteristic of material simplex charts -/

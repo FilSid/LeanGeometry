@@ -196,7 +196,7 @@ general smoothness. A joint client imports the seven PaperLib modules and the ac
 
 The `module` test passed but dropping the header caused collisions in both orders. Loading dependencies fully exposed both QinCompat and TauCeti versions of `Convexity.StdSimplex.contractibleSpace` and `Convexity.StdSimplex.locallyPathConnectedSpace`.
 
-The [Qin compatibility patch](../compat/qin/qin-13c41a6-euler.patch) changes only the names and priorities of these two finite-index instances, retaining hypotheses and proofs. TauCeti's contractibility instance also covers infinite nonempty indices. After `lake test` the [legacy import test](../test/independent/PaperLibImports.lean) loads the entire joint test module and checks contractibility for nonempty infinite indices, local path connectedness for empty indices and both Qin proofs by name.
+The [local Qin adaptation](../external/differential-geometry/MODIFICATIONS.md) changes only the names and priorities of these two finite-index instances, retaining hypotheses and proofs. TauCeti's contractibility instance also covers infinite nonempty indices. After `lake test` the [legacy import test](../test/independent/PaperLibImports.lean) loads the entire joint test module and checks contractibility for nonempty infinite indices, local path connectedness for empty indices and both Qin proofs by name.
 
 ## Independent review on `892ba9c`
 

@@ -176,7 +176,7 @@ immersion curvature and Qin metrics can expand in one invocation.
 ```sh
 lake build --wfail +LeanGeometryTests.MCFLegacyGaussian \
   +LeanGeometryTests.BrakkePlane +LeanGeometryTests.ImmersionMeanCurvature \
-  +QinCompat.Geometry.Metric.Basic
+  +DifferentialGeometry.Geometry.Metric.Basic
 ```
 
 Each client retains its own imports. Reuse the active proof session for

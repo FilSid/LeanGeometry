@@ -92,7 +92,7 @@
         "provenance/README.md",
         "provenance/SOURCES.json"
       ],
-      "status": "candidate",
+      "status": "adopted",
       "roots": [
         "DifferentialGeometry"
       ],
@@ -279,7 +279,6 @@
       "OpenGALib",
       "TauCeti",
       "elliptic_regularity",
-      "QinCompat",
       "DifferentialGeometry",
       "mathlib",
       "FormalPapers"
@@ -305,20 +304,6 @@
       "new_local_proofs": [],
       "new_literature_theorems": 0,
       "scope": "This counts reused infrastructure and declarations added for it. For existing Huisken1990 results see research-progress.md."
-    },
-    "compatibility_package": {
-      "package": "QinCompat",
-      "path": "compat/qin",
-      "revision": "Pinned by the LeanGeometry Git tree",
-      "git_dependency": {
-        "package": "DifferentialGeometry",
-        "repo": "https://github.com/qinz1yang/differential-geometry.git",
-        "revision": "13c41a632efb8fbf93101c8a20f2a9214ab33240"
-      },
-      "patch": "compat/qin/qin-13c41a6-module.patch",
-      "scope": "Historical first stage. We initially selected two leaf modules for metrics and the trivial connection. See adopted → DifferentialGeometry → integration for current generation.",
-      "license": "compat/qin/LICENSE",
-      "notice": "compat/qin/NOTICE"
     },
     "previous_verification": {
       "date": "2026-12-03",
@@ -384,17 +369,10 @@
       "root": "Passed lake build --wfail (3322 jobs), lake test --wfail, lake test (3323 jobs), lake env lean test/LeanGeometryTests.lean and axiom checks.",
       "consumer": "A new downstream Lake project required only LeanGeometry via Git. Starting without a manifest, it resolved the same 13 external Git revisions and two local paths. Passed lake build --wfail (3325 jobs). Importing only LeanGeometry and Mathlib.Util.AssertNoSorry covered the Gaussian zero-mean example and other public calls."
     },
-    "compatibility_packages": [
-      {
-        "package": "QinCompat",
-        "path": "compat/qin",
-        "upstream": "DifferentialGeometry",
-        "details": "adopted → DifferentialGeometry → integration"
-      }
-    ],
+    "compatibility_packages": [],
     "ci_cache": "CI fetches the official Mathlib cache with lake exe mathlib/cache get to avoid the executable of the same name in FormalPapers.",
     "migration_record": "toolchain-migration-v4.36.0.md",
-    "history_note": "phase_results, verification and clean_rebuild record the original integration. The root manifest governs current dependencies. See endpoints for public calls.",
+    "history_note": "The compatibility package, phase results, verification and clean rebuild describe former integrations. See vendored and the root manifest for current resolution and endpoints for current applications.",
     "trivial_connection_migration": {
       "canonical_module": "TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial",
       "canonical_declaration": "CovariantDerivative.trivial",
@@ -423,6 +401,20 @@
         "«cslib-frontier»": "3edaa3ebf95cb6efbcf06b44c874b0aa74d90b6c",
         "cslib": "22b39634cb3dc80d829683ad1f65c5680b722309"
       }
+    },
+    "historical_compatibility_package": {
+      "package": "QinCompat",
+      "path": "compat/qin",
+      "revision": "Pinned by the LeanGeometry Git tree",
+      "git_dependency": {
+        "package": "DifferentialGeometry",
+        "repo": "https://github.com/qinz1yang/differential-geometry.git",
+        "revision": "13c41a632efb8fbf93101c8a20f2a9214ab33240"
+      },
+      "patch": "compat/qin/qin-13c41a6-module.patch",
+      "scope": "Historical first stage. We initially selected two leaf modules for metrics and the trivial connection. See adopted → DifferentialGeometry → integration for current generation.",
+      "license": "compat/qin/LICENSE",
+      "notice": "compat/qin/NOTICE"
     }
   },
   "adopted": [
@@ -708,48 +700,40 @@
     },
     {
       "package": "DifferentialGeometry",
-      "package_version": "0.1.5",
+      "package_version": "1.0.0",
       "repo": "https://github.com/qinz1yang/differential-geometry",
-      "revision": "13c41a632efb8fbf93101c8a20f2a9214ab33240",
+      "revision": "260d78bde1734eea2c25ed8b015c254d680f481f",
       "license": {
         "spdx": "Apache-2.0",
-        "source": "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/LICENSE",
-        "notice": "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/NOTICE"
+        "source": "https://github.com/qinz1yang/differential-geometry/blob/260d78bde1734eea2c25ed8b015c254d680f481f/LICENSE",
+        "notice": "https://github.com/qinz1yang/differential-geometry/blob/260d78bde1734eea2c25ed8b015c254d680f481f/NOTICE"
       },
-      "status": "QinCompat supplies metric and topology modules. TauCeti supplies the trivial connection and its evaluation formula.",
-      "last_checked": "2026-12-12",
+      "status": "Local metric, topology and simplex modules. Tau Ceti supplies the trivial connection and evaluation formula.",
+      "last_checked": "2026-12-26",
       "next": "When another Qin declaration is needed, first check module visibility in the official version, then verify through the same public tests.",
       "upstream_environment": {
-        "lean_toolchain": "leanprover/lean4:v4.35.0-rc3",
-        "mathlib_revision": "c55e6e786f49471c72fbddbec5415808896aec1e",
+        "lean_toolchain": "leanprover/lean4:v4.36.0",
+        "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "direct_dependencies": {
-          "mathlib": "v4.35.0-rc3"
+          "mathlib": "v4.36.0"
         },
-        "manifest": "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/lake-manifest.json"
+        "manifest": "https://github.com/qinz1yang/differential-geometry/blob/260d78bde1734eea2c25ed8b015c254d680f481f/lake-manifest.json"
       },
       "lean_toolchain": "leanprover/lean4:v4.36.0",
       "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "kind": "Upstream reuse",
       "integration": {
-        "package": "QinCompat",
-        "source": "Lake Git dependency DifferentialGeometry",
-        "patch": "compat/qin/qin-13c41a6-module.patch",
-        "coverage": "Recursive import closure of Metric.Basic and the topology roots GeometricEulerCharacteristic and PrePolygonTriangulation, totaling 119 modules (1 Geometry, 78 Topology, 40 External).",
-        "simplex_instances": "In QinCompat.Topology.Simplex.Coordinates, qinContractibleSpaceOfFinite and qinLocallyPathConnectedSpaceOfFinite use priority 900 to avoid collisions with the original instances of the same names in TauCeti. Joint import regression in test/independent/PaperLibImports.lean.",
-        "resolved_dependencies": "../lake-manifest.json",
-        "release": "The Git tree includes the compatibility package configuration, generator, license and three patches. The official dependency uses a pinned HTTPS Git revision.",
-        "resolution": "The root uses the same Qin commit as the previous QinCompat. Only QinCompat requires that pin. OpenGALib now depends on Mathlib alone.",
-        "topology_patches": [
-          "compat/qin/qin-13c41a6-euler.patch",
-          "compat/qin/qin-13c41a6-polygon.patch"
-        ]
+        "package": "DifferentialGeometry",
+        "source": "external/differential-geometry",
+        "coverage": "See vendored.differential-geometry for supported modules, exceptions and probes.",
+        "history": "https://github.com/FilSid/LeanGeometry/blob/461f6e950c93249e4cbe4a466df317e739947c34/docs/qin-integration.md"
       },
       "endpoints": [
         {
-          "module": "QinCompat.Geometry.Metric.Basic",
+          "module": "DifferentialGeometry.Geometry.Metric.Basic",
           "declaration": "DifferentialGeometry.metric_inner_self_nonneg",
           "type": "∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] (g : DifferentialGeometry.SmoothRiemannianMetric I M) (x : M) (v : TangentSpace I x), 0 ≤ g.inner x v v",
-          "source": "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/DifferentialGeometry/Geometry/Metric/Basic.lean#L34",
+          "source": "https://github.com/qinz1yang/differential-geometry/blob/260d78bde1734eea2c25ed8b015c254d680f481f/DifferentialGeometry/Geometry/Metric/Basic.lean#L38",
           "public_entry": "LeanGeometry.Imports.Riemannian",
           "sample": {
             "file": "test/LeanGeometryTests.lean",
@@ -762,7 +746,7 @@
           "scope": "Any real normed model E, model with corners I and C∞ manifold M. Explicit smooth Riemannian metric g and arbitrary x, v, including zero vectors and arbitrary dimension.",
           "normalization": "SmoothRiemannianMetric is Mathlib's Bundle.ContMDiffRiemannianMetric I ∞ E (TangentSpace I). The continuous real bilinear form on each fiber is symmetric and positive on nonzero vectors, has a von Neumann bounded unit sublevel set and varies smoothly with the base point.",
           "definitions": [
-            "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/DifferentialGeometry/Geometry/Metric/Basic.lean#L9-L15",
+            "https://github.com/qinz1yang/differential-geometry/blob/260d78bde1734eea2c25ed8b015c254d680f481f/DifferentialGeometry/Geometry/Metric/Basic.lean#L13-L19",
             "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/Riemannian.lean#L245-L252"
           ],
           "statement_review": "Checked binders, definitions, types and normalization against the pinned upstream. No paper theorem was frozen.",
@@ -809,7 +793,7 @@
           }
         }
       ],
-      "official_snapshot_experiments": {
+      "historical_official_snapshot_experiments": {
         "experiment": "qin-integration.md",
         "environment": "Project baseline 4.35.0 / 56a005855ea17e0b0958f73ec801ae140b0a1679",
         "statement_review": "Checked upstream source and types, identifying the explicit metric parameter and trivial bundle connection. No audit against a frozen paper statement.",
@@ -835,7 +819,7 @@
           "cannot import non-`module` DifferentialGeometry.Geometry.Connection.Trivial from `module`"
         ]
       },
-      "verification": {
+      "historical_verification": {
         "experiment": "qin-integration.md",
         "scope": "Port of two upstream leaves and downstream use in the project. Other Qin modules were not built.",
         "statement_review": "Compared both declarations with pinned official source, public #check @ types and the meanings of g.inner and mvfderiv.",
@@ -868,6 +852,11 @@
           }
         ],
         "clean_rebuild": "See project.previous_verification for stage one and project.clean_rebuild for this round."
+      },
+      "verification": {
+        "experiment": "qin-integration.md",
+        "checks": "p7-verification.md",
+        "providers": "../external/differential-geometry/provenance/TAU_CETI_AUDIT.md"
       }
     },
     {

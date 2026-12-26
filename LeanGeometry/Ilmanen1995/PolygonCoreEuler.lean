@@ -1,6 +1,6 @@
 module
 
-public import QinCompat.External.Schoenflies.PrePolygonSep
+public import DifferentialGeometry.External.Schoenflies.PrePolygonSep
 public import LeanGeometry.Ilmanen1995.UniverseLiftedCoreEuler
 public import LeanGeometry.Ilmanen1995.AttachedAnnulusCore
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional

@@ -1,7 +1,7 @@
 /- The general trivial-connection regularity proof below is adapted from Qin's
 DifferentialGeometry (13c41a632efb8fbf93101c8a20f2a9214ab33240).
 Copyright 2026 The DifferentialGeometry contributors; Apache-2.0.
-See compat/qin/LICENSE and compat/qin/NOTICE. -/
+See external/differential-geometry/LICENSE and external/differential-geometry/NOTICE. -/
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita

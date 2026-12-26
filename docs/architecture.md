@@ -340,11 +340,11 @@ fingerprints. Keep actual review and producer logs under the
 
 ## Version choices and integration scope
 
-The project uses [Lean 4.36.0](../lean-toolchain). The [root lock](../lake-manifest.json) records every resolved Git revision and local path. Mathlib is pinned at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The [Lake configuration](../lakefile.toml) pins Qin directly for QinCompat. PaperLib brought in `FormalPapers` and its transitive dependencies `cslib` and `«cslib-frontier»`. See the [migration record](toolchain-migration-v4.36.0.md) for changes since Lean 4.35.0 and Mathlib `56a00585` and regression checks.
+The project uses [Lean 4.36.0](../lean-toolchain). The [root lock](../lake-manifest.json) records every resolved Git revision and local path. Mathlib is pinned at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The [Lake configuration](../lakefile.toml) loads the local Qin v1.0.0 package. PaperLib brought in `FormalPapers` and its transitive dependencies `cslib` and `«cslib-frontier»`. See the [migration record](toolchain-migration-v4.36.0.md) for changes since Lean 4.35.0 and Mathlib `56a00585` and regression checks.
 
 | Upstream and revision | Environment and scope |
 | --- | --- |
-| Qin `13c41a632efb8fbf93101c8a20f2a9214ab33240` | Upstream uses Lean 4.35.0-rc3. QinCompat supplies metric, Euler characteristic and simple polygon triangulation modules. LeanGeometry adapts Qin's general regularity proof for the trivial connection. [Experiments and adaptation](qin-integration.md) |
+| Qin `260d78bde1734eea2c25ed8b015c254d680f481f` | The local package on Lean 4.36.0 supplies metric, Euler characteristic and simple polygon triangulation modules. LeanGeometry adapts Qin's general regularity proof for the trivial connection. [Experiments and adaptation](qin-integration.md) |
 | OpenGA `91145620382c5e7d138ebaa77f921b316161b95d` | The [local package](../external/openga/UPSTREAM.md) maintains ten modules on Mathlib alone. Convergence, atomic varifolds and the mass-energy bound require explicit imports. It restores the original module prefix and retains the previous visibility and proof adjustments. [Changes](../external/openga/MODIFICATIONS.md) |
 | TauCeti `d91980bdc255e6e50506be147ad9bcb88eb9fcc0` | Release `v4.36.0` shares the root Lean and Mathlib. Native imports provide induced metrics, curve energy variation in `FirstVariation.Basic` and the trivial connection. The root does not import TauCeti's extrinsic mean curvature or varifold first variation. [Version record](upstreams.json) |
 | EllipticRegularityLean `1e29da02bcc6e3c2359a5b8e0559e76d02ec4002` | Originally Lean 4.35.0-rc2 and Mathlib `065356127b1dc0016f66b7283ce0ce2c4055aa55`. We use two unmodified proofs, Brunn–Minkowski and the full Gaussian Poincaré Proposition 1.21. Scott's A-free-measures is a separate candidate. [Declarations and literature](knowledge-map.md) |
@@ -387,7 +387,7 @@ Keep the current pins. The varifold decomposition below was compared from source
 
 ## Building and importing Qin
 
-Lake fetches the official pinned commit. `prepareQin` invokes the [generator](../compat/qin/prepare.py) to check HEAD, read the metric leaf and transitive dependencies of Euler characteristic and triangulation via `git cat-file` and apply three patches. The [build rules](../compat/qin/lakefile.lean) write to `compat/qin/.lake/build/qin-src/`. The roots are `QinCompat.Geometry.Metric.Basic`, `QinCompat.Topology.SimplicialComplex.GeometricEulerCharacteristic` and `QinCompat.External.ClassificationOfSurfaces.PrePolygonTriangulation`. [Versions and experiments](qin-integration.md)
+Lake reads [the complete Qin release](../external/differential-geometry/UPSTREAM.md) through a relative path. Its [120 supported modules](../external/differential-geometry/lakefile.toml) depend on the same Mathlib as the root. Archive adaptations require the same Tau Ceti pin. Recheck [joint imports and providers](../external/differential-geometry/provenance/TAU_CETI_AUDIT.md) before adding entries.
 
 [Riemannian](../LeanGeometry/Imports/Riemannian.lean) publicly imports the metric. Ilmanen proofs use Qin topology. [MaterialSimplicialEuler](../LeanGeometry/Ilmanen1995/MaterialSimplicialEuler.lean) uses ordinary `import` for Euler characteristic. [InscribedPolygonInsideComplex](../LeanGeometry/Ilmanen1995/InscribedPolygonInsideComplex.lean) uses `public import` for triangulation.
 

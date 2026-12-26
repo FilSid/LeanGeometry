@@ -23,7 +23,7 @@ DeGiorgi copy in this release as the only copy in the tree.
 
 ## Support
 
-This candidate is outside the root Lake graph. The archived umbrella
+The root uses this path package. The archived umbrella
 `DifferentialGeometry` must never be built or imported as a substitute
 for an explicit support list. Presence here does not certify that a file
 builds or that its instances agree with those in LeanGeometry.
