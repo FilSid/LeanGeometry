@@ -22,7 +22,7 @@ $$
 0\le -8\pi + \frac{96\pi}{13}=-\frac{8\pi}{13}.
 $$
 
-**Scope of the formalization.** Keep the parameter error separate from the area bound. The comparison for (10) reports $1\le s\le R$. The [Lean definition](LeanGeometry/Ilmanen1995/RelativeExtendedCurvature.lean#L23-L26) uses $0\lt s\le R$, so the supremum may be larger. Both give one on this disk. The proof uses the [capped Euler genus](docs/research-progress.md#equation-9-and-capped-genus) defined through compact subsurfaces.
+**Scope of the formalization.** Keep the parameter error separate from the area bound. The definition of $D'$ below (10) uses $1\le s\le R$. The [Lean definition](LeanGeometry/Ilmanen1995/RelativeExtendedCurvature.lean#L23-L26) uses $0\lt s\le R$, so the supremum may be larger. Both give one on this disk. The proof uses the [capped Euler genus](docs/research-progress.md#equation-9-and-capped-genus) defined through compact subsurfaces.
 
 **Proved parameter range for this version.** Taking $0\lt \varepsilon\le 1$ preserves the constants and component term. The [comparison on the inner ball](LeanGeometry/Ilmanen1995/WeightedSliceCurvature.lean#L300-L304) uses $1-\varepsilon\ge 0$. This sufficient range carries no sharpness claim. The [paper index](papers/Ilmanen1995/README.md) links the reviewed theorem and PR. The calculation above is on paper. The [Lean clients](test/LeanGeometryTests/IlmanenSmoothImmersion.lean#L126-L156) test the corrected theorem on the disk and the empty surface.
 

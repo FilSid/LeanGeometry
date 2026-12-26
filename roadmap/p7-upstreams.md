@@ -4,7 +4,7 @@
 passed locally through `d4a54a3`. Library and package inputs are still
 unchanged. Verify the seven OpenGA consumers before enabling the
 three additional entries. See [maintenance](../external/README.md).
-F1 still awaits fresh inspection of the printed page. The rollback
+Direct inspection of p. 6 has confirmed F1. The rollback
 point before source policy is `9686095`.
 
 [Sequence](README.md#delivery-sequence) · [Source decisions](#six-source-decisions) ·
@@ -94,7 +94,7 @@ dependent changes first and restore switch commits as units.
 | --- | --- | --- |
 | P7-Plan · verified | Remote-only recovery above | `6230611f..a179824`, then this handoff |
 | [P7.0](#p70-handoff) · verified | Maintainer merge and successful current-main replay | `461f6e95` integrated at `a96bc28c` |
-| [P7.1a](#p71a-comparison-baseline) · comparison verified | Reproduce F1–F5, establish pre-migration comparison | `34d4d09..fc76197` · [evidence and source gap](../docs/p7-verification.md) |
+| [P7.1a](#p71a-comparison-baseline) · comparison verified | Reproduce F1–F5, establish pre-migration comparison | `34d4d09..fc76197` · [evidence and source comparison](../docs/p7-verification.md) |
 | [P7.1b](#p71b-source-and-maintenance-rules) · verified | Validate source rules, F6 and unchanged interfaces | `9686095..d4a54a3` · [controls](../docs/p7-verification.md#source-policy-and-sample-locations) |
 | [P7.2](#p72-openga) · pending | Seven equivalent modules, three additions, generator retired | File comparisons, joint clients and separate expansion commit |
 | [P7.3a](#p73a-qin-snapshot) · pending | Account for the entire distributable snapshot | Licence inventory, original hashes and exclusions, old provider active |

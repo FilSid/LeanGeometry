@@ -42,9 +42,18 @@ See [the workflow matrix](../roadmap/p8-workflow.md#main-branch-findings).
 * **F1.** The previous coverage summary omitted the effect of changing
   the radius set. Inspection found positive-radius control in both
   formulations. [Errata](../ERRATA.md) and [the paper entry](../papers/Ilmanen1995/README.md)
-  now separate this from the epsilon correction and capped genus. The
-  reported printed interval comes from the earlier comparison. A fresh
-  check of the original page remains open. No stronger proof is claimed.
+  now separate this from the epsilon correction and capped genus.
+  Direct inspection of the 37-page *Preliminary Version*, printed p. 6,
+  confirms the closed interval `[1,R]` under the supremum in the
+  definition of D′ after (10), the printed condition ε > 0 and capping
+  boundary circles by disks. The formal ratio ranges over `(0,R]`.
+  With R > 1 and ε > 0 its coefficient is positive, so enlarging the
+  supremum can weaken the conclusion. The formal proof takes ε ≤ 1
+  and extends capped Euler genus by compact subsurfaces. The component
+  term counts components meeting the unit ball in both versions.
+  The checked PDF has SHA-256
+  `f9da2d391772579285b1f92db1a5a1fdd5956ac50c2f503351cf0f412683bffc`.
+  No stronger proof is claimed.
 * **F2.** Before repair nine negative assertions failed across issuer
   and collector tests. The old parsers accepted impossible counts, local
   axiom sets exceeding the audit and contradictory types or axioms.
