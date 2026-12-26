@@ -7,10 +7,10 @@ for the fixed source choices. The root uses Lean 4.36.0 throughout.
 
 ## Distribution and support
 
-The initial migration candidates are OpenGA (seven current modules and
-three opt-in extensions), Qin v1.0.0 (whole snapshot, selected entries),
-PaperLib (explicit library and test closure) and residual elliptic
-results if exact substitutions fail. The roadmap records repository URLs,
+Support covers OpenGA (seven client modules and three opt-in extensions),
+Qin v1.0.0 (whole snapshot with selected entries) and PaperLib (explicit
+library and test closure). The [elliptic replacements](../docs/elliptic-integration.md)
+need no remaining upstream package. The roadmap records repository URLs,
 full commits and module lists. A candidate is outside the root graph.
 An adopted source has its own records below. Only imports deliberately
 re-exported by the root form part of its default API.

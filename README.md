@@ -63,7 +63,7 @@ For a particular question, start with a [topic import](docs/knowledge-map.md#top
 | To work with | Start here |
 | --- | --- |
 | Metrics, Levi-Civita connections and covariant derivatives | [Riemannian geometry](LeanGeometry/Imports/Riemannian.lean) and [bundles](LeanGeometry/Imports/Bundles.lean) reuse Mathlib, Qin and Tau Ceti. See also the [trace and average curvature conversion](LeanGeometry/Compat/Immersion/MeanCurvature.lean). |
-| Parametrized area, volumes and energy bounds | [GMT](LeanGeometry/Imports/GMT.lean) exposes OpenGA's mass formula and the Brunn–Minkowski inequality from EllipticRegularityLean. [PDE](LeanGeometry/Imports/PDE.lean) exposes its Gaussian Poincaré inequality. |
+| Parametrized area, volumes and energy bounds | [GMT](LeanGeometry/Imports/GMT.lean) exposes OpenGA's mass formula and Brunn–Minkowski. [PDE](LeanGeometry/Imports/PDE.lean) exposes Gaussian Poincaré. Both inequalities now use [Tau Ceti in the original coordinates](docs/elliptic-integration.md). |
 | Q-valued analysis | [Matching distance](LeanGeometry/GMT/QValued/Matching.lean), [intrinsic Sobolev maps](LeanGeometry/GMT/QValued/Sobolev.lean) and [Dirichlet theory](LeanGeometry/GMT/QValued/Dirichlet.lean). |
 
 ## Research in progress
@@ -139,7 +139,7 @@ for differential geometry, connections and variation. Lake resolves both at fixe
 | [CloK-Lab and OpenGA contributors](https://github.com/CloK-Lab/OpenGA) | Grassmannians and parametrized varifolds | [Local path](external/openga/UPSTREAM.md), ten maintained modules, including three opt-in extensions |
 | [Yuan Liao, Ziyang Qin and contributors](https://github.com/qinz1yang/differential-geometry) | Metrics, triangulation and Euler characteristic | [Local v1.0.0 snapshot](external/differential-geometry/UPSTREAM.md), 120 maintained modules |
 | [Google DeepMind and FormalPapers contributors](https://github.com/google-deepmind/formal-papers) | PaperLib comparisons for geometric flows and GMT | [Local path](external/paperlib/UPSTREAM.md), 15 library modules and 33 more for tests, explicit imports |
-| [Scott Armstrong and EllipticRegularityLean contributors](https://github.com/scottnarmstrong/EllipticRegularityLean) | Brunn–Minkowski and Gaussian Poincaré | Pinned Git, two entries |
+| [Scott Armstrong, Tuomo Kuusi, Amélie Loher and EllipticRegularityLean contributors](https://github.com/scottnarmstrong/EllipticRegularityLean) | Brunn–Minkowski and Gaussian Poincaré | [Original interfaces](docs/elliptic-integration.md), proved locally on Mathlib and Tau Ceti |
 
 Source availability, tested modules and default exports have different
 scopes. See the [maintainer index](external/README.md) for support
