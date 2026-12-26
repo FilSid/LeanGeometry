@@ -104,8 +104,13 @@ def historical(tree, package, entry):
     public = set()
     if package in (KAWA, BRIDGE):
         table = KAWA + "/docs/" + ("qin-" if package == BRIDGE else "") + "axioms.tsv"
-        if old.files.get(table) != tree.files.get(table):
+        edges = table.replace("axioms.tsv", "edges.tsv")
+        if (any(old.files.get(p) != tree.files.get(p) for p in (table, edges))
+                or not tree.text(edges).startswith("declaration\tuses\n")):
             raise ValueError(f"Historical audit changed for {package}.")
+        clients = [entry["files"][path] for path in originals if path.endswith(".txt")]
+        if not clients or len(clients) != len(set(clients)) or set(clients) - set(entry["tests"]):
+            raise ValueError(f"Expected a registered replacement test for each old client of {package}.")
         header, *rows = tree.text(table).splitlines()
         if header != "module\tdeclaration\tvisibility\taxioms":
             raise ValueError(f"Invalid historical audit for {package}.")
@@ -146,6 +151,15 @@ def module_path(module):
     return module.replace(".", "/") + ".lean"
 
 
+def library(config, name, directory="."):
+    libs = [lib for lib in config["lean_lib"] if lib["name"] == name]
+    if (len(libs) != 1 or libs[0].get("srcDir", ".") != directory
+            or config.get("srcDir", ".") != "."
+            or config.get("manifestFile", "lake-manifest.json") != "lake-manifest.json"):
+        raise ValueError(f"Unexpected source or lock routing for {name}.")
+    return libs[0]
+
+
 def modules(values, root):
     if (not isinstance(values, list) or not values or not all(
             isinstance(v, str) and re.fullmatch(root + r"(?:\.[A-Za-z_][A-Za-z0-9_']*)+", v)
@@ -163,13 +177,16 @@ def successor(tree, package, entry, *, initial):
     modules(live, root)
     modules(entry["tests"], "LeanGeometryTests")
     if (not isinstance(entry["files"], dict) or not entry["files"]
-            or not all(m in live for m in entry["files"].values())
+            or not all(m in (entry["tests"] if p.endswith(".txt") else live)
+                       for p, m in entry["files"].items())
             or not isinstance(entry["declarations"], dict)
             or not all(isinstance(s, str) and s for s in entry["declarations"].values())):
         raise ValueError(f"Invalid migration mapping for {package}.")
     if "lakefile.lean" in tree.files:
         raise ValueError("Unexpected second root configuration.")
     config = tomllib.loads(tree.text("lakefile.toml"))
+    library(config, "LeanGeometry")
+    library(config, "LeanGeometryTests", "test")
     if config.get("testDriver") != "LeanGeometryTests" or "LeanGeometry" not in config["defaultTargets"]:
         raise ValueError("Missing active root build or test driver.")
     if dest != "main":
@@ -180,14 +197,16 @@ def successor(tree, package, entry, *, initial):
             matches = [p for p in records if p.get("name") == root or p.get(key) == dest]
             if (len(matches) != 1 or matches[0].get("name") != root or matches[0].get(key) != dest
                     or any(p.get("name") == old or p.get(key) == package for p in records)
+                    or matches[0].get("configFile", "lakefile.toml") != "lakefile.toml"
+                    or "git" in matches[0]
                     or (key == "dir" and (matches[0].get("type") != "path"
                                           or matches[0].get("inherited", False)))):
                 raise ValueError(f"Missing or conflicting direct replacement {dest}.")
         tree.config(dest)
         config = tomllib.loads(tree.text(dest + "/lakefile.toml"))
-        libs = [lib for lib in config["lean_lib"] if lib["name"] == root]
-        if (config["name"] != root or len(libs) != 1 or set(live) - set(libs[0]["roots"])
-                or initial and sorted(libs[0]["roots"]) != sorted(live)):
+        roots = library(config, root)["roots"]
+        if (config["name"] != root or set(live) - set(roots)
+                or initial and sorted(roots) != sorted(live)):
             raise ValueError(f"Expected the complete maintained module list for {dest}.")
     for module in live:
         path = ("" if dest == "main" else dest + "/") + module_path(module)
@@ -212,6 +231,8 @@ def successor(tree, package, entry, *, initial):
             lines.pop(0)
         if lines[:2] != ["import " + module, "#check " + name]:
             raise ValueError(f"Missing direct replacement probe in {path}.")
+        if not any(re.match(r"^(?:example|theorem|lemma|#guard)\b", line) for line in lines[2:]):
+            raise ValueError(f"Missing independent replacement exercise in {path}.")
 
 
 def transitions(before, after):
@@ -286,7 +307,8 @@ def verify_integration(git, head, merge, entries):
         paths.add(entry["client"])
         paths.update("test/" + module_path(m) for m in entry["tests"])
         paths.update(("" if dest == "main" else dest + "/") + module_path(m) for m in entry["modules"])
-    changed = git("diff", "--name-only", "--no-renames", "--no-ext-diff", "-z", head, merge, "--")
+    changed = git("diff", "--name-only", "--no-renames", "--no-ext-diff", "--no-relative",
+                  "--ignore-submodules=none", "-z", head, merge, "--")
     if paths.intersection(map(os.fsdecode, changed.split(b"\0"))):
         raise ValueError("Replacement inputs changed in the test merge. Refresh the head.")
 

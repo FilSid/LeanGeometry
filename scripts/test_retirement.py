@@ -64,6 +64,7 @@ def active_packages():
         files[pkg + "/checks/client.txt"] = f"import {module}\n#check KAWA.old\n"
         files[KAWA + "/docs/" + table] = ("module\tdeclaration\tvisibility\taxioms\n"
                                         f"{module}\tKAWA.old\tpublic\t[]\n")
+        files[KAWA + "/docs/" + table.replace("axioms", "edges")] = "declaration\tuses\nKAWA.old\tTrue\n"
     return files
 
 
@@ -147,11 +148,12 @@ class History(unittest.TestCase):
                 del files[path]
             test, client = "LeanGeometryTests." + label, f"test/independent/{label}.lean"
             files["test/LeanGeometryTests.lean"] += f"import {test}\n"
-            files[f"test/LeanGeometryTests/{label}.lean"] = f"import {module}\n#check {target}\n"
+            files[f"test/LeanGeometryTests/{label}.lean"] = f"import {module}\n#check {target}\nexample := {target}\n"
             files[client] = f"import {module}\n#check {target}\nexample : True := {target}\n"
             entries[pkg] = dict(source=self.base, destination=dest, modules=[module],
                                 probe=module + "::" + target,
-                                files=dict.fromkeys(inputs, module), declarations=declarations,
+                                files={p: test if p.endswith(".txt") else module for p in inputs},
+                                declarations=declarations,
                                 tests=[test], client=client)
         return files, entries
 
@@ -295,7 +297,7 @@ class RetirementTests(History):
             (dict(source=self.history.base), "Historical tree"),
             (dict(files={BRIDGE + "/KawaQin.lean": MODULE}), "source and client"),
             (dict(declarations={}), "historical interface"),
-            (dict(tests=["LeanGeometryTests.Missing"]), "Unregistered"),
+            (dict(tests=[*entry["tests"], "LeanGeometryTests.Missing"]), "Unregistered"),
             (dict(destination="external/openga"), "destination"),
         ]
         for changes, error in invalid:
@@ -310,6 +312,12 @@ class RetirementTests(History):
                     ci_scope.proposed_changes(self.base, head)
 
     def test_compat_needs_config_lock_and_maintained_roots(self):
+        files, entries = self.plan(OPENGA)
+        for config in ("lakefile.toml", "external/openga/lakefile.toml"):
+            with self.subTest(config=config):
+                head, _ = self.propose({**files, config: 'srcDir = "Other"\n' + files[config]}, entries)
+                with self.assertRaisesRegex(ValueError, "routing"):
+                    ci_scope.proposed_changes(self.base, head)
         files, entries = self.plan(QIN)
         for path in ("lakefile.toml", "lake-manifest.json"):
             with self.subTest(unchanged=path):
