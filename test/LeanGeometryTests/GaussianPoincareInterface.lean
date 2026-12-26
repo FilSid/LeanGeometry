@@ -23,10 +23,27 @@ example {d : ℕ} (x : Vec d) :
     heat d (1/2) x = (2 * Real.pi) ^ (-(d : ℝ) / 2) * Real.exp (-vecNormSq x / 2) := by
   rw [heat, show 4 * Real.pi * (1/2) = 2 * Real.pi by ring, show (4 : ℝ) * (1/2) = 2 by ring]
 
-example : ‖(1 : Vec 2)‖ = 1 ∧ vecNormSq (1 : Vec 2) = 2 := by
-  constructor
-  · exact norm_one
-  · norm_num [vecNormSq_eq_sum_sq, Fin.sum_univ_two]
+-- Recover the standard product Gaussian after dilation, including the Jacobian.
+example {d : ℕ} {t : ℝ} (ht : 0 < t) (x : Vec d) :
+    Real.sqrt (2 * t) ^ d * heat d t (Real.sqrt (2 * t) • x) = heat d (1/2) x := by
+  have ha : 0 < Real.sqrt (2 * t) := by positivity
+  have hp : (2 * t) ^ (-(d : ℝ) / 2) = (Real.sqrt (2 * t) ^ d)⁻¹ := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_mul_natCast (by positivity), ← Real.rpow_neg (by positivity)]
+    congr 1
+    ring
+  rw [heat, heat, vecNormSq_smul, Real.sq_sqrt (by positivity),
+    show 4 * Real.pi * t = 2 * t * (2 * Real.pi) by ring,
+    show 4 * Real.pi * (1/2) = 2 * Real.pi by ring, show (4 : ℝ) * (1/2) = 2 by ring,
+    Real.mul_rpow (by positivity) (by positivity), hp, ← mul_assoc, ← mul_assoc,
+    mul_inv_cancel₀ (pow_ne_zero _ ha.ne'), one_mul]
+  congr 2
+  field_simp
+  ring
+
+example : ‖(1 : Vec 2)‖ = 1 ∧ vecNormSq (1 : Vec 2) = 2 ∧
+    vecEuclideanNorm (1 : Vec 2) = Real.sqrt 2 := by
+  have h : vecNormSq (1 : Vec 2) = 2 := by norm_num [vecNormSq_eq_sum_sq, Fin.sum_univ_two]
+  exact ⟨norm_one, h, congrArg Real.sqrt h⟩
 
 example (x : Vec 2) :
     vecEuclideanNorm (classicalGradient (fun y : Vec 2 => y 0 + y 1) x) ^ 2 = 2 := by

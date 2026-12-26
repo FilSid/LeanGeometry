@@ -65,10 +65,16 @@ for provider in upstreams["adopted"]:
     name = provider["package"]
     if name == "elliptic_regularity":
         expected = {
-            "PDE.brunn_minkowski": "LeanGeometry.Compat.PDE.BrunnMinkowski",
-            "PDE.GaussianPoincare.gaussian_poincare_full": "LeanGeometry.Compat.PDE.GaussianPoincare",
+            "PDE.brunn_minkowski": "LeanGeometry.Analysis.PDE.BrunnMinkowski",
+            "PDE.GaussianPoincare.gaussian_poincare_full": "LeanGeometry.Analysis.PDE.GaussianPoincare",
         }
         integration = provider["integration"]
+        # Keep compatibility imports out of the proof inventory.
+        providers = sorted(
+            ".".join(f.relative_to(root).with_suffix("").parts)
+            for topic in ("Analysis", "Bridges")
+            for f in (root / "LeanGeometry" / topic / "PDE").rglob("*.lean")
+        )
         clients = [f"test/LeanGeometryTests/{topic}Interface.lean"
                    for topic in ("BrunnMinkowski", "GaussianPoincare")]
         if (name in packages or name in local or integration["residual_modules"]
@@ -80,9 +86,9 @@ for provider in upstreams["adopted"]:
                 or {e["declaration"]: e["module"] for e in provider["endpoints"]} != expected
                 or not all((root / f).is_file() for f in [integration["source"], *integration["tests"]])
                 or not set(expected.values()) <= set(integration["providers"])
-                or sorted(integration["providers"]) != sorted(
-                    ".".join(f.relative_to(root).with_suffix("").parts)
-                    for f in (root / "LeanGeometry/Compat/PDE").rglob("*.lean"))):
+                or sorted(integration["providers"]) != providers
+                or any(e["replacement"] != e["module"].replace(".", "/") + ".lean"
+                       for e in provider["endpoints"])):
             raise SystemExit("Stale Elliptic replacement or residual dependency")
     elif name in local:
         slug, rec = local.pop(name)

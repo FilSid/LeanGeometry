@@ -1,6 +1,6 @@
 module
 
-public import LeanGeometry.Compat.PDE.GaussianPoincare
+public import LeanGeometry.Analysis.PDE.GaussianPoincare
 -- Keep the calculus interfaces previously exposed by the interpolation proof.
 public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 public import Mathlib.Analysis.Calculus.ParametricIntegral

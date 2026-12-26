@@ -1451,12 +1451,14 @@
         "source": "docs/elliptic-integration.md",
         "package": null,
         "providers": [
-          "LeanGeometry.Compat.PDE.BrunnMinkowski",
-          "LeanGeometry.Compat.PDE.Coordinates",
-          "LeanGeometry.Compat.PDE.Euclidean",
-          "LeanGeometry.Compat.PDE.GaussianPoincare",
-          "LeanGeometry.Compat.PDE.Gradient",
-          "LeanGeometry.Compat.PDE.PrekopaLeindler"
+          "LeanGeometry.Analysis.PDE.BrunnMinkowski",
+          "LeanGeometry.Analysis.PDE.Coordinates",
+          "LeanGeometry.Analysis.PDE.Euclidean",
+          "LeanGeometry.Analysis.PDE.GaussianPoincare",
+          "LeanGeometry.Analysis.PDE.Gradient",
+          "LeanGeometry.Analysis.PDE.PrekopaLeindler",
+          "LeanGeometry.Bridges.PDE.Euclidean",
+          "LeanGeometry.Bridges.PDE.Gradient"
         ],
         "reused": [
           "TauCeti.MeasureTheory.Measure.Lebesgue.BrunnMinkowski.Basic",
@@ -1472,7 +1474,7 @@
       },
       "endpoints": [
         {
-          "module": "LeanGeometry.Compat.PDE.BrunnMinkowski",
+          "module": "LeanGeometry.Analysis.PDE.BrunnMinkowski",
           "declaration": "PDE.brunn_minkowski",
           "type": "∀ (d : ℕ) (hd : 0 < d) (A B : Set (PDE.Vec d)) (hA : IsCompact A) (hB : IsCompact B) (hAne : A.Nonempty) (hBne : B.Nonempty), MeasureTheory.volume A ^ ((1 : ℝ) / d) + MeasureTheory.volume B ^ ((1 : ℝ) / d) ≤ MeasureTheory.volume (A + B) ^ ((1 : ℝ) / d)",
           "source": "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/Ch1Statements/BrunnMinkowski.lean#L12-L16",
@@ -1511,10 +1513,10 @@
           ],
           "status": "Original application via the same curated import. The provider is now a local proof.",
           "original_module": "Ch1Statements.BrunnMinkowski",
-          "replacement": "LeanGeometry/Compat/PDE/BrunnMinkowski.lean"
+          "replacement": "LeanGeometry/Analysis/PDE/BrunnMinkowski.lean"
         },
         {
-          "module": "LeanGeometry.Compat.PDE.GaussianPoincare",
+          "module": "LeanGeometry.Analysis.PDE.GaussianPoincare",
           "declaration": "PDE.GaussianPoincare.gaussian_poincare_full",
           "public_entry": "LeanGeometry.Imports.PDE",
           "source": "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/PDEFoundation/Analysis/Inequalities/GaussianPoincare/Final.lean#L78-L93",
@@ -1575,7 +1577,7 @@
           },
           "status": "Original application via the same curated import. The provider is now a local proof.",
           "original_module": "PDEFoundation.Analysis.Inequalities.GaussianPoincare.Final",
-          "replacement": "LeanGeometry/Compat/PDE/GaussianPoincare.lean"
+          "replacement": "LeanGeometry/Analysis/PDE/GaussianPoincare.lean"
         }
       ],
       "previous_survey": {

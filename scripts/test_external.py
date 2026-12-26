@@ -163,8 +163,9 @@ class SourceTests(unittest.TestCase):
                          "test/LeanGeometryTests/GaussianPoincareInterface.lean"):
             (self.root / filename).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ext.ROOT / filename, self.root / filename)
-        directory = "LeanGeometry/Compat/PDE"
-        shutil.copytree(ext.ROOT / directory, self.root / directory)
+        for topic in ("Analysis", "Bridges", "Compat"):
+            directory = f"LeanGeometry/{topic}/PDE"
+            shutil.copytree(ext.ROOT / directory, self.root / directory)
         self.assert_lock()
 
     def assert_lock(self, error=None):
@@ -208,7 +209,21 @@ class SourceTests(unittest.TestCase):
             with self.subTest(field=field):
                 self.assert_lock("Stale Elliptic")
         shutil.copyfile(ext.ROOT / "docs/upstreams.json", path)
-        (self.root / "LeanGeometry/Compat/PDE/Coordinates.lean").rename(self.root / "missing.lean")
+        for old in ("Analysis/PDE/Coordinates", "Bridges/PDE/Gradient"):
+            with self.subTest(old=old):
+                target = self.root / f"LeanGeometry/{old}.lean"
+                missing = target.rename(self.root / "missing.lean")
+                self.assert_lock("Stale Elliptic")
+                missing.rename(target)
+
+    def test_elliptic_forward_is_not_the_implementation(self):
+        self.lock_fixture()
+        path = self.root / "docs/upstreams.json"
+        index = ext.read(path)
+        entry = next(p for p in index["adopted"] if p["package"] == "elliptic_regularity")
+        endpoint = entry["endpoints"][0]
+        endpoint["replacement"] = endpoint["replacement"].replace("/Analysis/", "/Compat/")
+        path.write_text(json.dumps(index))
         self.assert_lock("Stale Elliptic")
 
     def test_package_scope_never_disappears(self):

@@ -24,12 +24,12 @@ requires an original source package in the new Lake graph.
 
 | Original source under the fixed commit | Local implementation and change |
 | --- | --- |
-| PDEFoundation/Ambient/Basic | [Coordinates](../LeanGeometry/Compat/PDE/Coordinates.lean) preserves `PDE.Vec` and `PDE.Mat` as abbreviations. |
-| PDEFoundation/Ambient/{EuclideanNorm,Basis} | [Euclidean](../LeanGeometry/Compat/PDE/Euclidean.lean) uses the coordinate equivalence for Euclidean length. Product coordinates still have the supremum norm. |
-| PDEFoundation/Sobolev/ClassicalGradient | [Gradient](../LeanGeometry/Compat/PDE/Gradient.lean) evaluates the Fréchet derivative on coordinate unit vectors. |
-| PDEFoundation/FunctionalInequalities/PrekopaLeindler/* | [Prékopa–Leindler](../LeanGeometry/Compat/PDE/PrekopaLeindler.lean) reorders arguments for the Tau Ceti weight convention. |
-| Ch1Statements/BrunnMinkowski and PDEFoundation/FunctionalInequalities/BrunnMinkowski* | [Brunn–Minkowski](../LeanGeometry/Compat/PDE/BrunnMinkowski.lean) transports volume and addition to the inner product model. |
-| PDEFoundation/Analysis/Inequalities/GaussianPoincare/* | [Gaussian Poincaré](../LeanGeometry/Compat/PDE/GaussianPoincare.lean) uses dilation of the product measure instead of two-copy interpolation. |
+| PDEFoundation/Ambient/Basic | [Coordinates](../LeanGeometry/Analysis/PDE/Coordinates.lean) preserves `PDE.Vec` and `PDE.Mat` as abbreviations. |
+| PDEFoundation/Ambient/{EuclideanNorm,Basis} | [Euclidean](../LeanGeometry/Analysis/PDE/Euclidean.lean) uses the coordinate equivalence for Euclidean length. Product coordinates still have the supremum norm. |
+| PDEFoundation/Sobolev/ClassicalGradient | [Gradient](../LeanGeometry/Analysis/PDE/Gradient.lean) evaluates the Fréchet derivative on coordinate unit vectors. |
+| PDEFoundation/FunctionalInequalities/PrekopaLeindler/* | [Prékopa–Leindler](../LeanGeometry/Analysis/PDE/PrekopaLeindler.lean) reorders arguments for the Tau Ceti weight convention. |
+| Ch1Statements/BrunnMinkowski and PDEFoundation/FunctionalInequalities/BrunnMinkowski* | [Brunn–Minkowski](../LeanGeometry/Analysis/PDE/BrunnMinkowski.lean) transports volume and addition to the inner product model. |
+| PDEFoundation/Analysis/Inequalities/GaussianPoincare/* | [Gaussian Poincaré](../LeanGeometry/Analysis/PDE/GaussianPoincare.lean) uses dilation of the product measure instead of two-copy interpolation. |
 
 ## Replacement proofs
 
@@ -74,7 +74,20 @@ imports. Preserve the two calculus imports that the old proof exposed.
 The [root tests](../test/LeanGeometryTests/Root.lean) retain the equal-set and
 zero-mean applications.
 
-The isolated comparison retains 97 of 141 original public records.
+For the product norm and explicit Euclidean length import
+[Bridges.PDE.Euclidean](../LeanGeometry/Bridges/PDE/Euclidean.lean).
+Both directions hold in all finite dimensions, with factor `√d` in
+the upper bound on the Euclidean length. The vector `(1,1)` has product
+norm 1 and Euclidean length `√2`. The
+[gradient comparison](../LeanGeometry/Bridges/PDE/Gradient.lean)
+evaluates the derivative on coordinate unit vectors, recovers its action
+by the dot product, and bounds the squared length by `d * L²` when the
+operator norm is bounded by `L`. It gives no dimension-free isometry.
+For `t > 0` the Gaussian test uses dilation by `√(2t)` and the corresponding
+Jacobian to recover the time-`1/2` kernel. All six original
+`LeanGeometry.Compat.PDE` imports still work through public forwards.
+
+The P7 isolated comparison retained 97 of 141 original public records.
 Of those, 90 are handwritten and seven generated. All 97 have matching
 transitive axiom sets. Three type digests differ in generated binder
 names carrying the module path. The two additional equation lemmas
