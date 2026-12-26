@@ -925,3 +925,8 @@ digests in order are
 and `ff8c03b160c1369ee8a57f9c1dfa6038b0000155539cf83135597c6546151517`.
 All 75 named groups reproduced with no unexplained differences or
 retirements. Recheck the final delivery separately.
+
+Private evidence bundle `LeanGeometry-P8-1-evidence.zip` contains
+435 verified files. SHA-256
+`4eb1db77cf464db334c3ffd160fc2446c21f2eca35a3358a01de7e9d08a9a1f4`.
+Use the P8.0 public export and the previous producer records alongside it.
