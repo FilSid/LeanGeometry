@@ -1,18 +1,29 @@
 # P8.0–P8.5 · Shared foundations and a single library
 
-**Planned.** Begin after the remote [P7-Final](p7-upstreams.md#p7-final)
-checkpoint has been verified and [P8-W4](p8-workflow.md) has passed. Start from the revision incorporating
-both sets of changes. W0 reads the historical work. W3 can reuse the
-acceptance fixes it needs. Keep the architectural changes for this phase.
+**Planned.** Follow the [current handoff](p8-workflow.md#current-task).
+Begin only after verifying the remote [P7-Final](p7-upstreams.md#p7-final)
+checkpoint and passing P8-W4, including its cross-model handoff.
+Start from the revision incorporating both sets of changes.
+W0 reads the historical work, W3 adapts applicable acceptance fixes
+and P8.0 ports the architecture. Use the [historical dispositions](p8-workflow.md#historical-dispositions)
+throughout. Keep the [independent source review](p8-workflow.md#independent-source-review)
+for key mathematical work, including changes to old definitions and callers.
 
 All six steps are required. If a prerequisite fails, record the precise
-gap, remedy and test for resuming. When work starts, point the
-[roadmap index](README.md) here and maintain one current handoff. Keep
-commits small. At each milestone verify the remote tip and link the
+gap, remedy and test for resuming. Proceed with unaffected work.
+When W4 passes, point the [roadmap index](README.md) here, close
+the W handoff and maintain just one current task on this page.
+After each context compaction during P8 read the complete current task
+from the remote integration branch and reconcile the checkout and
+evidence. Keep commits small. Push at each milestone, verify the remote tip and link the
 comparison, tests, independent review, rollback commit and remaining
 work. Follow the P7 recovery and publication rules under the authorization
 for this phase. Apply [formal acceptance](../docs/acceptance.md) to the
-actual candidate.
+actual candidate. Repeat [cumulative preflight](../docs/package-retirement.md#repeatable-cumulative-preflight)
+after major structural changes, before, between and after retirements
+and at final delivery. Use the current trusted base and independently
+reviewed readers with full history. Verify both the PR diff and the
+ordered local merge. Label scope-only checks and simulated evidence.
 
 ## Historical branches and evidence
 
@@ -37,15 +48,22 @@ baseline. For each group of changes record whether it is already present
 in equivalent form, reusable directly, needs adapting to new interfaces,
 has a better replacement or remains unresolved. Include the reason,
 destination commit, tests and rollback point. Recheck only the differences
-where the work has already landed. Never overlay the historical branch on
-the new baseline. Preserve the P7.0 trusted checker, P7 sources and locks
-and W3 workflow fixes.
+where the work has already landed. The historical source changed 74
+paths. At P7-Final, 19 of those paths
+also changed on the integration branch. An isolated merge comparison
+reported seven text conflicts. Recompute after W4 and check semantic
+conflicts even in clean merges. Never overlay the historical branch on
+the new baseline. Preserve the P7.0 and P7.0b trust boundaries, P7
+sources and pins, and W3 workflow fixes.
 
 ### Recheck the shared mathematics
 
 The historical comparison starts with 11 source files, 10 destination
-modules, 42 public names and 16 comparable definition bodies. Recompute
-the scope from the candidate. Follow the
+modules, 42 public names and 16 comparable definition bodies. The 79
+archived comparisons include those 42 names, 12 private relocations,
+three private deduplications and 22 direct comparisons. Replaying the
+old exports reproduced the table, which excludes theorem proof bodies.
+Recompute the scope from the candidate. Follow the
 [Ilmanen extraction plan](README.md#gradual-ilmanen-migration) in dependency
 order, using the historical subjects below under `LeanGeometry`.
 
@@ -82,8 +100,10 @@ Revisit all 107 historical targets, the 27 main-library reports and
 identifies 27 of 103 local targets exercised by behavior tests without a
 direct assertion on the exact name. Review each. Add independent named
 checks where name stability matters and explain the coverage and limits of
-the remaining behavior tests. Size the current review from the actual
-declarations and clients.
+the remaining behavior tests. Revisit the positive-dimensional atom
+and Brakke endpoint clients. Recheck live sample locations and actual
+Lean references with each driver edit. Size the current review from the
+actual declarations and clients.
 
 ### Establish the independent package baselines
 
@@ -107,17 +127,39 @@ declarations and clients.
    P8.4. A review of an endpoint alone leaves its helpers unverified.
 4. Check how `scripts/ci_scope.py`, `scripts/pr_certificate.py`,
    `scripts/ci_project.sh` and `.github/workflows/lean.yml` recognize
-   parent and child projects. Land and verify any required transition
-   rules on the trusted target branch **before** deleting either project.
-   Keep the existing checks active during transition. A deletion must
-   require the complete migration map and tested main-library replacements.
+   parent and child projects. Recheck the deployed P7.0b transitions
+   on trusted main **before** deleting either project. If a necessary
+   rule is missing, keep the projects until maintainers deploy it.
+   This plan grants no additional PR. Keep existing checks active.
+   Require the complete migration map and tested replacements for deletion.
    A missing directory alone must fail.
+
+Apply the [retirement policy](../docs/package-retirement.md) to the
+inventory early. At P7-Final the parent and child axiom tables contain
+1,516 and 212 public rows with 1,716 distinct names in total. They have
+165 and 35 direct text clients. Recount from the trusted trees. Preserve
+the package and every public `module::declaration` before reconciling
+duplicate names. Map every source and each text client, with a distinct
+registered exercise per text client and a separate independent client
+per owner. Preserve the probes and audit every replacement module.
+
+Generate the inventory once and maintain it as modules split. Keep it
+separate from `docs/package-retirements.json` while the projects are
+active. Keep both projects independently buildable throughout P8.1–P8.3.
+Preserve the matching ancestral package trees, ownership and audit
+tables required by the trusted predecessor.
 
 ## P8.1 · Move mathematical comparisons to Bridges
 
-Move `LeanGeometry/Compat/` to `LeanGeometry/Bridges/` and map public imports
-from `LeanGeometry.Compat.*` to `LeanGeometry.Bridges.*`. Group comparisons
-by subject, including Grassmannian, Rectifiable, Varifold, Brakke,
+Classify the declarations in all of `LeanGeometry/Compat/` by use.
+P7-Final has 19 modules, including six PDE modules. Move comparisons
+to `LeanGeometry/Bridges/` and map their public imports to
+`LeanGeometry.Bridges.*`. Place independent definitions and results in
+their mathematical subjects. Split mixed modules as needed. Test
+`(1,1)` in two PDE coordinates. The product norm is 1 and the explicit
+Euclidean length is √2. Retest the two elliptic endpoints and heat
+kernel scaling. Group comparisons by subject, including Grassmannian,
+Rectifiable, Varifold, Brakke,
 Immersion and Kahler. Keep the retired root `compat/` build logic out of
 Bridges. For each conversion between representations, normalizations or
 models, document hypotheses, direction, scope and conditions for a converse.
@@ -136,7 +178,10 @@ default dependency set has not expanded.
 Move the lectures, the negative first Chern class supplement and their
 tests in definition and theorem dependency order. Reuse existing definitions
 and follow the current [naming rules](../docs/architecture.md#naming).
-Record the actual mapping as modules are split.
+Update the P8.0 map as modules split. Test each group from its public
+entry. Track the lecture's argument, actual
+Lean dependencies and requested coverage separately. An alternative
+proof can settle a theorem while a requested supporting result stays open.
 
 | Material | Main-library destination |
 | --- | --- |
@@ -159,6 +204,8 @@ potentials, volume, first Chern class, Calabi–Yau, numerical dimension,
 noncollapsing and limiting mass in analysis, Kähler geometry or
 Kähler–Ricci flow according to subject. Use the same vendored Qin as the
 main library. Check for cycles and duplicate definitions.
+Apply W2 to public clients with the original inputs. Resolve proof-chain
+review gaps as helpers move. Preserve the independence disclosures.
 
 Keep the strength and counterexamples of the original statements. Test
 the following through the new public imports.
@@ -192,37 +239,65 @@ the following through the new public imports.
    comparison. Retain all checks and historical evidence at its old SHA.
    Collect fresh evidence for the new revision. Require individual review
    records for the affected auxiliary results before issuing certificates.
-3. **Retire QinBridge first, then KAWA.** Proceed only after new entries,
+3. On a frozen revision with both projects present, run the
+   [W3 hosted rehearsal](p8-workflow.md#joint-ci-for-p84) for the root,
+   parent, child, replacements, clients, audits and kernel checks.
+   Build KAWA before QinBridge under their respective locks. Explicitly
+   exercise proposed replacements from the inventory while both old
+   projects are active. The deployed selector cannot infer these future
+   retirements. Verify actual hosted logs against the exact inputs. Reassess
+   later changes and rerun affected checks. In isolation rehearse the child
+   transition and joint deletion against the deployed policy. Preserve
+   original trees and audit tables at the source required by that policy.
+4. **Retire QinBridge first, then KAWA.** Proceed only after new entries,
    clients, axiom audits, kernel checks and joint CI pass, all differences
    are explained and historical sources and rollback points are available.
-   Remove redundant Lake files, locks, toolchain files, duplicate
-   implementations and obsolete build routes. Preserve paper indexes and
-   verification material. Repeat the standalone checks from a clean main
-   project without the old packages, dependency directories or caches.
-   P8.4 stays open if either old project is still needed.
+   For each project, commit removal and its retirement entry atomically.
+   Verify the child transition before removing its parent.
+   Preserve the P7 entries. Move needed checks, tools and clients out
+   of the retiring paths. Remove obsolete Lake files, locks, toolchains,
+   duplicate implementations and build routes. Keep paper indexes,
+   historical evidence and links to the relocated checks.
+5. Verify the intermediate child retirement and cumulative deletion.
+   Reject parent-first removal and omissions. For each retired owner
+   verify the entry digest, replacement build, tests, independent client,
+   recursive audit, complete log and current report. Require named main
+   certificates for all mapped targets with the correct providers.
+   Never certify a build of an absent package. Recheck the standalone
+   library in a clean environment without old packages, dependency
+   directories or caches. P8.4 stays open if either old project is needed.
 
 ## P8.5 · Verify the integrated library and workflow
 
+- Sample high `maxHeartbeats` settings, slow modules and numbered
+  `Closure` files only where integrated into the main library. Split
+  measured bottlenecks by proof dependency, preserve required results
+  and compare compilation costs before and after.
+- Reconcile the historical dispositions. Record rollback commits,
+  remaining transition interfaces and their exit conditions. Update
+  the [P9 starting point](gmt-and-mcf.md) without starting P9. Toolchain
+  upgrades, persistent scheduling, remote storage and automation platforms
+  remain separate work.
+- Remove the temporary rehearsal trigger before freezing the final head.
+  Keep its run references. Regenerate evidence for the final SHA.
+  Repeat cumulative preflight with the current
+  trusted base and the candidate separately. Check that compact claims
+  reproduce the reviewed target inventory and every required provider.
 - On the final candidate in a clean environment, rerun downstream and
   independent clients, import boundaries, reverse dependencies, kernel
   and transitive axiom checks. Review the knowledge map, paper indexes,
   all three levels of provenance, [architecture](../docs/architecture.md)
   and [contribution guidance](../CONTRIBUTING.md). Recheck F6 after
-  renames. Confirm the main library carries both retired projects'
-  acceptance duties and historical reports remain readable by revision.
+  renames and confirm that DLSMain and DLSIntrinsic ran. Verify that the
+  main library carries both retired projects' acceptance duties and
+  historical reports remain readable by revision.
 - Repeat the key W1–W4 cases under the new directories and CI routes.
   Use the archived restriction of strong tangents, surface first variation
   comparison and unit tangent recovery as known controls. Record same-host
   replay separately from work by an independent recipient on an unseen task.
-- Sample high `maxHeartbeats` settings, slow modules and numbered
-  `Closure` files only where integrated into the main library. Split by
-  proof dependencies, preserve required results and measure compilation
-  cost before and after.
-- Reconcile every decision on the historical changes. Regenerate evidence
-  for the final SHA. Record rollback commits, any remaining transition
-  interfaces and their exit conditions. Update the [P9 starting point](gmt-and-mcf.md).
-  Toolchain upgrades, persistent scheduling, remote storage and automation
-  platforms remain separate work.
+  Repeat the cross-model handoff on fresh work if the integration
+  changes the recovery or delivery path. Reopen affected checks and
+  reissue evidence after any further edit.
 
 ### Publish the combined change
 
