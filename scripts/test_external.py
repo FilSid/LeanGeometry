@@ -2,7 +2,9 @@
 
 import json
 from pathlib import Path
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -72,8 +74,42 @@ class SourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "removals"):
             ext.verify_map(self.root, self.info)
 
+    def test_unrecognized_scope_and_lake_redirection(self):
+        config = ('name = "Foo"\ndefaultTargets = ["Foo"]\nrequire = []\n'
+                  '[leanOptions]\nautoImplicit = false\n'
+                  '[[lean_lib]]\nname = "Foo"\nroots = ["Foo.A"]\n')
+        info = dict(package="Foo", scope="selection", roots=["Foo"], maintained=["Foo.A"],
+                    entries=["Foo.A"], dependencies=[], options={"autoImplicit": False})
+        paths = {"Foo/A.lean"}
+        def check(text, **overrides):
+            (self.root / "lakefile.toml").write_text(text)
+            return ext.support(self.root, info | overrides, paths, {})
+        self.assertEqual(list(check(config)), ["Foo.A"])
+        with self.assertRaisesRegex(ValueError, "scope"):
+            check(config, scope="selectoin")
+        for k in ("srcDir", "buildDir", "moreLeanArgs"):
+            with self.subTest(k=k), self.assertRaisesRegex(ValueError, "package settings"):
+                check(f'{k} = "archive"\n' + config)
+        with self.assertRaisesRegex(ValueError, "library settings"):
+            check(config + "leanOptions.autoImplicit = true\n")
+        with self.assertRaisesRegex(ValueError, "options"):
+            check(config.replace("false", "true"))
+
+    def test_direct_dependencies_and_declared_entries(self):
+        files, clients = {"Foo.A": self.file, "Foo.B": self.file}, {"Main": self.file}
+        info = {"foo": dict(entries=["Foo.A"], roots=["Foo"], dependencies=["mathlib"])}
+        def check(dependency, entry):
+            return ext.boundaries(files, {"Foo": "foo"}, clients,
+                                  lambda _: {"Foo.A": {dependency}, "Foo.B": set(), "Main": {entry}},
+                                  packages=info)
+        check("Mathlib.Basic", "Foo.A")
+        with self.assertRaisesRegex(ValueError, "Undeclared"):
+            check("TauCeti.X", "Foo.A")
+        with self.assertRaisesRegex(ValueError, "entry"):
+            check("Foo.B", "Foo.B")
+
     def test_duplicate_or_missing_targets(self):
-        info = dict(package="Foo", roots=["Foo"], maintained=["Foo.A", "Foo.A"], entries=["Foo.A"])
+        info = dict(package="Foo", scope="selection", roots=["Foo"], maintained=["Foo.A", "Foo.A"], entries=["Foo.A"])
         with self.assertRaisesRegex(ValueError, "duplicate"):
             ext.support(self.root, info, set(), {})
         info["maintained"].pop()
@@ -107,6 +143,22 @@ class SourceTests(unittest.TestCase):
         for key in (info["revision"], "UPSTREAM.md", ext.MAP):
             with self.assertRaisesRegex(ValueError, "Stale maintainer"):
                 ext.check_summary(summary.replace(key, ""), "foo", info)
+
+    def test_lock_cannot_redirect_the_package_config(self):
+        for filename in ("docs/upstreams.json", "lakefile.toml", "lean-toolchain"):
+            (self.root / filename).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ext.ROOT / filename, self.root / filename)
+        (self.root / "scripts").mkdir()
+        for file in (ext.ROOT / "scripts").glob("*.py"):
+            shutil.copy(file, self.root / "scripts")
+        lock = ext.read(ext.ROOT / "lake-manifest.json")
+        package = next(item for item in lock["packages"] if item.get("dir", "").startswith("external/"))
+        package["configFile"] = "missing.toml"
+        (self.root / "lake-manifest.json").write_text(json.dumps(lock))
+        result = subprocess.run([sys.executable, "-B", "scripts/check_dependency_lock.py"],
+                                cwd=self.root, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("inconsistent vendored source", result.stderr)
 
     def test_package_scope_never_disappears(self):
         for name in ("Test.lean", "lakefile.toml", "lake-manifest.json", ext.MAP):

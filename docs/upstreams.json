@@ -41,6 +41,11 @@
         "mathlib"
       ],
       "options": {
+        "pp": {
+          "unicode": {
+            "fun": true
+          }
+        },
         "autoImplicit": false
       },
       "local": [

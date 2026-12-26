@@ -66,6 +66,8 @@ for provider in upstreams["adopted"]:
         slug, rec = local.pop(name)
         actual = packages.get(name, {})
         if (actual.get("type") != "path" or actual.get("dir") != f"external/{slug}"
+                or actual.get("configFile") != "lakefile.toml" or actual.get("inherited") is not False
+                or actual.get("manifestFile") != "lake-manifest.json" or actual.get("copy") is not False
                 or any(provider[k] != rec[k] for k in ("repo", "revision"))):
             raise SystemExit(f"{name}: inconsistent vendored source or Lake path")
     else:

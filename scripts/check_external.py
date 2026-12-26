@@ -118,6 +118,7 @@ def verify_map(root, info, repo=None, write=False):
 
 def support(root, info, paths, pins):
     name = info["package"]
+    require(info["scope"] in {"selection", "snapshot"}, f"Unknown scope in {name}")
     modules = info["maintained"]
     roots = set(info["roots"])
     require(modules and len(set(modules)) == len(modules), f"Empty or duplicate module in {name}")
@@ -137,18 +138,24 @@ def support(root, info, paths, pins):
     config = tomllib.loads((root / "lakefile.toml").read_text())
     require(config["name"] == name and config["require"] == [pins[n] for n in info["dependencies"]],
             f"Different dependencies in {name}")
-    require(all(config.get("leanOptions", {}).get(k) == v for k, v in info["options"].items()),
-            f"Missing required options for {name}")
+    # Bind the source and output directories, module expansion and effective
+    # compiler settings. A library override can negate a package setting.
+    allowed = {"name", "version", "keywords", "defaultTargets", "platformIndependent",
+               "leanOptions", "require", "lean_lib"}
+    require(config.keys() <= allowed and set(config["defaultTargets"]) == roots,
+            f"Unexpected package settings for {name}")
+    require(config.get("leanOptions") == info["options"], f"Unexpected options for {name}")
     require({lib["name"] for lib in config["lean_lib"]} == roots,
             f"Wrong Lean library roots in {name}")
     for lib in config["lean_lib"]:
-        require(not lib.get("globs") and lib.get("srcDir", ".") == "." and
-                set(lib.get("roots", [lib["name"]])) <= set(modules),
+        require(lib.keys() == {"name", "roots"}, f"Unexpected library settings in {name}")
+        targets = {m for m in modules if m.partition(".")[0] == lib["name"]}
+        require(set(lib["roots"]) == targets and len(lib["roots"]) == len(targets),
                 f"Unexpected library expansion in {name}")
     return files
 
 
-def boundaries(files, providers, clients, parse=check_imports.imports):
+def boundaries(files, providers, clients, parse=check_imports.imports, *, packages=None):
     graph = parse(files | clients)
     for mod, imports in graph.items():
         for dep in imports:
@@ -156,7 +163,16 @@ def boundaries(files, providers, clients, parse=check_imports.imports):
             if mod in files:
                 require(prefix not in {"LeanGeometry", "LeanGeometryTests", "Papers"},
                         f"Reverse import {mod} -> {dep}")
+                if packages is not None:
+                    owner = providers[mod.partition(".")[0]]
+                    spec = packages[owner]
+                    allowed = {"Init", "Lean", "Std", *spec["roots"]}
+                    allowed.update("Mathlib" if name == "mathlib" else name for name in spec["dependencies"])
+                    require(prefix in allowed, f"Undeclared dependency {mod} -> {dep}")
             if prefix in providers:
+                if packages is not None and mod in clients:
+                    require(dep in packages[providers[prefix]]["entries"],
+                            f"Unrecorded direct entry {mod} -> {dep}")
                 require(dep in files and dep != "DifferentialGeometry",
                         f"Unsupported import {mod} -> {dep}. Update the maintained inventory.")
     return graph
@@ -180,6 +196,8 @@ def validate(index, args):
             "Unregistered or missing external project")
     pins = {item["name"]: item for item in tomllib.loads((ROOT / "lakefile.toml").read_text())["require"]}
     paths = {k: v["path"] for k, v in pins.items() if v.get("path", "").startswith("external/")}
+    for name, path in paths.items():
+        require(pins[name] == {"name": name, "path": path}, f"Unexpected root overrides for {name}")
     expected = {}
     files, providers = {}, dict.fromkeys(("Lean", "Init", "Mathlib", "TauCeti", "LeanGeometry",
                                          "LeanGeometryTests"), None)
@@ -190,6 +208,7 @@ def validate(index, args):
         require(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) and not directory.is_symlink(),
                 f"Invalid external directory {slug}")
         repo = args.origin[1] if args.origin and args.origin[0] == slug else None
+        require(info["scope"] in {"selection", "snapshot"}, f"Unknown source scope for {slug}")
         inventory_paths = verify_map(directory, info, repo, args.write)
         require({"LICENSE", "README.md", *info["notices"]} <= inventory_paths,
                 f"Missing attribution for {slug}")
@@ -212,7 +231,8 @@ def validate(index, args):
         for pattern in ("test/independent/*.lean", "test/external/**/*.lean", "scripts/*.lean",
                         "examples/starter/*.lean"):
             clients.update({str(p): p for p in ROOT.glob(pattern)})
-        graph = boundaries(files, {n for n, slug in providers.items() if slug}, clients)
+        owners = {n: slug for n, slug in providers.items() if slug}
+        graph = boundaries(files, owners, clients, packages=packages)
         for info in packages.values():
             if info["status"] != "adopted":
                 continue
