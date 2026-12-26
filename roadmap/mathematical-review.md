@@ -92,18 +92,15 @@ hypotheses. The following decisions illustrate different benefits.
 
 ### Simplifying a repeated step
 
-In [material variation](../LeanGeometry/Geometry/Submanifold/Variation/MaterialVariation.lean#L23-L27),
-[vector transport](../LeanGeometry/Geometry/Submanifold/Variation/VectorTransport.lean#L29-L33)
-and Ilmanen's [first variation](../LeanGeometry/Ilmanen1995/VectorFirstVariation.lean#L155-L159)
-and [Gaussian variation](../LeanGeometry/Ilmanen1995/FixedGaussianChartVariation.lean#L202-L206),
-the same argument split into cases inside and outside an open set.
-Searching by the two mathematical steps sufficed. `ContinuousOn.mul` gives
-continuity of the product on the open set. By `tsupport_mul_subset_left`
-the topological support of the product lies in that of the cutoff, so
-`ContinuousOn.continuous_of_tsupport_subset` gives global continuity.
-The four private statements and imports stay in place, including the
-[use from a fifth module](../LeanGeometry/Ilmanen1995/FrozenChartVariation.lean#L48).
-The shortened proofs and callers build together.
+[Material variation](../LeanGeometry/Geometry/Submanifold/Variation/MaterialVariation.lean)
+and [vector transport](../LeanGeometry/Geometry/Submanifold/Variation/VectorTransport.lean)
+reuse the [chart helper](../LeanGeometry/Geometry/Submanifold/Variation/Chart.lean#L146-L151).
+`ContinuousOn.mul` gives continuity on the open set.
+`tsupport_mul_subset_left` puts the support of the product inside the
+support of the cutoff. Then `ContinuousOn.continuous_of_tsupport_subset`
+gives global continuity. Check private callers such as
+[frozen chart variation](../LeanGeometry/Ilmanen1995/FrozenChartVariation.lean)
+when moving a helper.
 
 ### When to revisit a short interface
 
@@ -118,7 +115,7 @@ everywhere assertion. Only the restricting set needs to be measurable.
 Even similar calls can concern different objects. The
 [ball](../LeanGeometry/Ilmanen1995/UnitComponentArea.lean#L114-L122) and
 [chart](../LeanGeometry/Ilmanen1995/MarkedProjectedGraph.lean#L93-L96)
-proofs use [surface planes](../LeanGeometry/Ilmanen1995/SurfaceVarifold.lean#L17-L23).
+proofs use [surface planes](../LeanGeometry/GMT/Varifold/Surface.lean#L17-L23).
 Mathlib's projection formula applies to both plane models. A lemma for
 `OpenGA.Grassmannian E 2` alone cannot be applied directly to the surface
 model.
@@ -154,7 +151,7 @@ singleton `{1}`. Lean verified mass one in the first case and zero in the
 second. This distinguishes the two candidates. A candidate that is right at
 `1` could still be wrong elsewhere.
 
-The [existing client](../test/LeanGeometryTests/VarifoldVariation.lean#L14-L20)
+The [existing client](../test/LeanGeometryTests/VarifoldVariation.lean#L15-L21)
 uses [`weight_apply`](../LeanGeometry/GMT/Varifold/Basic.lean) in one
 direction and Mathlib's [`Measure.ext`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean#L143-L146)
 in the other. A measure satisfying this law on every measurable set
