@@ -434,3 +434,39 @@ bridge's own Qin pin against original source. A Git commit by itself
 establishes neither a passing run nor a review. Any change to the
 candidate invalidates the delivery certificates. The next publication
 requires new cumulative evidence and the then-current trusted base.
+
+## Deployed retirement policy
+
+The [merge of PR #31](https://github.com/FilSid/LeanGeometry/commit/a6d0c3930d7b0a6a75501775e6d28d19f2d80874)
+has the same tree as the reviewed infrastructure head `bc41f6ab`.
+Its base checkout passed 117 script tests and six orchestrator tests.
+The real temporary 50,000 and 100,000 path cases passed again. They
+exercise the readers with simulated reports. The deployed reader rejected
+both `4b8a2a41` and the synchronization commit `90287b31` for missing
+retirement records. At `d778a9bd` it found 27,679 paths, both records,
+all eight evidence scopes and all three projects.
+
+The [ledger](package-retirements.json) identifies the original inputs
+at that main revision. Each file has one representative destination.
+The module lists and source maps establish the full scope.
+
+- [OpenGA](../external/openga/UPSTREAM.md) carries all seven adapted
+  files from the former generator and patch, plus three opt-in modules.
+  The [test](../test/LeanGeometryTests/OpenGARetirement.lean) changes
+  tangent lifts in the test integral. The [independent client](../test/independent/OpenGARetirement.lean)
+  derives the compact linear case with constant area density.
+- [Qin](../external/differential-geometry/UPSTREAM.md) covers all 120
+  maintained modules. The generator previously served the metric, Euler
+  characteristic and polygon interfaces. The [test](../test/LeanGeometryTests/QinRetirement.lean)
+  checks those interfaces and separation. The [independent client](../test/independent/QinRetirement.lean)
+  combines triangulation and coefficient independence, checks a triangle
+  boundary and recovers a quadratic form from length. The independent
+  paper lock and the unsupported archive remain outside this replacement.
+
+Keep the [current evidence](package-retirement.md) outside the tree by
+full revision. Run and record the four phases separately for each retired
+owner and its live package. Review each log and source comparison before
+using the result. Only the successor builds. Repeat the public export
+comparison, review the three other packages, issue current main
+certificates and check both readers against the same ordered merge.
+The earlier local verdicts cannot authorize publication at another SHA.

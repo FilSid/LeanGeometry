@@ -1,16 +1,16 @@
 # P7 upstream migration
 
-**Current handoff · P7-Final and P7.0b.** Protect the frozen P7
-revision `e80dafef6819c654e4a21ce2129e8c078b996a2c`. The
-[local evidence](../docs/p7-verification.md#p7-final-evidence-boundary)
-is bound to that SHA. Its 27,674 paths from `461f6e95` passed local
-preflight, including the old reader and a two-parent test merge.
-The root, KAWA and QinBridge local checks passed. Planning commits
-after the freeze carry no inherited certificate. [PR #31](https://github.com/FilSid/LeanGeometry/pull/31)
-is the infrastructure exception. The maintainer owns its hosted checks
-and merge. Recheck the [pending policy](#p70b-retirement-and-cumulative-preflight)
-at the next authorized handoff before synchronizing main.
-P8 still needs separate authorization.
+**P7-Final after deployment.** The maintainer merged
+[PR #31](https://github.com/FilSid/LeanGeometry/pull/31) on main as
+[a6d0c393](https://github.com/FilSid/LeanGeometry/commit/a6d0c3930d7b0a6a75501775e6d28d19f2d80874).
+The migration branch integrated main at `90287b31`, added the registered
+and independent clients at `96b330ef` and recorded both historical
+mappings at `d778a9bd`. See [retirement verification](../docs/p7-verification.md#deployed-retirement-policy).
+The current delivery record is the external evidence bundle named for
+the verified branch SHA. Keep the earlier `e80dafef` evidence separate.
+The entries below describe earlier decisions and checks at their named
+revisions. No migration PR at P7-Final. P8 needs separate authorization
+and cumulative publication remains scheduled for P8.5.
 
 [Sequence](README.md#delivery-sequence) · [Source decisions](#six-source-decisions) ·
 [Checks](#verification-at-every-stage) · [Module lists](#module-inventories) ·
@@ -172,7 +172,7 @@ QinBridge intact through P7. The later paper migration must compare each
 source, statement, client and proof dependency independently. No P8
 or P9 work has been started by this decision.
 
-### P7-Final local handoff · 2026-12-26
+### P7-Final local handoff before deployment · 2026-12-26
 
 **Evidence revision** [e80dafef](https://github.com/FilSid/LeanGeometry/tree/e80dafef6819c654e4a21ce2129e8c078b996a2c)
 against [461f6e95](https://github.com/FilSid/LeanGeometry/commit/461f6e950c93249e4cbe4a466df317e739947c34).
