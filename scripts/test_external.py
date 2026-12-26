@@ -16,6 +16,18 @@ else:
     import pr_certificate
 
 
+class JointImports(unittest.TestCase):
+    def test_both_modes_and_orders(self):
+        source = (ext.ROOT / "test/external/QinProviders.lean").read_text()
+        clients = list(ext.joint_imports(source))
+        self.assertEqual(len(clients), 4)
+        self.assertEqual({(client.startswith("module"), client.index(ext.QIN_ENTRY) <
+                           client.index("import TauCeti.")) for client in clients},
+                         {(x, y) for x in (False, True) for y in (False, True)})
+        for client in clients:
+            self.assertEqual(client.count("#synth "), len(ext.INSTANCE_OUTPUT))
+
+
 class SourceTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

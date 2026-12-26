@@ -248,6 +248,36 @@ def validate(index, args):
     return sorted(files)
 
 
+QIN_ENTRY = "DifferentialGeometry.Topology.Simplex.Coordinates"
+INSTANCE_OUTPUT = [
+    "StdSimplex.contractibleSpace (Fin 3)",
+    "StdSimplex.locallyPathConnectedSpace Empty",
+    "instContMDiffCovariantDerivativeRealTrivialTrivial",
+]
+
+
+def joint_imports(source):
+    """Exercise both modes because legacy imports also load hidden dependencies."""
+    header, imports, body = source.split("\n\n", 2)
+    qin, *other = imports.splitlines()
+    require(header == "module" and qin == f"import {QIN_ENTRY}" and
+            any(line.startswith("import TauCeti.") for line in other),
+            "Expected Qin and Tau Ceti provider imports")
+    for mode in ("module", ""):
+        for group in ([qin, *other], [*other, qin]):
+            yield "\n".join([mode, *group, "", body])
+
+
+def check_qin_instances():
+    subprocess.run(["lake", "build", "--wfail", "+LeanGeometry.Imports.Bundles"], check=True)
+    source = (ROOT / "test/external/QinProviders.lean").read_text()
+    for client in joint_imports(source):
+        result = subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "--stdin"],
+                                text=True, input=client, stdout=subprocess.PIPE)
+        require(result.returncode == 0 and result.stdout.splitlines() == INSTANCE_OUTPUT,
+                f"Unexpected Qin or Tau Ceti instance selection: {result.stdout}")
+
+
 def audit(modules):
     subprocess.run(["lake", "build", "--wfail", *("+" + m for m in modules)], check=True)
     subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "--run",
@@ -269,6 +299,7 @@ def main():
     modules = validate(index, args)
     if modules and args.build:
         audit(modules)
+        check_qin_instances()
     print(f"Checked {len(index['vendored'])} source maps and {len(modules)} maintained module records.")
 
 
