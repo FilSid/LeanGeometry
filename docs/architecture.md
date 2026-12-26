@@ -250,11 +250,18 @@ denote separate files. Prefix new entries with `LeanGeometry.` too.
 | Varifold.{FirstVariation.Basic,FirstVariation} | Bridges.Varifold.{FirstVariation.Basic,FirstVariation} | The measurable embedding preserves first variation. Measurable opens suffice to transfer orthogonal mean curvature to PaperLib. Reversing a pushforward requires a measure supported on its image. |
 | Varifold.Integral | Bridges.Varifold.Integral | Transfer carrier and positive integer multiplicity from unit tangents in positive dimension. The cone criterion alone does not give the reverse implication. |
 | Varifold.{Stationary,Density} | Bridges.Varifold.{Stationary,Density}, GMT.Varifold.Stationary | Stationarity is equivalent for the mapped measure when opens are measurable. The density theorems assume a Borel space and interior control. The aggregate Density import also exposes curvature. |
-| Varifold.Plane | GMT.Varifold.{Plane,StationaryPlane}, Bridges.Varifold.Plane | The area measure lifts to a plane of unit multiplicity and maps to the corresponding flat model. The old aggregate also exposes Density. |
-| Brakke.PaperLib | Bridges.Brakke.PaperLib, MeanCurvatureFlow.Brakke.WholeSpace | Local integral flow on the whole space gives the PaperLib identity. Every global test restricts to an admissible slab test. Crossing a spatial boundary can introduce a singular term. The reverse flow implication is not asserted. |
+| Varifold.Plane | GMT.Varifold.{Plane,StationaryPlane}, Bridges.Varifold.{Plane,Density} | The area measure lifts to a plane of unit multiplicity and maps to the corresponding flat model. The old aggregate also exposes Density. |
+| Brakke.PaperLib | Bridges.Brakke.PaperLib, MeanCurvatureFlow.Brakke.WholeSpace | A local integral flow on the whole space satisfies the PaperLib integral Brakke inequality for nonnegative compactly supported C¹ tests. Every global test restricts to an admissible slab test. Crossing a spatial boundary can introduce a singular term. The reverse flow implication is not asserted. |
 | Immersion.MeanCurvature | Bridges.Immersion.MeanCurvature | For the same metric and diagonal terms multiply the average by the source dimension to get the trace. Divide in positive dimension. Both are zero for an empty frame. |
 | PDE.{Coordinates,PrekopaLeindler,BrunnMinkowski,GaussianPoincare} | Analysis.PDE.{Coordinates,PrekopaLeindler,BrunnMinkowski,GaussianPoincare} | Native product coordinates and proofs. The heat kernel dilation requires positive time. Keep the two original [elliptic endpoints](elliptic-integration.md) and their dimension assumptions. |
 | PDE.{Euclidean,Gradient} | Analysis.PDE.{Euclidean,Gradient}, Bridges.PDE.{Euclidean,Gradient} | Recover the linear functional from its coordinate values. Compare product norm and Euclidean length with factors 1 and √d. They need not be equal. |
+
+The old Gradient entry also exposes four existing estimates through
+`Bridges.PDE.Gradient`. They bound basis vectors, coordinate derivatives
+and lengths in the same coordinates as the comparison. Their names in
+`PDE.GaussianPoincare` are `norm_basisVec_le`, `abs_classicalGradient_le`,
+`bound_vecNormSq_gradient` and `norm_le_one_add_vecNormSq`.
+The root still keeps PaperLib opt-in.
 
 The existing geometry names under `LeanGeometry.Compat` and the
 elliptic names under `PDE` remain valid. Changing these names would
