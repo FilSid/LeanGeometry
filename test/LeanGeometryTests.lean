@@ -130,6 +130,9 @@ import LeanGeometryTests.MCFBasicOnly
 import LeanGeometryTests.MaterialLegacy
 import LeanGeometryTests.SubmanifoldVariation
 import LeanGeometryTests.VarifoldSurface
+import LeanGeometryTests.GeometryRoot
+import LeanGeometryTests.SurfaceFoundations
+import LeanGeometryTests.IlmanenFoundations
 import LeanGeometryTests.VarifoldTopicOnly
 import LeanGeometryTests.ChartFoundations
 import LeanGeometryTests.IlmanenChartLegacy
