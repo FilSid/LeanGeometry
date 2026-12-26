@@ -80,6 +80,15 @@ def closure(graph: dict[str, set[str]], start: str) -> set[str]:
 
 def check_topic_boundaries(graph: dict[str, set[str]]) -> None:
     """Guard the extracted subjects, including indirect and proof-only imports."""
+    legacy = f"{LIB}.Compat."
+    for module, dependencies in graph.items():
+        if module == LIB or module.startswith(f"{LIB}."):
+            for dep in dependencies:
+                if dep.startswith(legacy):
+                    raise SystemExit(
+                        f"{module} uses legacy import {dep}. Import the implementation directly. "
+                        "See docs/architecture.md#mathematical-comparisons."
+                    )
     for topic in (
         "Analysis.Calculus.SecondDerivative", "Geometry.Submanifold.MeanCurvature",
         "Geometry.Submanifold.Variation", "GMT.MeanCurvatureFlow.ChartCurvature",

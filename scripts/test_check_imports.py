@@ -31,6 +31,15 @@ class ClientTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "opt-in"):
             ci.check_topic_boundaries({**graph, old: {compat}})
 
+    def test_legacy_imports_serve_clients_only(self):
+        old = "LeanGeometry.Compat.PDE.Euclidean"
+        new = "LeanGeometry.Bridges.PDE.Euclidean"
+        graph = {old: {new}, new: {BASE}, DIRECT: {old}, BASE: set()}
+        ci.check_topic_boundaries(graph)
+        for caller in (LIBRARY, TOPIC, new, old):
+            with self.subTest(caller=caller), self.assertRaisesRegex(SystemExit, "legacy import"):
+                ci.check_topic_boundaries({**graph, caller: {old}})
+
     def test_paperlib_split_keeps_each_direct_client_and_test_import(self):
         graph = {
             LIBRARY: set(), TOPIC: {"PaperLib.Plane"}, DIRECT: {"PaperLib.Flow"},
