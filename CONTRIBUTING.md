@@ -56,10 +56,19 @@ on the clean PR head. The issuer runs the full main-library checks.
 [Batch multiple reviews](docs/acceptance.md#several-reviews-at-one-revision)
 to run shared checks once. Keep reports outside Git.
 
-For example, with the destination remote named `upstream` and its local
-reference up to date, check the branch and evidence together.
+Use a full clone with the complete history and objects of both branches.
+For a shallow checkout, fetch the missing history with
+`git fetch --unshallow` first. The local check and the
+[CI collector](docs/acceptance.md#how-ci-reads-the-whole-pr) compare the
+unique merge base to the PR head, including both paths of a move. This
+works beyond GitHub's 3,000-file listing limit. There is no need to pass
+individual files to `--plan` for a committed branch.
+
+For example, with the destination remote named `upstream`, update its
+tracking ref and check the branch and evidence together.
 
 ```sh
+git fetch upstream refs/heads/main:refs/remotes/upstream/main
 python3 scripts/check_contribution.py --base upstream/main --report "$report" \
   --expect LeanGeometry.GMT.Varifold.weight_apply
 ```

@@ -96,18 +96,6 @@ class BuildTests(unittest.TestCase):
 
 
 class ScopeTests(unittest.TestCase):
-    doc = b":100644 100644 123 456 M\0README.md\0"
-
-    def test_only_known_regular_prose_files(self):
-        template = b":000000 100644 000 123 A\0.github/PULL_REQUEST_TEMPLATE.md\0"
-        with patch.object(ci_scope.subprocess, "check_output",
-                          side_effect=["merge base head", template, template + self.doc]) as git:
-            self.assertEqual(ci_scope.scope("pull_request", "base", "merge", "head"), set())
-            self.assertIn("--merge-base", git.call_args_list[1].args[0])
-            self.assertNotIn("--merge-base", git.call_args_list[2].args[0])
-        with patch.object(ci_scope.subprocess, "check_output", side_effect=["tip base", self.doc]):
-            self.assertEqual(ci_scope.scope("push", "base", "tip", None), set())
-
     def test_library_and_consumer_are_not_symmetric(self):
         paper, bridge = ci_scope.KAWA, ci_scope.BRIDGE
         for file in ("LeanWorkspace/KAWA.lean", "KAWANegative.lean", "scripts/check.py",
@@ -123,30 +111,20 @@ class ScopeTests(unittest.TestCase):
         for path in (".github/workflows/lean.yml", "scripts/ci_scope.py", "scripts/ci_project.sh", "unknown"):
             self.assertEqual(ci_scope.projects(path), ci_scope.ALL)
 
-    def test_union_of_proposed_and_merged_projects(self):
-        def change(path):
-            return self.doc.replace(b"README.md", path.encode())
-
-        proposed = change(ci_scope.BRIDGE + "/KawaQin.lean")
-        merged = change(ci_scope.KAWA + "/checks/test.txt") + change("LeanGeometry.lean")
-        with patch.object(ci_scope.subprocess, "check_output",
-                          side_effect=["merge base head", proposed, merged]):
-            self.assertEqual(ci_scope.scope("pull_request", "base", "merge", "head"), ci_scope.ALL)
-
-    def test_unknown_mixed_or_incomplete_changes_get_root_checks(self):
-        for raw in (b"", b"broken", self.doc[:-1], self.doc.replace(b"100644", b"120000"),
-                    self.doc * 400 + b":100644 000000 123 000 D\0Old.lean\0",
-                    self.doc + self.doc.replace(b"README.md", b"docs/knowledge-map.md"),
-                    self.doc.replace(b"README.md", b"weird\nREADME.md"),
-                    self.doc.replace(b"README.md", b"scripts/analyze.py")):
-            with self.subTest(raw=raw[-54:]), patch.object(ci_scope.subprocess, "check_output",
-                                                          side_effect=["tip base", raw]):
-                self.assertIn(ci_scope.ROOT, ci_scope.scope("push", "base", "tip", None))
+    def test_complete_raw_diff_required(self):
+        doc = b":100644 100644 " + b"a"*40 + b" " + b"b"*40 + b" M\0README.md\0"
+        self.assertEqual(ci_scope.parse_diff(doc).projects, set())
+        for raw in (b"broken", doc[:-1], doc + doc, doc + b"extra\0", doc.replace(b"M\0", b"R100\0"),
+                    doc.replace(b"README.md", b""), doc.replace(b"100644", b"000000"),
+                    doc.replace(b"a"*40, b"0"*40), doc.replace(b"100644", b"999999")):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                ci_scope.parse_diff(raw)
+        with patch.object(ci_scope, "git", side_effect=[doc, b"README.md\0missing.lean\0"]):
+            with self.assertRaisesRegex(ValueError, "disagree"):
+                ci_scope.changes("first", "second")
 
     def test_unverified_history_never_omits_lean(self):
-        for actual in ("other base head", "merge base", "merge other head", "merge base old",
-                       ci_scope.subprocess.CalledProcessError(128, "git")):
-            with patch.object(ci_scope.subprocess, "check_output", side_effect=[actual]):
-                self.assertEqual(ci_scope.scope("pull_request", "base", "merge", "head"), ci_scope.ALL)
         self.assertEqual(ci_scope.scope("push", None, "tip", None), ci_scope.ALL)
         self.assertEqual(ci_scope.scope("other", "base", "tip", None), ci_scope.ALL)
+        with self.assertRaises(ValueError):
+            ci_scope.scope("pull_request", "base", "merge", None)

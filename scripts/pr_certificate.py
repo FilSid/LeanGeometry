@@ -16,15 +16,7 @@ else:
     import package_evidence
 
 
-# GitHub's list-pull-request-files endpoint returns at most this many files.
-MAX_PR_FILES = 3000
 PACKAGE_INPUTS = {"lakefile.toml", "lakefile.lean", "lean-toolchain", "lake-manifest.json"}
-
-
-def paths_of(change):
-    yield change["filename"]
-    if change["status"] == "renamed":
-        yield change["previous_filename"]
 
 
 def paper_config(path):
@@ -34,9 +26,8 @@ def paper_config(path):
     return None
 
 
-def required_scopes(files):
+def required_scopes(paths):
     """Conservative path check. Reviewers still check coverage by mathematical content."""
-    paths = [p for change in files for p in paths_of(change)]
     packages = (ci_scope.ALL - {ci_scope.ROOT}) | {"examples/starter", "compat/qin", "compat/openga"}
     packages |= {pkg for p in paths if (pkg := paper_config(p))}
     scopes = set()
@@ -107,36 +98,32 @@ def api(path):
     return json.loads(subprocess.check_output(["gh", "api", path], text=True))
 
 
-def collect(repo, number, head, base, fetch=api, *, checked=ci_scope.ALL):
+def collect(repo, number, head, base, *, merge, checked, fetch=api):
     root = f"repos/{repo}"
     endpoint = f"{root}/pulls/{number}"
 
     def current_pr():
         pr = fetch(endpoint)
         target = pr["base"]
-        if (pr["head"]["sha"] != head or target["sha"] != base or target["ref"] != "main"
+        if (pr["number"] != number or pr["merge_commit_sha"] != merge
+                or pr["head"]["sha"] != head or target["sha"] != base or target["ref"] != "main"
                 or target["repo"]["full_name"] != repo or pr["state"] != "open"):
             raise ValueError("PR revision changed or no longer open against main.")
         return pr
 
     pr = current_pr()
-    count = pr["changed_files"]
-    if not 0 < count <= MAX_PR_FILES:
-        raise ValueError("Cannot verify the whole PR file list. Split the change.")
-    files = []
-    for page in range(1, (count + 99) // 100 + 1):
-        files.extend(fetch(f"{endpoint}/files?per_page=100&page={page}"))
-    if len(files) != count or len({c["filename"] for c in files}) != count:
-        raise ValueError("Incomplete PR file list.")
+    if not merge or ci_scope.commit("HEAD") != base:
+        raise ValueError("Missing test merge or checker checkout differs from the PR base.")
+    proposed = ci_scope.proposed_changes(base, head, merge=merge)
     # During registration the base policy knows only the old projects. Match
     # every extra runner to an actual paper configuration on this PR.
-    new = {p for c in files if c["status"] != "removed"
-           if (p := paper_config(c["filename"]))} - ci_scope.ALL
+    new = {p for path, status in proposed.files.items() if status != "D"
+           if (p := paper_config(path))} - ci_scope.ALL
     if checked - ci_scope.ALL != new or (new and not ci_scope.ALL <= checked):
         raise ValueError("Invalid CI scope for paper registration.")
-    if any(not ci_scope.projects(p) <= checked for change in files for p in paths_of(change)):
-        raise ValueError("PR file list requires additional Lean verification.")
-    required = required_scopes(files)
+    if not proposed.projects <= checked:
+        raise ValueError("PR or test merge requires additional Lean verification.")
+    required = required_scopes(proposed.files)
     body = [line.strip() for line in (pr["body"] or "").splitlines()]
     links = [line.removeprefix("Certificate:").strip() for line in body if line.startswith("Certificate:")]
     claims = [line.removeprefix("Claim:").strip() for line in body if line.startswith("Claim:")]
@@ -150,7 +137,8 @@ def collect(repo, number, head, base, fetch=api, *, checked=ci_scope.ALL):
         if cid in reports:
             raise ValueError("Link each comment once.")
         comment = fetch(f"{root}/issues/comments/{cid}")
-        if comment["issue_url"] != f"https://api.github.com/{root}/issues/{number}":
+        if (comment["id"] != int(cid)
+                or comment["issue_url"] != f"https://api.github.com/{root}/issues/{number}"):
             raise ValueError("Certificate belongs to another PR.")
         report = comment["body"].replace("\r\n", "\n").strip()
         reports[cid] = report
@@ -168,7 +156,7 @@ def main():
         targets = json.loads(env["CI_SCOPE"])
         if not isinstance(targets, list) or not all(re.fullmatch(r"[\w./ -]+", t) for t in targets):
             raise ValueError("Invalid CI scope.")
-        reports, claims, reviews = collect(repo, number, head, base, checked=set(targets))
+        reports, claims, reviews = collect(repo, number, head, base, merge=merge, checked=set(targets))
     except (KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
         # Avoid interpreting untrusted report text as runner commands.
         print("PR certificate unavailable.", ascii(str(error)), file=sys.stderr)
