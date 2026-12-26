@@ -104,11 +104,22 @@ def header(info, command):
 def check_diagnostics(text):
     # Match Lake and Mathlib event lines. Legitimate declarations can mention caches.
     if re.search(r"(?im)^(?:error:|warning:|Build failed\b|"
+                 r"[^\w\n]*\[\d+/\d+\] (?:Fetched|Unpacked) |"
                  r"(?:(?:info|trace): )?(?:[\w./-]+: )?"
-                 r"(?:download(?:ing|ed) (?:artifact|archive|cache|all|\d+)|attempting to download|"
+                 r"(?:download(?:ing|ed) (?:artifact|archive|cache|build outputs|all|\d+)|attempting to download|"
                  r"(?:already )?decompress(?:ed|ing) (?:in|\d+)|restor(?:ed|ing) (?:artifact|cache)|"
                  r"using cache from|fetching (?:cache|build)|cache hit)\b)", text):
         raise ValueError("Unexpected cache activity or diagnostic. Inspect the log and rebuild in isolation.")
+
+
+def check_lake_compiler(root, env, info):
+    # 'lake env' can materialize configuration, so validate preexisting files first.
+    for option, key in (("--githash", "compiler"), ("--version", "distribution")):
+        result = subprocess.run(["lake", "env", "lean", option], cwd=root, env=env,
+                                text=True, capture_output=True, check=True)
+        check_diagnostics(result.stderr)
+        if result.stdout.strip() != info[key]:
+            raise ValueError(f"Lake compiler {option} disagrees with the pinned Lean. Check environment overrides.")
 
 
 def step(directory, i, info, command):
@@ -118,6 +129,8 @@ def step(directory, i, info, command):
     if not raw.startswith(head) or not raw.endswith(b"\nExit 0\n"):
         raise ValueError(f"{path}: missing strict command, input identity or successful exit.")
     body = raw[len(head):-len(b"\nExit 0\n")].decode("utf-8")
+    if re.search(r"(?m)^Exit -?\d+$", body):
+        raise ValueError(f"{path}: multiple exit records in one producer log.")
     check_diagnostics(body)
     if i == 0 and not re.search(r"Build completed successfully \([1-9]\d* jobs?\)\.$", body.rstrip()):
         raise ValueError(f"{path}: missing successful Lake build summary.")
@@ -197,12 +210,13 @@ def verified_build(root, directory, revision):
             products, digest = reviewed(directory, info)
             if snapshot(root, dirs) != products:
                 raise ValueError("Build products changed. Verify their producers or rebuild in isolation.")
-            return digest
+            return digest, info
 
-        digest = verify()
+        digest, info = verify()
+        check_lake_compiler(root, env, info)
         print("Build provenance record", revision, "SHA-256", digest, file=sys.stderr, flush=True)
         yield env
-        if verify() != digest:
+        if verify() != (digest, info):
             raise ValueError("Build approval changed during verification.")
 
 
@@ -218,6 +232,7 @@ def record(root, out, reuse):
             parent = verify_parent(info, before, reuse, out)
         elif before:
             raise ValueError(f"Unverified product {next(iter(before))}. Use a clean checkout or --reuse.")
+        check_lake_compiler(root, env, info)
         steps = []
         for i, command in enumerate(COMMANDS):
             log = out / f"{i}.log"
@@ -230,6 +245,7 @@ def record(root, out, reuse):
             if rc:
                 raise ValueError(f"Build failed ({rc}), see {log}. Discard unverified outputs.")
             steps.append(step(out, i, info, command))
+        check_lake_compiler(root, env, info)
         if inputs(root, env)[0] != info:
             raise ValueError("Build inputs changed during recording.")
         outputs = snapshot(root, dirs)

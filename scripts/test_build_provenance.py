@@ -43,6 +43,7 @@ test "$LAKE_NO_CACHE/$LAKE_ARTIFACT_CACHE/$MATHLIB_NO_CACHE_ON_UPDATE" = 1/false
 test -n "$LAKE_CACHE_DIR" && test -n "$MATHLIB_CACHE_DIR"
 test -z "${MATHLIB_CACHE_GET_URL-}${MATHLIB_CACHE_BASE_URL-}${MATHLIB_CACHE_FROM-}${MATHLIB_CACHE_REPO_SCOPE-}"
 case "$*" in
+    'env lean --githash'|'env lean --version') echo "${LAKE_HASH:-$HASH}" ;;
     'build --wfail')
         mkdir -p .lake/build/lib/lean
         echo lean > .lake/build/lib/lean/LeanGeometry.olean
@@ -111,7 +112,7 @@ esac
         original = path.read_bytes()
         path.write_bytes(original.replace(b"5 jobs", b"6 jobs"))
         self.assertIn("differ", self.issue())
-        for replacement in (b"pending", b"error: failed", b"downloaded artifact", b"restored artifact from cache"):
+        for replacement in (b"pending", b"Exit 1", b"error: failed", b"downloaded artifact", b"restored artifact from cache"):
             path.write_bytes(original.replace(b"Build completed", replacement + b"\nBuild completed"))
             if replacement == b"pending":
                 path.write_bytes(path.read_bytes().replace(b"Exit 0", b"Exit 1"))
@@ -138,7 +139,10 @@ esac
 
     def test_activity_not_declaration_names(self):
         producer.check_diagnostics("def download : Nat\ninfo: Trial.lean:1:1: cache hit\n#check Cache.download")
-        for event in ("info: pkg: downloading artifact 42", "Already decompressed 2 file(s)",
+        for event in ("✔ [5/9] Fetched Mathlib.Data.Test (1.3s)",
+                      "✔ [5/9] Unpacked Mathlib.Data.Test (1.3s)",
+                      "info: pkg: downloading build outputs for revision ab1234",
+                      "info: pkg: downloading artifact 42", "Already decompressed 2 file(s)",
                       "Attempting to download 8 file(s)", "trace: restored artifact from cache to: abc"):
             with self.subTest(event=event), self.assertRaisesRegex(ValueError, "cache activity"):
                 producer.check_diagnostics(event)
@@ -153,6 +157,14 @@ esac
         path.write_text('{"revision":"wrong",' + original[1:])
         self.approve()
         self.assertIn("duplicate", self.issue())
+
+    def test_mismatched_lake_compiler(self):
+        self.approve()
+        with patch.dict(os.environ, LAKE_HASH="b"*40):
+            with self.assertRaisesRegex(ValueError, "Lake compiler"):
+                producer.record(self.root, self.record.parent / "wrong", self.record)
+            self.assertIn("Lake compiler", self.issue())
+        self.issue(ok=True)
 
     def test_incremental_verification_and_cold_start(self):
         self.approve()
