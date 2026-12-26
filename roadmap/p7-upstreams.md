@@ -135,6 +135,41 @@ on submission. Check status at natural milestones only.
   verification and other authorized independent work moving. Record
   any pending formal gate without claiming it passed.
 
+### P7.0b checkpoint · 2026-12-26
+
+The only infrastructure exception is [PR #31](https://github.com/FilSid/LeanGeometry/pull/31)
+at [bc41f6ab](https://github.com/FilSid/LeanGeometry/commit/bc41f6aba4fd07d15ae924c74966949767f52a24),
+based on `461f6e95`. The maintainer handles Actions and merge. The
+[retirement contract and recurring commands](https://github.com/FilSid/LeanGeometry/blob/bc41f6ab/docs/package-retirement.md)
+are proposed policy until verified on main. No package retires in that PR.
+
+The 16-path infrastructure diff selected all three builds and no
+mathematical scope under both readers. Local checks passed 117 tests
+and six orchestrator tests. A clean local integration of `cbcd918c` and
+`bc41f6ab` produced tree `89c2300c781b5ba1cbda9eb1679b00c8e3840b80`
+and passed 123 selected offline tests. Keep P7's additional issuer,
+provider and external checks when synchronizing.
+
+| Local input | Coverage and result |
+| --- | --- |
+| Frozen `e80dafef` | 27,674 paths, 18 reports, 93 claims and seven logs under main and P7. Each missing obligation was rejected. Only this revision owns those records |
+| Remote `cbcd918c` | 27,674 paths, both ordered-merge comparisons, three builds and eight evidence scopes. Scope only |
+| Both real inputs with the new policy | **Blocked as expected** by the absent retirement ledger. The old adapter reports cannot stand in for the new evidence |
+| Disposable 27,679-path child | All three readers accepted synthetic fixtures. Each omitted runner failed. No review or hosted verdict |
+| Real temporary histories | 50,000 and 100,000 paths passed in 14.396 and 37.427 seconds. Sampled process-tree RSS peaks were 113,544 and 124,360 KiB. Temporary disk peaks were 12,828 and 26,564 KiB |
+
+After deployment, merge main without rewriting this branch. Recheck the
+base policy, actual workflow and tested integration. Record both retired
+adapter mappings from the historical trees and all 10 OpenGA and 120
+DifferentialGeometry modules, add dedicated registered tests and
+independent clients, and reissue both sets of evidence at the reviewed
+head. The new auditor already passed on the existing P7 products
+(163 and 4,079 declarations). Four direct probe exercises passed.
+Those local runs cannot certify a future revision. Keep KAWA and
+QinBridge intact through P7. The later paper migration must compare each
+source, statement, client and proof dependency independently. No P8
+or P9 work has been started by this decision.
+
 ## Milestones and evidence
 
 Each row owns the requirements under its linked heading, together with
