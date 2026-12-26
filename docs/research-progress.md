@@ -52,7 +52,7 @@ The PR baseline was `dec193a9667f12b12db1bf480d620c8570bd59ee`. The working tree
 | Qin · `DifferentialGeometry.metric_inner_self_nonneg` | A C∞ real manifold, an explicit smooth metric, an arbitrary point and tangent vector | Supply nonnegativity to Mathlib’s `Real.sq_sqrt` to recover the metric quadratic form |
 | Qin · `CovariantDerivative.trivial_apply` | A trivial vector bundle over a general nontrivially normed field, any section and point, using the manifold derivative on the full domain | Rewrite the covariant derivative as `mvfderiv` and evaluate it on a given tangent vector |
 
-An independent review checked the pinned sources, the definitions determining the meaning of each statement and the arguments shown by `#check @`. It did not audit any paper theorem for freezing. For each of the four geometry declarations and the auxiliary lemma `Real.sq_sqrt`, `#print axioms` returned `[propext, Classical.choice, Quot.sound]`. The table in the next section gives the axioms for the two existing results. [Uses and seven assert_no_sorry checks](../test/LeanGeometryTests.lean) · [Exact types and source links](upstreams.json)
+An independent review checked the pinned sources, the definitions determining the meaning of each statement and the arguments shown by `#check @`. It did not audit any paper theorem for freezing. For each of the four geometry declarations and the auxiliary lemma `Real.sq_sqrt`, `#print axioms` returned `[propext, Classical.choice, Quot.sound]`. The table in the next section gives the axioms for the two existing results. [Uses and seven assert_no_sorry checks](../test/LeanGeometryTests/Root.lean) · [Exact types and source links](upstreams.json)
 
 **Versions and rebuilds.** The project kept Lean 4.35.0 and the original nine Git pins. A separate dependency change, `3084b050856dd8c98371593fea8c460ed48c9ff3`, added official Qin and the in-repository relative path package `QinCompat`. The same revision documents the failure of the original leaf module and includes the source migration patch and license. All 10 resolved Git packages matched their pinned SHAs and URLs, and the working tree was clean. [Full lockfile](../lake-manifest.json) · [Original failure and build procedure](qin-integration.md)
 
@@ -77,7 +77,7 @@ Two existing examples served to reproduce the build, check public imports and in
 | [LeanGeometry.undoUnitHorizontalTranslation](../LeanGeometry/Smoke.lean) | Translating an integer lattice point one unit horizontally and back recovers the point. | `propext` |
 | [LeanGeometry.dist_le_two_mul_of_mem_closedBall](../LeanGeometry/ClosedBall.lean) | Two points in the same closed ball are at most twice the radius apart. | `propext`, `Classical.choice`, `Quot.sound` |
 
-Run `lake build --wfail` and `lake test` in the repository root to reproduce compilation and interface tests. Run `lake env lean LeanGeometry/Smoke.lean` and `lake env lean LeanGeometry/ClosedBall.lean` separately to recheck the axiom output above. [Interface tests](../test/LeanGeometryTests.lean)
+Run `lake build --wfail` and `lake test` in the repository root to reproduce compilation and interface tests. Run `lake env lean LeanGeometry/Smoke.lean` and `lake env lean LeanGeometry/ClosedBall.lean` separately to recheck the axiom output above. [Interface tests](../test/LeanGeometryTests/Root.lean)
 
 ## Frozen statements for Huisken’s monotonicity formulas 3.1 and 3.2
 
@@ -85,7 +85,7 @@ The baseline was `898f3384407755fd54a62463bb320c46bb654e89`. The source is Huisk
 
 ### Statements confirmed by Huang
 
-Huang confirmed the freeze of three complete Lean declarations, including implicit arguments and typeclasses. All three exports lie in `LeanGeometry.Huisken1990.SmoothHypersurfaceFlow`. The first two correspond to Theorem 3.1 and Corollary 3.2 respectively. The third applies 3.2 directly to an ordinary flow rescaled by (3). [Declaration source](../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87) · [Public interface tests](../test/LeanGeometryTests.lean#L211-L247)
+Huang confirmed the freeze of three complete Lean declarations, including implicit arguments and typeclasses. All three exports lie in `LeanGeometry.Huisken1990.SmoothHypersurfaceFlow`. The first two correspond to Theorem 3.1 and Corollary 3.2 respectively. The third applies 3.2 directly to an ordinary flow rescaled by (3). [Declaration source](../LeanGeometry/Huisken1990/NativeMonotonicity.lean#L87) · [Public interface tests](../test/LeanGeometryTests/Root.lean#L76-L112)
 
 The reviewed mathematical source commit had Git tree `3baf8e232748adc05bc9b4c507ad4e57ab1a3b71`. This delivery covered only 3.1–3.2 and their geometric bridges. It excluded 3.4, 3.5, 5.4 and all exploratory drafts. [Reviewed commit 861fb94](https://github.com/FilSid/LeanGeometry/commit/861fb94e29f9d377ccf6d051668b56624c356646)
 
@@ -111,7 +111,7 @@ Before release, Lean 4.35.0 recompiled the project from an empty project build d
 
 ## 2026-12-04 · Public interfaces to three upstream libraries
 
-The baseline after merging PR #3 was `e8367c7ddc15fb73f74bdcc9293b9f5e4f796b31`. The strict baseline build (3197 jobs) and tests (3198 jobs) passed. This round added six upstream entry points and five anonymous tests across three libraries. Theorem 3.1 and Corollary 3.2 remained the two results from the literature proved locally. [Application tests](../test/LeanGeometryTests.lean) · [Frozen statements](#frozen-statements-for-huiskens-monotonicity-formulas-31-and-32)
+The baseline after merging PR #3 was `e8367c7ddc15fb73f74bdcc9293b9f5e4f796b31`. The strict baseline build (3197 jobs) and tests (3198 jobs) passed. This round added six upstream entry points and five anonymous tests across three libraries. Theorem 3.1 and Corollary 3.2 remained the two results from the literature proved locally. [Application tests](../test/LeanGeometryTests/Root.lean) · [Frozen statements](#frozen-statements-for-huiskens-monotonicity-formulas-31-and-32)
 
 | Upstream | Verified use |
 | --- | --- |

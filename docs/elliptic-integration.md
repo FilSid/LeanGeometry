@@ -71,7 +71,7 @@ imports PDE alone. It checks the full estimate without a mean assumption,
 mass one, the half-time kernel, the coordinate derivative and the different
 norms of a two-dimensional vector. Both clients also pass on the old
 imports. Preserve the two calculus imports that the old proof exposed.
-The [root tests](../test/LeanGeometryTests.lean) retain the equal-set and
+The [root tests](../test/LeanGeometryTests/Root.lean) retain the equal-set and
 zero-mean applications.
 
 The isolated comparison retains 97 of 141 original public records.

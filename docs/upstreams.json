@@ -602,7 +602,7 @@
       "history": "See historical_endpoints under DifferentialGeometry for the original Qin interface and review. That interface took I and M explicitly.",
       "regularity_source": "https://github.com/qinz1yang/differential-geometry/blob/13c41a632efb8fbf93101c8a20f2a9214ab33240/DifferentialGeometry/Geometry/Connection/Trivial.lean#L35-L56",
       "regularity_implementation": "LeanGeometry/Imports/Bundles.lean#L30-L62",
-      "regularity_test": "test/LeanGeometryTests.lean#L196-L205"
+      "regularity_test": "test/LeanGeometryTests/Root.lean#L61-L70"
     },
     "paperlib_integration": {
       "docs": "paperlib-integration.md",
@@ -661,8 +661,8 @@
             "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/IsManifold/Basic.lean#L1060-L1064"
           ],
           "sample": {
-            "file": "test/LeanGeometryTests.lean",
-            "line": 160,
+            "file": "test/LeanGeometryTests/Root.lean",
+            "line": 25,
             "application": "norm_tangentSpace_vectorSpace.trans_le h",
             "purpose": "Transfer an ambient norm bound to the tangent vector with the same bound."
           },
@@ -691,8 +691,8 @@
             "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/VectorBundle/Riemannian.lean#L370-L378"
           ],
           "sample": {
-            "file": "test/LeanGeometryTests.lean",
-            "line": 170,
+            "file": "test/LeanGeometryTests/Root.lean",
+            "line": 35,
             "application": "rw [CovariantDerivative.torsion_leviCivitaConnection_eq_zero]",
             "purpose": "Rewrite torsion as the zero tensor and evaluate at x, u, v."
           },
@@ -718,8 +718,8 @@
             "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Real/Sqrt.lean#L106-L118"
           ],
           "sample": {
-            "file": "test/LeanGeometryTests.lean",
-            "line": 183,
+            "file": "test/LeanGeometryTests/Root.lean",
+            "line": 48,
             "application": "Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)",
             "purpose": "Reduce the square of the square root of the fiber inner product to the original quadratic form."
           },
@@ -751,8 +751,8 @@
             ]
           },
           "sample": {
-            "file": "test/LeanGeometryTests.lean",
-            "line": 371,
+            "file": "test/LeanGeometryTests/Root.lean",
+            "line": 236,
             "application": "rw [TauCeti.inducedRiemannianMetric_inner, real_inner_self_eq_norm_sq]",
             "purpose": "Obtain the squared norm of the immersion velocity from its self-inner product in the Euclidean target."
           }
@@ -775,8 +775,8 @@
             ]
           },
           "sample": {
-            "file": "test/LeanGeometryTests.lean",
-            "line": 383,
+            "file": "test/LeanGeometryTests/Root.lean",
+            "line": 248,
             "application": "(TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_energy hF).deriv",
             "purpose": "Use a witnessed derivative formula to evaluate deriv."
           }
@@ -952,8 +952,8 @@
           "source": "https://github.com/qinz1yang/differential-geometry/blob/260d78bde1734eea2c25ed8b015c254d680f481f/DifferentialGeometry/Geometry/Metric/Basic.lean#L38",
           "public_entry": "LeanGeometry.Imports.Riemannian",
           "sample": {
-            "file": "test/LeanGeometryTests.lean",
-            "line": 183,
+            "file": "test/LeanGeometryTests/Root.lean",
+            "line": 48,
             "application": "Real.sq_sqrt (DifferentialGeometry.metric_inner_self_nonneg g x v)",
             "purpose": "Use Qin's nonnegativity theorem to recover the fiber quadratic form from squared length."
           },
@@ -1112,8 +1112,8 @@
           "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E]\n  (f : EuclideanSpace ℝ (Fin 2) → E) (hf : ContDiff ℝ 1 f) (Ω : Set (EuclideanSpace ℝ (Fin 2)))\n  (P : OpenGA.Varifold.SurfaceTangentLift f)\n  (hfinite : ∫⁻ (x : EuclideanSpace ℝ (Fin 2)) in Ω, ↑(OpenGA.Varifold.surfaceJacobian f x) < ⊤),\n  (OpenGA.Varifold.ofParametrization f hf Ω P hfinite).mass =\n    ∫⁻ (x : EuclideanSpace ℝ (Fin 2)) in Ω, ↑(OpenGA.Varifold.surfaceJacobian f x)",
           "source": "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L100",
           "sample": {
-            "file": "test/LeanGeometryTests.lean",
-            "line": 351,
+            "file": "test/LeanGeometryTests/Root.lean",
+            "line": 216,
             "application": "rw [OpenGA.Varifold.mass_ofParametrization]",
             "purpose": "Construct a finite-area parametrized varifold on a compact parameter domain and prove finiteness of mass."
           },
@@ -1144,8 +1144,8 @@
           "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E]\n  [inst_1 : InnerProductSpace ℝ E] {f : EuclideanSpace ℝ (Fin 2) → E},\n  ContDiff ℝ 1 f →\n    ∀ {K : Set (EuclideanSpace ℝ (Fin 2))},\n      IsCompact K → ∫⁻ (x : EuclideanSpace ℝ (Fin 2)) in K, ↑(OpenGA.Varifold.surfaceJacobian f x) < ⊤",
           "source": "https://github.com/CloK-Lab/OpenGA/blob/91145620382c5e7d138ebaa77f921b316161b95d/OpenGALib/GeometricMeasureTheory/Varifold/Parametrization.lean#L78",
           "sample": {
-            "file": "test/LeanGeometryTests.lean",
-            "line": 352,
+            "file": "test/LeanGeometryTests/Root.lean",
+            "line": 217,
             "application": "exact OpenGA.Varifold.finite_area_of_isCompact hf hK",
             "purpose": "Construct a finite-area parametrized varifold on a compact parameter domain and prove finiteness of mass."
           },
@@ -1247,8 +1247,8 @@
           "scope": "Finite-dimensional real normed model E, C¹ manifold M with model with corners I and real inner product target F of arbitrary dimension. For any n : WithTop ℕ∞, f is C^(n+1) with injective vector-valued differential mvfderiv I f x everywhere. Arbitrary x,v,w.",
           "normalization": "The induced inner product pulls the ambient real inner product back by df at a common base point. No mean curvature dimension factor or pre-existing source metric is involved.",
           "sample": {
-            "file": "test/LeanGeometryTests.lean",
-            "line": 371,
+            "file": "test/LeanGeometryTests/Root.lean",
+            "line": 236,
             "application": "rw [TauCeti.inducedRiemannianMetric_inner, real_inner_self_eq_norm_sq]",
             "purpose": "Set v=w to recover the squared ambient speed."
           },
@@ -1279,8 +1279,8 @@
           "scope": "Finite-dimensional real normed model and C² manifold with RiemannianBundle on the tangent bundle, a C¹ vector bundle and C¹ RiemannianBundle regularity. Arbitrary a,b ∈ ℝ. The two-parameter family is C² at every (0,t) with t ∈ uIcc a b and fixes each endpoint near s=0.",
           "normalization": "E(γ)=½∫ₐᵇ‖γ′‖² uses an oriented interval integral. V is the s-velocity and covariant acceleration uses the source metric's Levi-Civita connection. The energy derivative is −∫⟨V,Dₜγ′⟩. This concerns parametrized curve energy only. It gives no higher-dimensional area variation or varifold result.",
           "sample": {
-            "file": "test/LeanGeometryTests.lean",
-            "line": 383,
+            "file": "test/LeanGeometryTests/Root.lean",
+            "line": 248,
             "application": "(TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_energy hF).deriv",
             "purpose": "Deduce an equality for deriv from the witnessed derivative value."
           },
@@ -1303,8 +1303,8 @@
           "source": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/Trivial.lean#L54-L57",
           "public_entry": "LeanGeometry.Imports.Bundles",
           "sample": {
-            "file": "test/LeanGeometryTests.lean",
-            "line": 191,
+            "file": "test/LeanGeometryTests/Root.lean",
+            "line": 56,
             "application": "rw [CovariantDerivative.trivial_apply]",
             "purpose": "Express the trivial bundle connection on any section as differentiation along the given tangent vector."
           },
@@ -1491,8 +1491,8 @@
           "statement_review": "Checked the bundled manuscript theorem and equation against explicit dimension and positivity in #check @, both sets, compactness and nonemptiness of each, the coordinate model, product measure and power convention. Upstream writes the inequality in the ≤ direction. No local paper theorem to freeze.",
           "public_entry": "LeanGeometry.Imports.GMT",
           "sample": {
-            "file": "test/LeanGeometryTests.lean",
-            "line": 401,
+            "file": "test/LeanGeometryTests/Root.lean",
+            "line": 266,
             "application": "exact PDE.brunn_minkowski d hd A A hA hA hne hne",
             "purpose": "Set the two sets equal to bound twice |A|^(1/d) using the volume of the Minkowski sum."
           },
@@ -1538,11 +1538,11 @@
             "https://github.com/scottnarmstrong/EllipticRegularityLean/blob/1e29da02bcc6e3c2359a5b8e0559e76d02ec4002/PDEFoundation/Sobolev/ClassicalGradient.lean#L22-L27"
           ],
           "sample": {
-            "file": "test/LeanGeometryTests.lean",
+            "file": "test/LeanGeometryTests/Root.lean",
             "application": "gaussian_poincare_full d hd t ht u hu hc",
             "purpose": "Given ∫u Φ_t=0, reduce the upstream variance bound to ∫u² Φ_t ≤ 2t∫|∇u|² Φ_t.",
-            "line": 419,
-            "assertion_line": 422,
+            "line": 284,
+            "assertion_line": 287,
             "simplification": {
               "tactic": "simpa only [hmean, zero_pow (by decide : 2 ≠ 0), sub_zero] using h",
               "scope": "Zero mean is an extra test hypothesis. Checked the two simplification lemmas through independent public imports at the same lock with #check @, assert_no_sorry and #print axioms.",

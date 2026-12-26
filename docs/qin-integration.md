@@ -1,6 +1,6 @@
 # Qin v1.0.0 integration
 
-LeanGeometry uses Qin's metric, singular homology Euler characteristic and simple polygon triangulation sources at `260d78bde1734eea2c25ed8b015c254d680f481f`. With a single Mathlib on Lean 4.36.0, `lake build --wfail` reads and compiles the necessary modules. Use `import LeanGeometry` for the public metric, connection and [version of Ilmanen Theorem 3](../papers/Ilmanen1995/README.md). [Metric](../LeanGeometry/Imports/Riemannian.lean) · [Connection](../LeanGeometry/Imports/Bundles.lean) · [Applications](../test/LeanGeometryTests.lean)
+LeanGeometry uses Qin's metric, singular homology Euler characteristic and simple polygon triangulation sources at `260d78bde1734eea2c25ed8b015c254d680f481f`. With a single Mathlib on Lean 4.36.0, `lake build --wfail` reads and compiles the necessary modules. Use `import LeanGeometry` for the public metric, connection and [version of Ilmanen Theorem 3](../papers/Ilmanen1995/README.md). [Metric](../LeanGeometry/Imports/Riemannian.lean) · [Connection](../LeanGeometry/Imports/Bundles.lean) · [Applications](../test/LeanGeometryTests/Root.lean)
 
 ## Metrics and connections
 

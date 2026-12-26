@@ -85,7 +85,7 @@ orthogonality to the plane, a separate condition in `HasOrthogonalMeanCurvatureO
 | How does an ambient norm bound pass to a tangent space? | Mathlib `norm_tangentSpace_vectorSpace`. [Statement and metric](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Riemannian/Basic.lean#L96-L131) | A real inner product space `F` modelled on itself, with its original inner product on each fiber. At every `x`, the norm of `v` equals the norm of its image under `NormedSpace.fromTangentSpace x`. No completeness or dimension assumption. The test transfers an arbitrary real upper bound. |
 | What is the torsion of the Levi-Civita connection on two vectors? | Mathlib `CovariantDerivative.torsion_leviCivitaConnection_eq_zero`. [Construction and theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean#L355-L405) | Finite-dimensional real normed model `E`, topological chart model `H`, model with corners `I` and a C² manifold `M` with compatible C¹ RiemannianBundle metric on the tangent bundle. The entire torsion tensor field vanishes. On differentiable fields the convention is ∇ₓY − ∇ᵧX − [X,Y]. The test rewrites the tensor before evaluating at an arbitrary point and pair of vectors. |
 
-Both [Mathlib applications and assertions](../test/LeanGeometryTests.lean) use anonymous examples.
+Both [Mathlib applications and assertions](../test/LeanGeometryTests/Root.lean) use anonymous examples.
 
 ### Varifold restriction
 
@@ -147,7 +147,7 @@ The [material coordinate experiment](../roadmap/research-planning.md#fixed-time-
 
 ## Qin metrics and the TauCeti trivial connection
 
-The [vendored Qin package](qin-integration.md) supplies the metric. The old `QinCompat.Geometry.Connection.Trivial` conflicted with TauCeti. For joint use with PaperLib, [`LeanGeometry.Imports.Bundles`](../LeanGeometry/Imports/Bundles.lean) now exposes TauCeti's connection and evaluation formula. Replace `CovariantDerivative.trivial I M F` by `CovariantDerivative.trivial (I := I) (M := M) F`. [History and compatibility](qin-integration.md) · [Client](../test/LeanGeometryTests.lean)
+The [vendored Qin package](qin-integration.md) supplies the metric. The old `QinCompat.Geometry.Connection.Trivial` conflicted with TauCeti. For joint use with PaperLib, [`LeanGeometry.Imports.Bundles`](../LeanGeometry/Imports/Bundles.lean) now exposes TauCeti's connection and evaluation formula. Replace `CovariantDerivative.trivial I M F` by `CovariantDerivative.trivial (I := I) (M := M) F`. [History and compatibility](qin-integration.md) · [Client](../test/LeanGeometryTests/Root.lean)
 
 | Problem and declaration | Hypotheses and conventions | Public application |
 | --- | --- | --- |
@@ -159,7 +159,7 @@ Qin takes a metric explicitly. Mathlib's Levi-Civita construction uses an instan
 
 ## Curve energy, parametric area and analysis
 
-The root exposes the following upstream and local results through subject imports. Look up the declaration in the verification index for its full type, environment, build and axiom checks. [Riemannian](../LeanGeometry/Imports/Riemannian.lean) · [GMT](../LeanGeometry/Imports/GMT.lean) · [PDE](../LeanGeometry/Imports/PDE.lean) · [Tests](../test/LeanGeometryTests.lean) · [Verification index](upstreams.json)
+The root exposes the following upstream and local results through subject imports. Look up the declaration in the verification index for its full type, environment, build and axiom checks. [Riemannian](../LeanGeometry/Imports/Riemannian.lean) · [GMT](../LeanGeometry/Imports/GMT.lean) · [PDE](../LeanGeometry/Imports/PDE.lean) · [Tests](../test/LeanGeometryTests/Root.lean) · [Verification index](upstreams.json)
 
 | Import and problem | Hypotheses and normalization | Upstream result and application |
 | --- | --- | --- |
