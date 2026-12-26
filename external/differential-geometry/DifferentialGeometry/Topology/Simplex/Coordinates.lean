@@ -1,3 +1,5 @@
+/- Modified by LeanGeometry on 2026-12-26. Keep both finite-index proofs as named fallbacks below Tau Ceti.
+See the package MODIFICATIONS.md for the source and checks. -/
 module
 
 public import Mathlib.Analysis.Convex.Combination
@@ -225,7 +227,7 @@ def coordinateHomeomorphI : coordinateSet ℝ (Fin 2) ≃ₜ unitInterval where
     intro i
     fin_cases i <;> fun_prop
 
-instance contractibleSpace [Finite I] [Nonempty I] : ContractibleSpace (StdSimplex ℝ I) := by
+instance (priority := 900) qinContractibleSpaceOfFinite [Finite I] [Nonempty I] : ContractibleSpace (StdSimplex ℝ I) := by
   let := Fintype.ofFinite I
   have hne : (coordinateSet ℝ I).Nonempty :=
     ⟨(coordinateEquiv ℝ I (.single (Classical.arbitrary I))).val,
@@ -233,7 +235,7 @@ instance contractibleSpace [Finite I] [Nonempty I] : ContractibleSpace (StdSimpl
   exact (coordinateHomeomorph ℝ I).contractibleSpace_iff.mpr
     ((convex_coordinateSet ℝ I).contractibleSpace hne)
 
-instance locallyPathConnectedSpace [Finite I] : LocallyPathConnectedSpace (StdSimplex ℝ I) := by
+instance (priority := 900) qinLocallyPathConnectedSpaceOfFinite [Finite I] : LocallyPathConnectedSpace (StdSimplex ℝ I) := by
   let := Fintype.ofFinite I
   let := (convex_coordinateSet ℝ I).locallyPathConnectedSpace
   exact (coordinateHomeomorph ℝ I).symm.locallyPathConnectedSpace
