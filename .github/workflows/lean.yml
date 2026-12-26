@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       scope: ${{ steps.scope.outputs.scope }}
-      runners: ${{ steps.schedule.outputs.runners }}
+      runners: ${{ steps.scope.outputs.runners }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -28,28 +28,80 @@ jobs:
           # Compare the PR from its merge base and the tested merge against its first parent.
           fetch-depth: 0
 
+      - name: Read only the deployed scope and retirement policy
+        id: policy
+        env: &revisions
+          BASE_SHA: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: &read-policy |
+          set -euo pipefail
+          export GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1
+          test "$(git rev-parse --verify HEAD)" = "$GITHUB_SHA"
+          revision=$BASE_SHA
+          # Only a push to main can use the deployed tip when its predecessor
+          # is unavailable. The selector still sees the original event values.
+          if [[ "$GITHUB_EVENT_NAME" == push ]] &&
+             { [[ ! "$revision" =~ ^[0-9a-f]{40}$ ]] || ! git cat-file -e "$revision^{commit}" 2>/dev/null; }; then
+            revision=$GITHUB_SHA
+          fi
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse --verify "$revision^{commit}")" = "$revision"
+          policy=$(mktemp -d)
+          git cat-file blob "$revision:scripts/ci_scope.py" > "$policy/ci_scope.py"
+          # On initial rollout the previous selector runs without the new module.
+          entry=$(git ls-tree "$revision" -- scripts/retirement.py)
+          if [[ -n "$entry" ]]; then
+            git cat-file blob "$revision:scripts/retirement.py" > "$policy/retirement.py"
+            echo 'replacements=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'replacements=false' >> "$GITHUB_OUTPUT"
+          fi
+          digest=$(cd "$policy" && sha256sum *.py | sha256sum)
+          echo "directory=$policy" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
       - name: Check the actual diff using the base revision's policy
         id: scope
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        env: &selector
+          BASE_SHA: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          POLICY_DIR: ${{ steps.policy.outputs.directory }}
+          POLICY_DIGEST: ${{ steps.policy.outputs.digest }}
+          RUN_POLICY: |
+            import os, runpy, sys
+            sys.path.insert(0, os.environ["POLICY_DIR"])
+            runpy.run_path(os.path.join(sys.path[0], "ci_scope.py"), run_name="__main__")
         run: |
-          set -o pipefail
-          if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] &&
-             git cat-file blob "$BASE_SHA:scripts/ci_scope.py" > "$RUNNER_TEMP/ci_scope.py" 2>/dev/null &&
-             cmp -s "$RUNNER_TEMP/ci_scope.py" scripts/ci_scope.py; then
-            scope=$(python3 -I "$RUNNER_TEMP/ci_scope.py")
-          else
-            # The base cannot name a newly registered paper. Build every tracked
-            # project on rollout without executing the replacement selector.
-            scope=$(git ls-files -z -- ':(glob)papers/**/lakefile.toml' ':(glob)papers/**/lakefile.lean' |
-              jq -Rsc '["."] + (split("\u0000") | map(select(length > 0) | split("/")[:-1] | join("/"))) | unique')
-          fi
+          set -euo pipefail
+          scope=$(python3 -I -B -c "$RUN_POLICY")
+          # Check names before handing a new paper directory to the setup action.
+          jq -e 'type == "array" and length == (unique | length) and
+            all(.[]; . == "." or test("\\Apapers/[\\w./ -]+\\z"))' <<< "$scope" >/dev/null
           echo "scope=$scope" >> "$GITHUB_OUTPUT"
           if [[ "$scope" == '[]' ]]; then
             echo 'Documentation only. Lean build and audits omitted.' >> "$GITHUB_STEP_SUMMARY"
           fi
           printf 'Lake projects selected for verification: `%s`\n' "$scope" >> "$GITHUB_STEP_SUMMARY"
+
+          # Co-locate the parent and child only when both are selected and the
+          # matching child toolchain has the parent's full dependency records.
+          parent=papers/Tosatti-KAWA
+          child=$parent/QinBridge
+          together=false
+          if jq -e --arg p "$parent" --arg c "$child" 'index($p) and index($c)' <<< "$scope" >/dev/null &&
+             cmp -s "$parent/lean-toolchain" "$child/lean-toolchain" &&
+             jq -es '.[0].packages - .[1].packages == []' \
+               "$parent/lake-manifest.json" "$child/lake-manifest.json" >/dev/null; then
+            together=true
+          fi
+          runners=$(jq -ce --arg p "$parent" --arg c "$child" --argjson pair "$together" '
+            . as $scope |
+            map(if $pair and . == $p then {package: ., also: $c}
+                elif $pair and . == $c then empty
+                else {package: .} end) |
+            select(([.[] | .package, (.also // empty)] | sort) == ($scope | sort))
+          ' <<< "$scope")
+          echo "runners=$runners" >> "$GITHUB_OUTPUT"
 
       - name: Verify toolchain and dependency pins
         run: |
@@ -69,29 +121,6 @@ jobs:
           python3 -B -m unittest discover -s .agents/skills/lean-orchestrator/tests/pipeline \
             -p test_lean_check.py -k PureTests
 
-      - name: Keep compatible paper builds on one runner
-        id: schedule
-        env:
-          SCOPE: ${{ steps.scope.outputs.scope }}
-        run: |
-          parent=papers/Tosatti-KAWA
-          child=$parent/QinBridge
-          runners=$(jq -c 'map({package: .})' <<< "$SCOPE")
-          # Preserve the selected projects. Only co-locate matching toolchains
-          # when the child lock contains the full parent dependency records.
-          if jq -e --arg p "$parent" --arg c "$child" 'index($p) and index($c)' <<< "$SCOPE" >/dev/null &&
-             cmp -s "$parent/lean-toolchain" "$child/lean-toolchain" &&
-             jq -es '.[0].packages - .[1].packages == []' \
-                "$parent/lake-manifest.json" "$child/lake-manifest.json" >/dev/null; then
-            runners=$(jq -c --arg p "$parent" --arg c "$child" '
-              map(select(.package != $c) | if .package == $p then .also = $c else . end)
-            ' <<< "$runners")
-          fi
-          jq -e --argjson selected "$SCOPE" '
-            ([.[] | .package, (.also // empty)] | sort) == ($selected | sort)
-          ' <<< "$runners" >/dev/null
-          echo "runners=$runners" >> "$GITHUB_OUTPUT"
-
   lean:
     needs: plan
     if: needs.plan.outputs.scope != '[]'
@@ -102,12 +131,17 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.runners) }}
     env:
       LAKE_ARTIFACT_CACHE: "false"
-      PACKAGE: ${{ matrix.package }}
-      ALSO: ${{ matrix.also }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+          fetch-depth: ${{ matrix.package == '.' && '0' || '1' }}
+
+      - name: Prepare the trusted policy before running project code
+        if: matrix.package == '.'
+        id: policy
+        env: *revisions
+        run: *read-policy
 
       - name: Isolate caches
         run: |
@@ -137,21 +171,49 @@ jobs:
 
       - name: Verify the selected Lake project
         id: primary
+        env:
+          PACKAGE: ${{ matrix.package }}
         run: bash scripts/ci_project.sh "$PACKAGE"
+
+      # Lean runs only on the unprivileged build runner, never in the certificate job.
+      - name: Build and audit the replacements selected by the base
+        id: replacements
+        if: matrix.package == '.' && steps.policy.outputs.replacements == 'true'
+        env: *selector
+        run: |
+          set -euo pipefail
+          # Recheck the prepared sources without loading bytecode or other build outputs.
+          policy=$(mktemp -d)
+          cp -- "$POLICY_DIR"/{ci_scope,retirement}.py "$policy/"
+          digest=$(cd "$policy" && sha256sum *.py | sha256sum)
+          test "$digest" = "$POLICY_DIGEST"
+          POLICY_DIR="$policy" python3 -I -B -c "$RUN_POLICY" --verify-replacements
 
       # Finish the complete parent check before the child can touch parent outputs.
       - name: Verify the downstream project under its own lock
         id: downstream
-        if: env.ALSO != ''
+        if: matrix.also != ''
+        env:
+          ALSO: ${{ matrix.also }}
         run: bash scripts/ci_project.sh "$ALSO"
 
       - name: Require all selected checks
         if: always()
         env:
+          PACKAGE: ${{ matrix.package }}
+          ALSO: ${{ matrix.also }}
           PRIMARY: ${{ steps.primary.outcome }}
+          VERIFY: ${{ steps.policy.outputs.replacements }}
+          REPLACEMENTS: ${{ steps.replacements.outcome }}
           DOWNSTREAM: ${{ steps.downstream.outcome }}
         run: |
           test "$PRIMARY" = success
+          if [[ "$PACKAGE" == . ]]; then
+            case "$VERIFY:$REPLACEMENTS" in
+              true:success|false:skipped) ;;
+              *) exit 1 ;;
+            esac
+          fi
           if [[ -n "$ALSO" ]]; then
             test "$DOWNSTREAM" = success
           else
@@ -214,6 +276,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CI_SCOPE: ${{ needs.plan.outputs.scope }}
+          CI_RUNNERS: ${{ needs.plan.outputs.runners }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
