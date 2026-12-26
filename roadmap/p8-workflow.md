@@ -5,14 +5,13 @@
 ## Current task
 
 **2026-12-26 UTC · W4 in progress.** P8 started at `1b92fe2e`.
-[Independent reviews and controls](p8-results.md#rechecks-at-the-frozen-trial-revisions)
-are recorded. Use the updated North head `a2eeac03`. Preserve the
-source producer at `fd2c16d3`, check the pinned compiler, all logs and
-products before any reuse. Complete strict production and issuance
-for each trial, rehearse the corrected submissions locally and retest
-the registration change with built products. W4 remains open until
-formal delivery. Then proceed to P8.0. Keep W3 smoke separate from the
-joint run in P8.4. One PR after P8.5. No P9 or merge.
+[First cross-model delivery](p8-results.md#strict-delivery) passed
+strict local issuance and simulated intake at `cbe38cf4`. Complete
+West, North (updated head `a2eeac03`) and South under the same standard.
+Preserve the reviewed cold producer, incremental siblings, local Git
+bundles, author confirmations and verdicts. Recheck registration with
+built products before closing W4. Then proceed to P8.0. W3 smoke is
+separate from the joint run in P8.4. One PR after P8.5. No P9 or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.

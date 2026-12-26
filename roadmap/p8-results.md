@@ -472,3 +472,43 @@ reliability across model vendors.
   two historical manifests (1,253 and 1,304 entries) and #29's exact
   100-file diff, ordered parents and head tree. The [W0 limitations](#frozen-contribution)
   still apply. No new mathematical verdict on #29.
+
+### Strict delivery
+
+The isolated production at `fd2c16d3` finished in 7,240.906 s. Build
+(14,686 jobs), test (16,931 scheduled) and the five-source,
+189-module external check all exited zero. The external audit covered
+9,431 declarations, 2,916 private. The W3 verifier independently
+rechecked all three command frames, logs, tree, toolchain, manifest
+and 135,300 product hashes. Direct and Lake Lean agreed on 4.36.0
+(`611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`). The setup used a
+private memory volume for Mathlib binaries and added three more
+empty directories for previously absent intermediate outputs during
+the build. All were included in the hash walk. Their identities were
+checked again. No downloaded artifacts or missing command exits.
+Approved parent record SHA-256
+`7ac5b14e1aee83b9465221033c696c73969c01f9e3d9e2fdac3f65ba8912be97`.
+
+All four authors confirmed the independent judgments and their scope
+at their respective heads. Use each trial's own release scripts, in
+the verified environment also for the old controls. Each run gets
+a new strict production record. The hashes below identify separate
+private trial artifacts. No trial result transfers to the integration
+branch or a real PR.
+
+**East** reached submission readiness at `cbe38cf4`. Production
+took 126.003 s and issuance 202.404 s. The audit covered 24,043
+declarations including 14,983 private in 1,544 modules with only
+propext, Classical.choice and Quot.sound. Both clients replayed.
+The collector rejected the operator's first simulated comment
+origin because the API path omitted `/repos/`. The corrected local
+rehearsal took 12.977 s. Collection and readback accepted the complete
+packet. A changed comment, missing declaration, missing main evidence,
+wrong PR and stale revision each failed. The restored packet passed.
+
+| East artifact | SHA-256 |
+| --- | --- |
+| Producer | `a8f467ad9adb34a1999c222ae868f30c80eaec69ba510aa7635893268c8865d7` |
+| Issuance log | `a7dfd1db50c68917ff3edda1490119c585de22a8bcf2100ce9ded7036153f8cb` |
+| Certificate | `76107753495afda18b078d6e0b9de3f98cd04ef7ed06e2bd25e7fc0eba791efe` |
+| Intake | `732c7ca3317d79fde1381d7b51f86b646dae06442c22d48b1188d22b765152b1` |
