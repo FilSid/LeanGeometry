@@ -1,10 +1,16 @@
 # P7 upstream migration
 
-**Current handoff · P7-Plan.** Planning starts from [main at 6230611](https://github.com/FilSid/LeanGeometry/tree/6230611fd2cc03ed4a32dbb502b2986fc4a7aa3f).
-[P7.0 was assigned separately in PR #30](https://github.com/FilSid/LeanGeometry/pull/30).
-Verify the remote plan, then [check the maintainer merge and replay on main](#p70-handoff).
-Until both succeed, only read-only P7.1a investigation and test design may
-proceed. No migration or acceptance change has been made. [Resume here](#publishing-and-resuming).
+**Current handoff · P7-Plan verified, migration paused.** Recovered the
+[plan at a179824](https://github.com/FilSid/LeanGeometry/commit/a1798242d23afd504ab3696be7bb83f57db9169c)
+from a fresh remote clone (eight documentation paths, five inventories,
+290 relative links). At 2026-12-26 09:35 UTC the separate
+[P7.0 PR #30](https://github.com/FilSid/LeanGeometry/pull/30) was open
+from [9fed789](https://github.com/FilSid/LeanGeometry/commit/9fed789ff840d5d6d2aad729b2ca560947d25a20)
+to [main at 6230611](https://github.com/FilSid/LeanGeometry/tree/6230611fd2cc03ed4a32dbb502b2986fc4a7aa3f).
+The maintainer handles CI and merge. P7.1a investigation is read-only.
+[Resume from the remote branch](#publishing-and-resuming), then
+[verify merge and replay the checker on latest main](#p70-handoff)
+before integrating that revision or changing acceptance or dependencies.
 
 [Sequence](README.md#delivery-sequence) · [Source decisions](#six-source-decisions) ·
 [Checks](#verification-at-every-stage) · [Module lists](#module-inventories) ·
@@ -91,8 +97,8 @@ dependent changes first and restore switch commits as units.
 
 | Stage and initial status | Exit test | Evidence or rollback boundary |
 | --- | --- | --- |
-| P7-Plan · first publication | Remote-only recovery above | Roadmap history from `6230611f` |
-| [P7.0](#p70-handoff) · separate | Maintainer merge and successful current-main replay | PR, merge, main, workflow and test matrix in handoff |
+| P7-Plan · verified | Remote-only recovery above | `6230611f..a179824`, then this handoff |
+| [P7.0](#p70-handoff) · awaiting merge | Maintainer merge and successful current-main replay | PR, merge, main, workflow and test matrix in handoff |
 | [P7.1a](#p71a-comparison-baseline) · pending | Reproduce F1–F5, establish pre-migration comparison | Baseline exports, tests, fixes and coverage notes before dependency edits |
 | [P7.1b](#p71b-source-and-maintenance-rules) · pending | Validate source rules, F6 and unchanged interfaces | Three documentation levels, architecture, source checks and failure cases |
 | [P7.2](#p72-openga) · pending | Seven equivalent modules, three additions, generator retired | File comparisons, joint clients and separate expansion commit |
