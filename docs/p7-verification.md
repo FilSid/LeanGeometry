@@ -155,3 +155,27 @@ at this point. No archive entry is certified by inclusion.
 The cumulative diff now exceeds 27,500 paths. The P7.0 replay covered
 20,000 paths in a fixture. The complete real diff must be replayed
 against the trusted base before delivery. Hosted limits remain untested.
+
+## Qin isolated adaptation · 2026-12-26
+
+At `5a03d006` the root still resolves the former provider. The
+[local package](../external/differential-geometry/UPSTREAM.md) built all
+120 selected modules against only the pinned foundations (6,400 jobs).
+The isolated axiom scan counted 4,079 declarations, 846 private, using
+only the three allowed axioms. The five original direct clients, their
+affected dependencies and Bundles passed separately (8,275 jobs).
+This trial reused verified products of 75 unaffected local modules.
+Both import orders in ordinary and module clients selected the official
+finite contractibility, empty-index local path connectedness and real
+connection instances. The infinite-index and explicit finite proofs,
+official evaluation formula and general-field regularity also passed.
+
+The [archive review](../external/differential-geometry/provenance/TAU_CETI_AUDIT.md)
+covers 104 original entries, callers, conflicting graph modules and five
+unfinished chains. Retain the original Maximal, Flow and SmoothDependence
+outside supported imports. Only the 120-module graph enters the root.
+
+The independent tooling review led to stricter package options, a live
+connection test range, import-specific interface evidence, consistency of
+library totals and mandatory Gaussian targets. All 138 Python tests passed.
+Full public export comparison and formal acceptance remain separate.
