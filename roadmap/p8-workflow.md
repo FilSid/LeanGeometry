@@ -4,12 +4,11 @@
 
 ## Current task
 
-**2026-12-26 UTC · W0 in progress.** The requester resumed P8 from
-`1b92fe2e` through P8.5 and authorized one cumulative PR after completion.
-The earlier implementation hold is lifted. Preserve the [104 decisions](#historical-dispositions).
-The first local axiom check passed for its selected declaration only.
-Finish the unaided baseline and historical comparisons before changing
-the contributor workflow.
+**2026-12-26 UTC · W0 complete. Next W1.** P8 resumed at `1b92fe2e`.
+See [measurements and limitations](p8-results.md#w0--2026-12-26-utc).
+Start with entry discovery and an interrupted transfer on a disposable
+checkout. Preserve the control and private notes. Work in order through
+P8.5. Open one cumulative PR after completion. No P9 or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
