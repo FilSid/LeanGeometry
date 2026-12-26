@@ -106,3 +106,30 @@ duplicate targets, stale documentation and external package scope.
 The full suite passed 126 tests, followed by all eight source tests
 after adding the stale-documentation control. Individual source maps
 and maintained module counts will enter with their packages.
+
+## OpenGA · 2026-12-26
+
+The [first import](https://github.com/FilSid/LeanGeometry/commit/1fc5a5615d5b0467325bc4de42be53cad828d6b5)
+preserved the seven upstream blobs. The [path switch](https://github.com/FilSid/LeanGeometry/commit/a49aa1e5b9e85426790fba5b279b98af0f92050e)
+removed the remote request and the generated package. Replacing only
+the import prefix in the regenerated files produced the checked-in
+contents. The remaining Git pins did not change. All five direct clients
+and the Grassmannian and tangent-plane tests passed with warnings fatal
+before the expansion. The external audit counted 140 declarations.
+
+At [the expansion](https://github.com/FilSid/LeanGeometry/commit/129040b4bd265ce0d0501f89be8b648ad42d7e44)
+all ten files passed strict builds. The audit covered 163 declarations
+including three private with only the three standard axioms. The three
+[new clients](../external/openga/MODIFICATIONS.md#opt-in-extensions)
+passed. A deliberate topology import failed the isolation control.
+The root lock, import coverage (1,538 library and 130 test modules)
+and 128 Python tests passed.
+
+A fresh downstream package with only the local OpenGA requirement,
+a fresh checkout of that package and no manifest resolved ten packages
+including Mathlib and its eight dependencies. No Qin or retired generator
+occurred in the lock. The package and client compiled from source with
+warnings fatal (6,139 jobs) using existing Mathlib artifacts. Lake
+reported a missing nested manifest at resolution. The consumer lock
+records the path and shared pins. The downstream test required only
+OpenGA. Full root and paper verification is tracked separately.

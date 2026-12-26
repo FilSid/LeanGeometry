@@ -199,7 +199,7 @@
       "scope": "The root depends directly on FormalPapers. Tests import seven PaperLib modules explicitly and apply ten upstream declarations. The LeanGeometry root does not re-export PaperLib.",
       "test": "test/LeanGeometryTests/PaperLibSmoke.lean",
       "checkout": "scripts/prepare_paperlib_checkout.py recursively selects 48 PaperLib files from the test imports. Mathlib and TauCeti modules are counted separately.",
-      "resolution": "The root lock contains 16 Git packages and 2 in-tree path packages. FormalPapers brings in cslib and «cslib-frontier» and shares Mathlib and TauCeti with the root.",
+      "resolution": "FormalPapers brings in cslib and «cslib-frontier» and shares Mathlib and TauCeti with the root.",
       "locked_upstreams": {
         "FormalPapers": "91adefe6461210c45db016e24d90cbff62062886",
         "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
