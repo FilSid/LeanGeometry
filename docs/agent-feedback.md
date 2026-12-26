@@ -135,7 +135,8 @@ lake -f examples/starter/mathlib.toml build --wfail +LeanGeometryTests.MCFLegacy
 
 If the full workspace is already warm, omit `-f examples/starter/mathlib.toml`
 to reuse its local outputs. Use the regular workspace for cross-package work
-and acceptance. Keep the package qualifier because [PaperLib also has a cache executable](paperlib-integration.md).
+and acceptance. Keep the package qualifier to select the official Mathlib cache.
+[Local PaperLib](paperlib-integration.md) includes no cache executable.
 For a different target or pin, inspect its imports with
 `lake --json --no-build query +LeanGeometryTests.MCFLegacyGaussian:transImports`,
 substituting the actual module. Add the relevant Mathlib roots as needed.

@@ -171,7 +171,7 @@ The root re-exports the following upstream results through subject imports. Look
 
 ## Joint imports with PaperLib
 
-For the [pinned PaperLib in `FormalPapers`](https://github.com/google-deepmind/formal-papers/tree/91adefe6461210c45db016e24d90cbff62062886/PaperLib) import the required modules explicitly alongside `import LeanGeometry`. The [joint test](../test/LeanGeometryTests/PaperLibSmoke.lean) imports seven modules and applies ten declarations covering the projection Grassmannian, varifold weight and monotonicity, Gaussian area of a plane, Brakke flow, shrinking spheres, unweighted volume variation and symmetry of the second fundamental form.
+For the [local selection](../external/paperlib/UPSTREAM.md) of [PaperLib in `FormalPapers`](https://github.com/google-deepmind/formal-papers/tree/91adefe6461210c45db016e24d90cbff62062886/PaperLib) import the required modules explicitly alongside `import LeanGeometry`. The [joint test](../test/LeanGeometryTests/PaperLibSmoke.lean) imports seven modules and applies ten declarations covering the projection Grassmannian, varifold weight and monotonicity, Gaussian area of a plane, Brakke flow, shrinking spheres, unweighted volume variation and symmetry of the second fundamental form.
 
 The test checks transitive axioms for all ten and the three connection declarations above, allowing only `propext`, `Classical.choice` and `Quot.sound`. The Brakke density ratio limit assumes monotonicity. See the [integration audit](paperlib-integration.md) for hypotheses, sources and differences from the local interfaces.
 

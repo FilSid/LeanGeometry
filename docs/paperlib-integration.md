@@ -1,19 +1,21 @@
-# Native PaperLib integration and first audit
+# PaperLib integration
 
-The original integration used [toolchain migration PR #12](https://github.com/FilSid/LeanGeometry/pull/12) at
-`eebf8f75653b4b01358e90c4f026ad16ba46bd18`. The subsequent review used
-[`main` at `892ba9c`](https://github.com/FilSid/LeanGeometry/commit/892ba9c3b8698e59377254e2e1216aedaab64ea3) after #12, #14 and #15. Lake's Git dependency
-`FormalPapers` supplies Google DeepMind's [PaperLib](https://github.com/google-deepmind/formal-papers/tree/91adefe6461210c45db016e24d90cbff62062886/PaperLib)
-without a fork or vendored sources. LeanGeometry keeps its root, topic modules, paper results and Skills.
-Import PaperLib modules explicitly alongside LeanGeometry. The root does not re-export them. The integration added no new paper theorem.
+The [local FormalPapers package](../external/paperlib/UPSTREAM.md) preserves
+48 modules from [Google DeepMind and contributors](https://github.com/google-deepmind/formal-papers/tree/91adefe6461210c45db016e24d90cbff62062886/PaperLib).
+Import PaperLib explicitly alongside LeanGeometry. The [opt-in test](../test/LeanGeometryTests/PaperLibOptIn.lean)
+checks that the default entry loads no PaperLib module. The [original
+integration](https://github.com/FilSid/LeanGeometry/blob/461f6e950c93249e4cbe4a466df317e739947c34/docs/paperlib-integration.md)
+documents the Git dependency and sparse checkout used before P7.
 
 ## Dependencies and reproduction
 
-For an upgrade, check the [seven imports and their applications](../test/LeanGeometryTests/PaperLibSmoke.lean) first.
-The main library also directly imports `MinimalSurface.SubmanifoldMeanCurvature` and
-`Geometric.VarifoldExcess`. The [checkout script](../scripts/prepare_paperlib_checkout.py) uses the pinned Lean parser on headers in the library, tests, independent clients and starter, then follows imports through upstream Git objects layer by layer.
-It selects these two modules even if upstream ceases to import them transitively.
-Check all nine paths and the sparse checkout against actual use whenever the lock changes.
+Start with the [seven original examples](../test/LeanGeometryTests/PaperLibSmoke.lean)
+and the [endpoint and sign tests](../test/LeanGeometryTests/PaperLibEndpoints.lean).
+The library also directly imports `MinimalSurface.SubmanifoldMeanCurvature`
+and `Geometric.VarifoldExcess`. The [source audit](../scripts/check_external.py)
+checks all nine direct paths, the exact library closure of 15 files and the
+union including tests of 48 files with the pinned Lean parser. Recompute
+the inventory against Git blobs before any change to the selection.
 Run `git --no-lazy-fetch ls-tree -r --name-only <rev> -- PaperLib` upstream
 to inspect locally available trees. For missing objects in a partial clone, fetch the candidate commit in a separate directory
 before deciding whether paths exist. This avoids per-file downloads.
@@ -21,7 +23,7 @@ PaperLib [reduced public exports during 4.36](https://github.com/google-deepmind
 The [public 4.37 revision](https://github.com/google-deepmind/formal-papers/tree/7f25530861ff70bbdf0eaaf1e2710275dd63c378/PaperLib/Geometry)
 lacks `BrakkeFlow.IntegralBrakkeFlow`, `GeometricFlow.MeanCurvatureFlows` and
 `Riemannian.SubmanifoldVariation.FirstVariation`. Our pin still supplies all three.
-Checkout and lock checks locate the direct dependency by repository URL and verify the exact revision.
+Source records identify the original Git revision. The root lock selects a path inside this checkout.
 If a module is missing locally, search that revision with `git grep` first. A sparse checkout can hide it.
 Find an imported declaration's module with Beam's definition lookup or `Lean.findModuleOf?`.
 Locate its source with `lake --json --no-build query +Module.Name:lean` and replay the original application through an isolated import. Check time endpoints in particular.
@@ -31,31 +33,19 @@ and average in the same frame, including dimension zero. Follow the source conve
 Changing second fundamental form models also requires comparing metrics, normal projections, signs and classes of variations.
 
 - Lean 4.36.0, compiler `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9` and Lake `5.0.0-src+611c117`.
-- Added `FormalPapers = 91adefe6461210c45db016e24d90cbff62062886`
-  with transitive dependencies `cslib = 22b39634cb3dc80d829683ad1f65c5680b722309` and
-  `«cslib-frontier» = 3edaa3ebf95cb6efbcf06b44c874b0aa74d90b6c`.
-- The previous 15 pins are unchanged, giving 18 total. Single copies of Mathlib and TauCeti at
-  `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` and `d91980bdc255e6e50506be147ad9bcb88eb9fcc0` respectively.
-- CI uses optional Git sparse checkout for 48 original modules reached recursively from nine direct imports. Lake reads the native dependency and pinned manifest.
-  The script leaves existing checkouts alone. To import more modules, expand the sparse checkout or use the full tree.
-  This saves disk space without modifying compiled modules or maintaining a separate package or mirror.
+- `FormalPapers` now resolves to [external/paperlib](../external/paperlib/).
+  Its Mathlib and Tau Ceti commits match the root. No selected module
+  imports cslib or cslib-frontier. Neither package remains in the lock.
 
 ```sh
 python3 scripts/check_dependency_lock.py
-lean --version
-lake --version
-python3 scripts/prepare_paperlib_checkout.py # Optional if there is room for Lake's full checkout
-lake exe mathlib/cache get
+python3 scripts/check_external.py
+lake exe mathlib/cache --cache-from=master get
 lake build --wfail
 lake test --wfail
-lake test
+python3 scripts/check_external.py --build
 lake env lean -DwarningAsError=true test/independent/PaperLibImports.lean
 ```
-
-Two upstream packages provide a `cache` executable. In this graph `lake exe cache --help`
-selected FormalPapers' full-library cache. Qualify `mathlib/cache` to fetch the official Mathlib cache
-without downloading the entire PaperLib cache for a 48-module probe.
-A targeted `lake exe mathlib/cache get Mathlib.Analysis.Calculus.Gradient.Basic` fetched and unpacked one object from the official service and reused 2,518.
 
 ## When public modules disappear
 
@@ -76,7 +66,7 @@ For a migration experiment, compare the candidate and old lock by path in isolat
 Use `git archive <old-pin> -- <paths…>` in an empty directory only for files confirmed absent. Preserve provenance and licenses.
 Keep all surviving new files when combining sources, reparse imports and check locks.
 Build strictly in a fresh directory without old PaperLib or client artifacts. Recheck conversions, isolated imports, applications and transitive axioms.
-In ordinary use the sparse checkout accepts only one lock and fails on missing imports.
+CI rejects undeclared direct entries, missing imports and changed source blobs.
 
 The 4.36 copy passed with 36 candidate and 12 restored modules.
 
@@ -97,7 +87,7 @@ This passed the original tests on 4.36 and 4.37.
 After finding new paths, retire an old dependency only once the replacement supports the original applications under all their hypotheses.
 A formal switch still requires independent acceptance.
 
-## Scope and storage measurements
+## Historical scope and storage measurements
 
 The pinned tree contained 168,082 Git blobs totaling 5,297,518,517 logical bytes. The local shallow pack took about
 1.1 GiB. Full checkout hit ENOSPC on a constrained disk. Sparse checkout materialized

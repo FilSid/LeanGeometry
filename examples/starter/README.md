@@ -83,7 +83,7 @@ lake build --wfail
 ```
 
 At this pin Lake can warn about missing manifests **inside** `DifferentialGeometry`
-and `OpenGALib`. Both are path packages in LeanGeometry. Check that the
+and the other two path packages, `OpenGALib` and `FormalPapers`, in LeanGeometry. Check that the
 new project's `lake-manifest.json` records them under the pinned checkout
 and commit that manifest. Subsequent builds need no update.
 
@@ -100,7 +100,8 @@ For example, the [unit tangent certificate](https://github.com/FilSid/LeanGeomet
 identifies a particular source commit. To repeat its mathematical client
 on a fresh machine with Git, Elan and Python 3.11 or later, use a separate
 checkout. The commit supplies `lean-toolchain`, the Lake manifest and
-the compatibility sources. Keep the committed lock.
+the compatibility sources. Keep the committed lock. Only this historical
+revision needs the sparse setup command below.
 
 ```sh
 git clone https://github.com/FilSid/LeanGeometry.git tangent-check
