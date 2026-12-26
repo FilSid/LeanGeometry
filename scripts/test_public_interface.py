@@ -45,13 +45,20 @@ class ComparisonTests(unittest.TestCase):
         new = snapshot({'lemmaA': {A: TRUE}, 'lemmaB': {B: TRUE}})
         first, second = review(A, {'lemmaA': A}), review(B, {'lemmaB': B})
         claims = ['lemmaA', 'lemmaB']
-        result = api.compare(old, new, claims[:1], [first])
+        leaves = api.compare(old, new, claims, [first, second])
+        self.assertFalse(leaves['complete'])
+        for name in claims:
+            self.assertEqual(leaves['entry_sets'][leaves['gaps'][name]['uncertified']], [ROOT])
+        root = review(ROOT, {'lemmaA': A, 'lemmaB': B})
+        result = api.compare(old, new, claims[:1], [first, review(ROOT, {'lemmaA': A})])
         self.assertFalse(result['complete'])
         self.assertEqual(result['unexplained'], ['lemmaB'])
         self.assertEqual(api.compare(old, new, claims, [first])['missing_certificates'], ['lemmaB'])
         extra = api.compare(old, new, claims[:1], [first, second])
         self.assertEqual(extra['unclaimed_certificates'], ['lemmaB'])
-        self.assertTrue(api.compare(old, new, claims, [first, second])['complete'])
+        complete = api.compare(old, new, claims, [first, second, root])
+        self.assertTrue(complete['complete'])
+        self.assertEqual(complete['entry_sets'][complete['certificate_entries']['lemmaA']], [ROOT, A])
 
     def test_one_upstream_name_through_two_imports(self):
         graph = {A: [UP], B: [UP], UP: []}
@@ -113,9 +120,45 @@ class ComparisonTests(unittest.TestCase):
 
     def test_first_provider_depends_on_public_import_order(self):
         names = {'f.eq_1': {A: TRUE, B: TRUE}}
-        result = api.compare(snapshot(names, revision=BASE), snapshot(names, {**GRAPH, ROOT: [B, A]}))
+        old = snapshot(names, revision=BASE)
+        new = snapshot(names, {**GRAPH, ROOT: [B, A]})
+        result = api.compare(old, new)
         self.assertEqual(result['changes']['f.eq_1']['kinds'], ['provider'])
         self.assertEqual(result['entry_sets'][result['gaps']['f.eq_1']['unclaimed']], [ROOT])
+
+        for entry in (A, B):
+            # Neither the former nor the new provider's own entry changed.
+            result = api.compare(old, new, ['f.eq_1'], [review(entry, {'f.eq_1': entry})])
+            self.assertFalse(result['complete'])
+            self.assertEqual(result['entry_sets'][result['gaps']['f.eq_1']['uncertified']], [ROOT])
+        with self.assertRaisesRegex(ValueError, 'provider differs'):
+            api.compare(old, new, ['f.eq_1'], [review(ROOT, {'f.eq_1': A})])
+        self.assertTrue(api.compare(old, new, ['f.eq_1'], [review(ROOT, {'f.eq_1': B})])['complete'])
+
+    def test_local_reexport_requires_evidence_at_the_changed_entry(self):
+        names = {'result': {A: TRUE}}
+        old = snapshot(names, {A: [], B: []}, BASE)
+        new = snapshot(names, {A: [], B: [A]})
+        unchanged = review(A, {'result': A})
+        result = api.compare(old, new, ['result'], [unchanged])
+        self.assertFalse(result['complete'])
+        self.assertEqual(result['entry_sets'][result['gaps']['result']['uncertified']], [B])
+        self.assertTrue(api.compare(old, new, ['result'], [review(B, {'result': A})])['complete'])
+        plan = dict(PLAN, groups=[dict(names=['result'], reason='B now re-exports A by design.')])
+        self.assertTrue(api.compare(old, new, ['result'], [unchanged], plan)['complete'])
+        self.assertFalse(api.compare(old, new, ['result'], plan=plan)['complete'])
+        lost = api.compare(snapshot(names, new[1], BASE), snapshot(names, old[1]), ['result'], [unchanged])
+        self.assertFalse(lost['complete'])
+        self.assertEqual(lost['entry_sets'][lost['gaps']['result']['lost']], [B])
+
+    def test_unchanged_upstream_claim_retains_its_entry(self):
+        names = {'reuse': {UP: TRUE}}
+        old = snapshot(names, {A: [UP], B: [], UP: []}, BASE)
+        new = snapshot(names, {A: [UP], B: [UP], UP: []})
+        result = api.compare(old, new, [A + '::reuse'], [review(A, {'reuse': UP})])
+        self.assertFalse(result['complete'])
+        self.assertEqual(result['claims_without_interface_changes'], [A + '::reuse'])
+        self.assertEqual(result['entry_sets'][result['gaps']['reuse']['unclaimed']], [B])
 
 
 class StorageTests(unittest.TestCase):

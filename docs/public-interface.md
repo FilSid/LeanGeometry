@@ -55,9 +55,10 @@ On a coverage gap it writes the diff and exits with status 1. A malformed
 snapshot, stale decision or contradictory certificate instead stops the
 check with a diagnostic. Inspect `changes` by public name. Each side lists
 providers, entry sets, type digests and axiom lists. Resolve each `entries`,
-`unclaimed` or `lost` ID through `entry_sets`. A type digest covers the
-exported kind, universe parameters and expression tree, including binder
-names and annotations, independent of table indices and expression metadata.
+`unclaimed`, `uncertified` or `lost` ID through `entry_sets`. A type digest
+covers the exported kind, universe parameters and expression tree,
+including binder names and annotations, independent of table indices
+and expression metadata.
 
 Derive the expected deliveries independently from the request, source and
 review. Compare all three inventories by supplying repeated `--expect`
@@ -75,14 +76,28 @@ python3 -B "$tool" compare "$out/base.gz" "$out/candidate.gz" \
 
 The checker parses certificates for the candidate revision and compares
 the entry, provider and transitive axioms against the snapshot. Review
-`missing_certificates`, `unclaimed_certificates` and all `gaps`. Use
-`scripts/check_contribution.py --base REF --replay` with the same claims
+`missing_certificates`, `unclaimed_certificates` and all `gaps`. Resolve
+`certificate_entries` through `entry_sets` to see which imports each
+certificate key actually tested.
+
+Each changed entry needs evidence or an explicit explanation. A local
+name covers the claim across local exports, but a certificate only
+checks the entry that its client imports. If a leaf gains a result and
+the root re-exports it, test both entries or document the re-export.
+A provider change at the root requires attention even if both leaf
+modules still expose the same name. The diff distinguishes changes
+outside the expected claims (`unclaimed`) from claimed changes lacking
+a matching client (`uncertified`). Neither can explain a visibility loss.
+
+Use `scripts/check_contribution.py --base REF --replay` with the same claims
 and reports, plus required package evidence and logs, to verify the
 actual Lean client output including printed signatures. Inspect
-`claims_without_interface_changes` too. Review important definition
-bodies, instances and behavior at the intended type, even if types and
-axioms match. Check affected callers and independent clients. An unchanged
-signature can conceal a change of mathematical meaning.
+`claims_without_interface_changes` too. This list retains each claim key
+and checks the reported entries, or the claim scope if no report exists.
+Review important definition bodies, instances and behavior at the
+intended type, even if types and axioms match. Check affected callers and
+independent clients. An unchanged signature can conceal a change of
+mathematical meaning.
 
 ## Explain remaining differences
 
@@ -106,8 +121,8 @@ the actual revisions and findings.
 
 List renamed results under their new names. Rename pairs must connect
 distinct removals to distinct additions. Explain each lost visibility,
-rename and unclaimed change, including all affected entries for grouped
-changes. Explicitly account for retired modules, even empty ones.
+rename, unclaimed or uncertified change. Include all affected entries
+for grouped changes. Account for retired modules, even empty ones.
 A decision leaves the gap visible in the report and cannot supply a
 missing certificate or reconcile an extra one. Reject any unexplained
 loss or rationale that fails independent review. Record the reviewed

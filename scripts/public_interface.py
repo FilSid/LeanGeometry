@@ -202,9 +202,9 @@ def coverage(claims, reviews, after, bits):
                        if acceptance.MODULE.fullmatch(owner))
             if not mask:
                 raise ValueError(f"No exported local target: {claim}")
-        claimed[name] = claimed.get(name, 0) | mask
+        claimed.setdefault(name, {})[claim] = mask
 
-    certified = set()
+    certified = {}
     for review in reviews:
         if "owners" not in review:
             raise ValueError("Supply only main-library certificates for interface comparison.")
@@ -214,7 +214,9 @@ def coverage(claims, reviews, after, bits):
                 raise ValueError(f"Certificate entry or provider differs for {name}.")
             if tuple(sorted(review["axioms"][name])) != row[2]:
                 raise ValueError(f"Certificate axioms differ for {name}.")
-        certified.update(pr_certificate.claim_keys(review))
+        # Local PR claims use a plain name, but a client only tests its own import.
+        for claim in pr_certificate.claim_keys(review):
+            certified[claim] = certified.get(claim, 0) | bits[review["module"]]
     return claimed, certified
 
 
@@ -254,6 +256,7 @@ def compare(base, candidate, claims=(), reviews=(), plan=None):
     renames, explained, retired = explanations(plan, old, new, before, after)
     mapped = {dst: src for src, dst in renames.items()}
     changes, gaps, sets = {}, {}, {}
+    changed_claims = set()
 
     def group(mask):
         if mask not in sets:
@@ -294,23 +297,31 @@ def compare(base, candidate, claims=(), reviews=(), plan=None):
         changes[name] = dict(previous_name=src, kinds=sorted(kinds),
                              before=describe(left), after=describe(right))
         lost = a & ~b
-        unclaimed = affected & ~claimed.get(name, 0)
-        if unclaimed or lost or src != name:
-            gaps[name] = dict(unclaimed=group(unclaimed), lost=group(lost), renamed=src != name)
+        unclaimed, uncertified = affected, 0
+        for claim, scope in claimed.get(name, {}).items():
+            unclaimed &= ~scope
+            uncertified |= affected & scope & ~certified.get(claim, 0)
+            if affected & scope & certified.get(claim, scope):
+                changed_claims.add(claim)
+        if unclaimed or uncertified or lost or src != name:
+            gaps[name] = dict(unclaimed=group(unclaimed), uncertified=group(uncertified),
+                              lost=group(lost), renamed=src != name)
 
     if explained - gaps.keys():
         raise ValueError("Explanation without a corresponding gap or rename.")
     unknown = sorted(gaps.keys() - explained)
     dropped = sorted(set(old["entries"]) - set(new["entries"]) - retired.keys())
-    missing = sorted(set(claims) - certified)
-    extra = sorted(certified - set(claims))
+    missing = sorted(set(claims) - certified.keys())
+    extra = sorted(certified.keys() - set(claims))
+    certificate_entries = {key: group(mask) for key, mask in sorted(certified.items())}
     return dict(base=old["revision"], candidate=new["revision"], lean=old["lean"],
                 inputs_before=old["inputs"], inputs_after=new["inputs"],
                 added_entries=sorted(set(new["entries"]) - set(old["entries"])),
                 unexplained_retirements=dropped, changes=changes,
                 entry_sets={key: [m for m in entries if bits[m] & mask] for mask, key in sets.items()},
                 claims=sorted(claims), certificates=sorted(certified), gaps=gaps,
-                claims_without_interface_changes=sorted(claimed.keys() - changes.keys()),
+                certificate_entries=certificate_entries,
+                claims_without_interface_changes=sorted(set(claims) - changed_claims),
                 missing_certificates=missing, unclaimed_certificates=extra,
                 decisions=plan, unexplained=unknown, complete=not (unknown or dropped or missing or extra))
 
