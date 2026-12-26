@@ -140,7 +140,7 @@ class CollectorTests(unittest.TestCase):
             summary = Path(temp) / "summary"
             env = dict(GITHUB_REPOSITORY=REPO, PR_NUMBER="7", PR_HEAD=HEAD, PR_BASE=BASE,
                        GITHUB_SHA="f"*40, RUNNER_TEMP=temp, GITHUB_STEP_SUMMARY=str(summary),
-                       CI_SCOPE="[]")
+                       CI_SCOPE="[]", CI_RUNNERS="[]")
             with patch.dict(os.environ, env), patch.object(pr_certificate, "collect",
                                                             return_value=({}, [], [])):
                 self.assertEqual(pr_certificate.main(), 0)
@@ -206,6 +206,19 @@ class CollectorTests(unittest.TestCase):
                 self.collect(checked=incomplete)
         self.assertEqual(len(self.collect(checked=old | {paper})), 1)
 
+    def test_runner_matrix_conservation(self):
+        pair = {"package": ci_scope.KAWA, "also": BRIDGE}
+        solo = {"package": "."}
+        targets = sorted(ci_scope.ALL)
+        pr_certificate.verify_matrix(targets, [solo, pair])
+        for scope, runners in [
+            (targets, [pair]), (targets, [solo, solo, pair]), (targets + ["."], [solo, solo, pair]),
+            (targets, [solo, {"package": BRIDGE, "also": ci_scope.KAWA}]),
+            (targets, [pair, {**solo, "extra": True}]), ([], [solo]), ([], None),
+        ]:
+            with self.subTest(runners=runners), self.assertRaises(ValueError):
+                pr_certificate.verify_matrix(scope, runners)
+
     def test_paper_stdin_clients_are_lean_inputs(self):
         paper = "papers/Tosatti-KAWA"
         for package in (paper, BRIDGE):
@@ -253,7 +266,8 @@ class CollectorTests(unittest.TestCase):
             summary = Path(temp) / "summary"
             env = dict(GITHUB_REPOSITORY=REPO, PR_NUMBER="7", PR_HEAD=HEAD, PR_BASE=BASE,
                        GITHUB_SHA="f"*40, RUNNER_TEMP=temp, GITHUB_STEP_SUMMARY=str(summary),
-                       CI_SCOPE='[".","papers/Tosatti-KAWA/QinBridge"]')
+                       CI_SCOPE='[".","papers/Tosatti-KAWA/QinBridge"]',
+                       CI_RUNNERS='[{"package":"."},{"package":"papers/Tosatti-KAWA/QinBridge"}]')
             records = {"22": self.report, "23": separate(declarations=[OTHER_TARGET]),
                        "24": self.report.replace(TARGET, OTHER_TARGET),
                        "25": separate(package="[spoof](https:evil)")}

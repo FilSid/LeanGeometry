@@ -6,9 +6,10 @@ from pathlib import PureWindowsPath
 import re
 
 if __package__:
-    from . import acceptance
+    from . import acceptance, retirement
 else:
     import acceptance
+    import retirement
 
 
 def parse(report, head):
@@ -43,3 +44,52 @@ def parse(report, head):
     ):
         raise ValueError("Expected a list of standard axioms for the separate package.")
     return review
+
+
+def check_retirements(reviews, entries, claims):
+    packages = [r for r in reviews if "package" in r]
+    for report in packages:
+        if "retirement" in report and report["package"] not in entries:
+            raise ValueError("Unexpected retirement evidence.")
+    for package, entry in entries.items():
+        records = [r for r in packages if r["package"] == package]
+        if len(records) != 1 or records[0].get("retirement") != retirement.digest(entry):
+            raise ValueError(f"Expected one matching retirement record for {package}.")
+        report = records[0]
+        if sum(r["log_sha256"] == report["log_sha256"] for r in packages) != 1:
+            raise ValueError(f"Expected a dedicated retirement log for {package}.")
+        if entry["destination"] != "main":
+            replacements = [r for r in packages if r["package"] == entry["destination"]]
+            if len(replacements) != 1:
+                raise ValueError(f"Expected one independent report for {entry['destination']}.")
+            records.extend(replacements)
+        for record in records:
+            for field, argv in retirement.commands(entry).items():
+                if record[field]["command"] != " ".join(argv):
+                    raise ValueError(f"Incorrect replacement command for {record['package']} {field}.")
+            if set(record["axioms"]["used"]) != set(report["axioms"]["used"]):
+                raise ValueError(f"Inconsistent replacement axiom report for {package}.")
+        if entry["destination"] == "main":
+            providers = {name for r in reviews if "package" not in r
+                         for name, owner in r["owners"].items() if owner in entry["modules"]}
+            if set(entry["declarations"].values()) - providers.intersection(claims):
+                raise ValueError(f"Missing replacement claims or providers for {package}.")
+
+
+def log_entries(retired):
+    return {**retired, **{e["destination"]: e for e in retired.values() if e["destination"] != "main"}}
+
+
+def check_log(data, report, entry):
+    """Check local log bytes and all four phases. CI never fetches contributor URLs."""
+    header = [f"Revision {report['revision']}", f"Package {report['package']}",
+              f"Retirement {retirement.digest(entry)}"]
+    lines = data.decode().splitlines()
+    expected = [row for command in retirement.commands(entry).values()
+                for row in ("$ " + " ".join(command), "Exit 0")]
+    if (lines[:3] != header or [line for line in lines[3:] if line.startswith(("$ ", "Exit "))] != expected
+            or lines[-1] != "Exit 0"):
+        raise ValueError(f"Invalid retirement log for {report['package']}.")
+    audit = "\n".join(lines[lines.index(expected[-2]) + 1:-1])
+    if retirement.validate_audit(audit, entry) != set(report["axioms"]["used"]):
+        raise ValueError("Retirement log and reported axioms disagree.")

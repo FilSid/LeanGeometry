@@ -14,6 +14,14 @@ else:
 
 
 class BuildTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # The deployed selector and collector independently check transitions.
+        # Validate the final tracked set here, including on later ordinary pushes.
+        root = Path(__file__).resolve().parents[1]
+        manifest = root / ci_scope.retirement.MANIFEST
+        cls.retired = json.loads(manifest.read_bytes()) if manifest.exists() else {}
+
     def test_tracked_papers_have_ci_coverage(self):
         # An unknown change can select ALL, but ALL only covers registered projects.
         files = subprocess.check_output(
@@ -22,7 +30,7 @@ class BuildTests(unittest.TestCase):
         )
         papers = {str(Path(f).parent) for f in files.split("\0")
                   if Path(f).name in {"lakefile.toml", "lakefile.lean"}}
-        self.assertEqual(papers, ci_scope.ALL - {ci_scope.ROOT},
+        self.assertEqual(papers, ci_scope.ALL - {ci_scope.ROOT} - self.retired.keys(),
                          "Check paper selection, downstream tests and the independent audit")
 
     def test_joint_build_covers_default_targets_and_test_driver(self):
@@ -34,6 +42,8 @@ class BuildTests(unittest.TestCase):
             (ci_scope.KAWA, "KAWALecture", "KAWATest"),
             (ci_scope.BRIDGE, "KawaQin", "KawaQinTests"),
         ]:
+            if package in self.retired:
+                continue
             with self.subTest(package=package):
                 directory = root / package
                 self.assertFalse((directory / "lakefile.lean").exists())
@@ -59,6 +69,8 @@ class BuildTests(unittest.TestCase):
     def test_paper_lock_matches_direct_git_requirements(self):
         root = Path(__file__).resolve().parents[1]
         for project in [ci_scope.KAWA, ci_scope.BRIDGE]:
+            if project in self.retired:
+                continue
             directory = root / project
             config = tomllib.loads((directory / "lakefile.toml").read_text())
             lock = json.loads((directory / "lake-manifest.json").read_text())["packages"]
@@ -80,6 +92,14 @@ class BuildTests(unittest.TestCase):
             (ci_scope.KAWA, {}),
             (ci_scope.BRIDGE, {"KAWA": ".."}),
         ]:
+            if project in self.retired:
+                continue
+            if project == ci_scope.ROOT:
+                for name, path in list(paths.items()):
+                    if path in self.retired:
+                        dest, replacement = ci_scope.retirement.SUCCESSORS[path]
+                        del paths[name]
+                        paths[replacement] = dest
             with self.subTest(project=project):
                 directory = root / project
                 config = tomllib.loads((directory / "lakefile.toml").read_text())

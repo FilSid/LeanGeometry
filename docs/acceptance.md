@@ -358,9 +358,8 @@ and independent review of every mathematical contribution remain required.
    recognized prose can omit Lean. Unfamiliar locations, unusual file
    modes and changes to the selection policy or workflow select all
    projects. [Incomplete PR history](#how-ci-reads-the-whole-pr) blocks
-   acceptance even when every build ran. If the base policy is missing
-   or changes, Git lists the tracked paper
-   Lake files alongside the root project. A newly registered paper needs
+   acceptance even when every build ran. A PR needs an available base
+   selector even if it proposes changes to that selector. A newly registered paper needs
    its own runner coverage and report along with checks of all existing projects.
 
    | Change | CI builds and tests |
@@ -531,6 +530,15 @@ subproject, `examples/starter`, and each generated library under `compat/`.
 Check both paths of a move and changes to package configuration and pins.
 For a new package, confirm the scope mapping
 before relying on the check.
+
+For a [Lake project retirement](package-retirement.md), keep this report
+format and add the retirement digest. The named package identifies the
+historical obligation. Its commands must exercise the live successor.
+The deployment policy checks both scopes and preserves the root build
+and the remaining active runners. The read-only collector also checks
+the full matrix including any co-located downstream project.
+External Lean sources, package inputs and source maps require a report
+for the corresponding external package.
 
 ### Repository setup
 
