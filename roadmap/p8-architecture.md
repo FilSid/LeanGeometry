@@ -2,20 +2,21 @@
 
 ## Current task
 
-**2026-12-26 UTC · P8.1 active.** [W0 through W4](p8-results.md#w4-decision)
+**2026-12-26 UTC · P8.1 verification.** [W0 through W4](p8-results.md#w4-decision)
 and [P8.0](p8-results.md#p80--shared-foundations-and-active-projects)
-are complete at `52b262a7`. Keep the strict producer `foundations` at
-`1708970c` after `registry` and retain the private evidence at its own
-revision. Start [P8.1](#p81--move-mathematical-comparisons-to-bridges)
-from the [inventory](../docs/p8-inventory.md) with the surface import
-change at `c38f4eb8`. Classify the 19 modules by declaration and commission
-source-first review before changing them. Keep aliases and forwards only
-where needed, test old and new imports, compare compiled interfaces and
-repeat cumulative preflight. Keep both paper projects active and preserve
-their review assignments for P8.2 and P8.3. The [Poisson experiment](p8-results.md#isolated-poisson-experiment)
-is off-tree. Apply and retest the needed provider adjustments in P8.3.
-The W3 smoke run does not cover P8.4 coexistence. One cumulative PR
-after P8.5. No inherited certificates, P9 work or merge.
+are complete. Use `c8625d91` as the P8.1 rollback point. At
+`6fbf1b07` the [19 legacy entries](../docs/architecture.md#mathematical-comparisons)
+forward to 25 implementations. Strict producer `bridges` after
+`foundations` passed, as did 17 samples, independent clients, 24,039
+declarations in 1,578 modules and local cumulative preflight on 27,801
+paths. Reconcile the public snapshot against `1708970c`, close the
+independent review with the client and axiom results and record any
+exposure change. Review collateral changes to docs and the Elliptic
+provider check separately. Keep both paper projects active. Start P8.2
+only after this comparison and verdict. The [Poisson experiment](p8-results.md#isolated-poisson-experiment)
+remains off-tree until P8.3. The W3 smoke run does not cover P8.4
+coexistence. One cumulative PR after P8.5. No inherited certificates,
+P9 work or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
