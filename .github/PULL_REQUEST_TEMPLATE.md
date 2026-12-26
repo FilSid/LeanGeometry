@@ -1,3 +1,6 @@
+<!-- Agents must read the root [AGENTS.md](../AGENTS.md) before working.
+Check the actual destination and submitted head against CONTRIBUTING.md. -->
+
 ## What changed?
 
 <!-- Give the result or fix, its use and any limits or remaining work.

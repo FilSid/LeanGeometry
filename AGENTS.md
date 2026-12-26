@@ -1,10 +1,18 @@
 # Working in LeanGeometry
 
+Every agent, including each reviewer, worker and successor, must read this
+checkout's root AGENTS.md before working. From a subdirectory run
+`cat "$(git rev-parse --show-toplevel)/AGENTS.md"`. If missing, stale or
+ignored, pause that context until it has the current file. Give delegated
+agents the same entry. Verify their first applicable action.
+
 Start from the user's mathematical goal. Keep lookups, feedback and planning
 requests read-only. For formalization here or in a fork, use
 [geometry-research](.agents/skills/geometry-research/SKILL.md). Choose the
 proof route and amount of planning to suit the problem. Carry the goal and
-agreed scope through follow-ups. A lemma can be proved and checked directly.
+agreed scope through follow-ups. Check a lemma directly. For several results
+[track promises and test the hardest call](roadmap/agent-workflow.md#choosing-the-next-proof-step)
+before splitting work. On expansion reopen affected reviews and clients.
 
 Use the current checkout unless asked for a worktree. Work solo unless the
 user authorizes [parallel work](roadmap/agent-workflow.md#p24-coordinate-around-mathematical-statements).
@@ -16,9 +24,12 @@ outside the library and its imports.
 Reuse existing results. Generalize when the source, proof or a concrete
 application warrants it. Preserve the intended hypotheses, quantifiers
 and conclusion. Relate distinct notions by explicit results. Record the
-source version, passage, corrections and coverage in its index. Before
-freezing a key claim, obtain independent statement review and author
-confirmation. Link the review and revision.
+source version, passage, corrections and coverage in its index. For key formal deliverables, even solo,
+start a [fresh independent source reviewer](roadmap/p8-workflow.md#independent-source-review)
+in parallel as soon as authorized and feasible. Record the expected
+mathematics before seeing the candidate or prior verdicts. Without that
+review and author confirmation keep the claim unfrozen. Link the verdict
+and revision.
 
 Follow the [library layout and naming](docs/architecture.md#naming) and
 [Lean naming conventions](.agents/skills/lean-naming-style/SKILL.md).

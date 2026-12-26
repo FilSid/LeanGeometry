@@ -1,5 +1,8 @@
 # Contributing to LeanGeometry
 
+Each agent must first read the checkout's [AGENTS.md](AGENTS.md).
+From any subdirectory use `cat "$(git rev-parse --show-toplevel)/AGENTS.md"`.
+
 Exploring in a fork needs no upstream PR. For a contribution, group related
 results, definitions, proofs and tests into a coherent addition that
 others can import and use. A single substantial result can stand alone.
@@ -28,18 +31,20 @@ Keep original quotations, licenses, credits and historical evidence intact.
 
 ## Before writing the proof
 
-Open the repository root. Codex reads [AGENTS.md](AGENTS.md), Claude Code
-can import it through [CLAUDE.md](CLAUDE.md), and supported Copilot clients
-have [repository instructions](.github/copilot-instructions.md). If needed,
-point the agent to AGENTS.md and describe the intended contribution.
+Check that the client applies the root file, including in a fork.
+[Claude](CLAUDE.md) and [Copilot](.github/copilot-instructions.md) have
+pointers. If loading is uncertain, supply the current file explicitly.
+Check the first action against the request, including any read-only limit.
+Confirm the intended destination and compare the right revisions.
 
 > I want to contribute [results and source]. Check existing work and try
 > the proposed interface. Return the evidence or identify what's missing.
 > Leave publication to me.
 
-A fork carries instructions. If your client supports it, you can authorize
-just [an independent reviewer](docs/acceptance.md#issue-the-result-automatically)
-by adding “Use a separate agent with a fresh context for review.”
+For a key formal result, arrange [independent source review](roadmap/p8-workflow.md#independent-source-review)
+early, even for one prover. Authorizing the separate reviewer alone
+grants no permission for a proof team or publication. If unavailable,
+continue exploration and leave the affected delivery pending.
 
 If the affected packages or evidence are unclear, preview proposed paths
 with `python3 scripts/check_contribution.py --plan PATH ...`. This checks

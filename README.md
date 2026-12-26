@@ -120,7 +120,7 @@ open LeanGeometry
 
 **Use LeanGeometry as a dependency.** [Pin a full commit SHA in your Lake configuration](examples/starter/README.md#use-a-pinned-git-revision-in-a-separate-project), match the toolchain and run `lake update LeanGeometry` in that project. See the [public clients](test/LeanGeometryTests.lean) for examples.
 
-**Work with an AI agent.** [Example prompts](examples/starter/README.md#working-with-an-agent) show how to find a theorem, test a proposed proof or resume work. Agents can use the [research skills](.agents/INDEX.md) and [focused local checks](docs/agent-feedback.md#choosing-a-check) during exploration. [Formal acceptance](docs/acceptance.md#when-to-start-acceptance) applies to finished deliverables, including agreed work in a fork.
+**Work with an AI agent.** Every agent must first read [AGENTS.md](AGENTS.md) in this checkout. [Example prompts](examples/starter/README.md#working-with-an-agent) show how to find a theorem, test a proposed proof or resume work. Agents can use the [research skills](.agents/INDEX.md) and [focused local checks](docs/agent-feedback.md#choosing-a-check) during exploration. [Formal acceptance](docs/acceptance.md#when-to-start-acceptance) applies to finished deliverables, including agreed work in a fork.
 
 ## Contributing
 

@@ -3,9 +3,10 @@
 Apply the [mathematical criteria](#one-standard-for-both-readers) from
 the first statement in LeanGeometry and forks. Use the [delivery](#issue-the-result-automatically)
 and [PR](#before-merging-into-main) procedures when those tasks arise.
-Authors self-check. A different reviewer, human or
-agent, examines the original source or requested statement and the final
-Lean code independently. A complete PR form establishes reporting coverage
+Authors self-check. A different reviewer examines the source and final
+Lean code independently. Key mathematical deliverables require a
+[separate agent](#issue-the-result-automatically), including for a solo
+prover. Preserve required human review and author confirmation. A complete PR form establishes reporting coverage
 only. A successful build establishes what Lean proved.
 
 ## One standard for both readers
@@ -182,12 +183,14 @@ project. Never create an alias just to obtain a certificate. An anonymous
 example documents the application and still needs the independent review
 and evidence for the named result.
 
-With user authorization, start the independent reviewer in a fresh context
-(Codex `fork_turns="none"`). Give them the source and scope first so they can
-[derive the expected use](#one-standard-for-both-readers) independently.
-In solo work use an independent human or later independent session.
+As soon as you recognize a key mathematical task intended for delivery,
+start a separate agent in a fresh context in parallel when authorized and
+feasible (Codex `fork_turns="none"`). Apply this even in solo work.
+Have the reviewer [derive the expected use](#one-standard-for-both-readers)
+from the source first. Follow the [review order](../roadmap/p8-workflow.md#independent-source-review).
+If unavailable, continue independent work and arrange review as soon
+as possible. Without it keep the affected freeze and delivery **NOT READY**.
 Anyone who produced the result cannot give its independent verdict.
-Without a review, report **NOT READY**.
 
 The reviewer returns one small record per public import. Use existing
 review evidence and a temporary file outside the checkout. The agent

@@ -5,7 +5,12 @@ description: Use in LeanGeometry or a fork to start, resume, review or deliver m
 
 # Geometry research in LeanGeometry
 
-Follow [project rules](../../../AGENTS.md). Use [lean-workflow](../lean-workflow/SKILL.md)
+Every participant must first read the current [project rules](../../../AGENTS.md).
+For key formal work, even solo, arrange a fresh [source review](../../../roadmap/p8-workflow.md#independent-source-review)
+as soon as authorized and feasible. Keep candidates and previous judgments
+out of the initial review. Reopen affected checks when scope grows.
+
+Use [lean-workflow](../lean-workflow/SKILL.md)
 or the relevant [LeanAFskills](../../INDEX.md) directly for search, proof,
 review and orchestration. Use these project resources as needed.
 
