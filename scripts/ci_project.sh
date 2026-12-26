@@ -3,6 +3,8 @@
 # Never inherit the bridge's LEAN_PATH when checking its parent.
 set -euo pipefail
 cd "$1"
+# Use only the selected Mathlib cache source. A fetch supplies no strict build evidence.
+unset MATHLIB_CACHE_GET_URL MATHLIB_CACHE_BASE_URL MATHLIB_CACHE_FROM MATHLIB_CACHE_REPO_SCOPE
 lean --version
 lake --version
 if [[ "$1" == . ]]; then
