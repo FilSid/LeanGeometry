@@ -30,6 +30,7 @@ CHECKS = (
     ("python3", "scripts/check_independent.py", "--compiler-only"),
     *CERTIFICATE_CHECKS[:-1],
     ("python3", "scripts/check_samples.py", "--built"),
+    ("python3", "scripts/check_external.py", "--build"),
     ("lake", "env", "python3", "scripts/check_independent.py"),
     CERTIFICATE_CHECKS[-1],
 )

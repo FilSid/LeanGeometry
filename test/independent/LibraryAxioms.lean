@@ -24,9 +24,18 @@ private def libraryModules : IO NameSet := do
   if modules.isEmpty then throw (IO.userError "No LeanGeometry sources found")
   return modules.insert `LeanGeometry
 
-def main : IO Unit := do
+-- The default invocation always discovers the whole library. The additional
+-- invocation receives the verified support list from scripts/check_external.py.
+def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
-  let expected ← libraryModules
+  let expected ← match args with
+    | [] => libraryModules
+    | "--external" :: names => do
+      let modules := names.foldl (fun (s : NameSet) n => s.insert n.toName) {}
+      unless !modules.isEmpty && modules.toArray.size == names.length do
+        throw (IO.userError "Expected a nonempty list of distinct external modules")
+      pure modules
+    | _ => throw (IO.userError "Unexpected audit arguments")
   let imports := expected.toArray.map fun name => ({ module := name } : Import)
   let env ← importModules imports {} (level := .private)
   let kernel := env.toKernelEnv
@@ -41,7 +50,9 @@ def main : IO Unit := do
       | throw (IO.userError s!"Missing declaration data for {mod}")
     unless data.constNames.size == data.constants.size do
       throw (IO.userError s!"Incomplete declaration data for {mod}")
+    if !args.isEmpty then IO.println s!"Module {mod} ({data.constants.size} declarations)"
     for decl in data.constants do
+      if !args.isEmpty then IO.println s!"  {decl.name}"
       total := total + 1
       if isPrivateName decl.name then priv := priv + 1
       -- Inspect each local body, even when two modules generate the same name.
@@ -60,6 +71,6 @@ def main : IO Unit := do
           let some dep := kernel.find? name
             | throw (IO.userError s!"Unresolved dependency {name} in {decl.name} ({mod})")
           pending := pending.push dep
-  if total == 0 then throw (IO.userError "No LeanGeometry declarations found")
+  if total == 0 then throw (IO.userError "No declarations found in audited modules")
   IO.println s!"Checked {total} declarations ({priv} private) in {imports.size} modules. \
     Axioms {axioms.toList}"

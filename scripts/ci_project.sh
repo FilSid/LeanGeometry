@@ -8,6 +8,7 @@ lake --version
 if [[ "$1" == . ]]; then
   # Paper packages have their own toolchain pins.
   python3 scripts/check_independent.py --compiler-only
+  python3 scripts/check_external.py
 fi
 lake exe mathlib/cache --cache-from=master get
 
@@ -17,6 +18,7 @@ lake build --wfail @ "@/$driver"
 
 case "$1" in
   .)
+    python3 scripts/check_external.py --build
     lake env bash --noprofile --norc -exo pipefail <<'LEAN_CHECKS'
 lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
 lean -DautoImplicit=false -DwarningAsError=true examples/starter/GeometryStarter.lean
