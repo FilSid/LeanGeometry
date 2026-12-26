@@ -254,3 +254,89 @@ line counts match. The source-first reviewer checked the descriptions.
 We removed an ambiguity about multiplicity in the embedded case.
 The existing README and progress limits hold. Keep them in any PR
 summary. Rollback point for W2 is `14dcb1e0`.
+
+## W3 · Fork and evidence
+
+### What each check establishes
+
+At `fd2c16d3` the CI project script drops all four inherited Mathlib
+cache overrides before any Lake command. A recording stub saw every
+override before repair and none after. This tests selection only.
+`0c38414f` and `55c23920` bind a shared issuance to actual producer
+logs, clean source and pin identities, an approval digest and the files
+present before and after verification. Keep the
+[producer directory and its parents](../docs/acceptance.md#build-provenance).
+Unsigned local records still need a trusted checkout and independent
+examination. Historical certificates remain readable at their own SHA.
+
+| Control | Negative result | Positive control and remaining decision |
+| --- | --- | --- |
+| H01, S02–S04 | Missing, resealed contradictory or damaged logs, a prose approval, different pin, changed product or cache restore failed. | Real pinned Lake built and tested a tiny project cold, warm and after relocation and edits. Only its external checker was simulated. An incremental test can be silent. |
+| F2, S05 | Duplicate raw targets, repeated tokens, excess private count, local axioms outside the audit and conflicts in provider, signature or axioms failed in the candidate. | Distinct upstream imports remain distinct. The deployed base accepted the tested private-count and signature contradictions. Retest after deployment. |
+| F3 | The branch preflight rejected missing certificates and undeclared certified targets. Interface comparison caught omissions and lock-only effects. | Compare the request separately. Neither a supplied list nor a Git diff can identify every unstarted promise. Group explained helpers with callers. |
+| F4, F5 | Recording tools detected wrong compiler, failed or unregistered clients and a missing Gaussian name. A real 4.36 shell with Lake using 4.35 reproduced a producer gap. The fix rejected it and also caught three restore messages and conflicting exits. | Correct 4.36 production and warm verification passed. Invocation tests cover both lists and the named projection. Starter, the knowledge map and lock cleanliness remain additional CI work. |
+| F6 | Shifting a sample to an unrelated existing line failed. | All 17 current source positions passed. Recheck elaboration and positions after migration. |
+| Review | Pending and self-issued verdicts failed. A local axiom print cannot parse as the full library summary. | Distinct labels and an unsigned summary cannot prove independence, real execution or source fidelity. Review the evidence itself. |
+
+### Publication rehearsal
+
+With real P7 reports at `5ef2f37e` and local ordered test merges, both
+`a6d0c393` and the development reader accepted 93 targets, 11 main
+reports and seven independent reports with their logs. Synthetic fork
+and comment envelopes exercised permission denial, an intact offline
+packet, pending fork approval, corrected publication and readback.
+An untouched template, later replacement with that template, stale
+report or changed head or base failed. The candidate also rejects
+comment changes during collection. A later comment-only edit may leave
+a prior run visible. Recheck the latest combination before merging.
+
+For the paper inventory simulation, 1,728 public rows yielded 1,716
+distinct names. Types, providers and reports were fixtures. The 63,066
+claim characters became 66,191 with links. Two compact mappings reduced
+the draft to 3,291. The largest of 37 comments was 27,412 characters.
+The base expanded 1,718 entries including two overlaps. The candidate
+checked the 1,716-name union and both package obligations separately.
+Both rejected omitted reports. Receipts were 150,824 and 150,943 bytes.
+An oversize fixture preserved the full artifact and summary digest.
+
+At `dcb76ae7` both readers agreed on all 27,699 real paths, the three
+projects, two retired owners and eight evidence scopes in 8.25 s.
+This was scope only. The temporary Git tests at 50,000 and 100,000 paths
+passed in 19.310 and 29.012 s (peak test RSS 66,788 and 114,232 KiB).
+These tests simulated evidence. No live migration PR was created.
+
+### Hosted isolation
+
+[Run 51984063348, attempt 1](https://github.com/FilSid/LeanGeometry/actions/runs/51984063348)
+passed on `1e4b081a07fe1573376490369b6b9ad55d68631a`, tree
+`6569f563722ce9a63e838a3b272ad650f72ca97f`, against the pinned main
+`a6d0c393`. The policy read all 27,693 paths. The two separate candidate
+jobs checked isolation and pins. The joint build steps were skipped.
+[Independent readback](../scripts/check_p8_rehearsal.py) checked the
+REST run, attempt, exact jobs, read permissions, commands, outputs and
+complete logs. Eighteen altered receipts failed. Hashes below are
+SHA-256 at acquisition (decoded UTF-8 logs including any initial BOM).
+
+| Object | Digest |
+| --- | --- |
+| Workflow | `f5e15437e40101edadb4c452aad07230d5d94c6e26e80ce6a1ae4b3e5f0c242f` |
+| Policy 160726961857 | `28eddb9a46f3f187f5664af5f90434c923f78cf7c200eaa0cdcf046f3049fbcf` |
+| Root 160727032555 | `69322c881cfbdfac6ba5edf968a98a424062b0e09ea147eb1b7556f6b9923c73` |
+| Papers 160727032664 | `4dbdef707b9a0036d8b4bc890e8d0eece02f7223f5592032270eec7b13c8e71a` |
+
+Use a push subject starting with `[p8:w3] ` for isolation only. Reserve
+`[p8:joint] ` for the reviewed P8.4 coexistence script and inventory.
+Validate the main pin and workflow independently each time. Remove
+this temporary route after use. The required workflow remains unchanged
+by W3. Smoke success grants no retirement or PR verdict.
+
+The W3 code at `55c23920` passed 180 tests in 64.360 s. Six pipeline
+tests, the 13-skill check, dependency lock, imports, sample positions
+and file checks for five source maps and 189 external records passed.
+Roll back W3 to `99479940` by reverting its series. Retain old evidence.
+A full clean production run started separately on `fd2c16d3`. Its
+launcher SHA-256 was
+`85be039dd633aea1f8e1106508712009898182d387b0d8503a96d6fb6cc8a912`.
+It predates the additional Lake compiler comparison. A live sample of
+four workers matched the pinned Lean commit. Recheck the Lake compiler,
+original logs and product set before reuse. This run remains pending.
