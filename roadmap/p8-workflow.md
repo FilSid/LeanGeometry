@@ -4,11 +4,12 @@
 
 ## Current task
 
-**2026-12-26 UTC · W1 complete. Next W2.** P8 resumed at `1b92fe2e`.
-[W0 and W1 results](p8-results.md) include the entry and transfer tests.
-Use the independent expectations and frozen #29 comparison to test
-source fidelity and review isolation. Preserve private notes. Work
-through P8.5 in order. One cumulative PR after completion, no P9 or merge.
+**2026-12-26 UTC · W2 complete. Next W3.** P8 resumed at `1b92fe2e`.
+[Results through W2](p8-results.md) separate scratch, historical and
+working-branch checks. Start fork preflight, issuance and read-only
+hosted rehearsal. Keep the required check unchanged and the control
+separate. Work through P8.5 in order. One cumulative PR after completion,
+no P9 or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.

@@ -175,3 +175,82 @@ commits without changing the control.
   These isolate the caller obligations without checking the PR proofs.
 - Full script discovery at `319f4fc6` passed 161 tests in 22.334 s.
   Rollback point for the W1 series is `fa4eb864`.
+
+## W2 · Source fidelity
+
+At `a122302d` all contributor routes lead to the
+[independent review sequence](../docs/acceptance.md#independent-source-review).
+A read-only participant applied it to a solo prover without review
+permission (defer the freeze), a helper integrator and a reviewer exposed
+to the proposed type at startup (replace both). In the clean case they
+also required an initial decision before prior reports. The parser
+rejected a pending verdict and normalized self-review. It accepted two
+distinct labels even when the comparison disclosed early exposure.
+Review the actual roles. No name check can establish independence.
+
+A separate context first recorded both obligations on the same natural
+input for the calibration `c n = 2*n + 2`. Require `c n = 2*(n+1)` and
+`n < c n`. After exposure to three candidates, strict clients accepted
+the direct theorem and an equivalent reordered pair using commutativity
+and `n+1 ≤ c n`. A third required positive input and returned the formula
+and positivity only. The original client failed at zero and at direct
+use of the second projection. The formula could imply more by further
+proof. The restricted client passed for the narrower advertised result.
+These were scratch tests of review order and coverage. No formal verdict
+was issued. The W0 paper comparison separately exercised reconciliation
+with an earlier objection.
+
+### Ilmanen regressions
+
+At `14dcb1e0`, strict Lean 4.36.0 with matching pinned products
+(`lean -j1 -DwarningAsError=true`) passed IlmanenCrossing (11.168 s),
+IlmanenUnitComponents (2.587 s), IlmanenSmoothImmersion (2.532 s) and
+IlmanenFlow (3.979 s) in test/LeanGeometryTests. The following controls
+combine the W0 source-first reading with direct public-type inspection
+at `0ac62b1c`. No build or acceptance of that historical PR is implied.
+
+- R63 and 1(ii). Crossing and coincident planes each have two smooth
+  sheets and central density two after division by πr². Only the latter
+  has one support plane. The raw mass tends to zero. Accept local
+  regularity. Check the regular fiber identity on the filled map off Q.
+- 1(i). Theorem1BranchedShrinker selects ε inside the blowup data.
+  Lean separated an individual bound from a uniform one using the
+  unbounded family n ↦ n. A bound depending only on dimension and D
+  needs the opposite quantifier order.
+- 1 and 1(iii). A continuous proper filling and an unrelated Beltrami
+  result leave the same map's conformality and equation at centers open.
+  The radial example restricts to |x| on the real axis. Concentration
+  alone does not certify branching. A disk and annulus have capped genus
+  zero but different boundary counts. Require the same subsequence,
+  times and radii for the actual diffeomorphisms and smooth boundary.
+- 2. SlicewiseIntegralBlowup preserves a specified limit. Calling
+  Theorem2EmbeddedSmoothness at lines 233, 266 or 314 still requires
+  selected injectivity, all-time injectivity or compactness, respectively.
+  Initial embedding alone supplies none directly. Keep the restricted calls.
+- 3 (F1). A strict client importing LeanGeometry.Geometry.Submanifold.CurvatureEstimate
+  bounded materialImmersionAreaRatio by `iSup_le` using all positive
+  radii through R. Changing only the input to [1,R] failed at the call
+  (required 1 ≤ s, available 0 < s). A radius-1/2 sphere in B₂ has
+  suprema 1 and 4 respectively for the printed and implemented ranges.
+  Reject the printed scope, retain the disclosed version. Independently,
+  the flat disk at ε = 13 violates (10). Keep 0 < ε ≤ 1 and disclose
+  the twice-capped Euler convention.
+- 4. Accept the extended bound in UnrestrictedIntegralCurvature lines
+  555–575 with material multiplicity, r⁻², starting time zero allowed
+  and upper endpoint T excluded from integration but allowed as t.
+  Lean verified that a finite bound forces finiteness and that ⊤ ≤ ⊤
+  does not. Retain the finite-genus hypothesis for real integrability.
+- (23). QuantitativeComponentGraphs line 328 gives a rank-three frame,
+  existential radius and height coefficient C_hess/r₀. An arbitrarily
+  small radius cannot ensure the prescribed fraction of (22), nor does
+  an existential coefficient supply a uniform ε power. Distinguish the
+  printed squared slope from a Hessian and leave the conflicting
+  exponent readings explicit. This concerns the proof step only.
+
+At `c0cd8bde` four module comments, the source index, knowledge map,
+integration note and errata reflect the actual range. All four Lean
+files passed strict individual checks. Their non-comment contents and
+line counts match. The source-first reviewer checked the descriptions.
+We removed an ambiguity about multiplicity in the embedded case.
+The existing README and progress limits hold. Keep them in any PR
+summary. Rollback point for W2 is `14dcb1e0`.
