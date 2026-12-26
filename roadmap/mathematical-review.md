@@ -246,24 +246,15 @@ including the definition of the tangent and normalization of density.
 
 ## P6 follow-up
 
-- [ ] Confirm on GitHub what reruns when a PR is edited to link certificates.
-  The [workflow](../.github/workflows/lean.yml) handles `edited` and recomputes
-  the scope even for the same head. Local plan replay cannot confirm a hosted run.
-  Keep the [library audit](../docs/architecture.md#import-checks-and-verification)
-  and the two independent topic checks. The Ilmanen and Q-valued scans each
-  reached every source in their topic through their own imports and printed
-  named axiom dependencies. The library audit discovers sources independently,
-  including modules outside the root import. The DLS intrinsic check tests a
-  different restriction on proof dependencies.
-- [ ] Before integrating the development branch, check the full diff
-  against the then-current upstream `main`. At `5d7be8b` the comparison
-  with `2b22c85` spanned 244 files. The cutoff review covered only the
-  four private rewrites and five named callers. Check the remaining
-  mathematical scope and obtain current evidence for the final head,
-  including the [separate report and log](../docs/acceptance.md#separate-packages)
-  for `examples/starter`. The initial report covers `0a5a969` only.
-  Reuse [unaffected analysis](../docs/acceptance.md#reusing-a-review).
-  See the [P6 sequence](README.md#p6-integration-and-recovery).
+- [x] Adding evidence links to PR #27 cancelled the opening run.
+  Its [replacement](https://github.com/FilSid/LeanGeometry/actions/runs/51551415729)
+  checked three projects and the required check. Preserve the
+  [first deployment limits](https://github.com/FilSid/LeanGeometry/blob/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/bd30a18bb0b18f50246950ae7875d183c7bd6527/hosted/README.md#first-deployment).
+- [x] The [P6 archive](https://github.com/FilSid/LeanGeometry/blob/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/README.md)
+  covers 107 targets and separate Starter evidence at `bd30a18b`.
+  Preserve the Mathlib provenance qualification and the missing pre-merge
+  handoff. Hosted verification was retrospective. Use the
+  [P6 sequence](README.md#p6-integration-and-recovery) for historical replay.
 - [x] Support independent review of
   [an instance in another namespace](../LeanGeometry/Imports/Bundles.lean#L42)
   or [upstream imports](../LeanGeometry/Imports/Riemannian.lean).

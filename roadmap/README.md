@@ -163,9 +163,9 @@ Keep each report with the revision it actually reviewed.
 
 ## Architecture follow-up
 
-These are the P1 design targets. [P8.0](p8-architecture.md) compares the
-saved implementation against the post-migration library before resuming
-extraction. The first target is the prerequisite for the Ilmanen proofs.
+[P8.0](p8-architecture.md) has ported the first batch of these P1 targets.
+Use the [current import map](../papers/Ilmanen1995/README.md#shared-foundations)
+to locate the proofs. Keep the original dependencies below for comparison.
 
 1. **Extract the shared Ilmanen foundations.** Start with the dependency of
    [smooth MCF](../LeanGeometry/MeanCurvatureFlow/Basic.lean) on
@@ -184,7 +184,7 @@ extraction. The first target is the prerequisite for the Ilmanen proofs.
 
 ## Gradual Ilmanen migration
 
-Keep Ilmanen in the main package. This plan covers future extractions.
+Keep Ilmanen in the main package. Apply these checks to each extraction.
 The [R50–R52 comparison](../docs/ilmanen-migration.md) records an earlier
 migration. Check the [paper index](../papers/Ilmanen1995/README.md) and
 [research log](../docs/research-progress.md) before selecting a batch.
