@@ -5,7 +5,7 @@ import all LeanGeometry.Ilmanen1995.SurfaceSmoothingProfiles
 import all LeanGeometry.Ilmanen1995.FrozenChartMetric
 import all LeanGeometry.Ilmanen1995.FrozenSurfaceKernel
 import all LeanGeometry.Ilmanen1995.ScaledSurfaceKernels
-import all LeanGeometry.Ilmanen1995.VectorFirstVariation
+import all LeanGeometry.Geometry.Submanifold.Variation.Chart
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith

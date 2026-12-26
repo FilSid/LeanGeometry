@@ -4,7 +4,7 @@ public import LeanGeometry.Ilmanen1995.PointwiseShrinkerEquation
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import all LeanGeometry.Ilmanen1995.FrozenChartVariation
 import all LeanGeometry.Ilmanen1995.DifferentiatedChartHolder
-import all LeanGeometry.Ilmanen1995.VectorFirstVariation
+import all LeanGeometry.Geometry.Submanifold.Variation.Chart
 import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-! # Commuting the weak partial derivatives using translations of two C¹ functions -/

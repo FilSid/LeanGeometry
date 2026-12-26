@@ -1,6 +1,7 @@
 module
 
 import LeanGeometry.MeanCurvatureFlow.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 /-! A degenerate cubic material chart cannot satisfy the smooth-inverse
 requirement of `GeneralSmoothFlow.normal_velocity`. -/

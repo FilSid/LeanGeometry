@@ -14,7 +14,7 @@ import all LeanGeometry.Ilmanen1995.CenteredChartEquation
 import all LeanGeometry.Ilmanen1995.CenteredChartEstimates
 import all LeanGeometry.Ilmanen1995.CenteredShrinkerVariation
 import all LeanGeometry.Ilmanen1995.ShrinkerGraphSecondDerivatives
-import all LeanGeometry.Ilmanen1995.VectorFirstVariation
+import all LeanGeometry.Geometry.Submanifold.Variation.Chart
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
