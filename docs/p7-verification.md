@@ -133,3 +133,25 @@ warnings fatal (6,139 jobs) using existing Mathlib artifacts. Lake
 reported a missing nested manifest at resolution. The consumer lock
 records the path and shared pins. The downstream test required only
 OpenGA. Full root and paper verification is tracked separately.
+
+The root library and test driver subsequently passed together with
+warnings fatal (16,793 jobs), the compiled sample check passed and the
+independent PaperLib client succeeded.
+
+## Qin source snapshot · 2026-12-26
+
+The public tag resolved to the [fixed source](https://github.com/qinz1yang/differential-geometry/tree/260d78bde1734eea2c25ed8b015c254d680f481f).
+The [pristine commit](https://github.com/FilSid/LeanGeometry/commit/305cedbb0d19772ac0ae54c98543668e9074ff9d)
+matches every original blob by Git ID, with four
+[recorded path changes](../external/differential-geometry/UPSTREAM.md#distribution).
+Git reported 35 trailing whitespace and 41 final blank line diagnostics
+in the originals. Preserving the original bytes keeps the IDs verifiable.
+The [supplement](../external/differential-geometry/provenance/README.md)
+records the licence analysis, public evidence for both missing sources
+and the limits of historical reconstruction. Both origin checks passed.
+All 27,130 Lean files are visible to Git. The root still uses QinCompat
+at this point. No archive entry is certified by inclusion.
+
+The cumulative diff now exceeds 27,500 paths. The P7.0 replay covered
+20,000 paths in a fixture. The complete real diff must be replayed
+against the trusted base before delivery. Hosted limits remain untested.

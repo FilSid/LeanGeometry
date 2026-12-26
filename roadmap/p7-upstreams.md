@@ -1,10 +1,11 @@
 # P7 upstream migration
 
-**Current handoff · P7.3a.** [OpenGA](../docs/p7-verification.md#openga--2026-12-26)
-passed the targeted checks through `129040b`. The broader test driver
-is running separately. Account for all Qin v1.0.0 blobs and licences
-without changing the active graph. Roll back to `1b5cf27` before the
-snapshot. At P7-Final push and stop. See [publication](#publication-decision).
+**Current handoff · P7.3b.** [OpenGA and the Qin snapshot](../docs/p7-verification.md)
+passed through `8ee686f` with Qin v1.0.0 inactive. Over 27,500
+cumulative paths require full Git history. Preserve the [nested evidence](../external/differential-geometry/provenance/README.md).
+Before cutover, verify the isolated closure, consumer comparisons and
+tooling review findings. Roll back the snapshot to `a9bb3a2`. At
+P7-Final push and stop. See [publication](#publication-decision).
 
 [Sequence](README.md#delivery-sequence) · [Source decisions](#six-source-decisions) ·
 [Checks](#verification-at-every-stage) · [Module lists](#module-inventories) ·
@@ -115,8 +116,8 @@ dependent changes first and restore switch commits as units.
 | [P7.0](#p70-handoff) · verified | Maintainer merge and successful current-main replay | `461f6e95` integrated at `a96bc28c` |
 | [P7.1a](#p71a-comparison-baseline) · comparison verified | Reproduce F1–F5, establish pre-migration comparison | `34d4d09..fc76197` · [evidence and source comparison](../docs/p7-verification.md) |
 | [P7.1b](#p71b-source-and-maintenance-rules) · verified | Validate source rules, F6 and unchanged interfaces | `9686095..d4a54a3` · [controls](../docs/p7-verification.md#source-policy-and-sample-locations) |
-| [P7.2](#p72-openga) · targeted checks passed | Seven equivalent modules, three additions, generator retired | `5a053dc..129040b` · [results](../docs/p7-verification.md#openga--2026-12-26) |
-| [P7.3a](#p73a-qin-snapshot) · pending | Account for the entire distributable snapshot | Licence inventory, original hashes and exclusions, old provider active |
+| [P7.2](#p72-openga) · verified | Seven equivalent modules, three additions, generator retired | `5a053dc..129040b` · [results](../docs/p7-verification.md#openga--2026-12-26) |
+| [P7.3a](#p73a-qin-snapshot) · verified | Account for the entire distributable snapshot | `a9bb3a2..8ee686f` · [distribution](../docs/p7-verification.md#qin-source-snapshot--2026-12-26) |
 | [P7.3b](#p73b-isolated-qin-adaptation) · pending | Verify adapted entries and affected consumers in isolation | Provider map, patch history and consumer results before cutover |
 | [P7.3c](#p73c-qin-cutover) · pending | One active Qin, no QinCompat | Atomic lock and import change, root and paper regressions |
 | [P7.4a](#p74a-paperlib) · pending | Local full required closure, explicit imports | Closure diff, clean consumer, removed fetch and measured costs |
