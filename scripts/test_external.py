@@ -91,6 +91,14 @@ class SourceTests(unittest.TestCase):
                 ext.boundaries(files, {"Foo", "DifferentialGeometry"}, clients,
                                lambda _: graph | {mod: {dep}})
 
+    def test_registered_packages_have_disjoint_roots(self):
+        origins = {"Mathlib": None, "LeanGeometry": None}
+        ext.register(origins, ["Foo"], "foo")
+        self.assertEqual(origins["Foo"], "foo")
+        for root in ("Mathlib", "LeanGeometry", "Foo"):
+            with self.assertRaisesRegex(ValueError, "Duplicate provider"):
+                ext.register(origins, [root], "another")
+
     def test_stale_maintainer_record(self):
         info = dict(revision="a" * 40, repo="https://example.org/bar")
         summary = f"{info['revision']} {info['repo']} " + " ".join(

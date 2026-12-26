@@ -167,6 +167,12 @@ def check_summary(summary, slug, info):
             all(f"({slug}/{f})" in summary for f in DOCS | {MAP}), f"Stale maintainer index for {slug}")
 
 
+def register(providers, roots, slug):
+    require(set(providers).isdisjoint(roots) and len(roots) == len(set(roots)),
+            f"Duplicate provider in {slug}")
+    providers.update(dict.fromkeys(roots, slug))
+
+
 def validate(index, args):
     external = ROOT / "external"
     packages = index["vendored"]
@@ -198,8 +204,7 @@ def validate(index, args):
         require(info["status"] == "adopted", f"Invalid status for {slug}")
         require(info["package"] not in expected, f"Duplicate package in {slug}")
         expected[info["package"]] = f"external/{slug}"
-        require(not providers.keys().intersection(info["roots"]), f"Duplicate provider in {slug}")
-        providers.update(dict.fromkeys(info["roots"], slug))
+        register(providers, info["roots"], slug)
         files.update(support(directory, info, inventory_paths, pins))
     require(paths == expected, "Vendored packages disagree with root Lake requirements")
     if files and not args.files_only:
