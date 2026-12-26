@@ -77,3 +77,23 @@ including 14,960 private, across 1,538 modules. Only `propext`,
 `Classical.choice` and `Quot.sound` occurred. These are local comparison
 results from restored outputs. A cold build, independent review and
 certificates for the migration remain separate requirements.
+
+## Source policy and sample locations
+
+At `d4a54a3` none of the baseline library, package or lock inputs
+changed. The source-line control failed at line 35 for the application
+now at line 149. Restoring each of the thirteen old lines and the
+old Gaussian assertion line in turn triggered rejection. All thirteen
+corrected applications resolved to the recorded module and name in
+Lean's compiled references.
+
+The same main-library audit again counted 23,919 declarations and
+14,960 private declarations. In a temporary Lake project
+[`bash scripts/test_external_axioms.sh`](../scripts/test_external_axioms.sh)
+rejected an unexpected private axiom reached through another module
+and a repeated inventory entry. The [offline controls](../scripts/test_external.py)
+exercise changed and omitted files, unsupported imports, map replay,
+duplicate targets, stale documentation and external package scope.
+The full suite passed 126 tests, followed by all eight source tests
+after adding the stale-documentation control. Individual source maps
+and maintained module counts will enter with their packages.
