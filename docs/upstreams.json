@@ -404,17 +404,17 @@
     },
     "historical_compatibility_package": {
       "package": "QinCompat",
-      "path": "compat/qin",
+      "path": "https://github.com/FilSid/LeanGeometry/tree/461f6e950c93249e4cbe4a466df317e739947c34/compat/qin",
       "revision": "Pinned by the LeanGeometry Git tree",
       "git_dependency": {
         "package": "DifferentialGeometry",
         "repo": "https://github.com/qinz1yang/differential-geometry.git",
         "revision": "13c41a632efb8fbf93101c8a20f2a9214ab33240"
       },
-      "patch": "compat/qin/qin-13c41a6-module.patch",
-      "scope": "Historical first stage. We initially selected two leaf modules for metrics and the trivial connection. See adopted → DifferentialGeometry → integration for current generation.",
-      "license": "compat/qin/LICENSE",
-      "notice": "compat/qin/NOTICE"
+      "patch": "https://github.com/FilSid/LeanGeometry/blob/461f6e950c93249e4cbe4a466df317e739947c34/compat/qin/qin-13c41a6-module.patch",
+      "scope": "Historical first stage. We initially selected two leaf modules for metrics and the trivial connection. See adopted → DifferentialGeometry → integration for the current local package.",
+      "license": "https://github.com/FilSid/LeanGeometry/blob/461f6e950c93249e4cbe4a466df317e739947c34/compat/qin/LICENSE",
+      "notice": "https://github.com/FilSid/LeanGeometry/blob/461f6e950c93249e4cbe4a466df317e739947c34/compat/qin/NOTICE"
     }
   },
   "adopted": [
@@ -801,7 +801,7 @@
         "axioms": "Both non-module controls passed assert_no_sorry. Each depended on propext, Classical.choice and Quot.sound.",
         "official_refs": "Checked 48 branches and 6 tags, giving 50 distinct tips. Found no official revision with both target declarations importable.",
         "patch_control": {
-          "patch": "../compat/qin/qin-13c41a6-module.patch",
+          "patch": "https://github.com/FilSid/LeanGeometry/blob/461f6e950c93249e4cbe4a466df317e739947c34/compat/qin/qin-13c41a6-module.patch",
           "check": "git apply --check passed at the specified official revision.",
           "build": "Independent temporary Git dependency changing only module visibility in the two leaves. Passed lake build --wfail +QinProbe.Audit (2541 jobs). Both examples ran through the experimental public entry point.",
           "axioms": {
