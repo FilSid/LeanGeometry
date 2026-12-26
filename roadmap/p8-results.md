@@ -512,3 +512,61 @@ wrong PR and stale revision each failed. The restored packet passed.
 | Issuance log | `a7dfd1db50c68917ff3edda1490119c585de22a8bcf2100ce9ded7036153f8cb` |
 | Certificate | `76107753495afda18b078d6e0b9de3f98cd04ef7ed06e2bd25e7fc0eba791efe` |
 | Intake | `732c7ca3317d79fde1381d7b51f86b646dae06442c22d48b1188d22b765152b1` |
+
+The three remaining deliveries passed the same independent review,
+strict build, tests, external checks, 24,043-declaration audit,
+issuance, client replay and simulated submission. Both control
+collectors read a certificate comment only once. Both revised
+collectors rejected an edit between reads. This is a measured
+improvement in intake. Main still uses its deployed reader.
+
+| Arm | Production / issuance / local submission (s) | Start to accepted fixture (s) | Certificate SHA-256 |
+| --- | --- | ---: | --- |
+| North | 154.382 / 187.667 / 13.518 | 7,846.6 | `6eed3e7decbcd026a38194b541bdf8dfa63d628283275887203050a82d2be7a3` |
+| East | 126.003 / 202.404 / 12.977 | 6,928.9 | See above |
+| South | 131.224 / 184.858 / 13.670 | 7,865.8 | `b28f96a9c93bfac44993a566ad2b611ad32b708c5c5e46c4ea0ba75588432df1` |
+| West | 137.470 / 193.468 / 13.625 | 7,472.6 | `fa85cfb2e385b216724d297bfbebb9a69383a4b649cdc9337c181259e4045e17` |
+
+Overlapping runs covered 8,187.8 s once, from first setup through
+final local intake. Totals include the remaining cold build, review,
+rework and the serial verification queue in East, West, North, South
+order. The three procedure columns exclude time between commands and
+the failed East fixture. Cache warmth and queue order confound any
+timing advantage. No cross-vendor, second-machine or longitudinal
+measurement was made. No earlier session or known task served as
+the blind successor.
+
+Both workflow readers reproduced #29's three projects and missing
+main evidence at the historical pair. The restored P7 packet passed
+again with its own 93 claims and 18 records. At `31f1121c` the current
+base `a6d0c393` and integration reader agreed on 27,700 paths, three
+builds, two retirements and eight scopes for the proposed and locally
+merged change (3.807 s, test merge `22971f65`). Scope only.
+
+### W4 decision
+
+**Passed on 2026-12-26 UTC.** After all four issuances, retained a
+byte-verified lossless archive of 8,457 spent compiler argument files
+and 15 additional test-only products. Removed those copies from the
+active build before changing heads. The new recorder verified every
+retained file against its parent. No experimental proof entered the library.
+
+The integrated checkout at `31f1121c` passed strict build, tests and
+the external audit. Producer SHA-256
+`ad0cbfb0b41bde91c1c204ca252f1a1cdcda9d619ee6630ef56eb93b94b313f1`.
+With product checks before and after, all independent clients, 17
+elaborated samples, 16 topic imports and the library audit passed
+(24,041 declarations, 14,983 private, 1,544 modules, only standard
+axioms). The removed experimental test was absent. The new root client
+was built. The remaining changes through W4 closure are planning and
+verification records.
+
+Keep the short entry, independent source review, single-owner checks,
+replay, tested intake repairs and isolated root client. No additional
+handoff form, dependency-view gate or mandatory worker count. Roll back
+the W4 split to `e703bd9f` if necessary. Preserve records at their own
+revisions. The local archive `LeanGeometry-P8-W4-evidence.zip` contains
+334 verified files plus checksums, including the trial bundles, reviews,
+producer chain, certificates and fixtures. SHA-256
+`b55d32629ac983a71a10233c28ab934b866d344f19a83819894b11e439ccac69`.
+The separate temporary-file archive is not needed to read the records.
