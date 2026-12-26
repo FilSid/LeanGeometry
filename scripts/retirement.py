@@ -20,6 +20,7 @@ SUCCESSORS = {
     KAWA: ("main", "LeanGeometry"),
 }
 CONFIGS = ("lakefile.toml", "lakefile.lean")
+ADAPTERS = {"compat/openga": "OpenGACompat", "compat/qin": "QinCompat"}
 AUDIT = "scripts/RetirementAudit.lean"
 
 
@@ -114,13 +115,31 @@ def historical(tree, package, entry):
                 public.add(module + "::" + name)
         if not public:
             raise ValueError(f"Empty historical interface for {package}.")
+    else:
+        # Retain at least the old generated entry points under their upstream
+        # names. Read the pinned Lake syntax as data and reject unknown forms.
+        config = old.text(package + "/lakefile.lean")
+        roots = re.findall(r"(?m)^\s*roots\s*:=\s*#\[(.*?)\]", config, re.DOTALL)
+        if len(roots) != 1:
+            raise ValueError(f"Missing historical roots for {package}.")
+        prefix = chr(96) + ADAPTERS[package] + "."
+        for token in roots[0].strip().rstrip(",").split(","):
+            token = token.strip()
+            name = SUCCESSORS[package][1] + "." + token.removeprefix(prefix)
+            if not token.startswith(prefix) or name not in entry["modules"]:
+                raise ValueError(f"Missing historical root {token} for {package}.")
     if set(entry["declarations"]) != public:
         raise ValueError(f"Incomplete historical interface for {package}.")
-    mapped = {}
-    for key, target in entry["declarations"].items():
-        name = key.partition("::")[2]
-        if mapped.setdefault(target, name) != name:
-            raise ValueError(f"Different historical declarations collapse to {target}.")
+
+
+def live_adapter(tree, package):
+    name = ADAPTERS[package]
+    for records, key in ((tomllib.loads(tree.text("lakefile.toml"))["require"], "path"),
+                         (tree.json("lake-manifest.json")["packages"], "dir")):
+        matches = [p for p in records if p.get("name") == name or p.get(key) == package]
+        if (len(matches) != 1 or matches[0].get("name") != name or matches[0].get(key) != package
+                or key == "dir" and (matches[0].get("type") != "path" or matches[0].get("inherited"))):
+            raise ValueError(f"Removed active registration for {package}.")
 
 
 def module_path(module):
@@ -156,7 +175,7 @@ def successor(tree, package, entry, *, initial):
     if dest != "main":
         deps = config.get("require", [])
         lock = tree.json("lake-manifest.json")["packages"]
-        old = {"compat/openga": "OpenGACompat", "compat/qin": "QinCompat"}[package]
+        old = ADAPTERS[package]
         for records, key in ((deps, "path"), (lock, "dir")):
             matches = [p for p in records if p.get("name") == root or p.get(key) == dest]
             if (len(matches) != 1 or matches[0].get("name") != root or matches[0].get(key) != dest
@@ -183,7 +202,8 @@ def successor(tree, package, entry, *, initial):
         if not re.search(r"(?m)^(?:public )?import " + re.escape(module) + r"\s*$", driver):
             raise ValueError(f"Unregistered replacement test {module}.")
     module, _, name = entry["probe"].partition("::")
-    if module not in live or not re.fullmatch(r"[\w.']+", name):
+    if (module not in live or not re.fullmatch(r"[\w.']+", name)
+            or entry["declarations"] and name not in entry["declarations"].values()):
         raise ValueError("Expected a mapped replacement probe.")
     # A fixed prefix avoids attempting to parse arbitrary Lean strings or comments.
     for path in [client, *("test/" + module_path(m) for m in entry["tests"])]:
@@ -199,7 +219,7 @@ def transitions(before, after):
     old, registry = before.registry, after.registry
     if any(registry.get(p) != entry for p, entry in old.items()):
         raise ValueError("Prior retirement records must remain intact.")
-    retired = {}
+    retired, mapped = {}, {}
     for package in SUCCESSORS:
         was, active = before.config(package), after.config(package)
         if package in registry:
@@ -211,6 +231,10 @@ def transitions(before, after):
             entry = registry[package]
             try:
                 successor(after, package, entry, initial=package not in old)
+                for key, target in entry["declarations"].items():
+                    name = key.partition("::")[2]
+                    if mapped.setdefault(target, name) != name:
+                        raise ValueError(f"Different historical declarations collapse to {target}.")
                 if package not in old:
                     if not was:
                         raise ValueError(f"No active historical package {package}.")
@@ -221,6 +245,11 @@ def transitions(before, after):
         elif was and not active:
             raise ValueError(f"Missing {MANIFEST} entry for {package}.")
         elif was:
+            if package in ADAPTERS:
+                try:
+                    live_adapter(after, package)
+                except (KeyError, TypeError, AttributeError) as error:
+                    raise ValueError(f"Invalid active registration for {package}.") from error
             for suffix in (".lean", ".patch", ".py"):
                 if (any(p.endswith(suffix) for p in inputs(before, package))
                         and not any(p.endswith(suffix) for p in inputs(after, package))):
@@ -231,6 +260,15 @@ def transitions(before, after):
 def deployed(git, sha):
     tree = Tree(git, sha)
     transitions(tree, tree)
+    for package, entry in tree.registry.items():
+        source = entry["source"]
+        if (not isinstance(source, str) or not re.fullmatch("[0-9a-f]{40}", source)
+                or git("merge-base", "--all", source, sha).decode().strip() != source):
+            raise ValueError("Invalid deployed retirement source.")
+        origin = Tree(git, source)
+        if not origin.config(package):
+            raise ValueError("Missing deployed retirement source.")
+        historical(origin, package, entry)
     return tree.registry
 
 
@@ -285,7 +323,7 @@ def validate_audit(output, entry):
             raise ValueError("Unexpected replacement audit section.")
         for _ in range(int(count)):
             row = next(lines, "")
-            if not row.startswith("  ") or not row.strip():
+            if not row.startswith("  ") or not row.strip() or (module, row[2:]) in names:
                 raise ValueError("Missing replacement audit declarations.")
             names.add((module, row[2:]))
     if not next(lines, "").startswith("Checked ") or next(lines, None) is not None:

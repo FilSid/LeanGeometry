@@ -53,15 +53,17 @@ def active_packages():
     }
     dependencies(files, ())
     for pkg, (name, _, _) in COMPAT.items():
-        files[pkg + "/lakefile.lean"] = f"import Lake\nopen Lake DSL\npackage {name}\n"
+        files[pkg + "/lakefile.lean"] = (f"import Lake\nopen Lake DSL\npackage {name}\n"
+                                         f"lean_lib {name} where\n  roots := #[{chr(96)}{name}.Live]\n")
         files[pkg + "/prepare.py"] = 'print("prepare")\n'
         files[pkg + "/module.patch"] = "--- a/Live.lean\n+++ b/Live.lean\n@@ -1 +1 @@\n-import X\n+import Y\n"
     for pkg, (module, table) in PAPERS.items():
         files[pkg + "/lakefile.toml"] = f'name = "{module}"\n'
-        files[pkg + "/" + module + ".lean"] = f"theorem {module}.old : True := True.intro\n"
-        files[pkg + "/checks/client.txt"] = f"import {module}\n#check {module}.old\n"
+        # Generated public names can occur in both historical inventories.
+        files[pkg + "/" + module + ".lean"] = "theorem KAWA.old : True := True.intro\n"
+        files[pkg + "/checks/client.txt"] = f"import {module}\n#check KAWA.old\n"
         files[KAWA + "/docs/" + table] = ("module\tdeclaration\tvisibility\taxioms\n"
-                                        f"{module}\t{module}.old\tpublic\t[]\n")
+                                        f"{module}\tKAWA.old\tpublic\t[]\n")
     return files
 
 
@@ -138,7 +140,7 @@ class History(unittest.TestCase):
                     files["LeanGeometry.lean"] += f"import {module}\n"
                     files[MAIN] = f"theorem {target} : True := True.intro\n"
                 inputs = [f"{pkg}/{label}.lean", pkg + "/checks/client.txt"]
-                declarations = {f"{label}::{label}.old": target}
+                declarations = {f"{label}::KAWA.old": target}
                 del files[pkg + "/lakefile.toml"]
                 del files[KAWA + "/docs/" + table]
             for path in inputs:
