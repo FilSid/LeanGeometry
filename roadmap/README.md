@@ -15,13 +15,30 @@ Our current priorities are geometric measure theory (GMT), smooth mean
 curvature flow (MCF) and Brakke flow. The [GMT and flow roadmap](gmt-and-mcf.md)
 records the mathematical conventions and next steps.
 
-For the infrastructure review before merging, resume [P6](#p6-integration-and-recovery).
+**Current work** · [P7 upstream migration and handoff](p7-upstreams.md).
+Keep [P6](#p6-integration-and-recovery) for historical replay.
 
 Our first joint goal is [Proposition 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/).
 Show that a smooth closed embedded MCF gives an
 integral Brakke flow. This connects the geometry of a single time slice to
 the evolution of its area measure. The smooth case gives equality. The [plane examples](../test/LeanGeometryTests/BrakkePlane.lean)
 already distinguish mass loss from spontaneous creation at a time endpoint.
+
+## Delivery sequence
+
+| Stage | Entry condition and deliverable |
+| --- | --- |
+| [P7-Plan](p7-upstreams.md#publishing-and-resuming) | Start from current main. Verify the remote plan and recover all four stages from it. |
+| [P7.0 handoff](p7-upstreams.md#p70-handoff) | Verify the separate maintainer merge and replay the complete PR checks on current main before any migration or acceptance changes. |
+| [P7.1a through P7-Final](p7-upstreams.md#milestones-and-evidence) | Preserve the public mathematics while changing upstream sources. Verify the whole revision and submit one migration PR. Track acceptance, merge and main verification separately. |
+| [P8-W0 through W4](p8-workflow.md) | After P7 has landed and been verified, replay PR #29, test recovery, independent mathematical review and contribution checks. Require both successful and rejected examples and an independent handoff. |
+| [P8.0 through P8.5](p8-architecture.md) | After W4, port shared foundations, move comparisons to Bridges, integrate KAWA and QinBridge by subject, retire both packages and recheck the clients and evidence. |
+| [P9](gmt-and-mcf.md#p9-research-sequence) | Use the integrated library for GMT and smooth and weak MCF. Verify each claim, prioritizing Proposition 14.6.2. |
+
+P8 and P9 require a separate start. Move the current link above to the
+active topic at each transition. Leave a closing record on its predecessor.
+Keep one current handoff and follow the [publication and language rules](p7-upstreams.md#publishing-and-resuming)
+across stages and collaborating sessions.
 
 ## Existing results and proposed work
 
@@ -78,9 +95,9 @@ the [migration boundary](#gradual-ilmanen-migration) before resuming.
 
 ## P6 integration and recovery
 
-Can a new researcher recover a mathematical argument, its limits and its
-evidence without the original chat, machine or model? Use this sequence
-for the current refactor. Preserve work and evidence alongside review.
+This historical sequence records how to recover a mathematical argument,
+its limits and its evidence. See the [P6 archive and PR #27 verification](https://github.com/FilSid/LeanGeometry/blob/5046501c6917de84c3ed6d3d2c6f55991253511c/README.md).
+Keep each report with the revision it actually reviewed.
 
 1. **P6.1 closed for the reviewed scope.** The [106 claims](https://github.com/FilSid/LeanGeometry/tree/b69f52c3292e2a958bca31bde1a04c6713e31c1b/f919e7f61f1fae4f7d07147ffc618a57dd9202ae)
    include the original ten, 91 candidates and five extra ownership or
@@ -141,8 +158,9 @@ for the current refactor. Preserve work and evidence alongside review.
 
 ## Architecture follow-up
 
-Two implementation tasks remain open after the P1 design review.
-Only the first is a prerequisite for resuming the Ilmanen proofs.
+These are the P1 design targets. [P8.0](p8-architecture.md) compares the
+saved implementation against the post-migration library before resuming
+extraction. The first target is the prerequisite for the Ilmanen proofs.
 
 1. **Extract the shared Ilmanen foundations.** Start with the dependency of
    [smooth MCF](../LeanGeometry/MeanCurvatureFlow/Basic.lean) on

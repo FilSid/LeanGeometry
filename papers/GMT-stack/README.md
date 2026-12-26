@@ -1,5 +1,8 @@
 # GMT-stack
 
+See the [P9 research sequence](../../roadmap/gmt-and-mcf.md#p9-research-sequence)
+for the planned comparison of smooth MCF with integral Brakke flow.
+
 ## Local GMT
 
 The following comparisons use GMT-stack revision `6d830a85434f518f8bd2530f71eeeea850a550eb`.

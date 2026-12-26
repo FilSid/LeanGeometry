@@ -2,6 +2,9 @@
 
 Tom Ilmanen, [*Singularities of Mean Curvature Flow of Surfaces*](https://arxiv.org/pdf/2601.21133v1#page=6), 1995 Preliminary Version, comparison copy arXiv:2601.21133v1. Page numbers refer to the printed text.
 
+The [P9 research sequence](../../roadmap/gmt-and-mcf.md#p9-research-sequence)
+tracks follow-up questions about equation (10) and partial results.
+
 ## Corrected Theorem 3
 
 Import `LeanGeometry.Geometry.Submanifold.CurvatureEstimate`.

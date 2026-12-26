@@ -7,6 +7,48 @@ to locate statements and prerequisites. Cite stable tags with the revision.
 See the [source index](../papers/GMT-stack/README.md#local-gmt) for the
 implemented definitions, proved comparisons and remaining hypotheses.
 
+## P9 research sequence
+
+This is the research plan after [P8.5](p8-architecture.md). Keep the
+existing GMT-stack revision and paper indexes as the source of statements.
+Update the starting point with the usable results and gaps from
+[P7.5](p7-upstreams.md#p75-upstream-trials) and the interfaces actually
+available after integration. Apply the [W2 and W3 checks](p8-workflow.md)
+to each delivery. Record the source, public statement, independent use,
+evidence and remaining limits for each result.
+
+**P9.1 · First joint theorem.** Pursue unit tangents almost everywhere on
+rectifiable sets, smooth embedded area and first variation on the static
+side. In parallel prove transport for time-dependent tests and integrate
+in time. Use the [M1–M4 comparison](#first-joint-theorem) to prove
+[GMT-stack Proposition 14.6.2](../papers/GMT-stack/README.md#local-brakke-flow)
+for smooth closed embedded MCF, including equality in the integral Brakke
+inequality. Require only the prerequisites of the chosen proof. Schedule
+regularity, singularities and blow-ups as results become available.
+
+**P9.2 · Extractions as theory matures.** Use the
+[Ilmanen dependency table](README.md#2-migrate-as-the-corresponding-theory-becomes-available).
+Recheck each batch against its paper clients. Preserve the original
+shrinker test class. These batches and P9.3 may proceed alongside P9.1.
+
+**P9.3 · Open questions from review.**
+
+- Recheck [Theorem 3, equation (10)](../papers/Ilmanen1995/README.md#corrected-theorem-3)
+  for a result using only area control at radii `1 ≤ s ≤ R`. If absent,
+  try restricting the radial estimate, then pass through absorption, the
+  proper case and relative ball exhaustion to the public entry. Test a
+  client with just that interval, `ε = 1`, open-ball endpoints and an
+  infinite upper bound. Recover the old interface from the stronger one.
+  Keep the scope correction in P7.1a distinct from this open proof (F1).
+- For [PR #29](https://github.com/FilSid/LeanGeometry/pull/29), recheck
+  the contribution branch, accepted content and printed text before using
+  any result. Track R63, regular fibres, Theorem 4 and restricted versions
+  of Theorems 1 and 2 separately. Follow W2 for filling punctures, uniform
+  constants, diffeomorphisms on the specified regions and initial
+  embeddedness without compactness. Keep individual graphs, separation,
+  limit extraction and singularity exclusions in the paper context.
+  Change coverage only on new evidence. The PR remains with its authors.
+
 ## Three lines of work
 
 Keep one main Lake package. Add modules as proofs arrive. Each line can

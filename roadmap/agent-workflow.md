@@ -2,6 +2,9 @@
 
 [Research roadmap](README.md) · [Starter prompts](../examples/starter/README.md#working-with-an-agent) · [Project instructions](../AGENTS.md)
 
+The [P8 workflow plan](p8-workflow.md) sets out the handoff, review and
+contribution trials to run after the upstream migration.
+
 ## Choosing the next proof step
 
 The user's own words may be enough. For a larger goal, plan only as far
