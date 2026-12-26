@@ -135,7 +135,7 @@ The [further readings](papers/Tosatti-KAWA/docs/Errata.md#5-other-details-needin
 ## Scope and conventions
 
 - The [half-plane edge](test/LeanGeometryTests/HalfPlaneTangent.lean) cautions against replacing a unit blow-up by a pointwise cone condition. It does not contradict an almost-everywhere result.
-- The [trace and averaged mean curvature vectors](LeanGeometry/Compat/Immersion/MeanCurvature.lean) use different normalizations. Conversion for the same geometric data leaves comparisons between different geometric constructions open.
+- The [trace and averaged mean curvature vectors](LeanGeometry/Bridges/Immersion/MeanCurvature.lean) use different normalizations. Conversion for the same geometric data leaves comparisons between different geometric constructions open.
 - The [open steps toward smooth flows inducing Brakke flows](papers/GMT-stack/README.md#local-brakke-flow) describe the reach of the current library. An extra hypothesis in a Lean proof alone gives no evidence of an error in the literature.
 
 [Back to LeanGeometry](README.md)

@@ -28,7 +28,7 @@ If a module is missing locally, search that revision with `git grep` first. A sp
 Find an imported declaration's module with Beam's definition lookup or `Lean.findModuleOf?`.
 Locate its source with `lake --json --no-build query +Module.Name:lean` and replay the original application through an isolated import. Check time endpoints in particular.
 
-The [mean curvature interface](../LeanGeometry/Compat/Immersion/MeanCurvature.lean) converts between diagonal sum
+The [mean curvature interface](../LeanGeometry/Bridges/Immersion/MeanCurvature.lean) converts between diagonal sum
 and average in the same frame, including dimension zero. Follow the source convention.
 Changing second fundamental form models also requires comparing metrics, normal projections, signs and classes of variations.
 

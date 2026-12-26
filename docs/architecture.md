@@ -22,7 +22,7 @@ An exact signed Gaussian dissipation formula needs more structure.
 | Responsibility | Location and convention |
 | --- | --- |
 | Upstream APIs | Use standard Mathlib objects first, then compatible pinned upstream APIs, then shared local definitions. Put curated re-exports in [Imports](../LeanGeometry/Imports/). |
-| Comparison of mathematical models | Use `LeanGeometry/Compat/` when a conversion is needed. Prove its domain, direction and any equivalence. See [external/](../external/) for pinned sources and the [retirement manifest](package-retirements.json) for the former build adapters. |
+| Comparison of mathematical models | Use [Bridges](#mathematical-comparisons) when a conversion is needed. Prove its domain, direction and any equivalence. See [external/](../external/) for pinned sources and the [retirement manifest](package-retirements.json) for the former build adapters. |
 | Shared foundations | Follow Mathlib and Tau Ceti subject names where practical, such as `Geometry/Submanifold`, `Analysis` and `Algebra`. Create directories as results arrive. |
 | Established fields | [GMT](../LeanGeometry/GMT.lean) and [MeanCurvatureFlow](../LeanGeometry/MeanCurvatureFlow.lean) have their own top-level entries. Further fields can follow the same pattern as they mature. |
 | Independent projects | Separate Lake packages can use the library or pin their own dependencies. Keep the main package independent of them. [Tosatti–KAWA](../papers/Tosatti-KAWA/README.md) and QinBridge are in progress and retain their own builds. |
@@ -161,9 +161,9 @@ their own imports.
 | [GMT.Varifold.Integral](../LeanGeometry/GMT/Varifold/Integral.lean) | Rectifiable and integral varifolds on open sets |
 | [GMT.Varifold.FirstVariation](../LeanGeometry/GMT/Varifold/FirstVariation.lean) | First variation, stationarity and curvature |
 | [MeanCurvatureFlow.Brakke](../LeanGeometry/MeanCurvatureFlow/Brakke.lean) | Local integral Brakke flows and mass drops |
-| [Compat.Varifold.FirstVariation.Basic](../LeanGeometry/Compat/Varifold/FirstVariation/Basic.lean) | First variation in PaperLib's projection model |
-| [Compat.Varifold.Stationary](../LeanGeometry/Compat/Varifold/Stationary.lean) | Stationary density and mass ratios without Brakke flow |
-| [Compat.Brakke.PaperLib](../LeanGeometry/Compat/Brakke/PaperLib.lean) | Whole-space comparison with PaperLib |
+| [Bridges.Varifold.FirstVariation.Basic](../LeanGeometry/Bridges/Varifold/FirstVariation/Basic.lean) | First variation in PaperLib's projection model |
+| [GMT.Varifold.Stationary](../LeanGeometry/GMT/Varifold/Stationary.lean) | Stationary density and mass ratios without Brakke flow |
+| [Bridges.Brakke.PaperLib](../LeanGeometry/Bridges/Brakke/PaperLib.lean) | Whole-space comparison with PaperLib |
 | [Geometry.Submanifold.Variation](../LeanGeometry/Geometry/Submanifold/Variation.lean) | Cutoff first variation and weighted transport for material fields |
 | [Geometry.Submanifold.CurvatureEstimate](../LeanGeometry/Geometry/Submanifold/CurvatureEstimate.lean) | The corrected local estimate for a proper immersion into an open ball |
 | [MeanCurvatureFlow.Basic](../LeanGeometry/MeanCurvatureFlow/Basic.lean) | The normal-velocity equation with arbitrary tangential velocity |
@@ -229,6 +229,43 @@ calls in the [migration notes](toolchain-migration-v4.36.0.md) for an
 upgrade or the [research history](research-progress.md) for a local change.
 A shared name alone cannot certify equivalence.
 
+### Mathematical comparisons
+
+Choose the import for the mathematical operation. For a new comparison
+use `LeanGeometry.Bridges` and the relevant subject. Keep independent
+mathematics under its own subject even when the proof uses a comparison.
+The [PDE comparison](elliptic-integration.md) and
+[surface variation test](../test/LeanGeometryTests/SurfaceProjection.lean)
+show why the two sides of a conversion can require different assumptions.
+
+The table covers all 19 former `LeanGeometry.Compat` entries. Brace lists
+denote separate files. Prefix new entries with `LeanGeometry.` too.
+
+| Former suffix | Current imports | Direction and limits |
+| --- | --- | --- |
+| Grassmannian.{PaperLib,Surface} | Bridges.Grassmannian.{PaperLib,Surface} | In finite-dimensional real inner product spaces use the orthogonal projection in either direction. Surface planes have rank two. The inverse takes the range. |
+| Rectifiable.Cone | Bridges.Rectifiable.Cone | A unit blow-up gives the prescribed cone test in positive dimension. The converse fails at a half-plane edge. |
+| Rectifiable.Surface | Bridges.Rectifiable.Surface | The two countable Lipschitz covers agree on arbitrary subsets of a Borel normed group. The coordinate change and its inverse are Lipschitz. No isometry is required. |
+| Varifold.Basic | Bridges.Varifold.Basic | Push the joint measure forward by position and projection. This preserves spatial weight. Weight alone cannot recover the plane. |
+| Varifold.{FirstVariation.Basic,FirstVariation} | Bridges.Varifold.{FirstVariation.Basic,FirstVariation} | The measurable embedding preserves first variation. Measurable opens suffice to transfer orthogonal mean curvature to PaperLib. Reversing a pushforward requires a measure supported on its image. |
+| Varifold.Integral | Bridges.Varifold.Integral | Transfer carrier and positive integer multiplicity from unit tangents in positive dimension. The cone criterion alone does not give the reverse implication. |
+| Varifold.{Stationary,Density} | Bridges.Varifold.{Stationary,Density}, GMT.Varifold.Stationary | Stationarity is equivalent for the mapped measure when opens are measurable. The density theorems assume a Borel space and interior control. The aggregate Density import also exposes curvature. |
+| Varifold.Plane | GMT.Varifold.{Plane,StationaryPlane}, Bridges.Varifold.Plane | The area measure lifts to a plane of unit multiplicity and maps to the corresponding flat model. The old aggregate also exposes Density. |
+| Brakke.PaperLib | Bridges.Brakke.PaperLib, MeanCurvatureFlow.Brakke.WholeSpace | Local integral flow on the whole space gives the PaperLib identity. Every global test restricts to an admissible slab test. Crossing a spatial boundary can introduce a singular term. The reverse flow implication is not asserted. |
+| Immersion.MeanCurvature | Bridges.Immersion.MeanCurvature | For the same metric and diagonal terms multiply the average by the source dimension to get the trace. Divide in positive dimension. Both are zero for an empty frame. |
+| PDE.{Coordinates,PrekopaLeindler,BrunnMinkowski,GaussianPoincare} | Analysis.PDE.{Coordinates,PrekopaLeindler,BrunnMinkowski,GaussianPoincare} | Native product coordinates and proofs. The heat kernel dilation requires positive time. Keep the two original [elliptic endpoints](elliptic-integration.md) and their dimension assumptions. |
+| PDE.{Euclidean,Gradient} | Analysis.PDE.{Euclidean,Gradient}, Bridges.PDE.{Euclidean,Gradient} | Recover the linear functional from its coordinate values. Compare product norm and Euclidean length with factors 1 and √d. They need not be equal. |
+
+The existing geometry names under `LeanGeometry.Compat` and the
+elliptic names under `PDE` remain valid. Changing these names would
+break qualified calls, open namespaces and existing proof references.
+The old files contain forwarding imports for downstream users. No
+implementation imports them. Before removing any forward, identify
+the migrated clients, repeat the public export comparison and test the
+replacement without any old import. Retain it while support for
+existing imports is promised. These Lean modules have no connection
+to the [retired Lake packages](package-retirement.md).
+
 ## Import checks and verification
 
 When changing main-library imports, paths or test registration, run
@@ -245,9 +282,9 @@ python3 scripts/check_imports.py LeanGeometry.GMT.Varifold.Basic LeanGeometry.GM
 
 For the forward graph use `lake --json --no-build query +LeanGeometry.GMT.Varifold.Basic:transImports`.
 For pruning, try `lake shake --keep-public --explain MODULE` on current builds.
-Recheck proposed removals after splitting imports. The [stationary density proof](../LeanGeometry/Compat/Varifold/Stationary.lean)
-uses `VarifoldMonotonicity` directly. The original [FirstVariation](../LeanGeometry/Compat/Varifold/FirstVariation.lean)
-and [Density](../LeanGeometry/Compat/Varifold/Density.lean) imports still expose
+Recheck proposed removals after splitting imports. The [stationary density proof](../LeanGeometry/GMT/Varifold/Stationary.lean)
+uses `VarifoldMonotonicity` directly. The [FirstVariation](../LeanGeometry/Bridges/Varifold/FirstVariation.lean)
+and [Density](../LeanGeometry/Bridges/Varifold/Density.lean) imports still expose
 `toPaperLib_curvature` and its Brakke dependency.
 
 The project query groups concrete [Lake test targets](agent-feedback.md#choosing-a-check)
@@ -312,7 +349,7 @@ The [integration client](../test/LeanGeometryTests/QValuedIntegration.lean) runs
    and definition, using shared, pinned foundations. Never put the main
    library on an upstream import path or override the search path.
    New owned mathematics belongs in `LeanGeometry/`, curated imports
-   in `Imports/` and mathematical comparisons in `Compat/`.
+   in `Imports/` and mathematical comparisons in `Bridges/`.
 2. **Origin.** Follow the [maintainer index](../external/README.md).
    Pin the Git source separately from the root path resolution. Keep
    licence, NOTICE, original README, nested maps, authors and change
@@ -371,7 +408,7 @@ The project uses [Lean 4.36.0](../lean-toolchain). The [root lock](../lake-manif
 | RemovableSingularityLean `707c171f82c819c1fdc1cf8373f3be1ea1e0fc83` | The [area formula](../external/removable-singularity/UPSTREAM.md) uses Mathlib alone. It counts fibers and disjoint source charts in equal dimensions. |
 | GMT Foundations `bc1a40b12ff43e48f27b9bdb966a2fd89e05be71` | The [tangent selection](../external/gmt-foundations/UPSTREAM.md) uses Mathlib and one shared Tau Ceti Lipschitz bound. Only the explicit client imports the ten-module closure. |
 
-The public Gaussian Poincaré entry imports `LeanGeometry.Compat.PDE.GaussianPoincare` and retains `PDE.GaussianPoincare.gaussian_poincare_full`. [Gaussian estimate and hypotheses](knowledge-map.md) · [CI](../.github/workflows/lean.yml)
+The public Gaussian Poincaré entry imports `LeanGeometry.Analysis.PDE.GaussianPoincare` and retains `PDE.GaussianPoincare.gaussian_poincare_full`. [Gaussian estimate and hypotheses](knowledge-map.md) · [CI](../.github/workflows/lean.yml)
 
 **Historical compatibility tests (Lean 4.35.0).** We used TauCeti `v4.35.0+patch1` (`040e460d`). On `main-2026-12-02`, `TauCeti.Algebra.Star.PartialIsometry` lacked `Mathlib.Algebra.Order.Star.Projection`. The original OpenGA parametrization compiled but a `module` file could not import it. Scott's `Ch1Statements.GaussianPoincare` and Almgren frequency entry failed at `EuclideanBall/Topology.lean:26` and `Cutoff/Profile.lean:179` respectively. These observations explain the choices at the time. See the [upstream index](upstreams.json).
 
@@ -386,7 +423,7 @@ Keep the current pins. The varifold decomposition below was compared from source
   lacks paths used by the [joint client](../test/LeanGeometryTests/PaperLibSmoke.lean#L5-L11)
   for Brakke flow, smooth MCF and submanifold variation. The paths were
   [already absent](https://github.com/google-deepmind/formal-papers/tree/a3e4347d2b7bb56d2ce731b661b1faa28e080304/PaperLib/Geometry) before 4.37.
-  Check the [Brakke comparison](../LeanGeometry/Compat/Varifold/FirstVariation.lean#L4)
+  Check the [Brakke comparison](../LeanGeometry/Bridges/Varifold/FirstVariation.lean#L4)
   and the [package rename](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/lakefile.toml#L1) to `PaperLib`
   against the [required module inventory](../external/paperlib/UPSTREAM.md).
   See the [three original calls and recovery limits](paperlib-integration.md#when-public-modules-disappear).

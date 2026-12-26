@@ -31,7 +31,7 @@ $$
 If the blow-ups of $N$ at $x$ converge to a plane with multiplicity one, those of $M$ have the same limit. This [library lemma](LeanGeometry/GMT/Rectifiable/TangentTransfer.lean) includes $m=0$ and requires no membership assumption on $x$. See the [proof idea and crossing-lines counterexample](papers/GMT-stack/README.md#unit-tangent-transfer) and [review record](https://github.com/FilSid/LeanGeometry/blob/9e418a5cf0700eae68bc0fd9f7f5c2cf5d5c3b94/0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2/certificate.md).
 
 - **[Local GMT](papers/GMT-stack/README.md#local-gmt).** A flat blow-up limit over all positive scales tending to zero determines both plane and multiplicity. Unit blow-up implies density one for open and closed balls. A [first variation decomposition](LeanGeometry/GMT/Varifold/FirstVariation.lean) gives local boundedness. [Two atoms over one point](test/LeanGeometryTests/VarifoldVariation.lean) show what is lost if one remembers only spatial weight.
-- **[Local Brakke flow](papers/GMT-stack/README.md#local-brakke-flow).** Any flow can drop to zero at and after a chosen time. A [multiplicity test](test/LeanGeometryTests/BrakkeMultiplicity.lean) proves disappearance for every positive integer weight on a positive-dimensional linear hyperplane. The [comparison with PaperLib](LeanGeometry/Compat/Brakke/PaperLib.lean) takes whole-space flows to the upstream formulation.
+- **[Local Brakke flow](papers/GMT-stack/README.md#local-brakke-flow).** Any flow can drop to zero at and after a chosen time. A [multiplicity test](test/LeanGeometryTests/BrakkeMultiplicity.lean) proves disappearance for every positive integer weight on a positive-dimensional linear hyperplane. The [comparison with PaperLib](LeanGeometry/Bridges/Brakke/PaperLib.lean) takes whole-space flows to the upstream formulation.
 
 ### Q-valued functions
 
@@ -62,7 +62,7 @@ For a particular question, start with a [topic import](docs/knowledge-map.md#top
 
 | To work with | Start here |
 | --- | --- |
-| Metrics, Levi-Civita connections and covariant derivatives | [Riemannian geometry](LeanGeometry/Imports/Riemannian.lean) and [bundles](LeanGeometry/Imports/Bundles.lean) reuse Mathlib, Qin and Tau Ceti. See also the [trace and average curvature conversion](LeanGeometry/Compat/Immersion/MeanCurvature.lean). |
+| Metrics, Levi-Civita connections and covariant derivatives | [Riemannian geometry](LeanGeometry/Imports/Riemannian.lean) and [bundles](LeanGeometry/Imports/Bundles.lean) reuse Mathlib, Qin and Tau Ceti. See also the [trace and average curvature conversion](LeanGeometry/Bridges/Immersion/MeanCurvature.lean). |
 | Parametrized area, volumes and energy bounds | [GMT](LeanGeometry/Imports/GMT.lean) exposes OpenGA's mass formula and Brunn–Minkowski. [PDE](LeanGeometry/Imports/PDE.lean) exposes Gaussian Poincaré. Both inequalities now use [Tau Ceti in the original coordinates](docs/elliptic-integration.md). |
 | Q-valued analysis | [Matching distance](LeanGeometry/GMT/QValued/Matching.lean), [intrinsic Sobolev maps](LeanGeometry/GMT/QValued/Sobolev.lean) and [Dirichlet theory](LeanGeometry/GMT/QValued/Dirichlet.lean). |
 

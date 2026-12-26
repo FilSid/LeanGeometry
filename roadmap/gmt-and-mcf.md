@@ -88,14 +88,14 @@ Create a directory when it has a result to host.
 - Work with unoriented $m$-planes in a finite-dimensional real inner
   product space $E$. Use `OpenGA.Grassmannian E m` for the plane and
   `Measure (E × OpenGA.Grassmannian E m)` for the joint measure. The
-  [PaperLib](../LeanGeometry/Compat/Grassmannian/PaperLib.lean) and
-  [surface](../LeanGeometry/Compat/Grassmannian/Surface.lean) isometries
+  [PaperLib](../LeanGeometry/Bridges/Grassmannian/PaperLib.lean) and
+  [surface](../LeanGeometry/Bridges/Grassmannian/Surface.lean) isometries
   preserve orthogonal projections. Use them when changing representations.
 - On an open set $U$, a [varifold](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/varifolds.tex#L4-L34)
   is a Radon measure on position and plane. Its weight is the first
   marginal. Require finiteness on compact subsets inside $U$. Separate
   rectifiability, integer multiplicity, stationarity and curvature.
-  [Stationary mass ratios and finite density](../LeanGeometry/Compat/Varifold/Stationary.lean)
+  [Stationary mass ratios and finite density](../LeanGeometry/GMT/Varifold/Stationary.lean)
   already follow from PaperLib without an integrality hypothesis.
 
 ### Tangents and multiplicity
@@ -115,9 +115,9 @@ outside cones and the strong secant condition separately expressible.
 
 Preserve [Ilmanen's two-sided density bounds](../LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean)
 and [PaperLib's positive upper density](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/MeasureTheory/Geometric/Varifold.lean#L416-L423)
-when translating cone criteria. The [pointwise implication](../LeanGeometry/Compat/Rectifiable/Cone.lean)
+when translating cone criteria. The [pointwise implication](../LeanGeometry/Bridges/Rectifiable/Cone.lean)
 from unit blow-up to PaperLib's cone condition in positive dimension
-suffices to [transfer integral varifolds](../LeanGeometry/Compat/Varifold/Integral.lean).
+suffices to [transfer integral varifolds](../LeanGeometry/Bridges/Varifold/Integral.lean).
 Positive flat blow-ups are unique.
 
 #### Resuming the tangent-plane problem
@@ -281,7 +281,7 @@ are separate properties.
 [PaperLib's flow](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean#L643-L655)
 uses the whole space, time-integrated mass and globally nonnegative
 compactly supported tests. Reuse its open-domain static results where
-applicable. For $U=E$, [the forward comparison](../LeanGeometry/Compat/Brakke/PaperLib.lean)
+applicable. For $U=E$, [the forward comparison](../LeanGeometry/Bridges/Brakke/PaperLib.lean)
 derives PaperLib's predicate from the local formulation. The converse
 is open. Extending by zero across a spatial boundary can introduce a singular
 first variation. Keep comparison imports opt-in. Record the scope of

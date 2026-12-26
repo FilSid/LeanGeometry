@@ -70,7 +70,7 @@ hypotheses. The following decisions illustrate different benefits.
   link and a tested call may suffice, as for restriction above.
 - **Using a definition.** The existing [`weight_apply`](../LeanGeometry/GMT/Varifold/Basic.lean#L31-L33)
   also has a one-line proof. It lets [first variation](../LeanGeometry/GMT/Varifold/FirstVariation.lean#L103)
-  and [comparison with PaperLib](../LeanGeometry/Compat/Varifold/Basic.lean#L47)
+  and [comparison with PaperLib](../LeanGeometry/Bridges/Varifold/Basic.lean#L47)
   rewrite spatial mass without unfolding its implementation. Given
   `h : weight V A = 0` and `hA : MeasurableSet A`, the command
   `rw [Measure.map_apply measurable_fst hA] at h` needs `weight` unfolded
@@ -120,11 +120,11 @@ Mathlib's projection formula applies to both plane models. A lemma for
 `OpenGA.Grassmannian E 2` alone cannot be applied directly to the surface
 model.
 
-[`toPaperLib_weight`](../LeanGeometry/Compat/Varifold/Basic.lean#L35-L38)
+[`toPaperLib_weight`](../LeanGeometry/Bridges/Varifold/Basic.lean#L35-L38)
 identifies spatial measures before and after converting planes to
 orthogonal projections.
-Both [density](../LeanGeometry/Compat/Varifold/Stationary.lean#L20-L25) and
-[Brakke flow](../LeanGeometry/Compat/Brakke/PaperLib.lean#L42-L44)
+Both [density](../LeanGeometry/Bridges/Varifold/Stationary.lean#L20-L24) and
+[Brakke flow](../LeanGeometry/Bridges/Brakke/PaperLib.lean#L35-L37)
 use that equality without repeating the comparison.
 
 For comparison, Mathlib checks for [more general existing theorems](https://github.com/leanprover-community/mathlib-landing/blob/cbc15149f0efd02010e23883950fad2bb53420ed/community/templates/contribute/pr-review.md#L489-L503)
