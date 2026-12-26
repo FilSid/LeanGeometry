@@ -21,6 +21,7 @@ case "$1" in
 lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
 lean -DautoImplicit=false -DwarningAsError=true examples/starter/GeometryStarter.lean
 python3 scripts/check_independent.py
+python3 scripts/check_samples.py --built
 python3 scripts/check_knowledge_map.py
 LEAN_CHECKS
     # Also run the documented Mathlib-only entry without the root's LEAN_PATH.

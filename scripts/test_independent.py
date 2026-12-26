@@ -24,7 +24,7 @@ class IndependentTests(unittest.TestCase):
         (self.root / "scripts").mkdir()
         for name in ("acceptance.py", "ci_project.sh", "check_independent.py"):
             shutil.copy(acceptance.ROOT / "scripts" / name, self.root / "scripts")
-        for name in ("check_imports", "check_dependency_lock", "check_knowledge_map"):
+        for name in ("check_imports", "check_dependency_lock", "check_knowledge_map", "check_samples"):
             (self.root / f"scripts/{name}.py").touch()
         (self.root / "lakefile.toml").write_text('testDriver = "Fixture"\n')
         (self.root / "docs").mkdir()

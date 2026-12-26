@@ -29,6 +29,7 @@ CERTIFICATE_CHECKS = (
 CHECKS = (
     ("python3", "scripts/check_independent.py", "--compiler-only"),
     *CERTIFICATE_CHECKS[:-1],
+    ("python3", "scripts/check_samples.py", "--built"),
     ("lake", "env", "python3", "scripts/check_independent.py"),
     CERTIFICATE_CHECKS[-1],
 )
