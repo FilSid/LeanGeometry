@@ -651,3 +651,109 @@ parent's documentation select the child. Retirement selects all remaining
 projects, retains prior records and runs the trusted replacement audit.
 Tests include simulated reports and temporary histories. They do not
 authorize deletion. Repeat on the then-current trusted main in P8.4.
+
+### Shared mathematics at 1708970c
+
+Tested `1708970cbc7710f7f0d26446039158e2c4cabd6e` with Lean
+`611c117b`. The incremental build reused the reviewed W4 registration
+products at `31f1121c`. The toolchain and manifest are unchanged. The
+strict build, test driver and five external source maps passed. Record
+SHA-256 `d7470dce8d7838ec9372c84fe0c38e13a6b27e0acd290dde21637d01f81b41ad`
+covers 127,840 products. Treat this as milestone verification only.
+
+- Before the port, `VectorFirstVariation` reached 685 downstream
+  library modules and 35 test targets. The library now has 1,553 modules
+  and 145 test modules. All 17 active sample locations and compiled
+  references matched. The library audit covered 24,039 declarations
+  including 14,981 private ones. Separate Ilmanen and Q-valued audits
+  counted 14,364 and 8,533 respectively. These scopes overlap. Only
+  `propext`, `Classical.choice` and `Quot.sound` were used.
+- Comparing the actual pre-port and current expressions reproduced
+  [the 79 comparisons](https://github.com/FilSid/LeanGeometry/blob/6a57bcc710c227dcd1a39c48564bc0e8c4f520c4/61a81860f80d983dfd59dd83dbf190501ea47804/abi/validated.tsv)
+  byte for byte. The 42 public moves include 16 definition or abbreviation
+  bodies. There were also 12 private moves, three private deduplications
+  and 22 direct comparisons. Proof terms are outside these fingerprints.
+  Probe all 11 old imports, ten destinations and the root independently.
+  Each exposed its expected names, types and axiom lists.
+- The [original imports](../papers/Ilmanen1995/README.md#shared-foundations)
+  still support their intended callers. Direct applications checked
+  addition of measures including identical sheets, addition of compactly
+  supported fields and scalar multiplication without extra finiteness or
+  Borel assumptions. Clients covered the full trace, arbitrary velocity,
+  both flow derivatives, the zero cutoff, projection instances,
+  multiplicity, positive-rank atoms, failed creation and endpoint loss.
+  For private helpers use `import all` on `Geometry.Submanifold.Variation.Chart`
+  or `GMT.Rectifiable.SurfacePatches` with the `LeanGeometry.` prefix.
+  Both private probes and the actual downstream callers passed.
+- All 27 historical main report probes reproduced their output. The 27
+  separate applications passed with strict warnings and auto-implicit
+  variables disabled. Compiled references confirmed exact assertions on
+  all 103 local targets, actual behavior uses for the 27 additional checks
+  and the four qualified upstream uses. These are replays of old evidence.
+- Starter ran from the root and as a separate project. Both archived
+  probes, the earlier standalone client and the Mathlib-only example passed.
+  The separate warm build on `f7fa8e77` used identical Lean sources.
+  Lake warned of absent nested manifests for five vendored path packages
+  during setup. The ten Git pins, six local paths including LeanGeometry
+  and the unchanged root manifest were verified separately.
+
+### Import boundaries
+
+Counts include the entry itself. The last columns count reachable
+`Ilmanen1995.*` modules. The broad varifold entry still supplies the
+proper immersion theorem. Independent clients tested `Integral`,
+`IntegralSurface` and `FirstVariation` without paper dependencies.
+
+| Entry under LeanGeometry | Before | After | Paper before | Paper after |
+| --- | ---: | ---: | ---: | ---: |
+| Root | 1,516 | 1,535 | 953 | 953 |
+| GMT.Varifold | 63 | 75 | 53 | 53 |
+| MeanCurvatureFlow | 49 | 50 | 3 | 0 |
+| MeanCurvatureFlow.Basic | 6 | 2 | 1 | 0 |
+| MeanCurvatureFlow.Brakke | 9 | 10 | 0 | 0 |
+| Geometry.Submanifold.Variation | 8 | 9 | 1 | 0 |
+| GMT.MeanCurvatureFlow.ChartCurvature | 8 | 8 | 3 | 0 |
+
+Nine new modules and ten previously optional modules account for the
+root increase. The ten consist of two density modules, the basic,
+integral and first variation modules for varifolds, and the five Brakke
+entries including the topic import. The 18 outside the root include
+13 optional Compat entries, three smooth flow entries, the half-plane
+example and the plane Brakke example. Keep PaperLib explicit. Nine
+paired client checks reproduced missing incidental exports and verified
+[the additional imports](../docs/architecture.md#public-imports-and-compatibility)
+at `9b97e1e6`.
+
+### Preservation review
+
+The separate reviewer recorded the [preservation target](p8-architecture.md#recheck-the-shared-mathematics)
+and checked Ilmanen, *Singularities of Mean Curvature Flow of Surfaces*,
+Preliminary Version, especially (1), (2), (15) and (16), before seeing
+the proposal. The expectation includes the full normal trace, joint
+position and plane measures, the test class, two different tangent
+conditions and the square inequality at zero. The initial verdict identified
+the changed proof of the weighted derivative. Uniqueness of the area
+derivative at full normal velocity gives the negative squared norm,
+retaining the weight derivative. This agrees with the original argument.
+The reviewer did no implementation or repair. The integration author
+confirms the reviewed preservation scope at `1708970c`. No new theorem
+about general weak flows or the complete paper is claimed.
+
+The reviewer passed preservation after inspecting the three extra
+application clients and comparing the expression data independently.
+The following fingerprints identify the original records in the private
+P8.0 evidence, in order.
+
+| Record | SHA-256 |
+| --- | --- |
+| Expectations | `263c411d3edc9a07eb66a82102b2a480245333c053aaad1ea157db9524ac21e8` |
+| Source supplement | `c187907b1e221db1a29e34a584b233dffaaf7d6c6e39d9a942bdf28e3f28a038` |
+| Initial decision | `485b3e5335cd96d8fae8bd66b69a7dc171ddaf01771d580abaeb420b8d15e9c0` |
+| Preservation decision | `f8684a2a191406803f410ce1bde4a1735c043a2104c6e731589c4dc8dd2bfebe` |
+
+The verification repeated the product and input hashes around the
+independent clients, library audit and all 20 knowledge map entries.
+At `b0b0dc6c`, the trusted and integration readers agreed on all 27,758
+paths and three projects in the PR comparison and ordered local merge
+against `a6d0c393`. They retained both compat retirements, all five
+vendored scopes and the main scope. This was a local scope check only.
