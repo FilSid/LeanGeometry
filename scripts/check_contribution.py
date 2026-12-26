@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 from pathlib import Path, PurePosixPath, PureWindowsPath
+import re
 import subprocess
 import sys
 
@@ -13,6 +14,9 @@ else:
     import ci_scope
     import package_evidence
     import pr_certificate
+
+
+GITHUB_TEXT_LIMIT = 65_536  # Characters per PR description or issue comment.
 
 
 def planned_path(path):
@@ -42,7 +46,7 @@ def preview(paths, claims, *, diff=None):
         if diff is None:
             print("Preview only. Check the committed branch and reports with --base before delivery.")
             for name in claims:
-                print("Claim:", name)
+                print("Planned target:", name)
     elif "main" in scopes:
         print("Identify delivered public results with --expect NAME before comparing reports.")
     if scopes - {"main"}:
@@ -72,15 +76,53 @@ def replay_clients(reviews, head):
     print("Public clients reproduced the recorded types and axiom lists.")
 
 
-def check(base, reports, claims, logs, replay):
+def comment(path):
+    text = path.read_bytes().decode("utf-8")
+    if len(text) > GITHUB_TEXT_LIMIT:
+        raise ValueError(f"{path} has {len(text)} characters. Reissue smaller complete reports "
+                         f"within {GITHUB_TEXT_LIMIT} characters each. Never truncate evidence.")
+    return text.replace("\r\n", "\n").strip()
+
+
+def check_body(body, claims, count):
+    lines = "\n".join(f"Claim: {name}" for name in claims)
+    if len(lines) > GITHUB_TEXT_LIMIT:
+        raise ValueError("Claim lines alone exceed the GitHub text budget. "
+                         "Use retirement/<digest> for mapped targets where applicable.")
+    if body is None:
+        if claims or count:
+            print(f"Allow for prose and {count} certificate links in addition to {len(lines)} "
+                  f"claim characters. Check the complete draft with --body FILE.")
+        return
+    text = body.read_bytes().decode("utf-8")
+    if len(text) > GITHUB_TEXT_LIMIT:
+        raise ValueError(f"{body} has {len(text)} characters. Fit the description within "
+                         f"{GITHUB_TEXT_LIMIT} using retirement/<digest> where applicable.")
+    raw, links = pr_certificate.body_fields(text)
+    pr_certificate.distinct(raw)
+    if set(raw) != set(claims):
+        raise ValueError("Draft claims differ from --expect. Check the complete delivered scope.")
+    if (len(links) != count or len(set(links)) != count
+            or len({link.partition("#")[0] for link in links}) > 1
+            or not all(re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/pull/[1-9][0-9]*"
+                                    r"#issuecomment-[1-9][0-9]*", link) for link in links)):
+        raise ValueError("Include one distinct certificate link per report, all on the same GitHub PR.")
+    print(f"Draft uses {len(text)}/{GITHUB_TEXT_LIMIT} characters. Verify the actual PR and "
+          "comment contents, origin and revision on GitHub.")
+
+
+def check(base, reports, claims, logs, replay, body=None):
     head = clean_head()
     target = ci_scope.commit(base)
     proposed = ci_scope.proposed_changes(target, head)
     print(f"Checking {head} against {base} ({target}).")
+    if any(path.rpartition("/")[2] in pr_certificate.PACKAGE_INPUTS for path in proposed.files):
+        print("Build inputs changed. Compare public effects even for lock-only changes "
+              "(docs/public-interface.md).")
     expanded = pr_certificate.expand_claims(claims, proposed)
     required = preview(proposed.files, expanded, diff=proposed)
     reviews = pr_certificate.check_coverage(
-        required, expanded, (path.read_text(encoding="utf-8").strip() for path in reports), head,
+        required, expanded, (comment(path) for path in reports), head,
         retirements=proposed.retirements, inactive=proposed.inactive)
     digests = {}
     for path in logs:
@@ -96,6 +138,11 @@ def check(base, reports, claims, logs, replay):
                 raise ValueError("Retirement log changed while checking.")
             package_evidence.check_log(data, review, bound[review["package"]])
     main = [review for review in reviews if "package" not in review]
+    extra = {key for review in main for key in pr_certificate.claim_keys(review)} - set(expanded)
+    if extra:
+        raise ValueError("Certified targets absent from --expect. Reconcile the task and reports: "
+                         + ", ".join(sorted(extra)))
+    check_body(body, claims, len(reviews))
     if replay:
         replay_clients(main, head)
     elif main:
@@ -117,21 +164,23 @@ def main():
     parser.add_argument("--report", action="append", default=[], type=Path,
                         help="one certificate comment saved locally, repeat for each")
     parser.add_argument("--expect", action="append", default=[], metavar="NAME",
-                        help="local NAME or upstream reuse IMPORT::NAME, repeat for each target")
+                        help="local NAME, upstream IMPORT::NAME or with --base retirement/DIGEST")
+    parser.add_argument("--body", type=Path, metavar="FILE",
+                        help="check complete draft description size, claims and link inventory offline")
     parser.add_argument("--log", action="append", default=[], type=Path,
                         help="combined log from a separate package, repeat for additional logs")
     parser.add_argument("--replay", action="store_true",
                         help="run Lean on a trusted local checkout to compare main client output")
     args = parser.parse_args()
-    if args.plan and (args.report or args.log or args.replay):
-        parser.error("Use --base to check reports and logs or replay clients.")
+    if args.plan and (args.report or args.log or args.replay or args.body):
+        parser.error("Use --base to check reports, logs, draft description or replay clients.")
     try:
         if args.plan:
             if any(Path(p).is_dir() for p in args.plan):
                 parser.error("List individual proposed files, not directories.")
             preview([planned_path(p) for p in args.plan], args.expect)
         else:
-            check(args.base, args.report, args.expect, args.log, args.replay)
+            check(args.base, args.report, args.expect, args.log, args.replay, args.body)
     except subprocess.CalledProcessError:
         print("Check the repository, base ref and available Git history.", file=sys.stderr)
     except (OSError, ValueError) as error:

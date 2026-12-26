@@ -1,5 +1,6 @@
 """Offline tests of PR certificate collection. No GitHub or Lean processes."""
 
+import hashlib
 import os
 from pathlib import Path
 import tempfile
@@ -37,12 +38,10 @@ def main_report():
     review = dict(REVIEW, module="LeanGeometry.GMT.Rectifiable.Density",
                   declarations=[TARGET])
     name = review["declarations"][0]
-    evidence = ["fixture"] * (len(acceptance.CHECKS) - 1) + [
-        "Checked 5 declarations (2 private) in 1 modules. Axioms [propext]",
-        f"Provider {name} {review['module']}\ntheorem {name} : True\n'{name}' depends on axioms: [propext]"]
-    with patch("sys.stderr"), patch.object(acceptance, "run", side_effect=evidence), \
-            patch.object(acceptance, "check_revision"):
-        return acceptance.certificate(review).strip()
+    return acceptance._report(
+        review, "Checked 5 declarations (2 private) in 1 modules. Axioms [propext]",
+        f"Provider {name} {review['module']}\ntheorem {name} : True\n'{name}' depends on axioms: [propext]",
+    ).strip()
 
 
 class CollectorTests(unittest.TestCase):
@@ -316,9 +315,29 @@ class CollectorTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.collect(**change)
 
+    def test_duplicate_claim_is_not_extra_coverage(self):
+        self.attach(7, self.report)
+        self.pr["body"] += f"Claim: {TARGET}  \n"
+        with self.assertRaisesRegex(ValueError, "Duplicate claim"):
+            self.collect()
+        # The same upstream declaration can be advertised through two different imports.
+        pr_certificate.validate_claims(["LeanGeometry.A::foo", "LeanGeometry.B::foo"])
+
+    def test_changed_comment_during_collection(self):
+        original = self.attach(34, self.report)
+        for change, error in [({"body": self.report + " "}, "changed"),
+                              ({"issue_url": original["issue_url"] + "0"}, "another PR")]:
+            comments = iter((original, {**original, **change}))
+            diff = ci_scope.Diff(self.files, {"."})
+            with self.subTest(error=error), patch.object(ci_scope, "commit", return_value=BASE), \
+                    patch.object(ci_scope, "proposed_changes", return_value=diff), \
+                    self.assertRaisesRegex(ValueError, error):
+                pr_certificate.collect(REPO, 7, HEAD, BASE, merge=MERGE, checked={"."},
+                                       fetch=lambda path: self.pr if path == PULL else next(comments))
+
     def test_repeated_comment(self):
         self.attach(11, self.report)
-        self.pr["body"] *= 2
+        self.attach(11, self.report)
         with self.assertRaisesRegex(ValueError, "once"):
             self.collect()
 
@@ -341,6 +360,9 @@ class CollectorTests(unittest.TestCase):
             for value in [HEAD, BASE, "f"*40, "#issuecomment-22"]:
                 self.assertIn(value, receipt)
             self.assertIn(f"passed for LeanGeometry, {BRIDGE} on test merge", receipt)
+            self.assertIn("2 distinct declared main targets", receipt)
+            self.assertIn("full diff for omissions", receipt)
+            self.assertIn("cannot attest to upstream cache production", receipt)
             self.assertNotIn(REVIEW["claim"], receipt)
             _, first, package, second, unusual = receipt.split("[Record ")
             self.assertIn(TARGET, first)
@@ -356,6 +378,23 @@ class CollectorTests(unittest.TestCase):
             folder = Path(temp) / "pr-evidence"
             self.assertEqual((folder / "verification.md").read_text(), receipt)
             self.assertEqual((folder / "22.txt").read_text(), self.report)
+
+    def test_oversize_summary_preserves_full_receipt_and_digest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            summary = Path(temp) / "summary"
+            env = dict(GITHUB_REPOSITORY=REPO, PR_NUMBER="7", PR_HEAD=HEAD, PR_BASE=BASE,
+                       GITHUB_SHA=MERGE, RUNNER_TEMP=temp, GITHUB_STEP_SUMMARY=str(summary),
+                       CI_SCOPE='["."]', CI_RUNNERS='[{"package":"."}]')
+            records = {"1": self.report}
+            reviews = pr_certificate.check_coverage({"main"}, [TARGET], records.values(), HEAD)
+            with patch.dict(os.environ, env), patch.object(pr_certificate, "STEP_SUMMARY_BYTES", 800), \
+                    patch.object(pr_certificate, "collect", return_value=(records, [TARGET], reviews)):
+                self.assertEqual(pr_certificate.main(), 0)
+            data = (Path(temp) / "pr-evidence/verification.md").read_bytes()
+            self.assertGreater(len(data), 800)
+            self.assertLess(len(summary.read_bytes()), 800)
+            self.assertIn(TARGET.encode(), data)
+            self.assertIn(hashlib.sha256(data).hexdigest(), summary.read_text())
 
     def test_missing_or_foreign_link(self):
         with self.assertRaisesRegex(ValueError, "main"):

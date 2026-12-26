@@ -71,7 +71,7 @@ class ContributionTests(unittest.TestCase):
     def test_claims_distinguish_reuse_from_local_results(self):
         for key in ("CovariantDerivative.trivial_contMDiff",
                     "LeanGeometry.Imports.Riemannian::norm_tangentSpace_vectorSpace"):
-            self.assertIn("Claim: " + key, self.check("--plan", MAIN, "--expect", key))
+            self.assertIn("Planned target: " + key, self.check("--plan", MAIN, "--expect", key))
         for key in ("Mathlib.Init::X", "::x", "LeanGeometry::", "LeanGeometry::X::Y"):
             self.check("--plan", MAIN, "--expect", key, ok=False)
 
@@ -85,7 +85,8 @@ class ContributionTests(unittest.TestCase):
         self.assertIn(BRIDGE, plan)
         target = "LeanGeometry.GMT.Varifold.weight_apply"
         preview = self.check("--plan", MAIN, "--expect", target)
-        self.assertIn("Claim: " + target, preview)
+        self.assertIn("Planned target: " + target, preview)
+        self.assertNotIn("Claim:", preview)
         self.assertIn("Preview only", preview)
         self.assertNotIn("PR body", preview)
         self.check("--plan", MAIN, "--expect", "broken..name", ok=False)
@@ -147,6 +148,36 @@ class ContributionTests(unittest.TestCase):
         self.check(*args, "--expect", TARGET, "--expect", TARGET + "_extra", ok=False)
         output = self.check(*args, "--expect", TARGET)
         self.assertLess(output.index("checks passed"), output.index("Claim: " + TARGET))
+
+    def test_claim_inventory_and_draft(self):
+        self.git("init", "-q")
+        base = self.commit("README.md")
+        head = self.commit(MAIN)
+        report = self.repo.parent / "main.md"
+        report.write_text(main_report().replace(HEAD, head))
+        extra = self.repo.parent / "other.md"
+        extra.write_text(report.read_text().replace(TARGET, TARGET + "_extra"))
+        args = ("--base", base, "--report", report, "--expect", TARGET)
+        self.check(*args, "--expect", TARGET, ok=False)
+        self.check("--plan", MAIN, "--expect", TARGET, "--expect", TARGET, ok=False)
+        self.check(*args, "--report", extra, ok=False)
+        self.check(*args, "--report", extra, "--expect", TARGET + "_extra")
+        body = self.repo.parent / "body.md"
+        valid = f"Claim: {TARGET}\nCertificate: https://github.com/owner/project/pull/7#issuecomment-1\n"
+        for text in [valid.splitlines()[0], valid.replace(TARGET, TARGET + "_extra"), valid + valid,
+                     valid.replace("github.com", "example.org"), "x" * 65536 + "\n" + valid]:
+            body.write_text(text)
+            self.check(*args, "--body", body, ok=False)
+        body.write_text("x" * (65536 - len(valid) - 1) + "\n" + valid)
+        self.assertIn("65536/65536", self.check(*args, "--body", body))
+        report.write_text(report.read_text() + " " * 65536)
+        self.check(*args, ok=False)
+
+    def test_lock_only_preflight_calls_out_public_effects(self):
+        self.git("init", "-q")
+        base = self.commit("README.md")
+        self.commit("lake-manifest.json")
+        self.assertIn("docs/public-interface.md", self.check("--base", base))
 
     def test_replay_compares_actual_output(self):
         module = "LeanGeometry.GMT.Varifold.Basic"

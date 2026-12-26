@@ -243,6 +243,28 @@ class RetirementTests(History):
             with self.subTest(output=output), self.assertRaises(ValueError):
                 retirement.validate_audit(output, entry)
 
+    def test_overlapping_retirement_tokens_require_both_packages(self):
+        files, entries = self.plan(KAWA, BRIDGE)
+        head, merge = self.propose(files, entries)
+        tokens = ["retirement/" + retirement.digest(e) for e in entries.values()]
+        reports = reports_for(head, entries)
+
+        def verify(claims, records):
+            return self.history.collect(head, merge, checked={"."}, claims=claims, reports=records)
+
+        self.assertEqual(verify(tokens, reports.values())[1], [TARGET])
+        with self.assertRaisesRegex(ValueError, "Duplicate claim"):
+            verify(tokens + tokens[:1], reports.values())
+        for package in (KAWA, BRIDGE):
+            with self.subTest(package=package), self.assertRaisesRegex(ValueError, package):
+                verify(tokens, [v for k, v in reports.items() if k != package])
+
+        # A shared name must be supplied by a provider allowed for each old package.
+        entries[BRIDGE]["modules"] = ["LeanGeometry.Other"]
+        reports = reports_for(head, entries)
+        with self.assertRaisesRegex(ValueError, "providers for " + BRIDGE):
+            pr_certificate.check_coverage({"main"}, [TARGET], reports.values(), head, retirements=entries)
+
     def test_declared_roots_and_historical_names_cannot_shrink(self):
         files, entries = self.plan(QIN)
         suffix = QIN + "/lakefile.lean"

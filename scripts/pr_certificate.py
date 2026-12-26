@@ -17,6 +17,7 @@ else:
     import retirement
 
 
+STEP_SUMMARY_BYTES = 1024 * 1024
 PACKAGE_INPUTS = {"lakefile.toml", "lakefile.lean", "lean-toolchain", "lake-manifest.json"}
 
 
@@ -56,14 +57,29 @@ def evidence_scopes(diff):
     return required_scopes(diff.files) | entries.keys() | {r["destination"] for r in entries.values()}
 
 
+def distinct(claims):
+    seen = set()
+    for claim in claims:
+        if claim in seen:
+            raise ValueError(f"Duplicate claim: {claim}. List each name or retirement token once.")
+        seen.add(claim)
+
+
 def expand_claims(claims, diff):
     """Permit a digest-bound set of mapped targets when the PR body would overflow."""
+    distinct(claims)
     groups = {"retirement/" + retirement.digest(entry): sorted(set(entry["declarations"].values()))
               for entry in (diff.retirements or {}).values() if entry["destination"] == "main"}
-    return [target for name in claims for target in groups.get(name, [name])]
+    for claim in claims:
+        if claim.startswith("retirement/") and claim not in groups:
+            raise ValueError(f"Unknown retirement token {claim}. Recompute the digest at this head.")
+    # Two different migrations can carry the same historical name. Keep
+    # both obligations in diff.retirements for per-package provider checks.
+    return list(dict.fromkeys(target for name in claims for target in groups.get(name, [name])))
 
 
 def validate_claims(claims):
+    distinct(claims)
     for claim in claims:
         module, sep, name = claim.rpartition("::")
         if not acceptance.identifier(name) or (sep and not acceptance.MODULE.fullmatch(module)):
@@ -109,6 +125,12 @@ def check_coverage(required, claims, reports, head, *, retirements=None, inactiv
     return reviews
 
 
+def body_fields(text):
+    lines = [line.strip() for line in text.splitlines()]
+    return ([line.removeprefix("Claim:").strip() for line in lines if line.startswith("Claim:")],
+            [line.removeprefix("Certificate:").strip() for line in lines if line.startswith("Certificate:")])
+
+
 def api(path):
     # Paths are constructed locally. Never follow URLs supplied by contributors.
     return json.loads(subprocess.check_output(["gh", "api", path], text=True))
@@ -141,28 +163,38 @@ def collect(repo, number, head, base, *, merge, checked, fetch=api):
     if not proposed.projects <= checked:
         raise ValueError("PR or test merge requires additional Lean verification.")
     required = evidence_scopes(proposed)
-    body = [line.strip() for line in (pr["body"] or "").splitlines()]
-    links = [line.removeprefix("Certificate:").strip() for line in body if line.startswith("Certificate:")]
-    claims = expand_claims([line.removeprefix("Claim:").strip() for line in body if line.startswith("Claim:")],
-                           proposed)
-    reports = {}
+    original = pr["body"]
+    raw, links = body_fields(original or "")
+    claims = expand_claims(raw, proposed)
+
+    def read_comment(cid):
+        comment = fetch(f"{root}/issues/comments/{cid}")
+        if (comment["id"] != int(cid)
+                or comment["issue_url"] != f"https://api.github.com/{root}/issues/{number}"):
+            raise ValueError("Certificate belongs to another PR.")
+        if not isinstance(comment["body"], str):
+            raise ValueError(f"Missing certificate text for comment {cid}.")
+        return comment["body"]
+
+    comments = {}
     for link in links:
         match = re.fullmatch(re.escape(f"https://github.com/{repo}/pull/{number}#issuecomment-")
                              + r"([0-9]+)", link)
         if not match:
             raise ValueError("Link the full certificate in a comment on this PR.")
         cid = str(int(match[1]))
-        if cid in reports:
+        if cid in comments:
             raise ValueError("Link each comment once.")
-        comment = fetch(f"{root}/issues/comments/{cid}")
-        if (comment["id"] != int(cid)
-                or comment["issue_url"] != f"https://api.github.com/{root}/issues/{number}"):
-            raise ValueError("Certificate belongs to another PR.")
-        report = comment["body"].replace("\r\n", "\n").strip()
-        reports[cid] = report
+        comments[cid] = read_comment(cid)
+    reports = {cid: body.replace("\r\n", "\n").strip() for cid, body in comments.items()}
     reviews = check_coverage(required, claims, reports.values(), head,
                              retirements=proposed.retirements, inactive=proposed.inactive)
-    if current_pr()["body"] != pr["body"]:
+    # Comment-only edits need not trigger a new PR event. Recheck origin
+    # and content before issuing the receipt for this snapshot.
+    for cid, body in comments.items():
+        if read_comment(cid) != body:
+            raise ValueError(f"Certificate comment {cid} changed during collection. Recheck the evidence.")
+    if current_pr()["body"] != original:
         raise ValueError("PR changed while collecting evidence.")
     return reports, claims, reviews
 
@@ -206,9 +238,10 @@ def main():
     lines = ["## LeanGeometry PR verification certificate", "",
              f"{repo} #{number} · head `{head}`", "",
              f"{result} on test merge `{merge}` against base `{base}`.", "",
-             "CI checks report structure, revision and declared coverage. "
-             "The maintainer checks the diff, review independence and package logs. "
-             "CI makes no mathematical verdict."]
+             f"CI checked the revision, report structure and coverage of {len(claims)} "
+             "distinct declared main targets. The maintainer checks the full diff for omissions, "
+             "review independence, package logs and build provenance. "
+             "CI makes no mathematical verdict and cannot attest to upstream cache production."]
     if not reports:
         lines.append("\nChecks only. No mathematical claim certified.")
     targets = set(claims)
@@ -239,7 +272,12 @@ def main():
             if not matched:
                 lines.append("- No declared main target matched this record.")
     summary = "\n".join(lines) + "\n"
-    (directory / "verification.md").write_text(summary)
+    data = summary.encode("utf-8")
+    (directory / "verification.md").write_bytes(data)
+    if len(data) > STEP_SUMMARY_BYTES:
+        summary = "\n".join(lines[:7]) + (
+            f"\n\nFull receipt for {len(reports)} records in the artifact verification.md "
+            f"({len(data)} bytes, SHA-256 `{hashlib.sha256(data).hexdigest()}`).\n")
     with open(env["GITHUB_STEP_SUMMARY"], "a") as stream:
         stream.write(summary)
     return 0
