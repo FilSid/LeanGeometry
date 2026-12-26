@@ -1,6 +1,6 @@
 module
 
-import LeanGeometry.Compat.Rectifiable.Surface
+import LeanGeometry.Bridges.Rectifiable.Surface
 import Mathlib.Util.AssertNoSorry
 
 /-! Both directions of the surface comparison are available from one import. -/

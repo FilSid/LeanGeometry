@@ -1,6 +1,7 @@
 module
 
-import LeanGeometry.Compat.Varifold.Stationary
+import LeanGeometry.Bridges.Varifold.Stationary
+import LeanGeometry.GMT.Varifold.Stationary
 import Mathlib.Util.AssertNoSorry
 
 /-! # Normalization and stationary density tests -/

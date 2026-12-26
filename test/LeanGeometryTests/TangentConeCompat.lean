@@ -1,6 +1,6 @@
 module
 
-import LeanGeometry.Compat.Rectifiable.Cone
+import LeanGeometry.Bridges.Rectifiable.Cone
 import LeanGeometry.GMT.Rectifiable.HalfPlane
 import Mathlib.Util.AssertNoSorry
 import TauCeti.MeasureTheory.Measure.Hausdorff

@@ -1,6 +1,6 @@
 module
 
-import LeanGeometry.Compat.Varifold.FirstVariation
+import LeanGeometry.Bridges.Varifold.FirstVariation
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Util.AssertNoSorry
 

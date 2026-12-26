@@ -1,6 +1,6 @@
 module
 
-import LeanGeometry.Compat.Immersion.MeanCurvature
+import LeanGeometry.Bridges.Immersion.MeanCurvature
 import Mathlib.Util.AssertNoSorry
 
 open Bundle Manifold LeanGeometry.Compat PaperLib.Geometry.MinimalSurface

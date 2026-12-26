@@ -4,9 +4,9 @@ import PaperLib.Geometry.BrakkeFlow.IntegralBrakkeFlow
 import PaperLib.Geometry.GeometricFlow.MeanCurvatureFlows
 import PaperLib.Geometry.Riemannian.SubmanifoldVariation.FirstVariation
 import LeanGeometry
-import LeanGeometry.Compat.Grassmannian.PaperLib
-import LeanGeometry.Compat.Varifold.Stationary
-import LeanGeometry.Compat.Brakke.PaperLib
+import LeanGeometry.GMT.Varifold.Stationary
+import LeanGeometry.Bridges.Varifold.Stationary
+import LeanGeometry.Bridges.Brakke.PaperLib
 import Mathlib.Util.AssertNoSorry
 
 /-! Reverse the PaperLibSmoke import order and check signs, time domains and endpoints. -/

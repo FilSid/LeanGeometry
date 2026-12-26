@@ -1,8 +1,8 @@
 module
 
-import LeanGeometry.Compat.Varifold.Plane
+import LeanGeometry.GMT.Varifold.StationaryPlane
 import LeanGeometry.MeanCurvatureFlow.Brakke
-import LeanGeometry.Compat.Brakke.PaperLib
+import LeanGeometry.Bridges.Brakke.PaperLib
 import Mathlib.MeasureTheory.Function.AEEqOfLIntegral
 import Mathlib.Util.AssertNoSorry
 

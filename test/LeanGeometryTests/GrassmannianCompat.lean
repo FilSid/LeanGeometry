@@ -1,7 +1,7 @@
 module
 
-import LeanGeometry.Compat.Grassmannian.PaperLib
-import LeanGeometry.Compat.Grassmannian.Surface
+import LeanGeometry.Bridges.Grassmannian.PaperLib
+import LeanGeometry.Bridges.Grassmannian.Surface
 import Mathlib.Util.AssertNoSorry
 
 /-! Both changes of coordinates are Borel in both directions and preserve the projector. -/
