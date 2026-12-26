@@ -89,7 +89,7 @@ def reports_for(head, entries):
                                        retirement=retirement.digest(entry), **commands)
         dest = entry["destination"]
         reports[dest] = (main_report().replace(HEAD, head) if dest == "main" else
-                         make_report(review, dest, log=dest.encode()))
+                         make_report(review, dest, log=dest.encode(), **commands))
     return reports
 
 
@@ -146,8 +146,9 @@ class History(unittest.TestCase):
             test, client = "LeanGeometryTests." + label, f"test/independent/{label}.lean"
             files["test/LeanGeometryTests.lean"] += f"import {test}\n"
             files[f"test/LeanGeometryTests/{label}.lean"] = f"import {module}\n#check {target}\n"
-            files[client] = f"import {module}\nexample : True := {target}\n"
+            files[client] = f"import {module}\n#check {target}\nexample : True := {target}\n"
             entries[pkg] = dict(source=self.base, destination=dest, modules=[module],
+                                probe=module + "::" + target,
                                 files=dict.fromkeys(inputs, module), declarations=declarations,
                                 tests=[test], client=client)
         return files, entries

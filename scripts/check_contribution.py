@@ -76,9 +76,10 @@ def check(base, reports, claims, logs, replay):
     target = ci_scope.commit(base)
     proposed = ci_scope.proposed_changes(target, head)
     print(f"Checking {head} against {base} ({target}).")
-    required = preview(proposed.files, claims, diff=proposed)
+    expanded = pr_certificate.expand_claims(claims, proposed)
+    required = preview(proposed.files, expanded, diff=proposed)
     reviews = pr_certificate.check_coverage(
-        required, claims, (path.read_text(encoding="utf-8").strip() for path in reports), head,
+        required, expanded, (path.read_text(encoding="utf-8").strip() for path in reports), head,
         retirements=proposed.retirements)
     digests = {}
     for path in logs:

@@ -187,6 +187,7 @@ def proposed_changes(base, head, *, merge=None):
     merged = plan(base, merge)
     if proposed.retirements != merged.retirements or proposed.inactive != merged.inactive:
         raise ValueError("PR and test merge disagree about package retirement. Refresh the head.")
+    retirement.verify_integration(git, head, merge, proposed.retirements)
     return proposed._replace(projects=proposed.projects | merged.projects)
 
 
@@ -204,7 +205,7 @@ def scope(event, base, sha, head):
         except ValueError:
             verify_history(sha)
             # This is already a trusted main tip. Rebuild every active project.
-            return ALL - retirement.Tree(git, sha).registry.keys()
+            return ALL - retirement.deployed(git, sha).keys()
         diff = plan(base, sha)
         if commit(sha + "^1") == base:
             return diff.projects
@@ -216,18 +217,18 @@ def verify_replacements(event, base, sha, head):
     if commit("HEAD") != sha:
         raise ValueError("Replacement checkout does not match the tested revision.")
     if event == "pull_request":
-        retired = proposed_changes(base, head, merge=sha).retirements
+        proposed_changes(base, head, merge=sha)
     elif event == "push":
         verify_history(sha)
         try:
             verify_history(base, sha)
         except (TypeError, ValueError):
-            retired = retirement.Tree(git, sha).registry
+            pass  # No previous push tip. Check all deployed replacements below.
         else:
-            retired = plan(base, sha).retirements
+            plan(base, sha)
     else:
         raise ValueError("Unknown replacement build event.")
-    retirement.run(retired)
+    retirement.run(retirement.deployed(git, sha))
 
 
 if __name__ == "__main__":

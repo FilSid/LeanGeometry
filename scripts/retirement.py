@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 import subprocess
 import tomllib
@@ -19,7 +20,7 @@ SUCCESSORS = {
     KAWA: ("main", "LeanGeometry"),
 }
 CONFIGS = ("lakefile.toml", "lakefile.lean")
-AUDIT = "test/independent/LibraryAxioms.lean"
+AUDIT = "scripts/RetirementAudit.lean"
 
 
 def unique(pairs):
@@ -115,6 +116,11 @@ def historical(tree, package, entry):
             raise ValueError(f"Empty historical interface for {package}.")
     if set(entry["declarations"]) != public:
         raise ValueError(f"Incomplete historical interface for {package}.")
+    mapped = {}
+    for key, target in entry["declarations"].items():
+        name = key.partition("::")[2]
+        if mapped.setdefault(target, name) != name:
+            raise ValueError(f"Different historical declarations collapse to {target}.")
 
 
 def module_path(module):
@@ -128,10 +134,10 @@ def modules(values, root):
         raise ValueError(f"Expected distinct {root} modules.")
 
 
-def successor(tree, package, entry):
+def successor(tree, package, entry, *, initial):
     dest, root = SUCCESSORS[package]
     if (not isinstance(entry, dict) or entry.keys() != {
-            "source", "destination", "modules", "files", "declarations", "tests", "client"}
+            "source", "destination", "modules", "files", "declarations", "tests", "client", "probe"}
             or entry["destination"] != dest):
         raise ValueError(f"Invalid retirement or destination for {package}.")
     live = entry["modules"]
@@ -142,8 +148,12 @@ def successor(tree, package, entry):
             or not isinstance(entry["declarations"], dict)
             or not all(isinstance(s, str) and s for s in entry["declarations"].values())):
         raise ValueError(f"Invalid migration mapping for {package}.")
+    if "lakefile.lean" in tree.files:
+        raise ValueError("Unexpected second root configuration.")
+    config = tomllib.loads(tree.text("lakefile.toml"))
+    if config.get("testDriver") != "LeanGeometryTests" or "LeanGeometry" not in config["defaultTargets"]:
+        raise ValueError("Missing active root build or test driver.")
     if dest != "main":
-        config = tomllib.loads(tree.text("lakefile.toml"))
         deps = config.get("require", [])
         lock = tree.json("lake-manifest.json")["packages"]
         old = {"compat/openga": "OpenGACompat", "compat/qin": "QinCompat"}[package]
@@ -157,26 +167,31 @@ def successor(tree, package, entry):
         tree.config(dest)
         config = tomllib.loads(tree.text(dest + "/lakefile.toml"))
         libs = [lib for lib in config["lean_lib"] if lib["name"] == root]
-        if config["name"] != root or len(libs) != 1 or sorted(libs[0]["roots"]) != sorted(live):
+        if (config["name"] != root or len(libs) != 1 or set(live) - set(libs[0]["roots"])
+                or initial and sorted(libs[0]["roots"]) != sorted(live)):
             raise ValueError(f"Expected the complete maintained module list for {dest}.")
     for module in live:
         path = ("" if dest == "main" else dest + "/") + module_path(module)
-        tree.text(path)
+        if not re.search(r"(?m)^(?!(?:--|/-|import |module$|public import ))\w", tree.text(path)):
+            raise ValueError(f"Empty replacement source {path}.")
     client = entry["client"]
-    if (not isinstance(client, str) or client == AUDIT
+    if (not isinstance(client, str)
             or not re.fullmatch(r"test/independent/[A-Za-z0-9_]+\.lean", client)):
         raise ValueError(f"Expected an independent Lean client for {package}.")
     driver = tree.text("test/LeanGeometryTests.lean")
     for module in entry["tests"]:
         if not re.search(r"(?m)^(?:public )?import " + re.escape(module) + r"\s*$", driver):
             raise ValueError(f"Unregistered replacement test {module}.")
+    module, _, name = entry["probe"].partition("::")
+    if module not in live or not re.fullmatch(r"[\w.']+", name):
+        raise ValueError("Expected a mapped replacement probe.")
+    # A fixed prefix avoids attempting to parse arbitrary Lean strings or comments.
     for path in [client, *("test/" + module_path(m) for m in entry["tests"])]:
-        body = tree.text(path)
-        if not (re.search(r"(?m)^(?:public )?import ", body)
-                and re.search(r"(?m)^(?:(?:noncomputable|private|public) )*"
-                              r"(?:example|theorem|lemma|#check|#guard|assert_no_sorry)\b", body)):
-            raise ValueError(f"Missing replacement checks in {path}.")
-    tree.text(AUDIT)
+        lines = [line.strip() for line in tree.text(path).splitlines() if line.strip()]
+        if lines[:1] == ["module"]:
+            lines.pop(0)
+        if lines[:2] != ["import " + module, "#check " + name]:
+            raise ValueError(f"Missing direct replacement probe in {path}.")
 
 
 def transitions(before, after):
@@ -193,21 +208,49 @@ def transitions(before, after):
                 raise ValueError(f"Retired project still active or partially removed: {package}.")
             if package == KAWA and BRIDGE not in registry:
                 raise ValueError("Retire QinBridge before or with its parent.")
-            if package not in old:
-                if not was:
-                    raise ValueError(f"No active historical package {package}.")
-                entry = registry[package]
-                try:
-                    successor(after, package, entry)
+            entry = registry[package]
+            try:
+                successor(after, package, entry, initial=package not in old)
+                if package not in old:
+                    if not was:
+                        raise ValueError(f"No active historical package {package}.")
                     historical(before, package, entry)
-                except (KeyError, TypeError, AttributeError) as error:
-                    raise ValueError(f"Malformed retirement inputs for {package}.") from error
-                retired[package] = entry
+                    retired[package] = entry
+            except (KeyError, TypeError, AttributeError) as error:
+                raise ValueError(f"Malformed retirement inputs for {package}.") from error
         elif was and not active:
             raise ValueError(f"Missing {MANIFEST} entry for {package}.")
-        elif was and inputs(before, package) and not inputs(after, package):
-            raise ValueError(f"Empty placeholder package {package}.")
+        elif was:
+            for suffix in (".lean", ".patch", ".py"):
+                if (any(p.endswith(suffix) for p in inputs(before, package))
+                        and not any(p.endswith(suffix) for p in inputs(after, package))):
+                    raise ValueError(f"Empty placeholder package {package}.")
     return retired
+
+
+def deployed(git, sha):
+    tree = Tree(git, sha)
+    transitions(tree, tree)
+    return tree.registry
+
+
+def verify_integration(git, head, merge, entries):
+    if not entries:
+        return
+    # Integration can include unrelated work. Require a refreshed review if
+    # merging changed any input to the replacement checks.
+    paths = {MANIFEST, "lakefile.toml", "lake-manifest.json", "lean-toolchain",
+             "test/LeanGeometryTests.lean", AUDIT}
+    for entry in entries.values():
+        dest = entry["destination"]
+        if dest != "main":
+            paths.add(dest + "/lakefile.toml")
+        paths.add(entry["client"])
+        paths.update("test/" + module_path(m) for m in entry["tests"])
+        paths.update(("" if dest == "main" else dest + "/") + module_path(m) for m in entry["modules"])
+    changed = git("diff", "--name-only", "--no-renames", "--no-ext-diff", "-z", head, merge, "--")
+    if paths.intersection(map(os.fsdecode, changed.split(b"\0"))):
+        raise ValueError("Replacement inputs changed in the test merge. Refresh the head.")
 
 
 def commands(entry):
@@ -218,7 +261,7 @@ def commands(entry):
         "build": [*build, *("+" + m for m in targets)],
         "tests": [*build, *("+" + m for m in entry["tests"])],
         "client": [*lean, entry["client"]],
-        "axioms": [*lean, "--run", AUDIT, "--external", *targets],
+        "axioms": [*lean, "--run", AUDIT, *targets],
     }
 
 
@@ -235,6 +278,21 @@ def validate_audit(output, entry):
             or int(size) != len(rows) or int(total) != sum(counts) or int(private) > int(total)
             or used - {"propext", "Classical.choice", "Quot.sound"}):
         raise ValueError("Incomplete or unsafe replacement audit.")
+    lines = iter(output.splitlines())
+    names = set()
+    for module, count in rows:
+        if next(lines, None) != f"Module {module} ({count} declarations)":
+            raise ValueError("Unexpected replacement audit section.")
+        for _ in range(int(count)):
+            row = next(lines, "")
+            if not row.startswith("  ") or not row.strip():
+                raise ValueError("Missing replacement audit declarations.")
+            names.add((module, row[2:]))
+    if not next(lines, "").startswith("Checked ") or next(lines, None) is not None:
+        raise ValueError("Unexpected replacement audit output.")
+    if (tuple(entry["probe"].split("::")) not in names or
+            set(entry["declarations"].values()) - {name for _, name in names}):
+        raise ValueError("Missing replacement audit target.")
     return used
 
 
@@ -247,6 +305,8 @@ def run(retired):
             if field != "axioms":
                 subprocess.run(argv, check=True)
             else:
+                # The workflow extracts this auditor from the trusted base.
+                argv[argv.index(AUDIT)] = str(Path(__file__).with_name("RetirementAudit.lean"))
                 output = subprocess.check_output(argv, text=True)
                 print(output, end="")
                 validate_audit(output, entry)

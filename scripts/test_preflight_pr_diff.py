@@ -130,6 +130,7 @@ class PreflightTests(unittest.TestCase):
     def test_bad_retirement_log_even_with_matching_digest(self):
         old = test_retirement.OPENGA
         entry = dict(destination="external/openga", modules=["OpenGALib.Live"],
+                     probe="OpenGALib.Live::OpenGALib.live", declarations={},
                      tests=["LeanGeometryTests.Live"], client="test/independent/Live.lean")
         diff = pr_certificate.ci_scope.Diff({}, set(), {old: entry})
         scopes = pr_certificate.evidence_scopes(diff)

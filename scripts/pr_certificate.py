@@ -56,6 +56,13 @@ def evidence_scopes(diff):
     return required_scopes(diff.files) | entries.keys() | {r["destination"] for r in entries.values()}
 
 
+def expand_claims(claims, diff):
+    """Permit a digest-bound set of mapped targets when the PR body would overflow."""
+    groups = {"retirement/" + retirement.digest(entry): sorted(set(entry["declarations"].values()))
+              for entry in (diff.retirements or {}).values() if entry["destination"] == "main"}
+    return [target for name in claims for target in groups.get(name, [name])]
+
+
 def validate_claims(claims):
     for claim in claims:
         module, sep, name = claim.rpartition("::")
@@ -136,7 +143,8 @@ def collect(repo, number, head, base, *, merge, checked, fetch=api):
     required = evidence_scopes(proposed)
     body = [line.strip() for line in (pr["body"] or "").splitlines()]
     links = [line.removeprefix("Certificate:").strip() for line in body if line.startswith("Certificate:")]
-    claims = [line.removeprefix("Claim:").strip() for line in body if line.startswith("Claim:")]
+    claims = expand_claims([line.removeprefix("Claim:").strip() for line in body if line.startswith("Claim:")],
+                           proposed)
     reports = {}
     for link in links:
         match = re.fullmatch(re.escape(f"https://github.com/{repo}/pull/{number}#issuecomment-")

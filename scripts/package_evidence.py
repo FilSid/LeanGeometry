@@ -58,9 +58,17 @@ def check_retirements(reviews, entries, claims):
         report = records[0]
         if sum(r["log_sha256"] == report["log_sha256"] for r in packages) != 1:
             raise ValueError(f"Expected a dedicated retirement log for {package}.")
-        for field, argv in retirement.commands(entry).items():
-            if report[field]["command"] != " ".join(argv):
-                raise ValueError(f"Incorrect replacement command for {package} {field}.")
+        if entry["destination"] != "main":
+            replacements = [r for r in packages if r["package"] == entry["destination"]]
+            if len(replacements) != 1:
+                raise ValueError(f"Expected one independent report for {entry['destination']}.")
+            records.extend(replacements)
+        for record in records:
+            for field, argv in retirement.commands(entry).items():
+                if record[field]["command"] != " ".join(argv):
+                    raise ValueError(f"Incorrect replacement command for {record['package']} {field}.")
+            if set(record["axioms"]["used"]) != set(report["axioms"]["used"]):
+                raise ValueError(f"Inconsistent replacement axiom report for {package}.")
         if entry["destination"] == "main":
             providers = {name for r in reviews if "package" not in r
                          for name, owner in r["owners"].items() if owner in entry["modules"]}

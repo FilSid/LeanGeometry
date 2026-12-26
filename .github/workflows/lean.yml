@@ -52,11 +52,12 @@ jobs:
           entry=$(git ls-tree "$revision" -- scripts/retirement.py)
           if [[ -n "$entry" ]]; then
             git cat-file blob "$revision:scripts/retirement.py" > "$policy/retirement.py"
+            git cat-file blob "$revision:scripts/RetirementAudit.lean" > "$policy/RetirementAudit.lean"
             echo 'replacements=true' >> "$GITHUB_OUTPUT"
           else
             echo 'replacements=false' >> "$GITHUB_OUTPUT"
           fi
-          digest=$(cd "$policy" && sha256sum *.py | sha256sum)
+          digest=$(cd "$policy" && sha256sum * | sha256sum)
           echo "directory=$policy" >> "$GITHUB_OUTPUT"
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
 
@@ -184,8 +185,8 @@ jobs:
           set -euo pipefail
           # Recheck the prepared sources without loading bytecode or other build outputs.
           policy=$(mktemp -d)
-          cp -- "$POLICY_DIR"/{ci_scope,retirement}.py "$policy/"
-          digest=$(cd "$policy" && sha256sum *.py | sha256sum)
+          cp -- "$POLICY_DIR"/{ci_scope.py,retirement.py,RetirementAudit.lean} "$policy/"
+          digest=$(cd "$policy" && sha256sum * | sha256sum)
           test "$digest" = "$POLICY_DIGEST"
           POLICY_DIR="$policy" python3 -I -B -c "$RUN_POLICY" --verify-replacements
 
