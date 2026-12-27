@@ -47,7 +47,8 @@ check joint imports before cutover and rerun the package tests.
 
 ### Maintained package
 
-The [Lake roots](lakefile.toml) list 1,502 maintained modules.
+The [Lake configuration](lakefile.toml) selects 1,502 maintained
+modules by exact name. Its 120 adapter roots are also in that list.
 The [index](../../docs/upstreams.json) names 15 entries. Metric
 positivity, geometric Euler characteristic, prepolygon triangulation,
 polygonal Jordan, prepolygon separation and the simplex probe retain

@@ -116,6 +116,20 @@ def verify_map(root, info, repo=None, write=False):
     return set(local)
 
 
+def check_targets(lib, targets, replacements=None):
+    keys = {"name", "roots"}
+    if replacements is not None:
+        # The original adapter roots are permanent retirement obligations.
+        # Every application, reexport and dependency is an explicit target.
+        keys.add("globs")
+        require(replacements and len(set(replacements)) == len(replacements)
+                and set(replacements) <= targets and sorted(lib.get("roots", [])) == sorted(replacements),
+                "Qin replacement roots differ from the retirement inventory")
+    require(lib.keys() == keys, f"Unexpected library settings in {lib['name']}")
+    selected = lib["roots" if replacements is None else "globs"]
+    require(sorted(selected) == sorted(targets), f"Unexpected library expansion in {lib['name']}")
+
+
 def support(root, info, paths, pins):
     name = info["package"]
     require(info["scope"] in {"selection", "snapshot"}, f"Unknown scope in {name}")
@@ -148,10 +162,11 @@ def support(root, info, paths, pins):
     require({lib["name"] for lib in config["lean_lib"]} == roots,
             f"Wrong Lean library roots in {name}")
     for lib in config["lean_lib"]:
-        require(lib.keys() == {"name", "roots"}, f"Unexpected library settings in {name}")
         targets = {m for m in modules if m.partition(".")[0] == lib["name"]}
-        require(set(lib["roots"]) == targets and len(lib["roots"]) == len(targets),
-                f"Unexpected library expansion in {name}")
+        replacements = None
+        if name == "DifferentialGeometry":
+            replacements = read(ROOT / "docs/package-retirements.json")["compat/qin"]["modules"]
+        check_targets(lib, targets, replacements)
     return files
 
 
@@ -332,10 +347,52 @@ def check_qin_instances():
                 f"Unexpected Qin or Tau Ceti instance selection: {result.stdout}")
 
 
+QIN_REEXPORTS = {
+    "DifferentialGeometry.External.DeGiorgi." + name
+    for name in ("Common", "Foundations", "SobolevSpace", "UnitBallApproximationCore",
+                 "UnitBallApproximation")
+}
+
+
+def check_audited_modules(modules, output):
+    lines = iter(output.splitlines())
+    expected = set(modules)
+    require(len(expected) == len(modules), "Duplicate audit target")
+    empty = set()
+    total = private = 0
+    for _ in modules:
+        match = re.fullmatch(r"Module (\S+) \((\d+) declarations\)", next(lines, ""))
+        require(match and match[1] in expected, "Incomplete external audit")
+        module, count = match[1], int(match[2])
+        expected.remove(module)
+        if module.startswith("DifferentialGeometry.") and count == 0:
+            empty.add(module)
+        names = set()
+        for _ in range(count):
+            row = next(lines, "")
+            name = row[2:]
+            require(row.startswith("  ") and name.strip() and name not in names,
+                    f"Missing or repeated declaration in {module}")
+            names.add(name)
+            private += name.startswith("_private.")
+        total += count
+    require(empty == QIN_REEXPORTS, "Unexpected Qin declaration inventory")
+    summary = re.fullmatch(rf"Checked {total} declarations \({private} private\) in {len(modules)} "
+                           r"modules\. Axioms \[(.*)\]", next(lines, ""))
+    require(summary and total and next(lines, None) is None, "Incomplete external audit summary")
+    used = set(summary[1].split(", ")) if summary[1] else set()
+    require(used <= acceptance.STANDARD_AXIOMS, "Unexpected external axiom")
+
+
+
 def audit(modules):
     subprocess.run(["lake", "build", "--wfail", *("+" + m for m in modules)], check=True)
-    subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "--run",
-                    "test/independent/LibraryAxioms.lean", "--external", *modules], check=True)
+    result = subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "--run",
+                             "test/independent/LibraryAxioms.lean", "--external", *modules],
+                            stdout=subprocess.PIPE, text=True)
+    sys.stdout.write(result.stdout)
+    result.check_returncode()
+    check_audited_modules(modules, result.stdout)
 
 
 def main():

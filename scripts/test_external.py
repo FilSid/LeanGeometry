@@ -122,6 +122,45 @@ class SourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "entry"):
             check("Foo.B", "Foo.B")
 
+    def test_qin_support_covers_the_entire_union(self):
+        lib = dict(name="DifferentialGeometry", roots=["D.Metric"], globs=["D.Metric", "D.Poisson"])
+        targets = set(lib["globs"])
+        ext.check_targets(lib, targets, ["D.Metric"])
+        for args in (dict(roots=[]), dict(roots=["D.Poisson"]),
+                     dict(globs=["D.Metric"]), dict(globs=["D.Metric", "D.*"]),
+                     dict(globs=lib["globs"] + ["D.Poisson"]), dict(srcDir="archive")):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                ext.check_targets(lib | args, targets, ["D.Metric"])
+        for bad in ([], ["D.Metric", "D.Metric"]):
+            with self.assertRaises(ValueError):
+                ext.check_targets(lib | dict(roots=bad), targets, bad)
+        with self.assertRaises(ValueError):
+            ext.check_targets(lib, targets)
+        with self.assertRaises(ValueError):
+            ext.check_targets(lib | dict(roots=["D.Missing"]), targets, ["D.Missing"])
+
+    def test_qin_reexports_and_nonempty_providers(self):
+        name = "DifferentialGeometry.Active"
+        modules = [name, *sorted(ext.QIN_REEXPORTS)]
+        header = f"Module {name} (2 declarations)"
+        reexports = [f"Module {m} (0 declarations)" for m in modules[1:]]
+        summary = f"Checked 2 declarations (1 private) in {len(modules)} modules. Axioms [propext]"
+        lines = [header, "  foo", "  _private.bar", *reexports, summary]
+        output = "\n".join(lines)
+        ext.check_audited_modules(modules, output)
+        for bad in (lines[:-1], lines[1:], lines + [summary], lines[:-2] + [summary],
+                    [header, *reexports], [*reexports, *reexports],
+                    [header, "  foo", "  foo", *reexports, summary]):
+            with self.assertRaises(ValueError):
+                ext.check_audited_modules(modules, "\n".join(bad))
+        for before, after in (("1 private", "0 private"), ("2 declarations", "0 declarations"),
+                              ("0 declarations", "1 declarations"), ("propext", "sorryAx")):
+            with self.subTest(before=before), self.assertRaises(ValueError):
+                ext.check_audited_modules(modules, output.replace(before, after, 1))
+        other = output.replace(reexports[0], reexports[0].replace("(0", "(1") + "\n  extra")
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            ext.check_audited_modules(modules, other)
+
     def test_qin_inherited_tactics(self):
         owner = "differential-geometry"
         info = {owner: dict(roots=["DifferentialGeometry"], dependencies=["mathlib"])}

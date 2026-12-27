@@ -55,8 +55,12 @@ QinBridge still uses its original Git dependency.
 
 The nine additional direct imports used by QinBridge reach 1,383
 modules. They share only `Geometry.Metric.Basic` with the previous
-120. The support list and [Lake roots](lakefile.toml) now specify
-their exact union. Keep the root lock, compiler options, original
+120. The support list and [Lake globs](lakefile.toml) specify
+their exact union. Each glob is one literal module. The 120 roots that
+replace the earlier adapter are unchanged. The broader set includes
+five import-only De Giorgi entries. They have no local declaration to
+certify as an adapter replacement. Build and inspect all 1,502 modules
+in the external audit, including checks on those five empty tables. Keep the root lock, compiler options, original
 snapshot and official Tau Ceti dependency unchanged.
 
 The [Poisson comparison](provenance/POISSON.md) lists 25 conflicting
