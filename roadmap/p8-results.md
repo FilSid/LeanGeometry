@@ -1855,3 +1855,80 @@ clients, independent review and incremental verification. Keep the
 two runs separate. Do not transfer an approval by revision alone.
 No additional local cold build is planned. The temporary workflow
 is outside the integration history and confers no PR approval.
+
+## P8.5 · Routine contributions and verification
+
+### Review and check costs
+
+The [contribution guide](../CONTRIBUTING.md#before-opening-a-pr)
+starts from a statement, source and real application. At `83abef6e`
+the branch checker and PR collector stopped requiring certificate
+reports on ordinary main-library changes. The tested merge and both
+GitHub PR identity reads remain mandatory. Independent mathematical
+review is a separate condition of acceptance. A green receipt alone
+cannot grant it. The existing main reader still governs this migration.
+
+The W4 East comparison used the real three-path proposal at
+`cbe38cf4` against `e703bd9f`, its independent judgment and an ordered
+local merge. The six control scripts at `39205257` match the East base.
+Five alternating timed pairs after warm-up gave these median wall times.
+
+| Offline component | Control | Proposed at 83abef6e |
+| --- | ---: | ---: |
+| Branch check | 1.709 s | 0.792 s |
+| Collector with simulated GitHub responses | 2.602 s | 1.134 s |
+| PR metadata reads | 2 | 2 |
+| Certificate comment reads | 2 | 0 |
+
+The new draft needed no claim fields, issuance, separate comment,
+link or replay. Each of ten controls failed as intended, covering
+identity, status, metadata availability, description and CI coverage.
+The control had invoked the build, tests and external verification
+both at production and issuance. Warm runs can reuse work. These
+numbers exclude proof and review time, hosted CI, the network, issuance
+and replay. Other work ran concurrently. They measure the two readers,
+not overall developer productivity. The local comparison manifest
+covers 167 files with SHA-256
+`6c46b2b69af6f5023cf0a6f46bf401385672a45d772d1378f395fe9b6b5964e1`.
+
+### Independent findings on the first revision
+
+The first combined script suite passed 216 tests. Independent review
+of `79261dc1` nevertheless found two regressions on ordinary PRs.
+A changed client could have no exercise, and private axiom traversal
+would depend on candidate code alone. The review also reproduced a
+pre-existing mismatch between a provider inside a permitted module set
+and its actual occurrence in a local log.
+
+- `1e18a977` retains live, distinct exercises. Recheck changed groups
+  and all groups on an unknown predecessor. Ordinary edits can drop
+  the old probe prefix. The syntax check cannot judge relevance.
+- `37a05320` deploys the base auditor for root and vendor traversal
+  on routine builds. The recorded-command test used the actual 1,571
+  maintained modules, including both adapter sets. Substitution of the
+  prepared auditor failed the digest check. That test did not run Lean.
+- `86b10d69` keeps both Kähler applications intact. The base selector
+  limits table generation to the transfer or an uncertain transition.
+  The default path retains the exact comparison on this migration.
+
+### New handoff
+
+The private exercise started from `16af22a1`. The sealed task and
+decision criteria have SHA-256
+`098cb307df2e020b66c16ebac61d41f9076ee70be4391fe85bd24a04cfda25ac`
+and `35ba0e746943b25061c1e3b3e35a5973f82c03fe7fe8b596de1f16470b724662`.
+A fresh reviewer recorded a mathematical expectation first. In a
+separate context gpt-6.1-terra proved the two-observation squared
+distance identity in real inner product spaces. A fresh gpt-6.2-sol
+recovered the uncommitted proof and test from an ordinary handoff
+and proved the characterization of the global minimizer as the
+midpoint, including coincident observations.
+
+At private head `bfc33041cdf55e8ab41ca115ba3efbefe5effb2c`, the
+independent client passed the exact statements, the midpoint as a
+half-sum and the coincident case. The reviewer inspected the proof
+and checked the axioms. The author confirmed the verdict. The branch
+and draft checks passed. The trimmed checkout lacked compiled root
+dependencies. Root, integrated verification and submission rehearsal
+remain open. The experiment uses two models on one host. It supplies
+no cross-vendor, longitudinal or hosted PR result.

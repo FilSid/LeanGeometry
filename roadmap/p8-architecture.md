@@ -18,7 +18,11 @@ invocation at `39205257` passed empty-input verification and started
 from scratch. Prefer [hosted cold verification](p8-results.md#hosted-cold-verification)
 on the exact revision. Check run 52079336724, download and inspect
 the artifact, and keep its producer separate from the in-flight
-local build for incremental work. Require both project and Qin kernel replays, fallback
+local build for incremental work. The first [P8.5 reader comparison](p8-results.md#review-and-check-costs)
+and [independent review](p8-results.md#independent-findings-on-the-first-revision)
+are recorded. Verify the corrections, the [new handoff](p8-results.md#new-handoff)
+and measured proof costs on integrated products. Keep the exercise
+off the public branch. Require both project and Qin kernel replays, fallback
 review, downstream applications, individual helper and provider
 review, all successor commands, actual tests, fresh reports and
 the cumulative physical comparison before declaring P8.4 complete.
