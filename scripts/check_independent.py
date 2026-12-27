@@ -20,6 +20,7 @@ CLIENTS = (
     "QinRetirement.lean",
     "KahlerLecture.lean",
     "KahlerIntegration.lean",
+    "KahlerAuxiliary.lean",
     "PaperLibImports.lean",
     "DLSMain.lean",
     "IlmanenFlowAxioms.lean",
