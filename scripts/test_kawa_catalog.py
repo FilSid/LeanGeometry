@@ -54,6 +54,11 @@ class CatalogTests(unittest.TestCase):
                 catalog.source_links(row, public)
             self.assertEqual(catalog.source_links(row, public, refresh=True),
                              [dict(decl="B.f", href=link[:-1] + "5")])
+            row["sourceLinks"] = link[:-1] + "2"  # A.f occupies the old line of B.f.
+            with self.assertRaisesRegex(ValueError, "Broken declaration link"):
+                catalog.source_links(row, public)
+            self.assertEqual(catalog.source_links(row, public, refresh=True),
+                             [dict(decl="B.f", href=link[:-1] + "5")])
             data["module"] = "LeanGeometry.Other"
             index.write_text(json.dumps(data))
             with self.assertRaisesRegex(ValueError, "rebuild"):

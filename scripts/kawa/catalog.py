@@ -67,19 +67,24 @@ def source_links(row, public, *, refresh=False):
         source = path.read_text(encoding="utf8").splitlines()
         line = int(match[2])
         last = re.escape(name.split(".")[-1])
-        pattern = rf"\b(?:def|abbrev|theorem|lemma|structure|inductive|instance|alias)\s+(?:[\w']+\.)*{last}(?![\w'])"
-        if not (line <= len(source) and re.search(pattern, source[line - 1])):
-            fix = "Build the module and run python3 scripts/kawa/catalog.py to refresh line numbers."
-            if not refresh:
-                raise ValueError(f"Broken declaration link for {name} at {url}. {fix}")
-            # Use Lean's full name and selection range. Never guess from a short name.
-            index = ROOT / ".lake/build/lib/lean" / (match[1] + ".ilean")
+        pattern = re.compile(rf"\b(?:def|abbrev|theorem|lemma|structure|inductive|instance|alias)\s+"
+                             rf"(?:[\w']+\.)*{last}(?![\w'.])")
+        candidates = [i for i, text in enumerate(source) if pattern.search(text)]
+        index = ROOT / ".lake/build/lib/lean" / (match[1] + ".ilean")
+        # Two namespaces in one file can use the same short name. If built,
+        # check the exact selection even when the old line looks plausible.
+        if (len(candidates) > 1 and index.is_file()) or (refresh and line - 1 not in candidates):
             data = json.loads(index.read_bytes())
             span = data["decls"].get(name, [])
-            if (data["module"] != match[1].replace("/", ".") or len(span) != 8
-                    or not 0 <= span[4] < len(source) or not re.search(pattern, source[span[4]])):
+            if data["module"] != match[1].replace("/", ".") or len(span) != 8 or span[4] not in candidates:
                 raise ValueError(f"Check {name} in {path} and rebuild its index.")
-            url = f"{url.split('#')[0]}#L{span[4] + 1}"
+            candidates = [span[4]]
+            if refresh:
+                url = f"{url.split('#')[0]}#L{span[4] + 1}"
+                line = span[4] + 1
+        if line - 1 not in candidates:
+            fix = "Build the module and run python3 scripts/kawa/catalog.py to refresh line numbers."
+            raise ValueError(f"Broken declaration link for {name} at {url}. {fix}")
         links.append(dict(decl=name, href=url))
     return links
 
