@@ -1,0 +1,81 @@
+# One read of a completed rehearsal. No checkout, repository inputs or PR verdict.
+name: P8 root log receipt
+on:
+  push:
+    branches: [refactor/p7-upstreams]
+    paths: [.github/workflows/p8-receipt.yml]
+
+permissions: {}
+
+jobs:
+  receipt:
+    if: >-
+      github.repository == 'FilSid/LeanGeometry' &&
+      github.event.before == 'dcde8e4ce7f0bc3caee80fa58861a36832fb1767' &&
+      contains(fromJSON('["P8.4: retrieve the original root log for job 160936119101", "P8.4: retrieve the original root log for job 160936119101\n"]'), github.event.head_commit.message) &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      actions: read
+    steps:
+      - name: Verify the completed job and copy its original log as data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 -IB - <<'PY'
+          import hashlib, json, os, sys
+          from pathlib import Path
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.parse import urlsplit
+
+          class Storage(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, url):
+                  dest = urlsplit(url)
+                  if (req.full_url != endpoint + "/logs" or dest.scheme != "https"
+                          or not (dest.hostname or "").endswith(".blob.core.windows.net")
+                          or dest.username or dest.password or dest.port not in (None, 443)):
+                      sys.exit("Unexpected log redirect")
+                  return Request(url)
+
+          endpoint = "https://api.github.com/repos/FilSid/LeanGeometry/actions/jobs/160936119101"
+          head = "155b3a78d3de597c22af5189459821dd336035ca"
+          tree = "b07b08831946a052ba92c45ad3ddcb07c24142e4"
+          token = os.environ.pop("GH_TOKEN")
+          def get(suffix):
+              req = Request(endpoint + suffix)
+              req.add_unredirected_header("Authorization", "Bearer " + token)
+              try:
+                  with build_opener(Storage).open(req, timeout=90) as r:
+                      if r.status != 200:
+                          sys.exit("Unsuccessful job read")
+                      return r.read()
+              except Exception:
+                  sys.exit("Could not read the requested job")
+
+          job = json.loads(get(""))
+          expected = dict(id=160936119101, name="P8 candidate root", run_id=52049231169,
+                          run_attempt=1, head_sha=head, status="completed", conclusion="success")
+          if any(job.get(k) != v for k, v in expected.items()):
+              sys.exit("Unexpected source job")
+          data = get("/logs")
+          marker = f"P8 verified 52049231169/1 joint root {head} {tree}".encode()
+          if (data.count(marker) != 1 or b"Cleaning up orphan processes" not in data
+                  or token.encode() in data):
+              sys.exit("Unexpected source log")
+          path = Path(os.environ["RUNNER_TEMP"]) / "160936119101.log"
+          with path.open("xb") as f:
+              f.write(data)
+          print("Original 52049231169/1 job 160936119101", len(data), hashlib.sha256(data).hexdigest())
+          PY
+
+      - name: Preserve the single unmodified log
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: original-52049231169-1-160936119101
+          path: ${{ runner.temp }}/160936119101.log
+          if-no-files-found: error
+          retention-days: 7
