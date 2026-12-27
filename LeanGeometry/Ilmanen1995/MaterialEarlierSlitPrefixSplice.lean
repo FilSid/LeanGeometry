@@ -217,7 +217,7 @@ public theorem exists_earlierSlit_prefix_splice_ports
     intro s t h
     have he := congrArg (fun u : {u : Port(k.val) // materialShoreEndpointAt R₀ u = z₀} ↦ u.val.2) h
     change Bool.not s = Bool.not t at he
-    cases s <;> cases t <;> simp_all
+    simpa only [Bool.not_not] using congrArg Bool.not he
   have hOnto : Surjective into := by
     have h := Finite.surjective_of_injective (E.symm.injective.comp hInto)
     intro z
