@@ -8,13 +8,17 @@ lists the delivery conditions. Only the maintainer can approve and merge.
 
 ## Current task
 
-The cumulative delivery remains open. Verify the standalone parent
-transition at `39205257`, including the
-[cold build](https://github.com/FilSid/LeanGeometry/actions/runs/52079336724).
-Separately verify both proof changes, the ordinary contribution path
-and the cumulative release at its own head. Keep private trials out
-of the release. Both published run data and independent mathematical
-judgments are needed. Actions status alone cannot close the transfer.
+**2026-12-27 UTC.** [P8.4 passed](#p84-closure) at `39205257`.
+The [independent handoff](#p85-integrated-handoff) passed separately.
+Verify the frozen cumulative source `2fa945ec` against main
+`a6d0c393`. Inspect [run 52090995220](https://github.com/FilSid/LeanGeometry/actions/runs/52090995220)
+and its raw artifact. Confirm that no private trial product enters
+the public verification chain. Check both proof edits, real clients,
+kernels, interface comparison and final decisions. Issue fresh main
+and package records. Repeat both readers with all evidence, then
+publish, check the actual PR and leave merge to the maintainer.
+Include the [two measurement corrections](#timing-corrections-for-the-frozen-candidate).
+No new development phase is scheduled.
 
 ## P8.4
 
@@ -188,3 +192,45 @@ those, the differences are confined to Mathlib. Four editor indexes,
 three private objects and their seven Lake hash files differ. All
 public objects and all project and adapted Qin compiled components
 agree. Do not claim byte identity of the entire build.
+
+### P8.4 closure
+
+Independent checks traced the [seven file differences](392052573474e8c5cdbb4981545afaf2fbb10e56/mathlib-differences.tsv)
+to four Mathlib modules reachable from both audited closures.
+The strict producers compiled all four. A separate one-thread control
+reproduced all 24 selected local files. The hosted receipt contains
+their digests only. It cannot determine the exact cause or establish
+equality of those private Mathlib proof terms. Neither build supplied
+the other's products. All 226 table and associated client log files
+matched. No discrepancy in pins, project outputs, audited declarations
+or replay results was found. The independent manifest SHA-256 is
+`7a093d9f161104ec9e023834b2f8ab3c75255b8f3c8db255d7795404035b5573`.
+
+**P8.4 passed** at `39205257` for the recorded transfer scope. The
+local `LeanGeometry-P8-4-evidence.zip` contains 4,020 checked records
+plus its manifest. Its SHA-256 is
+`7bcb45409a81f6f9313458c2059a0c0b12e96c88a704904f9f1c75d75313f8fb`.
+The archive binds the coexistence, child and standalone records to
+their respective revisions. No P8.4 approval covers a later head.
+
+## P8.5 integrated handoff
+
+The private two-observation task passed at the ordered local merge
+`1adf103f` of policy base `54002484` and trial `bfc33041`. The
+independent midpoint application, both registered consumers, 31 map
+entries through 30 imports, 13 routine probes and the isolated base
+worker passed. The worker checked 27,556 declarations, 16,349 private,
+in 1,815 root modules and 40,421 declarations in 1,571 vendor modules.
+It retained both Kähler applications without generating the historical
+tables. The private draft and simulated fork used no formal reports.
+Ten negative cases were rejected. No experimental PR was opened.
+
+The initial test harness incorrectly rejected the ordinary printed
+signature of the lecture application. It now requires that signature
+and the volume application while rejecting historical module, axiom
+or edge records. The missing signature and all three table mutations
+failed. The original failure is preserved. The corrected integrated
+run took 222.608 s after a 130.350 s incremental producer. These
+figures include full product verification. This was a single-host
+handoff across two models. It does not measure long-term or
+cross-vendor performance.
