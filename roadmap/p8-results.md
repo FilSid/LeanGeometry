@@ -1280,3 +1280,90 @@ The second failed build changed none of the 134,072 approved products.
 Discarded its 24,913 additional products after checking the manifest
 and every digest again. Preserve both failure logs. Restart from
 the same approved lectures parent.
+
+### Integrated build and Qin comparisons
+
+The strict producer at `9b4128b7bb5e59c93326a2d99bd94deba9b93f24`
+used `7e71fa87` as its verified parent. Its record SHA-256 is
+`55d374ceb7c279b81fded47cc6334f652023efeda96a0e761b978e835b0b1db6`.
+Build, test and external audit passed in 42m50s. The 161,016
+product hashes were checked again around the import, sample,
+independent client, library axiom and knowledge map checks.
+The library audit covered 27,134 declarations including 16,347
+private declarations in 1,812 modules. The five external scopes
+accounted for 40,421 declarations including 11,751 private ones
+in 1,571 modules. Both reported only `propext`, `Quot.sound`
+and `Classical.choice`. The 193 script tests and 13 skill checks
+passed. The narrow, disconnected and Calabi–Yau examples and
+13 provider and order checks passed separately.
+
+The first file scan missed a linked output directory in the private
+build. The repeated comparison used all recorded index paths and
+verified their digests. In all 1,502 maintained Qin modules the
+25 renamed declarations and 92 resolved uses have their expected
+owners and callers. The 30 adapted sources in the expanded closure
+match the pin after reversing just the enumerated edits. All 1,383
+original module declaration counts agree, totalling 30,996.
+Keep the two tangent priorities at 70 for clients. The model norm
+is unchanged in both repaired statements.
+
+The public constant tables of those modules have 22,294 physical
+rows with 22,161 public names. Compare types as expression graphs
+with binder and universe information, including all implicit arguments.
+The explicit name map pairs 25 declarations and their 33 generated
+descendants. **22,229** types agree exactly after those substitutions.
+Keep the raw failure on the other **65**. An independent second pass
+classified every residual and ran 203 mutation checks. None affects
+the 812 modules depending on the tangent norm definitions, including
+that module itself. All 133 private-name rows in the public tables match.
+
+- For 62 public rows only the numerical identifier before
+  `_hygCtx` changes in generated binder names. There are 33
+  one-to-one pairs of module and hygiene identifiers.
+- For `concreteConn_leibniz`, `embedDeriv_smul` and
+  `smoothVectorFieldToDerivation_smul`, Lean now projects the scalar
+  action from Qin's module instance. The 22 underlying arguments
+  agree. The projected action equals the explicit Qin action by
+  `rfl`. Typed applications of all three theorems using that explicit
+  action passed against the original and adapted imports, with
+  matching axiom lists and `assert_no_sorry`. This comparison uses
+  only Qin. The separate joint checks select the official Tau Ceti
+  instances when both packages are present.
+
+The type comparison covers the entire public table of each dependency.
+Body comparisons below have a smaller scope. Neither result makes
+a claim about arbitrary instance searches outside the tested clients.
+
+### Integrated child comparison
+
+The standalone witness in the nine Qin imports checked 75 physical
+records. The integrated witness checked 88. The 47 direct names reach
+the same 3,333 Qin constants through the same 22,420 internal edges.
+The first comparison reported five body differences and 38 one-sided
+owner entries. The corresponding 19 generated proof names belong
+to renamed declarations. Pair them by full name, body reference and
+provider inside the verified set of 33. Both original diagnostics
+were reproduced before the correction. Seven mutation checks passed.
+There was no remaining standalone difference. In the aggregate,
+`KAWA.kahlerVolume.congr_simp` selects VolumeRatio in place of the
+former SmoothFamily and `HasDerivWithinAt.congr_simp` selects Pow
+in place of Add. The duplicate types and proofs agree.
+
+All 432 original child rows are accounted for. The strict comparison
+confirmed the [focused findings](#focused-verification) for all 430
+retained types and bodies, the two omissions, all extra records and
+the dependency comparisons. With explicit supplemental imports in
+20 of the 35 entries, all 28,701 former public exposures are recovered.
+See [narrow clients](../docs/kawa-imports.md#qinbridge-imports) and
+[auxiliary probes](../docs/p8-inventory.md#auxiliary-targets-in-the-integrated-child).
+The 21 [independent decisions](#p83-independent-source-decisions)
+match the verified providers and results. The subsequent vendor
+repairs did not modify the reviewed statements, proofs or clients.
+
+The public export covers 1,812 entries, 7,871 modules and 446,280
+physical records. All 1,765 previous entries preserve the selected
+providers, type fingerprints and axioms for the 428,504 visible names.
+The 213 new public rows have the same providers through their direct
+entries and through PotentialAndVolume. The two old Lake projects
+are still present. Retirement, hosted coexistence and final PR
+certificates are separate checks.

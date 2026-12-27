@@ -138,6 +138,18 @@ owners active until the full map passes. Disabling warnings, dropping
 generated rows or submitting the programmatic diagnostic as a certificate
 would lose a required check.
 
+### Auxiliary targets in the integrated child
+
+The strict build at `9b4128b7` has 213 physical public rows in
+46 declaring modules plus the aggregate import. Testing all names
+through each direct provider and through the aggregate gave 426
+probes. The literal clients failed for nine providers and the aggregate
+because 32 names match the same auxiliary linter. Programmatic
+inspection confirmed every signature and placeholder check. Keep
+the literal failures and check the exact mapping of the 212 original
+public rows before retirement. The additional congruence theorem
+has no separate historical obligation in the child.
+
 ## Reproducing the baseline
 
 Use a full clone and clean, previously built projects at the source above,
