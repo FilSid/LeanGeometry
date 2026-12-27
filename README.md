@@ -8,19 +8,23 @@ lists the delivery conditions. Only the maintainer can approve and merge.
 
 ## Current task
 
-**2026-12-27 UTC.** [P8.4 passed](#p84-closure) at `39205257`.
-The [independent handoff](#p85-integrated-handoff) passed separately.
-[PR 32](https://github.com/FilSid/LeanGeometry/pull/32) is
-at `2fa945ec` against `a6d0c393`. The [local migration review](#final-local-migration-review),
-[full replay](#final-acceptance-replay), [unsplit comparison](#cumulative-public-interface)
-and [live submission](#pr-32) passed their local checks.
-The [final independent cold build](#final-independent-cold-build) and
-its artifact readback passed. The head can move to review. Track
-[the check on the linked body](https://github.com/FilSid/LeanGeometry/actions/runs/52109554174)
-separately. Read back the live PR and match the archived receipt. Leave
-merge to the maintainer.
-Include the [two measurement corrections](#timing-corrections-for-the-frozen-candidate).
-No new development phase is scheduled.
+**2026-12-27 UTC · P8.5 delivered.** [PR 32](https://github.com/FilSid/LeanGeometry/pull/32)
+is ready for review at `2fa945ec` against `a6d0c393`. It is open and
+unmerged. All three [official jobs](#official-merge-verification) passed.
+The [receipt](2fa945ecedab6e4a574420e37979e1ae37291178/verification.md)
+matches the live PR. See [P8.4 closure](#p84-closure),
+[independent handoff](#p85-integrated-handoff),
+[replay](#final-acceptance-replay),
+[interface changes](#cumulative-public-interface),
+[cold build](#final-independent-cold-build) and
+[two measurement corrections](#timing-corrections-for-the-frozen-candidate).
+
+The maintainer decides approval and merge. Check for changes to the
+destination, head, merge, description and reports before relying on the
+receipt. Refresh affected checks for any change. Verify the deployed
+policy on main after merge before relying on routine acceptance there.
+No further development stage is scheduled. The mathematical questions
+remain [open research directions](https://github.com/FilSid/LeanGeometry/blob/2fa945ecedab6e4a574420e37979e1ae37291178/roadmap/gmt-and-mcf.md#open-research-directions).
 
 ## P8.4
 
@@ -455,3 +459,41 @@ establish equality of private Mathlib proof terms. Twelve changed
 Ilmanen products and sidecars match across the two current producers.
 All 10,549 shared public object files agree. No project output
 discrepancy was found. The required PR job tests the merge separately.
+
+### Official merge verification
+
+[Run 52109554174, attempt 1](https://github.com/FilSid/LeanGeometry/actions/runs/52109554174)
+finished successfully at 14:15:27 UTC on 2026-12-27. GitHub superseded
+the earlier draft run after the reports were linked. The completed run
+identifies PR 32 and the exact revisions listed above.
+
+| Job | Result |
+| --- | --- |
+| [Plan](https://github.com/FilSid/LeanGeometry/actions/runs/52109554174/job/161129246827) | Passed, including deployed selection, dependency checks and script tests |
+| [Root](https://github.com/FilSid/LeanGeometry/actions/runs/52109554174/job/161129520696) | Passed, including primary verification and deployed axiom and replacement checks |
+| [Required check](https://github.com/FilSid/LeanGeometry/actions/runs/52109554174/job/161166041637) | Passed using the base reader and ordered test merge |
+
+After completion, both live PR reads, the fetched merge ref, its tree
+and parents, the full body and all linked comments still matched.
+The [official ZIP](https://github.com/FilSid/LeanGeometry/actions/runs/52109554174/artifacts/17981150351)
+contains 109 files, 400,092 compressed bytes. Its SHA-256
+`7ca691418b195e4c46c135ad13eafe23a20f859c253e340672077beace3cd0d0`
+matches the API and upload log. The 108 report files and
+[verification.md](2fa945ecedab6e4a574420e37979e1ae37291178/verification.md)
+matched every expected byte. The public evidence tree confirmed all
+nine linked package log blob IDs and lengths (3,564,811 bytes in total).
+A separate reviewer also confirmed the saved snapshots and receipt.
+Hosted engineering checks do not replace the mathematical judgments.
+
+The independent cold comparison manifest SHA-256 is
+`6843aba9782a070cdbc817ddf251b29d5ed0cc76167d93f74c51d4f18744371b`.
+The private local archive `LeanGeometry-P8-5-evidence.zip` contains
+4,273 files plus a verified manifest. Its SHA-256 is
+`6b212600bc80a20864890901cbae3213ceee8376cc5fa0561ebf9b3cc7cc60d7`.
+GitHub artifact retention is finite. The public record preserves the
+receipt and report links separately. Keep the archive and any private
+trial material outside the integration branch.
+
+Focused development closes at P8.5. No merge or deployment has been
+performed. The [history and rollback record](https://github.com/FilSid/LeanGeometry/blob/2fa945ecedab6e4a574420e37979e1ae37291178/roadmap/p8-results.md#release-evidence-and-rollback)
+applies to this proposal.

@@ -1,0 +1,2304 @@
+## LeanGeometry PR verification certificate
+
+FilSid/LeanGeometry #32 · head `2fa945ecedab6e4a574420e37979e1ae37291178`
+
+Build, tests and audits passed for LeanGeometry on test merge `80352f11c5ddd28bc25b3d0dfc834798782ab7ad` against base `a6d0c3930d7b0a6a75501775e6d28d19f2d80874`.
+
+CI checks report structure, revision and declared coverage. The maintainer checks the diff, review independence and package logs. CI makes no mathematical verdict.
+
+[Record 8120220925](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120220925) · SHA-256 `1a63aacf95093d57e38c2c8cba52cf3af78f41d9b2cb4bfe5824d6d6dd23cae1`
+- Submitted import `LeanGeometry.Imports.GMT`
+- Local declaration `PDE.BrunnMinkowskiProof.brunn_minkowski_pos` from `LeanGeometry.Analysis.PDE.BrunnMinkowski`
+- Local declaration `PDE.BrunnMinkowskiProof.inv_pow_mul` from `LeanGeometry.Analysis.PDE.BrunnMinkowski`
+- Local declaration `PDE.BrunnMinkowskiProof.result` from `LeanGeometry.Analysis.PDE.BrunnMinkowski`
+- Local declaration `PDE.BrunnMinkowskiProof.volume_le_add_left` from `LeanGeometry.Analysis.PDE.BrunnMinkowski`
+- Local declaration `PDE.BrunnMinkowskiProof.volume_le_add_right` from `LeanGeometry.Analysis.PDE.BrunnMinkowski`
+- Local declaration `PDE.brunn_minkowski` from `LeanGeometry.Analysis.PDE.BrunnMinkowski`
+
+[Record 8120222788](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120222788) · SHA-256 `34163b0932d4c91e7a73551e9f264587b5f425ccca590a27226fa2844cd33bc8`
+- Submitted import `LeanGeometry.Imports.GMT`
+- Local declaration `PDE.PrekopaLeindlerProof.ennreal_vec` from `LeanGeometry.Analysis.PDE.PrekopaLeindler`
+- Local declaration `PDE.PrekopaLeindlerProof.lintegral_Ioi_indicator_lt` from `LeanGeometry.Analysis.PDE.PrekopaLeindler`
+- Local declaration `PDE.PrekopaLeindlerProof.lintegral_eq_lintegral_meas_lt` from `LeanGeometry.Analysis.PDE.PrekopaLeindler`
+- Local declaration `PDE.PrekopaLeindlerProof.lintegral_eq_lintegral_volume_lt` from `LeanGeometry.Analysis.PDE.PrekopaLeindler`
+- Local declaration `PDE.PrekopaLeindlerProof.measurable_tail` from `LeanGeometry.Analysis.PDE.PrekopaLeindler`
+- Local declaration `PDE.PrekopaLeindlerProof.normalized_oneDim` from `LeanGeometry.Analysis.PDE.PrekopaLeindler`
+- Local declaration `PDE.PrekopaLeindlerProof.oneDim` from `LeanGeometry.Analysis.PDE.PrekopaLeindler`
+- Local declaration `PDE.PrekopaLeindlerProof.oneDim_bounded` from `LeanGeometry.Analysis.PDE.PrekopaLeindler`
+- Local declaration `PDE.PrekopaLeindlerProof.rpow_mul_rpow_le` from `LeanGeometry.Analysis.PDE.PrekopaLeindler`
+- Local declaration `PDE.PrekopaLeindlerProof.splitting_symm_combo` from `LeanGeometry.Analysis.PDE.PrekopaLeindler`
+- Local declaration `PDE.PrekopaLeindlerProof.superlevel_subset` from `LeanGeometry.Analysis.PDE.PrekopaLeindler`
+- Local declaration `PDE.PrekopaLeindlerProof.tendsto_lintegral_truncate` from `LeanGeometry.Analysis.PDE.PrekopaLeindler`
+- Local declaration `PDE.PrekopaLeindlerProof.volume_add_compact` from `LeanGeometry.Analysis.PDE.PrekopaLeindler`
+- Local declaration `PDE.PrekopaLeindlerProof.volume_add_measurable` from `LeanGeometry.Analysis.PDE.PrekopaLeindler`
+- Local declaration `PDE.PrekopaLeindlerProof.volume_smul_add_smul` from `LeanGeometry.Analysis.PDE.PrekopaLeindler`
+
+[Record 8120224526](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120224526) · SHA-256 `8560175c4ffbd417caf316f19d5ed1db562ad9c493e5249d2f0cad2cdfa76361`
+- Submitted import `LeanGeometry.Imports.PDE`
+- Local declaration `PDE.Mat` from `LeanGeometry.Analysis.PDE.Coordinates`
+- Local declaration `PDE.Vec` from `LeanGeometry.Analysis.PDE.Coordinates`
+
+[Record 8120226930](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120226930) · SHA-256 `af1731b69d497d45987eaccefd74e237dff290ee80843b31356dea1343f2066d`
+- Submitted import `LeanGeometry.Imports.PDE`
+- Local declaration `PDE.abs_apply_le_vecEuclideanNorm` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.basisVec_apply` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.norm_le_vecEuclideanNorm` from `LeanGeometry.Bridges.PDE.Euclidean`
+- Local declaration `PDE.sq_apply_le_vecNormSq` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.sum_smul_basisVec` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecDot_basisVec_left` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecDot_basisVec_right` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecEuclideanNorm_basisVec` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecEuclideanNorm_le_sqrt_natCast_mul_norm` from `LeanGeometry.Bridges.PDE.Euclidean`
+- Local declaration `PDE.vecEuclideanNorm_le_sum_abs` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecNormSq_basisVec` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecNormSq_le_natCast_mul_norm_sq` from `LeanGeometry.Bridges.PDE.Euclidean`
+
+[Record 8120229642](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120229642) · SHA-256 `351ece6ae5736abbfd093e1d8c8a7405139e195c721985f61d047b54f730e066`
+- Submitted import `LeanGeometry.Imports.PDE`
+- Local declaration `PDE.basisVec` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecDot` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecEuclideanNorm` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecEuclideanNorm_eq_zero_iff` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecEuclideanNorm_nonneg` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecEuclideanNorm_pos_iff` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecEuclideanNorm_smul` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecEuclideanNorm_sq` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecNormSq` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecNormSq_eq_sum_sq` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecNormSq_eq_zero` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecNormSq_eq_zero_iff` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecNormSq_nonneg` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecNormSq_smul` from `LeanGeometry.Analysis.PDE.Euclidean`
+
+[Record 8120232088](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120232088) · SHA-256 `867e1b751077a7dc1bb389f97d69484b404dfcf2798f690f92b4a895077ffebf`
+- Submitted import `LeanGeometry.Imports.PDE`
+- Local declaration `PDE.abs_le_add_halves_of_sq_le_mul` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.abs_mul_mul_vecDot_le_add_halves_mul_sq_vecNormSq` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.abs_vecDot_le_add_halves_vecNormSq` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.abs_vecDot_le_vecEuclideanNorm_mul` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.sq_vecDot_le_vecNormSq_mul_vecNormSq` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecDot_comm` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecEuclideanNorm_add_le` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecEuclideanNorm_neg` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecEuclideanNorm_sub_comm` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecNormSq_add_expand` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecNormSq_add_le` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecNormSq_four_add_le` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecNormSq_neg` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecNormSq_sub_comm` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecNormSq_sub_le` from `LeanGeometry.Analysis.PDE.Euclidean`
+- Local declaration `PDE.vecNormSq_weighted_add_le` from `LeanGeometry.Analysis.PDE.Euclidean`
+
+[Record 8120234415](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120234415) · SHA-256 `8553c2d28f0676ee423a34ec824c236276cefb7a4f0e57761a130fa987655798`
+- Submitted import `LeanGeometry.Imports.PDE`
+- Local declaration `PDE.GaussianPoincare.abs_classicalGradient_le` from `LeanGeometry.Bridges.PDE.Gradient`
+- Local declaration `PDE.GaussianPoincare.bound_vecNormSq_gradient` from `LeanGeometry.Bridges.PDE.Gradient`
+- Local declaration `PDE.GaussianPoincare.contDiff_one_of_top` from `LeanGeometry.Analysis.PDE.GaussianPoincare`
+- Local declaration `PDE.GaussianPoincare.continuous_classicalGradient_apply` from `LeanGeometry.Analysis.PDE.GaussianPoincare`
+- Local declaration `PDE.GaussianPoincare.continuous_heat` from `LeanGeometry.Analysis.PDE.GaussianPoincare`
+- Local declaration `PDE.GaussianPoincare.exists_bounds` from `LeanGeometry.Analysis.PDE.GaussianPoincare`
+- Local declaration `PDE.GaussianPoincare.exp_neg_mul_vecNormSq_eq_prod` from `LeanGeometry.Analysis.PDE.GaussianPoincare`
+- Local declaration `PDE.GaussianPoincare.gaussian_poincare_full` from `LeanGeometry.Analysis.PDE.GaussianPoincare`
+- Local declaration `PDE.GaussianPoincare.heat` from `LeanGeometry.Analysis.PDE.GaussianPoincare`
+- Local declaration `PDE.GaussianPoincare.heat_eq_mul_exp` from `LeanGeometry.Analysis.PDE.GaussianPoincare`
+- Local declaration `PDE.GaussianPoincare.heat_nonneg` from `LeanGeometry.Analysis.PDE.GaussianPoincare`
+- Local declaration `PDE.GaussianPoincare.integrable_exp_neg_mul_vecNormSq` from `LeanGeometry.Analysis.PDE.GaussianPoincare`
+- Local declaration `PDE.GaussianPoincare.integrable_heat` from `LeanGeometry.Analysis.PDE.GaussianPoincare`
+- Local declaration `PDE.GaussianPoincare.integral_exp_neg_mul_vecNormSq` from `LeanGeometry.Analysis.PDE.GaussianPoincare`
+- Local declaration `PDE.GaussianPoincare.integral_heat` from `LeanGeometry.Analysis.PDE.GaussianPoincare`
+- Local declaration `PDE.GaussianPoincare.norm_basisVec_le` from `LeanGeometry.Bridges.PDE.Gradient`
+- Local declaration `PDE.GaussianPoincare.norm_le_one_add_vecNormSq` from `LeanGeometry.Bridges.PDE.Gradient`
+- Local declaration `PDE.GaussianPoincare.vecDot_smul_right` from `LeanGeometry.Analysis.PDE.GaussianPoincare`
+- Local declaration `PDE.GaussianPoincare.vecNormSq_add_smul` from `LeanGeometry.Analysis.PDE.GaussianPoincare`
+
+[Record 8120236703](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120236703) · SHA-256 `ea57178f0656f592edf402305fd9c2fe437e4c7ddb1fa8384af00ce73ea5216d`
+- Submitted import `LeanGeometry.Imports.PDE`
+- Local declaration `PDE.ContDiff.continuous_classicalGradient` from `LeanGeometry.Analysis.PDE.Gradient`
+- Local declaration `PDE.ContinuousLinearMap.apply_eq_vecDot_basisValues` from `LeanGeometry.Bridges.PDE.Gradient`
+- Local declaration `PDE.abs_fderiv_apply_le_vecEuclideanNorm_gradient_mul` from `LeanGeometry.Bridges.PDE.Gradient`
+- Local declaration `PDE.classicalGradient` from `LeanGeometry.Analysis.PDE.Gradient`
+- Local declaration `PDE.classicalGradient_apply` from `LeanGeometry.Analysis.PDE.Gradient`
+- Local declaration `PDE.fderiv_apply_eq_vecDot_classicalGradient` from `LeanGeometry.Bridges.PDE.Gradient`
+
+[Record 8120238939](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120238939) · SHA-256 `4af79e52aa5b1a90a52299a0c5507e373734cbb505b3e39ca36d10af1ef23aa5`
+- Submitted import `LeanGeometry.Imports.GMT`
+- Reuses `OpenGA.Varifold.finite_area_of_isCompact` from `OpenGALib.GeometricMeasureTheory.Varifold.Parametrization`
+
+[Record 8120241166](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120241166) · SHA-256 `c3ec5c47474b9c0e3e03f489a3bcb9796a72f08f85e29f9a35518d23471b28af`
+- Submitted import `LeanGeometry.Imports.GMT`
+- Reuses `OpenGA.Varifold.mass_ofParametrization` from `OpenGALib.GeometricMeasureTheory.Varifold.Parametrization`
+
+[Record 8120243162](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120243162) · SHA-256 `779daaa1a6c6d41315d27395787f2ed375b9eac2d409ac2dde4025a0ecde203a`
+- Submitted import `LeanGeometry.Imports.Riemannian`
+- Reuses `DifferentialGeometry.metric_inner_self_nonneg` from `DifferentialGeometry.Geometry.Metric.Basic`
+
+[Record 8120244974](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120244974) · SHA-256 `6816f00ad4124dd06633aadd4bc960fd46fe10581774c46b295575889a39f759`
+- Submitted import `LeanGeometry.GMT.Varifold.Integral`
+- Local declaration `LeanGeometry.GMT.Varifold.IsIntegralOn` from `LeanGeometry.GMT.Varifold.Integral`
+- Local declaration `LeanGeometry.GMT.Varifold.IsIntegralOn.rectifiable` from `LeanGeometry.GMT.Varifold.Integral`
+- Local declaration `LeanGeometry.GMT.Varifold.IsRectifiableOn` from `LeanGeometry.GMT.Varifold.Integral`
+- Local declaration `LeanGeometry.GMT.Varifold.RepresentsOn` from `LeanGeometry.GMT.Varifold.Integral`
+- Local declaration `LeanGeometry.GMT.Varifold.RepresentsOn.weight_eq` from `LeanGeometry.GMT.Varifold.Integral`
+- Local declaration `LeanGeometry.GMT.Varifold.isIntegralOn_zero` from `LeanGeometry.GMT.Varifold.Integral`
+
+[Record 8120246971](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120246971) · SHA-256 `60292c58eba17003f95f62bdf23956b3f8c195f55f4cb0a8d835980050dd8e5e`
+- Submitted import `LeanGeometry.Compat.Varifold.Plane`
+- Local declaration `LeanGeometry.Compat.isIntegralOn_planeVarifold` from `LeanGeometry.GMT.Varifold.StationaryPlane`
+- Local declaration `LeanGeometry.Compat.isStationaryOn_planeVarifold` from `LeanGeometry.GMT.Varifold.StationaryPlane`
+- Local declaration `LeanGeometry.Compat.planeVarifold` from `LeanGeometry.GMT.Varifold.Plane`
+- Local declaration `LeanGeometry.Compat.planeVarifold_ne_zero` from `LeanGeometry.GMT.Varifold.StationaryPlane`
+- Local declaration `LeanGeometry.Compat.toPaperLib_planeVarifold` from `LeanGeometry.Bridges.Varifold.Plane`
+- Local declaration `LeanGeometry.Compat.weight_planeVarifold` from `LeanGeometry.GMT.Varifold.StationaryPlane`
+
+[Record 8120249129](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120249129) · SHA-256 `a6110e2c1f672b338edbe7e9be54ea1701e64775bf9e0bcbfbc8f20c09eed59d`
+- Submitted import `LeanGeometry.Compat.Varifold.Integral`
+- Local declaration `LeanGeometry.Compat.toPaperLib_integral` from `LeanGeometry.Bridges.Varifold.Integral`
+
+[Record 8120250843](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120250843) · SHA-256 `bcfa2a39ef56936dbf33a12522a16a139746d73265a1021ad5b873571e4890ed`
+- Submitted import `LeanGeometry.MeanCurvatureFlow.Brakke.Basic`
+- Local declaration `LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn` from `LeanGeometry.MeanCurvatureFlow.Brakke.Basic`
+- Local declaration `LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.mono` from `LeanGeometry.MeanCurvatureFlow.Brakke.Basic`
+- Local declaration `LeanGeometry.MeanCurvatureFlow.Brakke.IsTestOn` from `LeanGeometry.MeanCurvatureFlow.Brakke.Basic`
+- Local declaration `LeanGeometry.MeanCurvatureFlow.Brakke.SatisfiesInequality` from `LeanGeometry.MeanCurvatureFlow.Brakke.Basic`
+- Local declaration `LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature` from `LeanGeometry.MeanCurvatureFlow.Brakke.Basic`
+- Local declaration `LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature.finite` from `LeanGeometry.MeanCurvatureFlow.Brakke.Basic`
+- Local declaration `LeanGeometry.MeanCurvatureFlow.Brakke.integrand` from `LeanGeometry.MeanCurvatureFlow.Brakke.Basic`
+
+[Record 8120252791](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120252791) · SHA-256 `9438c34a0c5981c1c57a0b674a60624cdc4d00d455fd880b387bab79a8d9c037`
+- Submitted import `LeanGeometry.MeanCurvatureFlow.Brakke.Integral`
+- Local declaration `LeanGeometry.MeanCurvatureFlow.Brakke.WithCurvature.mass_energy_lt_top` from `LeanGeometry.MeanCurvatureFlow.Brakke.Integral`
+- Local declaration `LeanGeometry.MeanCurvatureFlow.Brakke.empty_slice_integral` from `LeanGeometry.MeanCurvatureFlow.Brakke.Integral`
+- Local declaration `LeanGeometry.MeanCurvatureFlow.Brakke.zero_flow` from `LeanGeometry.MeanCurvatureFlow.Brakke.Integral`
+
+[Record 8120255152](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120255152) · SHA-256 `9c32fdae3f017f6f2eb12781d561bcda7eca0e4d91bcfea36ff5dfaa8cd28370`
+- Submitted import `LeanGeometry.MeanCurvatureFlow.Brakke.Stationary`
+- Local declaration `LeanGeometry.MeanCurvatureFlow.Brakke.stationary_flow` from `LeanGeometry.MeanCurvatureFlow.Brakke.Stationary`
+
+[Record 8120256908](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120256908) · SHA-256 `05546069a9ccc540a1d06e8584f29de26248e54efc092f3a22357211d55485e4`
+- Submitted import `LeanGeometry.MeanCurvatureFlow.Brakke.MassDrop`
+- Local declaration `LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.drop` from `LeanGeometry.MeanCurvatureFlow.Brakke.MassDrop`
+- Local declaration `LeanGeometry.MeanCurvatureFlow.Brakke.IsIntegralBrakkeFlowOn.no_creation` from `LeanGeometry.MeanCurvatureFlow.Brakke.MassDrop`
+
+[Record 8120259254](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120259254) · SHA-256 `0db1eb263569d56dc97d135034955337da2808e4dc67e3420e56a11e280001ab`
+- Submitted import `LeanGeometry.Compat.Brakke.PaperLib`
+- Local declaration `LeanGeometry.Compat.isTestOn_univ` from `LeanGeometry.MeanCurvatureFlow.Brakke.WholeSpace`
+- Local declaration `LeanGeometry.Compat.toPaperLib_brakke` from `LeanGeometry.Bridges.Brakke.PaperLib`
+
+[Record 8120261549](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120261549) · SHA-256 `e4bb6f9b5bc926732955c714948040e44d8cfac3b47d37e59c58197eb8f0818a`
+- Submitted import `LeanGeometry.GMT.Density.Basic`
+- Local declaration `LeanGeometry.GMT.HasDensityAt` from `LeanGeometry.GMT.Density.Basic`
+- Local declaration `LeanGeometry.GMT.HasDensityAt.lowerDensity_eq` from `LeanGeometry.GMT.Density.Basic`
+- Local declaration `LeanGeometry.GMT.HasDensityAt.upperDensity_eq` from `LeanGeometry.GMT.Density.Basic`
+- Local declaration `LeanGeometry.GMT.hasDensityAt_volume` from `LeanGeometry.GMT.Density.Basic`
+- Local declaration `LeanGeometry.GMT.hasDensityAt_zero` from `LeanGeometry.GMT.Density.Basic`
+- Local declaration `LeanGeometry.GMT.lowerDensity` from `LeanGeometry.GMT.Density.Basic`
+- Local declaration `LeanGeometry.GMT.lowerDensity_le_upperDensity` from `LeanGeometry.GMT.Density.Basic`
+- Local declaration `LeanGeometry.GMT.massRatio` from `LeanGeometry.GMT.Density.Basic`
+- Local declaration `LeanGeometry.GMT.massRatio_volume` from `LeanGeometry.GMT.Density.Basic`
+- Local declaration `LeanGeometry.GMT.massRatio_zero` from `LeanGeometry.GMT.Density.Basic`
+- Local declaration `LeanGeometry.GMT.upperDensity` from `LeanGeometry.GMT.Density.Basic`
+
+[Record 8120264703](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120264703) · SHA-256 `750d48ce9ac78c58d584028434131e0462c50c3650ede96aa66b3273e2e71be3`
+- Submitted import `LeanGeometry.GMT.Rectifiable.TangentPlane`
+- Local declaration `LeanGeometry.GMT.HasFlatTangentAt` from `LeanGeometry.GMT.Rectifiable.TangentPlane`
+- Local declaration `LeanGeometry.GMT.HasFlatTangentAt.smul` from `LeanGeometry.GMT.Rectifiable.TangentPlane`
+- Local declaration `LeanGeometry.GMT.HasFlatTangentAt.unique` from `LeanGeometry.GMT.Rectifiable.TangentPlane`
+- Local declaration `LeanGeometry.GMT.HasUnitTangentAt` from `LeanGeometry.GMT.Rectifiable.TangentPlane`
+- Local declaration `LeanGeometry.GMT.hasUnitTangentAt_plane` from `LeanGeometry.GMT.Rectifiable.TangentPlane`
+- Local declaration `LeanGeometry.GMT.restrict_plane_eq_map` from `LeanGeometry.GMT.Rectifiable.TangentPlane`
+- Local declaration `LeanGeometry.GMT.restrict_plane_eq_map_volume` from `LeanGeometry.GMT.Rectifiable.TangentPlane`
+- Local declaration `LeanGeometry.GMT.setIntegral_plane_pos` from `LeanGeometry.GMT.Rectifiable.TangentPlane`
+
+[Record 8120267052](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120267052) · SHA-256 `2650b31d11e3eb45cd8576c1cc032fa82b13cff1464e12883a21dd12b5132321`
+- Submitted import `LeanGeometry.GMT.Varifold.FirstVariation`
+- Local declaration `LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn` from `LeanGeometry.GMT.Varifold.FirstVariation`
+- Local declaration `LeanGeometry.GMT.Varifold.HasFirstVariationDecompositionOn.locallyBounded` from `LeanGeometry.GMT.Varifold.FirstVariation`
+- Local declaration `LeanGeometry.GMT.Varifold.HasLocallyBoundedFirstVariationOn` from `LeanGeometry.GMT.Varifold.FirstVariation`
+- Local declaration `LeanGeometry.GMT.Varifold.HasMeanCurvatureOn` from `LeanGeometry.GMT.Varifold.FirstVariation`
+- Local declaration `LeanGeometry.GMT.Varifold.HasMeanCurvatureOn.locallyBounded` from `LeanGeometry.GMT.Varifold.FirstVariation`
+- Local declaration `LeanGeometry.GMT.Varifold.HasOrthogonalMeanCurvatureOn` from `LeanGeometry.GMT.Varifold.FirstVariation`
+- Local declaration `LeanGeometry.GMT.Varifold.IsOn.integrable_tangentialDivergence` from `LeanGeometry.GMT.Varifold.FirstVariation`
+- Local declaration `LeanGeometry.GMT.Varifold.IsStationaryOn` from `LeanGeometry.GMT.Varifold.FirstVariation`
+- Local declaration `LeanGeometry.GMT.Varifold.IsTestFieldOn` from `LeanGeometry.GMT.Varifold.FirstVariation`
+- Local declaration `LeanGeometry.GMT.Varifold.firstVariation` from `LeanGeometry.GMT.Varifold.FirstVariation`
+- Local declaration `LeanGeometry.GMT.Varifold.hasFirstVariationDecompositionOn_zero_iff` from `LeanGeometry.GMT.Varifold.FirstVariation`
+- Local declaration `LeanGeometry.GMT.Varifold.hasOrthogonalMeanCurvatureOn_zero_iff` from `LeanGeometry.GMT.Varifold.FirstVariation`
+- Local declaration `LeanGeometry.GMT.Varifold.isStationaryOn_zero` from `LeanGeometry.GMT.Varifold.FirstVariation`
+- Local declaration `LeanGeometry.GMT.Varifold.tangentialDivergence` from `LeanGeometry.GMT.Varifold.FirstVariation`
+
+[Record 8120269386](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120269386) · SHA-256 `592745ac46b81d994e1c2b86d3b5639383cfb828045a71a1f0cde2a4a4ba3cff`
+- Submitted import `LeanGeometry.Compat.Grassmannian.PaperLib`
+- Local declaration `LeanGeometry.Compat.plane_projectionGrassmannianEquiv_symm` from `LeanGeometry.Bridges.Grassmannian.PaperLib`
+- Local declaration `LeanGeometry.Compat.projectionGrassmannianEquiv` from `LeanGeometry.Bridges.Grassmannian.PaperLib`
+- Local declaration `LeanGeometry.Compat.val_projectionGrassmannianEquiv` from `LeanGeometry.Bridges.Grassmannian.PaperLib`
+
+[Record 8120271664](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120271664) · SHA-256 `280e276929ab074a845817f3cccb8a4e5b50b18491c7a8028aeb5a4f59cca98d`
+- Submitted import `LeanGeometry.Compat.Grassmannian.Surface`
+- Local declaration `LeanGeometry.Compat.plane_surfacePlaneEquiv_symm` from `LeanGeometry.Bridges.Grassmannian.Surface`
+- Local declaration `LeanGeometry.Compat.surfacePlaneEquiv` from `LeanGeometry.Bridges.Grassmannian.Surface`
+- Local declaration `LeanGeometry.Compat.val_surfacePlaneEquiv` from `LeanGeometry.Bridges.Grassmannian.Surface`
+
+[Record 8120273677](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120273677) · SHA-256 `45b89fae00b44146f50564c7019ab52abe5ac67541363c783b94ea63ebd5f93a`
+- Submitted import `LeanGeometry.Compat.Rectifiable.Cone`
+- Local declaration `LeanGeometry.Compat.approximateTangentPlaneAt_of_unit` from `LeanGeometry.Bridges.Rectifiable.Cone`
+
+[Record 8120276133](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120276133) · SHA-256 `05b7a2e9e173bf0ddc8d1af252b23acbd70bce42a35ad039c85ac1a630867a86`
+- Submitted import `LeanGeometry.Compat.Rectifiable.Surface`
+- Local declaration `LeanGeometry.Compat.isCountablySurfaceRectifiable_iff` from `LeanGeometry.Bridges.Rectifiable.Surface`
+
+[Record 8120278394](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120278394) · SHA-256 `e4d7bb9478e6f783e5f2418dd8bbd023ecc0ab643edae6895a27ef6c21495921`
+- Submitted import `LeanGeometry.Compat.Varifold.Basic`
+- Local declaration `LeanGeometry.Compat.measurable_position_projection` from `LeanGeometry.Bridges.Varifold.Basic`
+- Local declaration `LeanGeometry.Compat.toPaperLib` from `LeanGeometry.Bridges.Varifold.Basic`
+- Local declaration `LeanGeometry.Compat.toPaperLib_apply` from `LeanGeometry.Bridges.Varifold.Basic`
+- Local declaration `LeanGeometry.Compat.toPaperLib_varifold` from `LeanGeometry.Bridges.Varifold.Basic`
+- Local declaration `LeanGeometry.Compat.toPaperLib_weight` from `LeanGeometry.Bridges.Varifold.Basic`
+
+[Record 8120281358](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120281358) · SHA-256 `42c55ef84daf7909086c85c4f19dde058d1fb5095e3682baca5be7fc13a87557`
+- Submitted import `LeanGeometry.Compat.Varifold.FirstVariation`
+- Local declaration `LeanGeometry.Compat.toPaperLib_curvature` from `LeanGeometry.Bridges.Varifold.FirstVariation`
+
+[Record 8120283376](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120283376) · SHA-256 `152fa4e81bdaab6e6fcedeb72189c5769cd3aa110db07fe250235921cc5a6f6d`
+- Submitted import `LeanGeometry.Compat.Varifold.Stationary`
+- Local declaration `LeanGeometry.Compat.hasDensityAt_of_stationary` from `LeanGeometry.GMT.Varifold.Stationary`
+- Local declaration `LeanGeometry.Compat.lowerDensity_lt_top_of_stationary` from `LeanGeometry.GMT.Varifold.Stationary`
+- Local declaration `LeanGeometry.Compat.monotoneOn_massRatio_of_stationary` from `LeanGeometry.GMT.Varifold.Stationary`
+- Local declaration `LeanGeometry.Compat.toPaperLib_lowerDensity` from `LeanGeometry.Bridges.Varifold.Stationary`
+- Local declaration `LeanGeometry.Compat.toPaperLib_stationary` from `LeanGeometry.Bridges.Varifold.Stationary`
+- Local declaration `LeanGeometry.Compat.toPaperLib_stationary_iff` from `LeanGeometry.Bridges.Varifold.Stationary`
+- Local declaration `LeanGeometry.Compat.toPaperLib_volumeRatio` from `LeanGeometry.Bridges.Varifold.Stationary`
+
+[Record 8120288238](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120288238) · SHA-256 `40175e65781a4e7133b9d9dc056b13f4b04a1026fbec5b927d3fb5877b1b1d7c`
+- Submitted import `LeanGeometry.GMT.Rectifiable.Density`
+- Local declaration `LeanGeometry.GMT.HasUnitTangentAt.closedBall_density_one` from `LeanGeometry.GMT.Rectifiable.Density`
+- Local declaration `LeanGeometry.GMT.HasUnitTangentAt.hasDensityAt` from `LeanGeometry.GMT.Rectifiable.Density`
+- Local declaration `LeanGeometry.GMT.HasUnitTangentAt.tendsto_massRatio_of_null_frontier` from `LeanGeometry.GMT.Rectifiable.Density`
+
+[Record 8120290657](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120290657) · SHA-256 `10146f8898b2f7c7aac3f4e9c8c8e94a0ae7acb7de4e41b58dc60b1bae98d29e`
+- Submitted import `LeanGeometry.GMT.Rectifiable.HalfPlane`
+- Local declaration `LeanGeometry.GMT.HasFlatTangentAt.plane_subset` from `LeanGeometry.GMT.Rectifiable.HalfPlane`
+- Local declaration `LeanGeometry.GMT.halfPlane` from `LeanGeometry.GMT.Rectifiable.HalfPlane`
+- Local declaration `LeanGeometry.GMT.halfPlane_outsideCone_eq_empty` from `LeanGeometry.GMT.Rectifiable.HalfPlane`
+- Local declaration `LeanGeometry.GMT.hasDensityAt_halfPlane` from `LeanGeometry.GMT.Rectifiable.HalfPlane`
+- Local declaration `LeanGeometry.GMT.isClosed_halfPlane` from `LeanGeometry.GMT.Rectifiable.HalfPlane`
+- Local declaration `LeanGeometry.GMT.not_hasFlatTangentAt_halfPlane` from `LeanGeometry.GMT.Rectifiable.HalfPlane`
+
+[Record 8120293003](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120293003) · SHA-256 `43528c79608d22551ae9ed0d67389a13011376e032f724c3b33b611357501660`
+- Submitted import `LeanGeometry.Compat.Immersion.MeanCurvature`
+- Local declaration `LeanGeometry.Compat.averagedImmersionMeanCurvature` from `LeanGeometry.Bridges.Immersion.MeanCurvature`
+- Local declaration `LeanGeometry.Compat.averagedImmersionMeanCurvature_eq_inv_smul` from `LeanGeometry.Bridges.Immersion.MeanCurvature`
+- Local declaration `LeanGeometry.Compat.immersionMeanCurvature_eq_smul_average` from `LeanGeometry.Bridges.Immersion.MeanCurvature`
+
+[Record 8120296416](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120296416) · SHA-256 `baec46f9eaf239266c1c96f5f39759c16063a7e91b902beff37ce0ee7aea0900`
+- Submitted import `LeanGeometry.Compat.Varifold.FirstVariation.Basic`
+- Local declaration `LeanGeometry.Compat.measurableEmbedding_position_projection` from `LeanGeometry.Bridges.Varifold.FirstVariation.Basic`
+- Local declaration `LeanGeometry.Compat.toPaperLib_firstVariation` from `LeanGeometry.Bridges.Varifold.FirstVariation.Basic`
+
+[Record 8120298743](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120298743) · SHA-256 `60e5276f780e493c30dda3b18b1fba8e2c3339712a9678738e3b95d5904e34df`
+- Submitted import `LeanGeometry.GMT.Varifold.Basic`
+- Reuses `MeasureTheory.Measure.restrict_map` from `Mathlib.MeasureTheory.Measure.Restrict`
+- Local declaration `LeanGeometry.GMT.Varifold.IsOn` from `LeanGeometry.GMT.Varifold.Basic`
+- Local declaration `LeanGeometry.GMT.Varifold.weight` from `LeanGeometry.GMT.Varifold.Basic`
+- Local declaration `LeanGeometry.GMT.Varifold.weight_apply` from `LeanGeometry.GMT.Varifold.Basic`
+
+[Record 8120302530](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120302530) · SHA-256 `3a21a7e9ab0df920b4bdcae594d0910ca15bdabecebab4bfb78172b5b7b12f58`
+- Submitted import `LeanGeometry.Imports.Bundles`
+- Local declaration `CovariantDerivative.trivial_contMDiff` from `LeanGeometry.Imports.Bundles`
+- Reuses `CovariantDerivative.trivial` from `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial`
+- Reuses `CovariantDerivative.trivial_apply` from `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial`
+
+[Record 8120305572](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120305572) · SHA-256 `943540bcf98c7c30648b40b120e333f45f56a8b08f511e218ffd2ea1e1a767f4`
+- Submitted import `LeanGeometry.Imports.Riemannian`
+- Reuses `norm_tangentSpace_vectorSpace` from `Mathlib.Geometry.Manifold.Riemannian.Basic`
+
+[Record 8120307959](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120307959) · SHA-256 `6fc002cbb7e24a9b2ee2d5251f723f7f17012645f77c0c908fad24756e1ab242`
+- Submitted import `LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane`
+- Local declaration `LeanGeometry.MeanCurvatureFlow.Brakke.disappearing_plane` from `LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane`
+- Local declaration `LeanGeometry.MeanCurvatureFlow.Brakke.not_appearing_plane` from `LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane`
+
+[Record 8120310686](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120310686) · SHA-256 `1837400ec237d57dcda6a854988259f8ed6f3b0fe2a25d711b8b594d42c44f24`
+- Submitted import `LeanGeometry.GMT.Rectifiable.TangentTransfer`
+- Local declaration `LeanGeometry.GMT.HasUnitTangentAt.of_subset_of_tendsto_sdiff` from `LeanGeometry.GMT.Rectifiable.TangentTransfer`
+
+[Record 8120312523](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120312523) · SHA-256 `0abc259c0c9028c9dcb9e49a6dd5a115820a783855727f665561005fa1c7648c`
+- Submitted import `LeanGeometry.GMT.Rectifiable.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.HasApproximateSurfaceTangent` from `LeanGeometry.GMT.Rectifiable.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.HasStrongSurfaceTangent` from `LeanGeometry.GMT.Rectifiable.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.IsCountablySurfaceRectifiable` from `LeanGeometry.GMT.Rectifiable.Surface`
+
+[Record 8120314588](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120314588) · SHA-256 `927b12d1cd4b5861ab74aa26e038f87245705cd2afe76b00584082bf92558db4`
+- Submitted import `LeanGeometry.GMT.Varifold.IntegralSurface`
+- Local declaration `LeanGeometry.Ilmanen1995.IsIntegralSurfaceVarifold` from `LeanGeometry.GMT.Varifold.IntegralSurface`
+
+[Record 8120316295](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120316295) · SHA-256 `c819cef80bbffaa85e58f66cdb56fb8e1cea557f881b27dce3b3d5950c6ba0e6`
+- Submitted import `LeanGeometry.GMT.Varifold.SurfaceVariation`
+- Local declaration `LeanGeometry.Ilmanen1995.IsStationarySurfaceVarifold` from `LeanGeometry.GMT.Varifold.SurfaceVariation`
+- Local declaration `LeanGeometry.Ilmanen1995.continuous_surfaceVarifoldDivergence` from `LeanGeometry.GMT.Varifold.SurfaceVariation`
+- Local declaration `LeanGeometry.Ilmanen1995.hasCompactSupport_surfaceVarifoldDivergence` from `LeanGeometry.GMT.Varifold.SurfaceVariation`
+- Local declaration `LeanGeometry.Ilmanen1995.surfaceVarifoldDivergence` from `LeanGeometry.GMT.Varifold.SurfaceVariation`
+- Local declaration `LeanGeometry.Ilmanen1995.surfaceVarifoldDivergence_eq_zero_of_notMem_tsupport` from `LeanGeometry.GMT.Varifold.SurfaceVariation`
+- Local declaration `LeanGeometry.Ilmanen1995.surfaceVarifoldFirstVariation` from `LeanGeometry.GMT.Varifold.SurfaceVariation`
+- Local declaration `LeanGeometry.Ilmanen1995.surfaceVarifoldFirstVariation_add` from `LeanGeometry.GMT.Varifold.SurfaceVariation`
+- Local declaration `LeanGeometry.Ilmanen1995.surfaceVarifoldFirstVariation_smul` from `LeanGeometry.GMT.Varifold.SurfaceVariation`
+
+[Record 8120318479](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120318479) · SHA-256 `62728791f59fd21785f922241157ac376a22dc2021c1e9d183383ba48cabc0ad`
+- Submitted import `LeanGeometry.GMT.Varifold.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.SurfacePlane` from `LeanGeometry.GMT.Varifold.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.SurfacePlane.ofSubmodule` from `LeanGeometry.GMT.Varifold.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.SurfaceVarifoldPoint` from `LeanGeometry.GMT.Varifold.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.continuous_surfaceVarifoldNormalPosition` from `LeanGeometry.GMT.Varifold.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.instBorelSpaceSurfacePlane` from `LeanGeometry.GMT.Varifold.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.instCompactSpaceSurfacePlane` from `LeanGeometry.GMT.Varifold.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.instMeasurableSpaceSurfacePlane` from `LeanGeometry.GMT.Varifold.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.isFiniteMeasureOnCompacts_materialSurfaceVarifold` from `LeanGeometry.GMT.Varifold.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.isFiniteMeasureOnCompacts_surfaceVarifoldMass` from `LeanGeometry.GMT.Varifold.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.materialSurfaceVarifold` from `LeanGeometry.GMT.Varifold.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.materialSurfaceVarifold_add` from `LeanGeometry.GMT.Varifold.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.norm_surfaceVarifoldNormalPosition_le` from `LeanGeometry.GMT.Varifold.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.regular_materialSurfaceVarifold` from `LeanGeometry.GMT.Varifold.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.surfaceVarifoldMass` from `LeanGeometry.GMT.Varifold.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.surfaceVarifoldMass_materialSurfaceVarifold` from `LeanGeometry.GMT.Varifold.Surface`
+- Local declaration `LeanGeometry.Ilmanen1995.surfaceVarifoldNormalPosition` from `LeanGeometry.GMT.Varifold.Surface`
+
+[Record 8120320937](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120320937) · SHA-256 `be706397f42733e96b4d4c90d76943361e9c175ad83a1005e8a303808d393540`
+- Submitted import `LeanGeometry.Geometry.Submanifold.Variation.Chart`
+- Local declaration `LeanGeometry.Ilmanen1995.chartDivergence_vector` from `LeanGeometry.Geometry.Submanifold.Variation.Chart`
+- Local declaration `LeanGeometry.Ilmanen1995.chartTangentDivergence` from `LeanGeometry.Geometry.Submanifold.Variation.Chart`
+- Local declaration `LeanGeometry.Ilmanen1995.chartTangentDivergence_eq_neg_inner_mean_of_normal` from `LeanGeometry.Geometry.Submanifold.Variation.Chart`
+- Local declaration `LeanGeometry.Ilmanen1995.contDiffOn_vector_chart_area_density` from `LeanGeometry.Geometry.Submanifold.Variation.Chart`
+- Local declaration `LeanGeometry.Ilmanen1995.firstVariation_vector_with_cutoff` from `LeanGeometry.Geometry.Submanifold.Variation.Chart`
+- Local declaration `LeanGeometry.Ilmanen1995.hasDerivAt_chartArea_of_vector_velocity` from `LeanGeometry.Geometry.Submanifold.Variation.Chart`
+
+[Record 8120322738](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120322738) · SHA-256 `b58757135ddd411af72124ddfd82392838c0da5f575fc8da3bfc15cc1ac4657a`
+- Submitted import `LeanGeometry.Geometry.Submanifold.MeanCurvature`
+- Local declaration `LeanGeometry.Ilmanen1995.chartMeanCurvatureVector` from `LeanGeometry.Geometry.Submanifold.MeanCurvature`
+
+[Record 8120324439](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120324439) · SHA-256 `de91fb9b3fa312964085d3ff55936b66cee7b9647e44fa938e70954d896c99a1`
+- Submitted import `LeanGeometry.GMT.Rectifiable.SurfacePatches`
+- Local declaration `LeanGeometry.Ilmanen1995.exists_countable_projection_patches_of_strong_tangent` from `LeanGeometry.GMT.Rectifiable.SurfacePatches`
+- Local declaration `LeanGeometry.Ilmanen1995.isCountablySurfaceRectifiable_of_strong_tangent` from `LeanGeometry.GMT.Rectifiable.SurfacePatches`
+
+[Record 8120326221](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120326221) · SHA-256 `fed47494937e38b6e3f67aa4c722473f4b4efd6793b0e2adb060f55fd74d4ca3`
+- Submitted import `LeanGeometry.Analysis.Calculus.SecondDerivative`
+- Local declaration `LeanGeometry.Ilmanen1995.fderiv₂_chart_comp` from `LeanGeometry.Analysis.Calculus.SecondDerivative`
+
+[Record 8120328165](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120328165) · SHA-256 `dd321d1ce6974c5d224f0957376d1247b7b4b4ab3394d18bb158fce6d96949b1`
+- Submitted import `LeanGeometry.MeanCurvatureFlow.ChartArea`
+- Local declaration `LeanGeometry.Ilmanen1995.hasDerivAt_chartArea_of_vector_mcf` from `LeanGeometry.MeanCurvatureFlow.ChartArea`
+- Local declaration `LeanGeometry.Ilmanen1995.hasDerivAt_integral_chartArea_of_vector_mcf` from `LeanGeometry.MeanCurvatureFlow.ChartArea`
+
+[Record 8120329910](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120329910) · SHA-256 `0ca999e9073ef2329db03377ddd54910650549ddf17e30ffb2e769d9c0a7915a`
+- Submitted import `LeanGeometry.MeanCurvatureFlow.Brakke.SquaredCutoff`
+- Local declaration `LeanGeometry.Ilmanen1995.squaredCutoff_firstVariation_le` from `LeanGeometry.MeanCurvatureFlow.Brakke.SquaredCutoff`
+- Local declaration `LeanGeometry.Ilmanen1995.upperSlope_squaredCutoff_of_hasDerivAt` from `LeanGeometry.MeanCurvatureFlow.Brakke.SquaredCutoff`
+
+[Record 8120331733](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120331733) · SHA-256 `ef3ddbf903e7362d9bb6112ca209fe656e0c8c7c3e6e33ff4567324c52a3ea3b`
+- Submitted import `LeanGeometry.Ilmanen1995.MaterialEarlierSlitPrefixSplice`
+- Local declaration `LeanGeometry.Ilmanen1995.MaterialFaceSlitFamily.exists_earlierSlit_prefix_splice_ports` from `LeanGeometry.Ilmanen1995.MaterialEarlierSlitPrefixSplice`
+
+[Record 8120334648](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120334648) · SHA-256 `85a7b09d99f8d3d419c4d97b6aea9226c9599ef522e87fbd57042a9ee0372cb6`
+- Submitted import `LeanGeometry.Ilmanen1995.MaterialOldSlitNativeClosedPairs`
+- Local declaration `LeanGeometry.Ilmanen1995.MaterialFaceSlitFamily.oldSlitSplice_retained_nativeClosedPairs` from `LeanGeometry.Ilmanen1995.MaterialOldSlitNativeClosedPairs`
+
+[Record 8120336989](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120336989) · SHA-256 `49f4a06eedd558f5147323e58e3ac4cbb3ce82579c869286bc7aa73883eb5dc5`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.add_mem_of_mem_cone_closure` from `LeanGeometry.Analysis.Convex.ConeTime`
+- Local declaration `KAWA.coneTime` from `LeanGeometry.Analysis.Convex.ConeTime`
+- Local declaration `KAWA.coneTime.eq_1` from `LeanGeometry.Analysis.Convex.ConeTime`
+- Local declaration `KAWA.coneTime_eq_of_ray_mem_frontier` from `LeanGeometry.Analysis.Convex.ConeTime`
+- Local declaration `KAWA.coneTime_eq_top_iff` from `LeanGeometry.Analysis.Convex.ConeTime`
+- Local declaration `KAWA.coneTime_neg_two_pi_eq` from `LeanGeometry.Analysis.Convex.ConeTime`
+- Local declaration `KAWA.coneTime_neg_two_pi_eq_top_iff` from `LeanGeometry.Analysis.Convex.ConeTime`
+- Local declaration `KAWA.coneTime_of_shift_mem` from `LeanGeometry.Analysis.Convex.ConeTime`
+- Local declaration `KAWA.coneTime_pos` from `LeanGeometry.Analysis.Convex.ConeTime`
+- Local declaration `KAWA.det_le_det_of_posDef` from `LeanGeometry.Analysis.Matrix.DeterminantOrder`
+- Local declaration `KAWA.eigenvalue_lower_bound` from `LeanGeometry.Analysis.Matrix.SpectralBounds`
+- Local declaration `KAWA.eigenvalues_maclaurin_chain` from `LeanGeometry.Analysis.Matrix.MaclaurinMatrix`
+- Local declaration `KAWA.exists_coneTime_endpoint_iff` from `LeanGeometry.Analysis.Convex.ConeTime`
+- Local declaration `KAWA.exponential_matrix_convergence` from `LeanGeometry.Analysis.Matrix.SpectralBounds`
+- Local declaration `KAWA.fderiv_det_adjugate_apply` from `LeanGeometry.Analysis.Matrix.JacobiDet`
+- Local declaration `KAWA.fderiv_det_apply` from `LeanGeometry.Analysis.Matrix.JacobiDet`
+- Local declaration `KAWA.frobenius_sub_one_sq_eq` from `LeanGeometry.Analysis.Matrix.HilbertSchmidt`
+- Local declaration `KAWA.frobenius_sub_one_sq_le` from `LeanGeometry.Analysis.Matrix.HilbertSchmidt`
+- Local declaration `KAWA.hasDerivWithinAt_det` from `LeanGeometry.Analysis.Matrix.JacobiDet`
+- Local declaration `KAWA.hilbertSchmidt_estimate` from `LeanGeometry.Analysis.Matrix.HilbertSchmidtEstimate`
+- Local declaration `KAWA.interpolate_endpoint` from `LeanGeometry.Analysis.Convex.RayNormalization`
+- Local declaration `KAWA.inverse_vertical_block` from `LeanGeometry.Analysis.Matrix.VerticalBlock`
+- Local declaration `KAWA.inverse_vertical_block_add` from `LeanGeometry.Analysis.Matrix.VerticalBlock`
+- Local declaration `KAWA.isOpen_positive_of_cover` from `LeanGeometry.Analysis.ChartwisePositivity`
+- Local declaration `KAWA.log_det_le_log_det` from `LeanGeometry.Analysis.Matrix.DeterminantOrder`
+- Local declaration `KAWA.maclaurin_estimate` from `LeanGeometry.Analysis.Matrix.MaclaurinMatrix`
+- Local declaration `KAWA.mem_cone_closure_iff` from `LeanGeometry.Analysis.Convex.ConeTime`
+- Local declaration `KAWA.mixed_block_family` from `LeanGeometry.Analysis.Matrix.VerticalFamily`
+- Local declaration `KAWA.normalized_potential_antitone` from `LeanGeometry.Analysis.ExponentialCorrection`
+- Local declaration `KAWA.normalized_potential_limit` from `LeanGeometry.Analysis.ExponentialCorrection`
+- Local declaration `KAWA.normalized_potential_tendsto` from `LeanGeometry.Analysis.ExponentialCorrection`
+- Local declaration `KAWA.normalized_speed_zero_sequence` from `LeanGeometry.Analysis.ExponentialCorrection`
+- Local declaration `KAWA.not_bddAbove_ray_iff` from `LeanGeometry.Analysis.Convex.ConeTime`
+- Local declaration `KAWA.one_le_det_one_add` from `LeanGeometry.Analysis.Matrix.DeterminantOrder`
+- Local declaration `KAWA.positive_trace_det` from `LeanGeometry.Analysis.Matrix.TraceDet`
+- Local declaration `KAWA.ray_mem_before_closure` from `LeanGeometry.Analysis.Convex.ConeTime`
+- Local declaration `KAWA.ray_mem_frontier_of_coneTime_ne_top` from `LeanGeometry.Analysis.Convex.ConeTime`
+- Local declaration `KAWA.ray_mem_iff_lt_coneTime` from `LeanGeometry.Analysis.Convex.ConeTime`
+- Local declaration `KAWA.ray_notMem_closure_after_coneTime` from `LeanGeometry.Analysis.Convex.RayNormalization`
+- Local declaration `KAWA.relative_trace_det` from `LeanGeometry.Analysis.Matrix.TraceDet`
+- Local declaration `KAWA.ricci_interpolation` from `LeanGeometry.Analysis.Convex.RayNormalization`
+- Local declaration `KAWA.ricci_normalization` from `LeanGeometry.Analysis.Convex.RayNormalization`
+- Local declaration `KAWA.ricci_normalization_real_example` from `LeanGeometry.Analysis.Convex.RayNormalization`
+- Local declaration `KAWA.scaled_vertical_trace_counterexample` from `LeanGeometry.Analysis.Matrix.VerticalFamily`
+- Local declaration `KAWA.spectrum_bounds` from `LeanGeometry.Analysis.Matrix.SpectralBounds`
+- Local declaration `KAWA.traceTensorSquare` from `LeanGeometry.Analysis.Matrix.TraceSquare`
+- Local declaration `KAWA.traceTensorSquare.eq_1` from `LeanGeometry.Analysis.Matrix.TraceSquare`
+- Local declaration `KAWA.traceTensorSquare_indices` from `LeanGeometry.Analysis.Matrix.TraceSquare`
+- Local declaration `KAWA.traceTensorSquare_nonneg` from `LeanGeometry.Analysis.Matrix.TraceSquare`
+- Local declaration `KAWA.trace_scalar_corrected` from `LeanGeometry.Analysis.Matrix.TraceDet`
+- Local declaration `KAWA.trace_scalar_printed_counterexample` from `LeanGeometry.Analysis.Matrix.TraceDet`
+- Local declaration `KAWA.trace_square_cross` from `LeanGeometry.Analysis.Matrix.TraceSquare`
+- Local declaration `KAWA.trace_square_identity` from `LeanGeometry.Analysis.Matrix.TraceSquare`
+- Local declaration `KAWA.trace_square_nonneg` from `LeanGeometry.Analysis.Matrix.TraceSquare`
+- Local declaration `KAWA.vertical_trace_add` from `LeanGeometry.Analysis.Matrix.VerticalBlock`
+- Local declaration `KAWA.vertical_trace_comparison` from `LeanGeometry.Analysis.Matrix.VerticalBlock`
+- Local declaration `KAWA.vertical_trace_counterexample` from `LeanGeometry.Analysis.Matrix.VerticalBlock`
+- Local declaration `KAWA.vertical_trace_schur` from `LeanGeometry.Analysis.Matrix.VerticalBlock`
+
+[Record 8120339750](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120339750) · SHA-256 `bfdd7a3e91af058fe6e8dc205afa147c2a9fd9e06546a48b9b85344102996019`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.VolumeGrowth.bounded_iff` from `LeanGeometry.Analysis.Polynomial.VolumeGrowth`
+- Local declaration `KAWA.VolumeGrowth.coeff_eq_zero_of_bounded` from `LeanGeometry.Analysis.Polynomial.VolumeGrowth`
+- Local declaration `KAWA.VolumeGrowth.eq_C_of_bounded` from `LeanGeometry.Analysis.Polynomial.VolumeGrowth`
+- Local declaration `KAWA.VolumeGrowth.first_mixed_eq_zero` from `LeanGeometry.Analysis.Polynomial.VolumeGrowth`
+- Local declaration `KAWA.VolumeGrowth.not_two_sided_pow_bound` from `LeanGeometry.Analysis.Polynomial.VolumeGrowth`
+- Local declaration `KAWA.VolumeGrowth.not_upper_bound_at_zero` from `LeanGeometry.Analysis.Polynomial.VolumeGrowth`
+- Local declaration `KAWA.VolumeGrowth.positive_polynomial_bounds` from `LeanGeometry.Analysis.Polynomial.PositivePolynomial`
+- Local declaration `KAWA.VolumeGrowth.ratio_tendsto_leading` from `LeanGeometry.Analysis.Polynomial.PositivePolynomial`
+- Local declaration `KAWA.VolumeGrowth.remainder_le` from `LeanGeometry.Analysis.Polynomial.VolumeGrowth`
+- Local declaration `KAWA.VolumeGrowth.two_sided_growth` from `LeanGeometry.Analysis.Polynomial.VolumeGrowth`
+- Local declaration `KAWA.continuous_singularExp_iff` from `LeanGeometry.Analysis.PDE.SingularMaximum`
+- Local declaration `KAWA.continuous_singularExp_of_local` from `LeanGeometry.Analysis.PDE.SingularNormalization`
+- Local declaration `KAWA.continuous_singularExp_of_upperSemicontinuous` from `LeanGeometry.Analysis.PDE.SingularNormalization`
+- Local declaration `KAWA.exists_unique_singularLog` from `LeanGeometry.Analysis.PDE.SingularMaximum`
+- Local declaration `KAWA.holderCusp` from `LeanGeometry.Analysis.PDE.HolderShift`
+- Local declaration `KAWA.holderCusp.eq_1` from `LeanGeometry.Analysis.PDE.HolderShift`
+- Local declaration `KAWA.holderCusp_holder` from `LeanGeometry.Analysis.PDE.HolderShift`
+- Local declaration `KAWA.holderCusp_quotient` from `LeanGeometry.Analysis.PDE.HolderShift`
+- Local declaration `KAWA.holderCusp_shift_lower` from `LeanGeometry.Analysis.PDE.HolderShift`
+- Local declaration `KAWA.holderCusp_zero` from `LeanGeometry.Analysis.PDE.HolderShift`
+- Local declaration `KAWA.holderOnWith_timeShift_sub` from `LeanGeometry.Analysis.PDE.HolderShift`
+- Local declaration `KAWA.holder_shift_counterexample` from `LeanGeometry.Analysis.PDE.HolderShift`
+- Local declaration `KAWA.integral_polynomial_family` from `LeanGeometry.Analysis.Polynomial.PolynomialIntegral`
+- Local declaration `KAWA.isClosed_singularSet` from `LeanGeometry.Analysis.PDE.SingularNormalization`
+- Local declaration `KAWA.left_deriv_nonneg_at_max` from `LeanGeometry.Analysis.PDE.ParabolicComparison`
+- Local declaration `KAWA.log_det_le_of_form_le` from `LeanGeometry.Analysis.PDE.LogDetComparison`
+- Local declaration `KAWA.log_singularExp_of_pos` from `LeanGeometry.Analysis.PDE.SingularMaximum`
+- Local declaration `KAWA.norm_timeShift_sub_le` from `LeanGeometry.Analysis.PDE.HolderShift`
+- Local declaration `KAWA.parabolic_log_det_unique` from `LeanGeometry.Analysis.PDE.LogDetComparison`
+- Local declaration `KAWA.parabolic_log_det_zero` from `LeanGeometry.Analysis.PDE.LogDetComparison`
+- Local declaration `KAWA.parabolic_maximum` from `LeanGeometry.Analysis.PDE.ParabolicComparison`
+- Local declaration `KAWA.parabolic_maximum_strict` from `LeanGeometry.Analysis.PDE.ParabolicComparison`
+- Local declaration `KAWA.parabolic_zero_of_extrema` from `LeanGeometry.Analysis.PDE.ParabolicComparison`
+- Local declaration `KAWA.polynomial_constant_of_local_derivative` from `LeanGeometry.Analysis.Polynomial.PolynomialIntegral`
+- Local declaration `KAWA.rightTimeShift` from `LeanGeometry.Analysis.PDE.HolderShift`
+- Local declaration `KAWA.rightTimeShift.eq_1` from `LeanGeometry.Analysis.PDE.HolderShift`
+- Local declaration `KAWA.rightTimeShift_clamp` from `LeanGeometry.Analysis.PDE.HolderShift`
+- Local declaration `KAWA.second_deriv_nonpos_at_max` from `LeanGeometry.Analysis.PDE.LogDetComparison`
+- Local declaration `KAWA.singularExp` from `LeanGeometry.Analysis.PDE.SingularMaximum`
+- Local declaration `KAWA.singularExp_bot` from `LeanGeometry.Analysis.PDE.SingularMaximum`
+- Local declaration `KAWA.singularExp_coe` from `LeanGeometry.Analysis.PDE.SingularMaximum`
+- Local declaration `KAWA.singularExp_eq_zero_iff` from `LeanGeometry.Analysis.PDE.SingularMaximum`
+- Local declaration `KAWA.singularExp_le_one_iff` from `LeanGeometry.Analysis.PDE.SingularMaximum`
+- Local declaration `KAWA.singularExp_nonneg` from `LeanGeometry.Analysis.PDE.SingularMaximum`
+- Local declaration `KAWA.singularExp_pos_iff` from `LeanGeometry.Analysis.PDE.SingularMaximum`
+- Local declaration `KAWA.singularExp_shift` from `LeanGeometry.Analysis.PDE.SingularNormalization`
+- Local declaration `KAWA.singularExp_strictMono` from `LeanGeometry.Analysis.PDE.SingularMaximum`
+- Local declaration `KAWA.singular_normalization` from `LeanGeometry.Analysis.PDE.SingularNormalization`
+- Local declaration `KAWA.singular_normalized_weight` from `LeanGeometry.Analysis.PDE.SingularNormalization`
+- Local declaration `KAWA.singular_parabolic_maximum` from `LeanGeometry.Analysis.PDE.SingularMaximum`
+- Local declaration `KAWA.singular_parabolic_maximum_withBot` from `LeanGeometry.Analysis.PDE.SingularMaximum`
+- Local declaration `KAWA.singular_shift_hessian` from `LeanGeometry.Analysis.PDE.SingularNormalization`
+- Local declaration `KAWA.singular_shift_integrable` from `LeanGeometry.Analysis.PDE.SingularNormalization`
+- Local declaration `KAWA.timeHolderSeminorm` from `LeanGeometry.Analysis.PDE.HolderShift`
+- Local declaration `KAWA.timeHolderSeminorm_shift_le` from `LeanGeometry.Analysis.PDE.HolderShift`
+- Local declaration `KAWA.timeHolderSeminorm_shift_lipschitz` from `LeanGeometry.Analysis.PDE.HolderShift`
+- Local declaration `KAWA.timeHolderSeminorm_shift_tendsto` from `LeanGeometry.Analysis.PDE.HolderShift`
+- Local declaration `KAWA.timeShift_increment_le` from `LeanGeometry.Analysis.PDE.HolderShift`
+
+[Record 8120341888](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120341888) · SHA-256 `d7943f0ae7523651377ae00c17e11dad1dd48b23ace6f3352cc8f13f29148c3b`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.CanonicalLine` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.IsAnalyticSubvariety` from `LeanGeometry.Geometry.Complex.AnalyticSet`
+- Local declaration `KAWA.IsAnalyticSubvariety.biInter` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsAnalyticSubvariety.biUnion` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsAnalyticSubvariety.empty` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsAnalyticSubvariety.iInter` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsAnalyticSubvariety.iUnion` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsAnalyticSubvariety.inter` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsAnalyticSubvariety.inter_of_isOpen` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsAnalyticSubvariety.isClosed` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsAnalyticSubvariety.isCompact` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsAnalyticSubvariety.local_equations` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsAnalyticSubvariety.of_finite` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsAnalyticSubvariety.singleton` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsAnalyticSubvariety.union` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsAnalyticSubvariety.univ` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsIrreducibleAnalyticSubvariety.analytic` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsIrreducibleAnalyticSubvariety.empty` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsIrreducibleAnalyticSubvariety.isPreconnected` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsIrreducibleAnalyticSubvariety.singleton` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsIrreducibleAnalyticSubvariety.subset_biUnion` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.IsIrreducibleAnalyticSubvariety.subset_union` from `LeanGeometry.Geometry.Complex.AnalyticOperations`
+- Local declaration `KAWA.canonicalCenterBasis` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.canonicalCoeff` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.canonicalCoeff.eq_1` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.canonicalCoeff_change` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.complement_ssubset_iff_nonempty` from `LeanGeometry.Geometry.Complex.AnalyticEquivalence`
+- Local declaration `KAWA.eigenvalues_normalizedESymm_error` from `LeanGeometry.Analysis.SymmetricMean.MaclaurinBounds`
+- Local declaration `KAWA.empty_analytic_no_proper_subset` from `LeanGeometry.Geometry.Complex.AnalyticEquivalence`
+- Local declaration `KAWA.frobenius_sub_one_sq_eq_normalizedESymm` from `LeanGeometry.Analysis.SymmetricMean.Elementary`
+- Local declaration `KAWA.frobenius_sub_one_sq_le_of_maclaurin` from `LeanGeometry.Analysis.SymmetricMean.MaclaurinBounds`
+- Local declaration `KAWA.isAnalyticSubvariety_iff_allow_zero` from `LeanGeometry.Geometry.Complex.AnalyticEquivalence`
+- Local declaration `KAWA.isAnalyticSubvariety_iff_open_domain` from `LeanGeometry.Geometry.Complex.AnalyticEquivalence`
+- Local declaration `KAWA.normalizedESymm` from `LeanGeometry.Analysis.SymmetricMean.Elementary`
+- Local declaration `KAWA.normalizedESymm.congr_simp` from `LeanGeometry.Analysis.SymmetricMean.Elementary`
+- Local declaration `KAWA.normalizedESymm.eq_1` from `LeanGeometry.Analysis.SymmetricMean.Elementary`
+- Local declaration `KAWA.normalizedESymm_first_two_bounds` from `LeanGeometry.Analysis.SymmetricMean.MaclaurinBounds`
+- Local declaration `KAWA.normalizedESymm_le_pow` from `LeanGeometry.Analysis.SymmetricMean.Maclaurin`
+- Local declaration `KAWA.normalizedESymm_le_pow_of_support_card_le` from `LeanGeometry.Analysis.SymmetricMean.WedgeSpectrum`
+- Local declaration `KAWA.normalizedESymm_newton` from `LeanGeometry.Analysis.SymmetricMean.Maclaurin`
+- Local declaration `KAWA.normalizedESymm_nonneg` from `LeanGeometry.Analysis.SymmetricMean.Maclaurin`
+- Local declaration `KAWA.normalizedESymm_of_support_subset` from `LeanGeometry.Analysis.SymmetricMean.WedgeSpectrum`
+- Local declaration `KAWA.normalizedESymm_one` from `LeanGeometry.Analysis.SymmetricMean.Elementary`
+- Local declaration `KAWA.normalizedESymm_printed_exponent_counterexample` from `LeanGeometry.Analysis.SymmetricMean.WedgeSpectrum`
+- Local declaration `KAWA.normalizedESymm_root_antitone` from `LeanGeometry.Analysis.SymmetricMean.Maclaurin`
+- Local declaration `KAWA.normalizedESymm_root_bounds` from `LeanGeometry.Analysis.SymmetricMean.MaclaurinBounds`
+- Local declaration `KAWA.normalizedESymm_top` from `LeanGeometry.Analysis.SymmetricMean.Elementary`
+- Local declaration `KAWA.normalized_product_le_trace_pow` from `LeanGeometry.Analysis.SymmetricMean.WedgeEstimate`
+- Local declaration `KAWA.not_every_analytic_has_proper_locus` from `LeanGeometry.Geometry.Complex.AnalyticEquivalence`
+- Local declaration `KAWA.pow_div_le_choose` from `LeanGeometry.Analysis.SymmetricMean.WedgeEstimate`
+- Local declaration `KAWA.printed_wedge_exponent_counterexample` from `LeanGeometry.Analysis.SymmetricMean.WedgeEstimate`
+- Local declaration `KAWA.smoothRealModelEquiv` from `LeanGeometry.Bridges.Kahler.RealModel`
+- Local declaration `KAWA.smoothRealModelEquiv_apply` from `LeanGeometry.Bridges.Kahler.RealModel`
+- Local declaration `KAWA.smoothRealModelEquiv_symm_apply` from `LeanGeometry.Bridges.Kahler.RealModel`
+- Local declaration `KAWA.sum_products_insert` from `LeanGeometry.Analysis.SymmetricMean.Elementary`
+- Local declaration `KAWA.sum_sq_add_twice_pairs` from `LeanGeometry.Analysis.SymmetricMean.Elementary`
+- Local declaration `KAWA.sum_sq_sub_one_eq_normalizedESymm` from `LeanGeometry.Analysis.SymmetricMean.Elementary`
+- Local declaration `KAWA.sum_sq_sub_one_le` from `LeanGeometry.Analysis.SpectralEstimate`
+
+[Record 8120343570](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120343570) · SHA-256 `db9ba8b60dfd2eb0437a6bacbc9f3f83c9892307b6ce1a8425d28efbd55a1ac9`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.Chart` from `LeanGeometry.Geometry.Complex.ClosedForms`
+- Local declaration `KAWA.IsExactForm` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.IsExactForm.add` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.IsExactForm.neg` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.IsExactForm.smul` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.IsExactForm.sub` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.IsExactForm.zero` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.RawForm` from `LeanGeometry.Geometry.Complex.ClosedForms`
+- Local declaration `KAWA.RawOneForm` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.canonicalCoeff_eval` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.canonicalCoeff_frame` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.canonicalCoordinates` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.canonicalCoordinates_apply` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.canonicalCoordinates_symm_apply` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.canonicalFrame` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.canonicalFrame.eq_1` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.canonicalTransition` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.canonicalTransition.eq_1` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.canonicalTransition_analytic` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.canonicalTransition_mul` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.canonicalTransition_self` from `LeanGeometry.Geometry.Complex.CanonicalLine`
+- Local declaration `KAWA.chartHessian` from `LeanGeometry.Geometry.Complex.ChartHessian`
+- Local declaration `KAWA.chartHessian.eq_1` from `LeanGeometry.Geometry.Complex.ChartHessian`
+- Local declaration `KAWA.chartHessian_directional` from `LeanGeometry.Geometry.Complex.ChartHessian`
+- Local declaration `KAWA.chartHessian_isHermitian` from `LeanGeometry.Geometry.Complex.ChartHessian`
+- Local declaration `KAWA.chartHessian_nonpos` from `LeanGeometry.Geometry.Complex.ChartMaximum`
+- Local declaration `KAWA.chartJac` from `LeanGeometry.Geometry.Complex.ChartJacobian`
+- Local declaration `KAWA.chartJac_holomorphic` from `LeanGeometry.Geometry.Complex.ChartJacobian`
+- Local declaration `KAWA.chartJac_ne_zero` from `LeanGeometry.Geometry.Complex.ChartJacobian`
+- Local declaration `KAWA.chart_cartan_identity` from `LeanGeometry.Geometry.Complex.Cartan`
+- Local declaration `KAWA.chart_log_det_unique` from `LeanGeometry.Geometry.Complex.ChartHessian`
+- Local declaration `KAWA.closedForms` from `LeanGeometry.Geometry.Complex.ClosedForms`
+- Local declaration `KAWA.closedForms_smooth_subsequence` from `LeanGeometry.Geometry.Complex.ClosedFormCompactness`
+- Local declaration `KAWA.closedRealTwoForms` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.ddC_range_le_exactForms` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.ddC_range_le_exteriorDerivative_comap` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.deRhamClass` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.deRhamH2` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.dotProduct_leviMatrix` from `LeanGeometry.Geometry.Complex.ChartHessian`
+- Local declaration `KAWA.exactForms` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.exists_pointwise_sequence_of_chart_limit` from `LeanGeometry.Geometry.Complex.ClosedFormCompactness`
+- Local declaration `KAWA.extDeriv_contraction_closed` from `LeanGeometry.Geometry.Complex.Cartan`
+- Local declaration `KAWA.exteriorDerivative` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.exteriorDerivative_apply` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.exteriorDerivative_globalDC` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.forgetFormType` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.globalDC` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.globalDC_apply` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.h11ToDeRham` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.h11ToDeRham_apply` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.isHermitian_leviMatrix` from `LeanGeometry.Geometry.Complex.ChartHessian`
+- Local declaration `KAWA.leviMatrix` from `LeanGeometry.Geometry.Complex.ChartHessian`
+- Local declaration `KAWA.leviMatrix.congr_simp` from `LeanGeometry.Geometry.Complex.ChartHessian`
+- Local declaration `KAWA.leviValue` from `LeanGeometry.Geometry.Complex.ChartHessian`
+- Local declaration `KAWA.leviValue.eq_1` from `LeanGeometry.Geometry.Complex.ChartHessian`
+- Local declaration `KAWA.second_deriv_nonpos_at_local_max` from `LeanGeometry.Geometry.Complex.ChartMaximum`
+- Local declaration `KAWA.smooth_maximum` from `LeanGeometry.Geometry.Complex.ChartMaximum`
+- Local declaration `KAWA.trace_inv_mul_nonpos` from `LeanGeometry.Geometry.Complex.ChartMaximum`
+
+[Record 8120345845](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120345845) · SHA-256 `41af2fd6e2747bb46389c1b34f0c0b1db45e78010e7758b868da378671a1eb53`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.IsFiberSlice` from `LeanGeometry.Geometry.Complex.FiberAtlas`
+- Local declaration `KAWA.IsIrreducibleAnalyticSubvariety` from `LeanGeometry.Geometry.Complex.Irreducible`
+- Local declaration `KAWA.analytic_maximal_transition` from `LeanGeometry.Geometry.Complex.FiberAtlas`
+- Local declaration `KAWA.chartHessian_change` from `LeanGeometry.Geometry.Complex.LeviTransform`
+- Local declaration `KAWA.closedForms_limit_of_local_bounds` from `LeanGeometry.Geometry.Complex.FormJetCompactness`
+- Local declaration `KAWA.contDiffAt_log_normSq` from `LeanGeometry.Geometry.Complex.LogJacobian`
+- Local declaration `KAWA.contDiffOn_parameterIntegral` from `LeanGeometry.Geometry.Complex.ParameterIntegral`
+- Local declaration `KAWA.dC` from `LeanGeometry.Geometry.Complex.LeviTransform`
+- Local declaration `KAWA.dC_apply` from `LeanGeometry.Geometry.Complex.LeviTransform`
+- Local declaration `KAWA.ddCOfHessian` from `LeanGeometry.Geometry.Complex.ParameterIntegral`
+- Local declaration `KAWA.extDeriv_dC_apply_I` from `LeanGeometry.Geometry.Complex.LeviTransform`
+- Local declaration `KAWA.extDeriv_dC_apply_I_pos` from `LeanGeometry.Geometry.Complex.LeviTransform`
+- Local declaration `KAWA.extDeriv_dC_comp_complex` from `LeanGeometry.Geometry.Complex.LeviTransform`
+- Local declaration `KAWA.extDeriv_dC_eq` from `LeanGeometry.Geometry.Complex.LeviTransform`
+- Local declaration `KAWA.extDeriv_dC_eq_ddCOfHessian` from `LeanGeometry.Geometry.Complex.ParameterIntegral`
+- Local declaration `KAWA.extDeriv_dC_log_normSq_zero` from `LeanGeometry.Geometry.Complex.LogJacobian`
+- Local declaration `KAWA.extDeriv_dC_parameterIntegral` from `LeanGeometry.Geometry.Complex.ParameterIntegral`
+- Local declaration `KAWA.extDeriv_dC_re_zero` from `LeanGeometry.Geometry.Complex.LogJacobian`
+- Local declaration `KAWA.extDeriv_extDeriv_dC` from `LeanGeometry.Geometry.Complex.LeviTransform`
+- Local declaration `KAWA.extDeriv_extDeriv_dC_at` from `LeanGeometry.Geometry.Complex.LeviTransform`
+- Local declaration `KAWA.exterior11` from `LeanGeometry.Geometry.Complex.ExteriorWedge`
+- Local declaration `KAWA.exteriorFrame` from `LeanGeometry.Geometry.Complex.ExteriorWedge`
+- Local declaration `KAWA.exteriorFrame.eq_1` from `LeanGeometry.Geometry.Complex.ExteriorWedge`
+- Local declaration `KAWA.exteriorFrame_eq` from `LeanGeometry.Geometry.Complex.ExteriorWedge`
+- Local declaration `KAWA.exterior_product_eq` from `LeanGeometry.Geometry.Complex.ExteriorWedge`
+- Local declaration `KAWA.fiber_adjunction` from `LeanGeometry.Geometry.Complex.FiberAdjunction`
+- Local declaration `KAWA.fiber_adjunction_all` from `LeanGeometry.Geometry.Complex.FiberAdjunction`
+- Local declaration `KAWA.fiber_adjunction_of_mem_range` from `LeanGeometry.Geometry.Complex.FiberAdjunction`
+- Local declaration `KAWA.fiber_slice_analytic` from `LeanGeometry.Geometry.Complex.FiberAtlas`
+- Local declaration `KAWA.fiber_slice_transition` from `LeanGeometry.Geometry.Complex.FiberAtlas`
+- Local declaration `KAWA.fiber_slice_value` from `LeanGeometry.Geometry.Complex.FiberAtlas`
+- Local declaration `KAWA.fiber_transition_det` from `LeanGeometry.Geometry.Complex.FiberJacobian`
+- Local declaration `KAWA.h11ToDeRham_eq_zero_iff` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.h11ToDeRham_injective_iff` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.holomorphic_submersion_coordinates` from `LeanGeometry.Geometry.Complex.HolomorphicSubmersion`
+- Local declaration `KAWA.holomorphic_submersion_coordinates_at` from `LeanGeometry.Geometry.Complex.HolomorphicSubmersion`
+- Local declaration `KAWA.holomorphic_submersion_isOpenMap` from `LeanGeometry.Geometry.Complex.HolomorphicSubmersion`
+- Local declaration `KAWA.holomorphic_submersion_of_surjective_mfderiv` from `LeanGeometry.Geometry.Complex.HolomorphicSubmersion`
+- Local declaration `KAWA.isExactForm_ddC` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.isExactForm_iff_mem_range` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.isExactForm_iff_of_class_eq` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.kahlerVolume_exterior` from `LeanGeometry.Geometry.Complex.ExteriorWedge`
+- Local declaration `KAWA.leviMatrix_comp_complex` from `LeanGeometry.Geometry.Complex.LeviTransform`
+- Local declaration `KAWA.leviValue_comp_complex` from `LeanGeometry.Geometry.Complex.LeviTransform`
+- Local declaration `KAWA.log_normSq_eventually_re` from `LeanGeometry.Geometry.Complex.LogJacobian`
+- Local declaration `KAWA.normalized_neg_extDeriv_dC` from `LeanGeometry.Geometry.Complex.LeviTransform`
+- Local declaration `KAWA.posDef_leviMatrix_iff` from `LeanGeometry.Geometry.Complex.LeviTransform`
+- Local declaration `KAWA.second_deriv_comp_complex` from `LeanGeometry.Geometry.Complex.LeviTransform`
+- Local declaration `KAWA.smoothOneForms` from `LeanGeometry.Geometry.Complex.ExactForms`
+- Local declaration `KAWA.smooth_limit_of_local_bounds` from `LeanGeometry.Geometry.Complex.FormJetCompactness`
+- Local declaration `KAWA.submersion_fiber_atlas` from `LeanGeometry.Geometry.Complex.FiberAtlas`
+- Local declaration `KAWA.submersion_fiber_charts` from `LeanGeometry.Geometry.Complex.HolomorphicSubmersion`
+- Local declaration `KAWA.volumePhase.eq_1` from `LeanGeometry.Geometry.Complex.ExteriorWedge`
+- Local declaration `KAWA.wedgeTrace_exterior` from `LeanGeometry.Geometry.Complex.ExteriorWedge`
+
+[Record 8120347982](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120347982) · SHA-256 `8b80371c2a4a92574e774347928246cf9d1cfe39726ace17c8b4fb9b08f22409`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.PositiveTopForm` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm._sizeOf_inst` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.casesOn` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.change` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.coeff_real` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.ctorIdx` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.form` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.mk` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.mk._flat_ctor` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.mk.inj` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.mk.injEq` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.mk.noConfusion` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.mk.sizeOf_spec` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.noConfusion` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.noConfusionType` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.off` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.positive` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.rec` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.recOn` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.smooth` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveTopForm.toVolume` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.PositiveVolume.toTopForm` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.TopNN` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.differentiableAt_wirtinger` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.euclideanModelEquiv` from `LeanGeometry.Geometry.Complex.RealModel`
+- Local declaration `KAWA.fderiv_parameterIntegral` from `LeanGeometry.Geometry.Complex.ParameterIntegral`
+- Local declaration `KAWA.fderiv_wirtingerBar_apply` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.hasFDerivAt_integral_iteratedFDeriv` from `LeanGeometry.Geometry.Complex.ParameterIntegral`
+- Local declaration `KAWA.iteratedFDeriv_parameterIntegral` from `LeanGeometry.Geometry.Complex.ParameterIntegral`
+- Local declaration `KAWA.linear_derivative_parameterIntegral` from `LeanGeometry.Geometry.Complex.ParameterIntegral`
+- Local declaration `KAWA.positiveVolumeEquivTopForm` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.positiveVolumeEquivTopForm_eval` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.positiveVolumeEquivTopForm_symm_density` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.realEuclideanModel` from `LeanGeometry.Geometry.Complex.RealModel`
+- Local declaration `KAWA.realEuclideanModel.eq_1` from `LeanGeometry.Geometry.Complex.RealModel`
+- Local declaration `KAWA.realEuclideanModel_apply` from `LeanGeometry.Geometry.Complex.RealModel`
+- Local declaration `KAWA.realEuclideanModel_boundaryless` from `LeanGeometry.Geometry.Complex.RealModel`
+- Local declaration `KAWA.realEuclideanModel_finrank_ne_zero` from `LeanGeometry.Geometry.Complex.RealModel`
+- Local declaration `KAWA.realEuclideanModel_manifold` from `LeanGeometry.Geometry.Complex.RealModel`
+- Local declaration `KAWA.topCoeff` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.topCoeff.eq_1` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.topCoeff_frame` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.topCoeff_smul_frame` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.topEval` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.topEval.eq_1` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.topEval_change_iff` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.topEval_eq` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.topEval_positive_iff` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.topEval_pullback` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.volumeFrame` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.volumeFrame.eq_1` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.volumeFrame_eval` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.volumePhase` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+- Local declaration `KAWA.volumePhase_ne_zero` from `LeanGeometry.Geometry.Complex.VolumeFrame`
+
+[Record 8120350610](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120350610) · SHA-256 `381f3d4b5db60967e6a3c4c5e123d95c22a255c327adb3a71f4bc9295b49f18e`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.background_curvature_bound` from `LeanGeometry.Geometry.Kahler.BackgroundCurvature`
+- Local declaration `KAWA.bisectionalCurvature` from `LeanGeometry.Geometry.Kahler.Bisectional`
+- Local declaration `KAWA.bisectionalCurvature_apply` from `LeanGeometry.Geometry.Kahler.Bisectional`
+- Local declaration `KAWA.bisectionalCurvature_change` from `LeanGeometry.Geometry.Kahler.BisectionalChange`
+- Local declaration `KAWA.chernCurvature` from `LeanGeometry.Geometry.Kahler.ChernCurvature`
+- Local declaration `KAWA.chernCurvature.eq_1` from `LeanGeometry.Geometry.Kahler.ChernCurvature`
+- Local declaration `KAWA.chernCurvature_symm` from `LeanGeometry.Geometry.Kahler.ChernSymmetry`
+- Local declaration `KAWA.chernSymbol` from `LeanGeometry.Geometry.Kahler.ChernCurvature`
+- Local declaration `KAWA.chernSymbol.eq_1` from `LeanGeometry.Geometry.Kahler.ChernCurvature`
+- Local declaration `KAWA.chernSymbol_coordinates` from `LeanGeometry.Geometry.Kahler.ChernCurvature`
+- Local declaration `KAWA.chernSymbol_symm` from `LeanGeometry.Geometry.Kahler.ChernSymmetry`
+- Local declaration `KAWA.classTime` from `LeanGeometry.Geometry.Kahler.ClassRay`
+- Local declaration `KAWA.classTime_endpoint` from `LeanGeometry.Geometry.Kahler.ClassRay`
+- Local declaration `KAWA.classTime_eq` from `LeanGeometry.Geometry.Kahler.ClassRay`
+- Local declaration `KAWA.classTime_spec` from `LeanGeometry.Geometry.Kahler.ClassRay`
+- Local declaration `KAWA.curvatureComponents` from `LeanGeometry.Geometry.Kahler.CurvatureNorm`
+- Local declaration `KAWA.curvatureComponents.eq_1` from `LeanGeometry.Geometry.Kahler.CurvatureNorm`
+- Local declaration `KAWA.curvatureComponents_change` from `LeanGeometry.Geometry.Kahler.CurvatureChange`
+- Local declaration `KAWA.curvatureComponents_hermitian` from `LeanGeometry.Geometry.Kahler.Bisectional`
+- Local declaration `KAWA.curvatureNorm` from `LeanGeometry.Geometry.Kahler.CurvatureNorm`
+- Local declaration `KAWA.curvatureNorm_change` from `LeanGeometry.Geometry.Kahler.CurvatureChange`
+- Local declaration `KAWA.curvatureNorm_eq_frobenius` from `LeanGeometry.Geometry.Kahler.CurvatureNorm`
+- Local declaration `KAWA.curvatureNorm_eq_of_transform` from `LeanGeometry.Geometry.Kahler.CurvatureNorm`
+- Local declaration `KAWA.exists_ddC_of_connected` from `LeanGeometry.Geometry.Kahler.ComponentPotential`
+- Local declaration `KAWA.exists_kahler_exact_restriction` from `LeanGeometry.Geometry.Kahler.ComponentPotential`
+- Local declaration `KAWA.fderiv_wirtinger_apply` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.fderiv_wirtinger_ofReal` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.leviMatrix_eq_wirtingerBar_wirtinger` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.leviMatrix_eq_wirtinger_wirtingerBar` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.leviValue_eq_wirtingerBar_wirtinger` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.loweredCurvature` from `LeanGeometry.Geometry.Kahler.ChernCurvature`
+- Local declaration `KAWA.loweredCurvature.eq_1` from `LeanGeometry.Geometry.Kahler.ChernCurvature`
+- Local declaration `KAWA.loweredCurvature_adjoint` from `LeanGeometry.Geometry.Kahler.Bisectional`
+- Local declaration `KAWA.loweredCurvature_coordinates` from `LeanGeometry.Geometry.Kahler.ChernCurvature`
+- Local declaration `KAWA.loweredCurvature_entry_smooth` from `LeanGeometry.Geometry.Kahler.BackgroundCurvature`
+- Local declaration `KAWA.loweredCurvature_symm` from `LeanGeometry.Geometry.Kahler.ChernSymmetry`
+- Local declaration `KAWA.metricMatrix_wirtinger_symm` from `LeanGeometry.Geometry.Kahler.ChernSymmetry`
+- Local declaration `KAWA.positive_background` from `LeanGeometry.Geometry.Kahler.ClassRay`
+- Local declaration `KAWA.ricciForm_matrix_levi` from `LeanGeometry.Geometry.Kahler.ChernCurvature`
+- Local declaration `KAWA.ricciTensor` from `LeanGeometry.Geometry.Kahler.ChernCurvature`
+- Local declaration `KAWA.ricciTensor.eq_1` from `LeanGeometry.Geometry.Kahler.ChernCurvature`
+- Local declaration `KAWA.ricciTensor_contraction` from `LeanGeometry.Geometry.Kahler.ChernCurvature`
+- Local declaration `KAWA.ricciTensor_trace` from `LeanGeometry.Geometry.Kahler.ChernCurvature`
+- Local declaration `KAWA.riemannNorm` from `LeanGeometry.Geometry.Kahler.CurvatureChange`
+- Local declaration `KAWA.riemannNorm_apply` from `LeanGeometry.Geometry.Kahler.CurvatureChange`
+- Local declaration `KAWA.wirtinger` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.wirtinger.eq_1` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.wirtingerBar` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.wirtingerBar.eq_1` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.wirtingerBar_apply` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.wirtingerBar_comp_clm` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.wirtingerBar_trace` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.wirtingerBar_wirtinger_comm` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.wirtinger_apply` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.wirtinger_comp_clm` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.wirtinger_eq_ofReal` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.wirtinger_trace` from `LeanGeometry.Geometry.Complex.Wirtinger`
+- Local declaration `KAWA.zero_dimensional_witness` from `LeanGeometry.Geometry.Kahler.Boundary`
+
+[Record 8120352798](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120352798) · SHA-256 `c8482c3544a35a18f886efe88254b64b04bf6b39f0e266448e88fac3b6dab2cc`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.H11` from `LeanGeometry.Geometry.Kahler.KahlerClass`
+- Local declaration `KAWA.KahlerMetric` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.chernCurvature` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.chernCurvature.eq_1` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.chernCurvature_coordinates` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.chernCurvature_eq` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.chernSymbol` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.chernSymbol.eq_1` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.chernSymbol_coordinates` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.chernSymbol_eq` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.chernSymbol_symm` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.exp_logDet` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.RealQuotient` from `LeanGeometry.Geometry.Kahler.KahlerClass`
+- Local declaration `KAWA.background_with_volume` from `LeanGeometry.Geometry.Kahler.FirstChern`
+- Local declaration `KAWA.chart_change_contDiffAt` from `LeanGeometry.Geometry.Kahler.GlobalPotential`
+- Local declaration `KAWA.classOf` from `LeanGeometry.Geometry.Kahler.KahlerClass`
+- Local declaration `KAWA.class_eq_iff` from `LeanGeometry.Geometry.Kahler.KahlerClass`
+- Local declaration `KAWA.contDiffAt_extDeriv_dC` from `LeanGeometry.Geometry.Kahler.GlobalPotential`
+- Local declaration `KAWA.curvatureNorm.eq_1` from `LeanGeometry.Geometry.Kahler.CurvatureScale`
+- Local declaration `KAWA.curvatureNorm_sq_eq_sum` from `LeanGeometry.Geometry.Kahler.CurvatureNorm`
+- Local declaration `KAWA.ddC` from `LeanGeometry.Geometry.Kahler.GlobalPotential`
+- Local declaration `KAWA.ddC.congr_simp` from `LeanGeometry.Geometry.Kahler.KahlerClass`
+- Local declaration `KAWA.ddC_apply` from `LeanGeometry.Geometry.Kahler.GlobalPotential`
+- Local declaration `KAWA.eventually_kahler_variation` from `LeanGeometry.Geometry.Kahler.FormOpen`
+- Local declaration `KAWA.exists_metric_frame` from `LeanGeometry.Geometry.Kahler.CurvatureNorm`
+- Local declaration `KAWA.extDeriv_dC_add` from `LeanGeometry.Geometry.Kahler.GlobalPotential`
+- Local declaration `KAWA.extDeriv_dC_smul` from `LeanGeometry.Geometry.Kahler.GlobalPotential`
+- Local declaration `KAWA.firstChernClass` from `LeanGeometry.Geometry.Kahler.FirstChern`
+- Local declaration `KAWA.firstChernClass.eq_1` from `LeanGeometry.Geometry.Kahler.FirstChern`
+- Local declaration `KAWA.firstChernClass_eq` from `LeanGeometry.Geometry.Kahler.FirstChern`
+- Local declaration `KAWA.isOpen_IsKahler` from `LeanGeometry.Geometry.Kahler.FormOpen`
+- Local declaration `KAWA.kahlerCone` from `LeanGeometry.Geometry.Kahler.KahlerClass`
+- Local declaration `KAWA.kahlerCone_disjoint_neg_iff` from `LeanGeometry.Geometry.Kahler.KahlerClass`
+- Local declaration `KAWA.kahlerDualField` from `LeanGeometry.Geometry.Kahler.DualField`
+- Local declaration `KAWA.kahlerDualField_chart` from `LeanGeometry.Geometry.Kahler.DualField`
+- Local declaration `KAWA.kahlerDualField_model_germ` from `LeanGeometry.Geometry.Kahler.DualField`
+- Local declaration `KAWA.kahlerDualField_trivializationAt` from `LeanGeometry.Geometry.Kahler.DualField`
+- Local declaration `KAWA.localDDC_const_add` from `LeanGeometry.Geometry.Kahler.FirstChern`
+- Local declaration `KAWA.mem_kahlerCone_iff` from `LeanGeometry.Geometry.Kahler.KahlerClass`
+- Local declaration `KAWA.metric_frame_iff` from `LeanGeometry.Geometry.Kahler.CurvatureNorm`
+- Local declaration `KAWA.not_kahler_ddC` from `LeanGeometry.Geometry.Kahler.KahlerClass`
+- Local declaration `KAWA.prescribed_ricci_volume` from `LeanGeometry.Geometry.Kahler.FirstChern`
+- Local declaration `KAWA.rawDDC` from `LeanGeometry.Geometry.Kahler.GlobalPotential`
+- Local declaration `KAWA.rawDDC.eq_1` from `LeanGeometry.Geometry.Kahler.GlobalPotential`
+- Local declaration `KAWA.rawDDC_apply` from `LeanGeometry.Geometry.Kahler.GlobalPotential`
+- Local declaration `KAWA.rawDDC_mem` from `LeanGeometry.Geometry.Kahler.GlobalPotential`
+- Local declaration `KAWA.realEuclideanModel_coordChange` from `LeanGeometry.Geometry.Kahler.DualField`
+- Local declaration `KAWA.real_smooth_manifold` from `LeanGeometry.Geometry.Kahler.GlobalPotential`
+- Local declaration `KAWA.ricciForm` from `LeanGeometry.Geometry.Kahler.FirstChern`
+- Local declaration `KAWA.ricciForm.eq_1` from `LeanGeometry.Geometry.Kahler.FirstChern`
+- Local declaration `KAWA.ricciForm_apply` from `LeanGeometry.Geometry.Kahler.FirstChern`
+- Local declaration `KAWA.ricciForm_sub` from `LeanGeometry.Geometry.Kahler.FirstChern`
+- Local declaration `KAWA.ricciVolume_class` from `LeanGeometry.Geometry.Kahler.FirstChern`
+- Local declaration `KAWA.riemannNorm_smul` from `LeanGeometry.Geometry.Kahler.CurvatureScale`
+- Local declaration `KAWA.scalarCurvature_abs_le_curvatureNorm` from `LeanGeometry.Geometry.Kahler.CurvatureNorm`
+- Local declaration `KAWA.scalarCurvature_eq_frame_trace` from `LeanGeometry.Geometry.Kahler.CurvatureNorm`
+- Local declaration `KAWA.smooth_in_chart` from `LeanGeometry.Geometry.Kahler.GlobalPotential`
+- Local declaration `KAWA.zero_mem_kahlerCone_iff` from `LeanGeometry.Geometry.Kahler.KahlerClass`
+
+[Record 8120354789](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120354789) · SHA-256 `6b79010259702f9faa85f6ec3b3e78f1e09f4182e48c7f5370c0c1975453a99f`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.KahlerMetric.kahlerLog` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.kahlerLog_chart` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.kahlerLog_eq` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.logDet` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.loweredCurvature` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.loweredCurvature.eq_1` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.loweredCurvature_coordinates` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.loweredCurvature_eq` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.loweredCurvature_formula` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.matrix` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.matrix_posDef` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.partialBar` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.partialBar_eq` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.partialZ` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.partialZ_eq` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.ricciForm_matrix` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.ricciTensor` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.ricciTensor.eq_1` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.ricciTensor_contraction` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.ricciTensor_eq` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.ricciTensor_log_det` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.KahlerMetric.scalarCurvature_coordinates` from `LeanGeometry.Geometry.Kahler.KahlerCoordinates`
+- Local declaration `KAWA.factorial_pos_real` from `LeanGeometry.Geometry.Kahler.KahlerVolume`
+- Local declaration `KAWA.kahlerDual` from `LeanGeometry.Geometry.Kahler.KahlerDual`
+- Local declaration `KAWA.kahlerDual_cartan` from `LeanGeometry.Geometry.Kahler.KahlerDual`
+- Local declaration `KAWA.kahlerDual_change` from `LeanGeometry.Geometry.Kahler.KahlerDual`
+- Local declaration `KAWA.kahlerDual_contraction` from `LeanGeometry.Geometry.Kahler.KahlerDual`
+- Local declaration `KAWA.kahlerDual_globalDC` from `LeanGeometry.Geometry.Kahler.KahlerDual`
+- Local declaration `KAWA.kahlerDual_smooth` from `LeanGeometry.Geometry.Kahler.KahlerDual`
+- Local declaration `KAWA.kahlerDual_unique` from `LeanGeometry.Geometry.Kahler.KahlerDual`
+- Local declaration `KAWA.kahlerLog` from `LeanGeometry.Geometry.Kahler.KahlerVolume`
+- Local declaration `KAWA.kahlerLog_chart` from `LeanGeometry.Geometry.Kahler.KahlerVolume`
+- Local declaration `KAWA.kahlerLog_eq` from `LeanGeometry.Geometry.Kahler.KahlerVolume`
+- Local declaration `KAWA.kahlerVolume` from `LeanGeometry.Geometry.Kahler.KahlerVolume`
+- Local declaration `KAWA.kahlerVolume.eq_1` from `LeanGeometry.Geometry.Kahler.KahlerVolume`
+- Local declaration `KAWA.kahlerVolume_apply` from `LeanGeometry.Geometry.Kahler.KahlerVolume`
+- Local declaration `KAWA.kahlerVolume_log_ratio` from `LeanGeometry.Geometry.Kahler.KahlerVolume`
+- Local declaration `KAWA.kahler_contraction_invertible` from `LeanGeometry.Geometry.Kahler.KahlerDual`
+- Local declaration `KAWA.loweredCurvature_formula` from `LeanGeometry.Geometry.Kahler.LoweredCurvature`
+- Local declaration `KAWA.loweredCurvature_product` from `LeanGeometry.Geometry.Kahler.LoweredCurvature`
+- Local declaration `KAWA.metricMatrix` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix.eq_1` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_change` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_det_change` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_det_change_complex` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_det_contDiffAt` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_det_pos` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_det_real` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_det_smooth` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_entry_smooth` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_eq_of_eval` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_eval` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_isHermitian` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_log_det_change` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_mixed_entry` from `LeanGeometry.Geometry.Kahler.LoweredCurvature`
+- Local declaration `KAWA.metricMatrix_wirtingerBar` from `LeanGeometry.Geometry.Kahler.MetricConjugate`
+- Local declaration `KAWA.wirtingerBar_congr` from `LeanGeometry.Geometry.Kahler.LoweredCurvature`
+- Local declaration `KAWA.wirtingerBar_matrix_mul` from `LeanGeometry.Geometry.Kahler.LoweredCurvature`
+
+[Record 8120357321](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120357321) · SHA-256 `73ddd616d03558995e449b0b9ef5e36fcdcbc8933ac483b25794c160d3db87bd`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.IsReal11` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.IsReal11.entry_smooth` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.IsReal11.matrix_change` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.IsReal11.matrix_eval` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.closedForm_isReal11` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.complexLaplacian` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.complexLaplacian_apply` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.complexLaplacian_coordinates` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.complexLaplacian_eq_trace` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.complexLaplacian_maximum` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.complexLaplacian_minimum` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.differentiableAt_matrix_entry` from `LeanGeometry.Geometry.Kahler.MetricLogDerivative`
+- Local declaration `KAWA.differentiableAt_matrix_mul` from `LeanGeometry.Geometry.Kahler.MetricLogDerivative`
+- Local declaration `KAWA.fderiv_matrix_entry_apply` from `LeanGeometry.Geometry.Kahler.MetricLogDerivative`
+- Local declaration `KAWA.fderiv_matrix_mul_apply` from `LeanGeometry.Geometry.Kahler.MetricLogDerivative`
+- Local declaration `KAWA.formMatrix` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.formMatrix.eq_1` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.formMatrix_add` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.formMatrix_closed` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.formMatrix_smul` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.formMatrix_wedge_iff` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.form_trace_change` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.form_trace_real` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.gradientForm` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.gradientForm.eq_1` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.gradientForm_isReal11` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.gradientForm_matrix` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.gradientForm_trace` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.gradientNormSq` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.gradientNormSq_coordinates` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.gradientNormSq_nonneg_and_eq_zero` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.gradientNormSq_smooth` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.gradientWedge` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.gradientWedge.eq_1` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.gradientWedge_apply` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.gradientWedge_complex` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.gradientWedge_matrix` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.holomorphicPart` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.holomorphicPart.eq_1` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.holomorphicPart_add_star` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.matrix_le_trace_mul` from `LeanGeometry.Geometry.Kahler.MetricOrder`
+- Local declaration `KAWA.metricMatrix_add` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.metricMatrix_ddC` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.metricMatrix_inv_differentiableAt` from `LeanGeometry.Geometry.Kahler.MetricLogDerivative`
+- Local declaration `KAWA.metricMatrix_inv_fderiv` from `LeanGeometry.Geometry.Kahler.MetricLogDerivative`
+- Local declaration `KAWA.metricMatrix_inv_smooth` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.metricMatrix_log_det_fderiv` from `LeanGeometry.Geometry.Kahler.MetricLogDerivative`
+- Local declaration `KAWA.metricMatrix_log_det_smooth` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_log_ratio_change` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_posDef` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_printed` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metricMatrix_smooth` from `LeanGeometry.Geometry.Kahler.MetricDensity`
+- Local declaration `KAWA.metric_le_trace_mul` from `LeanGeometry.Geometry.Kahler.MetricOrder`
+- Local declaration `KAWA.partialCoeffs` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.partialCoeffs.eq_1` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.partialCoeffs_dotProduct` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.partialCoeffs_eq_zero_iff` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+- Local declaration `KAWA.trace_gradientForm_eq_normSq` from `LeanGeometry.Geometry.Kahler.MetricGradient`
+
+[Record 8120359483](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120359483) · SHA-256 `9c2c48c00053d41cb8c4f564217e936ea26b78d34e37dd69caeee4705fdbf9f6`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.IsKahler` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+- Local declaration `KAWA.IsKahler.add` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+- Local declaration `KAWA.IsKahler.congr_simp` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+- Local declaration `KAWA.IsKahler.convex` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+- Local declaration `KAWA.IsKahler.eq_1` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+- Local declaration `KAWA.IsKahler.smul` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+- Local declaration `KAWA.IsNef` from `LeanGeometry.Geometry.Kahler.Nef`
+- Local declaration `KAWA.chartTransition_invertible` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+- Local declaration `KAWA.closedForm_existsUnique_matrix` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+- Local declaration `KAWA.complexLaplacian_const` from `LeanGeometry.Geometry.Kahler.MetricTracePositive`
+- Local declaration `KAWA.constant_on_component_of_ddC_zero` from `LeanGeometry.Geometry.Kahler.Pluriharmonic`
+- Local declaration `KAWA.ddC_zero_of_locally_constant` from `LeanGeometry.Geometry.Kahler.Pluriharmonic`
+- Local declaration `KAWA.eventually_eq_of_ddC_zero_of_local_max` from `LeanGeometry.Geometry.Kahler.Pluriharmonic`
+- Local declaration `KAWA.harmonic_disk_maximum` from `LeanGeometry.Geometry.Kahler.Pluriharmonic`
+- Local declaration `KAWA.hasDerivWithinAt_ico_iff` from `LeanGeometry.Geometry.Kahler.PrimitiveForms`
+- Local declaration `KAWA.heat_first` from `LeanGeometry.Geometry.Kahler.MetricTracePositive`
+- Local declaration `KAWA.heat_second` from `LeanGeometry.Geometry.Kahler.MetricTracePositive`
+- Local declaration `KAWA.hermitian_matrix_unique` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+- Local declaration `KAWA.hermitian_wedge_eval` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+- Local declaration `KAWA.isKahler_iff_coordinate_wedge` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+- Local declaration `KAWA.isKahler_iff_posDef` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+- Local declaration `KAWA.isKahler_iff_sphere` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+- Local declaration `KAWA.isOpen_kahlerCone` from `LeanGeometry.Geometry.Kahler.Nef`
+- Local declaration `KAWA.kahlerDualField_at` from `LeanGeometry.Geometry.Kahler.RealGradient`
+- Local declaration `KAWA.laplacian_affine_line` from `LeanGeometry.Geometry.Kahler.Pluriharmonic`
+- Local declaration `KAWA.localDDC_continuous_time` from `LeanGeometry.Geometry.Kahler.PrimitiveForms`
+- Local declaration `KAWA.metricMatrix_smul` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.metricTrace` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.metricTrace_apply` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.metricTrace_nonneg` from `LeanGeometry.Geometry.Kahler.MetricTracePositive`
+- Local declaration `KAWA.metricTrace_pos` from `LeanGeometry.Geometry.Kahler.MetricTracePositive`
+- Local declaration `KAWA.metricTrace_self` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.moduleTopology_eq_finite` from `LeanGeometry.Geometry.Kahler.Nef`
+- Local declaration `KAWA.nef_add_kahler` from `LeanGeometry.Geometry.Kahler.Nef`
+- Local declaration `KAWA.nef_iff` from `LeanGeometry.Geometry.Kahler.Nef`
+- Local declaration `KAWA.negative_einstein_unique` from `LeanGeometry.Geometry.Kahler.NegativeEinstein`
+- Local declaration `KAWA.pluriharmonic_local_max` from `LeanGeometry.Geometry.Kahler.Pluriharmonic`
+- Local declaration `KAWA.positive_iff_posDef` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+- Local declaration `KAWA.positive_iff_sphere` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+- Local declaration `KAWA.potential_nonunique_of_not_preconnected` from `LeanGeometry.Geometry.Kahler.Pluriharmonic`
+- Local declaration `KAWA.potential_unique` from `LeanGeometry.Geometry.Kahler.Pluriharmonic`
+- Local declaration `KAWA.potential_unique_iff_preconnected` from `LeanGeometry.Geometry.Kahler.Pluriharmonic`
+- Local declaration `KAWA.potential_unique_on_component` from `LeanGeometry.Geometry.Kahler.Pluriharmonic`
+- Local declaration `KAWA.preferredTrace` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.primitive_interval` from `LeanGeometry.Geometry.Kahler.PrimitiveForms`
+- Local declaration `KAWA.realFormTrace` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.realFormTrace_apply` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.realFormTrace_coordinates` from `LeanGeometry.Geometry.Kahler.MetricTrace`
+- Local declaration `KAWA.realMetric_inner_dual_globalDC` from `LeanGeometry.Geometry.Kahler.RealGradient`
+- Local declaration `KAWA.second_deriv_affine_line` from `LeanGeometry.Geometry.Kahler.Pluriharmonic`
+- Local declaration `KAWA.smoothRealModelEquiv_mfderiv` from `LeanGeometry.Geometry.Kahler.RealGradient`
+- Local declaration `KAWA.smooth_slice` from `LeanGeometry.Geometry.Kahler.PrimitiveForms`
+- Local declaration `KAWA.smooth_spatialPrimitive` from `LeanGeometry.Geometry.Kahler.PrimitiveForms`
+- Local declaration `KAWA.spatialPrimitive` from `LeanGeometry.Geometry.Kahler.PrimitiveForms`
+- Local declaration `KAWA.spatialPrimitive_apply` from `LeanGeometry.Geometry.Kahler.PrimitiveForms`
+- Local declaration `KAWA.spatialPrimitive_ddC` from `LeanGeometry.Geometry.Kahler.PrimitiveForms`
+- Local declaration `KAWA.sphere_positive_iff_of_overlap` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+- Local declaration `KAWA.star_hermitian_pairing` from `LeanGeometry.Geometry.Kahler.PositiveForms`
+
+[Record 8120361789](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120361789) · SHA-256 `4412458321eb46908f32ff1adf61fd70d89ef8cd47115b921240a5c35efbb129`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.PositiveVolume` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume._sizeOf_inst` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.casesOn` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.change` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.ctorIdx` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.density` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.mk` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.mk._flat_ctor` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.mk.congr_simp` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.mk.inj` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.mk.injEq` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.mk.noConfusion` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.chernCurvature_coordinates` from `LeanGeometry.Geometry.Kahler.RicciContraction`
+- Local declaration `KAWA.chernSymbol_differentiableAt` from `LeanGeometry.Geometry.Kahler.RicciContraction`
+- Local declaration `KAWA.chernSymbol_trace` from `LeanGeometry.Geometry.Kahler.RicciContraction`
+- Local declaration `KAWA.contraction_trace_ricci` from `LeanGeometry.Geometry.Kahler.TraceContraction`
+- Local declaration `KAWA.kahlerVolume_log_ratio_smul` from `LeanGeometry.Geometry.Kahler.RicciScale`
+- Local declaration `KAWA.loweredCurvature_bar_symm` from `LeanGeometry.Geometry.Kahler.TraceContraction`
+- Local declaration `KAWA.loweredCurvature_pair` from `LeanGeometry.Geometry.Kahler.TraceContraction`
+- Local declaration `KAWA.metricMatrix_antiholomorphic_symm` from `LeanGeometry.Geometry.Kahler.TraceContraction`
+- Local declaration `KAWA.realGram` from `LeanGeometry.Geometry.Kahler.RealGram`
+- Local declaration `KAWA.realGram.eq_1` from `LeanGeometry.Geometry.Kahler.RealGram`
+- Local declaration `KAWA.realGram_density` from `LeanGeometry.Geometry.Kahler.RealGram`
+- Local declaration `KAWA.realGram_det` from `LeanGeometry.Geometry.Kahler.RealGram`
+- Local declaration `KAWA.realGram_log_fderiv` from `LeanGeometry.Geometry.Kahler.RealGram`
+- Local declaration `KAWA.realGram_posDef` from `LeanGeometry.Geometry.Kahler.RealGram`
+- Local declaration `KAWA.realMetric` from `LeanGeometry.Geometry.Kahler.RealMetric`
+- Local declaration `KAWA.realMetricAt` from `LeanGeometry.Geometry.Kahler.RealMetric`
+- Local declaration `KAWA.realMetricAt_apply` from `LeanGeometry.Geometry.Kahler.RealMetric`
+- Local declaration `KAWA.realMetricAt_chart` from `LeanGeometry.Geometry.Kahler.RealMetric`
+- Local declaration `KAWA.realMetricAt_pos` from `LeanGeometry.Geometry.Kahler.RealMetric`
+- Local declaration `KAWA.realMetricAt_symm` from `LeanGeometry.Geometry.Kahler.RealMetric`
+- Local declaration `KAWA.realMetricPairing` from `LeanGeometry.Geometry.Kahler.RealMetric`
+- Local declaration `KAWA.realMetricPairing_apply` from `LeanGeometry.Geometry.Kahler.RealMetric`
+- Local declaration `KAWA.realMetric_inner` from `LeanGeometry.Geometry.Kahler.RealMetric`
+- Local declaration `KAWA.realMetric_inner_chart` from `LeanGeometry.Geometry.Kahler.RealMetric`
+- Local declaration `KAWA.realModel_symmL` from `LeanGeometry.Geometry.Kahler.RealMetric`
+- Local declaration `KAWA.relativeMetricDerivative` from `LeanGeometry.Geometry.Kahler.TraceDerivatives`
+- Local declaration `KAWA.relativeMetricDerivative.eq_1` from `LeanGeometry.Geometry.Kahler.TraceDerivatives`
+- Local declaration `KAWA.ricciForm_curvature_eval` from `LeanGeometry.Geometry.Kahler.RicciContraction`
+- Local declaration `KAWA.ricciForm_matrix` from `LeanGeometry.Geometry.Kahler.RicciContraction`
+- Local declaration `KAWA.ricciForm_matrix_contracted` from `LeanGeometry.Geometry.Kahler.TraceContraction`
+- Local declaration `KAWA.ricciForm_smul` from `LeanGeometry.Geometry.Kahler.RicciScale`
+- Local declaration `KAWA.ricciTensor_levi` from `LeanGeometry.Geometry.Kahler.RicciContraction`
+- Local declaration `KAWA.ricciTensor_log_det` from `LeanGeometry.Geometry.Kahler.RicciContraction`
+- Local declaration `KAWA.scalarCurvature` from `LeanGeometry.Geometry.Kahler.RicciContraction`
+- Local declaration `KAWA.scalarCurvature.eq_1` from `LeanGeometry.Geometry.Kahler.RicciContraction`
+- Local declaration `KAWA.scalarCurvature_coordinates` from `LeanGeometry.Geometry.Kahler.RicciContraction`
+- Local declaration `KAWA.wirtingerBar_relativeMetricDerivative` from `LeanGeometry.Geometry.Kahler.TraceDerivatives`
+- Local declaration `KAWA.wirtingerBar_wirtinger_relative_trace` from `LeanGeometry.Geometry.Kahler.TraceDerivatives`
+- Local declaration `KAWA.wirtinger_relative_trace` from `LeanGeometry.Geometry.Kahler.TraceDerivatives`
+
+[Record 8120364201](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120364201) · SHA-256 `c6d9b1c429a8b344b3d27642d0348e598a3bb03b2c26fc4bdff7f03655343855`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.Flat.Circle` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.Torus` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.closed_lattice` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.collapses_to_point` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.compact_torus` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.continuous_reduce` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.continuous_shear` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.dist_sq_le` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.eventually_small_dist` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.homeomorph` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.local_isometry` from `LeanGeometry.Geometry.Metric.FlatGeometry`
+- Local declaration `KAWA.Flat.local_squared_distance` from `LeanGeometry.Geometry.Metric.FlatGeometry`
+- Local declaration `KAWA.Flat.marking` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.marking_mk` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.minimizing_lift` from `LeanGeometry.Geometry.Metric.FlatGeometry`
+- Local declaration `KAWA.Flat.minimizing_segment` from `LeanGeometry.Geometry.Metric.FlatGeometry`
+- Local declaration `KAWA.Flat.norm_shear_sq` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.not_converges_to_circle` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.parameter` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.parameter_le` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.reduce` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.shear.eq_1` from `LeanGeometry.Geometry.Metric.FlatGeometry`
+- Local declaration `KAWA.Flat.short_period` from `LeanGeometry.Geometry.Metric.FlatGeometry`
+- Local declaration `KAWA.PositiveVolume.mk.sizeOf_spec` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.noConfusion` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.noConfusionType` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.off` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.positive` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.rec` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.recOn` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.PositiveVolume.smooth` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.closedForm_ext` from `LeanGeometry.Geometry.Kahler.VolumeRicci`
+- Local declaration `KAWA.densityCurvature` from `LeanGeometry.Geometry.Kahler.VolumeRicci`
+- Local declaration `KAWA.densityCurvature.eq_1` from `LeanGeometry.Geometry.Kahler.VolumeRicci`
+- Local declaration `KAWA.densityCurvature_apply` from `LeanGeometry.Geometry.Kahler.VolumeRicci`
+- Local declaration `KAWA.densityCurvature_change` from `LeanGeometry.Geometry.Kahler.VolumeRicci`
+- Local declaration `KAWA.densityCurvature_mem` from `LeanGeometry.Geometry.Kahler.VolumeRicci`
+- Local declaration `KAWA.localDDC` from `LeanGeometry.Geometry.Kahler.VolumeRicci`
+- Local declaration `KAWA.localDDC.eq_1` from `LeanGeometry.Geometry.Kahler.VolumeRicci`
+- Local declaration `KAWA.localDDC_congr` from `LeanGeometry.Geometry.Kahler.VolumeRicci`
+- Local declaration `KAWA.localDDC_sub` from `LeanGeometry.Geometry.Kahler.VolumeRicci`
+- Local declaration `KAWA.logDensityDiff` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.logDensityDiff_chart` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.ricciVolume` from `LeanGeometry.Geometry.Kahler.VolumeRicci`
+- Local declaration `KAWA.ricciVolume_apply` from `LeanGeometry.Geometry.Kahler.VolumeRicci`
+- Local declaration `KAWA.ricciVolume_class_eq` from `LeanGeometry.Geometry.Kahler.VolumeRicci`
+- Local declaration `KAWA.ricciVolume_scale` from `LeanGeometry.Geometry.Kahler.VolumeRicci`
+- Local declaration `KAWA.ricciVolume_sub` from `LeanGeometry.Geometry.Kahler.VolumeRicci`
+- Local declaration `KAWA.scaleVolume` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.scaleVolume.eq_1` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.scaleVolume_logRatio` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.volumeLogRatio` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.volumeLogRatio.congr_simp` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.volumeLogRatio_chart` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.volumeLogRatio_scale` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.volume_ext` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.volume_log_change` from `LeanGeometry.Geometry.Kahler.Volume`
+- Local declaration `KAWA.volume_log_smooth` from `LeanGeometry.Geometry.Kahler.Volume`
+
+[Record 8120366184](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120366184) · SHA-256 `201c2f09b2947405a855acea147658cfac00fc12e9dbace80d82fa15f491a4da`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.BoundedApprox` from `LeanGeometry.KahlerRicciFlow.BoundedPotential`
+- Local declaration `KAWA.BoundedApprox.change_reference` from `LeanGeometry.KahlerRicciFlow.BoundedPotential`
+- Local declaration `KAWA.BoundedApprox.congr` from `LeanGeometry.KahlerRicciFlow.BoundedPotential`
+- Local declaration `KAWA.BoundedApprox.nef` from `LeanGeometry.KahlerRicciFlow.BoundedPotential`
+- Local declaration `KAWA.Flat.flat_quotient_counterexample` from `LeanGeometry.Geometry.Metric.LengthComparison`
+- Local declaration `KAWA.Flat.projected_distance_failure` from `LeanGeometry.Geometry.Metric.LengthComparison`
+- Local declaration `KAWA.Flat.reduce_shear` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.reduce_surjective` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.Flat.shear` from `LeanGeometry.Geometry.Metric.FlatTorus`
+- Local declaration `KAWA.GHClose` from `LeanGeometry.Geometry.Metric.GHClose`
+- Local declaration `KAWA.GHClose.ghDist_le` from `LeanGeometry.Geometry.Metric.GromovHausdorff`
+- Local declaration `KAWA.GHConverges` from `LeanGeometry.Geometry.Metric.GHConverges`
+- Local declaration `KAWA.IsKahlerRicciFlow.hasDerivWithinAt_metricMatrix_calabi` from `LeanGeometry.KahlerRicciFlow.CalabiControl`
+- Local declaration `KAWA.SmoothMetricFamily.continuous_calabiFunction` from `LeanGeometry.KahlerRicciFlow.CalabiInvariant`
+- Local declaration `KAWA.SmoothMetricFamily.locallySmooth_calabiEnergy` from `LeanGeometry.KahlerRicciFlow.CalabiInvariant`
+- Local declaration `KAWA.abs_le_of_zero_mean` from `LeanGeometry.Geometry.Metric.ZeroMean`
+- Local declaration `KAWA.abs_torusForm_sub_le` from `LeanGeometry.Geometry.Metric.TorusWinding`
+- Local declaration `KAWA.asymptotic_comparison` from `LeanGeometry.KahlerRicciFlow.AsymptoticComparison`
+- Local declaration `KAWA.boundedApprox_iff_weak` from `LeanGeometry.KahlerRicciFlow.BoundedPotential`
+- Local declaration `KAWA.bounded_approx_of_kahler_rep` from `LeanGeometry.KahlerRicciFlow.BoundedPotential`
+- Local declaration `KAWA.bounded_approx_of_lower` from `LeanGeometry.KahlerRicciFlow.BoundedPotential`
+- Local declaration `KAWA.bounded_approx_of_semipositive_rep` from `LeanGeometry.KahlerRicciFlow.BoundedPotential`
+- Local declaration `KAWA.calabiEnergy` from `LeanGeometry.KahlerRicciFlow.CalabiControl`
+- Local declaration `KAWA.calabiEnergy_change` from `LeanGeometry.KahlerRicciFlow.CalabiInvariant`
+- Local declaration `KAWA.calabiEnergy_connection` from `LeanGeometry.KahlerRicciFlow.CalabiControl`
+- Local declaration `KAWA.calabiEnergy_le_trace` from `LeanGeometry.KahlerRicciFlow.CalabiControl`
+- Local declaration `KAWA.calabiEnergy_nonneg` from `LeanGeometry.KahlerRicciFlow.CalabiControl`
+- Local declaration `KAWA.calabiEnergy_smooth` from `LeanGeometry.KahlerRicciFlow.CalabiInvariant`
+- Local declaration `KAWA.calabiFunction` from `LeanGeometry.KahlerRicciFlow.CalabiInvariant`
+- Local declaration `KAWA.calabiFunction_apply` from `LeanGeometry.KahlerRicciFlow.CalabiInvariant`
+- Local declaration `KAWA.calabiFunction_nonneg` from `LeanGeometry.KahlerRicciFlow.CalabiInvariant`
+- Local declaration `KAWA.calabi_connection_curvature` from `LeanGeometry.KahlerRicciFlow.CalabiControl`
+- Local declaration `KAWA.chernSymbol_difference_change` from `LeanGeometry.KahlerRicciFlow.CalabiInvariant`
+- Local declaration `KAWA.continuousOn_riemannNorm` from `LeanGeometry.KahlerRicciFlow.CurvatureContinuity`
+- Local declaration `KAWA.eventually_abs_le_of_zero_mean` from `LeanGeometry.Geometry.Metric.ZeroMean`
+- Local declaration `KAWA.eventually_torusForm_estimates` from `LeanGeometry.Geometry.Metric.TorusWinding`
+- Local declaration `KAWA.exists_torusForm_le` from `LeanGeometry.Geometry.Metric.TorusWinding`
+- Local declaration `KAWA.ghClose_of_ghDist_lt` from `LeanGeometry.Geometry.Metric.GromovHausdorff`
+- Local declaration `KAWA.ghClose_of_surjective` from `LeanGeometry.Geometry.Metric.GromovHausdorff`
+- Local declaration `KAWA.ghConverges_iff_tendsto` from `LeanGeometry.Geometry.Metric.GromovHausdorff`
+- Local declaration `KAWA.ghConverges_of_path_comparison` from `LeanGeometry.Geometry.Metric.LengthComparison`
+- Local declaration `KAWA.lower_of_bounded_approx` from `LeanGeometry.KahlerRicciFlow.ApproxBarrier`
+- Local declaration `KAWA.metricTrace_le_of_form_le` from `LeanGeometry.KahlerRicciFlow.CalabiControl`
+- Local declaration `KAWA.not_ghClose_of_small_dist` from `LeanGeometry.Geometry.Metric.GromovHausdorff`
+- Local declaration `KAWA.singular_weight_data` from `LeanGeometry.KahlerRicciFlow.BarrierWeight`
+- Local declaration `KAWA.singular_weight_hessian` from `LeanGeometry.KahlerRicciFlow.BarrierWeight`
+- Local declaration `KAWA.torusForm` from `LeanGeometry.Geometry.Metric.TorusWinding`
+- Local declaration `KAWA.torusForm.eq_1` from `LeanGeometry.Geometry.Metric.TorusWinding`
+- Local declaration `KAWA.torusForm_pos` from `LeanGeometry.Geometry.Metric.TorusWinding`
+- Local declaration `KAWA.traceTensorSquare_calabi_le` from `LeanGeometry.KahlerRicciFlow.CalabiControl`
+- Local declaration `KAWA.trace_heat_calabi` from `LeanGeometry.KahlerRicciFlow.CalabiControl`
+- Local declaration `KAWA.trace_heat_calabiFunction_on` from `LeanGeometry.KahlerRicciFlow.CalabiInvariant`
+- Local declaration `KAWA.trace_heat_calabi_of_comparison` from `LeanGeometry.KahlerRicciFlow.CalabiControl`
+
+[Record 8120368338](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120368338) · SHA-256 `82ac920b47b3d77daf50e25458c07b9b9602f346faf278e972932e744fca31a9`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.IsKahlerRicciFlow` from `LeanGeometry.KahlerRicciFlow.FlowEquation`
+- Local declaration `KAWA.IsKahlerRicciFlow.class_eq` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.IsKahlerRicciFlow.hasDerivAt_kahlerLog` from `LeanGeometry.KahlerRicciFlow.FlowEvolution`
+- Local declaration `KAWA.IsKahlerRicciFlow.hasDerivWithinAt_det_re` from `LeanGeometry.KahlerRicciFlow.FlowEvolution`
+- Local declaration `KAWA.IsKahlerRicciFlow.hasDerivWithinAt_kahlerLog` from `LeanGeometry.KahlerRicciFlow.FlowEvolution`
+- Local declaration `KAWA.IsKahlerRicciFlow.hasDerivWithinAt_metricMatrix` from `LeanGeometry.KahlerRicciFlow.FlowEvolution`
+- Local declaration `KAWA.IsKahlerRicciFlow.initial_kahler` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.IsKahlerRicciFlow.kahlerLog_heat` from `LeanGeometry.KahlerRicciFlow.FlowEvolution`
+- Local declaration `KAWA.IsKahlerRicciFlow.kahlerLog_heat_within` from `LeanGeometry.KahlerRicciFlow.FlowEvolution`
+- Local declaration `KAWA.IsKahlerRicciFlow.potential_form` from `LeanGeometry.KahlerRicciFlow.FlowBound`
+- Local declaration `KAWA.IsKahlerRicciFlow.restrict` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.IsKahlerRicciFlow.time_le_classTime` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.IsKahlerRicciFlowOn` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.class_eq` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.class_mem` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.nef_of_immortal` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.restrict` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.tendsto_class_slope` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.time_le_classTime` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.unique` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.bounded_approx_iff_flow_lower` from `LeanGeometry.KahlerRicciFlow.EndpointApprox`
+- Local declaration `KAWA.classTime.congr_simp` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.classTime_eq_top_iff_neg_firstChern_nef` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.classTime_eq_top_iff_of_initial` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.corrected_background` from `LeanGeometry.KahlerRicciFlow.FiniteBackground`
+- Local declaration `KAWA.finite_time_upper` from `LeanGeometry.KahlerRicciFlow.FiniteTime`
+- Local declaration `KAWA.firstChernClass.congr_simp` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.flowPotential` from `LeanGeometry.KahlerRicciFlow.FlowEquation`
+- Local declaration `KAWA.flowPotential_apply` from `LeanGeometry.KahlerRicciFlow.FlowEquation`
+- Local declaration `KAWA.flowPotential_ddC` from `LeanGeometry.KahlerRicciFlow.FlowEquation`
+- Local declaration `KAWA.flowPotential_zero` from `LeanGeometry.KahlerRicciFlow.FlowEquation`
+- Local declaration `KAWA.flow_endpoint_nef` from `LeanGeometry.KahlerRicciFlow.EndpointApprox`
+- Local declaration `KAWA.flow_equation_iff_integral` from `LeanGeometry.KahlerRicciFlow.FlowEquation`
+- Local declaration `KAWA.flow_lower_of_conjecture413` from `LeanGeometry.KahlerRicciFlow.EndpointApprox`
+- Local declaration `KAWA.flow_potential_bound` from `LeanGeometry.KahlerRicciFlow.FlowBound`
+- Local declaration `KAWA.initial_background` from `LeanGeometry.KahlerRicciFlow.FlowBound`
+- Local declaration `KAWA.initial_potential_bound` from `LeanGeometry.KahlerRicciFlow.FlowBound`
+- Local declaration `KAWA.isKahlerRicciFlowOn_ofReal_iff` from `LeanGeometry.KahlerRicciFlow.FlowClass`
+- Local declaration `KAWA.kahlerLog_localDDC` from `LeanGeometry.KahlerRicciFlow.FlowEquation`
+- Local declaration `KAWA.kahlerLog_smooth` from `LeanGeometry.KahlerRicciFlow.FlowEquation`
+- Local declaration `KAWA.local_potential_speed_of_scalar_upper` from `LeanGeometry.KahlerRicciFlow.FiniteTime`
+- Local declaration `KAWA.neg_scalar_sub_laplacian_log` from `LeanGeometry.KahlerRicciFlow.FlowEvolution`
+- Local declaration `KAWA.potential_difference_extrema` from `LeanGeometry.KahlerRicciFlow.DifferencePotential`
+- Local declaration `KAWA.potential_difference_heat` from `LeanGeometry.KahlerRicciFlow.DifferencePotential`
+- Local declaration `KAWA.printed_background_impossible` from `LeanGeometry.KahlerRicciFlow.FiniteBackground`
+- Local declaration `KAWA.ricciForm.congr_simp` from `LeanGeometry.KahlerRicciFlow.FlowEquation`
+- Local declaration `KAWA.ricci_class_nonzero` from `LeanGeometry.KahlerRicciFlow.FiniteBackground`
+
+[Record 8120370529](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120370529) · SHA-256 `6418fca3335ce3a6021bf84b597877a6e450138719afa5a3e77a2abd3f37c27d`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.IsForwardMaximal` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.IsForwardMaximal.extends_solution` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.IsForwardMaximal.unique` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.IsKahlerRicciFlow.flowPotential_initial_jet` from `LeanGeometry.KahlerRicciFlow.FlowJets`
+- Local declaration `KAWA.IsKahlerRicciFlow.flowPotential_second` from `LeanGeometry.KahlerRicciFlow.FlowJets`
+- Local declaration `KAWA.IsKahlerRicciFlow.time_le_flowTime` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.time_le_flowTime` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.LocallySmoothOnProduct.derivWithin_time` from `LeanGeometry.KahlerRicciFlow.InitialJets`
+- Local declaration `KAWA.LocallySmoothOnProduct.iteratedDerivWithin_fderiv_space` from `LeanGeometry.KahlerRicciFlow.InitialJets`
+- Local declaration `KAWA.LocallySmoothOnProduct.iteratedDerivWithin_time` from `LeanGeometry.KahlerRicciFlow.InitialJets`
+- Local declaration `KAWA.SmoothIntervalMetric` from `LeanGeometry.KahlerRicciFlow.IntervalPotential`
+- Local declaration `KAWA.SmoothIntervalPotential` from `LeanGeometry.KahlerRicciFlow.IntervalPotential`
+- Local declaration `KAWA.SmoothScalarFamily.contMDiff_timeJet` from `LeanGeometry.KahlerRicciFlow.InitialJets`
+- Local declaration `KAWA.SolvesKRF` from `LeanGeometry.KahlerRicciFlow.FlowInterval`
+- Local declaration `KAWA.combined_heat` from `LeanGeometry.KahlerRicciFlow.FlowHeat`
+- Local declaration `KAWA.exists_compatible_initial_jets` from `LeanGeometry.KahlerRicciFlow.InitialJets`
+- Local declaration `KAWA.exists_flow_iff_le_flowTime` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.exists_flow_on_flowTime` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.exists_forwardMaximal_at_classTime_iff` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.exists_forwardMaximal_iff` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.exists_immortal_iff_flowTime_eq_top` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.exists_immortal_iff_nef_of_flowTime_eq` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.exists_smooth_potential_residual_jet` from `LeanGeometry.KahlerRicciFlow.InitialJets`
+- Local declaration `KAWA.exists_trial_potential_past_endpoint` from `LeanGeometry.KahlerRicciFlow.InitialJets`
+- Local declaration `KAWA.flowTime` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.flowTime.congr_simp` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.flowTime.eq_1` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.flowTime_le_classTime` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.flowTime_pos_iff` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.flow_congr` from `LeanGeometry.KahlerRicciFlow.FlowInterval`
+- Local declaration `KAWA.flow_speed_bound` from `LeanGeometry.KahlerRicciFlow.FlowSpeed`
+- Local declaration `KAWA.initial_speed_bound` from `LeanGeometry.KahlerRicciFlow.FlowSpeed`
+- Local declaration `KAWA.intervalPotential` from `LeanGeometry.KahlerRicciFlow.FlowInterval`
+- Local declaration `KAWA.intervalPotential_eq` from `LeanGeometry.KahlerRicciFlow.FlowInterval`
+- Local declaration `KAWA.intervalPotential_eq_integral_of_eqOn` from `LeanGeometry.KahlerRicciFlow.FlowInterval`
+- Local declaration `KAWA.intervalPotential_integral` from `LeanGeometry.KahlerRicciFlow.FlowInterval`
+- Local declaration `KAWA.intervalPotential_representation` from `LeanGeometry.KahlerRicciFlow.FlowInterval`
+- Local declaration `KAWA.isForwardMaximal_iff` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.kahlerLog_potential_variation` from `LeanGeometry.KahlerRicciFlow.FlowJets`
+- Local declaration `KAWA.kahlerLog_variation` from `LeanGeometry.KahlerRicciFlow.FlowJets`
+- Local declaration `KAWA.kahlerRicciFlow_unique` from `LeanGeometry.KahlerRicciFlow.FlowUniqueness`
+- Local declaration `KAWA.lt_flowTime_iff` from `LeanGeometry.KahlerRicciFlow.FlowMaximal`
+- Local declaration `KAWA.parabolic_operator_variation` from `LeanGeometry.KahlerRicciFlow.FlowJets`
+- Local declaration `KAWA.potential_heat` from `LeanGeometry.KahlerRicciFlow.FlowHeat`
+- Local declaration `KAWA.solvesKRF_iff` from `LeanGeometry.KahlerRicciFlow.FlowInterval`
+- Local declaration `KAWA.solvesKRF_iff_interval_potential` from `LeanGeometry.KahlerRicciFlow.IntervalPotential`
+- Local declaration `KAWA.solvesKRF_unique` from `LeanGeometry.KahlerRicciFlow.FlowInterval`
+- Local declaration `KAWA.speed_comparison` from `LeanGeometry.KahlerRicciFlow.FlowSpeed`
+
+[Record 8120373195](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120373195) · SHA-256 `6163ab5cebeb12ce046ef177bfcfeaf2e97e04d1cf98bc76d0608cf56b7eb60e`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.IsNormalizedFlow` from `LeanGeometry.KahlerRicciFlow.Normalization`
+- Local declaration `KAWA.complexLaplacian_logMetricTrace` from `LeanGeometry.KahlerRicciFlow.LogTraceLaplacian`
+- Local declaration `KAWA.complexLaplacian_metricTrace` from `LeanGeometry.KahlerRicciFlow.LogTraceLaplacian`
+- Local declaration `KAWA.ddC_affine` from `LeanGeometry.KahlerRicciFlow.LongPotential`
+- Local declaration `KAWA.denormalizeFlow` from `LeanGeometry.KahlerRicciFlow.Normalization`
+- Local declaration `KAWA.denormalizeFlow.eq_1` from `LeanGeometry.KahlerRicciFlow.Normalization`
+- Local declaration `KAWA.denormalize_isFlow` from `LeanGeometry.KahlerRicciFlow.NormalizedFlow`
+- Local declaration `KAWA.denormalize_normalize` from `LeanGeometry.KahlerRicciFlow.Normalization`
+- Local declaration `KAWA.denormalized_flow_iff` from `LeanGeometry.KahlerRicciFlow.NormalizedFlow`
+- Local declaration `KAWA.exists_singular_max_on` from `LeanGeometry.KahlerRicciFlow.NormalizedLower`
+- Local declaration `KAWA.exp_time_maps` from `LeanGeometry.KahlerRicciFlow.Normalization`
+- Local declaration `KAWA.flowPotential_continuous` from `LeanGeometry.KahlerRicciFlow.MongeAmpere`
+- Local declaration `KAWA.flowPotential_deriv` from `LeanGeometry.KahlerRicciFlow.MongeAmpere`
+- Local declaration `KAWA.flowPotential_eq_of_deriv` from `LeanGeometry.KahlerRicciFlow.MongeAmpere`
+- Local declaration `KAWA.flowPotential_smooth` from `LeanGeometry.KahlerRicciFlow.MongeAmpere`
+- Local declaration `KAWA.isNormalizedFlow_iff` from `LeanGeometry.KahlerRicciFlow.Normalization`
+- Local declaration `KAWA.kahlerLog_smul` from `LeanGeometry.KahlerRicciFlow.LongPotential`
+- Local declaration `KAWA.kahlerRicciFlow_iff_potential` from `LeanGeometry.KahlerRicciFlow.MongeAmpere`
+- Local declaration `KAWA.leviMatrix_log_of_eventuallyEq` from `LeanGeometry.KahlerRicciFlow.LogTraceLaplacian`
+- Local declaration `KAWA.log_time_maps` from `LeanGeometry.KahlerRicciFlow.Normalization`
+- Local declaration `KAWA.long_flow_potential` from `LeanGeometry.KahlerRicciFlow.LongPotential`
+- Local declaration `KAWA.negative_class_potentials` from `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.negative_uniform_convergence` from `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.negative_uniform_rescaled` from `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.normalizeFlow` from `LeanGeometry.KahlerRicciFlow.Normalization`
+- Local declaration `KAWA.normalizeFlow.eq_1` from `LeanGeometry.KahlerRicciFlow.Normalization`
+- Local declaration `KAWA.normalize_denormalize` from `LeanGeometry.KahlerRicciFlow.Normalization`
+- Local declaration `KAWA.normalize_isFlow` from `LeanGeometry.KahlerRicciFlow.NormalizedFlow`
+- Local declaration `KAWA.normalized_flow_background` from `LeanGeometry.KahlerRicciFlow.NormalizedFlow`
+- Local declaration `KAWA.normalized_flow_class` from `LeanGeometry.KahlerRicciFlow.NormalizedFlow`
+- Local declaration `KAWA.normalized_flow_iff` from `LeanGeometry.KahlerRicciFlow.NormalizedFlow`
+- Local declaration `KAWA.normalized_limit_independent` from `LeanGeometry.KahlerRicciFlow.NormalizedIndependence`
+- Local declaration `KAWA.normalized_limit_le` from `LeanGeometry.KahlerRicciFlow.NormalizedComparison`
+- Local declaration `KAWA.normalized_limit_on_regular` from `LeanGeometry.KahlerRicciFlow.NormalizedLimit`
+- Local declaration `KAWA.normalized_log_lower` from `LeanGeometry.KahlerRicciFlow.NormalizedLower`
+- Local declaration `KAWA.reverse_trace_bound` from `LeanGeometry.KahlerRicciFlow.MetricEquivalence`
+- Local declaration `KAWA.smooth_metric_change_time` from `LeanGeometry.KahlerRicciFlow.Normalization`
+- Local declaration `KAWA.smooth_scalar_change_time` from `LeanGeometry.KahlerRicciFlow.LongPotential`
+- Local declaration `KAWA.uniform_metric_comparison_of_trace` from `LeanGeometry.KahlerRicciFlow.MetricEquivalence`
+- Local declaration `KAWA.volumeLogRatio_sub` from `LeanGeometry.KahlerRicciFlow.MetricEquivalence`
+- Local declaration `KAWA.wirtingerBar_ofReal_eq_star` from `LeanGeometry.KahlerRicciFlow.LogTraceLaplacian`
+- Local declaration `KAWA.wirtinger_log_mul_ofReal` from `LeanGeometry.KahlerRicciFlow.LogTraceLaplacian`
+
+[Record 8120375168](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120375168) · SHA-256 `738b5132b81451341cb4aa5f1008fa35b43f3e2fa61b225384050f095c340982`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.SmoothLimitOn` from `LeanGeometry.KahlerRicciFlow.RescaledLimit`
+- Local declaration `KAWA.SmoothLimitOn.congr` from `LeanGeometry.KahlerRicciFlow.RescaledLimit`
+- Local declaration `KAWA.SmoothScalarFamily.continuousOn` from `LeanGeometry.KahlerRicciFlow.NormalizedUpper`
+- Local declaration `KAWA.initial_finite_time_upper` from `LeanGeometry.KahlerRicciFlow.ScalarApplication`
+- Local declaration `KAWA.kahlerLog_le_at_max` from `LeanGeometry.KahlerRicciFlow.PotentialBound`
+- Local declaration `KAWA.metricTrace_smul_metric` from `LeanGeometry.KahlerRicciFlow.NormalizedReverse`
+- Local declaration `KAWA.normalized_iff_potential` from `LeanGeometry.KahlerRicciFlow.NormalizedPotential`
+- Local declaration `KAWA.normalized_limit_form_eq` from `LeanGeometry.KahlerRicciFlow.NormalizedRegular`
+- Local declaration `KAWA.normalized_log_upper` from `LeanGeometry.KahlerRicciFlow.NormalizedReverse`
+- Local declaration `KAWA.normalized_metric_on_compact` from `LeanGeometry.KahlerRicciFlow.NormalizedMetric`
+- Local declaration `KAWA.normalized_mix_at_max` from `LeanGeometry.KahlerRicciFlow.NormalizedMix`
+- Local declaration `KAWA.normalized_potential_mono` from `LeanGeometry.KahlerRicciFlow.NormalizedOrder`
+- Local declaration `KAWA.normalized_potential_sum` from `LeanGeometry.KahlerRicciFlow.NormalizedOrder`
+- Local declaration `KAWA.normalized_potential_unique` from `LeanGeometry.KahlerRicciFlow.NormalizedOrder`
+- Local declaration `KAWA.normalized_potential_upper` from `LeanGeometry.KahlerRicciFlow.NormalizedUpper`
+- Local declaration `KAWA.normalized_reverse_trace` from `LeanGeometry.KahlerRicciFlow.NormalizedReverse`
+- Local declaration `KAWA.normalized_speed_upper` from `LeanGeometry.KahlerRicciFlow.NormalizedSpeed`
+- Local declaration `KAWA.normalized_sum_lower` from `LeanGeometry.KahlerRicciFlow.NormalizedLower`
+- Local declaration `KAWA.normalized_trace` from `LeanGeometry.KahlerRicciFlow.NormalizedTrace`
+- Local declaration `KAWA.normalized_trace_extended` from `LeanGeometry.KahlerRicciFlow.NormalizedRegular`
+- Local declaration `KAWA.normalized_volume_lower` from `LeanGeometry.KahlerRicciFlow.NormalizedMetric`
+- Local declaration `KAWA.normalized_weight_log_lower` from `LeanGeometry.KahlerRicciFlow.NormalizedLower`
+- Local declaration `KAWA.normalized_weight_metric_on_compact` from `LeanGeometry.KahlerRicciFlow.NormalizedMetric`
+- Local declaration `KAWA.normalized_weight_trace` from `LeanGeometry.KahlerRicciFlow.NormalizedTrace`
+- Local declaration `KAWA.parabolic_linear_bound` from `LeanGeometry.KahlerRicciFlow.PotentialBound`
+- Local declaration `KAWA.parabolic_potential_unique` from `LeanGeometry.KahlerRicciFlow.PotentialComparison`
+- Local declaration `KAWA.potential_bound` from `LeanGeometry.KahlerRicciFlow.PotentialBound`
+- Local declaration `KAWA.rescaled_limit_iff` from `LeanGeometry.KahlerRicciFlow.RescaledLimit`
+- Local declaration `KAWA.scalar_finite_time_upper` from `LeanGeometry.KahlerRicciFlow.ScalarApplication`
+- Local declaration `KAWA.scalar_lower_of_conjecture413` from `LeanGeometry.KahlerRicciFlow.ScalarApplication`
+- Local declaration `KAWA.smoothMetricFamily_affine` from `LeanGeometry.KahlerRicciFlow.PotentialBound`
+
+[Record 8120377562](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120377562) · SHA-256 `43ea2122d8dd341c14bdf5c14ca05aea67d8b2076861a9f898277a1d8f639e36`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.LocallySmoothOnProduct.chartMixed_shift` from `LeanGeometry.KahlerRicciFlow.ShiftJets`
+- Local declaration `KAWA.LocallySmoothOnProduct.chartParabolicSize_finite` from `LeanGeometry.KahlerRicciFlow.ShiftJets`
+- Local declaration `KAWA.LocallySmoothOnProduct.chartParabolicSize_shift_tendsto` from `LeanGeometry.KahlerRicciFlow.ShiftJets`
+- Local declaration `KAWA.LocallySmoothOnProduct.shift_regularity` from `LeanGeometry.KahlerRicciFlow.ShiftJets`
+- Local declaration `KAWA.SmoothMetricFamily.isKahler_of_continuous_logdet` from `LeanGeometry.KahlerRicciFlow.ScalarLogFlow`
+- Local declaration `KAWA.SmoothScalarFamily.chartParabolic_shift` from `LeanGeometry.KahlerRicciFlow.ShiftJets`
+- Local declaration `KAWA.SmoothScalarFamily.contDiffOn_time` from `LeanGeometry.KahlerRicciFlow.ScalarLogFlow`
+- Local declaration `KAWA.SmoothScalarFamily.contMDiff_slice` from `LeanGeometry.KahlerRicciFlow.ScalarLogFlow`
+- Local declaration `KAWA.chartDerivativeSize` from `LeanGeometry.KahlerRicciFlow.ShiftJets`
+- Local declaration `KAWA.chartMixed` from `LeanGeometry.KahlerRicciFlow.ShiftJets`
+- Local declaration `KAWA.chartParabolicSize` from `LeanGeometry.KahlerRicciFlow.ShiftJets`
+- Local declaration `KAWA.chartShift` from `LeanGeometry.KahlerRicciFlow.ShiftJets`
+- Local declaration `KAWA.contDiffOn_rightTimeShift` from `LeanGeometry.KahlerRicciFlow.ShiftJets`
+- Local declaration `KAWA.exists_compact_chart_cover` from `LeanGeometry.KahlerRicciFlow.ShiftJets`
+- Local declaration `KAWA.exists_flow_iff_scalar_log` from `LeanGeometry.KahlerRicciFlow.ScalarLogFlow`
+- Local declaration `KAWA.exists_trial_potential_with_chart_shift` from `LeanGeometry.KahlerRicciFlow.ShiftJets`
+- Local declaration `KAWA.flowTime_pos_iff_scalar_log` from `LeanGeometry.KahlerRicciFlow.ScalarLogFlow`
+- Local declaration `KAWA.isClosed_singularitySet` from `LeanGeometry.KahlerRicciFlow.SingularitySet`
+- Local declaration `KAWA.scalar_bound_of_notMem_singularitySet` from `LeanGeometry.KahlerRicciFlow.SingularitySet`
+- Local declaration `KAWA.scalar_limsup_top` from `LeanGeometry.KahlerRicciFlow.ScalarBlowup`
+- Local declaration `KAWA.scalar_limsup_top_of_classTime` from `LeanGeometry.KahlerRicciFlow.ScalarBlowup`
+- Local declaration `KAWA.scalar_singular_potential` from `LeanGeometry.KahlerRicciFlow.SingularApplication`
+- Local declaration `KAWA.scalar_singular_speed_volume` from `LeanGeometry.KahlerRicciFlow.SingularApplication`
+- Local declaration `KAWA.scalar_singular_trace` from `LeanGeometry.KahlerRicciFlow.SingularApplication`
+- Local declaration `KAWA.scalar_solution_is_flow` from `LeanGeometry.KahlerRicciFlow.ScalarApplication`
+- Local declaration `KAWA.scalar_unbounded_near` from `LeanGeometry.KahlerRicciFlow.ScalarBlowup`
+- Local declaration `KAWA.scalar_unbounded_tail` from `LeanGeometry.KahlerRicciFlow.ScalarBlowup`
+- Local declaration `KAWA.singular_metric_on_compact` from `LeanGeometry.KahlerRicciFlow.SingularMetric`
+- Local declaration `KAWA.singular_potential_lower` from `LeanGeometry.KahlerRicciFlow.SingularPotential`
+- Local declaration `KAWA.singular_speed_comparison` from `LeanGeometry.KahlerRicciFlow.SingularComparison`
+- Local declaration `KAWA.singular_speed_lower` from `LeanGeometry.KahlerRicciFlow.SingularSpeed`
+- Local declaration `KAWA.singular_speed_volume` from `LeanGeometry.KahlerRicciFlow.SingularSpeed`
+- Local declaration `KAWA.singular_trace_bound` from `LeanGeometry.KahlerRicciFlow.SingularTrace`
+- Local declaration `KAWA.singularitySet` from `LeanGeometry.KahlerRicciFlow.SingularitySet`
+- Local declaration `KAWA.singularitySet.eq_1` from `LeanGeometry.KahlerRicciFlow.SingularitySet`
+- Local declaration `KAWA.smoothMetricFamily_of_potential` from `LeanGeometry.KahlerRicciFlow.ScalarLogFlow`
+- Local declaration `KAWA.smooth_perturbed_form` from `LeanGeometry.KahlerRicciFlow.ScalarApplication`
+
+[Record 8120379693](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120379693) · SHA-256 `7f7726e05baa19ad98ceb1d7d7bc7903a8fb7b889d86d6e88f0df69e79da61b2`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.congr_simp` from `LeanGeometry.KahlerRicciFlow.SingularityTypes`
+- Local declaration `KAWA.IsTypeI` from `LeanGeometry.KahlerRicciFlow.SingularityTypes`
+- Local declaration `KAWA.IsTypeIII` from `LeanGeometry.KahlerRicciFlow.SingularityTypes`
+- Local declaration `KAWA.IsTypeIII.eq_1` from `LeanGeometry.KahlerRicciFlow.SingularityTypes`
+- Local declaration `KAWA.IsTypeIIa` from `LeanGeometry.KahlerRicciFlow.SingularityTypes`
+- Local declaration `KAWA.IsTypeIIb` from `LeanGeometry.KahlerRicciFlow.SingularityTypes`
+- Local declaration `KAWA.IsTypeIIb.eq_1` from `LeanGeometry.KahlerRicciFlow.SingularityTypes`
+- Local declaration `KAWA.LocallySmoothOnProduct.contDiffOn_slice` from `LeanGeometry.KahlerRicciFlow.TimePrimitive`
+- Local declaration `KAWA.LocallySmoothOnProduct.timePrimitive` from `LeanGeometry.KahlerRicciFlow.TimePrimitive`
+- Local declaration `KAWA.SmoothScalarFamily` from `LeanGeometry.KahlerRicciFlow.TimePrimitive`
+- Local declaration `KAWA.SmoothScalarFamily.timePrimitive` from `LeanGeometry.KahlerRicciFlow.TimePrimitive`
+- Local declaration `KAWA.contDiffAt_short_primitive` from `LeanGeometry.KahlerRicciFlow.TimePrimitive`
+- Local declaration `KAWA.continuousOn_timePrimitive` from `LeanGeometry.KahlerRicciFlow.TimePrimitive`
+- Local declaration `KAWA.flowPotential.congr_simp` from `LeanGeometry.KahlerRicciFlow.TerminalMetric`
+- Local declaration `KAWA.flow_trace_and_metric_bounds` from `LeanGeometry.KahlerRicciFlow.TraceEstimate`
+- Local declaration `KAWA.gradientNormSq.congr_simp` from `LeanGeometry.KahlerRicciFlow.TraceSpatial`
+- Local declaration `KAWA.gradient_relative_trace` from `LeanGeometry.KahlerRicciFlow.TraceSpatial`
+- Local declaration `KAWA.hasDerivWithinAt_timePrimitive` from `LeanGeometry.KahlerRicciFlow.TimePrimitive`
+- Local declaration `KAWA.initial_metric_equivalence` from `LeanGeometry.KahlerRicciFlow.TraceEstimate`
+- Local declaration `KAWA.initial_terminal_form_isKahler` from `LeanGeometry.KahlerRicciFlow.TerminalMetric`
+- Local declaration `KAWA.initial_terminal_potential` from `LeanGeometry.KahlerRicciFlow.TerminalPotential`
+- Local declaration `KAWA.initial_terminal_potential_smooth` from `LeanGeometry.KahlerRicciFlow.TerminalJets`
+- Local declaration `KAWA.initial_terminal_solution_of_bounds` from `LeanGeometry.KahlerRicciFlow.TerminalMetric`
+- Local declaration `KAWA.initial_trace_bound` from `LeanGeometry.KahlerRicciFlow.TraceEstimate`
+- Local declaration `KAWA.isTypeIII_iff_normalized_bound` from `LeanGeometry.KahlerRicciFlow.SingularityTypes`
+- Local declaration `KAWA.isTypeIIb_iff_not_normalized_bound` from `LeanGeometry.KahlerRicciFlow.SingularityTypes`
+- Local declaration `KAWA.negative_background_time` from `LeanGeometry.KahlerRicciFlow.SpeedBarrier`
+- Local declaration `KAWA.partialCoeffs_eq_wirtinger` from `LeanGeometry.KahlerRicciFlow.TraceSpatial`
+- Local declaration `KAWA.potential_speed_lower_iff_volume_lower` from `LeanGeometry.KahlerRicciFlow.SpeedVolume`
+- Local declaration `KAWA.relative_log_trace_laplacian` from `LeanGeometry.KahlerRicciFlow.TraceSpatial`
+- Local declaration `KAWA.relative_trace_gradient_le` from `LeanGeometry.KahlerRicciFlow.TraceSpatial`
+- Local declaration `KAWA.relative_trace_laplacian` from `LeanGeometry.KahlerRicciFlow.TraceSpatial`
+- Local declaration `KAWA.relative_trace_square_identity` from `LeanGeometry.KahlerRicciFlow.TraceIdentity`
+- Local declaration `KAWA.singular_terminal_potential` from `LeanGeometry.KahlerRicciFlow.TerminalPotential`
+- Local declaration `KAWA.singularitySet_eq_riemannNorm` from `LeanGeometry.KahlerRicciFlow.SingularitySet`
+- Local declaration `KAWA.singularitySet_nonempty` from `LeanGeometry.KahlerRicciFlow.SingularitySet`
+- Local declaration `KAWA.singularity_and_scalar_blowup` from `LeanGeometry.KahlerRicciFlow.SingularitySet`
+- Local declaration `KAWA.smooth_limit_of_pointwise_local_bounds` from `LeanGeometry.KahlerRicciFlow.TerminalJets`
+- Local declaration `KAWA.smooth_potential_of_pointwise` from `LeanGeometry.KahlerRicciFlow.TerminalJets`
+- Local declaration `KAWA.speed_bound_of_barriers` from `LeanGeometry.KahlerRicciFlow.SpeedBarrier`
+- Local declaration `KAWA.speed_lower_iff_volume_lower` from `LeanGeometry.KahlerRicciFlow.SpeedVolume`
+- Local declaration `KAWA.speed_volume_constants` from `LeanGeometry.KahlerRicciFlow.SpeedVolume`
+- Local declaration `KAWA.terminal_form_limit` from `LeanGeometry.KahlerRicciFlow.TerminalMetric`
+- Local declaration `KAWA.terminal_potential_of_speed` from `LeanGeometry.KahlerRicciFlow.TerminalPotential`
+
+[Record 8120381512](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120381512) · SHA-256 `27da0c6322d0224b4b73b898712dcaedde3b83e6cf5fdeec9b1c0fc0198d6ed3`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NegativeClass`
+- Local declaration `KAWA.flow_volume_bounds` from `LeanGeometry.KahlerRicciFlow.UniformEstimates`
+- Local declaration `KAWA.normalized_comparison` from `LeanGeometry.KahlerRicciFlow.UniformComparison`
+- Local declaration `KAWA.printed_weighted_matrix_counterexample` from `LeanGeometry.KahlerRicciFlow.WeightedBarrier`
+- Local declaration `KAWA.uniform_potential_and_speed` from `LeanGeometry.KahlerRicciFlow.UniformEstimates`
+- Local declaration `KAWA.weighted_barrier_of_nef` from `LeanGeometry.KahlerRicciFlow.WeightedBarrier`
+- Local declaration `KAWA.weighted_barrier_recover` from `LeanGeometry.KahlerRicciFlow.WeightedBarrier`
+- Local declaration `KAWA.weighted_matrix_lower` from `LeanGeometry.KahlerRicciFlow.WeightedBarrier`
+
+[Record 8120383321](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120383321) · SHA-256 `c95bf3ea146b73ef15bdc363cb86a1091e310b4fe2ad26256b620a6caa9aceea`
+- Submitted import `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.BoundedApprox.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.BoundedApprox.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.BoundedApprox.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.BoundedApprox.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.BoundedApprox.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.Flat.homeomorph.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.Flat.homeomorph.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.Flat.parameter.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.Flat.reduce.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.Flat.reduce.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.Flat.reduce.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.H11.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.H11.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.H11.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.H11.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsKahler.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsKahler.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsKahler.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsKahlerRicciFlow.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsKahlerRicciFlow.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsKahlerRicciFlow.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsKahlerRicciFlow.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsKahlerRicciFlow.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsKahlerRicciFlow.proof_6` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsKahlerRicciFlow.proof_7` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsKahlerRicciFlowOn.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsKahlerRicciFlowOn.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsKahlerRicciFlowOn.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsNormalizedFlow.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsNormalizedFlow.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsNormalizedFlow.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsNormalizedFlow.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsNormalizedFlow.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsNormalizedFlow.proof_6` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsNormalizedFlow.proof_7` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsReal11.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsReal11.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsTypeI.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsTypeI.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.IsTypeI.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.KahlerMetric.kahlerLog.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.KahlerMetric.partialZ.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.KahlerMetric.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.KahlerMetric.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.KahlerMetric.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.PositiveTopForm.sizeOf1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.PositiveTopForm.toVolume.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.PositiveTopForm.toVolume.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.PositiveTopForm.toVolume.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.PositiveTopForm.toVolume.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.PositiveVolume.sizeOf1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.PositiveVolume.toTopForm.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.PositiveVolume.toTopForm.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.PositiveVolume.toTopForm.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.PositiveVolume.toTopForm.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.PositiveVolume.toTopForm.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.SmoothIntervalMetric.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.SmoothIntervalMetric.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+
+[Record 8120385250](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120385250) · SHA-256 `f605222b562f549dc4f9f034b3c3d43a42b4fe6395e4f6912500fed632a1aea0`
+- Submitted import `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.SmoothIntervalMetric.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.SmoothLimitOn.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.SmoothLimitOn.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.SmoothLimitOn.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.SmoothLimitOn.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.SmoothLimitOn.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.SmoothLimitOn.proof_6` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.SmoothMetricFamily.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.SmoothMetricFamily.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.SmoothMetricFamily.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.SolvesKRF.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.SolvesKRF.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.SolvesKRF.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.TopNN.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.bisectionalCurvature.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.bisectionalCurvature.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.bisectionalCurvature.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.calabiEnergy.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.calabiEnergy.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.calabiEnergy.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.calabiFunction.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.calabiFunction.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.calabiFunction.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.calabiFunction.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.calabiFunction.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.canonicalCenterBasis.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.canonicalCenterBasis.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.canonicalCoordinates.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.canonicalCoordinates.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.canonicalCoordinates.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.canonicalCoordinates.proof_6` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.canonicalFrame.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.chartDerivativeSize.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.chartHessian.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.chartJac.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.chartJac.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.chernSymbol.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.chernSymbol.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.chernSymbol.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.classTime.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.classTime.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.classTime.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.classTime.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.classTime.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.closedForms.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.closedForms.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.closedForms.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.closedForms.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.closedForms.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.closedForms.proof_6` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.closedForms.proof_7` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.closedRealTwoForms.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.closedRealTwoForms.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.closedRealTwoForms.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.complexLaplacian.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.curvatureComponents.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.curvatureComponents.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.curvatureComponents.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+
+[Record 8120387663](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120387663) · SHA-256 `aebd6d0eeb9d2c85b2f80b646ce8953eece061aea3537129be13a8f253440787`
+- Submitted import `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_10` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_11` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_12` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_13` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_14` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_15` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_16` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_17` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_18` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_19` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_20` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_21` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_22` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_23` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_24` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_25` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_26` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_27` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_6` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_7` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_8` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.dC.proof_9` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddC.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddC.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddC.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_10` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_11` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_12` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_13` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_14` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_15` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_16` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_17` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_18` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_19` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_20` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_21` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_22` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_23` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_24` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_25` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_26` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_27` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_28` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_29` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_30` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_31` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_32` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_33` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_34` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+
+[Record 8120389588](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120389588) · SHA-256 `421411d7d6483e873d9297e308715e1b6f330d63b9c18b032c160fe7af40db11`
+- Submitted import `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_35` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_36` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_37` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_38` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_39` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_40` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_41` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_6` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_7` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_8` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ddCOfHessian.proof_9` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.euclideanModelEquiv.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.exactForms.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.exteriorFrame.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.firstChernClass.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.firstChernClass.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.flowTime.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.flowTime.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.flowTime.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.forgetFormType.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.forgetFormType.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.forgetFormType.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.forgetFormType.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.forgetFormType.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.gradientNormSq.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.gradientWedge.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.gradientWedge.proof_10` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.gradientWedge.proof_11` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.gradientWedge.proof_12` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.gradientWedge.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.gradientWedge.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.gradientWedge.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.gradientWedge.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.gradientWedge.proof_6` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.gradientWedge.proof_7` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.gradientWedge.proof_8` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.gradientWedge.proof_9` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.h11ToDeRham.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.holderCusp.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.holomorphicPart.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.holomorphicPart.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.holomorphicPart.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.intervalPotential.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerCone.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerCone.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerDual.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerDual.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerDual.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerDual.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerDual.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerDual.proof_6` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerDual.proof_7` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerLog.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerLog.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerLog.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerLog.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+
+[Record 8120391467](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120391467) · SHA-256 `d2566ae54f6741c737c93964d0f2d475aec7fab3ec021dfff2cbf149ebaaabd6`
+- Submitted import `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerVolume.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerVolume.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerVolume.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.kahlerVolume.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.leviValue.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.leviValue.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.leviValue.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.leviValue.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.localDDC.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.localDDC.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.localDDC.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.logDensityDiff.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.logMetricTrace.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.logMetricTrace.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.logMetricTrace.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.logMetricTrace.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.logMetricTrace.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.maclaurin_estimate.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.maclaurin_estimate.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.maclaurin_estimate.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.metricMatrix.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.metricMatrix.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.metricMatrix.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.metricMatrix.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.metricTrace.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.metricTrace.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.metricTrace.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.normalizeFlow.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.normalizedESymm_first_two_bounds.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.normalizedESymm_first_two_bounds.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.normalizedESymm_first_two_bounds.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.normalizedESymm_le_pow.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.normalizedESymm_le_pow_of_support_card_le.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.normalizedESymm_newton.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.normalizedESymm_newton.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.normalizedESymm_newton.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.normalizedESymm_newton.proof_6` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.normalizedESymm_one.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.normalizedESymm_printed_exponent_counterexample.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.positiveVolumeEquivTopForm.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.positiveVolumeEquivTopForm.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.preferredTrace.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.preferredTrace.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.preferredTrace.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.rawDDC.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.rawDDC.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.rawDDC.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realFormTrace.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realGram.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_10` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_11` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_12` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_13` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_14` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_15` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_16` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_17` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+
+[Record 8120393335](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120393335) · SHA-256 `f9fec71953d3cb57ed51a49e5819ef91698efead50b5e5bb444a85585bb5314e`
+- Submitted import `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_18` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_19` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_20` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_21` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_22` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_23` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_24` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_25` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_26` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_27` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_28` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_29` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_30` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_31` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_32` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_33` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_34` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_35` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_36` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_37` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_38` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_39` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_40` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_41` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_42` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_43` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_44` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_45` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_46` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_47` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_48` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_49` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_50` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_51` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_52` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_53` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_54` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_55` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_56` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_57` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_58` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_59` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_6` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_60` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_61` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_62` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_7` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_8` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.realMetricPairing.proof_9` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.relativeDet.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.relativeDet.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.relativeDet.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.relativeMetricDerivative.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.relativeMetricDerivative.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+
+[Record 8120395328](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120395328) · SHA-256 `13292d1f7b9442fff07bc29112e2081a1812f70853f6b8ece1b0da2aea4e76d2`
+- Submitted import `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.relativeMetricDerivative.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ricciForm.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ricciForm.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ricciForm.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.ricciVolume.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.riemannNorm.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.riemannNorm.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.riemannNorm.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.riemannNorm.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.scalarCurvature.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.scalarCurvature.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.scalarCurvature.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.scalarCurvature.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.scaleVolume.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.scaleVolume.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.scaleVolume.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.scaleVolume.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.singularitySet.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.singularitySet.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.singularitySet.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.smoothOneForms.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.smoothOneForms.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.smoothOneForms.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.smoothOneForms.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.smoothOneForms.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.smoothOneForms.proof_6` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.smoothRealModelEquiv.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.smoothRealModelEquiv.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.smoothRealModelEquiv.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.smoothRealModelEquiv.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.smoothRealModelEquiv.proof_5` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.smoothRealModelEquiv.proof_6` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.sum_sq_sub_one_eq_normalizedESymm.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.sum_sq_sub_one_eq_normalizedESymm.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.volumeFrame.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.volumeFrame.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.volumeLogRatio.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+- Local declaration `KAWA.Legacy.wirtinger.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyLecture`
+
+[Record 8120397560](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120397560) · SHA-256 `ccbe9b73be4a417a801570dd18e2c87f69c09130a28870c757dac65b0b4af630`
+- Submitted import `LeanGeometry.Geometry.Complex.VolumeWedge`
+- Local declaration `KAWA.kahlerVolume_density_eq_topWedgeCoeff` from `LeanGeometry.Geometry.Complex.VolumeWedge`
+- Local declaration `KAWA.topWedgeCoeff` from `LeanGeometry.Geometry.Complex.VolumeWedge`
+- Local declaration `KAWA.topWedgeCoeff.eq_1` from `LeanGeometry.Geometry.Complex.VolumeWedge`
+- Local declaration `KAWA.topWedgeCoeff_mixed` from `LeanGeometry.Geometry.Complex.VolumeWedge`
+- Local declaration `KAWA.topWedgeCoeff_mixed_adjugate` from `LeanGeometry.Geometry.Complex.VolumeWedge`
+- Local declaration `KAWA.topWedgeCoeff_self` from `LeanGeometry.Geometry.Complex.VolumeWedge`
+- Local declaration `KAWA.wedgeTrace` from `LeanGeometry.Geometry.Complex.VolumeWedge`
+- Local declaration `Matrix.col.eq_1` from `LeanGeometry.Geometry.Complex.VolumeWedge`
+
+[Record 8120399538](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120399538) · SHA-256 `acc8b2aa8f06c9af7ef8646e2c8e01f2b193b2cd3a8a8ece3374cb5a16e4e358`
+- Submitted import `LeanGeometry.Geometry.Kahler.MetricTraceDet`
+- Local declaration `KAWA.metricTrace.congr_simp` from `LeanGeometry.Geometry.Kahler.MetricTraceDet`
+- Local declaration `KAWA.metricTrace_le_density_ratio` from `LeanGeometry.Geometry.Kahler.MetricTraceDet`
+- Local declaration `KAWA.metricTrace_le_exp_log_ratio` from `LeanGeometry.Geometry.Kahler.MetricTraceDet`
+
+[Record 8120402170](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120402170) · SHA-256 `6279ea038ff623c021c13051350ab3245d74a904d11d6c10278a4063a4ca1551`
+- Submitted import `LeanGeometry.Geometry.Kahler.RelativeDet`
+- Local declaration `KAWA.continuous_relativeDet` from `LeanGeometry.Geometry.Kahler.RelativeDet`
+- Local declaration `KAWA.metricTrace.congr_simp` from `LeanGeometry.Geometry.Kahler.RelativeDet`
+- Local declaration `KAWA.relativeDet` from `LeanGeometry.Geometry.Kahler.RelativeDet`
+- Local declaration `KAWA.relativeDet.eq_1` from `LeanGeometry.Geometry.Kahler.RelativeDet`
+- Local declaration `KAWA.relativeDet_chart` from `LeanGeometry.Geometry.Kahler.RelativeDet`
+- Local declaration `KAWA.relativeDet_polynomial` from `LeanGeometry.Geometry.Kahler.RelativeDet`
+- Local declaration `KAWA.relativeDet_variation` from `LeanGeometry.Geometry.Kahler.RelativeDet`
+
+[Record 8120404820](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120404820) · SHA-256 `eded82b93b1cbdfb00890fe19cb05acf76e90c9b44ffedfc783d824ef766ef65`
+- Submitted import `LeanGeometry.Geometry.Kahler.SmoothMetricFamily`
+- Local declaration `KAWA.LocallySmoothOnProduct` from `LeanGeometry.Geometry.Kahler.SmoothMetricFamily`
+- Local declaration `KAWA.LocallySmoothOnProduct.comp` from `LeanGeometry.Geometry.Kahler.SmoothMetricFamily`
+- Local declaration `KAWA.LocallySmoothOnProduct.continuousOn` from `LeanGeometry.Geometry.Kahler.SmoothMetricFamily`
+- Local declaration `KAWA.LocallySmoothOnProduct.continuousOn_iteratedFDeriv` from `LeanGeometry.Geometry.Kahler.SmoothMetricFamily`
+- Local declaration `KAWA.LocallySmoothOnProduct.fderiv_space` from `LeanGeometry.Geometry.Kahler.SmoothMetricFamily`
+- Local declaration `KAWA.LocallySmoothOnProduct.iteratedFDeriv_space` from `LeanGeometry.Geometry.Kahler.SmoothMetricFamily`
+- Local declaration `KAWA.SmoothMetricFamily` from `LeanGeometry.Geometry.Kahler.SmoothMetricFamily`
+- Local declaration `KAWA.SmoothMetricFamily.continuousOn_iteratedFDeriv_kahlerLog` from `LeanGeometry.Geometry.Kahler.SmoothMetricFamily`
+- Local declaration `KAWA.SmoothMetricFamily.continuousOn_kahlerLog` from `LeanGeometry.Geometry.Kahler.SmoothMetricFamily`
+- Local declaration `KAWA.SmoothMetricFamily.continuous_iteratedFDeriv_volumeLogRatio` from `LeanGeometry.Geometry.Kahler.SmoothMetricFamily`
+- Local declaration `KAWA.SmoothMetricFamily.locallySmooth_kahlerLog` from `LeanGeometry.Geometry.Kahler.SmoothMetricFamily`
+- Local declaration `KAWA.kahlerVolume.congr_simp` from `LeanGeometry.Geometry.Kahler.SmoothMetricFamily`
+
+[Record 8120406929](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120406929) · SHA-256 `8a287b54b63eab7ccef0d34ace79cd348169fe5e6d92ce57adc9d6e76326ef68`
+- Submitted import `LeanGeometry.Geometry.Kahler.TraceDivergence`
+- Local declaration `KAWA.exact_metricTrace_divergence` from `LeanGeometry.Geometry.Kahler.TraceDivergence`
+- Local declaration `KAWA.metricTrace_extDeriv_eq_divergence` from `LeanGeometry.Geometry.Kahler.TraceDivergence`
+- Local declaration `KAWA.realTrace_coordinates` from `LeanGeometry.Geometry.Kahler.TraceDivergence`
+- Local declaration `KAWA.realTrace_of_metric_pairing` from `LeanGeometry.Geometry.Kahler.TraceDivergence`
+- Local declaration `Matrix.col.eq_1` from `LeanGeometry.Geometry.Kahler.TraceDivergence`
+
+[Record 8120409217](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120409217) · SHA-256 `634f9e8b69b89cc8001541b2a7468f4075284b60204017788b69f7c6911d91ea`
+- Submitted import `LeanGeometry.Geometry.Kahler.TraceRigidity`
+- Local declaration `KAWA.metricTrace.congr_simp` from `LeanGeometry.Geometry.Kahler.TraceRigidity`
+- Local declaration `KAWA.metricTrace_difference_eq_iff` from `LeanGeometry.Geometry.Kahler.TraceRigidity`
+- Local declaration `KAWA.metricTrace_difference_le` from `LeanGeometry.Geometry.Kahler.TraceRigidity`
+- Local declaration `KAWA.poisson_iff_ddC_of_stokes` from `LeanGeometry.Geometry.Kahler.TraceRigidity`
+- Local declaration `KAWA.primitive_negative_integral` from `LeanGeometry.Geometry.Kahler.TraceRigidity`
+
+[Record 8120411574](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120411574) · SHA-256 `6dcdd0983626a7258dd789a5b1bbf51b94f3c3dac92e3fd81667efce15c617a3`
+- Submitted import `LeanGeometry.KahlerRicciFlow.BarrierHessian`
+- Local declaration `KAWA.barrier_hessian_corrected` from `LeanGeometry.KahlerRicciFlow.BarrierHessian`
+- Local declaration `KAWA.barrier_hessian_stable` from `LeanGeometry.KahlerRicciFlow.BarrierHessian`
+- Local declaration `KAWA.barrier_trace_at_min` from `LeanGeometry.KahlerRicciFlow.BarrierHessian`
+- Local declaration `KAWA.barrier_trace_lower_at_min` from `LeanGeometry.KahlerRicciFlow.BarrierHessian`
+- Local declaration `KAWA.complexLaplacian.congr_simp` from `LeanGeometry.KahlerRicciFlow.BarrierHessian`
+- Local declaration `KAWA.leviMatrix.eq_1` from `LeanGeometry.KahlerRicciFlow.BarrierHessian`
+- Local declaration `KAWA.metricTrace.congr_simp` from `LeanGeometry.KahlerRicciFlow.BarrierHessian`
+- Local declaration `KAWA.printed_barrier_matrix_counterexample` from `LeanGeometry.KahlerRicciFlow.BarrierHessian`
+
+[Record 8120414049](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120414049) · SHA-256 `1daf97dc74048803fa24e559a97afaa63428fe6efa0f27e050128fe35fd387c0`
+- Submitted import `LeanGeometry.KahlerRicciFlow.LocalMetric`
+- Local declaration `KAWA.endpoint_kahler_of_scalar_upper` from `LeanGeometry.KahlerRicciFlow.LocalMetric`
+- Local declaration `KAWA.local_metric_of_scalar_upper` from `LeanGeometry.KahlerRicciFlow.LocalMetric`
+- Local declaration `KAWA.local_traces_of_scalar_upper` from `LeanGeometry.KahlerRicciFlow.LocalMetric`
+- Local declaration `KAWA.logDensityDiff.eq_1` from `LeanGeometry.KahlerRicciFlow.LocalMetric`
+
+[Record 8120415963](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120415963) · SHA-256 `3d570e8a90a48b87d692b3c91030d83970590ec7910ef68dab71310e76429c8f`
+- Submitted import `LeanGeometry.KahlerRicciFlow.NormalizedMaximum`
+- Local declaration `KAWA.normalized_max_reverse` from `LeanGeometry.KahlerRicciFlow.NormalizedMaximum`
+- Local declaration `KAWA.scalarCurvature.congr_simp` from `LeanGeometry.KahlerRicciFlow.NormalizedMaximum`
+
+[Record 8120418401](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120418401) · SHA-256 `3c4f77df5c34780c46d43f846da6ee58a9b58d086b9a293935b7c6fa24387f99`
+- Submitted import `LeanGeometry.KahlerRicciFlow.ParabolicSymbol`
+- Local declaration `KAWA.SmoothMetricFamily.kahlerLog_symbol_lower_bound` from `LeanGeometry.KahlerRicciFlow.ParabolicSymbol`
+- Local declaration `KAWA.complexLaplacian_symbol_lower_bound` from `LeanGeometry.KahlerRicciFlow.ParabolicSymbol`
+- Local declaration `KAWA.complexLaplacian_symbol_pos` from `LeanGeometry.KahlerRicciFlow.ParabolicSymbol`
+- Local declaration `KAWA.kahlerLog_symbol` from `LeanGeometry.KahlerRicciFlow.ParabolicSymbol`
+- Local declaration `KAWA.leviMatrix.eq_1` from `LeanGeometry.KahlerRicciFlow.ParabolicSymbol`
+- Local declaration `KAWA.leviMatrix_covector_square` from `LeanGeometry.KahlerRicciFlow.ParabolicSymbol`
+
+[Record 8120420789](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120420789) · SHA-256 `9fc98c93adf9a4f8dc989955ac6464f619078e478d33dccd5397f0f772ce1152`
+- Submitted import `LeanGeometry.KahlerRicciFlow.ScalarEvolution`
+- Local declaration `KAWA.IsKahlerRicciFlow.hasDerivAt_ricciMatrix` from `LeanGeometry.KahlerRicciFlow.ScalarEvolution`
+- Local declaration `KAWA.IsKahlerRicciFlow.scalar_heat` from `LeanGeometry.KahlerRicciFlow.ScalarEvolution`
+- Local declaration `KAWA.IsKahlerRicciFlow.scalar_inf_le` from `LeanGeometry.KahlerRicciFlow.ScalarEvolution`
+- Local declaration `KAWA.IsKahlerRicciFlow.scalar_lower` from `LeanGeometry.KahlerRicciFlow.ScalarEvolution`
+- Local declaration `KAWA.LocallySmoothOnProduct.hasDerivAt_hessian` from `LeanGeometry.KahlerRicciFlow.ScalarEvolution`
+- Local declaration `KAWA.LocallySmoothOnProduct.interior` from `LeanGeometry.KahlerRicciFlow.ScalarEvolution`
+- Local declaration `KAWA.hasDerivAt_fderiv_space` from `LeanGeometry.KahlerRicciFlow.ScalarEvolution`
+- Local declaration `KAWA.initial_scalar_bound` from `LeanGeometry.KahlerRicciFlow.ScalarEvolution`
+- Local declaration `KAWA.leviMatrix.eq_1` from `LeanGeometry.KahlerRicciFlow.ScalarEvolution`
+- Local declaration `KAWA.scalarCurvature.congr_simp` from `LeanGeometry.KahlerRicciFlow.ScalarEvolution`
+
+[Record 8120423206](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120423206) · SHA-256 `0c6a796fc2a7fce0d7d7c277ffe41eb4c193f4a84ed353bcbdd72876f2a7c120`
+- Submitted import `LeanGeometry.KahlerRicciFlow.TraceBarrier`
+- Local declaration `KAWA.SmoothMetricFamily.continuousOn_metricTrace` from `LeanGeometry.KahlerRicciFlow.TraceBarrier`
+- Local declaration `KAWA.flow_trace_bound_of_log_heat` from `LeanGeometry.KahlerRicciFlow.TraceBarrier`
+- Local declaration `KAWA.logMetricTrace` from `LeanGeometry.KahlerRicciFlow.TraceBarrier`
+- Local declaration `KAWA.metricTrace.congr_simp` from `LeanGeometry.KahlerRicciFlow.TraceBarrier`
+- Local declaration `KAWA.trace_barrier` from `LeanGeometry.KahlerRicciFlow.TraceBarrier`
+
+[Record 8120426559](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120426559) · SHA-256 `06b534de9511a7e51cf18836e8663f8fac72632ff89ff7426cecb3e58bba5f1d`
+- Submitted import `LeanGeometry.KahlerRicciFlow.TraceEvolution`
+- Local declaration `KAWA.complexLaplacian.congr_simp` from `LeanGeometry.KahlerRicciFlow.TraceEvolution`
+- Local declaration `KAWA.log_trace_heat` from `LeanGeometry.KahlerRicciFlow.TraceEvolution`
+- Local declaration `KAWA.trace_heat` from `LeanGeometry.KahlerRicciFlow.TraceEvolution`
+- Local declaration `KAWA.trace_laplacian_lower` from `LeanGeometry.KahlerRicciFlow.TraceEvolution`
+
+[Record 8120429332](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120429332) · SHA-256 `4818f79d18d2fb576c28986e3ffd1513723e0ed4a0dff2b998761c34d92b80c3`
+- Submitted import `LeanGeometry.KahlerRicciFlow.TraceTime`
+- Local declaration `KAWA.IsKahlerRicciFlow.deriv_log_trace` from `LeanGeometry.KahlerRicciFlow.TraceTime`
+- Local declaration `KAWA.IsKahlerRicciFlow.hasDerivWithinAt_trace` from `LeanGeometry.KahlerRicciFlow.TraceTime`
+- Local declaration `KAWA.metricTrace.congr_simp` from `LeanGeometry.KahlerRicciFlow.TraceTime`
+
+[Record 8120431380](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120431380) · SHA-256 `812f458b243a628c6286386d8f42d488633cd7fbf9334374b1233528e5a25279`
+- Submitted import `LeanGeometry.KahlerRicciFlow.PotentialAndVolume`
+- Local declaration `DifferentialGeometry.Analysis.Integration.Measure.Chart.chartDensity.eq_1` from `LeanGeometry.Bridges.Kahler.Divergence`
+- Local declaration `DifferentialGeometry.Analysis.Integration.Measure.Chart.chartDensityOnE.eq_1` from `LeanGeometry.Bridges.Kahler.Divergence`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.bounded_topPower_iff_bounded_volume` from `LeanGeometry.Bridges.Kahler.VolumeNormalization`
+- Local declaration `KAWA.IsNefAndBig` from `LeanGeometry.Geometry.Kahler.NefAndBig`
+- Local declaration `KAWA.IsNefAndBig.eq_1` from `LeanGeometry.Geometry.Kahler.NefAndBig`
+- Local declaration `KAWA.VolumeGrowth.le_of_power_bounds` from `LeanGeometry.Analysis.Polynomial.PowerBounds`
+- Local declaration `KAWA.chartNorm_le_of_metric_upper` from `LeanGeometry.Geometry.Kahler.ChartNorm`
+- Local declaration `KAWA.class_zero_of_bounded_kahler_ray` from `LeanGeometry.Geometry.Kahler.BoundedRay`
+- Local declaration `KAWA.coeff_topPower_polynomial` from `LeanGeometry.Geometry.Kahler.MixedPolynomial`
+- Local declaration `KAWA.continuous_mixedDetRatio` from `LeanGeometry.Geometry.Kahler.Intersections`
+- Local declaration `KAWA.ddbar_disjoint_union_counterexample` from `LeanGeometry.Geometry.Kahler.Disconnected`
+- Local declaration `KAWA.ddbar_two_point_counterexample` from `LeanGeometry.Geometry.Kahler.Disconnected`
+- Local declaration `KAWA.divergenceG_gradG_eq_twice_complexLaplacian` from `LeanGeometry.Bridges.Kahler.Gradient`
+- Local declaration `KAWA.divergenceG_gradG_eq_twice_dual_globalDC` from `LeanGeometry.Bridges.Kahler.Gradient`
+- Local declaration `KAWA.exists_componentwise_constant_trace` from `LeanGeometry.Geometry.Kahler.ComponentTrace`
+- Local declaration `KAWA.firstMixedIntegral` from `LeanGeometry.Geometry.Kahler.FirstMixedIntegral`
+- Local declaration `KAWA.firstMixedIntegral.eq_1` from `LeanGeometry.Geometry.Kahler.FirstMixedIntegral`
+- Local declaration `KAWA.firstMixedIntegral_eq` from `LeanGeometry.Geometry.Kahler.FirstMixedIntegral`
+- Local declaration `KAWA.gradG_eq_dual_globalDC` from `LeanGeometry.Bridges.Kahler.Gradient`
+- Local declaration `KAWA.h11_exists_representative` from `LeanGeometry.Geometry.Kahler.NefAndBig`
+- Local declaration `KAWA.integral_coeff_eq_zero_of_constant` from `LeanGeometry.Analysis.Polynomial.IntegralCoefficient`
+- Local declaration `KAWA.integral_kahlerVolume_one` from `LeanGeometry.Bridges.Kahler.TopPower`
+- Local declaration `KAWA.integral_twice_trace_eq_zero` from `LeanGeometry.Bridges.Kahler.Poisson`
+- Local declaration `KAWA.isNefAndBig_iff` from `LeanGeometry.Geometry.Kahler.NefAndBig`
+- Local declaration `KAWA.isNefAndBig_independent` from `LeanGeometry.Geometry.Kahler.NefAndBig`
+- Local declaration `KAWA.kahlerDualField_divergence` from `LeanGeometry.Bridges.Kahler.DualField`
+- Local declaration `KAWA.kahlerDualField_divergence_sub_metricTrace` from `LeanGeometry.Bridges.Kahler.DualField`
+- Local declaration `KAWA.kahler_divergence_eq_trace` from `LeanGeometry.Bridges.Kahler.Divergence`
+- Local declaration `KAWA.mixedDetRatio` from `LeanGeometry.Geometry.Kahler.Intersections`
+- Local declaration `KAWA.mixedDetRatio.eq_1` from `LeanGeometry.Geometry.Kahler.Intersections`
+- Local declaration `KAWA.mixedDetRatio_interpolation` from `LeanGeometry.Geometry.Kahler.Intersections`
+- Local declaration `KAWA.mixedPowerIntegral` from `LeanGeometry.Geometry.Kahler.Intersections`
+- Local declaration `KAWA.mixedPowerIntegral_card` from `LeanGeometry.Geometry.Kahler.Intersections`
+- Local declaration `KAWA.mixedPowerIntegral_eq_of_class_eq` from `LeanGeometry.Geometry.Kahler.MixedPolynomial`
+- Local declaration `KAWA.mixedPowerIntegral_zero_of_class_zero` from `LeanGeometry.Geometry.Kahler.Intersections`
+- Local declaration `KAWA.mixedRatio` from `LeanGeometry.Geometry.Kahler.FirstMixedIntegral`
+- Local declaration `KAWA.mixedRatio.congr_simp` from `LeanGeometry.Geometry.Kahler.FirstMixedIntegral`
+- Local declaration `KAWA.mixedRatio_eq_trace` from `LeanGeometry.Geometry.Kahler.FirstMixedIntegral`
+- Local declaration `KAWA.nef_mixed_vanishing` from `LeanGeometry.Geometry.Kahler.Intersections`
+- Local declaration `KAWA.nef_topSelfIntersection_nonneg` from `LeanGeometry.Geometry.Kahler.NefAndBig`
+- Local declaration `KAWA.realFormTrace.congr_simp` from `LeanGeometry.Geometry.Kahler.FirstMixedIntegral`
+- Local declaration `KAWA.realMetric_chartGram` from `LeanGeometry.Bridges.Kahler.Divergence`
+- Local declaration `KAWA.realMetric_log_density` from `LeanGeometry.Bridges.Kahler.Divergence`
+- Local declaration `KAWA.real_poisson_iff_potential` from `LeanGeometry.Bridges.Kahler.Poisson`
+- Local declaration `KAWA.relativeDet.congr_simp` from `LeanGeometry.Bridges.Kahler.TopPower`
+- Local declaration `KAWA.sum_powersetCard_topWedgeCoeff` from `LeanGeometry.Geometry.Complex.WedgeSymmetry`
+- Local declaration `KAWA.topPowerIntegral.eq_1` from `LeanGeometry.Bridges.Kahler.TopPower`
+- Local declaration `KAWA.topPowerIntegral_eq_volume` from `LeanGeometry.Bridges.Kahler.TopPower`
+- Local declaration `KAWA.topSelfIntersection` from `LeanGeometry.Geometry.Kahler.NefAndBig`
+- Local declaration `KAWA.topWedgeCoeff_add_smul` from `LeanGeometry.Geometry.Complex.WedgeExpansion`
+- Local declaration `KAWA.topWedgeCoeff_comp_perm` from `LeanGeometry.Geometry.Complex.WedgeSymmetry`
+- Local declaration `KAWA.topWedgeCoeff_eq_of_card_eq` from `LeanGeometry.Geometry.Complex.WedgeSymmetry`
+
+[Record 8120433292](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120433292) · SHA-256 `25a5e299fa996fc36099fcd42ecbe887d54411ebb7c6c263a2e4de1ff9a09cee`
+- Submitted import `LeanGeometry.KahlerRicciFlow.PotentialAndVolume`
+- Local declaration `KAWA.connected_exact_potential` from `LeanGeometry.Geometry.Kahler.Potential`
+- Local declaration `KAWA.ddbar_lemma` from `LeanGeometry.Geometry.Kahler.Potential`
+- Local declaration `KAWA.ddbar_lemma_iff_preconnected` from `LeanGeometry.Geometry.Kahler.Potential`
+- Local declaration `KAWA.ddbar_lemma_on_components` from `LeanGeometry.Geometry.Kahler.Potential`
+- Local declaration `KAWA.divergenceG_eq_trace_add_log_density` from `LeanGeometry.Geometry.Riemannian.Divergence`
+- Local declaration `KAWA.exact_poisson_iff_ddC` from `LeanGeometry.Geometry.Kahler.Stokes`
+- Local declaration `KAWA.exact_primitive_eq_zero` from `LeanGeometry.Geometry.Kahler.Stokes`
+- Local declaration `KAWA.exact_zero_dimensional` from `LeanGeometry.Geometry.Kahler.Stokes`
+- Local declaration `KAWA.exists_exact_potential` from `LeanGeometry.Geometry.Kahler.Potential`
+- Local declaration `KAWA.firstMixed_eq_zero_iff_of_nef` from `LeanGeometry.Geometry.Kahler.NefRigidity`
+- Local declaration `KAWA.h11ToDeRham_injective` from `LeanGeometry.Geometry.Kahler.Potential`
+- Local declaration `KAWA.integral_first_variation_zero` from `LeanGeometry.Geometry.Kahler.VolumeRigidity`
+- Local declaration `KAWA.integral_metricTrace_exact` from `LeanGeometry.Geometry.Kahler.Stokes`
+- Local declaration `KAWA.integral_positiveVolumeMeasure_exp_pos_iff` from `LeanGeometry.Geometry.Kahler.PositiveVolumeMeasure`
+- Local declaration `KAWA.integral_trace_nonneg_of_nef` from `LeanGeometry.Geometry.Kahler.NefTrace`
+- Local declaration `KAWA.integral_trace_of_class_eq` from `LeanGeometry.Geometry.Kahler.NefTrace`
+- Local declaration `KAWA.isExactForm_iff_exists_ddC` from `LeanGeometry.Geometry.Kahler.Potential`
+- Local declaration `KAWA.kahlerDualField.congr_simp` from `LeanGeometry.Geometry.Kahler.Stokes`
+- Local declaration `KAWA.kahlerMetricVolume` from `LeanGeometry.Geometry.Kahler.VolumeRigidity`
+- Local declaration `KAWA.kahlerMetricVolume.eq_1` from `LeanGeometry.Geometry.Kahler.VolumeRigidity`
+- Local declaration `KAWA.kahlerMetricVolume_nonneg` from `LeanGeometry.Geometry.Kahler.VolumeRigidity`
+- Local declaration `KAWA.kahlerMetricVolume_pos` from `LeanGeometry.Geometry.Kahler.VolumeRigidity`
+- Local declaration `KAWA.kahler_ray_of_nef` from `LeanGeometry.Geometry.Kahler.NefTrace`
+- Local declaration `KAWA.metricTrace_nonneg_of_kahler_ray` from `LeanGeometry.Geometry.Kahler.VolumeRigidity`
+- Local declaration `KAWA.mixedPowerIntegral_univ` from `LeanGeometry.Geometry.Kahler.NumericalDimension`
+- Local declaration `KAWA.nefNumericalDimension` from `LeanGeometry.Geometry.Kahler.NumericalDimension`
+- Local declaration `KAWA.nefNumericalDimension.congr_simp` from `LeanGeometry.Geometry.Kahler.NumericalDimension`
+- Local declaration `KAWA.nefNumericalDimension_eq` from `LeanGeometry.Geometry.Kahler.NumericalDimension`
+- Local declaration `KAWA.nefNumericalDimension_full_iff` from `LeanGeometry.Geometry.Kahler.NumericalDimension`
+- Local declaration `KAWA.nefNumericalDimension_independent` from `LeanGeometry.Geometry.Kahler.NumericalDimension`
+- Local declaration `KAWA.nefNumericalDimension_zero_iff` from `LeanGeometry.Geometry.Kahler.NumericalDimension`
+- Local declaration `KAWA.nef_class_zero_of_trace_integral_zero` from `LeanGeometry.Geometry.Kahler.NefRigidity`
+- Local declaration `KAWA.nef_ray_growth` from `LeanGeometry.Geometry.Kahler.NumericalDimension`
+- Local declaration `KAWA.positiveVolumeMeasure_poles_null` from `LeanGeometry.Geometry.Kahler.PositiveVolumeMeasure`
+- Local declaration `KAWA.realMetric.congr_simp` from `LeanGeometry.Geometry.Kahler.Stokes`
+- Local declaration `KAWA.topPowerIntegral` from `LeanGeometry.Geometry.Kahler.TopPower`
+- Local declaration `KAWA.topPowerIntegral.congr_simp` from `LeanGeometry.Geometry.Kahler.TopPower`
+- Local declaration `KAWA.topPowerIntegral_add_exact` from `LeanGeometry.Geometry.Kahler.TopPower`
+- Local declaration `KAWA.topPowerIntegral_eq_of_class_eq` from `LeanGeometry.Geometry.Kahler.TopPower`
+- Local declaration `KAWA.topPowerIntegral_independent` from `LeanGeometry.Geometry.Kahler.TopPower`
+- Local declaration `KAWA.topPowerIntegral_le_add` from `LeanGeometry.Geometry.Kahler.VolumeMonotonicity`
+- Local declaration `KAWA.topPowerIntegral_nef_ray_le` from `LeanGeometry.Geometry.Kahler.VolumeMonotonicity`
+- Local declaration `KAWA.topPowerIntegral_nonneg_of_mem` from `LeanGeometry.Geometry.Kahler.VolumeRigidity`
+- Local declaration `KAWA.topPowerIntegral_polynomial` from `LeanGeometry.Geometry.Kahler.TopPower`
+- Local declaration `KAWA.topPowerIntegral_pos_of_mem` from `LeanGeometry.Geometry.Kahler.VolumeRigidity`
+- Local declaration `KAWA.topPowerIntegral_smul` from `LeanGeometry.Geometry.Kahler.VolumeMonotonicity`
+- Local declaration `KAWA.topPowerIntegral_uniform_nef_ray_le` from `LeanGeometry.Geometry.Kahler.VolumeMonotonicity`
+- Local declaration `KAWA.topPowerIntegral_variation` from `LeanGeometry.Geometry.Kahler.TopPower`
+- Local declaration `KAWA.topSelfIntersection_classOf` from `LeanGeometry.Geometry.Kahler.NefAndBig`
+- Local declaration `KAWA.topSelfIntersection_independent` from `LeanGeometry.Geometry.Kahler.NefAndBig`
+- Local declaration `KAWA.trace_integral_zero_of_bounded_ray` from `LeanGeometry.Geometry.Kahler.VolumeRigidity`
+- Local declaration `KAWA.zero_of_bounded_kahler_ray_constant_trace` from `LeanGeometry.Geometry.Kahler.VolumeRigidity`
+- Local declaration `KAWA.zero_of_primitive_nef` from `LeanGeometry.Geometry.Kahler.NefTrace`
+
+[Record 8120435091](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120435091) · SHA-256 `3ac87dadeb273b0a1cfd1aa19b65bf0233e677feeda1c3ea0eeff75465bf89aa`
+- Submitted import `LeanGeometry.KahlerRicciFlow.PotentialAndVolume`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.bounded_topPower_iff_deRham_firstChern_zero` from `LeanGeometry.KahlerRicciFlow.CalabiYau`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.bounded_volume_iff_deRham_firstChern_zero` from `LeanGeometry.KahlerRicciFlow.CalabiYau`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.bounded_volume_iff_firstChern_zero` from `LeanGeometry.KahlerRicciFlow.CalabiYau`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.canonical_growth` from `LeanGeometry.KahlerRicciFlow.CanonicalGrowth`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.canonical_second_mixed_zero` from `LeanGeometry.KahlerRicciFlow.IntersectionGrowth`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.class_eq_ray` from `LeanGeometry.KahlerRicciFlow.FlowVolume`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.firstMixed_zero_of_bounded_volume` from `LeanGeometry.KahlerRicciFlow.FirstMixedVanishing`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.integral_slope_zero_of_bounded_volume` from `LeanGeometry.KahlerRicciFlow.FlowVolume`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.kahler_at_time` from `LeanGeometry.KahlerRicciFlow.FlowVolume`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.no_positive_power_from_zero` from `LeanGeometry.KahlerRicciFlow.CanonicalGrowth`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.ray_control_of_volume_bound` from `LeanGeometry.KahlerRicciFlow.FlowVolume`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.topPower_growth` from `LeanGeometry.KahlerRicciFlow.IntersectionGrowth`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.volume_constant_of_firstChern_zero` from `LeanGeometry.KahlerRicciFlow.FlowVolume`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.volume_formula` from `LeanGeometry.KahlerRicciFlow.FlowVolume`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.volume_polynomial` from `LeanGeometry.KahlerRicciFlow.FlowVolume`
+- Local declaration `KAWA.fieldInChart` from `LeanGeometry.Geometry.Riemannian.Divergence`
+- Local declaration `KAWA.fieldInChart_differentiableAt` from `LeanGeometry.Geometry.Riemannian.Divergence`
+- Local declaration `KAWA.negative_class_barrier` from `LeanGeometry.KahlerRicciFlow.NegativeBarrier`
+- Local declaration `KAWA.negative_class_limit_mass` from `LeanGeometry.KahlerRicciFlow.NegativeMass`
+- Local declaration `KAWA.negative_density_and_mass_tendsto` from `LeanGeometry.KahlerRicciFlow.NegativeMass`
+- Local declaration `KAWA.negative_normalized_smooth_limit_of_bounds` from `LeanGeometry.KahlerRicciFlow.FlowCompactness`
+- Local declaration `KAWA.negative_normalized_speed_lower` from `LeanGeometry.KahlerRicciFlow.NegativeMass`
+- Local declaration `KAWA.negative_normalized_speed_tendsto` from `LeanGeometry.KahlerRicciFlow.NegativeMass`
+- Local declaration `KAWA.negative_potential_mass` from `LeanGeometry.KahlerRicciFlow.NegativeMass`
+- Local declaration `KAWA.negative_rescaled_convergence_iff_bounds` from `LeanGeometry.KahlerRicciFlow.FlowCompactness`
+- Local declaration `KAWA.negative_rescaled_convergence_iff_rescaled_bounds` from `LeanGeometry.KahlerRicciFlow.FlowCompactness`
+- Local declaration `KAWA.negative_smooth_convergence_of_interior_estimate` from `LeanGeometry.KahlerRicciFlow.Midpoint`
+- Local declaration `KAWA.normalized_exp_integral_eq_topPowerIntegral` from `LeanGeometry.KahlerRicciFlow.NegativeMass`
+- Local declaration `KAWA.normalized_exponential_mass` from `LeanGeometry.KahlerRicciFlow.GeneralMass`
+- Local declaration `KAWA.normalized_limit_mass_with_barrier` from `LeanGeometry.KahlerRicciFlow.GeneralMass`
+- Local declaration `KAWA.normalized_mass_of_ae_exp_limit` from `LeanGeometry.KahlerRicciFlow.GeneralMass`
+
+[Record 8120436883](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120436883) · SHA-256 `e6a3dfec554e3a8f1e2aafddffd8acede93b59ff616f1f20b42e447b98b89e1e`
+- Submitted import `LeanGeometry.KahlerRicciFlow.PotentialAndVolume`
+- Local declaration `KAWA.IsKahlerRicciFlow.collapsed_iff_topPower_zero` from `LeanGeometry.KahlerRicciFlow.Noncollapse`
+- Local declaration `KAWA.IsKahlerRicciFlow.continuous_volume_extension` from `LeanGeometry.KahlerRicciFlow.Noncollapse`
+- Local declaration `KAWA.IsKahlerRicciFlow.noncollapsed_iff_nefAndBig` from `LeanGeometry.KahlerRicciFlow.NoncollapseCriterion`
+- Local declaration `KAWA.IsKahlerRicciFlow.noncollapsed_iff_topPower_pos` from `LeanGeometry.KahlerRicciFlow.Noncollapse`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.large_time_growth_iff_numericalDimension` from `LeanGeometry.KahlerRicciFlow.NumericalGrowth`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.same_volume_exponents` from `LeanGeometry.KahlerRicciFlow.NumericalGrowth`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.timeSlab_isFlow` from `LeanGeometry.KahlerRicciFlow.TimeSlab`
+- Local declaration `KAWA.IsKahlerRicciFlowOn.volume_growth_iff_numericalDimension` from `LeanGeometry.KahlerRicciFlow.NumericalGrowth`
+- Local declaration `KAWA.SmoothLimitOn.local_bounds` from `LeanGeometry.KahlerRicciFlow.SmoothLimitBounds`
+- Local declaration `KAWA.negative_normalized_chart_bound_of_midpoint` from `LeanGeometry.KahlerRicciFlow.TimeSlab`
+- Local declaration `KAWA.negative_normalized_chart_zero_bound` from `LeanGeometry.KahlerRicciFlow.TimeSlab`
+- Local declaration `KAWA.negative_normalized_jet_bounds_of_midpoint` from `LeanGeometry.KahlerRicciFlow.TimeSlab`
+- Local declaration `KAWA.negative_normalized_tensor_cluster` from `LeanGeometry.KahlerRicciFlow.TensorLimit`
+- Local declaration `KAWA.negative_rescaled_convergence_of_subsequences` from `LeanGeometry.KahlerRicciFlow.TensorLimit`
+- Local declaration `KAWA.negative_rescaled_tensor_cluster` from `LeanGeometry.KahlerRicciFlow.TensorLimit`
+- Local declaration `KAWA.negative_rescaled_weak_trace_limit` from `LeanGeometry.KahlerRicciFlow.TensorLimit`
+- Local declaration `KAWA.negative_timeSlab_comparison` from `LeanGeometry.KahlerRicciFlow.TimeSlab`
+- Local declaration `KAWA.normalizeFlow_eq_timeSlab_midpoint` from `LeanGeometry.KahlerRicciFlow.TimeSlab`
+- Local declaration `KAWA.normalized_topPowerIntegral_tendsto` from `LeanGeometry.KahlerRicciFlow.NegativeMass`
+- Local declaration `KAWA.normalized_trace_integral_tendsto` from `LeanGeometry.KahlerRicciFlow.TensorLimit`
+- Local declaration `KAWA.timeSlab` from `LeanGeometry.KahlerRicciFlow.TimeSlab`
+- Local declaration `KAWA.timeSlab.eq_1` from `LeanGeometry.KahlerRicciFlow.TimeSlab`
+- Local declaration `KAWA.timeSlab_eq_normalizeFlow` from `LeanGeometry.KahlerRicciFlow.TimeSlab`
+
+[Record 8120438713](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120438713) · SHA-256 `b33c10e971bd477352a11e3b260c6e36555dbfc2c3ae7053f6584de3364419b3`
+- Submitted import `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.exp_volumeLogRatio_chart` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.integral_positiveVolumeMeasure_eq_integral_realMetric` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.integral_positiveVolumeMeasure_eq_integral_volumeRatio` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.integral_realMetric_eq_integral_det_ratio` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.integral_realMetric_eq_integral_volumeRatio` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.kahlerVolume.congr_simp` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.logDensityDiff.eq_1` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.positiveVolumeMeasure` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.positiveVolumeMeasure.congr_simp` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.positiveVolumeMeasure.eq_1` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.positiveVolumeMeasure_eq_withDensity` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.positiveVolumeMeasure_independent` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.positiveVolumeMeasure_isFiniteMeasure` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.positiveVolumeMeasure_isOpenPosMeasure` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.positiveVolumeMeasure_kahlerVolume` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.realMetric_volumeDensity` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.realMetric_volumeDensity_chart` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.realMetric_volumeDensity_exp` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.realMetric_volumeDensity_of_mem` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+- Local declaration `KAWA.realMetric_volumeMeasure_eq_withDensity` from `LeanGeometry.Bridges.Kahler.VolumeRatio`
+
+[Record 8120440529](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120440529) · SHA-256 `72b15a9f20b0c951f5ce0d242ae4125d7c9c799eaa9d423e3b58deb196a55ca8`
+- Submitted import `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.fieldInChart.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.kahlerMetricVolume.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.kahlerMetricVolume.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.kahlerMetricVolume.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.kahlerMetricVolume.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.mixedPowerIntegral.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.mixedPowerIntegral.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.mixedPowerIntegral.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.mixedPowerIntegral.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.mixedRatio.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.mixedRatio.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.mixedRatio.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.nefNumericalDimension.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.nefNumericalDimension.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.nefNumericalDimension.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.nefNumericalDimension.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.positiveVolumeMeasure.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.positiveVolumeMeasure.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.positiveVolumeMeasure.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.positiveVolumeMeasure.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.timeSlab.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.timeSlab.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.timeSlab.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.timeSlab.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.topPowerIntegral.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.topPowerIntegral.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.topPowerIntegral.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.topPowerIntegral.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.topSelfIntersection.proof_1` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.topSelfIntersection.proof_2` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.topSelfIntersection.proof_3` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+- Local declaration `KAWA.Legacy.topSelfIntersection.proof_4` from `LeanGeometry.KahlerRicciFlow.LegacyIntegration`
+
+[Record 8120442510](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120442510) · SHA-256 `13a8badf8bdac3b05a27139d99faa48be75465800f30313dc4665eb0cb8ed442`
+- Submitted import `LeanGeometry.Geometry.Kahler.GreenIdentity`
+- Local declaration `KAWA.complexLaplacian.congr_simp` from `LeanGeometry.Geometry.Kahler.GreenIdentity`
+- Local declaration `KAWA.integral_mul_complexLaplacian_comm` from `LeanGeometry.Geometry.Kahler.GreenIdentity`
+
+[Record 8120444570](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120444570) · SHA-256 `43b9175b032d70448180d646af98d93c05a0c2a0986f268d5ed0920e42883740`
+- Retired `compat/openga` · replacement `external/openga` · mapping SHA-256 `0cd4f8a73e8cd7464b2c1ae9fdee90b603d4c9fcf9212ecc14f9657530c90b0c` · reported log SHA-256 `ee95a25cd88cf9f7a18d2bd32f0a158ae21b0ad054047f61d4d9c52acd803f1a`
+
+[Record 8120446524](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120446524) · SHA-256 `46954e357adc1a440f3ecf4cd2812035d4a14aed461ab5d5f300592f8fa569a5`
+- Retired `compat/qin` · replacement `external/differential-geometry` · mapping SHA-256 `c1a2eafb472c96493981eed10c9b38bc85a5fb1111cbc6c535d114a4b2e0451d` · reported log SHA-256 `a5d3be2c58d769e5097888254def96a54cc14d5887d523c54662089998bf6b92`
+
+[Record 8120448322](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120448322) · SHA-256 `23e86338946710d3b83e870203f3b43bce623c19d99305987e2f6120a659c052`
+- Separate package `external/differential-geometry` · reported log SHA-256 `d34c3ea53734b373e91825957b9bdda310795ff1d5ce1c51b44ed1090dfc4f2b`
+
+[Record 8120450121](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120450121) · SHA-256 `d62b570825ee399bb579941989cfbc4c7874874f271cf63256aee39df0cdb354`
+- Separate package `external/gmt-foundations` · reported log SHA-256 `d868eda49ecb1bc03a06f2136b107eddbcc5f4befd07dcdbb7578af96e69999c`
+
+[Record 8120451909](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120451909) · SHA-256 `1dbd07bb04b0bc7d999ec1d663e8941220a483383c992a37e6f829ede91e601c`
+- Separate package `external/openga` · reported log SHA-256 `8aa2185aa5191334f4d3055f27a5aed0b617b1bc6ccde256a52633b43cc1c2f0`
+
+[Record 8120453767](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120453767) · SHA-256 `e4b7bb8ad77d2507c95221137768c255f5175c052e4d7e30c50ccdd7a89c177f`
+- Separate package `external/paperlib` · reported log SHA-256 `afcd1289ec45ef7066fb6b3ee5b6077793f5e269e39d5a02a8600a5f2aeeb561`
+
+[Record 8120455592](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120455592) · SHA-256 `510917e9edc35f6f0de4b6012225f9ca33bfa79bc712c228aefa72a0c52aa8f6`
+- Separate package `external/removable-singularity` · reported log SHA-256 `c1dc525a83c4c80c266f5c340790259b2441c88610b948920ed7c13eb2ba5917`
+
+[Record 8120457353](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120457353) · SHA-256 `49aea64cd1456a88278d2c4deb34af79db7b5f1bedb75218b2c71ab70e9148cd`
+- Retired `papers/Tosatti-KAWA/QinBridge` · replacement `main` · mapping SHA-256 `b61af6d2253bcfca429369c71d3173788e372b64e5e19c768dbbdcafa2b556f0` · reported log SHA-256 `6b5b3263b2d4dbe19ec6d82fe832ee7c2809e9ab87927b5a19d1949a0eb9b491`
+
+[Record 8120459133](https://github.com/FilSid/LeanGeometry/pull/32#issuecomment-8120459133) · SHA-256 `163ffa999663cb077ce8932708f28302f01320e0f135113017824b89c1b6503b`
+- Retired `papers/Tosatti-KAWA` · replacement `main` · mapping SHA-256 `30198c8edebb2bd5a23a66b2126531e5fcbb32ac49e2c06eed54707df53b3bc0` · reported log SHA-256 `24713534217f330c8654478b629743ca8c4512006ddc65263df599ad3fcbcb09`
