@@ -12,10 +12,9 @@ lists the delivery conditions. Only the maintainer can approve and merge.
 The [independent handoff](#p85-integrated-handoff) passed separately.
 Verify the frozen cumulative source `2fa945ec` against main
 `a6d0c393`. Inspect [run 52090995220](https://github.com/FilSid/LeanGeometry/actions/runs/52090995220)
-and its raw artifact. Confirm that no private trial product enters
-the public verification chain. Check both proof edits, real clients,
-kernels, interface comparison and final decisions. Issue fresh main
-and package records. Repeat both readers with all evidence, then
+and its raw artifact. The [local migration review](#final-local-migration-review),
+producer isolation, both proof edits and client checks passed.
+Complete issuance, replay and the cumulative interface comparison. Repeat both readers with all evidence, then
 publish, check the actual PR and leave merge to the maintainer.
 Include the [two measurement corrections](#timing-corrections-for-the-frozen-candidate).
 No new development phase is scheduled.
@@ -299,3 +298,37 @@ checks matched 202 text clients, 10 expanded printouts, 49 public
 batches and 250 direct probes covering 1,729 physical public rows.
 Separate local kernel review, evidence issuance, cumulative comparison
 and remote verification remain required.
+
+### Final local migration review
+
+The [provider crosswalk](2fa945ecedab6e4a574420e37979e1ae37291178/paper-providers.tsv)
+lists all 1,729 paper obligations. It relates each original declaration
+to its retained implementation, delivered spelling, actual import and
+the line numbers in the successor log. The two signature hashes refer
+to the direct and grouped printouts respectively. All match their
+standalone counterparts. The same 12 signatures use different notation
+across the two import contexts. Their five pairs of complete expanded
+printouts matched again. The 418 opt-in aliases cover 416 proof helpers
+and two size functions. No paper result was promoted in this comparison.
+
+Both modes of nine downstream imports passed. The cumulative
+retirement test with the base signal absent also passed, including
+the 166 lecture and 36 integration clients and both full table
+comparisons. The [local replay details](2fa945ecedab6e4a574420e37979e1ae37291178/local-kernel.tsv)
+identify each timeout and excluded record by replay and audit line.
+All 4,857 compiled component hashes in scope match the two P8.4
+producers. The local independent review manifest SHA-256 is
+`1a83a81f1bb5b9b155071430a145ee0e59a225ff1311c7dd8e7c454fbb5978cd`.
+
+| Verification | Modules | Safe records | Theorems | Unsafe | Partial |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Project kernel replay | 236 | 3,513 | 2,624 | 0 | 0 |
+| Qin kernel replay | 1,362 | 29,975 | 24,576 | 3 | 14 |
+| Qin source recompilation | 21 | 1,003 | 851 | 1 | 0 |
+
+All 21 deterministic timeouts were matched by full-module comparison
+of 1,004 records. All 18 unsafe or partial compiler records are outside
+direct replay. One is also in the 1,004 compared records. Both
+transitive checks found only the three standard axioms. Independent
+reviewers at `2fa945ec` passed the 99 main groups and nine package
+decisions. Formal collection and hosted verification are separate.
