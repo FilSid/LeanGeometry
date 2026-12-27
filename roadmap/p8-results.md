@@ -1066,3 +1066,76 @@ Private evidence bundle `LeanGeometry-P8-2-evidence.zip` contains
 `386d732b0e1ccaed092e6525139611e4c8daeba67d81273eac0d6f0c24f40139`.
 Keep the source PDF separately and use the preceding P8.0 and P8.1
 inventories with this export.
+
+## P8.3 · Potentials, integration and long-time volume
+
+Start at `fdab607d`. The [Qin provider changes](../external/differential-geometry/provenance/POISSON.md)
+were introduced at `308fcd78`. Follow the [subject map](../docs/kawa-imports.md#qinbridge-imports)
+for the split at `2c6a69e2`, registered calls at `10155943` and
+[standalone client](../test/independent/KahlerIntegration.lean)
+through `896141a3`. The original two projects, sources, locks and tests
+remain intact. For rollback use the earlier tree as a unit. Keep the
+upstream notices, adaptation map, support list and Lake targets together.
+
+### Adapter and application coverage
+
+Preflight against `a6d0c393` at `2dbfc965` failed on both readers.
+Listing all 1,502 application modules as adapter roots no longer
+matched the original 120 replacements. Five upstream De Giorgi
+modules have no local declarations. Their import tables are real
+dependencies. A retirement root requires a declaration. Even the
+two expanded command strings alone would exceed GitHub's limit
+for a single package report.
+
+At `24d0d28d` the 120 adapter roots and both P7 retirement entries
+match `5ef2f37e` exactly. Preserve the separate replacement builds,
+clients, tests, declaration audits and dedicated logs. The expanded
+[Lake target list](../external/differential-geometry/lakefile.toml)
+contains **all 1,502 exact module names** as literal globs, including
+those 120 roots. Check the whole import closure independently of
+the adapter. The root job runs `scripts/check_external.py --build`
+over every maintained module, inspecting local and private bodies
+and traversing dependencies. Keep the complete log with the current
+evidence. Require exactly five empty Qin declaration tables, checked
+from the original nine imports as well. The five names under
+`DifferentialGeometry.External.DeGiorgi` are Common, Foundations,
+SobolevSpace, UnitBallApproximationCore and UnitBallApproximation.
+Nothing was added to those modules. The maintained list limits the
+supported imports even if Lake could resolve other files by prefix.
+
+The repeat at `24d0d28d` passed **scope only** for both readers and
+the ordered local merge. It covered 28,244 paths, all three active
+projects, the two adapter retirements, five external scopes and main.
+No trusted checker, workflow or registration rule was changed for
+this correction. Recheck after further structural changes.
+
+### Focused verification
+
+The 47 new modules and 36 registered clients compiled with warnings
+as errors against the original Qin pin and relocated lectures. The
+[uniform criterion](../test/LeanGeometryTests/Kahler/Integration/VolumeCriterion.lean)
+is shared by the registered tests. Preserve 137 original examples.
+Six clients had disjoint omissions in their explicit inspection
+commands. Twelve additional lines pair the 121 names with both
+`assert_no_sorry` and `#print axioms`. A regular client inspects the
+private bodies and dependency edges. Its first application also
+passed through CalabiYau alone. Both counterexamples passed through
+Disconnected alone. The five new topic probes use separate imports.
+
+Of 432 original physical declarations, 430 have corresponding types
+and bodies. The two omitted private helpers elaborate an unused local
+notation in Scalar. Neither had a caller. The 462 focused records also
+include 23 repeated syntax helpers, eight additional local instances
+and a further generated congruence theorem. Compare compiler-generated
+names by physical provider. Three congruence proofs moved to a different
+part of their split. The added `KAWA.complexLaplacian.congr_simp` also
+occurs in the parent. The focused comparison checked the generated
+proofs and the instance changes using definitional equality. Of 212
+original public types, 39 matched literally, 172 differed in binder
+hygiene and one also used a definitionally equal finite-dimensionality
+proof. All 3,117 old local and parent-private uses were recovered.
+The nine additional edges comprise four instance uses and five uses
+of generated theorems. With the explicit supplemental imports, 35
+original entries recover 28,701 entry, provider and name combinations.
+2,783 of these require a supplement. Recheck against the integrated
+producer before relying on this result.
