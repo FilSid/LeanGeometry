@@ -2,19 +2,23 @@
 
 ## Current task
 
-**2026-12-26 UTC · P8.2 active.** [W0 through W4](p8-results.md#w4-decision),
+**2026-12-27 UTC · P8.2 in progress.** [W0 through W4](p8-results.md#w4-decision),
 [P8.0](p8-results.md#p80--shared-foundations-and-active-projects) and
-[P8.1](p8-results.md#p81--subject-results-and-comparisons) are complete
-through `64d55537`. Retain the `bridges` producer at `6fbf1b07` and the
-old package evidence. Commission the independent reconstruction of
-Tosatti v5 p. 4 before exposing the reviewer to any candidate.
-Move the parent lectures and negative first Chern supplement in
-[dependency order](../docs/p8-inventory.md#using-the-map), preserving
-the public names, passage links, private calls and actual clients.
-Keep both old packages and locks active. Defer child implementation
-and the [Poisson experiment](p8-results.md#isolated-poisson-experiment)
-to P8.3. The W3 smoke run does not cover P8.4 coexistence. One cumulative
-PR after P8.5. No inherited certificates, P9 work or merge.
+[P8.1](p8-results.md#p81--subject-results-and-comparisons) are complete.
+Keep the last approved producer `bridges` at `6fbf1b07`. Roll P8.2 back
+to `c6f446a5`. Through `d75e54b0` 184 new modules passed focused
+strict elaboration using the pinned Mathlib and local build products.
+There is no new production record yet. Keep the analysis and geometry
+layers independent of flows. The original v5 PDF was provided for the
+independent review of p. 4. Reconcile the fresh expectations before
+delivering the connected reduction. Finish the aggregate, supplement,
+text clients and standalone consumer. Recheck providers and proof
+dependencies against the [original inventory](../docs/p8-inventory.md)
+and strict build, link the paper index and repeat cumulative preflight.
+Keep both old packages and locks active. Leave QinBridge and the
+[Poisson experiment](p8-results.md#isolated-poisson-experiment) for P8.3.
+W3 smoke does not cover P8.4 coexistence. One cumulative PR after
+P8.5. No inherited certificates, P9 work or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
