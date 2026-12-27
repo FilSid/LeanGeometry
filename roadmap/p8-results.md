@@ -1049,3 +1049,20 @@ The initial record, first judgment and favorable scoped verdict at
 `f00884a9200f2c2b64851ead35c2339951ca4b5802f0d924cf28b723180cff7a`
 and `973cceb84ecb8f5169a7534763ac7896b2a677e34dfb59d35e04020a459f2ccb`.
 Author confirmation covers this conditional scope.
+
+The separate parent preservation reviewer agreed at `7e71fa87`. The
+sealed expectations, initial judgment and verdict have digests
+`29aff0b7d9f3d993efa0d16ca2908ae404413babc84e501c75bf057b18e0ef48`,
+`0a47c4486d61856cca84fc543d1330410419ed46bac9794c0a15fc01d6179f99`
+and `5698320c9670a799892a9901505e1db2e8e4bc64b437f2e5a5812d18d751bac4`.
+Direct and Lake-compiled object bytes can differ. Exporting all 187
+modules from the strict producer reproduced every focused import, type,
+body, rule and dependency record exactly after accounting for the two
+verified build paths. At `1e74d4c5` local preflight covered 28,158
+paths with unchanged project and evidence scope.
+
+Private evidence bundle `LeanGeometry-P8-2-evidence.zip` contains
+2,128 verified files. SHA-256
+`386d732b0e1ccaed092e6525139611e4c8daeba67d81273eac0d6f0c24f40139`.
+Keep the source PDF separately and use the preceding P8.0 and P8.1
+inventories with this export.
