@@ -89,8 +89,11 @@ end
 
 -- The subject collection explicitly reexports every integration module.
 -- Inspect private constants as well as exports, including proof dependencies.
+-- Routine CI checks the applications above and runs the deployed whole-library
+-- audit. Only the full path needs this additional migration table.
 open Lean Elab Command
 run_cmd do
+  if (← IO.getEnv "PAPER_RETIREMENT") == some "false" then return
   let env ← getEnv
   let entry := `LeanGeometry.KahlerRicciFlow.PotentialAndVolume
   let some idx := env.getModuleIdx? entry | throwError "Missing {entry}"

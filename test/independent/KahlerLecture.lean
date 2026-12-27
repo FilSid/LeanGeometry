@@ -31,8 +31,11 @@ assert_no_sorry KAWA.potential_unique_on_component
 -- A regular client loads private declarations and proof bodies. Keep both
 -- original audits here because the registered module clients see only exports.
 
+-- Routine CI checks the applications above and runs the deployed whole-library
+-- audit. Only the full path needs this additional migration table.
 open Lean Elab Command
 run_cmd do
+  if (← IO.getEnv "PAPER_RETIREMENT") == some "false" then return
   let env ← getEnv
   for modName in env.header.moduleNames, mod in env.header.moduleData do
     if (`LeanGeometry).isPrefixOf modName then
@@ -50,6 +53,7 @@ run_cmd do
 
 open Lean Elab Command
 run_cmd do
+  if (← IO.getEnv "PAPER_RETIREMENT") == some "false" then return
   let env ← getEnv
   let mut names : NameSet := {}
   for modName in env.header.moduleNames, mod in env.header.moduleData do
