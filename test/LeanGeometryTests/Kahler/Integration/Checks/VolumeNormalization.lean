@@ -1,0 +1,26 @@
+module
+
+import LeanGeometry.KahlerRicciFlow.PotentialAndVolume
+import LeanGeometry.KahlerRicciFlow.CalabiYau
+import LeanGeometryTests.Kahler.Integration.VolumeCriterion
+import Mathlib.Util.AssertNoSorry
+
+#check KAWA.IsKahlerRicciFlowOn.bounded_topPower_iff_deRham_firstChern_zero
+
+example : KahlerIntegration.UniformVolumeCriterion :=
+  @KAWA.IsKahlerRicciFlowOn.bounded_topPower_iff_deRham_firstChern_zero
+
+open KAWA
+open scoped Manifold ContDiff ENNReal
+
+example {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
+    [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] [T2Space X] [CompactSpace X]
+    {w₀ : ↥(closedForms n X)} {w : ℝ → ↥(closedForms n X)}
+    (hw : IsKahlerRicciFlowOn w₀ w ⊤) (h₀ : IsKahler w₀) :
+    (∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, 0 ≤ t → topPowerIntegral h₀ (w t) ≤ C) ↔
+      (∃ C : ℝ, 0 < C ∧ ∀ (t : ℝ) (ht : 0 ≤ t),
+        kahlerMetricVolume (hw.kahler_at_time ht ENNReal.ofReal_lt_top) ≤ C) :=
+  hw.bounded_topPower_iff_bounded_volume h₀
+
+assert_no_sorry KAWA.IsKahlerRicciFlowOn.bounded_topPower_iff_bounded_volume
+#print axioms KAWA.IsKahlerRicciFlowOn.bounded_topPower_iff_bounded_volume
