@@ -15,10 +15,16 @@ at `155b3a78`. Local strict checks, both proposed four-phase records,
 direct clients, provider review, 202 text clients, replacement
 replays and scope projections passed. Keep both proposals separate
 from actual retirements. Run 52048844260 failed on dependency setup.
-Verify [52049231169](https://github.com/FilSid/LeanGeometry/actions/runs/52049231169)
-at the exact SHA, attempt, workflow digest and pins. Compare the complete
-logs and review all timeout pairs. A newer documentation push neither
-changes the frozen build nor provides a hosted verdict.
+All three
+[jobs of 52049231169](p8-results.md#hosted-results-and-outstanding-readback)
+succeeded. The paper transcript and all 21 original Qin fallbacks
+have been reconciled. Obtain the complete **root** job log
+`160936119101` at the same attempt. Match its actual commands and
+reported results against the exact head, tree, reviewed workflow,
+pins and deployed scope. Run both readers and reconcile both sets
+of Qin timeouts. An incomplete receipt must fail. Preserve the two
+existing transcripts. A documentation push does not exercise a
+different tree on the hosted builders.
 
 Independent [preservation and downstream checks](p8-results.md#coexistence-review-and-downstream-client)
 passed at the frozen revision. After all prerequisites

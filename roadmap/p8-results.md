@@ -1627,3 +1627,41 @@ on a later removal, a hosted job or additional claims from the paper.
 | Complete review manifest | `3c5748dc111a1e238fccc04d750f78763326f5ab297634c43d88357b4109ba8b` |
 | Expanded comparison log | `15d539456c2a550e1dfad529d0e96ad1b9cceab361a3acf2b8a58fe4f26b6ef8` |
 | Downstream client result | `014b3bac84984fb11ad2fc3da79ac3b878243e4c92986f0fb20dfc814e5fd564` |
+
+#### Hosted results and outstanding readback
+
+GitHub reported success for all three jobs of
+[52049231169, attempt 1](https://github.com/FilSid/LeanGeometry/actions/runs/52049231169)
+at `155b3a78`. The run and attempt-specific jobs responses had
+SHA-256 `035bb8d576307ed16e1d69cdb71311fcbaafe85d22289daa45a6b479f02c97a8`
+and `70b4b13bfe0ad2e17c8dfd9846a7c1596319fd7eb7e87e37a4b28b1a386a2fa4`.
+
+| Job | Time | First readback |
+| --- | --- | --- |
+| [Deployed scope](https://github.com/FilSid/LeanGeometry/actions/runs/52049231169/job/160936059650) | 8 s | Complete log and policy markers |
+| [Historical projects](https://github.com/FilSid/LeanGeometry/actions/runs/52049231169/job/160936119165) | 1 h 00 min 29 s | Complete log and independent fallback review |
+| [Root and successors](https://github.com/FilSid/LeanGeometry/actions/runs/52049231169/job/160936119101) | 1 h 58 min 33 s | Step statuses only, full transcript still required |
+
+The scope and paper logs received as UTF-8 have SHA-256
+`bb13785e4348e3e2e8ec8050e6b3ff38c8c78c9371e22ea2d4e0d66cdcc51c65`
+and `760ba47419e6f68eead8d2f38ee83a3d61681b60667ff8bb330f670de2d4f767`.
+All 180 parent and 35 child test and audit markers matched in order
+by project. The 221-module original project replay matched the local
+transcript. All 1,383 original Qin modules were accounted for.
+Independent review of the 21 fallback records matched each module,
+declaration, count and original source. The per-fallback table has
+SHA-256 `62bb8abf9c345174f94760c4155ed259e2500dc801488eff91d83ed8c81db7a7`.
+This review covered the hosted transcript. Only the local run provided
+objects for independent inspection.
+
+The connector closed the root log transfer and the environment denied
+the redirected download. The W3 reader rejected the incomplete set.
+Keep the original projects active until the complete hosted logs pass
+all checks. The local adapted replay is a separate control.
+
+The revised offline projections at `d9dcc3cf` passed 205 and 208 tests
+respectively. In the intermediate projection 159 links in the frozen
+parent documentation need the historical tree. Each resolved at
+`a6d0c393`. The drafts direct readers to that revision and restore
+local documentation when the parent retires. The cumulative projection
+had no missing local Markdown targets.
