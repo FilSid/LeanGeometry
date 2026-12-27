@@ -460,6 +460,8 @@ class RetirementTests(History):
                 (client, prefix + f"#check {name}\n"),
                 (test, prefix + f"/- /- sample -/\nexample := {name}\n-/"),
                 (client, prefix + '#eval "\n#guard true\n"'),
+                (client, prefix + '#eval r#"a " quote\nexample : True := True.intro\n"#'),
+                (test, prefix + '#eval r##"more "#\n#guard true\n"##'),
                 (test, "-- copied client\n" + files[client]),
             ):
                 with self.subTest(path=path, text=text):
@@ -471,7 +473,7 @@ class RetirementTests(History):
             git("update-ref", "--no-deref", "HEAD", merge)
             with self.assertRaisesRegex(ValueError, "exercise"):
                 ci_scope.scope("push", "0" * 40, merge, None)
-            changed = {client: prefix + f"#guard (fun (_ : True) => true) {name}\n",
+            changed = {client: prefix + '#eval r#"a " quote"#\n' + f"#guard (fun (_ : True) => true) {name}\n",
                        test: prefix + f"private lemma use_result : True := {name}\n"}
             tip, _ = self.propose({**files, **changed}, entries)
             self.assertEqual(ci_scope.proposed_changes(self.base, tip).retirements, {})

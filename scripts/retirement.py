@@ -184,14 +184,15 @@ def modules(values, root):
 def current_exercise(text, path):
     """Reject inert clients. Lean checks elaboration and reviewers judge the application."""
     # Do not mistake prose or quoted commands for a test. Block comments nest.
-    token = re.compile(r'/-|--[^\n]*|"(?:[^"\\]|\\.)*"|«[^»]*»', re.S)
+    # In a raw string a quote only closes the literal with its matching hashes.
+    token = re.compile(r'''/-|--[^\n]*|(?<![\w'])r(#*)".*?"\1|'"'|"(?:[^"\\]|\\.)*"|«[^»]*»''', re.S)
     block = re.compile(r'/-|-/')
     parts = []
     pos = depth = 0
     while match := (block if depth else token).search(text, pos):
         if not depth:
             # Distinct literals can distinguish two guards. Keep them on one line.
-            literal = repr(match[0]) if match[0].startswith(('"', '«')) else " "
+            literal = " " if match[0].startswith(('/-', '--')) else repr(match[0])
             parts.extend((text[pos:match.start()], literal))
         if match[0] == "/-":
             depth += 1
