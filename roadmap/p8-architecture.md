@@ -7,8 +7,8 @@ through P8.3, [joint verification](p8-results.md#complete-joint-readback)
 at `155b3a78` and [QinBridge retirement](p8-results.md#qinbridge-retirement)
 at `58ab037c` passed. KAWA retired at `39205257` after the child
 packet passed. [Parent verification](p8-results.md#kawa-retirement-and-clean-build-inputs)
-is in progress on the exact retirement revision. A subsequent roadmap
-push does not change that checkout. Preserve both historical scopes,
+is in progress on the exact retirement revision. Roadmap pushes leave that
+checkout unchanged. Preserve both historical scopes,
 the P7 entries, the [21 source reviews](p8-results.md#p83-independent-source-decisions)
 and the checked child archive. Roll back KAWA to `9b974387`.
 
@@ -17,9 +17,15 @@ products. Require both project and Qin kernel replays, fallback
 review, downstream applications, individual helper and provider
 review, all successor commands, actual tests, fresh reports and
 the cumulative physical comparison before declaring P8.4 complete.
-Reissue all affected records on further changes. Proceed to P8.5
-only after this, then open the single cumulative PR on final
-acceptance. No P9, main push, force push or merge.
+Reissue all affected records on further changes. The maintainer
+updated the [remaining plan](#keep-research-work-small) during the
+cold build. Complete P8.4 as agreed, then simplify routine acceptance,
+public API protection, CI and agent guidance in P8.5. Check both
+ordinary and migration outcomes before publishing. The existing
+trusted base must enforce all current migration obligations. PR
+count is flexible. Keep the future policy separately reviewable.
+P8.5 closes focused development. Preserve [open mathematics](gmt-and-mcf.md#open-research-directions).
+No direct main push, force push or merge by agents.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
@@ -297,16 +303,71 @@ the following through the new public imports.
 
 ## P8.5 · Verify the integrated library and workflow
 
+### Keep research work small
+
+**Decision of 2026-12-27.** P8.5 ends this development effort.
+LeanGeometry serves research across geometry. Prefer changes that make
+a concrete theorem easier to find, use, prove or check. Measure the
+cost of the ordinary contribution path and the value of each safeguard.
+Keep the [open mathematical questions](gmt-and-mcf.md#open-research-directions)
+available without scheduling another development phase.
+
+1. **Keep this migration fully accountable.** Close P8.4 at its actual
+   retirement revision first. Preserve the two original projects by
+   revision, the exact four replacement mappings, every physical
+   provider and all dated evidence. Repeat the full migration procedure
+   for the final head. Compare both versions of the checker on the real
+   cumulative change. Include a failing case for each missing obligation.
+2. **Simplify routine mathematics.** From AGENTS.md or CONTRIBUTING.md
+   lead directly to the statement, its source, a real application and
+   the checks that matter. Require an independent mathematical review.
+   For key work, obtain a fresh source expectation before exposure to
+   the implementation. Keep a short trace of who reviewed which
+   revision, the source, how the result is used, the judgment and any
+   limits in the existing review or index. Revisit affected mathematics
+   when it changes. Remove mandatory certificate generation, claim
+   formatting, comment collection and replay for ordinary changes.
+   Keep strict compilation, registered tests, independent callers,
+   transitive axiom safety, source and license checks.
+3. **Use the existing trusted check.** Classify the actual Git changes
+   at the base. A body label, file count or candidate script cannot
+   waive work. Preserve identity, open PR and target checks, complete
+   history, fork and ordered test merge checks, build coverage and the
+   required job. Check mixed changes under their full obligations.
+   Keep a short automatic CI record separate from mathematical judgment.
+   Test ordinary contributions under the proposed policy directly
+   while the deployed checker still governs this migration.
+4. **Separate public contracts from migration evidence.** Preserve
+   documented imports, mathematical signatures, hypotheses, instances
+   and compatibility needed by real callers. Exercise them through
+   downstream uses. Keep compiler-generated helpers, private dependency
+   graphs, full historical inventories and exact counts as evidence for
+   the corresponding revision. Avoid permanently pinning incidental
+   implementation details. Keep checking current private declarations
+   for unsafe axioms. Avoid repeating one-time comparisons and duplicate
+   builds in routine CI. Retain the full checks for actual transitions
+   and the historical trail. Document when temporary interfaces can go.
+5. **Prove the cost and safety changes.** Compare a small mathematical PR
+   before and after, including required actions, builds and wall time.
+   Exercise missing review or source fidelity, unusable callers, changed
+   providers, unsafe axioms, stale revisions, registration and retirement.
+   Distinguish CI rejections from independent mathematical findings.
+   Repeat the unseen cross-model handoff since delivery changes. Do not
+   create another framework or a parallel set of instructions.
+
+### Final verification
+
+
 - Sample high `maxHeartbeats` settings, slow modules and numbered
   `Closure` files only where integrated into the main library. Split
   measured bottlenecks by proof dependency, preserve required results
   and compare compilation costs before and after.
 - Reconcile the historical dispositions. Record rollback commits,
   remaining transition interfaces and their exit conditions. Update
-  the [P9 starting point](gmt-and-mcf.md) without starting P9. Toolchain
+  the [research outlook](gmt-and-mcf.md#open-research-directions). Toolchain
   upgrades, persistent scheduling, remote storage and automation platforms
   remain separate work.
-- Remove the temporary rehearsal trigger before freezing the final head.
+- Verify that both temporary workflows remain absent from the final head.
   Keep its run references. Regenerate evidence for the final SHA.
   Repeat cumulative preflight with the current
   trusted base and the candidate separately. Check that compact claims
@@ -323,17 +384,24 @@ the following through the new public imports.
   Use the archived restriction of strong tangents, surface first variation
   comparison and unit tangent recovery as known controls. Record same-host
   replay separately from work by an independent recipient on an unseen task.
-  Repeat the cross-model handoff on fresh work if the integration
-  changes the recovery or delivery path. Reopen affected checks and
+  Run the new transfer on fresh mathematics under the revised delivery
+  path. Reopen affected checks and
   reissue evidence after any further edit.
 
 ### Publish the combined change
 
-Only after P8.5 passes, follow the [publication decision](p7-upstreams.md#publication-decision).
+The [publication decision](p7-upstreams.md#publication-decision) leaves
+the number and ordering of PRs open. Keep the migration and the future
+routine policy in separately reviewable and reversible commits. Plan
+to submit the verified cumulative branch to main together so the
+existing trusted checker evaluates all migration duties before the
+lighter policy can take effect. Provide a focused comparison for the
+policy change. Split out a follow-up if review or a trust dependency
+requires it. Never depend on an unmerged policy to accept its own PR.
+
 Refresh the target, verify the complete diff and tested scopes and
 repeat local acceptance and independent reviews at the exact final head.
-Submit one cumulative PR from `refactor/p7-upstreams` to `main` using
-the [template](../.github/PULL_REQUEST_TEMPLATE.md). Cover all stages,
+Use the [template](../.github/PULL_REQUEST_TEMPLATE.md) and cover all stages,
 including retired scopes, claims, source records, current certificates,
 remaining limitations and ordered rollback points. Observe the
 [contribution rules](../CONTRIBUTING.md#before-opening-a-pr) on evidence
