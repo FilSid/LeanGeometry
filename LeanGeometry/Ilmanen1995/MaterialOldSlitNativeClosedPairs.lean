@@ -185,7 +185,7 @@ public theorem oldSlitSplice_retained_nativeClosedPairs
       · exact fun _ h ↦ ⟨(neg_neg_of_pos hδ).trans h.1,h.2⟩
     have hSrc : q.val ∈ e.source := by
       rw [show q.val = (o s (inUnit t)).project.val from
-        (F.retainedBoundaryShoreLift_project f depth α data P edge L hRead (oldPort s).1 _).symm.trans
+        (F.retainedBoundaryShoreLift_project f depth α data P edge L hRead (oldPort s).1 (inUnit ts)).symm.trans
           (congrArg (fun z : MaterialCutOpen B ↦ z.project.val) (hOpen _ _).symm)]
       obtain ⟨w,hw,hwt⟩ := ht
       rw [← hwt]
@@ -208,7 +208,7 @@ public theorem oldSlitSplice_retained_nativeClosedPairs
     let ts := materialShoreOutgoingParam newEnd t
     let q := F.refinedSlitParameter α data f ⟨k,newChild⟩ ts
     have hq : q.val = (m s (inUnit t)).project.val :=
-      (F.retainedBoundaryShoreLift_project f depth α data P edge L hRead (newPort s).1 _).symm.trans
+      (F.retainedBoundaryShoreLift_project f depth α data P edge L hRead (newPort s).1 (inUnit ts)).symm.trans
         (congrArg (fun z : MaterialCutOpen B ↦ z.project.val) (hOpen _ _).symm)
     have he : q.val ∈ e.source := hq.symm ▸ ht
     obtain ⟨hqPath,hqParam,_⟩ := F.refinedSlit_normalized_chart_path α data f k newChild (inUnit ts)
