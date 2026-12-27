@@ -181,7 +181,32 @@ def modules(values, root):
         raise ValueError(f"Expected distinct {root} modules.")
 
 
-def successor(tree, package, entry, *, initial):
+def current_exercise(text, path):
+    """Reject inert clients. Lean checks elaboration and reviewers judge the application."""
+    # Do not mistake prose or quoted commands for a test. Block comments nest.
+    token = re.compile(r'/-|--[^\n]*|"(?:[^"\\]|\\.)*"|«[^»]*»', re.S)
+    block = re.compile(r'/-|-/')
+    parts = []
+    pos = depth = 0
+    while match := (block if depth else token).search(text, pos):
+        if not depth:
+            # Distinct literals can distinguish two guards. Keep them on one line.
+            literal = repr(match[0]) if match[0].startswith(('"', '«')) else " "
+            parts.extend((text[pos:match.start()], literal))
+        if match[0] == "/-":
+            depth += 1
+        elif match[0] == "-/":
+            depth -= 1
+        pos = match.end()
+    source = "".join(parts) + text[pos:]
+    use = re.search(r"(?m)^[ \t]*(?:(?:@\[[^\]\n]*\]|private|public|protected|noncomputable)[ \t]+)*"
+                    r"(?:example|theorem|lemma|#guard)\b", source)
+    if depth or not use or not re.search(r"(?m)^[ \t]*(?:(?:public|meta)\s+)*import\s+", source[:use.start()]):
+        raise ValueError(f"Missing independent replacement exercise in {path}.")
+    return " ".join(source[use.start():].split())
+
+
+def successor(tree, package, entry, *, initial, previous=None):
     dest, root = SUCCESSORS[package]
     if (not isinstance(entry, dict) or entry.keys() != {
             "source", "destination", "modules", "files", "declarations", "tests", "client", "probe"}
@@ -231,14 +256,20 @@ def successor(tree, package, entry, *, initial):
             or entry["declarations"] and name not in entry["declarations"].values()):
         raise ValueError("Expected a mapped replacement probe.")
     prefix = "" if dest == "main" else dest + "/"
+    clients = [client, *("test/" + module_path(m) for m in entry["tests"])]
     if not initial:
         # Keep the public import and real clients. Lean checks current registration,
         # use and axiom safety. Historical providers and probe syntax describe the move.
         tree.text(prefix + module_path(module))
-        tree.text(client)
         tree.text("test/LeanGeometryTests.lean")
-        for test in entry["tests"]:
-            tree.blob("test/" + module_path(test))
+        # Compare against the whole group if any client changed. A push without
+        # a known predecessor must check every group.
+        if (previous and previous.rev != tree.rev
+                and all(previous.blob(p) == tree.blob(p) for p in clients)):
+            return
+        exercises = {current_exercise(tree.text(p), p) for p in clients}
+        if len(exercises) != len(clients):
+            raise ValueError(f"Duplicate replacement exercise for {package}.")
         return
     for provider in live:
         path = prefix + module_path(provider)
@@ -250,7 +281,7 @@ def successor(tree, package, entry, *, initial):
             raise ValueError(f"Unregistered replacement test {test}.")
     # A fixed prefix avoids attempting to parse arbitrary Lean strings or comments.
     exercises = set()
-    for path in [client, *("test/" + module_path(m) for m in entry["tests"])]:
+    for path in clients:
         imports, lines = header(tree.text(path))
         if module not in imports or lines[:1] != ["#check " + name]:
             raise ValueError(f"Missing direct replacement probe in {path}.")
@@ -278,7 +309,7 @@ def transitions(before, after):
                 raise ValueError("Retire QinBridge before or with its parent.")
             entry = registry[package]
             try:
-                successor(after, package, entry, initial=package not in old)
+                successor(after, package, entry, initial=package not in old, previous=before)
                 for key, target in entry["declarations"].items():
                     name = key.partition("::")[2]
                     if mapped.setdefault(target, name) != name:

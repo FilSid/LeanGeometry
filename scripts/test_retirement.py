@@ -389,6 +389,36 @@ class RetirementTests(History):
             ci_scope.verify_replacements("push", "0" * 40, merge, None)
             run.assert_called_once_with(entries)
 
+    def test_deployed_clients_still_need_distinct_exercises(self):
+        files, entries = self.plan(QIN, BRIDGE)
+        _, self.base = self.propose(files, entries)
+        for entry in entries.values():
+            client = entry["client"]
+            test = "test/" + retirement.module_path(entry["tests"][0])
+            module, name = entry["probe"].split("::")
+            prefix = f"import {module}\n"
+            for path, text in (
+                (client, "-- placeholder\n"),
+                (test, ""),
+                (client, prefix + f"#check {name}\n"),
+                (test, prefix + f"/- /- sample -/\nexample := {name}\n-/"),
+                (client, prefix + '#eval "\n#guard true\n"'),
+                (test, "-- copied client\n" + files[client]),
+            ):
+                with self.subTest(path=path, text=text):
+                    tip, _ = self.propose({**files, path: text}, entries)
+                    with self.assertRaisesRegex(ValueError, "exercise|Empty retirement input"):
+                        ci_scope.proposed_changes(self.base, tip)
+            # A missing push predecessor cannot establish unchanged client identity.
+            _, merge = self.propose({**files, client: "-- missing"}, entries)
+            git("update-ref", "--no-deref", "HEAD", merge)
+            with self.assertRaisesRegex(ValueError, "exercise"):
+                ci_scope.scope("push", "0" * 40, merge, None)
+            changed = {client: prefix + f"#guard (fun (_ : True) => true) {name}\n",
+                       test: prefix + f"private lemma use_result : True := {name}\n"}
+            tip, _ = self.propose({**files, **changed}, entries)
+            self.assertEqual(ci_scope.proposed_changes(self.base, tip).retirements, {})
+
     def test_missing_registry_and_parent_without_bridge(self):
         files, _ = self.plan(OPENGA)
         head, merge = self.propose(files, None)
