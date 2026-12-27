@@ -18,6 +18,7 @@ else:
 CLIENTS = (
     "OpenGARetirement.lean",
     "QinRetirement.lean",
+    "KahlerLecture.lean",
     "PaperLibImports.lean",
     "DLSMain.lean",
     "IlmanenFlowAxioms.lean",
