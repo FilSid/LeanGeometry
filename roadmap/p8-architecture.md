@@ -2,38 +2,24 @@
 
 ## Current task
 
-**2026-12-27 UTC · P8.4 coexistence.** W0 through W4 and P8.0
-through P8.3 are complete. Roll back P8.4 to `8fa2ce7c`. Preserve the
-[21 independent decisions](p8-results.md#p83-independent-source-decisions),
-original participation disclosure and verified P8.3 evidence. The
-[previous producer](p8-results.md#integrated-build-and-qin-comparisons)
-at `9b4128b7` backs the fresh strict build.
+**2026-12-27 UTC · P8.4 retirement.** W0 through W4 and P8.0 through
+P8.3 are complete. The original P8.4 rollback is `8fa2ce7c`.
+Preserve the [21 fresh decisions](p8-results.md#p83-independent-source-decisions),
+participation disclosure and [preservation review](p8-results.md#coexistence-review-and-downstream-client).
+[Full joint readback](p8-results.md#complete-joint-readback) passed
+at `155b3a78`, GitHub run 52049231169 attempt 1. The authorized
+receipt ran once and was removed at `72a23abf`. Subsequent changes
+through this checkpoint affect the roadmap alone.
 
-Both paper projects remain active. Read [frozen coexistence checks](p8-results.md#frozen-coexistence-checks)
-and [original and relocated Qin replay](p8-results.md#original-and-relocated-qin-replay)
-at `155b3a78`. Local strict checks, both proposed four-phase records,
-direct clients, provider review, 202 text clients, replacement
-replays and scope projections passed. Keep both proposals separate
-from actual retirements. Run 52048844260 failed on dependency setup.
-All three
-[jobs of 52049231169](p8-results.md#hosted-results-and-outstanding-readback)
-succeeded. The paper transcript and all 21 original Qin fallbacks
-have been reconciled. Obtain the complete **root** job log
-`160936119101` at the same attempt. Match its actual commands and
-reported results against the exact head, tree, reviewed workflow,
-pins and deployed scope. Run both readers and reconcile both sets
-of Qin timeouts. An incomplete receipt must fail. Preserve the two
-existing transcripts. A documentation push does not exercise a
-different tree on the hosted builders.
-
-Independent [preservation and downstream checks](p8-results.md#coexistence-review-and-downstream-client)
-passed at the frozen revision. After all prerequisites
-pass, retire QinBridge atomically with its record. Preserve the entire
-parent-owned tree until the separate KAWA retirement. Verify the actual
-child transition and issue fresh evidence before removing KAWA. Keep
-both P7 entries. Rebuild from a clean independent environment and verify
-the cumulative result. Finish P8.5 before opening the single PR. No P9,
-direct main push, force push or merge.
+Repeat cumulative scope against current main. Retire QinBridge
+atomically with its record and route the root to the relocated
+clients and tables. Remove the temporary rehearsal now that the
+coexisting tree is sealed. Keep all parent-owned paths unchanged
+until the separate KAWA transition. Verify the actual child revision
+and issue its fresh reports before removing KAWA. Preserve the P7
+entries. Rebuild the cumulative result from scratch without either
+old package. Complete P8.5 before the single PR. No P9, direct main
+push, force push or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.

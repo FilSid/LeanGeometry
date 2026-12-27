@@ -1665,3 +1665,54 @@ parent documentation need the historical tree. Each resolved at
 `a6d0c393`. The drafts direct readers to that revision and restore
 local documentation when the parent retires. The cumulative projection
 had no missing local Markdown targets.
+
+#### Complete joint readback
+
+The maintainer authorized one isolated `actions: read` job to recover
+[the original root log](https://github.com/FilSid/LeanGeometry/actions/runs/52049231169/job/160936119101).
+[Reader 52062777988](https://github.com/FilSid/LeanGeometry/actions/runs/52062777988/job/160979437183)
+ran once at `c8ea49b8`, with read-only Actions and metadata permissions,
+no checkout and no candidate execution. It checked the job identity
+and copied the original bytes. The reader was removed at `72a23abf`.
+The resulting tree matches `dcde8e4c`. The reader provided no build
+or acceptance verdict.
+
+- Archive 17956359904 contained only the requested file. The verified
+  archive digest is `104dc2719a8a802f9f4c4bbd90fdc3de4f0e135be61d3f553366402ee737a137`.
+  The restored log has 13,775,455 bytes and SHA-256
+  `8ea7eda67c87b83e6af2ca3d784b348b75ba869e6ef453083dd058f46558d76c`,
+  matching the original job download receipt.
+- The unchanged W3 reader verified the three complete logs, actions,
+  attempt, event, commits, tree and pins at `155b3a78`. The first
+  independent reader expected just two full audits. Two additional
+  clients used the same summary format. The revised offline review
+  checked all four summaries in their own command ranges, including
+  349 named Ilmanen axiom checks and eight Q-valued checks. It bound
+  seven UTF-8 segment starts to their exact offsets and runner
+  timestamps. Original bytes and failed checks were retained.
+- All 26,067 lines from 14 independent clients matched local output.
+  The sorted external inventory matched in all 1,571 modules.
+  The four phases for each of OpenGA, Qin, KAWA and QinBridge matched
+  the trusted commands, exits, signatures and recursive audits.
+  The two adapter scopes covered 163 and 4,079 physical entries.
+  The two proposals covered 3,019 and 494. All 202 relocated clients,
+  seven duplicate groups, 15 private dependencies and all 236 modules
+  of the project replay matched.
+- The hosted pair of Qin transcripts produced 42 fallback rows
+  identical to the local pair, SHA-256
+  `52784b4d7b5ff6ba7e9b8d6980b29e759ea0bff4f6e544cd4a4e79efd2c8e8d8`.
+  The log comparison passed with SHA-256
+  `7db28e02d44286b6377da742543e279211cdc013b3ffc5076f67638946037f45`.
+  Keep the raw hosted transcript distinct from local product evidence.
+
+The separate log reader (SHA-256
+`758a77f5a8e1e4eed50cb9f482f1fbd1db8db0aeba3a61a42003c0c7d56453f2`)
+passed eight test groups including 89 new negative controls.
+Independent reconciliation confirmed the source IDs for all 1,383
+modules per provider and all 21 pairs of fallback records. The
+adapted transcript describes its hosted source basis separately.
+As migration author, Codex confirms preservation at `155b3a78` under
+the reviewed restrictions, including componentwise constants, the
+given all-time solution and one bound for all nonnegative times.
+This supplies the coexistence prerequisite only. Each retirement
+still requires its own review, build and new reports.
