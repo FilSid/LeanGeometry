@@ -2,22 +2,21 @@
 
 ## Current task
 
-**2026-12-27 UTC · P8.2 verification.** [W0 through W4](p8-results.md#w4-decision),
-[P8.0](p8-results.md#p80--shared-foundations-and-active-projects) and
-[P8.1](p8-results.md#p81--subject-results-and-comparisons) are complete.
-Roll P8.2 back to `c6f446a5`. The [import map](../docs/kawa-imports.md)
-and 187 modules, all 165 distinct text clients and an ordinary consumer
-are integrated. The original v5 PDF was supplied. The independent Lemma
-2.1 and parent preservation reviewers sealed expectations before exposure.
-At `7e71fa87` focused elaboration and selected client calls passed.
-Local cumulative scope covered 28,156 paths. Complete strict producer
-`lectures` after `bridges`, compare the original and current proof
-graphs, review the 1,516 public rows, private helpers and exact tests.
-Close the reviews and recheck the expanded topic index separately.
-Keep both old packages and locks active. Defer the child proof chain
-and the [Poisson experiment](p8-results.md#isolated-poisson-experiment)
-to P8.3. W3 smoke does not cover P8.4 coexistence. One cumulative PR
-after P8.5. No inherited certificates, P9 work or merge.
+**2026-12-27 UTC · P8.3 active.** [W0 through W4](p8-results.md#w4-decision)
+and [P8.0 through P8.2](p8-results.md#p82--kawa-lectures-and-the-negative-class-supplement)
+are complete through `bb100936`. Keep the verified `lectures` producer
+at `7e71fa87`, subject import additions at `8294cae7`, old paper owners
+and all earlier evidence. Reopen the source-first p. 4 review for the
+child and commission the independent pp. 78–79 review from the supplied
+Tosatti v5 PDF. Resolve the [Poisson integration](p8-results.md#isolated-poisson-experiment)
+in the actual single Qin tree. Split the child by declaration. Recheck
+the full proof chains and original tests against the [inventory](../docs/p8-inventory.md),
+including all private calls, and compare current exports, providers and
+axioms. Repeat preflight. Keep both projects active. The [auxiliary
+target issue](../docs/p8-inventory.md#auxiliary-targets-found-in-the-parent)
+needs a combined, tested solution in P8.4 before retirement. The W3
+smoke run does not cover P8.4 coexistence. One cumulative PR after
+P8.5. No inherited certificates, P9 work or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
