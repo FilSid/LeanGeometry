@@ -1,8 +1,22 @@
+import LeanGeometry.KahlerRicciFlow.CalabiYau
 import LeanGeometry.KahlerRicciFlow.PotentialAndVolume
 import Lean.Util.FoldConsts
 import Mathlib.Util.AssertNoSorry
 
 #check KAWA.IsKahlerRicciFlowOn.bounded_topPower_iff_deRham_firstChern_zero
+
+example :
+    open KAWA in
+    open scoped Manifold ContDiff in
+    ∀ (n : ℕ) (X : Type*) [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
+      [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] [T2Space X] [CompactSpace X]
+      (w₀ : ↥(closedForms n X)) (w : ℝ → ↥(closedForms n X)),
+      IsKahlerRicciFlowOn w₀ w ⊤ → ∀ h₀ : IsKahler w₀,
+      h11ToDeRham n X (firstChernClass w₀ h₀) ≠ 0 →
+      ∀ C : ℝ, 0 < C → ∃ t : ℝ, 0 ≤ t ∧ C < topPowerIntegral h₀ (w t) := by
+  intro n X _ _ _ _ _ w₀ w hw h₀ hc C hC
+  by_contra! h
+  exact hc ((hw.bounded_topPower_iff_deRham_firstChern_zero h₀).mp ⟨C, hC, h⟩)
 
 section
 open KAWA
@@ -62,12 +76,6 @@ example (hw : IsKahlerRicciFlowOn w₀ w ⊤) (h₀ : IsKahler w₀) {C : ℝ}
   obtain ⟨_, _, hv⟩ := bound
   exact ⟨fun _ ht ↦ hw.volume_constant_of_firstChern_zero h₀ hc ht ENNReal.ofReal_lt_top,
     fun hn _ ha ↦ hw.firstMixed_zero_of_bounded_volume hn h₀ ha hv⟩
-
-example (hw : IsKahlerRicciFlowOn w₀ w ⊤) (h₀ : IsKahler w₀)
-    (hc : h11ToDeRham n X (firstChernClass w₀ h₀) ≠ 0) (C : ℝ) (hC : 0 < C) :
-    ∃ t : ℝ, 0 ≤ t ∧ C < topPowerIntegral h₀ (w t) := by
-  by_contra! h
-  exact hc ((hw.bounded_topPower_iff_deRham_firstChern_zero h₀).mp ⟨C, hC, h⟩)
 
 assert_no_sorry KAWA.ddbar_lemma
 assert_no_sorry KAWA.h11ToDeRham_injective
