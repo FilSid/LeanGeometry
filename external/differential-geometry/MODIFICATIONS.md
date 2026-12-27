@@ -93,3 +93,14 @@ to omit it. Remove the unused section variable and its matching
 rank and manifold regularity. The two lengths use the original
 model norm. The focused original and adapted prints with `pp.all`,
 including proof and axiom list, matched byte for byte.
+
+### Local geodesic radius
+
+In `Geometry/Exponential/Intrinsic/Geodesic/Basic`, restore the
+original priorities of the two tangent instances only for
+`exists_maximalGeodesic_local_properties`. Its radius uses the
+model norm on the tangent space. The type ascription to the model
+alone does not force Lean to choose that norm. Keep the original
+omission of the Riemannian bundle and the other omitted variables.
+The two calls in the same file still use the original model bound.
+The global priorities and the metric calculations are unchanged.

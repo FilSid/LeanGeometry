@@ -10055,7 +10055,7 @@
 "DifferentialGeometry/Geometry/Exponential/Intrinsic/Framed/OrientedChart.lean": ["c81e8a473408d0a535d2cc40f4fdb29556e8cb2f", "c81e8a473408d0a535d2cc40f4fdb29556e8cb2f"],
 "DifferentialGeometry/Geometry/Exponential/Intrinsic/Framed/RotatedBallImage.lean": ["0ed0ad3aec19a54e4daa355dcd724a95ea5553d4", "0ed0ad3aec19a54e4daa355dcd724a95ea5553d4"],
 "DifferentialGeometry/Geometry/Exponential/Intrinsic/GaussLemma.lean": ["279af2bbfc1224398e63d29642b3b20edecd95f7", "279af2bbfc1224398e63d29642b3b20edecd95f7"],
-"DifferentialGeometry/Geometry/Exponential/Intrinsic/Geodesic/Basic.lean": ["1e4ab7d9d88dd2dcab8bc3377fc08369a767c1c1", "1e4ab7d9d88dd2dcab8bc3377fc08369a767c1c1"],
+"DifferentialGeometry/Geometry/Exponential/Intrinsic/Geodesic/Basic.lean": ["1e4ab7d9d88dd2dcab8bc3377fc08369a767c1c1", "c866b32cac91eef10b4f599d9cdf9d2b48653626"],
 "DifferentialGeometry/Geometry/Exponential/Intrinsic/Geodesic/Continuity.lean": ["48738509d04888b6cca0c56ce0d12ab0d9b5fc37", "48738509d04888b6cca0c56ce0d12ab0d9b5fc37"],
 "DifferentialGeometry/Geometry/Exponential/Intrinsic/Geodesic/ParallelField.lean": ["2f6a7250e801cfa4cfd51abc63d807eee9cae5de", "2f6a7250e801cfa4cfd51abc63d807eee9cae5de"],
 "DifferentialGeometry/Geometry/Exponential/Intrinsic/Geodesic/Smoothness.lean": ["1d138e69df5467562d7638eacd2c8e8bacc86d05", "1d138e69df5467562d7638eacd2c8e8bacc86d05"],

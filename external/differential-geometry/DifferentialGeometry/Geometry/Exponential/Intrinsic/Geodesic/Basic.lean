@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Keep the model norm in the local geodesic radius.
 module
 
 public import DifferentialGeometry.Geometry.Comparison.HopfRinow.Basic
@@ -725,6 +726,9 @@ theorem expMapIntrinsic_eq_expMap_of_geodesicOn
   have hgoal : γI 1 = γM 1 := hγ1.symm
   simpa [expMapIntrinsic, expMap, hγI_def, hγM_def] using hgoal
 
+-- This radius is measured in the model norm, independently of a metric on the bundle.
+attribute [local instance 1000] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace in
 omit [T2Space M] [SigmaCompactSpace M]
     [RiemannianBundle (fun x : M => TangentSpace I x)] in
 omit [NeZero (Module.finrank ℝ E)] in
