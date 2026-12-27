@@ -11,7 +11,8 @@ In the upstream tables, a tested application passed an axiom check through `impo
 Each row pairs a public import with its existing Lean declaration.
 Names are relative to `LeanGeometry` unless they begin with `_root_.`.
 The [Kähler geometry and flow index](kawa-imports.md) maps the original
-KAWA entries, including the real model comparison and the negative class supplement.
+KAWA entries, including the model comparisons, the negative class supplement,
+Poisson theory and volume criteria.
 Follow
 the source link for assumptions, corrections or outstanding work. Several
 topics and references may point to the same declaration. Import the listed
@@ -45,6 +46,11 @@ isolation. The source comparisons and client tests cover the intended types.
 | [MeanCurvatureFlow.TangentFlow.UnitComponents](../LeanGeometry/MeanCurvatureFlow/TangentFlow/UnitComponents.lean) | `Ilmanen1995.HasIntegralGaussianBlowup.unit_component_limits` | [Ilmanen progress](research-progress.md), an intermediate result toward Theorem 1 |
 | [Geometry.Kahler.ComponentPotential](../LeanGeometry/Geometry/Kahler/ComponentPotential.lean) | `_root_.KAWA.exists_ddC_of_connected` | [Tosatti, Lemma 2.1](kawa-imports.md#what-the-imports-give-a-caller), reduction to connected existence |
 | [Geometry.Kahler.Pluriharmonic](../LeanGeometry/Geometry/Kahler/Pluriharmonic.lean) | `_root_.KAWA.potential_unique_iff_preconnected` | [Uniqueness up to one constant](kawa-imports.md#what-the-imports-give-a-caller) |
+| [Geometry.Kahler.Potential](../LeanGeometry/Geometry/Kahler/Potential.lean) | `_root_.KAWA.ddbar_lemma_on_components` | [One smooth potential, one constant per component](kawa-imports.md#what-the-imports-give-a-caller) |
+| [Geometry.Kahler.Disconnected](../LeanGeometry/Geometry/Kahler/Disconnected.lean) | `_root_.KAWA.ddbar_disjoint_union_counterexample` | [Why a single additive constant can fail](kawa-imports.md#what-the-imports-give-a-caller) |
+| [Bridges.Kahler.Gradient](../LeanGeometry/Bridges/Kahler/Gradient.lean) | `_root_.KAWA.divergenceG_gradG_eq_twice_complexLaplacian` | [Real and complex Laplacian conventions](kawa-imports.md#what-the-imports-give-a-caller) |
+| [Bridges.Kahler.VolumeNormalization](../LeanGeometry/Bridges/Kahler/VolumeNormalization.lean) | `_root_.KAWA.IsKahlerRicciFlowOn.bounded_topPower_iff_bounded_volume` | [Changing the volume normalization by n!](kawa-imports.md#what-the-imports-give-a-caller) |
+| [KahlerRicciFlow.CalabiYau](../LeanGeometry/KahlerRicciFlow/CalabiYau.lean) | `_root_.KAWA.IsKahlerRicciFlowOn.bounded_topPower_iff_deRham_firstChern_zero` | [Tosatti, Proposition 6.4 for a given long-time flow](kawa-imports.md#what-the-imports-give-a-caller) |
 | [Analysis.Matrix.HilbertSchmidtEstimate](../LeanGeometry/Analysis/Matrix/HilbertSchmidtEstimate.lean) | `_root_.KAWA.hilbertSchmidt_estimate` | [Tosatti, Lemma 5.18](kawa-imports.md#what-the-imports-give-a-caller), all matrix sizes |
 | [KahlerRicciFlow.NegativeClass](../LeanGeometry/KahlerRicciFlow/NegativeClass.lean) | `_root_.KAWA.negative_uniform_rescaled` | [Tosatti, Theorem 5.2](kawa-imports.md#what-the-imports-give-a-caller), potentials of given flows |
 

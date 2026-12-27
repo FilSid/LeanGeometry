@@ -13,7 +13,9 @@ import LeanGeometry.KahlerRicciFlow
 import LeanGeometry.KahlerRicciFlow.NegativeClass
 ```
 
-The second publicly imports the first. Both are explicit opt-ins.
+The second publicly imports the first. For Poisson theory and volume
+criteria see [QinBridge imports](#qinbridge-imports). All three entries
+are explicit opt-ins.
 The original Lake projects remain active during integration. Their
 sources, locks and checks stay separate from these modules.
 
@@ -26,9 +28,21 @@ sources, locks and checks stay separate from these modules.
   in the connected case. [Pluriharmonic](../LeanGeometry/Geometry/Kahler/Pluriharmonic.lean)
   gives one additive constant per component and identifies preconnectedness
   as the condition for a single constant. The [standalone client](../test/independent/KahlerLecture.lean)
-  keeps the potential and its uniqueness statement together. The
-  connected existence proof and concrete disconnected examples belong
-  to the [integration project](../papers/Tosatti-KAWA/QinBridge/).
+  checks this reduction. [Potential](../LeanGeometry/Geometry/Kahler/Potential.lean)
+  supplies connected existence using the scalar Poisson solver in
+  positive dimension. [Gradient](../LeanGeometry/Bridges/Kahler/Gradient.lean)
+  identifies the real divergence of the gradient with **twice** the complex
+  Laplacian. One global constant requires preconnectedness. See the
+  [counterexamples](../test/LeanGeometryTests/Kahler/Integration/Checks/Disconnected.lean).
+  The map into real de Rham cohomology is injective. Finite dimensionality
+  of de Rham cohomology is outside this formalization.
+- [Proposition 6.4, pp. 78–79](https://arxiv.org/pdf/1508.04823v5#page=78).
+  Given a long-time solution, [CalabiYau](../LeanGeometry/KahlerRicciFlow/CalabiYau.lean)
+  proves that one positive bound for all nonnegative times exists
+  exactly when the first Chern class vanishes in real de Rham cohomology.
+  The [uniform criterion](../test/LeanGeometryTests/Kahler/Integration/VolumeCriterion.lean)
+  uses the integral of the top power, which is $n!$ times the real
+  Riemannian volume. Existence of a solution remains a hypothesis.
 - [Real models](../LeanGeometry/Bridges/Kahler/RealModel.lean).
   Keep the complex charts. The identity on coordinates defines a
   continuous real linear equivalence between the product and Euclidean
@@ -282,3 +296,104 @@ Use the [inventory](p8-inventory.md) for the original owners and callers.
 | WedgeSpectrum | [Analysis.SymmetricMean.WedgeSpectrum](../LeanGeometry/Analysis/SymmetricMean/WedgeSpectrum.lean) | 5 | 5.13, U5.wedgeEstimate |
 | WeightedBarrier | [KahlerRicciFlow.WeightedBarrier](../LeanGeometry/KahlerRicciFlow/WeightedBarrier.lean) | 4 | 4.15, U4.weighted |
 | Wirtinger | [Geometry.Complex.Wirtinger](../LeanGeometry/Geometry/Complex/Wirtinger.lean) | 20 | U2.laplacian |
+
+## QinBridge imports
+
+For the entire former `KawaQin` entry use
+
+```lean
+import LeanGeometry.KahlerRicciFlow.PotentialAndVolume
+```
+
+For a narrower import, find the suffix after `KawaQin.` below. The old
+name links to an example in the integration tests. The two tables give
+the main destination and the declarations that moved separately. Prefix
+each import with `LeanGeometry.`. The [checklist IDs](../papers/Tosatti-KAWA/docs/progress.tsv)
+refer only to direct links for the indicated declarations. A dash means
+the index lists none. See also the [standalone client](../test/independent/KahlerIntegration.lean)
+and the [declaration](../test/LeanGeometryTests/Kahler/Integration/Checks/Inspect.lean)
+and [dependency](../test/LeanGeometryTests/Kahler/Integration/Checks/Edges.lean) checks.
+
+| Old entry · test | Main import | Direct IDs |
+| --- | --- | --- |
+| [KawaQin](../test/LeanGeometryTests/Kahler/Integration/Public.lean) | [KahlerRicciFlow.PotentialAndVolume](../LeanGeometry/KahlerRicciFlow/PotentialAndVolume.lean) | — |
+| [Big](../test/LeanGeometryTests/Kahler/Integration/Checks/Big.lean) | [Geometry.Kahler.NefAndBig](../LeanGeometry/Geometry/Kahler/NefAndBig.lean) | U2.big |
+| [CalabiYau](../test/LeanGeometryTests/Kahler/Integration/Checks/CalabiYau.lean) | [KahlerRicciFlow.CalabiYau](../LeanGeometry/KahlerRicciFlow/CalabiYau.lean) | 6.4 |
+| [CanonicalGrowth](../test/LeanGeometryTests/Kahler/Integration/Checks/CanonicalGrowth.lean) | [KahlerRicciFlow.CanonicalGrowth](../LeanGeometry/KahlerRicciFlow/CanonicalGrowth.lean) | 6.3, U6.abundantGrowth |
+| [Coefficient](../test/LeanGeometryTests/Kahler/Integration/Checks/Coefficient.lean) | [Analysis.Polynomial.IntegralCoefficient](../LeanGeometry/Analysis/Polynomial/IntegralCoefficient.lean) | — |
+| [ComponentTrace](../test/LeanGeometryTests/Kahler/Integration/Checks/ComponentTrace.lean) | [Geometry.Kahler.ComponentTrace](../LeanGeometry/Geometry/Kahler/ComponentTrace.lean) | 6.4 |
+| [Disconnected](../test/LeanGeometryTests/Kahler/Integration/Checks/Disconnected.lean) | [Geometry.Kahler.Disconnected](../LeanGeometry/Geometry/Kahler/Disconnected.lean) | 2.1 |
+| [Divergence](../test/LeanGeometryTests/Kahler/Integration/Checks/Divergence.lean) | [Geometry.Riemannian.Divergence](../LeanGeometry/Geometry/Riemannian/Divergence.lean) | — |
+| [DualField](../test/LeanGeometryTests/Kahler/Integration/Checks/DualField.lean) | [Bridges.Kahler.DualField](../LeanGeometry/Bridges/Kahler/DualField.lean) | — |
+| [FlowCompactness](../test/LeanGeometryTests/Kahler/Integration/Checks/FlowCompactness.lean) | [KahlerRicciFlow.FlowCompactness](../LeanGeometry/KahlerRicciFlow/FlowCompactness.lean) | 5.2 |
+| [FlowVolume](../test/LeanGeometryTests/Kahler/Integration/Checks/FlowVolume.lean) | [KahlerRicciFlow.FlowVolume](../LeanGeometry/KahlerRicciFlow/FlowVolume.lean) | 6.4, U6.firstMixed, U6.volume |
+| [GeneralMass](../test/LeanGeometryTests/Kahler/Integration/Checks/GeneralMass.lean) | [KahlerRicciFlow.GeneralMass](../LeanGeometry/KahlerRicciFlow/GeneralMass.lean) | U5.limitMass |
+| [Gradient](../test/LeanGeometryTests/Kahler/Integration/Checks/Gradient.lean) | [Bridges.Kahler.Gradient](../LeanGeometry/Bridges/Kahler/Gradient.lean) | 2.1 |
+| [Growth](../test/LeanGeometryTests/Kahler/Integration/Checks/Growth.lean) | [KahlerRicciFlow.IntersectionGrowth](../LeanGeometry/KahlerRicciFlow/IntersectionGrowth.lean) | 6.3, U6.primitive |
+| [Intersections](../test/LeanGeometryTests/Kahler/Integration/Checks/Intersections.lean) | [Geometry.Kahler.Intersections](../LeanGeometry/Geometry/Kahler/Intersections.lean) | U6.primitive |
+| [Midpoint](../test/LeanGeometryTests/Kahler/Integration/Checks/Midpoint.lean) | [KahlerRicciFlow.Midpoint](../LeanGeometry/KahlerRicciFlow/Midpoint.lean) | 5.2 |
+| [Mixed](../test/LeanGeometryTests/Kahler/Integration/Checks/Mixed.lean) | [Geometry.Kahler.FirstMixedIntegral](../LeanGeometry/Geometry/Kahler/FirstMixedIntegral.lean) | U6.firstMixed |
+| [Monotonicity](../test/LeanGeometryTests/Kahler/Integration/Checks/Monotonicity.lean) | [Geometry.Kahler.VolumeMonotonicity](../LeanGeometry/Geometry/Kahler/VolumeMonotonicity.lean) | U6.abundanceIff, U6.volume |
+| [NefRigidity](../test/LeanGeometryTests/Kahler/Integration/Checks/NefRigidity.lean) | [Geometry.Kahler.NefRigidity](../LeanGeometry/Geometry/Kahler/NefRigidity.lean) | U6.primitive |
+| [NefTrace](../test/LeanGeometryTests/Kahler/Integration/Checks/NefTrace.lean) | [Geometry.Kahler.NefTrace](../LeanGeometry/Geometry/Kahler/NefTrace.lean) | U6.primitive |
+| [NegativeBarrier](../test/LeanGeometryTests/Kahler/Integration/Checks/NegativeBarrier.lean) | [KahlerRicciFlow.NegativeBarrier](../LeanGeometry/KahlerRicciFlow/NegativeBarrier.lean) | U5.barrier |
+| [NegativeMass](../test/LeanGeometryTests/Kahler/Integration/Checks/NegativeMass.lean) | [KahlerRicciFlow.NegativeMass](../LeanGeometry/KahlerRicciFlow/NegativeMass.lean) | 5.2, U5.limitMass |
+| [Noncollapse](../test/LeanGeometryTests/Kahler/Integration/Checks/Noncollapse.lean) | [KahlerRicciFlow.Noncollapse](../LeanGeometry/KahlerRicciFlow/Noncollapse.lean) | U4.collapsed, U4.noncollapsed |
+| [NumericalDimension](../test/LeanGeometryTests/Kahler/Integration/Checks/NumericalDimension.lean) | [Geometry.Kahler.NumericalDimension](../LeanGeometry/Geometry/Kahler/NumericalDimension.lean) | U6.abundanceIff, U6.abundantGrowth, U6.volume |
+| [Potential](../test/LeanGeometryTests/Kahler/Integration/Checks/PoissonPublic.lean) | [Geometry.Kahler.Potential](../LeanGeometry/Geometry/Kahler/Potential.lean) | 2.1, U2.finite |
+| [Scalar](../test/LeanGeometryTests/Kahler/Integration/Checks/Scalar.lean) | [Bridges.Kahler.Poisson](../LeanGeometry/Bridges/Kahler/Poisson.lean) | 2.1 |
+| [Stokes](../test/LeanGeometryTests/Kahler/Integration/Checks/Stokes.lean) | [Geometry.Kahler.Stokes](../LeanGeometry/Geometry/Kahler/Stokes.lean) | 2.1 |
+| [TensorLimit](../test/LeanGeometryTests/Kahler/Integration/Checks/TensorLimit.lean) | [KahlerRicciFlow.TensorLimit](../LeanGeometry/KahlerRicciFlow/TensorLimit.lean) | 5.2 |
+| [TimeSlab](../test/LeanGeometryTests/Kahler/Integration/Checks/TimeSlab.lean) | [KahlerRicciFlow.TimeSlab](../LeanGeometry/KahlerRicciFlow/TimeSlab.lean) | 3.11, 5.2 |
+| [TopPower](../test/LeanGeometryTests/Kahler/Integration/Checks/TopPower.lean) | [Geometry.Kahler.TopPower](../LeanGeometry/Geometry/Kahler/TopPower.lean) | U2.stokes, U6.firstMixed, U6.volume |
+| [VolumeNormalization](../test/LeanGeometryTests/Kahler/Integration/Checks/VolumeNormalization.lean) | [Bridges.Kahler.VolumeNormalization](../LeanGeometry/Bridges/Kahler/VolumeNormalization.lean) | 6.4 |
+| [VolumeRatio](../test/LeanGeometryTests/Kahler/Integration/Checks/VolumeRatio.lean) | [Bridges.Kahler.VolumeRatio](../LeanGeometry/Bridges/Kahler/VolumeRatio.lean) | U2.volumeRic |
+| [VolumeRigidity](../test/LeanGeometryTests/Kahler/Integration/Checks/FlowVolume.lean) | [Geometry.Kahler.VolumeRigidity](../LeanGeometry/Geometry/Kahler/VolumeRigidity.lean) | 6.4, U2.volume |
+| [WedgeExpansion](../test/LeanGeometryTests/Kahler/Integration/Checks/WedgeExpansion.lean) | [Geometry.Complex.WedgeExpansion](../LeanGeometry/Geometry/Complex/WedgeExpansion.lean) | — |
+| [WedgeSymmetry](../test/LeanGeometryTests/Kahler/Integration/Checks/WedgeSymmetry.lean) | [Geometry.Complex.WedgeSymmetry](../LeanGeometry/Geometry/Complex/WedgeSymmetry.lean) | — |
+
+### Split declarations
+
+Names below omit the initial `KAWA.`. Use these imports directly.
+For example, `Geometry.Kahler.NumericalDimension` treats nef classes, while
+`KahlerRicciFlow.NumericalGrowth` relates the exponent to a given flow.
+
+| Old suffix | Result | Import | Direct IDs |
+| --- | --- | --- | --- |
+| Big | `IsKahlerRicciFlow.noncollapsed_iff_nefAndBig` | [KahlerRicciFlow.NoncollapseCriterion](../LeanGeometry/KahlerRicciFlow/NoncollapseCriterion.lean) | U4.noncollapsed |
+| CalabiYau | `class_zero_of_bounded_kahler_ray` | [Geometry.Kahler.BoundedRay](../LeanGeometry/Geometry/Kahler/BoundedRay.lean) | 6.4 |
+| CanonicalGrowth | `VolumeGrowth.le_of_power_bounds` | [Analysis.Polynomial.PowerBounds](../LeanGeometry/Analysis/Polynomial/PowerBounds.lean) | — |
+| FlowCompactness | `SmoothLimitOn.local_bounds` | [KahlerRicciFlow.SmoothLimitBounds](../LeanGeometry/KahlerRicciFlow/SmoothLimitBounds.lean) | — |
+| GeneralMass | `positiveVolumeMeasure_poles_null` | [Geometry.Kahler.PositiveVolumeMeasure](../LeanGeometry/Geometry/Kahler/PositiveVolumeMeasure.lean) | U5.limitMass |
+| Growth | `coeff_topPower_polynomial`, `mixedPowerIntegral_eq_of_class_eq` | [Geometry.Kahler.MixedPolynomial](../LeanGeometry/Geometry/Kahler/MixedPolynomial.lean) | U6.volume |
+| Mixed | `IsKahlerRicciFlowOn.firstMixed_zero_of_bounded_volume` | [KahlerRicciFlow.FirstMixedVanishing](../LeanGeometry/KahlerRicciFlow/FirstMixedVanishing.lean) | U6.firstMixed |
+| NegativeMass | `integral_positiveVolumeMeasure_exp_pos_iff` | [Geometry.Kahler.PositiveVolumeMeasure](../LeanGeometry/Geometry/Kahler/PositiveVolumeMeasure.lean) | — |
+| NumericalDimension | `IsKahlerRicciFlowOn.large_time_growth_iff_numericalDimension`, `IsKahlerRicciFlowOn.same_volume_exponents`, `IsKahlerRicciFlowOn.volume_growth_iff_numericalDimension` | [KahlerRicciFlow.NumericalGrowth](../LeanGeometry/KahlerRicciFlow/NumericalGrowth.lean) | 6.3, U6.abundanceIff |
+| Scalar | `exact_zero_dimensional` | [Geometry.Kahler.Stokes](../LeanGeometry/Geometry/Kahler/Stokes.lean) | 2.1 |
+| Stokes | `kahler_divergence_eq_trace`, `realMetric_chartGram`, `realMetric_log_density` | [Bridges.Kahler.Divergence](../LeanGeometry/Bridges/Kahler/Divergence.lean) | — |
+| TensorLimit | `integral_mul_complexLaplacian_comm` | [Geometry.Kahler.GreenIdentity](../LeanGeometry/Geometry/Kahler/GreenIdentity.lean) | — |
+| TimeSlab | `chartNorm_le_of_metric_upper` | [Geometry.Kahler.ChartNorm](../LeanGeometry/Geometry/Kahler/ChartNorm.lean) | 3.11 |
+| TopPower | `integral_kahlerVolume_one`, `topPowerIntegral_eq_volume` | [Bridges.Kahler.TopPower](../LeanGeometry/Bridges/Kahler/TopPower.lean) | U2.volume |
+
+### Restoring an older public import
+
+To recover the KAWA public declarations previously accessible
+through one entry, use its main import **plus all additions in its row**.
+Entries omitted below need only their main import. These combinations
+can expose extra names. Retest clients that rely on inference.
+
+| Old suffix | Additional imports below `LeanGeometry` |
+| --- | --- |
+| Big | [Bridges.Kahler.RealModel](../LeanGeometry/Bridges/Kahler/RealModel.lean), [KahlerRicciFlow.FlowJets](../LeanGeometry/KahlerRicciFlow/FlowJets.lean), [KahlerRicciFlow.NoncollapseCriterion](../LeanGeometry/KahlerRicciFlow/NoncollapseCriterion.lean) |
+| CalabiYau, CanonicalGrowth, Growth | [KahlerRicciFlow.FlowJets](../LeanGeometry/KahlerRicciFlow/FlowJets.lean) |
+| DualField, Stokes, VolumeRatio | [Bridges.Kahler.RealModel](../LeanGeometry/Bridges/Kahler/RealModel.lean) |
+| FlowVolume, Noncollapse, VolumeNormalization, VolumeRigidity | [Bridges.Kahler.RealModel](../LeanGeometry/Bridges/Kahler/RealModel.lean), [KahlerRicciFlow.FlowJets](../LeanGeometry/KahlerRicciFlow/FlowJets.lean) |
+| Intersections, Mixed, Monotonicity, NefRigidity, NefTrace | [Bridges.Kahler.RealModel](../LeanGeometry/Bridges/Kahler/RealModel.lean), [KahlerRicciFlow.FirstMixedVanishing](../LeanGeometry/KahlerRicciFlow/FirstMixedVanishing.lean), [KahlerRicciFlow.FlowJets](../LeanGeometry/KahlerRicciFlow/FlowJets.lean) |
+| Midpoint, TimeSlab | [Geometry.Kahler.ChartNorm](../LeanGeometry/Geometry/Kahler/ChartNorm.lean) |
+| NumericalDimension | [KahlerRicciFlow.FlowJets](../LeanGeometry/KahlerRicciFlow/FlowJets.lean), [KahlerRicciFlow.NumericalGrowth](../LeanGeometry/KahlerRicciFlow/NumericalGrowth.lean) |
+| TopPower | [Bridges.Kahler.RealModel](../LeanGeometry/Bridges/Kahler/RealModel.lean), [Bridges.Kahler.TopPower](../LeanGeometry/Bridges/Kahler/TopPower.lean), [KahlerRicciFlow.FlowJets](../LeanGeometry/KahlerRicciFlow/FlowJets.lean) |
+
+A file without `module` may also have picked up FlowJets through a
+private import of TraceRigidity. If needed, add
+`LeanGeometry.KahlerRicciFlow.FlowJets` for ComponentTrace, Gradient,
+Potential, Scalar, Stokes or VolumeRatio.
