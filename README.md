@@ -131,3 +131,31 @@ largest single invocation in the indicated comparison.
 The original arms peaked at 2,439,168 and 2,430,448 KiB respectively.
 The wall-time medians reproduce exactly. The last trial took 17.121 s
 against 105.342 s. Compare arms within each job.
+
+### Parent retirement review
+
+The local transfer at `39205257` passed the independent preservation
+review. The 80-file manifest has SHA-256
+`acbc25445d7b6e2ea9de2a49fe5512d5e2ae2cc626725fce8d03b62f8fe7ea4c`.
+The migration author confirmed the original terms separately,
+including the componentwise ambiguity of potentials and the given
+flow premise in the volume result. The original reviewer had taken
+part in three proofs. Preserve the
+[21 renewed source decisions](https://github.com/FilSid/LeanGeometry/blob/392052573474e8c5cdbb4981545afaf2fbb10e56/roadmap/p8-results.md#p83-independent-source-decisions)
+and the 52 original classifications. This transfer makes no further
+claim about the lecture notes.
+
+All 49 main records and both replacement reports passed the two
+transition readers. The largest main report is 53,898 characters.
+Lean reproduced the current public types and axiom lists at the
+retirement head. Negative controls rejected a missing certificate
+or provider, claim, review, report, phase or log, including three
+individual omissions of a congruence provider. This comparison
+against `155b3a78` covers retirement alone. Repeat acceptance from
+the actual main revision for the cumulative PR.
+
+For local incremental checks the complete 10,547 compiler setup
+files were preserved separately in a verified lossless archive,
+SHA-256 `7db4584ea3b203f9e8e91a2d2a263b613d2d9f933c10253f558d482a4134eec9`.
+It covers 11,402,530,950 input bytes. The parent receipt and
+diagnostics remain unchanged.
