@@ -48,19 +48,48 @@ jobs:
           base.mkdir()
           d=Path('LeanGeometry/Ilmanen1995')
           names=['MaterialOldSlitNativeClosedPairs','MaterialEarlierSlitPrefixSplice','RegularBallActualRefinedSplice']
+          old={}
+          for name in names:
+              file=d/(name+'.lean')
+              old[name]=file.read_text()
+              print('SOURCE',name,hashlib.sha256(file.read_bytes()).hexdigest(),flush=True)
+          new=old.copy()
           a,b,caller=names
-          profile=base/'profile.txt'
-          with profile.open('w') as f:
-              sp.run(['lean','-j1','-DautoImplicit=false','-Dtrace.profiler=true','-Dtrace.profiler.threshold=500',
-                      '--profile',d/(a+'.lean')],stdout=f,stderr=sp.STDOUT,timeout=240,check=True)
-          lines=profile.read_text().splitlines()
-          print('Trace',len(lines),flush=True)
-          import re
-          rx=re.compile(r'^\s*\[([A-Za-z0-9_.]+)\] \[([0-9.]+)\]')
-          traces=[(float(m[2]),i,l) for i,l in enumerate(lines) if (m:=rx.search(l))]
-          print('Spans',len(traces))
-          for s,i,l in sorted(traces,reverse=True)[:85]:print(i,l[:180])
-          for l in lines[-65:]:
-              if len(l)<150:print(l)
+          assert old[a].count('Port s).1 _).symm.trans')==2
+          new[a]=old[a].replace('Port s).1 _).symm.trans','Port s).1 (inUnit ts)).symm.trans')
+          assert old[b].count('cases s <;> cases t <;> simp_all')==1
+          new[b]=old[b].replace('cases s <;> cases t <;> simp_all','simpa only [Bool.not_not] using congrArg Bool.not he')
+          for label,text in [('before',old),('after',new)]:
+              (base/label/d).mkdir(parents=True)
+              for name,source in text.items():
+                  f=base/label/d/(name+'.lean')
+                  f.write_text(source)
+                  print(label,name,hashlib.sha256(f.read_bytes()).hexdigest(),flush=True)
+          if os.getenv('PREP_ONLY'): raise SystemExit()
+          times={label:[] for label in ['before','after']}
+          for index,label in enumerate(['before','after','after','before','before','after']):
+              source=base/label
+              dest=base/str(index)
+              dest.mkdir()
+              shutil.copytree(here/'.lake/build/lib/lean/LeanGeometry',dest/'LeanGeometry',
+                              copy_function=os.symlink,ignore=lambda directory,files:
+                              [f for f in files if Path(directory).name=='Ilmanen1995' and f.split('.')[0] in names])
+              env=dict(os.environ,LEAN_PATH=str(dest)+':'+os.environ['LEAN_PATH'])
+              row=[]
+              for name in names:
+                  path=source/d/(name+'.lean')
+                  output=dest/d/(name+'.olean')
+                  assert not output.is_symlink() and not output.exists()
+                  print('START',index,label,name,flush=True)
+                  start=time.monotonic()
+                  sp.run(['/usr/bin/time','-f','CPU %U %S RSS %M','lean','-j1','-DwarningAsError=true',
+                          '-DautoImplicit=false','--root='+str(source),'-o',output,path],env=env,check=True)
+                  row.append(round(time.monotonic()-start,3))
+                  assert output.is_file()
+                  print('TIMED',index,label,name,row[-1],flush=True)
+              row.append(round(sum(row),3))
+              times[label].append(row)
+          for label,rows in times.items():
+              print('MEDIANS',label,list(map(stats.median,zip(*rows))))
           PY
           git diff --exit-code HEAD
