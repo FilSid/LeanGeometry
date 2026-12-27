@@ -2,25 +2,27 @@
 
 ## Current task
 
-**2026-12-27 UTC · P8.3 in progress.** [W0 through W4](p8-results.md#w4-decision)
+**2026-12-27 UTC · P8.3 in verification.** [W0 through W4](p8-results.md#w4-decision)
 and [P8.0 through P8.2](p8-results.md#p82--kawa-lectures-and-the-negative-class-supplement)
-are complete through `bb100936`. From `fdab607d`, two fresh readers
-sealed independent p. 4 and pp. 78–79 expectations from the supplied
-Tosatti v5 PDF before reviewing the original child. Both old endpoint
-reviews are positive. No claim of finite dimensionality or existence
-of a long-time flow. Recheck against the relocated implementations.
+are complete through `bb100936`. Keep `fdab607d` as rollback. Two fresh
+readers sealed independent p. 4 and pp. 78–79 expectations from the
+supplied Tosatti v5 PDF before reviewing the original child. Reconcile
+their decisions on the [relocated code](../docs/kawa-imports.md#qinbridge-imports)
+at `15c319a4` against the [participation gaps](../docs/p8-inventory.md).
+Do not claim finite dimensionality or existence of a long-time flow.
 
-At `308fcd78` the [Qin changes](../external/differential-geometry/MODIFICATIONS.md)
-cover the actual 1,502-module union. Source comparison against
-`260d78bd`, the dependency lock and 18 external checker tests passed.
-Strict root build and tests exited zero. The external build and audit
-are in progress, with no producer approval yet. Preserve the approved
-`lectures` record at `7e71fa87`. Check real provider identities, callers
-and both import orders. Then integrate the child by subject. Validate
-the [inventory](../docs/p8-inventory.md), private dependencies, original
-clients, public interfaces, axioms, source reviews and cumulative scope.
-Keep both Lake projects active until P8.4 resolves the [auxiliary
-target issue](../docs/p8-inventory.md#auxiliary-targets-found-in-the-parent)
+The [Qin changes](../external/differential-geometry/MODIFICATIONS.md) at
+`308fcd78` cover the actual 1,502-module union. Source comparison against
+`260d78bd`, dependency lock and four joint provider order and mode
+checks passed. Preserve the approved `lectures` record at `7e71fa87`.
+The external producer is still in progress. All 47 child subjects,
+the independent client, priority cases and five new topic entries
+passed focused checks. The subject compilation used the old Qin pin
+for early feedback. Check all registered clients, then require a strict
+build against the **actual integrated Qin**, inspect the full vendor
+and child comparisons, all import modes, generated names, witnesses,
+private edges and public interfaces. Repeat cumulative preflight.
+Keep both projects active until P8.4 resolves the [auxiliary targets](../docs/p8-inventory.md#auxiliary-targets-found-in-the-parent)
 and passes actual hosted coexistence. One cumulative PR after P8.5.
 No inherited certificates, P9 work or merge.
 
