@@ -9,6 +9,7 @@ import argparse
 from collections import Counter
 import csv
 import graphlib
+import io
 import json
 from pathlib import Path
 import re
@@ -51,7 +52,7 @@ def indexed(rows):
     return result
 
 
-def source_links(row, public):
+def source_links(row, public, *, refresh=False):
     names, urls = row["declarations"].split(), row["sourceLinks"].split()
     if names == urls == ["—"]:
         return []
@@ -67,13 +68,23 @@ def source_links(row, public):
         line = int(match[2])
         last = re.escape(name.split(".")[-1])
         pattern = rf"\b(?:def|abbrev|theorem|lemma|structure|inductive|instance|alias)\s+(?:[\w']+\.)*{last}(?![\w'])"
-        if line > len(source) or not re.search(pattern, source[line - 1]):
-            raise ValueError(f"Broken declaration link for {name} at {url}")
+        if not (line <= len(source) and re.search(pattern, source[line - 1])):
+            fix = "Build the module and run python3 scripts/kawa/catalog.py to refresh line numbers."
+            if not refresh:
+                raise ValueError(f"Broken declaration link for {name} at {url}. {fix}")
+            # Use Lean's full name and selection range. Never guess from a short name.
+            index = ROOT / ".lake/build/lib/lean" / (match[1] + ".ilean")
+            data = json.loads(index.read_bytes())
+            span = data["decls"].get(name, [])
+            if (data["module"] != match[1].replace("/", ".") or len(span) != 8
+                    or not 0 <= span[4] < len(source) or not re.search(pattern, source[span[4]])):
+                raise ValueError(f"Check {name} in {path} and rebuild its index.")
+            url = f"{url.split('#')[0]}#L{span[4] + 1}"
         links.append(dict(decl=name, href=url))
     return links
 
 
-def render(audit):
+def render(audit, *, refresh=False):
     table = indexed(records(DOCS / "progress.tsv"))
     order = indexed(records(DOCS / "order.tsv"))
     if {k: dependencies(v) for k, v in order.items()} != {k: dependencies(v) for k, v in table.items()}:
@@ -95,6 +106,7 @@ def render(audit):
         if changed != 1:
             raise ValueError(f"Missing or duplicate count row for {label}")
     lines, section, items = [header], None, {}
+    moved = False
     for key, row in table.items():
         chapter = re.search(r"\d", key)[0]
         if section != chapter:
@@ -102,7 +114,11 @@ def render(audit):
             lines.extend(("", f"## Section {chapter}", "",
                           "| Source ID | Page | Kind | Mathematical statement | Direct dependencies | Status | Lean declarations and gaps |",
                           "| --- | --- | --- | --- | --- | --- | --- |"))
-        links = source_links(row, public)
+        links = source_links(row, public, refresh=refresh)
+        if refresh and links:
+            updated = " ".join(link["href"] for link in links)
+            moved |= updated != row["sourceLinks"]
+            row["sourceLinks"] = updated
         page = re.search(r"\d+", row["page"])[0]
         label = f"[{row['page']}](https://arxiv.org/pdf/1508.04823v5#page={page})"
         evidence = [f"[{link['decl']}]({link['href']})" for link in links]
@@ -132,7 +148,14 @@ def render(audit):
     graph_page = template.replace("/*CATALOG*/", db.replace("<", r"\u003c"))
     print(len(items), "nodes,", sum(map(len, graph.values())), "edges,",
           sum(len(item.get("links", [])) for item in items.values()), "public source links")
-    return {"Checklist.md": "\n".join(lines) + "\n", "Dependencies.html": graph_page}
+    files = {"Checklist.md": "\n".join(lines) + "\n", "Dependencies.html": graph_page}
+    if moved:
+        text = io.StringIO()
+        writer = csv.DictWriter(text, rows[0], delimiter="\t", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+        files["progress.tsv"] = text.getvalue()
+    return files
 
 
 def main():
@@ -141,7 +164,7 @@ def main():
     parser.add_argument("--check", action="store_true", help="reject stale files without rewriting them")
     args = parser.parse_args()
     try:
-        for file, text in render(args.audit).items():
+        for file, text in render(args.audit, refresh=not args.check).items():
             path = DOCS / file
             if args.check:
                 if path.read_bytes() != text.encode("utf8"):

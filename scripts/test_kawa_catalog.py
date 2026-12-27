@@ -1,8 +1,10 @@
 """Check both generated views of the Tosatti lecture ledger without running Lean."""
 
+import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 if __package__:
     from .kawa import catalog
@@ -30,6 +32,32 @@ class CatalogTests(unittest.TestCase):
             catalog.source_links(dict(item, sourceLinks=link.split("#")[0] + "#L1"), public)
         with self.assertRaisesRegex(ValueError, "Missing source location"):
             catalog.source_links(dict(item, declarations=name + " " + name), public)
+
+    def test_refresh_uses_full_lean_declaration_location(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(catalog, "ROOT", Path(directory)):
+            path = Path("LeanGeometry/Test.lean")
+            (catalog.ROOT / path.parent).mkdir()
+            (catalog.ROOT / path).write_text(
+                "namespace A\ndef f := 0\nend A\nnamespace B\ndef f := 1\nend B\n")
+            index = catalog.ROOT / ".lake/build/lib/lean" / path.with_suffix(".ilean")
+            index.parent.mkdir(parents=True)
+            link = "../../../LeanGeometry/Test.lean#L1"
+            row = dict(ID="sample", declarations="B.f", sourceLinks=link)
+            public = {("LeanGeometry.Test", "B.f")}
+            data = dict(module="LeanGeometry.Test", decls={"A.f": [1, 0, 1, 10, 1, 4, 1, 5]})
+            index.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "rebuild"):
+                catalog.source_links(row, public, refresh=True)
+            data["decls"]["B.f"] = [4, 0, 4, 10, 4, 4, 4, 5]
+            index.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "Broken declaration link"):
+                catalog.source_links(row, public)
+            self.assertEqual(catalog.source_links(row, public, refresh=True),
+                             [dict(decl="B.f", href=link[:-1] + "5")])
+            data["module"] = "LeanGeometry.Other"
+            index.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "rebuild"):
+                catalog.source_links(row, public, refresh=True)
 
     def test_malformed_table(self):
         with tempfile.TemporaryDirectory() as directory:

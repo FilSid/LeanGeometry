@@ -54,9 +54,12 @@ It writes fresh tables to `.lake/kawa-audit/`. Compare both tables with
 the tracked [axioms](../../docs/kawa-audits/axioms.tsv) and
 [edges](../../docs/kawa-audits/edges.tsv) before using the catalog.
 Run the [kernel checks](../../scripts/kawa/README.md)
-separately. After editing the progress table, regenerate the checklist and
-offline graph with `python3 -B scripts/kawa/catalog.py`, then run the two index
-checks above. The graph test uses a local DOM test double.
+separately. After editing the progress table or moving a declaration within
+its file, build the affected module and run `python3 -B scripts/kawa/catalog.py`.
+This regenerates the checklist and offline graph and repairs stale line
+numbers in the table using Lean's declaration index. Review the changes and
+run the two index checks above. A change of provider still requires review.
+The graph test uses a local DOM test double.
 
 YijieMiao contributed the [original development](https://github.com/FilSid/LeanGeometry/tree/a6d0c3930d7b0a6a75501775e6d28d19f2d80874/papers/Tosatti-KAWA).
 It includes the original Lake projects, source links, independent clients,
