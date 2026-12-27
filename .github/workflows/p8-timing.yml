@@ -55,11 +55,11 @@ jobs:
               print('SOURCE',name,hashlib.sha256(file.read_bytes()).hexdigest(),flush=True)
           new=old.copy()
           a,b,caller=names
-          start=old[a].index('      have heq : (inUnit ts)')
-          stop=old[a].index('    rw [show m s (inUnit t)',start)
-          assert old[a][start:stop].count('cases newEnd')==2
-          new[a]=old[a][:start]+'''      exact disjoint_left.mp (data.openEdge_disjoint_vertices (emb ⟨k,newChild⟩))
-                  q.property ⟨(emb ⟨k,newChild⟩,newEnd),hNewEnd.trans hsame.symm⟩
+          start=old[a].index('    cases b <;> simp only [Out,End')
+          stop=old[a].index('  have hOpen (port',start)
+          new[a]=old[a][:start]+'''    cases b
+              · rfl
+              · exact congrArg (fun t : I ↦ (R q t).val) unitInterval.symm_zero
           '''+old[a][stop:]
           assert old[b].count('cases s <;> cases t <;> simp_all')==1
           new[b]=old[b].replace('cases s <;> cases t <;> simp_all','simpa only [Bool.not_not] using congrArg Bool.not he')
@@ -70,6 +70,13 @@ jobs:
                   f.write_text(source)
                   print(label,name,hashlib.sha256(f.read_bytes()).hexdigest(),flush=True)
           if os.getenv('PREP_ONLY'): raise SystemExit()
+          profile=base/'profile.txt'
+          with profile.open('w') as f:
+              sp.run(['lean','-j1','-DautoImplicit=false','-Dtrace.profiler=true','-Dtrace.profiler.threshold=500',
+                      '--profile',d/(a+'.lean')],stdout=f,stderr=sp.STDOUT,timeout=240,check=True)
+          lines=profile.read_text().splitlines()
+          print('Trace',len(lines),flush=True)
+          for line in lines[:325]: print(line[:220],flush=True)
           times={label:[] for label in ['before','after']}
           for index,label in enumerate(['before','after','after','before','before','after']):
               source=base/label
