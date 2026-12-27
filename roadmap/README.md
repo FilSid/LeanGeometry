@@ -22,7 +22,7 @@ curvature flow (MCF) and Brakke flow. The [GMT and flow roadmap](gmt-and-mcf.md)
 records the mathematical conventions and next steps.
 
 **Current work** · [P8 plan and handoff](p8-architecture.md#current-task).
-P8 is active on the integration branch. Follow the handoff for the current milestone.
+See the [revision records](https://github.com/FilSid/LeanGeometry/blob/evidence/p8/README.md) for verification and delivery status.
 The [historical dispositions](p8-workflow.md#historical-dispositions)
 assign each of 104 findings to one outcome or stage.
 See the [P7 closing record](p7-upstreams.md) for the migration baseline.

@@ -2077,3 +2077,47 @@ The cold producer still has to inventory all products. Historical P7
 export duplicates and three unused tools were archived and checked
 byte for byte before releasing the scratch copies. Keep hosted and
 local provenance separate.
+
+### Historical findings at the cumulative freeze
+
+I reconciled the [104 distinct entries](p8-workflow.md#historical-dispositions)
+with the P7 closing record, both saved audit branches, the main audit
+and the #29 case. Each retains its original ID and disposition. The
+following groups identify which evidence to use and what to repeat.
+
+| Disposition | Evidence and delivery check |
+| --- | --- |
+| 15 resolved in P7 | Preserve the adapter maps, six PDE modules, opt-in PaperLib, original claim limits and provider checks. Recheck the actual diff, all 17 active sample anchors and current Gaussian clients. |
+| 31 workflow changes | W1–W3 cover discovery, recovery, source fidelity, material omissions and fork delivery. Repeat known controls separately from the unseen handoff. The latest routine policy changes the mechanics of delivery, not the review of mathematical content. |
+| 22 architecture changes | P8.0–P8.3 record the shared proofs and applications, 19 Compat entries, lecture ledger and adapter closure. P8.4 requires both transitions, all clients, physical providers and kernel checks. R12 is the measured proof work above. |
+| 10 no longer applicable | Keep credit, language, earlier snapshots, compatible formats and working draft protection. Do not import a historical approval or count a known proof as a blind test. |
+| 26 deferred | Retain the reasons in H06, H20, H24, M09 and L01–L22. L09's required Poisson closure was integrated. Further upstream activation, stronger mathematics and independent hardware trials have their own prerequisites. |
+
+The [joint root run](https://github.com/FilSid/LeanGeometry/actions/runs/52049231169/job/160936119101)
+supplied timings for all 1,814 modules. Median time was 2.6 seconds,
+P99 was 12 seconds. The two consecutive proofs took 71 and 60 seconds.
+All 178 heartbeat settings in 144 files have local scope. The three
+highest limits corresponded to 3.6, 3.8 and 5.3 seconds. There are no
+numbered Closure modules in the integrated library. This is why the
+changes target argument inference and proof search in the two measured
+files. The public mathematical contracts and heartbeat limits stand.
+
+### Release evidence and rollback
+
+Keep the reviewed head unchanged during verification. See the
+[revision records](https://github.com/FilSid/LeanGeometry/blob/evidence/p8/README.md)
+for subsequent outcomes, command logs and the current delivery status.
+The exact target of each hosted run is the source revision checked
+out by the job. Keep its workflow commit and tree identity alongside
+the artifact digest. A later change to the source needs its own review.
+
+If a proof edit fails, revert that edit and repeat the caller and
+interface checks. The two commits are `85f5e46d` and `744b8f72`.
+For a policy problem restore the affected worker, reader, tests and
+guidance together against `39205257`. The policy series starts at
+`83abef6e`. Keep the interleaved verification records. Restore the
+parent before the child, using `9b974387` then `8f1040ee`. Earlier
+rollback boundaries for P8.3 through P8.0 are `fdab607d`, `c6f446a5`,
+`c8625d91` and `41b9f83f`. Preserve caller compatibility and source
+credits at each boundary. Apply changes as reviewed commits and
+verify the resulting tree. Previous evidence remains historical.

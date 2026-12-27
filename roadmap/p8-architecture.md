@@ -2,44 +2,37 @@
 
 ## Current task
 
-**2026-12-27 UTC · P8.4 verification and P8.5 development.** W0 through W4, P8.0
-through P8.3, [joint verification](p8-results.md#complete-joint-readback)
-at `155b3a78` and [QinBridge retirement](p8-results.md#qinbridge-retirement)
-at `58ab037c` passed. KAWA retired at `39205257` after the child
-packet passed. [Parent verification](p8-results.md#kawa-retirement-and-clean-build-inputs)
-is in progress on the exact retirement revision. Roadmap pushes leave that
-checkout unchanged. Preserve both historical scopes,
-the P7 entries, the [21 source reviews](p8-results.md#p83-independent-source-decisions)
-and the checked child archive. Roll back KAWA to `9b974387`.
+**2026-12-27 UTC · P8.4 and P8.5 release candidate.** Read the
+[current delivery record](https://github.com/FilSid/LeanGeometry/blob/evidence/p8/README.md#current-task)
+alongside this section. The integration tip is the proposed source.
+Track outcomes on `evidence/p8` by full source revision so that
+publishing results leaves the tested tree unchanged. Keep the detailed
+[results and rollback boundaries](p8-results.md#release-evidence-and-rollback).
+No result transfers automatically to another revision.
 
-The [first standalone attempt](p8-results.md#standalone-build-recovery)
-ran out of disk. Keep its failure log separate. The second
-invocation at `39205257` passed empty-input verification and started
-from scratch. Prefer [hosted cold verification](p8-results.md#hosted-cold-verification)
-on the exact revision. Check run 52079336724, download and inspect
-the artifact, and keep its producer separate from the in-flight
-local build for incremental work. The first [P8.5 reader comparison](p8-results.md#review-and-check-costs)
-and [independent review](p8-results.md#independent-findings-on-the-first-revision)
-have a [follow-up and scope check](p8-results.md#second-review-and-cumulative-preflight).
-Verify the worker and [new handoff](p8-results.md#new-handoff) with
-integrated products. The [timing series](p8-results.md#supplying-the-outgoing-parameter)
-ended at run 52087929855. Freeze both proof edits for exact type,
-caller, axiom and independent review with the cumulative change.
-Use a separate read-only hosted workflow for the final cold build.
-Keep the exercise
-off the public branch. Require both project and Qin kernel replays, fallback
-review, downstream applications, individual helper and provider
-review, all successor commands, actual tests, fresh reports and
-the cumulative physical comparison before declaring P8.4 complete.
-Reissue all affected records on further changes. The maintainer
-updated the [remaining plan](#keep-research-work-small) during the
-cold build. Complete P8.4 as agreed. In parallel simplify routine acceptance,
-public API protection, CI and agent guidance in P8.5. Check both
-ordinary and migration outcomes before publishing. The existing
-trusted base must enforce all current migration obligations. PR
-count is flexible. Keep the future policy separately reviewable.
-P8.5 closes focused development. Preserve [open mathematics](gmt-and-mcf.md#open-research-directions).
-No direct main push, force push or merge by agents.
+1. **Parent transition.** W0–W4, P8.0–P8.3, [coexistence](p8-results.md#complete-joint-readback)
+   at `155b3a78` and [child retirement](p8-results.md#qinbridge-retirement)
+   at `58ab037c` passed. Close KAWA at `39205257` against the coexistence
+   revision. Preserve the failed disk attempt separately. Inspect hosted
+   run 52079336724, the clean retry, both kernel replays, each fallback,
+   downstream applications, helper and provider decisions, all phases
+   and fresh reports. Keep the [21 source reviews](p8-results.md#p83-independent-source-decisions).
+   Roll back the parent to `9b974387`.
+2. **Cumulative verification.** Run the final cold check on a separate
+   read-only branch. Use reviewed local products for incremental tests.
+   Verify the [private handoff](p8-results.md#new-handoff) under the proposed
+   policy in isolation. Keep the exercise out of the public tree.
+   Recheck the [two proof edits](p8-results.md#supplying-the-outgoing-parameter),
+   clients, public interface, private axioms, every package and all four
+   replacements. Compare the deployed and proposed readers. Sign off
+   P8.4 before final acceptance. Reissue affected evidence after any edit.
+3. **Delivery.** Require the [full migration checks](#final-verification)
+   even though ordinary contributions will use a simpler path once
+   deployed. Publish only the verified change with accessible evidence.
+   Read back the actual PR, comments, tested merge and required check.
+   The maintainer decides approval and merge. No direct main push, force
+   push or agent merge. P8.5 closes focused development. Keep
+   [open mathematics](gmt-and-mcf.md#open-research-directions) available.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
