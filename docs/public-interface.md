@@ -1,8 +1,11 @@
 # Comparing public interfaces
 
-Use this local check for [P7 migrations](../roadmap/p7-upstreams.md#p71a-comparison-baseline)
-and other changes that can affect what a client imports, including a
-lockfile change without a library source edit. Keep the independent
+For ordinary work check the [public contract](architecture.md#downstream-compatibility)
+using real downstream applications. This full comparison is a migration
+tool. Use it for [P7](../roadmap/p7-upstreams.md#p71a-comparison-baseline)
+and other broad changes such as dependency replacements, including those
+made only through the lockfile. Treat generated helpers, internal
+dependencies and compiler output as evidence at the measured revision. Keep the independent
 [acceptance review](acceptance.md), package checks, ordinary CI and PR
 evidence. A clean comparison establishes the coverage of the supplied
 inventories only.

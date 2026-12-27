@@ -43,8 +43,8 @@ Include every prior client obligation and any required source replays.
 Preserve explanations of any changed interface. The mapping alone cannot
 prove mathematical equivalence.
 
-Keep the standard Lake source and lock paths. Each client and registered
-test starts with optional `module`, a plain import block including the
+At the transition, keep the standard Lake source and lock paths.
+Each client and registered test starts with optional `module`, a plain import block including the
 probe module, `#check deliveredName`, and an exercise beginning with
 `example`, `theorem`, `lemma` or `#guard`. Use blank lines as needed.
 Exercise the actual interfaces independently in the test and client.
@@ -60,9 +60,14 @@ as errors, runs its standalone client and runs the base revision's
 [recursive audit](../scripts/RetirementAudit.lean) on every mapped module.
 The audit requires declarations in each module, including private bodies,
 and allows only `propext`, `Classical.choice` and `Quot.sound`.
-Later root runs continue to check the replacements. Later ordinary PRs
-only need new retirement reports for new transitions. A missing push
-predecessor selects all live projects at the deployed tip.
+Once deployed, preserve the registry and the real tests and clients.
+Keep checking current code and private bodies under the root and
+external audits. The historical header, generated declarations and
+internal dependency edges record the transfer. Routine edits use
+[public contracts](architecture.md#downstream-compatibility) and the
+registered applications. Rerun the four phases and issue reports for
+each new transition. A missing push predecessor conservatively selects
+all live projects and checks all replacements.
 
 Use a clean trusted checkout to inspect the exact digest and arguments.
 Run each command from the repository root after the usual preparation.

@@ -211,6 +211,22 @@ or importing a proof from another library.
 
 ### Downstream compatibility
 
+Protect the documented imports, named mathematical results, their
+hypotheses, conclusions, instances and behavior needed by real callers.
+Test through the advertised import. Preserve necessary re-exports
+or supply a reviewed migration path. A private definition can still
+affect public behavior and every local body remains in the axiom audit.
+
+The exact inventory, generated names and proof edges record a particular
+migration. Clients should use the [subject imports](kawa-imports.md)
+rather than building new proofs on generated helpers. Keep the opt-in
+`LegacyLecture` and `LegacyIntegration` imports through this transition.
+Before dropping a compatibility entry, identify remaining consumers,
+migrate or replace their calls, check the affected public imports and
+document the replacement. Preserve the dated comparisons with the
+retirement revision. Use [full snapshots](public-interface.md) when
+the change can affect many entry points.
+
 Choose a [pinned revision](../examples/starter/README.md#use-a-pinned-git-revision-in-a-separate-project)
 and the narrowest documented public import that provides the result.
 Check the resolved commits in your own manifest, especially if you
@@ -302,9 +318,9 @@ After building the relevant imports, pass selected indexed module names to
 Omit names to check the entire index. Static reachability alone cannot show
 which results a proof uses or cover dynamic audits and separate package builds.
 
-The [issuer](acceptance.md#issue-the-result-automatically) runs the full
-main-library checks on the clean revision. See [CI](../.github/workflows/lean.yml)
-for the independent build and client commands.
+Use the [CI runner](../scripts/ci_project.sh) for strict checks and
+independent clients. [Migration evidence](acceptance.md#issue-the-result-automatically)
+includes the full producer history on the clean revision.
 
 The Lake glob covers the main source tree. The [whole-library audit](../test/independent/LibraryAxioms.lean)
 enumerates the root and all source modules independently, including
