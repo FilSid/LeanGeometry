@@ -930,3 +930,122 @@ Private evidence bundle `LeanGeometry-P8-1-evidence.zip` contains
 435 verified files. SHA-256
 `4eb1db77cf464db334c3ffd160fc2446c21f2eca35a3358a01de7e9d08a9a1f4`.
 Use the P8.0 public export and the previous producer records alongside it.
+
+## P8.2 · KAWA lectures and the negative class supplement
+
+**Scope.** YijieMiao's parent project at `c6f446a5` provides the
+preservation baseline. The [subject map](../docs/kawa-imports.md)
+records the 186 prior imports, 187 main entries and the 12 public records
+that needed declaration-level moves. The parent, child, their locks and
+their historical audit tables remain intact. The original lecture order,
+proof dependencies and requests for individual steps stay separate.
+This move does not increase the number of completed paper claims.
+
+**Sources and clients.** The supplied Tosatti v5 PDF, dated 23 May
+2019, has SHA-256
+`898475fc61323c7632f8c96baed381d611b412154c263f4757c4ea668adbc453`.
+The parent handles restriction to components, gluing and uniqueness for
+Lemma 2.1 on p. 4. Given existence on compact connected manifolds of the
+same dimension, it produces a smooth potential. Uniqueness is up to one
+constant per component. P8.3 still owes the connected existence provider,
+its use for de Rham classes, the zero-dimensional case and the two
+disconnected examples. The supplement on Theorem 5.2 quantifies over
+given long-time solutions. It does not supply long-time existence or
+smooth metric convergence.
+
+The library reached `2353a941` in dependency order. At `4b795bb7` the
+165 original text exercises each have a distinct registered client.
+Their 555 examples, including ten noncomputable ones, and three more
+in the test driver are preserved. A shared type tests the connected
+reduction under the original hypotheses. Module clients check public
+exports. The ordinary [standalone client](../test/independent/KahlerLecture.lean)
+at `7e71fa87` uses the same potential in both conclusions and runs the
+two private checks. A regular client cannot be imported as a Lean module.
+The public and private checks differ intentionally. An injected false
+condition still failed with the informational messages suppressed.
+
+**Compilation.** Early standalone tests found three dependencies absent
+from the preceding strict build. Focused checks used the matching pinned
+Mathlib products in isolation. The strict producer `lectures` at
+`7e71fa87bdcb88a4b63ac97bba657e68b85e0827` started from the reviewed
+`bridges` products, rebuilt all 187 new modules and seven Mathlib modules,
+and ran the root tests and all external builds. The record digest is
+`a2d7b2433abedbf2d795fb9e2000ea44a4329e18f259ee557cd6b9be14d61ba8`.
+The two directories of the old projects are outside that build graph.
+All 314 registered test modules, 17 upstream samples and independent
+clients including DLSMain and DLSIntrinsic passed. Recursive checks
+covered 26,672 declarations, 16,098 private, in 1,765 modules with only
+propext, Classical.choice and Quot.sound. The original 20 topic entries
+passed. At `7adde998` and the subsequent import notes at `8294cae7`,
+the same mathematical sources and products also passed the expanded
+24-entry topic check. All 190 script tests and the skill checks passed.
+
+**Compiled comparison.** The standalone audit recovered 1,516 public
+records representing 1,506 names across 186 declaring modules. Five
+generated names have multiple providers. Keep the old module as part of
+the key. The focused comparison paired every one of the original 2,628
+public and private rows and 2,624 bodies or recursor rules. Inductive
+types and constructors account for the four rows without such fields.
+No earlier axiom set changed. The two independent exports cover the
+specified module order. External congruence rules for the ordinary
+and within derivative have identical records in their selected providers.
+
+- 516 public types matched literally. Another 999 differed only in
+  hygienic binder names. For `KAWA.hasDerivWithinAt_det`, the normed
+  ring on ℂ now comes from the commutative ring route. Strict reflexivity
+  checks verified the two instance projections in that theorem and its
+  caller. The moved derivative no longer pulls the flow into RelativeDet.
+- All 1,112 original private records remain traceable, including 514
+  syntax bodies with encoded private module names. The five extra private
+  definitions are axiom-free notation for the matrix and vector types in
+  JacobiDet and SingularitySet. They contribute 195 new direct edges.
+  The scalar projection removes three. The original 12,164 distinct
+  local name pairs remain. The proof comparison is separate from the
+  kernel replay required at P8.4.
+- In the independent import comparison, six narrower entries require
+  the [listed additions](../docs/kawa-imports.md#adapting-an-existing-narrow-client).
+  RealModel uses both of its new entries. With these imports the 186
+  old public surfaces retain all 64,260 local name occurrences. Their
+  public external module sets agree. 71 surfaces gain local names.
+  An ordinary client relying on private imports of TraceRigidity also
+  needs FlowJets. Recheck the paired imports at retirement.
+
+**Delivery boundary.** At `7e71fa87` the main `a6d0c393` and candidate
+readers both selected eight evidence scopes and all three projects for
+28,156 changed paths in the local PR and ordered merge preflight. No
+hosted or retirement verdict follows from that run. Roll back the
+registration and clients before reverting the library groups in reverse
+order to `c6f446a5`.
+
+**Entry checks and delivery risk.** The compiled public graph retains
+every selected record of all 1,578 earlier entries. It adds 187 local
+entries and 32 Mathlib modules through explicit imports. For the generated
+`KAWA.leviMatrix.eq_1` the public record of ScalarEvolution is opaque
+while those of BarrierHessian and ParabolicSymbol expose a theorem.
+The expressions and axiom lists agree. All three private views have
+actual proofs. A public tag alone cannot settle that question.
+
+The 187 direct clients inspected all 1,516 public records and the 1,503
+distinct lecture names in the aggregate. Literal probes failed on
+[386 generated names](../docs/p8-inventory.md#auxiliary-targets-found-in-the-parent).
+Strict programmatic probes checked those exact names. With the deployed
+certificate generator, 1,120 distinct ordinary names passed, including
+the selected providers. Two off-tree feasibility checks used one direct
+alias each for a proof helper and a size function. The type, universe
+parameters, direct reference to the original and axiom sets matched.
+Both trusted client probes passed with all linters active. P8.4 must
+recheck the actual combined inventory, including the child, and deliver
+a verified mapping before removal. This diagnostic provides no
+certificate and adds no library alias.
+
+The independent source reviewer sealed the expectations for p. 4
+before seeing the candidate, then compared the definition of exactness,
+restriction and gluing helpers, uniqueness and the shared witness in the
+standalone client. The review covers 122 connected-reduction and
+uniqueness dependencies and 169 entries in the expanded comparison.
+The initial record, first judgment and favorable scoped verdict at
+`7e71fa87` have SHA-256 digests
+`59a45a62372059b4ec82481b7410a8aa8a00e2b6530e30a6f52e35a4283c9889`,
+`f00884a9200f2c2b64851ead35c2339951ca4b5802f0d924cf28b723180cff7a`
+and `973cceb84ecb8f5169a7534763ac7896b2a677e34dfb59d35e04020a459f2ccb`.
+Author confirmation covers this conditional scope.
