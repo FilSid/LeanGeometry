@@ -159,3 +159,32 @@ files were preserved separately in a verified lossless archive,
 SHA-256 `7db4584ea3b203f9e8e91a2d2a263b613d2d9f933c10253f558d482a4134eec9`.
 It covers 11,402,530,950 input bytes. The parent receipt and
 diagnostics remain unchanged.
+
+### Hosted parent build
+
+The [standalone run](https://github.com/FilSid/LeanGeometry/actions/runs/52079336724/job/161032109967)
+passed on attempt 1 in 3 h 11 min 54 s. The only difference between
+the workflow commit `13520f58` and the tested `39205257` is the
+temporary workflow. The job checked out tree
+`a95033f70dc7bcd02fe5e2aa982e0925ccff4a3a` without caches.
+The base `a6d0c393` selected all four replacements. The logs cover
+sixteen successful phase commands, all 14 independent checks and
+the full root audit. After both replay commands the job rehashed
+all 168,756 products. The local readback authenticated every member
+and repeated the comparison of the project and adapted Qin logs.
+The [21 whole-module comparisons](392052573474e8c5cdbb4981545afaf2fbb10e56/hosted-recompilations.tsv)
+match the earlier triggers, counts and compiled component digests.
+
+| Item | SHA-256 |
+| --- | --- |
+| [Artifact 17972826135](https://github.com/FilSid/LeanGeometry/actions/runs/52079336724/artifacts/17972826135) | `87444b8d0649fb1a71752177cd552a940eb67ecc4f1b1c02b17dbb5dbcfcd8a8` |
+| Job seal for 240 files | `b72e4dff49eeedca29e79b02c673370b6cc2d8e7ec1acf817e9db0e573da2d11` |
+| Hosted producer | `7c590af284005ad018dea4596a13540a971f96c51cfc571bd351599579a8ec44` |
+
+GitHub artifact retention is finite. Preserve the original job and
+archive separately from local work. The two producers have identical
+product paths. Their setup arguments and traces can differ. Outside
+those, the differences are confined to Mathlib. Four editor indexes,
+three private objects and their seven Lake hash files differ. All
+public objects and all project and adapted Qin compiled components
+agree. Do not claim byte identity of the entire build.
