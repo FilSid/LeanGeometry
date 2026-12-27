@@ -1,0 +1,151 @@
+# One-off verification branch only. Never authorizes or merges a PR.
+name: P8 cold verification
+on:
+  push:
+    branches: [verify/p8-cold]
+permissions:
+  contents: read
+env:
+  REV: 392052573474e8c5cdbb4981545afaf2fbb10e56
+  TREE: a95033f70dc7bcd02fe5e2aa982e0925ccff4a3a
+  BASE: a6d0c3930d7b0a6a75501775e6d28d19f2d80874
+  GIT_NO_LAZY_FETCH: "1"
+  GIT_NO_REPLACE_OBJECTS: "1"
+  LAKE_NO_CACHE: "1"
+  LAKE_ARTIFACT_CACHE: "false"
+  MATHLIB_NO_CACHE_ON_UPDATE: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+jobs:
+  cold:
+    if: github.repository == 'FilSid/LeanGeometry' && startsWith(github.event.head_commit.message, '[p8:cold] ')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ env.REV }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Freeze the tested revision and deploy the base policy in isolation
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REV"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$TREE"
+          test "$(git rev-parse refs/remotes/origin/main)" = "$BASE"
+          test -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}"
+          if git config --get-regexp '^http\..*\.extraheader$|^credential\.helper$'; then exit 1; fi
+          test -z "$(git ls-files -- ':(glob)**/.lake' ':(glob)**/.lake/**')"
+          mkdir "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/policy"
+          cd "$RUNNER_TEMP/policy"
+          for f in ci_scope.py retirement.py RetirementAudit.lean; do
+            git -C "$GITHUB_WORKSPACE" cat-file blob "$BASE:scripts/$f" > "$f"
+          done
+          sha256sum * > "$RUNNER_TEMP/evidence/policy.sha256"
+          cd "$GITHUB_WORKSPACE"
+          export POLICY="$RUNNER_TEMP/policy"
+          python3 -IB - <<'PY'
+          import os, sys
+          sys.path.insert(0, os.environ['POLICY'])
+          import ci_scope as ci
+          d = ci.proposed_changes(os.environ['BASE'], os.environ['REV'])
+          assert d.projects == {'.'} and set(d.retirements) == {'compat/openga','compat/qin',ci.KAWA,ci.BRIDGE}
+          print('Cumulative change', len(d.files), sorted(d.retirements))
+          PY
+          echo "$GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT $GITHUB_SHA $BASE $REV $TREE" | tee "$RUNNER_TEMP/evidence/identity"
+          df -h .
+      - name: Install the pinned compiler only
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+      - name: Fetch pinned sources and record a cold build without caches
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/evidence"
+          python3 -B scripts/check_dependency_lock.py
+          python3 -B scripts/check_imports.py
+          jq -er '.packages[] | select(.type=="git") | [.name,.url,.rev] | @tsv' lake-manifest.json |
+          while read -r name url rev; do
+            [[ "$name" =~ ^[a-zA-Z0-9_-]+$ && "$rev" =~ ^[0-9a-f]{40}$ && "$url" == https://github.com/* ]]
+            dir=".lake/packages/$name"
+            test ! -e "$dir"
+            git init -q "$dir"
+            git -C "$dir" remote add origin "$url"
+            git -C "$dir" fetch --quiet --no-tags --depth=1 origin "$rev"
+            git -C "$dir" checkout --quiet --detach "$rev"
+            test ! -e "$dir/.lake"
+            echo "$name $rev" | tee -a "$e/pins"
+          done
+          test ! -e .lake/build
+          test ! -e .lake/config
+          export LEAN_NUM_THREADS=4
+          python3 -Bu scripts/build_provenance.py "$e/build" 2>&1 | tee "$e/producer.log" || {
+            for f in "$e"/build/*.log; do tail -c 2500 "$f"; done
+            exit 1
+          }
+          df -h .
+      - name: Audit the current library and all four replacements
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/evidence"
+          export POLICY="$RUNNER_TEMP/policy"
+          (cd "$POLICY" && sha256sum -c "$e/policy.sha256")
+          export LEAN_NUM_THREADS=2
+          lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean > "$e/axioms.log" 2>&1
+          lake env python3 -Bu scripts/check_independent.py > "$e/independent.log" 2>&1
+          python3 -B scripts/check_samples.py --built
+          lake env python3 -B scripts/check_knowledge_map.py
+          python3 -IBu - > "$e/replacements.log" 2>&1 <<'PY'
+          import os, sys
+          sys.path.insert(0, os.environ['POLICY'])
+          import ci_scope as ci
+          ci.verify_replacements("push", os.environ["BASE"], os.environ["REV"], None)
+          PY
+          lake env python3 -Bu scripts/check_kawa.py --output "$e/tables" > "$e/clients.log" 2>&1
+          for f in axioms.tsv edges.tsv; do cmp "$e/tables/$f" "docs/kawa-audits/$f"; done
+      - name: Replay the project and adapted Qin and recheck all product digests
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=1
+          e="$RUNNER_TEMP/evidence"
+          roots=(LeanGeometry.KahlerRicciFlow.{NegativeClass,PotentialAndVolume,LegacyLecture,LegacyIntegration})
+          lake env python3 -Bu scripts/kawa/replay.py project --objects .lake/build/lib/lean --verbose "${roots[@]}" > "$e/project.log" 2>&1
+          lake env python3 -Bu scripts/kawa/replay.py adapted --verbose "${roots[@]}" > "$e/qin.log" 2>&1
+          python3 -IB - "$e/build" <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          sys.path.insert(0, os.path.abspath('scripts'))
+          import build_provenance as b
+          path=Path(sys.argv[1])
+          data=json.loads((path/'record.json').read_bytes(), object_pairs_hook=b.unique_fields)
+          with b.isolated() as env:
+              info,dirs=b.inputs(Path.cwd(), env)
+              assert data['parent'] is None and all(data[k]==v for k,v in info.items())
+              assert info['revision']==os.environ['REV'] and info['tree']==os.environ['TREE']
+              assert data['steps']==[b.step(path,i,info,c) for i,c in enumerate(b.COMMANDS)]
+              assert b.snapshot(Path.cwd(),dirs)==data['products']
+              print('Rechecked',len(data['products']),'cold products')
+          PY
+          git diff --exit-code HEAD
+          echo "Verified $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT $REV $TREE"
+      - name: Seal the evidence including unsuccessful attempts
+        if: always()
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/evidence"
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > ../cold.sha256
+          mv ../cold.sha256 SHA256SUMS
+          sha256sum SHA256SUMS
+      - name: Preserve raw logs separately from the job transcript
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: p8-cold-${{ env.REV }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/evidence/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 7
