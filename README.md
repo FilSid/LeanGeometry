@@ -532,3 +532,61 @@ exactly the logged value. The older selector emits no
 requires the full migration checks when that signal is absent.
 The previous policy runs the four replacement checks on the root
 runner. The push event does not invoke the PR collector.
+
+### Routine contribution after deployment
+
+Two offline checks used the exact [merged base](https://github.com/FilSid/LeanGeometry/tree/9e547bf38b6d9bc983cf9afde51b6927f2e76054)
+and a six-path mathematical contribution. One used the reviewed
+fork head and the other a new direct child of main for policy testing
+only. The local ordered merges produced the same tree. Both local
+preflights and the deployed workflow selector required one root
+runner with `paper_retirement=false`. With simulated successful job
+inputs the base reader made two fixture PR reads, read no comments
+and required no certificate. Its receipt preserves the obligation to
+review the mathematics independently. It does not attest to a review.
+
+All 11 negative collector cases failed without a receipt. These covered
+head, base, merge, body, state, repository, branch, runner, build scope,
+unavailable PR data and reversed parents. The aggregate step rejected
+a failed plan and skipped or failed Lean verification. No hosted PR,
+new Lean build or new review was performed for these simulations.
+
+The policy digest was
+`adf7cb8871c671bd4daf353d4bc248e6e4ed98e53b55822e296fdca6f94ab05f`.
+The four deployed policy files, workflow, build scripts and independent
+clients match the earlier [integrated trial](#p85-integrated-handoff).
+That trial actually ran the strict checks, 13 routine probes and both
+current axiom audits on its own merge. Two Ilmanen proof files and
+three roadmap files changed since that test. Keep those results tied
+to their original revision.
+
+### Four retired projects
+
+The [retirement registry](https://github.com/FilSid/LeanGeometry/blob/9e547bf38b6d9bc983cf9afde51b6927f2e76054/docs/package-retirements.json)
+and Git objects agree. All four standalone Lake projects are inactive.
+The two adapter directories are gone. The papers retain 22 historical
+files including four unchanged audit tables. All 204 replacement tests
+are imported. Each independent client is present.
+
+| Former project | Successor | Mapped modules | Tests | Independent client |
+| --- | --- | ---: | ---: | --- |
+| compat/openga | external/openga | 10 | 1 | OpenGARetirement |
+| compat/qin | external/differential-geometry | 120 | 1 | QinRetirement |
+| papers/Tosatti-KAWA/QinBridge | LeanGeometry | 47 | 36 | KahlerIntegration |
+| papers/Tosatti-KAWA | LeanGeometry | 187 | 166 | KahlerLecture |
+
+A local fixture changed whitespace in a relocated Kähler module.
+The deployed selector required the root for both PR and push. Neither
+repeated the four transitions, separate 202 paper client runs or
+historical table comparison. The two mathematical Kähler clients and
+both adapter clients stay in the routine set. The current audits cover
+the library including private declarations and all 1,571 maintained
+external modules. With an unavailable push predecessor, the selector
+requested the full comparison and all four replacement checks.
+
+Removing any one of four replacement probes, dropping the integration
+client, clearing the registry or restoring the parent Lake configuration
+failed. Missing reports failed for vendor, mixed library and vendor,
+and library with lock or upstream inventory edits. The two focused suites
+passed 4 and 14 tests with one in common. Local retirement checks
+intercepted the build and audit commands to verify dispatch only.
