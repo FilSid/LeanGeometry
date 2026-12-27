@@ -98,7 +98,10 @@ Read the unique owner in `after`, including for generated equations whose
 provider may differ from that of the underlying definition. The
 [stage report](../roadmap/p8-results.md#p81--subject-results-and-comparisons)
 explains type fingerprints and the one change to a legacy entry's exports.
-The proposed modules anchoring drivers, scripts and aggregates only identify
+The [actual lecture providers](kawa-imports.md#trace-an-old-import)
+include a real model comparison and three theorem transfers. The original
+aggregate imports the full lectures. Its audit anchor is a declaring
+module, separate from that aggregate. The proposed modules anchoring drivers, scripts and aggregates only identify
 where to exercise them. Port the tools and their own checks separately.
 
 Use one distinct registered test per text client. The two proposed independent
