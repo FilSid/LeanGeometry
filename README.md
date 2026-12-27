@@ -73,3 +73,25 @@ external source maps and 1,571 maintained modules passed. Of the
 40,421 external declarations tested, 11,751 were private. The only
 reported axioms were `propext`, `Classical.choice` and `Quot.sound`.
 This receipt covers the local producer only.
+
+[Lecture successor](392052573474e8c5cdbb4981545afaf2fbb10e56/papers-Tosatti-KAWA.log)
+and [integration successor](392052573474e8c5cdbb4981545afaf2fbb10e56/papers-Tosatti-KAWA-QinBridge.log)
+are the exact four-phase logs for that revision. Each covers the
+current replacement's strict build, registered tests, independent
+application and full declaration audit. Neither command set builds
+an absent package.
+
+| Standalone selection | Modules | Declarations | Private |
+| --- | ---: | ---: | ---: |
+| Lecture plus lecture aliases | 187 | 3,019 | 1,117 |
+| Integration plus integration aliases | 47 | 494 | 249 |
+| All root library modules | 1,814 | 27,552 | 16,347 |
+
+The transfer reconciles 3,513 physical records in 234 nonempty
+modules. These include 1,729 direct public occurrences and 418
+compatibility aliases. Both generated tables agree byte for byte
+with the checked versions. The local run covered 17 compiled
+anchors, 29 topic imports, 14 independent checks including DLSMain
+and DLSIntrinsic, and nine downstream applications in both module
+modes. All 236 selected project modules replayed. The adapted Qin
+proofs have a separate verification record.
