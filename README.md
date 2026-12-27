@@ -137,7 +137,7 @@ for differential geometry, connections and variation. Lake resolves both at fixe
 | Source and contributors | Mathematical use | How the root obtains it |
 | --- | --- | --- |
 | [CloK-Lab and OpenGA contributors](https://github.com/CloK-Lab/OpenGA) | Grassmannians and parametrized varifolds | [Local path](external/openga/UPSTREAM.md), ten maintained modules, including three opt-in extensions |
-| [Yuan Liao, Ziyang Qin and contributors](https://github.com/qinz1yang/differential-geometry) | Metrics, triangulation and Euler characteristic | [Local v1.0.0 snapshot](external/differential-geometry/UPSTREAM.md), 120 maintained modules |
+| [Yuan Liao, Ziyang Qin and contributors](https://github.com/qinz1yang/differential-geometry) | Metrics, triangulation, Euler characteristic and elliptic theory | [Local v1.0.0 snapshot](external/differential-geometry/UPSTREAM.md), 1,502 maintained modules |
 | [Google DeepMind and FormalPapers contributors](https://github.com/google-deepmind/formal-papers) | PaperLib comparisons for geometric flows and GMT | [Local path](external/paperlib/UPSTREAM.md), 15 library modules and 33 more for tests, explicit imports |
 | [Antonio De Rosa, Aria Halavati, Ling Wang and contributors](https://github.com/lwmath/RemovableSingularity) | Equal-dimensional change of variables with multiplicity and disjoint source charts | [Local path](external/removable-singularity/UPSTREAM.md), one maintained module, explicit import |
 | [William M. Feldman, GMT Foundations](https://github.com/willmfeldman/gmt-foundations) | Almost-everywhere tangent planes in codimension one | [Local path](external/gmt-foundations/UPSTREAM.md), ten maintained modules, explicit import |

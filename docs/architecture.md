@@ -452,7 +452,7 @@ Keep the current pins. The varifold decomposition below was compared from source
 
 ## Building and importing Qin
 
-Lake reads [the complete Qin release](../external/differential-geometry/UPSTREAM.md) through a relative path. Its [120 supported modules](../external/differential-geometry/lakefile.toml) depend on the same Mathlib as the root. Archive adaptations require the same Tau Ceti pin. Recheck [joint imports and providers](../external/differential-geometry/provenance/TAU_CETI_AUDIT.md) before adding entries.
+Lake reads [the complete Qin release](../external/differential-geometry/UPSTREAM.md) through a relative path. Its [1,502 supported modules](../external/differential-geometry/lakefile.toml) depend on the same Mathlib as the root. The [Poisson closure](qin-integration.md#elliptic-theory-and-integration) includes a second trivial connection with distinct Qin names. Keep the same Tau Ceti pin. Recheck [joint imports and providers](../external/differential-geometry/provenance/TAU_CETI_AUDIT.md) before adding entries.
 
 [Riemannian](../LeanGeometry/Imports/Riemannian.lean) publicly imports the metric. Ilmanen proofs use Qin topology. [MaterialSimplicialEuler](../LeanGeometry/Ilmanen1995/MaterialSimplicialEuler.lean) uses ordinary `import` for Euler characteristic. [InscribedPolygonInsideComplex](../LeanGeometry/Ilmanen1995/InscribedPolygonInsideComplex.lean) uses `public import` for triangulation.
 
@@ -460,4 +460,4 @@ Lake reads [the complete Qin release](../external/differential-geometry/UPSTREAM
 
 TauCeti gives a smoothness instance for real `C²` manifolds. [Bundles](../LeanGeometry/Imports/Bundles.lean) adapts Qin's `CovariantDerivative.trivial_contMDiff` for any nontrivially normed field, `[IsManifold I 1 M]` and order `n : ℕ∞ω`. This supplementary instance has priority 900 and uses `contMDiffAt_section_iff`. [Downstream tests](../test/LeanGeometryTests/Root.lean) check connection evaluation and inference in the general case.
 
-Legacy Lean files also load private declarations from indirect dependencies. [Two Qin standard simplex instances](qin-integration.md) have distinct names and yield precedence to TauCeti when loaded together. Check new Qin imports transitively to avoid reintroducing the old connection or a second metric implementation. The full Qin library and deeper Levi-Civita, curvature or characteristic class results need their own verification.
+Legacy Lean files also load private declarations from indirect dependencies. [Two Qin standard simplex instances](qin-integration.md) have distinct names and yield precedence to TauCeti when loaded together. Check new Qin imports transitively for name and instance conflicts, including both connection providers, section actions and tangent norms. The full Qin library and deeper Levi-Civita, curvature or characteristic class results need their own verification.

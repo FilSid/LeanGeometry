@@ -1,6 +1,6 @@
 # Qin v1.0.0 integration
 
-LeanGeometry uses Qin's metric, singular homology Euler characteristic and simple polygon triangulation sources at `260d78bde1734eea2c25ed8b015c254d680f481f`. With a single Mathlib on Lean 4.36.0, `lake build --wfail` reads and compiles the necessary modules. Use `import LeanGeometry` for the public metric, connection and [version of Ilmanen Theorem 3](../papers/Ilmanen1995/README.md). [Metric](../LeanGeometry/Imports/Riemannian.lean) · [Connection](../LeanGeometry/Imports/Bundles.lean) · [Applications](../test/LeanGeometryTests/Root.lean)
+LeanGeometry uses Qin's metric, singular homology Euler characteristic, simple polygon triangulation and elliptic theory sources at `260d78bde1734eea2c25ed8b015c254d680f481f`. With a single Mathlib on Lean 4.36.0, `lake build --wfail` reads and compiles the necessary modules. Use `import LeanGeometry` for the public metric, connection and [version of Ilmanen Theorem 3](../papers/Ilmanen1995/README.md). [Metric](../LeanGeometry/Imports/Riemannian.lean) · [Connection](../LeanGeometry/Imports/Bundles.lean) · [Applications](../test/LeanGeometryTests/Root.lean)
 
 ## Metrics and connections
 
@@ -13,7 +13,7 @@ The metric result assumes a real normed model, a model with corners, a C∞ mani
 
 ## Topology used in Ilmanen Theorem 3
 
-The [package](../external/differential-geometry/lakefile.toml) maintains **120 Lean modules**. One provides the metric, 79 support Euler characteristic and 40 support polygon triangulation. The two direct Schoenflies entries below are included in the polygon closure. The simplex probe tests one module already in the Euler closure.
+The [package](../external/differential-geometry/lakefile.toml) maintains **1,502 Lean modules**. The initial 120 support the metric and topology. One provides the metric, 79 support Euler characteristic and 40 support polygon triangulation. The two direct Schoenflies entries below are included in the polygon closure. The simplex probe tests one module already in the Euler closure.
 
 | Module | Use |
 | --- | --- |
@@ -34,13 +34,33 @@ outside the maintained closure. No local caller uses either helper.
 The material Euler proof imports its dependency privately. Check
 visibility at actual [library entries](public-interface.md) separately.
 
+## Elliptic theory and integration
+
+Nine direct imports reach 1,383 modules, sharing only
+`DifferentialGeometry.Geometry.Metric.Basic` with the first 120.
+The [real Poisson comparison](../LeanGeometry/Bridges/Kahler/Poisson.lean)
+sets the right hand side to twice the complex trace. The
+[potential proof](../LeanGeometry/Geometry/Kahler/Potential.lean)
+uses the mean-zero solution in positive dimension on a connected
+manifold. Restricting to components gives a global potential, with
+one additive constant per component. The dimension-zero case uses
+vanishing of two-forms.
+
+See the [25 pairs of names](../external/differential-geometry/provenance/POISSON.md).
+In particular, the Qin connection is now `CovariantDerivative.qinTrivial`.
+The Qin section action and module have priority 900. When a Riemannian
+bundle is in scope its norm takes priority over the model norm, whose
+group and space instances have priority 70. Use the
+[provider tests](../test/external/QinProviders.lean) in both orders.
+The original topology clients and their import visibility are unchanged.
+
 ## Build and provenance
 
 Lake reads the [local sources](../external/differential-geometry/UPSTREAM.md)
 directly. No generation step is needed. Replace the former module prefix
 `QinCompat.` with `DifferentialGeometry.` in the entries listed above.
 Use `LeanGeometry.Imports.Bundles` for the connection. Avoid the umbrella
-and keep the archival connection implementation off the import path.
+and keep connection providers distinct.
 See the [changes](../external/differential-geometry/MODIFICATIONS.md),
 [provider review](../external/differential-geometry/provenance/TAU_CETI_AUDIT.md)
 and [previous adaptation and tests](https://github.com/FilSid/LeanGeometry/blob/461f6e950c93249e4cbe4a466df317e739947c34/docs/qin-integration.md).
