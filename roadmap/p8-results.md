@@ -1253,3 +1253,30 @@ Keep the failed run and diagnostic logs. All 134,072 products of
 the approved lectures build still matched individually. Discarded
 all 24,193 additional unverified products before the new strict run.
 Its only reuse parent is the approved `7e71fa87` build.
+
+### Radius of the local geodesic
+
+At `91c38b66` the strict build passed Affine. It then failed in
+`Geometry.Exponential.Intrinsic.Geodesic.Basic`. The original compiled
+type of `exists_maximalGeodesic_local_properties` uses Qin's tangent
+norm from the model space. The ascription of the initial velocity to
+the model does not force this choice. Selecting the bundle metric
+would contradict the original omission of that hypothesis.
+
+At `9b4128b7` restore the original instance priorities for
+[just this theorem](../external/differential-geometry/DifferentialGeometry/Geometry/Exponential/Intrinsic/Geodesic/Basic.lean).
+The statement and proof text, the two actual calls and all omissions
+remain unchanged. One positive radius at a given point works for all
+initial vectors in the open model ball. For each such vector the
+time interval contains the closed unit interval. The independent
+source review checked 48 downstream bundle omissions across 12 files.
+The focused printed comparisons with the original each gave 192,982
+bytes and SHA-256
+`f607111d3536cc50416c9a110bc90a9c0604fb72d1e8cff5c20411e8ae2b87a7`.
+These probes contain hash-command linter notices. Check the complete
+type expressions from the new producer separately.
+
+The second failed build changed none of the 134,072 approved products.
+Discarded its 24,913 additional products after checking the manifest
+and every digest again. Preserve both failure logs. Restart from
+the same approved lectures parent.

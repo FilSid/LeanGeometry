@@ -11,13 +11,15 @@ Both paper projects are unchanged and active. Keep the original
 participation disclosure. No claim of finite dimensionality or existence
 of a long-time flow.
 
-The first `poisson` run failed at `308fcd78`. See the [affine correction](p8-results.md#affine-length-and-the-tangent-norm).
-No approval or reuse of its new products. From the approved `lectures`
-record at `7e71fa87`, inspect the `integration` build at `91c38b66`.
-Check the real vendor including the 29th edit, tangent-sensitive types,
+The strict attempts at `308fcd78` and `91c38b66` exposed
+[affine length](p8-results.md#affine-length-and-the-tangent-norm)
+and [radius](p8-results.md#radius-of-the-local-geodesic) failures.
+No approval or reuse of their new products. From approved `lectures`
+at `7e71fa87`, inspect the `jacobi` producer at `9b4128b7`.
+Check the full vendor including both fixes, tangent-sensitive types,
 joint providers and both orders, private expression and provider deltas,
 public and independent clients, axioms, public interfaces and cumulative
-preflight. Use the reviewed evidence for the actual revision. P8.4
+preflight. Use reviewed evidence for the actual revision. P8.4
 must resolve [auxiliary targets](../docs/p8-inventory.md#auxiliary-targets-found-in-the-parent)
 and pass actual hosted coexistence before either retirement. One
 cumulative PR after P8.5. No inherited certificates, P9 work or merge.
