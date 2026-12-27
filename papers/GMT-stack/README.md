@@ -1,6 +1,6 @@
 # GMT-stack
 
-See the [P9 research sequence](../../roadmap/gmt-and-mcf.md#p9-research-sequence)
+See the [research outlook](../../roadmap/gmt-and-mcf.md#open-research-directions)
 for the planned comparison of smooth MCF with integral Brakke flow.
 
 ## Local GMT

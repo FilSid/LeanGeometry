@@ -2,13 +2,13 @@
 
 Tom Ilmanen, [*Singularities of Mean Curvature Flow of Surfaces*](https://arxiv.org/pdf/2601.21133v1#page=6), 1995 Preliminary Version, comparison copy arXiv:2601.21133v1. Page numbers refer to the printed text.
 
-The [P9 research sequence](../../roadmap/gmt-and-mcf.md#p9-research-sequence)
+The [research outlook](../../roadmap/gmt-and-mcf.md#open-research-directions)
 tracks follow-up questions about equation (10) and partial results.
 
 ## Corrected Theorem 3
 
 Import `LeanGeometry.Geometry.Submanifold.CurvatureEstimate`.
-Equation (10) on p. 6 bounds $(1-\varepsilon)$ times the integral of $\lVert A\rVert^2$ on the unit ball using the mean curvature energy, genus and area ratio on the larger ball. Our [area ratio](../../LeanGeometry/Ilmanen1995/SmoothMaterialLocalCurvatureEstimate.lean#L43-L46) takes the supremum of $\mu(F^{-1}(B_s(y)))/(\pi s^2)$ over $0\lt s\le R$. The printed definition of $D'$ below (10) uses $1\le s\le R$. Including smaller radii may enlarge the right-hand side. The [finite chart estimate](../../LeanGeometry/Ilmanen1995/RelativeLocalCurvatureEstimate.lean#L43-L48) likewise assumes area control at all positive radii up to $R$. A proof with just the printed interval remains [open](../../roadmap/gmt-and-mcf.md#p9-research-sequence).
+Equation (10) on p. 6 bounds $(1-\varepsilon)$ times the integral of $\lVert A\rVert^2$ on the unit ball using the mean curvature energy, genus and area ratio on the larger ball. Our [area ratio](../../LeanGeometry/Ilmanen1995/SmoothMaterialLocalCurvatureEstimate.lean#L43-L46) takes the supremum of $\mu(F^{-1}(B_s(y)))/(\pi s^2)$ over $0\lt s\le R$. The printed definition of $D'$ below (10) uses $1\le s\le R$. Including smaller radii may enlarge the right-hand side. The [finite chart estimate](../../LeanGeometry/Ilmanen1995/RelativeLocalCurvatureEstimate.lean#L43-L48) likewise assumes area control at all positive radii up to $R$. A proof with just the printed interval remains [open](../../roadmap/gmt-and-mcf.md#open-research-directions).
 
 The proof retains the constants and component correction for **$0\lt \varepsilon\le 1$**.
 The printed range $\varepsilon\gt 0$ fails on the flat open disk for $R=2$ and $\varepsilon=13$. See the [calculation and sign issue](../../docs/research-progress.md#ilmanen-1995--corrected-theorem-3).

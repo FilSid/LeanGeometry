@@ -1,5 +1,11 @@
 # LeanGeometry research roadmap
 
+LeanGeometry is a library of mathematical theorems for geometry research.
+Its purpose is to make results reliable to use, easy to extend and
+available to researchers while the library is still growing. Start
+from the question at hand. A useful contribution may be one lemma
+that lets the next proof use a theorem under its actual hypotheses.
+
 Browse by [subject](#existing-results-and-proposed-work) or start from
 a [paper or set of notes](#start-from-a-source). Both paths lead to the same
 mathematical work. For instance, follow the Brakke flow row or the
@@ -34,14 +40,14 @@ already distinguish mass loss from spontaneous creation at a time endpoint.
 | --- | --- |
 | [P7-Plan](p7-upstreams.md#publishing-and-resuming) | Start from current main. Verify the remote plan and recover all four stages from it. |
 | [P7.0 handoff](p7-upstreams.md#p70-handoff) | Verify the separate maintainer merge and replay the complete PR checks on current main before any migration or acceptance changes. |
-| [P7.1a through P7-Final](p7-upstreams.md#milestones-and-evidence) | Preserve the public mathematics while changing upstream sources. Verify and push the whole revision as the P8-W baseline. Defer PR creation to the end of P8.5. |
+| [P7.1a through P7-Final](p7-upstreams.md#milestones-and-evidence) | Preserve the public mathematics while changing upstream sources. Verify and push the whole revision as the P8-W baseline. Keep the original migration evidence tied to its revision. |
 | [P8-W0 through W4](p8-workflow.md#approved-sequence) | Compare the two audits, saved work and #29 against P7. Test mandatory AGENTS.md discovery, fresh independent source review, recovery and delivery from a fork. Require passing and failing controls and a real cross-model handoff on unseen mathematics. |
-| [P8.0 through P8.5](p8-architecture.md) | After W4, port shared foundations, move comparisons to Bridges and integrate KAWA and QinBridge by subject. Verify replacements in joint hosted CI before retiring the child then the parent. Recheck the integrated library and workflow. Open one cumulative PR only after P8.5 passes. |
-| [P9](gmt-and-mcf.md#p9-research-sequence) | Use the integrated library for GMT and smooth and weak MCF. Verify each claim, prioritizing Proposition 14.6.2. |
+| [P8.0 through P8.5](p8-architecture.md) | After W4, port shared foundations, move comparisons to Bridges and integrate KAWA and QinBridge by subject. Verify replacements in joint hosted CI before retiring the child then the parent. Simplify everyday contributions and verify the full migration before closing development at P8.5. |
 
-Follow the [single PR decision](p7-upstreams.md#publication-decision).
-P7 closed at its verified push. P8 resumed from the approved plan. P9 still requires a separate start. Move the current link
-above to the active topic at each transition. Close its predecessor.
+P8.5 closes this development effort. The [open research directions](gmt-and-mcf.md#open-research-directions)
+include Proposition 14.6.2 and the remaining Ilmanen questions.
+They are available for future research across and beyond the current
+priority subjects. Follow the [publication decision](p7-upstreams.md#publication-decision).
 Keep one current handoff and follow the [publication and language rules](p7-upstreams.md#publishing-and-resuming)
 across stages and collaborating sessions.
 

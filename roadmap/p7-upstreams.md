@@ -13,11 +13,11 @@ revisions. P7 closed at [5ef2f37e](https://github.com/FilSid/LeanGeometry/commit
 without a migration PR. The [P8 handoff](p8-architecture.md#current-task)
 records the approved plan, the resumption and the next action.
 Keep the [historical dispositions](p8-workflow.md#historical-dispositions)
-with the roadmap. Publish the cumulative change only after P8.5 passes.
+with the roadmap. Follow the [current publication decision](#publication-decision).
 
 [Sequence](README.md#delivery-sequence) · [Source decisions](#six-source-decisions) ·
 [Checks](#verification-at-every-stage) · [Module lists](#module-inventories) ·
-[Workflow](p8-workflow.md) · [Architecture](p8-architecture.md) · [Research](gmt-and-mcf.md#p9-research-sequence)
+[Workflow](p8-workflow.md) · [Architecture](p8-architecture.md) · [Research](gmt-and-mcf.md#open-research-directions)
 
 ## Publishing and resuming
 
@@ -89,14 +89,23 @@ git log -1 --format=%H -- roadmap/p7-upstreams.md
 
 ### Publication decision
 
-**2026-12-26 · Plan A.** The maintainer retained the single cumulative
+**2026-12-27 · Current decision.** Complete P8.4 under the original
+checks. Finish the migration and reduce routine contribution costs in
+[P8.5](p8-architecture.md#p85--verify-the-integrated-library-and-workflow).
+The maintainer lifted the PR count limit. Use reviewable commits and
+choose PR boundaries according to dependencies, trust and review cost.
+Retain the complete migration evidence under the trusted base. Only
+maintainers approve and merge. The remaining mathematical goals are
+[open research directions](gmt-and-mcf.md#open-research-directions).
+
+**2026-12-26 · Plan A at P7 close.** The maintainer retained the single cumulative
 migration PR after P8.5 and authorized one exception for infrastructure,
 P7.0b. Previously there was no intermediate PR. Its purpose is to
 land the trusted retirement policy before removing the independent
 paper projects. P7-Final ends with local acceptance, push and handoff.
 Do not open a migration PR at that milestone. Begin P8 only under
 separate authorization. No direct main push, force push, bypass or
-self-merge. P9 stays separate.
+self-merge.
 
 The change supersedes the intervening P7 merge and main replay as a
 condition for P8. It changes no mathematical, trust or acceptance
@@ -172,8 +181,7 @@ head. The new auditor already passed on the existing P7 products
 (163 and 4,079 declarations). Four direct probe exercises passed.
 Those local runs cannot certify a future revision. Keep KAWA and
 QinBridge intact through P7. The later paper migration must compare each
-source, statement, client and proof dependency independently. No P8
-or P9 work has been started by this decision.
+source, statement, client and proof dependency independently. This historical decision did not start P8 or the later research.
 
 ### P7-Final local handoff before deployment · 2026-12-26
 
@@ -389,7 +397,7 @@ workflow redesign to P8-W and source index repair to P7.1b.
   may weaken the estimate. If still different, state both ranges, the
   `0 < ε ≤ 1` correction and genus convention in README, paper index,
   errata and progress log. Check for a stronger result first. Leave any
-  new proof to [P9.3](gmt-and-mcf.md#p9-research-sequence).
+  new proof to [open research](gmt-and-mcf.md#open-research-directions).
 - **F2.** Test issuer and collector in `scripts/acceptance.py` and
   `scripts/pr_certificate.py`. Reject private counts above totals, local
   axiom sets outside the same-scope library summary, and conflicting
@@ -618,7 +626,7 @@ Leave neither empty packages nor unfinished experiments.
    Check rectifiability, local finiteness and measure normalization.
    Test whether our codimension-one `HasUnitTangentAt` follows almost
    everywhere, including a plane and an edge or crossing as controls.
-   Leave substantial missing proofs to P9 with a precise gap.
+   State the precise gaps in substantial proofs left for future research.
 3. Record only application triggers in the source index for later
    candidates. Revisit scalar-curvature-cartan-data for scalar curvature,
    or4nge19/pseudo-riemannian and drdedge/pseudo-riemannian-lean for
@@ -673,7 +681,7 @@ lake env python3 scripts/check_knowledge_map.py
 - Reconcile source records at all three levels, formal architecture and
   maintenance rules, build instructions, original remote plan, F1–F6
   dispositions and evidence. Hand off actual active and archived modules,
-  unresolved extensions and P8–P9 links.
+  unresolved extensions and links to future research.
 
 ## P7-Final
 

@@ -36,9 +36,12 @@ Retain an executable check or independent review for each change and
 remove unhelpful new steps at W4. Rely on a new trusted checker only
 after deployment and retesting on the target branch.
 
-Follow [Plan A](p7-upstreams.md#publication-decision). Open one cumulative
-PR only after P8.5 passes. Leave approval and merge to maintainers.
-P9 needs separate authorization.
+The W3 and W4 procedures below describe the tested migration path.
+For ordinary contributions after deployment follow the
+[P8.5 changes](p8-architecture.md#p85--verify-the-integrated-library-and-workflow).
+Keep the original acceptance obligations for this migration.
+Follow the [current publication decision](p7-upstreams.md#publication-decision).
+Focused development ends at P8.5. Maintainers approve and merge.
 
 ## P8-W0 · Reconstruct the baseline
 
@@ -136,7 +139,7 @@ defect and verified fix separately. Reuse working regressions.
 
 | Finding | P7 responsibility | Later test and decision |
 | --- | --- | --- |
-| F1 · Mathematical coverage | P7.1a checks the radii, ε correction and genus in (10) and corrects overstatements. | W2 detects weakening by changing the radius interval. P9 treats a stronger proof separately from the documentation correction. |
+| F1 · Mathematical coverage | P7.1a checks the radii, ε correction and genus in (10) and corrects overstatements. | W2 detects weakening by changing the radius interval. A stronger proof remains an open question after the documentation correction. |
 | F2 · Certificate consistency | P7.1a checks private versus total counts, local axioms against the same library scope and conflicting providers, types or axiom sets for one target. | W3 rejects contradictions within and across reports. A pure upstream re-export with correct provider evidence must pass. |
 | F3 · Omitted results | P7.1a compares changed public declarations, declared claims and certificate targets, including their set differences. | W3 exposes omitted main results and blocks delivery. Allow explained groups of helpers. Assess real effects even for a lock-only change. |
 | F4 · Gaussian regression | P7.1a checks `GaussianDensityPublic`, `InitialGaussianPublic`, `GaussianAxioms` and `InitialGaussianAxioms` in [test/independent](../test/independent), plus a direct check of `continuousAt_chart_normalProjection`. | W3 verifies invocation records. Removing registration or changing the required name must cause the expected failure. |
@@ -388,7 +391,7 @@ renames and fork regressions. Label which cases the checker rejects,
 which raise preflight warnings and which need reviewer judgment.
 Test candidate behavior directly and separately from current main.
 Rehearse authorization, publication and remote readback with fixtures
-until the single cumulative PR window.
+before publishing the migration.
 
 ### Joint CI for P8.4
 
@@ -502,7 +505,7 @@ or decision. Keep private reviews and working records outside the repository.
   `--base a6d0c393 --expect PDE.brunn_minkowski` and no reports.
 - **L** · Open work from the process and main audits, the saved trials,
   [P7 limits](../docs/p7-verification.md#cumulative-interface-review)
-  and the [later research sequence](gmt-and-mcf.md#p9-research-sequence).
+  and the [open research directions](gmt-and-mcf.md#open-research-directions).
   Deferral grants no new authority and cannot excuse an affected P8 check.
 
 ### Resolved in P7 · 15
@@ -611,14 +614,14 @@ or decision. Keep private reviews and working records outside the repository.
 | H20 | First start of a future environment | A future release needs its own authorized update and independent first run against the actual merged revision. |
 | H24 | Missing producer diagnostics for 5,299 archives | Only original producer records could close the historical gap. A new build covers its own inputs only. |
 | M09 | Stricter branch rules and approval counts | Maintainers control this policy and its rebuild cost. Leave protections intact. |
-| L01 | Stronger (10) | P9 must address the original radius hypothesis, ε range and genus separately. Correcting the description did not prove it. |
+| L01 | Stronger (10) | Investigate the original radius hypothesis, ε range and genus separately. Correcting the description did not prove it. |
 | L02 | Full original Huisken and DLS review | Obtain missing primary material and commission full coverage separately. Review affected P8 work at its own milestone. |
-| L03 | General codimension and measurable selection | P9.1 addresses generality beyond the current realization. Upstream alternatives still have version and finiteness constraints. |
-| L04 | General first variation decomposition | P9.1 needs a construction beyond the existing definitions and special cases. |
-| L05 | Embedded area and Hausdorff measure | P9.1 needs a Gram area comparison beyond the equal-dimensional formula. |
-| L06 | GMT-stack Proposition 14.6.2 | P9.1 needs area, variation and transport for closed embedded flows. Keep broader comparison separate. |
-| L07 | Remaining Ilmanen proofs | From P9.2 pursue the global arguments of Theorems 1, 2 and 4. P8 extracts foundations only. |
-| L08 | Further weak-flow theory | P9 and later research must address representatives, test classes, density, translated examples, converse directions, compactness and regularity. |
+| L03 | General codimension and measurable selection | Investigate generality beyond the current realization. Upstream alternatives still have version and finiteness constraints. |
+| L04 | General first variation decomposition | Develop a construction beyond the existing definitions and special cases. |
+| L05 | Embedded area and Hausdorff measure | Develop a Gram area comparison beyond the equal-dimensional formula. |
+| L06 | GMT-stack Proposition 14.6.2 | Prove the area, variation and transport results for closed embedded flows. Keep broader comparison separate. |
+| L07 | Remaining Ilmanen proofs | Pursue the global arguments of Theorems 1, 2 and 4. P8 extracts foundations only. |
+| L08 | Further weak-flow theory | Study representatives, test classes, density, translated examples, converse directions, compactness and regularity. |
 | L09 | Full Qin archive | Unselected modules have incomplete chains and source limitations. Reaudit on activation. The Poisson closure needed in P8 is due in P8.0. |
 | L10 | 44 old Gaussian interpolation entries and dimension zero | The replacement covers agreed positive-dimensional endpoints. Extend separately on demonstrated demand. |
 | L11 | Toolchain changes | A new compiler would change the comparison baseline. Require a separate upgrade trial and authorization. |
