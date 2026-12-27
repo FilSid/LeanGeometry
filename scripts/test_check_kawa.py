@@ -53,6 +53,16 @@ class LectureTests(unittest.TestCase):
                   self.assertRaises(ValueError)):
                 checks.duplicates(rows, Path("."))
 
+    def test_private_lecture_edges(self):
+        parent = {"KAWA.main", "_private.Lecture.0.KAWA.helper"}
+        rows = {("Lecture", n): [] for n in parent}
+        rows["Integration", "child"] = []
+        edge = ("child", "_private.Lecture.0.KAWA.helper")
+        checks.check_links(rows, [edge], parent)
+        for omitted in [[], [("child", "KAWA.main")], [edge, ("child", "unknown")]]:
+            with self.assertRaises(ValueError):
+                checks.check_links(rows, omitted, parent)
+
     def test_import_closure(self):
         a, b = checks.ENTRY.values()
         graph = {a: {"Mathlib.X"}, b: {a, "LeanGeometry.C"}, "LeanGeometry.C": set()}

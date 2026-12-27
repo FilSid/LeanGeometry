@@ -119,4 +119,9 @@ run_cmd do
   for name in names do
     let some ci := env.find? name | throwError "Declaration is absent: {name}"
     for dep in ci.getUsedConstantsAsSet do
-      if names.contains dep || (`KAWA).isPrefixOf dep then logInfo m!"EDGE {name} {dep}"
+      -- The former bridge also calls private lecture proofs. Their full
+      -- names do not start with KAWA. Resolve their actual module instead.
+      let localOwner := (env.getModuleIdxFor? dep).any fun i ↦
+        (`LeanGeometry).isPrefixOf env.header.moduleNames[i.toNat]!
+      if names.contains dep || (`KAWA).isPrefixOf dep || localOwner then
+        logInfo m!"EDGE {name} {dep}"

@@ -73,6 +73,17 @@ def parse(kind, modules, text):
     return audit, edges
 
 
+def check_links(rows, links, parent):
+    names = {n for _, n in rows}
+    if any(dep not in names for _, dep in links):
+        raise ValueError("Unresolved lecture dependency")
+    private = [(name, dep) for name, dep in links
+               if name not in parent and dep in parent and dep.startswith("_private.")]
+    if not private:
+        raise ValueError("Missing private dependencies from integration into the lectures")
+    print("Private calls into the lectures", len(private), flush=True)
+
+
 def lean(log, *args, source=None):
     command = ["lean", "-j1", "-DwarningAsError=true", *args]
     result = subprocess.run(command, cwd=ROOT, input=source, text=True, stdout=subprocess.PIPE,
@@ -111,16 +122,16 @@ def check(directory, audit_only):
     directory.mkdir(parents=True, exist_ok=True)
     graph = check_imports.imports(check_imports.sources(ROOT / "LeanGeometry"))
     driver = check_imports.imports({"driver": ROOT / "test/LeanGeometryTests.lean"})["driver"]
-    rows, links = {}, []
+    rows, links, parent = {}, [], set()
     for kind, expected in scopes(graph).items():
         text = lean(directory / f"{kind}.log", f"test/independent/Kahler{kind}.lean")
         audit, edges = parse(kind, expected, text)
+        if kind == "Lecture":
+            parent.update(n for _, n in audit)
         rows.update(audit)
         links.extend(edges)
         print(kind, len(expected), "modules,", len(audit), "declarations,", len(edges), "edges", flush=True)
-    names = {n for _, n in rows}
-    if any(dep not in names for _, dep in links):
-        raise ValueError("Unresolved lecture dependency")
+    check_links(rows, links, parent)
     duplicates(rows, directory)
     with (directory / "axioms.tsv").open("w") as stream:
         print("module", "declaration", "visibility", "axioms", sep="\t", file=stream)
