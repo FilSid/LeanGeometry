@@ -95,3 +95,22 @@ anchors, 29 topic imports, 14 independent checks including DLSMain
 and DLSIntrinsic, and nine downstream applications in both module
 modes. All 236 selected project modules replayed. The adapted Qin
 proofs have a separate verification record.
+
+The replays and 202 text clients completed with their final product
+checks. The public comparisons matched 250 direct probes, 49 grouped
+clients and ten expanded displays. The independent preservation
+review checked all 418 aliases and 1,729 provider rows. Its sealed
+manifest has SHA-256
+`0bc9d1fce628972d2acc6d5b0b9e69c2ace0149afa7fe271f4e36b22a4b2ec68`.
+
+The adapted Qin run checked 1,383 modules. It directly replayed
+29,975 safe entries in 1,362 modules. Each of the
+[21 timeout records](392052573474e8c5cdbb4981545afaf2fbb10e56/timeout-review.tsv)
+has a matching whole-module recompilation. Those comparisons cover
+1,004 records including 1,003 safe ones. The 18 unsafe or partial
+compiler records across both sets are excluded from direct kernel
+verification. The independent reviewer matched each excluded name
+to its external audit entry. All 4,857 compiled object, server and
+private component hashes matched the prior runs. The comparison
+manifest has SHA-256
+`7bfa8ac6896848e4b651fbabf43475c16c3b8d6eeb25bdc2fe5d3da0d20d90c3`.
