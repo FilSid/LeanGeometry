@@ -10,12 +10,12 @@ lists the delivery conditions. Only the maintainer can approve and merge.
 
 **2026-12-27 UTC.** [P8.4 passed](#p84-closure) at `39205257`.
 The [independent handoff](#p85-integrated-handoff) passed separately.
-[PR 32](https://github.com/FilSid/LeanGeometry/pull/32) is a draft
+[PR 32](https://github.com/FilSid/LeanGeometry/pull/32) is
 at `2fa945ec` against `a6d0c393`. The [local migration review](#final-local-migration-review),
 [full replay](#final-acceptance-replay), [unsplit comparison](#cumulative-public-interface)
 and [live submission](#pr-32) passed their local checks.
-Inspect [the final cold job](https://github.com/FilSid/LeanGeometry/actions/runs/52090995220)
-and its artifact before moving the draft to review. Track
+The [final independent cold build](#final-independent-cold-build) and
+its artifact readback passed. The head can move to review. Track
 [the check on the linked body](https://github.com/FilSid/LeanGeometry/actions/runs/52109554174)
 separately. Read back the live PR and match the archived receipt. Leave
 merge to the maintainer.
@@ -420,3 +420,38 @@ the deployed reader reproduced a 232,533-byte verification summary
 with SHA-256 `3124f39f17c5fb9ef4ef08118ba502a1d7027591cadc2f84e5ead1249fc0fe87`.
 This is a local expectation for the hosted receipt. The official
 check and artifact require separate inspection.
+
+### Final independent cold build
+
+**Passed at `2fa945ec`.** On 2026-12-27 UTC the [read-only job](https://github.com/FilSid/LeanGeometry/actions/runs/52090995220/job/161069519494)
+ran from 09:53:50 to 13:57:57. The workflow-only revision
+`b658bfcf73878b1d7c317633c202791e19146b0f` checked out the exact
+head and tree above with policy from `a6d0c393`. It started without a
+producer parent. All build, test, audit, replay and digest steps passed.
+The original job log, workflow and revision identities, artifact metadata,
+manifest and raw files were independently checked.
+
+| Record | SHA-256 |
+| --- | --- |
+| [Original artifact, 8,699,097 bytes](https://github.com/FilSid/LeanGeometry/actions/runs/52090995220/artifacts/17979274130) | `1f0ebd41fb25fe903de946f6206fd6078b8e7f3410ade1f377edb9c147ffc7ca` |
+| Job seal over 240 files | `c59b55ff7e021235c0d9771fe8c6af3235115c6a8559a8d46dfd51ae938d98bc` |
+| Hosted producer | `ea7d9d92142b67d81fe878d878724023fb02f38c76aafa86319fb375d471d27f` |
+
+The 14 independent clients, 29 built topic imports and all four
+replacements passed. Both replay totals match the local review.
+All [21 fallback comparisons](2fa945ecedab6e4a574420e37979e1ae37291178/hosted-recompilations.tsv)
+agree on triggers, counts and component hashes. All 4,857 in-scope
+compiled components and 226 client and table files agree. The two
+table logs reproduce 3,095 audited rows and 15,290 dependency edges.
+
+The [product counts](2fa945ecedab6e4a574420e37979e1ae37291178/product-counts.tsv)
+reconcile all 168,756 hosted and 158,397 incremental paths. The
+10,359 absent local paths are previously archived setup arguments.
+Among shared paths 147,648 are identical. Of 10,749 differences, 10,547
+are traces and 188 are setup files. The [remaining comparison](2fa945ecedab6e4a574420e37979e1ae37291178/product-comparison.tsv)
+identifies the same four Mathlib editor indexes, three private objects
+and seven sidecars with exactly the P8.4 digest pairs. This does not
+establish equality of private Mathlib proof terms. Twelve changed
+Ilmanen products and sidecars match across the two current producers.
+All 10,549 shared public object files agree. No project output
+discrepancy was found. The required PR job tests the merge separately.
