@@ -2,29 +2,25 @@
 
 ## Current task
 
-**2026-12-27 UTC · P8.3 in verification.** [W0 through W4](p8-results.md#w4-decision)
-and [P8.0 through P8.2](p8-results.md#p82--kawa-lectures-and-the-negative-class-supplement)
-are complete through `bb100936`. Keep `fdab607d` as rollback. Two fresh
-readers sealed independent p. 4 and pp. 78–79 expectations from the
-supplied Tosatti v5 PDF before reviewing the original child. Reconcile
-their decisions on the [relocated code](../docs/kawa-imports.md#qinbridge-imports)
-at `15c319a4` against the [participation gaps](../docs/p8-inventory.md).
-Do not claim finite dimensionality or existence of a long-time flow.
+**2026-12-27 UTC · P8.3 verification in progress.** [W0 through W4](p8-results.md#w4-decision)
+and P8.0 through P8.2 are complete through `bb100936`. Keep `fdab607d`
+as rollback. See [P8.3 results](p8-results.md#p83--potentials-integration-and-long-time-volume).
+The split, 36 registered clients and standalone calls passed with
+the original Qin pin. The [participation review](../docs/p8-inventory.md)
+has two fresh source-first judgments. Reconcile the original 21
+responsibilities and preserve the disclosure. No claim of finite
+dimensionality or existence of a long-time flow.
 
-The [Qin changes](../external/differential-geometry/MODIFICATIONS.md) at
-`308fcd78` cover the actual 1,502-module union. Source comparison against
-`260d78bd`, dependency lock and four joint provider order and mode
-checks passed. Preserve the approved `lectures` record at `7e71fa87`.
-The external producer is still in progress. All 47 child subjects,
-the independent client, priority cases and five new topic entries
-passed focused checks. The subject compilation used the old Qin pin
-for early feedback. Check all registered clients, then require a strict
-build against the **actual integrated Qin**, inspect the full vendor
-and child comparisons, all import modes, generated names, witnesses,
-private edges and public interfaces. Repeat cumulative preflight.
-Keep both projects active until P8.4 resolves the [auxiliary targets](../docs/p8-inventory.md#auxiliary-targets-found-in-the-parent)
-and passes actual hosted coexistence. One cumulative PR after P8.5.
-No inherited certificates, P9 work or merge.
+Preserve the approved `lectures` producer at `7e71fa87`. Inspect the
+separate in-progress `poisson` external producer at `308fcd78`.
+The [corrected inventory](p8-results.md#adapter-and-application-coverage)
+at `24d0d28d` passed scope-only preflight. Run the integrated producer
+there or at a reviewed successor. Require the actual vendor, application
+and order probes, private expression and provider comparisons, library
+and client checks, source decisions and cumulative preflight. Keep
+both Lake projects active. In P8.4 resolve the [auxiliary targets](../docs/p8-inventory.md#auxiliary-targets-found-in-the-parent)
+and pass actual hosted coexistence before either retirement. One
+cumulative PR after P8.5. No inherited certificates, P9 work or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
