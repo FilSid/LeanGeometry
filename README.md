@@ -14,8 +14,12 @@ Verify the frozen cumulative source `2fa945ec` against main
 `a6d0c393`. Inspect [run 52090995220](https://github.com/FilSid/LeanGeometry/actions/runs/52090995220)
 and its raw artifact. The [local migration review](#final-local-migration-review),
 producer isolation, both proof edits and client checks passed.
-Complete issuance, replay and the cumulative interface comparison. Repeat both readers with all evidence, then
-publish, check the actual PR and leave merge to the maintainer.
+The [full replay](#final-acceptance-replay), both readers and the
+[unsplit comparison](#cumulative-public-interface) passed. Use a
+draft for the live merge check while the separate hosted verification
+runs. Check the actual PR, every comment and the receipt. Confirm
+the independent cold result before requesting review. Leave merge
+to the maintainer.
 Include the [two measurement corrections](#timing-corrections-for-the-frozen-candidate).
 No new development phase is scheduled.
 
@@ -332,3 +336,65 @@ direct replay. One is also in the 1,004 compared records. Both
 transitive checks found only the three standard axioms. Independent
 reviewers at `2fa945ec` passed the 99 main groups and nine package
 decisions. Formal collection and hosted verification are separate.
+
+### Final acceptance replay
+
+At `2fa945ec`, the batch issued 99 current main reports. The
+[108 normalized digests](2fa945ecedab6e4a574420e37979e1ae37291178/report-digests.tsv)
+include the nine package reports. The PR text convention uses the
+complete report, normalizes line endings and strips surrounding
+whitespace. The [claim index](2fa945ecedab6e4a574420e37979e1ae37291178/main-claims.tsv)
+gives each claim's report numbers and corresponding certified imports.
+All 1,973 defining-module and declaration pairs match the expected
+inventory. Public clients reproduced the recorded types and axiom
+lists. Issuance took 487.76 s and replay 259.70 s with verified local
+inputs. All nine logs matched.
+
+The [offline preflight](2fa945ecedab6e4a574420e37979e1ae37291178/preflight.json)
+used real commits and a local ordered merge. The checkout paths are
+omitted. Both deployed and proposed readers checked all 28,717 paths,
+ten scopes, four retirements and one active project. Each rejected a
+missing scope, each of 108 report omissions, missing coverage for
+each of 1,960 claims, the empty claims list and each of nine missing
+logs. Separate controls rejected stale evidence, truncation and the
+missing GreenIdentity provider. The 246 compact lines include the two
+paper mappings. The deployed reader expands these to 1,962 occurrences,
+the proposed one to 1,960 distinct claims. The set agrees. This is
+separate from reading the live PR and its tested merge.
+
+### Cumulative public interface
+
+One unsplit comparison with all reports and the independent output
+check passed. The candidate retains all 1,538 earlier library entry
+modules and adds 276. Of 424,562 changed names, 400,438 changed only
+in visibility. The 758 decisions cover 424,144 names including all 235
+historical groups and the two generated congruence changes. The other
+418 changes are the directly certified new aliases. No unexplained
+difference, new transitive axiom, missing claim certificate or extra
+certificate remained. This is not equality of all interfaces.
+
+- Of the 74 claims unchanged at their certified imports, 14 retained
+  the same selected records everywhere, 58 gained reach only elsewhere
+  and two had other import differences. The two edited proof statements
+  are among the 14. Proof bodies were inspected separately.
+- 1,523 claims had 82,153 changed routes through imports without a
+  separate certificate for that entry. These are compiled public
+  import observations. The index counts those routes separately from
+  the reported imports. The 418 retained helper spellings are distinct
+  from the 418 direct forwards.
+- P7 retired [44 Gaussian proof names](https://github.com/FilSid/LeanGeometry/blob/2fa945ecedab6e4a574420e37979e1ae37291178/docs/elliptic-integration.md)
+  from the root and Imports.PDE, including the old zero-dimensional
+  variance route. The positive-dimensional contract remains. P8.0
+  removed incidental exposure for 33,198 names at 24 narrower imports.
+  The [earlier repairs](https://github.com/FilSid/LeanGeometry/blob/2fa945ecedab6e4a574420e37979e1ae37291178/roadmap/p8-results.md#compiled-public-exports)
+  restored all 36,700 affected pairs by explicit imports. The two
+  generated losses are described above. The stored name count thus
+  includes 45 global removals.
+
+| Local record | SHA-256 |
+| --- | --- |
+| Issuance | `12a33c6c36334ff0a0ee9ae78d7836a48b54f08528469d680d388861b69c4399` |
+| Replay | `d2c3753cd66f38ae88cd4989fbe7b5ee10f4b09f73ad01aae70ab96ca732907b` |
+| Compiled public export | `03adc44da601248f910f4b4b875dd45af8a3ecb41834d0030cd7717e2a2161f5` |
+| Decisions | `4a3f6eea423711b490b41e457e9d03653f82075070df70befc5f5d519e47a7fe` |
+| Compressed unsplit result | `28f9802356850ea950f46b863fb6b0b9b3720d42e3deea0f5fb9d4d98c5eb6ed` |
