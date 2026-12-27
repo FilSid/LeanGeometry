@@ -2,21 +2,27 @@
 
 ## Current task
 
-**2026-12-27 UTC · P8.3 active.** [W0 through W4](p8-results.md#w4-decision)
+**2026-12-27 UTC · P8.3 in progress.** [W0 through W4](p8-results.md#w4-decision)
 and [P8.0 through P8.2](p8-results.md#p82--kawa-lectures-and-the-negative-class-supplement)
-are complete through `bb100936`. Keep the verified `lectures` producer
-at `7e71fa87`, subject import additions at `8294cae7`, old paper owners
-and all earlier evidence. Reopen the source-first p. 4 review for the
-child and commission the independent pp. 78–79 review from the supplied
-Tosatti v5 PDF. Resolve the [Poisson integration](p8-results.md#isolated-poisson-experiment)
-in the actual single Qin tree. Split the child by declaration. Recheck
-the full proof chains and original tests against the [inventory](../docs/p8-inventory.md),
-including all private calls, and compare current exports, providers and
-axioms. Repeat preflight. Keep both projects active. The [auxiliary
+are complete through `bb100936`. From `fdab607d`, two fresh readers
+sealed independent p. 4 and pp. 78–79 expectations from the supplied
+Tosatti v5 PDF before reviewing the original child. Both old endpoint
+reviews are positive. No claim of finite dimensionality or existence
+of a long-time flow. Recheck against the relocated implementations.
+
+At `308fcd78` the [Qin changes](../external/differential-geometry/MODIFICATIONS.md)
+cover the actual 1,502-module union. Source comparison against
+`260d78bd`, the dependency lock and 18 external checker tests passed.
+Strict root build and tests exited zero. The external build and audit
+are in progress, with no producer approval yet. Preserve the approved
+`lectures` record at `7e71fa87`. Check real provider identities, callers
+and both import orders. Then integrate the child by subject. Validate
+the [inventory](../docs/p8-inventory.md), private dependencies, original
+clients, public interfaces, axioms, source reviews and cumulative scope.
+Keep both Lake projects active until P8.4 resolves the [auxiliary
 target issue](../docs/p8-inventory.md#auxiliary-targets-found-in-the-parent)
-needs a combined, tested solution in P8.4 before retirement. The W3
-smoke run does not cover P8.4 coexistence. One cumulative PR after
-P8.5. No inherited certificates, P9 work or merge.
+and passes actual hosted coexistence. One cumulative PR after P8.5.
+No inherited certificates, P9 work or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
