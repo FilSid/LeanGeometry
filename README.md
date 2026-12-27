@@ -10,16 +10,15 @@ lists the delivery conditions. Only the maintainer can approve and merge.
 
 **2026-12-27 UTC.** [P8.4 passed](#p84-closure) at `39205257`.
 The [independent handoff](#p85-integrated-handoff) passed separately.
-Verify the frozen cumulative source `2fa945ec` against main
-`a6d0c393`. Inspect [run 52090995220](https://github.com/FilSid/LeanGeometry/actions/runs/52090995220)
-and its raw artifact. The [local migration review](#final-local-migration-review),
-producer isolation, both proof edits and client checks passed.
-The [full replay](#final-acceptance-replay), both readers and the
-[unsplit comparison](#cumulative-public-interface) passed. Use a
-draft for the live merge check while the separate hosted verification
-runs. Check the actual PR, every comment and the receipt. Confirm
-the independent cold result before requesting review. Leave merge
-to the maintainer.
+[PR 32](https://github.com/FilSid/LeanGeometry/pull/32) is a draft
+at `2fa945ec` against `a6d0c393`. The [local migration review](#final-local-migration-review),
+[full replay](#final-acceptance-replay), [unsplit comparison](#cumulative-public-interface)
+and [live submission](#pr-32) passed their local checks.
+Inspect [the final cold job](https://github.com/FilSid/LeanGeometry/actions/runs/52090995220)
+and its artifact before moving the draft to review. Track
+[the check on the linked body](https://github.com/FilSid/LeanGeometry/actions/runs/52109554174)
+separately. Read back the live PR and match the archived receipt. Leave
+merge to the maintainer.
 Include the [two measurement corrections](#timing-corrections-for-the-frozen-candidate).
 No new development phase is scheduled.
 
@@ -398,3 +397,26 @@ certificate remained. This is not equality of all interfaces.
 | Compiled public export | `03adc44da601248f910f4b4b875dd45af8a3ecb41834d0030cd7717e2a2161f5` |
 | Decisions | `4a3f6eea423711b490b41e457e9d03653f82075070df70befc5f5d519e47a7fe` |
 | Compressed unsplit result | `28f9802356850ea950f46b863fb6b0b9b3720d42e3deea0f5fb9d4d98c5eb6ed` |
+
+## PR 32
+
+[The cumulative PR](https://github.com/FilSid/LeanGeometry/pull/32)
+opened as a draft. GitHub supplied test merge
+`80352f11c5ddd28bc25b3d0dfc834798782ab7ad`. The parents in order
+are base `a6d0c3930d7b0a6a75501775e6d28d19f2d80874` and head
+`2fa945ecedab6e4a574420e37979e1ae37291178`. Its tree matches the
+local preflight. The one edit at 12:36:49 UTC linked all
+[108 reports](2fa945ecedab6e4a574420e37979e1ae37291178/live-reports.tsv).
+The initial run covered the draft before that edit. The relevant
+[run](https://github.com/FilSid/LeanGeometry/actions/runs/52109554174)
+started after that edit.
+
+The normalized body has 36,008 characters and SHA-256
+`1b433af59537f45c774ed7c2b3f493bd4229d69392dd95d8d41f0152491aafef`.
+The API readback before and after fetching comments matched. All
+108 unique linked comment IDs, PR origins, contents and hashes agreed
+with local issuance. Using that observed merge and these live inputs,
+the deployed reader reproduced a 232,533-byte verification summary
+with SHA-256 `3124f39f17c5fb9ef4ef08118ba502a1d7027591cadc2f84e5ead1249fc0fe87`.
+This is a local expectation for the hosted receipt. The official
+check and artifact require separate inspection.
