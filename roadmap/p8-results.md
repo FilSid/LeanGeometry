@@ -2036,3 +2036,44 @@ The separate [endpoint experiment](https://github.com/FilSid/LeanGeometry/action
 uses the same base and includes a profiler trace. These runs measure
 selected files. They do not estimate whole-library speedup or establish
 acceptance on any new revision.
+
+### Supplying the outgoing parameter
+
+[52083419536](https://github.com/FilSid/LeanGeometry/actions/runs/52083419536/job/161045230486)
+confirmed the Boolean proof change (56.588 to 6.258 seconds) but gave
+no reliable gain from unfolding the endpoint at zero (76.169 to 75.167).
+Discard that second experiment. The
+[elaborator trace](https://github.com/FilSid/LeanGeometry/actions/runs/52086442252/job/161054886216)
+located two expensive projection arguments in the proof of
+`oldSlitSplice_retained_nativeClosedPairs`. Of 62.146 seconds,
+31.643 and 29.970 were spent at the old and new ports respectively.
+At `744b8f72` both applications give Lean the actual parameter
+`inUnit ts` already used by the projected point. No new lemma,
+split, changed interface or higher heartbeat limit was needed.
+
+[52087929855](https://github.com/FilSid/LeanGeometry/actions/runs/52087929855/job/161059634900)
+tested those two lines together with the Boolean proof change.
+The read-only workflow at `15ff31e5` again started from `34951e73`.
+All six sets passed with the matching source hashes. Medians from
+the unprofiled runs, using the same order and settings as before:
+
+| Module | Original seconds | Both edits, seconds |
+| --- | ---: | ---: |
+| MaterialOldSlitNativeClosedPairs | 51.878 | 4.444 |
+| MaterialEarlierSlitPrefixSplice | 46.274 | 5.388 |
+| RegularBallActualRefinedSplice | 7.190 | 7.279 |
+| Median of the three-file totals | 105.342 | 17.121 |
+
+Peak RSS across the three repetitions in each arm was
+2,430,448 and 2,396,552 KiB respectively. Compare arms within this
+job only. The caller was effectively unchanged. Require both edited
+proofs in the final review, exact-type tests and physical coverage,
+independently of the unchanged statements.
+
+The in-flight local cold build kept all recorded paths while moving
+1,296 completed compiler setup inputs to a private memory volume.
+Each file passed byte and SHA-256 readback at its original path.
+The cold producer still has to inventory all products. Historical P7
+export duplicates and three unused tools were archived and checked
+byte for byte before releasing the scratch copies. Keep hosted and
+local provenance separate.

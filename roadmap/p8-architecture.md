@@ -22,8 +22,11 @@ local build for incremental work. The first [P8.5 reader comparison](p8-results.
 and [independent review](p8-results.md#independent-findings-on-the-first-revision)
 have a [follow-up and scope check](p8-results.md#second-review-and-cumulative-preflight).
 Verify the worker and [new handoff](p8-results.md#new-handoff) with
-integrated products. Check the [retained proof change](p8-results.md#proof-timing-and-scope)
-and the separate trace in run 52083419536. Keep the exercise
+integrated products. The [timing series](p8-results.md#supplying-the-outgoing-parameter)
+ended at run 52087929855. Freeze both proof edits for exact type,
+caller, axiom and independent review with the cumulative change.
+Use a separate read-only hosted workflow for the final cold build.
+Keep the exercise
 off the public branch. Require both project and Qin kernel replays, fallback
 review, downstream applications, individual helper and provider
 review, all successor commands, actual tests, fresh reports and
