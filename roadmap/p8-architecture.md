@@ -2,24 +2,23 @@
 
 ## Current task
 
-**2026-12-27 UTC · P8.4 retirement.** W0 through W4 and P8.0 through
-P8.3 are complete. The original P8.4 rollback is `8fa2ce7c`.
-Preserve the [21 fresh decisions](p8-results.md#p83-independent-source-decisions),
-participation disclosure and [preservation review](p8-results.md#coexistence-review-and-downstream-client).
-[Full joint readback](p8-results.md#complete-joint-readback) passed
-at `155b3a78`, GitHub run 52049231169 attempt 1. The authorized
-receipt ran once and was removed at `72a23abf`. Subsequent changes
-through this checkpoint affect the roadmap alone.
+**2026-12-27 UTC · P8.4 parent retirement.** W0 through W4, P8.0
+through P8.3, [joint verification](p8-results.md#complete-joint-readback)
+at `155b3a78` and [QinBridge retirement](p8-results.md#qinbridge-retirement)
+at `58ab037c` passed. Preserve the [21 fresh source decisions](p8-results.md#p83-independent-source-decisions),
+original participation disclosure, archived logs and the approved
+producer records. The historical KAWA parent and the P7 entries are
+intact. Roll back the child to `8f1040ee`.
 
-Repeat cumulative scope against current main. Retire QinBridge
-atomically with its record and route the root to the relocated
-clients and tables. Remove the temporary rehearsal now that the
-coexisting tree is sealed. Keep all parent-owned paths unchanged
-until the separate KAWA transition. Verify the actual child revision
-and issue its fresh reports before removing KAWA. Preserve the P7
-entries. Rebuild the cumulative result from scratch without either
-old package. Complete P8.5 before the single PR. No P9, direct main
-push, force push or merge.
+At the next boundary remove the KAWA project atomically with its
+reviewed entry. Repeat the full scope and ordered merge comparison.
+Release only verified disposable products after sealing the child
+evidence. Use a new checkout, empty build volumes and independent
+locked sources. Require a strict cold build without reuse or cache
+restore. Repeat downstream, audit, kernel and timeout checks, obtain
+independent reviews and issue fresh reports for both paper scopes
+before closing P8.4. Finish P8.5 before the single cumulative PR.
+No P9, direct main push, force push or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.

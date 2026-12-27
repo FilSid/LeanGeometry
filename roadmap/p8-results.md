@@ -1716,3 +1716,65 @@ the reviewed restrictions, including componentwise constants, the
 given all-time solution and one bound for all nonnegative times.
 This supplies the coexistence prerequisite only. Each retirement
 still requires its own review, build and new reports.
+
+### QinBridge retirement
+
+The rollback point for the first retirement is `8f1040ee`. Commit
+[58ab037c](https://github.com/FilSid/LeanGeometry/commit/58ab037c3c6118ddabfd6075f2df938fdc833dee)
+removed 74 paths in the child, retired its build route and installed
+the exact reviewed entry `b61af6d2253bcfca429369c71d3173788e372b64e5e19c768dbbdcafa2b556f0`.
+The root now checks the registered client sources and the two integrated
+audit tables. Both P7 entries and all 384 parent-owned files stayed
+unchanged. The temporary hosted trigger and proposal code left the
+tree after the joint review. No required check or trusted selector changed.
+
+At main `a6d0c393` both readers selected the root and the still
+active KAWA project on 28,332 cumulative paths, including the ordered
+test merge. This compares scope only. The checkout passed 205 script
+tests, six pipeline tests, the 13-skill check, lock, imports, source
+maps and sample checks. The approved strict producer inherited
+`155b3a78` with all 161,064 products identical. The active parent
+also built under its own lock with no child project. Its 163 text
+tests, 2,628 declarations and 12,164 dependency edges passed. Its
+two tables matched the originals.
+
+The new child successor record covers 494 physical entries, 249
+private, in 47 modules. Its test replay differed only in seven Lake
+progress counters. The 14 root clients, 202 relocated clients, 250
+direct batches, 49 grouped import checks and ten expanded printing
+runs passed. The integrated replay again checked 3,513 safe entries
+in 236 modules. The 1,383 Qin modules again had 1,362 direct successes
+and 21 complete recompilations. Only the current transcript digest
+changed in the 21 private-record comparisons.
+
+The new independent verdicts cover the 32 bridge aliases and all 213
+physical routes, including GreenIdentity. As migration author, Codex
+confirms the preservation claim at this revision with the same
+restrictions as the coexistence review. These judgments do not clear
+the removal of KAWA without a separate review of its new state.
+
+| Child evidence | SHA-256 |
+| --- | --- |
+| Strict producer | `9a020414c8b59aebd8d581a5ae7ca62690a05748bd5be9efc52e256fca8a4c5f` |
+| Active parent verification | `90edecaee9050c4313d1e7a1a2bc4801f1c6ccfcb85538fbcb9e3e337aa26d04` |
+| Successor log | `d5899648ff188f3b2490fc94ff0535e7e6692562fdf97c7165a1f2f31645f2bc` |
+| Private timeout comparisons | `3d0f8774b3cdb6cfdff14eee4e0dae07f1ea5e949c8366850c2e909eb67a4e66` |
+| Alias review manifest | `4c852589c77b9801c4654bf846d5a0f2aa49bfafa0cb466664e90c98e623d218` |
+| Preservation review manifest | `4920c708def824b60e9b730a7458c3de1bb944b31f76b0ed91f63fde5b481ff1` |
+
+Seven current main certificates and one replacement report passed
+both readers for the transition from `155b3a78` to `58ab037c`.
+The largest main report has 54,096 characters. Physical coverage
+is 212 mapped pairs and one additional pair in 47 providers, with
+none outside scope. Real Lean replay matched. Omitting a provider,
+claim, review, phase or required log failed the respective check.
+The cumulative P7 and P8 reports against current main remain a
+separate obligation at delivery.
+
+The local archive `LeanGeometry-P8-4-child-evidence.zip` has 3,139
+files and SHA-256
+`a0294c0253cb25ced34e33180d09100d038b94dba7443e2901932792125319f4`.
+All entries were read back and compared with the originals. The
+archive includes the coexistence records, recovered hosted logs,
+current producer, reviews, reports and test evidence. It excludes
+compiled caches and the parked dependency trees.
