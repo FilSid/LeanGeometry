@@ -1,0 +1,124 @@
+{
+  "mode": "local offline preflight only",
+  "base": "a6d0c3930d7b0a6a75501775e6d28d19f2d80874",
+  "head": "2fa945ecedab6e4a574420e37979e1ae37291178",
+  "merge_base": "a6d0c3930d7b0a6a75501775e6d28d19f2d80874",
+  "local_merge": "92afeafdeae08e926488061c0de7aba64252a118",
+  "tree": "928de1d5441ad69a698ba633cfafa6b046c22beb",
+  "paths": 28717,
+  "name_status_sha256": "ac1b64f896ab148f1bf50d9dc97aa41ad4ab19c337ec71cf92ed0482c8fb6653",
+  "readers": [
+    {
+      "role": "base",
+      "revision": "a6d0c3930d7b0a6a75501775e6d28d19f2d80874",
+      "raw_pr": {
+        "paths": 28717,
+        "projects": [
+          ".",
+          "papers/Tosatti-KAWA",
+          "papers/Tosatti-KAWA/QinBridge"
+        ],
+        "scopes": [
+          "compat/openga",
+          "compat/qin",
+          "external/differential-geometry",
+          "external/gmt-foundations",
+          "external/openga",
+          "external/paperlib",
+          "external/removable-singularity",
+          "main",
+          "papers/Tosatti-KAWA",
+          "papers/Tosatti-KAWA/QinBridge"
+        ]
+      },
+      "raw_merge": {
+        "paths": 28717,
+        "projects": [
+          ".",
+          "papers/Tosatti-KAWA",
+          "papers/Tosatti-KAWA/QinBridge"
+        ]
+      },
+      "projects": [
+        "."
+      ],
+      "retirements": [
+        "compat/openga",
+        "compat/qin",
+        "papers/Tosatti-KAWA",
+        "papers/Tosatti-KAWA/QinBridge"
+      ],
+      "scopes": [
+        "compat/openga",
+        "compat/qin",
+        "external/differential-geometry",
+        "external/gmt-foundations",
+        "external/openga",
+        "external/paperlib",
+        "external/removable-singularity",
+        "main",
+        "papers/Tosatti-KAWA",
+        "papers/Tosatti-KAWA/QinBridge"
+      ],
+      "status": "scope only"
+    },
+    {
+      "role": "candidate",
+      "revision": "2fa945ecedab6e4a574420e37979e1ae37291178",
+      "raw_pr": {
+        "paths": 28717,
+        "projects": [
+          ".",
+          "papers/Tosatti-KAWA",
+          "papers/Tosatti-KAWA/QinBridge"
+        ],
+        "scopes": [
+          "compat/openga",
+          "compat/qin",
+          "external/differential-geometry",
+          "external/gmt-foundations",
+          "external/openga",
+          "external/paperlib",
+          "external/removable-singularity",
+          "main",
+          "papers/Tosatti-KAWA",
+          "papers/Tosatti-KAWA/QinBridge"
+        ]
+      },
+      "raw_merge": {
+        "paths": 28717,
+        "projects": [
+          ".",
+          "papers/Tosatti-KAWA",
+          "papers/Tosatti-KAWA/QinBridge"
+        ]
+      },
+      "projects": [
+        "."
+      ],
+      "retirements": [
+        "compat/openga",
+        "compat/qin",
+        "papers/Tosatti-KAWA",
+        "papers/Tosatti-KAWA/QinBridge"
+      ],
+      "scopes": [
+        "compat/openga",
+        "compat/qin",
+        "external/differential-geometry",
+        "external/gmt-foundations",
+        "external/openga",
+        "external/paperlib",
+        "external/removable-singularity",
+        "main",
+        "papers/Tosatti-KAWA",
+        "papers/Tosatti-KAWA/QinBridge"
+      ],
+      "status": "scope only"
+    }
+  ],
+  "scratch_bytes_before_cleanup": 212992,
+  "seconds": 20.957,
+  "peak_rss_kib": 65056,
+  "peak_child_rss_kib": 84388
+}

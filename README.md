@@ -29,3 +29,29 @@ judgments are needed. Actions status alone cannot close the transfer.
   `a0294c0253cb25ced34e33180d09100d038b94dba7443e2901932792125319f4`.
   It retains the detailed reviews and the authenticated joint logs.
   KAWA still existed on that revision.
+
+## Cumulative verification
+
+[Candidate 2fa945ec](https://github.com/FilSid/LeanGeometry/tree/2fa945ecedab6e4a574420e37979e1ae37291178)
+has tree `928de1d5441ad69a698ba633cfafa6b046c22beb`.
+The workflow-only branch at `b658bfcf` schedules a
+[separate cold job](https://github.com/FilSid/LeanGeometry/actions/runs/52090995220/job/161069519494)
+with that checkout. The workflow itself is absent from the candidate.
+
+- The [offline scopes](2fa945ecedab6e4a574420e37979e1ae37291178/scopes.json)
+  retain both readers' results with local paths omitted. At
+  `a6d0c393` and `2fa945ec` they agreed on all 28,717 paths, ten
+  scopes, four retirements and one build root. The ordered local
+  merge has the candidate tree. This comparison took 20.957 s,
+  used 212,992 scratch bytes and reached 65,056 KiB RSS for the
+  reader and 84,388 KiB for its largest child. No reports were
+  supplied at this point.
+- The 221 script tests and six pipeline tests passed. Checks for
+  13 skills, 15 Lake pins, 17 sample anchors, 1,571 vendor module
+  records, 1,814 library modules and 352 test modules passed. The
+  explorer test exercised 498 selections and filters over 683 edges
+  with 549 source links. These are tests of the frozen source.
+- The current plan covers 99 main review groups and nine packages,
+  246 compact claims and 1,960 distinct expanded targets. Require
+  actual results for all of them, including each physical provider
+  and both performance edits, before publication.
