@@ -138,12 +138,30 @@ jobs:
         if: needs.policy.outputs.mode == 'joint' && matrix.part == 'papers'
         run: |
           set -euo pipefail
+          parent=papers/Tosatti-KAWA
+          child=$parent/QinBridge
+          cmp "$parent/lean-toolchain" "$child/lean-toolchain"
+          jq -es '.[0].packages - .[1].packages == []' \
+            "$parent/lake-manifest.json" "$child/lake-manifest.json" >/dev/null
+          df -h .
           bash scripts/ci_project.sh papers/Tosatti-KAWA
+          # The parent finished under its own lock. Only its identical Git
+          # dependencies can now be reused in the downstream job.
+          mkdir -p "$child/.lake/packages"
+          jq -er '.packages[] | select(.type == "git") | [.name, .rev] | @tsv' \
+            "$parent/lake-manifest.json" | while read -r name rev; do
+            [[ "$name" =~ ^[a-zA-Z0-9_-]+$ && "$rev" =~ ^[0-9a-f]{40}$ ]]
+            dep="$PWD/$parent/.lake/packages/$name"
+            test "$(git -C "$dep" rev-parse HEAD)" = "$rev"
+            test -z "$(git -C "$dep" status --porcelain)"
+            ln -sT "$dep" "$child/.lake/packages/$name"
+          done
+          df -h .
           bash scripts/ci_project.sh papers/Tosatti-KAWA/QinBridge
           cd papers/Tosatti-KAWA/QinBridge
           export LEAN_NUM_THREADS=1
           lake env lean -j1 -s65536 -DwarningAsError=true --run ../scripts/ReplayImports.lean --project-only LeanWorkspace.KAWA KAWANegative KawaQin
-          lake env python3 ../scripts/ExternalReplay/verify.py
+          lake env python3 -u ../scripts/ExternalReplay/verify.py --verbose
 
       - name: Record the checked tree
         run: |
