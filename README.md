@@ -1,30 +1,27 @@
 # LeanGeometry P8 verification records
 
 Each directory refers to a full source commit. Verify published files
-with `sha256sum -c SHA256SUMS`. The [development record](https://github.com/FilSid/LeanGeometry/blob/refactor/p7-upstreams/roadmap/p8-results.md)
+with `sha256sum -c SHA256SUMS`. The [development record](https://github.com/FilSid/LeanGeometry/blob/9e547bf38b6d9bc983cf9afde51b6927f2e76054/roadmap/p8-results.md)
 describes the mathematical scope, independent reviews and test limits.
-The [handoff](https://github.com/FilSid/LeanGeometry/blob/refactor/p7-upstreams/roadmap/p8-architecture.md#current-task)
+The [handoff](https://github.com/FilSid/LeanGeometry/blob/9e547bf38b6d9bc983cf9afde51b6927f2e76054/roadmap/p8-architecture.md#current-task)
 lists the delivery conditions. Only the maintainer can approve and merge.
 
 ## Current task
 
-**2026-12-27 UTC · P8.5 delivered.** [PR 32](https://github.com/FilSid/LeanGeometry/pull/32)
-is ready for review at `2fa945ec` against `a6d0c393`. It is open and
-unmerged. All three [official jobs](#official-merge-verification) passed.
-The [receipt](2fa945ecedab6e4a574420e37979e1ae37291178/verification.md)
-matches the live PR. See [P8.4 closure](#p84-closure),
-[independent handoff](#p85-integrated-handoff),
-[replay](#final-acceptance-replay),
-[interface changes](#cumulative-public-interface),
-[cold build](#final-independent-cold-build) and
-[two measurement corrections](#timing-corrections-for-the-frozen-candidate).
+**2026-12-27 UTC · Merged by the maintainer.** [PR 32](https://github.com/FilSid/LeanGeometry/pull/32)
+landed on main at [9e547bf3](https://github.com/FilSid/LeanGeometry/commit/9e547bf38b6d9bc983cf9afde51b6927f2e76054).
+[Merge identity and prior evidence](#merge-on-main) were verified.
+The [main push](https://github.com/FilSid/LeanGeometry/actions/runs/52127641364)
+is in progress. Keep that migration check distinct from local checks
+of the routine path that subsequent PRs will use. Complete the
+post-merge readback on this evidence branch. No new PR, development
+stage or repeated cold build is planned.
 
-The maintainer decides approval and merge. Check for changes to the
-destination, head, merge, description and reports before relying on the
-receipt. Refresh affected checks for any change. Verify the deployed
-policy on main after merge before relying on routine acceptance there.
-No further development stage is scheduled. The mathematical questions
-remain [open research directions](https://github.com/FilSid/LeanGeometry/blob/2fa945ecedab6e4a574420e37979e1ae37291178/roadmap/gmt-and-mcf.md#open-research-directions).
+See [P8.4 closure](#p84-closure), [independent handoff](#p85-integrated-handoff),
+[replay](#final-acceptance-replay), [interface changes](#cumulative-public-interface),
+[cold build](#final-independent-cold-build), [official PR verification](#official-merge-verification)
+and [two measurement corrections](#timing-corrections-for-the-frozen-candidate).
+The mathematical questions remain [open research directions](https://github.com/FilSid/LeanGeometry/blob/9e547bf38b6d9bc983cf9afde51b6927f2e76054/roadmap/gmt-and-mcf.md#open-research-directions).
 
 ## P8.4
 
@@ -494,6 +491,44 @@ GitHub artifact retention is finite. The public record preserves the
 receipt and report links separately. Keep the archive and any private
 trial material outside the integration branch.
 
-Focused development closes at P8.5. No merge or deployment has been
-performed. The [history and rollback record](https://github.com/FilSid/LeanGeometry/blob/2fa945ecedab6e4a574420e37979e1ae37291178/roadmap/p8-results.md#release-evidence-and-rollback)
+At the pre-merge handoff P8.5 development was complete and the
+maintainer decision was pending. The [history and rollback record](https://github.com/FilSid/LeanGeometry/blob/2fa945ecedab6e4a574420e37979e1ae37291178/roadmap/p8-results.md#release-evidence-and-rollback)
 applies to this proposal.
+
+## Merge on main
+
+At 15:07:23 UTC on 2026-12-27 the maintainer merged
+[PR 32](https://github.com/FilSid/LeanGeometry/pull/32). GitHub and
+the fetched main branch identify the same commit. The local main
+branch fast-forwarded to that commit.
+
+| Git object | Full ID |
+| --- | --- |
+| Merged main | `9e547bf38b6d9bc983cf9afde51b6927f2e76054` |
+| Previous main, first parent | `a6d0c3930d7b0a6a75501775e6d28d19f2d80874` |
+| Reviewed head, second parent | `2fa945ecedab6e4a574420e37979e1ae37291178` |
+| Prior PR test merge, same ordered parents | `80352f11c5ddd28bc25b3d0dfc834798782ab7ad` |
+| Tree shared by reviewed head and both merges | `928de1d5441ad69a698ba633cfafa6b046c22beb` |
+
+The exact NUL-delimited Git name/status diff with rename detection
+off agrees with the preflight. It has 28,135 additions, 449 deletions
+and 133 modifications, 28,717 paths in total. The SHA-256 is
+`ac1b64f896ab148f1bf50d9dc97aa41ad4ab19c337ec71cf92ed0482c8fb6653`.
+The post-merge PR body and all 108 normalized reports matched the
+previously sealed records and the official 109-file PR artifact.
+The evidence branch manifest and all nine local P7-Final and P8
+archive checksums were verified. Preserve the original identities.
+The prior [official receipt](2fa945ecedab6e4a574420e37979e1ae37291178/verification.md)
+covers the PR test merge.
+
+### Policy loaded for the transition
+
+The push planner [ran at the actual merged SHA](https://github.com/FilSid/LeanGeometry/actions/runs/52127641364/job/161186800744).
+Its log records `a6d0c393` as the trusted predecessor. Reconstructing
+the policy digest from those four source blobs gave
+`5ffe037356fb26431bc96eb18a3b95f5cb7a8f3d06d20d6040e784da578389f6`,
+exactly the logged value. The older selector emits no
+`paper_retirement` output. The [merged worker](https://github.com/FilSid/LeanGeometry/blob/9e547bf38b6d9bc983cf9afde51b6927f2e76054/scripts/ci_project.sh)
+requires the full migration checks when that signal is absent.
+The previous policy runs the four replacement checks on the root
+runner. The push event does not invoke the PR collector.
