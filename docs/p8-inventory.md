@@ -114,6 +114,27 @@ are now registered in the main project. Both old owners remain active.
 These tests do not certify retirement. Recheck the [full policy](package-retirement.md)
 and fresh outputs after splits and before either retirement.
 
+### Auxiliary targets found in the parent
+
+The old parent has 1,506 distinct public names. Direct calls from the
+certificate generator at `a6d0c393` and `7e71fa87` agree. Strict probes
+for the 1,120 ordinary names passed and reproduced the provider and axiom
+sets. Another **386** names in 56 providers match the pinned Mathlib
+`auxLemma` linter. They include 384 proof helpers and two size functions.
+For example, `KAWA.holderCusp._proof_1` is exported, but using that
+unstable name in a literal `#print sig` makes Lean reject the client with
+warnings as errors. The 187 direct entry checks inspected the generated
+names as compiled records and ran their strict signature and placeholder
+checks programmatically. They did not issue certificates.
+
+Carry this finding to P8.4. Before retiring a project, require a distinct
+and verifiable target for each historical name, the exact corresponding
+type, proof or value and axioms, and an actual passing client from the
+trusted generator. Recount after the child integration. Keep the old
+owners active until the full map passes. Disabling warnings, dropping
+generated rows or submitting the programmatic diagnostic as a certificate
+would lose a required check.
+
 ## Reproducing the baseline
 
 Use a full clone and clean, previously built projects at the source above,
