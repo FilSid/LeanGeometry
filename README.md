@@ -234,3 +234,25 @@ run took 222.608 s after a 130.350 s incremental producer. These
 figures include full product verification. This was a single-host
 handoff across two models. It does not measure long-term or
 cross-vendor performance.
+
+## Final candidate checks
+
+The [incremental build](2fa945ecedab6e4a574420e37979e1ae37291178/local-build.json)
+at `2fa945ec` descends from the cold standalone producer.
+All 82 changed trial products were quarantined. Each of the
+158,171 remaining paths matched the standalone manifest before
+the new build. No private exercise was included. The strict
+producer took 380.288 s. It rebuilt 165 library and 23 test targets.
+The 158,397 resulting products include changes to compiled data
+only in the two edited modules. The real registered callers built
+successfully. The current 1,814-module audit found 27,550 declarations
+including 16,347 private ones. The 1,571-module vendor audit found
+40,421 including 11,751 private. Both report only `propext`,
+`Classical.choice` and `Quot.sound`.
+
+The [package index](2fa945ecedab6e4a574420e37979e1ae37291178/packages.tsv)
+identifies nine byte-exact logs in the [revision directory](2fa945ecedab6e4a574420e37979e1ae37291178).
+All 36 build, test, application and axiom commands exited successfully.
+For retirement owners the logs describe the replacements. The Qin
+adapter contract uses the historical 120-module set. The separate
+full vendor audit covers all 1,502 maintained Qin modules.

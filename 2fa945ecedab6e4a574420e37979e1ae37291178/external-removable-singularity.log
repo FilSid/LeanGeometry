@@ -1,0 +1,22 @@
+Revision 2fa945ecedab6e4a574420e37979e1ae37291178
+Package external/removable-singularity
+$ lake build --wfail +RemovableSingularityLean.FiniteGenus.AreaFormula
+Build completed successfully (5509 jobs).
+Exit 0
+$ lake build --wfail +LeanGeometryTests.AreaFormula
+Build completed successfully (6399 jobs).
+Exit 0
+$ lake env lean -DwarningAsError=true test/LeanGeometryTests/AreaFormula.lean
+Exit 0
+$ lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean --external RemovableSingularityLean.FiniteGenus.AreaFormula
+Module RemovableSingularityLean.FiniteGenus.AreaFormula (8 declarations)
+  _private.RemovableSingularityLean.FiniteGenus.AreaFormula.0.RemovableSingularityLean.FiniteGenus.injectivity_radius_of_det
+  _private.RemovableSingularityLean.FiniteGenus.AreaFormula.0.RemovableSingularityLean.FiniteGenus.fiber_count_indicator
+  _private.RemovableSingularityLean.FiniteGenus.AreaFormula.0.RemovableSingularityLean.FiniteGenus.regular_area_formula
+  _private.RemovableSingularityLean.FiniteGenus.AreaFormula.0.RemovableSingularityLean.FiniteGenus.regular_partition
+  _private.RemovableSingularityLean.FiniteGenus.AreaFormula.0.RemovableSingularityLean.FiniteGenus.count_disjoint_images
+  RemovableSingularityLean.FiniteGenus.area_formula_charts
+  _private.RemovableSingularityLean.FiniteGenus.AreaFormula.0.RemovableSingularityLean.FiniteGenus.area_formula_count._simp_1_1
+  RemovableSingularityLean.FiniteGenus.area_formula_count
+Checked 8 declarations (6 private) in 1 modules. Axioms [Quot.sound, Classical.choice, propext]
+Exit 0

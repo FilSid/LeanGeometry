@@ -1,0 +1,202 @@
+Revision 2fa945ecedab6e4a574420e37979e1ae37291178
+Package external/openga
+Retirement 0cd4f8a73e8cd7464b2c1ae9fdee90b603d4c9fcf9212ecc14f9657530c90b0c
+$ lake build --wfail +OpenGALib.Algebraic.Auxiliary.OrthonormalBasisDiagonal +OpenGALib.Analysis.AreaEnergy +OpenGALib.Analysis.AreaEnergy.LinearMap +OpenGALib.GeometricMeasureTheory.Grassmannian +OpenGALib.GeometricMeasureTheory.Varifold +OpenGALib.GeometricMeasureTheory.Varifold.WeightedMap +OpenGALib.GeometricMeasureTheory.Varifold.Parametrization +OpenGALib.GeometricMeasureTheory.Varifold.AreaEnergy +OpenGALib.GeometricMeasureTheory.Varifold.Convergence +OpenGALib.GeometricMeasureTheory.Varifold.Atomic
+Build completed successfully (6133 jobs).
+Exit 0
+$ lake build --wfail +LeanGeometryTests.OpenGARetirement
+ℹ [6119/6120] Replayed LeanGeometryTests.OpenGARetirement
+info: test/LeanGeometryTests/OpenGARetirement.lean:6:0: OpenGA.Varifold.testIntegral_ofParametrization.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (f : EuclideanSpace ℝ (Fin 2) → E) (hf : ContDiff ℝ 1 f)
+  (Ω : Set (EuclideanSpace ℝ (Fin 2))) (P : OpenGA.Varifold.SurfaceTangentLift f)
+  (hfinite : ∫⁻ (x : EuclideanSpace ℝ (Fin 2)) in Ω, ↑(OpenGA.Varifold.surfaceJacobian f x) < ⊤)
+  (φ : CompactlySupportedContinuousMap (E × OpenGA.Grassmannian E 2) ℝ) :
+  (OpenGA.Varifold.ofParametrization f hf Ω P hfinite).testIntegral φ =
+    ∫ (x : EuclideanSpace ℝ (Fin 2)) in Ω, ↑(OpenGA.Varifold.surfaceJacobian f x) * φ (f x, P.plane x)
+Build completed successfully (6120 jobs).
+Exit 0
+$ lake env lean -DwarningAsError=true test/independent/OpenGARetirement.lean
+OpenGA.Varifold.testIntegral_ofParametrization.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (f : EuclideanSpace ℝ (Fin 2) → E) (hf : ContDiff ℝ 1 f)
+  (Ω : Set (EuclideanSpace ℝ (Fin 2))) (P : OpenGA.Varifold.SurfaceTangentLift f)
+  (hfinite : ∫⁻ (x : EuclideanSpace ℝ (Fin 2)) in Ω, ↑(OpenGA.Varifold.surfaceJacobian f x) < ⊤)
+  (φ : CompactlySupportedContinuousMap (E × OpenGA.Grassmannian E 2) ℝ) :
+  (OpenGA.Varifold.ofParametrization f hf Ω P hfinite).testIntegral φ =
+    ∫ (x : EuclideanSpace ℝ (Fin 2)) in Ω, ↑(OpenGA.Varifold.surfaceJacobian f x) * φ (f x, P.plane x)
+Exit 0
+$ lake env lean -DwarningAsError=true --run scripts/RetirementAudit.lean OpenGALib.Algebraic.Auxiliary.OrthonormalBasisDiagonal OpenGALib.Analysis.AreaEnergy OpenGALib.Analysis.AreaEnergy.LinearMap OpenGALib.GeometricMeasureTheory.Grassmannian OpenGALib.GeometricMeasureTheory.Varifold OpenGALib.GeometricMeasureTheory.Varifold.WeightedMap OpenGALib.GeometricMeasureTheory.Varifold.Parametrization OpenGALib.GeometricMeasureTheory.Varifold.AreaEnergy OpenGALib.GeometricMeasureTheory.Varifold.Convergence OpenGALib.GeometricMeasureTheory.Varifold.Atomic
+Module OpenGALib.Algebraic.Auxiliary.OrthonormalBasisDiagonal (3 declarations)
+  _private.OpenGALib.Algebraic.Auxiliary.OrthonormalBasisDiagonal.0.OrthonormalBasis.expand_diagonal_via_other_basis
+  OrthonormalBasis.sum_apply_diagonal_invariant
+  _private.OpenGALib.Algebraic.Auxiliary.OrthonormalBasisDiagonal.0.OrthonormalBasis.sum_inner_mul_inner_other_basis
+Module OpenGALib.Analysis.AreaEnergy (14 declarations)
+  OpenGA.continuous_areaDensity
+  OpenGA.integral_areaDensity_le_energyDensity
+  OpenGA.areaDensity_sq
+  OpenGA.areaDensity_eq_energyDensity_iff
+  OpenGA.integrable_areaDensity
+  OpenGA.energyDensity
+  OpenGA.areaDensity
+  OpenGA.energyDensity._proof_1
+  OpenGA.energyDensity.eq_1
+  OpenGA.areaDensity_le_energyDensity
+  OpenGA.integral_areaDensity_eq_energyDensity_iff
+  OpenGA.areaDensity_nonneg
+  OpenGA.energyDensity_nonneg
+  OpenGA.energyDensity_sq_sub_areaDensity_sq
+Module OpenGALib.Analysis.AreaEnergy.LinearMap (3 declarations)
+  OpenGA.areaDensity_eq_normDet
+  OpenGA.energyDensity_basis_independent
+  OpenGA.areaDensity_basis_independent
+Module OpenGALib.GeometricMeasureTheory.Grassmannian (26 declarations)
+  OpenGA.Grassmannian.ext
+  OpenGA.Grassmannian.isStarProjection_projection
+  OpenGA.Grassmannian.instSecondCountableTopology
+  OpenGA.Grassmannian.projection_mem
+  OpenGA.Grassmannian.projection_injective
+  OpenGA.Grassmannian.continuous_projection
+  OpenGA.Grassmannian.plane
+  OpenGA.Grassmannian.instBorelSpace
+  OpenGA.Grassmannian
+  OpenGA.Grassmannian.projection.eq_1
+  OpenGA.Grassmannian.dist_eq
+  OpenGA.Grassmannian.projection_eq_self_iff
+  OpenGA.Grassmannian.projection._proof_1
+  OpenGA.Grassmannian.projection
+  OpenGA.Grassmannian.isometry_projection
+  OpenGA.Grassmannian.projection_eq_self_iff._simp_1
+  OpenGA.Grassmannian.trace_projection
+  OpenGA.Grassmannian.instCompactSpace
+  OpenGA.Grassmannian.ext_iff
+  OpenGA.Grassmannian.instMeasurableSpace
+  _private.OpenGALib.GeometricMeasureTheory.Grassmannian.0.OpenGA.Grassmannian.isClosed_range_projection._simp_1_1
+  OpenGA.Grassmannian.range_projection
+  OpenGA.Grassmannian.instMetricSpace
+  OpenGA.Grassmannian.norm_projection_le
+  OpenGA.Grassmannian.finrank_plane
+  OpenGA.Grassmannian.isClosed_range_projection
+Module OpenGALib.GeometricMeasureTheory.Varifold (50 declarations)
+  OpenGA.Varifold.weightMeasure_apply
+  OpenGA.Varifold.mass.eq_1
+  OpenGA.Varifold.isClosed_support
+  OpenGA.Varifold.measure_add
+  OpenGA.Varifold.mk
+  OpenGA.Varifold.measure
+  OpenGA.Varifold.instSMulNNReal
+  OpenGA.Varifold.weightMeasure_zero
+  OpenGA.Varifold.rec
+  OpenGA.Varifold.mk.inj
+  OpenGA.Varifold
+  OpenGA.Varifold.regular
+  OpenGA.Varifold.instAdd
+  OpenGA.Varifold.instSMulNNReal._proof_2
+  OpenGA.Varifold.instZero
+  OpenGA.Varifold._sizeOf_1
+  OpenGA.Varifold.mass_add
+  OpenGA.Varifold.mk.sizeOf_spec
+  OpenGA.Varifold.mk.injEq
+  OpenGA.Varifold.noConfusion
+  OpenGA.Varifold.weightMeasure_regular
+  OpenGA.Varifold.mass_zero
+  OpenGA.Varifold.recOn
+  OpenGA.Varifold.weightMeasure_compact_lt_top
+  OpenGA.Varifold.instSMulNNReal._proof_1
+  OpenGA.Varifold.ext
+  OpenGA.Varifold.instZero._proof_1
+  OpenGA.Varifold.testIntegral
+  OpenGA.Varifold.mass
+  OpenGA.Varifold.weightMeasure.eq_1
+  OpenGA.Varifold.measure_zero
+  OpenGA.Varifold.testIntegral_add
+  OpenGA.Varifold.support
+  OpenGA.Varifold.mass_eq_weightMeasure_univ
+  OpenGA.Varifold.mem_support_iff
+  OpenGA.Varifold.mk.noConfusion
+  OpenGA.Varifold.casesOn
+  OpenGA.Varifold.weightMeasure_add
+  OpenGA.Varifold.mk._flat_ctor
+  OpenGA.Varifold.instAdd._proof_1
+  OpenGA.Varifold.measure_smul
+  OpenGA.Varifold.ext_iff
+  OpenGA.Varifold.weightMeasure
+  OpenGA.Varifold.instAdd._proof_2
+  OpenGA.Varifold.weightMeasure_finiteOnCompacts
+  OpenGA.Varifold.ctorIdx
+  OpenGA.Varifold._sizeOf_inst
+  OpenGA.Varifold.noConfusionType
+  OpenGA.Varifold.integrable_testFunction
+  OpenGA.Varifold.integral_weightMeasure
+Module OpenGALib.GeometricMeasureTheory.Varifold.WeightedMap (8 declarations)
+  OpenGA.Varifold.measure_ofWeightedMap
+  OpenGA.Varifold.weightMeasure_ofWeightedMap
+  OpenGA.Varifold.testIntegral_ofWeightedMap
+  OpenGA.Varifold.ofWeightedMap_eq_of_plane_eq
+  OpenGA.Varifold.ofWeightedMap
+  OpenGA.Varifold.ofWeightedMap._proof_2
+  OpenGA.Varifold.ofWeightedMap._proof_1
+  OpenGA.Varifold.mass_ofWeightedMap
+Module OpenGALib.GeometricMeasureTheory.Varifold.Parametrization (36 declarations)
+  OpenGA.Varifold.SurfaceTangentLift.mk.inj
+  OpenGA.Varifold.SurfaceTangentLift.measurable_plane
+  OpenGA.Varifold.SurfaceTangentLift.recOn
+  OpenGA.Varifold.SurfaceTangentLift.mk._flat_ctor
+  OpenGA.Varifold.linearSurfaceTangentLift
+  OpenGA.Varifold.SurfaceTangentLift.plane_eq_range
+  OpenGA.Varifold.ofParametrization._proof_1
+  OpenGA.Varifold.SurfaceTangentLift.mk.injEq
+  OpenGA.Varifold.linearSurfaceTangentLift._proof_1
+  OpenGA.Varifold.SurfaceTangentLift._sizeOf_1
+  OpenGA.Varifold.SurfaceTangentLift.plane
+  OpenGA.Varifold.ofParametrization_independent_of_lift
+  OpenGA.Varifold.SurfaceTangentLift.noConfusion
+  OpenGA.Varifold.ofParametrization
+  OpenGA.Varifold.surfaceJacobian
+  OpenGA.Varifold.SurfaceTangentLift.casesOn
+  OpenGA.Varifold.surfaceJacobian_eq_areaDensity
+  OpenGA.Varifold.testIntegral_ofParametrization
+  OpenGA.Varifold.SurfaceTangentLift.mk.noConfusion
+  OpenGA.Varifold.linearSurfaceTangentLift._proof_3
+  OpenGA.Varifold.linearSurfaceTangentLift._proof_2
+  OpenGA.Varifold.SurfaceTangentLift.ctorIdx
+  OpenGA.Varifold.SurfaceTangentLift._sizeOf_inst
+  OpenGA.Varifold.surfaceJacobian._proof_2
+  OpenGA.Varifold.SurfaceTangentLift
+  OpenGA.Varifold.SurfaceTangentLift.noConfusionType
+  OpenGA.Grassmannian.plane.eq_1
+  OpenGA.Varifold.ofParametrization._proof_2
+  OpenGA.Varifold.ofParametrization._proof_3
+  OpenGA.Varifold.continuous_surfaceJacobian
+  OpenGA.Varifold.SurfaceTangentLift.mk.sizeOf_spec
+  OpenGA.Varifold.finite_area_of_isCompact
+  OpenGA.Varifold.SurfaceTangentLift.mk
+  OpenGA.Varifold.surfaceJacobian._proof_1
+  OpenGA.Varifold.SurfaceTangentLift.rec
+  OpenGA.Varifold.mass_ofParametrization
+Module OpenGALib.GeometricMeasureTheory.Varifold.AreaEnergy (1 declarations)
+  OpenGA.Varifold.mass_ofParametrization_le_energy
+Module OpenGALib.GeometricMeasureTheory.Varifold.Convergence (13 declarations)
+  OpenGA.Varifold.liftSpatialTest._proof_2
+  OpenGA.Varifold.tendsto_iff_testIntegral
+  OpenGA.Varifold.ext_of_testIntegral_eq
+  OpenGA.Varifold.instTopologicalSpace
+  OpenGA.Varifold.liftSpatialTest_apply
+  OpenGA.Varifold.testIntegral_liftSpatialTest
+  OpenGA.Varifold.continuous_testIntegral
+  OpenGA.Varifold.instT2Space
+  OpenGA.Varifold.tendsto_weightMeasure_integral
+  OpenGA.Varifold.isEmbedding_testIntegral
+  OpenGA.Varifold.liftSpatialTest._proof_1
+  OpenGA.Varifold.liftSpatialTest
+  OpenGA.Varifold.tendsto_add
+Module OpenGALib.GeometricMeasureTheory.Varifold.Atomic (9 declarations)
+  OpenGA.Varifold.mass_dirac
+  OpenGA.Varifold.testIntegral_dirac
+  OpenGA.Varifold.weightMeasure_dirac
+  OpenGA.Varifold.dirac_ne_of_plane_ne
+  OpenGA.Varifold.dirac.eq_1
+  OpenGA.Varifold.continuous_dirac
+  OpenGA.Varifold.dirac._proof_1
+  OpenGA.Varifold.dirac
+  OpenGA.Varifold.mk.congr_simp
+Checked 163 declarations (3 private) in 10 modules. Axioms [Quot.sound, Classical.choice, propext]
+Exit 0

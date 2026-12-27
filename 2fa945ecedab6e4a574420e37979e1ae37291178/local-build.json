@@ -1,0 +1,44 @@
+{
+  "compiler": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "distribution": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "manifest": "5dd6b021453beb855b153b403b61cf4e7741c5af508e8b21e0be87ee2365aaf8",
+  "parent": {
+    "name": "standalone",
+    "sha256": "2d85326991977d5fdf55dfbe010d9439fda2baae327c8ac099292b0ce0c3f6f7"
+  },
+  "revision": "2fa945ecedab6e4a574420e37979e1ae37291178",
+  "steps": [
+    {
+      "command": [
+        "lake",
+        "build",
+        "--wfail"
+      ],
+      "exit": 0,
+      "sha256": "c23321baec3d836e122aa93eb5d6f1e45982e4ae0baedfaf99714ad070a1fa3a"
+    },
+    {
+      "command": [
+        "lake",
+        "test",
+        "--wfail"
+      ],
+      "exit": 0,
+      "sha256": "91ba840648646e41e4b1b80a34463317560bf54019dd0bef0e203a673e495e6c"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_external.py",
+        "--build"
+      ],
+      "exit": 0,
+      "sha256": "9cb7094b28589206004c47f76f50683463ab15005a1306c194cc44fc0177f6e6"
+    }
+  ],
+  "toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+  "tree": "928de1d5441ad69a698ba633cfafa6b046c22beb",
+  "record_sha256": "0299b5b65124c1d6d316609c34a445ee90a36c0e2c0495370b8cc0ed1676a2ae",
+  "verified_product_count": 158397,
+  "scope": "Incremental root producer summary. The parent is the verified empty-start build after the KAWA retirement. Complete raw evidence is retained privately."
+}
