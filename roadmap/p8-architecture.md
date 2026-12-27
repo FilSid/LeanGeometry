@@ -22,7 +22,8 @@ local build for incremental work. The first [P8.5 reader comparison](p8-results.
 and [independent review](p8-results.md#independent-findings-on-the-first-revision)
 have a [follow-up and scope check](p8-results.md#second-review-and-cumulative-preflight).
 Verify the worker and [new handoff](p8-results.md#new-handoff) with
-integrated products. Review the timing comparison in run 52081715289. Keep the exercise
+integrated products. Check the [retained proof change](p8-results.md#proof-timing-and-scope)
+and the separate trace in run 52083419536. Keep the exercise
 off the public branch. Require both project and Qin kernel replays, fallback
 review, downstream applications, individual helper and provider
 review, all successor commands, actual tests, fresh reports and

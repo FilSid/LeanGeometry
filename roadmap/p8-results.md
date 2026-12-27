@@ -1989,3 +1989,50 @@ and prepares the import closure. It uses a Mathlib cache for timing.
 It compares two proposed proof edits and their direct caller on
 fresh outputs, separately from the cold verification. Retain edits
 only after a measured improvement and independent review.
+
+A reviewer then reproduced an ambiguous short name. In
+`FlowClass.lean`, lines 57 and 120 declare different `class_eq`
+results. At `54002484` a built index distinguishes them. A source-only
+check can still check spelling and module membership without that
+index. With a simulated full-name index the wrong line was rejected
+and regeneration restored all three files byte for byte. The full
+local run passed 221 script and six pipeline tests, skill checks,
+pins, samples, import registration, vendor file checks and the
+catalog and graph checks. The private handoff also passed the branch
+and offline receipt checks at this reader, including ten rejections.
+
+### Proof timing and scope
+
+Run [52081715289](https://github.com/FilSid/LeanGeometry/actions/runs/52081715289/job/161039838168)
+completed successfully. I checked the workflow and tested commit,
+read-only permissions, all six sets of output and source hashes,
+and recomputed the medians. The runner compiled with one Lean thread,
+warnings fatal and auto-implicit variables off. A fresh output
+directory for each set preserved the dependency from each module
+to the next. The order was original, trial, trial, original, original,
+trial. The setup and cache fetch are excluded.
+
+| Ilmanen module | Original seconds | Trial seconds |
+| --- | ---: | ---: |
+| MaterialOldSlitNativeClosedPairs | 39.027 | 38.910 |
+| MaterialEarlierSlitPrefixSplice | 34.176 | 4.014 |
+| RegularBallActualRefinedSplice | 5.216 | 5.349 |
+| Median total for the three | 78.479 | 48.390 |
+
+The open-edge disjointness rewrite in the first module stayed within
+measurement noise and was discarded. At `85f5e46d` only the second
+change was retained. Equality of the two negated endpoint flags
+recovers equality of the original signs by applying Boolean negation
+once more. This avoids four cases and simplifying the entire geometric
+context. Its three timed values were 3.970–4.080 seconds, compared with
+33.753–34.263 before. Its maximum RSS in KiB changed from 2,439,168 to
+2,335,152. The direct application retained the same shared witnesses.
+The import check found 167 downstream modules and 23 test targets.
+Retain the dedicated independent review and full type client on
+the delivered revision. Include the revised theorem itself in
+the main reports even with an unchanged public signature.
+
+The separate [endpoint experiment](https://github.com/FilSid/LeanGeometry/actions/runs/52083419536)
+uses the same base and includes a profiler trace. These runs measure
+selected files. They do not estimate whole-library speedup or establish
+acceptance on any new revision.
