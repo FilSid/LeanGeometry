@@ -1439,3 +1439,16 @@ in table order. The deployed policy validated both historical and
 successor inventories locally. The preflight at `964acf06` covered
 28,258 paths for both readers and the ordered local merge. This was
 a scope check only.
+
+### Joint verification request
+
+Both original text suites and their audit tables passed locally. The
+relocated project replay matched the proposed 187 and 47 modules and
+two import entries. It checked 3,513 safe records including 2,624
+theorems and 84,887 transitive constants. This focused run used a
+separate build of the two alias modules. The two external replays
+are distinct checks.
+
+This revision requests the hosted rehearsal. Check the exact event,
+run, attempt, project and external transcripts before relying on
+any results. Both original packages are still active.
