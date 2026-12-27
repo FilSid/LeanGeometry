@@ -47,9 +47,11 @@ and gaps. For new public library results, test the intended type and
 `assert_no_sorry` in `test/LeanGeometryTests/` and register the test in
 `test/LeanGeometryTests.lean`. Test root compatibility separately.
 
-When finalizing mathematics, meeting an agreed delivery milestone or
-[contributing results](CONTRIBUTING.md), start [formal acceptance](docs/acceptance.md#when-to-start-acceptance)
-automatically. Require independent review, full verification and evidence
-for the exact revision. Return NOT READY if evidence is missing. Every
-change to `main` goes through a PR and upstream CI. Preparation grants
-no permission to publish or merge.
+At [delivery](docs/acceptance.md#when-to-start-acceptance), check the
+source, real client, strict tests and transitive axioms. Link the independent
+judgment for this revision and any limits in the existing review or index.
+Keep incomplete work pending. Before a PR run
+`python3 scripts/check_contribution.py --base origin/main` against the
+current destination. Ordinary mathematics needs no certificate. Follow
+[the package rules](CONTRIBUTING.md#packages-and-migrations) if prompted.
+Require upstream CI. Preparation grants no permission to publish or merge.

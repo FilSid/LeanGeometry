@@ -24,8 +24,8 @@ When you want both libraries during research, one invocation suffices with
 the [current library test driver](../lakefile.toml):
 `lake build --wfail LeanGeometry LeanGeometryTests`. If the driver becomes
 a script or executable, use `lake test` to run it. The
-[acceptance issuer](acceptance.md#issue-the-result-automatically) runs its
-own recorded checks.
+[project runner](../scripts/ci_project.sh) shares the library and test build.
+Reserve recorded issuance for [migrations](acceptance.md#issue-the-result-automatically).
 
 For one saved proof, `lake --no-build lean "$file" -- -DautoImplicit=false -DwarningAsError=true`
 checks the source against current imports. If Lake needs a rebuild, refresh the
@@ -218,8 +218,8 @@ consuming staged results. [Lake’s defaults](https://github.com/leanprover/lean
 allow reads without opting all other packages into cache writes.
 Set `LAKE_RESTORE_ARTIFACTS=true` on the build to materialize files
 for direct Lean clients. Even `--no-build` permits unpacking.
-Check [provenance and strict diagnostics](acceptance.md#issue-the-result-automatically)
-separately for delivery.
+Check [strict diagnostics and actual callers](acceptance.md#before-merging-into-main)
+at delivery. Verify [producer history](acceptance.md#build-provenance) for migrations.
 
 Keep `.lake/build` and dependency builds between sessions. Lake normally
 reuses matching results. If a direct Lean client or the shared checker

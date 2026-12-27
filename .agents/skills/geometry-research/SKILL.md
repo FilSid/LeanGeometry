@@ -21,7 +21,8 @@ review and orchestration. Use these project resources as needed.
   or [recover interrupted work](../../../roadmap/agent-workflow.md#p267-recover-interrupted-work).
   Keep [the handoff](../../../roadmap/agent-workflow.md#p26-leave-a-short-usable-handoff)
   current. Use [lean-learnings](../lean-learnings/SKILL.md) for transferable Lean techniques.
-- For [formal delivery](../../../docs/acceptance.md#issue-the-result-automatically)
-  use the project issuer. For an upstream contribution follow the
-  [PR guide](../../../CONTRIBUTING.md). For intake use the
+- At [delivery](../../../docs/acceptance.md#when-to-start-acceptance)
+  match the statement and its use to the source. Link the independent
+  review for this revision. The [PR guide](../../../CONTRIBUTING.md)
+  covers checking the branch and any package reports. For intake use the
   [receiving criteria](../../../docs/acceptance.md#receiving-a-contribution).

@@ -1,13 +1,11 @@
 # Review and formal acceptance
 
-Apply the [mathematical criteria](#one-standard-for-both-readers) from
-the first statement in LeanGeometry and forks. Use the [delivery](#issue-the-result-automatically)
-and [PR](#before-merging-into-main) procedures when those tasks arise.
-Authors self-check. A different reviewer examines the source and final
-Lean code independently. Key mathematical deliverables require a
-[separate agent](#independent-source-review), including for a solo
-prover. Preserve required human review and author confirmation. A complete PR form establishes reporting coverage
-only. A successful build establishes what Lean proved.
+For ordinary mathematics, [check the branch](../CONTRIBUTING.md#before-opening-a-pr)
+and give the independent mathematical judgment alongside the work.
+A paragraph in the PR or an existing source comparison is enough.
+The required CI job records the tested revisions and automated checks.
+[Package and migration reports](#issue-the-result-automatically) are
+a separate procedure for changes that cross those boundaries.
 
 ## One standard for both readers
 
@@ -93,7 +91,7 @@ of a session alone does not trigger acceptance.
   pending report or separate reviewer is needed for each experiment.
 - **Delivering.** When the user wants a final formal result, an agreed
   delivery milestone, certification or a contribution, start the
-  [procedure below](#issue-the-result-automatically) automatically for
+  [delivery checks](#before-merging-into-main) automatically for
   the promised scope, even for one lemma. Include its earlier exploratory
   steps and affected callers. Group internal lemmas with their result.
 - **Reviewing.** Give feedback on a requested argument without changing
@@ -149,11 +147,11 @@ See the [Ilmanen example](../roadmap/README.md#ilmanen-milestones).
 Reuse a complete independent verdict for the same commit, source and
 scope if its evidence still holds. Reopen disputed points and their
 consequences. For a new head, cite the original reviewed revision and the
-analysis still applicable in the existing `comparison`. If a blocking
+analysis still applicable in the review. If a blocking
 change is in progress, defer repeat work on unaffected points until the
-fix is ready. Keep the result pending. Before reissuing, check the changes
-since the actual review, obtain a current independent verdict and rerun
-the checks. Never move an old certificate to a new commit.
+fix is ready. Keep the result pending. Check the changes since the
+reviewed revision. Confirm the verdict still applies and rerun affected
+checks. Reissue required migration reports for the exact new head.
 
 | Change | Focus of the new review |
 | --- | --- |
@@ -197,12 +195,130 @@ so leave fixed definitions out of that list. For independent replay,
 exports. The library audit also catches unused local axioms. These tools
 are optional diagnostics. No snapshot is required for a PR.
 
+## Before merging into main
+
+Start with the [whole branch](../CONTRIBUTING.md#before-opening-a-pr).
+A contributor should be able to answer three questions.
+
+1. **What was proved?** Compare every promised conclusion with the source
+   or specification. Explain corrections, missing conclusions and extra
+   assumptions. A conditional result can be valuable on its own terms.
+2. **Who used and checked it?** Show a working downstream call through the
+   advertised import. Cite the independent reviewer, revision, source and
+   judgment, including any limits. Keep this in the review itself or link
+   the existing record. Revisit the affected decisions after changes.
+   Keep the result pending if independent review is unavailable.
+3. **What did CI test?** Confirm the submitted head, base and tested merge.
+   Require the `check` job on that combination. For library changes the
+   [project runner](../scripts/ci_project.sh) builds the library and
+   registered tests together with warnings as errors. It exercises
+   independent clients, both Starter routes and the knowledge map.
+   It checks pins, external sources and licenses, current imports and
+   [transitive axioms](architecture.md#import-checks-and-verification)
+   including private declarations. A documentation-only run records
+   when Lean was skipped.
+
+For an ordinary main-library change this completes the submission.
+No mandatory claim list, certificate issuance, report comments or replay.
+CI can check a real application while missing a weaker mathematical
+statement. The maintainer checks the review and the scope before merging.
+For local delivery without a PR, run the applicable strict checks on the
+actual revision and report the results and any gaps. Publication always
+requires separate authorization.
+
+### How CI reads the whole PR
+
+The local `--base` check and CI use the same
+[Git comparison](../scripts/ci_scope.py). GitHub's
+[PR files endpoint](https://docs.github.com/en/rest/pulls/pulls#list-pull-requests-files)
+stops at 3,000 files. Neither the endpoint nor its file count controls
+audit coverage. Use the full Git history for large and small contributions.
+
+- **Evidence** follows every change from the unique merge base of the
+  destination and PR head to that head. Advancing the destination alone
+  does not add claims to the PR. Renames are deletions and additions, so
+  moving across projects requires checking both owners. A deleted paper
+  configuration still counts for evidence. Only a surviving configuration
+  can justify registering a new runner.
+- **Build coverage** also includes the diff from the destination to the
+  exact tested merge. The collector verifies both parents in order and
+  checks the union against the projects actually selected for testing.
+- **Completeness** requires full commit IDs, reachable Git objects and a
+  single merge base. Git must finish both NUL-delimited comparisons
+  successfully. The raw status and path records must agree with the
+  complete name list, including spaces, tabs and newlines. A missing
+  object, ambiguous base, empty proposal or malformed stream blocks
+  acceptance. Fetch the full history and resolve any ambiguity before
+  rerunning the check.
+
+The required job checks out the trusted base and fetches
+`refs/pull/<number>/merge` from the destination repository. This supplies
+the head history for a fork without checking out its files or running its
+checker. The merge ref must still match the workflow SHA. Before and after
+collecting evidence the GitHub API must identify the same open PR, base
+repository, `main` branch, base SHA, head SHA, test merge and PR body.
+Ordinary changes need no comment access. For required reports,
+the collector checks that each linked comment belongs to that PR,
+then rereads its origin and text.
+A later edit to a comment alone may leave an old green result visible.
+Before merge, compare the live body and every linked comment with the
+archived receipt at the actual head, destination and tested merge. If
+these change, refresh the affected verification and have the required
+check run on the current combination. The deployed base governs a PR
+that changes its own checks. Test the proposed reader separately.
+For a large receipt, use the full `verification.md` artifact and verify
+its digest when only a summary fits in Actions.
+
+### Receiving a contribution
+
+Use the same standard for a fork and for the maintainers' own work.
+Start with the promised mathematics and actual diff, including changes
+outside the named claims. Match them to the reviewed source, assumptions,
+conclusions, working client and CI evidence at this head. An independent
+review supplied by the contributor can satisfy the review requirement.
+When it covers the contribution and the evidence checks out, reuse it
+directly. The maintainer decides if the result fits the public library.
+
+The contributor can relay the review. Identify the author and reviewer
+and give the mathematical grounds for the decision. A reviewer must have had no part in producing the
+result and must form their own judgment. A fresh
+agent can do this under the same account, subscription and model. Use
+the concrete comparison and review trail. Do not request legal identity,
+private transcripts, separate accounts or an independence label.
+
+For a new or changed public foundation, check its mathematical meaning
+first. For a dispute, isolate the decisive question and follow its effects
+into callers. If independence is in doubt, keep the result pending until
+clarification or a fresh independent review resolves it. Pointing out
+a gap is review work. Writing the fix makes that reviewer a contributor
+to the revised result. For a failed check, scope mismatch or missing evidence,
+keep acceptance pending. Point to the affected declaration or log, the
+failed use or mathematical gap and what would resolve it. Ask the
+contributor to repair, verify and update the same PR. Recheck affected
+points under the [reuse rules](#reusing-a-review). See the
+[restriction example](../roadmap/mathematical-review.md#restricting-a-varifold).
+
+Keep durable review links since Actions artifacts expire. Reuse a sound
+review directly. The scope decision belongs to the receiving team.
+Neither paths nor names can detect an omitted conclusion. Include changes
+to mathematics even in files classified as tooling. Never run Lean or
+Lake on untrusted contributions in a privileged job.
+
 ## Issue the result automatically
 
-At [formal delivery](#when-to-start-acceptance), the lead collects the
-independent verdict, runs the checks and returns the certificate or a
-**NOT READY** report with the missing evidence and next step. Keep other
-authorized work moving. Local checks alone cannot establish acceptance.
+**Only when the branch check requests reports.** This includes new
+project retirements, changes to independent projects or vendored Lean
+and mixed contributions affecting those packages. It also covers main
+results changed with the root build inputs, upstream inventory or
+retirement manifest. Check public effects of a changed lock even if
+there is no new declaration. The trusted destination controls rollout.
+The combined P7 and P8 migration needs full evidence under both readers.
+
+For each requested scope collect its independent judgment. Use the
+[separate package procedure](#separate-packages) for package logs and
+[retirement procedure](package-retirement.md) for transfers. For main
+certificates use the issuer below. Return **NOT READY** and state the
+missing evidence if a required check or verdict is unavailable.
 
 For [direct upstream reuse](knowledge-map.md#varifold-restriction), cite the
 pinned theorem, import, checked application and axiom evidence in the existing
@@ -388,23 +504,7 @@ per certificate. A failed run publishes no batch. Correct the problem
 and rerun, or issue ready records separately. No cached approval carries
 over to another run, commit or package.
 
-## Before merging into main
-
-Every PR into `main` needs a verification certificate in the required
-`check` job, including contributions from maintainers, agents and forks.
-This job records the PR head, the base and the tested merge commit.
-For documentation, tests and tooling alone outside the package paths
-flagged by `--plan`, the CI record suffices. It carries no verdict on
-mathematical fidelity. The original lecture clients now run as
-[registered Lean tests](../test/LeanGeometryTests/Kahler/) and on stdin
-under the root lock. Stored logs in `docs/` have no such role. Even a comment
-edit inside a library module triggers evidence checks. Identify the
-affected public result, confirm the meaning is unchanged and apply the
-[reuse rules](#reusing-a-review) at the new head.
-
-Before opening a PR, [check the whole branch and its reports](../CONTRIBUTING.md#before-opening-a-pr).
-The local check reuses the CI scope and certificate checks. Upstream CI
-and independent review of every mathematical contribution remain required.
+### Submitting migration evidence
 
 1. **The independent reviewer** compares each delivered result with its
    source at this revision. One report can cover several declarations
@@ -432,49 +532,21 @@ and independent review of every mathematical contribution remain required.
    Certificate: https://github.com/OWNER/REPOSITORY/pull/NUMBER#issuecomment-ID
    ```
 
-4. **CI** checks the pins, skills and Python tools on every proposed merge.
-   The [base revision's policy](../scripts/ci_scope.py) takes the union of
-   projects affected by the PR from its merge base and by the tested merge
-   against its first parent. Renames include the previous path. Only
-   recognized prose can omit Lean. Unfamiliar locations, unusual file
-   modes and changes to the selection policy or workflow select all
-   projects. [Incomplete PR history](#how-ci-reads-the-whole-pr) blocks
-   acceptance even when every build ran. A PR needs an available base
-   selector even if it proposes changes to that selector. A newly registered paper needs
-   its own runner coverage and report along with checks of all existing projects.
-
-   | Change | CI builds and tests |
-   | --- | --- |
-   | Main library, tests, external providers, Starter or knowledge map | Root and deployed replacements |
-   | KAWA or QinBridge historical audit paths | Root and deployed replacements |
-   | New or retiring Lake project | All live projects and deployed replacements |
-
-   Each [project check](../scripts/ci_project.sh) starts in its own directory
-   with its own lock. Lake builds the default targets and the named test
-   library together. [Tests](../scripts/test_ci.py) check that tracked papers
-   have CI coverage, and validate the library drivers and local dependencies.
-   The root has a separate runner. Its clients, audits and indexed imports
-   use separate Lean processes in one Lake environment. CI also checks
-   the Starter with its [Mathlib-only configuration](../examples/starter/mathlib.toml)
-   outside that environment and verifies that the root manifest stayed pinned.
-
-   For the [integrated lectures](kawa-imports.md) the root runner
-   also executes [the independent clients](../scripts/check_kawa.py)
-   and compares the current [axiom](kawa-audits/axioms.tsv) and
-   [dependency](kawa-audits/edges.tsv) tables byte for byte. Review
-   each changed row before updating the tables. Keep the original
-   records under the paper index and run [kernel replay](../scripts/kawa/README.md)
-   separately for delivery. Use the [retirement procedure](package-retirement.md)
-   to check the deployed mappings and record replacement evidence.
-
-   The required `check` job checks the plan and matrix results. A
-   documentation-only run explicitly records the omission of Lean.
+4. **CI** runs the [ordinary checks](#before-merging-into-main) and all
+   [new replacement obligations](package-retirement.md). For the KAWA
+   transition the root runner executes the independent lecture clients,
+   checks the helper declarations, reruns the original 202 tests as
+   individual text clients and compares the [axiom](kawa-audits/axioms.tsv)
+   and [dependency](kawa-audits/edges.tsv) tables byte for byte. Keep
+   [kernel replay](../scripts/kawa/README.md) and each timeout review as
+   migration evidence. Later ordinary changes retain current registered
+   applications and safety checks. The old tables describe the migration.
 
    On a separate read-only runner the [collector](../scripts/pr_certificate.py)
    checks the live PR revision, comment origin, report structure and package
    coverage. It rejects any untested project required by either diff. A downstream
    CI test does not by itself add a claim to the contributed package report.
-   A main-library change requires named targets. Each must appear in a
+   A required main report needs named targets. Each must appear in a
    current main certificate. The issuer and collector require one library
    audit and a defining module, printed type and axiom list for each declaration in
    order. Only standard axioms are allowed. Private counts cannot
@@ -505,99 +577,10 @@ and independent review of every mathematical contribution remain required.
    evidence when the comparison changes. Withhold the merge on any
    unresolved discrepancy.
 
-### How CI reads the whole PR
-
-The local `--base` check and CI use the same
-[Git comparison](../scripts/ci_scope.py). GitHub's
-[PR files endpoint](https://docs.github.com/en/rest/pulls/pulls#list-pull-requests-files)
-stops at 3,000 files. Neither the endpoint nor its file count controls
-audit coverage. Use the full Git history for large and small contributions.
-
-- **Evidence** follows every change from the unique merge base of the
-  destination and PR head to that head. Advancing the destination alone
-  does not add claims to the PR. Renames are deletions and additions, so
-  moving across projects requires checking both owners. A deleted paper
-  configuration still counts for evidence. Only a surviving configuration
-  can justify registering a new runner.
-- **Build coverage** also includes the diff from the destination to the
-  exact tested merge. The collector verifies both parents in order and
-  checks the union against the projects actually selected for testing.
-- **Completeness** requires full commit IDs, reachable Git objects and a
-  single merge base. Git must finish both NUL-delimited comparisons
-  successfully. The raw status and path records must agree with the
-  complete name list, including spaces, tabs and newlines. A missing
-  object, ambiguous base, empty proposal or malformed stream blocks
-  acceptance. Fetch the full history and resolve any ambiguity before
-  rerunning the check.
-
-The required job checks out the trusted base and fetches
-`refs/pull/<number>/merge` from the destination repository. This supplies
-the head history for a fork without checking out its files or running its
-checker. The merge ref must still match the workflow SHA. Before and after
-collecting evidence the GitHub API must identify the same open PR, base
-repository, `main` branch, base SHA, head SHA, test merge and PR body.
-Certificate links must identify comments belonging to that PR.
-The new collector rereads their origins and text during collection.
-A later edit to a comment alone may leave an old green result visible.
-Before merge, compare the live body and every linked comment with the
-archived receipt at the actual head, destination and tested merge. If
-these change, refresh the affected verification and have the required
-check run on the current combination. The deployed base governs a PR
-that changes its own checks. Test the proposed reader separately.
-For a large receipt, use the full `verification.md` artifact and verify
-its digest when only a summary fits in Actions.
-
-### Receiving a contribution
-
-Use the same standard for a fork and for the maintainers' own work.
-Start with the promised mathematics and actual diff, including changes
-outside the named claims. Match them to the reviewed source, assumptions,
-conclusions, working client and CI evidence at this head. An independent
-review supplied by the contributor can satisfy the review requirement.
-When it covers the contribution and the evidence checks out, reuse it
-directly. The maintainer decides if the result fits the public library.
-
-The PR shows which account posted the report. The report records the
-revision, author, reviewer and grounds for the judgment. The poster may
-relay a review. A reviewer must have had no part in producing the
-result and must form their own judgment. A fresh
-agent can do this under the same account, subscription and model. Use
-the concrete comparison and review trail. Do not request legal identity,
-private transcripts, separate accounts or an independence label.
-
-For a new or changed public foundation, check its mathematical meaning
-first. For a dispute, isolate the decisive question and follow its effects
-into callers. If independence is in doubt, keep the result pending until
-clarification or a fresh independent review resolves it. Pointing out
-a gap is review work. Writing the fix makes that reviewer a contributor
-to the revised result. For a failed check, scope mismatch or missing evidence,
-keep acceptance pending. Point to the affected declaration or log, the
-failed use or mathematical gap and what would resolve it. Ask the
-contributor to repair, verify and update the same PR. Recheck affected
-points under the [reuse rules](#reusing-a-review). See the
-[restriction example](../roadmap/mathematical-review.md#restricting-a-varifold).
-
-Keep the two responsibilities in the existing PR. The contributor's
-certificate states the independent judgment and its limits. The project's
-record consists of the CI summary and artifacts together with the scope
-decision on the PR. Use the existing report links. If a question arises,
-explain just the decisive check or remaining gap in the PR discussion.
-A narrower claim needs matching evidence. No second certificate or
-transcription of the same finding is required.
-
-Neither the path check nor the name check can detect omitted claims or
-establish that a definition matches the mathematical source. Include all
-mathematical contributions even in paths classified as tools. Keep durable
-links to the reviews, since Actions artifacts expire. The records are
-unsigned. Name normalization catches some obvious self-reviews. No
-contributor signing key is required.
-
-On a trusted checkout, [local replay](../CONTRIBUTING.md#before-opening-a-pr)
-checks current build products and runs a client regenerated from validated
-identifiers. It compares the complete printed types and axiom lists to
-the submitted output. Rebuild stale imports first. Replay cannot detect
-every definition change or replace a client written from the source.
-Never run Lake or Lean on an untrusted contribution in a privileged job.
+For supplied certificates [local replay](../CONTRIBUTING.md#packages-and-migrations)
+compares complete printed types and axiom lists against a trusted build.
+Rebuild stale imports first. A matching type alone cannot detect every
+change to a definition.
 
 ### Separate packages
 
@@ -652,7 +635,7 @@ a separate GitHub permission.
 
 The [workflow](../.github/workflows/lean.yml) uses the base branch's
 checker. A missing checker fails the job. A PR changing the checker
-still receives its certificate under the previous policy. Test the proposed
+is evaluated by the previous policy. Test the proposed
 implementation directly with `python3 -B -m unittest discover -s scripts -p 'test_*.py'`
 and review workflow changes separately. Before relying on the new policy
 for a large PR, verify that it is present on the merged destination branch.

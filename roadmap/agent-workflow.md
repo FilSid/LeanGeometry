@@ -150,8 +150,8 @@ shadow built modules.
    `git bundle verify`. Report missing or damaged items and preserve
    the originals. Restore in a fresh directory. Run `git fsck --full --strict`
    and match the base and commits. For replayed patches compare each
-   tree and map old to new commits. A new SHA needs new certificates
-   even if the trees match.
+   tree and map old to new commits. Recheck the new head and any affected
+   review. Reissue required migration certificates even for identical trees.
 3. Apply nonempty staged changes with `git apply --index`, then unstaged
    changes with `git apply`. Restore drafts. Compare each layer, replay
    the last mathematical check and try the first unfinished use.
