@@ -1464,3 +1464,130 @@ and verification steps still disallow lazy fetches and replacement
 objects. Independent review confirmed command placement and the
 workflow digest
 `44108407c552ff9bf00e9339be1d67cc19878efd28ba850cd9315453ea421a61`.
+
+### Frozen coexistence checks
+
+Local verification used [155b3a78](https://github.com/FilSid/LeanGeometry/commit/155b3a78d3de597c22af5189459821dd336035ca),
+tree `b07b08831946a052ba92c45ad3ddcb07c24142e4`. The deployed base
+remained `a6d0c393`. The reviewed strict build record has SHA-256
+`aee1fba8af49aee98994791f770692e6e23934e672f73bccfac0f444f4faac66`.
+It used the approved P8.3 build. Only the two alias modules, the new
+registered test and the test driver produced changed outputs. The
+record covers 161,064 products. All three strict commands passed.
+
+- Root audit, 27,552 declarations including 16,347 private in 1,814
+  library modules. The test inventory has 352 modules. Both DLS clients
+  and 29 knowledge-map imports passed.
+- External audit, 40,421 declarations including 11,751 private in 1,571
+  maintained modules across five source maps. Only the three standard
+  axioms appeared in either audit.
+- Both proposal records passed the four deployed replacement commands
+  and complete log checks. KAWA covered 3,019 physical declarations in
+  187 modules, QinBridge 494 in 47. Their combined log hashes in the
+  same order were
+  `2ba242f34aa4cfa317e3e1e47c91781f43f02368688de0328444daea0457b4f7`
+  and `cd710c4291056b628eb8badc42fdd066b07769e2f6ce20815694a49fb9e9b5a7`.
+  These runs exercise the proposals while the original owners are
+  still active.
+- All 202 relocated text and public clients passed. There were 12,164
+  lecture edges and 3,126 integration edges including the 15 private
+  calls. All 3,095 subject records and 418 aliases match the replacement
+  audits. Direct project replay checked 3,513 safe entries including
+  2,624 theorems across 236 modules with 84,887 transitive constants.
+- The full diff and ordered local merge each contained 28,258 paths.
+  Both readers agreed on coexistence, child alone, parent after child,
+  joint removal, cumulative child and cumulative joint projections.
+  Sequential and direct removal produced the same projected tree.
+  Seventeen invalid changes were rejected, including a premature
+  parent edit, parent-first removal and loss of a P7 record. These
+  isolated Git projections establish selection and mapping behavior.
+
+#### Provider and helper comparison
+
+The independent reviewer reconstructed 1,728 historical public
+occurrences before reading the relocation. The 1,310 ordinary entries
+kept their names. All 418 alias decisions passed individually. Of
+the forwarded originals, 336 retained literal types and bodies,
+seven changed only names in bodies, and 75 changed binder names
+in types. No helper required an instance substitution. The pre-exposure
+manifest, per-alias review and verdict have SHA-256 digests
+`4df1e592773cf3bb6df1636282b2cc9a22ee0b8c944858e6ca1c395ef803488b`,
+`fea4a288ceb2182a1f2db7ac52a9863285e3c9ead436806c28cc6f2a7bd12f17`
+and `e6d264791316330b5a42cc411598735a9e28da8fb2b9d847d5dbb1d09123abd5`.
+
+Both readers verified 250 direct client batches. Each exercised the
+advertised provider, printed signature, placeholder check and axiom
+list. Keep the additional GreenIdentity provider for
+`KAWA.complexLaplacian.congr_simp` alongside the two historical
+providers of that name. The physical comparison covers 1,729 pairs
+in 234 modules. It has SHA-256
+`d63fa83859e209d7dc70c61781fea7e7046e4f3d0db9881c28e0b0863c355003`.
+The deployed expansion gives 1,718 entries and the development reader
+gives 1,716, with the same 1,716 distinct names. Only a comparison by
+module and name can check every provider.
+
+A separate grouping trial exercised 49 public clients, preserving
+all 1,729 pairs and keeping each competing provider accessible through
+its direct module. The largest client and Lean output together used
+51,715 characters before report framing. The same globals printed
+differently in 12 cases through the broader imports. Five comparisons
+with `pp.all` enabled and `pp.notation` disabled reproduced the same
+signatures and type expression representations byte for byte. The
+differences were notation for differentiability and the manifold
+derivative. Recheck actual certificate sizes, provider coverage and
+the live PR separately at publication.
+
+#### Offline retirement checks
+
+At the coexistence revision, 203 Python tests, six pipeline checks
+and verification of 13 skills passed. The first removal draft exposed
+an incomplete CI fixture. It did not supply the relocated client
+runner or its two tables. After fixing the fixture both projected
+states passed 205 tests. The independent recording-tool checks rejected
+all 46 forced project-command failures across the two drafts and
+tested 150 workflow status combinations. With the live catalog port
+the projected joint deletion passed 208 tests, 498 graph selections
+and 549 source links. No deployed setting or repository branch was
+changed by these projections.
+
+The hosted [second run](https://github.com/FilSid/LeanGeometry/actions/runs/52049231169)
+is bound to `155b3a78`. Verify the three job records and complete logs
+at the same attempt. All preceding checks are local. Keep the original
+projects active until full coexistence verification succeeds.
+
+#### Original and relocated Qin replay
+
+The original project tree at `8fa2ce7c` still matches `155b3a78`.
+The preliminary relocated run completed but its final integrity check
+failed. The Python parser had been tightened after launch. The
+wrapper retained the old script, its diff and the failure. A new
+uninterrupted run used all four frozen roots and checked both script
+and Lean driver digests after completion. It verified the pinned Git
+tree `260d78bde1734eea2c25ed8b015c254d680f481f` and all 1,383 source
+and compiled header pairs, including 30 adapted files.
+
+Both complete transcripts gave the following totals per provider.
+
+| Method | Modules | Safe records | Theorems | Unsafe | Partial |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Direct replay | 1,362 | 29,975 | 24,576 | 3 | 14 |
+| Source recompilation and full record comparison | 21 | 1,003 | 851 | 1 | 0 |
+
+The 18 unsafe or partial generated records are outside direct replay.
+There are 30,815 unique safe names and 163 identical duplicate
+theorem records. Both transitive checks covered 115,297 constants and
+only the three standard axioms. Each fallback was a deterministic
+kernel timeout. The same 21 modules needed recompilation, with
+different first declarations in `MetricCompatibility.Inverse`.
+The private-object check located all 42 named records and checked
+the module counts. All 21 affected source files were unchanged.
+A different private proof, conflicting duplicate theorem, wrong
+provider, incorrect count and an excluded record all failed their
+respective controls.
+
+| Local artifact | SHA-256 |
+| --- | --- |
+| Original verbose output | `f9fa9cdefefc46d8eb77cfbc6a43ad6dd86ee73d1e1eb4dc205e3cd714d6ca2a` |
+| Frozen relocated output | `d5917c2655dc37a2f642a84f51147d86aa0e21c73c36999824fff2de4ae842b2` |
+| Reconciled 42 timeout rows | `52784b4d7b5ff6ba7e9b8d6980b29e759ea0bff4f6e544cd4a4e79efd2c8e8d8` |
+| Fresh relocated private-object check | `003a1bcb97ab57cc0acfb1e1c2fbfcf39d7fcd1c45dfea556e51dcc447205e19` |

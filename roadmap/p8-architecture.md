@@ -3,26 +3,30 @@
 ## Current task
 
 **2026-12-27 UTC · P8.4 coexistence.** W0 through W4 and P8.0
-through P8.3 are complete. Roll back P8.4 to `8fa2ce7c`.
-The approved `jacobi` producer at `9b4128b7` backs the P8.3
-[results and limits](p8-results.md#integrated-build-and-qin-comparisons).
-Keep the [21 independent decisions](p8-results.md#p83-independent-source-decisions)
-and original participation disclosure. Verified private P8.3 bundle
-SHA-256 `a87b70311a99413f4d41947d95b105ddf92a986ff4c5035282be234f80063185`.
+through P8.3 are complete. Roll back P8.4 to `8fa2ce7c`. Preserve the
+[21 independent decisions](p8-results.md#p83-independent-source-decisions),
+original participation disclosure and verified P8.3 evidence. The
+[previous producer](p8-results.md#integrated-build-and-qin-comparisons)
+at `9b4128b7` backs the fresh strict build.
 
-Inspect [both proposed replacements](p8-results.md#proposed-replacements)
-and the [verification port](p8-results.md#restoring-verification)
-through `964acf06`. Both old projects remain unchanged and active.
-The alias probes and the old joint project replay have passed.
-Reconcile each ongoing text and external check including timeouts,
-the expanded private edge audit and every provider. Check the
-explicitly selected `[p8:joint]` run if already triggered. Keep
-the hosted SHA fixed and require complete receipts. Retain the earlier
-W3 smoke run separately. Rehearse both valid transitions and invalid
-parent-first removal. Only after all prerequisites pass, retire QinBridge
-and verify the child transition before retiring KAWA. Keep P7 records.
-Require clean independence, current evidence and P8.5 before one
-cumulative PR. No P9, direct main push, force push or merge.
+Both paper projects remain active. Read [frozen coexistence checks](p8-results.md#frozen-coexistence-checks)
+and [original and relocated Qin replay](p8-results.md#original-and-relocated-qin-replay)
+at `155b3a78`. Local strict checks, both proposed four-phase records,
+direct clients, provider review, 202 text clients, replacement
+replays and scope projections passed. Keep both proposals separate
+from actual retirements. Run 52048844260 failed on dependency setup.
+Verify [52049231169](https://github.com/FilSid/LeanGeometry/actions/runs/52049231169)
+at the exact SHA, attempt, workflow digest and pins. Compare the complete
+logs and review all timeout pairs. A newer documentation push neither
+changes the frozen build nor provides a hosted verdict.
+
+Reconcile independent preservation reviews. After all prerequisites
+pass, retire QinBridge atomically with its record. Preserve the entire
+parent-owned tree until the separate KAWA retirement. Verify the actual
+child transition and issue fresh evidence before removing KAWA. Keep
+both P7 entries. Rebuild from a clean independent environment and verify
+the cumulative result. Finish P8.5 before opening the single PR. No P9,
+direct main push, force push or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
