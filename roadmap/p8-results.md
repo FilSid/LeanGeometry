@@ -1833,3 +1833,25 @@ retained. The 63 original Qin fallback products were matched to the
 `15448616e8b00d48e28e6fb802ad87c5d87782cfed9c0407fc1f5621917e64ca`.
 Historical Git, source, logs and reviews remain available. The
 standalone build receives no artifacts from these archives.
+
+### Hosted cold verification
+
+The maintainer authorized a temporary verification workflow and
+parallel P8.5 development. [Run 52079336724](https://github.com/FilSid/LeanGeometry/actions/runs/52079336724)
+uses a separate [workflow commit](https://github.com/FilSid/LeanGeometry/commit/13520f58e09cfd12356d3baefcdd3bb61f6a3f03)
+on `verify/p8-cold`. Only the workflow differs from `39205257`.
+The job checks out the latter commit and its exact tree. It checks
+the cumulative scope with main at `a6d0c393`, uses read-only contents
+permission and retains no checkout credentials. It installs the pinned
+compiler, fetches locked sources and runs the strict producer without
+a parent or downloaded build cache. The plan includes all four
+replacement checks, current library audits, text clients, the project
+and adapted Qin replays and a final product comparison. Collect raw
+logs and digests as an artifact even on failure. Validate each artifact
+against the GitHub run, job, revision and contents before relying on it.
+
+The local invocation already underway can supply local products for
+clients, independent review and incremental verification. Keep the
+two runs separate. Do not transfer an approval by revision alone.
+No additional local cold build is planned. The temporary workflow
+is outside the integration history and confers no PR approval.

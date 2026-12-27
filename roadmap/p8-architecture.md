@@ -2,7 +2,7 @@
 
 ## Current task
 
-**2026-12-27 UTC · P8.4 clean verification.** W0 through W4, P8.0
+**2026-12-27 UTC · P8.4 verification and P8.5 development.** W0 through W4, P8.0
 through P8.3, [joint verification](p8-results.md#complete-joint-readback)
 at `155b3a78` and [QinBridge retirement](p8-results.md#qinbridge-retirement)
 at `58ab037c` passed. KAWA retired at `39205257` after the child
@@ -15,13 +15,16 @@ and the checked child archive. Roll back KAWA to `9b974387`.
 The [first standalone attempt](p8-results.md#standalone-build-recovery)
 ran out of disk. Keep its failure log separate. The second
 invocation at `39205257` passed empty-input verification and started
-from scratch. Check its producer, logs and product digests. Require both project and Qin kernel replays, fallback
+from scratch. Prefer [hosted cold verification](p8-results.md#hosted-cold-verification)
+on the exact revision. Check run 52079336724, download and inspect
+the artifact, and keep its producer separate from the in-flight
+local build for incremental work. Require both project and Qin kernel replays, fallback
 review, downstream applications, individual helper and provider
 review, all successor commands, actual tests, fresh reports and
 the cumulative physical comparison before declaring P8.4 complete.
 Reissue all affected records on further changes. The maintainer
 updated the [remaining plan](#keep-research-work-small) during the
-cold build. Complete P8.4 as agreed, then simplify routine acceptance,
+cold build. Complete P8.4 as agreed. In parallel simplify routine acceptance,
 public API protection, CI and agent guidance in P8.5. Check both
 ordinary and migration outcomes before publishing. The existing
 trusted base must enforce all current migration obligations. PR
@@ -315,7 +318,8 @@ Keep the [open mathematical questions](gmt-and-mcf.md#open-research-directions)
 available without scheduling another development phase.
 
 1. **Keep this migration fully accountable.** Close P8.4 at its actual
-   retirement revision first. Preserve the two original projects by
+   retirement revision before final acceptance. Parallel P8.5 development
+   and temporary hosted verification are authorized. Preserve the two original projects by
    revision, the exact four replacement mappings, every physical
    provider and all dated evidence. Repeat the full migration procedure
    for the final head. Compare both versions of the checker on the real
@@ -374,7 +378,9 @@ available without scheduling another development phase.
   Repeat cumulative preflight with the current
   trusted base and the candidate separately. Check that compact claims
   reproduce the reviewed target inventory and every required provider.
-- On the final candidate in a clean environment, rerun downstream and
+- On the final candidate in a clean environment, prefer hosted runners
+  for large cold builds. Use a verified incremental chain for local
+  evidence on unchanged pins. Rerun downstream and
   independent clients, import boundaries, reverse dependencies, kernel
   and transitive axiom checks. Review the knowledge map, paper indexes,
   all three levels of provenance, [architecture](../docs/architecture.md)
