@@ -72,11 +72,11 @@ work can resume from the existing sheet limits while Brakke theory develops.
 - For previous results, see [Huisken (1990)](../papers/Huisken1990/README.md)
   and [De Lellis and Spadaro](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md).
 
-[Tosatti–KAWA](../papers/Tosatti-KAWA/README.md) still builds separately.
-Its [elliptic extension](../papers/Tosatti-KAWA/QinBridge/README.md)
-uses the [main library](../docs/kawa-imports.md#qinbridge-imports).
-The [frozen checklist](https://github.com/FilSid/LeanGeometry/blob/a6d0c3930d7b0a6a75501775e6d28d19f2d80874/papers/Tosatti-KAWA/docs/Checklist.md)
-retains the original source links.
+[Tosatti–KAWA](../papers/Tosatti-KAWA/README.md) and the
+[elliptic extension](../papers/Tosatti-KAWA/QinBridge/README.md)
+use the [main library](../docs/kawa-imports.md). Their
+[checklist](../papers/Tosatti-KAWA/docs/Checklist.md) tracks complete
+results, corrections and outstanding mathematics.
 
 ## Tracking a project
 

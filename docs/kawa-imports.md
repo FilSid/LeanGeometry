@@ -16,11 +16,14 @@ import LeanGeometry.KahlerRicciFlow.NegativeClass
 The second publicly imports the first. For Poisson theory and volume
 criteria see [QinBridge imports](#qinbridge-imports). All three entries
 are explicit opt-ins.
-The former QinBridge uses the root library. The original KAWA project
-remains available for the final parent comparison. Its tree must match
-the [historical source](https://github.com/FilSid/LeanGeometry/tree/a6d0c3930d7b0a6a75501775e6d28d19f2d80874/papers/Tosatti-KAWA)
-until retirement. Follow the links to the old QinBridge files there.
-Use the table below for current providers.
+Both former projects now build through the root. See the
+[retirement entries](package-retirements.json), the
+[historical locks and tests](https://github.com/FilSid/LeanGeometry/tree/a6d0c3930d7b0a6a75501775e6d28d19f2d80874/papers/Tosatti-KAWA)
+and the [replay guide](../scripts/kawa/README.md). The
+[lecture aliases](../LeanGeometry/KahlerRicciFlow/LegacyLecture.lean)
+and [integration aliases](../LeanGeometry/KahlerRicciFlow/LegacyIntegration.lean)
+expose compiler-generated helpers under `KAWA.Legacy` for direct
+verification. Ordinary applications can use the subject imports alone.
 
 ## What the imports give a caller
 

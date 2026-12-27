@@ -240,10 +240,10 @@ the metric and the choice of normal before changing signs or units.
   $H_{\mathrm{tr}}=mH_{\mathrm{avg}}$. Both vanish for the empty frame.
   [`immersionMeanCurvature_eq_smul_average`](../LeanGeometry/Bridges/Immersion/MeanCurvature.lean#L34-L42)
   does not compare different definitions of the second fundamental form.
-- **Kähler–Ricci flow.** In the separate [Tosatti–KAWA calculation](../papers/Tosatti-KAWA/LeanWorkspace/KAWA/FirstChern.lean#L31-L64),
+- **Kähler–Ricci flow.** In the [Tosatti–KAWA calculation](../LeanGeometry/Geometry/Kahler/FirstChern.lean#L31-L64),
   `ricciForm_apply` takes the negative `localDDC` of the log metric determinant.
   In the project's real $(1,1)$ quotient, $[\mathrm{Ric}(\omega)]=2\pi c_1$.
-  This identifies the factor in the [class evolution](../papers/Tosatti-KAWA/LeanWorkspace/KAWA/FlowClass.lean#L57-L59),
+  This identifies the factor in the [class evolution](../LeanGeometry/KahlerRicciFlow/FlowClass.lean#L57-L59),
   without identifying this model with every definition of a Chern class.
 - **Density.** The [local ratio](../LeanGeometry/GMT/Density/Basic.lean)
   uses open balls, $\mu(B_r(x))/(\omega_m r^m)$, and extended nonnegative

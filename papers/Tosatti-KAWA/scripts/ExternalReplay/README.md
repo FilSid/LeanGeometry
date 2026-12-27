@@ -1,5 +1,8 @@
 # Segmented kernel checks for Qin dependencies
 
+> Historical record. The [original projects](https://github.com/FilSid/LeanGeometry/blob/a6d0c3930d7b0a6a75501775e6d28d19f2d80874/papers/Tosatti-KAWA/README.md) preserve their own sources, commands and locks.
+> Consult the [current import guide](../../../../docs/kawa-imports.md) and [kernel replay instructions](../../../../scripts/kawa/README.md) for the main library.
+
 This directory checks the Qin dependencies used by KAWA. The full verification command targets the project's pinned [Qin commit](https://github.com/qinz1yang/differential-geometry/tree/260d78bde1734eea2c25ed8b015c254d680f481f) and Lean 4.36.0. It requires Python 3.9 or later, Git, a built QinBridge and the toolchain's `src/lean/Lean/Replay.lean`. The script uses the Python standard library. It writes temporary build outputs to the system temporary directory and removes them automatically on completion.
 
 ## Running the checks
@@ -23,9 +26,9 @@ Use `--inventory-only --verbose` to see the full order, declaration count per mo
 
 ## Verification method
 
-1. Starting with the compiled modules for Poisson, the compactly supported divergence theorem and the trace formula, the script reuses [ReplayImports.lean](../ReplayImports.lean) to read the import graph and private declarations. It compares the Git blob ID of each of the 1,383 upstream source files with the pinned commit.
+1. Starting with the compiled modules for Poisson, the compactly supported divergence theorem and the trace formula, the script reuses [ReplayImports.lean](https://github.com/FilSid/LeanGeometry/blob/a6d0c3930d7b0a6a75501775e6d28d19f2d80874/papers/Tosatti-KAWA/scripts/ReplayImports.lean) to read the import graph and private declarations. It compares the Git blob ID of each of the 1,383 upstream source files with the pinned commit.
 2. It enumerates all safe declarations and compares the full `ConstantInfo` for records with the same name. Only identical duplicate theorem records are allowed. The transitive traversal includes private auxiliary lemmas and external dependencies, allowing only `propext`, `Classical.choice` and `Quot.sound`. Lean replay semantics exclude unsafe and partial records, all of which here were compiler-generated `ctorIdx._impl` and `_unsafe_rec` entries.
-3. In a temporary directory the script combines [Driver.lean.in](Driver.lean.in) with the current toolchain's replay implementation. The only changes are the namespace, entry point name and raw heartbeat limit per declaration, replacing the unlimited budget with 35,000,000. Verification still calls Lean's `addDeclCore`. The check fails immediately if the loaded environment already contains the module to replay.
+3. In a temporary directory the script combines [Driver.lean.in](https://github.com/FilSid/LeanGeometry/blob/a6d0c3930d7b0a6a75501775e6d28d19f2d80874/papers/Tosatti-KAWA/scripts/ExternalReplay/Driver.lean.in) with the current toolchain's replay implementation. The only changes are the namespace, entry point name and raw heartbeat limit per declaration, replacing the unlimited budget with 35,000,000. Verification still calls Lean's `addDeclCore`. The check fails immediately if the loaded environment already contains the module to replay.
 4. Only when the kernel exceeds its deterministic heartbeat limit does the script recompile the entire module from source with warnings treated as errors. It reads public, server and private data from both compiled files and compares all `ConstantInfo` by declaration name, including theorem proof terms. Any difference, missing declaration, new axiom or other compilation error stops the program. On success it continues to the next module. Final counts distinguish direct kernel replay and independent source verification.
 
 ## Saved results

@@ -395,11 +395,9 @@ Every PR into `main` needs a verification certificate in the required
 This job records the PR head, the base and the tested merge commit.
 For documentation, tests and tooling alone outside the package paths
 flagged by `--plan`, the CI record suffices. It carries no verdict on
-mathematical fidelity. KAWA still runs `checks/*.txt` and `review/*.txt`
-as Lean source on stdin and requires its package record for these paths.
-The former QinBridge clients run under the root lock as
-[registered tests](../test/LeanGeometryTests/Kahler/Integration/) and on stdin.
-Stored logs in `docs/` have no such role. Even a comment
+mathematical fidelity. The original lecture clients now run as
+[registered Lean tests](../test/LeanGeometryTests/Kahler/) and on stdin
+under the root lock. Stored logs in `docs/` have no such role. Even a comment
 edit inside a library module triggers evidence checks. Identify the
 affected public result, confirm the meaning is unchanged and apply the
 [reuse rules](#reusing-a-review) at the new head.
@@ -448,9 +446,7 @@ and independent review of every mathematical contribution remain required.
    | Change | CI builds and tests |
    | --- | --- |
    | Main library, tests, external providers, Starter or knowledge map | Root and deployed replacements |
-   | KAWA library, package inputs or shared checker | KAWA and root with deployed replacements |
-   | KAWA tests, independent clients or parent audit tables | KAWA |
-   | Historical QinBridge audit tables | Root and deployed replacements |
+   | KAWA or QinBridge historical audit paths | Root and deployed replacements |
    | New or retiring Lake project | All live projects and deployed replacements |
 
    Each [project check](../scripts/ci_project.sh) starts in its own directory
@@ -462,10 +458,6 @@ and independent review of every mathematical contribution remain required.
    the Starter with its [Mathlib-only configuration](../examples/starter/mathlib.toml)
    outside that environment and verifies that the root manifest stayed pinned.
 
-   KAWA still runs [its checks](../papers/Tosatti-KAWA/scripts/check.py)
-   and compares its own axiom and dependency tables under its original lock.
-   Keep the parent tree unchanged until its retirement.
-
    For the [integrated lectures](kawa-imports.md) the root runner
    also executes [the independent clients](../scripts/check_kawa.py)
    and compares the current [axiom](kawa-audits/axioms.tsv) and
@@ -475,9 +467,8 @@ and independent review of every mathematical contribution remain required.
    separately for delivery. Use the [retirement procedure](package-retirement.md)
    to check the deployed mappings and record replacement evidence.
 
-   The required `check` job checks the plan and matrix results. A paper-only
-   run covers the selected packages. A documentation run explicitly records
-   the omission.
+   The required `check` job checks the plan and matrix results. A
+   documentation-only run explicitly records the omission of Lean.
 
    On a separate read-only runner the [collector](../scripts/pr_certificate.py)
    checks the live PR revision, comment origin, report structure and package
@@ -633,8 +624,9 @@ running commands or fetching files. The reviewer checks the linked log,
 digest, revision, commands and actual results. A matching digest alone
 does not prove that any command ran.
 
-The checker distinguishes KAWA and the historical bridge and adapter
-scopes from `examples/starter` and the five maintained external packages.
+The checker distinguishes the historical paper and adapter scopes
+from `examples/starter` and the five maintained external packages.
+After retirement, new library changes are covered by the main review.
 Check both paths of a move and changes to package configuration and pins.
 For a new package, confirm the scope mapping
 before relying on the check.

@@ -27,7 +27,7 @@ still need their own justification.
 Consider the [Kähler cone example](../papers/Tosatti-KAWA/docs/Checklist.md#section-2) (`U2.finite` through `U2.open`).
 The lecture notes index lists finite dimensionality of the cohomology
 space as a prerequisite for openness. That prerequisite is still partial.
-The [Lean proof](../papers/Tosatti-KAWA/LeanWorkspace/KAWA/Nef.lean#L19-L41)
+The [Lean proof](../LeanGeometry/Geometry/Kahler/Nef.lean#L19-L41)
 uses the real module topology and an open quotient map. A separate result
 compares topologies in finite dimension. Across the [local index](../papers/Tosatti-KAWA/docs/progress.tsv)
 at [1b10a1c](https://github.com/FilSid/LeanGeometry/commit/1b10a1c46969b0fafa69e7b95d17b615bff53489),
@@ -39,7 +39,7 @@ establish whether a particular Lean proof is missing an input.
 | Question | Evidence | What changes it? |
 | --- | --- | --- |
 | How does the source argue? | Source passages, direct steps, citations, gaps and alternatives. Open the [lecture browser](../papers/Tosatti-KAWA/docs/Dependencies.html) locally and select `U2.open`. | A revised source or a correction to the reading. |
-| How does the implemented proof work? | The actual statement, constants used by its proof, imports and axiom audit at a revision. The [KAWA extractor](../papers/Tosatti-KAWA/checks/edges.txt#L7-L13) reads constant references. | A different proof, interface or dependency revision. |
+| How does the implemented proof work? | The actual statement, constants used by its proof, imports and axiom audit at a revision. The [KAWA extractor](../test/LeanGeometryTests/Kahler/Lecture/Checks/Edges.lean#L19-L25) reads constant references. | A different proof, interface or dependency revision. |
 | What is worth doing next? | The requested scope, roadmap milestones, available results, open work and blockers. | A change of goal, a newly verified result, a failed route or a competing claim. |
 
 If the request concerns openness, check the topology and try the existing

@@ -25,7 +25,7 @@ An exact signed Gaussian dissipation formula needs more structure.
 | Comparison of mathematical models | Use [Bridges](#mathematical-comparisons) when a conversion is needed. Prove its domain, direction and any equivalence. See [external/](../external/) for pinned sources and the [retirement manifest](package-retirements.json) for the former build adapters. |
 | Shared foundations | Follow Mathlib and Tau Ceti subject names where practical, such as `Geometry/Submanifold`, `Analysis` and `Algebra`. Create directories as results arrive. |
 | Established fields | [GMT](../LeanGeometry/GMT.lean) and [MeanCurvatureFlow](../LeanGeometry/MeanCurvatureFlow.lean) have their own top-level entries. Further fields can follow the same pattern as they mature. |
-| Independent projects | Separate Lake packages can use the library or pin their own dependencies. Keep the main package independent of them. [Tosatti–KAWA](../papers/Tosatti-KAWA/README.md) retains a separate build. Its [elliptic extension](kawa-imports.md#qinbridge-imports) now uses the root lock. |
+| Independent projects | Separate Lake packages can use the library or pin their own dependencies. Keep the main package independent of them. The [Tosatti index](../papers/Tosatti-KAWA/README.md) now points to [subject modules](kawa-imports.md) built under the root lock. |
 | Sources and research plans | Keep bibliographic records, corrections and proof status in [paper indexes](../papers/). Link hard-to-find uses in the [knowledge map](knowledge-map.md) and open problems on the [roadmap](../roadmap/README.md). |
 
 ### Mathematical generality
