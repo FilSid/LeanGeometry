@@ -2,6 +2,7 @@
 
 import json
 import os
+from pathlib import Path
 import re
 import subprocess
 import sys
@@ -79,6 +80,10 @@ class Diff(NamedTuple):
     retirements: dict | None = None
     inactive: frozenset[str] = frozenset()
     merge_files: dict[str, str] | None = None  # Keep PR paths separate from the tested integration.
+
+    @property
+    def paper_retirement(self):
+        return bool({KAWA, BRIDGE}.intersection(self.retirements or {}))
 
 
 def git(*args):
@@ -215,11 +220,35 @@ def selection(event, base, sha, head):
             selected = (ALL - diff.inactive) | selected
     else:
         return ALL, True
-    return selected, bool({KAWA, BRIDGE}.intersection(diff.retirements))
+    return selected, diff.paper_retirement
 
 
 def scope(event, base, sha, head):
     return selection(event, base, sha, head)[0]
+
+
+def audit_current(sha):
+    """Use the deployed auditor once for each current inventory on the unprivileged runner."""
+    tree = retirement.Tree(git, sha)
+    vendors = tree.json("docs/upstreams.json")["vendored"]
+    maintained = {k: v["maintained"] for k, v in vendors.items() if v["status"] == "adopted"}
+    # The validated retirement registry is append-only. Additional modules may change.
+    for owner in retirement.ADAPTERS:
+        slug = retirement.SUCCESSORS[owner][0].removeprefix("external/")
+        if not set(tree.registry[owner]["modules"]) <= set(maintained.get(slug, ())):
+            raise ValueError(f"Incomplete external audit for {owner}.")
+    modules = sorted(m for names in maintained.values() for m in names)
+    if (not modules or len(set(modules)) != len(modules)
+            or not all(re.fullmatch(r"[A-Za-z_][\w']*(?:\.[\w']+)*", m) for m in modules)):
+        raise ValueError("Expected distinct external audit targets.")
+    auditor = Path(__file__).with_name("LibraryAxioms.lean")
+    command = ["lake", "env", "lean", "-DwarningAsError=true", "--run", auditor]
+    subprocess.run(["lake", "build", "--wfail", *("+" + m for m in modules)], check=True)
+    subprocess.run(command, check=True)
+    output = subprocess.check_output([*command, "--external", *modules], text=True)
+    print(output, end="", flush=True)
+    subprocess.run([sys.executable, "-B", "scripts/check_external.py", "--built-audit"],
+                   input=output, text=True, check=True)
 
 
 def verify_replacements(event, base, sha, head):
@@ -241,6 +270,7 @@ def verify_replacements(event, base, sha, head):
         raise ValueError("Unknown replacement build event.")
     if diff.retirements:
         retirement.run(diff.retirements)
+    return diff
 
 
 if __name__ == "__main__":
@@ -248,7 +278,9 @@ if __name__ == "__main__":
         event = (os.getenv("GITHUB_EVENT_NAME"), os.getenv("BASE_SHA"),
                  os.getenv("GITHUB_SHA"), os.getenv("PR_HEAD"))
         if sys.argv[1:] == ["--verify-replacements"]:
-            verify_replacements(*event)
+            diff = verify_replacements(*event)
+            if diff is not None and not diff.paper_retirement:
+                audit_current(event[2])
             sys.exit(0)
         selected, paper_retirement = selection(*event)
     except ValueError as error:

@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import tomllib
 import unittest
@@ -57,6 +58,38 @@ class BuildTests(unittest.TestCase):
                                      cwd=root, capture_output=True, text=True, env={"PATH": ""})
                 self.assertEqual(run.returncode, 1)
                 self.assertEqual(run.stderr.strip(), f"No active CI project at {name}")
+
+    def test_deployed_auditor_covers_current_library_and_all_adapter_roots(self):
+        root = Path(__file__).resolve().parents[1]
+        data = json.loads((root / "docs/upstreams.json").read_bytes())
+        vendors = data["vendored"]
+        vendors["openga"]["maintained"].append("OpenGALib.NewResult")
+        modules = sorted(m for v in vendors.values() if v["status"] == "adopted" for m in v["maintained"])
+        with (patch.object(ci_scope.retirement, "Tree") as tree,
+              patch.object(subprocess, "run") as run,
+              patch.object(subprocess, "check_output", return_value="external log") as output):
+            tree.return_value.registry = self.retired
+            tree.return_value.json.return_value = data
+            ci_scope.audit_current("merge")
+            tree.assert_called_once_with(ci_scope.git, "merge")
+            driver = Path(ci_scope.__file__).with_name("LibraryAxioms.lean")
+            lean = ["lake", "env", "lean", "-DwarningAsError=true", "--run", driver]
+            build, audit, verify = run.call_args_list
+            self.assertEqual(build.args[0], ["lake", "build", "--wfail", *("+" + m for m in modules)])
+            self.assertEqual(audit.args[0], lean)
+            output.assert_called_once_with([*lean, "--external", *modules], text=True)
+            self.assertEqual(verify.args[0], [sys.executable, "-B", "scripts/check_external.py", "--built-audit"])
+            self.assertEqual(verify.kwargs["input"], "external log")
+            self.assertTrue(all(c.kwargs["check"] for c in run.call_args_list))
+            run.reset_mock()
+            for owner in ci_scope.retirement.ADAPTERS:
+                slug = self.retired[owner]["destination"].split("/")[1]
+                required = self.retired[owner]["modules"][-1]
+                vendors[slug]["maintained"].remove(required)
+                with self.subTest(owner=owner), self.assertRaisesRegex(ValueError, owner):
+                    ci_scope.audit_current("merge")
+                vendors[slug]["maintained"].append(required)
+            run.assert_not_called()
 
     def test_tracked_papers_have_ci_coverage(self):
         # An unknown change can select ALL, but ALL only covers registered projects.

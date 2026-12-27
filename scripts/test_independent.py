@@ -85,18 +85,20 @@ esac
         self.assertEqual(result.returncode == 0, ok, (result.args, result.stdout, result.stderr))
         return calls.read_text().splitlines(), result.stdout + result.stderr
 
-    def test_every_independent_file_is_executed(self):
+    def test_independent_clients_and_base_audit_handoff(self):
         for ci, signal in [(False, "false"), (True, None), (True, "true"), (True, "false")]:
             with self.subTest(ci=ci, signal=signal):
                 calls, _ = self.replay(ci, **({"PAPER_RETIREMENT": signal} if signal else {}))
                 self.assertIn("--githash", calls)
+                # The post-retirement CI worker runs the deployed auditor directly.
+                deployed = ci and signal == "false"
                 if ci:
                     self.assertEqual([c for c in calls if c.startswith("check_external")],
-                                     ["check_external --build"])
+                                     [] if deployed else ["check_external --build"])
                 actual = [line for line in calls if "test/independent/" in line]
                 expected = ["-DwarningAsError=true " + ("--run " if f.name == "LibraryAxioms.lean" else "")
                             + str(f.relative_to(self.root)) for f in self.clients.rglob("*.lean")
-                            if not (ci and signal == "false" and f.name == "KahlerAuxiliary.lean")]
+                            if not (deployed and f.name in {"KahlerAuxiliary.lean", "LibraryAxioms.lean"})]
                 self.assertCountEqual(actual, expected)
 
     def test_only_routine_ci_omits_the_historical_comparison(self):
@@ -104,11 +106,11 @@ esac
         for signal in ("true", "", "unknown"):
             with self.subTest(signal=signal):
                 self.replay(True, ok=False, PAPER_RETIREMENT=signal, FAIL_KAWA="1")
-        for name in ("KahlerLecture.lean", "KahlerIntegration.lean", "LibraryAxioms.lean",
-                     "DLSMain.lean", "DLSIntrinsic.lean"):
+        for name in ("KahlerLecture.lean", "KahlerIntegration.lean", "DLSMain.lean", "DLSIntrinsic.lean"):
             with self.subTest(client=name):
                 self.replay(True, ok=False, PAPER_RETIREMENT="false", FAIL_CLIENT=name)
         self.replay(True, ok=False, PAPER_RETIREMENT="true", FAIL_CLIENT="KahlerAuxiliary.lean")
+        self.replay(True, ok=False, PAPER_RETIREMENT="true", FAIL_CLIENT="LibraryAxioms.lean")
 
     def test_ci_checks_lecture_clients_and_both_tables(self):
         _, log = self.replay(True, ok=False, FAIL_KAWA="1")

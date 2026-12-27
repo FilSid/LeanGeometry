@@ -400,6 +400,8 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--files-only", action="store_true", help="offline, without Lean")
     group.add_argument("--build", action="store_true", help="strict targets and transitive axiom audit")
+    group.add_argument("--built-audit", action="store_true",
+                       help="CI only: check the deployed auditor's output on stdin after the strict build")
     parser.add_argument("--origin", nargs=2, metavar=("SLUG", "LOCAL_GIT_REPOSITORY"))
     parser.add_argument("--write", action="store_true", help="refresh the selected map from --origin")
     args = parser.parse_args()
@@ -408,8 +410,12 @@ def main():
     if args.write and not args.origin or args.origin and args.origin[0] not in index["vendored"]:
         parser.error("Supply --origin with a registered slug and a local Git repository")
     modules = validate(index, args)
-    if modules and args.build:
-        audit(modules)
+    if args.build or args.built_audit:
+        require(modules, "No maintained external modules to audit")
+        if args.build:
+            audit(modules)
+        else:
+            check_audited_modules(modules, sys.stdin.read())
         check_qin_instances()
     print(f"Checked {len(index['vendored'])} source maps and {len(modules)} maintained module records.")
 

@@ -1,5 +1,6 @@
 """Offline controls for source inventories, use boundaries and acceptance scope."""
 
+import io
 import json
 from pathlib import Path
 import shutil
@@ -7,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 if __package__:
     from . import check_external as ext, ci_scope, pr_certificate
@@ -160,6 +162,20 @@ class SourceTests(unittest.TestCase):
         other = output.replace(reexports[0], reexports[0].replace("(0", "(1") + "\n  extra")
         with self.assertRaisesRegex(ValueError, "inventory"):
             ext.check_audited_modules(modules, other)
+
+    def test_checked_ci_output_does_not_repeat_the_audit(self):
+        with (patch.object(sys, "argv", ["check_external.py", "--built-audit"]),
+              patch.object(ext.os, "chdir"), patch.object(ext, "validate", return_value=["Foo.A"]),
+              patch.object(ext, "audit") as audit, patch.object(ext, "check_qin_instances") as instances,
+              patch.object(ext, "QIN_REEXPORTS", set())):
+            log = "Module Foo.A (1 declarations)\n  _private.f\nChecked 1 declarations (1 private) in 1 modules. Axioms []\n"
+            with patch.object(sys, "stdin", io.StringIO(log)):
+                ext.main()
+            for bad in ("", log.replace("Foo.A", "Foo.B"), log.replace("[]", "[sorryAx]")):
+                with patch.object(sys, "stdin", io.StringIO(bad)), self.assertRaises(ValueError):
+                    ext.main()
+            instances.assert_called_once_with()
+            audit.assert_not_called()
 
     def test_qin_inherited_tactics(self):
         owner = "differential-geometry"
