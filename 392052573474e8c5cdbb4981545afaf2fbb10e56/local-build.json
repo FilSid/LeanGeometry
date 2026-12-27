@@ -1,0 +1,41 @@
+{
+  "compiler": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "distribution": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "manifest": "5dd6b021453beb855b153b403b61cf4e7741c5af508e8b21e0be87ee2365aaf8",
+  "parent": null,
+  "revision": "392052573474e8c5cdbb4981545afaf2fbb10e56",
+  "steps": [
+    {
+      "command": [
+        "lake",
+        "build",
+        "--wfail"
+      ],
+      "exit": 0,
+      "sha256": "33f6a0e72152da971fee7904348fd0804e7f37e0dc13bd402850b3704438cea2"
+    },
+    {
+      "command": [
+        "lake",
+        "test",
+        "--wfail"
+      ],
+      "exit": 0,
+      "sha256": "d573a30bb9f8ac541e6f5cd34717646160d3540991a043b4d131a430d12d8db0"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_external.py",
+        "--build"
+      ],
+      "exit": 0,
+      "sha256": "c338046d315a7f3506127e2d2c5f090d760c9a60e0375c5bef1c6edb9bdbbcc3"
+    }
+  ],
+  "toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+  "tree": "a95033f70dc7bcd02fe5e2aa982e0925ccff4a3a",
+  "record_sha256": "2d85326991977d5fdf55dfbe010d9439fda2baae327c8ac099292b0ce0c3f6f7",
+  "verified_product_count": 168756,
+  "scope": "Local cold producer summary. Raw diagnostics and full product manifest retained in the private archive."
+}

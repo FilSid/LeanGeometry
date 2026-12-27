@@ -55,3 +55,21 @@ with that checkout. The workflow itself is absent from the candidate.
   246 compact claims and 1,960 distinct expanded targets. Require
   actual results for all of them, including each physical provider
   and both performance edits, before publication.
+
+### Standalone local producer
+
+The [local cold build summary](392052573474e8c5cdbb4981545afaf2fbb10e56/local-build.json)
+at `39205257` covers the second attempt. The first ran out of disk.
+The second started with no parent and empty product directories.
+No restored build cache or retired project supplied an import. All
+three commands exited successfully in 167 min 5 s together. The
+source, compiler, locks, command headers, strict diagnostics and all
+168,756 artifact digests were checked again before approving the
+producer for this revision.
+
+The first command compiled 1,814 library modules and 1,502 maintained
+Qin modules. The second compiled the 352 test modules. The five
+external source maps and 1,571 maintained modules passed. Of the
+40,421 external declarations tested, 11,751 were private. The only
+reported axioms were `propext`, `Classical.choice` and `Quot.sound`.
+This receipt covers the local producer only.
