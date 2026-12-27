@@ -2,23 +2,22 @@
 
 ## Current task
 
-**2026-12-27 UTC · P8.2 in progress.** [W0 through W4](p8-results.md#w4-decision),
+**2026-12-27 UTC · P8.2 verification.** [W0 through W4](p8-results.md#w4-decision),
 [P8.0](p8-results.md#p80--shared-foundations-and-active-projects) and
 [P8.1](p8-results.md#p81--subject-results-and-comparisons) are complete.
-Keep the last approved producer `bridges` at `6fbf1b07`. Roll P8.2 back
-to `c6f446a5`. Through `d75e54b0` 184 new modules passed focused
-strict elaboration using the pinned Mathlib and local build products.
-There is no new production record yet. Keep the analysis and geometry
-layers independent of flows. The original v5 PDF was provided for the
-independent review of p. 4. Reconcile the fresh expectations before
-delivering the connected reduction. Finish the aggregate, supplement,
-text clients and standalone consumer. Recheck providers and proof
-dependencies against the [original inventory](../docs/p8-inventory.md)
-and strict build, link the paper index and repeat cumulative preflight.
-Keep both old packages and locks active. Leave QinBridge and the
-[Poisson experiment](p8-results.md#isolated-poisson-experiment) for P8.3.
-W3 smoke does not cover P8.4 coexistence. One cumulative PR after
-P8.5. No inherited certificates, P9 work or merge.
+Roll P8.2 back to `c6f446a5`. The [import map](../docs/kawa-imports.md)
+and 187 modules, all 165 distinct text clients and an ordinary consumer
+are integrated. The original v5 PDF was supplied. The independent Lemma
+2.1 and parent preservation reviewers sealed expectations before exposure.
+At `7e71fa87` focused elaboration and selected client calls passed.
+Local cumulative scope covered 28,156 paths. Complete strict producer
+`lectures` after `bridges`, compare the original and current proof
+graphs, review the 1,516 public rows, private helpers and exact tests.
+Close the reviews and recheck the expanded topic index separately.
+Keep both old packages and locks active. Defer the child proof chain
+and the [Poisson experiment](p8-results.md#isolated-poisson-experiment)
+to P8.3. W3 smoke does not cover P8.4 coexistence. One cumulative PR
+after P8.5. No inherited certificates, P9 work or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
