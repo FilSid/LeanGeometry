@@ -62,6 +62,28 @@ module split, follow the declaration.
 | CurvatureChange | `KAWA.singularitySet_eq_riemannNorm` | [SingularitySet](../LeanGeometry/KahlerRicciFlow/SingularitySet.lean) |
 | RealModel | `KAWA.smoothRealModelEquiv`, its two evaluation rules and six proof records | [Bridges.Kahler.RealModel](../LeanGeometry/Bridges/Kahler/RealModel.lean) |
 
+### Adapting an existing narrow client
+
+The current imports deliberately keep static curvature and determinants
+usable without an evolution equation. To recover everything a former
+entry exported, add the indicated imports **alongside** the corresponding
+subject module. A client using only the subject result can omit them.
+
+| Old suffix | Additional import below `LeanGeometry` | What it restores |
+| --- | --- | --- |
+| CurvatureChange, BisectionalChange, CurvatureScale | [KahlerRicciFlow.SingularitySet](../LeanGeometry/KahlerRicciFlow/SingularitySet.lean) | The singular set and its flow hypotheses |
+| RealMetric, DualField | [Bridges.Kahler.RealModel](../LeanGeometry/Bridges/Kahler/RealModel.lean) | Transport of smooth real functions between chart models |
+| RelativeDet | [KahlerRicciFlow.FlowJets](../LeanGeometry/KahlerRicciFlow/FlowJets.lean) | Initial time derivatives and linearization |
+
+Use both RealModel entries for the split module. An older client without
+`module` that relied on the **private** FlowJets import of TraceRigidity
+should also import FlowJets directly. In the new library the rigidity
+proof uses openness in FormOpen. The additional imports recover prior
+public names and can expose more local names. Check inference at the
+actual call sites, particularly for clients using open namespaces.
+
+### Lecture entries
+
 Read the [checklist](../papers/Tosatti-KAWA/docs/Checklist.md) for
 coverage against the source. Follow [lecture prerequisites](../papers/Tosatti-KAWA/docs/order.tsv)
 for the author's argument. The [original proof edges](../papers/Tosatti-KAWA/docs/edges.tsv)

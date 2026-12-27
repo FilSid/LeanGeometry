@@ -108,8 +108,10 @@ Use one distinct registered test per text client. The two proposed independent
 clients probe `exists_ddC_of_connected` and
 `bounded_topPower_iff_deRham_firstChern_zero` respectively. Each replacement
 test and independent client must import its owner's probe module, check the
-name and exercise the interface with its own inputs. The names here reserve
-work. No replacements are registered or certified. Recheck the [full policy](package-retirement.md)
+name and exercise the interface with its own inputs. The [lecture clients](../test/LeanGeometryTests/Kahler/Lecture/)
+and their [standalone consumer](../test/independent/KahlerLecture.lean)
+are now registered in the main project. Both old owners remain active.
+These tests do not certify retirement. Recheck the [full policy](package-retirement.md)
 and fresh outputs after splits and before either retirement.
 
 ## Reproducing the baseline
