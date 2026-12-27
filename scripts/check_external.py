@@ -155,6 +155,23 @@ def support(root, info, paths, pins):
     return files
 
 
+# Two public reexports in the pinned Qin sources use Mathlib's inherited
+# Batteries package directly. Do not admit the rest of the namespace.
+QIN_BATTERIES = {
+    "DifferentialGeometry.Analysis.Calculus.Cutoff.Clamp.Smooth": "Batteries.Tactic.Alias",
+    "DifferentialGeometry.External.DeGiorgi.Common": "Batteries.Tactic.OpenPrivate",
+}
+
+
+def check_batteries(lock):
+    pins = [pkg for pkg in lock["packages"] if pkg["name"] == "batteries"]
+    require(len(pins) == 1 and pins[0].get("inherited") is True and pins[0].get("type") == "git"
+            and pins[0].get("url") == "https://github.com/leanprover-community/batteries"
+            and pins[0].get("subDir") is None
+            and pins[0].get("rev") == "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+            "Qin public tactic imports require the reviewed Batteries pin")
+
+
 def boundaries(files, providers, clients, parse=check_imports.imports, *, packages=None):
     graph = parse(files | clients)
     for mod, imports in graph.items():
@@ -168,7 +185,11 @@ def boundaries(files, providers, clients, parse=check_imports.imports, *, packag
                     spec = packages[owner]
                     allowed = {"Init", "Lean", "Std", *spec["roots"]}
                     allowed.update("Mathlib" if name == "mathlib" else name for name in spec["dependencies"])
-                    require(prefix in allowed, f"Undeclared dependency {mod} -> {dep}")
+                    if (owner == "differential-geometry" and "mathlib" in spec["dependencies"]
+                            and QIN_BATTERIES.get(mod) == dep):
+                        check_batteries(read(ROOT / "lake-manifest.json"))
+                    else:
+                        require(prefix in allowed, f"Undeclared dependency {mod} -> {dep}")
             if prefix in providers:
                 if packages is not None and mod in clients:
                     require(dep in packages[providers[prefix]]["entries"],
@@ -255,6 +276,8 @@ def validate(index, args):
             clients.update({str(p): p for p in ROOT.glob(pattern)})
         owners = {n: slug for n, slug in providers.items() if slug}
         graph = boundaries(files, owners, clients, packages=packages)
+        for mod, dep in QIN_BATTERIES.items():
+            require(dep in graph.get(mod, set()), f"Missing Qin import {mod} -> {dep}")
         check_paperlib(packages["paperlib"], graph, clients)
         for info in packages.values():
             if info["status"] != "adopted":

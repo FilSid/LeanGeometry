@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 /-
 Copyright (c) 2024 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
@@ -128,7 +129,7 @@ theorem compContinuousAlternatingMap₂_lsmul_apply
   rfl
 
 omit [Fintype ι] in
-theorem compContinuousLinearMap_compContinuousLinearMap
+theorem qinCompContinuousLinearMap_compContinuousLinearMap
     {E E' E'' : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [NormedAddCommGroup E''] [NormedSpace 𝕜 E'']
     (L : E [⋀^ι]→L[𝕜] N) (A : E' →L[𝕜] E) (B : E'' →L[𝕜] E') :
@@ -202,7 +203,7 @@ theorem norm_alternatization_le (f : ContinuousMultilinearMap 𝕜 (fun _ : ι =
       rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     _ = (Fintype.card (Equiv.Perm ι) : ℝ) * ‖f‖ * ∏ i, ‖v i‖ := by ring
 
-noncomputable def ContinuousMultilinearMap.alternatizationCLM : (ContinuousMultilinearMap 𝕜
+noncomputable def ContinuousMultilinearMap.qinAlternatizationCLM : (ContinuousMultilinearMap 𝕜
     (fun _ : ι => F₁) F₂) →L[𝕜]
     (F₁ [⋀^ι]→L[𝕜] F₂) :=
   LinearMap.mkContinuous
@@ -250,10 +251,10 @@ noncomputable def ContinuousMultilinearMap.alternatizationCLM : (ContinuousMulti
 
 theorem ContinuousMultilinearMap.alternatizationCLM_apply_toContinuousMultilinearMap
     (L : F₁ [⋀^ι]→L[𝕜] F₂) :
-    ContinuousMultilinearMap.alternatizationCLM
+    ContinuousMultilinearMap.qinAlternatizationCLM
       (ContinuousAlternatingMap.toContinuousMultilinearMap L) = L := by
   ext v
-  simp only [ContinuousMultilinearMap.alternatizationCLM, LinearMap.mkContinuous_apply, LinearMap.coe_mk,
+  simp only [ContinuousMultilinearMap.qinAlternatizationCLM, LinearMap.mkContinuous_apply, LinearMap.coe_mk,
     AddHom.coe_mk, ContinuousAlternatingMap.smul_apply]
   rw [ContinuousMultilinearMap.alternatization_apply_apply]
   change ((↑(Fintype.card (Equiv.Perm ι)) : 𝕜)⁻¹ •
@@ -288,11 +289,11 @@ theorem ContinuousMultilinearMap.alternatizationCLM_compContinuousLinearMap
     {F₁' : Type*} [NormedAddCommGroup F₁'] [NormedSpace 𝕜 F₁']
     (f : ContinuousMultilinearMap 𝕜 (fun _ : ι => F₁) F₂)
     (A : F₁' →L[𝕜] F₁) :
-    ContinuousMultilinearMap.alternatizationCLM
+    ContinuousMultilinearMap.qinAlternatizationCLM
         (f.compContinuousLinearMap (fun _ => A)) =
-      (ContinuousMultilinearMap.alternatizationCLM f).compContinuousLinearMap A := by
+      (ContinuousMultilinearMap.qinAlternatizationCLM f).compContinuousLinearMap A := by
   ext v
-  simp only [ContinuousMultilinearMap.alternatizationCLM, LinearMap.mkContinuous_apply,
+  simp only [ContinuousMultilinearMap.qinAlternatizationCLM, LinearMap.mkContinuous_apply,
     LinearMap.coe_mk, AddHom.coe_mk, ContinuousAlternatingMap.smul_apply]
   rw [ContinuousAlternatingMap.compContinuousLinearMap_apply]
   simp only [ContinuousAlternatingMap.smul_apply]
@@ -310,7 +311,7 @@ theorem ContinuousAlternatingMap.compContinuousLinearMapCLM_contDiff :
   let ψ : (F₁ [⋀^ι]→L[𝕜] F₂) →ₗᵢ[𝕜] ContinuousMultilinearMap 𝕜 (fun _ : ι => F₁) F₂ :=
     ContinuousAlternatingMap.toContinuousMultilinearMapLI
   let altCLM : (ContinuousMultilinearMap 𝕜 (fun _ : ι => F₁) F₂) →L[𝕜] (F₁ [⋀^ι]→L[𝕜] F₂) :=
-    ContinuousMultilinearMap.alternatizationCLM
+    ContinuousMultilinearMap.qinAlternatizationCLM
   let B : ((ContinuousMultilinearMap 𝕜 (fun _ : ι => F₁) F₂) →L[𝕜]
       (ContinuousMultilinearMap 𝕜 (fun _ : ι => F₁) F₂)) →ₗ[𝕜]
       (F₁ [⋀^ι]→L[𝕜] F₂) →L[𝕜] (F₁ [⋀^ι]→L[𝕜] F₂) :=
@@ -353,7 +354,7 @@ theorem ContinuousAlternatingMap.compContinuousLinearMapCLM_contDiff :
   funext p
   ext L x
   change (compContinuousLinearMapCLM p) L x =
-    (ContinuousMultilinearMap.alternatizationCLM
+    (ContinuousMultilinearMap.qinAlternatizationCLM
       (ContinuousAlternatingMap.toContinuousMultilinearMap
       (L.compContinuousLinearMap p))) x
   rw [ContinuousMultilinearMap.alternatizationCLM_apply_toContinuousMultilinearMap]
@@ -379,9 +380,9 @@ theorem ContinuousAlternatingMap.compContinuousLinearMapCLM_contDiff_of_space
   let ψ₀ : (F₁ [⋀^ι]→L[𝕜] F₂) →ₗᵢ[𝕜] ContinuousMultilinearMap 𝕜 (fun _ : ι => F₁) F₂ :=
     ContinuousAlternatingMap.toContinuousMultilinearMapLI
   let altCLM : (ContinuousMultilinearMap 𝕜 (fun _ : ι => F₁') F₂) →L[𝕜] (F₁' [⋀^ι]→L[𝕜] F₂) :=
-    ContinuousMultilinearMap.alternatizationCLM
+    ContinuousMultilinearMap.qinAlternatizationCLM
   let altCLM₀ : (ContinuousMultilinearMap 𝕜 (fun _ : ι => F₁) F₂) →L[𝕜] (F₁ [⋀^ι]→L[𝕜] F₂) :=
-    ContinuousMultilinearMap.alternatizationCLM
+    ContinuousMultilinearMap.qinAlternatizationCLM
   let B : ((ContinuousMultilinearMap 𝕜 (fun _ : ι => F₁') F₂) →L[𝕜]
       (ContinuousMultilinearMap 𝕜 (fun _ : ι => F₁) F₂)) →ₗ[𝕜]
       (F₁' [⋀^ι]→L[𝕜] F₂) →L[𝕜] (F₁ [⋀^ι]→L[𝕜] F₂) :=
@@ -425,7 +426,7 @@ theorem ContinuousAlternatingMap.compContinuousLinearMapCLM_contDiff_of_space
   funext p
   ext L x
   change (compContinuousLinearMapCLM p) L x =
-    (ContinuousMultilinearMap.alternatizationCLM
+    (ContinuousMultilinearMap.qinAlternatizationCLM
       (ContinuousAlternatingMap.toContinuousMultilinearMap
       (L.compContinuousLinearMap p))) x
   rw [ContinuousMultilinearMap.alternatizationCLM_apply_toContinuousMultilinearMap]

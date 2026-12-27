@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -19,7 +20,7 @@ open scoped Matrix.Norms.Elementwise in
 theorem contDiff_det_of_entries (N : X → Matrix (Fin n) (Fin n) ℝ)
     (hN : ∀ a b : Fin n, ContDiff ℝ ∞ (fun x => N x a b)) :
     ContDiff ℝ ∞ (fun x => (N x).det) := by
-  exact (Matrix.contDiff_det (𝕜 := ℝ) (n := ∞)).comp
+  exact (Matrix.qinContDiff_det (𝕜 := ℝ) (n := ∞)).comp
     (contDiff_pi.mpr fun i => contDiff_pi.mpr (hN i))
 
 theorem contDiff_adjugate_of_entries (N : X → Matrix (Fin n) (Fin n) ℝ)
@@ -57,7 +58,7 @@ theorem contDiffOn_inv_of_entries
   have hmatrix : ContDiffOn ℝ ∞ (fun x => N x) U :=
     contDiffOn_pi.mpr fun a => contDiffOn_pi.mpr (hN a)
   have hdetcd : ContDiffOn ℝ ∞ (fun x => (N x).det) U :=
-    (Matrix.contDiff_det (𝕜 := ℝ) (n := ∞)).comp_contDiffOn hmatrix
+    (Matrix.qinContDiff_det (𝕜 := ℝ) (n := ∞)).comp_contDiffOn hmatrix
   have hadj : ContDiffOn ℝ ∞ (fun x => (N x).adjugate i j) U := by
     have hupd : ∀ a b : ι,
         ContDiffOn ℝ ∞
@@ -71,7 +72,7 @@ theorem contDiffOn_inv_of_entries
         exact hN a b
     have hdetupd : ContDiffOn ℝ ∞
         (fun x => ((N x).updateRow j (Pi.single i 1)).det) U :=
-      (Matrix.contDiff_det (𝕜 := ℝ) (n := ∞)).comp_contDiffOn
+      (Matrix.qinContDiff_det (𝕜 := ℝ) (n := ∞)).comp_contDiffOn
         (contDiffOn_pi.mpr fun a => contDiffOn_pi.mpr (hupd a))
     simpa only [Matrix.adjugate_apply] using hdetupd
   refine ContDiffOn.congr ((hdetcd.inv hdet).mul hadj) ?_

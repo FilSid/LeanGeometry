@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 /-
 Authors: Jack McCarthy
 -/
@@ -84,7 +85,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 
 namespace ContMDiffSection
 
-instance instSMulContMDiffMap : SMul C^n⟮I, M; 𝕜⟯ Cₛ^n⟮I; F, V⟯ :=
+instance (priority := 900) qinInstSMulContMDiffMap : SMul C^n⟮I, M; 𝕜⟯ Cₛ^n⟮I; F, V⟯ :=
   ⟨fun f s => ⟨fun x => f x • s x, f.2.smul_section s.contMDiff⟩⟩
 
 @[simp]
@@ -92,7 +93,7 @@ theorem coe_smulContMDiffMap (f : C^n⟮I, M; 𝕜⟯) (s : Cₛ^n⟮I; F, V⟯)
     ⇑(f • s) = fun x => f x • s x :=
   rfl
 
-instance instModuleContMDiffMap : Module C^n⟮I, M; 𝕜⟯ Cₛ^n⟮I; F, V⟯ where
+instance (priority := 900) qinInstModuleContMDiffMap : Module C^n⟮I, M; 𝕜⟯ Cₛ^n⟮I; F, V⟯ where
   one_smul s := by ext x; exact one_smul 𝕜 (s x)
   mul_smul f g s := by ext x; exact mul_smul (f x) (g x) (s x)
   smul_zero f := by ext x; exact smul_zero (f x)

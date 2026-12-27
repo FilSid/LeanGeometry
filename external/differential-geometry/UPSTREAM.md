@@ -45,19 +45,15 @@ for independent upstream comparisons. For changes use the
 and attribution changes, compare public declarations and their callers,
 check joint imports before cutover and rerun the package tests.
 
-### Isolated package
+### Maintained package
 
-The local [Lake file](lakefile.toml) lists the exact 120 maintained
-modules. Five direct clients use metric positivity, the geometric
-Euler characteristic, prepolygon triangulation, polygonal Jordan
-and prepolygon separation. The joint instance probe also imports
-`DifferentialGeometry.Topology.Simplex.Coordinates`. These six entries
-are listed in the [index](../../docs/upstreams.json). Do not infer
-support for any other module merely from its presence. This leaves
-27,010 archival Lean files outside routine coverage.
-
-The archive includes a separate implementation of the trivial
-connection and partial overlaps with Tau Ceti. In particular, never
-mix the archive's `Geometry.Connection.Trivial` with the official
-provider. Check the [provider comparison](provenance/TAU_CETI_AUDIT.md)
-and both import orders before altering support.
+The [Lake roots](lakefile.toml) list 1,502 maintained modules.
+The [index](../../docs/upstreams.json) names 15 entries. Metric
+positivity, geometric Euler characteristic, prepolygon triangulation,
+polygonal Jordan, prepolygon separation and the simplex probe retain
+their imports. Nine further imports support the Poisson equation,
+integration and differential operators. See the
+[provider comparison](provenance/POISSON.md) for the names and
+instance choices used with Tau Ceti. The [earlier audit](provenance/TAU_CETI_AUDIT.md)
+describes the smaller support set at the previous revision.
+The remaining 25,628 Lean files are archival.

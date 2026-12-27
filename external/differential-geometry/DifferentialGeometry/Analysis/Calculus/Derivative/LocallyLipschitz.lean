@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import Mathlib.Analysis.Calculus.Rademacher
@@ -14,7 +15,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   {μ : Measure E} [Measure.IsAddHaarMeasure μ]
 
-theorem LocallyLipschitzOn.ae_differentiableWithinAt_of_mem
+theorem LocallyLipschitzOn.qinAe_differentiableWithinAt_of_mem
     {f : E → F} {s : Set E} (hf : LocallyLipschitzOn s f) :
     ∀ᵐ x ∂μ, x ∈ s → DifferentiableWithinAt ℝ f s x := by
   let N : Set E := {x : E | x ∈ s ∧ ¬ DifferentiableWithinAt ℝ f s x}
@@ -50,6 +51,6 @@ theorem LocallyLipschitzOn.ae_differentiableWithinAt_of_mem
 theorem LocallyLipschitzOn.ae_differentiableAt_of_isOpen
     {f : E → F} {s : Set E} (hf : LocallyLipschitzOn s f) (hs : IsOpen s) :
     ∀ᵐ x ∂μ, x ∈ s → DifferentiableAt ℝ f x := by
-  filter_upwards [hf.ae_differentiableWithinAt_of_mem (μ := μ)] with x hx
+  filter_upwards [hf.qinAe_differentiableWithinAt_of_mem (μ := μ)] with x hx
   intro hxs
   exact (hx hxs).differentiableAt (hs.mem_nhds hxs)

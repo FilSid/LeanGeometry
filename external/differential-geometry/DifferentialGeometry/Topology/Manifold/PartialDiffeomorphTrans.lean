@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
@@ -24,7 +25,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 theorem trans_apply (Φ : PartialDiffeomorph I J M N n) (Ψ : PartialDiffeomorph J K N P n)
     (x : M) : (Φ.trans Ψ) x = Ψ (Φ x) := rfl
 
-theorem trans_source (Φ : PartialDiffeomorph I J M N n) (Ψ : PartialDiffeomorph J K N P n) :
+theorem qinTrans_source (Φ : PartialDiffeomorph I J M N n) (Ψ : PartialDiffeomorph J K N P n) :
     (Φ.trans Ψ).source = Φ.source ∩ Φ ⁻¹' Ψ.source := by
   rw [show (Φ.trans Ψ).source = (Φ.toPartialEquiv.trans Ψ.toPartialEquiv).source from rfl]
   exact PartialEquiv.trans_source _ _
@@ -32,7 +33,7 @@ theorem trans_source (Φ : PartialDiffeomorph I J M N n) (Ψ : PartialDiffeomorp
 theorem trans_source_eq_of_target_subset (Φ : PartialDiffeomorph I J M N n)
     (Ψ : PartialDiffeomorph J K N P n) (h : Φ.target ⊆ Ψ.source) :
     (Φ.trans Ψ).source = Φ.source := by
-  rw [trans_source]
+  rw [qinTrans_source]
   ext x
   constructor
   · intro hx
@@ -75,7 +76,7 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 variable {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
 variable {P : Type*} [TopologicalSpace P] [ChartedSpace H'' P]
 
-theorem trans_target (Φ : PartialDiffeomorph I J M N n) (Ψ : PartialDiffeomorph J K N P n) :
+theorem qinTrans_target (Φ : PartialDiffeomorph I J M N n) (Ψ : PartialDiffeomorph J K N P n) :
     (Φ.trans Ψ).target = Ψ '' (Ψ.source ∩ Φ.target) := by
   rw [PartialDiffeomorph.trans_toPartialEquiv, OpenPartialHomeomorph.trans_toPartialEquiv,
     PartialEquiv.trans_target'']

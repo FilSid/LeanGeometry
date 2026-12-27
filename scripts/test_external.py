@@ -120,6 +120,25 @@ class SourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "entry"):
             check("Foo.B", "Foo.B")
 
+    def test_qin_inherited_tactics(self):
+        owner = "differential-geometry"
+        info = {owner: dict(roots=["DifferentialGeometry"], dependencies=["mathlib"])}
+        for mod, dep in ext.QIN_BATTERIES.items():
+            def check(source, target):
+                ext.boundaries({source: self.file}, {"DifferentialGeometry": owner}, {},
+                               lambda _: {source: {target}}, packages=info)
+            check(mod, dep)
+            with self.assertRaisesRegex(ValueError, "Undeclared"):
+                check(mod, dep + ".Extra")
+            with self.assertRaisesRegex(ValueError, "Undeclared"):
+                check(mod + ".Other", dep)
+        pin = next(x for x in ext.read(ext.ROOT / "lake-manifest.json")["packages"]
+                   if x["name"] == "batteries")
+        for pins in ([], [pin, pin], [dict(pin, url="other")], [dict(pin, rev="a" * 40)],
+                     [dict(pin, inherited=False)], [dict(pin, subDir="other")]):
+            with self.subTest(pins=pins), self.assertRaisesRegex(ValueError, "Batteries"):
+                ext.check_batteries({"packages": pins})
+
     def test_duplicate_or_missing_targets(self):
         info = dict(package="Foo", scope="selection", roots=["Foo"], maintained=["Foo.A", "Foo.A"], entries=["Foo.A"])
         with self.assertRaisesRegex(ValueError, "duplicate"):

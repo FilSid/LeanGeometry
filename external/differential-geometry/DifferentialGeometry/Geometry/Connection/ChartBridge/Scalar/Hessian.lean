@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Congr
@@ -95,7 +96,7 @@ theorem abstractHessian_eq_inner_cov_gradFun_extend [I.Boundaryless]
       abstractHessian (I := I) g f x v w := by
   have hbridge :
       abstractHessian (I := I) g f x =
-        (CovariantDerivative.trivial I M ℝ).hessian
+        (CovariantDerivative.qinTrivial I M ℝ).hessian
           (leviCivitaConnection (I := I) g) f x := by
     rw [CovariantDerivative.hessian_trivial_eq_cotangentCov (I := I)
       (leviCivitaConnection (I := I) g) (hf.contMDiffAt.of_le (by norm_num))]
@@ -774,7 +775,7 @@ private lemma hessFun_eq_trivial_hessian_of_contMDiff [I.Boundaryless]
     {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) ∞ f) (x : M)
     (v w : TangentSpace I x) :
     hessFun (I := I) g f x v w =
-      (CovariantDerivative.trivial I M ℝ).hessian
+      (CovariantDerivative.qinTrivial I M ℝ).hessian
         (leviCivitaConnection (I := I) g) f x v w := by
   rw [hessFun_eq_abstract (I := I) g hf x v w]
   exact congrArg (fun L => L v w)
@@ -959,9 +960,9 @@ theorem hessFun_sub_eq_neg_mvfderiv_connectionDifference [I.Boundaryless]
     hessFun (I := I) g f x v w - hessFun (I := I) g' f x v w =
         hessFun (I := I) g F x v w - hessFun (I := I) g' F x v w := by
       rw [hg, hg']
-    _ = (CovariantDerivative.trivial I M ℝ).hessian
+    _ = (CovariantDerivative.qinTrivial I M ℝ).hessian
           (leviCivitaConnection (I := I) g) F x v w -
-        (CovariantDerivative.trivial I M ℝ).hessian
+        (CovariantDerivative.qinTrivial I M ℝ).hessian
           (leviCivitaConnection (I := I) g') F x v w := by
       rw [hessFun_eq_trivial_hessian_of_contMDiff (I := I) g hF,
         hessFun_eq_trivial_hessian_of_contMDiff (I := I) g' hF]

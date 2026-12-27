@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import DifferentialGeometry.Topology.Manifold.Background
@@ -179,7 +180,7 @@ theorem positiveComponent_transport_of_partialDiffeomorph_lift {P : Type v}
   | sphere F hsrc htgt =>
     rw [← htgt]
     refine ⟨Geometry.Neck.PositiveComponent.sphere (PartialDiffeomorph.trans F e) ?_ ?_⟩
-    · rw [PartialDiffeomorph.trans_source, hsrc, univ_inter]
+    · rw [PartialDiffeomorph.qinTrans_source, hsrc, univ_inter]
       exact Set.eq_univ_of_forall fun z =>
         he (htgt ▸ PartialEquiv.map_source F.toPartialEquiv (hsrc.symm ▸ Set.mem_univ z))
     · rw [partialDiffeomorph_trans_target_local, htgt]
@@ -188,13 +189,13 @@ theorem positiveComponent_transport_of_partialDiffeomorph_lift {P : Type v}
     have : IsManifold ThreeManifold.CapCore.ThreeSpaceModel ∞ (ULift.{u} Z) := isManifold_ulift ThreeManifold.CapCore.ThreeSpaceModel Z
     let Φ : ULift.{u} Z ≃ₘ⟮ThreeManifold.CapCore.ThreeSpaceModel, ThreeManifold.CapCore.ThreeSpaceModel⟯ Z := (uliftDiffeomorph ThreeManifold.CapCore.ThreeSpaceModel Z).symm
     have hG : (F.trans e).source = univ := by
-      rw [PartialDiffeomorph.trans_source, hsrc, univ_inter]
+      rw [PartialDiffeomorph.qinTrans_source, hsrc, univ_inter]
       exact Set.eq_univ_of_forall fun z =>
         he (htgt ▸ PartialEquiv.map_source F.toPartialEquiv (hsrc.symm ▸ Set.mem_univ z))
     refine ⟨Geometry.Neck.PositiveComponent.projective (ULift.{u} Z)
       (projectivePresentationULift pr)
       (Φ.toPartialDiffeomorph.trans (F.trans e)) ?_ ?_⟩
-    · rw [PartialDiffeomorph.trans_source, hG]
+    · rw [PartialDiffeomorph.qinTrans_source, hG]
       exact inter_univ _
     · have ht : (Φ.toPartialDiffeomorph).target = univ := rfl
       rw [partialDiffeomorph_trans_target_local, hG, univ_inter, ht,

@@ -50,3 +50,30 @@ visibility. The root resolves this local package directly. The former
 compatibility package and this release have byte-identical LICENSE and
 NOTICE files. Retain the old revision credit in Bundles. The independent
 QinBridge still uses its original Git dependency.
+
+## 2026-12-27 · Integration of the Poisson dependencies
+
+The nine additional direct imports used by QinBridge reach 1,383
+modules. They share only `Geometry.Metric.Basic` with the previous
+120. The support list and [Lake roots](lakefile.toml) now specify
+their exact union. Keep the root lock, compiler options, original
+snapshot and official Tau Ceti dependency unchanged.
+
+The [Poisson comparison](provenance/POISSON.md) lists 25 conflicting
+declarations. Keep both implementations. Give the Qin names a
+`qin` prefix and update only their resolved uses (92 references
+in the declaration and client files, 27 files total). The Qin
+section action and module are fallbacks at priority 900 when
+the official instances are present. In a 28th file,
+`Geometry/TensorField/Defs`, assign priority 70 to the model
+tangent normed group and space so that the Riemannian bundle
+at priority 80 supplies the norm when available. No mathematical
+statement or proof is removed. The [map](SOURCE_MAP.json) retains
+both Git blob identities, including the support and provenance edits.
+
+`Analysis.Calculus.Cutoff.Clamp.Smooth` publicly imports
+`Batteries.Tactic.Alias`. The De Giorgi prelude
+`External.DeGiorgi.Common` publicly imports `Batteries.Tactic.OpenPrivate`.
+Keep both imports exactly as released. The external checker verifies
+these two edges individually against the inherited Batteries revision
+`b4b25a3886a16daacaf6615c2eea7170a6e8f458` in the root lock.

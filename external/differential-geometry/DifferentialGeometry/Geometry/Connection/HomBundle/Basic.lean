@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Tensoriality
@@ -675,7 +676,7 @@ theorem homBundleCovariantDerivativeGen_comp
   rw [← hX, ← hY]
   simp only [add_apply, ContinuousLinearMap.comp_apply]
   rw [General.homBundleCovariantDerivativeGen_apply_of_mdifferentiableAt I M F₁ V₁ F₃ V₃
-    cov₁ cov₃ _ (hψ.clm_bundle_comp hφ) X.mdifferentiableAt Y.mdifferentiableAt]
+    cov₁ cov₃ _ (hψ.qinClm_bundle_comp hφ) X.mdifferentiableAt Y.mdifferentiableAt]
   rw [General.homBundleCovariantDerivativeGen_apply_of_mdifferentiableAt I M F₂ V₂ F₃ V₃
     cov₂ cov₃ _ hψ X.mdifferentiableAt (hφ.clm_bundle_apply Y.mdifferentiableAt)]
   rw [General.homBundleCovariantDerivativeGen_apply_of_mdifferentiableAt I M F₁ V₁ F₂ V₂

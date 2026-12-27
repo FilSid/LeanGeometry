@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import DifferentialGeometry.Geometry.Bundle.PartialMfderiv.TimeDerivative
@@ -190,10 +191,10 @@ theorem hessian_add_apply_of_contMDiffAt
     (g : SmoothRiemannianMetric I M) {f₁ f₂ : M → ℝ} {x : M}
     (h₁ : ContMDiffAt I 𝓘(ℝ, ℝ) 2 f₁ x)
     (h₂ : ContMDiffAt I 𝓘(ℝ, ℝ) 2 f₂ x) (u w : TangentSpace I x) :
-    (CovariantDerivative.trivial I M ℝ).hessian (leviCivitaConnection g)
+    (CovariantDerivative.qinTrivial I M ℝ).hessian (leviCivitaConnection g)
         (fun y => f₁ y + f₂ y) x u w =
-      (CovariantDerivative.trivial I M ℝ).hessian (leviCivitaConnection g) f₁ x u w +
-        (CovariantDerivative.trivial I M ℝ).hessian (leviCivitaConnection g) f₂ x u w := by
+      (CovariantDerivative.qinTrivial I M ℝ).hessian (leviCivitaConnection g) f₁ x u w +
+        (CovariantDerivative.qinTrivial I M ℝ).hessian (leviCivitaConnection g) f₂ x u w := by
   let W : (y : M) → TangentSpace I y := FiberBundle.extend E w
   have hW : MDiffAt (T% W) x := FiberBundle.mdifferentiableAt_extend ..
   have hWx : W x = w := FiberBundle.extend_apply_self E w
@@ -219,13 +220,13 @@ theorem hessian_add_apply_of_contMDiffAt
       (mvfderiv_fun_add (hy₁.mdifferentiableAt (by simp))
         (hy₂.mdifferentiableAt (by simp)))
   rw [← hWx]
-  rw [CovariantDerivative.hessian_apply (cov := CovariantDerivative.trivial I M ℝ)
+  rw [CovariantDerivative.hessian_apply (cov := CovariantDerivative.qinTrivial I M ℝ)
         (base := leviCivitaConnection g) (σ := fun y => f₁ y + f₂ y) hD₁₂ hW u,
-    CovariantDerivative.hessian_apply (cov := CovariantDerivative.trivial I M ℝ)
+    CovariantDerivative.hessian_apply (cov := CovariantDerivative.qinTrivial I M ℝ)
         (base := leviCivitaConnection g) (σ := f₁) hD₁ hW u,
-    CovariantDerivative.hessian_apply (cov := CovariantDerivative.trivial I M ℝ)
+    CovariantDerivative.hessian_apply (cov := CovariantDerivative.qinTrivial I M ℝ)
         (base := leviCivitaConnection g) (σ := f₂) hD₂ hW u]
-  simp only [CovariantDerivative.trivial_apply]
+  simp only [CovariantDerivative.qinTrivial_apply]
   rw [DifferentialGeometry.Geometry.Coordinates.NablaComponents.OneForm.oneForm_mvfderiv_congr_eventually u houter]
   change (mvfderiv (I := I)
       ((fun y => mvfderiv (I := I) f₁ y (W y)) +

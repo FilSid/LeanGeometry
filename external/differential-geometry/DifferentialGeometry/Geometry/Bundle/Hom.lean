@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Hom
@@ -66,7 +67,7 @@ theorem ContMDiffWithinAt.clm_bundle_comp
     exact heq p hp
   · exact heq p₀ hx
 
-theorem ContMDiffAt.clm_bundle_comp
+theorem ContMDiffAt.qinClm_bundle_comp
     (hψ : ContMDiffAt J (I.prod 𝓘(𝕜, F₂ →L[𝕜] F₃)) n
       (fun p => (⟨b p, ψ p⟩ : TotalSpace (F₂ →L[𝕜] F₃)
         (fun x => V₂ x →L[𝕜] V₃ x))) p₀)
@@ -90,7 +91,7 @@ theorem ContMDiffOn.clm_bundle_comp
         (fun x => V₁ x →L[𝕜] V₃ x))) s :=
   fun p hp => (hψ p hp).clm_bundle_comp (hφ p hp)
 
-theorem ContMDiff.clm_bundle_comp
+theorem ContMDiff.qinClm_bundle_comp
     (hψ : ContMDiff J (I.prod 𝓘(𝕜, F₂ →L[𝕜] F₃)) n
       (fun p => (⟨b p, ψ p⟩ : TotalSpace (F₂ →L[𝕜] F₃)
         (fun x => V₂ x →L[𝕜] V₃ x))))
@@ -100,7 +101,7 @@ theorem ContMDiff.clm_bundle_comp
     ContMDiff J (I.prod 𝓘(𝕜, F₁ →L[𝕜] F₃)) n
       (fun p => (⟨b p, (ψ p).comp (φ p)⟩ : TotalSpace (F₁ →L[𝕜] F₃)
         (fun x => V₁ x →L[𝕜] V₃ x))) :=
-  fun p => (hψ p).clm_bundle_comp (hφ p)
+  fun p => (hψ p).qinClm_bundle_comp (hφ p)
 
 theorem ContMDiffWithinAt.clm_bundle_map
     {φ : ∀ x : M, V₁ x →L[𝕜] V₂ x} {s : Set M} {p : TotalSpace F₁ V₁}
@@ -143,7 +144,7 @@ theorem ContMDiff.clm_bundle_map
       (fun p : TotalSpace F₁ V₁ => (⟨p.1, φ p.1 p.2⟩ : TotalSpace F₂ V₂)) :=
   fun _ => (hφ _).clm_bundle_map
 
-theorem MDifferentiableWithinAt.clm_bundle_comp
+theorem MDifferentiableWithinAt.qinClm_bundle_comp
     (hψ : MDifferentiableWithinAt J (I.prod 𝓘(𝕜, F₂ →L[𝕜] F₃))
       (fun p => (⟨b p, ψ p⟩ : TotalSpace (F₂ →L[𝕜] F₃)
         (fun x => V₂ x →L[𝕜] V₃ x))) s p₀)
@@ -176,7 +177,7 @@ theorem MDifferentiableWithinAt.clm_bundle_comp
     exact heq p hp
   · exact heq p₀ hx
 
-theorem MDifferentiableAt.clm_bundle_comp
+theorem MDifferentiableAt.qinClm_bundle_comp
     (hψ : MDifferentiableAt J (I.prod 𝓘(𝕜, F₂ →L[𝕜] F₃))
       (fun p => (⟨b p, ψ p⟩ : TotalSpace (F₂ →L[𝕜] F₃)
         (fun x => V₂ x →L[𝕜] V₃ x))) p₀)
@@ -186,7 +187,7 @@ theorem MDifferentiableAt.clm_bundle_comp
     MDifferentiableAt J (I.prod 𝓘(𝕜, F₁ →L[𝕜] F₃))
       (fun p => (⟨b p, (ψ p).comp (φ p)⟩ : TotalSpace (F₁ →L[𝕜] F₃)
         (fun x => V₁ x →L[𝕜] V₃ x))) p₀ :=
-  MDifferentiableWithinAt.clm_bundle_comp hψ hφ
+  MDifferentiableWithinAt.qinClm_bundle_comp hψ hφ
 
 theorem MDifferentiableOn.clm_bundle_comp
     (hψ : MDifferentiableOn J (I.prod 𝓘(𝕜, F₂ →L[𝕜] F₃))
@@ -198,7 +199,7 @@ theorem MDifferentiableOn.clm_bundle_comp
     MDifferentiableOn J (I.prod 𝓘(𝕜, F₁ →L[𝕜] F₃))
       (fun p => (⟨b p, (ψ p).comp (φ p)⟩ : TotalSpace (F₁ →L[𝕜] F₃)
         (fun x => V₁ x →L[𝕜] V₃ x))) s :=
-  fun p hp => (hψ p hp).clm_bundle_comp (hφ p hp)
+  fun p hp => (hψ p hp).qinClm_bundle_comp (hφ p hp)
 
 theorem MDifferentiable.clm_bundle_comp
     (hψ : MDifferentiable J (I.prod 𝓘(𝕜, F₂ →L[𝕜] F₃))
@@ -210,7 +211,7 @@ theorem MDifferentiable.clm_bundle_comp
     MDifferentiable J (I.prod 𝓘(𝕜, F₁ →L[𝕜] F₃))
       (fun p => (⟨b p, (ψ p).comp (φ p)⟩ : TotalSpace (F₁ →L[𝕜] F₃)
         (fun x => V₁ x →L[𝕜] V₃ x))) :=
-  fun p => (hψ p).clm_bundle_comp (hφ p)
+  fun p => (hψ p).qinClm_bundle_comp (hφ p)
 
 variable {U₁ : M → Type*} [TopologicalSpace (TotalSpace F₁ U₁)]
   [∀ x, SeminormedAddCommGroup (U₁ x)] [∀ x, NormedSpace 𝕜 (U₁ x)]
@@ -236,7 +237,7 @@ theorem ContinuousLinearMap.inCoordinates_flip {x₀ x : M}
     inCoordinates_apply_eq₂ h₂ h₁ h₃]
   rfl
 
-theorem ContMDiffWithinAt.clm_bundle_flip
+theorem ContMDiffWithinAt.qinClm_bundle_flip
     {φ : ∀ p, U₁ (b p) →L[𝕜] U₂ (b p) →L[𝕜] U₃ (b p)}
     (hφ : ContMDiffWithinAt J (I.prod 𝓘(𝕜, F₁ →L[𝕜] F₂ →L[𝕜] F₃)) n
       (fun p => (⟨b p, φ p⟩ : TotalSpace (F₁ →L[𝕜] F₂ →L[𝕜] F₃)
@@ -272,7 +273,7 @@ theorem ContMDiffAt.clm_bundle_flip
     ContMDiffAt J (I.prod 𝓘(𝕜, F₂ →L[𝕜] F₁ →L[𝕜] F₃)) n
       (fun p => (⟨b p, (φ p).flip⟩ : TotalSpace (F₂ →L[𝕜] F₁ →L[𝕜] F₃)
         (fun x => U₂ x →L[𝕜] U₁ x →L[𝕜] U₃ x))) p₀ :=
-  ContMDiffWithinAt.clm_bundle_flip hφ
+  ContMDiffWithinAt.qinClm_bundle_flip hφ
 
 theorem ContMDiffOn.clm_bundle_flip
     {φ : ∀ p, U₁ (b p) →L[𝕜] U₂ (b p) →L[𝕜] U₃ (b p)}
@@ -282,7 +283,7 @@ theorem ContMDiffOn.clm_bundle_flip
     ContMDiffOn J (I.prod 𝓘(𝕜, F₂ →L[𝕜] F₁ →L[𝕜] F₃)) n
       (fun p => (⟨b p, (φ p).flip⟩ : TotalSpace (F₂ →L[𝕜] F₁ →L[𝕜] F₃)
         (fun x => U₂ x →L[𝕜] U₁ x →L[𝕜] U₃ x))) s :=
-  fun p hp => (hφ p hp).clm_bundle_flip
+  fun p hp => (hφ p hp).qinClm_bundle_flip
 
 theorem ContMDiff.clm_bundle_flip
     {φ : ∀ p, U₁ (b p) →L[𝕜] U₂ (b p) →L[𝕜] U₃ (b p)}
@@ -378,11 +379,11 @@ theorem ContMDiffWithinAt.clm_bundle_bilinearComp
           (fun x => U₄ x →L[𝕜] U₅ x →L[𝕜] U₃ x))) s p₀ := by
   have h₁ := hφ.clm_bundle_comp (F₁ := F₄) (F₂ := F₁) (F₃ := F₂ →L[𝕜] F₃)
     (V₁ := U₄) (V₂ := U₁) (V₃ := fun x => U₂ x →L[𝕜] U₃ x) hA
-  have h₂ := h₁.clm_bundle_flip (F₁ := F₄) (F₂ := F₂) (F₃ := F₃)
+  have h₂ := h₁.qinClm_bundle_flip (F₁ := F₄) (F₂ := F₂) (F₃ := F₃)
     (U₁ := U₄) (U₂ := U₂) (U₃ := U₃)
   have h₃ := h₂.clm_bundle_comp (F₁ := F₅) (F₂ := F₂) (F₃ := F₄ →L[𝕜] F₃)
     (V₁ := U₅) (V₂ := U₂) (V₃ := fun x => U₄ x →L[𝕜] U₃ x) hC
-  exact h₃.clm_bundle_flip (F₁ := F₅) (F₂ := F₄) (F₃ := F₃)
+  exact h₃.qinClm_bundle_flip (F₁ := F₅) (F₂ := F₄) (F₃ := F₃)
     (U₁ := U₅) (U₂ := U₄) (U₃ := U₃)
 
 theorem ContMDiffAt.clm_bundle_bilinearComp
@@ -459,11 +460,11 @@ theorem MDifferentiableWithinAt.clm_bundle_bilinearComp
       (fun p => (⟨b p, (φ p).bilinearComp (A p) (C p)⟩ :
         TotalSpace (F₄ →L[𝕜] F₅ →L[𝕜] F₃)
           (fun x => U₄ x →L[𝕜] U₅ x →L[𝕜] U₃ x))) s p₀ := by
-  have h₁ := hφ.clm_bundle_comp (F₁ := F₄) (F₂ := F₁) (F₃ := F₂ →L[𝕜] F₃)
+  have h₁ := hφ.qinClm_bundle_comp (F₁ := F₄) (F₂ := F₁) (F₃ := F₂ →L[𝕜] F₃)
     (V₁ := U₄) (V₂ := U₁) (V₃ := fun x => U₂ x →L[𝕜] U₃ x) hA
   have h₂ := h₁.clm_bundle_flip (F₁ := F₄) (F₂ := F₂) (F₃ := F₃)
     (U₁ := U₄) (U₂ := U₂) (U₃ := U₃)
-  have h₃ := h₂.clm_bundle_comp (F₁ := F₅) (F₂ := F₂) (F₃ := F₄ →L[𝕜] F₃)
+  have h₃ := h₂.qinClm_bundle_comp (F₁ := F₅) (F₂ := F₂) (F₃ := F₄ →L[𝕜] F₃)
     (V₁ := U₅) (V₂ := U₂) (V₃ := fun x => U₄ x →L[𝕜] U₃ x) hC
   exact h₃.clm_bundle_flip (F₁ := F₅) (F₂ := F₄) (F₃ := F₃)
     (U₁ := U₅) (U₂ := U₄) (U₃ := U₃)
@@ -610,7 +611,7 @@ theorem ContMDiffWithinAt.clm_bundle_eval
   have hi := ContMDiffWithinAt.clm_bundle_id
     (F₁ := F₁ →L[𝕜] F₂) (U₁ := fun x => U₁ x →L[𝕜] U₂ x)
     (b := b) hb
-  have hf := ContMDiffWithinAt.clm_bundle_flip
+  have hf := ContMDiffWithinAt.qinClm_bundle_flip
     (F₁ := F₁ →L[𝕜] F₂) (F₂ := F₁) (F₃ := F₂)
     (U₁ := fun x => U₁ x →L[𝕜] U₂ x) (U₂ := U₁) (U₃ := U₂)
     (b := b) (φ := fun p => ContinuousLinearMap.id 𝕜 (U₁ (b p) →L[𝕜] U₂ (b p))) hi

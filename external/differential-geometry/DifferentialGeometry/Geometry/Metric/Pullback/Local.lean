@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import DifferentialGeometry.Geometry.Metric.Construction.Existence
@@ -38,7 +39,7 @@ theorem SmoothRiemannianMetric.pullbackOfImmersion_eq_pullback [T2Space M]
     (hf : ContMDiff I J ∞ f)
     (hinj : ∀ x, Function.Injective (mfderiv I J f x)) :
     g.pullbackOfImmersion f hf hinj =
-      Bundle.ContMDiffRiemannianMetric.pullback g f hf hinj le_rfl
+      Bundle.ContMDiffRiemannianMetric.qinPullback g f hf hinj le_rfl
         (by rw [ENat.coe_top_add_one]) := by
   apply _root_.DifferentialGeometry.SmoothRiemannianMetric.ext_inner
   intro x v w
@@ -60,7 +61,7 @@ theorem localPullMetric_eq_pullback [T2Space M]
     (g : SmoothRiemannianMetric J N) (f : M → N)
     (hf : IsLocalDiffeomorph I J ∞ f) :
     localPullMetric (I := I) (J := J) g f hf =
-      Bundle.ContMDiffRiemannianMetric.pullback g f hf.contMDiff
+      Bundle.ContMDiffRiemannianMetric.qinPullback g f hf.contMDiff
         (fun x => by
           rw [← hf.mfderivToContinuousLinearEquiv_coe Local.infty_ne_zero]
           exact (hf.mfderivToContinuousLinearEquiv Local.infty_ne_zero x).injective)

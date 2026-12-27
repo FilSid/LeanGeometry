@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.MDifferentiable
@@ -24,8 +25,8 @@ theorem hessian_sub_eq_neg_mvfderiv_difference
     (cov cov' : CovariantDerivative I E (TangentSpace I : M → Type _))
     {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) 2 f) (x : M)
     (v w : TangentSpace I x) :
-    (trivial I M ℝ).hessian cov f x v w -
-        (trivial I M ℝ).hessian cov' f x v w =
+    (qinTrivial I M ℝ).hessian cov f x v w -
+        (qinTrivial I M ℝ).hessian cov' f x v w =
       -mvfderiv (I := I) f x
         (CovariantDerivative.difference cov cov' x w v) := by
   classical

@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Set fallback priority below the Riemannian bundle.
 /-
 Authors: Yuan Liao, Jack McCarthy
 Modified by: Ziyang Qin
@@ -34,7 +35,7 @@ variable {r s : ℕ}
 
 omit [IsManifold I 1 M] in
 @[instance_reducible]
-noncomputable instance tangentSpaceNormedAddCommGroup (x : M) :
+noncomputable instance (priority := 70) tangentSpaceNormedAddCommGroup (x : M) :
     NormedAddCommGroup (TangentSpace I x) where
   toNorm := by
     unfold TangentSpace
@@ -52,7 +53,7 @@ noncomputable instance tangentSpaceNormedAddCommGroup (x : M) :
 
 omit [IsManifold I 1 M] in
 @[instance_reducible]
-noncomputable instance tangentSpaceNormedSpace (x : M) :
+noncomputable instance (priority := 70) tangentSpaceNormedSpace (x : M) :
     NormedSpace 𝕜 (TangentSpace I x) where
   toModule := instModuleTangentSpace I x
   norm_smul_le := by

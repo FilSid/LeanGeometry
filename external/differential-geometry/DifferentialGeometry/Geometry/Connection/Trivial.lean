@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
@@ -18,7 +19,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   (M : Type*) [TopologicalSpace M] [ChartedSpace H M]
   (F : Type*) [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 
-def trivial : CovariantDerivative I F (Bundle.Trivial M F) where
+def qinTrivial : CovariantDerivative I F (Bundle.Trivial M F) where
   toFun σ x := mvfderiv (I := I) σ x
   isCovariantDerivativeOnUniv := by
     constructor
@@ -33,12 +34,12 @@ def trivial : CovariantDerivative I F (Bundle.Trivial M F) where
         (mdifferentiableAt_section (F := F) (E := Bundle.Trivial M F) I σ).mp hσ
       exact mvfderiv_smul hg hσ'
 
-@[simp] theorem trivial_apply (σ : M → F) (x : M) :
-    trivial I M F σ x = mvfderiv (I := I) σ x := rfl
+@[simp] theorem qinTrivial_apply (σ : M → F) (x : M) :
+    qinTrivial I M F σ x = mvfderiv (I := I) σ x := rfl
 
 variable [IsManifold I 1 M] (n : WithTop ℕ∞)
 
-instance trivial_contMDiff : ContMDiffCovariantDerivative (trivial I M F) n where
+instance qinTrivial_contMDiff : ContMDiffCovariantDerivative (qinTrivial I M F) n where
   contMDiff := by
     constructor
     intro σ hσ
@@ -55,7 +56,7 @@ instance trivial_contMDiff : ContMDiffCovariantDerivative (trivial I M F) n wher
       Bundle.Trivial.fiberBundle_trivializationAt',
       Bundle.Trivial.continuousLinearMapAt_trivialization,
       TangentBundle.continuousLinearMapAt_model_space,
-      trivial_apply, mvfderiv, ContinuousLinearMap.coe_comp, Function.comp_apply,
+      qinTrivial_apply, mvfderiv, ContinuousLinearMap.coe_comp, Function.comp_apply,
       ContinuousLinearMap.coe_id', id_eq]
     rfl
 

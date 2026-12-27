@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 /-
 Authors: Yury Kudryashov
 Coauthors: Jack McCarthy
@@ -340,25 +341,25 @@ theorem addCasesSwapPerm_sign (m n : ℕ) :
       rw [Nat.add_mod, show 2 * ((2 * c + n) * c + c) % 2 = 0 by simp]
       simp [Nat.add_mod]
 
-noncomputable def blockPerm
+noncomputable def qinBlockPerm
     {m p : ℕ} (α : Equiv.Perm (Fin m)) (β : Equiv.Perm (Fin p)) :
     Equiv.Perm (Fin (m + p)) :=
   Equiv.permCongr finSumFinEquiv (α.sumCongr β)
 
 theorem blockPerm_castAdd
     {m p : ℕ} (α : Equiv.Perm (Fin m)) (β : Equiv.Perm (Fin p))
-    (i : Fin m) : blockPerm α β (Fin.castAdd p i) = Fin.castAdd p (α i) := by
-  simp [blockPerm, Equiv.permCongr_apply, Sum.map]
+    (i : Fin m) : qinBlockPerm α β (Fin.castAdd p i) = Fin.castAdd p (α i) := by
+  simp [qinBlockPerm, Equiv.permCongr_apply, Sum.map]
 
 theorem blockPerm_natAdd
     {m p : ℕ} (α : Equiv.Perm (Fin m)) (β : Equiv.Perm (Fin p))
-    (j : Fin p) : blockPerm α β (Fin.natAdd m j) = Fin.natAdd m (β j) := by
-  simp [blockPerm, Equiv.permCongr_apply, Sum.map]
+    (j : Fin p) : qinBlockPerm α β (Fin.natAdd m j) = Fin.natAdd m (β j) := by
+  simp [qinBlockPerm, Equiv.permCongr_apply, Sum.map]
 
-theorem sign_blockPerm
+theorem qinSign_blockPerm
     {m p : ℕ} (α : Equiv.Perm (Fin m)) (β : Equiv.Perm (Fin p)) :
-    Equiv.Perm.sign (blockPerm α β) = Equiv.Perm.sign α * Equiv.Perm.sign β := by
-  simp [blockPerm, Equiv.Perm.sign_permCongr, Equiv.Perm.sign_sumCongr]
+    Equiv.Perm.sign (qinBlockPerm α β) = Equiv.Perm.sign α * Equiv.Perm.sign β := by
+  simp [qinBlockPerm, Equiv.Perm.sign_permCongr, Equiv.Perm.sign_sumCongr]
 
 variable {𝕜 : Type*} [Field 𝕜]
 
@@ -390,13 +391,13 @@ theorem inner_sum_eq_det
   have h_comb : ∀ σ : Equiv.Perm (Fin (m + p)),
       (∏ i : Fin m, M (Fin.castAdd p (α i)) (σ (Fin.castAdd p i))) *
       (∏ j : Fin p, M (Fin.natAdd m (β j)) (σ (Fin.natAdd m j))) =
-      ∏ k : Fin (m + p), M (blockPerm α β k) (σ k) := by
+      ∏ k : Fin (m + p), M (qinBlockPerm α β k) (σ k) := by
     intro σ; symm; rw [Fin.prod_univ_add]
     congr 1
     · apply Finset.prod_congr rfl; intro i _; rw [blockPerm_castAdd]
     · apply Finset.prod_congr rfl; intro j _; rw [blockPerm_natAdd]
   simp_rw [h_comb]
-  rw [sum_sign_prod_eq M (blockPerm α β), sign_blockPerm]
+  rw [sum_sign_prod_eq M (qinBlockPerm α β), qinSign_blockPerm]
   push_cast; ring
 
 end Perm

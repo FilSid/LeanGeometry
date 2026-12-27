@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
@@ -62,10 +63,10 @@ theorem exists_source_apply_eq_of_linearEquiv (L : E ≃L[ℝ] E') (x : M) (y : 
     (extChartAt 𝓘(ℝ, E') y y - L (extChartAt 𝓘(ℝ, E) x x))).toPartialDiffeomorph
   refine ⟨(c.trans Ld).trans (τ.trans d.symm), ?_, ?_⟩
   · have h1 : x ∈ (c.trans Ld).source := by
-      rw [_root_.PartialDiffeomorph.trans_source]
+      rw [_root_.PartialDiffeomorph.qinTrans_source]
       exact ⟨mem_extChartAt_source x, Set.mem_univ _⟩
     have h2 : (c.trans Ld) x ∈ (τ.trans d.symm).source := by
-      rw [_root_.PartialDiffeomorph.trans_source]
+      rw [_root_.PartialDiffeomorph.qinTrans_source]
       refine ⟨Set.mem_univ _, ?_⟩
       change L (extChartAt 𝓘(ℝ, E) x x) +
         (extChartAt 𝓘(ℝ, E') y y - L (extChartAt 𝓘(ℝ, E) x x)) ∈ d.target

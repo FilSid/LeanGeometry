@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import DifferentialGeometry.Geometry.Connection.HomBundle.General
@@ -55,7 +56,7 @@ def multilinear (cov : CovariantDerivative I F V) : (k : ℕ) →
     pullbackFiberwiseLinearEquiv
       (fun x => (Bundle.continuousMultilinearMap.curryFin0Equiv
         (𝕜 := ℝ) (F := F) (E := V) x).toLinearEquiv)
-      (contMDiff_curry_zero.of_le (by norm_num)) (trivial I M ℝ)
+      (contMDiff_curry_zero.of_le (by norm_num)) (qinTrivial I M ℝ)
   | k + 1 => by
     letI : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
     letI : CompleteSpace F := FiniteDimensional.completeSpace ℝ F
@@ -74,7 +75,7 @@ instance multilinear_contMDiff (cov : CovariantDerivative I F V)
   induction k with
   | zero =>
     exact ContMDiffCovariantDerivative.pullbackFiberwiseLinearEquiv _
-      contMDiff_curry_zero (ContMDiff.multilinear_bundle_uncurry_zero contMDiff_id) (trivial I M ℝ)
+      contMDiff_curry_zero (ContMDiff.multilinear_bundle_uncurry_zero contMDiff_id) (qinTrivial I M ℝ)
   | succ k ih =>
     have hsucc :
         ContMDiffCovariantDerivative (multilinear cov (k + 1)) ∞
@@ -98,9 +99,9 @@ theorem multilinear_apply_zero (cov : CovariantDerivative I F V)
     (x : M) (X : TangentSpace I x) (v : Fin 0 → V x) :
     multilinear cov 0 T x X v = mvfderiv (I := I) (fun y => T y Fin.elim0) x X := by
   change (Bundle.continuousMultilinearMap.curryFin0Equiv (𝕜 := ℝ) (F := F) (E := V) x).symm
-    (trivial I M ℝ (fun y => Bundle.continuousMultilinearMap.curryFin0Equiv
+    (qinTrivial I M ℝ (fun y => Bundle.continuousMultilinearMap.curryFin0Equiv
       (𝕜 := ℝ) (F := F) (E := V) y (T y)) x X) v = _
-  simp only [Bundle.continuousMultilinearMap.curryFin0Equiv_symm_apply, trivial_apply,
+  simp only [Bundle.continuousMultilinearMap.curryFin0Equiv_symm_apply, qinTrivial_apply,
     Bundle.continuousMultilinearMap.curryFin0Equiv_apply]
 
 theorem multilinear_apply_succ (cov : CovariantDerivative I F V) (k : ℕ)

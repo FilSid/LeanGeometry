@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 /-
 Authors: Jack McCarthy
 Modified by: Ziyang Qin
@@ -1173,7 +1174,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   [∀ x, ContinuousSMul 𝕜 (V₂ x)] [FiberBundle F₂ V₂] [VectorBundle 𝕜 F₂ V₂]
   {b : P → M} {φ : ∀ p : P, V₁ (b p) →L[𝕜] V₂ (b p)} {s : Set P} {p₀ : P}
 
-theorem ContMDiffWithinAt.clm_bundle_inverse
+theorem ContMDiffWithinAt.qinClm_bundle_inverse
     (hφ : ContMDiffWithinAt J (I.prod 𝓘(𝕜, F₁ →L[𝕜] F₂)) n
       (fun p => (⟨b p, φ p⟩ : TotalSpace (F₁ →L[𝕜] F₂)
         (fun x => V₁ x →L[𝕜] V₂ x))) s p₀)
@@ -1214,7 +1215,7 @@ theorem ContMDiffWithinAt.clm_bundle_inverse
       ContinuousLinearMap.inverse_comp_equiv, ContinuousLinearEquiv.symm_symm,
       ContinuousLinearMap.comp_assoc]
 
-theorem ContMDiffAt.clm_bundle_inverse
+theorem ContMDiffAt.qinClm_bundle_inverse
     (hφ : ContMDiffAt J (I.prod 𝓘(𝕜, F₁ →L[𝕜] F₂)) n
       (fun p => (⟨b p, φ p⟩ : TotalSpace (F₁ →L[𝕜] F₂)
         (fun x => V₁ x →L[𝕜] V₂ x))) p₀)
@@ -1222,9 +1223,9 @@ theorem ContMDiffAt.clm_bundle_inverse
     ContMDiffAt J (I.prod 𝓘(𝕜, F₂ →L[𝕜] F₁)) n
       (fun p => (⟨b p, (φ p).inverse⟩ : TotalSpace (F₂ →L[𝕜] F₁)
         (fun x => V₂ x →L[𝕜] V₁ x))) p₀ :=
-  ContMDiffWithinAt.clm_bundle_inverse hφ hinv
+  ContMDiffWithinAt.qinClm_bundle_inverse hφ hinv
 
-theorem ContMDiffOn.clm_bundle_inverse
+theorem ContMDiffOn.qinClm_bundle_inverse
     (hφ : ContMDiffOn J (I.prod 𝓘(𝕜, F₁ →L[𝕜] F₂)) n
       (fun p => (⟨b p, φ p⟩ : TotalSpace (F₁ →L[𝕜] F₂)
         (fun x => V₁ x →L[𝕜] V₂ x))) s)
@@ -1232,9 +1233,9 @@ theorem ContMDiffOn.clm_bundle_inverse
     ContMDiffOn J (I.prod 𝓘(𝕜, F₂ →L[𝕜] F₁)) n
       (fun p => (⟨b p, (φ p).inverse⟩ : TotalSpace (F₂ →L[𝕜] F₁)
         (fun x => V₂ x →L[𝕜] V₁ x))) s :=
-  fun p hp => (hφ p hp).clm_bundle_inverse (hinv p hp)
+  fun p hp => (hφ p hp).qinClm_bundle_inverse (hinv p hp)
 
-theorem ContMDiff.clm_bundle_inverse
+theorem ContMDiff.qinClm_bundle_inverse
     (hφ : ContMDiff J (I.prod 𝓘(𝕜, F₁ →L[𝕜] F₂)) n
       (fun p => (⟨b p, φ p⟩ : TotalSpace (F₁ →L[𝕜] F₂)
         (fun x => V₁ x →L[𝕜] V₂ x))))
@@ -1242,7 +1243,7 @@ theorem ContMDiff.clm_bundle_inverse
     ContMDiff J (I.prod 𝓘(𝕜, F₂ →L[𝕜] F₁)) n
       (fun p => (⟨b p, (φ p).inverse⟩ : TotalSpace (F₂ →L[𝕜] F₁)
         (fun x => V₂ x →L[𝕜] V₁ x))) :=
-  fun p => (hφ p).clm_bundle_inverse (hinv p)
+  fun p => (hφ p).qinClm_bundle_inverse (hinv p)
 
 end Inverse
 

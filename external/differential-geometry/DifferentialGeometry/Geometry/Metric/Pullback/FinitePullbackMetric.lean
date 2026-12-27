@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
@@ -161,7 +162,7 @@ variable {E F H G M N : Type*}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   [TopologicalSpace N] [ChartedSpace G N] [IsManifold J 1 N]
 
-def pullback {n s m : WithTop ℕ∞}
+def qinPullback {n s m : WithTop ℕ∞}
     (g : Bundle.ContMDiffRiemannianMetric J n F (TangentSpace J : N → Type _))
     (f : M → N) (hf : ContMDiff I J s f)
     (himm : ∀ x, Function.Injective (mfderiv I J f x))
@@ -191,13 +192,13 @@ def pullback {n s m : WithTop ℕ∞}
       (I := I) (J := J) (M := M) (N := N) g hmn hms (hf x)
 
 @[simp]
-theorem pullback_inner {n s m : WithTop ℕ∞}
+theorem qinPullback_inner {n s m : WithTop ℕ∞}
     (g : Bundle.ContMDiffRiemannianMetric J n F (TangentSpace J : N → Type _))
     (f : M → N) (hf : ContMDiff I J s f)
     (himm : ∀ x, Function.Injective (mfderiv I J f x))
     (hmn : m ≤ n) (hms : m + 1 ≤ s) (x : M) (v w : TangentSpace I x) :
-    (pullback g f hf himm hmn hms).inner x v w =
+    (qinPullback g f hf himm hmn hms).inner x v w =
       g.inner (f x) (mfderiv I J f x v) (mfderiv I J f x w) := by
-  simp [pullback, Bundle.ContMDiffRiemannianMetric.pullbackInner_apply]
+  simp [qinPullback, Bundle.ContMDiffRiemannianMetric.pullbackInner_apply]
 
 end Bundle.ContMDiffRiemannianMetric

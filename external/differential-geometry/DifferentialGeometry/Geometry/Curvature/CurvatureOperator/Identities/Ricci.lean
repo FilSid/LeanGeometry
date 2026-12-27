@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import DifferentialGeometry.Geometry.Curvature.CurvatureOperator.Ricci.Basic
@@ -424,7 +425,7 @@ theorem inner_cov_gradFun_eq_abstractHessian [I.Boundaryless]
   have : ContMDiff I (I.prod 𝓘(ℝ, E)) ∞ (T% Y) := hY
   have hbridge :
       abstractHessian (I := I) g f x =
-        (CovariantDerivative.trivial I M ℝ).hessian
+        (CovariantDerivative.qinTrivial I M ℝ).hessian
           (leviCivitaConnection (I := I) g) f x := by
     rw [CovariantDerivative.hessian_trivial_eq_cotangentCov (I := I)
       (leviCivitaConnection (I := I) g) (hf.contMDiffAt.of_le (by norm_num))]

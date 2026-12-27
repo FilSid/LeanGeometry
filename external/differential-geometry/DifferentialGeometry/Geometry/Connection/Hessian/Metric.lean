@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.MDifferentiable
@@ -28,7 +29,7 @@ theorem hessian_eq_inner_cov_gradient_of_metricCompatible
     (hcov : DifferentialGeometry.Geometry.Connection.IsMetricCompatible cov g)
     {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f) (x : M)
     (v w : TangentSpace I x) :
-    (trivial I M ℝ).hessian cov f x v w =
+    (qinTrivial I M ℝ).hessian cov f x v w =
       g.inner x
         ((cov (fun y => DifferentialGeometry.Geometry.Operator.gradFun (I := I) g f y) x) v) w := by
   classical

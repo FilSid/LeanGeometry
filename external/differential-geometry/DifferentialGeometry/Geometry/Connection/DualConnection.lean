@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import DifferentialGeometry.Geometry.Connection.HomBundle.General
@@ -29,7 +30,7 @@ variable {V : M → Type*} [TopologicalSpace (TotalSpace F V)]
 noncomputable def dual (cov : CovariantDerivative I F V) :
     CovariantDerivative I (F →L[ℝ] ℝ) (fun x : M => V x →L[ℝ] ℝ) :=
   DifferentialGeometry.Geometry.Connection.HomBundle.General.homBundleCovariantDerivativeGen
-    I M F V ℝ (Bundle.Trivial M ℝ) cov (trivial I M ℝ)
+    I M F V ℝ (Bundle.Trivial M ℝ) cov (qinTrivial I M ℝ)
 
 omit [CompleteSpace E] [SigmaCompactSpace M] [CompleteSpace F] in
 theorem dual_apply
@@ -39,16 +40,16 @@ theorem dual_apply
     (dual cov theta x v) (Y x) =
       mvfderiv (I := I) (fun y => theta y (Y y)) x v - theta x (cov Y x v) := by
   change (DifferentialGeometry.Geometry.Connection.HomBundle.General.homBundleCovariantDerivativeGen
-    I M F V ℝ (Bundle.Trivial M ℝ) cov (trivial I M ℝ)
+    I M F V ℝ (Bundle.Trivial M ℝ) cov (qinTrivial I M ℝ)
     theta x v) (Y x) = _
   rw [DifferentialGeometry.Geometry.Connection.HomBundle.General.homBundleCovariantDerivativeGen_apply
-    I M F V ℝ (Bundle.Trivial M ℝ) cov (trivial I M ℝ) theta Y x v]
-  simp [trivial_apply]
+    I M F V ℝ (Bundle.Trivial M ℝ) cov (qinTrivial I M ℝ) theta Y x v]
+  simp [qinTrivial_apply]
 
 noncomputable instance dual_contMDiff
     (cov : CovariantDerivative I F V) [ContMDiffCovariantDerivative cov ∞] :
     ContMDiffCovariantDerivative (dual cov) ∞ :=
   DifferentialGeometry.Geometry.Connection.HomBundle.General.homBundleCovariantDerivativeGen_contMDiff
-    I M F V ℝ (Bundle.Trivial M ℝ) cov (trivial I M ℝ)
+    I M F V ℝ (Bundle.Trivial M ℝ) cov (qinTrivial I M ℝ)
 
 end CovariantDerivative

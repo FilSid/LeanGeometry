@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import Mathlib.Analysis.Normed.Module.Multilinear.Curry
@@ -31,12 +32,12 @@ def toBlockAlternating (p q : ℕ)
       i ≠ j → v i = v j → T (Fin.append v w) = 0) :
     E [⋀^Fin p]→L[𝕜] E [⋀^Fin q]→L[𝕜] F := by
   let C := (T.domDomCongr finSumFinEquiv.symm).currySum
-  let B := alternatizationCLM.compContinuousMultilinearMap C
+  let B := qinAlternatizationCLM.compContinuousMultilinearMap C
   exact
     { B with
       map_eq_zero_of_eq' := by
         intro v i j hv hij
-        change alternatizationCLM (C v) = 0
+        change qinAlternatizationCLM (C v) = 0
         have hz : C v = 0 := by
           ext w
           rw [show C v w = T (Fin.append v w) from
@@ -61,7 +62,7 @@ theorem toBlockAlternating_apply (p q : ℕ)
         change C v u = 0
         rw [currySum_domDomCongr_finSumFinEquiv_apply]
         exact hright v u i j hij hu }
-  change alternatizationCLM A.toContinuousMultilinearMap w = _
+  change qinAlternatizationCLM A.toContinuousMultilinearMap w = _
   rw [alternatizationCLM_apply_toContinuousMultilinearMap]
   exact currySum_domDomCongr_finSumFinEquiv_apply p q T v w
 

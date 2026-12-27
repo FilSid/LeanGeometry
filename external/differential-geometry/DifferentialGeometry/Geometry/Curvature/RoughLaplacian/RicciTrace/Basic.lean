@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Disambiguate Qin names in the shared library.
 module
 
 public import DifferentialGeometry.Analysis.FunctionalAnalysis.TensorField.Contraction
@@ -219,7 +220,7 @@ theorem ricSlotOpFib_contMDiff (g : SmoothRiemannianMetric I M) (s : ℕ) :
         (E := fun z : M => TangentSpace I z →L[ℝ] Tensor0SSpace s I z) x
         (((tensor0SCurry (I := I) (M := M) (𝕜 := ℝ) s x) (Y x)).comp
           (ricEndoRaisedFib (I := I) g x))) :=
-    ContMDiff.clm_bundle_comp (b := id)
+    ContMDiff.qinClm_bundle_comp (b := id)
       (F₁ := E) (V₁ := fun x : M => TangentSpace I x)
       (F₂ := E) (V₂ := fun x : M => TangentSpace I x)
       (F₃ := Tensor0SModel s ℝ E) (V₃ := fun x : M => Tensor0SSpace s I x)

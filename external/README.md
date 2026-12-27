@@ -60,8 +60,8 @@ Mathlib-only graph contains no nested sources or exceptions.
 `260d78bde1734eea2c25ed8b015c254d680f481f`. Lean 4.36.0 throughout,
 [Apache-2.0](differential-geometry/LICENSE), [NOTICE](differential-geometry/NOTICE).
 All 27,130 Lean files are preserved. The root maintains
-120 modules including the five client imports and the simplex probe.
-The other 27,010 remain archived. Run the strict audit and the
+1,502 modules including the [Poisson closure](differential-geometry/provenance/POISSON.md).
+The other 25,628 remain archived. Run the strict audit and repeat the
 [provider checks](differential-geometry/provenance/TAU_CETI_AUDIT.md).
 Verify the original tree with `--origin` and reproduce the
 [nested checks and exceptions](differential-geometry/provenance/README.md).
