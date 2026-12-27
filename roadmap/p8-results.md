@@ -1811,3 +1811,25 @@ were new. The input check has SHA-256
 `284bdb2273c999765c7b4dd359d2d008583b9543c1b859d0f1b0a77bd29dab2c`.
 The producer was invoked without reuse. This records its starting
 conditions only.
+
+### Standalone build recovery
+
+The first cold invocation at `39205257` failed in the root build
+with a disk write error (ENOSPC). The first failing module was
+`DifferentialGeometry.Topology.Manifold.PartialDiffeomorph.Defs`.
+Lake exited 1. There was no test or external step, record, approval
+or reuse. The preserved strict log has SHA-256
+`609848dbab2b23824b35c85e813121177eafbde088bc875452e9b7c6563f29bc`.
+Sizing from the child footprint missed 7,692 temporary compiler
+inputs archived earlier. Full cold production recreates them.
+
+We discarded the failed outputs, verified the empty inventory and
+matched the ten locked sources, tree and toolchain to the original
+preflight byte for byte. The retry started with three new dedicated
+memory volumes and no parent. The separate parked project caches
+were released after checking all 1,606 module traces, which were
+retained. The 63 original Qin fallback products were matched to the
+21 source comparisons and archived separately with SHA-256
+`15448616e8b00d48e28e6fb802ad87c5d87782cfed9c0407fc1f5621917e64ca`.
+Historical Git, source, logs and reviews remain available. The
+standalone build receives no artifacts from these archives.

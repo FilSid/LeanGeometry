@@ -12,8 +12,10 @@ checkout unchanged. Preserve both historical scopes,
 the P7 entries, the [21 source reviews](p8-results.md#p83-independent-source-decisions)
 and the checked child archive. Roll back KAWA to `9b974387`.
 
-Check the cold producer and logs at `39205257` with no inherited
-products. Require both project and Qin kernel replays, fallback
+The [first standalone attempt](p8-results.md#standalone-build-recovery)
+ran out of disk. Keep its failure log separate. The second
+invocation at `39205257` passed empty-input verification and started
+from scratch. Check its producer, logs and product digests. Require both project and Qin kernel replays, fallback
 review, downstream applications, individual helper and provider
 review, all successor commands, actual tests, fresh reports and
 the cumulative physical comparison before declaring P8.4 complete.
