@@ -114,3 +114,20 @@ to its external audit entry. All 4,857 compiled object, server and
 private component hashes matched the prior runs. The comparison
 manifest has SHA-256
 `7bfa8ac6896848e4b651fbabf43475c16c3b8d6eeb25bdc2fe5d3da0d20d90c3`.
+
+### Timing corrections for the frozen candidate
+
+**2026-12-27 UTC.** Use the following two trial peaks in place of
+the values in the [timing notes](https://github.com/FilSid/LeanGeometry/blob/2fa945ecedab6e4a574420e37979e1ae37291178/roadmap/p8-results.md#proof-timing-and-scope).
+The [36 measurements](2fa945ecedab6e4a574420e37979e1ae37291178/timings.tsv)
+come from the CPU and TIMED lines in each job. Peak RSS is the
+largest single invocation in the indicated comparison.
+
+| Run and scope | Three trial peaks, KiB | Correct maximum, KiB | Originally reported, KiB |
+| --- | --- | ---: | ---: |
+| [52081715289](https://github.com/FilSid/LeanGeometry/actions/runs/52081715289/job/161039838168), earlier-slit module only | 2,333,124 · 2,335,152 · 2,337,140 | 2,337,140 | 2,335,152 |
+| [52087929855](https://github.com/FilSid/LeanGeometry/actions/runs/52087929855/job/161059634900), three-file sequence | 2,386,284 · 2,383,452 · 2,395,344 | 2,395,344 | 2,396,552 |
+
+The original arms peaked at 2,439,168 and 2,430,448 KiB respectively.
+The wall-time medians reproduce exactly. The last trial took 17.121 s
+against 105.342 s. Compare arms within each job.
