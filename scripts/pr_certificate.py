@@ -1,4 +1,4 @@
-"""Collect PR evidence after Lean CI. Read only the current PR and its own comments."""
+"""Verify the tested PR after Lean CI. Collect reports only for package and migration work."""
 
 import hashlib
 import json
@@ -24,8 +24,8 @@ PACKAGE_INPUTS = {"lakefile.toml", "lakefile.lean", "lean-toolchain", "lake-mani
 paper_config = ci_scope.paper_config
 
 
-def required_scopes(paths):
-    """Conservative path check. Reviewers still check coverage by mathematical content."""
+def required_scopes(paths, *, retirements=None):
+    """Choose formal reports from the actual change, never from the PR description."""
     packages = (ci_scope.ALL - {ci_scope.ROOT}) | {"examples/starter", "compat/qin", "compat/openga"}
     packages |= {pkg for p in paths if (pkg := paper_config(p))}
     scopes = set()
@@ -49,12 +49,25 @@ def required_scopes(paths):
                 owners = (p for p in packages if path.startswith(p + "/"))
                 fallback = "/".join(path.split("/")[:2]) if path.count("/") >= 2 else "."
                 scopes.add(max(owners, key=len, default=fallback))
+    entries = retirements or {}
+    scopes.update(entries)
+    scopes.update(r["destination"] for r in entries.values())
+    # Independent projects and mixed changes retain every affected scope.
+    # A lock change alone still requires CI and public interface review.
+    if scopes == {"main"} and not any(
+            path in PACKAGE_INPUTS or path in {"docs/upstreams.json", retirement.MANIFEST}
+            for path in paths):
+        return set()
     return scopes
 
 
 def evidence_scopes(diff):
-    entries = diff.retirements or {}
-    return required_scopes(diff.files) | entries.keys() | {r["destination"] for r in entries.values()}
+    required = required_scopes(diff.files, retirements=diff.retirements)
+    if diff.merge_files and not diff.merge_files.keys() <= diff.files.keys():
+        combined = required_scopes(diff.files.keys() | diff.merge_files.keys(), retirements=diff.retirements)
+        if combined - required:
+            raise ValueError("Test merge adds package or migration obligations. Refresh the PR head.")
+    return required
 
 
 def distinct(claims):
@@ -164,7 +177,17 @@ def collect(repo, number, head, base, *, merge, checked, fetch=api):
         raise ValueError("PR or test merge requires additional Lean verification.")
     required = evidence_scopes(proposed)
     original = pr["body"]
-    raw, links = body_fields(original or "")
+    result = ({}, [], [])
+    if required:
+        result = collect_reports(repo, number, head, proposed, required, original or "", fetch)
+    if current_pr()["body"] != original:
+        raise ValueError("PR changed while collecting evidence.")
+    return result
+
+
+def collect_reports(repo, number, head, proposed, required, text, fetch):
+    root = f"repos/{repo}"
+    raw, links = body_fields(text)
     claims = expand_claims(raw, proposed)
 
     def read_comment(cid):
@@ -194,8 +217,6 @@ def collect(repo, number, head, base, *, merge, checked, fetch=api):
     for cid, body in comments.items():
         if read_comment(cid) != body:
             raise ValueError(f"Certificate comment {cid} changed during collection. Recheck the evidence.")
-    if current_pr()["body"] != original:
-        raise ValueError("PR changed while collecting evidence.")
     return reports, claims, reviews
 
 
@@ -227,7 +248,7 @@ def main():
         reports, claims, reviews = collect(repo, number, head, base, merge=merge, checked=set(targets))
     except (KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
         # Avoid interpreting untrusted report text as runner commands.
-        print("PR certificate unavailable.", ascii(str(error)), file=sys.stderr)
+        print("PR verification failed.", ascii(str(error)), file=sys.stderr)
         return 1
     directory = Path(env["RUNNER_TEMP"]) / "pr-evidence"
     directory.mkdir()
@@ -235,15 +256,18 @@ def main():
     if targets:
         tested = ", ".join("LeanGeometry" if p == ci_scope.ROOT else p for p in targets)
         result = f"Build, tests and audits passed for {tested}"
-    lines = ["## LeanGeometry PR verification certificate", "",
+    lines = ["## LeanGeometry PR verification", "",
              f"{repo} #{number} · head `{head}`", "",
-             f"{result} on test merge `{merge}` against base `{base}`.", "",
-             f"CI checked the revision, report structure and coverage of {len(claims)} "
-             "distinct declared main targets. The maintainer checks the full diff for omissions, "
-             "review independence, package logs and build provenance. "
-             "CI makes no mathematical verdict and cannot attest to upstream cache production."]
-    if not reports:
-        lines.append("\nChecks only. No mathematical claim certified.")
+             f"{result} on test merge `{merge}` against base `{base}`.", ""]
+    if reports:
+        lines.append(f"CI checked the revision, report structure and coverage of {len(claims)} "
+                     "distinct declared main targets. The maintainer checks the full diff for omissions, "
+                     "review independence, package logs and build provenance. "
+                     "CI makes no mathematical verdict and cannot attest to upstream cache production.")
+    else:
+        lines.append("CI verified the PR revision and build coverage. No certificate was required. "
+                     "Mathematical changes still require independent review of the source, "
+                     "statement and downstream use. CI makes no mathematical verdict.")
     targets = set(claims)
     for (cid, report), review in zip(reports.items(), reviews, strict=True):
         data = report.encode()

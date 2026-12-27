@@ -53,7 +53,8 @@ class CollectorTests(unittest.TestCase):
         self.pr = dict(number=7, head=dict(sha=HEAD), state="open", merge_commit_sha=MERGE,
                        body=f"Claim: {TARGET}\n",
                        base=dict(sha=BASE, ref="main", repo=dict(full_name=REPO)))
-        self.files = {MAIN: "M"}
+        # Mixed root dependency and library changes retain the full migration checks.
+        self.files = {MAIN: "M", "lake-manifest.json": "M"}
         self.responses = {}
 
     def attach(self, cid, report):
@@ -189,6 +190,42 @@ class CollectorTests(unittest.TestCase):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "additional Lean"):
                 self.collect(checked=set())
 
+    def test_ordinary_library_change_needs_ci_and_no_comment_or_claim_protocol(self):
+        self.files = {MAIN: "A", "test/LeanGeometryTests/GMT.lean": "M"}
+        for body in (None, "", "Claim: a sentence.\nCertificate: example"):
+            self.pr["body"] = body
+            with self.subTest(body=body), patch.object(pr_certificate, "body_fields",
+                                                       side_effect=AssertionError):
+                self.assertEqual(self.collect(checked={"."}), {})
+        with self.assertRaisesRegex(ValueError, "additional Lean"):
+            self.collect(checked=set())
+
+    def test_package_or_pin_change_keeps_library_reports(self):
+        self.pr["body"] = "Ordinary work"
+        for path in (*pr_certificate.PACKAGE_INPUTS, "docs/upstreams.json", "external/X/SOURCE_MAP.json",
+                     "external/X/F.lean", OTHER):
+            self.files = {MAIN: "M", path: "M"}
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "Missing current evidence.*main"):
+                self.collect()
+
+    def test_ordinary_receipt_binds_checks_without_asserting_review(self):
+        with tempfile.TemporaryDirectory() as temp:
+            summary = Path(temp) / "summary"
+            env = dict(GITHUB_REPOSITORY=REPO, PR_NUMBER="7", PR_HEAD=HEAD, PR_BASE=BASE,
+                       GITHUB_SHA=MERGE, RUNNER_TEMP=temp, GITHUB_STEP_SUMMARY=str(summary),
+                       CI_SCOPE='["."]', CI_RUNNERS='[{"package":"."}]')
+            with patch.dict(os.environ, env), patch.object(pr_certificate, "collect",
+                                                           return_value=({}, [], [])):
+                self.assertEqual(pr_certificate.main(), 0)
+            folder = Path(temp) / "pr-evidence"
+            self.assertEqual(list(folder.iterdir()), [folder / "verification.md"])
+            receipt = (folder / "verification.md").read_text()
+            self.assertEqual(receipt, summary.read_text())
+            for value in (REPO, "#7", HEAD, MERGE, BASE, "passed for LeanGeometry",
+                          "independent review", "no mathematical verdict"):
+                self.assertIn(value, receipt)
+            self.assertNotIn("distinct declared", receipt)
+
     def test_paper_report_cannot_cover_an_omitted_dependency_check(self):
         self.pr["body"] = None
         self.files = {"papers/Tosatti-KAWA/KAWANegative.lean": "M"}
@@ -307,13 +344,14 @@ class CollectorTests(unittest.TestCase):
 
     def test_metadata_drift(self):
         self.attach(11, self.report)
-        for change in (dict(head=dict(sha=BASE)), dict(base=dict(self.pr["base"], sha=HEAD)),
-                       dict(base=dict(self.pr["base"], ref="other")),
-                       dict(base=dict(self.pr["base"], repo={"full_name": "other/repo"})),
-                       dict(number=8), dict(merge_commit_sha=None), dict(merge_commit_sha=BASE),
-                       dict(state="closed"), dict(body="Edited")):
-            with self.subTest(change=change), self.assertRaises(ValueError):
-                self.collect(**change)
+        for self.files in (self.files, {MAIN: "M"}):
+            for change in (dict(head=dict(sha=BASE)), dict(base=dict(self.pr["base"], sha=HEAD)),
+                           dict(base=dict(self.pr["base"], ref="other")),
+                           dict(base=dict(self.pr["base"], repo={"full_name": "other/repo"})),
+                           dict(number=8), dict(merge_commit_sha=None), dict(merge_commit_sha=BASE),
+                           dict(state="closed"), dict(body="Edited")):
+                with self.subTest(files=self.files, change=change), self.assertRaises(ValueError):
+                    self.collect(**change)
 
     def test_duplicate_claim_is_not_extra_coverage(self):
         self.attach(7, self.report)

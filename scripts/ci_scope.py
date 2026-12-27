@@ -78,6 +78,7 @@ class Diff(NamedTuple):
     projects: set[str]
     retirements: dict | None = None
     inactive: frozenset[str] = frozenset()
+    merge_files: dict[str, str] | None = None  # Keep PR paths separate from the tested integration.
 
 
 def git(*args):
@@ -188,16 +189,18 @@ def proposed_changes(base, head, *, merge=None):
     if proposed.retirements != merged.retirements or proposed.inactive != merged.inactive:
         raise ValueError("PR and test merge disagree about package retirement. Refresh the head.")
     retirement.verify_integration(git, head, merge, proposed.retirements)
-    return proposed._replace(projects=proposed.projects | merged.projects)
+    return proposed._replace(projects=proposed.projects | merged.projects, merge_files=merged.files)
 
 
-def scope(event, base, sha, head):
+def selection(event, base, sha, head):
+    """Derive live projects and the one-time paper comparison from the same Git plan."""
     if event == "pull_request":
         if not (base and head and sha) or commit("HEAD") != sha:
             raise ValueError("PR checkout does not match the tested merge.")
-        return proposed_changes(base, head, merge=sha).projects
+        diff = proposed_changes(base, head, merge=sha)
+        selected = diff.projects
     # Pushes can lack a usable previous tip. Never omit builds in that case.
-    if event == "push" and sha and re.fullmatch("[0-9a-f]{40}", sha):
+    elif event == "push" and sha and re.fullmatch("[0-9a-f]{40}", sha):
         if commit("HEAD") != sha:
             raise ValueError("Push checkout does not match the tested revision.")
         try:
@@ -205,30 +208,39 @@ def scope(event, base, sha, head):
         except ValueError:
             verify_history(sha)
             # This is already a trusted main tip. Rebuild every active project.
-            return ALL - retirement.deployed(git, sha).keys()
+            return ALL - retirement.deployed(git, sha).keys(), True
         diff = plan(base, sha)
-        if commit(sha + "^1") == base:
-            return diff.projects
-        return (ALL - diff.inactive) | diff.projects
-    return ALL
+        selected = diff.projects
+        if commit(sha + "^1") != base:
+            selected = (ALL - diff.inactive) | selected
+    else:
+        return ALL, True
+    return selected, bool({KAWA, BRIDGE}.intersection(diff.retirements))
+
+
+def scope(event, base, sha, head):
+    return selection(event, base, sha, head)[0]
 
 
 def verify_replacements(event, base, sha, head):
+    """Run the four migration phases once per actual transition on this revision."""
     if commit("HEAD") != sha:
         raise ValueError("Replacement checkout does not match the tested revision.")
     if event == "pull_request":
-        proposed_changes(base, head, merge=sha)
+        diff = proposed_changes(base, head, merge=sha)
     elif event == "push":
         verify_history(sha)
         try:
             verify_history(base, sha)
         except (TypeError, ValueError):
-            pass  # No previous push tip. Check all deployed replacements below.
-        else:
-            plan(base, sha)
+            # Without a predecessor we cannot rule out a new transition.
+            retirement.run(retirement.deployed(git, sha))
+            return
+        diff = plan(base, sha)
     else:
         raise ValueError("Unknown replacement build event.")
-    retirement.run(retirement.deployed(git, sha))
+    if diff.retirements:
+        retirement.run(diff.retirements)
 
 
 if __name__ == "__main__":
@@ -238,7 +250,10 @@ if __name__ == "__main__":
         if sys.argv[1:] == ["--verify-replacements"]:
             verify_replacements(*event)
             sys.exit(0)
-        selected = scope(*event)
+        selected, paper_retirement = selection(*event)
     except ValueError as error:
         sys.exit(f"Cannot verify CI scope. {error}")
+    if output := os.getenv("GITHUB_OUTPUT"):
+        with open(output, "a") as stream:
+            print("paper_retirement=" + str(paper_retirement).lower(), file=stream)
     print(json.dumps(sorted(selected), separators=(",", ":")))

@@ -1,4 +1,4 @@
-"""Preview evidence for proposed files or check local reports before opening a PR."""
+"""Check contribution scope before a PR. Verify reports for packages and migrations."""
 
 import argparse
 import hashlib
@@ -40,11 +40,12 @@ def preview(paths, claims, *, diff=None):
         evidence = "scripts/acceptance.py" if scope == "main" else "a separate package report"
         print(f"- {scope} needs independent review and {evidence} at the PR head.")
     if not scopes:
-        print("CI only by path. Include independent evidence for any mathematical claim.")
+        print("No certificate required by path. For mathematics, check the source, strict build, "
+              "tests, downstream use and transitive axioms. Record independent review of this revision.")
     if claims:
         pr_certificate.validate_claims(claims)
         if diff is None:
-            print("Preview only. Check the committed branch and reports with --base before delivery.")
+            print("Preview only. Check the committed branch with --base before delivery.")
             for name in claims:
                 print("Planned target:", name)
     elif "main" in scopes:
@@ -84,6 +85,14 @@ def comment(path):
     return text.replace("\r\n", "\n").strip()
 
 
+def draft(body):
+    text = body.read_bytes().decode("utf-8")
+    if len(text) > GITHUB_TEXT_LIMIT:
+        raise ValueError(f"{body} has {len(text)} characters. Fit the description within "
+                         f"{GITHUB_TEXT_LIMIT} characters.")
+    return text
+
+
 def check_body(body, claims, count):
     lines = "\n".join(f"Claim: {name}" for name in claims)
     if len(lines) > GITHUB_TEXT_LIMIT:
@@ -94,10 +103,7 @@ def check_body(body, claims, count):
             print(f"Allow for prose and {count} certificate links in addition to {len(lines)} "
                   f"claim characters. Check the complete draft with --body FILE.")
         return
-    text = body.read_bytes().decode("utf-8")
-    if len(text) > GITHUB_TEXT_LIMIT:
-        raise ValueError(f"{body} has {len(text)} characters. Fit the description within "
-                         f"{GITHUB_TEXT_LIMIT} using retirement/<digest> where applicable.")
+    text = draft(body)
     raw, links = pr_certificate.body_fields(text)
     pr_certificate.distinct(raw)
     if set(raw) != set(claims):
@@ -119,8 +125,27 @@ def check(base, reports, claims, logs, replay, body=None):
     if any(path.rpartition("/")[2] in pr_certificate.PACKAGE_INPUTS for path in proposed.files):
         print("Build inputs changed. Compare public effects even for lock-only changes "
               "(docs/public-interface.md).")
-    expanded = pr_certificate.expand_claims(claims, proposed)
+    expanded = pr_certificate.expand_claims(claims, proposed) if claims else []
     required = preview(proposed.files, expanded, diff=proposed)
+    if required or reports or claims or logs or replay:
+        check_reports(proposed, head, required, reports, expanded, logs, replay)
+    if required:
+        check_body(body, claims, len(reports))
+    elif body is not None:
+        print(f"Draft uses {len(draft(body))}/{GITHUB_TEXT_LIMIT} characters.")
+    if clean_head() != head or ci_scope.commit(base) != target:
+        raise ValueError("Base or HEAD changed while checking the contribution.")
+    if not required:
+        print("Local scope checks passed. Verify actual CI and review before merging.")
+        return
+    print("Local file and report checks passed. Review scope, independence and logs before merging.")
+    if claims:
+        print("Compare these targets with the diff. With authorization, copy them into the PR body.")
+        for name in claims:
+            print("Claim:", name)
+
+
+def check_reports(proposed, head, required, reports, expanded, logs, replay):
     reviews = pr_certificate.check_coverage(
         required, expanded, (comment(path) for path in reports), head,
         retirements=proposed.retirements, inactive=proposed.inactive)
@@ -142,18 +167,10 @@ def check(base, reports, claims, logs, replay, body=None):
     if extra:
         raise ValueError("Certified targets absent from --expect. Reconcile the task and reports: "
                          + ", ".join(sorted(extra)))
-    check_body(body, claims, len(reviews))
     if replay:
         replay_clients(main, head)
     elif main:
         print("Client output not replayed. Use --replay only in a trusted checkout.")
-    if clean_head() != head or ci_scope.commit(base) != target:
-        raise ValueError("Base or HEAD changed while checking reports.")
-    print("Local file and report checks passed. Review scope, independence and logs before merging.")
-    if claims:
-        print("Compare these targets with the diff. With authorization, copy them into the PR body.")
-        for name in claims:
-            print("Claim:", name)
 
 
 def main():
@@ -166,7 +183,7 @@ def main():
     parser.add_argument("--expect", action="append", default=[], metavar="NAME",
                         help="local NAME, upstream IMPORT::NAME or with --base retirement/DIGEST")
     parser.add_argument("--body", type=Path, metavar="FILE",
-                        help="check complete draft description size, claims and link inventory offline")
+                        help="check draft size and, when reports are required, claims and link inventory")
     parser.add_argument("--log", action="append", default=[], type=Path,
                         help="combined log from a separate package, repeat for additional logs")
     parser.add_argument("--replay", action="store_true",

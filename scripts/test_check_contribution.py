@@ -78,7 +78,7 @@ class ContributionTests(unittest.TestCase):
     def test_plan_without_git(self):
         (self.repo / "README.md").touch()
         docs = self.check("--plan", "README.md")
-        self.assertIn("CI only", docs)
+        self.assertIn("No certificate required", docs)
         plan = self.check("--plan", MAIN, MODULE)
         # The common instructions also mention the target branch main.
         self.assertGreater(plan.count("main"), docs.count("main"))
@@ -96,12 +96,28 @@ class ContributionTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.check("--plan", path, ok=False)
 
-    def test_subdirectory_cannot_hide_library_changes(self):
+    def test_ordinary_library_scope_from_subdirectory_needs_no_reports(self):
         self.git("init", "-q")
         base = self.commit("README.md")
         self.commit(MAIN)
         self.commit("scripts/README.md")
         self.git("config", "diff.relative", "true")
+        self.repo = self.repo / "scripts"
+        plan = self.check("--plan", MAIN)
+        current = self.check("--base", base)
+        self.assertIn("2 path(s)", current)
+        for output in (plan, current):
+            self.assertIn("No certificate required", output)
+            self.assertIn("independent review", output)
+            for marker in ("--expect", "--replay", "acceptance.py", "Claim:"):
+                self.assertNotIn(marker, output)
+        body = self.log.parent / "body.md"
+        body.write_text("Claim: choose a point.\nCertificate: example")
+        self.assertIn("Draft uses", self.check("--base", base, "--body", body))
+        body.write_text("x" * 65537)
+        self.check("--base", base, "--body", body, ok=False)
+        self.repo = self.repo.parent
+        self.commit("lake-manifest.json")
         self.repo = self.repo / "scripts"
         self.assertIn("main needs independent review", self.check("--base", base, ok=False))
 
@@ -138,6 +154,7 @@ class ContributionTests(unittest.TestCase):
     def test_expected_results_in_branch_check(self):
         self.git("init", "-q")
         base = self.commit("README.md")
+        self.commit("lake-manifest.json")
         head = self.commit(MAIN)
         report = self.repo.parent / "main.md"
         report.write_text(main_report().replace(HEAD, head))
@@ -152,6 +169,7 @@ class ContributionTests(unittest.TestCase):
     def test_claim_inventory_and_draft(self):
         self.git("init", "-q")
         base = self.commit("README.md")
+        self.commit("lakefile.toml")
         head = self.commit(MAIN)
         report = self.repo.parent / "main.md"
         report.write_text(main_report().replace(HEAD, head))

@@ -57,11 +57,14 @@ class Tree:
         if not isinstance(self.registry, dict) or self.registry.keys() - SUCCESSORS.keys():
             raise ValueError("Unknown package retirement.")
 
-    def text(self, path):
+    def blob(self, path):
         mode, kind, oid = self.files.get(path, (None, None, None))
         if mode not in (b"100644", b"100755") or kind != b"blob":
             raise ValueError(f"Missing regular retirement input {path}.")
-        text = self.git("cat-file", "blob", oid.decode("ascii")).decode()
+        return oid.decode("ascii")
+
+    def text(self, path):
+        text = self.git("cat-file", "blob", self.blob(path)).decode()
         if not text.strip():
             raise ValueError(f"Empty retirement input {path}.")
         return text
@@ -219,22 +222,32 @@ def successor(tree, package, entry, *, initial):
         if (config["name"] != root or set(live) - set(roots)
                 or initial and sorted(roots) != sorted(live)):
             raise ValueError(f"Expected the complete maintained module list for {dest}.")
-    for module in live:
-        path = ("" if dest == "main" else dest + "/") + module_path(module)
-        if not re.search(r"(?m)^(?!(?:--|/-|import |module$|public import ))\w", tree.text(path)):
-            raise ValueError(f"Empty replacement source {path}.")
     client = entry["client"]
     if (not isinstance(client, str)
             or not re.fullmatch(r"test/independent/[A-Za-z0-9_]+\.lean", client)):
         raise ValueError(f"Expected an independent Lean client for {package}.")
-    driver, _ = header(tree.text("test/LeanGeometryTests.lean"))
-    for module in entry["tests"]:
-        if module not in driver:
-            raise ValueError(f"Unregistered replacement test {module}.")
     module, _, name = entry["probe"].partition("::")
     if (module not in live or not re.fullmatch(r"[\w.']+", name)
             or entry["declarations"] and name not in entry["declarations"].values()):
         raise ValueError("Expected a mapped replacement probe.")
+    prefix = "" if dest == "main" else dest + "/"
+    if not initial:
+        # Keep the public import and real clients. Lean checks current registration,
+        # use and axiom safety. Historical providers and probe syntax describe the move.
+        tree.text(prefix + module_path(module))
+        tree.text(client)
+        tree.text("test/LeanGeometryTests.lean")
+        for test in entry["tests"]:
+            tree.blob("test/" + module_path(test))
+        return
+    for provider in live:
+        path = prefix + module_path(provider)
+        if not re.search(r"(?m)^(?!(?:--|/-|import |module$|public import ))\w", tree.text(path)):
+            raise ValueError(f"Empty replacement source {path}.")
+    driver, _ = header(tree.text("test/LeanGeometryTests.lean"))
+    for test in entry["tests"]:
+        if test not in driver:
+            raise ValueError(f"Unregistered replacement test {test}.")
     # A fixed prefix avoids attempting to parse arbitrary Lean strings or comments.
     exercises = set()
     for path in [client, *("test/" + module_path(m) for m in entry["tests"])]:

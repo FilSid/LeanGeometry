@@ -4,6 +4,9 @@ from contextlib import chdir, redirect_stdout
 from hashlib import sha256
 from io import StringIO
 import json
+import os
+import subprocess
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -313,6 +316,79 @@ class RetirementTests(History):
                 ci_scope.verify_replacements(event, self.base, merge, pr_head)
                 run.assert_called_once_with(entries)
 
+    def test_trusted_paper_signal_matches_the_transition(self):
+        output = self.history.root / "output"
+
+        def check(base, head, merge, projects, expected):
+            git("update-ref", "--no-deref", "HEAD", merge)
+            for event in (("pull_request", "push") if head else ("push",)):
+                output.write_text("")
+                env = dict(os.environ, GITHUB_EVENT_NAME=event, BASE_SHA=base, GITHUB_SHA=merge,
+                           PR_HEAD=head if event == "pull_request" else "", GITHUB_OUTPUT=str(output))
+                raw = subprocess.check_output([sys.executable, "-B", ci_scope.__file__], env=env)
+                self.assertEqual(json.loads(raw), projects)
+                self.assertEqual(output.read_text(), f"paper_retirement={expected}\n")
+
+        files, entries = self.plan(BRIDGE)
+        head, merge = self.propose(files, entries)
+        check(self.base, head, merge, [".", KAWA], "true")
+        self.base = merge
+        files[MAIN] += "def additional := 1\n"
+        head, merge = self.propose(files, entries)
+        check(self.base, head, merge, ["."], "false")
+        check("0" * 40, None, merge, [".", KAWA], "true")
+
+    def test_later_edits_check_current_contracts_without_replaying_the_move(self):
+        files, entries = self.plan(BRIDGE)
+        entry = entries[BRIDGE]
+        entry["modules"].append("LeanGeometry.Internal")
+        helper = "LeanGeometry/Internal.lean"
+        files[helper] = "def auxiliary := 0\n"
+        head, deployed = self.propose(files, entries)
+        self.assertEqual(ci_scope.proposed_changes(self.base, head, merge=deployed).retirements, entries)
+        self.base = deployed
+
+        # Historical providers and the migration-only #check prefix can change.
+        del files[helper]
+        client, test = entry["client"], "test/LeanGeometryTests/KawaQin.lean"
+        for path in (client, test):
+            files[path] = files[path].replace(f"#check {TARGET}\n", "-- Exercise the result directly.\n")
+        head, merge = self.propose(files, entries)
+        diff = ci_scope.proposed_changes(self.base, head, merge=merge)
+        self.assertEqual((diff.projects, diff.retirements), ({"."}, {}))
+        git("update-ref", "--no-deref", "HEAD", merge)
+        with patch.object(retirement, "run") as run:
+            ci_scope.verify_replacements("pull_request", self.base, merge, head)
+            ci_scope.verify_replacements("push", self.base, merge, None)
+            run.assert_not_called()
+
+        for path in (MAIN, client, test):
+            tip, _ = self.propose({p: v for p, v in files.items() if p != path}, entries)
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, path):
+                ci_scope.proposed_changes(self.base, tip)
+        for registry in ({}, {BRIDGE: dict(entry, source=head)}):
+            tip, _ = self.propose(files, registry)
+            with self.assertRaisesRegex(ValueError, "remain intact"):
+                ci_scope.proposed_changes(self.base, tip)
+        for path in ("KawaQin.lean", "lakefile.toml", "lean-toolchain"):
+            tip, _ = self.propose({**files, BRIDGE + "/" + path: "restored"}, entries)
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "still active"):
+                ci_scope.proposed_changes(self.base, tip)
+
+    def test_later_retirement_and_unavailable_push_predecessor(self):
+        files, entries = self.plan(QIN, BRIDGE)
+        _, self.base = self.propose(*self.plan(QIN))
+        files[MAIN] += "def additional := 1\n"
+        head, merge = self.propose(files, entries)
+        git("update-ref", "--no-deref", "HEAD", merge)
+        for event, pr_head in (("pull_request", head), ("push", None)):
+            with self.subTest(event=event), patch.object(retirement, "run") as run:
+                ci_scope.verify_replacements(event, self.base, merge, pr_head)
+                run.assert_called_once_with({BRIDGE: entries[BRIDGE]})
+        with patch.object(retirement, "run") as run:
+            ci_scope.verify_replacements("push", "0" * 40, merge, None)
+            run.assert_called_once_with(entries)
+
     def test_missing_registry_and_parent_without_bridge(self):
         files, _ = self.plan(OPENGA)
         head, merge = self.propose(files, None)
@@ -446,7 +522,12 @@ class RetirementTests(History):
                 head, merge = self.propose({**files, path: "update"}, entries)
                 self.assertEqual(self.scope(head, merge, "pull_request"), projects)
                 self.assertEqual(self.scope(head, merge, "push"), projects)
-                self.assertEqual(self.history.collect(head, merge, checked=projects), ({}, [], []))
-                with self.assertRaisesRegex(ValueError, "already retired"):
-                    self.history.collect(head, merge, checked=projects,
-                                         reports=[make_report(dict(REVIEW, revision=head), BRIDGE)])
+                stale = make_report(dict(REVIEW, revision=head), BRIDGE)
+                self.assertEqual(self.history.collect(head, merge, checked=projects, reports=[stale]),
+                                 ({}, [], []))
+
+        # In a later package change, an already retired package cannot claim a build.
+        head, merge = self.propose({**files, KAWA + "/checks/client.txt": "import KAWANegative"}, entries)
+        with self.assertRaisesRegex(ValueError, "already retired"):
+            self.history.collect(head, merge, checked={KAWA},
+                                 reports=[make_report(dict(REVIEW, revision=head), BRIDGE)])
