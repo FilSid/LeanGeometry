@@ -1932,3 +1932,60 @@ and draft checks passed. The trimmed checkout lacked compiled root
 dependencies. Root, integrated verification and submission rehearsal
 remain open. The experiment uses two models on one host. It supplies
 no cross-vendor, longitudinal or hosted PR result.
+
+### Second review and cumulative preflight
+
+At [e9207b3f](https://github.com/FilSid/LeanGeometry/commit/e9207b3f)
+the independent follow-up confirmed the two fixes, seven active
+applications and ten no-sorry checks in the Kähler clients, and
+208 distinct client and test sources within their groups. It exercised
+the actual selector and worker shell steps with recording stand-ins.
+Failure of any audit command or substitution of the prepared auditor
+blocked the worker. A raw string could still simulate a client.
+We reproduced the literal with Lean and the false positive with
+the selector. At `df682141` the selector ignores the quoted text.
+The real Git regression covers both one and two hash delimiters and
+a subsequent live use. Structural matching cannot establish relevance.
+
+The local readers now compare the exact mapped module and name pairs
+in the verified retirement transcripts against the main reports. All
+20 individual omissions across seven repeated names failed against
+the joint logs. The eight genuine child reports and their log passed
+both readers. The GitHub collector sees the signed-off log digest.
+The byte comparison needs the actual local files.
+
+At `e9207b3f`, 220 script tests, six pipeline tests, 13 skills, the
+lock, 17 source anchors, five vendor maps, 1,571 maintained module
+records and the import graph of 1,814 library and 352 test modules
+passed. The deployed and proposed readers saw 28,715 changed paths,
+the same ten scopes and four retirements, and one active root on
+the proposal and ordered local merge. The offline scope check took
+22.726 s and used 212,992 scratch bytes. Peak RSS was 65,152 KiB
+for the reader and 84,576 KiB for its largest child. The packet and
+the hosted PR still need their own checks.
+
+The new handoff's six paths reproduced the exact proposed tree on a
+local test merge. The branch and offline fork checks passed with the
+actual draft at the original experimental base, two PR metadata reads
+and no certificate or comment access. Ten changed or unavailable
+metadata and build-coverage cases failed without a receipt. This
+exercise simulated the GitHub responses. The mathematical verdict
+has its own reviewer and scope.
+
+### Keeping examples current
+
+The [catalog generator](../scripts/kawa/catalog.py) at `67fa3118` can
+update displaced line numbers from Lean's declaration index when
+regenerating the lecture checklist and graph. It retains the provider
+check. Read-only validation still fails on a stale link. Four tests
+passed. A moved link with a simulated declaration span recovered the
+exact ledger and both views. A separate live index recovered line 23
+for the backward Gaussian. The graph test exercised 498 selections,
+filters and 683 edges. The current views cover 549 declaration links.
+
+For the [timing comparison](https://github.com/FilSid/LeanGeometry/actions/runs/52081715289),
+a temporary read-only workflow at `4a96ae20` checks out `34951e73`
+and prepares the import closure. It uses a Mathlib cache for timing.
+It compares two proposed proof edits and their direct caller on
+fresh outputs, separately from the cold verification. Retain edits
+only after a measured improvement and independent review.
