@@ -1227,3 +1227,29 @@ used just the CalabiYau provider for failure of a positive uniform
 bound and the Disconnected provider for both counterexamples, with
 the usual inspection utilities where needed. Focused and integrated
 dependency results must remain separate.
+
+### Affine length and the tangent norm
+
+The first strict expansion at `308fcd78` **failed** in
+`Geometry.Geodesic.Reparametrization.Affine`. The earlier trial
+changed priorities after loading Qin. Changing the actual declaration
+priorities affects compilation inside Qin too. Affine has 87 transitive
+importers in the new closure. The old theorem used the model norm and
+omitted a section variable providing a Riemannian metric. With the
+lower fallback priority the metric was selected while elaborating
+the statement, making that omission impossible.
+
+At `91c38b66` remove the unused section variable and its corresponding
+omission, retaining the three others. The [length identity](../external/differential-geometry/DifferentialGeometry/Geometry/Geodesic/Reparametrization/Affine.lean)
+still applies to a differentiable path on a closed interval, allowing
+equal endpoints, and to a positive affine slope. There is no new
+metric, finiteness, nonzero rank or manifold assumption. Original
+and revised focused prints, including the reported axioms, have the
+same SHA-256
+`a570c19905198c7905c29ffb76bb2bd6f4750ee7896836a3deb96a04c32f3950`.
+These are printed comparisons and can elide proof details.
+
+Keep the failed run and diagnostic logs. All 134,072 products of
+the approved lectures build still matched individually. Discarded
+all 24,193 additional unverified products before the new strict run.
+Its only reuse parent is the approved `7e71fa87` build.

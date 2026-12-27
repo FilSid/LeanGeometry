@@ -2,23 +2,23 @@
 
 ## Current task
 
-**2026-12-27 UTC · P8.3 verification in progress.** [W0 through W4](p8-results.md#w4-decision)
+**2026-12-27 UTC · P8.3 strict verification active.** W0 through W4
 and P8.0 through P8.2 are complete through `bb100936`. Keep `fdab607d`
-as rollback. See [P8.3 results](p8-results.md#p83--potentials-integration-and-long-time-volume).
-The split, 36 registered clients and standalone calls passed with
-the original Qin pin. The [participation review](../docs/p8-inventory.md)
-has two fresh source-first judgments. Reconcile the original 21
-responsibilities and preserve the disclosure. No claim of finite
-dimensionality or existence of a long-time flow.
+as P8.3 rollback. Read the [focused results](p8-results.md#p83--potentials-integration-and-long-time-volume),
+[registry correction](p8-results.md#adapter-and-application-coverage)
+and [21 independent source decisions](p8-results.md#p83-independent-source-decisions).
+Both paper projects are unchanged and active. Keep the original
+participation disclosure. No claim of finite dimensionality or existence
+of a long-time flow.
 
-Preserve the approved `lectures` producer at `7e71fa87`. Inspect the
-separate in-progress `poisson` external producer at `308fcd78`.
-The [corrected inventory](p8-results.md#adapter-and-application-coverage)
-at `24d0d28d` passed scope-only preflight. Run the integrated producer
-there or at a reviewed successor. Require the actual vendor, application
-and order probes, private expression and provider comparisons, library
-and client checks, source decisions and cumulative preflight. Keep
-both Lake projects active. In P8.4 resolve the [auxiliary targets](../docs/p8-inventory.md#auxiliary-targets-found-in-the-parent)
+The first `poisson` run failed at `308fcd78`. See the [affine correction](p8-results.md#affine-length-and-the-tangent-norm).
+No approval or reuse of its new products. From the approved `lectures`
+record at `7e71fa87`, inspect the `integration` build at `91c38b66`.
+Check the real vendor including the 29th edit, tangent-sensitive types,
+joint providers and both orders, private expression and provider deltas,
+public and independent clients, axioms, public interfaces and cumulative
+preflight. Use the reviewed evidence for the actual revision. P8.4
+must resolve [auxiliary targets](../docs/p8-inventory.md#auxiliary-targets-found-in-the-parent)
 and pass actual hosted coexistence before either retirement. One
 cumulative PR after P8.5. No inherited certificates, P9 work or merge.
 
