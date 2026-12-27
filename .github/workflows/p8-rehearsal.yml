@@ -119,6 +119,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 -B scripts/check_imports.py
+          # Lake fetches locked revisions with --filter=tree:0. Materialize them
+          # separately. The policy and verification commands still forbid lazy fetch.
+          env -u GIT_NO_LAZY_FETCH lake env true
           bash scripts/ci_project.sh .
           policy=$(mktemp -d)
           for file in ci_scope.py retirement.py RetirementAudit.lean; do
@@ -144,6 +147,7 @@ jobs:
           jq -es '.[0].packages - .[1].packages == []' \
             "$parent/lake-manifest.json" "$child/lake-manifest.json" >/dev/null
           df -h .
+          (cd "$parent" && env -u GIT_NO_LAZY_FETCH lake env true)
           bash scripts/ci_project.sh papers/Tosatti-KAWA
           # The parent finished under its own lock. Only its identical Git
           # dependencies can now be reused in the downstream job.
@@ -157,6 +161,7 @@ jobs:
             ln -sT "$dep" "$child/.lake/packages/$name"
           done
           df -h .
+          (cd "$child" && env -u GIT_NO_LAZY_FETCH lake env true)
           bash scripts/ci_project.sh papers/Tosatti-KAWA/QinBridge
           cd papers/Tosatti-KAWA/QinBridge
           export LEAN_NUM_THREADS=1

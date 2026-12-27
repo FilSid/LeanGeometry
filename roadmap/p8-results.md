@@ -1452,3 +1452,15 @@ are distinct checks.
 This revision requests the hosted rehearsal. Check the exact event,
 run, attempt, project and external transcripts before relying on
 any results. Both original packages are still active.
+
+[Run 52048844260](https://github.com/FilSid/LeanGeometry/actions/runs/52048844260)
+at `bb82761e` passed deployed scope and failed on both runners before
+any project build. Lake 4.36 fetches with `--filter=tree:0`. Its checkout
+needed `501eafb7ebff36206265263f5ef70166d6d7f9c7`, the root tree of
+the locked Mathlib commit. A filtered repository reproduced the failure
+and the isolated fix. For the retry, only the three `lake env true`
+preparation commands may fetch missing dependency objects. All policy
+and verification steps still disallow lazy fetches and replacement
+objects. Independent review confirmed command placement and the
+workflow digest
+`44108407c552ff9bf00e9339be1d67cc19878efd28ba850cd9315453ea421a61`.
