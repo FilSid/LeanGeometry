@@ -2,23 +2,24 @@
 
 ## Current task
 
-**2026-12-27 UTC · P8.4 parent retirement.** W0 through W4, P8.0
+**2026-12-27 UTC · P8.4 clean verification.** W0 through W4, P8.0
 through P8.3, [joint verification](p8-results.md#complete-joint-readback)
 at `155b3a78` and [QinBridge retirement](p8-results.md#qinbridge-retirement)
-at `58ab037c` passed. Preserve the [21 fresh source decisions](p8-results.md#p83-independent-source-decisions),
-original participation disclosure, archived logs and the approved
-producer records. The historical KAWA parent and the P7 entries are
-intact. Roll back the child to `8f1040ee`.
+at `58ab037c` passed. KAWA retired at `39205257` after the child
+packet passed. [Parent verification](p8-results.md#kawa-retirement-and-clean-build-inputs)
+is in progress on the exact retirement revision. A subsequent roadmap
+push does not change that checkout. Preserve both historical scopes,
+the P7 entries, the [21 source reviews](p8-results.md#p83-independent-source-decisions)
+and the checked child archive. Roll back KAWA to `9b974387`.
 
-At the next boundary remove the KAWA project atomically with its
-reviewed entry. Repeat the full scope and ordered merge comparison.
-Release only verified disposable products after sealing the child
-evidence. Use a new checkout, empty build volumes and independent
-locked sources. Require a strict cold build without reuse or cache
-restore. Repeat downstream, audit, kernel and timeout checks, obtain
-independent reviews and issue fresh reports for both paper scopes
-before closing P8.4. Finish P8.5 before the single cumulative PR.
-No P9, direct main push, force push or merge.
+Check the cold producer and logs at `39205257` with no inherited
+products. Require both project and Qin kernel replays, fallback
+review, downstream applications, individual helper and provider
+review, all successor commands, actual tests, fresh reports and
+the cumulative physical comparison before declaring P8.4 complete.
+Reissue all affected records on further changes. Proceed to P8.5
+only after this, then open the single cumulative PR on final
+acceptance. No P9, main push, force push or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.

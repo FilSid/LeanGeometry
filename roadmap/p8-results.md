@@ -1778,3 +1778,36 @@ All entries were read back and compared with the originals. The
 archive includes the coexistence records, recovered hosted logs,
 current producer, reviews, reports and test evidence. It excludes
 compiled caches and the parked dependency trees.
+
+### KAWA retirement and clean build inputs
+
+[39205257](https://github.com/FilSid/LeanGeometry/commit/392052573474e8c5cdbb4981545afaf2fbb10e56)
+retired the parent after the accepted child. The rollback is
+`9b974387`. The 363 retiring paths include two moved explorer files.
+The live [paper index](../papers/Tosatti-KAWA/README.md) retains
+historical evidence, sources, limitations and references to the
+integrated tools. The [catalog](../scripts/kawa/catalog.py) now
+checks the integrated [public inventory](../docs/kawa-audits/axioms.tsv).
+Both paper entries match the joint proposals. The two earlier entries
+are unchanged.
+
+The trusted and development readers selected only the root, with
+four retirement scopes and all five external packages. Both actual
+branch and ordered merge comparisons covered 28,709 paths at
+`a6d0c393`. The scope record has SHA-256
+`b331cdca2bcf9f170d6f0a72e4afbba46b8b67e817efeda0d4bf395b9997360f`.
+The actual tree passed 208 tests, six pipeline checks, imports,
+samples, skills, pins, source maps and the catalog tests with 498
+graph items, 683 edges and 549 public source links.
+
+The standalone build started on tree
+`a95033f70dc7bcd02fe5e2aa982e0925ccff4a3a`. Only verified build
+and configuration outputs from the child producer were released
+after the archive check. The new checkout has its own ten locked Git
+source directories with no object alternates. Neither paper has a
+package configuration, lock, toolchain or local dependency directory.
+The pre-build inventory was empty and all six separate build volumes
+were new. The input check has SHA-256
+`284bdb2273c999765c7b4dd359d2d008583b9543c1b859d0f1b0a77bd29dab2c`.
+The producer was invoked without reuse. This records its starting
+conditions only.
