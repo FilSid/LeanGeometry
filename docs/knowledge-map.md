@@ -8,7 +8,11 @@ In the upstream tables, a tested application passed an axiom check through `impo
 
 ## Topic and source index
 
-Each row pairs a public import with its existing Lean declaration. Follow
+Each row pairs a public import with its existing Lean declaration.
+Names are relative to `LeanGeometry` unless they begin with `_root_.`.
+The [Kähler geometry and flow index](kawa-imports.md) maps the original
+KAWA entries, including the real model comparison and the negative class supplement.
+Follow
 the source link for assumptions, corrections or outstanding work. Several
 topics and references may point to the same declaration. Import the listed
 modules directly for local GMT, Brakke flow and upstream comparisons.
@@ -17,7 +21,7 @@ After building the library, run
 from the repository root to check visibility through each listed import in
 isolation. The source comparisons and client tests cover the intended types.
 
-| Public import below `LeanGeometry` | Declaration below `LeanGeometry` | Source and scope |
+| Public import below `LeanGeometry` | Declaration | Source and scope |
 | --- | --- | --- |
 | [GMT.QValued.Dirichlet](../LeanGeometry/GMT/QValued/Dirichlet.lean) | `QValued.dls_theorem_0_8` | [De Lellis–Spadaro](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md), Theorem 0.8 on bounded Lipschitz domains |
 | [Geometry.Submanifold.CurvatureEstimate](../LeanGeometry/Geometry/Submanifold/CurvatureEstimate.lean) | `Ilmanen1995.correctedLocalCurvatureEstimate_of_smoothImmersion` | [Ilmanen (1995)](../papers/Ilmanen1995/README.md), a version of Theorem 3 with `0 < ε ≤ 1`, the area ratio supremum over `0 < s ≤ R` and capped Euler genus |
@@ -39,6 +43,10 @@ isolation. The source comparisons and client tests cover the intended types.
 | [MeanCurvatureFlow.Brakke.Examples.Plane](../LeanGeometry/MeanCurvatureFlow/Brakke/Examples/Plane.lean) | `MeanCurvatureFlow.Brakke.disappearing_plane` | [At the last endpoint](../test/LeanGeometryTests/BrakkePlane.lean#L13-L23) a multiplicity-one positive-dimensional linear hyperplane may disappear. The reverse jump is excluded on the same slab. This direction needs no dimension hypotheses at the call site. The flow predicate itself requires positive dimension and codimension one. |
 | [MeanCurvatureFlow.Brakke.Shrinker](../LeanGeometry/MeanCurvatureFlow/Brakke/Shrinker.lean) | `Ilmanen1995.HasRectifiableShrinkerEvolution.brakke_equality` | [Shrinker case](../LeanGeometry/Ilmanen1995/ShrinkerBrakkeEquality.lean) for negative times. The [general program](../roadmap/README.md) remains open. |
 | [MeanCurvatureFlow.TangentFlow.UnitComponents](../LeanGeometry/MeanCurvatureFlow/TangentFlow/UnitComponents.lean) | `Ilmanen1995.HasIntegralGaussianBlowup.unit_component_limits` | [Ilmanen progress](research-progress.md), an intermediate result toward Theorem 1 |
+| [Geometry.Kahler.ComponentPotential](../LeanGeometry/Geometry/Kahler/ComponentPotential.lean) | `_root_.KAWA.exists_ddC_of_connected` | [Tosatti, Lemma 2.1](kawa-imports.md#what-the-imports-give-a-caller), reduction to connected existence |
+| [Geometry.Kahler.Pluriharmonic](../LeanGeometry/Geometry/Kahler/Pluriharmonic.lean) | `_root_.KAWA.potential_unique_iff_preconnected` | [Uniqueness up to one constant](kawa-imports.md#what-the-imports-give-a-caller) |
+| [Analysis.Matrix.HilbertSchmidtEstimate](../LeanGeometry/Analysis/Matrix/HilbertSchmidtEstimate.lean) | `_root_.KAWA.hilbertSchmidt_estimate` | [Tosatti, Lemma 5.18](kawa-imports.md#what-the-imports-give-a-caller), all matrix sizes |
+| [KahlerRicciFlow.NegativeClass](../LeanGeometry/KahlerRicciFlow/NegativeClass.lean) | `_root_.KAWA.negative_uniform_rescaled` | [Tosatti, Theorem 5.2](kawa-imports.md#what-the-imports-give-a-caller), potentials of given flows |
 
 ## Varifold first variation
 

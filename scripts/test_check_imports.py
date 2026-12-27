@@ -125,7 +125,7 @@ class ClientTests(unittest.TestCase):
         run.assert_not_called()
 
     def test_one_isolated_probe_per_selected_import(self):
-        groups = {BASE: ["a", "b"], TOPIC: ["c"], "LeanGeometry.Other": ["d"]}
+        groups = {BASE: ["a", "_root_.KAWA.b"], TOPIC: ["c"], "LeanGeometry.Other": ["d"]}
         with (
             patch.object(km, "indexed_imports", return_value=groups),
             patch("sys.argv", ["check", TOPIC, BASE, TOPIC]),
@@ -139,4 +139,6 @@ class ClientTests(unittest.TestCase):
         self.assertTrue(all(s.count("import ") == 1 for s in sources))
         self.assertIn("import " + BASE, sources[0])
         self.assertEqual(sources[0].count("#print sig"), 2)
+        self.assertIn("#print sig LeanGeometry.a\n", sources[0])
+        self.assertIn("#print sig _root_.KAWA.b\n", sources[0])
         self.assertIn("import " + TOPIC, sources[1])
