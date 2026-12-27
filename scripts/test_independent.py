@@ -25,8 +25,13 @@ class IndependentTests(unittest.TestCase):
         (self.root / "scripts").mkdir()
         for name in ("acceptance.py", "ci_project.sh", "check_independent.py"):
             shutil.copy(acceptance.ROOT / "scripts" / name, self.root / "scripts")
-        for name in ("check_imports", "check_dependency_lock", "check_knowledge_map", "check_samples", "check_external"):
+        for name in ("check_imports", "check_dependency_lock", "check_knowledge_map", "check_samples"):
             (self.root / f"scripts/{name}.py").touch()
+        (self.root / "scripts/check_external.py").write_text("""
+import sys
+with open("calls", "a") as log:
+    print("check_external", *sys.argv[1:], file=log)
+""")
         (self.root / "lakefile.toml").write_text('testDriver = "Fixture"\n')
         (self.root / "docs").mkdir()
         (self.root / "docs/upstreams.json").write_text(json.dumps({"project": {"lean_revision": "a"*40}}))
@@ -36,9 +41,12 @@ class IndependentTests(unittest.TestCase):
             (tables / table).write_text(table)
         (self.root / "scripts/check_kawa.py").write_text("""
 import os
+import subprocess
 from pathlib import Path
 if os.getenv("FAIL_KAWA"):
     raise SystemExit("KAWA client failed")
+for name in ("KahlerLecture", "KahlerIntegration"):
+    subprocess.run(["lean", "-DwarningAsError=true", "test/independent/" + name + ".lean"], check=True)
 out = Path(".lake/kawa-audit")
 out.mkdir(parents=True, exist_ok=True)
 for table in ("axioms.tsv", "edges.tsv"):
@@ -67,6 +75,7 @@ esac
         calls.write_text("")
         env = dict(os.environ)
         env.update(PATH=str(self.root) + os.pathsep + env["PATH"], HASH="a"*40, FAIL_CLIENT="none", FAIL_KAWA="")
+        env.pop("PAPER_RETIREMENT", None)
         env.update(overrides)
         commands = [("bash", "scripts/ci_project.sh", ".")] if ci else acceptance.CHECKS
         for command in commands:
@@ -77,14 +86,29 @@ esac
         return calls.read_text().splitlines(), result.stdout + result.stderr
 
     def test_every_independent_file_is_executed(self):
-        for ci in (False, True):
-            with self.subTest(ci=ci):
-                calls, _ = self.replay(ci)
+        for ci, signal in [(False, "false"), (True, None), (True, "true"), (True, "false")]:
+            with self.subTest(ci=ci, signal=signal):
+                calls, _ = self.replay(ci, **({"PAPER_RETIREMENT": signal} if signal else {}))
                 self.assertIn("--githash", calls)
+                if ci:
+                    self.assertEqual([c for c in calls if c.startswith("check_external")],
+                                     ["check_external --build"])
                 actual = [line for line in calls if "test/independent/" in line]
                 expected = ["-DwarningAsError=true " + ("--run " if f.name == "LibraryAxioms.lean" else "")
-                            + str(f.relative_to(self.root)) for f in self.clients.rglob("*.lean")]
+                            + str(f.relative_to(self.root)) for f in self.clients.rglob("*.lean")
+                            if not (ci and signal == "false" and f.name == "KahlerAuxiliary.lean")]
                 self.assertCountEqual(actual, expected)
+
+    def test_only_routine_ci_omits_the_historical_comparison(self):
+        self.replay(True, PAPER_RETIREMENT="false", FAIL_KAWA="1")
+        for signal in ("true", "", "unknown"):
+            with self.subTest(signal=signal):
+                self.replay(True, ok=False, PAPER_RETIREMENT=signal, FAIL_KAWA="1")
+        for name in ("KahlerLecture.lean", "KahlerIntegration.lean", "LibraryAxioms.lean",
+                     "DLSMain.lean", "DLSIntrinsic.lean"):
+            with self.subTest(client=name):
+                self.replay(True, ok=False, PAPER_RETIREMENT="false", FAIL_CLIENT=name)
+        self.replay(True, ok=False, PAPER_RETIREMENT="true", FAIL_CLIENT="KahlerAuxiliary.lean")
 
     def test_ci_checks_lecture_clients_and_both_tables(self):
         _, log = self.replay(True, ok=False, FAIL_KAWA="1")

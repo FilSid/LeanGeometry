@@ -153,13 +153,22 @@ def check_gaussian(path, output):
             raise ValueError(f"Unexpected axiom for {record[1]}")
 
 
-def run_clients():
+def run_clients(ci=None):
     directory = ROOT / "test/independent"
     sources = {str(path.relative_to(directory)) for path in directory.rglob("*.lean")}
     expected = {*CLIENTS, "LibraryAxioms.lean"}
     if sources != expected:
         raise ValueError(f"Independent client inventory mismatch: {sorted(sources ^ expected)}")
+    if ci == "retirement":
+        # This command already runs both mathematical clients and checks
+        # their full output against the declared providers and imports.
+        subprocess.run([sys.executable, "-B", "scripts/check_kawa.py"], cwd=ROOT, check=True)
     for name in CLIENTS:
+        if ci == "retirement" and name in {"KahlerLecture.lean", "KahlerIntegration.lean"}:
+            continue
+        if ci == "routine" and name == "KahlerAuxiliary.lean":
+            # The exact generated names and bodies are dated migration evidence.
+            continue
         path = directory / name
         command = ["lean", "-DwarningAsError=true", str(path.relative_to(ROOT))]
         print("Checking", shlex.join(command), flush=True)
@@ -172,11 +181,14 @@ def run_clients():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--compiler-only", action="store_true", help="verify the compiler before building")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--compiler-only", action="store_true", help="verify the compiler before building")
+    mode.add_argument("--ci", choices=("routine", "retirement"),
+                      help="CI only: use the paper transition selected by the base policy")
     options = parser.parse_args()
     try:
         check_compiler()
         if not options.compiler_only:
-            run_clients()
+            run_clients(options.ci)
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:
         sys.exit(str(error))

@@ -2,7 +2,7 @@ name: Lean CI
 
 on:
   pull_request:
-    # Retargeting a PR to main or adding certificate links must check again.
+    # Retargeting to main or adding migration evidence must check again.
     types: [opened, synchronize, reopened, edited]
   push:
     branches:
@@ -21,6 +21,7 @@ jobs:
     outputs:
       scope: ${{ steps.scope.outputs.scope }}
       runners: ${{ steps.scope.outputs.runners }}
+      paper_retirement: ${{ steps.scope.outputs.paper_retirement }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -156,6 +157,7 @@ jobs:
         id: primary
         env:
           PACKAGE: ${{ matrix.package }}
+          PAPER_RETIREMENT: ${{ needs.plan.outputs.paper_retirement }}
         run: bash scripts/ci_project.sh "$PACKAGE"
 
       # Lean runs only on the unprivileged build runner, never in the certificate job.
@@ -239,7 +241,7 @@ jobs:
             exit 1
           fi
 
-      - name: Bind PR evidence to the current head
+      - name: Verify the PR revision and any required migration evidence
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -250,7 +252,7 @@ jobs:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: python3 -B scripts/pr_certificate.py
 
-      - name: Preserve the PR certificate and referenced records
+      - name: Preserve the CI record and any migration reports
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

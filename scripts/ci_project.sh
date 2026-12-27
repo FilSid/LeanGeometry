@@ -10,21 +10,26 @@ unset MATHLIB_CACHE_GET_URL MATHLIB_CACHE_BASE_URL MATHLIB_CACHE_FROM MATHLIB_CA
 lean --version
 lake --version
 python3 scripts/check_independent.py --compiler-only
-python3 scripts/check_external.py
 lake exe mathlib/cache --cache-from=master get
 
 # @ uses defaultTargets. test_ci.py checks the no-argument library driver.
 driver=$(python3 -c 'import tomllib; print(tomllib.load(open("lakefile.toml", "rb"))["testDriver"])')
 lake build --wfail @ "@/$driver"
 
+# This includes the source maps, import boundaries and licensing checks.
 python3 scripts/check_external.py --build
 lake env bash --noprofile --norc -exo pipefail <<'LEAN_CHECKS'
 lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean
 lean -DautoImplicit=false -DwarningAsError=true examples/starter/GeometryStarter.lean
-python3 scripts/check_independent.py
-python3 -B scripts/check_kawa.py
-cmp .lake/kawa-audit/axioms.tsv docs/kawa-audits/axioms.tsv
-cmp .lake/kawa-audit/edges.tsv docs/kawa-audits/edges.tsv
+# The deployed selector predating this change has no output. Keep full
+# retirement checks during rollout and when the transition is uncertain.
+if [[ ${PAPER_RETIREMENT:-} == false ]]; then
+  python3 scripts/check_independent.py --ci routine
+else
+  python3 scripts/check_independent.py --ci retirement
+  cmp .lake/kawa-audit/axioms.tsv docs/kawa-audits/axioms.tsv
+  cmp .lake/kawa-audit/edges.tsv docs/kawa-audits/edges.tsv
+fi
 python3 scripts/check_samples.py --built
 python3 scripts/check_knowledge_map.py
 LEAN_CHECKS
