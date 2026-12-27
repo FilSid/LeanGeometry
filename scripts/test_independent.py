@@ -30,6 +30,20 @@ class IndependentTests(unittest.TestCase):
         (self.root / "lakefile.toml").write_text('testDriver = "Fixture"\n')
         (self.root / "docs").mkdir()
         (self.root / "docs/upstreams.json").write_text(json.dumps({"project": {"lean_revision": "a"*40}}))
+        tables = self.root / "docs/kawa-audits"
+        tables.mkdir()
+        for table in ("axioms.tsv", "edges.tsv"):
+            (tables / table).write_text(table)
+        (self.root / "scripts/check_kawa.py").write_text("""
+import os
+from pathlib import Path
+if os.getenv("FAIL_KAWA"):
+    raise SystemExit("KAWA client failed")
+out = Path(".lake/kawa-audit")
+out.mkdir(parents=True, exist_ok=True)
+for table in ("axioms.tsv", "edges.tsv"):
+    (out / table).write_text(table)
+""")
         for name, script in {
             "git": "exit 0",
             "lake": 'if [ "$1" = env ]; then shift; exec "$@"; fi',
@@ -52,7 +66,7 @@ esac
         calls = self.root / "calls"
         calls.write_text("")
         env = dict(os.environ)
-        env.update(PATH=str(self.root) + os.pathsep + env["PATH"], HASH="a"*40, FAIL_CLIENT="none")
+        env.update(PATH=str(self.root) + os.pathsep + env["PATH"], HASH="a"*40, FAIL_CLIENT="none", FAIL_KAWA="")
         env.update(overrides)
         commands = [("bash", "scripts/ci_project.sh", ".")] if ci else acceptance.CHECKS
         for command in commands:
@@ -71,6 +85,17 @@ esac
                 expected = ["-DwarningAsError=true " + ("--run " if f.name == "LibraryAxioms.lean" else "")
                             + str(f.relative_to(self.root)) for f in self.clients.rglob("*.lean")]
                 self.assertCountEqual(actual, expected)
+
+    def test_ci_checks_lecture_clients_and_both_tables(self):
+        _, log = self.replay(True, ok=False, FAIL_KAWA="1")
+        self.assertIn("KAWA client failed", log)
+        for table in ("axioms.tsv", "edges.tsv"):
+            with self.subTest(table=table):
+                path = self.root / "docs/kawa-audits" / table
+                path.write_text("unexpected")
+                _, log = self.replay(True, ok=False)
+                self.assertIn(f"docs/kawa-audits/{table}", log)
+                path.write_text(table)
 
     def test_wrong_compiler_and_failing_client(self):
         for ci in (False, True):

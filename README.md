@@ -46,15 +46,16 @@ A Q-valued map assigns an unordered collection of $Q$ points, with multiplicity,
 
 The [source map](papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#source-map) also covers measurable selection, decomposition, differentiability and Almgren's embedding and retraction. [White's embedding](LeanGeometry/GMT/QValued/DLSWhiteEmbedding.lean#L214) preserves the distance from each fixed configuration to every sufficiently close configuration. The [numbered checklist](papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md) includes a Lipschitz extension bound independent of the target dimension and specifies the remaining review work.
 
-### Kähler–Ricci flow in independent projects
+### Kähler–Ricci flow
 
 The [Kähler import guide](docs/kawa-imports.md) lists the main library
 entries and examples for the lecture results and the Poisson and volume proofs.
-The original projects remain available during the transition.
+Only KAWA still has a separate build. Follow old QinBridge links in the
+[frozen lecture index](https://github.com/FilSid/LeanGeometry/tree/a6d0c3930d7b0a6a75501775e6d28d19f2d80874/papers/Tosatti-KAWA) while the KAWA tree remains unchanged.
 
 [**Tosatti's KAWA lectures**](papers/Tosatti-KAWA/README.md) have a separate Lake project. `LeanWorkspace.KAWA` includes [uniqueness for solutions with the same initial metric](papers/Tosatti-KAWA/LeanWorkspace/KAWA/FlowUniqueness.lean#L49). `KAWANegative` proves [uniform convergence of normalized potentials](papers/Tosatti-KAWA/KAWANegative.lean#L378) for given all-time solutions in the negative first Chern class setting. Smooth convergence of metrics remains to be formalized here.
 
-[**QinBridge**](papers/Tosatti-KAWA/QinBridge/README.md) uses DifferentialGeometry. Import `KawaQin` there for [componentwise uniqueness of potentials](papers/Tosatti-KAWA/QinBridge/KawaQin/Potential.lean#L45) and [Proposition 6.4](papers/Tosatti-KAWA/QinBridge/KawaQin/CalabiYau.lean#L69). A given all-time unnormalized Kähler–Ricci flow on a compact Kähler manifold has uniformly bounded volume exactly when its real first Chern class vanishes. Build each project in its own directory. See the [independent statement review](papers/Tosatti-KAWA/docs/IndependentReview.md) for Lemma 2.1 and Proposition 6.4. The [lecture checklist](papers/Tosatti-KAWA/docs/Checklist.md) separates proved, partial and open results.
+[**QinBridge**](papers/Tosatti-KAWA/QinBridge/README.md) now uses the root library and its pinned DifferentialGeometry sources. Import [`LeanGeometry.KahlerRicciFlow.PotentialAndVolume`](docs/kawa-imports.md#qinbridge-imports) for [componentwise uniqueness of potentials](LeanGeometry/Geometry/Kahler/Potential.lean#L45) and [Proposition 6.4](LeanGeometry/KahlerRicciFlow/CalabiYau.lean#L48). A given all-time unnormalized Kähler–Ricci flow on a compact Kähler manifold has uniformly bounded volume exactly when its real first Chern class vanishes. See the [independent statement review](papers/Tosatti-KAWA/docs/IndependentReview.md) for Lemma 2.1 and Proposition 6.4. The [lecture checklist](papers/Tosatti-KAWA/docs/Checklist.md) separates proved, partial and open results.
 
 ## Corrections and errata
 

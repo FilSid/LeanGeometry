@@ -395,9 +395,11 @@ Every PR into `main` needs a verification certificate in the required
 This job records the PR head, the base and the tested merge commit.
 For documentation, tests and tooling alone outside the package paths
 flagged by `--plan`, the CI record suffices. It carries no verdict on
-mathematical fidelity. The KAWA and QinBridge `checks/*.txt` and `review/*.txt`
-clients run as Lean source on stdin and require the corresponding package
-record. Stored logs in `docs/` have no such role. Even a comment
+mathematical fidelity. KAWA still runs `checks/*.txt` and `review/*.txt`
+as Lean source on stdin and requires its package record for these paths.
+The former QinBridge clients run under the root lock as
+[registered tests](../test/LeanGeometryTests/Kahler/Integration/) and on stdin.
+Stored logs in `docs/` have no such role. Even a comment
 edit inside a library module triggers evidence checks. Identify the
 affected public result, confirm the meaning is unchanged and apply the
 [reuse rules](#reusing-a-review) at the new head.
@@ -445,10 +447,11 @@ and independent review of every mathematical contribution remain required.
 
    | Change | CI builds and tests |
    | --- | --- |
-   | Main library, root tests, Starter, compatibility packages or knowledge map | Root |
-   | KAWA library, package inputs or shared checker | KAWA and QinBridge |
+   | Main library, tests, external providers, Starter or knowledge map | Root and deployed replacements |
+   | KAWA library, package inputs or shared checker | KAWA and root with deployed replacements |
    | KAWA tests, independent clients or parent audit tables | KAWA |
-   | QinBridge, including its audit tables in the parent directory | QinBridge |
+   | Historical QinBridge audit tables | Root and deployed replacements |
+   | New or retiring Lake project | All live projects and deployed replacements |
 
    Each [project check](../scripts/ci_project.sh) starts in its own directory
    with its own lock. Lake builds the default targets and the named test
@@ -459,15 +462,18 @@ and independent review of every mathematical contribution remain required.
    the Starter with its [Mathlib-only configuration](../examples/starter/mathlib.toml)
    outside that environment and verifies that the root manifest stayed pinned.
 
-   When both papers are selected, they can share a clean runner if the
-   toolchain files match and the child lock contains every parent dependency
-   record. KAWA must finish its strict build, [independent checks](../papers/Tosatti-KAWA/scripts/check.py)
-   and both audit table comparisons before QinBridge starts in a separate
-   step. The bridge can then reuse the parent outputs and runs its own full
-   checks. A parent failure blocks the pair. If the pairing checks fail,
-   the two projects use separate runners. A build from the child directory
-   alone can expose child-only dependencies to the parent, even if a later
-   parent cache check passes.
+   KAWA still runs [its checks](../papers/Tosatti-KAWA/scripts/check.py)
+   and compares its own axiom and dependency tables under its original lock.
+   Keep the parent tree unchanged until its retirement.
+
+   For the [integrated lectures](kawa-imports.md) the root runner
+   also executes [the independent clients](../scripts/check_kawa.py)
+   and compares the current [axiom](kawa-audits/axioms.tsv) and
+   [dependency](kawa-audits/edges.tsv) tables byte for byte. Review
+   each changed row before updating the tables. Keep the original
+   records under the paper index and run [kernel replay](../scripts/kawa/README.md)
+   separately for delivery. Use the [retirement procedure](package-retirement.md)
+   to check the deployed mappings and record replacement evidence.
 
    The required `check` job checks the plan and matrix results. A paper-only
    run covers the selected packages. A documentation run explicitly records
@@ -627,8 +633,8 @@ running commands or fetching files. The reviewer checks the linked log,
 digest, revision, commands and actual results. A matching digest alone
 does not prove that any command ran.
 
-The checker distinguishes `papers/Tosatti-KAWA` and its `QinBridge`
-subproject, `examples/starter`, and each generated library under `compat/`.
+The checker distinguishes KAWA and the historical bridge and adapter
+scopes from `examples/starter` and the five maintained external packages.
 Check both paths of a move and changes to package configuration and pins.
 For a new package, confirm the scope mapping
 before relying on the check.
@@ -638,7 +644,7 @@ format and add the retirement digest. The named package identifies the
 historical obligation. Its commands must exercise the live successor.
 The deployment policy checks both scopes and preserves the root build
 and the remaining active runners. The read-only collector also checks
-the full matrix including any co-located downstream project.
+the full matrix. Each selected project has its own runner.
 External Lean sources, package inputs and source maps require a report
 for the corresponding external package.
 

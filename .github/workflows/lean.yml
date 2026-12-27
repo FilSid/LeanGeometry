@@ -84,24 +84,8 @@ jobs:
           fi
           printf 'Lake projects selected for verification: `%s`\n' "$scope" >> "$GITHUB_STEP_SUMMARY"
 
-          # Co-locate the parent and child only when both are selected and the
-          # matching child toolchain has the parent's full dependency records.
-          parent=papers/Tosatti-KAWA
-          child=$parent/QinBridge
-          together=false
-          if jq -e --arg p "$parent" --arg c "$child" 'index($p) and index($c)' <<< "$scope" >/dev/null &&
-             cmp -s "$parent/lean-toolchain" "$child/lean-toolchain" &&
-             jq -es '.[0].packages - .[1].packages == []' \
-               "$parent/lake-manifest.json" "$child/lake-manifest.json" >/dev/null; then
-            together=true
-          fi
-          runners=$(jq -ce --arg p "$parent" --arg c "$child" --argjson pair "$together" '
-            . as $scope |
-            map(if $pair and . == $p then {package: ., also: $c}
-                elif $pair and . == $c then empty
-                else {package: .} end) |
-            select(([.[] | .package, (.also // empty)] | sort) == ($scope | sort))
-          ' <<< "$scope")
+          # Every active project has exactly one runner under its own lock.
+          runners=$(jq -ce 'map({package: .})' <<< "$scope")
           echo "runners=$runners" >> "$GITHUB_OUTPUT"
 
       - name: Verify toolchain and dependency pins
@@ -188,23 +172,13 @@ jobs:
           test "$digest" = "$POLICY_DIGEST"
           POLICY_DIR="$policy" python3 -I -B -c "$RUN_POLICY" --verify-replacements
 
-      # Finish the complete parent check before the child can touch parent outputs.
-      - name: Verify the downstream project under its own lock
-        id: downstream
-        if: matrix.also != ''
-        env:
-          ALSO: ${{ matrix.also }}
-        run: bash scripts/ci_project.sh "$ALSO"
-
       - name: Require all selected checks
         if: always()
         env:
           PACKAGE: ${{ matrix.package }}
-          ALSO: ${{ matrix.also }}
           PRIMARY: ${{ steps.primary.outcome }}
           VERIFY: ${{ steps.policy.outputs.replacements }}
           REPLACEMENTS: ${{ steps.replacements.outcome }}
-          DOWNSTREAM: ${{ steps.downstream.outcome }}
         run: |
           test "$PRIMARY" = success
           if [[ "$PACKAGE" == . ]]; then
@@ -212,11 +186,6 @@ jobs:
               true:success|false:skipped) ;;
               *) exit 1 ;;
             esac
-          fi
-          if [[ -n "$ALSO" ]]; then
-            test "$DOWNSTREAM" = success
-          else
-            test "$DOWNSTREAM" = skipped
           fi
 
   # Keep the existing required check even on a documentation-only run.

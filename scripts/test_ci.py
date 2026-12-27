@@ -32,17 +32,31 @@ class BuildTests(unittest.TestCase):
                      "MATHLIB_CACHE_FROM": "forks", "MATHLIB_CACHE_REPO_SCOPE": "a" * 40}
         with tempfile.TemporaryDirectory() as temp:
             # Stop before any project-specific build. Use the same path after retirement.
-            for name in ("lean", "lake"):
+            for name in ("lean", "lake", "python3"):
                 stub = Path(temp) / name
-                stub.write_text('#!/bin/sh\n[ "$1" = --version ] && exit 0\necho "$@"\nenv | grep "^MATHLIB_CACHE_"\nexit 17\n')
+                if name == "python3":
+                    stub.write_text("#!/bin/sh\nexit 0\n")
+                else:
+                    stub.write_text('#!/bin/sh\n[ "$1" = --version ] && exit 0\necho "$@"\nenv | grep "^MATHLIB_CACHE_"\nexit 17\n')
                 stub.chmod(0o700)
             env = dict(overrides, PATH=temp + os.pathsep + os.environ["PATH"])
-            run = subprocess.run(["bash", "scripts/ci_project.sh", temp],
+            run = subprocess.run(["bash", "scripts/ci_project.sh", "."],
                                  cwd=root, env=env, capture_output=True, text=True)
         self.assertEqual(run.returncode, 17, run.stderr)
         self.assertIn("exe mathlib/cache --cache-from=master get", run.stdout.splitlines())
         for name in overrides:
             self.assertNotIn(name + "=", run.stdout)
+
+    def test_retired_papers_have_no_ci_build_route(self):
+        root = Path(__file__).resolve().parents[1]
+        for name in (ci_scope.BRIDGE, ci_scope.KAWA):
+            if name not in self.retired:
+                continue
+            with self.subTest(package=name):
+                run = subprocess.run(["/bin/bash", "scripts/ci_project.sh", name],
+                                     cwd=root, capture_output=True, text=True, env={"PATH": ""})
+                self.assertEqual(run.returncode, 1)
+                self.assertEqual(run.stderr.strip(), f"No active CI project at {name}")
 
     def test_tracked_papers_have_ci_coverage(self):
         # An unknown change can select ALL, but ALL only covers registered projects.

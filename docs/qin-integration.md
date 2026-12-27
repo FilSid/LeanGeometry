@@ -64,13 +64,13 @@ and keep connection providers distinct.
 See the [changes](../external/differential-geometry/MODIFICATIONS.md),
 [provider review](../external/differential-geometry/provenance/TAU_CETI_AUDIT.md)
 and [previous adaptation and tests](https://github.com/FilSid/LeanGeometry/blob/461f6e950c93249e4cbe4a466df317e739947c34/docs/qin-integration.md).
-The [independent bridge](../papers/Tosatti-KAWA/QinBridge/README.md)
-uses its own unmodified Git checkout. Run both projects separately.
-
-After the root strict build, run the following checks.
+The [former bridge](../papers/Tosatti-KAWA/QinBridge/README.md)
+uses these same sources through the [main imports](kawa-imports.md#qinbridge-imports).
+After the root build and tests, run the external audit and both relocated
+client suites. For the original Git comparison and the two kernel replay
+methods see [verification](../scripts/kawa/README.md).
 
 ```sh
 python3 scripts/check_external.py --build
-bash scripts/ci_project.sh papers/Tosatti-KAWA
-bash scripts/ci_project.sh papers/Tosatti-KAWA/QinBridge
+lake env python3 -B scripts/check_kawa.py
 ```

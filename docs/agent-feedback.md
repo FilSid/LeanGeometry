@@ -186,28 +186,21 @@ prepare it for all of them. Refresh affected clients before relying on the
 new dependency. For a single lemma start with its own target. Measure
 preparation and repeated checks separately before warming a wider set.
 
-For [QinBridge](../papers/Tosatti-KAWA/QinBridge/README.md), run
-`lake build --wfail +KawaQin.Coefficient +KawaQin.Divergence` from its
-own directory to check just those two topics. The complete `KawaQin`
-import also pulls in the Poisson theory and the parent lecture. Reuse
-a prepared parent checkout when the locks agree. The bridge and the
-repository root currently pin different DifferentialGeometry revisions.
-[CI](acceptance.md) checks each affected project under its own lock.
-
-To build both projects from the repository root, start outside any
-`lake env` and let the parent finish first.
+Use the [Kähler topic map](kawa-imports.md#qinbridge-imports) for former
+QinBridge clients. For example, to work on the polynomial coefficient
+and divergence arguments without importing the entire Poisson theory,
+run this at the repository root.
 
 ```sh
-(cd papers/Tosatti-KAWA && lake build --wfail @ @/KAWATest) &&
-  (cd papers/Tosatti-KAWA/QinBridge && lake build --wfail @ @/KawaQinTests)
+lake build --wfail +LeanGeometry.Analysis.Polynomial.IntegralCoefficient \
+  +LeanGeometry.Geometry.Riemannian.Divergence
 ```
 
-For exploration in a prepared bridge checkout, one `lake build --wfail
-@KAWA @KAWA/KAWATest @ @/KawaQinTests` can also check all four targets.
-It sees bridge dependencies. Even a later `--no-build` in KAWA can miss
-a dynamic `Lean.findOLean` lookup that only worked in the bridge.
-To confirm the parent stands alone, start with clean parent outputs and
-run its checks before building the bridge.
+The full entry `LeanGeometry.KahlerRicciFlow.PotentialAndVolume` uses
+the same pinned Qin sources as the rest of the library. To check the
+lecture and integration clients after a strict root build and test,
+run `lake env python3 -B scripts/check_kawa.py`. See
+[kernel replay](../scripts/kawa/README.md) for the separate audit.
 
 ### Recovering a cached import
 
