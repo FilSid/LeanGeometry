@@ -7,8 +7,8 @@ testDriver = "LeanGeometryTests"
 autoImplicit = false
 
 [[require]]
-name = "OpenGACompat"
-path = "compat/openga"
+name = "OpenGALib"
+path = "external/openga"
 
 [[require]]
 name = "TauCeti"
@@ -17,20 +17,8 @@ git = "https://github.com/TauCetiProject/TauCeti.git"
 rev = "d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
 
 [[require]]
-name = "elliptic_regularity"
-git = "https://github.com/scottnarmstrong/EllipticRegularityLean.git"
-rev = "1e29da02bcc6e3c2359a5b8e0559e76d02ec4002"
-
-[[require]]
-name = "QinCompat"
-path = "compat/qin"
-
-# OpenGA was developed against an older Qin revision. Keep the tested Qin API
-# and its compatibility modules on the same revision throughout this workspace.
-[[require]]
 name = "DifferentialGeometry"
-git = "https://github.com/qinz1yang/differential-geometry.git"
-rev = "13c41a632efb8fbf93101c8a20f2a9214ab33240"
+path = "external/differential-geometry"
 
 [[require]]
 name = "mathlib"
@@ -40,8 +28,16 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 # Audited PaperLib imports remain outside the default public entry point.
 [[require]]
 name = "FormalPapers"
-git = "https://github.com/google-deepmind/formal-papers.git"
-rev = "91adefe6461210c45db016e24d90cbff62062886"
+path = "external/paperlib"
+
+# Independent area and tangent clients use explicit imports.
+[[require]]
+name = "RemovableSingularityLean"
+path = "external/removable-singularity"
+
+[[require]]
+name = "gmt_foundations"
+path = "external/gmt-foundations"
 
 [[lean_lib]]
 name = "LeanGeometry"

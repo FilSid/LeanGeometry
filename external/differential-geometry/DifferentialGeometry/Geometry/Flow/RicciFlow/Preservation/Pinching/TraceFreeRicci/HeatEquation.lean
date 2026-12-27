@@ -1,0 +1,151 @@
+module
+
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Preservation.Pinching.TraceFreeRicci.HeatEquation.Defs
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Evolution.Scalar.Basic
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Preservation.Pinching.Definitions
+public import DifferentialGeometry.Analysis.Parabolic.TraceFreeEvolution
+public import DifferentialGeometry.Geometry.Operator.Family.Basic
+
+public section
+
+open DifferentialGeometry.Geometry.Curvature.DimensionThree
+
+open DifferentialGeometry.Geometry.Operator
+
+set_option autoImplicit false
+
+noncomputable section
+
+namespace DifferentialGeometry.RicciFlow
+
+open scoped _root_.Manifold ContDiff BigOperators
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace Real E]
+variable [FiniteDimensional Real E]
+variable {H : Type*} [TopologicalSpace H]
+variable {I : ModelWithCorners Real E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+variable [IsManifold I ∞ M] [IsManifold I 1 M]
+
+omit [Module.Finite ℝ E] in
+theorem scalar_curvature_sq_laplacian_realizes
+    [FiniteDimensional Real E]
+    [VectorBundle Real E (TangentSpace I : M -> Type _)]
+    (G : DifferentialGeometry.Geometry.Metric.Family.MetricConnectionFamily (I := I) (M := M) Real)
+    (T : Real) (scalar scalarLap gradScalarNormSq : Real -> M -> Real)
+    (hscalarLap : ScalarLaplacianRealizesHeatOperatorOn
+      (I := I) G T scalar scalarLap)
+    (hgradNorm : forall t x,
+      gradScalarNormSq t x =
+        (G.metric t).inner x
+          (DifferentialGeometry.Geometry.Operator.Family.gradientAt (I := I) G t (scalar t) x)
+          (DifferentialGeometry.Geometry.Operator.Family.gradientAt (I := I) G t (scalar t) x))
+    (hdf : forall t y,
+      MDifferentiableAt I 𝓘(Real, Real) (scalar t) y)
+    (hgrad : forall t x,
+      MDiffAt (T% fun y : M =>
+        DifferentialGeometry.Geometry.Operator.gradientFun (I := I) (G.metric t) (scalar t) y) x)
+    (hfg : forall t x,
+      MDiffAt (T% ((scalar t) • fun y : M =>
+        DifferentialGeometry.Geometry.Operator.gradientFun (I := I) (G.metric t) (scalar t) y))
+          x) :
+    ScalarLaplacianRealizesHeatOperatorOn
+      (I := I) G T
+      (fun t x => scalar t x ^ 2)
+      (scalarCurvatureSqLaplacian scalar scalarLap gradScalarNormSq) := by
+  intro t ht x
+  have hlap :
+      scalarLap t x = DifferentialGeometry.Geometry.Operator.Family.laplacianAt (I := I) G t (scalar t)
+        x := by
+    simpa [DifferentialGeometry.Geometry.Operator.Family.heatOperator] using hscalarLap t ht x
+  have hsq :=
+    Family.laplacianAt_sq (I := I) G t (f := scalar t) (x := x)
+      (hdf t) (hdf t x) (hgrad t x) (hfg t x)
+  calc
+    scalarCurvatureSqLaplacian scalar scalarLap gradScalarNormSq t x =
+        2 * scalar t x * DifferentialGeometry.Geometry.Operator.Family.laplacianAt (I := I) G t
+          (scalar t) x +
+          2 * (G.metric t).inner x
+            (DifferentialGeometry.Geometry.Operator.Family.gradientAt (I := I) G t (scalar t) x)
+            (DifferentialGeometry.Geometry.Operator.Family.gradientAt (I := I) G t (scalar t) x) := by
+          simp [scalarCurvatureSqLaplacian, hlap, hgradNorm t x]
+    _ = DifferentialGeometry.Geometry.Operator.Family.laplacianAt (I := I) G t
+          (fun y : M => scalar t y ^ 2) x := by
+          rw [hsq]
+    _ = DifferentialGeometry.Geometry.Operator.Family.heatOperator (I := I) G t
+          (fun y : M => scalar t y ^ 2) x := rfl
+
+omit [TopologicalSpace M] in
+theorem scalar_curvature_sq_heat_equation
+    {D : DifferentialGeometry.Analysis.TimeInterval.RealTimeInterval}
+    (scalar scalarLap gradScalarNormSq ricciNormSq : Real -> M -> Real)
+    (hscalar : ScalarEvolutionEquationOn
+      (D := D) scalar scalarLap ricciNormSq) :
+    ScalarCurvatureSqHeatEquationOn
+      (D := D) scalar (scalarCurvatureSqLaplacian scalar scalarLap gradScalarNormSq)
+      gradScalarNormSq ricciNormSq := by
+  intro t x
+  have h := hscalar t x
+  have hmul := h.mul h
+  have hpow := hmul.congr
+    (fun s _ => pow_two (scalar s x)) (pow_two (scalar (t : Real) x))
+  refine hpow.congr_deriv ?_
+  unfold scalarCurvatureSqLaplacian
+  ring
+
+omit [TopologicalSpace M] in
+theorem trace_free_ricci_norm_sq_heat_equation_of_reaction_relation
+    {D : DifferentialGeometry.Analysis.TimeInterval.RealTimeInterval}
+    (scalar ricciNormSq ricciNormLap scalarCurvatureSqLaplacian traceFreeRicciNormSqLaplacian
+      nablaRicNormSq gradScalarNormSq Q reaction : Real -> M -> Real)
+    (hRic : RicciNormHeatEquationOn
+      (D := D) ricciNormSq ricciNormLap nablaRicNormSq reaction)
+    (hSq : ScalarCurvatureSqHeatEquationOn
+      (D := D) scalar scalarCurvatureSqLaplacian gradScalarNormSq ricciNormSq)
+    (hLap : ∀ t : DifferentialGeometry.Analysis.TimeInterval.RealTimeInterval.RegularTime D, ∀ x,
+      traceFreeRicciNormSqLaplacian (t : Real) x = ricciNormLap (t : Real) x -
+        scalarCurvatureSqLaplacian (t : Real) x / 3)
+    (hRel : TraceFreeRicciReactionRelation
+      scalar ricciNormSq (traceFreeRicciNormSq scalar ricciNormSq) Q reaction) :
+    TraceFreeRicciNormSqHeatEquationOn
+      (D := D)
+      (traceFreeRicciNormSq scalar ricciNormSq)
+      traceFreeRicciNormSqLaplacian nablaRicNormSq gradScalarNormSq scalar ricciNormSq Q := by
+  intro t x hR
+  simpa only [traceFreeRicciNormSq, traceFreeRicciNormSqOf, traceFreeRicciNormSqAtOf] using
+    DifferentialGeometry.Analysis.Parabolic.traceFreeRicciNormSq_heatEquation_of_reactionRelation
+      (D := D) scalar ricciNormSq ricciNormLap scalarCurvatureSqLaplacian
+        traceFreeRicciNormSqLaplacian nablaRicNormSq gradScalarNormSq Q reaction
+        hRic hSq hLap hRel t x hR
+
+omit [TopologicalSpace M] in
+theorem trace_free_ricci_norm_sq_heat_equation
+    {D : DifferentialGeometry.Analysis.TimeInterval.RealTimeInterval}
+    (scalar scalarLap ricciNormSq ricciNormLap
+      nablaRicNormSq gradScalarNormSq Q reaction : Real -> M -> Real)
+    (hscalar : ScalarEvolutionEquationOn
+      (D := D) scalar scalarLap ricciNormSq)
+    (hRic : RicciNormHeatEquationOn
+      (D := D) ricciNormSq ricciNormLap nablaRicNormSq reaction)
+    (hRel : TraceFreeRicciReactionRelation
+      scalar ricciNormSq (traceFreeRicciNormSq scalar ricciNormSq) Q reaction) :
+    TraceFreeRicciNormSqHeatEquationOn
+      (D := D)
+      (traceFreeRicciNormSq scalar ricciNormSq)
+      (traceFreeRicciNormSqLaplacian scalar scalarLap gradScalarNormSq ricciNormLap)
+      nablaRicNormSq gradScalarNormSq scalar ricciNormSq Q := by
+  intro t x hR
+  simpa only [traceFreeRicciNormSq, traceFreeRicciNormSqOf, traceFreeRicciNormSqAtOf] using
+    DifferentialGeometry.Analysis.Parabolic.traceFreeRicciNormSq_heatEquation_of_reactionRelation
+      (D := D)
+      scalar ricciNormSq ricciNormLap
+      (scalarCurvatureSqLaplacian scalar scalarLap gradScalarNormSq)
+      (traceFreeRicciNormSqLaplacian scalar scalarLap gradScalarNormSq ricciNormLap)
+      nablaRicNormSq gradScalarNormSq Q reaction
+      hRic
+      (scalar_curvature_sq_heat_equation
+        (D := D) scalar scalarLap gradScalarNormSq ricciNormSq hscalar)
+      (by intro t x; rfl)
+      hRel t x hR
+
+end DifferentialGeometry.RicciFlow

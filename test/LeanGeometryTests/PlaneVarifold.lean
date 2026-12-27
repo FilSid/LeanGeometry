@@ -1,6 +1,8 @@
 module
 
-import LeanGeometry.Compat.Varifold.Plane
+import LeanGeometry.Bridges.Varifold.Plane
+import LeanGeometry.Bridges.Varifold.Density
+import LeanGeometry.GMT.Varifold.StationaryPlane
 import LeanGeometry.GMT.Rectifiable.Density
 import Mathlib.Util.AssertNoSorry
 
@@ -50,5 +52,8 @@ assert_no_sorry LeanGeometry.Compat.weight_planeVarifold
 assert_no_sorry LeanGeometry.Compat.isIntegralOn_planeVarifold
 assert_no_sorry LeanGeometry.Compat.isStationaryOn_planeVarifold
 
--- The original Plane → Density path still exports the curvature comparison.
+-- The density entry also exposes the curvature comparison.
 assert_no_sorry LeanGeometry.Compat.toPaperLib_curvature
+
+assert_no_sorry LeanGeometry.Compat.planeVarifold
+assert_no_sorry LeanGeometry.GMT.HasFlatTangentAt

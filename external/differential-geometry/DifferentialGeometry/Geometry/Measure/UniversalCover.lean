@@ -1,0 +1,61 @@
+module
+
+public import DifferentialGeometry.Geometry.Measure.CoveringBall
+public import DifferentialGeometry.Geometry.Metric.UniversalCover.DeckIsometryGlobal
+public import DifferentialGeometry.Topology.Covering.Smooth.LocalDiffeomorph
+
+public section
+
+open scoped Manifold ContDiff ENNReal
+open DifferentialGeometry.Analysis.Integration.Measure.Riemannian (riemannianVolumeMeasure)
+
+namespace DifferentialGeometry.Topology.Covering.UniversalCover
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [T2Space M] [SigmaCompactSpace M] [ConnectedSpace M] [LocallyPathConnectedSpace M]
+  [SemilocallySimplyConnectedSpace M] [Inhabited M]
+
+omit [I.Boundaryless] [SigmaCompactSpace M] [ConnectedSpace M] in
+private theorem riemannianEDistOf_deck (g : SmoothRiemannianMetric I M)
+    (γ : FundamentalGroup M (default : M)) (x y : UniversalCover M) :
+    riemannianEDistOf (liftedMetric (I := I) g) (γ • x) (γ • y) =
+      riemannianEDistOf (liftedMetric (I := I) g) x y := by
+  have h := universalCover_deck_isometry_of_liftedMetric (I := I) g γ
+  exact h x y
+
+theorem riemannianVolumeMeasure_ball_eq_of_le_deck_displacement
+    (g : SmoothRiemannianMetric I M) (x : UniversalCover M) (r : ℝ)
+    (hx : ∀ γ : FundamentalGroup M (default : M), γ ≠ 1 →
+      ENNReal.ofReal (2 * r) ≤ riemannianEDistOf (liftedMetric (I := I) g) x (γ • x)) :
+    let _ : SecondCountableTopology H := ModelWithCorners.secondCountableTopology I
+    let _ : SecondCountableTopology M := ChartedSpace.secondCountable_of_sigmaCompact H M
+    riemannianVolumeMeasure I (UniversalCover M) (liftedMetric (I := I) g)
+        (riemannianBallOf (liftedMetric (I := I) g) x r) =
+      riemannianVolumeMeasure I M g (riemannianBallOf g (proj x) r) := by
+  let _ : SecondCountableTopology H := ModelWithCorners.secondCountableTopology I
+  let _ : SecondCountableTopology M := ChartedSpace.secondCountable_of_sigmaCompact H M
+  let ĝ := liftedMetric (I := I) g
+  have hfiber : ∀ x y : UniversalCover M,
+      proj x = proj y ↔ ∃ a : FundamentalGroup M (default : M), a • x = y := by
+    intro x y
+    exact proj_eq_iff_smul x y
+  have hiso (a : FundamentalGroup M (default : M)) (y z : UniversalCover M) :
+      riemannianEDistOf ĝ (a • y) (a • z) = riemannianEDistOf ĝ y z :=
+    riemannianEDistOf_deck g a y z
+  have hp : IsLocalDiffeomorph I I ∞ (proj : UniversalCover M → M) := proj_localDiffeo
+  have hpull : localPullMetric g proj hp = ĝ := by
+    apply SmoothRiemannianMetric.ext_inner
+    intro y v w
+    rw [localPullMetric_inner, (proj_hasMFDerivAt_id (I := I) y).mfderiv]
+    rfl
+  have hx' : ∀ a : FundamentalGroup M (default : M), a ≠ 1 →
+      ENNReal.ofReal (2 * r) ≤ riemannianEDistOf ĝ (a • x) x := by
+    intro a ha
+    rw [riemannianEDistOf_comm]
+    exact hx a ha
+  exact (DifferentialGeometry.Geometry.Measure.riemannianVolumeMeasure_ball_eq_of_le_deck_displacement
+    ĝ g hp proj_isCoveringMap hpull hfiber hiso x r hx').2
+
+end DifferentialGeometry.Topology.Covering.UniversalCover

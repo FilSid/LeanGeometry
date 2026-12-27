@@ -1,0 +1,68 @@
+module
+
+public import DifferentialGeometry.Geometry.Thurston.Atlas
+public import DifferentialGeometry.Analysis.Calculus.Derivative.ProductTest
+public import DifferentialGeometry.Geometry.Curvature.Naturality.Pullback.PartialDiffeomorph
+public import DifferentialGeometry.Geometry.Metric.Sphere.Quotient.SpaceFormCovering
+import all DifferentialGeometry.Topology.ThreeManifold.StandardFactors
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open DifferentialGeometry DifferentialGeometry.Geometry DifferentialGeometry.Topology
+open DifferentialGeometry.Geometry.Curvature
+open scoped Manifold ContDiff
+
+namespace DifferentialGeometry.Geometry
+
+universe u
+
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M]
+  [IsManifold (𝓡 3) ∞ M] [T2Space M]
+
+theorem constantPositiveSectionalCurvatureMetric_of_hasThurstonAtlas_spherical
+    {g : SmoothRiemannianMetric (𝓡 3) M} (hA : HasThurstonAtlas g .spherical) :
+    constantPositiveSectionalCurvatureMetric g := by
+  refine ⟨1, one_pos, fun x X Y => ?_⟩
+  obtain ⟨e, hx, he⟩ := hA x
+  obtain ⟨y, hy, rfl⟩ : ∃ y ∈ e.source, e y = x :=
+    ⟨e.symm x, e.map_target hx, e.right_inv hx⟩
+  let L := (PartialDiffeomorph.isLocalDiffeomorphAt (𝓡 3) (𝓡 3) ∞ e hy
+    ).mfderivToContinuousLinearEquiv (by decide : (∞ : WithTop ℕ∞) ≠ 0)
+  obtain ⟨a, rfl⟩ : ∃ a : TangentSpace (𝓡 3) y, mfderiv (𝓡 3) (𝓡 3) e y a = X :=
+    ⟨L.symm X, L.apply_symm_apply X⟩
+  obtain ⟨b, rfl⟩ : ∃ b : TangentSpace (𝓡 3) y, mfderiv (𝓡 3) (𝓡 3) e y b = Y :=
+    ⟨L.symm Y, L.apply_symm_apply Y⟩
+  let U : TopologicalSpace.Opens RoundThree := ⟨e.source, e.open_source⟩
+  have hmet : ∀ z : U, ∀ v w : TangentSpace (𝓡 3) z,
+      sphericalModelMetric.inner z.val v w = g.inner (e z.val)
+        (mfderiv (𝓡 3) (𝓡 3) e z.val v) (mfderiv (𝓡 3) (𝓡 3) e z.val w) :=
+    fun z v w => (he z.val z.property v w).symm
+  rw [← metricRm04StandardAt_eq_of_partialDiffeomorph_restriction e U subset_rfl
+      sphericalModelMetric g hmet ⟨y, hy⟩ a b b a, he y hy a a, he y hy b b,
+    he y hy a b, one_mul]
+  exact roundMetric_sec_value y a b
+
+theorem isStandardFactor_of_sphericalStructure (P : ConnectedClosedOrientedManifold.{u} 3)
+    (g : GeometricStructure (𝓡 3) P.Carrier) (hg : g.model = .spherical) :
+    isStandardFactor P := by
+  have hA : HasThurstonAtlas g.metric .spherical := hg ▸ g.atlas
+  exact Or.inl
+    (exists_orientedDiffeomorph_sphericalSpaceForm_of_constantPositiveSectionalCurvature P g.metric
+      (constantPositiveSectionalCurvatureMetric_of_hasThurstonAtlas_spherical hA))
+
+end DifferentialGeometry.Geometry
+
+namespace DifferentialGeometry.Geometry.Thurston
+
+universe u
+
+def SphericalProductStandardConnectedSum : Prop :=
+  ∀ (P : ConnectedClosedOrientedManifold.{u} 3)
+    (g : DifferentialGeometry.Geometry.GeometricStructure (𝓡 3) P.Carrier),
+    g.model = .sphericalProduct → isStandardConnectedSum P.Carrier
+
+end DifferentialGeometry.Geometry.Thurston

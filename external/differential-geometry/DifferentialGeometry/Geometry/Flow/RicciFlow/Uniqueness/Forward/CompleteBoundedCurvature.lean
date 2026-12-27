@@ -1,0 +1,228 @@
+module
+
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Solution.Restriction
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Uniqueness.Forward.Noncompact
+public import DifferentialGeometry.Geometry.Curvature.Bounds.RicciQuadraticForm
+public import DifferentialGeometry.Geometry.Curvature.Estimates
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+namespace DifferentialGeometry.RicciFlow
+
+open _root_.Bundle _root_.Manifold MeasureTheory Set DifferentialGeometry.Geometry.Metric.TensorInner.FiberMetric
+open scoped _root_.Manifold _root_.Topology ContDiff BigOperators
+
+open DifferentialGeometry.Analysis.Integration.Measure.Family
+open DifferentialGeometry.Geometry.Curvature
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace Real E]
+variable [FiniteDimensional Real E] [CompleteSpace E]
+variable {H : Type*} [TopologicalSpace H]
+variable {I : ModelWithCorners Real E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+variable [IsManifold I 1 M] [T2Space M] [SigmaCompactSpace M] [NoncompactSpace M]
+
+namespace CompleteBoundedCurvatureSolutionOn
+
+def timeRestrict
+    {D D' : DifferentialGeometry.Analysis.TimeInterval.RealTimeInterval}
+    (S : CompleteBoundedCurvatureSolutionOn (I := I) (M := M) (D := D))
+    (hcar : D'.carrier ⊆ D.carrier) (hreg : D'.regular ⊆ D.regular) :
+    CompleteBoundedCurvatureSolutionOn (I := I) (M := M) (D := D') where
+  solution := S.solution
+  isSolution := isSolutionOn_timeRestrict S.isSolution hcar hreg
+  complete := by
+    intro t ht
+    exact S.complete t (hcar ht)
+  curvatureBound := by
+    intro t ht
+    exact S.curvatureBound t (hcar ht)
+
+omit [NoncompactSpace M] in
+@[simp] theorem timeRestrict_solution
+    {D D' : DifferentialGeometry.Analysis.TimeInterval.RealTimeInterval}
+    (S : CompleteBoundedCurvatureSolutionOn (I := I) (M := M) (D := D))
+    (hcar : D'.carrier ⊆ D.carrier) (hreg : D'.regular ⊆ D.regular) :
+    (S.timeRestrict hcar hreg).solution = S.solution := by
+  rfl
+
+def timeShift
+    {D : DifferentialGeometry.Analysis.TimeInterval.RealTimeInterval}
+    (S : CompleteBoundedCurvatureSolutionOn (I := I) (M := M) (D := D)) (τ : Real) :
+    CompleteBoundedCurvatureSolutionOn (I := I) (M := M) (D := D.timeShift τ) where
+  solution := S.solution.timeShift τ
+  isSolution := isSolutionOn_timeShift S.isSolution τ
+  complete := by
+    intro t ht
+    exact S.complete (t + τ) ht
+  curvatureBound := by
+    intro t ht
+    change ∃ C : Real, 0 ≤ C ∧ ∀ x : M,
+      normSq0S (I := I) (S.solution.metric (t + τ)) x 4
+        (metricRm04At (I := I) (S.solution.metric (t + τ)) x) ≤ C
+    exact S.curvatureBound (t + τ) ht
+
+omit [NoncompactSpace M] in
+@[simp] theorem timeShift_solution
+    {D : DifferentialGeometry.Analysis.TimeInterval.RealTimeInterval}
+    (S : CompleteBoundedCurvatureSolutionOn (I := I) (M := M) (D := D)) (τ : Real) :
+    (S.timeShift τ).solution = S.solution.timeShift τ := by
+  rfl
+
+omit [NoncompactSpace M] in
+theorem timeShift_complete
+    {D : DifferentialGeometry.Analysis.TimeInterval.RealTimeInterval}
+    (S : CompleteBoundedCurvatureSolutionOn (I := I) (M := M) (D := D)) (τ t : Real)
+    (ht : t ∈ (D.timeShift τ).carrier) :
+    DifferentialGeometry.RiemannianMetricComplete (I := I)
+      ((S.timeShift τ).solution.metric t) := by
+  exact S.complete (t + τ) ht
+
+omit [NoncompactSpace M] in
+theorem timeShift_curvature_bound
+    {D : DifferentialGeometry.Analysis.TimeInterval.RealTimeInterval}
+    (S : CompleteBoundedCurvatureSolutionOn (I := I) (M := M) (D := D)) (τ t : Real)
+    (ht : t ∈ (D.timeShift τ).carrier) :
+    ∃ C : Real, 0 ≤ C ∧ ∀ x : M,
+      normSq0S (I := I) ((S.timeShift τ).solution.metric t) x 4
+        (metricRm04At (I := I) ((S.timeShift τ).solution.metric t) x) ≤ C := by
+  change ∃ C : Real, 0 ≤ C ∧ ∀ x : M,
+    normSq0S (I := I) (S.solution.metric (t + τ)) x 4
+      (metricRm04At (I := I) (S.solution.metric (t + τ)) x) ≤ C
+  exact S.curvatureBound (t + τ) ht
+
+end CompleteBoundedCurvatureSolutionOn
+
+omit [NoncompactSpace M] in
+theorem CompleteBoundedCurvatureSolutionOn.exists_slice_ricci_bound
+    {D : DifferentialGeometry.Analysis.TimeInterval.RealTimeInterval}
+    (S : CompleteBoundedCurvatureSolutionOn (I := I) (M := M) (D := D))
+    (t : Real) (ht : t ∈ D.carrier) :
+    ∃ C : Real, 0 ≤ C ∧ ∀ (x : M) (v : TangentSpace I x),
+      |metricRicciAt (I := I) (S.solution.metric t) x
+          (vec2 (I := I) v v)| ≤ C * (S.solution.metric t).inner x v v := by
+  obtain ⟨K, -, hRm⟩ := S.curvatureBound t ht
+  obtain ⟨C, -, hC, hbound⟩ := DifferentialGeometry.Geometry.metric_ricci_bound_of_curvature_bound (I := I)
+    (S.solution.metric t) K hRm
+  exact ⟨C, hC, hbound⟩
+
+omit [NoncompactSpace M] in
+theorem CompleteBoundedCurvatureSolutionOn.exists_slab_ricci_bound
+    {D : DifferentialGeometry.Analysis.TimeInterval.RealTimeInterval}
+    (S : CompleteBoundedCurvatureSolutionOn (I := I) (M := M) (D := D))
+    {K : Set Real}
+    (hcurv : ∃ B : Real, 0 ≤ B ∧ ∀ t ∈ K, ∀ x : M,
+      normSq0S (I := I) (S.solution.metric t) x 4
+        (metricRm04At (I := I) (S.solution.metric t) x) ≤ B) :
+    ∃ C : Real, 0 ≤ C ∧ ∀ t ∈ K, ∀ (x : M) (v : TangentSpace I x),
+      |metricRicciAt (I := I) (S.solution.metric t) x
+          (vec2 (I := I) v v)| ≤ C * (S.solution.metric t).inner x v v := by
+  obtain ⟨B, -, hbound⟩ := hcurv
+  let C : Real := (Module.finrank Real E : Real) ^ 2 * Real.sqrt B
+  have hC : 0 ≤ C := mul_nonneg (sq_nonneg _) (Real.sqrt_nonneg _)
+  refine ⟨C, hC, ?_⟩
+  intro t ht x v
+  obtain ⟨C', hC'eq, -, hric⟩ := DifferentialGeometry.Geometry.metric_ricci_bound_of_curvature_bound
+    (I := I) (S.solution.metric t) B (hbound t ht)
+  have hCeq : C' = C := by
+    rw [hC'eq]
+  simpa [hCeq] using hric x v
+
+omit [NoncompactSpace M] in
+theorem ricci_flow_forward_unique_of_complete_bounded_curvature_energy_criterion
+    {a b : Real} (hab : a < b)
+    (S₁ S₂ : CompleteBoundedCurvatureSolutionOn (I := I) (M := M)
+      (D := DifferentialGeometry.Analysis.TimeInterval.RealTimeInterval.closedOpen a b hab))
+    (henergyCont : ContinuousOn
+      (forwardUniqueEnergy (I := I) (M := M)
+        S₁.solution.metric S₂.solution.metric) (Set.Icc a b))
+    (henergy' : Real → Real)
+    (henergyDeriv : ∀ t ∈ Set.Ioo a b,
+      HasDerivAt
+        (forwardUniqueEnergy (I := I) (M := M)
+          S₁.solution.metric S₂.solution.metric)
+        (henergy' t) t)
+    (K : Real)
+    (henergyBound : ∀ t ∈ Set.Ioo a b,
+      henergy' t ≤
+        K * forwardUniqueEnergy (I := I) (M := M)
+          S₁.solution.metric S₂.solution.metric t)
+    (hinitial : S₁.solution.metric a = S₂.solution.metric a)
+    (hdensityCont : ∀ t ∈ Set.Icc a b,
+      Continuous (fun x =>
+        forwardUniqueDensity (I := I) S₁.solution.metric S₂.solution.metric t x))
+    (hdensityIntegrable : ∀ t ∈ Set.Icc a b,
+      Integrable (fun x =>
+        forwardUniqueDensity (I := I) S₁.solution.metric S₂.solution.metric t x)
+        (riemannianMeasureFamily (I := I) (M := M) S₁.solution.metric t)) :
+    ∀ t ∈ Set.Ico a b,
+      S₁.solution.metric t = S₂.solution.metric t := by
+  have hcriterion :
+      NoncompactForwardUniquenessCriterion (I := I)
+        S₁.solution.metric S₂.solution.metric a b K henergy' :=
+    { interval := hab
+      energyCont := henergyCont
+      energyDerivative := henergyDeriv
+      energyBound := henergyBound
+      initial := hinitial
+      densityCont := hdensityCont
+      densityIntegrable := hdensityIntegrable }
+  have huniq := forward_unique_of_noncompact_criterion (I := I)
+    S₁.solution.metric S₂.solution.metric hcriterion
+  intro t ht
+  exact huniq t ⟨ht.1, ht.2.le⟩
+
+omit [NoncompactSpace M] in
+theorem ricci_flow_forward_unique_of_complete_bounded_curvature_compact_density
+    {a b : Real} (hab : a < b)
+    (S₁ S₂ : CompleteBoundedCurvatureSolutionOn (I := I) (M := M)
+      (D := DifferentialGeometry.Analysis.TimeInterval.RealTimeInterval.closedOpen a b hab))
+    (henergyCont : ContinuousOn
+      (forwardUniqueEnergy (I := I) (M := M)
+        S₁.solution.metric S₂.solution.metric) (Set.Icc a b))
+    (henergy' : Real → Real)
+    (henergyDeriv : ∀ t ∈ Set.Ioo a b,
+      HasDerivAt
+        (forwardUniqueEnergy (I := I) (M := M)
+          S₁.solution.metric S₂.solution.metric)
+        (henergy' t) t)
+    (K : Real)
+    (henergyBound : ∀ t ∈ Set.Ioo a b,
+      henergy' t ≤
+        K * forwardUniqueEnergy (I := I) (M := M)
+          S₁.solution.metric S₂.solution.metric t)
+    (hinitial : S₁.solution.metric a = S₂.solution.metric a)
+    (hdensityCont : ∀ t ∈ Set.Icc a b,
+      Continuous (fun x =>
+        forwardUniqueDensity (I := I) S₁.solution.metric S₂.solution.metric t x))
+    (hdensityCompact : ∀ t ∈ Set.Icc a b,
+      HasCompactSupport (fun x =>
+        forwardUniqueDensity (I := I) S₁.solution.metric S₂.solution.metric t x)) :
+    ∀ t ∈ Set.Ico a b,
+      S₁.solution.metric t = S₂.solution.metric t := by
+  let : MeasurableSpace M := borel M
+  let : BorelSpace M := ⟨rfl⟩
+  have hdensityIntegrable : ∀ t ∈ Set.Icc a b,
+      Integrable (fun x =>
+        forwardUniqueDensity (I := I) S₁.solution.metric S₂.solution.metric t x)
+        (riemannianMeasureFamily (I := I) (M := M)
+          S₁.solution.metric t) := by
+    intro t ht
+    have hfinite : IsFiniteMeasureOnCompacts
+        (Analysis.Integration.Measure.Riemannian.riemannianVolumeMeasure (I := I) (M := M)
+          (S₁.solution.metric t)) :=
+      Analysis.Integration.Measure.Riemannian.riemannianVolumeMeasure_isFiniteMeasureOnCompacts
+        (I := I) (M := M) (S₁.solution.metric t)
+    rw [riemannianMeasureFamily_def]
+    exact (hdensityCont t ht).integrable_of_hasCompactSupport (hdensityCompact t ht)
+  exact ricci_flow_forward_unique_of_complete_bounded_curvature_energy_criterion
+    (I := I) hab S₁ S₂ henergyCont henergy' henergyDeriv K henergyBound hinitial
+    hdensityCont hdensityIntegrable
+
+end DifferentialGeometry.RicciFlow
+
+end

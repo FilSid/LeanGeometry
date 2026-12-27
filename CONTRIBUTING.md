@@ -1,5 +1,8 @@
 # Contributing to LeanGeometry
 
+Each agent must first read the checkout's [AGENTS.md](AGENTS.md).
+From any subdirectory use `cat "$(git rev-parse --show-toplevel)/AGENTS.md"`.
+
 Exploring in a fork needs no upstream PR. For a contribution, group related
 results, definitions, proofs and tests into a coherent addition that
 others can import and use. A single substantial result can stand alone.
@@ -28,18 +31,23 @@ Keep original quotations, licenses, credits and historical evidence intact.
 
 ## Before writing the proof
 
-Open the repository root. Codex reads [AGENTS.md](AGENTS.md), Claude Code
-can import it through [CLAUDE.md](CLAUDE.md), and supported Copilot clients
-have [repository instructions](.github/copilot-instructions.md). If needed,
-point the agent to AGENTS.md and describe the intended contribution.
+Check that the client applies the root file, including in a fork.
+[Claude](CLAUDE.md) and [Copilot](.github/copilot-instructions.md) have
+pointers. If loading is uncertain, supply the current file explicitly.
+Check the first action against the request, including any read-only limit.
+Confirm the intended destination, review capacity and permission to
+push a topic branch and open the PR. Proceed
+with authorized work when one action is unavailable. Preserve the
+exact head, draft, reports, logs and pending steps for a publisher.
 
 > I want to contribute [results and source]. Check existing work and try
 > the proposed interface. Return the evidence or identify what's missing.
 > Leave publication to me.
 
-A fork carries instructions. If your client supports it, you can authorize
-just [an independent reviewer](docs/acceptance.md#issue-the-result-automatically)
-by adding “Use a separate agent with a fresh context for review.”
+For a key formal result, arrange [independent source review](docs/acceptance.md#independent-source-review)
+early, even for one prover. Authorizing the separate reviewer alone
+grants no permission for a proof team or publication. If unavailable,
+continue exploration and leave the affected delivery pending.
 
 If the affected packages or evidence are unclear, preview proposed paths
 with `python3 scripts/check_contribution.py --plan PATH ...`. This checks
@@ -49,54 +57,60 @@ the scope check.
 
 ## Before opening a PR
 
-Check the whole diff against the destination's current `main`. Identify
-the promised public results independently of any reports. Group internal
-helpers with their callers. Follow [formal acceptance](docs/acceptance.md)
-on the clean PR head. The issuer runs the full main-library checks.
-[Batch multiple reviews](docs/acceptance.md#several-reviews-at-one-revision)
-to run shared checks once. Keep reports outside Git.
+Start from the mathematical promise, including any later extension.
+Cite the passage or specification, the precise statement and any limits.
+Show a real use through the advertised import. Include the expected type
+and `assert_no_sorry` in a [registered test](test/LeanGeometryTests.lean).
+Run [strict checks](docs/agent-feedback.md#choosing-a-check) on changed
+code and callers. Check affected definitions even when types still print
+the same way.
 
-Use a full clone with the complete history and objects of both branches.
-For a shallow checkout, fetch the missing history with
-`git fetch --unshallow` first. The local check and the
-[CI collector](docs/acceptance.md#how-ci-reads-the-whole-pr) compare the
-unique merge base to the PR head, including both paths of a move. This
-works beyond GitHub's 3,000-file listing limit. There is no need to pass
-individual files to `--plan` for a committed branch.
-
-For example, with the destination remote named `upstream`, update its
-tracking ref and check the branch and evidence together.
+On a clean committed branch with full history, use the destination
+remote, here named `origin`. Use `upstream` instead when contributing
+from a fork with that remote name.
 
 ```sh
-git fetch upstream refs/heads/main:refs/remotes/upstream/main
-python3 scripts/check_contribution.py --base upstream/main --report "$report" \
-  --expect LeanGeometry.GMT.Varifold.weight_apply
+git fetch origin refs/heads/main:refs/remotes/origin/main
+python3 scripts/check_contribution.py --base origin/main
 ```
 
-Repeat `--expect` per delivered main result and `--report` per certificate.
-For a local result use its exact Lean name in any namespace. For
-[upstream reuse](docs/acceptance.md#who-provides-the-result) use the
-public entry point, e.g. `--expect LeanGeometry.Imports.Riemannian::norm_tangentSpace_vectorSpace`.
-Include the matching `--log` for each [separate package](docs/acceptance.md#separate-packages).
-Use just `--base upstream/main` for pure documentation or tooling outside
-package paths. Even a comment in a library module can trigger the
-[review reuse procedure](docs/acceptance.md#reusing-a-review).
+The check reads the [whole change](docs/acceptance.md#how-ci-reads-the-whole-pr),
+including both sides of moves. For a shallow checkout fetch the missing
+history with `git fetch --unshallow` first.
 
-For a report from elsewhere or a changed environment, `--replay` can
-recheck main clients in a trusted checkout with current build products.
-Fresh local issuance already ran those clients.
+**For ordinary mathematics**, link or write the independent review in
+the PR or existing source index. A short paragraph can cover related
+results. Identify the reviewer and revision, compare the source with
+the proof and actual use, and state the verdict and limits. No special
+syntax, certificate comments or report replay are required. Recheck
+affected mathematics after edits. [Reviewers](docs/acceptance.md#receiving-a-contribution)
+check for omissions even when the branch check succeeds.
 
-Before retiring a Lake project, follow the [migration and evidence
-procedure](docs/package-retirement.md). Keep the old scope, supply a
-review of the replacement at the same head and rehearse the entire
-[cumulative diff](docs/package-retirement.md#repeatable-cumulative-preflight).
-The file preview alone cannot establish a valid transition.
+With authorization, submit the PR. Read back the actual destination,
+head, description and review. Confirm the required `check` on the tested
+merge, including strict builds, tests, independent clients and transitive
+axiom audits for library changes. Keep work pending if review or checks
+are missing. Leave merge to maintainers. The deployed base determines
+the active rules.
 
-With authorization, copy the printed `Claim:` lines and attach the reports
-[on the PR](docs/acceptance.md#before-merging-into-main). Keep incomplete
-work in draft. Fix gaps on the same PR and supply current evidence for
-each new head. The [receiving team](docs/acceptance.md#receiving-a-contribution)
-can reuse sound independent review. No second certificate is needed.
+## Packages and migrations
+
+If the checker requests reports, follow the
+[package and migration procedure](docs/acceptance.md#issue-the-result-automatically).
+Keep the reports and logs outside Git. Repeat the branch check with
+`--expect NAME` for each main target, `--report FILE` for each report
+and `--log FILE` for each separate package. Check the complete description
+with `--body FILE`. Use `--replay` on a trusted build when checking supplied
+client output. Fresh local issuance already runs the clients.
+
+For a [retirement](docs/package-retirement.md), verify the cumulative
+change, live replacements and expanded provider list. Keep all obligations
+of mixed changes. With permission post complete reports separately and
+copy the successful check's claim lines and report links into the PR.
+Read the submitted text back, including every linked comment. Keep each
+comment and the description within 65,536 characters. Split large batches
+at issuance. Reissue required reports on a new head and recheck coverage
+if the destination advances.
 
 ## Working from a fork
 

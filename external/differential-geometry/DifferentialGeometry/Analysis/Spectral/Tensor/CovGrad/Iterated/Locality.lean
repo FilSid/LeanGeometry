@@ -1,0 +1,85 @@
+module
+
+public import DifferentialGeometry.Geometry.Metric.TensorInner.FiberNorm.Defs
+public import DifferentialGeometry.Geometry.Connection.TensorNabla.Naturality.Locality
+
+@[expose] public section
+
+open DifferentialGeometry.Geometry.Metric.TensorInner.FiberNorm (riemannianFiberNormSq)
+open DifferentialGeometry.Geometry.Connection.CovariantGradient
+open DifferentialGeometry.Geometry.Connection
+
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+
+open Bundle Manifold MeasureTheory Set Filter
+open scoped Manifold Topology ContDiff ENNReal BigOperators
+
+namespace DifferentialGeometry
+namespace Analysis
+namespace Spectral
+
+open DifferentialGeometry.Analysis.Integration.L2.SmoothSections
+
+open DifferentialGeometry.Geometry.Connection.CovariantGradient
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [I.Boundaryless] [BoundarylessManifold I M]
+  [T2Space M] [SigmaCompactSpace M]
+
+private local instance : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [SigmaCompactSpace M] in
+omit [I.Boundaryless] [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] in
+theorem covGrad_toSection_apply_congr_of_eventuallyEq
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {G₁ G₂ : SmoothCcTensor g r s} {x : M}
+    (hagree : ∀ᶠ y in 𝓝 x, G₁.toSection y = G₂.toSection y) :
+    (covGrad (I := I) (M := M) g r s G₁).toSection x =
+      (covGrad (I := I) (M := M) g r s G₂).toSection x := by
+  exact DifferentialGeometry.Geometry.Connection.covGrad_toSection_apply_congr_of_eventuallyEq (I := I) (M := M) g r s hagree
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [SigmaCompactSpace M] in
+omit [I.Boundaryless] [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] in
+theorem covGrad_toSection_eventuallyEq_of_eventuallyEq
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {G₁ G₂ : SmoothCcTensor g r s} {x : M}
+    (hagree : ∀ᶠ y in 𝓝 x, G₁.toSection y = G₂.toSection y) :
+    ∀ᶠ y in 𝓝 x,
+      (covGrad (I := I) (M := M) g r s G₁).toSection y =
+        (covGrad (I := I) (M := M) g r s G₂).toSection y := by
+  exact DifferentialGeometry.Geometry.Connection.covGrad_toSection_eventuallyEq_of_eventuallyEq (I := I) (M := M) g r s hagree
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [SigmaCompactSpace M] in
+omit [I.Boundaryless] [BoundarylessManifold I M] [NeZero (Module.finrank ℝ E)] in
+theorem iteratedCovGrad_toSection_apply_congr_of_eventuallyEq
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {G₁ G₂ : SmoothCcTensor g r s} {x : M}
+    (hagree : ∀ᶠ y in 𝓝 x, G₁.toSection y = G₂.toSection y) :
+    ∀ k : ℕ,
+      (iteratedCovGrad g r s k G₁).toSection x =
+        (iteratedCovGrad g r s k G₂).toSection x := by
+  exact DifferentialGeometry.Geometry.Connection.iteratedCovGrad_congr_of_eventuallyEq (I := I) (M := M) g r s hagree
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [SigmaCompactSpace M] in
+omit [I.Boundaryless] [BoundarylessManifold I M] [NeZero (Module.finrank ℝ E)] in
+theorem riemannianFiberNormSq_iteratedCovGrad_toSection_congr_of_eventuallyEq
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {G₁ G₂ : SmoothCcTensor g r s} {x : M}
+    (hagree : ∀ᶠ y in 𝓝 x, G₁.toSection y = G₂.toSection y)
+    (k : ℕ) :
+    riemannianFiberNormSq (I := I) (M := M) g r (s + k) x
+        ((iteratedCovGrad g r s k G₁).toSection x) =
+      riemannianFiberNormSq (I := I) (M := M) g r (s + k) x
+        ((iteratedCovGrad g r s k G₂).toSection x) :=
+  congrArg (riemannianFiberNormSq (I := I) (M := M) g r (s + k) x)
+    (iteratedCovGrad_toSection_apply_congr_of_eventuallyEq (I := I) g r s hagree k)
+
+end Spectral
+end Analysis
+end DifferentialGeometry
+
+end

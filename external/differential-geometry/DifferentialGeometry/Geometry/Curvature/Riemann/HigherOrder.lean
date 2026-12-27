@@ -1,0 +1,94 @@
+module
+
+public import DifferentialGeometry.Geometry.Connection.LeviCivita.Characterization.Torsion
+public import DifferentialGeometry.Geometry.Connection.LeviCivita.Metric
+
+@[expose] public section
+
+
+suppress_compilation
+
+noncomputable section
+
+set_option autoImplicit false
+
+open Bundle
+open scoped Manifold ContDiff
+
+namespace DifferentialGeometry.Geometry.Curvature
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace Real E]
+variable [FiniteDimensional Real E] [CompleteSpace E]
+variable {H : Type*} [TopologicalSpace H]
+variable {I : ModelWithCorners Real E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+def nabla2VectorField
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    (X Y Z : RawTangentField (I := I) (M := M)) :
+    RawTangentField (I := I) (M := M) :=
+  fun x =>
+    (cov (fun p : M => (cov Z p) (Y p)) x) (X x) -
+      (cov Z x) ((cov Y x) (X x))
+
+omit [FiniteDimensional ℝ E] [CompleteSpace E] in
+@[simp]
+theorem nabla2VectorField_apply
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    (X Y Z : RawTangentField (I := I) (M := M)) (x : M) :
+    nabla2VectorField (I := I) cov X Y Z x =
+      (cov (fun p : M => (cov Z p) (Y p)) x) (X x) -
+        (cov Z x) ((cov Y x) (X x)) :=
+  rfl
+
+theorem nabla2VectorField_skew_eq_curvature_sub_torsion
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    {X Y Z : RawTangentField (I := I) (M := M)} {x : M}
+    (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) :
+    nabla2VectorField (I := I) cov X Y Z x -
+        nabla2VectorField (I := I) cov Y X Z x =
+      connectionRiemannCurvatureField (I := I) cov X Y Z x -
+        (cov Z x) (cov.torsion x (X x) (Y x)) := by
+  rw [cov.torsion_apply hX hY]
+  unfold nabla2VectorField connectionRiemannCurvatureField
+  simp only [sub_eq_add_neg, map_add, map_neg, neg_add_rev, neg_neg]
+  abel
+
+theorem connectionRiemannCurvatureField_eq_nabla2VectorField_skew_of_torsion_zero
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    {X Y Z : RawTangentField (I := I) (M := M)} {x : M}
+    (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x)
+    (htor : cov.torsion x (X x) (Y x) = 0) :
+    connectionRiemannCurvatureField (I := I) cov X Y Z x =
+      nabla2VectorField (I := I) cov X Y Z x -
+        nabla2VectorField (I := I) cov Y X Z x := by
+  have h :=
+    nabla2VectorField_skew_eq_curvature_sub_torsion
+      (I := I) cov (X := X) (Y := Y) (Z := Z) (x := x) hX hY
+  rw [htor, map_zero, sub_zero] at h
+  exact h.symm
+
+theorem leviCivita_connectionRiemannCurvatureField_eq_nabla2VectorField_skew
+    (g : SmoothRiemannianMetric I M)
+    {X Y Z : RawTangentField (I := I) (M := M)} {x : M}
+    (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) :
+    connectionRiemannCurvatureField (I := I)
+        (DifferentialGeometry.Geometry.Connection.leviCivitaConnection (I := I) g) X Y Z x =
+      nabla2VectorField (I := I)
+          (DifferentialGeometry.Geometry.Connection.leviCivitaConnection (I := I) g) X Y Z x
+            -
+        nabla2VectorField (I := I)
+          (DifferentialGeometry.Geometry.Connection.leviCivitaConnection (I := I) g) Y X Z
+            x := by
+  refine connectionRiemannCurvatureField_eq_nabla2VectorField_skew_of_torsion_zero
+    (I := I) (DifferentialGeometry.Geometry.Connection.leviCivitaConnection (I := I) g) hX
+      hY ?_
+  have htf :=
+    DifferentialGeometry.Geometry.Connection.leviCivitaConnection_isTorsionFree (I := I) g
+  change (DifferentialGeometry.Geometry.Connection.leviCivitaConnection (I := I) g).torsion
+    x
+    (X x) (Y x) = 0
+  rw [htf x]
+  simp
+
+end DifferentialGeometry.Geometry.Curvature

@@ -82,7 +82,8 @@ def main() -> None:
         # Combining imports could hide a declaration missing from one of them.
         # Resolve a global declaration, not an expression using dot notation.
         source = f"module\nimport {module}\n" + "".join(
-            f"#print sig LeanGeometry.{name}\n" for name in names
+            f"#print sig {name if name.startswith('_root_.') else 'LeanGeometry.' + name}\n"
+            for name in names
         )
         result = subprocess.run(
             ["lean", "-DautoImplicit=false", "-DwarningAsError=true", "--stdin"],

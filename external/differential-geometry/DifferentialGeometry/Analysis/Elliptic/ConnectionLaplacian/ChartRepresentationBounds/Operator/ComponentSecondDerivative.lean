@@ -1,0 +1,239 @@
+module
+
+public import DifferentialGeometry.Geometry.Connection.Laplacian.Iterates
+public import DifferentialGeometry.Geometry.Coordinates.Tensor.Components
+public import DifferentialGeometry.Geometry.Connection.ChartTensorNabla.TensorRS.ChartTensorRSCovariantDerivative
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+
+@[expose] public section
+
+open DifferentialGeometry.Geometry.Connection.Laplacian
+open DifferentialGeometry.Geometry.Connection
+
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+
+open Bundle Manifold Set IsManifold ContinuousLinearMap Filter
+open scoped Manifold Topology Bundle ContDiff BigOperators
+
+namespace DifferentialGeometry
+namespace Analysis
+namespace Elliptic
+
+open DifferentialGeometry.Geometry.TensorField
+open DifferentialGeometry.Analysis.Integration.L2.SmoothSections
+open DifferentialGeometry.Geometry.Coordinates.Tensor.Components
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [I.Boundaryless] [BoundarylessManifold I M]
+  [T2Space M] [SigmaCompactSpace M]
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [I.Boundaryless] [BoundarylessManifold I M]
+    [T2Space M] [SigmaCompactSpace M] in
+private lemma chartComponentRaw_eq_proj_comp_repr
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (S : SmoothCcTensor g r s) (α : M)
+    (Idx : Fin r → Fin (Module.finrank ℝ E))
+    (Jdx : Fin s → Fin (Module.finrank ℝ E)) :
+    tensorChartComponentRaw (I := I) (M := M) g r s S α Idx Jdx =
+      (fun x : M =>
+        tensorChartComponentProjection (E := E) r s Idx Jdx
+          (tensorRSChartESectionRepr (I := I) r s α
+            (fun y : M => S.toSection y) x)) := by
+  classical
+  funext x
+  rfl
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [I.Boundaryless] [BoundarylessManifold I M]
+    [T2Space M] [SigmaCompactSpace M] in
+private lemma chartComponentRaw_symm_eq_proj_comp_repr_symm
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (S : SmoothCcTensor g r s) (α : M)
+    (Idx : Fin r → Fin (Module.finrank ℝ E))
+    (Jdx : Fin s → Fin (Module.finrank ℝ E)) :
+    (tensorChartComponentRaw (I := I) (M := M) g r s S α Idx Jdx ∘
+      (extChartAt I α).symm) =
+      (tensorChartComponentProjection (E := E) r s Idx Jdx) ∘
+        (tensorRSChartESectionRepr (I := I) r s α
+          (fun y : M => S.toSection y) ∘ (extChartAt I α).symm) := by
+  classical
+  funext y
+  simp only [Function.comp_apply]
+  exact congrFun (chartComponentRaw_eq_proj_comp_repr (I := I) (M := M) g r s S α Idx Jdx)
+    ((extChartAt I α).symm y)
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [BoundarylessManifold I M] [T2Space M]
+    [SigmaCompactSpace M] in
+private lemma tensorRepr_chart_pulled_contDiffAt_inf
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (S : SmoothCcTensor g r s) (α : M)
+    {b : M} (hb_chart : b ∈ (chartAt H α).source) :
+    ContDiffAt ℝ ∞
+      (tensorRSChartESectionRepr (I := I) r s α
+          (fun y : M => S.toSection y) ∘ (extChartAt I α).symm)
+      (extChartAt I α b) := by
+  classical
+  let e := trivializationAt (TensorRSModel r s ℝ E)
+    (fun x : M => TensorRSSpace r s I x) α
+  have hsmooth_total := S.toSection.contMDiff
+  have hbase : e.baseSet = (chartAt H α).source := by
+    change ((trivializationAt (Tensor0SModel r ℝ E)
+        (fun x : M => Tensor0SSpace r I x) α).baseSet) ∩
+        ((trivializationAt (Tensor0SModel s ℝ E)
+          (fun x : M => Tensor0SSpace s I x) α).baseSet) =
+          (chartAt H α).source
+    change (trivializationAt E (TangentSpace I) α).baseSet ∩
+          (trivializationAt E (TangentSpace I) α).baseSet = (chartAt H α).source
+    rw [Set.inter_self]
+    rfl
+  have hrewrite := (Bundle.Trivialization.contMDiffOn_section_baseSet_iff (e := e)).mp
+    hsmooth_total.contMDiffOn
+  rw [hbase] at hrewrite
+  have hcenter_of_mass_on_source :
+      ContMDiffOn I (𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+        (fun b : M => tensorRSChartESectionRepr (I := I) r s α
+          (fun y : M => S.toSection y) b)
+        ((chartAt H α).source) := by
+    refine ContMDiffOn.congr hrewrite ?_
+    intro x hx
+    have hx_base : x ∈ e.baseSet := by
+      rw [hbase]; exact hx
+    change e.linearMapAt ℝ x (S.toSection x) = _
+    rw [Bundle.Trivialization.linearMapAt_apply, ite_eq_left hx_base]
+  have hsymm : ContMDiffOn 𝓘(ℝ, E) I ∞ (extChartAt I α).symm
+      (extChartAt I α).target := contMDiffOn_extChartAt_symm (I := I) α
+  have hmaps : Set.MapsTo (extChartAt I α).symm (extChartAt I α).target
+      (chartAt H α).source := by
+    intro y hy
+    have hsrc : (extChartAt I α).symm y ∈ (extChartAt I α).source :=
+      (extChartAt I α).map_target hy
+    rwa [extChartAt_source] at hsrc
+  have hcomp := hcenter_of_mass_on_source.comp hsymm hmaps
+  have hb_source : b ∈ (extChartAt I α).source := by
+    rw [extChartAt_source]; exact hb_chart
+  have hb_target : extChartAt I α b ∈ (extChartAt I α).target :=
+    (extChartAt I α).map_source hb_source
+  have h_open_target : IsOpen (extChartAt I α).target :=
+    isOpen_extChartAt_target (I := I) α
+  exact (hcomp.contDiffOn).contDiffAt (h_open_target.mem_nhds hb_target)
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [BoundarylessManifold I M] [T2Space M]
+    [SigmaCompactSpace M] in
+private lemma tensorRepr_chart_pulled_contDiffAt_two
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (S : SmoothCcTensor g r s) (α : M)
+    {b : M} (hb_chart : b ∈ (chartAt H α).source) :
+    ContDiffAt ℝ 2
+      (tensorRSChartESectionRepr (I := I) r s α
+          (fun y : M => S.toSection y) ∘ (extChartAt I α).symm)
+      (extChartAt I α b) := by
+  classical
+  have h := tensorRepr_chart_pulled_contDiffAt_inf
+    (I := I) (M := M) g r s S α (b := b) hb_chart
+  have h2_le : (2 : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) :=
+    WithTop.coe_le_coe.mpr (le_top : (2 : ℕ∞) ≤ ⊤)
+  exact h.of_le h2_le
+
+private noncomputable def projectionNormMax (r s : ℕ) : ℝ :=
+  ∑ p : (Fin r → Fin (Module.finrank ℝ E)) ×
+            (Fin s → Fin (Module.finrank ℝ E)),
+    ‖tensorChartComponentProjection (E := E) r s p.1 p.2‖
+
+omit [NeZero (Module.finrank ℝ E)] in
+private lemma projectionNormMax_nonneg (r s : ℕ) :
+    0 ≤ projectionNormMax (E := E) r s :=
+  Finset.sum_nonneg (fun _ _ => norm_nonneg _)
+
+omit [NeZero (Module.finrank ℝ E)] in
+private lemma projection_norm_le_projectionNormMax (r s : ℕ)
+    (Idx : Fin r → Fin (Module.finrank ℝ E))
+    (Jdx : Fin s → Fin (Module.finrank ℝ E)) :
+    ‖tensorChartComponentProjection (E := E) r s Idx Jdx‖ ≤
+      projectionNormMax (E := E) r s := by
+  classical
+  unfold projectionNormMax
+  have h := Finset.single_le_sum
+    (s := (Finset.univ : Finset ((Fin r → Fin (Module.finrank ℝ E)) ×
+            (Fin s → Fin (Module.finrank ℝ E)))))
+    (f := fun p : (Fin r → Fin (Module.finrank ℝ E)) ×
+            (Fin s → Fin (Module.finrank ℝ E)) =>
+      ‖tensorChartComponentProjection (E := E) r s p.1 p.2‖)
+    (fun _ _ => norm_nonneg _) (Finset.mem_univ (Idx, Jdx))
+  exact h
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [BoundarylessManifold I M] [T2Space M]
+    [SigmaCompactSpace M] in
+private lemma norm_sq_iteratedFDeriv_two_chartComponentRaw_symm_le
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (S : SmoothCcTensor g r s) (α : M)
+    (Idx : Fin r → Fin (Module.finrank ℝ E))
+    (Jdx : Fin s → Fin (Module.finrank ℝ E))
+    {b : M} (hb_chart : b ∈ (chartAt H α).source) :
+    ‖iteratedFDeriv ℝ 2
+      (tensorChartComponentRaw (I := I) (M := M) g r s S α Idx Jdx ∘
+        (extChartAt I α).symm)
+      (extChartAt I α b)‖ ^ 2 ≤
+    projectionNormMax (E := E) r s ^ 2 *
+      ‖iteratedFDeriv ℝ 2
+        (tensorRSChartESectionRepr (I := I) r s α
+            (fun y : M => S.toSection y) ∘ (extChartAt I α).symm)
+        (extChartAt I α b)‖ ^ 2 := by
+  classical
+  have hcd := tensorRepr_chart_pulled_contDiffAt_two (I := I) (M := M) g r s S α hb_chart
+  have hcomp := (tensorChartComponentProjection (E := E) r s Idx Jdx).norm_iteratedFDeriv_comp_left
+    (f := tensorRSChartESectionRepr (I := I) r s α
+      (fun y : M => S.toSection y) ∘ (extChartAt I α).symm)
+    (x := extChartAt I α b) (n := 2) hcd (le_refl 2)
+  have hchart := chartComponentRaw_symm_eq_proj_comp_repr_symm
+    (I := I) (M := M) g r s S α Idx Jdx
+  have hcomp' : ‖iteratedFDeriv ℝ 2
+      (tensorChartComponentRaw (I := I) (M := M) g r s S α Idx Jdx ∘
+        (extChartAt I α).symm) (extChartAt I α b)‖ ≤
+      ‖tensorChartComponentProjection (E := E) r s Idx Jdx‖ *
+        ‖iteratedFDeriv ℝ 2
+          (tensorRSChartESectionRepr (I := I) r s α
+              (fun y : M => S.toSection y) ∘ (extChartAt I α).symm)
+          (extChartAt I α b)‖ := by
+    rw [hchart]
+    simpa only [Function.comp_assoc] using hcomp
+  have hbound := hcomp'.trans
+    (mul_le_mul_of_nonneg_right
+      (projection_norm_le_projectionNormMax (E := E) r s Idx Jdx)
+      (norm_nonneg _))
+  exact (pow_le_pow_left₀ (norm_nonneg _) hbound 2).trans_eq (mul_pow _ _ _)
+
+omit [CompactSpace M] [SigmaCompactSpace M] in
+omit [BoundarylessManifold I M] in
+theorem iteratedFDeriv_two_rawTensorConnLap_chartComponentRaw_norm_sq_le_rawRepr
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) (α : M) :
+    ∃ K : ℝ, 0 ≤ K ∧
+      ∀ (T : SmoothCcTensor g r s),
+      ∀ {b : M}, b ∈ (chartAt H α).source →
+      ∀ (Idx : Fin r → Fin (Module.finrank ℝ E))
+        (Jdx : Fin s → Fin (Module.finrank ℝ E)),
+        ‖iteratedFDeriv ℝ 2
+            ((tensorChartComponentRaw (I := I) (M := M) g r s
+                (rawTensorConnLapSmooth (I := I) g r s T) α Idx Jdx) ∘
+              (extChartAt I α).symm)
+            (extChartAt I α b)‖ ^ 2 ≤
+          K *
+            ‖iteratedFDeriv ℝ 2
+              ((tensorRSChartESectionRepr (I := I) r s α
+                  (fun y : M =>
+                    (rawTensorConnLapSmooth (I := I) g r s T).toSection y)) ∘
+                (extChartAt I α).symm)
+              (extChartAt I α b)‖ ^ 2 :=
+  ⟨projectionNormMax (E := E) r s ^ 2, sq_nonneg _,
+    fun T _ hb_chart Idx Jdx =>
+      norm_sq_iteratedFDeriv_two_chartComponentRaw_symm_le
+        (I := I) (M := M) g r s (rawTensorConnLapSmooth (I := I) g r s T)
+          α Idx Jdx hb_chart⟩
+
+end Elliptic
+end Analysis
+end DifferentialGeometry
+
+end

@@ -1,6 +1,6 @@
 """Regression checks for the main-library certificate. Run with unittest discover."""
 
-from contextlib import redirect_stdout, redirect_stderr
+from contextlib import nullcontext, redirect_stdout, redirect_stderr
 from io import StringIO
 import json
 from pathlib import Path
@@ -16,6 +16,9 @@ else:
 
 class CertificateTests(unittest.TestCase):
     def setUp(self):
+        # Producer bytes and the full CLI path have separate integration tests.
+        self.enterContext(patch.object(acceptance.production(), "verified_build",
+                                      side_effect=lambda *args: nullcontext({})))
         self.review = dict(
             revision="a" * 40, claim="Density one at the given point", source="Test specification",
             author="Writer", reviewer="Reader", comparison="Tested density, no existence claim.",
@@ -42,7 +45,7 @@ class CertificateTests(unittest.TestCase):
         remaining = list(self.clients if clients is None else clients)
         self.calls.clear()
 
-        def run(*command, source=None):
+        def run(*command, source=None, env=None):
             self.calls.append((command, source))
             if command == fail or (fail == "client" and source is not None):
                 raise ValueError("failed")
@@ -65,13 +68,13 @@ class CertificateTests(unittest.TestCase):
             path.write_text(json.dumps({**self.review, **changes}))
             out = StringIO()
             with redirect_stdout(out), redirect_stderr(StringIO()):
-                code = acceptance.main([str(path)])
+                code = acceptance.main(["--provenance", d, str(path)])
             self.assertEqual(code == 0, "**READY FOR FORMAL ACCEPTANCE**" in out.getvalue())
             self.assertEqual(code != 0, "**NOT READY**" in out.getvalue())
             return code
 
     def issue_batch(self, output, documents=None, **options):
-        args = ["--batch", str(output)]
+        args = ["--provenance", str(output.parent), "--batch", str(output)]
         if documents is None:
             documents = map(json.dumps, self.reviews)
         for index, document in enumerate(documents, 1):
@@ -228,11 +231,40 @@ class CertificateTests(unittest.TestCase):
             with self.subTest(client=client):
                 self.assertNotEqual(self.issue(client=client), 0)
 
+    def test_audit_counts_and_local_axiom_subset(self):
+        self.assertNotEqual(self.issue(audit=self.audit.replace("2 private", "6 private")), 0)
+        self.assertNotEqual(self.issue(audit=self.audit.replace("2 private", "5 private")), 0)
+        client = self.client.replace(self.axioms, f"'{self.name}' depends on axioms: [propext]")
+        self.assertEqual(self.issue(client=client), 0)
+        self.assertNotEqual(self.issue(client=client, audit=self.audit.replace("[propext]", "[]")), 0)
+
+    def test_public_inventory_is_shared_across_a_batch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "reports"
+            audit = "Checked 5 declarations (4 private) in 2 modules. Axioms [propext]"
+            self.assertNotEqual(self.issue_batch(output, audit=audit), 0)
+            self.assertFalse(output.exists())
+
+    def test_batch_consistency_before_publication(self):
+        documents = [json.dumps(self.review), json.dumps(dict(self.review, reviewer="Reader B"))]
+        for client, passed in [
+            (self.client, True),
+            (self.client.replace("x = x", "False"), False),
+            (self.client.replace(self.axioms, f"'{self.name}' depends on axioms: [propext]"), False),
+            (self.client.replace(self.owner, f"Provider {self.name} LeanGeometry"), False),
+        ]:
+            with self.subTest(client=client), tempfile.TemporaryDirectory() as temp:
+                output = Path(temp) / "reports"
+                code = self.issue_batch(output, documents, clients=[self.client, client])
+                self.assertEqual(code == 0, passed)
+                self.assertEqual(output.exists(), passed)
+
     def test_wrapped_axiom_lists(self):
         client = (f"{self.signature}\n'{self.name}' depends on axioms: "
                   "[propext,\n Classical.choice,\n Quot.sound]")
-        self.assertEqual(self.issue(client=client), 0)
-        self.assertNotEqual(self.issue(client=client.replace("Classical.choice", "sorryAx")), 0)
+        audit = self.audit.replace("[propext]", "[propext, Classical.choice, Quot.sound]")
+        self.assertEqual(self.issue(client=client, audit=audit), 0)
+        self.assertNotEqual(self.issue(client=client.replace("Classical.choice", "sorryAx"), audit=audit), 0)
 
     def test_lean_output_pairs_each_signature_with_its_axioms(self):
         first, second = "LeanGeometry.Surface", "LeanGeometry.Surface.x"
@@ -242,6 +274,8 @@ class CertificateTests(unittest.TestCase):
         field = (f"@[reducible, expose] def {second}.{{u}} : {{M : Type u}} → Surface M → M\n"
                  f"'{second}' depends on axioms: [propext]")
         self.assertEqual(self.issue(declarations=[first, second], client=structure + "\n" + field), 0)
+        self.assertNotEqual(self.issue(declarations=[first, second], client=structure + "\n" + field,
+                                       audit=self.audit.replace("2 private", "4 private")), 0)
         self.assertNotEqual(self.issue(declarations=[first, second],
                                        client=structure + "\n" + field.replace(second, first, 1)), 0)
 

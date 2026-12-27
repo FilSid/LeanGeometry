@@ -1,0 +1,1227 @@
+module
+
+public import DifferentialGeometry.Analysis.Integration.L2.SmoothSections.Defs
+public import DifferentialGeometry.Geometry.Connection.TensorNabla.TensorRS.Basic
+public import DifferentialGeometry.Geometry.Connection.Laplacian.VectorBundle
+
+@[expose] public section
+
+open DifferentialGeometry.Geometry.Curvature
+
+noncomputable section
+
+open Bundle Manifold Set FiberBundle NormedSpace Filter CovariantDerivative
+open scoped Manifold Topology ContDiff BigOperators
+
+namespace DifferentialGeometry
+namespace Geometry
+namespace Connection
+
+open DifferentialGeometry.Geometry.TensorField
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E]
+  [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+variable [T2Space M] [BoundarylessManifold I M]
+
+def rawTensorConnLap
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b) (x : M) :
+    TensorRSSpace r s I x :=
+  ∑ i : Fin (Module.finrank ℝ E),
+    ((TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+          (leviCivitaConnection (I := I) g)).toFun
+        (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+          (leviCivitaConnection (I := I) g))
+          (smoothOrthoFrame (I := I) g x i) T) x
+        (smoothOrthoFrame (I := I) g x i x) -
+      (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+          (leviCivitaConnection (I := I) g)).toFun
+        T x
+        ((leviCivitaConnection (I := I) g).toFun
+          (smoothOrthoFrame (I := I) g x i) x
+          (smoothOrthoFrame (I := I) g x i x)))
+
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+@[simp] lemma rawTensorConnLap_def
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b) (x : M) :
+    rawTensorConnLap (I := I) g r s T x =
+      ∑ i : Fin (Module.finrank ℝ E),
+        ((TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g)).toFun
+            (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g))
+              (smoothOrthoFrame (I := I) g x i) T) x
+            (smoothOrthoFrame (I := I) g x i x) -
+          (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g)).toFun
+            T x
+            ((leviCivitaConnection (I := I) g).toFun
+              (smoothOrthoFrame (I := I) g x i) x
+              (smoothOrthoFrame (I := I) g x i x))) := rfl
+
+
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+theorem rawTensorConnLap_zero
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) (x : M) :
+    rawTensorConnLap (I := I) g r s
+        (fun _ : M => (0 : TensorRSSpace r s I _)) x = 0 := by
+  classical
+  let cov := TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s (leviCivitaConnection (I := I) g)
+  change rawBundleConnLap (I := I) g cov (0 : (x : M) → TensorRSSpace r s I x) x = 0
+  exact rawBundleConnLap_zero (I := I) g cov x
+
+
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+theorem rawTensorConnLap_add
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {T T' : Π b : M, TensorRSSpace r s I b}
+    (hT : ∀ x : M, MDifferentiableAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)) x)
+    (hT' : ∀ x : M, MDifferentiableAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T' y)) x)
+    (hcovT : ∀ (x : M) (i : Fin (Module.finrank ℝ E)),
+      MDifferentiableAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+        (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+          (E := fun z : M => TensorRSSpace r s I z) y
+          (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g))
+            (smoothOrthoFrame (I := I) g x i) T y)) x)
+    (hcovT' : ∀ (x : M) (i : Fin (Module.finrank ℝ E)),
+      MDifferentiableAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+        (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+          (E := fun z : M => TensorRSSpace r s I z) y
+          (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g))
+            (smoothOrthoFrame (I := I) g x i) T' y)) x)
+    (x : M) :
+    rawTensorConnLap (I := I) g r s (T + T') x =
+      rawTensorConnLap (I := I) g r s T x +
+        rawTensorConnLap (I := I) g r s T' x := by
+  classical
+  let cov := TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s (leviCivitaConnection (I := I) g)
+  change rawBundleConnLap (I := I) g cov (T + T') x =
+    rawBundleConnLap (I := I) g cov T x + rawBundleConnLap (I := I) g cov T' x
+  exact rawBundleConnLap_add (I := I) g cov hT hT' hcovT hcovT' x
+
+
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+theorem rawTensorConnLap_smul
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {T : Π b : M, TensorRSSpace r s I b} (c : ℝ)
+    (hT : ∀ x : M, MDifferentiableAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)) x)
+    (hcovT : ∀ (x : M) (i : Fin (Module.finrank ℝ E)),
+      MDifferentiableAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+        (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+          (E := fun z : M => TensorRSSpace r s I z) y
+          (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g))
+            (smoothOrthoFrame (I := I) g x i) T y)) x)
+    (x : M) :
+    rawTensorConnLap (I := I) g r s (fun y => c • T y) x =
+      c • rawTensorConnLap (I := I) g r s T x := by
+  classical
+  let cov := TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s (leviCivitaConnection (I := I) g)
+  change rawBundleConnLap (I := I) g cov (fun y => c • T y) x =
+    c • rawBundleConnLap (I := I) g cov T x
+  exact rawBundleConnLap_smul (I := I) g cov c hT hcovT x
+
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] [IsManifold I ∞ M] [T2Space M]
+    [BoundarylessManifold I M] in
+private lemma cov_eq_zero_of_eventually_zero_on_open
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {V : M → Type*} [TopologicalSpace (TotalSpace F V)]
+    [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)]
+    [∀ x : M, TopologicalSpace (V x)]
+    [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+    [FiberBundle F V] [VectorBundle ℝ F V]
+    (cov : CovariantDerivative I F V)
+    {T : Π y : M, V y} {U : Set M}
+    (hU_open : IsOpen U)
+    (hT_zero : ∀ y ∈ U, T y = 0)
+    {y : M} (hyU : y ∈ U)
+    (hT_diff_y : MDifferentiableAt I (I.prod 𝓘(ℝ, F))
+      (fun z : M => TotalSpace.mk' F (E := V) z (T z)) y) :
+    cov.toFun T y = 0 := by
+  classical
+  have hU_nhds : U ∈ 𝓝 y := hU_open.mem_nhds hyU
+  have hT_eq : ∀ᶠ y' in 𝓝 y, T y' = (fun y'' : M => (0 : V y'')) y' :=
+    Filter.Eventually.mono (Filter.eventually_of_mem hU_nhds (fun y' hy' => hy'))
+      (fun y' hy' => hT_zero y' hy')
+  have hzero_diff : MDifferentiableAt I (I.prod 𝓘(ℝ, F))
+      (fun y' : M => TotalSpace.mk' F (E := V) y' (0 : V y')) y :=
+    mdifferentiableAt_zeroSection (𝕜 := ℝ) (F := F) (E := V) (IB := I)
+  have huniv : (Set.univ : Set M) ∈ 𝓝 y := Filter.univ_mem
+  have h_eq : cov.toFun T y =
+      cov.toFun (fun y' : M => (0 : V y')) y :=
+    cov.isCovariantDerivativeOn.congr_of_eventuallyEq hT_diff_y hzero_diff
+      huniv hT_eq
+  rw [h_eq]
+  exact congrArg (fun φ => φ y) cov.zero
+
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+theorem rawTensorConnLap_eq_zero_of_eventually_zero
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {T : Π b : M, TensorRSSpace r s I b}
+    {x : M} {U : Set M} (hU_open : IsOpen U) (hxU : x ∈ U)
+    (hT_zero : ∀ y ∈ U, T y = 0)
+    (hT_diff_x : MDifferentiableAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+      (fun z : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun w : M => TensorRSSpace r s I w) z (T z)) x)
+    (hcovT_diff_x : ∀ i : Fin (Module.finrank ℝ E),
+      MDifferentiableAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+        (fun z : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+          (E := fun w : M => TensorRSSpace r s I w) z
+          (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g))
+            (smoothOrthoFrame (I := I) g x i) T z)) x) :
+    rawTensorConnLap (I := I) g r s T x = 0 := by
+  let cov := TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s (leviCivitaConnection (I := I) g)
+  change rawBundleConnLap (I := I) g cov T x = 0
+  exact rawBundleConnLap_eq_zero_of_eventually_zero_of_mdifferentiableAt
+    (I := I) g cov hU_open hxU hT_zero hT_diff_x hcovT_diff_x
+
+
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+theorem rawTensorConnLap_neg
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {T : Π b : M, TensorRSSpace r s I b}
+    (hT : ∀ x : M, MDifferentiableAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)) x)
+    (hcovT : ∀ (x : M) (i : Fin (Module.finrank ℝ E)),
+      MDifferentiableAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+        (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+          (E := fun z : M => TensorRSSpace r s I z) y
+          (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g))
+            (smoothOrthoFrame (I := I) g x i) T y)) x)
+    (x : M) :
+    rawTensorConnLap (I := I) g r s (fun y => -T y) x =
+      - rawTensorConnLap (I := I) g r s T x := by
+  classical
+  have h := rawTensorConnLap_smul (I := I) g r s (T := T) (c := -1) hT hcovT x
+  simp only [neg_smul, one_smul, neg_smul] at h
+  exact h
+
+section CompactSupport
+
+variable [CompleteSpace E]
+
+omit [NeZero (Module.finrank ℝ E)] [T2Space M] [BoundarylessManifold I M]
+    [CompleteSpace E] in
+private lemma rawTensorConnLap_T_mdiff_at (r s : ℕ)
+    (T : Cₛ^∞⟮I; TensorRSModel r s ℝ E,
+        (fun x : M => TensorRSSpace r s I x)⟯)
+    (x : M) :
+    MDifferentiableAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)) x := by
+  classical
+  exact (T.contMDiff x).mdifferentiableAt (by simp)
+
+omit [CompleteSpace E] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+private lemma rawTensorConnLap_covApply_mdiff_at
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Cₛ^∞⟮I; TensorRSModel r s ℝ E,
+        (fun x : M => TensorRSSpace r s I x)⟯)
+    (B : Π b : M, TangentSpace I b)
+    (hB : ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+        (fun b : M => TotalSpace.mk' E (E := TangentSpace I) b (B b)))
+    (x : M) :
+    MDifferentiableAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+            (leviCivitaConnection (I := I) g))
+          B (fun y : M => T y) y)) x := by
+  classical
+  set cov := TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+    (leviCivitaConnection (I := I) g) with hcov_def
+  have hT_total : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)) := T.contMDiff
+  have hT_plus : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+      ((∞ : WithTop ℕ∞) + 1)
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)) := by
+    rw [show ((∞ : WithTop ℕ∞) + 1) = ∞ from rfl]
+    exact hT_total
+  have h_covApply :
+      ContMDiffOn I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+        (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+          (E := fun z : M => TensorRSSpace r s I z) y
+          (covApply cov B (fun y : M => T y) y)) Set.univ :=
+    covApply_contMDiffOn (cov := cov) hB hT_plus
+  have h_at : ContMDiffAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (covApply cov B (fun y : M => T y) y)) x :=
+    h_covApply.contMDiffAt (Filter.univ_mem)
+  exact h_at.mdifferentiableAt (by simp)
+
+omit [CompleteSpace E] [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+theorem rawTensorConnLap_congr_of_eventuallyEq
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T T' : Cₛ^∞⟮I; TensorRSModel r s ℝ E,
+      (fun x : M => TensorRSSpace r s I x)⟯)
+    {x : M} (h : ∀ᶠ y in 𝓝 x, T y = T' y) :
+    rawTensorConnLap (I := I) g r s T x =
+      rawTensorConnLap (I := I) g r s T' x := by
+  classical
+  let cov := TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s (leviCivitaConnection (I := I) g)
+  have hcov : ∀ᶠ y in 𝓝 x, cov.toFun T y = cov.toFun T' y := by
+    filter_upwards [h.eventually_nhds] with y hy
+    exact cov.isCovariantDerivativeOnUniv.congr_of_eventuallyEq
+      (rawTensorConnLap_T_mdiff_at r s T y)
+      (rawTensorConnLap_T_mdiff_at r s T' y) Filter.univ_mem hy
+  have hpoint := hcov.self_of_nhds
+  unfold rawTensorConnLap
+  refine Finset.sum_congr rfl (fun i _ => ?_)
+  have : NeZero (Module.finrank ℝ E) := ⟨by have hi := i.isLt; omega⟩
+  let B := smoothOrthoFrame (I := I) g x i
+  have happly : ∀ᶠ y in 𝓝 x, covApply cov B T y = covApply cov B T' y := by
+    filter_upwards [hcov] with y hy
+    exact congrArg (fun A => A (B y)) hy
+  have hsecond := cov.isCovariantDerivativeOnUniv.congr_of_eventuallyEq
+    (rawTensorConnLap_covApply_mdiff_at g r s T B
+      (smoothOrthoFrame_smooth (I := I) g x i) x)
+    (rawTensorConnLap_covApply_mdiff_at g r s T' B
+      (smoothOrthoFrame_smooth (I := I) g x i) x) Filter.univ_mem happly
+  exact congrArg₂ (fun A B : TensorRSSpace r s I x => A - B)
+    (congrArg (fun A => A (B x)) hsecond)
+    (congrArg (fun A => A ((leviCivitaConnection (I := I) g).toFun B x (B x))) hpoint)
+
+omit [CompleteSpace E] in
+omit [BoundarylessManifold I M] in
+theorem rawTensorConnLap_eq_zero_of_not_mem_tsupport
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Cₛ^∞⟮I; TensorRSModel r s ℝ E,
+        (fun x : M => TensorRSSpace r s I x)⟯)
+    {x : M}
+    (hx : x ∉ tsupport (fun b : M => TensorRSSpace.toModel (T b))) :
+    rawTensorConnLap (I := I) g r s (fun y : M => T y) x = 0 := by
+  classical
+  have hT_eq : (fun b : M => TensorRSSpace.toModel (T b)) =ᶠ[𝓝 x] 0 :=
+    notMem_tsupport_iff_eventuallyEq.mp hx
+  rw [Filter.eventuallyEq_iff_exists_mem] at hT_eq
+  obtain ⟨V, hV_nhds, hV_eq⟩ := hT_eq
+  obtain ⟨U, hUV, hU_open, hxU⟩ := mem_nhds_iff.mp hV_nhds
+  have hT_zero_U : ∀ b ∈ U, (fun y : M => T y) b = 0 := by
+    intro b hbU
+    have h_model_zero : TensorRSSpace.toModel (T b) = 0 := by
+      have := hV_eq (hUV hbU)
+      simpa using this
+    have h_model_zero' : TensorRSSpace.toModel (T b) =
+        TensorRSSpace.toModel (0 : TensorRSSpace r s I b) := by
+      rw [h_model_zero, TensorRSSpace.toModel_zero]
+    exact (tensorRSSpaceContinuousLinearEquiv (I := I) _ _ _).injective h_model_zero'
+  apply rawTensorConnLap_eq_zero_of_eventually_zero (I := I) g r s
+    (T := fun y : M => T y) (U := U) hU_open hxU hT_zero_U
+  · exact rawTensorConnLap_T_mdiff_at (I := I) r s T x
+  · intro i
+    exact rawTensorConnLap_covApply_mdiff_at (I := I) g r s T
+      (smoothOrthoFrame (I := I) g x i)
+      (smoothOrthoFrame_smooth (I := I) g x i) x
+
+omit [CompleteSpace E] in
+omit [BoundarylessManifold I M] in
+theorem rawTensorConnLap_support_subset_tsupport
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Cₛ^∞⟮I; TensorRSModel r s ℝ E,
+        (fun x : M => TensorRSSpace r s I x)⟯) :
+    Function.support
+        (fun b : M => TensorRSSpace.toModel
+          (rawTensorConnLap (I := I) g r s (fun y : M => T y) b)) ⊆
+      tsupport (fun b : M => TensorRSSpace.toModel (T b)) := by
+  let _ : NeZero (Module.finrank ℝ E) := inferInstance
+  classical
+  let cov := TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s (leviCivitaConnection (I := I) g)
+  change Function.support
+    (fun b : M => TensorRSSpace.toModel
+      (rawBundleConnLap (I := I) g cov (fun y : M => T y) b)) ⊆
+    tsupport (fun b : M => TensorRSSpace.toModel (T b))
+  exact rawBundleConnLap_support_subset_tsupport (I := I) g cov T
+    (fun x T => TensorRSSpace.toModel T)
+    (fun x => TensorRSSpace.toModel_zero)
+    (fun x T₁ T₂ hT => (tensorRSSpaceContinuousLinearEquiv (I := I) _ _ _).injective hT)
+
+
+omit [CompleteSpace E] in
+omit [BoundarylessManifold I M] in
+theorem rawTensorConnLap_hasCompactSupport
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Cₛ^∞⟮I; TensorRSModel r s ℝ E,
+        (fun x : M => TensorRSSpace r s I x)⟯)
+    (hT_cc : HasCompactSupport (fun b : M => TensorRSSpace.toModel (T b))) :
+    HasCompactSupport (fun b : M =>
+      TensorRSSpace.toModel
+        (rawTensorConnLap (I := I) g r s (fun y : M => T y) b)) := by
+  let _ : NeZero (Module.finrank ℝ E) := inferInstance
+  classical
+  let cov := TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s (leviCivitaConnection (I := I) g)
+  change HasCompactSupport (fun b : M =>
+    TensorRSSpace.toModel (rawBundleConnLap (I := I) g cov (fun y : M => T y) b))
+  exact rawBundleConnLap_hasCompactSupport (I := I) g cov T
+    (fun x T => TensorRSSpace.toModel T)
+    (fun x => TensorRSSpace.toModel_zero)
+    (fun x T₁ T₂ hT => (tensorRSSpaceContinuousLinearEquiv (I := I) _ _ _).injective hT)
+    hT_cc
+
+
+end CompactSupport
+
+section BundledOperator
+
+open DifferentialGeometry.Analysis.Integration.L2.SmoothSections
+
+variable [CompleteSpace E]
+
+noncomputable def tensorConnLaplacianOfContMDiff
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) (T : SmoothCcTensor g r s)
+    (hSmooth : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (rawTensorConnLap (I := I) g r s (fun z : M => T.toSection z) y))) :
+    SmoothCcTensor g r s where
+  toSection :=
+    { toFun := fun b : M =>
+        rawTensorConnLap (I := I) g r s (fun z : M => T.toSection z) b
+      contMDiff_toFun := hSmooth }
+  hasCompactSupport :=
+    rawTensorConnLap_hasCompactSupport (I := I) g r s T.toSection
+      T.hasCompactSupport
+
+omit [CompleteSpace E] in
+omit [BoundarylessManifold I M] in
+@[simp] lemma tensorConnLaplacian_of_contMDiff_toFun
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) (T : SmoothCcTensor g r s)
+    (hSmooth : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (rawTensorConnLap (I := I) g r s (fun z : M => T.toSection z) y)))
+    (x : M) :
+    (tensorConnLaplacianOfContMDiff (I := I) g r s T hSmooth).toSection x =
+      rawTensorConnLap (I := I) g r s (fun z : M => T.toSection z) x := rfl
+
+omit [CompleteSpace E] in
+omit [BoundarylessManifold I M] in
+theorem tensorConnLaplacian_of_contMDiff_add
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T T' : SmoothCcTensor g r s)
+    (hSmooth_T : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (rawTensorConnLap (I := I) g r s (fun z : M => T.toSection z) y)))
+    (hSmooth_T' : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (rawTensorConnLap (I := I) g r s (fun z : M => T'.toSection z) y)))
+    (hSmooth_sum : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (rawTensorConnLap (I := I) g r s
+          (fun z : M => (T + T').toSection z) y)))
+    (x : M) :
+    (tensorConnLaplacianOfContMDiff (I := I) g r s (T + T')
+        hSmooth_sum).toSection x =
+      (tensorConnLaplacianOfContMDiff (I := I) g r s T hSmooth_T).toSection x +
+        (tensorConnLaplacianOfContMDiff (I := I) g r s T'
+          hSmooth_T').toSection x := by
+  classical
+  rw [tensorConnLaplacian_of_contMDiff_toFun,
+      tensorConnLaplacian_of_contMDiff_toFun,
+      tensorConnLaplacian_of_contMDiff_toFun]
+  have h_add_fun : (fun z : M => (T + T').toSection z) =
+      (fun z : M => T.toSection z + T'.toSection z) := by
+    funext z
+    rw [SmoothCcTensor.toSection_add, ContMDiffSection.coe_add]
+    rfl
+  rw [h_add_fun]
+  refine rawTensorConnLap_add (I := I) g r s
+    (T := fun z : M => T.toSection z) (T' := fun z : M => T'.toSection z)
+    (fun y => ?_) (fun y => ?_) (fun y i => ?_) (fun y i => ?_) x
+  · exact rawTensorConnLap_T_mdiff_at (I := I) r s T.toSection y
+  · exact rawTensorConnLap_T_mdiff_at (I := I) r s T'.toSection y
+  · exact rawTensorConnLap_covApply_mdiff_at (I := I) g r s T.toSection
+      (smoothOrthoFrame (I := I) g y i)
+      (smoothOrthoFrame_smooth (I := I) g y i) y
+  · exact rawTensorConnLap_covApply_mdiff_at (I := I) g r s T'.toSection
+      (smoothOrthoFrame (I := I) g y i)
+      (smoothOrthoFrame_smooth (I := I) g y i) y
+
+omit [CompleteSpace E] in
+omit [BoundarylessManifold I M] in
+theorem tensorConnLaplacian_of_contMDiff_smul
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (c : ℝ) (T : SmoothCcTensor g r s)
+    (hSmooth_T : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (rawTensorConnLap (I := I) g r s (fun z : M => T.toSection z) y)))
+    (hSmooth_cT : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (rawTensorConnLap (I := I) g r s
+          (fun z : M => (c • T).toSection z) y)))
+    (x : M) :
+    (tensorConnLaplacianOfContMDiff (I := I) g r s (c • T)
+        hSmooth_cT).toSection x =
+      c • (tensorConnLaplacianOfContMDiff (I := I) g r s T
+        hSmooth_T).toSection x := by
+  classical
+  rw [tensorConnLaplacian_of_contMDiff_toFun,
+      tensorConnLaplacian_of_contMDiff_toFun]
+  have h_smul_fun : (fun z : M => (c • T).toSection z) =
+      (fun z : M => c • T.toSection z) := by
+    funext z
+    rw [SmoothCcTensor.toSection_smul, ContMDiffSection.coe_smul]
+    rfl
+  rw [h_smul_fun]
+  refine rawTensorConnLap_smul (I := I) g r s
+    (T := fun z : M => T.toSection z) c
+    (fun y => ?_) (fun y i => ?_) x
+  · exact rawTensorConnLap_T_mdiff_at (I := I) r s T.toSection y
+  · exact rawTensorConnLap_covApply_mdiff_at (I := I) g r s T.toSection
+      (smoothOrthoFrame (I := I) g y i)
+      (smoothOrthoFrame_smooth (I := I) g y i) y
+
+omit [CompleteSpace E] in
+omit [BoundarylessManifold I M] in
+theorem tensorConnLaplacian_of_contMDiff_zero
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (hSmooth : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (rawTensorConnLap (I := I) g r s
+          (fun z : M => (0 : SmoothCcTensor g r s).toSection z) y))) :
+    tensorConnLaplacianOfContMDiff (I := I) g r s
+        (0 : SmoothCcTensor g r s) hSmooth =
+      (0 : SmoothCcTensor g r s) := by
+  classical
+  apply SmoothCcTensor.ext
+  apply ContMDiffSection.coe_inj
+  funext x
+  have h_zero_fun : (fun z : M => (0 : SmoothCcTensor g r s).toSection z) =
+      (fun _ : M => (0 : TensorRSSpace r s I _)) := by
+    funext z
+    have h_sec_zero : (0 : SmoothCcTensor g r s).toSection =
+        (0 : Cₛ^∞⟮I; TensorRSModel r s ℝ E,
+          (fun x : M => TensorRSSpace r s I x)⟯) :=
+      SmoothCcTensor.toSection_zero
+    rw [h_sec_zero, ContMDiffSection.coe_zero]
+    rfl
+  have h_rawConnLap_zero :
+      rawTensorConnLap (I := I) g r s
+        (fun z : M => (0 : SmoothCcTensor g r s).toSection z) x = 0 := by
+    rw [h_zero_fun]
+    exact rawTensorConnLap_zero (I := I) g r s x
+  change rawTensorConnLap (I := I) g r s
+      (fun z : M => (0 : SmoothCcTensor g r s).toSection z) x =
+    ((0 : SmoothCcTensor g r s).toSection : Cₛ^∞⟮I; TensorRSModel r s ℝ E,
+      (fun x : M => TensorRSSpace r s I x)⟯) x
+  rw [h_rawConnLap_zero]
+  have h_sec_zero : (0 : SmoothCcTensor g r s).toSection =
+      (0 : Cₛ^∞⟮I; TensorRSModel r s ℝ E,
+        (fun x : M => TensorRSSpace r s I x)⟯) :=
+    SmoothCcTensor.toSection_zero
+  rw [h_sec_zero, ContMDiffSection.coe_zero]
+  rfl
+
+end BundledOperator
+
+section FixedFrame
+
+variable [CompleteSpace E]
+
+noncomputable def rawTensorConnLapFixedFrame
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (B : Fin (Module.finrank ℝ E) → Π b : M, TangentSpace I b)
+    (T : Π b : M, TensorRSSpace r s I b) (x : M) :
+    TensorRSSpace r s I x :=
+  ∑ i : Fin (Module.finrank ℝ E),
+    ((TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+          (leviCivitaConnection (I := I) g)).toFun
+        (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+          (leviCivitaConnection (I := I) g))
+          (B i) T) x (B i x) -
+      (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+          (leviCivitaConnection (I := I) g)).toFun
+        T x
+        ((leviCivitaConnection (I := I) g).toFun (B i) x (B i x)))
+
+omit [CompleteSpace E] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+@[simp] lemma rawTensorConnLap_fixedFrame_def
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (B : Fin (Module.finrank ℝ E) → Π b : M, TangentSpace I b)
+    (T : Π b : M, TensorRSSpace r s I b) (x : M) :
+    rawTensorConnLapFixedFrame (I := I) g r s B T x =
+      ∑ i : Fin (Module.finrank ℝ E),
+        ((TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g)).toFun
+            (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g))
+              (B i) T) x (B i x) -
+          (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g)).toFun
+            T x
+            ((leviCivitaConnection (I := I) g).toFun (B i) x (B i x))) := rfl
+
+omit [CompleteSpace E] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+lemma rawTensorConnLap_fixedFrame_smoothOrthoFrame
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b) (x : M) :
+    rawTensorConnLapFixedFrame (I := I) g r s
+        (smoothOrthoFrame (I := I) g x) T x =
+      rawTensorConnLap (I := I) g r s T x := rfl
+
+omit [CompleteSpace E] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+private lemma rawTensorConnLap_fixedFrame_covApply_T_contMDiff
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {T : Π b : M, TensorRSSpace r s I b}
+    {B : Fin (Module.finrank ℝ E) → Π b : M, TangentSpace I b}
+    (hT_total : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)))
+    (hB : ∀ i, ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+      (T% (B i)))
+    (i : Fin (Module.finrank ℝ E)) :
+    ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+            (leviCivitaConnection (I := I) g)) (B i) T y)) := by
+  classical
+  have hT_plus : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+      ((∞ : WithTop ℕ∞) + 1)
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)) := by
+    rw [show ((∞ : WithTop ℕ∞) + 1) = ∞ from rfl]
+    exact hT_total
+  have hOn :
+      ContMDiffOn I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+        (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+          (E := fun z : M => TensorRSSpace r s I z) y
+          (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g)) (B i) T y)) Set.univ :=
+    covApply_contMDiffOn
+      (cov := TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+        (leviCivitaConnection (I := I) g)) (hB i) hT_plus
+  intro b
+  exact hOn.contMDiffAt (Filter.univ_mem)
+
+omit [CompleteSpace E] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+private lemma rawTensorConnLap_fixedFrame_firstSummand_contMDiff
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {T : Π b : M, TensorRSSpace r s I b}
+    {B : Fin (Module.finrank ℝ E) → Π b : M, TangentSpace I b}
+    (hT_total : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)))
+    (hB : ∀ i, ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+      (T% (B i)))
+    (i : Fin (Module.finrank ℝ E)) :
+    ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        ((TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+            (leviCivitaConnection (I := I) g)).toFun
+          (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+            (leviCivitaConnection (I := I) g)) (B i) T) y (B i y))) := by
+  classical
+  set cov := TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+    (leviCivitaConnection (I := I) g) with hcov_def
+  have h1 : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (covApply cov (B i) T y)) :=
+    rawTensorConnLap_fixedFrame_covApply_T_contMDiff (I := I) g r s hT_total hB i
+  have h1_plus : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+      ((∞ : WithTop ℕ∞) + 1)
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (covApply cov (B i) T y)) := by
+    rw [show ((∞ : WithTop ℕ∞) + 1) = ∞ from rfl]
+    exact h1
+  have hOn :
+      ContMDiffOn I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+        (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+          (E := fun z : M => TensorRSSpace r s I z) y
+          (covApply cov (B i)
+            (fun z : M => covApply cov (B i) T z) y)) Set.univ :=
+    covApply_contMDiffOn (cov := cov) (hB i) h1_plus
+  intro b
+  have hAt : ContMDiffAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (covApply cov (B i)
+          (fun z : M => covApply cov (B i) T z) y)) b :=
+    hOn.contMDiffAt (Filter.univ_mem)
+  exact hAt.congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ => rfl)
+
+omit [CompleteSpace E] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [T2Space M] [BoundarylessManifold I M] in
+private lemma rawTensorConnLap_fixedFrame_covBB_contMDiff
+    (g : SmoothRiemannianMetric I M)
+    {B : Fin (Module.finrank ℝ E) → Π b : M, TangentSpace I b}
+    (hB : ∀ i, ContMDiff I (I.prod 𝓘(ℝ, E)) ∞ (T% (B i)))
+    (i : Fin (Module.finrank ℝ E)) :
+    ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+      (fun y : M => TotalSpace.mk' E (E := TangentSpace I) y
+        ((leviCivitaConnection (I := I) g).toFun (B i) y (B i y))) := by
+  classical
+  set cov := leviCivitaConnection (I := I) g with hcov_def
+  have hB_plus : ContMDiff I (I.prod 𝓘(ℝ, E)) ((∞ : WithTop ℕ∞) + 1)
+      (T% (B i)) := by
+    rw [show ((∞ : WithTop ℕ∞) + 1) = ∞ from rfl]
+    exact hB i
+  have hOn :
+      ContMDiffOn I (I.prod 𝓘(ℝ, E)) ∞
+        (fun y : M => TotalSpace.mk' E (E := TangentSpace I) y
+          (covApply cov (B i) (B i) y)) Set.univ :=
+    covApply_contMDiffOn (cov := cov) (hB i) hB_plus
+  intro b
+  exact hOn.contMDiffAt (Filter.univ_mem)
+
+omit [CompleteSpace E] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+private lemma rawTensorConnLap_fixedFrame_secondSummand_contMDiff
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {T : Π b : M, TensorRSSpace r s I b}
+    {B : Fin (Module.finrank ℝ E) → Π b : M, TangentSpace I b}
+    (hT_total : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)))
+    (hB : ∀ i, ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+      (T% (B i)))
+    (i : Fin (Module.finrank ℝ E)) :
+    ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        ((TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+            (leviCivitaConnection (I := I) g)).toFun T y
+          ((leviCivitaConnection (I := I) g).toFun (B i) y (B i y)))) := by
+  classical
+  set cov := TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+    (leviCivitaConnection (I := I) g) with hcov_def
+  set W : Π b : M, TangentSpace I b :=
+    fun y => (leviCivitaConnection (I := I) g).toFun (B i) y (B i y) with hW_def
+  have hW_smooth : ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+      (fun y : M => TotalSpace.mk' E (E := TangentSpace I) y (W y)) :=
+    rawTensorConnLap_fixedFrame_covBB_contMDiff (I := I) g hB i
+  have hT_plus : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+      ((∞ : WithTop ℕ∞) + 1)
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)) := by
+    rw [show ((∞ : WithTop ℕ∞) + 1) = ∞ from rfl]
+    exact hT_total
+  have hOn :
+      ContMDiffOn I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+        (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+          (E := fun z : M => TensorRSSpace r s I z) y
+          (covApply cov W T y)) Set.univ :=
+    covApply_contMDiffOn (cov := cov) hW_smooth hT_plus
+  intro b
+  have hAt : ContMDiffAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (covApply cov W T y)) b :=
+    hOn.contMDiffAt (Filter.univ_mem)
+  exact hAt.congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ => rfl)
+
+omit [CompleteSpace E] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+theorem rawTensorConnLap_fixedFrame_contMDiff
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {T : Π b : M, TensorRSSpace r s I b}
+    {B : Fin (Module.finrank ℝ E) → Π b : M, TangentSpace I b}
+    (hT_total : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)))
+    (hB : ∀ i, ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+      (T% (B i))) :
+    ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (rawTensorConnLapFixedFrame (I := I) g r s B T y)) := by
+  classical
+  have h_per_index_smooth : ∀ i : Fin (Module.finrank ℝ E),
+      ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+        (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+          (E := fun z : M => TensorRSSpace r s I z) y
+          ((TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g)).toFun
+            (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g)) (B i) T) y (B i y) -
+            (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g)).toFun T y
+              ((leviCivitaConnection (I := I) g).toFun (B i) y (B i y)))) := by
+    intro i
+    have h_first := rawTensorConnLap_fixedFrame_firstSummand_contMDiff
+      (I := I) g r s hT_total hB i
+    have h_second := rawTensorConnLap_fixedFrame_secondSummand_contMDiff
+      (I := I) g r s hT_total hB i
+    exact h_first.sub_section h_second
+  have h_sum_smooth : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (∑ i : Fin (Module.finrank ℝ E),
+          ((TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g)).toFun
+            (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g)) (B i) T) y (B i y) -
+            (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g)).toFun T y
+              ((leviCivitaConnection (I := I) g).toFun (B i) y (B i y))))) := by
+    refine ContMDiff.sum_section (s := Finset.univ) (fun i _ => ?_)
+    exact h_per_index_smooth i
+  exact h_sum_smooth
+
+end FixedFrame
+
+section RawPsiTensorial
+
+variable [CompleteSpace E]
+
+omit [CompleteSpace E] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+private lemma covRS_T_mdiff_at
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {T : Π b : M, TensorRSSpace r s I b}
+    (hT_total : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)))
+    (y : M) :
+    MDifferentiableAt I (I.prod 𝓘(ℝ, E →L[ℝ] TensorRSModel r s ℝ E))
+      (fun b : M => TotalSpace.mk' (E →L[ℝ] TensorRSModel r s ℝ E)
+        (E := fun x : M => TangentSpace I x →L[ℝ]
+          TensorRSSpace r s I x) b
+        ((TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+            (leviCivitaConnection (I := I) g)).toFun T b)) y := by
+  classical
+  have hT_plus : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+      ((∞ : WithTop ℕ∞) + 1)
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)) := by
+    rw [show ((∞ : WithTop ℕ∞) + 1) = ∞ from rfl]
+    exact hT_total
+  have hcov_sec :
+      ContMDiffOn I (I.prod 𝓘(ℝ, E →L[ℝ] TensorRSModel r s ℝ E)) ∞
+        (fun b : M => (⟨b,
+          (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g)).toFun T b⟩ :
+          TotalSpace (E →L[ℝ] TensorRSModel r s ℝ E)
+            (fun b : M => TangentSpace I b →L[ℝ] TensorRSSpace r s I b)))
+        Set.univ :=
+    (TensorNabla.TensorRS.tensorRSCovariantDerivative_contMDiff
+      (I := I) (M := M) r s (leviCivitaConnection (I := I) g)).contMDiff.contMDiff
+      (σ := T) hT_plus.contMDiffOn
+  exact ((hcov_sec.contMDiffAt (Filter.univ_mem)).mdifferentiableAt (by simp))
+
+omit [CompleteSpace E] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+private lemma covApply_covRS_X_T_mdiff_at
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {T : Π b : M, TensorRSSpace r s I b}
+    (hT_total : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)))
+    {X : Π b : M, TangentSpace I b} {y : M}
+    (hX : MDifferentiableAt I (I.prod 𝓘(ℝ, E))
+      (fun z : M => TotalSpace.mk' E (E := TangentSpace I) z (X z)) y) :
+    MDifferentiableAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+      (fun z : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun w : M => TensorRSSpace r s I w) z
+        (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+            (leviCivitaConnection (I := I) g)) X T z)) y := by
+  classical
+  have hHom := covRS_T_mdiff_at (I := I) g r s hT_total y
+  have := MDifferentiableAt.clm_bundle_apply (b := id) hHom hX
+  exact this
+
+omit [CompleteSpace E] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+theorem rawTensorConnLap_psi_tensorialAt_left
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b)
+    (hT_total : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)))
+    (y : M)
+    {Y : Π b : M, TangentSpace I b} :
+    TensorialAt I E
+      (fun (X : Π b : M, TangentSpace I b) =>
+        (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+            (leviCivitaConnection (I := I) g)).toFun
+          (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+            (leviCivitaConnection (I := I) g)) X T) y (Y y) -
+        (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+            (leviCivitaConnection (I := I) g)).toFun T y
+          ((leviCivitaConnection (I := I) g).toFun X y (Y y)))
+      y := by
+  classical
+  let cov_RS : CovariantDerivative I (TensorRSModel r s ℝ E)
+      (fun b : M => TensorRSSpace r s I b) :=
+    TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s (leviCivitaConnection (I := I) g)
+  let cov_TM : CovariantDerivative I E (TangentSpace I : M → Type _) :=
+    leviCivitaConnection (I := I) g
+  have hApp : ∀ (X : Π b : M, TangentSpace I b),
+      MDifferentiableAt I (I.prod 𝓘(ℝ, E))
+        (fun z : M => TotalSpace.mk' E (E := TangentSpace I) z (X z)) y →
+      MDifferentiableAt I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E))
+        (fun z : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+          (E := fun w : M => TensorRSSpace r s I w) z (covApply cov_RS X T z)) y := by
+    intro X hX
+    exact covApply_covRS_X_T_mdiff_at (I := I) g r s hT_total hX
+  change TensorialAt I E
+    (fun (X : Π b : M, TangentSpace I b) =>
+      cov_RS.toFun (covApply cov_RS X T) y (Y y) -
+        cov_RS.toFun T y (cov_TM.toFun X y (Y y))) y
+  refine { smul := ?_, add := ?_ }
+  · intro f X hf hX
+    have h_covApply_smul : covApply cov_RS (f • X) T = f • covApply cov_RS X T := by
+      funext z
+      exact (cov_RS.toFun T z).map_smul (f z) (X z)
+    rw [h_covApply_smul, cov_RS.isCovariantDerivativeOn.leibniz (hx := Set.mem_univ _) (hApp X hX) hf,
+      cov_TM.isCovariantDerivativeOn.leibniz (hx := Set.mem_univ _) hX hf]
+    have h_covApply_pt : covApply cov_RS X T y = cov_RS.toFun T y (X y) := rfl
+    simp only [add_apply, smul_apply, ContinuousLinearMap.smulRight_apply,
+      ContinuousLinearMap.map_add, ContinuousLinearMap.map_smul, smul_sub, h_covApply_pt]
+    abel
+  · intro X X' hX hX'
+    have h_covApply_add : covApply cov_RS (X + X') T =
+        covApply cov_RS X T + covApply cov_RS X' T := by
+      funext z
+      exact (cov_RS.toFun T z).map_add (X z) (X' z)
+    rw [h_covApply_add, cov_RS.isCovariantDerivativeOn.add (hx := Set.mem_univ _) (hApp X hX) (hApp X' hX'),
+      cov_TM.isCovariantDerivativeOn.add (hx := Set.mem_univ _) hX hX']
+    simp only [add_apply, ContinuousLinearMap.map_add]
+    abel
+
+omit [CompleteSpace E] in
+omit [NeZero (Module.finrank ℝ E)] in
+omit [BoundarylessManifold I M] in
+theorem rawTensorConnLap_psi_tensorialAt_right
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b)
+    (y : M)
+    {X : Π b : M, TangentSpace I b} :
+    TensorialAt I E
+      (fun (Y : Π b : M, TangentSpace I b) =>
+        (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+            (leviCivitaConnection (I := I) g)).toFun
+          (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+            (leviCivitaConnection (I := I) g)) X T) y (Y y) -
+        (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+            (leviCivitaConnection (I := I) g)).toFun T y
+          ((leviCivitaConnection (I := I) g).toFun X y (Y y)))
+      y where
+  smul := by
+    intro f Y _hf _hY
+    classical
+    set cov_RS := TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+      (leviCivitaConnection (I := I) g) with hcovRS_def
+    set cov_TM := leviCivitaConnection (I := I) g with hcovTM_def
+    have h_smul_at : (f • Y : Π b : M, TangentSpace I b) y = f y • Y y := rfl
+    change cov_RS.toFun (covApply cov_RS X T) y ((f • Y) y) -
+        cov_RS.toFun T y (cov_TM.toFun X y ((f • Y) y)) =
+      f y • (cov_RS.toFun (covApply cov_RS X T) y (Y y) -
+        cov_RS.toFun T y (cov_TM.toFun X y (Y y)))
+    rw [h_smul_at]
+    simp only [ContinuousLinearMap.map_smul, smul_sub]
+  add := by
+    intro Y Y' _hY _hY'
+    classical
+    set cov_RS := TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+      (leviCivitaConnection (I := I) g) with hcovRS_def
+    set cov_TM := leviCivitaConnection (I := I) g with hcovTM_def
+    have h_add_at : (Y + Y' : Π b : M, TangentSpace I b) y = Y y + Y' y := rfl
+    change cov_RS.toFun (covApply cov_RS X T) y ((Y + Y') y) -
+        cov_RS.toFun T y (cov_TM.toFun X y ((Y + Y') y)) =
+      (cov_RS.toFun (covApply cov_RS X T) y (Y y) -
+        cov_RS.toFun T y (cov_TM.toFun X y (Y y))) +
+      (cov_RS.toFun (covApply cov_RS X T) y (Y' y) -
+        cov_RS.toFun T y (cov_TM.toFun X y (Y' y)))
+    rw [h_add_at]
+    simp only [ContinuousLinearMap.map_add]
+    abel
+
+noncomputable def tensorHessianBilinAt
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b)
+    (hT_total : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)))
+    (y : M) :
+    TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] TensorRSSpace r s I y :=
+  TensorialAt.mkHom₂
+    (F := E) (F' := E)
+    (V := (TangentSpace I : M → Type _))
+    (V' := (TangentSpace I : M → Type _))
+    (A := TensorRSSpace r s I y)
+    (Φ := fun (X Y : Π b : M, TangentSpace I b) =>
+      (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+          (leviCivitaConnection (I := I) g)).toFun
+        (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+          (leviCivitaConnection (I := I) g)) X T) y (Y y) -
+      (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+          (leviCivitaConnection (I := I) g)).toFun T y
+        ((leviCivitaConnection (I := I) g).toFun X y (Y y)))
+    y
+    (fun Y _ =>
+      rawTensorConnLap_psi_tensorialAt_left g r s T hT_total y (Y := Y))
+    (fun X _ =>
+      rawTensorConnLap_psi_tensorialAt_right g r s T y (X := X))
+
+omit [CompleteSpace E] in
+omit [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] in
+theorem tensorHessianBilinAt_apply
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b)
+    (hT_total : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)))
+    {y : M}
+    {X Y : Π b : M, TangentSpace I b}
+    (hX : MDifferentiableAt I (I.prod 𝓘(ℝ, E))
+      (fun z : M => TotalSpace.mk' E
+        (E := fun w : M => TangentSpace I w) z (X z)) y)
+    (hY : MDifferentiableAt I (I.prod 𝓘(ℝ, E))
+      (fun z : M => TotalSpace.mk' E
+        (E := fun w : M => TangentSpace I w) z (Y z)) y) :
+    tensorHessianBilinAt g r s T hT_total y (X y) (Y y) =
+      (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+          (leviCivitaConnection (I := I) g)).toFun
+        (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+          (leviCivitaConnection (I := I) g)) X T) y (Y y) -
+      (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+          (leviCivitaConnection (I := I) g)).toFun T y
+        ((leviCivitaConnection (I := I) g).toFun X y (Y y)) := by
+  classical
+  unfold tensorHessianBilinAt
+  exact TensorialAt.mkHom₂_apply _ _ hX hY
+
+
+omit [CompleteSpace E] [BoundarylessManifold I M] in
+theorem rawTensorConnLap_eq_frame_trace
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b)
+    (hT_total : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)))
+    (y : M)
+    (B : Fin (Module.finrank ℝ E) → TangentSpace I y)
+    (hB_orthonormal : ∀ i j : Fin (Module.finrank ℝ E),
+      g.inner y (B i) (B j) = if i = j then (1 : ℝ) else 0) :
+    rawTensorConnLap (I := I) g r s T y =
+      ∑ i : Fin (Module.finrank ℝ E),
+        tensorHessianBilinAt g r s T hT_total y (B i) (B i) := by
+  classical
+  have h_LHS_via_smoothFrame :
+      rawTensorConnLap (I := I) g r s T y =
+        ∑ i : Fin (Module.finrank ℝ E),
+          tensorHessianBilinAt g r s T hT_total y
+            (smoothOrthoFrame (I := I) g y i y)
+            (smoothOrthoFrame (I := I) g y i y) := by
+    rw [rawTensorConnLap_def]
+    refine Finset.sum_congr rfl ?_
+    intro i _
+    have hSmooth_at : MDifferentiableAt I (I.prod 𝓘(ℝ, E))
+        (fun z : M => TotalSpace.mk' E
+          (E := fun w : M => TangentSpace I w) z
+          (smoothOrthoFrame (I := I) g y i z)) y :=
+      (smoothOrthoFrame_smooth (I := I) g y i).contMDiffAt.mdifferentiableAt
+        (by simp)
+    have happly := tensorHessianBilinAt_apply (I := I) g r s T hT_total
+      (X := smoothOrthoFrame (I := I) g y i)
+      (Y := smoothOrthoFrame (I := I) g y i)
+      hSmooth_at hSmooth_at
+    exact happly.symm
+  rw [h_LHS_via_smoothFrame]
+  set Ψ : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] TensorRSSpace r s I y :=
+    tensorHessianBilinAt g r s T hT_total y with hΨ_def
+  set C : Fin (Module.finrank ℝ E) → TangentSpace I y :=
+    fun i => smoothOrthoFrame (I := I) g y i y with hC_def
+  have hC_orthonormal :
+      ∀ i j : Fin (Module.finrank ℝ E),
+        g.inner y (C i) (C j) = if i = j then (1 : ℝ) else 0 :=
+    fun i j => smoothOrthoFrame_orthonormal_at_center (I := I) g y i j
+  let Cbil : TangentSpace I y →ₗ[ℝ] TangentSpace I y →ₗ[ℝ] TensorRSSpace r s I y :=
+    { toFun := fun v => (Ψ v).toLinearMap
+      map_add' := by intro v w; ext z; simp
+      map_smul' := by intro c v; ext z; simp }
+  have hframe : ∀ u : TangentSpace I y,
+      (∑ i : Fin (Module.finrank ℝ E), g.inner y (C i) u • C i) = u :=
+    DifferentialGeometry.Geometry.Metric.OrthonormalFrame.orthonormal_tangent_expansion (I := I) g y C hC_orthonormal
+  have hparse := DifferentialGeometry.Geometry.Metric.OrthonormalFrame.parseval_family_sum_bilin_eq (I := I) g y
+    (W := C) hframe (e := B) hB_orthonormal Cbil
+  change (∑ i : Fin (Module.finrank ℝ E), Ψ (C i) (C i)) =
+    ∑ i : Fin (Module.finrank ℝ E), Ψ (B i) (B i)
+  exact hparse
+
+
+end RawPsiTensorial
+
+section Smoothness
+
+variable [CompleteSpace E]
+
+omit [CompleteSpace E] [BoundarylessManifold I M] in
+theorem rawTensorConnLap_eq_fixedFrame_of_orthonormal
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b)
+    (hT_total : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)))
+    {B : Fin (Module.finrank ℝ E) → Π b : M, TangentSpace I b}
+    (hB_smooth : ∀ i, ContMDiff I (I.prod 𝓘(ℝ, E)) ∞ (T% (B i)))
+    (y : M)
+    (hB_orth : ∀ i j : Fin (Module.finrank ℝ E),
+      g.inner y (B i y) (B j y) = if i = j then (1 : ℝ) else 0) :
+    rawTensorConnLap (I := I) g r s T y =
+      rawTensorConnLapFixedFrame (I := I) g r s B T y := by
+  classical
+  have h_frame_trace :
+      rawTensorConnLap (I := I) g r s T y =
+        ∑ i : Fin (Module.finrank ℝ E),
+          tensorHessianBilinAt g r s T hT_total y (B i y) (B i y) :=
+    rawTensorConnLap_eq_frame_trace (I := I) g r s T hT_total y
+      (fun i => B i y) hB_orth
+  have h_summand_eq : ∀ i : Fin (Module.finrank ℝ E),
+      tensorHessianBilinAt g r s T hT_total y (B i y) (B i y) =
+        (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g)).toFun
+            (covApply (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g)) (B i) T) y (B i y) -
+          (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+              (leviCivitaConnection (I := I) g)).toFun
+            T y
+            ((leviCivitaConnection (I := I) g).toFun (B i) y (B i y)) := by
+    intro i
+    have hBi_mdiff : MDifferentiableAt I (I.prod 𝓘(ℝ, E))
+        (fun z : M => TotalSpace.mk' E
+          (E := fun w : M => TangentSpace I w) z (B i z)) y :=
+      (hB_smooth i).contMDiffAt.mdifferentiableAt (by simp)
+    exact tensorHessianBilinAt_apply (I := I) g r s T hT_total
+      (X := B i) (Y := B i) hBi_mdiff hBi_mdiff
+  rw [h_frame_trace]
+  rw [Finset.sum_congr rfl (fun i _ => h_summand_eq i)]
+  rfl
+
+omit [CompleteSpace E] [BoundarylessManifold I M] in
+private theorem rawTensorConnLap_eq_fixedFrame_smoothOrthoFrame_on_neighborhood
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b)
+    (hT_total : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y)))
+    (x₀ : M)
+    {y : M} (hy : y ∈ smoothOrthoFrameNeighborhood (I := I) (M := M) x₀) :
+    rawTensorConnLap (I := I) g r s T y =
+      rawTensorConnLapFixedFrame (I := I) g r s
+        (smoothOrthoFrame (I := I) g x₀) T y :=
+  rawTensorConnLap_eq_fixedFrame_of_orthonormal (I := I) g r s T hT_total
+    (B := smoothOrthoFrame (I := I) g x₀)
+    (fun i => smoothOrthoFrame_smooth (I := I) g x₀ i) y
+    (fun i j => smoothOrthoFrame_orthonormal (I := I) g x₀ hy i j)
+
+
+
+omit [NeZero (Module.finrank ℝ E)] [CompleteSpace E] in
+omit [BoundarylessManifold I M] in
+private lemma rawTensorConnLap_eq_rawBundleConnLap_section
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b) :
+    (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+      (E := fun z : M => TensorRSSpace r s I z) y
+      (rawTensorConnLap (I := I) g r s T y)) =
+    (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+      (E := fun z : M => TensorRSSpace r s I z) y
+      (rawBundleConnLap (I := I) g
+        (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+          (leviCivitaConnection (I := I) g)) T y)) := by
+  funext y
+  rfl
+
+omit [NeZero (Module.finrank ℝ E)] [CompleteSpace E] in
+omit [BoundarylessManifold I M] in
+private theorem rawBundleConnLap_tensorRSCovariantDerivative_contMDiff
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b)
+    (hT_total : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y))) :
+    ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (rawBundleConnLap (I := I) g
+          (TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s
+            (leviCivitaConnection (I := I) g)) T y)) := by
+  let cov : CovariantDerivative I (TensorRSModel r s ℝ E)
+      (fun z : M => TensorRSSpace r s I z) :=
+    TensorNabla.TensorRS.tensorRSCovariantDerivative I M r s (leviCivitaConnection (I := I) g)
+  have hcov : ContMDiffCovariantDerivative cov ∞ := inferInstance
+  have hLC : ContMDiffCovariantDerivative (leviCivitaConnection (I := I) g) ∞ := inferInstance
+  change ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+    (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+      (E := fun z : M => TensorRSSpace r s I z) y
+      (rawBundleConnLap (I := I) g cov T y))
+  exact rawBundleConnLap_contMDiff (I := I) (g := g) (cov := cov)
+    (hcov := hcov) (hLC := hLC) (s := T) hT_total
+
+
+omit [CompleteSpace E] in
+omit [BoundarylessManifold I M] in
+theorem rawTensorConnLap_contMDiff
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : Π b : M, TensorRSSpace r s I b)
+    (hT_total : ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y (T y))) :
+    ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel r s ℝ E)) ∞
+      (fun y : M => TotalSpace.mk' (TensorRSModel r s ℝ E)
+        (E := fun z : M => TensorRSSpace r s I z) y
+        (rawTensorConnLap (I := I) g r s T y)) := by
+  let _ : NeZero (Module.finrank ℝ E) := inferInstance
+  classical
+  rw [rawTensorConnLap_eq_rawBundleConnLap_section]
+  exact rawBundleConnLap_tensorRSCovariantDerivative_contMDiff (I := I) g r s T hT_total
+
+end Smoothness
+
+end Connection
+end Geometry
+end DifferentialGeometry
+
+end

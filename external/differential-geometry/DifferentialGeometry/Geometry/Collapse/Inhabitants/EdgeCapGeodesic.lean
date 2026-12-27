@@ -1,0 +1,302 @@
+module
+
+public import Mathlib.Analysis.Calculus.MeanValue
+public import DifferentialGeometry.Analysis.Calculus.AffineOnInterval
+public import DifferentialGeometry.Geometry.Collapse.EdgeReferenceChartApplications
+public import DifferentialGeometry.Geometry.Collapse.Inhabitants.EdgeCapHessian
+
+@[expose] public section
+
+set_option autoImplicit false
+noncomputable section
+open Bundle Set Function Manifold Metric Filter
+open DifferentialGeometry DifferentialGeometry.Geometry
+open DifferentialGeometry.Geometry.Operator
+open DifferentialGeometry.Geometry.Neck
+open DifferentialGeometry.Analysis.Calculus
+open DifferentialGeometry.Geometry.Metric.Approximation
+open scoped Manifold ContDiff Topology InnerProductSpace
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace
+namespace DifferentialGeometry.Geometry.Collapse.Inhabitants
+
+attribute [local instance] capExampleSigma capExampleMetricSpace capExampleEDist
+  capExampleDist capExampleUniform capExampleEMetric capExamplePseudo capExampleBundle
+  capExampleRiemannian capExampleComplete capExampleProper capExampleDimension
+attribute [local instance] DifferentialGeometry.Geometry.Collapse.Inhabitants.instIsContinuousRiemannianBundleE3TangentSpaceRealEuclideanSpaceFinOfNatNatModelWithCornersSelf
+
+open DifferentialGeometry.Geometry.Exponential.Intrinsic.Geodesic
+open DifferentialGeometry.Geometry.Comparison.Busemann.Ray.CalibratedCoray
+
+def actualComponent (i : Fin 2) : E3 → ℝ := ![capThreeCoord, capExampleF] i
+
+theorem actualComponent_smooth (i : Fin 2) : ContMDiff (𝓡 3) 𝓘(ℝ, ℝ) ∞ (actualComponent i) := by
+  fin_cases i
+  · exact capExample_coord_smooth
+  · exact capExampleF_smooth
+
+theorem actualComponent_hessian (i : Fin 2) (x : E3)
+    (hx : capExampleEpsilon * (transitionEnd + 9) < axisRadius x)
+    (u v : TangentSpace (𝓡 3) x) : hessFun capExampleMetric (actualComponent i) x u v = 0 := by
+  fin_cases i
+  · have h := congrArg (fun B => B u v) (capExample_coord_hess x)
+    exact h
+  · exact edgeCap_E3_height_hessian x hx u v
+
+theorem geodesic_end (x : E3) (u : TangentSpace (𝓡 3) x)
+    (hu : capExampleMetric.inner x u u = 1) (T : ℝ) (hT : 0 ≤ T)
+    (hx : T + 2 + capExampleEpsilon * (transitionEnd + 9) < axisRadius x)
+    (t : ℝ) (ht : t ∈ Ioo (-1 : ℝ) (T + 1)) :
+    capExampleEpsilon * (transitionEnd + 9) <
+      axisRadius (intrinsicGeodesic capExampleMetric capExampleMetricNorm x u t) := by
+  have hd := (lipschitzWith_one_intrinsicGeodesic capExampleMetric
+    capExampleMetricNorm x u hu).dist_le_mul t 0
+  simp only [NNReal.coe_one, one_mul, intrinsicGeodesic_zero,
+    Real.dist_eq, sub_zero] at hd
+  have hat : |t| < T + 1 := abs_lt.mpr ⟨by linarith [ht.1], ht.2⟩
+  have hl := axisRadius_lipschitz x
+    (intrinsicGeodesic capExampleMetric capExampleMetricNorm x u t)
+  rw [dist_comm x] at hl
+  have hm := le_abs_self (axisRadius x -
+    axisRadius (intrinsicGeodesic capExampleMetric capExampleMetricNorm x u t))
+  linarith
+
+theorem geodesic_deriv2_zero (i : Fin 2) (x : E3) (u : TangentSpace (𝓡 3) x)
+    (hu : capExampleMetric.inner x u u = 1) (T : ℝ) (hT : 0 ≤ T)
+    (hx : i = 0 ∨ T + 2 + capExampleEpsilon * (transitionEnd + 9) < axisRadius x)
+    (t : ℝ) (ht : t ∈ Ioo (-1 : ℝ) (T + 1)) :
+    deriv (deriv (actualComponent i ∘
+      intrinsicGeodesic capExampleMetric capExampleMetricNorm x u)) t = 0 := by
+  have hg := intrinsicGeodesic_contMDiff capExampleMetric capExampleMetricNorm x u
+  have hh := DifferentialGeometry.Geometry.Comparison.Hessian.deriv2_comp_geo
+    capExampleMetric (actualComponent_smooth i) hg
+    (intrinsicGeodesic_isGeodesic capExampleMetric capExampleMetricNorm x u) t
+  change deriv (deriv (actualComponent i ∘
+    intrinsicGeodesic capExampleMetric capExampleMetricNorm x u)) t = _ at hh
+  rcases hx with hi | hx
+  · subst i
+    change deriv (deriv (capThreeCoord ∘
+      intrinsicGeodesic capExampleMetric capExampleMetricNorm x u)) t = _ at hh
+    change deriv (deriv (capThreeCoord ∘
+      intrinsicGeodesic capExampleMetric capExampleMetricNorm x u)) t = 0
+    simp only [actualComponent, Matrix.cons_val_zero] at hh
+    rw [capExample_coord_hess] at hh
+    erw [LinearMap.zero_apply] at hh
+    exact hh
+  · rw [actualComponent_hessian i _ (geodesic_end x u hu T hT hx t ht)] at hh
+    exact hh
+
+theorem actualComponent_geodesic_affine (i : Fin 2) (x : E3)
+    (u : TangentSpace (𝓡 3) x) (hu : capExampleMetric.inner x u u = 1)
+    (T : ℝ) (hT : 0 ≤ T)
+    (hx : i = 0 ∨ T + 2 + capExampleEpsilon * (transitionEnd + 9) < axisRadius x) :
+    actualComponent i (intrinsicGeodesic capExampleMetric capExampleMetricNorm x u T) =
+      actualComponent i x + T * mvfderiv (I := 𝓡 3) (actualComponent i) x u := by
+  let c := intrinsicGeodesic capExampleMetric capExampleMetricNorm x u
+  let F := actualComponent i ∘ c
+  let d := mvfderiv (I := 𝓡 3) (actualComponent i) x u
+  have hc : ContMDiff 𝓘(ℝ, ℝ) (𝓡 3) ∞ c :=
+    intrinsicGeodesic_contMDiff capExampleMetric capExampleMetricNorm x u
+  have hc0 : c 0 = x := intrinsicGeodesic_zero capExampleMetric capExampleMetricNorm x u
+  have hF : ContDiff ℝ ∞ F :=
+    ((actualComponent_smooth i).comp hc).contDiff
+  have hline := DifferentialGeometry.Analysis.Calculus.hasDerivAt_comp_mfderiv_along
+    (𝓡 3) (actualComponent i) c 0 ((actualComponent_smooth i).mdifferentiableAt (by simp))
+    (hc.contMDiffAt.mdifferentiableAt (by simp))
+  change HasDerivAt F (mvfderiv (I := 𝓡 3) (actualComponent i) (c 0)
+    (mfderiv 𝓘(ℝ, ℝ) (𝓡 3) c 0 (realTangentOne 0))) 0 at hline
+  have hv : mfderiv 𝓘(ℝ, ℝ) (𝓡 3) c 0 (realTangentOne 0) = u := by
+    change mfderiv 𝓘(ℝ, ℝ) (𝓡 3) c 0 (1 : ℝ) = u
+    exact intrinsicGeodesic_mfderiv_zero capExampleMetric capExampleMetricNorm x u
+  rw [hv, hc0] at hline
+  have hd0 : deriv F 0 = d := hline.deriv
+  have h := DifferentialGeometry.Analysis.Calculus.eq_affine_of_deriv2_eq_zero_on_Ioo F d T hT hF hd0
+    (fun t ht => geodesic_deriv2_zero i x u hu T hT hx t ht)
+  simpa only [F, Function.comp_apply, hc0] using h
+
+theorem actualComponent_geodesic_secant (i : Fin 2) (x z : E3)
+    (u : TangentSpace (𝓡 3) x) (hu : capExampleMetric.inner x u u = 1)
+    (hd : 0 < dist x z)
+    (hx : dist x z + 2 + capExampleEpsilon * (transitionEnd + 9) < axisRadius x)
+    (hgeo : intrinsicGeodesic capExampleMetric capExampleMetricNorm x u (dist x z) = z) :
+    mvfderiv (I := 𝓡 3) (actualComponent i) x u =
+      (actualComponent i z - actualComponent i x) / dist x z := by
+  have h := actualComponent_geodesic_affine i x u hu (dist x z) hd.le (Or.inr hx)
+  rw [hgeo] at h
+  apply (eq_div_iff hd.ne').mpr
+  nlinarith
+
+def actualJ : E3 → E2 := Comparison.Toponogov.edgeReferenceCoordinates actualComponent
+
+theorem actualJ_smooth : ContMDiff (𝓡 3) 𝓘(ℝ, E2) ∞ actualJ := by
+  rw [← contMDiffOn_univ]
+  exact Comparison.Toponogov.edgeReferenceCoordinates_smooth (fun i => (actualComponent_smooth i).contMDiffOn)
+
+theorem capF_eq_axisRadius (x : E3) (hx : 9 * capExampleEpsilon ≤ axisRadius x) :
+    capExampleF x = axisRadius x := by
+  have hn : 9 ≤ ‖(capProductCoordinates.symm x).2‖ := by
+    apply (mul_le_mul_iff_left₀ capExampleEpsilon_pos).mp
+    simpa only [axisRadius, physicalRadius, mul_comm] using hx
+  change capCollarHeight capExampleEpsilon (capProductCoordinates.symm x).2 =
+    physicalRadius (capProductCoordinates.symm x).2
+  rw [capCollarHeight, capRadialProfile_linear hn]
+  rfl
+
+theorem actualJ_physicalPlane (x : E3) (hx : 9 * capExampleEpsilon ≤ axisRadius x) :
+    actualJ x = planeReferenceIsometry (physicalPlane x) := by
+  ext i
+  fin_cases i
+  · change actualJ x 0 = planeReferenceIsometry (physicalPlane x) 0
+    rw [planeReferenceIsometry_apply_zero]
+    rfl
+  · change actualJ x 1 = planeReferenceIsometry (physicalPlane x) 1
+    rw [planeReferenceIsometry_apply_one]
+    exact capF_eq_axisRadius x hx
+
+theorem actualJ_geodesic_secant (x z : E3)
+    (u : TangentSpace (𝓡 3) x) (hu : capExampleMetric.inner x u u = 1)
+    (hd : 0 < dist x z)
+    (hx : dist x z + 2 + capExampleEpsilon * (transitionEnd + 9) < axisRadius x)
+    (hgeo : intrinsicGeodesic capExampleMetric capExampleMetricNorm x u (dist x z) = z) :
+    mvfderiv (I := 𝓡 3) actualJ x u = (dist x z)⁻¹ • (actualJ z - actualJ x) := by
+  ext i
+  change mvfderiv (I := 𝓡 3) (Comparison.Toponogov.edgeReferenceCoordinates actualComponent) x u i =
+    (dist x z)⁻¹ * (actualComponent i z - actualComponent i x)
+  rw [Comparison.Toponogov.edgeReferenceCoordinates_derivative (fun j => (actualComponent_smooth j).contMDiffAt)]
+  rw [actualComponent_geodesic_secant i x z u hu hd hx hgeo, div_eq_mul_inv, mul_comm]
+
+theorem coord_geodesic_secant (x z : E3)
+    (u : TangentSpace (𝓡 3) x) (hu : capExampleMetric.inner x u u = 1)
+    (hd : 0 < dist x z)
+    (hgeo : intrinsicGeodesic capExampleMetric capExampleMetricNorm x u (dist x z) = z) :
+    mvfderiv (I := 𝓡 3) capThreeCoord x u =
+      (capThreeCoord z - capThreeCoord x) / dist x z := by
+  have h := actualComponent_geodesic_affine 0 x u hu (dist x z) hd.le (Or.inl rfl)
+  change capThreeCoord (intrinsicGeodesic capExampleMetric capExampleMetricNorm x u (dist x z)) =
+    capThreeCoord x + dist x z * mvfderiv (I := 𝓡 3) capThreeCoord x u at h
+  rw [hgeo] at h
+  apply (eq_div_iff hd.ne').mpr
+  nlinarith
+
+theorem collar_ball_margin (x y : E3) (hx : capExampleDelta / 10 ≤ capExampleF x)
+    (hy : y ∈ ball x 10000) :
+    10102 + capExampleEpsilon * (transitionEnd + 9) < axisRadius y := by
+  have hbase := hx.trans (capF_le_axisRadius x)
+  unfold capExampleDelta at hbase
+  have hl := axisRadius_lipschitz x y
+  rw [dist_comm x y] at hl
+  change dist y x < 10000 at hy
+  have hm := le_abs_self (axisRadius x - axisRadius y)
+  have he := capExampleEpsilon_pos
+  have ht := transitionEnd_pos
+  have hp := mul_pos he ht
+  nlinarith
+
+theorem native_comparison_buffer (p x y : E3)
+    (hx : x ∈ ball p (100 * capExampleDelta)) (hy : y ∈ ball x 10000) :
+    planeComparisonMap physicalPlane p x capExampleDelta 1 y = centredPlane x y := by
+  have hm : y ∈ ball p (200 * capExampleDelta) := by
+    have ht := dist_triangle y x p
+    change dist x p < 100 * capExampleDelta at hx
+    change dist y x < 10000 at hy
+    change dist y p < 200 * capExampleDelta
+    linarith [capExampleDelta_large]
+  rw [planeComparisonMap_of_mem hm, inv_one, one_smul]
+  rfl
+
+theorem native_geodesic_test (p x y z : E3)
+    (hxball : x ∈ ball p (100 * capExampleDelta))
+    (hx : capExampleDelta / 10 ≤ capExampleF x)
+    (hy : y ∈ ball x 100) (hz : z ∈ ball x 10000) (hd : 1 < dist y z)
+    (W : TangentSpace (𝓡 3) y) (hW : capExampleMetric.inner y W W = 1)
+    (hgeo : intrinsicGeodesic capExampleMetric capExampleMetricNorm y W (dist y z) = z) :
+    ‖mvfderiv (I := 𝓡 3) actualJ y W - (dist y z)⁻¹ •
+      (planeReferenceIsometry (planeComparisonMap physicalPlane p x capExampleDelta 1 z) -
+        planeReferenceIsometry (planeComparisonMap physicalPlane p x capExampleDelta 1 y))‖ <
+      1 / 100 := by
+  have hybig : y ∈ ball x 10000 := _root_.Metric.ball_subset_ball (by norm_num) hy
+  have hmy := collar_ball_margin x y hx hybig
+  have hmz := collar_ball_margin x z hx hz
+  have hdist : dist y z < 10100 := by
+    have ht := dist_triangle y x z
+    change dist y x < 100 at hy
+    change dist z x < 10000 at hz
+    rw [dist_comm x z] at ht
+    linarith
+  have hmargin : dist y z + 2 + capExampleEpsilon * (transitionEnd + 9) < axisRadius y := by
+    linarith
+  have hthreshold : 0 < capExampleEpsilon * transitionEnd :=
+    mul_pos capExampleEpsilon_pos transitionEnd_pos
+  have hry : 9 * capExampleEpsilon ≤ axisRadius y := by nlinarith
+  have hrz : 9 * capExampleEpsilon ≤ axisRadius z := by nlinarith
+  have hdiff :
+      planeReferenceIsometry (planeComparisonMap physicalPlane p x capExampleDelta 1 z) -
+        planeReferenceIsometry (planeComparisonMap physicalPlane p x capExampleDelta 1 y) =
+      actualJ z - actualJ y := by
+    rw [native_comparison_buffer p x z hxball hz,
+      native_comparison_buffer p x y hxball hybig, centredPlane, centredPlane,
+      map_sub, map_sub, ← actualJ_physicalPlane z hrz, ← actualJ_physicalPlane y hry]
+    abel
+  rw [hdiff, actualJ_geodesic_secant y z W hW (by linarith) hmargin hgeo,
+    sub_self, norm_zero]
+  norm_num
+
+def sampleVector : TangentSpace (𝓡 3) realCollarPoint :=
+  gradFun capExampleMetric capThreeCoord realCollarPoint
+
+theorem sampleVector_unit :
+    capExampleMetric.inner realCollarPoint sampleVector sampleVector = 1 :=
+  capExample_coord_unit realCollarPoint
+
+theorem sampleVector_derivative :
+    mvfderiv (I := 𝓡 3) capThreeCoord realCollarPoint sampleVector = 1 := by
+  rw [← DifferentialGeometry.Geometry.Connection.gradFun_metricDual_mvfderiv]
+  exact sampleVector_unit
+
+def sampleEndpoint : E3 :=
+  intrinsicGeodesic capExampleMetric capExampleMetricNorm realCollarPoint sampleVector 2
+
+theorem sampleEndpoint_distance : dist realCollarPoint sampleEndpoint = 2 := by
+  have hf := actualComponent_geodesic_affine 0 realCollarPoint sampleVector
+    sampleVector_unit 2 (by norm_num) (Or.inl rfl)
+  change capThreeCoord sampleEndpoint = capThreeCoord realCollarPoint +
+    2 * mvfderiv (I := 𝓡 3) capThreeCoord realCollarPoint sampleVector at hf
+  rw [sampleVector_derivative, mul_one] at hf
+  have hl := (WithLp.dist_fst_le (physicalPlane realCollarPoint)
+    (physicalPlane sampleEndpoint)).trans
+      (physicalPlane_nonexpanding realCollarPoint sampleEndpoint)
+  change |capThreeCoord realCollarPoint - capThreeCoord sampleEndpoint| ≤
+    dist realCollarPoint sampleEndpoint at hl
+  have hs : capThreeCoord realCollarPoint - capThreeCoord sampleEndpoint = -2 := by
+    linarith
+  rw [hs] at hl
+  norm_num at hl
+  have hu := (lipschitzWith_one_intrinsicGeodesic capExampleMetric capExampleMetricNorm
+    realCollarPoint sampleVector sampleVector_unit).dist_le_mul 2 0
+  simp only [NNReal.coe_one, one_mul, intrinsicGeodesic_zero, Real.dist_eq, sub_zero] at hu
+  change dist sampleEndpoint realCollarPoint ≤ |(2 : ℝ)| at hu
+  rw [dist_comm, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)] at hu
+  exact le_antisymm hu hl
+
+theorem sampleEndpoint_equation :
+    intrinsicGeodesic capExampleMetric capExampleMetricNorm realCollarPoint sampleVector
+      (dist realCollarPoint sampleEndpoint) = sampleEndpoint := by
+  rw [sampleEndpoint_distance]
+  rfl
+
+theorem realCollarPoint_derivative_secant_lt_hundredth :
+    ‖mvfderiv (I := 𝓡 3) actualJ realCollarPoint sampleVector -
+      (dist realCollarPoint sampleEndpoint)⁻¹ •
+        (planeReferenceIsometry (planeComparisonMap physicalPlane realCollarPoint realCollarPoint
+            capExampleDelta 1 sampleEndpoint) -
+          planeReferenceIsometry (planeComparisonMap physicalPlane realCollarPoint realCollarPoint
+            capExampleDelta 1 realCollarPoint))‖ < 1 / 100 := by
+  have hδ : 0 < capExampleDelta := by linarith [capExampleDelta_large]
+  exact native_geodesic_test realCollarPoint realCollarPoint realCollarPoint
+    sampleEndpoint (Metric.mem_ball_self (by positivity))
+    (by rw [realCollarPoint_height]; linarith) (Metric.mem_ball_self (by norm_num))
+    (by rw [Metric.mem_ball, dist_comm, sampleEndpoint_distance]; norm_num)
+    (by rw [sampleEndpoint_distance]; norm_num) sampleVector
+    sampleVector_unit sampleEndpoint_equation
+
+end DifferentialGeometry.Geometry.Collapse.Inhabitants

@@ -1,0 +1,49 @@
+module
+
+public import DifferentialGeometry.Topology.Morse.RegularLevel.VerticalBand
+public import DifferentialGeometry.Topology.ThreeManifold.Geometrization.TorusGluing
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Function
+open scoped Manifold ContDiff Topology
+open DifferentialGeometry.Topology.ThreeManifold DifferentialGeometry.Topology.Morse
+
+namespace DifferentialGeometry.Geometry.Collapse
+
+variable {H : Type} [TopologicalSpace H] {I : ModelWithCorners ℝ (MorseModel (2 + 1)) H}
+  [I.Boundaryless] {M : Type} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [T2Space M] [SigmaCompactSpace M]
+
+theorem exists_band_diffeomorph_torus_of_vertical_chart {f : M → ℝ}
+    (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f) {a b : ℝ} (hab : a < b) (hK : IsCompact (f ⁻¹' Icc a b))
+    (Y : (x : M) → TangentSpace I x)
+    (hY : ContMDiff I (I.prod 𝓘(ℝ, MorseModel (2 + 1))) ∞
+      (fun x => (⟨x, Y x⟩ : TangentBundle I M)))
+    (hpos : ∀ x ∈ f ⁻¹' Icc a b, 0 < mvfderiv (I := I) f x (Y x))
+    {k : ℕ} (hk : 1 ≤ k) {a₀ b₀ : ℝ} {j : Topology.Torus × ℝ → M}
+    (hj : ContMDiffOn (torusModel.prod 𝓘(ℝ, ℝ)) I k j (univ ×ˢ Ioo a₀ b₀))
+    (hjinj : InjOn j (univ ×ˢ Ioo a₀ b₀))
+    (hjd : ∀ p ∈ (univ : Set Topology.Torus) ×ˢ Ioo a₀ b₀,
+      Injective (mfderiv (torusModel.prod 𝓘(ℝ, ℝ)) I j p))
+    (hvert : ∀ x : Topology.Torus, ∀ s ∈ Ioo a₀ b₀, 0 < deriv (fun s : ℝ => f (j (x, s))) s)
+    (hcross : ∀ x : Topology.Torus, ∃ s ∈ Ioo a₀ b₀, f (j (x, s)) = a)
+    (hlevel : ∀ z, f z = a → z ∈ j '' (univ ×ˢ Ioo a₀ b₀)) :
+    haveI : Fact (a < b) := ⟨hab⟩
+    ∃ cs : ChartedSpace (MorseHalfSpace 2) ↥(f ⁻¹' Icc a b),
+      letI := cs
+      IsManifold (morseModelWithCornersHalfSpace 2) ∞ ↥(f ⁻¹' Icc a b) ∧
+      ContMDiff (morseModelWithCornersHalfSpace 2) I ∞ (fun y : ↥(f ⁻¹' Icc a b) => (y : M)) ∧
+      (∀ y : ↥(f ⁻¹' Icc a b), (morseModelWithCornersHalfSpace 2).IsBoundaryPoint y ↔
+        f (y : M) = a ∨ f (y : M) = b) ∧
+      ∃ D : Diffeomorph (torusModel.prod (𝓡∂ 1)) (morseModelWithCornersHalfSpace 2)
+          (Topology.Torus × Icc a b) ↥(f ⁻¹' Icc a b) ∞,
+        ∀ p, f (D p : M) = (p.2 : ℝ) :=
+  exists_band_diffeomorph_of_vertical_chart (by simp) hf hab hK Y hY hpos hk hj hjinj hjd hvert
+    hcross hlevel
+
+end DifferentialGeometry.Geometry.Collapse

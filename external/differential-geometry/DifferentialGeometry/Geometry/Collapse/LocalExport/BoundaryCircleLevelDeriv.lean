@@ -1,0 +1,118 @@
+module
+
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryBasesStageSubmersion
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Function Metric Bundle Manifold Filter
+open scoped ContDiff Manifold Topology
+open DifferentialGeometry DifferentialGeometry.Topology.ThreeManifold
+open scoped ENNReal
+
+namespace DifferentialGeometry.Geometry.Collapse
+
+local notation "E3" => EuclideanSpace ℝ (Fin 3)
+local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace
+
+attribute [local instance] DifferentialGeometry.Geometry.Boundary.interiorCharted DifferentialGeometry.Geometry.Boundary.interiorManifold
+
+variable {K : ℕ} {A : ℝ → ℝ} {β : ℕ → ℝ}
+  {βd εN Λ w Δ σs σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz θ : ℝ}
+  {W : CompactCarrier.{0}} [ConnectedSpace W.Carrier] {g : SmoothRiemannianMetric W.model W.Carrier}
+  {δn : ℝ} {n : ℕ} {B : NearlyCuspidalBoundary W g K δn}
+  {oM : ManifoldOrientation 𝓘(ℝ, E3) (W.pieceInterior ⊤) 3}
+
+namespace BoundaryStageChainWithBounds
+
+variable {S : BoundarySupply K A β βd εN Λ w Δ σs σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ
+  Λz θ W g δn n B oM} {Γ Sg eg : Fin 3 → ℝ}
+  {DP : BoundaryAugmentedPlaneModel S (actualSlots S) Γ Sg eg} {Kj : ℕ}
+  {Ξ c cw : Fin 3 → ℝ} {bcut bder κ cadj : ℝ}
+  (C : BoundaryStageChainWithBounds DP Kj Ξ c cw bcut bder κ cadj)
+
+include C in
+theorem circle_deriv_close (hc : c 2 < 1 / 1000) :
+    ∃ H : ℝ, 0 ≤ H ∧ H < 1 / 1000 ∧ ∀ (j : S.CircleIdx) {q : W.pieceInterior ⊤},
+      (letI := inducedMetricSpace S.completion.metric; dist q j.1 < 200 * S.rho j.1) →
+      ‖S.circleEta j.1 q‖ < 6 → ∀ u : TangentSpace (𝓡 3) q,
+      ‖mvfderiv (𝓡 3) (fun x : W.pieceInterior ⊤ =>
+          S.circleKappa j (C.toChain.stageMap 0 x.val)) q u -
+        mvfderiv (𝓡 3) (S.circleEta j.1) q u‖ ≤
+        H * ((S.rho j.1)⁻¹ * Real.sqrt (S.completion.metric.inner q u u)) := by
+  obtain ⟨Hd, hHd, hder⟩ := C.stage_derivative_lt 2
+  refine ⟨max Hd 0, le_max_right _ _, max_lt (hHd.trans hc) (by norm_num), ?_⟩
+  intro j q hq hη u
+  obtain ⟨hΛ, hΔ, hμ, hτ, hΔΛ, hV, hβ1, hb, he, -⟩ := C.std
+  let _ := inducedMetricSpace S.completion.metric
+  let _ := S.completion.complete
+  have hr := S.rho_pos j.1
+  have hD4 := S.four_le_distanceToBoundary_of_circle_plateau hΛ hΔ hμ hτ hΔΛ hV hβ1 hb he j
+    hq hη
+  have heq : ∀ y : W.pieceInterior ⊤, ENNReal.ofReal 4 ≤ distanceToBoundary W g y →
+      S.completion.metric.inner y = (Comparison.Volume.BishopGromovBoundaryBuffer.pieceInteriorMetric W g ⊤).inner y := fun y hy =>
+    S.completion.inner_eq_on_agree y (S.completion.far_subset_agree hy)
+  have hf : ∀ p, C.toChain.stageMap 0 p = C.toChain.stage (2 : Fin 3).succ p :=
+    fun p => stageProj_zero S _
+  have hfun : (fun x : W.pieceInterior ⊤ => S.circleKappa j (C.toChain.stageMap 0 x.val)) =
+      fun x : W.pieceInterior ⊤ => S.circleKappa j (C.toChain.stage (2 : Fin 3).succ x.val) :=
+    funext fun x => by rw [hf]
+  have hE : MDifferentiableAt W.model
+      𝓘(ℝ, BoundaryAmbient S.IntTag (Fin S.boundaryCollar.cusp.count))
+      (C.toChain.stage (2 : Fin 3).succ) q.val :=
+    ((C.stage_smooth (2 : Fin 3).succ) q.val).mdifferentiableAt (by simp)
+  have hκE : MDifferentiableAt W.model 𝓘(ℝ, ℝ²)
+      (fun p => S.circleKappa j (C.toChain.stage (2 : Fin 3).succ p)) q.val :=
+    (S.circleKappa j).differentiableAt.comp_mdifferentiableAt hE
+  have e0 := congrArg (fun f => mvfderiv (𝓡 3) f q u) hfun
+  have e1 := mvfderiv_comp_val W
+    (fun p => S.circleKappa j (C.toChain.stage (2 : Fin 3).succ p)) q hκE u
+  have e2 := DifferentialGeometry.Analysis.mvfderiv_clm_comp (S.circleKappa j) hE
+    (mfderiv (𝓡 3) W.model Subtype.val q u)
+  have e3 := C.circleKappa_mvfderiv_eq j hq hη u
+  have e4 := congrArg (fun f => mvfderiv (𝓡 3) f q u) (S.circleEta_eq_cgpCircleCoord j)
+  have hη' := e4.trans e3.symm
+  have key := congrArg₂ (fun a b => a - b) (e0.trans (e1.trans e2)) hη'
+  have hgv := inner_mfderiv_val W g S.completion.metric heq q hD4 u u
+  have hn := hder q.val (mfderiv (𝓡 3) W.model Subtype.val q u)
+  have hk := (S.circleKappa j).le_opNorm
+    (mvfderiv W.model (C.toChain.stage (2 : Fin 3).succ) q.val
+        (mfderiv (𝓡 3) W.model Subtype.val q u) -
+      mvfderiv W.model S.boundaryOriginalMap q.val (mfderiv (𝓡 3) W.model Subtype.val q u))
+  have hkn := S.norm_circleKappa_le j
+  have hsq : Real.sqrt (g.inner q.val (mfderiv (𝓡 3) W.model Subtype.val q u)
+      (mfderiv (𝓡 3) W.model Subtype.val q u)) =
+      Real.sqrt (S.completion.metric.inner q u u) := congrArg Real.sqrt hgv
+  have hmain : ‖S.circleKappa j
+      (mvfderiv W.model (C.toChain.stage (2 : Fin 3).succ) q.val
+        (mfderiv (𝓡 3) W.model Subtype.val q u) -
+      mvfderiv W.model S.boundaryOriginalMap q.val (mfderiv (𝓡 3) W.model Subtype.val q u))‖ ≤
+      max Hd 0 * ((S.rho j.1)⁻¹ * Real.sqrt (S.completion.metric.inner q u u)) := by
+    calc _ ≤ ‖S.circleKappa j‖ * ‖mvfderiv W.model (C.toChain.stage (2 : Fin 3).succ) q.val
+            (mfderiv (𝓡 3) W.model Subtype.val q u) -
+          mvfderiv W.model S.boundaryOriginalMap q.val
+            (mfderiv (𝓡 3) W.model Subtype.val q u)‖ := hk
+      _ ≤ (S.rho j.1)⁻¹ * (Hd * Real.sqrt (g.inner q.val (mfderiv (𝓡 3) W.model Subtype.val q u)
+            (mfderiv (𝓡 3) W.model Subtype.val q u))) :=
+          mul_le_mul hkn hn (norm_nonneg _) (inv_pos.mpr hr).le
+      _ ≤ (S.rho j.1)⁻¹ * (max Hd 0 * Real.sqrt (S.completion.metric.inner q u u)) := by
+          rw [hsq]
+          exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (le_max_left _ _)
+            (Real.sqrt_nonneg _)) (inv_pos.mpr hr).le
+      _ = max Hd 0 * ((S.rho j.1)⁻¹ * Real.sqrt (S.completion.metric.inner q u u)) := by ring
+  calc _ = ‖S.circleKappa j (mvfderiv W.model (C.toChain.stage (2 : Fin 3).succ) q.val
+        (mfderiv (𝓡 3) W.model Subtype.val q u)) -
+        S.circleKappa j (mvfderiv W.model S.boundaryOriginalMap q.val
+          (mfderiv (𝓡 3) W.model Subtype.val q u))‖ := congrArg norm key
+    _ = _ := congrArg norm (map_sub _ _ _).symm
+    _ ≤ _ := hmain
+
+end BoundaryStageChainWithBounds
+
+end DifferentialGeometry.Geometry.Collapse

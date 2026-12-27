@@ -1,11 +1,11 @@
 module
 
+public import LeanGeometry.GMT.Varifold.IntegralSurface
 public import LeanGeometry.Ilmanen1995.ImmersedLocalMultiplicityBound
 public import LeanGeometry.Ilmanen1995.ImmersedMeasurablePositionSection
 public import LeanGeometry.Ilmanen1995.ImmersedImageTangentCone
 public import LeanGeometry.Ilmanen1995.ImmersedTransverseOverlap
 public import LeanGeometry.Ilmanen1995.MaterialLipschitzImageCover
-public import Mathlib.MeasureTheory.Measure.Comap
 
 /-! # The actual position–plane measure of a proper immersion is integral
 
@@ -24,37 +24,6 @@ local notation "Plane" => ℝ × ℝ
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E]
-
-/-- The relative cone characterization of an approximate two-plane, with
-positive lower and finite upper two-dimensional density bounds. The measure
-is the Hausdorff measure restricted to the set whose tangent is identified. -/
-@[expose] public def HasApproximateSurfaceTangent (ν : Measure E) (y : E) (P : SurfacePlane E) : Prop :=
-  (∃ c C : ℝ, 0 < c ∧ ∀ᶠ r : ℝ in 𝓝[>] 0,
-    c ≤ (ν (Metric.ball y r)).toReal / (Real.pi * r^2) ∧
-      (ν (Metric.ball y r)).toReal / (Real.pi * r^2) ≤ C) ∧
-  ∀ ε > 0, Tendsto (fun r : ℝ ↦
-    ν {z ∈ Metric.ball y r | ε * ‖z-y‖ < ‖surfaceVarifoldNormalPosition (z-y,P)‖} /
-      ENNReal.ofReal (Real.pi * r^2)) (𝓝[>] 0) (𝓝 0)
-
-/-- A countably two-rectifiable carrier, expressed via Lipschitz
-parametrizations of subsets of the parameter plane. -/
-@[expose] public def IsCountablySurfaceRectifiable (A : Set E) : Prop :=
-  ∃ (ι : Type) (_ : Countable ι) (D : ι → Set Plane) (f : ι → Plane → E) (K : ι → ℝ≥0),
-    (∀ i, LipschitzOnWith (K i) (f i) (D i)) ∧ μHE[2] (A \ ⋃ i, f i '' D i) = 0
-
-/-- An integral surface varifold. The full position–plane measure is the
-graph pushforward of Hausdorff area with positive integer multiplicity
-by a measurable approximate-tangent field on a rectifiable carrier. -/
-@[expose] public def IsIntegralSurfaceVarifold (W : Measure (SurfaceVarifoldPoint E)) : Prop :=
-  W.Regular ∧ ∃ (A : Set E) (θ : E → ℕ) (τ : A → SurfacePlane E),
-    MeasurableSet A ∧ IsCountablySurfaceRectifiable A ∧
-    Measurable (fun y ↦ (θ y : ℝ≥0∞)) ∧ Measurable τ ∧
-    let ν := (μHE[2] : Measure E).restrict A
-    let ιA : A → E := Subtype.val
-    IsFiniteMeasureOnCompacts ν ∧
-    (∀ᵐ y : A ∂(ν.comap ιA), 0 < θ (ιA y) ∧ HasApproximateSurfaceTangent ν (ιA y) (τ y)) ∧
-    W = (((ν.withDensity (fun y ↦ (θ y : ℝ≥0∞))).comap ιA).map
-      (fun y : A ↦ (ιA y,τ y)))
 
 namespace ProperImmersedSurfaceSlice
 

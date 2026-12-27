@@ -1,6 +1,6 @@
 module
 
-public import OpenGACompat.GeometricMeasureTheory.Grassmannian
+public import OpenGALib.GeometricMeasureTheory.Grassmannian
 public import Mathlib.MeasureTheory.Measure.Prod
 
 /-! # Varifolds on open subsets of a Euclidean space

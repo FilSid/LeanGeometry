@@ -1,0 +1,1232 @@
+module
+
+public import DifferentialGeometry.Geometry.Compactness.CheegerGromov.Pointed.Bounds.BoundedGeometry
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Compactness.Bounds.Curvature.CurvatureDerivativeNormIdentity
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Compactness.Foundations.Defs
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Estimates.Shi.Cutoff.Basic
+public import DifferentialGeometry.Analysis.Parabolic.Bernstein.CutoffEstimate
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Evolution.Curvature.Derivatives.Evolution.SolutionHeatEquation
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Compactness.Bounds.Ricci.Tower
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Evolution.Curvature.Derivatives.Regularity.NormJoint
+
+@[expose] public section
+
+open DifferentialGeometry.RicciFlow
+open DifferentialGeometry.Geometry.Curvature
+open DifferentialGeometry.Geometry.Connection
+open DifferentialGeometry.Geometry.Operator
+
+set_option autoImplicit false
+
+noncomputable section
+
+universe u uE uH
+
+namespace DifferentialGeometry.Geometry.Flow.RicciFlow.Compactness
+namespace Shi
+
+open _root_.Bundle Set DifferentialGeometry.Geometry.Metric.TensorInner.FiberMetric
+
+open DifferentialGeometry.Analysis.Parabolic DifferentialGeometry.Analysis.Parabolic.Bernstein
+open scoped _root_.Manifold ContDiff BigOperators _root_.Bundle
+
+variable {E : Type uE} [NormedAddCommGroup E] [NormedSpace Real E]
+variable [FiniteDimensional Real E] [NeZero (Module.finrank Real E)]
+variable {H : Type uH} [TopologicalSpace H]
+variable {I : ModelWithCorners Real E H} [I.Boundaryless]
+
+section AnchorComparison
+
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+variable [IsManifold I ∞ M] [IsManifold I 1 M]
+variable [SigmaCompactSpace M] [T2Space M]
+
+omit [NeZero (Module.finrank ℝ E)] [I.Boundaryless] [SigmaCompactSpace M] [T2Space M] [IsManifold I 1 M] in
+private theorem tensor_eval_cont
+    {K : Set Real}
+    {A : (t : Real) → (x : M) →
+      TensorField.Tensor0SSpace
+        (𝕜 := Real) (E := E) (H := H) (I := I) (M := M) 2 x}
+    (hA : DifferentialGeometry.Geometry.Metric.Family.tensor0SFamilyContinuousOnSet (I := I) (M := M) 2 K A)
+    (x : M) (v w : TangentSpace I x) :
+    ContinuousOn (fun s : Real ↦ A s x (vec2 v w)) K := by
+  rw [continuousOn_iff_continuous_domRestrict]
+  exact hA.eval_continuous (P := {s : Real // s ∈ K}) (τ := Subtype.val)
+    (b := fun _ ↦ x) continuous_subtype_val (fun p ↦ p.2) continuous_const
+    (v := fun i _ ↦ vec2 v w i) (fun _ ↦ continuous_const)
+
+private theorem deriv_Ici_start
+    {a b : Real} (hab : a < b) (f e : Real → Real)
+    (hcont : ContinuousOn f (Set.Icc a b))
+    (hecont : ContinuousWithinAt e (Set.Ioi a) a)
+    (hint : ∀ t ∈ Set.Ioo a b,
+      HasDerivWithinAt f (e t) (Set.Ici a) t) :
+    HasDerivWithinAt f (e a) (Set.Ici a) a := by
+  have hopen : IsOpen (Set.Ioo a b) := isOpen_Ioo
+  have hsub : Set.Ioo a b ⊆ Set.Ici a := fun _ ht ↦ ht.1.le
+  have hwithin : ∀ t ∈ Set.Ioo a b,
+      HasDerivWithinAt f (e t) (Set.Ioo a b) t :=
+    fun t ht ↦ (hint t ht).mono hsub
+  have hdiff : DifferentiableOn Real f (Set.Ioo a b) :=
+    fun t ht ↦ (hwithin t ht).differentiableWithinAt
+  have hderiv : ∀ t ∈ Set.Ioo a b, deriv f t = e t := by
+    intro t ht
+    rw [← derivWithin_of_isOpen hopen ht]
+    exact (hwithin t ht).derivWithin (hopen.uniqueDiffWithinAt ht)
+  refine hasDerivWithinAt_Ici_of_tendsto_deriv (s := Set.Ioo a b)
+    hdiff ?_ ?_ ?_
+  · exact (hcont.continuousWithinAt ⟨le_rfl, hab.le⟩).mono
+      Set.Ioo_subset_Icc_self
+  · exact Ioo_mem_nhdsGT hab
+  · exact hecont.tendsto.congr'
+      (Filter.eventuallyEq_of_mem (Ioo_mem_nhdsGT hab) hderiv).symm
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] in
+private theorem metric_pde_start
+    {D : Analysis.TimeInterval.RealTimeInterval}
+    (S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M))
+    (hS : IsSolutionOn (I := I) S D)
+    {alpha psi : Real} (halphaPsi : alpha < psi)
+    (hslab : Set.Icc alpha psi ⊆ D.carrier)
+    (hreg : Set.Ioc alpha psi ⊆ D.regular) :
+    ∀ t ∈ Set.Icc alpha psi, ∀ x : M, ∀ v w : TangentSpace I x,
+      HasDerivWithinAt
+        (fun s : Real ↦ (S.metric s).inner x v w)
+        ((-2 : Real) * ricciTensor (I := I) (S.metric t) x v w)
+        (Set.Icc alpha psi) t := by
+  have hmetricCont : ∀ x : M, ∀ v w : TangentSpace I x,
+      ContinuousOn (fun s : Real ↦ (S.metric s).inner x v w)
+        (Set.Icc alpha psi) := by
+    intro x v w
+    refine (tensor_eval_cont (I := I) hS.smoothMetric.metricTensor_cont x v w).mono ?_
+    exact hslab
+  have hricCont : ∀ x : M, ∀ v w : TangentSpace I x,
+      ContinuousOn
+        (fun s : Real ↦
+          (-2 : Real) * ricciTensor (I := I) (S.metric s) x v w)
+        (Set.Icc alpha psi) := by
+    intro x v w
+    have hcont := (tensor_eval_cont (I := I) hS.ricciCont x v w).mono hslab
+    refine (hcont.congr fun s _ ↦ ?_).const_mul (-2)
+    simp only [DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.ricci_apply,
+      DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.ricciAt]
+    exact (metricRicciAt_apply_eq_ricciTensor (S.metric s) x v w).symm
+  intro t ht x v w
+  rcases eq_or_lt_of_le ht.1 with rfl | halphaT
+  · have hecont : ContinuousWithinAt
+        (fun s : Real ↦
+          (-2 : Real) * ricciTensor (I := I) (S.metric s) x v w)
+        (Set.Ioi alpha) alpha := by
+      have hmem : Set.Icc alpha psi ∈ nhdsWithin alpha (Set.Ioi alpha) :=
+        Filter.mem_of_superset (Ioo_mem_nhdsGT halphaPsi)
+          (fun s hs ↦ ⟨hs.1.le, hs.2.le⟩)
+      exact ((hricCont x v w).continuousWithinAt ⟨le_rfl, halphaPsi.le⟩)
+        |>.mono_of_mem_nhdsWithin hmem
+    have hint : ∀ s ∈ Set.Ioo alpha psi,
+        HasDerivWithinAt
+          (fun r : Real ↦ (S.metric r).inner x v w)
+          ((-2 : Real) * ricciTensor (I := I) (S.metric s) x v w)
+          (Set.Ici alpha) s := by
+      intro s hs
+      let tau : Analysis.TimeInterval.RealTimeInterval.RegularTime D :=
+        ⟨s, hreg ⟨hs.1, hs.2.le⟩⟩
+      have hraw := metricDerivAt (I := I) S hS tau x v w
+      simpa [DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.ricciAt,
+        metricRicciAt_apply_eq_ricciTensor] using hraw.hasDerivWithinAt
+    exact (deriv_Ici_start halphaPsi _ _ (hmetricCont x v w) hecont hint).mono
+      (fun _ hs ↦ hs.1)
+  · let tau : Analysis.TimeInterval.RealTimeInterval.RegularTime D :=
+      ⟨t, hreg ⟨halphaT, ht.2⟩⟩
+    have hraw := metricDerivAt (I := I) S hS tau x v w
+    simpa [DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.ricciAt,
+      metricRicciAt_apply_eq_ricciTensor] using hraw.hasDerivWithinAt
+
+omit [NeZero (Module.finrank ℝ E)] [IsManifold I 1 M] [SigmaCompactSpace M] in
+private theorem metric_equiv_start
+    (g : Real → SmoothRiemannianMetric I M)
+    {alpha psi K : Real}
+    (hpde : ∀ t ∈ Set.Icc alpha psi, ∀ x : M,
+      ∀ v w : TangentSpace I x,
+        HasDerivWithinAt (fun s : Real ↦ (g s).inner x v w)
+          ((-2 : Real) * ricciTensor (I := I) (g t) x v w)
+          (Set.Icc alpha psi) t)
+    (hric : ∀ t ∈ Set.Icc alpha psi, ∀ x : M,
+      ∀ v : TangentSpace I x,
+        |ricciTensor (I := I) (g t) x v v| ≤
+          K * (g t).inner x v v) :
+    ∀ s ∈ Set.Icc alpha psi, ∀ x : M,
+      ∀ v : TangentSpace I x,
+        Real.exp (-(2 * K * (s - alpha))) * (g alpha).inner x v v ≤
+            (g s).inner x v v ∧
+          (g s).inner x v v ≤
+            Real.exp (2 * K * (s - alpha)) * (g alpha).inner x v v := by
+  intro s hs x v
+  rcases eq_or_ne v 0 with rfl | hv
+  · simp
+  have hpos : ∀ t : Real, 0 < (g t).inner x v v :=
+    fun t ↦ (g t).pos x v hv
+  have hsub : Set.Icc alpha s ⊆ Set.Icc alpha psi :=
+    fun _ ht ↦ ⟨ht.1, ht.2.trans hs.2⟩
+  have hderiv : ∀ t ∈ Set.Icc alpha s,
+      HasDerivWithinAt
+        (fun r : Real ↦ Real.log ((g r).inner x v v))
+        ((-2 : Real) * ricciTensor (I := I) (g t) x v v /
+          (g t).inner x v v)
+        (Set.Icc alpha s) t := by
+    intro t ht
+    exact ((hpde t (hsub ht) x v v).mono hsub).log (hpos t).ne'
+  have hbound : ∀ t ∈ Set.Icc alpha s,
+      ‖(-2 : Real) * ricciTensor (I := I) (g t) x v v /
+          (g t).inner x v v‖ ≤ 2 * K := by
+    intro t ht
+    have hden := hpos t
+    have hricT := hric t (hsub ht) x v
+    rw [Real.norm_eq_abs, abs_div, abs_of_pos hden, div_le_iff₀ hden]
+    rw [abs_mul]
+    norm_num
+    nlinarith
+  have hmvt := (convex_Icc alpha s).norm_image_sub_le_of_norm_hasDerivWithin_le
+    hderiv hbound (Set.left_mem_Icc.mpr hs.1) (Set.right_mem_Icc.mpr hs.1)
+  have hlog :
+      |Real.log ((g s).inner x v v) - Real.log ((g alpha).inner x v v)| ≤
+        2 * K * (s - alpha) := by
+    rw [Real.norm_eq_abs, Real.norm_eq_abs,
+      abs_of_nonneg (sub_nonneg.mpr hs.1)] at hmvt
+    exact hmvt
+  exact DifferentialGeometry.Geometry.Metric.Variation.exp_bounds_of_abs_log_sub_le (hpos alpha) (hpos s) hlog
+
+end AnchorComparison
+
+section CompleteTruncation
+
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+variable [IsManifold I ∞ M] [SigmaCompactSpace M] [T2Space M]
+variable [VectorBundle Real E (TangentSpace I : M → Type _)]
+variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+variable [PseudoEMetricSpace M] [IsRiemannianManifold I M] [CompleteSpace M]
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M]
+  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  [PseudoEMetricSpace M] [IsRiemannianManifold I M] [CompleteSpace M] in
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace in
+omit [I.Boundaryless] in
+private theorem exists_trunc_tower
+    {D : Analysis.TimeInterval.RealTimeInterval}
+    (G : DifferentialGeometry.Geometry.Metric.Family.MetricConnectionFamily (I := I) (M := M) Real)
+    {w wLap : Nat → Real → M → Real}
+    (levelC : Nat → Real)
+    (K aScale T : Real)
+    (hT : 0 < T) (hK : 0 < K) (haScale : 0 ≤ aScale)
+    (hslab : Set.Icc 0 T ⊆ D.carrier)
+    (hregular : ∀ t : Real, t ∈ Set.Icc 0 T → 0 < t → t ∈ D.regular)
+    (hw_nonneg : ∀ k : Nat, ∀ t : Real, ∀ x : M, 0 ≤ w k t x)
+    (hw0_bound : ∀ t : Real, t ∈ Set.Icc 0 T → ∀ x : M,
+      w 0 t x ≤ K ^ 2)
+    (hTK : T ≤ aScale / K)
+    (hheat : ∀ k : Nat, TowerHeatBoundOn (D := D) w wLap (levelC k) k)
+    (hLap : ∀ k : Nat, ∀ t : Real, t ∈ Set.Icc 0 T → 0 < t → ∀ x : M,
+      Family.heatOperatorWithDrift (I := I) G t
+        (fun _y : M ↦ (0 : TangentSpace I _y)) (w k t) x = wLap k t x)
+    (hw_cont : ∀ k : Nat, ContinuousOn (fun p : Real × M ↦ w k p.1 p.2)
+      (spacetimeSlab (M := M) T))
+    (hw_space : ∀ k : Nat, ∀ t : Real, t ∈ Set.Icc 0 T → 0 < t → ∀ y : M,
+      MDifferentiableAt I (modelWithCornersSelf Real Real) (w k t) y)
+    (hw_grad : ∀ k : Nat, ∀ t : Real, t ∈ Set.Icc 0 T → 0 < t → ∀ x : M,
+      MDifferentiableAt I (I.prod 𝓘(Real, E))
+        (T% fun y : M ↦ gradientFun (I := I) (G.metric t) (w k t) y) x)
+    (top : Nat) (c : Real) (hc : 0 ≤ c)
+    (hlevelC : ∀ k : Nat, k ≤ top → levelC k ≤ c) :
+    ∃ B : Bernstein.Tower (I := I) G,
+      B.c = c ∧ B.K = K ∧ B.α = aScale ∧ B.T = T ∧
+        ∀ k : Nat, k ≤ top → ∀ s : Real, ∀ y : M, B.w k s y = w k s y := by
+  classical
+  let w' : Nat → Real → M → Real := fun k ↦
+    if k ≤ top then w k else fun _ _ ↦ 0
+  let wLap' : Nat → Real → M → Real := fun k ↦
+    if k ≤ top then wLap k else fun _ _ ↦ 0
+  have hw'_le : ∀ k : Nat, k ≤ top → w' k = w k := by
+    intro k hk
+    simp only [w', ite_eq_left hk]
+  have hw'_gt : ∀ k : Nat, ¬ k ≤ top → w' k = fun _ _ ↦ 0 := by
+    intro k hk
+    simp only [w', ite_eq_right hk]
+  have hwLap'_le : ∀ k : Nat, k ≤ top → wLap' k = wLap k := by
+    intro k hk
+    simp only [wLap', ite_eq_left hk]
+  have hwLap'_gt : ∀ k : Nat, ¬ k ≤ top → wLap' k = fun _ _ ↦ 0 := by
+    intro k hk
+    simp only [wLap', ite_eq_right hk]
+  have hw'_val_le : ∀ k : Nat, k ≤ top → ∀ s : Real, ∀ y : M,
+      w' k s y = w k s y := by
+    intro k hk s y
+    rw [hw'_le k hk]
+  have hw'_val_gt : ∀ k : Nat, ¬ k ≤ top → ∀ s : Real, ∀ y : M,
+      w' k s y = 0 := by
+    intro k hk s y
+    rw [hw'_gt k hk]
+  have hwLap'_val_le : ∀ k : Nat, k ≤ top → ∀ s : Real, ∀ y : M,
+      wLap' k s y = wLap k s y := by
+    intro k hk s y
+    rw [hwLap'_le k hk]
+  have hwLap'_val_gt : ∀ k : Nat, ¬ k ≤ top → ∀ s : Real, ∀ y : M,
+      wLap' k s y = 0 := by
+    intro k hk s y
+    rw [hwLap'_gt k hk]
+  have hw'_nonneg : ∀ k : Nat, ∀ s : Real, ∀ y : M, 0 ≤ w' k s y := by
+    intro k s y
+    by_cases hk : k ≤ top
+    · rw [hw'_val_le k hk]
+      exact hw_nonneg k s y
+    · rw [hw'_val_gt k hk]
+  have hreact_eq : ∀ k : Nat, k ≤ top → ∀ s : Real, ∀ y : M,
+      towerReactionSum (M := M) w' c k s y =
+        towerReactionSum (M := M) w c k s y := by
+    intro k hk s y
+    unfold towerReactionSum
+    apply Finset.sum_congr rfl
+    intro j hj
+    simp only [Finset.mem_range] at hj
+    have hjk : j ≤ k := by omega
+    rw [hw'_val_le j (hjk.trans hk),
+      hw'_val_le (k - j) ((Nat.sub_le k j).trans hk), hw'_val_le k hk]
+  have hreact_mono : ∀ {c₀ c₁ : Real}, c₀ ≤ c₁ → ∀ k : Nat, ∀ s : Real, ∀ y : M,
+      towerReactionSum (M := M) w c₀ k s y ≤
+        towerReactionSum (M := M) w c₁ k s y := by
+    intro c₀ c₁ hc01 k s y
+    unfold towerReactionSum
+    apply Finset.sum_le_sum
+    intro j _
+    have hprod : 0 ≤
+        Real.sqrt (w j s y) * Real.sqrt (w (k - j) s y) * Real.sqrt (w k s y) :=
+      mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
+        (Real.sqrt_nonneg _)
+    calc
+      c₀ * Real.sqrt (w j s y) * Real.sqrt (w (k - j) s y) * Real.sqrt (w k s y) =
+          c₀ * (Real.sqrt (w j s y) * Real.sqrt (w (k - j) s y) *
+            Real.sqrt (w k s y)) := by ring
+      _ ≤ c₁ * (Real.sqrt (w j s y) * Real.sqrt (w (k - j) s y) *
+            Real.sqrt (w k s y)) := mul_le_mul_of_nonneg_right hc01 hprod
+      _ = c₁ * Real.sqrt (w j s y) * Real.sqrt (w (k - j) s y) *
+            Real.sqrt (w k s y) := by ring
+  let B : Bernstein.Tower (I := I) G :=
+    { D := D
+      w := w'
+      wLap := wLap'
+      c := c
+      K := K
+      α := aScale
+      T := T
+      time_pos := hT
+      reactionConstant_nonneg := hc
+      curvatureBound_pos := hK
+      scale_nonneg := haScale
+      time_window_subset := hslab
+      regular_on_positive_time := hregular
+      quantity_nonneg := by
+        intro k s _hs y
+        exact hw'_nonneg k s y
+      initial_order_bound := by
+        intro s hs y
+        rw [hw'_val_le 0 (Nat.zero_le top)]
+        exact hw0_bound s hs y
+      time_le_scale_div_curvatureBound := hTK
+      towerHeatBound := by
+        intro k tau y
+        rcases lt_trichotomy k top with hlt | heq | hgt
+        · have hk : k ≤ top := hlt.le
+          obtain ⟨d, hd, hle⟩ := hheat k tau y
+          refine ⟨d, ?_, ?_⟩
+          · simpa only [hw'_val_le k hk] using hd
+          · rw [hwLap'_val_le k hk, hw'_val_le (k + 1) hlt,
+              hreact_eq k hk]
+            have hmono := hreact_mono (hlevelC k hk) k (tau : Real) y
+            linarith
+        · subst top
+          obtain ⟨d, hd, hle⟩ := hheat k tau y
+          refine ⟨d, ?_, ?_⟩
+          · simpa only [hw'_val_le k le_rfl] using hd
+          · rw [hwLap'_val_le k le_rfl,
+              hw'_val_gt (k + 1) (by omega), hreact_eq k le_rfl]
+            have hmono := hreact_mono (hlevelC k le_rfl) k (tau : Real) y
+            have hnn := hw_nonneg (k + 1) (tau : Real) y
+            nlinarith
+        · have hk : ¬ k ≤ top := by omega
+          refine ⟨0, ?_, ?_⟩
+          · have hfun : (fun s : Real ↦ w' k s y) = fun _ ↦ 0 := by
+              funext s
+              rw [hw'_val_gt k hk]
+            rw [hfun]
+            exact hasDerivWithinAt_const _ _ _
+          · rw [hwLap'_val_gt k hk,
+              hw'_val_gt (k + 1) (by omega)]
+            have hzero : towerReactionSum (M := M) w' c k (tau : Real) y = 0 := by
+              unfold towerReactionSum
+              apply Finset.sum_eq_zero
+              intro j _
+              rw [hw'_val_gt k hk]
+              simp
+            rw [hzero]
+            norm_num
+      heatOperator_eq := by
+        intro k s hs hspos y
+        by_cases hk : k ≤ top
+        · have hfun : w' k s = w k s := by
+            funext z
+            rw [hw'_val_le k hk]
+          rw [hwLap'_val_le k hk, hfun]
+          exact hLap k s hs hspos y
+        · have hfun : w' k s = fun _z : M ↦ (0 : Real) := by
+            funext z
+            rw [hw'_val_gt k hk]
+          rw [hwLap'_val_gt k hk, hfun,
+            Family.heatOperatorWithDrift_zero_drift, Family.heatOperator_eq_laplacianAt,
+            Family.laplacianAt_eq]
+          exact laplacian_const (I := I) (G.connection s) (G.metric s) 0 y
+      continuous := by
+        intro k
+        by_cases hk : k ≤ top
+        · have hfun : (fun p : Real × M ↦ w' k p.1 p.2) =
+              fun p : Real × M ↦ w k p.1 p.2 := by
+            funext p
+            rw [hw'_val_le k hk]
+          rw [hfun]
+          exact hw_cont k
+        · have hfun : (fun p : Real × M ↦ w' k p.1 p.2) =
+              fun _ : Real × M ↦ (0 : Real) := by
+            funext p
+            rw [hw'_val_gt k hk]
+          rw [hfun]
+          exact continuousOn_const
+      spatial_differentiable := by
+        intro k s hs hspos y
+        by_cases hk : k ≤ top
+        · have hfun : w' k s = w k s := by
+            funext z
+            rw [hw'_val_le k hk]
+          rw [hfun]
+          exact hw_space k s hs hspos y
+        · have hfun : w' k s = fun _ : M ↦ (0 : Real) := by
+            funext z
+            rw [hw'_val_gt k hk]
+          rw [hfun]
+          exact mdifferentiableAt_const
+      gradient_differentiable := by
+        intro k s hs hspos y
+        by_cases hk : k ≤ top
+        · have hfun : w' k s = w k s := by
+            funext z
+            rw [hw'_val_le k hk]
+          simp only [hfun]
+          exact hw_grad k s hs hspos y
+        · have hfun : w' k s = fun _ : M ↦ (0 : Real) := by
+            funext z
+            rw [hw'_val_gt k hk]
+          simp only [hfun]
+          refine (mdifferentiableAt_zeroSection
+            (𝕜 := Real) (F := E) (E := (TangentSpace I : M → Type _))
+            (x := y)).congr_of_eventuallyEq ?_
+          filter_upwards with z
+          exact congrArg (fun v ↦ (⟨z, v⟩ : TotalSpace E (TangentSpace I)))
+            (gradientFun_const (I := I) (G.metric s) 0 z) }
+  refine ⟨B, rfl, rfl, rfl, rfl, ?_⟩
+  intro k hk s y
+  simpa only [B] using hw'_val_le k hk s y
+
+omit [NeZero (Module.finrank ℝ E)]
+  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  [PseudoEMetricSpace M] [IsRiemannianManifold I M] [CompleteSpace M] in
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace in
+omit [SigmaCompactSpace M] [T2Space M] in
+private theorem complete_of_cutoff
+    {D : Analysis.TimeInterval.RealTimeInterval}
+    (G : DifferentialGeometry.Geometry.Metric.Family.MetricConnectionFamily (I := I) (M := M) Real)
+    {w wLap : Nat → Real → M → Real}
+    (levelC : Nat → Real)
+    (K aScale T : Real)
+    (hT : 0 < T) (hK : 0 < K) (haScale : 0 ≤ aScale)
+    (hslab : Set.Icc 0 T ⊆ D.carrier)
+    (hregular : ∀ t : Real, t ∈ Set.Icc 0 T → 0 < t → t ∈ D.regular)
+    (hw_nonneg : ∀ k : Nat, ∀ t : Real, ∀ x : M, 0 ≤ w k t x)
+    (hw0_bound : ∀ t : Real, t ∈ Set.Icc 0 T → ∀ x : M,
+      w 0 t x ≤ K ^ 2)
+    (hTK : T ≤ aScale / K)
+    (hheat : ∀ k : Nat, TowerHeatBoundOn (D := D) w wLap (levelC k) k)
+    (hLap : ∀ k : Nat, ∀ t : Real, t ∈ Set.Icc 0 T → 0 < t → ∀ x : M,
+      Family.heatOperatorWithDrift (I := I) G t
+        (fun _y : M ↦ (0 : TangentSpace I _y)) (w k t) x = wLap k t x)
+    (hw_cont : ∀ k : Nat, ContinuousOn (fun p : Real × M ↦ w k p.1 p.2)
+      (spacetimeSlab (M := M) T))
+    (hw_space : ∀ k : Nat, ∀ t : Real, t ∈ Set.Icc 0 T → 0 < t → ∀ y : M,
+      MDifferentiableAt I (modelWithCornersSelf Real Real) (w k t) y)
+    (hw_grad : ∀ k : Nat, ∀ t : Real, t ∈ Set.Icc 0 T → 0 < t → ∀ x : M,
+      MDifferentiableAt I (I.prod 𝓘(Real, E))
+        (T% fun y : M ↦ gradientFun (I := I) (G.metric t) (w k t) y) x)
+    (cut : ParabolicCutoffSequence (I := I) G T)
+    (m : Nat) (c : Real) (hc : 0 ≤ c)
+    (hlevelC : ∀ k : Nat, k ≤ m + 1 → levelC k ≤ c)
+    (hKato : ∀ k : Nat, k ≤ m → ∀ s : Real, s ∈ Set.Icc 0 T → 0 < s → ∀ y : M,
+      (G.metric s).inner y
+          (gradientFun (I := I) (G.metric s) (w k s) y)
+          (gradientFun (I := I) (G.metric s) (w k s) y) ≤
+        4 * w k s y * w (k + 1) s y)
+    {t : Real} (htmem : t ∈ Set.Icc 0 T) (htpos : 0 < t) (x : M) :
+    w m t x ≤ (Bernstein.towerConst c aScale m) ^ 2 * K ^ 2 / t ^ m := by
+  obtain ⟨B, hBc, hBK, hBα, hBT, hwB⟩ :=
+    exists_trunc_tower (I := I) G levelC K aScale T hT hK haScale hslab
+      hregular hw_nonneg hw0_bound hTK hheat hLap hw_cont hw_space hw_grad
+      (m + 1) c hc hlevelC
+  have cutB : ParabolicCutoffSequence (I := I) G B.T := by
+    simpa only [hBT] using cut
+  have hgradB : TowerNormGradUpTo (I := I) B m := by
+    intro k hk s hs hspos y
+    have hsT : s ∈ Set.Icc 0 T := by
+      simpa only [hBT] using hs
+    have hkTop : k ≤ m + 1 := by omega
+    have hk1Top : k + 1 ≤ m + 1 := by omega
+    have hwk : B.w k s = w k s := by
+      funext z
+      exact hwB k hkTop s z
+    have hwk1 : B.w (k + 1) s = w (k + 1) s := by
+      funext z
+      exact hwB (k + 1) hk1Top s z
+    simpa only [hwk, hwk1] using hKato k hk s hsT hspos y
+  have htmemB : t ∈ Set.Icc 0 B.T := by
+    simpa only [hBT] using htmem
+  have hkey := Bernstein.Tower.estimate_cutoff_at B cutB m hgradB
+    t htmemB htpos x
+  have hdiv : B.w m t x ≤
+      (Bernstein.towerConst B.c B.α m) ^ 2 * B.K ^ 2 / t ^ m := by
+    rw [le_div_iff₀ (pow_pos htpos m)]
+    simpa only [mul_comm] using hkey
+  rw [hwB m (by omega) t x] at hdiv
+  simpa only [hBc, hBK, hBα] using hdiv
+
+omit [NeZero (Module.finrank ℝ E)]
+  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  [PseudoEMetricSpace M] [IsRiemannianManifold I M] [CompleteSpace M] in
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace in
+omit [SigmaCompactSpace M] [T2Space M] in
+private theorem complete_of_barrier
+    {D : Analysis.TimeInterval.RealTimeInterval}
+    (G : DifferentialGeometry.Geometry.Metric.Family.MetricConnectionFamily (I := I) (M := M) Real)
+    {w wLap : Nat → Real → M → Real}
+    (levelC : Nat → Real)
+    (K aScale T : Real)
+    (hT : 0 < T) (hK : 0 < K) (haScale : 0 ≤ aScale)
+    (hslab : Set.Icc 0 T ⊆ D.carrier)
+    (hregular : ∀ t : Real, t ∈ Set.Icc 0 T → 0 < t → t ∈ D.regular)
+    (hw_nonneg : ∀ k : Nat, ∀ t : Real, ∀ x : M, 0 ≤ w k t x)
+    (hw0_bound : ∀ t : Real, t ∈ Set.Icc 0 T → ∀ x : M,
+      w 0 t x ≤ K ^ 2)
+    (hTK : T ≤ aScale / K)
+    (hheat : ∀ k : Nat, TowerHeatBoundOn (D := D) w wLap (levelC k) k)
+    (hLap : ∀ k : Nat, ∀ t : Real, t ∈ Set.Icc 0 T → 0 < t → ∀ x : M,
+      Family.heatOperatorWithDrift (I := I) G t
+        (fun _y : M ↦ (0 : TangentSpace I _y)) (w k t) x = wLap k t x)
+    (hw_cont : ∀ k : Nat, ContinuousOn (fun p : Real × M ↦ w k p.1 p.2)
+      (spacetimeSlab (M := M) T))
+    (hw_space : ∀ k : Nat, ∀ t : Real, t ∈ Set.Icc 0 T → 0 < t → ∀ y : M,
+      MDifferentiableAt I (modelWithCornersSelf Real Real) (w k t) y)
+    (hw_grad : ∀ k : Nat, ∀ t : Real, t ∈ Set.Icc 0 T → 0 < t → ∀ x : M,
+      MDifferentiableAt I (I.prod 𝓘(Real, E))
+        (T% fun y : M ↦ gradientFun (I := I) (G.metric t) (w k t) y) x)
+    (hcut : ∀ O : M,
+      Nonempty (ParabolicBarrierCutoffSequence (I := I) G T O))
+    (m : Nat) (c : Real) (hc : 0 ≤ c)
+    (hlevelC : ∀ k : Nat, k ≤ m + 1 → levelC k ≤ c)
+    (hKato : ∀ k : Nat, k ≤ m → ∀ s : Real, s ∈ Set.Icc 0 T → 0 < s → ∀ y : M,
+      (G.metric s).inner y
+          (gradientFun (I := I) (G.metric s) (w k s) y)
+          (gradientFun (I := I) (G.metric s) (w k s) y) ≤
+        4 * w k s y * w (k + 1) s y)
+    {t : Real} (htmem : t ∈ Set.Icc 0 T) (htpos : 0 < t) (x : M) :
+    w m t x ≤ (Bernstein.towerConst c aScale m) ^ 2 * K ^ 2 / t ^ m := by
+  obtain ⟨B, hBc, hBK, hBα, hBT, hwB⟩ :=
+    exists_trunc_tower (I := I) G levelC K aScale T hT hK haScale hslab
+      hregular hw_nonneg hw0_bound hTK hheat hLap hw_cont hw_space hw_grad
+      (m + 1) c hc hlevelC
+  have cutB : ∀ O : M,
+      Nonempty (ParabolicBarrierCutoffSequence (I := I) G B.T O) := by
+    intro O
+    simpa only [hBT] using hcut O
+  have hgradB : TowerNormGradUpTo (I := I) B m := by
+    intro k hk s hs hspos y
+    have hsT : s ∈ Set.Icc 0 T := by
+      simpa only [hBT] using hs
+    have hkTop : k ≤ m + 1 := by omega
+    have hk1Top : k + 1 ≤ m + 1 := by omega
+    have hwk : B.w k s = w k s := by
+      funext z
+      exact hwB k hkTop s z
+    have hwk1 : B.w (k + 1) s = w (k + 1) s := by
+      funext z
+      exact hwB (k + 1) hk1Top s z
+    simpa only [hwk, hwk1] using hKato k hk s hsT hspos y
+  have htmemB : t ∈ Set.Icc 0 B.T := by
+    simpa only [hBT] using htmem
+  have hkey := Bernstein.Tower.estimate_barrier_at B cutB m hgradB
+    t htmemB htpos x
+  have hdiv : B.w m t x ≤
+      (Bernstein.towerConst B.c B.α m) ^ 2 * B.K ^ 2 / t ^ m := by
+    rw [le_div_iff₀ (pow_pos htpos m)]
+    simpa only [mul_comm] using hkey
+  rw [hwB m (by omega) t x] at hdiv
+  simpa only [hBc, hBK, hBα] using hdiv
+
+end CompleteTruncation
+
+noncomputable def shiOpenConst
+    (d : Nat) (C alpha beta psi : Real) (N : Nat) : Real :=
+  let K := max 1 C
+  let c := max 0
+    (∑ k ∈ Finset.range (N + 2), rmTowerCost d k)
+  Real.sqrt
+    (∑ k ∈ Finset.range (N + 2),
+      (d : Real) ^ ((2 + k) + 2) *
+        ((Bernstein.towerConst c (K * (psi - alpha)) k) ^ 2 * K ^ 2 /
+          ((beta - alpha) / 2) ^ k))
+
+theorem shiOpenConst_nonneg
+    (d : Nat) (C alpha beta psi : Real) (N : Nat) :
+    0 <= shiOpenConst d C alpha beta psi N := by
+  exact Real.sqrt_nonneg _
+
+noncomputable def rmOpenBound
+    (d : Nat) (C alpha beta psi : Real) (N k : Nat) : Real :=
+  let K := max 1 C
+  let c := max 0
+    (∑ j ∈ Finset.range (N + 2), rmTowerCost d j)
+  (Bernstein.towerConst c (K * (psi - alpha)) k) ^ 2 * K ^ 2 /
+    ((beta - alpha) / 2) ^ k
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace in
+theorem movingRm_of_bound
+    {D : Analysis.TimeInterval.RealTimeInterval}
+    (F : Foundations.PointedFlowData.{u, uE, uH} (I := I) D)
+    {alpha beta psi C : Real}
+    (halphaBeta : alpha < beta)
+    (hbetaPsi : beta <= psi)
+    (hslab : Set.Icc alpha psi ⊆ D.carrier)
+    (hreg : Set.Ioc alpha psi ⊆ D.regular)
+    (hcomplete : Compactness.CheegerGromov.Pointed.MetricComplete (I := I) (F.atTime (I := I) alpha))
+    (hC : 0 <= C)
+    (hcurv : ∀ t ∈ Set.Icc alpha psi, ∀ x : F.M,
+      F.rmNormSq (I := I) t x <= C)
+    (N : Nat) :
+    letI : TopologicalSpace F.M := F.topology
+    letI : ChartedSpace H F.M := F.charted
+    letI : IsManifold I ∞ F.M := F.smooth
+    letI : IsManifold I 1 F.M :=
+      IsManifold.of_le (I := I) (M := F.M) (n := ∞) (by decide)
+    letI : IsManifold I 2 F.M :=
+      IsManifold.of_le (I := I) (M := F.M) (n := ∞) (by decide)
+    letI : IsManifold I ((∞ : WithTop ℕ∞) + 1) F.M := by
+      change IsManifold I ∞ F.M
+      infer_instance
+    letI : SigmaCompactSpace F.M := F.sigmaCompact
+    letI : T2Space F.M := F.t2
+    ∀ k : Nat, k ≤ N → ∀ t : Real, t ∈ Set.Icc beta psi → ∀ x : F.M,
+      nablaKRm04NormSqIntrinsic (I := I) F.S k t x ≤
+        rmOpenBound (Module.finrank Real E) C alpha beta psi N k := by
+  classical
+  let : TopologicalSpace F.M := F.topology
+  let : ChartedSpace H F.M := F.charted
+  let : IsManifold I ∞ F.M := F.smooth
+  let : IsManifold I 1 F.M :=
+    IsManifold.of_le (I := I) (M := F.M) (n := ∞) (by decide)
+  let : IsManifold I 2 F.M :=
+    IsManifold.of_le (I := I) (M := F.M) (n := ∞) (by decide)
+  let : IsManifold I ((∞ : WithTop ℕ∞) + 1) F.M := by
+    change IsManifold I ∞ F.M
+    infer_instance
+  let : SigmaCompactSpace F.M := F.sigmaCompact
+  let : T2Space F.M := F.t2
+  have halphaPsi : alpha < psi := halphaBeta.trans_le hbetaPsi
+  let t0 : Real := (alpha + beta) / 2
+  have halphaT0 : alpha < t0 := by
+    dsimp only [t0]
+    linarith
+  have hT0Beta : t0 < beta := by
+    dsimp only [t0]
+    linarith
+  have hT0Psi : t0 < psi := hT0Beta.trans_le hbetaPsi
+  have hpsiRegularity : psi ∈ D.regular := hreg ⟨halphaPsi, le_rfl⟩
+  obtain ⟨a, omega, hpsiWin, hwinRegularity⟩ := D.exists_Icc_regular hpsiRegularity
+  have hpsiOmega : psi < omega := hpsiWin.2
+  have halphaOmega : alpha < omega := halphaPsi.trans hpsiOmega
+  let Dco := Analysis.TimeInterval.RealTimeInterval.closedOpen alpha omega halphaOmega
+  let Sco : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := F.M) := F.S
+  have hSco : IsSolutionOn (I := I) Sco Dco := by
+    apply isSolutionOn_timeRestrict (I := I) F.isSolution
+    · intro s hs
+      change s ∈ Set.Ico alpha omega at hs
+      by_cases hspsi : s ≤ psi
+      · exact hslab ⟨hs.1, hspsi⟩
+      · exact D.regular_subset (hwinRegularity ⟨by linarith [hpsiWin.1], hs.2.le⟩)
+    · intro s hs
+      change s ∈ Set.Ioo alpha omega at hs
+      by_cases hspsi : s ≤ psi
+      · exact hreg ⟨hs.1, hspsi⟩
+      · exact hwinRegularity ⟨by linarith [hpsiWin.1], hs.2.le⟩
+  have hT0Omega : t0 < omega := hT0Psi.trans hpsiOmega
+  have hShift : alpha - t0 < omega - t0 := sub_lt_sub_right halphaOmega t0
+  let DShift := Analysis.TimeInterval.RealTimeInterval.closedOpen (alpha - t0) (omega - t0) hShift
+  let SShift : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := F.M) :=
+    (Sco.timeShift t0)
+  have hSShift : IsSolutionOn (I := I) SShift DShift := by
+    apply isSolutionOn_timeRestrict (I := I) (isSolutionOn_timeShift (I := I) hSco t0)
+    · intro s hs
+      change s + t0 ∈ Set.Ico alpha omega
+      change s ∈ Set.Ico (alpha - t0) (omega - t0) at hs
+      exact ⟨by linarith [hs.1], by linarith [hs.2]⟩
+    · intro s hs
+      change s + t0 ∈ Set.Ioo alpha omega
+      change s ∈ Set.Ioo (alpha - t0) (omega - t0) at hs
+      exact ⟨by linarith [hs.1], by linarith [hs.2]⟩
+  have hZeroOmega : 0 < omega - t0 := sub_pos.mpr hT0Omega
+  let D0 := Analysis.TimeInterval.RealTimeInterval.closedOpen 0 (omega - t0) hZeroOmega
+  let S0 : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := F.M) := SShift
+  have hS0 : IsSolutionOn (I := I) S0 D0 := by
+    simpa only [S0, D0, DShift] using
+      (isSolutionOn_tailRestrict (I := I) hSShift (sub_neg.mpr halphaT0) hZeroOmega)
+  let d : Nat := Module.finrank Real E
+  let levelC : Nat → Real := fun k ↦ rmTowerCost d k
+  have hHeat (k : Nat) :
+      TowerHeatBoundOn (D := D0)
+        (nablaKRm04NormSqIntrinsic (I := I) S0)
+        (nablaKNormLap (I := I) S0) (levelC k) k := by
+    simpa only [S0, D0, DShift, levelC, d] using
+      (towerHeatSolution_any (I := I) hSShift (sub_neg.mpr halphaT0) hZeroOmega k)
+  let delta : Real := (beta - alpha) / 2
+  have hdeltaEq : delta = beta - t0 := by
+    dsimp only [delta, t0]
+    ring
+  have hDelta : 0 < delta := by
+    dsimp only [delta]
+    linarith
+  let K : Real := max 1 C
+  have hKOne : 1 ≤ K := le_max_left 1 C
+  have hKPos : 0 < K := zero_lt_one.trans_le hKOne
+  have hCK : C ≤ K := le_max_right 1 C
+  have hKNonneg : 0 ≤ K := hC.trans hCK
+  let aScale : Real := K * (psi - alpha)
+  have hScale : 0 ≤ aScale :=
+    mul_nonneg hKNonneg (sub_nonneg.mpr halphaPsi.le)
+  let levels : Finset Nat := Finset.range (N + 2)
+  let c : Real := max 0 (∑ k ∈ levels, levelC k)
+  have hc : 0 ≤ c := le_max_left _ _
+  have hLevel (k : Nat) (hk : k ≤ N + 1) : levelC k ≤ c := by
+    have hkMem : k ∈ levels := by
+      simp only [levels, Finset.mem_range]
+      omega
+    have hsingle : levelC k ≤ ∑ j ∈ levels, levelC j :=
+      Finset.single_le_sum (f := levelC)
+        (fun j _ ↦ by
+          simpa only [levelC] using rmTowerCost_nonneg d j) hkMem
+    exact hsingle.trans (le_max_right _ _)
+  let A : Real := (d : Real) ^ 2 * Real.sqrt C
+  have hA : 0 ≤ A := by
+    dsimp only [A]
+    positivity
+  have hquad : ∀ s ∈ Set.Icc alpha psi, ∀ x : F.M,
+      ∀ v : TangentSpace I x,
+        |ricciTensor (I := I) (F.S.metric s) x v v| ≤
+          A * (F.S.metric s).inner x v v := by
+    intro s hs x v
+    simpa only [A, d] using
+      (DifferentialGeometry.Geometry.Metric.Family.ricci_quadratic_form_bound_of_solution_curvature_bound (I := I) F.S x v
+        (by with_unfolding_all exact hcurv s hs x))
+  have hpde := metric_pde_start (I := I) F.S F.isSolution
+    halphaPsi hslab hreg
+  have hmetric := metric_equiv_start (I := I)
+    (fun s ↦ F.S.metric s) hpde hquad
+  let : TopologicalSpace.MetrizableSpace F.M := Manifold.metrizableSpace I F.M
+  let : T3Space F.M := inferInstance
+  let : RiemannianBundle (fun x : F.M ↦ TangentSpace I x) :=
+    ⟨(F.S.metric alpha).toRiemannianMetric⟩
+  let : IsContinuousRiemannianBundle E
+      (fun x : F.M ↦ TangentSpace I x) :=
+    ⟨⟨(F.S.metric alpha).inner,
+      (F.S.metric alpha).contMDiff.continuous,
+      by intro x v w; rfl⟩⟩
+  let : EMetricSpace F.M := EMetricSpace.ofRiemannianMetric I F.M
+  let : CompleteSpace F.M :=
+    Compactness.CheegerGromov.Pointed.MetricComplete.complete (I := I) (F.atTime (I := I) alpha) hcomplete
+  let T : Real := psi - t0
+  have hT : 0 < T := by
+    dsimp only [T]
+    linarith
+  have hSlab : Set.Icc 0 T ⊆ D0.carrier := by
+    intro s hs
+    change s ∈ Set.Ico 0 (omega - t0)
+    exact ⟨hs.1, by dsimp only [T] at hs; linarith [hs.2, hpsiOmega]⟩
+  have hRegular : ∀ s : Real, s ∈ Set.Icc 0 T → 0 < s → s ∈ D0.regular := by
+    intro s hs hsPos
+    change s ∈ Set.Ioo 0 (omega - t0)
+    exact ⟨hsPos, by dsimp only [T] at hs; linarith [hs.2, hpsiOmega]⟩
+  have hw0 : ∀ s : Real, s ∈ Set.Icc 0 T → ∀ y : F.M,
+      nablaKRm04NormSqIntrinsic (I := I) S0 0 s y ≤ K ^ 2 := by
+    intro s hs y
+    have hu : s + t0 ∈ Set.Icc alpha psi := by
+      dsimp only [T] at hs
+      exact ⟨by linarith [halphaT0, hs.1], by linarith [hs.2]⟩
+    have hraw := hcurv (s + t0) hu y
+    have hraw' : nablaKRm04NormSqIntrinsic (I := I) S0 0 s y ≤ C := by
+      with_unfolding_all exact hraw
+    nlinarith [hCK, hKOne]
+  have hTK : T ≤ aScale / K := by
+    calc
+      T ≤ psi - alpha := by dsimp only [T]; linarith [halphaT0]
+      _ = aScale / K := by
+        apply (eq_div_iff (ne_of_gt hKPos)).2
+        dsimp only [aScale]
+        ring
+  have hLap : ∀ j : Nat, ∀ s : Real, s ∈ Set.Icc 0 T →
+      0 < s → ∀ y : F.M,
+        Family.heatOperatorWithDrift (I := I) (DifferentialGeometry.Geometry.Metric.Family.flowG (I := I) S0) s
+          (fun _z : F.M ↦ (0 : TangentSpace I _z))
+          (nablaKRm04NormSqIntrinsic (I := I) S0 j s) y =
+            nablaKNormLap (I := I) S0 j s y := by
+    intro j s _hs _hsPos y
+    rw [Family.heatOperatorWithDrift_zero_drift, Family.heatOperator_eq_laplacianAt,
+      Family.laplacianAt_eq]
+    rfl
+  have hwCont : ∀ j : Nat, ContinuousOn
+      (fun p : Real × F.M ↦ nablaKRm04NormSqIntrinsic (I := I) S0 j p.1 p.2)
+      (spacetimeSlab (M := F.M) T) := by
+    intro j
+    have hJoint := (towerNorm_joint (I := I) hSShift j).continuousOn
+    have hSub : spacetimeSlab (M := F.M) T ⊆ DShift.regular ×ˢ Set.univ := by
+      intro p hp
+      change p.1 ∈ Set.Icc 0 T ∧ p.2 ∈ Set.univ at hp
+      change p.1 ∈ Set.Ioo (alpha - t0) (omega - t0) ∧ p.2 ∈ Set.univ
+      exact ⟨⟨by linarith [halphaT0, hp.1.1],
+        by dsimp only [T] at hp; linarith [hp.1.2, hpsiOmega]⟩, hp.2⟩
+    have hfun :
+        (fun p : Real × F.M ↦ nablaKRm04NormSqIntrinsic (I := I) S0 j p.1 p.2) =
+          (fun p : Real × F.M ↦
+            nablaKRm04NormSqIntrinsic (I := I) SShift j p.1 p.2) := by
+      rfl
+    rw [hfun]
+    exact hJoint.mono hSub
+  have hwSpace : ∀ j : Nat, ∀ s : Real, s ∈ Set.Icc 0 T →
+      0 < s → ∀ y : F.M,
+        MDifferentiableAt I (modelWithCornersSelf Real Real)
+          (nablaKRm04NormSqIntrinsic (I := I) S0 j s) y := by
+    intro j s _hs _hsPos y
+    exact (nablaKNorm_smooth (I := I) S0 s j).contMDiffAt.mdifferentiableAt (by simp)
+  let Ceq : Real := Real.exp (2 * A * (psi - alpha))
+  have hCeq : 1 ≤ Ceq := by
+    rw [show (1 : Real) = Real.exp 0 by simp]
+    apply Real.exp_le_exp.mpr
+    exact mul_nonneg (mul_nonneg (by norm_num) hA) (sub_nonneg.mpr halphaPsi.le)
+  have hanchor_inner (x : F.M) (v : TangentSpace I x) :
+      (F.S.metric alpha).inner x v v = ‖v‖ ^ 2 := by
+    change inner Real v v = ‖v‖ ^ 2
+    exact real_inner_self_eq_norm_sq v
+  have hequiv : ∀ s : Real, s ∈ Set.Icc 0 T → ∀ x : F.M,
+      ∀ v : TangentSpace I x,
+        Ceq⁻¹ * ‖v‖ ^ 2 ≤ ((DifferentialGeometry.Geometry.Metric.Family.flowG (I := I) S0).metric s).inner x v v ∧
+          ((DifferentialGeometry.Geometry.Metric.Family.flowG (I := I) S0).metric s).inner x v v ≤ Ceq * ‖v‖ ^ 2 := by
+    intro s hs x v
+    have hu : s + t0 ∈ Set.Icc alpha psi := by
+      dsimp only [T] at hs
+      exact ⟨by linarith [halphaT0, hs.1], by linarith [hs.2]⟩
+    have hm := hmetric (s + t0) hu x v
+    have hga : 0 ≤ (F.S.metric alpha).inner x v v := by
+      by_cases hv : v = 0
+      · subst v
+        simp
+      · exact ((F.S.metric alpha).pos x v hv).le
+    have htime : s + t0 - alpha ≤ psi - alpha :=
+      sub_le_sub_right hu.2 alpha
+    have hscaled :
+        2 * A * (s + t0 - alpha) ≤ 2 * A * (psi - alpha) :=
+      mul_le_mul_of_nonneg_left htime (mul_nonneg (by norm_num) hA)
+    have hexpUpper : Real.exp (2 * A * (s + t0 - alpha)) ≤ Ceq := by
+      dsimp only [Ceq]
+      apply Real.exp_le_exp.mpr
+      exact hscaled
+    have hCeqInv : Ceq⁻¹ = Real.exp (-(2 * A * (psi - alpha))) := by
+      dsimp only [Ceq]
+      exact (Real.exp_neg _).symm
+    have hexpLower : Ceq⁻¹ ≤ Real.exp (-(2 * A * (s + t0 - alpha))) := by
+      rw [hCeqInv]
+      apply Real.exp_le_exp.mpr
+      exact neg_le_neg hscaled
+    have hinner :
+        Ceq⁻¹ * (F.S.metric alpha).inner x v v ≤
+            (F.S.metric (s + t0)).inner x v v ∧
+          (F.S.metric (s + t0)).inner x v v ≤
+            Ceq * (F.S.metric alpha).inner x v v := by
+      constructor
+      · exact (mul_le_mul_of_nonneg_right hexpLower hga).trans hm.1
+      · exact hm.2.trans (mul_le_mul_of_nonneg_right hexpUpper hga)
+    simpa [DifferentialGeometry.Geometry.Metric.Family.flowG, S0, SShift, Sco, DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.timeShift, DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.timeShift, hanchor_inner] using hinner
+  have hric : ∀ s : Real, s ∈ Set.Icc 0 T → ∀ x : F.M,
+      ∀ v : TangentSpace I x,
+        -A * ((DifferentialGeometry.Geometry.Metric.Family.flowG (I := I) S0).metric s).inner x v v ≤
+          ricciTensor (I := I) ((DifferentialGeometry.Geometry.Metric.Family.flowG (I := I) S0).metric s) x v v := by
+    intro s hs x v
+    have hu : s + t0 ∈ Set.Icc alpha psi := by
+      dsimp only [T] at hs
+      exact ⟨by linarith [halphaT0, hs.1], by linarith [hs.2]⟩
+    have hneg := (abs_le.mp (hquad (s + t0) hu x v)).1
+    simpa [DifferentialGeometry.Geometry.Metric.Family.flowG, S0, SShift, Sco, DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.timeShift, DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.timeShift] using hneg
+  have hRiemannAlpha :
+      RiemannianMetricComplete (I := I) (F.S.metric alpha) := by
+    refine ⟨?complete⟩
+    with_unfolding_all exact
+      Compactness.CheegerGromov.Pointed.MetricComplete.complete (I := I) (F.atTime (I := I) alpha) hcomplete
+  have ht0mem : t0 ∈ Set.Icc alpha psi := ⟨halphaT0.le, hT0Psi.le⟩
+  have hRiemannT0 :
+      RiemannianMetricComplete (I := I) (S0.metric 0) := by
+    have h := complete_of_ricBound (I := I) (S := F.S) (hS := F.isSolution)
+      (a := alpha) (b := t0) (K := A)
+      (hslab := fun s hs => hslab ⟨hs.1, hs.2.trans ht0mem.2⟩)
+      (hreg := fun s hs => hreg ⟨hs.1, hs.2.trans ht0mem.2⟩)
+      (hric := fun s hs x v => hquad s ⟨hs.1, hs.2.trans ht0mem.2⟩ x v)
+      hRiemannAlpha (s := t0) ⟨halphaT0.le, le_rfl⟩
+    simpa [S0, SShift, Sco, DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.timeShift] using h
+  have hreg0 : Set.Ioc 0 T ⊆ D0.regular := fun s hs =>
+    hRegular s ⟨hs.1.le, hs.2⟩ hs.1
+  have hcurv0 : ∀ s ∈ Set.Icc 0 T, ∀ y : F.M,
+      nablaKRm04NormSqIntrinsic (I := I) S0 0 s y ≤ K := by
+    intro s hs y
+    have hu : s + t0 ∈ Set.Icc alpha psi := by
+      dsimp only [T] at hs
+      exact ⟨by linarith [halphaT0, hs.1], by linarith [hs.2]⟩
+    have hraw := hcurv (s + t0) hu y
+    have hraw' : nablaKRm04NormSqIntrinsic (I := I) S0 0 s y ≤ C := by
+      with_unfolding_all exact hraw
+    exact hraw'.trans hCK
+  have hcut : ∀ O : F.M,
+      Nonempty (ParabolicBarrierCutoffSequence (I := I) (DifferentialGeometry.Geometry.Metric.Family.flowG (I := I) S0) T O) := by
+    exact nonempty_shi_barrier_cutoff_data_of_solution
+      (I := I) (S := S0) hS0 hT hSlab hreg0
+      hRiemannT0 hKNonneg hcurv0
+  intro k hk t ht x
+  have htShiftMem : t - t0 ∈ Set.Icc 0 T := by
+    dsimp only [T]
+    exact ⟨by linarith [hT0Beta, ht.1], by linarith [ht.2]⟩
+  have htShiftPos : 0 < t - t0 := by linarith [hT0Beta, ht.1]
+  have hKato : ∀ j : Nat, j ≤ k → ∀ s : Real, s ∈ Set.Icc 0 T → 0 < s →
+      ∀ y : F.M,
+        ((DifferentialGeometry.Geometry.Metric.Family.flowG (I := I) S0).metric s).inner y
+            (gradientFun (I := I) ((DifferentialGeometry.Geometry.Metric.Family.flowG (I := I) S0).metric s)
+              (nablaKRm04NormSqIntrinsic (I := I) S0 j s) y)
+            (gradientFun (I := I) ((DifferentialGeometry.Geometry.Metric.Family.flowG (I := I) S0).metric s)
+              (nablaKRm04NormSqIntrinsic (I := I) S0 j s) y) ≤
+          4 * nablaKRm04NormSqIntrinsic (I := I) S0 j s y *
+            nablaKRm04NormSqIntrinsic (I := I) S0 (j + 1) s y := by
+    intro j _hj s _hs _hspos y
+    simpa [DifferentialGeometry.Geometry.Metric.Family.flowG] using towerNorm_grad_le (I := I) (S := S0) j s y
+  have hEstimate := complete_of_barrier (I := I)
+    (D := D0) (DifferentialGeometry.Geometry.Metric.Family.flowG (I := I) S0)
+    (w := nablaKRm04NormSqIntrinsic (I := I) S0)
+    (wLap := nablaKNormLap (I := I) S0) levelC
+    K aScale T hT hKPos hScale hSlab hRegular
+    (fun j s y ↦ nablaKRm04NormSqIntrinsic_nonneg (I := I) S0 j s y)
+    hw0 hTK hHeat hLap hwCont hwSpace
+    (fun j s _hs _hsPos y ↦ gradientFun_mdiffAt (I := I) (S0.metric s)
+      (nablaKNorm_smooth (I := I) S0 s j) y)
+    hcut
+    k c hc (fun j hj ↦ hLevel j (hj.trans (Nat.succ_le_succ hk)))
+    hKato htShiftMem htShiftPos x
+  have hNum : 0 ≤ (Bernstein.towerConst c aScale k) ^ 2 * K ^ 2 := by positivity
+  have hPow : delta ^ k ≤ (t - t0) ^ k := by
+    gcongr
+    rw [hdeltaEq]
+    exact sub_le_sub_right ht.1 t0
+  have hUniform : nablaKRm04NormSqIntrinsic (I := I) S0 k (t - t0) x ≤
+      (Bernstein.towerConst c aScale k) ^ 2 * K ^ 2 / delta ^ k :=
+    hEstimate.trans (div_le_div_of_nonneg_left hNum (pow_pos hDelta k) hPow)
+  have hField :
+      DifferentialGeometry.Geometry.Metric.Family.nablaKRm04Field (I := I) S0 (t - t0) k =
+        DifferentialGeometry.Geometry.Metric.Family.nablaKRm04Field (I := I) F.S t k := by
+    have hTime : t - t0 + t0 = t := by ring
+    rw [DifferentialGeometry.Geometry.Metric.Family.nablaKRm_eq_iterCov (I := I) S0 (t - t0) k,
+      DifferentialGeometry.Geometry.Metric.Family.nablaKRm_eq_iterCov (I := I) F.S t k]
+    simp [S0, SShift, Sco, DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.timeShift, DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.rm04, hTime]
+  have hUniformS : nablaKRm04NormSqIntrinsic (I := I) F.S k t x ≤
+      (Bernstein.towerConst c aScale k) ^ 2 * K ^ 2 / delta ^ k := by
+    unfold nablaKRm04NormSqIntrinsic at hUniform ⊢
+    rw [hField] at hUniform
+    simpa [S0, SShift, Sco, DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.timeShift] using hUniform
+  simpa [rmOpenBound, delta, aScale, c, levelC, K, d] using hUniformS
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace in
+theorem movingShi_of_bound
+    {D : Analysis.TimeInterval.RealTimeInterval}
+    (F : Foundations.PointedFlowData.{u, uE, uH} (I := I) D)
+    {alpha beta psi C : Real}
+    (halphaBeta : alpha < beta)
+    (hbetaPsi : beta <= psi)
+    (hslab : Set.Icc alpha psi ⊆ D.carrier)
+    (hreg : Set.Ioc alpha psi ⊆ D.regular)
+    (hcomplete : Compactness.CheegerGromov.Pointed.MetricComplete (I := I) (F.atTime (I := I) alpha))
+    (hC : 0 <= C)
+    (hcurv : ∀ t ∈ Set.Icc alpha psi, ∀ x : F.M,
+      F.rmNormSq (I := I) t x <= C)
+    (N : Nat) :
+    letI : TopologicalSpace F.M := F.topology
+    letI : ChartedSpace H F.M := F.charted
+    letI : IsManifold I ∞ F.M := F.smooth
+    letI : IsManifold I 1 F.M :=
+      IsManifold.of_le (I := I) (M := F.M) (n := ∞) (by decide)
+    letI : IsManifold I 2 F.M :=
+      IsManifold.of_le (I := I) (M := F.M) (n := ∞) (by decide)
+    letI : IsManifold I ((∞ : WithTop ℕ∞) + 1) F.M := by
+      change IsManifold I ∞ F.M
+      infer_instance
+    letI : SigmaCompactSpace F.M := F.sigmaCompact
+    letI : T2Space F.M := F.t2
+    Bounds.Ricci.MovingShiBoundOn (I := I) Set.univ beta psi
+      (fun _ t => F.S.metric t) N
+      (shiOpenConst (Module.finrank Real E) C alpha beta psi N) := by
+  classical
+  let : TopologicalSpace F.M := F.topology
+  let : ChartedSpace H F.M := F.charted
+  let : IsManifold I ∞ F.M := F.smooth
+  let : IsManifold I 1 F.M :=
+    IsManifold.of_le (I := I) (M := F.M) (n := ∞) (by decide)
+  let : IsManifold I 2 F.M :=
+    IsManifold.of_le (I := I) (M := F.M) (n := ∞) (by decide)
+  let : IsManifold I ((∞ : WithTop ℕ∞) + 1) F.M := by
+    change IsManifold I ∞ F.M
+    infer_instance
+  let : SigmaCompactSpace F.M := F.sigmaCompact
+  let : T2Space F.M := F.t2
+  let d : Nat := Module.finrank Real E
+  let levels : Finset Nat := Finset.range (N + 2)
+  let term : Nat → Real := fun j ↦
+    (d : Real) ^ ((2 + j) + 2) * rmOpenBound d C alpha beta psi N j
+  have hDelta : 0 < (beta - alpha) / 2 :=
+    div_pos (sub_pos.mpr halphaBeta) (by norm_num)
+  intro k hk _i t ht x _hx
+  have hUniformS : nablaKRm04NormSqIntrinsic (I := I) F.S k t x ≤
+      rmOpenBound d C alpha beta psi N k :=
+    movingRm_of_bound (I := I) F halphaBeta hbetaPsi hslab hreg
+      hcomplete hC hcurv N k hk t ht x
+  have hRicTerm :
+      normSq0S (I := I) (F.S.metric t) x (2 + k)
+          (Bounds.ricCovTower (I := I) (F.S.metric t) (F.S.metric t) k x) ≤
+        term k := by
+    calc
+      _ ≤ (d : Real) ^ ((2 + k) + 2) *
+          nablaKRm04NormSqIntrinsic (I := I) F.S k t x := by
+        with_unfolding_all exact DifferentialGeometry.Geometry.Metric.Family.ricTower_normSq_le (I := I) F.S t k x
+      _ ≤ (d : Real) ^ ((2 + k) + 2) *
+          rmOpenBound d C alpha beta psi N k :=
+        mul_le_mul_of_nonneg_left hUniformS (pow_nonneg (Nat.cast_nonneg d) _)
+      _ = term k := rfl
+  have hkMem : k ∈ levels :=
+    Finset.mem_range.mpr (Nat.lt_succ_of_le (hk.trans (Nat.le_succ N)))
+  have hTermSum : term k ≤ ∑ j ∈ levels, term j :=
+    Finset.single_le_sum (f := term)
+      (fun j _ ↦ by
+        dsimp only [term, rmOpenBound]
+        exact mul_nonneg (pow_nonneg (Nat.cast_nonneg d) _)
+          (div_nonneg (mul_nonneg (sq_nonneg _) (sq_nonneg _))
+            (pow_nonneg hDelta.le _))) hkMem
+  exact Real.sqrt_le_sqrt (hRicTerm.trans hTermSum)
+
+theorem movingShi_complete
+    {D : Analysis.TimeInterval.RealTimeInterval}
+    (F : Foundations.PointedFlowData.{u, uE, uH} (I := I) D)
+    {alpha beta psi C : Real}
+    (halphaBeta : alpha < beta)
+    (hbetaPsi : beta <= psi)
+    (hslab : Set.Icc alpha psi ⊆ D.carrier)
+    (hreg : Set.Ioc alpha psi ⊆ D.regular)
+    (hcomplete : Compactness.CheegerGromov.Pointed.MetricComplete (I := I) (F.atTime (I := I) alpha))
+    (hC : 0 <= C)
+    (hcurv : ∀ t ∈ Set.Icc alpha psi, ∀ x : F.M,
+      F.rmNormSq (I := I) t x <= C)
+    (N : Nat) :
+    ∃ KShi : Real, 0 <= KShi ∧
+      letI : TopologicalSpace F.M := F.topology
+      letI : ChartedSpace H F.M := F.charted
+      letI : IsManifold I ∞ F.M := F.smooth
+      letI : IsManifold I 1 F.M :=
+        IsManifold.of_le (I := I) (M := F.M) (n := ∞) (by decide)
+      letI : IsManifold I 2 F.M :=
+        IsManifold.of_le (I := I) (M := F.M) (n := ∞) (by decide)
+      letI : IsManifold I ((∞ : WithTop ℕ∞) + 1) F.M := by
+        change IsManifold I ∞ F.M
+        infer_instance
+      letI : SigmaCompactSpace F.M := F.sigmaCompact
+      letI : T2Space F.M := F.t2
+      Bounds.Ricci.MovingShiBoundOn (I := I) Set.univ beta psi
+        (fun _ t => F.S.metric t) N KShi := by
+  refine ⟨shiOpenConst (Module.finrank Real E) C alpha beta psi N,
+    shiOpenConst_nonneg _ _ _ _ _ _, ?_⟩
+  exact movingShi_of_bound (I := I) F halphaBeta hbetaPsi hslab hreg
+    hcomplete hC hcurv N
+
+namespace FlowCurvatureBoundedOnCompactWindows
+
+theorem _root_.DifferentialGeometry.Geometry.Flow.RicciFlow.Compactness.Foundations.FlowCurvatureBoundedOnCompactWindows.movingShi_open
+    {a b : Real} (h0 : (0 : Real) ∈ Set.Ioo a b)
+    (X : Foundations.PointedFlowSeq.{u, uE, uH} (I := I))
+    (hD : X.D = Analysis.TimeInterval.RealTimeInterval.openInterval a b 0 h0)
+    (hcomplete : Foundations.FlowMetricComplete (I := I) X)
+    (hcurv : Foundations.FlowCurvatureBoundedOnCompactWindows (I := I) X) :
+    ∀ n N : Nat, ∃ KShi : Real, 0 <= KShi ∧
+      ∀ k : Nat,
+        letI : TopologicalSpace (X.term k).M := (X.term k).topology
+        letI : ChartedSpace H (X.term k).M := (X.term k).charted
+        letI : IsManifold I ∞ (X.term k).M := (X.term k).smooth
+        letI : IsManifold I 1 (X.term k).M :=
+          IsManifold.of_le (I := I) (M := (X.term k).M) (n := ∞) (by decide)
+        letI : IsManifold I 2 (X.term k).M :=
+          IsManifold.of_le (I := I) (M := (X.term k).M) (n := ∞) (by decide)
+        letI : IsManifold I ((∞ : WithTop ℕ∞) + 1) (X.term k).M := by
+          change IsManifold I ∞ (X.term k).M
+          infer_instance
+        letI : SigmaCompactSpace (X.term k).M := (X.term k).sigmaCompact
+        letI : T2Space (X.term k).M := (X.term k).t2
+        Bounds.Ricci.MovingShiBoundOn (I := I) Set.univ
+          (Analysis.TimeInterval.RealTimeInterval.openWindowLeft a 0 n)
+          (Analysis.TimeInterval.RealTimeInterval.openWindowRight b 0 n)
+          (fun _ t => (X.term k).S.metric t) N KShi := by
+  intro n N
+  let alpha := Analysis.TimeInterval.RealTimeInterval.openWindowLeft a 0 (n + 1)
+  let beta := Analysis.TimeInterval.RealTimeInterval.openWindowLeft a 0 n
+  let psi := Analysis.TimeInterval.RealTimeInterval.openWindowRight b 0 n
+  have halphaBeta : alpha < beta := by
+    have hnum : 0 < (0 : Real) - a := sub_pos.mpr h0.1
+    have hdenAlpha : 0 < ((n + 1 : Nat) : Real) + 2 := by positivity
+    have hdenBeta : 0 < (n : Real) + 2 := by positivity
+    simp only [alpha, beta, Analysis.TimeInterval.RealTimeInterval.openWindowLeft]
+    rw [add_lt_add_iff_left, div_lt_div_iff₀ hdenAlpha hdenBeta]
+    norm_num at hdenAlpha ⊢
+    nlinarith
+  have hbetaPsi : beta <= psi := by
+    simpa only [beta, psi, Analysis.TimeInterval.RealTimeInterval.openWindow] using
+      (Analysis.TimeInterval.RealTimeInterval.initial_mem_window h0 n).1.trans
+        (Analysis.TimeInterval.RealTimeInterval.initial_mem_window h0 n).2
+  have hright : psi <= Analysis.TimeInterval.RealTimeInterval.openWindowRight b 0 (n + 1) := by
+    have hmem : psi ∈ Analysis.TimeInterval.RealTimeInterval.openWindow a b 0 n := by
+      exact ⟨hbetaPsi, le_rfl⟩
+    have hmono := Analysis.TimeInterval.RealTimeInterval.openWindow_mono h0 (Nat.le_succ n) hmem
+    exact hmono.2
+  have hslab : Set.Icc alpha psi ⊆ X.D.carrier := by
+    intro t ht
+    have htWindow : t ∈ Analysis.TimeInterval.RealTimeInterval.openWindow a b 0 (n + 1) :=
+      ⟨ht.1, ht.2.trans hright⟩
+    rw [hD]
+    exact Analysis.TimeInterval.RealTimeInterval.openWindow_subset h0 (n + 1) htWindow
+  have hreg : Set.Ioc alpha psi ⊆ X.D.regular := by
+    intro t ht
+    have htWindow : t ∈ Analysis.TimeInterval.RealTimeInterval.openWindow a b 0 (n + 1) :=
+      ⟨ht.1.le, ht.2.trans hright⟩
+    rw [hD]
+    exact Analysis.TimeInterval.RealTimeInterval.openWindow_subset h0 (n + 1) htWindow
+  obtain ⟨C, hC, hcurvC⟩ := hcurv.bound_on_window alpha psi hslab
+  let KShi := shiOpenConst (Module.finrank Real E) C alpha beta psi N
+  refine ⟨KShi, shiOpenConst_nonneg _ _ _ _ _ _, ?_⟩
+  intro k
+  have halphaCarrier : alpha ∈ X.D.carrier :=
+    hslab ⟨le_rfl, halphaBeta.le.trans hbetaPsi⟩
+  exact movingShi_of_bound (I := I) (X.term k) halphaBeta hbetaPsi hslab hreg
+    (hcomplete.complete_on k alpha halphaCarrier) hC
+    (fun t ht x => hcurvC k t ht x) N
+
+noncomputable def _root_.DifferentialGeometry.Geometry.Flow.RicciFlow.Compactness.Foundations.FlowCurvatureBoundedOnCompactWindows.atZeroGeomOpen
+    {a b : Real} (h0 : (0 : Real) ∈ Set.Ioo a b)
+    (X : Foundations.PointedFlowSeq.{u, uE, uH} (I := I))
+    (hD : X.D = Analysis.TimeInterval.RealTimeInterval.openInterval a b 0 h0)
+    (hcomplete : Foundations.FlowMetricComplete (I := I) X)
+    (hcurv : Foundations.FlowCurvatureBoundedOnCompactWindows (I := I) X) :
+    Compactness.CheegerGromov.Pointed.Bounds.SeqBoundedGeometry (I := I) (X.atZero (I := I)) := by
+  classical
+  let alpha := Analysis.TimeInterval.RealTimeInterval.openWindowLeft a 0 1
+  let beta := Analysis.TimeInterval.RealTimeInterval.openWindowLeft a 0 0
+  let psi := Analysis.TimeInterval.RealTimeInterval.openWindowRight b 0 0
+  have halphaBeta : alpha < beta := by
+    have hnum : 0 < (0 : Real) - a := sub_pos.mpr h0.1
+    have hdenAlpha : 0 < ((1 : Nat) : Real) + 2 := by positivity
+    have hdenBeta : 0 < ((0 : Nat) : Real) + 2 := by positivity
+    simp only [alpha, beta, Analysis.TimeInterval.RealTimeInterval.openWindowLeft]
+    rw [add_lt_add_iff_left, div_lt_div_iff₀ hdenAlpha hdenBeta]
+    norm_num at hdenAlpha ⊢
+    nlinarith
+  have hzeroWindow : (0 : Real) ∈ Set.Icc beta psi := by
+    simpa only [beta, psi, Analysis.TimeInterval.RealTimeInterval.openWindow] using
+      Analysis.TimeInterval.RealTimeInterval.initial_mem_window h0 0
+  have hbetaPsi : beta ≤ psi := hzeroWindow.1.trans hzeroWindow.2
+  have hright : psi ≤ Analysis.TimeInterval.RealTimeInterval.openWindowRight b 0 1 := by
+    have hmem : psi ∈ Analysis.TimeInterval.RealTimeInterval.openWindow a b 0 0 :=
+      ⟨hbetaPsi, le_rfl⟩
+    exact (Analysis.TimeInterval.RealTimeInterval.openWindow_mono h0 (Nat.zero_le 1) hmem).2
+  have hslab : Set.Icc alpha psi ⊆ X.D.carrier := by
+    intro t ht
+    have htWindow : t ∈ Analysis.TimeInterval.RealTimeInterval.openWindow a b 0 1 :=
+      ⟨ht.1, ht.2.trans hright⟩
+    rw [hD]
+    exact Analysis.TimeInterval.RealTimeInterval.openWindow_subset h0 1 htWindow
+  have hreg : Set.Ioc alpha psi ⊆ X.D.regular := by
+    intro t ht
+    have htWindow : t ∈ Analysis.TimeInterval.RealTimeInterval.openWindow a b 0 1 :=
+      ⟨ht.1.le, ht.2.trans hright⟩
+    rw [hD]
+    exact Analysis.TimeInterval.RealTimeInterval.openWindow_subset h0 1 htWindow
+  let hCdata := hcurv.bound_on_window alpha psi hslab
+  let C := Classical.choose hCdata
+  have hC : 0 ≤ C := (Classical.choose_spec hCdata).1
+  have hcurvC := (Classical.choose_spec hCdata).2
+  have halphaCarrier : alpha ∈ X.D.carrier :=
+    hslab ⟨le_rfl, halphaBeta.le.trans hbetaPsi⟩
+  let Cderiv : Nat → Real := fun k =>
+    Real.sqrt (rmOpenBound (Module.finrank Real E) C alpha beta psi k k)
+  refine
+    { C := Cderiv
+      nonneg := fun k => Real.sqrt_nonneg _
+      bound := ?_ }
+  intro i k
+  let : TopologicalSpace (X.term i).M := (X.term i).topology
+  let : ChartedSpace H (X.term i).M := (X.term i).charted
+  let : IsManifold I ∞ (X.term i).M := (X.term i).smooth
+  let : IsManifold I ((∞ : WithTop ℕ∞) + 1) (X.term i).M := by
+    change IsManifold I ∞ (X.term i).M
+    infer_instance
+  let : SigmaCompactSpace (X.term i).M := (X.term i).sigmaCompact
+  let : T2Space (X.term i).M := (X.term i).t2
+  unfold Compactness.CheegerGromov.Pointed.Bounds.HasCurvDerivBound
+  intro x
+  have hsq := movingRm_of_bound (I := I) (X.term i) halphaBeta hbetaPsi
+    hslab hreg (hcomplete.complete_on i alpha halphaCarrier) hC
+    (fun t ht y => hcurvC i t ht y) k k le_rfl 0 hzeroWindow x
+  unfold CurvatureOperator.Derivatives.curvDerivNorm Cderiv
+  change
+    Real.sqrt
+        (CurvatureOperator.Derivatives.curvDerivNormSq (I := I) (M := (X.term i).M) k
+          ((X.term i).S.metric 0) x) ≤
+      Real.sqrt (rmOpenBound (Module.finrank Real E) C alpha beta psi k k)
+  let x' : (X.term i).M := by
+    with_unfolding_all
+      exact x
+  have hsq' :
+      nablaKRm04NormSqIntrinsic (I := I) (X.term i).S k 0 x' ≤
+        rmOpenBound (Module.finrank Real E) C alpha beta psi k k := by
+    with_unfolding_all
+      exact hsq
+  have hbound :
+      Real.sqrt
+          (CurvatureOperator.Derivatives.curvDerivNormSq (I := I) (M := (X.term i).M) k
+            ((X.term i).S.metric 0) x') ≤
+        Real.sqrt (rmOpenBound (Module.finrank Real E) C alpha beta psi k k) := by
+    rw [Bounds.Curvature.curvNormSq_eq (I := I) (S := (X.term i).S)]
+    exact Real.sqrt_le_sqrt hsq'
+  with_unfolding_all
+    exact hbound
+
+end FlowCurvatureBoundedOnCompactWindows
+end Shi
+end DifferentialGeometry.Geometry.Flow.RicciFlow.Compactness

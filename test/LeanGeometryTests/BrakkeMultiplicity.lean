@@ -1,8 +1,8 @@
 module
 
-import LeanGeometry.Compat.Varifold.Plane
+import LeanGeometry.GMT.Varifold.StationaryPlane
 import LeanGeometry.MeanCurvatureFlow.Brakke
-import LeanGeometry.Compat.Brakke.PaperLib
+import LeanGeometry.Bridges.Brakke.PaperLib
 import Mathlib.MeasureTheory.Function.AEEqOfLIntegral
 import Mathlib.Util.AssertNoSorry
 
@@ -204,3 +204,7 @@ private theorem half_weight_initial_only (hm : 0 < m) (hd : Module.finrank ℝ E
 
 assert_no_sorry disappearing_integer_plane
 assert_no_sorry half_weight_initial_only
+
+assert_no_sorry LeanGeometry.GMT.Varifold.IsIntegralOn
+assert_no_sorry LeanGeometry.GMT.Varifold.IsRectifiableOn
+assert_no_sorry LeanGeometry.GMT.Varifold.RepresentsOn

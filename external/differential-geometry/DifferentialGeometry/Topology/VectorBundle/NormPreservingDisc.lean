@@ -1,0 +1,106 @@
+module
+
+public import DifferentialGeometry.Topology.Manifold.RegularLevel.SublevelTransfer
+public import DifferentialGeometry.Topology.VectorBundle.DiscRadiusDiffeomorph
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Bundle Manifold Set
+open scoped ContDiff Topology Manifold
+open DifferentialGeometry.Topology.Morse DifferentialGeometry.Manifold.RegularLevel
+
+namespace DifferentialGeometry.Topology.VectorBundle
+
+variable {EB F : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
+  [FiniteDimensional ℝ EB] [NormedAddCommGroup F] [NormedSpace ℝ F]
+  [FiniteDimensional ℝ F] {HB : Type*} [TopologicalSpace HB]
+  {IB : ModelWithCorners ℝ EB HB} [IB.Boundaryless]
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
+  {V : B → Type*} [TopologicalSpace (TotalSpace F V)]
+  [∀ b, NormedAddCommGroup (V b)] [∀ b, InnerProductSpace ℝ (V b)]
+  [FiberBundle F V] [VectorBundle ℝ F V] [ContMDiffVectorBundle ∞ F V IB]
+  [IsContMDiffRiemannianBundle IB ∞ F V]
+  {EB' F' : Type*} [NormedAddCommGroup EB'] [NormedSpace ℝ EB']
+  [FiniteDimensional ℝ EB'] [NormedAddCommGroup F'] [NormedSpace ℝ F']
+  [FiniteDimensional ℝ F'] {HB' : Type*} [TopologicalSpace HB']
+  {IB' : ModelWithCorners ℝ EB' HB'} [IB'.Boundaryless]
+  {B' : Type*} [TopologicalSpace B'] [ChartedSpace HB' B'] [IsManifold IB' ∞ B']
+  {V' : B' → Type*} [TopologicalSpace (TotalSpace F' V')]
+  [∀ b, NormedAddCommGroup (V' b)] [∀ b, InnerProductSpace ℝ (V' b)]
+  [FiberBundle F' V'] [VectorBundle ℝ F' V'] [ContMDiffVectorBundle ∞ F' V' IB']
+  [IsContMDiffRiemannianBundle IB' ∞ F' V']
+
+private theorem exists_closedDisc_diffeomorph_of_norm_eq {m : ℕ}
+    (hd : Module.finrank ℝ (EB × F) = m + 1) (hd' : Module.finrank ℝ (EB' × F') = m + 1)
+    (Φ : Diffeomorph (IB.prod 𝓘(ℝ, F)) (IB'.prod 𝓘(ℝ, F')) (TotalSpace F V)
+      (TotalSpace F' V') ∞)
+    (hΦ : ∀ z, ‖(Φ z).2‖ = ‖z.2‖) (R : ℝ) (hR : 0 < R) :
+    letI := closedDiscBundleChartedSpace (IB := IB) (V := V) hd R hR
+    letI := closedDiscBundleChartedSpace (IB := IB') (V := V') hd' R hR
+    ∃ Ψ : Diffeomorph (morseModelWithCornersHalfSpace m) (morseModelWithCornersHalfSpace m)
+      {z : TotalSpace F V // fiberRadiusSquared z ≤ R ^ 2}
+      {z : TotalSpace F' V' // fiberRadiusSquared z ≤ R ^ 2} ∞,
+      ∀ z, (Ψ z).val = Φ z.val := by
+  have hsq : ∀ z, fiberRadiusSquared (Φ z) = fiberRadiusSquared z := by
+    intro z
+    simp only [fiberRadiusSquared, real_inner_self_eq_norm_sq, hΦ]
+  have hfwd : ContMDiff (bundleRadiusBoundaryModel (IB := IB) hd)
+      (bundleRadiusBoundaryModel (IB := IB') hd') ∞ Φ :=
+    (bundleRadiusBoundaryEquiv hd).contMDiff_transContinuousLinearEquiv_left.mpr
+      ((bundleRadiusBoundaryEquiv hd').contMDiff_transContinuousLinearEquiv_right.mpr
+        Φ.contMDiff)
+  have hbwd : ContMDiff (bundleRadiusBoundaryModel (IB := IB') hd')
+      (bundleRadiusBoundaryModel (IB := IB) hd) ∞ Φ.symm :=
+    (bundleRadiusBoundaryEquiv hd').contMDiff_transContinuousLinearEquiv_left.mpr
+      ((bundleRadiusBoundaryEquiv hd).contMDiff_transContinuousLinearEquiv_right.mpr
+        Φ.symm.contMDiff)
+  exact exists_sublevel_diffeomorph_of_contMDiffOn
+    (bundleRadiusBoundaryModel (IB := IB) hd) (bundleRadiusBoundaryModel (IB := IB') hd')
+    (radiusSquared_smooth hd)
+    (fun z hz => DifferentialGeometry.Topology.VectorBundle.radiusSquared_regular hd R hR z hz)
+    (radiusSquared_smooth hd')
+    (fun z hz => DifferentialGeometry.Topology.VectorBundle.radiusSquared_regular hd' R hR z hz)
+    isOpen_univ isOpen_univ (subset_univ _) (subset_univ _) hfwd.contMDiffOn hbwd.contMDiffOn
+    (fun z hz => by rwa [hsq])
+    (fun y hy => by rwa [← hsq, Φ.apply_symm_apply])
+    (fun z _ => Φ.symm_apply_apply z) (fun y _ => Φ.apply_symm_apply y)
+
+theorem exists_normClosedDisc_diffeomorph_of_norm_eq {m : ℕ}
+    (hd : Module.finrank ℝ (EB × F) = m + 1) (hd' : Module.finrank ℝ (EB' × F') = m + 1)
+    (Φ : Diffeomorph (IB.prod 𝓘(ℝ, F)) (IB'.prod 𝓘(ℝ, F')) (TotalSpace F V)
+      (TotalSpace F' V') ∞)
+    (hΦ : ∀ z, ‖(Φ z).2‖ = ‖z.2‖) (R : ℝ) (hR : 0 < R) :
+    letI := normClosedDiscBundleChartedSpace (IB := IB) (V := V) hd R hR
+    letI := normClosedDiscBundleChartedSpace (IB := IB') (V := V') hd' R hR
+    ∃ Ψ : Diffeomorph (morseModelWithCornersHalfSpace m) (morseModelWithCornersHalfSpace m)
+      {z : TotalSpace F V // ‖z.2‖ ≤ R} {z : TotalSpace F' V' // ‖z.2‖ ≤ R} ∞,
+      (∀ z, (Ψ z).val = Φ z.val) ∧
+      ∀ z, ((morseModelWithCornersHalfSpace m).IsBoundaryPoint (Ψ z) ↔
+        (morseModelWithCornersHalfSpace m).IsBoundaryPoint z) := by
+  let := closedDiscBundleChartedSpace (IB := IB) (V := V) hd R hR
+  let := closedDiscBundleChartedSpace (IB := IB') (V := V') hd' R hR
+  let := closedDiscBundle_isManifold (IB := IB) (V := V) hd R hR
+  let := closedDiscBundle_isManifold (IB := IB') (V := V') hd' R hR
+  obtain ⟨Ψ₀, hΨ₀⟩ := exists_closedDisc_diffeomorph_of_norm_eq hd hd' Φ hΦ R hR
+  let e₁ := normClosedDiscSublevelHomeomorph (F := F) (V := V) R hR
+  let e₂ := normClosedDiscSublevelHomeomorph (F := F') (V := V') R hR
+  let := DifferentialGeometry.Manifold.Homeomorph.pullbackChartedSpace
+    (H := MorseHalfSpace m) e₁
+  let := DifferentialGeometry.Manifold.Homeomorph.pullbackChartedSpace
+    (H := MorseHalfSpace m) e₂
+  let D₁ := DifferentialGeometry.Manifold.Homeomorph.pullbackDiffeomorph
+    (I := morseModelWithCornersHalfSpace m) (n := ∞) e₁
+  let D₂ := DifferentialGeometry.Manifold.Homeomorph.pullbackDiffeomorph
+    (I := morseModelWithCornersHalfSpace m) (n := ∞) e₂
+  let Ψ := (D₁.trans Ψ₀).trans D₂.symm
+  have hval : ∀ z, (Ψ z).val = Φ z.val := fun z => hΨ₀ (e₁ z)
+  refine ⟨Ψ, hval, fun z => ?_⟩
+  refine (normClosedDiscBundle_boundary_iff (IB := IB') hd' R hR (Ψ z)).trans ?_
+  refine Iff.trans ?_ (normClosedDiscBundle_boundary_iff (IB := IB) hd R hR z).symm
+  rw [hval, hΦ]
+
+end DifferentialGeometry.Topology.VectorBundle

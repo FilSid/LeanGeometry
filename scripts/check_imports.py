@@ -74,8 +74,45 @@ def closure(graph: dict[str, set[str]], start: str) -> set[str]:
         node = todo.pop()
         if node not in seen:
             seen.add(node)
-            todo.extend(graph[node])
+            todo.extend(graph.get(node, ()))  # External packages are leaves.
     return seen
+
+
+def check_elliptic_providers(graph: dict[str, set[str]], record: dict) -> None:
+    """Match the two replacement proofs to their actual library imports."""
+    actual = {dep for end in record["endpoints"] for dep in closure(graph, end["module"])
+              if dep.startswith(f"{LIB}.")}
+    expected = set(record["integration"]["providers"])
+    if actual != expected:
+        raise SystemExit(f"Elliptic proof imports changed. Missing {sorted(expected - actual)}, "
+                         f"unrecorded {sorted(actual - expected)}. Review docs/upstreams.json.")
+
+
+def check_topic_boundaries(graph: dict[str, set[str]]) -> None:
+    """Guard the extracted subjects, including indirect and proof-only imports."""
+    legacy = f"{LIB}.Compat."
+    for module, dependencies in graph.items():
+        if module == LIB or module.startswith(f"{LIB}."):
+            for dep in dependencies:
+                if dep.startswith(legacy):
+                    raise SystemExit(
+                        f"{module} uses legacy import {dep}. Import the implementation directly. "
+                        "See docs/architecture.md#mathematical-comparisons."
+                    )
+    for topic in (
+        "Analysis.Calculus.SecondDerivative", "Geometry.Submanifold.MeanCurvature",
+        "Geometry.Submanifold.Variation", "GMT.MeanCurvatureFlow.ChartCurvature",
+        "MeanCurvatureFlow", "MeanCurvatureFlow.Brakke",
+        "GMT.Rectifiable.SurfacePatches", "GMT.Varifold.SurfaceVariation",
+        "GMT.Varifold.IntegralSurface",
+    ):
+        entry = f"{LIB}.{topic}"
+        for dep in sorted(closure(graph, entry)):
+            if dep == "LeanGeometry.Ilmanen1995" or dep.startswith("LeanGeometry.Ilmanen1995."):
+                raise SystemExit(f"{entry} depends on paper module {dep}")
+    for dep in sorted(closure(graph, LIB)):
+        if dep == "PaperLib" or dep.startswith("PaperLib."):
+            raise SystemExit(f"Keep PaperLib opt-in: {LIB} reaches {dep}")
 
 
 def show_clients(graph: dict[str, set[str]], library: set[str], tests: set[str],
@@ -127,6 +164,7 @@ def main() -> None:
         paths.append(Path("examples/starter/GeometryStarter.lean"))
         extra = {str(path): path for path in paths}
     graph = imports(files | extra)
+    check_topic_boundaries(graph)
     excluded = independent_roots()
     for name, deps in graph.items():
         for dep in sorted(deps):
@@ -144,6 +182,12 @@ def main() -> None:
     missing = tests.keys() - closure(graph, TEST)
     if missing:
         raise SystemExit("Unregistered test modules: " + ", ".join(sorted(missing)))
+
+    index = json.loads(Path("docs/upstreams.json").read_text(encoding="utf-8"))
+    records = [p for p in index["adopted"] if p["package"] == "elliptic_regularity"]
+    if len(records) != 1:
+        raise SystemExit("Expected one Elliptic comparison in docs/upstreams.json")
+    check_elliptic_providers(graph, records[0])
 
     print(f"Checked {len(library)} library modules and {len(tests)} test modules.")
     if args.modules:

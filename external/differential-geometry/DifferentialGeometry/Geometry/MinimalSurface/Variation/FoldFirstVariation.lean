@@ -1,0 +1,112 @@
+module
+
+public import DifferentialGeometry.Geometry.Measure.Area.DiskPatchFirstVariation
+public import DifferentialGeometry.Geometry.Measure.Area.IsotopyFirstVariation
+public import DifferentialGeometry.Geometry.MinimalSurface.Variation.ImmersedDiskDivergence
+
+public section
+
+set_option autoImplicit false
+noncomputable section
+
+open Set Filter MeasureTheory Bundle Manifold DifferentialGeometry
+open DifferentialGeometry.Geometry DifferentialGeometry.Topology
+open DifferentialGeometry.Geometry.MinimalSurface.Variation
+open DifferentialGeometry.Geometry.MinimalSurface.Variation
+open scoped Topology Manifold ContDiff NNReal ENNReal ComplexConjugate
+
+namespace DifferentialGeometry.Geometry
+
+variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M]
+  [IsManifold 𝓘(ℝ, E) ∞ M] [T3Space M]
+
+private theorem fold_gram_density_eq_ambient_divergence
+    (g : SmoothRiemannianMetric 𝓘(ℝ, E) M)
+    (Φ : ℝ → Diffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) M M ∞)
+    (hΦ : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) ∞
+      (fun p : ℝ × M => Φ p.1 p.2))
+    (hΦzero : ∀ x, Φ 0 x = x)
+    (Y : ∀ x : M, TangentSpace 𝓘(ℝ, E) x)
+    (hY : ContMDiff 𝓘(ℝ, E) (𝓘(ℝ, E).prod 𝓘(ℝ, E)) ∞
+      (fun x => TotalSpace.mk' E x (Y x)))
+    (hvelocity : ∀ x, mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) (fun t => Φ t x) 0 1 = Y x)
+    {U : ℂ → M} {S H : Set ℂ} (hS : IsOpen S)
+    (hU : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, E) ∞ U S)
+    {z : ℂ} (hz : z ∈ S) (hH : H ∈ 𝓝 z)
+    (hi : Function.Injective (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, E) U z)) :
+    diskMapGramMetricVariationDensity
+        (fun t => DifferentialGeometry.Geometry.Metric.Pullback.Diffeomorph.pullbackMetric g (Φ t)) 0 U z =
+      ambientDivergenceWithin g U H Y z := by
+  have hΦ₀ : Φ 0 = Diffeomorph.refl 𝓘(ℝ, E) M ∞ := by
+    ext x
+    exact hΦzero x
+  rw [diskMapGramMetricVariationDensity_pullback_eq_tangentTrace
+    g Φ hΦ hΦ₀ Y hvelocity hS hU hz hi]
+  have hw (v : ℂ) : partialWithin (E := E) U H z v = diskMapPartial U z v := by
+    exact congrArg (fun L : ℂ →L[ℝ] TangentSpace 𝓘(ℝ, E) (U z) => L v)
+      (mfderivWithin_of_mem_nhds (I := 𝓘(ℝ, ℂ)) (I' := 𝓘(ℝ, E)) (f := U) hH)
+  have hzU : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, E) 1 U z :=
+    ((hU z hz).contMDiffAt (hS.mem_nhds hz)).of_le (by simp)
+  simp only [ambientDivergenceWithin, gramWithin, densityWithin,
+    ambientPartialWithin, hw, sourceSectionCovariantDerivative_ambient g hzU Y hY,
+    riemannianAreaDensity, diskMapPartial]
+
+theorem hasDerivAt_riemannianArea_isotopy_of_fold
+    (g : SmoothRiemannianMetric 𝓘(ℝ, E) M) (u : C(closedDisk, M))
+    {L : ℝ≥0} (huLip : ∀ z w, riemannianEDistOf g (u z) (u w) ≤
+      (L : ℝ≥0∞) * edist z w)
+    (Φ : ℝ → Diffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) M M ∞)
+    (hΦ : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) ∞
+      (fun p : ℝ × M => Φ p.1 p.2))
+    (hΦzero : ∀ x, Φ 0 x = x)
+    (Y : ∀ x : M, TangentSpace 𝓘(ℝ, E) x)
+    (hY : ContMDiff 𝓘(ℝ, E) (𝓘(ℝ, E).prod 𝓘(ℝ, E)) ∞
+      (fun x => TotalSpace.mk' E x (Y x)))
+    (hvelocity : ∀ x, mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) (fun t => Φ t x) 0 1 = Y x)
+    (p r : ℝ)
+    (hU : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, E) ∞ (diskExtension u)
+      (Metric.ball (p : ℂ) r ∩ {z : ℂ | 0 < z.im}))
+    (hUr : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, E) ∞ (diskExtension u ∘ conj)
+      (Metric.ball (p : ℂ) r ∩ {z : ℂ | 0 < z.im}))
+    (hi : ∀ z ∈ Metric.ball (p : ℂ) r ∩ {z : ℂ | 0 < z.im},
+      Function.Injective (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, E) (diskExtension u) z))
+    (hir : ∀ z ∈ Metric.ball (p : ℂ) r ∩ {z : ℂ | 0 < z.im},
+      Function.Injective (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, E) (diskExtension u ∘ conj) z)) :
+    let U := diskExtension u
+    let S := Metric.ball (p : ℂ) r ∩ {z : ℂ | 0 < z.im}
+    let H := closedHalfDisk p r
+    IntegrableOn (ambientDivergenceWithin g U H Y) S ∧
+      IntegrableOn (ambientDivergenceWithin g (U ∘ conj) H Y) S ∧
+      HasDerivAt (fun t => riemannianArea g ((Φ t) ∘ U)
+        (Metric.closedBall (p : ℂ) r))
+        ((∫ z in S, ambientDivergenceWithin g U H Y z) +
+          ∫ z in S, ambientDivergenceWithin g (U ∘ conj) H Y z) 0 := by
+  dsimp only
+  let S := Metric.ball (p : ℂ) r ∩ {z : ℂ | 0 < z.im}
+  let H := closedHalfDisk p r
+  have hS : IsOpen S := Metric.isOpen_ball.inter
+    (isOpen_lt continuous_const Complex.continuous_im)
+  have hSH : S ⊆ H := fun z hz =>
+    ⟨(show 0 < z.im from hz.2).le, Metric.ball_subset_closedBall hz.1⟩
+  have heq (F : ℂ → M)
+      (hF : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, E) ∞ F S)
+      (hiF : ∀ z ∈ S, Function.Injective (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, E) F z)) :
+      EqOn (diskMapGramMetricVariationDensity
+        (fun t => DifferentialGeometry.Geometry.Metric.Pullback.Diffeomorph.pullbackMetric g (Φ t)) 0 F)
+        (ambientDivergenceWithin g F H Y) S := by
+    intro z hz
+    exact fold_gram_density_eq_ambient_divergence g Φ hΦ hΦzero Y hY hvelocity
+      hS hF hz (mem_of_superset (hS.mem_nhds hz) hSH) (hiF z hz)
+  have heqU := heq (diskExtension u) hU hi
+  have heqUr := heq (diskExtension u ∘ conj) hUr hir
+  obtain ⟨hQU, hQUr, hd⟩ := hasDerivAt_riemannianArea_isotopy_of_halfDisk_immersion
+    g u huLip Φ hΦ hΦzero p r (hU.of_le (by simp)) (hUr.of_le (by simp)) hi hir
+  refine ⟨hQU.congr_fun heqU hS.measurableSet,
+    hQUr.congr_fun heqUr hS.measurableSet, ?_⟩
+  have hIU := setIntegral_congr_fun (μ := volume) hS.measurableSet heqU
+  have hIUr := setIntegral_congr_fun (μ := volume) hS.measurableSet heqUr
+  rw [hIU, hIUr] at hd
+  exact hd
+
+end DifferentialGeometry.Geometry

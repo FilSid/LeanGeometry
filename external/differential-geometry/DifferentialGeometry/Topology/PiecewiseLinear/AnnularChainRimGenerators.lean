@@ -1,0 +1,63 @@
+/-
+Copyright (c) 2026 DifferentialGeometry contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: DifferentialGeometry contributors
+-/
+module
+
+public import Mathlib.Topology.Homotopy.Lifting
+public import DifferentialGeometry.Topology.PiecewiseLinear.AnnularChainRimCylinder
+public import DifferentialGeometry.Topology.FundamentalGroup.Level
+
+public section
+
+open Set Topology
+open scoped ContinuousMap
+
+namespace DifferentialGeometry.Topology.PiecewiseLinear
+
+local notation "E3" => EuclideanSpace ℝ (Fin 3)
+
+variable {φ : E3 → E3} {Pt : ℤ → E3}
+  {Dp Dpint J A S T S'' T'' : ℤ → Set E3}
+  {Dimg Dbdimg W I : Set E3} {P' : E3}
+
+theorem IsCanonicalTower.circle_image_subset_punctured_disk
+    (htw : IsCanonicalTower φ Pt Dp Dpint J A S T S'' T'' Dimg Dbdimg W I P') (i : ℤ) :
+    φ '' J i ⊆ Dimg \ (Dbdimg ∪ {P'}) := by
+  obtain ⟨c, hc⟩ := htw.exists_annuli_cylinder_homeomorph
+  rw [← hc i]
+  rintro _ ⟨x, rfl⟩
+  exact (c (x, (i : ℝ))).property
+
+theorem IsCanonicalTower.circle_fundamentalGroup_bijective
+    (htw : IsCanonicalTower φ Pt Dp Dpint J A S T S'' T'' Dimg Dbdimg W I P') (i : ℤ)
+    (hsub : φ '' J i ⊆ Dimg \ (Dbdimg ∪ {P'})) (x : φ '' J i) :
+    Function.Bijective (FundamentalGroup.map
+      (⟨Set.inclusion hsub, continuous_inclusion hsub⟩ :
+        C(φ '' J i, ↥(Dimg \ (Dbdimg ∪ {P'})))) x) := by
+  obtain ⟨c, hc⟩ := htw.exists_annuli_cylinder_homeomorph
+  exact fundamentalGroup_map_real_level_bijective c (i : ℝ) (hc i) hsub x
+
+theorem IsCanonicalTower.outer_spine
+    (htw : IsCanonicalTower φ Pt Dp Dpint J A S T S'' T'' Dimg Dbdimg W I P') (i : ℤ) :
+    IsSpine (φ '' S i) (φ '' J i) := by
+  have hc := htw.config i
+  have hSN : S i ⊆ ⋃ j : Fin 3, S (i + ((j : ℕ) : ℤ)) := by
+    intro x hx
+    exact mem_iUnion.mpr ⟨0, by simpa using hx⟩
+  have hemb : IsEmbedding ((S i).domRestrict φ) :=
+    hc.isEmbedding.comp (IsEmbedding.inclusion hSN)
+  apply isSpine_image_of_isEmbedding hemb
+  have hsolid : S i = revolutionOf (Dp i) := by simpa using hc.base.solidEq (0 : Fin 3)
+  have hcircle : J i = revolutionOf {Pt i} := by simpa using hc.base.circleEq (0 : Fin 4)
+  rw [hsolid, hcircle]
+  have hcell : IsTopologicalCellWithInterior 2 (Dp i) (Dpint i) := by
+    simpa using hc.base.chain.cell (0 : Fin 3)
+  have hhalf : ∀ p ∈ Dp i, p 2 = 0 ∧ 0 < p 0 := by
+    simpa using hc.base.chain.halfPlane (0 : Fin 3)
+  have hp : Pt i ∈ Dpint i := by
+    simpa using hc.base.chain.segmentSubset (0 : Fin 3) (left_mem_segment ℝ _ _)
+  exact isSpine_revolutionOf_of_mem_cellInterior hcell hhalf hp
+
+end DifferentialGeometry.Topology.PiecewiseLinear

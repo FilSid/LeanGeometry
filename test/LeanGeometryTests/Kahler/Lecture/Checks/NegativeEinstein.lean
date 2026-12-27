@@ -1,0 +1,25 @@
+module
+
+import LeanGeometry.KahlerRicciFlow
+import LeanGeometry.Geometry.Kahler.ComponentPotential
+import LeanGeometryTests.Kahler.Lecture.Reduction
+
+#check KAWA.exists_ddC_of_connected
+
+example : KahlerLecture.ComponentReduction := @KAWA.exists_ddC_of_connected
+
+open KAWA
+open scoped ContDiff Manifold
+
+variable {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
+  [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] [CompactSpace X] [T2Space X]
+  {w b : ↥(closedForms n X)}
+
+example (hw : IsKahler w) (hb : IsKahler b) (ew : ricciForm w hw = -w)
+    (eb : ricciForm b hb = -b) : w = b :=
+  negative_einstein_unique hw hb ew eb
+
+example (hw : IsKahler w) (hb : IsKahler b)
+    (_hc : -firstChernClass w hw ∈ kahlerCone n X)
+    (ew : ricciForm w hw = -w) (eb : ricciForm b hb = -b) : w = b :=
+  negative_einstein_unique hw hb ew eb

@@ -1,0 +1,82 @@
+# Modified by LeanGeometry for the explicit 48-module selection and shared pins.
+name = "FormalPapers"
+defaultTargets = ["PaperLib"]
+platformIndependent = true
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+warn.sorry = true
+warningAsError = true
+weak.linter.flexible = true
+weak.linter.mathlibStandardSet = true
+weak.linter.sorryStatement = true
+weak.linter.structurePropField = true
+weak.linter.style.header = false
+weak.linter.style.longFile = 1500
+weak.linter.style.longFileDefValue = 1500
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti.git"
+rev = "d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
+
+[[lean_lib]]
+name = "PaperLib"
+roots = [
+  "PaperLib.Analysis.EllipticPDE.NonDivergence",
+  "PaperLib.Analysis.NonlinearPotentialPDE.ManifoldSobolevSpace",
+  "PaperLib.Analysis.NonlinearPotentialPDE.NeumannPLaplacian",
+  "PaperLib.Analysis.NonlinearPotentialPDE.PLaplacian.Vector",
+  "PaperLib.Geometry.BrakkeFlow.IntegralBrakkeFlow",
+  "PaperLib.Geometry.BrakkeFlow.ParabolicGeometry",
+  "PaperLib.Geometry.BrakkeFlow.SphereEntropy",
+  "PaperLib.Geometry.Contact.AlmostContactMetric",
+  "PaperLib.Geometry.Contact.CompatibleMetric",
+  "PaperLib.Geometry.Contact.LegendrianSphere",
+  "PaperLib.Geometry.Contact.SasakianSphere",
+  "PaperLib.Geometry.DifferentialGeometry.MeanCurvature",
+  "PaperLib.Geometry.GeometricFlow.MeanCurvatureFlows",
+  "PaperLib.Geometry.GeometricFlow.MinimalCMCSubmanifolds",
+  "PaperLib.Geometry.GeometricFlowsMinMax.CurvatureEvolution",
+  "PaperLib.Geometry.GeometricFlowsMinMax.CurvatureObservables",
+  "PaperLib.Geometry.GeometricFlowsMinMax.CurvatureVariation",
+  "PaperLib.Geometry.GeometricFlowsMinMax.HawkingMass",
+  "PaperLib.Geometry.GeometricFlowsMinMax.RicciFlowVolume",
+  "PaperLib.Geometry.GeometricFlowsMinMax.TensorLaplacian",
+  "PaperLib.Geometry.GeometricFlowsMinMax.VarifoldMonotonicity",
+  "PaperLib.Geometry.HyperkahlerHarmonicMorphisms.TensionField",
+  "PaperLib.Geometry.Lie.BiInvariant",
+  "PaperLib.Geometry.MeanCurvatureBernstein.GraphicalHypersurface",
+  "PaperLib.Geometry.MeasureTheory.RectifiableCurrent.Basic",
+  "PaperLib.Geometry.MinimalSurface.SubmanifoldMeanCurvature",
+  "PaperLib.Geometry.Riemannian.BiharmonicMap",
+  "PaperLib.Geometry.Riemannian.BoundaryCodimOne",
+  "PaperLib.Geometry.Riemannian.BoundaryDivergence",
+  "PaperLib.Geometry.Riemannian.BoundaryGeometry",
+  "PaperLib.Geometry.Riemannian.BoundaryGreenSobolev",
+  "PaperLib.Geometry.Riemannian.ClosedBallMetric",
+  "PaperLib.Geometry.Riemannian.CodimOneGauss",
+  "PaperLib.Geometry.Riemannian.IsometricEmbedding",
+  "PaperLib.Geometry.Riemannian.IsometryLaplacian",
+  "PaperLib.Geometry.Riemannian.PolarAction",
+  "PaperLib.Geometry.Riemannian.PullbackConnection",
+  "PaperLib.Geometry.Riemannian.SecondFundamentalForm",
+  "PaperLib.Geometry.Riemannian.SelfShrinker",
+  "PaperLib.Geometry.Riemannian.SubmanifoldGeometry",
+  "PaperLib.Geometry.Riemannian.SubmanifoldVariation.FirstVariation",
+  "PaperLib.MeasureTheory.Geometric.ProjectionGrassmannian",
+  "PaperLib.MeasureTheory.Geometric.PurelyUnrectifiable",
+  "PaperLib.MeasureTheory.Geometric.Varifold",
+  "PaperLib.MeasureTheory.Geometric.VarifoldExcess",
+  "PaperLib.Topology.GeometricManifolds.HyperboloidModel",
+  "PaperLib.Topology.GeometricManifolds.LorentzGeometry",
+  "PaperLib.Topology.MetricSpace.BiLipschitz",
+]

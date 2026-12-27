@@ -1,0 +1,45 @@
+module
+
+public import DifferentialGeometry.Analysis.Spectral.Scalar.EigenBasis
+public import DifferentialGeometry.Analysis.Heat.Semigroup.Defs
+
+@[expose] public section
+
+noncomputable section
+
+open Bundle Manifold MeasureTheory Set Filter
+open scoped Manifold Topology ContDiff ENNReal BigOperators
+  RealInnerProductSpace InnerProductSpace
+
+namespace DifferentialGeometry.Analysis.Spectral.Scalar
+
+
+
+
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [I.Boundaryless] [T2Space M] [SigmaCompactSpace M] [CompactSpace M]
+
+private local instance : MeasurableSpace E := borel E
+private local instance : BorelSpace E := ⟨rfl⟩
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+abbrev EigenIdx (g : SmoothRiemannianMetric I M) : Type _ :=
+  Σ μ : NonzeroResolventEigenvalue (I := I) (M := M) g,
+    Fin (Module.finrank ℝ (Spectrum.resolventEigenspace (I := I) (M := M) g μ.val))
+
+noncomputable abbrev EigenIdx.lambda
+    {g : SmoothRiemannianMetric I M}
+    (i : EigenIdx (I := I) (M := M) g) : ℝ :=
+  Spectrum.laplacianEigenvalueOf i.fst.val
+
+
+
+
+end DifferentialGeometry.Analysis.Spectral.Scalar
+
+end

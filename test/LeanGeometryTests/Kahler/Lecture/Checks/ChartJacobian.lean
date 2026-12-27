@@ -1,0 +1,20 @@
+module
+
+import LeanGeometry.KahlerRicciFlow
+import LeanGeometry.Geometry.Kahler.ComponentPotential
+import LeanGeometryTests.Kahler.Lecture.Reduction
+
+#check KAWA.exists_ddC_of_connected
+
+example : KahlerLecture.ComponentReduction := @KAWA.exists_ddC_of_connected
+
+open KAWA
+open scoped Manifold ContDiff
+
+variable {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
+  [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X]
+example (e f : Chart n X) {z : Fin n → ℂ} (hz : z ∈ e.val.target)
+    (hx : e.val.symm z ∈ f.val.source) :
+    let j := fun y ↦ (LinearMap.toMatrix' (fderiv ℂ (f.val ∘ e.val.symm) y).toLinearMap).det
+    j z ≠ 0 ∧ ContDiffAt ℂ ω j z :=
+  ⟨chartJac_ne_zero e f hz hx, chartJac_holomorphic e f hz hx⟩

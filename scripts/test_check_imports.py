@@ -3,47 +3,68 @@
 import io
 import json
 from pathlib import Path
-from tempfile import TemporaryDirectory
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
 if __package__:
-    from . import check_imports as ci, check_knowledge_map as km, prepare_paperlib_checkout as paperlib
+    from . import check_imports as ci, check_knowledge_map as km, check_external as external
 else:
-    import check_imports as ci, check_knowledge_map as km, prepare_paperlib_checkout as paperlib
+    import check_imports as ci, check_knowledge_map as km, check_external as external
 
+LIBRARY = "LeanGeometry"
 BASE, TOPIC = "LeanGeometry.Base", "LeanGeometry.Topic"
 DIRECT, VIA = "LeanGeometryTests.Direct", "LeanGeometryTests.Via"
 CLIENT = "test/independent/Example.lean"
 
 
 class ClientTests(unittest.TestCase):
-    def test_paperlib_checkout_covers_direct_clients_after_an_upstream_split(self):
-        with TemporaryDirectory() as tmp, patch.object(paperlib, "ROOT", Path(tmp)):
-            root = Path(tmp)
-            smoke = root / "test/LeanGeometryTests/PaperLibSmoke.lean"
-            for path, line in {
-                smoke: "import PaperLib.Flow",
-                root / "LeanGeometry/Compat/Plane.lean": "public import PaperLib.Plane",
-                root / "test/independent/Check.lean": "import all PaperLib.Area",
-                root / "examples/starter/.lake/packages/Test.lean": "import PaperLib.Unrelated",
-            }.items():
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(line, encoding="utf-8")
-            expected = ["/PaperLib/" + m + ".lean" for m in ("Area", "Base", "Flow", "Plane")]
-            for flow in ("import PaperLib.Plane", ""):
-                sources = {"pin:PaperLib/Flow.lean": flow, "pin:PaperLib/Plane.lean": "import PaperLib.Base",
-                           "pin:PaperLib/Area.lean": "", "pin:PaperLib/Base.lean": ""}
-                # Supply the parsed fixture edges without installing Lean in the plan job.
-                def headers(files):
-                    return {key: {word for word in path.read_text().split() if word.startswith("PaperLib.")}
-                            for key, path in files.items()}
+    def test_elliptic_proof_imports_follow_the_actual_endpoints(self):
+        support, other = "LeanGeometry.Support", "LeanGeometry.Unrelated"
+        graph = {TOPIC: {BASE}, BASE: {support}, support: {"Mathlib.Init"}, other: set()}
+        record = {"endpoints": [{"module": TOPIC}, {"module": BASE}],
+                  "integration": {"providers": [TOPIC, BASE, support]}}
+        ci.check_elliptic_providers(graph, record)
+        for deps in (set(), {support, other}):
+            with self.subTest(deps=deps), self.assertRaisesRegex(SystemExit, "Elliptic proof"):
+                ci.check_elliptic_providers({**graph, BASE: deps}, record)
 
-                with patch.object(paperlib, "imports", side_effect=headers), \
-                     patch.object(paperlib, "git", side_effect=lambda repo, cmd, spec: sources[spec]) as git:
-                    self.assertEqual(paperlib.closure(root, "pin", smoke), expected)
-                    self.assertEqual(git.call_count, len(expected))
+    def test_extracted_topics_are_independent_but_legacy_imports_still_work(self):
+        smooth = "LeanGeometry.MeanCurvatureFlow"
+        old = "LeanGeometry.Ilmanen1995.VectorFirstVariation"
+        compat = "LeanGeometry.TestOptIn"
+        graph = {ci.LIB: {smooth, old}, old: {BASE}, smooth: {BASE},
+                 BASE: {"Mathlib.Analysis"}, compat: {"PaperLib.Flow"}}
+        ci.check_topic_boundaries(graph)
+        with self.assertRaisesRegex(SystemExit, "paper module"):
+            ci.check_topic_boundaries({**graph, BASE: {"LeanGeometry.Ilmanen1995.Other"}})
+        with self.assertRaisesRegex(SystemExit, "opt-in"):
+            ci.check_topic_boundaries({**graph, old: {compat}})
+
+    def test_legacy_imports_serve_clients_only(self):
+        old = "LeanGeometry.Compat.PDE.Euclidean"
+        new = "LeanGeometry.Bridges.PDE.Euclidean"
+        graph = {old: {new}, new: {BASE}, DIRECT: {old}, BASE: set()}
+        ci.check_topic_boundaries(graph)
+        for caller in (LIBRARY, TOPIC, new, old):
+            with self.subTest(caller=caller), self.assertRaisesRegex(SystemExit, "legacy import"):
+                ci.check_topic_boundaries({**graph, caller: {old}})
+
+    def test_paperlib_split_keeps_each_direct_client_and_test_import(self):
+        graph = {
+            LIBRARY: set(), TOPIC: {"PaperLib.Plane"}, DIRECT: {"PaperLib.Flow"},
+            CLIENT: {"PaperLib.Area"}, "PaperLib.Plane": {"PaperLib.Base"},
+            "PaperLib.Base": set(), "PaperLib.Flow": set(), "PaperLib.Area": set(),
+        }
+        clients = {LIBRARY, TOPIC, DIRECT, CLIENT}
+        record = {"entries": ["PaperLib.Plane", "PaperLib.Flow", "PaperLib.Area"],
+                  "library": ["PaperLib.Plane", "PaperLib.Base"],
+                  "maintained": sorted(graph.keys() - clients)}
+        external.check_paperlib(record, graph, clients)
+        for bad in ({TOPIC: set()}, {CLIENT: set()}, {LIBRARY: {"PaperLib.Plane"}},
+                    {"PaperLib.Plane": {"PaperLib.Area"}}, {DIRECT: set()}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                external.check_paperlib(record, graph | bad, clients)
 
     def test_lean_batch_checks_every_header(self):
         with self.assertRaisesRegex(SystemExit, "one line"):
@@ -104,7 +125,7 @@ class ClientTests(unittest.TestCase):
         run.assert_not_called()
 
     def test_one_isolated_probe_per_selected_import(self):
-        groups = {BASE: ["a", "b"], TOPIC: ["c"], "LeanGeometry.Other": ["d"]}
+        groups = {BASE: ["a", "_root_.KAWA.b"], TOPIC: ["c"], "LeanGeometry.Other": ["d"]}
         with (
             patch.object(km, "indexed_imports", return_value=groups),
             patch("sys.argv", ["check", TOPIC, BASE, TOPIC]),
@@ -118,4 +139,6 @@ class ClientTests(unittest.TestCase):
         self.assertTrue(all(s.count("import ") == 1 for s in sources))
         self.assertIn("import " + BASE, sources[0])
         self.assertEqual(sources[0].count("#print sig"), 2)
+        self.assertIn("#print sig LeanGeometry.a\n", sources[0])
+        self.assertIn("#print sig _root_.KAWA.b\n", sources[0])
         self.assertIn("import " + TOPIC, sources[1])

@@ -1,0 +1,792 @@
+module
+
+public import DifferentialGeometry.Analysis.Parabolic.RicciLinearization.PalatiniDecomposition.KoszulResidualSmoothness
+public import DifferentialGeometry.Analysis.Parabolic.RicciLinearization.PalatiniDecomposition.CovariantDerivativeTermJetBounds
+
+@[expose] public section
+
+open DifferentialGeometry.Geometry.Metric.TensorInner.FiberNorm (riemannianFiberNormSq riemannianFiberNormSq_add_le
+  riemannianFiberNormSq_nonneg riemannianFiberNormSq_sub_le)
+open DifferentialGeometry.Analysis.Sobolev
+open DifferentialGeometry.Analysis.Spectral
+open DifferentialGeometry.RicciFlow
+open DifferentialGeometry.Geometry.Connection
+
+noncomputable section
+
+open Bundle Manifold Set Filter DifferentialGeometry.Geometry.TensorField MeasureTheory
+open scoped Manifold Topology ContDiff BigOperators
+
+namespace DifferentialGeometry.Analysis.Parabolic.RicciLinearization.PalatiniDecomposition
+
+
+
+
+open DifferentialGeometry.Analysis.Integration.L2.SmoothSections
+
+open DifferentialGeometry.RicciFlow
+    DifferentialGeometry.Analysis.Sobolev DifferentialGeometry.Analysis.Spectral
+open DifferentialGeometry.Analysis.Spectral.Intrinsic.MetricRealization.Reconstruction.TensorHilbertSobolev
+open DifferentialGeometry.Geometry.Metric.Contraction
+open DifferentialGeometry.Analysis.Parabolic.RicciLinearization.MetricPerturbationPath
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [I.Boundaryless] [BoundarylessManifold I M]
+  [T2Space M] [SigmaCompactSpace M]
+
+private local instance tensorRSRiemannianNormedAddCommGroup_local
+    (r s : ℕ) [h : Bundle.RiemannianBundle (fun b : M ↦ DifferentialGeometry.Geometry.TensorField.TensorRSSpace r s I b)]
+    (b : M) : NormedAddCommGroup (DifferentialGeometry.Geometry.TensorField.TensorRSSpace r s I b) :=
+  (h.g.toCore b).toNormedAddCommGroupOfTopology
+    (h.g.continuousAt b) (h.g.isVonNBounded b)
+
+private lemma real_sixteen_K_bound {S S12 S34 W1 W2 W3 W4 K : ℝ}
+    (h1 : W1 ≤ K) (h2 : W2 ≤ K) (h3 : W3 ≤ K) (h4 : W4 ≤ K)
+    (h12 : S12 ≤ 2 * W1 + 2 * W2) (h34 : S34 ≤ 2 * W3 + 2 * W4)
+    (hs : S ≤ 2 * S12 + 2 * S34) : S ≤ 16 * K := by
+  linarith
+
+private local instance : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+
+omit [SigmaCompactSpace M] in
+omit [NeZero (Module.finrank ℝ E)] [I.Boundaryless] in
+lemma riemannianFiberNormSq_iteratedCovGrad_bdKRaw_le (g₀ : SmoothRiemannianMetric I M)
+    (T : SmoothCcTensor g₀ 0 2) (i : ℕ) (x : M) :
+    riemannianFiberNormSq (I := I) (M := M) g₀ 0 (3 + i) x
+        ((CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i (koszulCovGradRaw (I := I) (M := M) g₀ T)).toSection x)
+          ≤
+      10 * riemannianFiberNormSq (I := I) (M := M) g₀ 0 (2 + (i + 1)) x
+        ((CovariantGradient.iteratedCovGrad (I := I) g₀ 0 2 (i + 1) T).toSection x) := by
+  classical
+  set W : SmoothCcTensor g₀ 0 3 := CovariantGradient.covGrad (I := I) (M := M) g₀ 0 2 T with hW
+  set DA : SmoothCcTensor g₀ 0 3 :=
+    Tensor.CovGrad.RicciDeTurck.domDomCongrSection (I := I) g₀ (Equiv.swap (0 : Fin 3) 2) W with hDA
+  set DB : SmoothCcTensor g₀ 0 3 := Tensor.CovGrad.RicciDeTurck.domDomCongrSection (I := I) g₀ (finRotate 3) W with hDB
+  set DC : SmoothCcTensor g₀ 0 3 :=
+    Tensor.CovGrad.RicciDeTurck.domDomCongrSection (I := I) g₀ (Equiv.swap (1 : Fin 3) 2) W with hDC
+  have hpermW : ∀ σ : Equiv.Perm (Fin 3),
+      riemannianFiberNormSq (I := I) (M := M) g₀ 0 (3 + i) x
+        ((CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i
+          (Tensor.CovGrad.RicciDeTurck.domDomCongrSection (I := I) g₀ σ W)).toSection x) ≤
+      riemannianFiberNormSq (I := I) (M := M) g₀ 0 (2 + (i + 1)) x
+        ((CovariantGradient.iteratedCovGrad (I := I) g₀ 0 2 (i + 1) T).toSection x) := by
+    intro σ
+    rw [Tensor.CovGrad.RicciDeTurck.riemannianFiberNormSq_iteratedCovGrad_domDomCongrSection (I := I) (M := M) g₀ σ W i x]
+    rw [hW]
+    have hcomm := Calculus.CovariantDerivative.riemannianFiberNormSq_iteratedCovGrad_covGrad_comm_db (I := I) (M := M) g₀ 0 2 i T x
+    rw [hcomm]
+  have hkos : koszulCovGradRaw (I := I) (M := M) g₀ T = (1 / 2 : ℝ) • (DA + DB - DC) := by
+    rw [koszulCovGradRaw, hDA, hDB, hDC, hW]
+  have hsub : CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i (DA + DB - DC) =
+      CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DA + CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DB -
+        CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DC := by
+    rw [sub_eq_add_neg, sub_eq_add_neg, iteratedCovGrad_add, iteratedCovGrad_add,
+      iteratedCovGrad_neg]
+  have htoSec : ((CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i
+        (koszulCovGradRaw (I := I) (M := M) g₀ T)).toSection x :
+        TensorRSSpace 0 (3 + i) I x) =
+      (1 / 2 : ℝ) • ((CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DA).toSection x +
+        (CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DB).toSection x -
+        (CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DC).toSection x) := by
+    rw [hkos, DifferentialGeometry.Analysis.Spectral.iteratedCovGrad_smul, hsub]
+    rw [show (((1 / 2 : ℝ) • (CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DA +
+          CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DB -
+          CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DC)).toSection x) =
+        (1 / 2 : ℝ) • ((CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DA +
+          CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DB -
+          CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DC).toSection x) from by
+      rw [SmoothCcTensor.toSection_smul]; rfl]
+    rw [show ((CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DA +
+          CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DB -
+          CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DC).toSection x) =
+        (CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DA).toSection x +
+          (CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DB).toSection x -
+          (CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DC).toSection x from by
+      rw [SmoothCcTensor.toSection_sub, SmoothCcTensor.toSection_add]; rfl]
+  set PA := (CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DA).toSection x with hPA
+  set PB := (CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DB).toSection x with hPB
+  set PC := (CovariantGradient.iteratedCovGrad (I := I) g₀ 0 3 i DC).toSection x with hPC
+  set R2 : ℝ := riemannianFiberNormSq (I := I) (M := M) g₀ 0 (2 + (i + 1)) x
+    ((CovariantGradient.iteratedCovGrad (I := I) g₀ 0 2 (i + 1) T).toSection x) with hR2
+  have hbA : riemannianFiberNormSq (I := I) (M := M) g₀ 0 (3 + i) x PA ≤ R2 :=
+    hpermW (Equiv.swap (0 : Fin 3) 2)
+  have hbB : riemannianFiberNormSq (I := I) (M := M) g₀ 0 (3 + i) x PB ≤ R2 :=
+    hpermW (finRotate 3)
+  have hbC : riemannianFiberNormSq (I := I) (M := M) g₀ 0 (3 + i) x PC ≤ R2 :=
+    hpermW (Equiv.swap (1 : Fin 3) 2)
+  rw [htoSec, DifferentialGeometry.Geometry.Metric.TensorInner.FiberNorm.riemannianFiberNormSq_smul (I := I) (M := M) g₀ 0 (3 + i) x]
+  have hnegC : riemannianFiberNormSq (I := I) (M := M) g₀ 0 (3 + i) x (-PC) =
+      riemannianFiberNormSq (I := I) (M := M) g₀ 0 (3 + i) x PC :=
+    DifferentialGeometry.Analysis.Spectral.riemannianFiberNormSq_neg_fib (I := I) (M := M) g₀ 0 (3 + i) x PC
+  have hR2_nn : 0 ≤ R2 := riemannianFiberNormSq_nonneg (I := I) (M := M) g₀ 0 (2 + (i + 1)) x _
+  have hsum : riemannianFiberNormSq (I := I) (M := M) g₀ 0 (3 + i) x (PA + PB - PC) ≤
+      10 * R2 := by
+    have h1 := riemannianFiberNormSq_add_le (I := I) (M := M) g₀ 0 (3 + i) x (PA + PB) (-PC)
+    have h2 := riemannianFiberNormSq_add_le (I := I) (M := M) g₀ 0 (3 + i) x PA PB
+    rw [hnegC] at h1
+    rw [show PA + PB - PC = (PA + PB) + (-PC) from sub_eq_add_neg _ _]
+    exact TensorHilbert.RicciDeTurck.Remainder.ResidualField.GridWindow.BackgroundDecomposition.le_ten_mul_of_le_two_mul_add_two_mul h1 h2 hbA hbB hbC
+  exact TensorHilbert.RicciDeTurck.Remainder.ResidualField.GridWindow.BackgroundDecomposition.quarter_mul_le_ten_mul_of_le_ten_mul hsum
+    (riemannianFiberNormSq_nonneg (I := I) (M := M) g₀ 0 (3 + i) x (PA + PB - PC))
+
+omit [NeZero (Module.finrank ℝ E)] [I.Boundaryless] [BoundarylessManifold I M] [SigmaCompactSpace M] in
+private lemma koszulResidual_comp_normSq_le
+    (g₀ : SmoothRiemannianMetric I M) (r b c : ℕ)
+    (P : SmoothCcTensor g₀ b c) (T : SmoothCcTensor g₀ r b) (x : M) :
+    riemannianFiberNormSq (I := I) (M := M) g₀ r c x
+        ((OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ r b c P T).toSection x) ≤
+      riemannianFiberNormSq (I := I) (M := M) g₀ b c x (P.toSection x) *
+        riemannianFiberNormSq (I := I) (M := M) g₀ r b x (T.toSection x) := by
+  rw [OperatorField.operatorFieldComposition_toSection]
+  exact OperatorField.riemannianFiberNormSq_compRS_le_mul (I := I) (M := M) g₀ r b c x _ _
+
+omit [SigmaCompactSpace M] [I.Boundaryless] in
+private lemma koszulResidual_permutation_normSq_eq
+    (g₀ : SmoothRiemannianMetric I M) (r s : ℕ) (τ : Equiv.Perm (Fin s))
+    (T : SmoothCcTensor g₀ r s) (x : M) :
+    riemannianFiberNormSq (I := I) (M := M) g₀ r s x
+        ((DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ r s τ T).toSection x) =
+      riemannianFiberNormSq (I := I) (M := M) g₀ r s x (T.toSection x) := by
+  have h := riemannianFiberNormSq_iteratedCovGrad_rs_eq_of_section_domDomCongr
+    (I := I) (M := M) g₀ r s τ T
+    (DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ r s τ T)
+    (fun y d => by
+      rw [DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection_toSection, toModel_rsDomDomCongr_apply]) 0 x
+  rwa [CovariantGradient.iteratedCovGrad_zero, CovariantGradient.iteratedCovGrad_zero] at h
+
+omit [NeZero (Module.finrank ℝ E)] [I.Boundaryless] [BoundarylessManifold I M] [SigmaCompactSpace M] in
+private lemma koszulResidual_comp_normSq_le_caps
+    (g₀ : SmoothRiemannianMetric I M) (r b c : ℕ)
+    (P : SmoothCcTensor g₀ b c) (T : SmoothCcTensor g₀ r b) (x : M)
+    {CP CT : ℝ}
+    (hP : riemannianFiberNormSq (I := I) (M := M) g₀ b c x (P.toSection x) ≤ CP)
+    (hT : riemannianFiberNormSq (I := I) (M := M) g₀ r b x (T.toSection x) ≤ CT)
+    (hCP : 0 ≤ CP) :
+    riemannianFiberNormSq (I := I) (M := M) g₀ r c x
+      ((OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ r b c P T).toSection x) ≤ CP * CT :=
+  (koszulResidual_comp_normSq_le (I := I) (M := M) g₀ r b c P T x).trans
+    (mul_le_mul hP hT
+      (riemannianFiberNormSq_nonneg (I := I) (M := M) g₀ r b x _) hCP)
+
+omit [I.Boundaryless] [BoundarylessManifold I M] [SigmaCompactSpace M] in
+private lemma koszulResidual_slotExtend_normSq_le
+    (g₀ : SmoothRiemannianMetric I M) (r s : ℕ)
+    (T : SmoothCcTensor g₀ r s) (x : M) {C : ℝ}
+    (hT : riemannianFiberNormSq (I := I) (M := M) g₀ r s x (T.toSection x) ≤ C) :
+    riemannianFiberNormSq (I := I) (M := M) g₀ (r + 1) (s + 1) x
+      ((OperatorField.Defs.Spectral.slotExtend (I := I) (M := M) g₀ r s T).toSection x) ≤
+        (Module.finrank ℝ E : ℝ) * C := by
+  rw [riemannianFiberNormSq_slotExtend_eq]
+  exact mul_le_mul_of_nonneg_left hT (Nat.cast_nonneg _)
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [I.Boundaryless] [BoundarylessManifold I M] [T2Space M] [SigmaCompactSpace M] in
+private lemma koszulResidual_four_terms_normSq_le
+    (g₀ : SmoothRiemannianMetric I M) (r s : ℕ)
+    (A B C D : SmoothCcTensor g₀ r s) (x : M) {K : ℝ}
+    (hA : riemannianFiberNormSq (I := I) (M := M) g₀ r s x (A.toSection x) ≤ K)
+    (hB : riemannianFiberNormSq (I := I) (M := M) g₀ r s x (B.toSection x) ≤ K)
+    (hC : riemannianFiberNormSq (I := I) (M := M) g₀ r s x (C.toSection x) ≤ K)
+    (hD : riemannianFiberNormSq (I := I) (M := M) g₀ r s x (D.toSection x) ≤ K) :
+    riemannianFiberNormSq (I := I) (M := M) g₀ r s x
+      (((A + B) - (C + D)).toSection x) ≤ 16 * K := by
+  rw [SmoothCcTensor.toSection_sub, SmoothCcTensor.toSection_add,
+    SmoothCcTensor.toSection_add]
+  exact real_sixteen_K_bound hA hB hC hD
+    (riemannianFiberNormSq_add_le (I := I) (M := M) g₀ r s x _ _)
+    (riemannianFiberNormSq_add_le (I := I) (M := M) g₀ r s x _ _)
+    (riemannianFiberNormSq_sub_le (I := I) (M := M) g₀ r s x _ _)
+
+omit [SigmaCompactSpace M] [I.Boundaryless] in
+private lemma koszulResidual_weightedTerm_normSq_le
+    (g₀ g : SmoothRiemannianMetric I M) (T : SmoothCcTensor g₀ 0 2)
+    (x : M) (τ : Equiv.Perm (Fin 6)) {CD K : ℝ}
+    (hD : riemannianFiberNormSq (I := I) (M := M) g₀ 6 4 x
+      ((cometricDoubleTraceSmoothCcTensor (I := I) (M := M) g₀ g 4).toSection x) ≤ CD)
+    (hRaw : riemannianFiberNormSq (I := I) (M := M) g₀ 0 3 x
+      ((koszulCovGradRaw (I := I) (M := M) g₀ T).toSection x) ≤ K)
+    (hK : riemannianFiberNormSq (I := I) (M := M) g₀ 0 3 x
+      ((DifferentialGeometry.Geometry.Operator.Tensor.koszulCovecCc (I := I) g₀ T).toSection x) ≤ K)
+    (hCD : 0 ≤ CD) (hK0 : 0 ≤ K) :
+    riemannianFiberNormSq (I := I) (M := M) g₀ 0 4 x
+      ((sharpGradKoszulWeightedTerm (I := I) (M := M) g₀ g τ T T).toSection x) ≤
+        CD * ((Module.finrank ℝ E : ℝ) * ((Module.finrank ℝ E : ℝ) *
+          ((Module.finrank ℝ E : ℝ) * (K * K)))) := by
+  let f : ℝ := Module.finrank ℝ E
+  have hf : 0 ≤ f := Nat.cast_nonneg _
+  let A := Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 3 3
+    (koszulCovGradRaw (I := I) (M := M) g₀ T)
+  let Z := OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 3 6 A
+    (DifferentialGeometry.Geometry.Operator.Tensor.koszulCovecCc (I := I) g₀ T)
+  have hA : riemannianFiberNormSq (I := I) (M := M) g₀ 3 6 x (A.toSection x) ≤
+      f * (f * (f * K)) :=
+    koszulResidual_slotExtend_normSq_le (I := I) (M := M) g₀ 2 5 _ x
+      (koszulResidual_slotExtend_normSq_le (I := I) (M := M) g₀ 1 4 _ x
+        (koszulResidual_slotExtend_normSq_le (I := I) (M := M) g₀ 0 3 _ x hRaw))
+  have hZ : riemannianFiberNormSq (I := I) (M := M) g₀ 0 6 x (Z.toSection x) ≤
+      f * (f * (f * (K * K))) := by
+    simpa only [mul_assoc] using
+      koszulResidual_comp_normSq_le_caps (I := I) (M := M) g₀ 0 3 6 A _ x hA hK
+        (mul_nonneg hf (mul_nonneg hf (mul_nonneg hf hK0)))
+  have hZperm : riemannianFiberNormSq (I := I) (M := M) g₀ 0 6 x
+      ((DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 0 6 τ Z).toSection x) ≤
+      f * (f * (f * (K * K))) := by
+    rw [koszulResidual_permutation_normSq_eq]
+    exact hZ
+  exact koszulResidual_comp_normSq_le_caps (I := I) (M := M) g₀ 0 6 4 _ _ x
+    hD hZperm hCD
+
+omit [SigmaCompactSpace M] [I.Boundaryless] in
+private lemma koszulResidual_slotExtendTwo_perm_normSq_le
+    (g₀ : SmoothRiemannianMetric I M) (T : SmoothCcTensor g₀ 0 4)
+    (x : M) (τ : Equiv.Perm (Fin 6)) {C : ℝ}
+    (hT : riemannianFiberNormSq (I := I) (M := M) g₀ 0 4 x (T.toSection x) ≤ C) :
+    riemannianFiberNormSq (I := I) (M := M) g₀ 2 6 x
+      ((DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 τ
+        (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2 T)).toSection x) ≤
+      (Module.finrank ℝ E : ℝ) * ((Module.finrank ℝ E : ℝ) * C) := by
+  rw [koszulResidual_permutation_normSq_eq]
+  exact koszulResidual_slotExtend_normSq_le (I := I) (M := M) g₀ 1 5 _ x
+    (koszulResidual_slotExtend_normSq_le (I := I) (M := M) g₀ 0 4 _ x hT)
+
+theorem koszul_residual_uniform_bound_on_metric_path
+    (g₀ : SmoothRiemannianMetric I M) (a : ℕ)
+    (ha_super : 2 * Module.finrank ℝ E + 10 ≤ a) {R : ℝ} (hR : 0 ≤ R)
+    {δ₀ : ℝ} (hδ₀ : δ₀ < 1) :
+    ∃ Λ : ℝ, 0 ≤ Λ ∧
+      ∀ (T : SmoothCcTensor g₀ 0 2)
+        {δ : ℝ} (_hδ_le : δ ≤ δ₀)
+        (hδ : DifferentialGeometry.Geometry.Metric.Perturbation.metricCauchySchwarzBound (I := I) (M := M) g₀ (ccTensorBilinSymm (I := I) g₀ T) δ)
+        (hδZ : DifferentialGeometry.Geometry.Metric.Perturbation.metricCauchySchwarzBound (I := I) (M := M) g₀
+          (ccTensorBilinSymm (I := I) g₀ (0 : SmoothCcTensor g₀ 0 2)) δ),
+        (∀ j : ℕ, j ≤ a + 2 → ‖CovariantGradient.iteratedCovGrad (I := I) g₀ 0 2 j T‖ ≤ R) →
+        ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ x : M,
+          riemannianFiberNormSq (I := I) (M := M) g₀ 2 2 x
+              ((ResidualCoefficient.ricciCovariantTermSharpGradKoszulResidualField (I := I) (M := M) g₀
+                (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s) (s • T)).toSection x) ≤ Λ := by
+  classical
+  set δ₁ : ℝ := max δ₀ 0 with hδ₁_def
+  have hδ₁_lt : δ₁ < 1 := max_lt hδ₀ one_pos
+  obtain ⟨CP, hCP_nn, hCP⟩ := palatiniPairTraceOp_tgrid (I := I) (M := M) g₀ hδ₁_lt
+  obtain ⟨C4, hC4_nn, hC4⟩ := cometricDoubleTrace_iteratedCovGrad_gridWindow (I := I) (M := M) g₀ 4 hδ₁_lt
+  obtain ⟨Csob1, hCsob1_nn, hcap1⟩ :=
+    exists_sobolev_pointwise_bound_first_order (I := I) (M := M) (E := E) g₀ a ha_super
+  set fr : ℝ := (Module.finrank ℝ E : ℝ) with hfr_def
+  have hfr_nn : 0 ≤ fr := Nat.cast_nonneg _
+  set ZB : ℝ := fr * (fr * (fr *
+    ((10 * (Csob1 * R) ^ 2) * (10 * (Csob1 * R) ^ 2)))) with hZB_def
+  have hZB_nn : 0 ≤ ZB := by positivity
+  refine ⟨4 * (CP 0 * (fr * (fr * (16 * (C4 0 * ZB))))),
+    mul_nonneg (by norm_num) (mul_nonneg (hCP_nn 0) (mul_nonneg hfr_nn (mul_nonneg hfr_nn
+      (mul_nonneg (by norm_num) (mul_nonneg (hC4_nn 0) hZB_nn))))), ?_⟩
+  intro T δ hδ_le hδ hδZ hball s hs x
+  let g : SmoothRiemannianMetric I M := metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s
+  by_cases hM : Nonempty M
+  swap
+  · exact ((not_nonempty_iff.mp hM).false x).elim
+  obtain ⟨x₀⟩ := hM
+  have hδ0 : 0 ≤ δ := metricCauchySchwarzBound_nonneg (I := I) (M := M) g₀ x₀ T hδ
+  have hδ_le' : δ ≤ δ₁ := le_trans hδ_le (le_max_left _ _)
+  have hδ_lt : δ < 1 := lt_of_le_of_lt hδ_le hδ₀
+  have hs_mem : s ∈ metricPerturbationPathDomain (δ := δ) (δ' := δ) :=
+    Icc_subset_metricPerturbationPathDomain hδ_lt hδ_lt hs
+  obtain ⟨hs0, hs1⟩ := hs
+  have htie0 : ∀ (y : M) (v w : TangentSpace I y),
+      g.inner y v w =
+        g₀.inner y v w +
+          ccTensorBilinSymm (I := I) g₀ (convexPerturbation (I := I) g₀ T 0 s) y v w :=
+    fun y v w => metricPerturbationPath_inner_of_mem (I := I) g₀ T 0 hδ hδZ hs_mem y v w
+  have hδP : DifferentialGeometry.Geometry.Metric.Perturbation.metricCauchySchwarzBound (I := I) (M := M) g₀
+      (ccTensorBilinSymm (I := I) g₀ (convexPerturbation (I := I) g₀ T 0 s)) δ := by
+    intro y v w
+    have hraw := convexPerturbation_gFibreOpBound_abs (I := I) g₀ T 0 hδ hδZ s y v w
+    have heq : |1 - s| * δ + |s| * δ = δ := by
+      rw [abs_of_nonneg (sub_nonneg.mpr hs1), abs_of_nonneg hs0]
+      ring
+    rwa [heq] at hraw
+  have htie : ∀ (y : M) (v w : TangentSpace I y),
+      g.inner y v w =
+        g₀.inner y v w + ccTensorBilinSymm (I := I) g₀ (s • T) y v w := by
+    intro y v w
+    have h0 := htie0 y v w
+    rwa [show convexPerturbation (I := I) g₀ T 0 s = s • T from by
+      rw [convexPerturbation, smul_zero, zero_add]] at h0
+  let W : Equiv.Perm (Fin 6) → SmoothCcTensor g₀ 0 4 := fun τ =>
+    sharpGradKoszulWeightedTerm (I := I) (M := M) g₀ g τ T T
+  let X : SmoothCcTensor g₀ 0 4 :=
+    (W sharpGradKoszulPermutationOne + W sharpGradKoszulPermutationTwo) -
+      (W sharpGradKoszulPermutationThree + W sharpGradKoszulPermutationFour)
+  let P : SmoothCcTensor g₀ 6 2 :=
+    cometricDoublePairTraceCoefficient (I := I) (M := M) g₀ g
+  let Xi : SmoothCcTensor g₀ 2 6 :=
+    DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+      (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2 X)
+  let F : SmoothCcTensor g₀ 2 2 :=
+    OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 2 6 2 P Xi
+  have hfield : ResidualCoefficient.ricciCovariantTermSharpGradKoszulResidualField (I := I) (M := M) g₀
+      g (s • T) =
+      ((2 : ℝ) * (s * s)) •
+        F := by
+    rw [ricciCovariantTermSharpGradKoszulResidualField_eq_decomposition (I := I) (M := M) g₀ g
+      (s • T) (s • T) htie]
+    rw [sharpGradKoszulDecomposition_smul (I := I) (M := M) g₀ g T s]
+    rw [OperatorField.operatorFieldComposition_smul_right (I := I) (M := M) g₀ 2 6 2 (s * s)
+      P
+      Xi]
+    rw [smul_smul]
+  rw [hfield]
+  rw [show ((((2 : ℝ) * (s * s)) •
+      F).toSection x) =
+      ((2 : ℝ) * (s * s)) •
+        (F.toSection x) from by
+    rw [SmoothCcTensor.toSection_smul]; rfl]
+  rw [DifferentialGeometry.Geometry.Metric.TensorInner.FiberNorm.riemannianFiberNormSq_smul (I := I) (M := M) g₀ 2 2 x]
+  have hss : 0 ≤ s * s := mul_nonneg hs0 hs0
+  have hs2 : s * s ≤ 1 := by nlinarith only [hs0, hs1]
+  have hsq1 : ((2 : ℝ) * (s * s)) ^ 2 ≤ 4 := by nlinarith only [hss, hs2]
+  have hPTO : riemannianFiberNormSq (I := I) (M := M) g₀ 6 2 x
+      (P.toSection x) ≤
+        CP 0 := by
+    have h := hCP g
+      (convexPerturbation (I := I) g₀ T 0 s) htie0 hδ_le' hδ0 hδP 0 x
+    rw [CovariantGradient.iteratedCovGrad_zero] at h
+    refine le_trans h (le_of_eq ?_)
+    rw [Sobolev.antidiagonalTupleGridWindow, Finset.sum_range_one,
+      Combinatorics.compositionGrid_zero, mul_one]
+  have hDT4cap : riemannianFiberNormSq (I := I) (M := M) g₀ 6 4 x
+      ((cometricDoubleTraceSmoothCcTensor (I := I) (M := M) g₀ g
+        4).toSection x) ≤ C4 0 := by
+    have h := hC4 g
+      (convexPerturbation (I := I) g₀ T 0 s) htie0 hδ_le' hδ0 hδP 0 x
+    rw [CovariantGradient.iteratedCovGrad_zero] at h
+    refine le_trans h (le_of_eq ?_)
+    rw [Sobolev.antidiagonalTupleGridWindow, Finset.sum_range_one,
+      Combinatorics.compositionGrid_zero, mul_one]
+  have hcapT1 : riemannianFiberNormSq (I := I) (M := M) g₀ 0 (2 + 1) x
+      ((CovariantGradient.iteratedCovGrad (I := I) g₀ 0 2 1 T).toSection x) ≤ (Csob1 * R) ^ 2 :=
+    hcap1 T hR hball x
+  have hKRawcap : riemannianFiberNormSq (I := I) (M := M) g₀ 0 3 x
+      ((koszulCovGradRaw (I := I) (M := M) g₀ T).toSection x) ≤
+      10 * (Csob1 * R) ^ 2 := by
+    have h := riemannianFiberNormSq_iteratedCovGrad_bdKRaw_le (I := I) (M := M) g₀ T 0 x
+    rw [CovariantGradient.iteratedCovGrad_zero] at h
+    refine le_trans h ?_
+    have h10 : (0 : ℝ) ≤ 10 := by norm_num
+    exact mul_le_mul_of_nonneg_left hcapT1 h10
+  have hKcap : riemannianFiberNormSq (I := I) (M := M) g₀ 0 3 x
+      ((DifferentialGeometry.Geometry.Operator.Tensor.koszulCovecCc (I := I) g₀ T).toSection x) ≤
+      10 * (Csob1 * R) ^ 2 := by
+    have h := DifferentialGeometry.Analysis.Spectral.Tensor.CovGrad.CurvatureCoefficientDifferenceJetTower.riemannianFiberNormSq_iteratedCovGrad_koszulCovecCc_pointwise (I := I) (M := M) g₀ T 0 x
+    rw [CovariantGradient.iteratedCovGrad_zero] at h
+    refine le_trans h ?_
+    have h10 : (0 : ℝ) ≤ 10 := by norm_num
+    exact mul_le_mul_of_nonneg_left hcapT1 h10
+  have hWcap : ∀ τ : Equiv.Perm (Fin 6), riemannianFiberNormSq (I := I) (M := M) g₀ 0 4 x
+      ((W τ).toSection x) ≤ C4 0 * ZB := by
+    intro τ
+    exact koszulResidual_weightedTerm_normSq_le (I := I) (M := M) g₀ g T x τ
+      hDT4cap hKRawcap hKcap (hC4_nn 0) (mul_nonneg (by norm_num) (sq_nonneg _))
+  have hXval : riemannianFiberNormSq (I := I) (M := M) g₀ 0 4 x
+      (X.toSection x) ≤ 16 * (C4 0 * ZB) :=
+    koszulResidual_four_terms_normSq_le (I := I) (M := M) g₀ 0 4 _ _ _ _ x
+      (hWcap sharpGradKoszulPermutationOne) (hWcap sharpGradKoszulPermutationTwo)
+      (hWcap sharpGradKoszulPermutationThree) (hWcap sharpGradKoszulPermutationFour)
+  have hXi : riemannianFiberNormSq (I := I) (M := M) g₀ 2 6 x
+      (Xi.toSection x) ≤ fr * (fr * (16 * (C4 0 * ZB))) :=
+    koszulResidual_slotExtendTwo_perm_normSq_le (I := I) (M := M) g₀ X x
+      TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation hXval
+  have hF : riemannianFiberNormSq (I := I) (M := M) g₀ 2 2 x (F.toSection x) ≤
+      CP 0 * (fr * (fr * (16 * (C4 0 * ZB)))) :=
+    koszulResidual_comp_normSq_le_caps (I := I) (M := M) g₀ 2 6 2 P Xi x
+      hPTO hXi (hCP_nn 0)
+  exact mul_le_mul hsq1 hF
+    (riemannianFiberNormSq_nonneg (I := I) (M := M) g₀ 2 2 x _) (by norm_num)
+
+theorem exists_ricciContractionRemainderField_metricPerturbationPath_riemannianFiberNormSq_uniformBound
+    (g₀ : SmoothRiemannianMetric I M) (a : ℕ)
+    (ha_super : 2 * Module.finrank ℝ E + 10 ≤ a) {R : ℝ} (hR : 0 ≤ R)
+    {δ₀ : ℝ} (hδ₀ : δ₀ < 1) :
+    ∃ Λ : ℝ, 0 ≤ Λ ∧
+      ∀ (T : SmoothCcTensor g₀ 0 2)
+        {δ : ℝ} (_hδ_le : δ ≤ δ₀)
+        (hδ : DifferentialGeometry.Geometry.Metric.Perturbation.metricCauchySchwarzBound (I := I) (M := M) g₀ (ccTensorBilinSymm (I := I) g₀ T) δ)
+        (hδZ : DifferentialGeometry.Geometry.Metric.Perturbation.metricCauchySchwarzBound (I := I) (M := M) g₀
+          (ccTensorBilinSymm (I := I) g₀ (0 : SmoothCcTensor g₀ 0 2)) δ),
+        (∀ j : ℕ, j ≤ a + 2 → ‖CovariantGradient.iteratedCovGrad (I := I) g₀ 0 2 j T‖ ≤ R) →
+        ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ x : M,
+          riemannianFiberNormSq (I := I) (M := M) g₀ 2 2 x
+              ((ResidualCoefficient.ricciContractionRemainderField (I := I) (M := M) g₀
+                (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s) (s • T)).toSection x) ≤ Λ := by
+  classical
+  set δ₁ : ℝ := max δ₀ 0 with hδ₁_def
+  have hδ₁_lt : δ₁ < 1 := max_lt hδ₀ one_pos
+  obtain ⟨CP, hCP_nn, hCP⟩ := palatiniPairTraceOp_tgrid (I := I) (M := M) g₀ hδ₁_lt
+  obtain ⟨Csob, hCsob_nn, hTcapAll⟩ :=
+    DifferentialGeometry.Analysis.Parabolic.RicciLinearization.PalatiniDecomposition.exists_sobolev_pointwise_bound_zero_order (I := I) (M := M) (E := E) g₀ a ha_super
+  obtain ⟨KD4, hKD4_nn, hKD4⟩ :=
+    Calculus.Manifold.exists_bound_riemannianFiberNormSq_smoothCcTensor (I := I) (M := M) g₀ 6 4
+      (cometricDoubleTraceField (I := I) g₀ 4)
+  obtain ⟨KsR, hKsR_nn, hKsR⟩ :=
+    Calculus.Manifold.exists_bound_riemannianFiberNormSq_smoothCcTensor (I := I) (M := M) g₀ 2 6
+      (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+        (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀))
+  set fr : ℝ := (Module.finrank ℝ E : ℝ) with hfr_def
+  have hfr_nn : 0 ≤ fr := Nat.cast_nonneg _
+  refine ⟨CP 0 * (fr * (fr * (4 * (KD4 * (KsR * (Csob * R) ^ 2))))),
+    mul_nonneg (hCP_nn 0) (mul_nonneg hfr_nn (mul_nonneg hfr_nn (mul_nonneg (by norm_num)
+      (mul_nonneg hKD4_nn (mul_nonneg hKsR_nn (sq_nonneg _)))))), ?_⟩
+  intro T δ hδ_le hδ hδZ hball s hs x
+  by_cases hM : Nonempty M
+  swap
+  · exact ((not_nonempty_iff.mp hM).false x).elim
+  obtain ⟨x₀⟩ := hM
+  have hδ0 : 0 ≤ δ := metricCauchySchwarzBound_nonneg (I := I) (M := M) g₀ x₀ T hδ
+  have hδ_le' : δ ≤ δ₁ := le_trans hδ_le (le_max_left _ _)
+  have hδ_lt : δ < 1 := lt_of_le_of_lt hδ_le hδ₀
+  have hs_mem : s ∈ metricPerturbationPathDomain (δ := δ) (δ' := δ) :=
+    Icc_subset_metricPerturbationPathDomain hδ_lt hδ_lt hs
+  obtain ⟨hs0, hs1⟩ := hs
+  have htie : ∀ (y : M) (v w : TangentSpace I y),
+      (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s).inner y v w =
+        g₀.inner y v w +
+          ccTensorBilinSymm (I := I) g₀ (convexPerturbation (I := I) g₀ T 0 s) y v w :=
+    fun y v w => metricPerturbationPath_inner_of_mem (I := I) g₀ T 0 hδ hδZ hs_mem y v w
+  have hδP : DifferentialGeometry.Geometry.Metric.Perturbation.metricCauchySchwarzBound (I := I) (M := M) g₀
+      (ccTensorBilinSymm (I := I) g₀ (convexPerturbation (I := I) g₀ T 0 s)) δ := by
+    intro y v w
+    have hraw := convexPerturbation_gFibreOpBound_abs (I := I) g₀ T 0 hδ hδZ s y v w
+    have heq : |1 - s| * δ + |s| * δ = δ := by
+      rw [abs_of_nonneg (sub_nonneg.mpr hs1), abs_of_nonneg hs0]
+      ring
+    rwa [heq] at hraw
+  have hfield : ResidualCoefficient.ricciContractionRemainderField (I := I) (M := M) g₀
+      (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s) (s • T) =
+      ((-(1 / 2) : ℝ) * s) •
+        OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 2 6 2
+          (cometricDoublePairTraceCoefficient (I := I) (M := M) g₀ (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s))
+          (DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+            (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+              (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+                palatiniRicciContractionWeightB (I := I) (M := M) g₀ T))) := by
+    rw [palatiniRicciContraction_eq_decomposition (I := I) (M := M) g₀
+      (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s) (s • T)]
+    rw [palatiniRicciContractionXi_smul (I := I) (M := M) g₀ T s]
+    rw [OperatorField.operatorFieldComposition_smul_right (I := I) (M := M) g₀ 2 6 2 s
+      (cometricDoublePairTraceCoefficient (I := I) (M := M) g₀ (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s))
+      (DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+        (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+          (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+            palatiniRicciContractionWeightB (I := I) (M := M) g₀ T)))]
+    rw [smul_smul]
+  rw [hfield]
+  rw [show (((((-(1 / 2) : ℝ) * s) •
+      OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 2 6 2
+        (cometricDoublePairTraceCoefficient (I := I) (M := M) g₀ (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s))
+        (DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+          (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+            (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+              palatiniRicciContractionWeightB (I := I) (M := M) g₀ T)))).toSection x)) =
+      ((-(1 / 2) : ℝ) * s) •
+        ((OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 2 6 2
+          (cometricDoublePairTraceCoefficient (I := I) (M := M) g₀ (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s))
+          (DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+            (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+              (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+                palatiniRicciContractionWeightB (I := I) (M := M) g₀ T)))).toSection x) from by
+    rw [SmoothCcTensor.toSection_smul]; rfl]
+  rw [DifferentialGeometry.Geometry.Metric.TensorInner.FiberNorm.riemannianFiberNormSq_smul (I := I) (M := M) g₀ 2 2 x]
+  have hsq1 : ((-(1 / 2) : ℝ) * s) ^ 2 ≤ 1 := by nlinarith only [hs0, hs1]
+  have hcomp : riemannianFiberNormSq (I := I) (M := M) g₀ 2 2 x
+      ((OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 2 6 2
+        (cometricDoublePairTraceCoefficient (I := I) (M := M) g₀ (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s))
+        (DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+          (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+            (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+              palatiniRicciContractionWeightB (I := I) (M := M) g₀ T)))).toSection x) ≤
+      riemannianFiberNormSq (I := I) (M := M) g₀ 6 2 x
+          ((cometricDoublePairTraceCoefficient (I := I) (M := M) g₀
+            (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s)).toSection x) *
+        riemannianFiberNormSq (I := I) (M := M) g₀ 2 6 x
+          ((DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+            (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+              (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+                palatiniRicciContractionWeightB (I := I) (M := M) g₀ T))).toSection x) := by
+    rw [OperatorField.operatorFieldComposition_toSection]
+    exact OperatorField.riemannianFiberNormSq_compRS_le_mul (I := I) (M := M) g₀ 2 6 2 x
+      ((cometricDoublePairTraceCoefficient (I := I) (M := M) g₀
+        (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s)).toSection x)
+      ((DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+        (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+          (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+            palatiniRicciContractionWeightB (I := I) (M := M) g₀ T))).toSection x)
+  have hPTO : riemannianFiberNormSq (I := I) (M := M) g₀ 6 2 x
+      ((cometricDoublePairTraceCoefficient (I := I) (M := M) g₀
+        (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s)).toSection x) ≤ CP 0 := by
+    have h := hCP (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s)
+      (convexPerturbation (I := I) g₀ T 0 s) htie hδ_le' hδ0 hδP 0 x
+    rw [CovariantGradient.iteratedCovGrad_zero] at h
+    refine le_trans h (le_of_eq ?_)
+    rw [Sobolev.antidiagonalTupleGridWindow, Finset.sum_range_one,
+      Combinatorics.compositionGrid_zero, mul_one]
+  have hTcap : riemannianFiberNormSq (I := I) (M := M) g₀ 0 2 x
+      (T.toSection x) ≤ (Csob * R) ^ 2 := hTcapAll T hR hball x
+  have hXi : riemannianFiberNormSq (I := I) (M := M) g₀ 2 6 x
+      ((DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+        (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+          (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+            palatiniRicciContractionWeightB (I := I) (M := M) g₀ T))).toSection x) ≤
+      fr * (fr * (4 * (KD4 * (KsR * (Csob * R) ^ 2)))) := by
+    have hWgen : ∀ σw : Equiv.Perm (Fin 6),
+        riemannianFiberNormSq (I := I) (M := M) g₀ 0 4 x
+          ((OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 6 4 (cometricDoubleTraceField (I := I) g₀ 4)
+            (DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 0 6 σw
+              (OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 2 6
+                (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+                  (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀)) T))).toSection x) ≤
+        KD4 * (KsR * (Csob * R) ^ 2) := by
+      intro σw
+      have hc1 : riemannianFiberNormSq (I := I) (M := M) g₀ 0 4 x
+          ((OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 6 4 (cometricDoubleTraceField (I := I) g₀ 4)
+            (DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 0 6 σw
+              (OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 2 6
+                (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+                  (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀)) T))).toSection x) ≤
+          riemannianFiberNormSq (I := I) (M := M) g₀ 6 4 x
+              ((cometricDoubleTraceField (I := I) g₀ 4).toSection x) *
+            riemannianFiberNormSq (I := I) (M := M) g₀ 0 6 x
+              ((DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 0 6 σw
+                (OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 2 6
+                  (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+                    (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀)) T)).toSection x) := by
+        rw [OperatorField.operatorFieldComposition_toSection]
+        exact OperatorField.riemannianFiberNormSq_compRS_le_mul (I := I) (M := M) g₀ 0 6 4 x _ _
+      have hperm : riemannianFiberNormSq (I := I) (M := M) g₀ 0 6 x
+          ((DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 0 6 σw
+            (OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 2 6
+              (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+                (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀)) T)).toSection x) =
+          riemannianFiberNormSq (I := I) (M := M) g₀ 0 6 x
+            ((OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 2 6
+              (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+                (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀)) T).toSection x) := by
+        have h := riemannianFiberNormSq_iteratedCovGrad_rs_eq_of_section_domDomCongr (I := I)
+          (M := M)
+          g₀ 0 6 σw
+          (OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 2 6
+            (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+              (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀)) T)
+          (DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 0 6 σw
+            (OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 2 6
+              (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+                (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀)) T))
+          (fun y d => by
+            rw [DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection_toSection, toModel_rsDomDomCongr_apply]) 0 x
+        rwa [CovariantGradient.iteratedCovGrad_zero, CovariantGradient.iteratedCovGrad_zero] at h
+      have hc2 : riemannianFiberNormSq (I := I) (M := M) g₀ 0 6 x
+          ((OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 2 6
+            (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+              (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀)) T).toSection x) ≤
+          riemannianFiberNormSq (I := I) (M := M) g₀ 2 6 x
+              ((Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+                (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀)).toSection x) *
+            riemannianFiberNormSq (I := I) (M := M) g₀ 0 2 x (T.toSection x) := by
+        rw [OperatorField.operatorFieldComposition_toSection]
+        exact OperatorField.riemannianFiberNormSq_compRS_le_mul (I := I) (M := M) g₀ 0 2 6 x _ _
+      have hKsRx := hKsR x
+      have hKD4x := hKD4 x
+      have hriemannianFiberNormSq2 : (0 : ℝ) ≤ riemannianFiberNormSq (I := I) (M := M) g₀ 0 6 x
+          ((DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 0 6 σw
+            (OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 2 6
+              (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+                (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀)) T)).toSection x) :=
+        riemannianFiberNormSq_nonneg (I := I) (M := M) g₀ 0 6 x _
+      have hTnn : (0 : ℝ) ≤ riemannianFiberNormSq (I := I) (M := M) g₀ 0 2 x
+          (T.toSection x) :=
+        riemannianFiberNormSq_nonneg (I := I) (M := M) g₀ 0 2 x _
+      have hsE : (0 : ℝ) ≤ riemannianFiberNormSq (I := I) (M := M) g₀ 2 6 x
+          ((Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+            (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀)).toSection x) :=
+        riemannianFiberNormSq_nonneg (I := I) (M := M) g₀ 2 6 x _
+      have hD4nn : (0 : ℝ) ≤ riemannianFiberNormSq (I := I) (M := M) g₀ 6 4 x
+          ((cometricDoubleTraceField (I := I) g₀ 4).toSection x) :=
+        riemannianFiberNormSq_nonneg (I := I) (M := M) g₀ 6 4 x _
+      calc riemannianFiberNormSq (I := I) (M := M) g₀ 0 4 x
+            ((OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 6 4
+              (cometricDoubleTraceField (I := I) g₀ 4)
+              (DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 0 6 σw
+                (OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 2 6
+                  (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+                    (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀)) T))).toSection x)
+          ≤ riemannianFiberNormSq (I := I) (M := M) g₀ 6 4 x
+                ((cometricDoubleTraceField (I := I) g₀ 4).toSection x) *
+              riemannianFiberNormSq (I := I) (M := M) g₀ 0 6 x
+                ((DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 0 6 σw
+                  (OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 2 6
+                    (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+                      (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀)) T)).toSection x) := hc1
+        _ ≤ KD4 * riemannianFiberNormSq (I := I) (M := M) g₀ 0 6 x
+              ((DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 0 6 σw
+                (OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 2 6
+                  (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+                    (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀)) T)).toSection x) :=
+            mul_le_mul_of_nonneg_right hKD4x hriemannianFiberNormSq2
+        _ = KD4 * riemannianFiberNormSq (I := I) (M := M) g₀ 0 6 x
+              ((OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 0 2 6
+                (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+                  (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀)) T).toSection x) := by
+            rw [hperm]
+        _ ≤ KD4 * (riemannianFiberNormSq (I := I) (M := M) g₀ 2 6 x
+              ((Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+                (riemannLoweredCc (I := I) (M := M) g₀ g₀ g₀)).toSection x) *
+              riemannianFiberNormSq (I := I) (M := M) g₀ 0 2 x (T.toSection x)) :=
+            mul_le_mul_of_nonneg_left hc2 hKD4_nn
+        _ ≤ KD4 * (KsR * (Csob * R) ^ 2) := by
+            refine mul_le_mul_of_nonneg_left ?_ hKD4_nn
+            exact mul_le_mul hKsRx hTcap hTnn hKsR_nn
+    have hperm6 : riemannianFiberNormSq (I := I) (M := M) g₀ 2 6 x
+        ((DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+          (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+            (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+              palatiniRicciContractionWeightB (I := I) (M := M) g₀ T))).toSection x) =
+        riemannianFiberNormSq (I := I) (M := M) g₀ 2 6 x
+          ((Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+            (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+              palatiniRicciContractionWeightB (I := I) (M := M) g₀ T)).toSection x) := by
+      have h := riemannianFiberNormSq_iteratedCovGrad_rs_eq_of_section_domDomCongr (I := I) (M := M)
+        g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+        (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+          (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+            palatiniRicciContractionWeightB (I := I) (M := M) g₀ T))
+        (DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+          (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+            (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+              palatiniRicciContractionWeightB (I := I) (M := M) g₀ T)))
+        (fun y d => by
+          rw [DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection_toSection, toModel_rsDomDomCongr_apply]) 0 x
+      rwa [CovariantGradient.iteratedCovGrad_zero, CovariantGradient.iteratedCovGrad_zero] at h
+    have hslot2 : riemannianFiberNormSq (I := I) (M := M) g₀ 2 6 x
+        ((Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+          (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+            palatiniRicciContractionWeightB (I := I) (M := M) g₀ T)).toSection x) ≤
+        fr * riemannianFiberNormSq (I := I) (M := M) g₀ 1 5 x
+          ((Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 1
+            (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+              palatiniRicciContractionWeightB (I := I) (M := M) g₀ T)).toSection x) := by
+      have h := riemannianFiberNormSq_iteratedCovGrad_slotExtend_le (I := I) (M := M) g₀ 1 5
+        (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 1
+          (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+            palatiniRicciContractionWeightB (I := I) (M := M) g₀ T)) 0 x
+      rwa [CovariantGradient.iteratedCovGrad_zero, CovariantGradient.iteratedCovGrad_zero] at h
+    have hslot1 : riemannianFiberNormSq (I := I) (M := M) g₀ 1 5 x
+        ((Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 1
+          (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+            palatiniRicciContractionWeightB (I := I) (M := M) g₀ T)).toSection x) ≤
+        fr * riemannianFiberNormSq (I := I) (M := M) g₀ 0 4 x
+          ((palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+            palatiniRicciContractionWeightB (I := I) (M := M) g₀ T).toSection x) := by
+      have h := riemannianFiberNormSq_iteratedCovGrad_slotExtend_le (I := I) (M := M) g₀ 0 4
+        (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+          palatiniRicciContractionWeightB (I := I) (M := M) g₀ T) 0 x
+      rwa [CovariantGradient.iteratedCovGrad_zero, CovariantGradient.iteratedCovGrad_zero] at h
+    have hW4 : riemannianFiberNormSq (I := I) (M := M) g₀ 0 4 x
+        ((palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+          palatiniRicciContractionWeightB (I := I) (M := M) g₀ T).toSection x) ≤
+        4 * (KD4 * (KsR * (Csob * R) ^ 2)) := by
+      have hsplit : ((palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+          palatiniRicciContractionWeightB (I := I) (M := M) g₀ T).toSection x) =
+          (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T).toSection x +
+            (palatiniRicciContractionWeightB (I := I) (M := M) g₀ T).toSection x := by
+        rw [SmoothCcTensor.toSection_add]
+        rfl
+      rw [hsplit]
+      have hadd := riemannianFiberNormSq_add_le (I := I) (M := M) g₀ 0 4 x
+        ((palatiniRicciContractionWeightA (I := I) (M := M) g₀ T).toSection x)
+        ((palatiniRicciContractionWeightB (I := I) (M := M) g₀ T).toSection x)
+      have hWA := hWgen (Equiv.swap (1 : Fin 6) 3)
+      have hWB := hWgen TensorHilbert.RicciDeTurck.Remainder.ResidualField.GridWindow.BackgroundDecomposition.ricciContractionWeightBPerm
+      have hWA' : riemannianFiberNormSq (I := I) (M := M) g₀ 0 4 x
+          ((palatiniRicciContractionWeightA (I := I) (M := M) g₀ T).toSection x) ≤
+          KD4 * (KsR * (Csob * R) ^ 2) := hWA
+      have hWB' : riemannianFiberNormSq (I := I) (M := M) g₀ 0 4 x
+          ((palatiniRicciContractionWeightB (I := I) (M := M) g₀ T).toSection x) ≤
+          KD4 * (KsR * (Csob * R) ^ 2) := hWB
+      linarith only [hadd, hWA', hWB']
+    calc riemannianFiberNormSq (I := I) (M := M) g₀ 2 6 x
+          ((DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+            (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+              (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+                palatiniRicciContractionWeightB (I := I) (M := M) g₀ T))).toSection x)
+        = riemannianFiberNormSq (I := I) (M := M) g₀ 2 6 x
+            ((Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+              (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+                palatiniRicciContractionWeightB (I := I) (M := M) g₀ T)).toSection x) := hperm6
+      _ ≤ fr * riemannianFiberNormSq (I := I) (M := M) g₀ 1 5 x
+            ((Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 1
+              (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+                palatiniRicciContractionWeightB (I := I) (M := M) g₀ T)).toSection x) := hslot2
+      _ ≤ fr * (fr * riemannianFiberNormSq (I := I) (M := M) g₀ 0 4 x
+            ((palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+              palatiniRicciContractionWeightB (I := I) (M := M) g₀ T).toSection x)) :=
+          mul_le_mul_of_nonneg_left hslot1 hfr_nn
+      _ ≤ fr * (fr * (4 * (KD4 * (KsR * (Csob * R) ^ 2)))) := by
+          refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hW4 hfr_nn) hfr_nn
+  have hPTOnn : (0 : ℝ) ≤ riemannianFiberNormSq (I := I) (M := M) g₀ 6 2 x
+      ((cometricDoublePairTraceCoefficient (I := I) (M := M) g₀
+        (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s)).toSection x) :=
+    riemannianFiberNormSq_nonneg (I := I) (M := M) g₀ 6 2 x _
+  have hXinn : (0 : ℝ) ≤ riemannianFiberNormSq (I := I) (M := M) g₀ 2 6 x
+      ((DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+        (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+          (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+            palatiniRicciContractionWeightB (I := I) (M := M) g₀ T))).toSection x) :=
+    riemannianFiberNormSq_nonneg (I := I) (M := M) g₀ 2 6 x _
+  have hcompnn : (0 : ℝ) ≤ riemannianFiberNormSq (I := I) (M := M) g₀ 2 2 x
+      ((OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 2 6 2
+        (cometricDoublePairTraceCoefficient (I := I) (M := M) g₀ (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s))
+        (DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+          (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+            (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+              palatiniRicciContractionWeightB (I := I) (M := M) g₀ T)))).toSection x) :=
+    riemannianFiberNormSq_nonneg (I := I) (M := M) g₀ 2 2 x _
+  calc (((-(1 / 2) : ℝ) * s) ^ 2) *
+        riemannianFiberNormSq (I := I) (M := M) g₀ 2 2 x
+          ((OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 2 6 2
+            (cometricDoublePairTraceCoefficient (I := I) (M := M) g₀ (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s))
+            (DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+              (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+                (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+                  palatiniRicciContractionWeightB (I := I) (M := M) g₀ T)))).toSection x)
+      ≤ 1 * riemannianFiberNormSq (I := I) (M := M) g₀ 2 2 x
+          ((OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 2 6 2
+            (cometricDoublePairTraceCoefficient (I := I) (M := M) g₀ (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s))
+            (DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+              (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+                (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+                  palatiniRicciContractionWeightB (I := I) (M := M) g₀ T)))).toSection x) :=
+        mul_le_mul_of_nonneg_right hsq1 hcompnn
+    _ = riemannianFiberNormSq (I := I) (M := M) g₀ 2 2 x
+          ((OperatorField.ccOperatorFieldComp (I := I) (M := M) g₀ 2 6 2
+            (cometricDoublePairTraceCoefficient (I := I) (M := M) g₀ (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s))
+            (DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+              (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+                (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+                  palatiniRicciContractionWeightB (I := I) (M := M) g₀ T)))).toSection x) := one_mul _
+    _ ≤ riemannianFiberNormSq (I := I) (M := M) g₀ 6 2 x
+          ((cometricDoublePairTraceCoefficient (I := I) (M := M) g₀
+            (metricPerturbationPath (I := I) g₀ T 0 hδ hδZ s)).toSection x) *
+        riemannianFiberNormSq (I := I) (M := M) g₀ 2 6 x
+          ((DifferentialGeometry.Geometry.Operator.Tensor.rsDomDomCongrSection (I := I) (M := M) g₀ 2 6 TensorHilbert.DeTurckLie.Kernel.pairTraceSlotPermutation
+            (Calculus.CovariantDerivative.OperatorApplication.slotExtendIter (I := I) (M := M) g₀ 0 4 2
+              (palatiniRicciContractionWeightA (I := I) (M := M) g₀ T +
+                palatiniRicciContractionWeightB (I := I) (M := M) g₀ T))).toSection x) := hcomp
+    _ ≤ CP 0 * (fr * (fr * (4 * (KD4 * (KsR * (Csob * R) ^ 2))))) :=
+        mul_le_mul hPTO hXi hXinn (hCP_nn 0)
+
+
+
+
+end DifferentialGeometry.Analysis.Parabolic.RicciLinearization.PalatiniDecomposition
+
+end

@@ -1,0 +1,325 @@
+module
+
+public import DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.MobiusRefibration
+public import DifferentialGeometry.Analysis.Complex.LocalPower
+public import DifferentialGeometry.Analysis.Complex.Argument
+public import DifferentialGeometry.Analysis.Complex.NormSq
+public import DifferentialGeometry.Analysis.Calculus.SqrtInequalities
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Complex Set Function Module
+open scoped Manifold ContDiff Topology ComplexConjugate Real
+
+namespace DifferentialGeometry.Geometry.Collapse.ZeroModel
+
+attribute [local instance] finrank_real_complex_fact'
+
+def kleinC (u : ℂ) : ℝ := 8 - (u ^ 2).re / normSq u
+
+def kleinQ (η : ℂ) (t : ℝ) : ℝ := t * √(kleinC η ^ 2 - 1)
+
+def kleinRho (η : ℂ) (t : ℝ) : ℝ := kleinQ η t + √(1 + kleinQ η t ^ 2)
+
+def kleinU (η : ℂ) (t : ℝ) : ℂ := ((√(kleinRho η t) : ℝ) : ℂ) * η
+
+def kleinT (u : ℂ) : ℝ := (normSq u - (normSq u)⁻¹) / (2 * √(kleinC u ^ 2 - 1))
+
+theorem seven_le_kleinC (u : ℂ) : 7 ≤ kleinC u := by
+  have h := abs_le.mp (Complex.abs_re_sq_div_normSq_le u)
+  rw [kleinC]
+  linarith [h.2]
+
+theorem kleinC_sq_sub_one_pos (u : ℂ) : 0 < kleinC u ^ 2 - 1 := by
+  nlinarith [seven_le_kleinC u]
+
+theorem sqrt_kleinC_pos (u : ℂ) : 0 < √(kleinC u ^ 2 - 1) :=
+  Real.sqrt_pos.mpr (kleinC_sq_sub_one_pos u)
+
+theorem kleinC_ofReal_mul {r : ℝ} (hr : r ≠ 0) (u : ℂ) : kleinC ((r : ℂ) * u) = kleinC u := by
+  rcases eq_or_ne u 0 with rfl | hu
+  · rw [mul_zero]
+  have hr2 : (0 : ℝ) < r ^ 2 := by positivity
+  have hs : normSq u ≠ 0 := (normSq_pos.mpr hu).ne'
+  rw [kleinC, kleinC, normSq_mul, normSq_ofReal, mul_pow, ← Complex.ofReal_pow,
+    Complex.re_ofReal_mul]
+  congr 1
+  rw [show r * r = r ^ 2 by ring]
+  field_simp
+
+theorem kleinC_conj (u : ℂ) : kleinC (conj u) = kleinC u := by
+  rw [kleinC, kleinC, normSq_conj, ← map_pow, Complex.conj_re]
+
+theorem kleinC_inv (u : ℂ) : kleinC u⁻¹ = kleinC u := by
+  rcases eq_or_ne u 0 with rfl | hu
+  · rw [inv_zero]
+  have hs : normSq u ≠ 0 := (normSq_pos.mpr hu).ne'
+  rw [kleinC, kleinC, normSq_inv, inv_pow, Complex.inv_re, map_pow]
+  congr 1
+  field_simp
+
+theorem kleinRho_pos (η : ℂ) (t : ℝ) : 0 < kleinRho η t :=
+  DifferentialGeometry.Analysis.sqrt_one_add_sq_add_pos _
+
+theorem kleinRho_inv (η : ℂ) (t : ℝ) :
+    (kleinRho η t)⁻¹ = √(1 + kleinQ η t ^ 2) - kleinQ η t := by
+  exact inv_eq_of_mul_eq_one_right (DifferentialGeometry.Analysis.mul_sqrt_one_add_sq_sub_sqrt_one_add_sq _)
+
+theorem kleinRho_sub_inv (η : ℂ) (t : ℝ) :
+    kleinRho η t - (kleinRho η t)⁻¹ = 2 * kleinQ η t := by
+  rw [kleinRho_inv, kleinRho]
+  ring
+
+theorem normSq_kleinU {η : ℂ} (hη : ‖η‖ = 1) (t : ℝ) : normSq (kleinU η t) = kleinRho η t := by
+  rw [kleinU, normSq_mul, normSq_ofReal, ← sq, Real.sq_sqrt (kleinRho_pos η t).le,
+    normSq_eq_norm_sq, hη, one_pow, mul_one]
+
+theorem kleinU_ne_zero {η : ℂ} (hη : η ≠ 0) (t : ℝ) : kleinU η t ≠ 0 :=
+  mul_ne_zero (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (kleinRho_pos η t)).ne') hη
+
+theorem kleinC_kleinU (η : ℂ) (t : ℝ) : kleinC (kleinU η t) = kleinC η :=
+  kleinC_ofReal_mul (Real.sqrt_pos.mpr (kleinRho_pos η t)).ne' η
+
+theorem kleinT_kleinU {η : ℂ} (hη : ‖η‖ = 1) (t : ℝ) : kleinT (kleinU η t) = t := by
+  rw [kleinT, normSq_kleinU hη, kleinRho_sub_inv, kleinC_kleinU, kleinQ]
+  have hk := (sqrt_kleinC_pos η).ne'
+  field_simp
+
+theorem kleinU_kleinT {u : ℂ} (hu : u ≠ 0) : kleinU (u / (‖u‖ : ℂ)) (kleinT u) = u := by
+  have hn : 0 < ‖u‖ := norm_pos_iff.mpr hu
+  have hs : normSq u = ‖u‖ ^ 2 := normSq_eq_norm_sq u
+  have hs0 : 0 < normSq u := normSq_pos.mpr hu
+  have hc : kleinC (u / (‖u‖ : ℂ)) = kleinC u := by
+    rw [div_eq_inv_mul, ← Complex.ofReal_inv]
+    exact kleinC_ofReal_mul (inv_ne_zero hn.ne') u
+  have hk := sqrt_kleinC_pos u
+  have hq : kleinQ (u / (‖u‖ : ℂ)) (kleinT u) = (normSq u - (normSq u)⁻¹) / 2 := by
+    rw [kleinQ, hc, kleinT]
+    field_simp
+  have hsq : √(1 + ((normSq u - (normSq u)⁻¹) / 2) ^ 2) = (normSq u + (normSq u)⁻¹) / 2 := by
+    rw [Real.sqrt_eq_iff_mul_self_eq_of_pos (by positivity)]
+    field_simp
+    ring
+  have hrho : kleinRho (u / (‖u‖ : ℂ)) (kleinT u) = normSq u := by
+    rw [kleinRho, hq, hsq]
+    ring
+  rw [kleinU, hrho, hs, Real.sqrt_sq hn.le]
+  have hn' : (‖u‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hn.ne'
+  field_simp
+
+theorem kleinT_inv (u : ℂ) : kleinT u⁻¹ = -kleinT u := by
+  rw [kleinT, kleinT, kleinC_inv, normSq_inv, inv_inv, ← neg_div]
+  congr 1
+  ring
+
+theorem norm_joukowski_le_three_iff {u : ℂ} (hu : u ≠ 0) :
+    ‖DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.joukowski u‖ ≤ 3 ↔ |kleinT u| ≤ 1 := by
+  set s := normSq u with hsdef
+  have hs : 0 < s := normSq_pos.mpr hu
+  set c := kleinC u with hcdef
+  have hc7 : 7 ≤ c := seven_le_kleinC u
+  have hk := sqrt_kleinC_pos u
+  have hk2 : √(c ^ 2 - 1) ^ 2 = c ^ 2 - 1 := Real.sq_sqrt (kleinC_sq_sub_one_pos u).le
+  have hnorm : normSq (u + u⁻¹) = s + s⁻¹ + 2 * (8 - c) := by
+    rw [hcdef, kleinC, normSq_apply, Complex.add_re, Complex.add_im, Complex.inv_re,
+      Complex.inv_im, Complex.re_sq_eq, ← hsdef]
+    have hs' : s = u.re * u.re + u.im * u.im := by rw [hsdef, normSq_apply]
+    field_simp
+    rw [hs']
+    ring
+  have key1 : ‖DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.joukowski u‖ ≤ 3 ↔ s + s⁻¹ ≤ 2 * c := by
+    rw [DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.joukowski, norm_mul, show ‖(3 / 4 : ℂ)‖ = 3 / 4 by norm_num]
+    have h4 : ‖u + u⁻¹‖ ≤ 4 ↔ normSq (u + u⁻¹) ≤ 16 := by
+      rw [normSq_eq_norm_sq]
+      constructor
+      · intro h
+        nlinarith [norm_nonneg (u + u⁻¹)]
+      · intro h
+        nlinarith [norm_nonneg (u + u⁻¹)]
+    constructor
+    · intro h
+      have : ‖u + u⁻¹‖ ≤ 4 := by linarith
+      have := h4.mp this
+      rw [hnorm] at this
+      linarith
+    · intro h
+      have : normSq (u + u⁻¹) ≤ 16 := by rw [hnorm]; linarith
+      have := h4.mpr this
+      linarith
+  have key2 : |kleinT u| ≤ 1 ↔ s + s⁻¹ ≤ 2 * c := by
+    have hss : s * s⁻¹ = 1 := mul_inv_cancel₀ hs.ne'
+    have hpos : 0 < s + s⁻¹ := by positivity
+    have hk' : 0 < √(c ^ 2 - 1) := hk
+    have hD : 0 < 2 * √(c ^ 2 - 1) := mul_pos two_pos hk'
+    rw [kleinT, ← hsdef, ← hcdef, abs_div, abs_of_pos hD, div_le_one hD, abs_le]
+    constructor
+    · rintro ⟨h1, h2⟩
+      have hsq : (s - s⁻¹) ^ 2 ≤ (2 * √(c ^ 2 - 1)) ^ 2 := by nlinarith
+      have h3 : (s + s⁻¹) ^ 2 ≤ (2 * c) ^ 2 := by nlinarith
+      nlinarith
+    · intro h
+      have h3 : (s - s⁻¹) ^ 2 ≤ (2 * √(c ^ 2 - 1)) ^ 2 := by nlinarith
+      constructor <;> nlinarith [sq_nonneg (s - s⁻¹ - 2 * √(c ^ 2 - 1)),
+        sq_nonneg (s - s⁻¹ + 2 * √(c ^ 2 - 1))]
+  exact key1.trans key2.symm
+
+theorem kleinU_conj_neg {η : ℂ} (hη : ‖η‖ = 1) (t : ℝ) :
+    kleinU (conj η) (-t) = (kleinU η t)⁻¹ := by
+  have hq : kleinQ (conj η) (-t) = -kleinQ η t := by
+    rw [kleinQ, kleinQ, kleinC_conj]
+    ring
+  have hrho : kleinRho (conj η) (-t) = (kleinRho η t)⁻¹ := by
+    rw [kleinRho, hq, kleinRho_inv, neg_sq]
+    ring
+  have hη0 : η ≠ 0 := by
+    intro h
+    rw [h, norm_zero] at hη
+    exact zero_ne_one hη
+  have hconj : conj η = η⁻¹ := by
+    rw [Complex.inv_def, normSq_eq_norm_sq, hη]
+    simp
+  rw [kleinU, kleinU, hrho, Real.sqrt_inv, hconj, mul_inv, Complex.ofReal_inv]
+
+theorem kleinC_of_norm_eq_one {u : ℂ} (hu : ‖u‖ = 1) : kleinC u = 8 - (u ^ 2).re := by
+  rw [kleinC, normSq_eq_norm_sq, hu, one_pow, div_one]
+
+abbrev kleinAngle (y : ℝ) : ℂ := Circle.exp (2 * π * y)
+
+theorem norm_kleinAngle (y : ℝ) : ‖kleinAngle y‖ = 1 := Circle.norm_coe _
+
+theorem kleinAngle_ne_zero (y : ℝ) : kleinAngle y ≠ 0 := Circle.coe_ne_zero _
+
+def kleinLam (x y t : ℝ) : ℂ :=
+  (((√(2 * (1 + kleinRho (kleinAngle y) t)))⁻¹ : ℝ) : ℂ) * Circle.exp (π * (x + 1 / 2 - y))
+
+def kleinW (x y t : ℝ) : ℂ × ℂ :=
+  (kleinLam x y t * (kleinU (kleinAngle y) t - 1), kleinLam x y t * (kleinU (kleinAngle y) t + 1))
+
+theorem kleinLam_ne_zero (x y t : ℝ) : kleinLam x y t ≠ 0 := by
+  refine mul_ne_zero (Complex.ofReal_ne_zero.mpr (inv_ne_zero ?_)) (Circle.coe_ne_zero _)
+  exact (Real.sqrt_pos.mpr (by linarith [kleinRho_pos (kleinAngle y) t])).ne'
+
+theorem norm_sq_kleinLam (x y t : ℝ) :
+    ‖kleinLam x y t‖ ^ 2 = (2 * (1 + kleinRho (kleinAngle y) t))⁻¹ := by
+  have hpos : 0 ≤ 2 * (1 + kleinRho (kleinAngle y) t) := by
+    linarith [kleinRho_pos (kleinAngle y) t]
+  rw [kleinLam, norm_mul, Circle.norm_coe, mul_one, Complex.norm_real, Real.norm_eq_abs, sq_abs,
+    inv_pow, Real.sq_sqrt hpos]
+
+theorem norm_sq_kleinW (x y t : ℝ) :
+    ‖(kleinW x y t).1‖ ^ 2 + ‖(kleinW x y t).2‖ ^ 2 = 1 := by
+  set U := kleinU (kleinAngle y) t
+  have hU : normSq U = kleinRho (kleinAngle y) t := normSq_kleinU (norm_kleinAngle y) t
+  have hpar : normSq (U - 1) + normSq (U + 1) = 2 * normSq U + 2 := by
+    simp only [normSq_apply, Complex.sub_re, Complex.add_re, Complex.sub_im, Complex.add_im,
+      Complex.one_re, Complex.one_im]
+    ring
+  have hpos : 0 < 1 + kleinRho (kleinAngle y) t := by linarith [kleinRho_pos (kleinAngle y) t]
+  simp only [kleinW, norm_mul, mul_pow, norm_sq_kleinLam]
+  rw [← normSq_eq_norm_sq, ← normSq_eq_norm_sq, ← mul_add, hpar, hU]
+  field_simp
+  ring
+
+theorem kleinLam_sq (x y t : ℝ) :
+    kleinLam x y t ^ 2 = -(((√(2 * (1 + kleinRho (kleinAngle y) t)))⁻¹ ^ 2 : ℝ) : ℂ) *
+      kleinAngle x * (kleinAngle y)⁻¹ := by
+  have hE : (Circle.exp (π * (x + 1 / 2 - y)) : ℂ) ^ 2 = -kleinAngle x * (kleinAngle y)⁻¹ := by
+    simp only [kleinAngle, Circle.coe_exp]
+    rw [← Complex.exp_nat_mul, ← Complex.exp_neg]
+    have h : ((2 : ℕ) : ℂ) * (↑(π * (x + 1 / 2 - y)) * I) =
+        ↑(2 * π * x) * I + -(↑(2 * π * y) * I) + π * I := by
+      push_cast
+      ring
+    rw [h, Complex.exp_add, Complex.exp_add, Complex.exp_pi_mul_I]
+    ring
+  rw [kleinLam, mul_pow, hE, Complex.ofReal_pow]
+  ring
+
+theorem kleinW_sq_sub_sq (x y t : ℝ) :
+    (kleinW x y t).1 ^ 2 - (kleinW x y t).2 ^ 2 =
+      ((4 * √(kleinRho (kleinAngle y) t) * (√(2 * (1 + kleinRho (kleinAngle y) t)))⁻¹ ^ 2 : ℝ) :
+        ℂ) * kleinAngle x := by
+  have hd : (kleinW x y t).1 ^ 2 - (kleinW x y t).2 ^ 2 =
+      -4 * kleinU (kleinAngle y) t * kleinLam x y t ^ 2 := by
+    simp only [kleinW]
+    ring
+  rw [hd, kleinLam_sq, kleinU]
+  have hA := kleinAngle_ne_zero y
+  push_cast
+  field_simp
+
+theorem kleinW_sq_sub_sq_ne_zero (x y t : ℝ) :
+    (kleinW x y t).1 ^ 2 - (kleinW x y t).2 ^ 2 ≠ 0 := by
+  rw [kleinW_sq_sub_sq]
+  refine mul_ne_zero (Complex.ofReal_ne_zero.mpr ?_) (kleinAngle_ne_zero x)
+  have h1 := Real.sqrt_pos.mpr (kleinRho_pos (kleinAngle y) t)
+  have h2 : 0 < (√(2 * (1 + kleinRho (kleinAngle y) t)))⁻¹ :=
+    inv_pos.mpr (Real.sqrt_pos.mpr (by linarith [kleinRho_pos (kleinAngle y) t]))
+  positivity
+
+theorem modelFibrePoint_kleinW (x y t : ℝ) :
+    DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.modelFibrePoint (kleinW x y t) = kleinAngle x := by
+  have h1 := Real.sqrt_pos.mpr (kleinRho_pos (kleinAngle y) t)
+  have h2 : 0 < (√(2 * (1 + kleinRho (kleinAngle y) t)))⁻¹ :=
+    inv_pos.mpr (Real.sqrt_pos.mpr (by linarith [kleinRho_pos (kleinAngle y) t]))
+  set r : ℝ := 4 * √(kleinRho (kleinAngle y) t) * (√(2 * (1 + kleinRho (kleinAngle y) t)))⁻¹ ^ 2
+  have hr : 0 < r := by positivity
+  rw [DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.modelFibrePoint, kleinW_sq_sub_sq, norm_mul, norm_kleinAngle, mul_one,
+    Complex.norm_real, Real.norm_of_nonneg hr.le]
+  have hr' : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
+  exact mul_div_cancel_left₀ _ hr'
+
+theorem modelAnnulusPoint_kleinW (x y t : ℝ) :
+    DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.modelAnnulusPoint (kleinW x y t) = kleinU (kleinAngle y) t := by
+  have hl := kleinLam_ne_zero x y t
+  rw [DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.modelAnnulusPoint, kleinW]
+  dsimp only
+  have h2 : kleinLam x y t * (kleinU (kleinAngle y) t - 1) -
+      kleinLam x y t * (kleinU (kleinAngle y) t + 1) = -2 * kleinLam x y t := by ring
+  rw [h2, div_eq_iff (mul_ne_zero (by norm_num) hl)]
+  ring
+
+theorem modelPoint_kleinW (x y t : ℝ) :
+    DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.modelPoint (kleinW x y t) = (kleinAngle x, kleinU (kleinAngle y) t) :=
+  Prod.ext (modelFibrePoint_kleinW x y t) (modelAnnulusPoint_kleinW x y t)
+
+theorem contDiff_kleinW :
+    ContDiff ℝ ∞ (fun q : (ℝ × ℝ) × ℝ => kleinW q.1.1 q.1.2 q.2) := by
+  have hexp : ∀ {f : (ℝ × ℝ) × ℝ → ℝ}, ContDiff ℝ ∞ f →
+      ContDiff ℝ ∞ (fun q => (Circle.exp (f q) : ℂ)) := by
+    intro f hf
+    simp only [Circle.coe_exp]
+    exact Complex.contDiff_exp.comp ((Complex.ofRealCLM.contDiff.comp hf).mul contDiff_const)
+  have hx : ContDiff ℝ ∞ (fun q : (ℝ × ℝ) × ℝ => q.1.1) := contDiff_fst.comp contDiff_fst
+  have hy : ContDiff ℝ ∞ (fun q : (ℝ × ℝ) × ℝ => q.1.2) := contDiff_snd.comp contDiff_fst
+  have ht : ContDiff ℝ ∞ (fun q : (ℝ × ℝ) × ℝ => q.2) := contDiff_snd
+  have hA : ContDiff ℝ ∞ (fun q : (ℝ × ℝ) × ℝ => kleinAngle q.1.2) :=
+    hexp (contDiff_const.mul hy)
+  have hC : ContDiff ℝ ∞ (fun q : (ℝ × ℝ) × ℝ => kleinC (kleinAngle q.1.2)) := by
+    have he : (fun q : (ℝ × ℝ) × ℝ => kleinC (kleinAngle q.1.2)) =
+        fun q => 8 - ((kleinAngle q.1.2) ^ 2).re := by
+      funext q
+      exact kleinC_of_norm_eq_one (norm_kleinAngle _)
+    rw [he]
+    exact contDiff_const.sub (Complex.reCLM.contDiff.comp (hA.pow 2))
+  have hQ : ContDiff ℝ ∞ (fun q : (ℝ × ℝ) × ℝ => kleinQ (kleinAngle q.1.2) q.2) :=
+    ht.mul ((hC.pow 2).sub contDiff_const |>.sqrt fun q =>
+      (kleinC_sq_sub_one_pos (kleinAngle q.1.2)).ne')
+  have hRho : ContDiff ℝ ∞ (fun q : (ℝ × ℝ) × ℝ => kleinRho (kleinAngle q.1.2) q.2) :=
+    hQ.add ((contDiff_const.add (hQ.pow 2)).sqrt fun q => by positivity)
+  have hU : ContDiff ℝ ∞ (fun q : (ℝ × ℝ) × ℝ => kleinU (kleinAngle q.1.2) q.2) := by
+    refine (Complex.ofRealCLM.contDiff.comp ?_).mul hA
+    exact hRho.sqrt fun q => (kleinRho_pos _ _).ne'
+  have hLam : ContDiff ℝ ∞ (fun q : (ℝ × ℝ) × ℝ => kleinLam q.1.1 q.1.2 q.2) := by
+    refine (Complex.ofRealCLM.contDiff.comp ?_).mul
+      (hexp (contDiff_const.mul ((hx.add contDiff_const).sub hy)))
+    refine ContDiff.inv ((contDiff_const.mul (contDiff_const.add hRho)).sqrt fun q => ?_) fun q => ?_
+    · linarith [kleinRho_pos (kleinAngle q.1.2) q.2]
+    · exact (Real.sqrt_pos.mpr (by linarith [kleinRho_pos (kleinAngle q.1.2) q.2])).ne'
+  exact (hLam.mul (hU.sub contDiff_const)).prodMk (hLam.mul (hU.add contDiff_const))
+
+end DifferentialGeometry.Geometry.Collapse.ZeroModel

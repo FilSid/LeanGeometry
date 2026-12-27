@@ -1,7 +1,7 @@
 module
 
 public import LeanGeometry.MeanCurvatureFlow.Brakke
-import LeanGeometry.Compat.Varifold.Plane
+import LeanGeometry.GMT.Varifold.StationaryPlane
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-! # A plane can disappear but cannot suddenly appear

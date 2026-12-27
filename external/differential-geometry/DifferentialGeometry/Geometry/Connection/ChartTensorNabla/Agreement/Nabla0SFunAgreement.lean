@@ -1,0 +1,140 @@
+module
+
+public import DifferentialGeometry.Geometry.Connection.LeviCivita.Defs
+public import DifferentialGeometry.Geometry.Connection.TensorNabla.Tensor0S.Basic
+public import DifferentialGeometry.Geometry.Connection.TensorNabla.Tensor0S.PartialEvaluation
+
+@[expose] public section
+
+
+noncomputable section
+
+open Bundle Manifold Set Filter
+open scoped Manifold Topology ContDiff BigOperators
+open DifferentialGeometry.Geometry.TensorField
+
+namespace DifferentialGeometry
+namespace Geometry
+namespace Connection
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [CompleteSpace E]
+  [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M]
+
+open DifferentialGeometry.Geometry.Connection.TensorNabla.Tensor0S
+
+def SectionSmooth (s : ℕ) (T : Π b : M, Tensor0SSpace s I b) : Prop :=
+  letI _h_top : TopologicalSpace (TotalSpace (Tensor0SModel s ℝ E)
+      (fun x : M => Tensor0SSpace s I x)) :=
+    tensor0SBundleTopology s
+  ContMDiff I (I.prod 𝓘(ℝ, Tensor0SModel s ℝ E)) ∞
+    (fun b : M => TotalSpace.mk' (Tensor0SModel s ℝ E)
+      (E := fun x : M => Tensor0SSpace s I x) b (T b))
+
+def VecSmooth (Y : Π b : M, TangentSpace I b) : Prop :=
+  ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+    (fun b : M => TotalSpace.mk' E (E := fun x : M => TangentSpace I x) b (Y b))
+
+omit [CompleteSpace E] [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M]
+    [SigmaCompactSpace M] in
+theorem tensor0SCovariantDerivative_eval
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    [CovariantDerivative.ContMDiffCovariantDerivative cov ∞] :
+    ∀ (s : ℕ) (T : Π b : M, Tensor0SSpace s I b)
+      (V : Fin s → Π b : M, TangentSpace I b)
+      (X : Π b : M, TangentSpace I b)
+      (_hT : SectionSmooth (I := I) s T)
+      (_hV : ∀ a : Fin s, VecSmooth (I := I) (V a))
+      (x : M),
+      Tensor0SSpace.eval (tensor0SCovariantDerivative I M s cov T x (X x))
+        (fun a : Fin s => V a x) =
+      mvfderiv (I := I)
+          (fun p : M => Tensor0SSpace.eval (T p) (fun a : Fin s => V a p)) x (X x) -
+        ∑ a : Fin s,
+          Tensor0SSpace.eval (T x)
+            (Function.update (fun b : Fin s => V b x) a
+              ((cov (V a) x) (X x))) := by
+  intro s T V X hT hV x
+  rw [tensor0SCovariantDerivative_eq_multilinear]
+  exact CovariantDerivative.multilinear_apply (I := I) (M := M) (F := E)
+    (V := TangentSpace I) cov s (T := T) (Y := V) (x := x)
+    (hT := hT.contMDiffAt.mdifferentiableAt (by simp))
+    (hY := fun i : Fin s => (hV i).contMDiffAt.mdifferentiableAt (by simp))
+    (X := X x)
+
+omit [CompleteSpace E] [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] in
+omit [BoundarylessManifold I M] in
+theorem nabla0SFun_eq_tensor0SCovariantDerivative
+    (g : SmoothRiemannianMetric I M) (s : ℕ)
+    (X : ContMDiffSection I E (∞ : WithTop ℕ∞) (TangentSpace I : M → Type _))
+    (α : Coordinates.Field.Tensor0SField (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := M)
+      (n := (∞ : WithTop ℕ∞)) s)
+    (x : M) :
+    TensorNabla.nabla0SFun (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := M) s
+        (leviCivitaConnection (I := I) g) X α x =
+      TensorNabla.Tensor0S.tensor0SCovariantDerivative I M s (leviCivitaConnection (I := I) g)
+        (fun y : M => α y) x (X x) := by
+  classical
+  apply ContinuousMultilinearMap.ext
+  intro m
+  choose V hVx using fun a : Fin s =>
+    ContMDiffSection.exists_eq_at (I := I) (n := (⊤ : ℕ∞)) (F := E)
+      (V := (TangentSpace I : M → Type _)) x (m a)
+  have hmV : (fun a : Fin s => V a x) = m := funext hVx
+  rw [← hmV]
+  have hn := TensorNabla.Regularity.nabla0SFun_eval_smooth_slots
+    (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := M)
+    (s := s) (leviCivitaConnection (I := I) g) X V α x
+  have hn_eval :
+      Tensor0SSpace.eval (TensorNabla.nabla0SFun (𝕜 := ℝ) (E := E) (H := H)
+          (I := I) (M := M) s (leviCivitaConnection (I := I) g) X α x)
+          (fun a : Fin s => V a x) =
+        (mvfderiv (I := I)
+            (fun p : M => Tensor0SSpace.eval (α p)
+              (fun a : Fin s => V a p)) x) (X x) -
+          ∑ a : Fin s, Tensor0SSpace.eval (α x)
+            (Function.update (fun b : Fin s => V b x) a
+              ((leviCivitaConnection (I := I) g (fun p : M => V a p) x) (X x))) := by
+    calc
+      Tensor0SSpace.eval (TensorNabla.nabla0SFun (𝕜 := ℝ) (E := E) (H := H)
+          (I := I) (M := M) s (leviCivitaConnection (I := I) g) X α x)
+          (fun a : Fin s => V a x) =
+        (TensorNabla.nabla0SFun (𝕜 := ℝ) (E := E) (H := H)
+          (I := I) (M := M) s (leviCivitaConnection (I := I) g) X α x)
+            (fun a : Fin s => V a x) := Tensor0SSpace.eval_eq _ _
+      _ = (mvfderiv (I := I)
+            (fun p : M => (α p) (fun a : Fin s => V a p)) x) (X x) -
+          ∑ a : Fin s, (α x)
+            (Function.update (fun b : Fin s => V b x) a
+              ((leviCivitaConnection (I := I) g (fun p : M => V a p) x) (X x))) := hn
+      _ = _ := by
+        rw [show (fun p : M => (α p) (fun a : Fin s => V a p)) =
+            (fun p : M => Tensor0SSpace.eval (α p)
+              (fun a : Fin s => V a p)) from by
+          funext p
+          exact (Tensor0SSpace.eval_eq _ _).symm]
+        congr 1
+  have ha := tensor0SCovariantDerivative_eval
+    (I := I) (M := M) (leviCivitaConnection (I := I) g) s
+    (fun y : M => α y) (fun a => (V a : Π b : M, TangentSpace I b)) X
+    α.contMDiff (fun a => (V a).contMDiff) x
+  calc
+    (TensorNabla.nabla0SFun (𝕜 := ℝ) (E := E) (H := H) (I := I) (M := M) s
+        (leviCivitaConnection (I := I) g) X α x) (fun a : Fin s => V a x) =
+      Tensor0SSpace.eval (TensorNabla.nabla0SFun (𝕜 := ℝ) (E := E) (H := H)
+        (I := I) (M := M) s (leviCivitaConnection (I := I) g) X α x)
+          (fun a : Fin s => V a x) := (Tensor0SSpace.eval_eq _ _).symm
+    _ = _ := hn_eval
+    _ = Tensor0SSpace.eval
+        (TensorNabla.Tensor0S.tensor0SCovariantDerivative I M s (leviCivitaConnection (I := I) g)
+          (fun y : M => α y) x (X x)) (fun a : Fin s => V a x) := ha.symm
+    _ = _ := Tensor0SSpace.eval_eq _ _
+
+end Connection
+end Geometry
+end DifferentialGeometry
+
+end

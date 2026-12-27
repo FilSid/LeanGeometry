@@ -1,0 +1,691 @@
+module
+
+public import DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.ODE.Gronwall
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Evolution.Scalar.JointRegularity
+public import DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.Defs
+public import DifferentialGeometry.Geometry.Flow.CurveShortening.BoundaryIsotopyFrontier
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Extinction.CurveShortening.Connection
+public import DifferentialGeometry.Geometry.Flow.CurveShortening.VelocityExtensionChartReading
+public import DifferentialGeometry.Geometry.MinimalSurface.Width.ClassWidth
+public import DifferentialGeometry.Analysis.Calculus.DiniComparison
+public import DifferentialGeometry.Analysis.ODE.Gronwall.ExponentialComparison
+public import DifferentialGeometry.Analysis.Integration.Measure.Parametric.CompactIntegral
+
+public section
+
+noncomputable section
+
+open Bundle Manifold Set MeasureTheory Filter
+open scoped Manifold ContDiff Topology
+
+namespace DifferentialGeometry.RicciFlow.Extinction.CurveShortening
+
+open DifferentialGeometry.Topology.Homotopy.LoopModel
+private theorem integral_slope_ge {g : ℝ → ℝ} {a b x : ℝ} (hg : ContinuousOn g (Icc a b))
+    (hx : x ∈ Icc a b) (hxb : x < b) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ > 0, ∀ h ∈ Ioo (0 : ℝ) δ, x + h ≤ b →
+      g x - ε ≤ h⁻¹ * ∫ y in x..(x + h), g y := by
+  obtain ⟨δ, hδpos, hδ⟩ := (Metric.continuousWithinAt_iff.mp (hg x hx)) ε hε
+  refine ⟨min δ (b - x), lt_min hδpos (sub_pos.mpr hxb), ?_⟩
+  intro h hh hB
+  have hh0 : 0 < h := hh.1
+  have hδ₁ : h < δ := lt_of_lt_of_le hh.2 (min_le_left _ _)
+  have hδ₂ : h < b - x := lt_of_lt_of_le hh.2 (min_le_right _ _)
+  have hz : x + h ≤ b := by linarith
+  have hxle : x ≤ x + h := by linarith
+  have hsub : Icc x (x + h) ⊆ Icc a b := by
+    intro y hy
+    exact ⟨le_trans hx.1 hy.1, le_trans hy.2 hz⟩
+  have hgi : IntervalIntegrable g volume x (x + h) := by
+    have hcont : ContinuousOn g (uIcc x (x + h)) := by
+      rw [uIcc_of_le hxle]
+      exact hg.mono hsub
+    exact hcont.intervalIntegrable
+  have hci : IntervalIntegrable (fun _ : ℝ => g x - ε) volume x (x + h) := intervalIntegrable_const
+  have hle : ∀ y ∈ Icc x (x + h), g x - ε ≤ g y := by
+    intro y hy
+    have hyd : dist y x < δ := by
+      rw [Real.dist_eq, abs_of_nonneg (by linarith [hy.1])]
+      linarith [hy.2]
+    have hyε : dist (g y) (g x) < ε := hδ (hsub hy) hyd
+    rw [Real.dist_eq, abs_lt] at hyε
+    linarith [hyε.1]
+  have hconst : (∫ y in x..(x + h), (fun _ : ℝ => g x - ε) y) = h * (g x - ε) := by
+    rw [intervalIntegral.integral_const, smul_eq_mul]
+    ring
+  have hineq : h * (g x - ε) ≤ ∫ y in x..(x + h), g y := by
+    rw [← hconst]
+    exact intervalIntegral.integral_mono_on hxle hci hgi hle
+  calc g x - ε = h⁻¹ * (h * (g x - ε)) := by field_simp
+    _ ≤ h⁻¹ * ∫ y in x..(x + h), g y :=
+      mul_le_mul_of_nonneg_left hineq (inv_nonneg.mpr hh0.le)
+
+private theorem sub_sub_sub_swap (a b c d : ℝ) : (a - b) - (c - d) = (a - c) - (b - d) := by
+  ring
+
+private theorem inv_mul_sub (t a c : ℝ) : t⁻¹ * (a - c) = a * t⁻¹ - c * t⁻¹ := by
+  ring
+
+private theorem slope_neg_eq (f : ℝ → ℝ) (x z : ℝ) : slope (-f) x z = - slope f x z := by
+  simp only [slope, Pi.neg_apply, vsub_eq_sub, smul_eq_mul]
+  ring
+
+private theorem slope_eq_div (f : ℝ → ℝ) (x z : ℝ) : slope f x z = (f z - f x) / (z - x) := by
+  rw [slope, smul_eq_mul, vsub_eq_sub, div_eq_mul_inv, mul_comm]
+
+private theorem exists_delta_of_eventually_sdiff {P : ℝ → Prop} {a b x : ℝ}
+    (h : ∀ᶠ z in 𝓝[Icc a b \ {x}] x, P z) (hax : a ≤ x) :
+    ∃ δ > 0, ∀ h' ∈ Ioo (0 : ℝ) δ, x + h' ≤ b → P (x + h') := by
+  rw [eventually_nhdsWithin_iff] at h
+  obtain ⟨B, hB, hsub⟩ := Filter.eventually_iff_exists_mem.mp h
+  obtain ⟨δ, hδpos, hball⟩ := Metric.mem_nhds_iff.mp hB
+  refine ⟨δ, hδpos, fun h' hh' hb => hsub (x + h') (hball ?_) ?_⟩
+  · rw [Metric.mem_ball, Real.dist_eq, add_sub_cancel_left, abs_of_pos hh'.1]
+    exact hh'.2
+  · refine ⟨⟨by linarith [hh'.1], hb⟩, ?_⟩
+    simp only [Set.mem_singleton_iff]
+    linarith [hh'.1]
+
+private theorem exp_integral_deriv_bound {rho : ℝ → ℝ} {s t x : ℝ}
+    (hrho : ContinuousOn rho (Icc s t)) (hx : x ∈ Ioo s t) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ > 0, ∀ h ∈ Ioo (0 : ℝ) δ, x + h ≤ t →
+      |(Real.exp (∫ w in s..(x + h), rho w) - Real.exp (∫ w in s..x, rho w)) / h
+        - Real.exp (∫ w in s..x, rho w) * rho x| < ε := by
+  have hxIcc : x ∈ Icc s t := ⟨hx.1.le, hx.2.le⟩
+  have hix : IntervalIntegrable rho volume s x := by
+    have hcont : ContinuousOn rho (uIcc s x) := by
+      rw [uIcc_of_le hx.1.le]
+      exact hrho.mono (Icc_subset_Icc le_rfl hx.2.le)
+    exact hcont.intervalIntegrable
+  have hFTC : HasDerivWithinAt (fun u => ∫ w in s..u, rho w) (rho x) (Icc s t) x := by
+    have := Fact.mk hxIcc
+    exact intervalIntegral.integral_hasDerivWithinAt_right (s := Icc s t) (t := Icc s t) hix
+      (hrho.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc x) (hrho x hxIcc)
+  have hφ : HasDerivWithinAt (fun u => Real.exp (∫ w in s..u, rho w))
+      (Real.exp (∫ w in s..x, rho w) * rho x) (Icc s t) x := hFTC.exp
+  have hup := hφ.limsup_slope_le
+    (r := Real.exp (∫ w in s..x, rho w) * rho x + ε) (by linarith)
+  have hdn := hφ.neg.limsup_slope_le
+    (r := -(Real.exp (∫ w in s..x, rho w) * rho x) + ε) (by linarith)
+  have hev : ∀ᶠ z in 𝓝[Icc s t \ {x}] x,
+      |(Real.exp (∫ w in s..z, rho w) - Real.exp (∫ w in s..x, rho w)) / (z - x)
+        - Real.exp (∫ w in s..x, rho w) * rho x| < ε := by
+    filter_upwards [hup, hdn, self_mem_nhdsWithin] with z hzup hzdn hzS
+    have hzx : z ≠ x := by
+      have h1 := hzS.2
+      simpa only [Set.mem_singleton_iff] using h1
+    rw [slope_neg_eq] at hzdn
+    rw [slope_eq_div] at hzup hzdn
+    rw [abs_lt]
+    exact ⟨by linarith, by linarith⟩
+  obtain ⟨δ, hδpos, hδ⟩ := exists_delta_of_eventually_sdiff
+    (P := fun z => |(Real.exp (∫ w in s..z, rho w) - Real.exp (∫ w in s..x, rho w)) / (z - x)
+      - Real.exp (∫ w in s..x, rho w) * rho x| < ε) hev hx.1.le
+  refine ⟨δ, hδpos, fun h hh hb => ?_⟩
+  simpa only [add_sub_cancel_left] using hδ h hh hb
+
+private theorem areaExpansion (h φz φx Az Ax Iz Ix P : ℝ) (hIP : Iz - Ix = P) :
+    ((φz * Az - Iz) - (φx * Ax - Ix)) * h⁻¹ =
+      φz * ((Az - Ax) / h) + Ax * ((φz - φx) / h) - P * h⁻¹ := by
+  have h1 : (φz * Az - Iz) - (φx * Ax - Ix) = (φz * Az - φx * Ax) - (Iz - Ix) := by ring
+  rw [h1, hIP]
+  ring
+
+private theorem area_comparison_error_bound
+    (z φ a r f B K ε target p q j : ℝ)
+    (hB : B = -r * a + f) (hK : K = |φ| + |B| + |a| + 1)
+    (hK1 : 1 ≤ K) (hKpos : 0 < K) (hεpos : 0 < ε)
+    (hε1 : ε ≤ 1) (hε2 : ε ≤ target / (10 * K)) (htarget : 0 < target)
+    (hz : 0 ≤ z) (hS : p ≤ B + ε) (hφdist : |z - φ| ≤ ε)
+    (hder : |q - φ * r| ≤ ε) (hIge : φ * f - ε ≤ j) :
+    z * p + a * q - j ≤ target := by
+  have hterm1 : z * p ≤ φ * (B + ε) + ε * |B + ε| := by
+    have herr : (z - φ) * (B + ε) ≤ ε * |B + ε| := by
+      calc (z - φ) * (B + ε) ≤ |(z - φ) * (B + ε)| := le_abs_self _
+        _ = |z - φ| * |B + ε| := abs_mul _ _
+        _ ≤ ε * |B + ε| := mul_le_mul_of_nonneg_right hφdist (abs_nonneg _)
+    calc z * p ≤ z * (B + ε) := mul_le_mul_of_nonneg_left hS hz
+      _ = φ * (B + ε) + (z - φ) * (B + ε) := by ring
+      _ ≤ φ * (B + ε) + ε * |B + ε| := add_le_add le_rfl herr
+  have hterm2 : a * q ≤ a * (φ * r) + |a| * ε := by
+    have herr : a * (q - φ * r) ≤ |a| * ε := by
+      calc a * (q - φ * r) ≤ |a * (q - φ * r)| := le_abs_self _
+        _ = |a| * |q - φ * r| := abs_mul _ _
+        _ ≤ |a| * ε := mul_le_mul_of_nonneg_left hder (abs_nonneg _)
+    calc a * q = a * (φ * r) + a * (q - φ * r) := by ring
+      _ ≤ a * (φ * r) + |a| * ε := add_le_add le_rfl herr
+  have htotal : z * p + a * q - j ≤ φ * ε + ε * |B + ε| + |a| * ε + ε := by
+    calc z * p + a * q - j
+        ≤ (φ * (B + ε) + ε * |B + ε|) + (a * (φ * r) + |a| * ε) - (φ * f - ε) :=
+          sub_le_sub (add_le_add hterm1 hterm2) hIge
+      _ = φ * ε + ε * |B + ε| + |a| * ε + ε := by rw [hB]; ring
+  have h4 : φ ≤ K := by
+    rw [hK]
+    have h1 := abs_nonneg B
+    have h2 := abs_nonneg a
+    have h3 : φ ≤ |φ| := le_abs_self φ
+    linarith only [h1, h2, h3]
+  have h5 : |B + ε| ≤ K := by
+    rw [hK]
+    have h1 : |B + ε| ≤ |B| + |ε| := abs_add_le B ε
+    have h2 : |ε| = ε := abs_of_pos hεpos
+    have h3 := abs_nonneg φ
+    have h4 := abs_nonneg a
+    linarith only [h1, h2, h3, h4, hε1]
+  have h6 : |a| ≤ K := by
+    rw [hK]
+    have h1 := abs_nonneg φ
+    have h2 := abs_nonneg B
+    linarith only [h1, h2]
+  have hKε : K * ε ≤ target / 10 := by
+    rw [mul_comm]
+    apply (le_div_iff₀ hKpos).mp
+    simpa only [div_mul_eq_div_div] using hε2
+  have heps : ε ≤ K * ε := le_mul_of_one_le_left hεpos.le hK1
+  have h4' : φ * ε ≤ K * ε := mul_le_mul_of_nonneg_right h4 hεpos.le
+  have h5' : ε * |B + ε| ≤ ε * K := mul_le_mul_of_nonneg_left h5 hεpos.le
+  have h6' : |a| * ε ≤ K * ε := mul_le_mul_of_nonneg_right h6 hεpos.le
+  calc z * p + a * q - j ≤ φ * ε + ε * |B + ε| + |a| * ε + ε := htotal
+    _ ≤ K * ε + K * ε + K * ε + K * ε :=
+      add_le_add (add_le_add (add_le_add h4' (h5'.trans_eq (mul_comm ε K))) h6') heps
+    _ ≤ target / 10 + target / 10 + target / 10 + target / 10 :=
+      add_le_add (add_le_add (add_le_add hKε hKε) hKε) hKε
+    _ ≤ target := by linarith only [htarget]
+
+private theorem le_integral_of_dini_right {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hf : ContinuousOn f (Icc a b)) (hg : ContinuousOn g (Icc a b))
+    (h : ∀ x ∈ Ico a b, ∀ ε > 0, ∃ δ > 0, ∀ h' ∈ Ioo (0 : ℝ) δ, x + h' ≤ b →
+      (f (x + h') - f x) / h' ≤ g x + ε) :
+    f b - f a ≤ ∫ x in a..b, g x :=
+  DifferentialGeometry.Analysis.sub_le_integral_of_upper_slope_bound_off_finset
+    hab hf hg ∅ (fun x hx _ ε hε => h x ⟨hx.1.le, hx.2⟩ ε hε)
+
+private theorem le_of_dini_interior {C : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hC : ContinuousOn C (Icc a b))
+    (h : ∀ x ∈ Ioo a b, ∀ ε > 0, ∃ δ > 0, ∀ h' ∈ Ioo (0 : ℝ) δ, x + h' ≤ b →
+      (C (x + h') - C x) / h' ≤ ε) :
+    C b ≤ C a := by
+  have hmain := DifferentialGeometry.Analysis.sub_le_integral_of_upper_slope_bound_off_finset
+    (f := C) (g := fun _ : ℝ => 0) hab hC continuousOn_const ∅
+    (fun x hx _ ε hε => by simpa using h x hx ε hε)
+  simpa using hmain
+
+private theorem le_of_dini_off_finset : ∀ (n : ℕ) (a b : ℝ) (C : ℝ → ℝ) (E : Finset ℝ),
+    a ≤ b → ContinuousOn C (Icc a b) → E.card ≤ n →
+    (∀ x ∈ Ioo a b, x ∉ E → ∀ ε > 0, ∃ δ > 0, ∀ h' ∈ Ioo (0 : ℝ) δ, x + h' ≤ b →
+      (C (x + h') - C x) / h' ≤ ε) → C b ≤ C a := by
+  intro n a b C E hab hC hcard h
+  have hmain := DifferentialGeometry.Analysis.sub_le_integral_of_upper_slope_bound_off_finset
+    (f := C) (g := fun _ : ℝ => 0) hab hC continuousOn_const E
+    (fun x hx hxE ε hε => by simpa using h x hx hxE ε hε)
+  simpa using hmain
+
+private theorem exists_integral_ratio_bounds {rho : ℝ → ℝ} {a b t : ℝ}
+    (hrho : ContinuousOn rho (Icc a b)) (ht : t ∈ Ico a b) {η : ℝ} (hη : 0 < η) :
+    ∃ δ > 0, ∀ h ∈ Ioo (0 : ℝ) δ, t + h ≤ b →
+      |h⁻¹ * (∫ w in t..(t + h), rho w) - rho t| ≤ η ∧
+      |∫ w in t..(t + h), rho w| ≤ h * (|rho t| + 1) := by
+  have htb : t ≤ b := ht.2.le
+  have htIcc : t ∈ Icc a b := ⟨ht.1, htb⟩
+  obtain ⟨δ₀, hδ₀pos, hδ₀⟩ :=
+    (Metric.continuousWithinAt_iff.mp (hrho.continuousWithinAt htIcc)) (min η 1)
+      (lt_min hη one_pos)
+  refine ⟨min δ₀ (b - t), lt_min hδ₀pos (sub_pos.mpr ht.2), ?_⟩
+  intro h hh hb
+  have hh0 : 0 < h := hh.1
+  have hδ₀h : h < δ₀ := lt_of_lt_of_le hh.2 (min_le_left _ _)
+  have hth : t ≤ t + h := by linarith
+  have hsub : Icc t (t + h) ⊆ Icc a b := fun y hy =>
+    ⟨le_trans ht.1 hy.1, le_trans hy.2 hb⟩
+  have hcont1 : ContinuousOn rho (uIcc t (t + h)) := by
+    rw [uIcc_of_le hth]
+    exact hrho.mono hsub
+  have hInt1 : IntervalIntegrable rho volume t (t + h) := hcont1.intervalIntegrable
+  have hpoint : ∀ w ∈ uIoc t (t + h), ‖rho w - rho t‖ ≤ min η 1 := by
+    intro w hw
+    rw [uIoc_of_le hth] at hw
+    have hwt : dist w t < δ₀ := by
+      rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hw.1.le)]
+      linarith [hw.2]
+    have h1 := hδ₀ (hsub ⟨hw.1.le, hw.2⟩) hwt
+    rw [Real.dist_eq] at h1
+    rw [Real.norm_eq_abs]
+    exact le_of_lt h1
+  have hbound := intervalIntegral.norm_integral_le_of_norm_le_const (a := t) (b := t + h)
+    (C := min η 1) (f := fun w => rho w - rho t) hpoint
+  have hb' : |∫ w in t..(t + h), (rho w - rho t)| ≤ min η 1 * h := by
+    rw [Real.norm_eq_abs, add_sub_cancel_left, abs_of_pos hh0] at hbound
+    exact hbound
+  have hcdiff : (∫ w in t..(t + h), (fun _ : ℝ => rho t) w) = h * rho t := by
+    rw [intervalIntegral.integral_const, smul_eq_mul]
+    ring
+  have hdiff : (∫ w in t..(t + h), rho w) - h * rho t = ∫ w in t..(t + h), (rho w - rho t) := by
+    rw [← hcdiff, ← intervalIntegral.integral_sub hInt1 intervalIntegrable_const]
+  have hminη : min η 1 ≤ η := min_le_left _ _
+  have hmin1 : min η 1 ≤ 1 := min_le_right _ _
+  constructor
+  · have h2 : h⁻¹ * (∫ w in t..(t + h), rho w) - rho t
+        = h⁻¹ * ((∫ w in t..(t + h), rho w) - h * rho t) := by
+      rw [mul_sub, ← mul_assoc, inv_mul_cancel₀ (ne_of_gt hh0), one_mul]
+    rw [h2, abs_mul, abs_of_pos (inv_pos.mpr hh0), hdiff]
+    have hthis := mul_le_mul_of_nonneg_left hb' (le_of_lt (inv_pos.mpr hh0))
+    have hcalc : h⁻¹ * (min η 1 * h) = min η 1 := by field_simp
+    linarith [hthis, hcalc.le, hcalc.ge, hminη]
+  · have h3 : |∫ w in t..(t + h), (rho w - rho t)| ≤ h := by
+      have h4 : min η 1 * h ≤ 1 * h := mul_le_mul_of_nonneg_right hmin1 hh0.le
+      linarith [hb', h4]
+    have h5 : |∫ w in t..(t + h), rho w|
+        ≤ |(∫ w in t..(t + h), rho w) - h * rho t| + h * |rho t| := by
+      have h6 : (∫ w in t..(t + h), rho w)
+          = ((∫ w in t..(t + h), rho w) - h * rho t) + h * rho t := by ring
+      calc |∫ w in t..(t + h), rho w|
+          = |((∫ w in t..(t + h), rho w) - h * rho t) + h * rho t| := congrArg abs h6
+        _ ≤ |(∫ w in t..(t + h), rho w) - h * rho t| + |h * rho t| := abs_add_le _ _
+        _ = |(∫ w in t..(t + h), rho w) - h * rho t| + h * |rho t| := by
+            rw [abs_mul, abs_of_pos hh0]
+    rw [hdiff] at h5
+    nlinarith [h5, h3]
+
+private theorem exp_sub_one_sub_id_abs_le (u : ℝ) (hu : |u| ≤ 1) :
+    |Real.exp u - 1 - u| ≤ u ^ 2 := by
+  have hu1 : ‖(u : ℂ)‖ ≤ 1 := by
+    rw [Complex.norm_real, Real.norm_eq_abs]
+    exact hu
+  have h3 : ((Real.exp u - 1 - u : ℝ) : ℂ) = Complex.exp (u : ℂ) - 1 - (u : ℂ) := by
+    rw [Complex.ofReal_sub, Complex.ofReal_sub, Complex.ofReal_exp, Complex.ofReal_one]
+  have h4 : ‖((Real.exp u - 1 - u : ℝ) : ℂ)‖ ≤ u ^ 2 := by
+    rw [h3]
+    calc ‖Complex.exp (u : ℂ) - 1 - (u : ℂ)‖ ≤ ‖(u : ℂ)‖ ^ 2 :=
+          Complex.norm_exp_sub_one_sub_id_le hu1
+      _ = u ^ 2 := by rw [Complex.norm_real, Real.norm_eq_abs, sq_abs]
+  simpa only [Complex.norm_real, Real.norm_eq_abs] using h4
+
+private theorem exists_exp_integral_slope_bound {rho : ℝ → ℝ} {a b t : ℝ}
+    (hrho : ContinuousOn rho (Icc a b)) (ht : t ∈ Ico a b) {η : ℝ} (hη : 0 < η) :
+    ∃ δ > 0, ∀ h ∈ Ioo (0 : ℝ) δ, t + h ≤ b →
+      |(Real.exp (∫ w in t..(t + h), rho w) - 1) / h - rho t| ≤ η := by
+  set R : ℝ := |rho t| + 1 with hR
+  have hRpos : 0 < R := by rw [hR]; positivity
+  obtain ⟨δ₁, hδ₁pos, hδ₁⟩ := exists_integral_ratio_bounds hrho ht (η := η / 2) (by linarith)
+  refine ⟨min (min δ₁ (1 / R)) ((η / 2) / R ^ 2), ?_, ?_⟩
+  · have h1 : 0 < R ^ 2 := pow_pos hRpos 2
+    have h2 : 0 < (η / 2) / R ^ 2 := div_pos (by linarith) h1
+    exact lt_min (lt_min hδ₁pos (div_pos one_pos hRpos)) h2
+  intro h hh hb
+  have hh0 : 0 < h := hh.1
+  have hδ₁h : h < δ₁ := lt_of_lt_of_le hh.2 (le_trans (min_le_left _ _) (min_le_left _ _))
+  have h1R : h < 1 / R := lt_of_lt_of_le hh.2 (le_trans (min_le_left _ _) (min_le_right _ _))
+  have hηR : h < (η / 2) / R ^ 2 := lt_of_lt_of_le hh.2 (min_le_right _ _)
+  obtain ⟨hratio, hbnd⟩ := hδ₁ h ⟨hh.1, hδ₁h⟩ hb
+  set u : ℝ := ∫ w in t..(t + h), rho w with hu
+  have hu_bnd : |u| ≤ h * R := by
+    simpa only [hR] using hbnd
+  have hu1 : |u| ≤ 1 := by
+    have h2 := mul_lt_mul_of_pos_right h1R hRpos
+    have h3 : (1 / R) * R = 1 := by field_simp
+    have h4 : h * R < 1 := by linarith [h2, h3.le, h3.ge]
+    exact le_of_lt (lt_of_le_of_lt hu_bnd h4)
+  have hexp := exp_sub_one_sub_id_abs_le u hu1
+  have hfirst : |u / h - rho t| ≤ η / 2 := by
+    have h2 : h⁻¹ * (∫ w in t..(t + h), rho w) = u / h := by
+      rw [hu, div_eq_mul_inv, mul_comm]
+    rw [← h2]
+    exact hratio
+  have hsecond : |(Real.exp u - 1 - u) / h| ≤ η / 2 := by
+    have h2 : |(Real.exp u - 1 - u) / h| = |Real.exp u - 1 - u| / h := by
+      rw [abs_div, abs_of_pos hh0]
+    have h3 : |Real.exp u - 1 - u| / h ≤ u ^ 2 / h :=
+      div_le_div_of_nonneg_right hexp hh0.le
+    have h4 : u ^ 2 ≤ (h * R) ^ 2 := by
+      have h5 := abs_le.mp hu_bnd
+      nlinarith [h5.1, h5.2]
+    have h5 : u ^ 2 / h ≤ h * R ^ 2 := by
+      have h6 : u ^ 2 ≤ h ^ 2 * R ^ 2 := by nlinarith [h4]
+      rw [div_le_iff₀ hh0]
+      nlinarith [h6]
+    have h7 : h * R ^ 2 ≤ η / 2 := by
+      rw [div_eq_mul_inv] at hηR
+      have h8 : h * R ^ 2 < (η / 2 / R ^ 2) * R ^ 2 := mul_lt_mul_of_pos_right hηR (pow_pos hRpos 2)
+      have h9 : (η / 2 / R ^ 2) * R ^ 2 = η / 2 := by field_simp
+      linarith [h8, h9.le]
+    linarith [h2.le, h2.ge, h3, h5, h7]
+  have hkey : (Real.exp u - 1) / h - rho t
+      = (u / h - rho t) + (Real.exp u - 1 - u) / h := by
+    rw [← sub_add_cancel (Real.exp u - 1) u, add_div]
+    ring
+  rw [hkey]
+  calc |(u / h - rho t) + (Real.exp u - 1 - u) / h|
+      ≤ |u / h - rho t| + |(Real.exp u - 1 - u) / h| := abs_add_le _ _
+    _ ≤ η / 2 + η / 2 := add_le_add hfirst hsecond
+    _ = η := by ring
+
+private theorem exists_exp_integral_product_slope_bound {rho F : ℝ → ℝ} {a b t : ℝ}
+    (hrho : ContinuousOn rho (Icc a b)) (hF : ContinuousOn F (Icc a b))
+    (ht : t ∈ Ico a b) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ > 0, ∀ h ∈ Ioo (0 : ℝ) δ, t + h ≤ b →
+      |h⁻¹ * (∫ w in t..(t + h), Real.exp (∫ z in t..w, rho z) * F w) - F t| ≤ ε := by
+  have htb : t ≤ b := ht.2.le
+  have htIcc : t ∈ Icc a b := ⟨ht.1, htb⟩
+  have hIntOn : IntegrableOn rho (uIcc t b) volume := by
+    rw [uIcc_of_le htb]
+    exact (hrho.mono (Icc_subset_Icc ht.1 le_rfl)).integrableOn_compact isCompact_Icc
+  have hprimCont : ContinuousOn (fun w : ℝ => ∫ z in t..w, rho z) (uIcc t b) :=
+    intervalIntegral.continuousOn_primitive_interval hIntOn
+  have hprimCont' : ContinuousOn (fun w : ℝ => ∫ z in t..w, rho z) (Icc t b) := by
+    rw [← uIcc_of_le htb]
+    exact hprimCont
+  have hgcont : ContinuousOn (fun w : ℝ => Real.exp (∫ z in t..w, rho z) * F w) (Icc t b) :=
+    (Real.continuous_exp.comp_continuousOn hprimCont').mul
+      (hF.mono (Icc_subset_Icc ht.1 le_rfl))
+  obtain ⟨δ₁, hδ₁pos, hδ₁⟩ :=
+    (Metric.continuousWithinAt_iff.mp (hgcont.continuousWithinAt ⟨le_rfl, htb⟩)) ε hε
+  refine ⟨min δ₁ (b - t), lt_min hδ₁pos (sub_pos.mpr ht.2), ?_⟩
+  intro h hh hb
+  have hh0 : 0 < h := hh.1
+  have hδ₁h : h < δ₁ := lt_of_lt_of_le hh.2 (min_le_left _ _)
+  have hth : t ≤ t + h := by linarith
+  have hsub : Icc t (t + h) ⊆ Icc t b := fun y hy => ⟨hy.1, le_trans hy.2 hb⟩
+  have hgInt : IntervalIntegrable (fun w : ℝ => Real.exp (∫ z in t..w, rho z) * F w)
+      volume t (t + h) :=
+    (show ContinuousOn (fun w : ℝ => Real.exp (∫ z in t..w, rho z) * F w) (uIcc t (t + h)) from by
+      rw [uIcc_of_le hth]
+      exact hgcont.mono hsub).intervalIntegrable
+  have hgt : Real.exp (∫ z in t..t, rho z) * F t = F t := by
+    simp
+  have hpoint : ∀ w ∈ uIoc t (t + h), ‖Real.exp (∫ z in t..w, rho z) * F w - F t‖ ≤ ε := by
+    intro w hw
+    rw [uIoc_of_le hth] at hw
+    have hwt : dist w t < δ₁ := by
+      rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hw.1.le)]
+      linarith [hw.2]
+    have h1 := hδ₁ (hsub ⟨hw.1.le, hw.2⟩) hwt
+    rw [Real.dist_eq, hgt] at h1
+    rw [Real.norm_eq_abs]
+    exact le_of_lt h1
+  have hbound := intervalIntegral.norm_integral_le_of_norm_le_const (a := t) (b := t + h)
+    (C := ε) (f := fun w : ℝ => Real.exp (∫ z in t..w, rho z) * F w - F t) hpoint
+  have hb' : |∫ w in t..(t + h), (Real.exp (∫ z in t..w, rho z) * F w - F t)| ≤ ε * h := by
+    rw [Real.norm_eq_abs, add_sub_cancel_left, abs_of_pos hh0] at hbound
+    exact hbound
+  have hcdiff : (∫ w in t..(t + h), (fun _ : ℝ => F t) w) = h * F t := by
+    rw [intervalIntegral.integral_const, smul_eq_mul]
+    ring
+  have hdiff : (∫ w in t..(t + h), Real.exp (∫ z in t..w, rho z) * F w) - h * F t
+      = ∫ w in t..(t + h), (Real.exp (∫ z in t..w, rho z) * F w - F t) := by
+    rw [← hcdiff, ← intervalIntegral.integral_sub hgInt intervalIntegrable_const]
+  have h2 : h⁻¹ * (∫ w in t..(t + h), Real.exp (∫ z in t..w, rho z) * F w) - F t
+      = h⁻¹ * ((∫ w in t..(t + h), Real.exp (∫ z in t..w, rho z) * F w) - h * F t) := by
+    rw [mul_sub, ← mul_assoc, inv_mul_cancel₀ (ne_of_gt hh0), one_mul]
+  rw [h2, abs_mul, abs_of_pos (inv_pos.mpr hh0), hdiff]
+  have hthis := mul_le_mul_of_nonneg_left hb' (le_of_lt (inv_pos.mpr hh0))
+  have hcalc : h⁻¹ * (ε * h) = ε := by field_simp
+  linarith [hthis, hcalc.le, hcalc.ge]
+
+private theorem neg_mul_le_abs_mul (x y : ℝ) : -x * y ≤ |x| * |y| := by
+  calc -x * y = -(x * y) := by ring
+    _ ≤ |x * y| := neg_le_abs _
+    _ = |x| * |y| := abs_mul x y
+
+private theorem exists_slope_le_of_exp_integral_comparison {A rho F : ℝ → ℝ} {a b : ℝ}
+    (hA : ContinuousOn A (Icc a b)) (hrho : ContinuousOn rho (Icc a b))
+    (hF : ContinuousOn F (Icc a b))
+    (hint : ∀ s ∈ Icc a b, ∀ u ∈ Icc s b,
+      Real.exp (∫ w in s..u, rho w) * A u ≤
+        A s + ∫ v in s..u, Real.exp (∫ w in s..v, rho w) * F v)
+    {t : ℝ} (ht : t ∈ Ico a b) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ > 0, ∀ h ∈ Ioo (0 : ℝ) δ, t + h ≤ b →
+      (A (t + h) - A t) / h ≤ -rho t * A t + F t + ε :=
+  DifferentialGeometry.Analysis.ODE.exists_upper_slope_bound_of_exp_integral_comparison
+    hA hrho hF hint ht hε
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] [CompleteSpace E]
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+namespace CurveMap
+
+end CurveMap
+
+variable [hBoundary : I.Boundaryless] [hT2 : T2Space M]
+    [hCompact : CompactSpace M] [hNonempty : Nonempty M]
+
+variable [SigmaCompactSpace M]
+variable {D : Analysis.TimeInterval.RealTimeInterval} {a b : ℝ}
+
+include hBoundary hT2 hCompact hNonempty
+
+omit hBoundary hNonempty [SigmaCompactSpace M] in
+theorem continuousOn_scalarMinimum_of_isSolutionOn (S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M))
+    (hS : IsSolutionOn (I := I) S D) (hreg : Icc a b ⊆ D.regular) :
+    ContinuousOn (DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum S) (Icc a b) := by
+  have hj := scalar_joint (I := I) S hS
+  have hincl : ContinuousOn (fun p : Set.Icc a b × M => ((p.1 : ℝ), p.2)) univ := by
+    fun_prop
+  have hmaps : MapsTo (fun p : Set.Icc a b × M => ((p.1 : ℝ), p.2))
+      univ (D.regular ×ˢ (univ : Set M)) :=
+    fun p _ => ⟨hreg p.1.2, mem_univ _⟩
+  have hcomp : ContinuousOn ((fun p : ℝ × M => S.scalar p.1 p.2) ∘
+      fun p : Set.Icc a b × M => ((p.1 : ℝ), p.2)) univ :=
+    hj.continuousOn.comp hincl hmaps
+  have hcont : Continuous (fun p : Set.Icc a b × M => S.scalar (p.1 : ℝ) p.2) := by
+    rw [← continuousOn_univ]
+    refine hcomp.congr fun p _ => ?_
+    rfl
+  have hsinf : Continuous (fun t : Set.Icc a b => sInf
+      ((fun x : M => S.scalar (t : ℝ) x) '' (univ : Set M))) :=
+    isCompact_univ.continuous_sInf hcont
+  apply continuousOn_iff_continuous_domRestrict.mpr
+  refine hsinf.congr fun t => ?_
+  simp only [DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum, Set.image_univ, Set.domRestrict_apply]
+
+omit hBoundary hNonempty [SigmaCompactSpace M] in
+theorem RicciBackground.continuousOn_scalarMinimum
+    (B : RicciBackground (I := I) (M := M) D a b) :
+    ContinuousOn (DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family) (Icc a b) :=
+  continuousOn_scalarMinimum_of_isSolutionOn (I := I)
+    (show DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M) from B.family) B.equation B.regular
+
+omit [SigmaCompactSpace M] in
+theorem continuousOn_loopFamilyLeastArea_of_continuousRegularFamily
+    (B : RicciBackground (I := I) (M := M) D a b)
+    (γ : ℝ → ContinuousFreeLoop M)
+    (Γ : ℝ → DifferentialGeometry.Topology.LoopSpace.ContractibleRegularLoop (I := I) (Q := M))
+    (hΓ : ContinuousOn Γ (Icc a b))
+    (hagree : ∀ t ∈ Icc a b, (Γ t).1.toContinuousLoop = γ t) :
+    ContinuousOn (DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ) (Icc a b) :=
+  (DifferentialGeometry.Geometry.MinimalSurface.Width.continuousOn_regularLeastArea_family (I := I) (Q := M) D B.family.metric B.smooth
+    B.regular Γ hΓ).congr fun t ht => by
+      simp only [DifferentialGeometry.Geometry.Measure.Area.regularLeastArea, DifferentialGeometry.Geometry.Measure.Area.leastArea, DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea,
+        hagree t ht]
+
+omit hBoundary hCompact hNonempty [SigmaCompactSpace M] in
+theorem rfs_csf_area_error (B : RicciBackground (I := I) (M := M) D a b)
+    (c : DifferentialGeometry.Geometry.Flow.CurveShortening.CurveMap M)
+    (hintegrand : ContinuousOn (fun p : ℝ × ℝ =>
+      Real.sqrt (c.normSq B.family.metric
+          (c.normalVelocityError B.family.metric (Icc a b)) p.1 p.2) *
+        c.speed B.family.metric p.1 p.2)
+      (Icc (0 : ℝ) 1 ×ˢ Icc a b)) :
+    ContinuousOn (c.areaError B.family.metric (Icc a b)) (Icc a b) ∧
+      ∀ α : ℝ → ℝ → ℝ, c.IsGeometricSolutionOn B.family.metric (Icc a b) α →
+        ∀ t ∈ Icc a b, c.areaError B.family.metric (Icc a b) t = 0 := by
+  refine ⟨?_, ?_⟩
+  · refine (DifferentialGeometry.Analysis.Integration.Measure.Parametric.continuousOn_intervalIntegral_of_continuousOn_compact
+      (P := ℝ) (W := ℝ) (K := Icc a b) (a := 0) (b := 1)
+      (f := fun t x =>
+        Real.sqrt (c.normSq B.family.metric
+            (c.normalVelocityError B.family.metric (Icc a b)) x t) *
+          c.speed B.family.metric x t)
+      isCompact_Icc (by norm_num : (0 : ℝ) ≤ 1)
+      (ContinuousOn.comp
+        (g := fun p : ℝ × ℝ =>
+          Real.sqrt (c.normSq B.family.metric
+              (c.normalVelocityError B.family.metric (Icc a b)) p.1 p.2) *
+            c.speed B.family.metric p.1 p.2)
+        (t := Icc (0 : ℝ) 1 ×ˢ Icc a b)
+        (f := fun p : ℝ × ℝ => (p.2, p.1))
+        (s := Icc a b ×ˢ Icc 0 1)
+        hintegrand
+        (continuous_swap.continuousOn.mono (subset_univ _))
+        (fun p hp => ⟨hp.2, hp.1⟩))).congr ?_
+    intro t ht
+    simp only [DifferentialGeometry.Geometry.Flow.CurveShortening.CurveMap.areaError, DifferentialGeometry.Geometry.Flow.CurveShortening.CurveMap.integral]
+  · intro α hg t ht
+    have hW : ∀ x, c.normalVelocityError B.family.metric (Icc a b) x t = 0 := by
+      intro x
+      have hT := c.unitTangent_inner_self B.family.metric hg.immersed x t ht
+      have h0 : c.velocity (I := I) (Icc a b) x t - c.curvatureVector B.family.metric x t =
+          α x t • c.unitTangent B.family.metric x t := by
+        rw [hg.equation x t ht]
+        abel
+      simp only [DifferentialGeometry.Geometry.Flow.CurveShortening.CurveMap.normalVelocityError, h0, map_smul, smul_apply, smul_eq_mul, hT,
+        mul_one, sub_self]
+    simp [DifferentialGeometry.Geometry.Flow.CurveShortening.CurveMap.areaError, DifferentialGeometry.Geometry.Flow.CurveShortening.CurveMap.integral, DifferentialGeometry.Geometry.Flow.CurveShortening.CurveMap.normSq, hW]
+
+omit hBoundary hNonempty [SigmaCompactSpace M] in
+theorem rfs_csf_slope_le_of_window_comparison (B : RicciBackground (I := I) (M := M) D a b)
+    (γ : ℝ → ContinuousFreeLoop M)
+    (hA : ContinuousOn (DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ) (Icc a b))
+    (hF : ContinuousOn (fun t => (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) t)
+      (Icc a b))
+    (hwindow : ∀ s ∈ Icc a b, ∀ u ∈ Icc s b,
+      Real.exp (∫ w in s..u, DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family w / 2) *
+          DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ u ≤
+        DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ s +
+          ∫ v in s..u, Real.exp (∫ w in s..v, DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family w / 2) *
+            (-2 * Real.pi + (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) v)) :
+    ∀ t ∈ Ico a b, ∀ ε > 0, ∃ δ > 0, ∀ h ∈ Ioo (0 : ℝ) δ, t + h ≤ b →
+      (DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ (t + h) -
+          DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ t) / h ≤
+        -2 * Real.pi - DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family t * DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ t / 2 +
+          (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) t + ε := by
+  intro t ht ε hε
+  have hrho : ContinuousOn (fun w => DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family w / 2) (Icc a b) :=
+    (RicciBackground.continuousOn_scalarMinimum B).div_const 2
+  obtain ⟨δ, hδpos, hδ⟩ := exists_slope_le_of_exp_integral_comparison hA hrho
+    (continuousOn_const.add hF) hwindow ht hε
+  refine ⟨δ, hδpos, fun h hh hb => ?_⟩
+  have h2 : -(DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family t / 2) * DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ t +
+      (-2 * Real.pi + (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) t) + ε
+      = -2 * Real.pi - DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family t * DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ t / 2 +
+        (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) t + ε := by ring
+  exact (hδ h hh hb).trans_eq h2
+
+omit hCompact hNonempty [SigmaCompactSpace M] in
+theorem continuousOn_loopFamily_areaError (B : RicciBackground (I := I) (M := M) D a b)
+    (γ : ℝ → ContinuousFreeLoop M)
+    (hγ : (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).SmoothOn (I := I) (Icc a b))
+    (hi : (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).ImmersedOn (I := I) (Icc a b)) :
+    ContinuousOn (fun t => (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) t)
+      (Icc a b) := by
+  have hκ : DifferentialGeometry.Geometry.Flow.CurveShortening.CurveMap.Field.SmoothOn (I := I)
+      ((DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).curvatureVector B.family.metric) (Icc a b) :=
+    DifferentialGeometry.Geometry.Flow.CurveShortening.CurveMap.Field.smoothOn_curvatureVector B.family.metric B.smooth B.regular
+      (uniqueDiffOn_Icc B.lt) (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ) hγ hi
+  exact DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.continuousOn_areaError_of_smoothOn_curvatureVector B.family.metric B.smooth B.regular
+    (uniqueDiffOn_Icc B.lt) (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ) hγ hi hκ subset_rfl
+
+omit hNonempty [SigmaCompactSpace M] in
+theorem rfs_csf_immersed_area_of_continuousOn_leastArea_of_slope
+    (B : RicciBackground (I := I) (M := M) D a b)
+    (γ : ℝ → ContinuousFreeLoop M)
+    (hγ : (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).SmoothOn (I := I) (Icc a b))
+    (hi : (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).ImmersedOn (I := I) (Icc a b))
+    (hA : ContinuousOn (DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ) (Icc a b))
+    (hslope : ∀ t ∈ Ico a b, ∀ ε > 0, ∃ δ > 0, ∀ h ∈ Ioo (0 : ℝ) δ, t + h ≤ b →
+      (DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ (t + h) -
+          DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ t) / h ≤
+        -2 * Real.pi - DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family t * DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ t / 2 +
+          (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) t + ε) :
+    ContinuousOn (DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ) (Icc a b) ∧
+      (∀ s ∈ Icc a b, ∀ t ∈ Icc s b,
+        DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.areaIntegratingFactor B.family s t * DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ t ≤
+          DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ s +
+            ∫ v in s..t, DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.areaIntegratingFactor B.family s v *
+              (-2 * Real.pi + (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) v)) ∧
+      (∀ t ∈ Ico a b, ∀ ε > 0, ∃ δ > 0, ∀ h ∈ Ioo (0 : ℝ) δ, t + h ≤ b →
+        (DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ (t + h) -
+            DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ t) / h ≤
+          -2 * Real.pi - DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family t * DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ t / 2 +
+            (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) t + ε) := by
+  have hF := continuousOn_loopFamily_areaError (I := I) (M := M) B γ hγ hi
+  refine ⟨hA, ?_, hslope⟩
+  intro s hs t ht
+  have hst : s ≤ t := ht.1
+  have hAsub : Icc s t ⊆ Icc a b := Icc_subset_Icc hs.1 ht.2
+  have hA' : ContinuousOn (DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ) (Icc s t) :=
+    hA.mono hAsub
+  have hrho : ContinuousOn (fun v => DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family v / 2) (Icc s t) :=
+    ((RicciBackground.continuousOn_scalarMinimum B).div_const 2).mono hAsub
+  have hF' : ContinuousOn (fun v => -2 * Real.pi +
+      (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) v) (Icc s t) :=
+    (continuousOn_const.add hF).mono hAsub
+  have hDini : ∀ v ∈ Ico s t, v ∉ (∅ : Finset ℝ) → ∀ ε > 0, ∃ δ > 0,
+      ∀ h ∈ Ioo (0 : ℝ) δ, v + h ≤ t →
+        (DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ (v + h) -
+            DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ v) / h ≤
+          -(DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family v / 2) * DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ v +
+            (-2 * Real.pi + (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) v) + ε := by
+    intro v hv _ ε hε
+    obtain ⟨δ, hδpos, hδ⟩ := hslope v ⟨le_trans hs.1 hv.1, lt_of_lt_of_le hv.2 ht.2⟩ ε hε
+    refine ⟨δ, hδpos, fun h hh hb => ?_⟩
+    have h1 := hδ h hh (le_trans hb ht.2)
+    have h2 : -2 * Real.pi - DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family v *
+          DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ v / 2 +
+          (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) v + ε =
+        -(DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family v / 2) * DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ v +
+          (-2 * Real.pi + (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) v) + ε := by
+      ring
+    linarith [h1, h2.le, h2.ge]
+  have hmain := DifferentialGeometry.Analysis.ODE.area_comparison_ode
+    (DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ)
+    (fun v => DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family v / 2)
+    (fun v => -2 * Real.pi + (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) v)
+    s t hst hA' hrho hF' (∅ : Finset ℝ) hDini
+  have hrho' : (fun w => DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family w / 2) =
+      fun w => (1 / 2 : ℝ) * DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family w := by
+    funext w; ring
+  rw [hrho'] at hmain
+  simpa only [DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.areaIntegratingFactor, intervalIntegral.integral_const_mul] using hmain
+
+omit hNonempty [SigmaCompactSpace M] in
+theorem rfs_csf_immersed_area_of_continuousOn_leastArea_of_window
+    (B : RicciBackground (I := I) (M := M) D a b)
+    (γ : ℝ → ContinuousFreeLoop M)
+    (hγ : (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).SmoothOn (I := I) (Icc a b))
+    (hi : (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).ImmersedOn (I := I) (Icc a b))
+    (hA : ContinuousOn (DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ) (Icc a b))
+    (hwindow : ∀ s ∈ Icc a b, ∀ u ∈ Icc s b,
+      Real.exp (∫ w in s..u, DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family w / 2) *
+          DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ u ≤
+        DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ s +
+          ∫ v in s..u, Real.exp (∫ w in s..v, DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family w / 2) *
+            (-2 * Real.pi + (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) v)) :
+    ContinuousOn (DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ) (Icc a b) ∧
+      (∀ s ∈ Icc a b, ∀ t ∈ Icc s b,
+        DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.areaIntegratingFactor B.family s t * DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ t ≤
+          DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ s +
+            ∫ v in s..t, DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.areaIntegratingFactor B.family s v *
+              (-2 * Real.pi + (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) v)) ∧
+      (∀ t ∈ Ico a b, ∀ ε > 0, ∃ δ > 0, ∀ h ∈ Ioo (0 : ℝ) δ, t + h ≤ b →
+        (DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ (t + h) -
+            DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ t) / h ≤
+          -2 * Real.pi - DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family t * DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.loopFamilyLeastArea B.family.metric γ t / 2 +
+            (DifferentialGeometry.Geometry.Flow.CurveShortening.curveOfLoopFamily γ).areaError B.family.metric (Icc a b) t + ε) := by
+  have hF := continuousOn_loopFamily_areaError (I := I) (M := M) B γ hγ hi
+  have hrho' : (fun w => DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family w / 2) =
+      fun w => (1 / 2 : ℝ) * DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.scalarMinimum B.family w := by
+    funext w; ring
+  refine ⟨hA, ?_, rfs_csf_slope_le_of_window_comparison B γ hA hF ?_⟩
+  · intro s hs t ht
+    have h := hwindow s hs t ht
+    rw [hrho'] at h
+    simpa only [DifferentialGeometry.Geometry.Flow.CurveShortening.AreaEvolution.Basic.areaIntegratingFactor, intervalIntegral.integral_const_mul] using h
+  · intro s hs u hu
+    exact hwindow s hs u hu
+
+end DifferentialGeometry.RicciFlow.Extinction.CurveShortening

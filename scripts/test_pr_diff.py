@@ -109,6 +109,19 @@ class GitDiffTests(unittest.TestCase):
         self.assertEqual(diff.files, {"README.md": "D", **dict.fromkeys(names, "A")})
         self.assertEqual(diff.projects, ci_scope.ALL)
 
+    def test_ordinary_fork_and_extra_package_obligation_in_test_merge(self):
+        paths = ["README.md", MAIN, "test/LeanGeometryTests/Example.lean"]
+        head = self.commit(paths, self.base)
+        merge = self.commit(paths, self.base, head)
+        self.assertEqual(self.collect(head, merge, checked={"."}, fork="other/fork"), ({}, [], []))
+        self.assertIn("No certificate required", self.preflight(head))
+        with self.assertRaisesRegex(ValueError, "additional Lean"):
+            self.collect(head, merge, checked=set())
+        for extra in ("external/Example/New.lean", "lakefile.toml"):
+            merged = self.commit([*paths, extra], self.base, head)
+            with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, "Refresh the PR head"):
+                self.collect(head, merged)
+
     def test_invalid_commits_and_parents(self):
         tip = self.commit(["docs/Guide.md"], self.base)
         merge = self.commit(["docs/Guide.md"], self.base, tip)

@@ -40,6 +40,12 @@ class ContributionTests(unittest.TestCase):
         result = subprocess.run([sys.executable, "-B", SCRIPT, *args], cwd=self.repo,
                                 env=self.env, capture_output=True, text=True)
         self.assertEqual(result.returncode == 0, ok, (args, result.stdout, result.stderr))
+        if not ok and "--base" in args:
+            self.assertNotIn("Claim:", result.stdout)
+            self.assertNotIn("PR body", result.stdout)
+            self.assertIn("NOT READY", result.stderr)
+            self.assertIn("AGENTS.md", result.stderr)
+            self.assertIn("CONTRIBUTING.md#before-opening-a-pr", result.stderr)
         return result.stdout
 
     def git(self, *args):
@@ -65,20 +71,24 @@ class ContributionTests(unittest.TestCase):
     def test_claims_distinguish_reuse_from_local_results(self):
         for key in ("CovariantDerivative.trivial_contMDiff",
                     "LeanGeometry.Imports.Riemannian::norm_tangentSpace_vectorSpace"):
-            self.assertIn("Claim: " + key, self.check("--plan", MAIN, "--expect", key))
+            self.assertIn("Planned target: " + key, self.check("--plan", MAIN, "--expect", key))
         for key in ("Mathlib.Init::X", "::x", "LeanGeometry::", "LeanGeometry::X::Y"):
             self.check("--plan", MAIN, "--expect", key, ok=False)
 
     def test_plan_without_git(self):
         (self.repo / "README.md").touch()
         docs = self.check("--plan", "README.md")
-        self.assertIn("CI only", docs)
+        self.assertIn("No certificate required", docs)
         plan = self.check("--plan", MAIN, MODULE)
         # The common instructions also mention the target branch main.
         self.assertGreater(plan.count("main"), docs.count("main"))
         self.assertIn(BRIDGE, plan)
         target = "LeanGeometry.GMT.Varifold.weight_apply"
-        self.assertIn("Claim: " + target, self.check("--plan", MAIN, "--expect", target))
+        preview = self.check("--plan", MAIN, "--expect", target)
+        self.assertIn("Planned target: " + target, preview)
+        self.assertNotIn("Claim:", preview)
+        self.assertIn("Preview only", preview)
+        self.assertNotIn("PR body", preview)
         self.check("--plan", MAIN, "--expect", "broken..name", ok=False)
         self.check("--plan", MAIN, "--replay", ok=False)
         (self.repo / "LeanGeometry").mkdir()
@@ -86,12 +96,28 @@ class ContributionTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.check("--plan", path, ok=False)
 
-    def test_subdirectory_cannot_hide_library_changes(self):
+    def test_ordinary_library_scope_from_subdirectory_needs_no_reports(self):
         self.git("init", "-q")
         base = self.commit("README.md")
         self.commit(MAIN)
         self.commit("scripts/README.md")
         self.git("config", "diff.relative", "true")
+        self.repo = self.repo / "scripts"
+        plan = self.check("--plan", MAIN)
+        current = self.check("--base", base)
+        self.assertIn("2 path(s)", current)
+        for output in (plan, current):
+            self.assertIn("No certificate required", output)
+            self.assertIn("independent review", output)
+            for marker in ("--expect", "--replay", "acceptance.py", "Claim:"):
+                self.assertNotIn(marker, output)
+        body = self.log.parent / "body.md"
+        body.write_text("Claim: choose a point.\nCertificate: example")
+        self.assertIn("Draft uses", self.check("--base", base, "--body", body))
+        body.write_text("x" * 65537)
+        self.check("--base", base, "--body", body, ok=False)
+        self.repo = self.repo.parent
+        self.commit("lake-manifest.json")
         self.repo = self.repo / "scripts"
         self.assertIn("main needs independent review", self.check("--base", base, ok=False))
 
@@ -128,14 +154,48 @@ class ContributionTests(unittest.TestCase):
     def test_expected_results_in_branch_check(self):
         self.git("init", "-q")
         base = self.commit("README.md")
+        self.commit("lake-manifest.json")
         head = self.commit(MAIN)
         report = self.repo.parent / "main.md"
         report.write_text(main_report().replace(HEAD, head))
         args = ("--base", base, "--report", report)
+        self.check("--base", base, "--expect", TARGET, ok=False)
         self.check(*args, ok=False)
         self.check(*args, "--expect", TARGET + "_extra", ok=False)
         self.check(*args, "--expect", TARGET, "--expect", TARGET + "_extra", ok=False)
-        self.assertIn("Claim: " + TARGET, self.check(*args, "--expect", TARGET))
+        output = self.check(*args, "--expect", TARGET)
+        self.assertLess(output.index("checks passed"), output.index("Claim: " + TARGET))
+
+    def test_claim_inventory_and_draft(self):
+        self.git("init", "-q")
+        base = self.commit("README.md")
+        self.commit("lakefile.toml")
+        head = self.commit(MAIN)
+        report = self.repo.parent / "main.md"
+        report.write_text(main_report().replace(HEAD, head))
+        extra = self.repo.parent / "other.md"
+        extra.write_text(report.read_text().replace(TARGET, TARGET + "_extra"))
+        args = ("--base", base, "--report", report, "--expect", TARGET)
+        self.check(*args, "--expect", TARGET, ok=False)
+        self.check("--plan", MAIN, "--expect", TARGET, "--expect", TARGET, ok=False)
+        self.check(*args, "--report", extra, ok=False)
+        self.check(*args, "--report", extra, "--expect", TARGET + "_extra")
+        body = self.repo.parent / "body.md"
+        valid = f"Claim: {TARGET}\nCertificate: https://github.com/owner/project/pull/7#issuecomment-1\n"
+        for text in [valid.splitlines()[0], valid.replace(TARGET, TARGET + "_extra"), valid + valid,
+                     valid.replace("github.com", "example.org"), "x" * 65536 + "\n" + valid]:
+            body.write_text(text)
+            self.check(*args, "--body", body, ok=False)
+        body.write_text("x" * (65536 - len(valid) - 1) + "\n" + valid)
+        self.assertIn("65536/65536", self.check(*args, "--body", body))
+        report.write_text(report.read_text() + " " * 65536)
+        self.check(*args, ok=False)
+
+    def test_lock_only_preflight_calls_out_public_effects(self):
+        self.git("init", "-q")
+        base = self.commit("README.md")
+        self.commit("lake-manifest.json")
+        self.assertIn("docs/public-interface.md", self.check("--base", base))
 
     def test_replay_compares_actual_output(self):
         module = "LeanGeometry.GMT.Varifold.Basic"

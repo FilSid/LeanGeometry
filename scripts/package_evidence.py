@@ -91,5 +91,24 @@ def check_log(data, report, entry):
             or lines[-1] != "Exit 0"):
         raise ValueError(f"Invalid retirement log for {report['package']}.")
     audit = "\n".join(lines[lines.index(expected[-2]) + 1:-1])
-    if retirement.validate_audit(audit, entry) != set(report["axioms"]["used"]):
+    used, names = retirement.audit_records(audit, entry)
+    if used != set(report["axioms"]["used"]):
         raise ValueError("Retirement log and reported axioms disagree.")
+    return names
+
+
+def check_providers(entries, reviews, audits):
+    """Compare physical providers when the local reader has both certificates and logs."""
+    main = {p: e for p, e in entries.items() if e["destination"] == "main"}
+    # A generated name mapped by one owner can also occur in another owner's modules.
+    targets = {name for entry in main.values() for name in entry["declarations"].values()}
+    certified = {(module, name) for review in reviews if "package" not in review
+                 for name, module in review["owners"].items() if name in targets}
+    for package, entry in main.items():
+        modules = set(entry["modules"])
+        expected = {(m, n) for m, n in audits[package] if n in targets}
+        actual = {(m, n) for m, n in certified if m in modules}
+        if expected != actual:
+            module, name = min(expected ^ actual)
+            raise ValueError(f"Replacement provider mismatch for {package}: {module}::{name}. "
+                             "Compare the defining modules in the certificates and audit.")

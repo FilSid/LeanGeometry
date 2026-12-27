@@ -1,0 +1,26 @@
+/-
+Copyright (c) 2026 DifferentialGeometry contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: DifferentialGeometry contributors
+-/
+module
+
+public import DifferentialGeometry.Topology.PiecewiseLinear.Surface.AnnulusShrink
+
+public section
+
+open Set Schoenflies
+
+namespace DifferentialGeometry.Topology.PiecewiseLinear
+
+theorem exists_isotopy_shrink_halfAnnulus
+    {S : Type*} [TopologicalSpace S] [T2Space S] [ChartedSpace Plane S]
+    (e : {x : Plane // 1 / 2 ≤ ‖x‖ ∧ ‖x‖ ≤ 1} → S) (he : Continuous e)
+    (hinj : Function.Injective e) :
+    ∃ a b : ℝ, 1 / 2 < a ∧ a < b ∧ b < 1 ∧ ∃ G : ℝ → S ≃ₜ S,
+      Continuous (fun p : ℝ × S => G p.1 p.2) ∧
+      Continuous (fun p : ℝ × S => (G p.1).symm p.2) ∧ G 0 = Homeomorph.refl S ∧
+      G 1 '' range e = e '' {v | a ≤ ‖v.val‖ ∧ ‖v.val‖ ≤ b} :=
+  exists_isotopy_image_eq_radialAnnulus e he hinj
+
+end DifferentialGeometry.Topology.PiecewiseLinear

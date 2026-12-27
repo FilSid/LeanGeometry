@@ -1,0 +1,30 @@
+module
+
+import LeanGeometry.KahlerRicciFlow
+import LeanGeometry.Geometry.Kahler.ComponentPotential
+import LeanGeometryTests.Kahler.Lecture.Reduction
+import Mathlib.Util.AssertNoSorry
+
+#check KAWA.exists_ddC_of_connected
+
+example : KahlerLecture.ComponentReduction := @KAWA.exists_ddC_of_connected
+
+open scoped Matrix.Norms.Elementwise
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+example (n : ℕ) (f : E → Matrix (Fin n) (Fin n) ℂ) (x : E)
+    (hf : DifferentiableAt ℝ f x) (v : E) :
+    fderiv ℝ (fun y ↦ (f y).det) x v =
+      ((f x).adjugate * fderiv ℝ f x v).trace :=
+  KAWA.fderiv_det_adjugate_apply hf v
+
+example (n : ℕ) (f : E → Matrix (Fin n) (Fin n) ℂ) (x : E)
+    (hf : DifferentiableAt ℝ f x) (h : IsUnit (f x).det) :
+    ∀ v, fderiv ℝ (fun y ↦ (f y).det) x v =
+      (f x).det * ((f x)⁻¹ * fderiv ℝ f x v).trace :=
+  KAWA.fderiv_det_apply hf h
+
+assert_no_sorry KAWA.fderiv_det_adjugate_apply
+#print axioms KAWA.fderiv_det_adjugate_apply
+assert_no_sorry KAWA.fderiv_det_apply
+#print axioms KAWA.fderiv_det_apply

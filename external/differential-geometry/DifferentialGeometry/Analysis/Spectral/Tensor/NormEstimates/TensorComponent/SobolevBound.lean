@@ -1,0 +1,335 @@
+module
+
+public import Mathlib.Topology.Compactness.LocallyFinite
+public import DifferentialGeometry.Analysis.Spectral.Tensor.NormEstimates.TensorComponent.GradientL2Atoms.Basic
+
+@[expose] public section
+
+open DifferentialGeometry.Geometry.Metric.PointwiseInner
+  (tensorInnerPointwise_nonneg)
+open DifferentialGeometry.Geometry.Operator
+
+noncomputable section
+
+open Bundle Manifold MeasureTheory Set Filter
+open scoped Manifold Topology ContDiff ENNReal NNReal BigOperators
+  RealInnerProductSpace InnerProductSpace
+
+namespace DifferentialGeometry.Analysis.Spectral.Tensor.NormEstimates.TensorComponent
+
+
+
+
+open DifferentialGeometry.Analysis.Integration.Measure.Riemannian
+open DifferentialGeometry.Analysis.Integration.L2.Pairing
+open DifferentialGeometry.Analysis.Sobolev.Chart
+
+section ScalarUniform
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [I.Boundaryless] [T2Space M] [SigmaCompactSpace M]
+
+private local instance : MeasurableSpace E := borel E
+private local instance : BorelSpace E := ⟨rfl⟩
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+noncomputable def chartAtlasPOUActiveFinset
+    (I : ModelWithCorners ℝ E H)
+    (M : Type*) [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    [CompactSpace M] [T2Space M] [SigmaCompactSpace M] : Finset M :=
+  ((chartAtlasPOU I M).locallyFinite.finite_nonempty_of_compact).toFinset
+
+omit [NeZero (Module.finrank ℝ E)] [I.Boundaryless] in
+lemma chartAtlasPOU_eq_zero_of_notMem_activeFinset
+    {α : M} (hα : α ∉ chartAtlasPOUActiveFinset I M) :
+    ∀ x : M, ((chartAtlasPOU I M α : C^∞⟮I, M; ℝ⟯) : M → ℝ) x = 0 := by
+  classical
+  intro x
+  have h_empty :
+      ¬ (Function.support (fun y : M =>
+        ((chartAtlasPOU I M α : C^∞⟮I, M; ℝ⟯) : M → ℝ) y)).Nonempty := by
+    intro h
+    exact hα (by
+      unfold chartAtlasPOUActiveFinset
+      exact (Set.Finite.mem_toFinset _).mpr h)
+  rw [Set.not_nonempty_iff_eq_empty, Function.support_eq_empty_iff] at h_empty
+  have := congrFun h_empty x
+  simpa using this
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [I.Boundaryless] in
+lemma tensorChartComponentScalar_eq_zero_of_pou_zero
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) (α : M)
+    (h_zero : ∀ x : M, ((chartAtlasPOU I M α : C^∞⟮I, M; ℝ⟯) : M → ℝ) x = 0)
+    (S : Integration.L2.SmoothSections.SmoothCcTensor g r s)
+    (Idx : Fin r → Fin (Module.finrank ℝ E))
+    (Jdx : Fin s → Fin (Module.finrank ℝ E)) :
+    Estimates.ChartComponent.tensorChartComponentScalar (I := I) (M := M)
+      g r s S α Idx Jdx = 0 := by
+  classical
+  funext x
+  change (chartAtlasPOU I M α : C^∞⟮I, M; ℝ⟯) x *
+      DifferentialGeometry.Geometry.Coordinates.Tensor.Components.tensorChartComponentRaw (I := I) (M := M) g r s S α Idx Jdx x =
+    (0 : M → ℝ) x
+  rw [h_zero x, zero_mul]; rfl
+
+omit [NeZero (Module.finrank ℝ E)] [I.Boundaryless] in
+private lemma eLpNorm_tensorChartComponentScalar_eq_zero_of_inactive
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {α : M} (hα : α ∉ chartAtlasPOUActiveFinset I M)
+    (S : Integration.L2.SmoothSections.SmoothCcTensor g r s)
+    (Idx : Fin r → Fin (Module.finrank ℝ E))
+    (Jdx : Fin s → Fin (Module.finrank ℝ E)) :
+    eLpNorm (Estimates.ChartComponent.tensorChartComponentScalar (I := I) (M := M)
+        g r s S α Idx Jdx) 2
+      (riemannianVolumeMeasure (I := I) (M := M) g) = 0 := by
+  have h_zero :=
+    chartAtlasPOU_eq_zero_of_notMem_activeFinset (I := I) (M := M) hα
+  have h_scalar_zero :
+      Estimates.ChartComponent.tensorChartComponentScalar (I := I) (M := M)
+        g r s S α Idx Jdx = 0 :=
+    tensorChartComponentScalar_eq_zero_of_pou_zero
+      (I := I) (M := M) g r s α h_zero S Idx Jdx
+  rw [h_scalar_zero]
+  exact eLpNorm_zero
+
+private noncomputable def perAlphaConstant
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) (α : M) : ℝ :=
+  Classical.choose (Estimates.ChartComponent.tensorChartComponentScalar_eLpNorm_le_uniform
+    (I := I) (M := M) g r s α)
+
+private noncomputable def totalActiveConstant
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) : ℝ :=
+  ∑ α ∈ chartAtlasPOUActiveFinset I M,
+    perAlphaConstant (I := I) (M := M) g r s α
+
+omit [NeZero (Module.finrank ℝ E)] [I.Boundaryless] in
+private lemma perAlphaConstant_le_totalActiveConstant
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) {α : M}
+    (hα : α ∈ chartAtlasPOUActiveFinset I M) :
+    perAlphaConstant (I := I) (M := M) g r s α ≤
+      totalActiveConstant (I := I) (M := M) g r s := by
+  classical
+  unfold totalActiveConstant
+  have h_split :
+      ∑ β ∈ chartAtlasPOUActiveFinset I M,
+        perAlphaConstant (I := I) (M := M) g r s β =
+        perAlphaConstant (I := I) (M := M) g r s α +
+        ∑ β ∈ (chartAtlasPOUActiveFinset I M).erase α,
+          perAlphaConstant (I := I) (M := M) g r s β := by
+    rw [← Finset.sum_erase_add _ _ hα, add_comm]
+  rw [h_split]
+  have h_rest_nn :
+      0 ≤ ∑ β ∈ (chartAtlasPOUActiveFinset I M).erase α,
+            perAlphaConstant (I := I) (M := M) g r s β :=
+    Finset.sum_nonneg (fun β _ =>
+      (Classical.choose_spec (Estimates.ChartComponent.tensorChartComponentScalar_eLpNorm_le_uniform
+        (I := I) (M := M) g r s β)).1)
+  linarith
+
+omit [NeZero (Module.finrank ℝ E)] [I.Boundaryless] in
+private theorem tensorChartComponentScalar_eLpNorm_le_smoothCcTensor
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) :
+    ∃ C₀ : ℝ, 0 ≤ C₀ ∧
+      ∀ (S : Integration.L2.SmoothSections.SmoothCcTensor g r s) (α : M)
+        (Idx : Fin r → Fin (Module.finrank ℝ E))
+        (Jdx : Fin s → Fin (Module.finrank ℝ E)),
+        eLpNorm (Estimates.ChartComponent.tensorChartComponentScalar (I := I) (M := M)
+            g r s S α Idx Jdx) 2
+          (riemannianVolumeMeasure (I := I) (M := M) g) ≤
+          ENNReal.ofReal C₀ *
+            ENNReal.ofReal
+              (tensorL2Norm (I := I) (M := M) g r s S.toFun) := by
+  classical
+  refine ⟨totalActiveConstant (I := I) (M := M) g r s,
+    (by
+      unfold totalActiveConstant
+      exact Finset.sum_nonneg (fun α _ =>
+        (Classical.choose_spec (Estimates.ChartComponent.tensorChartComponentScalar_eLpNorm_le_uniform
+          (I := I) (M := M) g r s α)).1)), ?_⟩
+  intro S α Idx Jdx
+  by_cases hα : α ∈ chartAtlasPOUActiveFinset I M
+  · have h_per :
+        eLpNorm (Estimates.ChartComponent.tensorChartComponentScalar (I := I) (M := M)
+            g r s S α Idx Jdx) 2
+          (riemannianVolumeMeasure (I := I) (M := M) g) ≤
+          ENNReal.ofReal (perAlphaConstant (I := I) (M := M) g r s α) *
+            ENNReal.ofReal
+              (tensorL2Norm (I := I) (M := M) g r s S.toFun) :=
+      (Classical.choose_spec (Estimates.ChartComponent.tensorChartComponentScalar_eLpNorm_le_uniform
+        (I := I) (M := M) g r s α)).2 S Idx Jdx
+    have h_const_le :
+        ENNReal.ofReal (perAlphaConstant (I := I) (M := M) g r s α) ≤
+          ENNReal.ofReal (totalActiveConstant (I := I) (M := M) g r s) :=
+      ENNReal.ofReal_le_ofReal
+        (perAlphaConstant_le_totalActiveConstant
+          (I := I) (M := M) g r s hα)
+    have h_envelope_le :
+        ENNReal.ofReal (perAlphaConstant (I := I) (M := M) g r s α) *
+            ENNReal.ofReal
+              (tensorL2Norm (I := I) (M := M) g r s S.toFun) ≤
+          ENNReal.ofReal (totalActiveConstant (I := I) (M := M) g r s) *
+            ENNReal.ofReal
+              (tensorL2Norm (I := I) (M := M) g r s S.toFun) :=
+      mul_le_mul_of_nonneg_right h_const_le (by exact zero_le)
+    exact h_per.trans h_envelope_le
+  · rw [eLpNorm_tensorChartComponentScalar_eq_zero_of_inactive
+      (I := I) (M := M) g r s hα S Idx Jdx]
+    exact zero_le
+
+omit [NeZero (Module.finrank ℝ E)] [I.Boundaryless] in
+theorem tensorChartComponentScalar_eLpNorm_le
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) :
+    ∃ C₀ : ℝ, 0 ≤ C₀ ∧
+      ∀ (S : Variational.SmoothCcTensorH1 g r s) (α : M)
+        (Idx : Fin r → Fin (Module.finrank ℝ E))
+        (Jdx : Fin s → Fin (Module.finrank ℝ E)),
+        eLpNorm (Estimates.ChartComponent.tensorChartComponentScalar (I := I) (M := M)
+            g r s S.toCcTensor α Idx Jdx) 2
+          (riemannianVolumeMeasure (I := I) (M := M) g) ≤
+          ENNReal.ofReal C₀ * (‖S‖₊ : ℝ≥0∞) := by
+  classical
+  obtain ⟨C₀, hC₀_nn, h_smoothCc⟩ :=
+    tensorChartComponentScalar_eLpNorm_le_smoothCcTensor
+      (I := I) (M := M) g r s
+  refine ⟨C₀, hC₀_nn, ?_⟩
+  intro S α Idx Jdx
+  have h_smoothCc' :
+      eLpNorm (Estimates.ChartComponent.tensorChartComponentScalar (I := I) (M := M)
+          g r s S.toCcTensor α Idx Jdx) 2
+        (riemannianVolumeMeasure (I := I) (M := M) g) ≤
+        ENNReal.ofReal C₀ *
+          ENNReal.ofReal
+            (tensorL2Norm (I := I) (M := M) g r s
+              S.toCcTensor.toFun) :=
+    h_smoothCc S.toCcTensor α Idx Jdx
+  have h_rhs_le :
+      ENNReal.ofReal C₀ *
+        ENNReal.ofReal
+          (tensorL2Norm (I := I) (M := M) g r s S.toCcTensor.toFun) ≤
+        ENNReal.ofReal C₀ * (‖S‖₊ : ℝ≥0∞) :=
+    mul_le_mul_of_nonneg_left
+      (GradientL2Atoms.ofReal_tensorL2Norm_le_nnnorm (I := I) (M := M) g r s S)
+      (by exact zero_le)
+  exact h_smoothCc'.trans h_rhs_le
+
+end ScalarUniform
+
+section GradUniform
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [CompleteSpace E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [I.Boundaryless] [T2Space M] [SigmaCompactSpace M]
+
+private local instance : MeasurableSpace E := borel E
+private local instance : BorelSpace E := ⟨rfl⟩
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+omit [CompleteSpace E] [NeZero (Module.finrank ℝ E)] [CompactSpace M] [I.Boundaryless] [T2Space M]
+    [SigmaCompactSpace M] in
+private lemma sqrt_g_inner_gradFun_eq_zero_of_scalar_zero
+    (g : SmoothRiemannianMetric I M)
+    {u : M → ℝ} (h_u_zero : u = 0) :
+    (fun b : M => Real.sqrt
+        (g.inner b (gradFun (I := I) g u b)
+          (gradFun (I := I) g u b))) = 0 := by
+  funext b
+  have h_ev : u =ᶠ[𝓝 b] (fun _ : M => (0 : ℝ)) := by
+    rw [h_u_zero]; rfl
+  have h_grad_zero :
+      gradFun (I := I) g u b = (0 : TangentSpace I b) :=
+    gradFun_eq_zero_of_eventuallyEq_zero (I := I) g h_ev
+  rw [h_grad_zero]
+  have h_map : g.inner b (0 : TangentSpace I b) =
+      (0 : TangentSpace I b →L[ℝ] ℝ) := map_zero _
+  rw [h_map]
+  change Real.sqrt ((0 : TangentSpace I b →L[ℝ] ℝ) (0 : TangentSpace I b)) =
+    (0 : M → ℝ) b
+  simp
+
+omit [CompleteSpace E] [NeZero (Module.finrank ℝ E)] [I.Boundaryless] in
+lemma eLpNorm_grad_tensorChartComponentScalar_eq_zero_of_notMem_activeFinset
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {α : M} (hα : α ∉ chartAtlasPOUActiveFinset I M)
+    (S : Integration.L2.SmoothSections.SmoothCcTensor g r s)
+    (Idx : Fin r → Fin (Module.finrank ℝ E))
+    (Jdx : Fin s → Fin (Module.finrank ℝ E)) :
+    eLpNorm (fun b : M => Real.sqrt
+        (g.inner b
+          (gradFun (I := I) g
+            (Estimates.ChartComponent.tensorChartComponentScalar (I := I) (M := M)
+              g r s S α Idx Jdx) b)
+          (gradFun (I := I) g
+            (Estimates.ChartComponent.tensorChartComponentScalar (I := I) (M := M)
+              g r s S α Idx Jdx) b))) 2
+        (riemannianVolumeMeasure (I := I) (M := M) g) = 0 := by
+  have h_zero :=
+    chartAtlasPOU_eq_zero_of_notMem_activeFinset (I := I) (M := M) hα
+  have h_scalar_zero :
+      Estimates.ChartComponent.tensorChartComponentScalar (I := I) (M := M)
+        g r s S α Idx Jdx = 0 :=
+    tensorChartComponentScalar_eq_zero_of_pou_zero
+      (I := I) (M := M) g r s α h_zero S Idx Jdx
+  have h_integrand_zero :
+      (fun b : M => Real.sqrt
+          (g.inner b
+            (gradFun (I := I) g
+              (Estimates.ChartComponent.tensorChartComponentScalar (I := I) (M := M)
+                g r s S α Idx Jdx) b)
+            (gradFun (I := I) g
+              (Estimates.ChartComponent.tensorChartComponentScalar (I := I) (M := M)
+                g r s S α Idx Jdx) b))) = 0 :=
+    sqrt_g_inner_gradFun_eq_zero_of_scalar_zero
+      (I := I) (M := M) g h_scalar_zero
+  rw [h_integrand_zero]
+  exact eLpNorm_zero
+
+end GradUniform
+
+section ChartSobolev
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [I.Boundaryless] [T2Space M] [SigmaCompactSpace M]
+
+private local instance : MeasurableSpace E := borel E
+private local instance : BorelSpace E := ⟨rfl⟩
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+omit [NeZero (Module.finrank ℝ E)] in
+lemma wkpNormChart_tensorChartComponentScalar_eq_zero_of_notMem_activeFinset
+    (g : SmoothRiemannianMetric I M) (r s : ℕ)
+    {α : M} (hα : α ∉ chartAtlasPOUActiveFinset I M)
+    (S : Integration.L2.SmoothSections.SmoothCcTensor g r s)
+    (Idx : Fin r → Fin (Module.finrank ℝ E))
+    (Jdx : Fin s → Fin (Module.finrank ℝ E)) :
+    wkpNormChart (I := I) (M := M) 1 2
+        (Estimates.ChartComponent.tensorChartComponentScalar (I := I) (M := M)
+          g r s S α Idx Jdx) = 0 := by
+  have h_zero :=
+    chartAtlasPOU_eq_zero_of_notMem_activeFinset (I := I) (M := M) hα
+  have h_scalar_zero :
+      Estimates.ChartComponent.tensorChartComponentScalar (I := I) (M := M)
+        g r s S α Idx Jdx = 0 :=
+    tensorChartComponentScalar_eq_zero_of_pou_zero
+      (I := I) (M := M) g r s α h_zero S Idx Jdx
+  rw [h_scalar_zero]
+  exact wkpNormChart_zero_fun (I := I) (M := M) (by norm_num : (1 : ℝ≥0∞) ≤ 2)
+
+end ChartSobolev
+
+
+
+
+end DifferentialGeometry.Analysis.Spectral.Tensor.NormEstimates.TensorComponent
+
+end

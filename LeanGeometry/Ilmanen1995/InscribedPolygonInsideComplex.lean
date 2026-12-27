@@ -2,7 +2,7 @@ module
 
 public import LeanGeometry.Ilmanen1995.FiniteBoundarySeams
 public import LeanGeometry.Ilmanen1995.InscribedPolygonCollar
-public import QinCompat.External.ClassificationOfSurfaces.PrePolygonTriangulation
+public import DifferentialGeometry.External.ClassificationOfSurfaces.PrePolygonTriangulation
 import Mathlib.Tactic.Linarith
 
 open Set Function Filter Geometry

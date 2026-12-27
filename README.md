@@ -18,7 +18,7 @@ Each link below leads to a source comparison, a declaration or a worked example.
 
 - **[Huisken (1990), Theorem 3.1 and Corollary 3.2](papers/Huisken1990/README.md).** For a smooth mean curvature flow of compact immersed hypersurfaces without boundary and with a global unit normal, the derivative of backward Gaussian area is the negative integral of a square. The library proves the exact ordinary and rescaled identities, with mean curvature vector $-H\nu$. The [ordinary formula extends to any spatial center](test/LeanGeometryTests/MCFMonotonicityOnly.lean).
 - **[Terminal Gaussian density, GMT-stack Corollary 14.4.4](papers/GMT-stack/README.md#gaussian-density-at-an-endpoint).** For a smooth mean curvature flow of closed immersed hypersurfaces on $[a,T)$ with $a\lt T$, the Gaussian integral has a finite nonnegative limit at every spatial center, even if $T$ is singular. [Monotonicity includes the initial slice](test/LeanGeometryTests/MCFDensityOnly.lean) at radius $\sqrt{T-a}$. This vector formulation allows tangential motion, counts preimages and needs no global normal. The Gaussian area derivative is nonpositive at interior times.
-- **[Ilmanen (1995), corrected Theorem 3](papers/Ilmanen1995/README.md).** For a $C^3$ surface properly immersed into an open ball of radius $R\gt 1$, the estimate controls $(1-\varepsilon)$ times the integral of $\lVert A\rVert^2$ over the preimage of the concentric unit ball. The proof retains the constants and component correction for $0\lt \varepsilon\le1$. A [flat disk](ERRATA.md#ilmanen) rules out the printed unrestricted range. [Local unit-density sheets](test/LeanGeometryTests/IlmanenUnitComponents.lean) are a step toward Theorem 1. Theorems 1, 2 and 4 remain open in full.
+- **[Ilmanen (1995), a version of Theorem 3](papers/Ilmanen1995/README.md).** For a $C^3$ surface properly immersed into an open ball of radius $R\gt 1$, the estimate controls $(1-\varepsilon)$ times the integral of $\lVert A\rVert^2$ over the preimage of the concentric unit ball. The proof uses $0\lt \varepsilon\le1$ and the [capped Euler genus](docs/research-progress.md#equation-9-and-capped-genus). Its area ratio ranges over $0\lt s\le R$ instead of the printed $1\le s\le R$ in (10). The larger supremum can give a weaker estimate. A [flat disk](ERRATA.md#ilmanen) rules out the printed unrestricted range. [Local unit-density sheets](test/LeanGeometryTests/IlmanenUnitComponents.lean) are a step toward Theorem 1. Theorems 1, 2 and 4 remain open in full.
 
 ### Tangent planes, varifolds and Brakke flow
 
@@ -31,7 +31,7 @@ $$
 If the blow-ups of $N$ at $x$ converge to a plane with multiplicity one, those of $M$ have the same limit. This [library lemma](LeanGeometry/GMT/Rectifiable/TangentTransfer.lean) includes $m=0$ and requires no membership assumption on $x$. See the [proof idea and crossing-lines counterexample](papers/GMT-stack/README.md#unit-tangent-transfer) and [review record](https://github.com/FilSid/LeanGeometry/blob/9e418a5cf0700eae68bc0fd9f7f5c2cf5d5c3b94/0e54ddf7f9ff3d4f597a0c61edd40f318bef12c2/certificate.md).
 
 - **[Local GMT](papers/GMT-stack/README.md#local-gmt).** A flat blow-up limit over all positive scales tending to zero determines both plane and multiplicity. Unit blow-up implies density one for open and closed balls. A [first variation decomposition](LeanGeometry/GMT/Varifold/FirstVariation.lean) gives local boundedness. [Two atoms over one point](test/LeanGeometryTests/VarifoldVariation.lean) show what is lost if one remembers only spatial weight.
-- **[Local Brakke flow](papers/GMT-stack/README.md#local-brakke-flow).** Any flow can drop to zero at and after a chosen time. A [multiplicity test](test/LeanGeometryTests/BrakkeMultiplicity.lean) proves disappearance for every positive integer weight on a positive-dimensional linear hyperplane. The [comparison with PaperLib](LeanGeometry/Compat/Brakke/PaperLib.lean) takes whole-space flows to the upstream formulation.
+- **[Local Brakke flow](papers/GMT-stack/README.md#local-brakke-flow).** Any flow can drop to zero at and after a chosen time. A [multiplicity test](test/LeanGeometryTests/BrakkeMultiplicity.lean) proves disappearance for every positive integer weight on a positive-dimensional linear hyperplane. The [comparison with PaperLib](LeanGeometry/Bridges/Brakke/PaperLib.lean) takes whole-space flows to the upstream formulation.
 
 ### Q-valued functions
 
@@ -46,11 +46,14 @@ A Q-valued map assigns an unordered collection of $Q$ points, with multiplicity,
 
 The [source map](papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md#source-map) also covers measurable selection, decomposition, differentiability and Almgren's embedding and retraction. [White's embedding](LeanGeometry/GMT/QValued/DLSWhiteEmbedding.lean#L214) preserves the distance from each fixed configuration to every sufficiently close configuration. The [numbered checklist](papers/DeLellisSpadaro-QValuedFunctionsRevisited/Checklist.md) includes a Lipschitz extension bound independent of the target dimension and specifies the remaining review work.
 
-### Kähler–Ricci flow in independent projects
+### Kähler–Ricci flow
 
-[**Tosatti's KAWA lectures**](papers/Tosatti-KAWA/README.md) have a separate Lake project. `LeanWorkspace.KAWA` includes [uniqueness for solutions with the same initial metric](papers/Tosatti-KAWA/LeanWorkspace/KAWA/FlowUniqueness.lean#L49). `KAWANegative` proves [uniform convergence of normalized potentials](papers/Tosatti-KAWA/KAWANegative.lean#L378) for given all-time solutions in the negative first Chern class setting. Smooth convergence of metrics remains to be formalized here.
+The [Kähler import guide](docs/kawa-imports.md) lists the main library
+entries and examples for the lecture results and the Poisson and volume proofs.
 
-[**QinBridge**](papers/Tosatti-KAWA/QinBridge/README.md) uses DifferentialGeometry. Import `KawaQin` there for [componentwise uniqueness of potentials](papers/Tosatti-KAWA/QinBridge/KawaQin/Potential.lean#L45) and [Proposition 6.4](papers/Tosatti-KAWA/QinBridge/KawaQin/CalabiYau.lean#L69). A given all-time unnormalized Kähler–Ricci flow on a compact Kähler manifold has uniformly bounded volume exactly when its real first Chern class vanishes. Build each project in its own directory. See the [independent statement review](papers/Tosatti-KAWA/docs/IndependentReview.md) for Lemma 2.1 and Proposition 6.4. The [lecture checklist](papers/Tosatti-KAWA/docs/Checklist.md) separates proved, partial and open results.
+[**Tosatti's KAWA lectures**](papers/Tosatti-KAWA/README.md) use [subject imports](docs/kawa-imports.md). `LeanGeometry.KahlerRicciFlow` includes [uniqueness for solutions with the same initial metric](LeanGeometry/KahlerRicciFlow/FlowUniqueness.lean#L49). `LeanGeometry.KahlerRicciFlow.NegativeClass` proves [uniform convergence of normalized potentials](LeanGeometry/KahlerRicciFlow/NegativeClass.lean#L378) for given all-time solutions in the negative first Chern class setting. Smooth convergence of metrics remains to be formalized here.
+
+[**QinBridge**](papers/Tosatti-KAWA/QinBridge/README.md) now uses the root library and its pinned DifferentialGeometry sources. Import [`LeanGeometry.KahlerRicciFlow.PotentialAndVolume`](docs/kawa-imports.md#qinbridge-imports) for [componentwise uniqueness of potentials](LeanGeometry/Geometry/Kahler/Potential.lean#L45) and [Proposition 6.4](LeanGeometry/KahlerRicciFlow/CalabiYau.lean#L48). A given all-time unnormalized Kähler–Ricci flow on a compact Kähler manifold has uniformly bounded volume exactly when its real first Chern class vanishes. See the [independent statement review](papers/Tosatti-KAWA/docs/IndependentReview.md) for Lemma 2.1 and Proposition 6.4. The [lecture checklist](papers/Tosatti-KAWA/docs/Checklist.md) separates proved, partial and open results.
 
 ## Corrections and errata
 
@@ -62,8 +65,8 @@ For a particular question, start with a [topic import](docs/knowledge-map.md#top
 
 | To work with | Start here |
 | --- | --- |
-| Metrics, Levi-Civita connections and covariant derivatives | [Riemannian geometry](LeanGeometry/Imports/Riemannian.lean) and [bundles](LeanGeometry/Imports/Bundles.lean) reuse Mathlib, Qin and Tau Ceti. See also the [trace and average curvature conversion](LeanGeometry/Compat/Immersion/MeanCurvature.lean). |
-| Parametrized area, volumes and energy bounds | [GMT](LeanGeometry/Imports/GMT.lean) exposes OpenGA's mass formula and the Brunn–Minkowski inequality from EllipticRegularityLean. [PDE](LeanGeometry/Imports/PDE.lean) exposes its Gaussian Poincaré inequality. |
+| Metrics, Levi-Civita connections and covariant derivatives | [Riemannian geometry](LeanGeometry/Imports/Riemannian.lean) and [bundles](LeanGeometry/Imports/Bundles.lean) reuse Mathlib, Qin and Tau Ceti. See also the [trace and average curvature conversion](LeanGeometry/Bridges/Immersion/MeanCurvature.lean). |
+| Parametrized area, volumes and energy bounds | [GMT](LeanGeometry/Imports/GMT.lean) exposes OpenGA's mass formula and Brunn–Minkowski. [PDE](LeanGeometry/Imports/PDE.lean) exposes Gaussian Poincaré. Both inequalities now use [Tau Ceti in the original coordinates](docs/elliptic-integration.md). |
 | Q-valued analysis | [Matching distance](LeanGeometry/GMT/QValued/Matching.lean), [intrinsic Sobolev maps](LeanGeometry/GMT/QValued/Sobolev.lean) and [Dirichlet theory](LeanGeometry/GMT/QValued/Dirichlet.lean). |
 
 ## Research in progress
@@ -98,7 +101,7 @@ example {E : Type*} [NormedAddCommGroup E] (n : ℕ) (x : E)
   mul_nonneg hw (backwardGaussian_pos n ht x).le
 ```
 
-**Explore the full library.** Install Python 3.11 or newer for the setup scripts. Use the [pinned toolchain](lean-toolchain) (Lean 4.36.0). For a [smaller PaperLib checkout](docs/paperlib-integration.md#dependencies-and-reproduction), run `python3 scripts/prepare_paperlib_checkout.py` before resolving the full dependencies. Run `lake exe mathlib/cache --cache-from=master get` and `lake build --wfail` at the root. Save this as `Example.lean` and run `lake env lean Example.lean`.
+**Explore the full library.** Install Python 3.11 or newer for the setup scripts. Use the [pinned toolchain](lean-toolchain) (Lean 4.36.0). The [PaperLib selection](docs/paperlib-integration.md#dependencies-and-reproduction) is included. Run `lake exe mathlib/cache --cache-from=master get` and `lake build --wfail` at the root. Save this as `Example.lean` and run `lake env lean Example.lean`.
 
 ```lean
 module
@@ -118,15 +121,35 @@ open LeanGeometry
 #check @QValued.dls_theorem_0_12
 ```
 
-**Use LeanGeometry as a dependency.** [Pin a full commit SHA in your Lake configuration](examples/starter/README.md#use-a-pinned-git-revision-in-a-separate-project), match the toolchain and run `lake update LeanGeometry` in that project. See the [public clients](test/LeanGeometryTests.lean) for examples.
+**Use LeanGeometry as a dependency.** [Pin a full commit SHA in your Lake configuration](examples/starter/README.md#use-a-pinned-git-revision-in-a-separate-project), match the toolchain and run `lake update LeanGeometry` in that project. See the [public clients](test/LeanGeometryTests/Root.lean) for examples.
 
-**Work with an AI agent.** [Example prompts](examples/starter/README.md#working-with-an-agent) show how to find a theorem, test a proposed proof or resume work. Agents can use the [research skills](.agents/INDEX.md) and [focused local checks](docs/agent-feedback.md#choosing-a-check) during exploration. [Formal acceptance](docs/acceptance.md#when-to-start-acceptance) applies to finished deliverables, including agreed work in a fork.
+**Work with an AI agent.** Every agent must first read [AGENTS.md](AGENTS.md) in this checkout. [Example prompts](examples/starter/README.md#working-with-an-agent) show how to find a theorem, test a proposed proof or resume work. Agents can use the [research skills](.agents/INDEX.md) and [focused local checks](docs/agent-feedback.md#choosing-a-check) during exploration. [Formal acceptance](docs/acceptance.md#when-to-start-acceptance) applies to finished deliverables, including agreed work in a fork.
 
 ## Contributing
 
 [Send mathematical feedback](CONTRIBUTING.md#mathematical-feedback) in ordinary prose, or [choose an open problem](roadmap/README.md#contributing). [Find existing work](docs/knowledge-map.md), test the smallest useful interface and [contribute related results together](CONTRIBUTING.md). For a [paper project](roadmap/README.md#start-from-a-source), keep the correspondence with the text visible and put reusable mathematics under its subject.
 
-Lean verifies the stated theorem. Independent review checks its correspondence to the intended mathematics. Use `#print axioms` to inspect dependencies. The library allows `propext`, `Classical.choice` and `Quot.sound` and excludes `sorryAx`. PRs into `main` require [CI](.github/workflows/lean.yml) and a [verification certificate](docs/acceptance.md#before-merging-into-main). Mathematical claims need independent review tied to the submitted revision. See the [research history](docs/research-progress.md), [review archive](https://github.com/FilSid/LeanGeometry/tree/evidence/p6) and [agent instructions](AGENTS.md).
+Lean verifies the stated theorem. Independent review checks its correspondence to the intended mathematics. Use `#print axioms` to inspect dependencies. The library allows `propext`, `Classical.choice` and `Quot.sound` and excludes `sorryAx`. PRs into `main` require [CI](.github/workflows/lean.yml). For mathematical contributions, link the independent [review](docs/acceptance.md#before-merging-into-main) of the submitted revision and show a working application. Ordinary library results need no certificate. See the [research history](docs/research-progress.md), [review archive](https://github.com/FilSid/LeanGeometry/tree/evidence/p6) and [agent instructions](AGENTS.md).
+
+## Upstream libraries
+
+LeanGeometry builds on the [Mathlib community](https://github.com/leanprover-community/mathlib4)
+for analysis and geometry and the [Tau Ceti Project](https://github.com/TauCetiProject/TauCeti)
+for differential geometry, connections and variation. Lake resolves both at fixed Git commits.
+
+| Source and contributors | Mathematical use | How the root obtains it |
+| --- | --- | --- |
+| [CloK-Lab and OpenGA contributors](https://github.com/CloK-Lab/OpenGA) | Grassmannians and parametrized varifolds | [Local path](external/openga/UPSTREAM.md), ten maintained modules, including three opt-in extensions |
+| [Yuan Liao, Ziyang Qin and contributors](https://github.com/qinz1yang/differential-geometry) | Metrics, triangulation, Euler characteristic and elliptic theory | [Local v1.0.0 snapshot](external/differential-geometry/UPSTREAM.md), 1,502 maintained modules |
+| [Google DeepMind and FormalPapers contributors](https://github.com/google-deepmind/formal-papers) | PaperLib comparisons for geometric flows and GMT | [Local path](external/paperlib/UPSTREAM.md), 15 library modules and 33 more for tests, explicit imports |
+| [Antonio De Rosa, Aria Halavati, Ling Wang and contributors](https://github.com/lwmath/RemovableSingularity) | Equal-dimensional change of variables with multiplicity and disjoint source charts | [Local path](external/removable-singularity/UPSTREAM.md), one maintained module, explicit import |
+| [William M. Feldman, GMT Foundations](https://github.com/willmfeldman/gmt-foundations) | Almost-everywhere tangent planes in codimension one | [Local path](external/gmt-foundations/UPSTREAM.md), ten maintained modules, explicit import |
+| [Scott Armstrong, Tuomo Kuusi, Amélie Loher and EllipticRegularityLean contributors](https://github.com/scottnarmstrong/EllipticRegularityLean) | Brunn–Minkowski and Gaussian Poincaré | [Original interfaces](docs/elliptic-integration.md), proved locally on Mathlib and Tau Ceti |
+
+Source availability, tested modules and default exports have different
+scopes. See the [maintainer index](external/README.md) for support
+boundaries and the [knowledge map](docs/knowledge-map.md) for usable
+imports. PaperLib, the area formula and the tangent closure require explicit imports.
 
 ## Credit and license
 
@@ -134,8 +157,8 @@ When citing a result, give its original reference, the Lean declaration and the 
 
 Hong-Rui developed the mean curvature flow, Brakke flow and local GMT results. Yijie Miao contributed the Q-valued theory ([#6](https://github.com/FilSid/LeanGeometry/pull/6), [#14](https://github.com/FilSid/LeanGeometry/pull/14), [#16](https://github.com/FilSid/LeanGeometry/pull/16)) and [KAWA and QinBridge](https://github.com/FilSid/LeanGeometry/pull/25). See also [integration tests and documentation](https://github.com/FilSid/LeanGeometry/pull/15).
 
-All original LeanGeometry contributions, including both contributors’ earlier work, are licensed under the [Apache License 2.0](LICENSE). Retain attribution and applicable notices. Upstream and adapted materials retain their own terms, including [OpenGA](compat/openga/LICENSE), [Qin](compat/qin/LICENSE) and its [NOTICE](compat/qin/NOTICE), [research skills](.agents/LICENSE), [skill sources](.agents/UPSTREAM.md) and [third-party notices](.agents/THIRD_PARTY_NOTICES.md). Papers and quoted texts, including separately credited GMT-stack material, remain subject to their own terms.
+All original LeanGeometry contributions, including both contributors’ earlier work, are licensed under the [Apache License 2.0](LICENSE). Retain attribution and applicable notices, including the [source records](external/README.md). Upstream and adapted materials retain their own terms, including [OpenGA](external/openga/LICENSE), [PaperLib](external/paperlib/LICENSE), [RemovableSingularityLean](external/removable-singularity/LICENSE), [GMT Foundations](external/gmt-foundations/LICENSE) and its [third-party notices](external/gmt-foundations/THIRD_PARTY_NOTICES.md), [Qin](external/differential-geometry/LICENSE) and its [NOTICE](external/differential-geometry/NOTICE), [research skills](.agents/LICENSE), [skill sources](.agents/UPSTREAM.md) and [third-party notices](.agents/THIRD_PARTY_NOTICES.md). Papers and quoted texts, including separately credited GMT-stack material, remain subject to their own terms.
 
-## Acknowleghement
+## Acknowledgments
 
-Huang would like to thank Zhenlei Zhang for sponsoring and Kailin Lu for donating additional computing power.
+Hong-Rui thanks Zhenlei Zhang for sponsorship and Kailin Lu for donating additional computing power.

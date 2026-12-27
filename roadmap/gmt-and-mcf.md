@@ -7,6 +7,47 @@ to locate statements and prerequisites. Cite stable tags with the revision.
 See the [source index](../papers/GMT-stack/README.md#local-gmt) for the
 implemented definitions, proved comparisons and remaining hypotheses.
 
+## Open research directions
+
+Focused infrastructure development ends at [P8.5](p8-architecture.md).
+The questions below can be pursued independently as the mathematics
+and available sources permit. Use the cited GMT-stack revision and
+paper indexes. State the assumptions, exact conclusion, original
+reference and remaining gaps. Check the proposed public use and
+obtain an independent mathematical review.
+
+**A first joint theorem.** Pursue unit tangents almost everywhere on
+rectifiable sets, smooth embedded area and first variation on the static
+side. In parallel prove transport for time-dependent tests and integrate
+in time. Use the [M1–M4 comparison](#first-joint-theorem) to prove
+[GMT-stack Proposition 14.6.2](../papers/GMT-stack/README.md#local-brakke-flow)
+for smooth closed embedded MCF, including equality in the integral Brakke
+inequality. Require only the prerequisites of the chosen proof. Schedule
+regularity, singularities and blow-ups as results become available.
+
+**Extractions as theory matures.** Use the
+[Ilmanen dependency table](README.md#2-migrate-as-the-corresponding-theory-becomes-available).
+Recheck each batch against its paper clients. Preserve the original
+shrinker test class. Follow actual applications when deciding which lemmas to extract.
+
+**Open questions from review.**
+
+- Recheck [Theorem 3, equation (10)](../papers/Ilmanen1995/README.md#corrected-theorem-3)
+  for a result using only area control at radii `1 ≤ s ≤ R`. If absent,
+  try restricting the radial estimate, then pass through absorption, the
+  proper case and relative ball exhaustion to the public entry. Test a
+  client with just that interval, `ε = 1`, open-ball endpoints and an
+  infinite upper bound. Recover the old interface from the stronger one.
+  Keep the scope correction in P7.1a distinct from this open proof (F1).
+- For [PR #29](https://github.com/FilSid/LeanGeometry/pull/29), recheck
+  the contribution branch, accepted content and printed text before using
+  any result. Track R63, regular fibres, Theorem 4 and restricted versions
+  of Theorems 1 and 2 separately. Follow W2 for filling punctures, uniform
+  constants, diffeomorphisms on the specified regions and initial
+  embeddedness without compactness. Keep individual graphs, separation,
+  limit extraction and singularity exclusions in the paper context.
+  Change coverage only on new evidence. The PR remains with its authors.
+
 ## Three lines of work
 
 Keep one main Lake package. Add modules as proofs arrive. Each line can
@@ -46,14 +87,14 @@ Create a directory when it has a result to host.
 - Work with unoriented $m$-planes in a finite-dimensional real inner
   product space $E$. Use `OpenGA.Grassmannian E m` for the plane and
   `Measure (E × OpenGA.Grassmannian E m)` for the joint measure. The
-  [PaperLib](../LeanGeometry/Compat/Grassmannian/PaperLib.lean) and
-  [surface](../LeanGeometry/Compat/Grassmannian/Surface.lean) isometries
+  [PaperLib](../LeanGeometry/Bridges/Grassmannian/PaperLib.lean) and
+  [surface](../LeanGeometry/Bridges/Grassmannian/Surface.lean) isometries
   preserve orthogonal projections. Use them when changing representations.
 - On an open set $U$, a [varifold](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/varifolds.tex#L4-L34)
   is a Radon measure on position and plane. Its weight is the first
   marginal. Require finiteness on compact subsets inside $U$. Separate
   rectifiability, integer multiplicity, stationarity and curvature.
-  [Stationary mass ratios and finite density](../LeanGeometry/Compat/Varifold/Stationary.lean)
+  [Stationary mass ratios and finite density](../LeanGeometry/GMT/Varifold/Stationary.lean)
   already follow from PaperLib without an integrality hypothesis.
 
 ### Tangents and multiplicity
@@ -73,14 +114,24 @@ outside cones and the strong secant condition separately expressible.
 
 Preserve [Ilmanen's two-sided density bounds](../LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean)
 and [PaperLib's positive upper density](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/MeasureTheory/Geometric/Varifold.lean#L416-L423)
-when translating cone criteria. The [pointwise implication](../LeanGeometry/Compat/Rectifiable/Cone.lean)
+when translating cone criteria. The [pointwise implication](../LeanGeometry/Bridges/Rectifiable/Cone.lean)
 from unit blow-up to PaperLib's cone condition in positive dimension
-suffices to [transfer integral varifolds](../LeanGeometry/Compat/Varifold/Integral.lean).
+suffices to [transfer integral varifolds](../LeanGeometry/Bridges/Varifold/Integral.lean).
 Positive flat blow-ups are unique.
 
 #### Resuming the tangent-plane problem
 
-**Open goal.** For a measurable countably $m$-rectifiable carrier $M$ with
+**P7.5 evidence.** The [codimension-one test](../test/LeanGeometryTests/GMTTangent.lean)
+derives almost-everywhere existence and uniqueness in Euclidean n-space
+for n ≥ 2 on an open domain, assuming a Borel carrier, Tau Ceti
+rectifiability and finite area on compact subsets inside the domain.
+[GMT Foundations](../external/gmt-foundations/UPSTREAM.md) supplies the
+blow-up proof. This test defines no public LeanGeometry theorem.
+The [area client](../test/LeanGeometryTests/AreaFormula.lean) verifies
+weighted multiplicity in equal dimensions with a critical point.
+The higher-codimension Gram Jacobian argument remains separate.
+
+**General goal.** For a measurable countably $m$-rectifiable carrier $M$ with
 locally finite $\mathcal H^m$, first prove that for almost every $x\in M$
 there exists a plane $P$ with [unit blow-up](../LeanGeometry/GMT/Rectifiable/TangentPlane.lean).
 For [`LeanGeometry.GMT.Varifold.RepresentsOn`](../LeanGeometry/GMT/Varifold/Integral.lean),
@@ -95,7 +146,7 @@ gives a cone estimate almost everywhere. Locally,
 `LeanGeometry.Compat.approximateTangentPlaneAt_of_unit` gives the cone
 condition for $m\gt 0$. The [half-plane edge](../test/LeanGeometryTests/TangentConeCompat.lean)
 has both cone bounds but density one half. The pointwise converse needs
-more hypotheses. The almost-everywhere question stays open.
+more hypotheses. The general almost-everywhere conclusion still needs a supported proof on the pins.
 
 **Pointwise transfer is available.** Import
 [`LeanGeometry.GMT.Rectifiable.TangentTransfer`](../LeanGeometry/GMT/Rectifiable/TangentTransfer.lean).
@@ -105,6 +156,12 @@ $\mathcal H^m((M\setminus N)\cap B_r(x))=o(r^m)$ as $r\downarrow 0$.
 The [crossing lines test](../test/LeanGeometryTests/TangentTransfer.lean)
 shows why $O(r^m)$ fails. The theorem works on our pins without the
 unmerged [Tau Ceti PR #58039](https://github.com/TauCetiProject/TauCeti/pull/58039).
+
+**General route.** Reassess the later Tau Ceti blow-up theorem once
+the shared dependency provides it. The [isolated port](../docs/p7-verification.md#upstream-trials--2026-12-26)
+requires extra lemmas and a single module root. Relate its measurable
+projection to the unique unit tangent and prove the required localization.
+Keep the following transfer argument as an alternative.
 
 **Resume on one piece.** For a Borel piece $N$ of a locally finite Borel
 carrier, [`ae_transfer_on_piece`](../test/LeanGeometryTests/TangentTransfer.lean)
@@ -223,7 +280,7 @@ are separate properties.
 [PaperLib's flow](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean#L643-L655)
 uses the whole space, time-integrated mass and globally nonnegative
 compactly supported tests. Reuse its open-domain static results where
-applicable. For $U=E$, [the forward comparison](../LeanGeometry/Compat/Brakke/PaperLib.lean)
+applicable. For $U=E$, [the forward comparison](../LeanGeometry/Bridges/Brakke/PaperLib.lean)
 derives PaperLib's predicate from the local formulation. The converse
 is open. Extending by zero across a spatial boundary can introduce a singular
 first variation. Keep comparison imports opt-in. Record the scope of

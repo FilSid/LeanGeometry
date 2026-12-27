@@ -1,0 +1,83 @@
+module
+
+public import Mathlib.Order.Hom.Set
+public import Mathlib.Topology.Order.MonotoneContinuity
+public import DifferentialGeometry.Geometry.MinimalSurface.Plateau.Regularity.FixedTraceBoundaryRank
+public import DifferentialGeometry.Topology.Circle.Lift
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Metric
+open DifferentialGeometry.Topology
+open scoped Manifold ContDiff
+
+namespace DifferentialGeometry.Geometry
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+
+theorem SmoothDiskExtension.injective_boundary_phase
+    {γ : freeLoop M} {q : C(closedDisk, M)} {Q : ℂ → M}
+    (hQ : SmoothDiskExtension (E := E) q Q)
+    (hγ : IsSmoothEmbeddedLoop (E := E) γ)
+    {σ : C(loopCircle, loopCircle)} (hσ : DifferentialGeometry.Topology.LoopSpace.IsWeaklyMonotoneOnce σ)
+    (htrace : diskTrace q = γ.comp σ)
+    (hrank : ∀ z ∈ sphere (0 : ℂ) 1,
+      Function.Injective (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, E) Q z)) :
+    Function.Injective σ := by
+  obtain ⟨a, ha, hlift, hsign⟩ :=
+    hQ.exists_regular_signed_trace_lift hγ hσ htrace hrank
+  rcases hsign with ⟨_, hperiod, hder⟩ | ⟨_, hperiod, hder⟩
+  · exact injective_circleMap_of_strictMono_lift ha.continuous
+      (strictMono_of_deriv_pos hder) hperiod hlift
+  · let τ : C(loopCircle, loopCircle) := ⟨fun θ => -σ θ, σ.continuous.neg⟩
+    have hperiod' (t : ℝ) : -a (t + 1) = -a t + 1 := by
+      rw [hperiod]
+      ring
+    have hlift' (t : ℝ) : ((-a t : ℝ) : loopCircle) = τ (t : loopCircle) := by
+      change ((-a t : ℝ) : loopCircle) = -σ (t : loopCircle)
+      rw [QuotientAddGroup.mk_neg, hlift]
+    have hτ : Function.Injective τ := injective_circleMap_of_strictMono_lift
+      ha.continuous.neg (strictAnti_of_deriv_neg hder).neg hperiod' hlift'
+    intro θ η h
+    apply hτ
+    change -σ θ = -σ η
+    exact congrArg Neg.neg h
+
+theorem SmoothDiskExtension.boundary_fiber_eq
+    {γ : freeLoop M} {q : C(closedDisk, M)} {Q : ℂ → M}
+    (hQ : SmoothDiskExtension (E := E) q Q)
+    (hγ : IsSmoothEmbeddedLoop (E := E) γ)
+    {σ : C(loopCircle, loopCircle)} (hσ : DifferentialGeometry.Topology.LoopSpace.IsWeaklyMonotoneOnce σ)
+    (htrace : diskTrace q = γ.comp σ)
+    (hrank : ∀ z ∈ sphere (0 : ℂ) 1,
+      Function.Injective (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, E) Q z))
+    (hseparate : ∀ z : closedDisk, ‖(z : ℂ)‖ < 1 →
+      ∀ θ : loopCircle, q z ≠ γ θ) :
+    ∀ (θ : loopCircle) (z : closedDisk),
+      q z = q (diskBoundary θ) → z = diskBoundary θ := by
+  have hσinj := hQ.injective_boundary_phase hγ hσ htrace hrank
+  have hboundary (θ : loopCircle) : q (diskBoundary θ) = γ (σ θ) :=
+    congrArg (fun η : freeLoop M => η θ) htrace
+  intro θ₀ z hz
+  have hnorm : ‖(z : ℂ)‖ = 1 := by
+    have hle : ‖(z : ℂ)‖ ≤ 1 := by
+      simpa only [Metric.mem_closedBall, dist_zero_right] using z.property
+    apply le_antisymm hle
+    exact le_of_not_gt (fun hlt =>
+      hseparate z hlt (σ θ₀) (hz.trans (hboundary θ₀)))
+  let c : Circle := ⟨(z : ℂ), mem_sphere_zero_iff_norm.mpr hnorm⟩
+  obtain ⟨θ, hθ⟩ := (AddCircle.homeomorphCircle (T := (1 : ℝ)) one_ne_zero).surjective c
+  have hb : diskBoundary θ = z := by
+    apply Subtype.ext
+    have hc := congrArg (fun w : Circle => (w : ℂ)) hθ
+    simpa only [AddCircle.homeomorphCircle_apply] using! hc
+  have hθ₀ : θ = θ₀ := hσinj (hγ.embedding.injective ((hboundary θ).symm.trans
+    ((congrArg q hb).trans (hz.trans (hboundary θ₀)))))
+  exact hb.symm.trans (congrArg diskBoundary hθ₀)
+
+end DifferentialGeometry.Geometry

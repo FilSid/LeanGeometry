@@ -1,5 +1,8 @@
 # GMT-stack
 
+See the [research outlook](../../roadmap/gmt-and-mcf.md#open-research-directions)
+for the planned comparison of smooth MCF with integral Brakke flow.
+
 ## Local GMT
 
 The following comparisons use GMT-stack revision `6d830a85434f518f8bd2530f71eeeea850a550eb`.
@@ -22,7 +25,7 @@ for narrow imports. Names below are relative to `LeanGeometry`.
   uses a locally finite carrier. Existence on the pieces and the source's
   full almost-everywhere result for Hausdorff-measurable sets remain
   [open](../../roadmap/gmt-and-mcf.md#resuming-the-tangent-plane-problem).
-  In positive dimension it implies [PaperLib's cone criterion](../../LeanGeometry/Compat/Rectifiable/Cone.lean).
+  In positive dimension it implies [PaperLib's cone criterion](../../LeanGeometry/Bridges/Rectifiable/Cone.lean).
   This uses closed balls and a strict exterior inequality. The
   [general Radon measure statement](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/rectifiable-cone-characterization.tex#L64-L77)
   uses open balls and a non-strict inequality. The [client](../../test/LeanGeometryTests/TangentConeCompat.lean)
@@ -30,7 +33,7 @@ for narrow imports. Names below are relative to `LeanGeometry`.
   inequality excludes the apex. At the [edge of a half-plane](../../LeanGeometry/GMT/Rectifiable/HalfPlane.lean)
   PaperLib's criterion holds with density one half, yet no positive finite
   multiplicity gives a flat tangent there.
-  [`Compat.isCountablySurfaceRectifiable_iff`](../../LeanGeometry/Compat/Rectifiable/Surface.lean)
+  [`Compat.isCountablySurfaceRectifiable_iff`](../../LeanGeometry/Bridges/Rectifiable/Surface.lean)
   compares two-dimensional Lipschitz covers with Tau Ceti in any Borel
   normed additive commutative group. The change of parameter norm is
   bi-Lipschitz. Each patch can keep its image on the corresponding domain.
@@ -47,7 +50,7 @@ for narrow imports. Names below are relative to `LeanGeometry`.
   everywhere, independently of the density. Integrality asks for integer
   multiplicity almost everywhere on that carrier. Changing the plane label
   on a set of positive weight can preserve mass while invalidating the
-  tangent condition. In positive dimension the [PaperLib conversion](../../LeanGeometry/Compat/Varifold/Integral.lean)
+  tangent condition. In positive dimension the [PaperLib conversion](../../LeanGeometry/Bridges/Varifold/Integral.lean)
   keeps the same carrier and multiplicity and sends planes to projections.
   Zero mass outside the open set still allows boundary points in the support.
 - [`GMT.Varifold.HasFirstVariationDecompositionOn`](../../LeanGeometry/GMT/Varifold/FirstVariation.lean)
@@ -56,11 +59,11 @@ for narrow imports. Names below are relative to `LeanGeometry`.
   unit field $\nu$. This implies local boundedness. Existence of the
   decomposition from local boundedness is open. Setting $\sigma=0$
   recovers the full curvature identity. Normality is independent of this
-  specialization. The [projection map](../../LeanGeometry/Compat/Varifold/Basic.lean)
+  specialization. The [projection map](../../LeanGeometry/Bridges/Varifold/Basic.lean)
   retains the joint measure. Two [atoms over one position](../../test/LeanGeometryTests/VarifoldVariation.lean)
   with different planes have identical spatial weights. For measurable
-  opens, [stationarity](../../LeanGeometry/Compat/Varifold/Stationary.lean)
-  transfers in both directions on the image and [orthogonal curvature](../../LeanGeometry/Compat/Varifold/FirstVariation.lean)
+  opens, [stationarity](../../LeanGeometry/Bridges/Varifold/Stationary.lean)
+  transfers in both directions on the image and [orthogonal curvature](../../LeanGeometry/Bridges/Varifold/FirstVariation.lean)
   transfers to PaperLib. The Borel-space density results use PaperLib's
   mass ratio theorem without requiring integral multiplicity.
 
@@ -127,7 +130,7 @@ each point of the slab, nonnegative on the slab and supported there in
 a common interior compact spatial set. These choices specify the working
 formulation. Equivalence with other regularity conventions remains open.
 
-[`Compat.toPaperLib_brakke`](../../LeanGeometry/Compat/Brakke/PaperLib.lean)
+[`Compat.toPaperLib_brakke`](../../LeanGeometry/Bridges/Brakke/PaperLib.lean)
 specializes the domain to the whole space. It uses
 [PaperLib's weight formulation](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Geometry/BrakkeFlow/IntegralBrakkeFlow.lean#L643-L655)
 through the locked dependency. Projection transport preserves first

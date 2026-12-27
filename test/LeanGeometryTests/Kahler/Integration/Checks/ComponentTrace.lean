@@ -1,0 +1,27 @@
+module
+
+import LeanGeometry.KahlerRicciFlow.PotentialAndVolume
+import LeanGeometry.KahlerRicciFlow.CalabiYau
+import LeanGeometryTests.Kahler.Integration.VolumeCriterion
+import Mathlib.Util.AssertNoSorry
+
+#check KAWA.IsKahlerRicciFlowOn.bounded_topPower_iff_deRham_firstChern_zero
+
+example : KahlerIntegration.UniformVolumeCriterion :=
+  @KAWA.IsKahlerRicciFlowOn.bounded_topPower_iff_deRham_firstChern_zero
+
+open KAWA
+open scoped Manifold ContDiff
+
+variable {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
+  [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] [T2Space X] [CompactSpace X]
+  {w : ↥(closedForms n X)}
+
+example (hw : IsKahler w) (a : ↥(closedForms n X)) :
+    ∃ u : C^∞⟮𝓘(ℝ, Fin n → ℂ), X; ℝ⟯,
+      ∀ x : X, ∃ c : ℝ, ∀ y ∈ connectedComponent x,
+        metricTrace hw (a - ddC n X u) y = c :=
+  KAWA.exists_componentwise_constant_trace hw a
+
+assert_no_sorry KAWA.exists_componentwise_constant_trace
+#print axioms KAWA.exists_componentwise_constant_trace

@@ -1,0 +1,29 @@
+module
+
+import LeanGeometry.KahlerRicciFlow
+import LeanGeometry.Geometry.Kahler.ComponentPotential
+import LeanGeometryTests.Kahler.Lecture.Reduction
+
+#check KAWA.exists_ddC_of_connected
+
+example : KahlerLecture.ComponentReduction := @KAWA.exists_ddC_of_connected
+
+open KAWA
+open scoped NNReal
+open Filter Topology
+
+example : GHConverges (fun t => Flat.Torus (Flat.parameter t)) Unit ∧
+    ¬ GHConverges (fun t => Flat.Torus (Flat.parameter t)) (AddCircle (1 : ℝ)) :=
+  ⟨Flat.collapses_to_point, Flat.not_converges_to_circle⟩
+
+example (a : Set.Ioi (0 : ℝ)) :
+    ∀ᶠ v : ℝ × ℝ in 𝓝 0, ∀ p : Flat.Torus a,
+        dist (p + (Flat.marking a).symm (↑v.1, ↑v.2)) p ^ 2 =
+          (v.1 + a.val * v.2) ^ 2 + a.val ^ 4 * v.2 ^ 2 :=
+  Flat.local_squared_distance a
+
+example (a : Set.Ioi (0 : ℝ)) (x y : Flat.Torus a) :
+    ∃ γ : ℝ → Flat.Torus a, γ 0 = x ∧ γ 1 = y ∧
+      ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ t ∈ Set.Icc (0 : ℝ) 1,
+        dist (γ s) (γ t) = |s - t| * dist x y :=
+  Flat.minimizing_segment x y

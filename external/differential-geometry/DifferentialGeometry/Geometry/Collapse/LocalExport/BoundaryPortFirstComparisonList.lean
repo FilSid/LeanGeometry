@@ -1,0 +1,190 @@
+module
+
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryPortActiveSupport
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryPortBlockBudgets
+public import DifferentialGeometry.Geometry.Collapse.Fibration.FirstComparisonList
+public import DifferentialGeometry.Geometry.Metric.ScaleComparison
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Function Metric Bundle Manifold Filter
+open scoped ContDiff Manifold Topology
+open DifferentialGeometry.Analysis
+
+namespace DifferentialGeometry.Geometry.Collapse
+
+local notation "E3" => EuclideanSpace ℝ (Fin 3)
+local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace
+
+variable {X : Type} [mX : MetricSpace X] [ChartedSpace E3 X] [IsManifold 𝓘(ℝ, E3) ∞ X]
+  [CompleteSpace X] [SigmaCompactSpace X] {g : SmoothRiemannianMetric 𝓘(ℝ, E3) X}
+  {hmetric : ∀ a b : X, riemannianEDistOf g a b = ENNReal.ofReal (dist a b)}
+  {ρ : X → ℝ} {hρ : ∀ p, 0 < ρ p} {Λ : ℝ} {β : ℕ → ℝ} {Δ σs : ℝ} {K : ℕ}
+  {σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V : ℝ}
+  {vs ζ Λz : ℝ} {U₁ U₂ Ue₁ Ue₂ : Set X}
+
+local instance instMetricSpaceNBoundaryPortFirstComparisonList
+    (P : LocalChartFamilyWithEdgeFamilyOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs
+        U₁ U₂ Ue₁ Ue₂)
+    (a : X) : MetricSpace (P.N a) :=
+  P.instMetricN a
+
+local instance instChartedSpaceNBoundaryPortFirstComparisonList
+    (P : LocalChartFamilyWithEdgeFamilyOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs
+        U₁ U₂ Ue₁ Ue₂)
+    (a : X) : ChartedSpace E3 (P.N a) :=
+  P.instChartedN a
+
+local instance instMetricSpaceCBoundaryPortFirstComparisonList
+    (P : LocalChartFamilyWithEdgeFamilyOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs
+        U₁ U₂ Ue₁ Ue₂)
+    (a : X) : MetricSpace (P.C a) :=
+  P.instMetricC a
+
+def splitFst
+    (P : LocalChartFamilyWithEdgeFamilyOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs
+        U₁ U₂ Ue₁ Ue₂)
+    (j : X) (hj : j ∈ P.circle.centres) : X → ℝ² :=
+  let A := P.circleAdapted j hj
+  let sp := A.split
+  letI := A.instY
+  letI := mX.rescale (ρ j)⁻¹ (inv_pos.mpr (hρ j))
+  fun x => (sp.toFun x).fst
+
+theorem coord_sub_split_lt_and_lipschitz
+    (P : LocalChartFamilyWithEdgeFamilyOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs
+        U₁ U₂ Ue₁ Ue₂)
+    (hγ : 0 ≤ γ) {j : X} (hj : j ∈ P.circle.centres) :
+    (∀ x ∈ ball j (200 * ρ j), ‖circleCoord P j hj x -
+        splitFst P j hj x‖ < γ) ∧
+      ∀ y ∈ ball j (200 * ρ j), ∀ z ∈ ball j (200 * ρ j),
+        ‖circleCoord P j hj y - circleCoord P j hj z‖ ≤
+          (1 + γ) / ρ j * dist y z := by
+  have hrj := hρ j
+  have hn : ∀ y ∈ ball j (200 * ρ j), (ρ j)⁻¹ * dist y j < 200 := fun y hy =>
+    inv_mul_dist_lt_of_mem_ball hrj hy
+  have he : ∀ y z : X, ((Real.toNNReal (1 + γ) : NNReal) : ℝ) * ((ρ j)⁻¹ * dist y z) =
+      (1 + γ) / ρ j * dist y z := fun y z => by
+    rw [Real.coe_toNNReal _ (by linarith)]
+    field_simp
+  let A := P.circleAdapted j hj
+  have hadapt := A.adapted
+  have hlip := A.lipschitz
+  refine ⟨fun x hx => hadapt x (hn x hx), fun y hy z hz => ?_⟩
+  have h := @LipschitzOnWith.dist_le_mul X ℝ²
+    (mX.rescale (ρ j)⁻¹ (inv_pos.mpr (hρ j))).toPseudoMetricSpace _ _ _ _ hlip y (hn y hy) z
+    (hn z hz)
+  have h' : ‖circleCoord P j hj y - circleCoord P j hj z‖
+      ≤ ((Real.toNNReal (1 + γ) : NNReal) : ℝ) * ((ρ j)⁻¹ * dist y z) := by
+    rw [← dist_eq_norm]
+    exact h
+  linarith [he y z]
+
+theorem mem_ball_of_coord_lt
+    (L : LocalChartFamilyWithEdgeFamilyOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs
+        U₁ U₂ Ue₁ Ue₂) {j : X}
+    (hj : j ∈ L.circle.centres) {q : X} (hq : q ∈ ball j (200 * ρ j))
+    (hη : ‖circleCoord L j hj q‖ < 100) : q ∈ ball j (102 * ρ j) := by
+  have hrj := hρ j
+  have hc := L.circle.chart_center j hj
+  have hn : (ρ j)⁻¹ * dist q j < 200 := inv_mul_dist_lt_of_mem_ball hrj hq
+  have hgoal : (ρ j)⁻¹ * dist q j < 102 → q ∈ ball j (102 * ρ j) := fun h => by
+    rw [mem_ball]
+    rw [inv_mul_lt_iff₀ hrj] at h
+    linarith
+  apply hgoal
+  let c := L.circle.chart j hj
+  let mR : MetricSpace X := mX.rescale (ρ j)⁻¹ (inv_pos.mpr (hρ j))
+  have hc' : c.center = j := hc
+  have hq' : q ∈ @ball X mR.toPseudoMetricSpace c.center 200 := by
+    change (ρ j)⁻¹ * @dist X mX.toDist q c.center < 200
+    rw [hc']
+    exact hn
+  have h := c.enclosure q hq' hη
+  change (ρ j)⁻¹ * @dist X mX.toDist q c.center < 102 at h
+  rw [hc'] at h
+  exact h
+
+theorem active_support_comparison_row
+    (P : LocalChartFamilyWithEdgeFamilyOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs
+        U₁ U₂ Ue₁ Ue₂)
+    (hΛ : 0 ≤ Λ) (hΔ : 1 ≤ Δ) (hμ : μ ≤ 1 / 100) (hτ : τ ≤ 1 / 100)
+    (hLΛ : 1000000 * Δ * Λ < 1 / 100000) (hLmax : 4 * (10 + 2 * (2000000 * Δ) + Δ / 3) ≤ Lmax)
+    (he : e < 1 / 40) (hT : 1600 * (1000000 * Δ) ≤ T) (hγ : 0 ≤ γ) {i : X}
+    (hi : i ∈ P.circle.centres) :
+    (({j | j ∈ P.circle.centres ∧
+          (tsupport (P.circle.cutoff j) ∩ ball i (10 * ρ i)).Nonempty}.ncard : ℝ) +
+        {j | j ∈ P.slim.centres ∧
+          (tsupport (P.slim.cutoff j) ∩ ball i (10 * ρ i)).Nonempty}.ncard +
+        {j | j ∈ P.edgeB.centres ∧
+          (tsupport (P.edgeB.cutoff j) ∩ ball i (10 * ρ i)).Nonempty}.ncard +
+        (zeroMeetingListOn P.zero i 10).ncard ≤ activeSupportBound) ∧
+    (∀ j (hj : j ∈ P.circle.centres), (tsupport (P.circle.cutoff j) ∩ ball i (10 * ρ i)).Nonempty →
+      ρ j / ρ i ∈ Ioo (99 / 100 : ℝ) (101 / 100) ∧
+        ContMDiffOn 𝓘(ℝ, E3) 𝓘(ℝ, ℝ²) ∞ (circleCoord P j hj)
+          (ball i (10 * ρ i))) ∧
+    (∀ j (hj : j ∈ P.slim.centres), (tsupport (P.slim.cutoff j) ∩ ball i (10 * ρ i)).Nonempty →
+      ρ j / ρ i ∈ Ioo (99 / 100 : ℝ) (101 / 100) ∧
+        ContMDiffOn 𝓘(ℝ, E3) 𝓘(ℝ, ℝ) ∞ (P.slim.centre j hj).coord (ball i (10 * ρ i))) ∧
+    (∀ j ∈ P.edgeB.centres, (tsupport (P.edgeB.cutoff j) ∩ ball i (10 * ρ i)).Nonempty →
+      ρ j / ρ i ∈ Ioo (99 / 100 : ℝ) (101 / 100) ∧
+        ContMDiffOn 𝓘(ℝ, E3) 𝓘(ℝ, ℝ) ∞ (P.edgeB.coord j) (ball i (10 * ρ i))) ∧
+    (∀ k ∈ zeroMeetingListOn P.zero i 10, ∀ k' ∈ zeroMeetingListOn P.zero i 10, k = k') ∧
+    (∀ k (hk : k ∈ P.zero.centres),
+      (tsupport (fun y => Calculus.annularCutoff Calculus.cutoffProfile
+        ((P.zero.zero k hk).radial y)) ∩ ball i (10 * ρ i)).Nonempty →
+      (∀ x ∈ ball i (10 * ρ i), 3 / 20 * (P.zero.zero k hk).radius < dist k x ∧
+        dist k x < 19 / 20 * (P.zero.zero k hk).radius) ∧
+      ∃ O : Set X, IsOpen O ∧ ball i (10 * ρ i) ⊆ O ∧
+        ContMDiffOn 𝓘(ℝ, E3) 𝓘(ℝ, ℝ) ∞ (P.zero.zero k hk).radial O) ∧
+    (∀ x ∈ ball i (200 * ρ i), ‖circleCoord P i hi x -
+        splitFst P i hi x‖ < γ) ∧
+    (∀ y ∈ ball i (200 * ρ i), ∀ z ∈ ball i (200 * ρ i),
+      ‖circleCoord P i hi y - circleCoord P i hi z‖ ≤
+        (1 + γ) / ρ i * dist y z) ∧
+    (∀ q ∈ ball i (200 * ρ i), ‖circleCoord P i hi q‖ ≤ 8 →
+      q ∈ ball i (102 * ρ i)) := by
+  obtain ⟨hcount, hC, hS, hE, hZ1, hZ2⟩ := active_support_ncard_sum_le_and_local_geometry P hΛ hΔ hμ hτ hLΛ hLmax he hT i
+  have hri := hρ i
+  have hΛ1 : Λ < 1 / 100000000000 := by nlinarith
+  have hΔΛ : Δ * Λ < 1 / 100000000000 := by nlinarith
+  obtain ⟨hA1, hA2⟩ := coord_sub_split_lt_and_lipschitz P hγ hi
+  refine ⟨hcount, fun j hj hmeet => ?_, fun j hj hmeet => ?_, fun j hj hmeet => ?_, hZ1, hZ2,
+    hA1, hA2, fun q hq hη => mem_ball_of_coord_lt P hi hq
+      (by linarith)⟩
+  · obtain ⟨-, hd, hsub, hsub', -⟩ := hC j hj hmeet
+    refine ⟨DifferentialGeometry.Geometry.Metric.ratio_mem_Ioo_of_lipschitz hΛ P.lipschitz_scale hri hd (by nlinarith), ?_⟩
+    exact (circleCoord_contMDiffOn P hj).mono (hsub.trans hsub')
+  · obtain ⟨hcm, -, hd, hsub, hsub', -⟩ := hS j hj hmeet
+    exact ⟨DifferentialGeometry.Geometry.Metric.ratio_mem_Ioo_of_lipschitz hΛ P.lipschitz_scale hri hd (by nlinarith),
+      hcm.mono (hsub.trans hsub')⟩
+  · obtain ⟨-, hd, hsub, hsub', -⟩ := hE j hj hmeet
+    exact ⟨DifferentialGeometry.Geometry.Metric.ratio_mem_Ioo_of_lipschitz hΛ P.lipschitz_scale hri hd (by nlinarith),
+      (P.edgeB.contMDiffOn_coord hj).mono (hsub.trans hsub')⟩
+
+local instance instMetricSpaceNZeroCurvatureBoundaryPortFirstComparisonList
+    (P : LocalChartFamilyWithZeroCurvatureAndEdgeSectionsOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs
+        ζ Λz U₁ U₂ Ue₁ Ue₂)
+    (a : X) : MetricSpace (P.N a) :=
+  P.instMetricN a
+
+local instance instChartedSpaceNZeroCurvatureBoundaryPortFirstComparisonList
+    (P : LocalChartFamilyWithZeroCurvatureAndEdgeSectionsOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs
+        ζ Λz U₁ U₂ Ue₁ Ue₂)
+    (a : X) : ChartedSpace E3 (P.N a) :=
+  P.instChartedN a
+
+local instance instMetricSpaceCZeroCurvatureBoundaryPortFirstComparisonList
+    (P : LocalChartFamilyWithZeroCurvatureAndEdgeSectionsOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs
+        ζ Λz U₁ U₂ Ue₁ Ue₂)
+    (a : X) : MetricSpace (P.C a) :=
+  P.instMetricC a
+
+end DifferentialGeometry.Geometry.Collapse

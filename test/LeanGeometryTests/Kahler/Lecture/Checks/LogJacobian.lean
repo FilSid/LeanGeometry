@@ -1,0 +1,28 @@
+module
+
+import LeanGeometry.KahlerRicciFlow
+import LeanGeometry.Geometry.Kahler.ComponentPotential
+import LeanGeometryTests.Kahler.Lecture.Reduction
+import Mathlib.Util.AssertNoSorry
+
+#check KAWA.exists_ddC_of_connected
+
+example : KahlerLecture.ComponentReduction := @KAWA.exists_ddC_of_connected
+
+open KAWA
+open scoped ContDiff
+
+example {n : ℕ} {g : (Fin n → ℂ) → ℂ} {a : Fin n → ℂ}
+    (hg : ContDiffAt ℂ ω g a) (ha : g a ≠ 0) :
+    ContDiffAt ℝ ∞ (fun z ↦ Real.log (Complex.normSq (g z))) a :=
+  KAWA.contDiffAt_log_normSq hg ha
+
+example {n : ℕ} {g : (Fin n → ℂ) → ℂ} {a : Fin n → ℂ}
+    (hg : ContDiffAt ℂ ω g a) (ha : g a ≠ 0) :
+    extDeriv (fun y ↦ dC (Fin n) (fderiv ℝ (fun z ↦ Real.log (Complex.normSq (g z))) y)) a = 0 :=
+  KAWA.extDeriv_dC_log_normSq_zero hg ha
+
+assert_no_sorry KAWA.contDiffAt_log_normSq
+assert_no_sorry KAWA.extDeriv_dC_log_normSq_zero
+#print axioms KAWA.contDiffAt_log_normSq
+#print axioms KAWA.extDeriv_dC_log_normSq_zero

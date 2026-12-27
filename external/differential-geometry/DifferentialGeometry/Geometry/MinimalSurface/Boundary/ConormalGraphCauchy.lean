@@ -1,0 +1,328 @@
+/-
+Copyright (c) 2026 DifferentialGeometry contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: DifferentialGeometry contributors
+-/
+module
+
+public import Mathlib.Analysis.Complex.ReImTopology
+public import Mathlib.Analysis.Complex.RealDeriv
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Topology.OpenPartialHomeomorph.IsImage
+public import Mathlib.Topology.Constructions
+public import DifferentialGeometry.Geometry.HarmonicMap.TwoMapGraphContact
+public import DifferentialGeometry.Geometry.MinimalSurface.Boundary.ConormalGraphSide
+public import DifferentialGeometry.Topology.Planar.LocalDiffeomorph
+
+public section
+
+noncomputable section
+
+open Set Filter Metric Manifold DifferentialGeometry
+open DifferentialGeometry.Geometry.MinimalSurface.Variation
+open scoped Topology ContDiff Manifold
+
+namespace DifferentialGeometry.Geometry
+
+theorem real_mem_closedHalfDisk_of_abs_lt {t : ℝ} (ht : |t| < 1 / 16) :
+    (t : ℂ) ∈ closedHalfDisk 0 (1 / 4) := by
+  refine ⟨by simp, ?_⟩
+  rw [Metric.mem_closedBall, dist_eq_norm, Complex.ofReal_zero, sub_zero,
+    Complex.norm_real, Real.norm_eq_abs]
+  linarith
+
+private theorem planar_graph_half_domain
+    (e : OpenPartialHomeomorph ℂ ℂ)
+    (he : ContDiffOn ℝ ∞ e e.source)
+    (heInv : ContDiffOn ℝ ∞ e.symm e.target)
+    {O : Set ℂ} (hO : IsOpen O) (hOt : O ⊆ e.target)
+    (h0 : (0 : ℂ) ∈ e.source) (he0 : e 0 ∈ O) :
+    let S := O ∩ e '' (e.source ∩ {z : ℂ | 0 < z.im})
+    IsOpen S ∧ S ⊆ O ∧ S.Nonempty ∧
+      e 0 ∈ closure S ∩ closure (interior Sᶜ) ∧
+      O ∩ frontier S = {y | y ∈ O ∧ (e.symm y).im = 0} ∧
+      ∀ y ∈ O ∩ frontier S, ∃ τ : ℂ,
+        HasDerivAt (fun t : ℝ => e (((e.symm y).re + t : ℝ) : ℂ)) τ 0 ∧
+        τ ≠ 0 ∧ e (((e.symm y).re : ℝ) : ℂ) = y ∧
+        ∀ᶠ t in 𝓝 0,
+          e (((e.symm y).re + t : ℝ) : ℂ) ∈ O ∩ frontier S := by
+  exact DifferentialGeometry.Topology.Planar.exists_open_side_frontier_eq_real_of_localDiffeomorph_on_open
+    e he heInv hO hOt h0 he0
+
+private theorem fixed_graph_frontier_cauchy_data_of_conormal_cancellation
+    {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+    (g : SmoothRiemannianMetric 𝓘(ℝ, E) M)
+    (UOuter UAlt : ℂ → M) {VOuter VAlt : Set ℂ}
+    (hVOuter : IsOpen VOuter) (hVAlt : IsOpen VAlt)
+    (h0Outer : (0 : ℂ) ∈ VOuter) (h0Alt : (0 : ℂ) ∈ VAlt)
+    (hUOuter : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, E) ∞ UOuter VOuter)
+    (hUAlt : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, E) ∞ UAlt VAlt)
+    (hiOuter : ∀ t : ℝ, |t| < 1 / 16 → Function.Injective
+      (mfderivWithin 𝓘(ℝ, ℂ) 𝓘(ℝ, E) UOuter (closedHalfDisk 0 (1 / 4)) (t : ℂ)))
+    (hiAlt : ∀ t : ℝ, |t| < 1 / 16 → Function.Injective
+      (mfderivWithin 𝓘(ℝ, ℂ) 𝓘(ℝ, E) UAlt (closedHalfDisk 0 (1 / 4)) (t : ℂ)))
+    (htrace : ∀ t : ℝ, |t| < 1 / 16 → UOuter (t : ℂ) = UAlt (t : ℂ))
+    (hcancel : ∀ t : ℝ, |t| < 1 / 16 →
+      inwardConormalWithin g UOuter (closedHalfDisk 0 (1 / 4)) (t : ℂ) +
+        tangentSpaceCast 𝓘(ℝ, E) (UAlt (t : ℂ)) (UOuter (t : ℂ))
+          (inwardConormalWithin g UAlt (closedHalfDisk 0 (1 / 4)) (t : ℂ)) = 0)
+    (p : M)
+    (hchartOuter : ∀ z ∈ VOuter, UOuter z ∈ (chartAt E p).source)
+    (hchartAlt : ∀ z ∈ VAlt, UAlt z ∈ (chartAt E p).source)
+    (P : E →L[ℝ] ℂ) (height : E →L[ℝ] ℝ) (x0 : E)
+    (hP : (P.comp (fderiv ℝ (fun z => extChartAt 𝓘(ℝ, E) p (UOuter z)) 0)).IsInvertible)
+    (eOuter eAlt : OpenPartialHomeomorph ℂ ℂ)
+    (heOuter : (eOuter : ℂ → ℂ) = fun z => P (extChartAt 𝓘(ℝ, E) p (UOuter z)))
+    (heAlt : (eAlt : ℂ → ℂ) = fun z => P (extChartAt 𝓘(ℝ, E) p (UAlt z)))
+    (h0eOuter : (0 : ℂ) ∈ eOuter.source) (h0eAlt : (0 : ℂ) ∈ eAlt.source)
+    (heOuterV : eOuter.source ⊆ VOuter) (heAltV : eAlt.source ⊆ VAlt)
+    (hInvOuter : ContDiffOn ℝ ∞ eOuter.symm eOuter.target)
+    (hInvAlt : ContDiffOn ℝ ∞ eAlt.symm eAlt.target)
+    {O0 : Set ℂ} (hO0 : IsOpen O0) (hy0 : eOuter 0 ∈ O0) :
+    let hOuter : ℂ → ℝ := fun y => height
+      (extChartAt 𝓘(ℝ, E) p (UOuter (eOuter.symm y)) - x0)
+    let hAlt : ℂ → ℝ := fun y => height
+      (extChartAt 𝓘(ℝ, E) p (UAlt (eAlt.symm y)) - x0)
+    ∃ O : Set ℂ, IsOpen O ∧ eOuter 0 ∈ O ∧
+      O ⊆ O0 ∩ (eOuter.target ∩ eAlt.target) ∧
+      ContDiffOn ℝ ∞ hOuter O ∧ ContDiffOn ℝ ∞ hAlt O ∧
+      let S := O ∩ eAlt '' (eAlt.source ∩ {z : ℂ | 0 < z.im})
+      IsOpen S ∧ S ⊆ O ∧ S.Nonempty ∧
+      eOuter 0 ∈ closure S ∩ closure (interior Sᶜ) ∧
+      O ∩ frontier S = {y | y ∈ O ∧ (eAlt.symm y).im = 0} ∧
+      (∀ y ∈ O, ‖eAlt.symm y‖ < 1 / 16 ∧ eAlt.symm y ∈ eOuter.source) ∧
+      (∀ y ∈ S, (eOuter.symm y).im < 0) ∧
+      (∀ y ∈ O ∩ frontier S, ∃ t : ℝ, |t| < 1 / 16 ∧
+        eAlt.symm y = (t : ℂ) ∧ eOuter.symm y = (t : ℂ)) ∧
+      (∀ y ∈ O ∩ frontier S, hOuter y = hAlt y ∧
+        fderiv ℝ hOuter y = fderiv ℝ hAlt y) ∧
+      (∀ y ∈ O ∩ frontier S, ∃ (γ : ℝ → ℂ) (τ : ℂ),
+        γ 0 = y ∧ HasDerivAt γ τ 0 ∧ τ ≠ 0 ∧
+          ∀ᶠ t in 𝓝 0, γ t ∈ O ∩ frontier S) := by
+  intro hOuter hAlt
+  have hzero : |(0 : ℝ)| < 1 / 16 := by norm_num
+  have hvalue : UOuter 0 = UAlt 0 := htrace 0 hzero
+  have hmarked : eOuter 0 = eAlt 0 := by
+    rw [heOuter, heAlt]
+    change P (extChartAt 𝓘(ℝ, E) p (UOuter 0)) =
+      P (extChartAt 𝓘(ℝ, E) p (UAlt 0))
+    rw [hvalue]
+  have htraceNear (t : ℝ) (ht : |t| < 1 / 16) :
+      (fun s : ℝ => UOuter (s : ℂ)) =ᶠ[𝓝 t] (fun s : ℝ => UAlt (s : ℂ)) := by
+    have hs : {s : ℝ | |s| < 1 / 16} ∈ 𝓝 t :=
+      (isOpen_lt continuous_abs continuous_const).mem_nhds ht
+    filter_upwards [hs] with s hst
+    exact htrace s hst
+  have hXOuter : ContDiffOn ℝ ∞
+      (fun z => extChartAt 𝓘(ℝ, E) p (UOuter z)) VOuter := by
+    intro z hz
+    exact (((contMDiffAt_extChartAt' (I := 𝓘(ℝ, E)) (n := ∞)
+      (hchartOuter z hz)).comp z
+      (hUOuter.contMDiffAt (hVOuter.mem_nhds hz))).contDiffAt).contDiffWithinAt
+  have hXAlt : ContDiffOn ℝ ∞
+      (fun z => extChartAt 𝓘(ℝ, E) p (UAlt z)) VAlt := by
+    intro z hz
+    exact (((contMDiffAt_extChartAt' (I := 𝓘(ℝ, E)) (n := ∞)
+      (hchartAlt z hz)).comp z
+      (hUAlt.contMDiffAt (hVAlt.mem_nhds hz))).contDiffAt).contDiffWithinAt
+  have heAltSmooth : ContDiffOn ℝ ∞ eAlt eAlt.source := by
+    rw [heAlt]
+    exact P.contDiff.comp_contDiffOn (hXAlt.mono heAltV)
+  let V : Set ℂ := eOuter.source ∩ Metric.ball (0 : ℂ) (1 / 16)
+  have hV : IsOpen V := eOuter.open_source.inter Metric.isOpen_ball
+  let O1 : Set ℂ := O0 ∩ (eAlt.target ∩ eAlt.symm ⁻¹' V)
+  have hO1 : IsOpen O1 := hO0.inter
+    (hInvAlt.continuousOn.isOpen_inter_preimage eAlt.open_target hV)
+  have hInv0 : eAlt.symm (eOuter 0) = 0 := by
+    rw [hmarked]
+    exact eAlt.left_inv h0eAlt
+  have h01 : eOuter 0 ∈ O1 := by
+    refine ⟨hy0, ?_, ?_⟩
+    · rw [hmarked]; exact eAlt.map_source h0eAlt
+    · change eAlt.symm (eOuter 0) ∈ V
+      rw [hInv0]
+      exact ⟨h0eOuter, Metric.mem_ball_self (by norm_num)⟩
+  obtain ⟨_, O, hO, h0O, hOO, hside⟩ :=
+    exists_graph_side_reversal_of_trace_conormal_cancellation g
+      (real_mem_closedHalfDisk_of_abs_lt hzero)
+      (uniqueMDiffOn_closedHalfDisk_zero_quarter _ (real_mem_closedHalfDisk_of_abs_lt hzero))
+      (fun _ _ => rfl) (fun _ _ => rfl) hVOuter hVAlt h0Outer h0Alt
+      hUOuter hUAlt (hiOuter 0 hzero) (hiAlt 0 hzero) (htraceNear 0 hzero)
+      (hcancel 0 hzero) p hchartOuter hchartAlt P hP eOuter eAlt heOuter heAlt
+      h0eOuter h0eAlt heOuterV heAltV hInvOuter hInvAlt hO1 h01
+  have hOt : O ⊆ eAlt.target := fun y hy => (hOO hy).2.2
+  have hOtOuter : O ⊆ eOuter.target := fun y hy => (hOO hy).2.1
+  have h0AltO : eAlt 0 ∈ O := hmarked ▸ h0O
+  obtain ⟨hS, hSO, hSne, happroach, hfront, hcurve⟩ :=
+    planar_graph_half_domain eAlt heAltSmooth hInvAlt hO hOt h0eAlt h0AltO
+  let S : Set ℂ := O ∩ eAlt '' (eAlt.source ∩ {z : ℂ | 0 < z.im})
+  have hcontrol (y : ℂ) (hy : y ∈ O) :
+      ‖eAlt.symm y‖ < 1 / 16 ∧ eAlt.symm y ∈ eOuter.source := by
+    have hv : eAlt.symm y ∈ V := (hOO hy).1.2.2
+    have hn : ‖eAlt.symm y‖ < 1 / 16 := by
+      simpa only [Metric.mem_ball, dist_zero_right] using hv.2
+    exact ⟨hn, hv.1⟩
+  have hparameters (y : ℂ) (hy : y ∈ O ∩ frontier S) :
+      ∃ t : ℝ, |t| < 1 / 16 ∧ eAlt.symm y = (t : ℂ) ∧
+        eOuter.symm y = (t : ℂ) := by
+    have him : (eAlt.symm y).im = 0 := by rw [hfront] at hy; exact hy.2
+    let t := (eAlt.symm y).re
+    have hreal : eAlt.symm y = (t : ℂ) := by
+      apply Complex.ext
+      · rfl
+      · simpa only [Complex.ofReal_im] using him
+    have ht : |t| < 1 / 16 := by
+      have hn := (hcontrol y hy.1).1
+      rw [hreal, Complex.norm_real, Real.norm_eq_abs] at hn
+      exact hn
+    have htOuter : (t : ℂ) ∈ eOuter.source := hreal ▸ (hcontrol y hy.1).2
+    have hAltY : eAlt (t : ℂ) = y := by
+      rw [← hreal]
+      exact eAlt.right_inv (hOt hy.1)
+    have heq : eOuter (t : ℂ) = eAlt (t : ℂ) := by
+      rw [heOuter, heAlt]
+      change P (extChartAt 𝓘(ℝ, E) p (UOuter (t : ℂ))) =
+        P (extChartAt 𝓘(ℝ, E) p (UAlt (t : ℂ)))
+      rw [htrace t ht]
+    refine ⟨t, ht, hreal, ?_⟩
+    rw [← hAltY, ← heq]
+    exact eOuter.left_inv htOuter
+  have hhOuter : ContDiffOn ℝ ∞ hOuter O := by
+    exact height.contDiff.comp_contDiffOn
+      (((hXOuter.comp hInvOuter (fun y hy => heOuterV (eOuter.map_target hy))).sub
+        contDiffOn_const).mono hOtOuter)
+  have hhAlt : ContDiffOn ℝ ∞ hAlt O := by
+    exact height.contDiff.comp_contDiffOn
+      (((hXAlt.comp hInvAlt (fun y hy => heAltV (eAlt.map_target hy))).sub
+        contDiffOn_const).mono hOt)
+  refine ⟨O, hO, h0O, fun y hy => ⟨(hOO hy).1.1, (hOO hy).2⟩,
+    hhOuter, hhAlt, hS, hSO, hSne, ?_, hfront, hcontrol, hside, hparameters, ?_, ?_⟩
+  · simpa only [hmarked] using happroach
+  · intro y hy
+    obtain ⟨t, ht, hAltT, hOuterT⟩ := hparameters y hy
+    have htAlt : (t : ℂ) ∈ eAlt.source := hAltT ▸ eAlt.map_target (hOt hy.1)
+    have htOuter : (t : ℂ) ∈ eOuter.source := hOuterT ▸ eOuter.map_target (hOtOuter hy.1)
+    have hdOuter := (hUOuter.contMDiffAt
+      (hVOuter.mem_nhds (heOuterV htOuter))).mdifferentiableAt (by simp)
+    have hdAlt := (hUAlt.contMDiffAt
+      (hVAlt.mem_nhds (heAltV htAlt))).mdifferentiableAt (by simp)
+    have hrange := (mfderiv_range_eq_of_trace_conormal_cancellation g
+      (real_mem_closedHalfDisk_of_abs_lt ht)
+      (uniqueMDiffOn_closedHalfDisk_zero_quarter _ (real_mem_closedHalfDisk_of_abs_lt ht))
+      (fun _ _ => rfl) (fun _ _ => rfl) hdOuter hdAlt
+      (hiOuter t ht) (hiAlt t ht) (htraceNear t ht) (hcancel t ht)).2.2
+    have hpyOuter : P (extChartAt 𝓘(ℝ, E) p (UOuter (t : ℂ))) = y := by
+      change (fun z => P (extChartAt 𝓘(ℝ, E) p (UOuter z))) (t : ℂ) = y
+      rw [← heOuter, ← hOuterT]
+      exact eOuter.right_inv (hOtOuter hy.1)
+    have hpyAlt : P (extChartAt 𝓘(ℝ, E) p (UAlt (t : ℂ))) = y := by
+      rw [← htrace t ht]
+      exact hpyOuter
+    have hdiOuter : DifferentiableAt ℝ eOuter.symm
+        (P (extChartAt 𝓘(ℝ, E) p (UOuter (t : ℂ)))) := by
+      rw [hpyOuter]
+      exact (hInvOuter.contDiffAt (eOuter.open_target.mem_nhds (hOtOuter hy.1))).differentiableAt
+        (by simp)
+    have hdiAlt : DifferentiableAt ℝ eAlt.symm
+        (P (extChartAt 𝓘(ℝ, E) p (UAlt (t : ℂ)))) := by
+      rw [hpyAlt]
+      exact (hInvAlt.contDiffAt (eAlt.open_target.mem_nhds (hOt hy.1))).differentiableAt
+        (by simp)
+    have hjets := chart_height_value_fderiv_eq_of_tangent_range_le p P height
+      eOuter eAlt heOuter heAlt htOuter htAlt hdOuter hdAlt
+      (hchartOuter _ (heOuterV htOuter)) hdiOuter hdiAlt (htrace t ht) hrange.ge x0
+    change hOuter (P (extChartAt 𝓘(ℝ, E) p (UOuter (t : ℂ)))) =
+        hAlt (P (extChartAt 𝓘(ℝ, E) p (UOuter (t : ℂ)))) ∧
+      fderiv ℝ hOuter (P (extChartAt 𝓘(ℝ, E) p (UOuter (t : ℂ)))) =
+        fderiv ℝ hAlt (P (extChartAt 𝓘(ℝ, E) p (UOuter (t : ℂ)))) at hjets
+    simpa only [hpyOuter] using hjets
+  · intro y hy
+    obtain ⟨τ, hτ, hτne, hyvalue, hnear⟩ := hcurve y hy
+    exact ⟨fun t : ℝ => eAlt (((eAlt.symm y).re + t : ℝ) : ℂ), τ,
+      by simpa only [add_zero] using hyvalue, hτ, hτne, hnear⟩
+
+theorem exists_fixed_graph_frontier_cauchy_data_of_conormal_cancellation
+    {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+    (g : SmoothRiemannianMetric 𝓘(ℝ, E) M)
+    (UOuter UAlt : ℂ → M) {VOuter VAlt : Set ℂ}
+    (hVOuter : IsOpen VOuter) (hVAlt : IsOpen VAlt)
+    (h0Outer : (0 : ℂ) ∈ VOuter) (h0Alt : (0 : ℂ) ∈ VAlt)
+    (hUOuter : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, E) ∞ UOuter VOuter)
+    (hUAlt : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, E) ∞ UAlt VAlt)
+    (hiOuter : ∀ t : ℝ, |t| < 1 / 16 → Function.Injective
+      (mfderivWithin 𝓘(ℝ, ℂ) 𝓘(ℝ, E) UOuter (closedHalfDisk 0 (1 / 4)) (t : ℂ)))
+    (hiAlt : ∀ t : ℝ, |t| < 1 / 16 → Function.Injective
+      (mfderivWithin 𝓘(ℝ, ℂ) 𝓘(ℝ, E) UAlt (closedHalfDisk 0 (1 / 4)) (t : ℂ)))
+    (htrace : ∀ t : ℝ, |t| < 1 / 16 → UOuter (t : ℂ) = UAlt (t : ℂ))
+    (hcancel : ∀ t : ℝ, |t| < 1 / 16 →
+      inwardConormalWithin g UOuter (closedHalfDisk 0 (1 / 4)) (t : ℂ) +
+        tangentSpaceCast 𝓘(ℝ, E) (UAlt (t : ℂ)) (UOuter (t : ℂ))
+          (inwardConormalWithin g UAlt (closedHalfDisk 0 (1 / 4)) (t : ℂ)) = 0)
+    (p : M)
+    (hchartOuter : ∀ z ∈ VOuter, UOuter z ∈ (chartAt E p).source)
+    (hchartAlt : ∀ z ∈ VAlt, UAlt z ∈ (chartAt E p).source)
+    (P : E →L[ℝ] ℂ) (height : E →L[ℝ] ℝ) (x0 : E)
+    (hP : (P.comp (fderiv ℝ (fun z => extChartAt 𝓘(ℝ, E) p (UOuter z)) 0)).IsInvertible)
+    {O0 : Set ℂ} (hO0 : IsOpen O0)
+    (hy0 : P (extChartAt 𝓘(ℝ, E) p (UOuter 0)) ∈ O0) :
+    ∃ (eOuter eAlt : OpenPartialHomeomorph ℂ ℂ) (O : Set ℂ),
+      (0 : ℂ) ∈ eOuter.source ∧ (0 : ℂ) ∈ eAlt.source ∧
+      eOuter.source ⊆ VOuter ∧ eAlt.source ⊆ VAlt ∧
+      (eOuter : ℂ → ℂ) = (fun z => P (extChartAt 𝓘(ℝ, E) p (UOuter z))) ∧
+      (eAlt : ℂ → ℂ) = (fun z => P (extChartAt 𝓘(ℝ, E) p (UAlt z))) ∧
+      ContDiffOn ℝ ∞ eOuter.symm eOuter.target ∧
+      ContDiffOn ℝ ∞ eAlt.symm eAlt.target ∧
+      IsOpen O ∧ eOuter 0 ∈ O ∧ O ⊆ O0 ∩ (eOuter.target ∩ eAlt.target) ∧
+      (∀ y ∈ O, ∀ t ∈ Icc (0 : ℝ) 1,
+        (1 - t) • extChartAt 𝓘(ℝ, E) p (UAlt (eAlt.symm y)) +
+          t • extChartAt 𝓘(ℝ, E) p (UOuter (eOuter.symm y)) ∈
+            (extChartAt 𝓘(ℝ, E) p).target) ∧
+      let hOuter : ℂ → ℝ := fun y => height
+        (extChartAt 𝓘(ℝ, E) p (UOuter (eOuter.symm y)) - x0)
+      let hAlt : ℂ → ℝ := fun y => height
+        (extChartAt 𝓘(ℝ, E) p (UAlt (eAlt.symm y)) - x0)
+      ContDiffOn ℝ ∞ hOuter O ∧ ContDiffOn ℝ ∞ hAlt O ∧
+      let S := O ∩ eAlt '' (eAlt.source ∩ {z : ℂ | 0 < z.im})
+      IsOpen S ∧ S ⊆ O ∧ S.Nonempty ∧
+      eOuter 0 ∈ closure S ∩ closure (interior Sᶜ) ∧
+      O ∩ frontier S = {y | y ∈ O ∧ (eAlt.symm y).im = 0} ∧
+      (∀ y ∈ O, ‖eAlt.symm y‖ < 1 / 16 ∧ eAlt.symm y ∈ eOuter.source) ∧
+      (∀ y ∈ S, (eOuter.symm y).im < 0) ∧
+      (∀ y ∈ O ∩ frontier S, ∃ t : ℝ, |t| < 1 / 16 ∧
+        eAlt.symm y = (t : ℂ) ∧ eOuter.symm y = (t : ℂ)) ∧
+      (∀ y ∈ O ∩ frontier S, hOuter y = hAlt y ∧
+        fderiv ℝ hOuter y = fderiv ℝ hAlt y) ∧
+      (∀ y ∈ O ∩ frontier S, ∃ (γ : ℝ → ℂ) (τ : ℂ),
+        γ 0 = y ∧ HasDerivAt γ τ 0 ∧ τ ≠ 0 ∧
+          ∀ᶠ t in 𝓝 0, γ t ∈ O ∩ frontier S) := by
+  have hz : |(0 : ℝ)| < 1 / 16 := by norm_num
+  have hnear : (fun t : ℝ => UOuter (t : ℂ)) =ᶠ[𝓝 0]
+      (fun t : ℝ => UAlt (t : ℂ)) := by
+    have hs : {t : ℝ | |t| < 1 / 16} ∈ 𝓝 0 :=
+      (isOpen_lt continuous_abs continuous_const).mem_nhds hz
+    filter_upwards [hs] with t ht
+    exact htrace t ht
+  obtain ⟨eOuter, eAlt, O1, h0eOuter, h0eAlt, heOuterV, heAltV,
+      heOuter, heAlt, hInvOuter, hInvAlt, hO1, hy1, _, hsegment⟩ :=
+    exists_chart_graph_germs_of_trace_conormal_cancellation g
+      (real_mem_closedHalfDisk_of_abs_lt hz)
+      (uniqueMDiffOn_closedHalfDisk_zero_quarter _ (real_mem_closedHalfDisk_of_abs_lt hz))
+      (fun _ _ => rfl) (fun _ _ => rfl) hVOuter hVAlt h0Outer h0Alt
+      hUOuter hUAlt (hiOuter 0 hz) (hiAlt 0 hz) hnear (hcancel 0 hz)
+      p hchartOuter hchartAlt P hP
+  have hmark : eOuter 0 = P (extChartAt 𝓘(ℝ, E) p (UOuter 0)) := congrFun heOuter 0
+  obtain ⟨O, hO, h0O, hOO, hhOuter, hhAlt, hrest⟩ :=
+    fixed_graph_frontier_cauchy_data_of_conormal_cancellation g UOuter UAlt
+      hVOuter hVAlt h0Outer h0Alt hUOuter hUAlt hiOuter hiAlt htrace hcancel
+      p hchartOuter hchartAlt P height x0 hP eOuter eAlt heOuter heAlt
+      h0eOuter h0eAlt heOuterV heAltV hInvOuter hInvAlt (hO0.inter hO1)
+      (by rw [hmark]; exact ⟨hy0, hy1⟩)
+  refine ⟨eOuter, eAlt, O, h0eOuter, h0eAlt, heOuterV, heAltV,
+    heOuter, heAlt, hInvOuter, hInvAlt, hO, h0O,
+    fun y hy => ⟨(hOO hy).1.1, (hOO hy).2⟩,
+    fun y hy t ht => hsegment y (hOO hy).1.2 t ht, hhOuter, hhAlt, hrest⟩
+
+end DifferentialGeometry.Geometry

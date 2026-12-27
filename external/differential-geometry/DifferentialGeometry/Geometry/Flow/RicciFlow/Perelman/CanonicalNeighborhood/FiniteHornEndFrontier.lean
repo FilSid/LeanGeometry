@@ -1,0 +1,178 @@
+module
+
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.EscapeFiniteHornLimitRealization
+public import DifferentialGeometry.Geometry.Curvature.HighCurvatureModelWitnesses
+public import DifferentialGeometry.Geometry.Comparison.Ends.FiniteHornBarrier
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.FiniteHornEndFrontier.Defs
+
+public section
+
+set_option autoImplicit false
+noncomputable section
+open scoped Topology
+open scoped EuclideanSpace
+
+namespace DifferentialGeometry.RicciFlow.Perelman.CanonicalNeighborhood
+
+open DifferentialGeometry.Geometry.Curvature
+open DifferentialGeometry.Topology.Homotopy.LoopModel
+open DifferentialGeometry.Geometry.Neck
+open scoped _root_.DifferentialGeometry.Manifold ContDiff ENNReal
+
+universe u
+
+attribute [local instance] CheegerGromovLimit.metricSpace CheegerGromovLimit.charted
+  CheegerGromovLimit.smooth CheegerGromovLimit.sigmaCompact
+
+open DifferentialGeometry.Geometry.Comparison.Ends.FiniteHorn
+
+theorem _root_.DifferentialGeometry.Geometry.Comparison.Ends.FiniteHorn.hornScaleRadii_mem {W : Type u} [MetricSpace W] [ChartedSpace ThreeSpace W]
+    [IsManifold DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel ∞ W] {g : SmoothRiemannianMetric DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel W}
+    (H : DifferentialGeometry.Geometry.Comparison.Ends.FiniteHorn g) (i : ℕ) : hornScaleRadii H i ∈ Set.Ioc 0 H.axial.length := by
+  have hhalf : 0 < H.axial.length / 2 := half_pos H.axial.length_pos
+  have hpos : 0 < ((i : ℝ) + 1)⁻¹ := inv_pos.mpr (by positivity)
+  exact ⟨lt_min hhalf hpos, (min_le_left _ _).trans (by linarith [H.axial.length_pos])⟩
+
+theorem _root_.DifferentialGeometry.Geometry.Comparison.Ends.FiniteHorn.hornScaleRadii_tendsto_zero {W : Type u} [MetricSpace W] [ChartedSpace ThreeSpace W]
+    [IsManifold DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel ∞ W] {g : SmoothRiemannianMetric DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel W}
+    (H : DifferentialGeometry.Geometry.Comparison.Ends.FiniteHorn g) : Filter.Tendsto (hornScaleRadii H) Filter.atTop (nhds 0) := by
+  have hhalf : 0 ≤ H.axial.length / 2 := (half_pos H.axial.length_pos).le
+  have hrec : Filter.Tendsto (fun i : ℕ => ((i : ℝ) + 1)⁻¹) Filter.atTop (nhds 0) := by
+    simpa only [one_div] using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
+  have hmin : Filter.Tendsto
+      (fun i : ℕ => min (H.axial.length / 2) ((i : ℝ) + 1)⁻¹) Filter.atTop
+      (nhds (min (H.axial.length / 2) 0)) := tendsto_const_nhds.min hrec
+  rw [min_eq_right hhalf] at hmin
+  exact hmin
+
+theorem nonempty_hornOnLimit_of_finiteHorn_of_frontiers {X : Compactness.Foundations.FlowSequence.{u}}
+    {L : CheegerGromovLimit X} (horn : DifferentialGeometry.Geometry.Comparison.Ends.FiniteHorn L.metric)
+    (hdepth : DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.hornDepthThreshold.{u} ≤ horn.collarDepth)
+    (hnet : ScaleDirectionNet L.metric horn)
+    (hsep : ScaleSeparatedEndRays L.metric horn)
+    (hcone : ∀ (angles : EndAngles horn) (ray : Geometry.EndRay horn.endpoint) (d : ℕ → ℝ),
+      (∀ i, d i ∈ Set.Ioc 0 ray.length) → Filter.Tendsto d Filter.atTop (nhds 0) →
+      ConeDistanceRealization horn angles d)
+    (hupper : ScaleCurvatureUpperBound horn horn.axial (hornScaleRadii horn)) :
+    Nonempty (HornOnLimit X L) :=
+  ⟨{ horn := horn
+     radii := hornScaleRadii horn
+     radii_mem := hornScaleRadii_mem horn
+     radii_zero := hornScaleRadii_tendsto_zero horn
+     directionNet := hnet
+     separatedRays := hsep
+     coneRealization := hcone
+     depth_ok := hdepth
+     curvatureUpper := hupper }⟩
+
+theorem finiteHorn_frontiers_of_hornOnLimit {X : Compactness.Foundations.FlowSequence.{u}} {L : CheegerGromovLimit X}
+    (K : HornOnLimit X L) :
+    DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.hornDepthThreshold.{u} ≤ K.horn.collarDepth ∧
+      ScaleDirectionNet L.metric K.horn ∧ ScaleSeparatedEndRays L.metric K.horn ∧
+      (∀ (angles : EndAngles K.horn) (ray : Geometry.EndRay K.horn.endpoint) (d : ℕ → ℝ),
+        (∀ i, d i ∈ Set.Ioc 0 ray.length) → Filter.Tendsto d Filter.atTop (nhds 0) →
+        ConeDistanceRealization K.horn angles d) ∧
+      ScaleCurvatureUpperBound K.horn K.horn.axial K.radii :=
+  ⟨K.depth_ok, K.directionNet, K.separatedRays, K.coneRealization, K.curvatureUpper⟩
+
+theorem nonempty_hornOnLimit_of_collarDepthFrontiers {X : Compactness.Foundations.FlowSequence.{u}}
+    {L : CheegerGromovLimit X} {H₀ : ℝ}
+    (hnet : ∀ (g : SmoothRiemannianMetric DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel L.space) (H : DifferentialGeometry.Geometry.Comparison.Ends.FiniteHorn g),
+      H₀ ≤ H.collarDepth → ScaleDirectionNet g H)
+    (hsep : ∀ (g : SmoothRiemannianMetric DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel L.space) (H : DifferentialGeometry.Geometry.Comparison.Ends.FiniteHorn g),
+      H₀ ≤ H.collarDepth → ScaleSeparatedEndRays g H)
+    (hcone : ∀ (g : SmoothRiemannianMetric DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel L.space) (H : DifferentialGeometry.Geometry.Comparison.Ends.FiniteHorn g),
+      H₀ ≤ H.collarDepth →
+      ∀ (angles : EndAngles H) (ray : Geometry.EndRay H.endpoint) (d : ℕ → ℝ),
+        (∀ i, d i ∈ Set.Ioc 0 ray.length) → Filter.Tendsto d Filter.atTop (nhds 0) →
+        ConeDistanceRealization H angles d)
+    (horn : DifferentialGeometry.Geometry.Comparison.Ends.FiniteHorn L.metric)
+    (hdepth : max H₀ (DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.hornDepthThreshold.{u}) ≤ horn.collarDepth)
+    (hupper : ScaleCurvatureUpperBound horn horn.axial (hornScaleRadii horn)) :
+    Nonempty (HornOnLimit X L) :=
+  nonempty_hornOnLimit_of_finiteHorn_of_frontiers horn
+    ((le_max_right H₀ (DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.hornDepthThreshold.{u})).trans hdepth)
+    (hnet L.metric horn ((le_max_left H₀ (DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.hornDepthThreshold.{u})).trans hdepth))
+    (hsep L.metric horn ((le_max_left H₀ (DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.hornDepthThreshold.{u})).trans hdepth))
+    (hcone L.metric horn ((le_max_left H₀ (DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.hornDepthThreshold.{u})).trans hdepth)) hupper
+
+theorem hornOnLimitRealization_of_finiteHornEndRealization {kappa sigma : ℝ} {Phi : ℝ → ℝ}
+    (h : FiniteHornEndRealization.{u} kappa sigma Phi) :
+    HornOnLimitRealization.{u} kappa sigma Phi := by
+  obtain ⟨e, he, hmain⟩ := h
+  exact ⟨e, he, fun eps hp hle X hX => by
+    obtain ⟨L, horn, hdepth, hnet, hsep, hcone, hupper⟩ := hmain eps hp hle X hX
+    exact ⟨L, nonempty_hornOnLimit_of_finiteHorn_of_frontiers
+      horn hdepth hnet hsep hcone hupper⟩⟩
+
+theorem escapeFiniteHornRealization_of_finiteHornEndRealization
+    {kappa sigma : ℝ} {Phi : ℝ → ℝ}
+    (h : FiniteHornEndRealization.{u} kappa sigma Phi) :
+    EscapeFiniteHornRealization.{u} kappa sigma Phi :=
+  escapeFiniteHornRealization_iff_hornOnLimitRealization.mpr
+    (hornOnLimitRealization_of_finiteHornEndRealization h)
+
+theorem exists_endAngles_of_hornOnLimit {X : Compactness.Foundations.FlowSequence.{u}} {L : CheegerGromovLimit X}
+    (K : HornOnLimit X L) : Nonempty (EndAngles K.horn) :=
+  (RealizedFiniteHorn.ofParts L K).end_angle
+
+theorem directionCompactness_of_hornOnLimit {X : Compactness.Foundations.FlowSequence.{u}} {L : CheegerGromovLimit X}
+    (K : HornOnLimit X L) (angles : EndAngles K.horn) :
+    letI := angles.metric
+    TotallyBounded (Set.univ : Set angles.quotient) ∧
+      CompactSpace (UniformSpace.Completion angles.quotient) ∧
+      ∃ a b : Geometry.EndRay K.horn.endpoint, 0 < angles.angle a b :=
+  finite_horn_direction_compactness K.horn angles K.directionNet K.separatedRays
+
+theorem exists_annularConvergence_of_hornOnLimit {X : Compactness.Foundations.FlowSequence.{u}} {L : CheegerGromovLimit X}
+    (K : HornOnLimit X L) :
+    ∃ angles : EndAngles K.horn,
+      Nonempty (AnnularConvergence K.horn angles K.horn.axial K.radii) :=
+  (RealizedFiniteHorn.ofParts L K).end_angle.elim fun angles =>
+    ⟨angles, (RealizedFiniteHorn.ofParts L K).cone_convergence angles K.horn.axial K.radii
+      K.radii_mem K.radii_zero⟩
+
+theorem exists_twoScaleComparison_of_hornOnLimit {X : Compactness.Foundations.FlowSequence.{u}} {L : CheegerGromovLimit X}
+    (K : HornOnLimit X L) :
+    ∃ c C : ℝ, 0 < c ∧ c ≤ C ∧ ∀ᶠ i in Filter.atTop,
+      c ≤ metricScalarAt L.metric (K.horn.axial.point (K.radii i)) * K.radii i ^ 2 ∧
+      metricScalarAt L.metric (K.horn.axial.point (K.radii i)) * K.radii i ^ 2 ≤ C :=
+  twoScale_comparison_of_upper_bound K.horn K.horn.axial K.radii
+    K.radii_mem K.radii_zero K.curvatureUpper.upper
+
+theorem exists_hornBarriers_of_hornOnLimit {X : Compactness.Foundations.FlowSequence.{u}} {L : CheegerGromovLimit X}
+    (K : HornOnLimit X L)
+    (hlarge : Filter.Tendsto (fun i => metricScalarAt L.metric (K.horn.axial.point (K.radii i)) *
+      K.radii i ^ 2) Filter.atTop Filter.atTop)
+    (hexit : HornRadialExitPositionAtEndChart L.metric K.horn K.horn.axial K.radii) :
+    Nonempty (HornBarriers K.horn K.horn.axial K.radii) :=
+  finite_horn_barriers_of_hornRadialExitPositionAtEndChart K.horn K.horn.axial K.radii
+    K.radii_mem K.radii_zero hlarge hexit
+
+theorem _root_.DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.not_nonempty_finiteHorn_of_scalarBoundedAbove {W : Type u} [MetricSpace W]
+    [ChartedSpace ThreeSpace W] [IsManifold DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel ∞ W]
+    {g : SmoothRiemannianMetric DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel W} (h : DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.FiniteHornEndFrontier.ScalarBoundedAbove g) :
+    ¬ Nonempty (DifferentialGeometry.Geometry.Comparison.Ends.FiniteHorn g) := by
+  rintro ⟨H⟩
+  obtain ⟨C, hC⟩ := h
+  obtain ⟨i, hi⟩ := H.curvature_diverges C
+  obtain ⟨d, hd, -, htail⟩ := H.cofinal_axial i
+  have hs : d / 2 ∈ Set.Ioc (0 : ℝ) d := ⟨by linarith, by linarith⟩
+  have hlt : C < metricScalarAt g (H.axial.point (d / 2)) := hi _ (htail (d / 2) hs)
+  have hle : metricScalarAt g (H.axial.point (d / 2)) ≤ C := hC _
+  linarith
+
+theorem _root_.DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.scalarBoundedAbove_of_ricciTensor_eq_zero {W : Type u} [MetricSpace W]
+    [ChartedSpace ThreeSpace W] [IsManifold DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel ∞ W]
+    {g : SmoothRiemannianMetric DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel W}
+    (hric : ∀ x (v w : TangentSpace DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel x), ricciTensor g x v w = 0) :
+    DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.FiniteHornEndFrontier.ScalarBoundedAbove g :=
+  ⟨0, fun x => by
+    rw [metricScalarAt_eq_zero_of_ricciTensor_eq_zero g x (hric x)]⟩
+
+theorem _root_.DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.scalarBoundedAbove_roundCylinderMetric :
+    DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.FiniteHornEndFrontier.ScalarBoundedAbove (DifferentialGeometry.Geometry.Metric.roundCylinderMetric
+      (E := EuclideanSpace ℝ (Fin 3)) (n := 2)) :=
+  ⟨1, fun x => (metricScalarAt_roundCylinderModel_eq_one x).le⟩
+
+end DifferentialGeometry.RicciFlow.Perelman.CanonicalNeighborhood

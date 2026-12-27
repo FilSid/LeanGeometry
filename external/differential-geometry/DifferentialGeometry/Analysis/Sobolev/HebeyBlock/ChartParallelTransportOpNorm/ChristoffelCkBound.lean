@@ -1,0 +1,163 @@
+module
+
+public import DifferentialGeometry.Analysis.Sobolev.Chart.Defs
+public import DifferentialGeometry.Analysis.Spectral.Tensor.TrivProj.ChristoffelBilinear
+public import DifferentialGeometry.Geometry.Operator.Hessian.Trace.ChartGramRegularity
+public import DifferentialGeometry.Analysis.Calculus.IteratedDerivative.CompactBounds
+
+public section
+
+open DifferentialGeometry.Geometry.Operator
+
+open DifferentialGeometry.Geometry.Connection
+namespace DifferentialGeometry.Analysis.Sobolev.HebeyBlock
+
+open Bundle
+open scoped Manifold ContDiff BigOperators
+open DifferentialGeometry.Analysis.Sobolev.Chart
+open DifferentialGeometry.Analysis.Spectral.Tensor.TrivProj
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [BoundarylessManifold I M] [T2Space M] [SigmaCompactSpace M]
+
+private theorem exists_iteratedFDeriv_norm_bound_on_compact
+    {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (f : F → G) (U K : Set F) (hU_open : IsOpen U)
+    (hK_compact : IsCompact K) (hK_sub : K ⊆ U)
+    (hf : ContDiffOn ℝ ∞ f U) (j : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ y ∈ K, ‖iteratedFDeriv ℝ j f y‖ ≤ C :=
+  DifferentialGeometry.Analysis.exists_bound_iteratedFDeriv_on_compact
+    hU_open hf hK_compact hK_sub j
+
+private theorem exists_iteratedFDeriv_norm_bound_on_compact_range
+    {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (f : F → G) (U K : Set F) (hU_open : IsOpen U)
+    (hK_compact : IsCompact K) (hK_sub : K ⊆ U)
+    (hf : ContDiffOn ℝ ∞ f U) (k : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ j ∈ Finset.range k, ∀ y ∈ K,
+      ‖iteratedFDeriv ℝ j f y‖ ≤ C := by
+  simpa only [Finset.mem_range] using
+    DifferentialGeometry.Analysis.Calculus.exists_bound_iteratedFDeriv_on_compact_range
+      hU_open hf hK_compact hK_sub k
+
+private theorem smulRight_pair_smul
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (a b : F →L[ℝ] ℝ) (c : ℝ) (w : F) :
+    a.smulRight (b.smulRight (c • w)) = c • a.smulRight (b.smulRight w) := by
+  refine ContinuousLinearMap.ext (fun x => ContinuousLinearMap.ext (fun y => ?_))
+  change a x • (b y • (c • w)) = c • (a x • (b y • w))
+  rw [smul_comm (b y) c w, smul_comm (a x) c (b y • w)]
+
+private theorem contDiffOn_smulRight_pair
+    {X F : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {f : X → ℝ} {U : Set X} (hf : ContDiffOn ℝ ∞ f U)
+    (a b : F →L[ℝ] ℝ) (w : F) :
+    ContDiffOn ℝ ∞ (fun z => a.smulRight (b.smulRight (f z • w))) U := by
+  exact (hf.smul_const (a.smulRight (b.smulRight w))).congr
+    (fun z _ => smulRight_pair_smul a b (f z) w)
+
+omit [CompactSpace M] [BoundarylessManifold I M] [T2Space M] [SigmaCompactSpace M] in
+omit [NeZero (Module.finrank ℝ E)] in
+private theorem christoffelBilin_contDiffOn_chartTargetEuclid [I.Boundaryless]
+    (g : SmoothRiemannianMetric I M) (α : M) :
+    ContDiffOn ℝ ∞
+      (fun z : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) =>
+        chartChristoffelBilin (I := I) (M := M) g α
+          ((extChartAt I α).symm ((toEuclidean (E := E)).symm z)))
+      (chartTargetEuclid (I := I) (M := M) α) := by
+  classical
+  let n : ℕ := Module.finrank ℝ E
+  let Φ : EuclideanSpace ℝ (Fin n) → (E →L[ℝ] E →L[ℝ] E) := fun z =>
+    chartChristoffelBilin (I := I) (M := M) g α
+      ((extChartAt I α).symm ((toEuclidean (E := E)).symm z))
+  let U : Set (EuclideanSpace ℝ (Fin n)) := chartTargetEuclid (I := I) (M := M) α
+  let A : E → (E →L[ℝ] E →L[ℝ] E) := fun x =>
+    ∑ i : Fin n, ∑ j : Fin n, ∑ κ : Fin n,
+      ((DifferentialGeometry.Analysis.Multilinear.Coordinates.chartModelBasis E).coord i).toContinuousLinearMap.smulRight
+        (((DifferentialGeometry.Analysis.Multilinear.Coordinates.chartModelBasis E).coord j).toContinuousLinearMap.smulRight
+          (ChartBridge.Christoffel.chartChristoffel (I := I) g α i j κ x •
+            (DifferentialGeometry.Analysis.Multilinear.Coordinates.chartModelBasis E) κ))
+  let Ψ : EuclideanSpace ℝ (Fin n) → (E →L[ℝ] E →L[ℝ] E) := fun z =>
+    A ((toEuclidean (E := E)).symm z)
+  have h_toE_symm_mem_target : ∀ {y : EuclideanSpace ℝ (Fin n)},
+      y ∈ U → (toEuclidean (E := E)).symm y ∈ (extChartAt I α).target := by
+    intro y hy
+    rcases hy with ⟨z, hz_target, hz_eq⟩
+    have hyz : (toEuclidean (E := E)).symm y = z := by
+      rw [← hz_eq]; simp
+    rw [hyz]
+    exact hz_target
+  have hΦΨ_on_U : Set.EqOn Φ Ψ U := by
+    intro y hy
+    have hy_target : (toEuclidean (E := E)).symm y ∈ (extChartAt I α).target :=
+      h_toE_symm_mem_target hy
+    have h_right_inv :
+        (extChartAt I α) ((extChartAt I α).symm ((toEuclidean (E := E)).symm y)) =
+          (toEuclidean (E := E)).symm y :=
+      (extChartAt I α).right_inv hy_target
+    exact congrArg A h_right_inv
+  have h_target_eq_interior :
+      (extChartAt I α).target = interior ((extChartAt I α).target : Set E) :=
+    (isOpen_extChartAt_target (I := I) α).interior_eq.symm
+  have h_toE_symm_contDiff : ContDiff ℝ ∞
+      (fun z : EuclideanSpace ℝ (Fin n) => (toEuclidean (E := E)).symm z) :=
+    (toEuclidean (E := E)).symm.contDiff
+  have h_chart_chr_scalar_contDiffOn : ∀ i j κ : Fin n,
+      ContDiffOn ℝ ∞
+        (fun z : EuclideanSpace ℝ (Fin n) =>
+          ChartBridge.Christoffel.chartChristoffel (I := I) g α i j κ ((toEuclidean (E := E)).symm z)) U := by
+    intro i j κ
+    have h_inner_contDiff : ContDiffOn ℝ ∞
+        (fun z : EuclideanSpace ℝ (Fin n) => (toEuclidean (E := E)).symm z) Set.univ :=
+      h_toE_symm_contDiff.contDiffOn
+    have h_outer_contDiffOn : ContDiffOn ℝ ∞
+        (ChartBridge.Christoffel.chartChristoffel (I := I) g α i j κ)
+        (interior ((extChartAt I α).target : Set E)) :=
+      chartChristoffel_contDiffOn_interior (I := I) g α i j κ
+    have h_maps : Set.MapsTo (fun z : EuclideanSpace ℝ (Fin n) =>
+        (toEuclidean (E := E)).symm z)
+        U (interior ((extChartAt I α).target : Set E)) := by
+      intro z hz
+      have hz_target : (toEuclidean (E := E)).symm z ∈ (extChartAt I α).target :=
+        h_toE_symm_mem_target hz
+      rw [← h_target_eq_interior]
+      exact hz_target
+    exact h_outer_contDiffOn.comp (h_inner_contDiff.mono (Set.subset_univ _)) h_maps
+  have hΨ_contDiffOn : ContDiffOn ℝ ∞ Ψ U := by
+    refine ContDiffOn.sum (fun i _ => ?_)
+    refine ContDiffOn.sum (fun j _ => ?_)
+    refine ContDiffOn.sum (fun κ _ => ?_)
+    exact contDiffOn_smulRight_pair (h_chart_chr_scalar_contDiffOn i j κ)
+      ((DifferentialGeometry.Analysis.Multilinear.Coordinates.chartModelBasis E).coord i).toContinuousLinearMap
+      ((DifferentialGeometry.Analysis.Multilinear.Coordinates.chartModelBasis E).coord j).toContinuousLinearMap
+      ((DifferentialGeometry.Analysis.Multilinear.Coordinates.chartModelBasis E) κ)
+  have hΦ_contDiffOn : ContDiffOn ℝ ∞ Φ U :=
+    hΨ_contDiffOn.congr (fun y hy => hΦΨ_on_U hy)
+  exact hΦ_contDiffOn
+
+omit [CompactSpace M] [BoundarylessManifold I M] [T2Space M] [SigmaCompactSpace M] in
+omit [NeZero (Module.finrank ℝ E)] in
+theorem christoffel_Ck_bound_from_metric_Ck1 [I.Boundaryless]
+    (g : SmoothRiemannianMetric I M) (k : ℕ) (α : M)
+    {K : Set (EuclideanSpace ℝ (Fin (Module.finrank ℝ E)))}
+    (hK_compact : IsCompact K)
+    (hK_sub : K ⊆ chartTargetEuclid (I := I) (M := M) α) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ j ∈ Finset.range k,
+        ∀ y ∈ K,
+          ‖iteratedFDeriv ℝ j
+              (fun z : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) =>
+                chartChristoffelBilin (I := I) (M := M) g α
+                  ((extChartAt I α).symm ((toEuclidean (E := E)).symm z)))
+              y‖ ≤ C := by
+  exact exists_iteratedFDeriv_norm_bound_on_compact_range _ _ K
+    (chartTargetEuclid_isOpen (I := I) (M := M) α) hK_compact hK_sub
+    (christoffelBilin_contDiffOn_chartTargetEuclid g α) k
+
+end DifferentialGeometry.Analysis.Sobolev.HebeyBlock

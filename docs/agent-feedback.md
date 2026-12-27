@@ -24,8 +24,8 @@ When you want both libraries during research, one invocation suffices with
 the [current library test driver](../lakefile.toml):
 `lake build --wfail LeanGeometry LeanGeometryTests`. If the driver becomes
 a script or executable, use `lake test` to run it. The
-[acceptance issuer](acceptance.md#issue-the-result-automatically) runs its
-own recorded checks.
+[project runner](../scripts/ci_project.sh) shares the library and test build.
+Reserve recorded issuance for [migrations](acceptance.md#issue-the-result-automatically).
 
 For one saved proof, `lake --no-build lean "$file" -- -DautoImplicit=false -DwarningAsError=true`
 checks the source against current imports. If Lake needs a rebuild, refresh the
@@ -135,7 +135,8 @@ lake -f examples/starter/mathlib.toml build --wfail +LeanGeometryTests.MCFLegacy
 
 If the full workspace is already warm, omit `-f examples/starter/mathlib.toml`
 to reuse its local outputs. Use the regular workspace for cross-package work
-and acceptance. Keep the package qualifier because [PaperLib also has a cache executable](paperlib-integration.md).
+and acceptance. Keep the package qualifier to select the official Mathlib cache.
+[Local PaperLib](paperlib-integration.md) includes no cache executable.
 For a different target or pin, inspect its imports with
 `lake --json --no-build query +LeanGeometryTests.MCFLegacyGaussian:transImports`,
 substituting the actual module. Add the relevant Mathlib roots as needed.
@@ -176,7 +177,7 @@ immersion curvature and Qin metrics can expand in one invocation.
 ```sh
 lake build --wfail +LeanGeometryTests.MCFLegacyGaussian \
   +LeanGeometryTests.BrakkePlane +LeanGeometryTests.ImmersionMeanCurvature \
-  +QinCompat.Geometry.Metric.Basic
+  +DifferentialGeometry.Geometry.Metric.Basic
 ```
 
 Each client retains its own imports. Reuse the active proof session for
@@ -185,28 +186,21 @@ prepare it for all of them. Refresh affected clients before relying on the
 new dependency. For a single lemma start with its own target. Measure
 preparation and repeated checks separately before warming a wider set.
 
-For [QinBridge](../papers/Tosatti-KAWA/QinBridge/README.md), run
-`lake build --wfail +KawaQin.Coefficient +KawaQin.Divergence` from its
-own directory to check just those two topics. The complete `KawaQin`
-import also pulls in the Poisson theory and the parent lecture. Reuse
-a prepared parent checkout when the locks agree. The bridge and the
-repository root currently pin different DifferentialGeometry revisions.
-[CI](acceptance.md) checks each affected project under its own lock.
-
-To build both projects from the repository root, start outside any
-`lake env` and let the parent finish first.
+Use the [Kähler topic map](kawa-imports.md#qinbridge-imports) for former
+QinBridge clients. For example, to work on the polynomial coefficient
+and divergence arguments without importing the entire Poisson theory,
+run this at the repository root.
 
 ```sh
-(cd papers/Tosatti-KAWA && lake build --wfail @ @/KAWATest) &&
-  (cd papers/Tosatti-KAWA/QinBridge && lake build --wfail @ @/KawaQinTests)
+lake build --wfail +LeanGeometry.Analysis.Polynomial.IntegralCoefficient \
+  +LeanGeometry.Geometry.Riemannian.Divergence
 ```
 
-For exploration in a prepared bridge checkout, one `lake build --wfail
-@KAWA @KAWA/KAWATest @ @/KawaQinTests` can also check all four targets.
-It sees bridge dependencies. Even a later `--no-build` in KAWA can miss
-a dynamic `Lean.findOLean` lookup that only worked in the bridge.
-To confirm the parent stands alone, start with clean parent outputs and
-run its checks before building the bridge.
+The full entry `LeanGeometry.KahlerRicciFlow.PotentialAndVolume` uses
+the same pinned Qin sources as the rest of the library. To check the
+lecture and integration clients after a strict root build and test,
+run `lake env python3 -B scripts/check_kawa.py`. See
+[kernel replay](../scripts/kawa/README.md) for the separate audit.
 
 ### Recovering a cached import
 
@@ -224,8 +218,8 @@ consuming staged results. [Lake’s defaults](https://github.com/leanprover/lean
 allow reads without opting all other packages into cache writes.
 Set `LAKE_RESTORE_ARTIFACTS=true` on the build to materialize files
 for direct Lean clients. Even `--no-build` permits unpacking.
-Check [provenance and strict diagnostics](acceptance.md#issue-the-result-automatically)
-separately for delivery.
+Check [strict diagnostics and actual callers](acceptance.md#before-merging-into-main)
+at delivery. Verify [producer history](acceptance.md#build-provenance) for migrations.
 
 Keep `.lake/build` and dependency builds between sessions. Lake normally
 reuses matching results. If a direct Lean client or the shared checker
@@ -424,10 +418,11 @@ to the exact revision being delivered.
 The [optional configuration](../scripts/lean-geometry-pipeline.example.json)
 uses the root package and disables pushing. The static checker compares
 configuration with the reviewed commit and a separately protected,
-prebuilt read-only snapshot. Both local path packages must match, including
-generated files. During audit, temporary copies let their generators run
-without changing the snapshot. Allow about 191 MiB for these copies on
-this pin, in addition to the checkout and normal build space.
+prebuilt read-only snapshot. Check every local path dependency against
+that snapshot. In the original two-adapter rehearsal, the audit ran the
+generators on temporary copies to protect the snapshot. Those copies
+took about 191 MiB on that historical pin. Recheck disk needs for the
+current [pinned sources](../external/).
 
 We checked the real manifest's 18 package paths and rehearsed queue
 verification on a small fixture with two local packages. Missing review

@@ -2,6 +2,12 @@
 
 [Research roadmap](README.md) · [Starter prompts](../examples/starter/README.md#working-with-an-agent) · [Project instructions](../AGENTS.md)
 
+Every participant, including reviewers and successors, must read the
+current checkout's root [AGENTS.md](../AGENTS.md) before work. If startup
+misses it, open it manually or supply it to the new context. Pause work
+in that context until it is available. Check the first applicable action.
+For example, a request for advice alone stays read-only.
+
 ## Choosing the next proof step
 
 The user's own words may be enough. For a larger goal, plan only as far
@@ -10,6 +16,22 @@ the requested order, methods and coverage. Continue within that scope
 until the agreed endpoint, a limit, a decision for the researcher or an
 evidenced impasse. A shortcut to the last theorem can leave other
 assigned results open.
+
+One lemma needs no tracking file. For multiple results, link each source
+part in the existing index to its assumptions, quantifiers, public import,
+expected type, owner, independent reviewer, gap and next use. A reduction
+to an open input leaves the goal open. On expansion, reopen affected
+claims, flag stale reviews and retest callers. A review of local sheets
+cannot cover four main theorems.
+
+When a key result is intended for delivery, even with a solo prover,
+start a separate agent in a fresh context for
+[independent source review](../docs/acceptance.md#independent-source-review)
+in parallel as soon as authorization and resources permit. Have the
+reviewer record the expected statement from the source before seeing
+any solution or prior discussion. Without this review keep the affected
+freeze and delivery **NOT READY**. Continue independent work. Review
+permission alone does not authorize a proof team or publication.
 
 For example, the [unit component limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean)
 leave the common subsequence and global assembly in Ilmanen Theorem 1
@@ -57,26 +79,35 @@ proof dependency. Keep the checks in the original clients on 4.36.
 
 When the user opts in, honor their preferred team size within available
 resources. If they leave it open, choose based on independent tasks and
-budget. For short related lemmas, check one use of the common assumptions
-before splitting work. Keep shared choices such as a common subsequence
-together. For sustained parallel work see [proof assignments](../.agents/skills/lean-orchestrator/references/packets.md#cutting-a-packet).
+budget. Before splitting work, try the hardest connection using only
+inputs the caller can supply. Keep shared choices such as a common
+subsequence together. Give each worker a bounded result, dependencies,
+expected type and disjoint edits. For sustained work see
+[proof assignments](../.agents/skills/lean-orchestrator/references/packets.md#cutting-a-packet).
 
-Assign one owner per shared result or rebuild. Share checked imports,
-examples, assumptions and blockers promptly with those who need them.
-The lead coordinates interface changes and checks the combined claim
-with its callers. [Lean concurrency](../docs/agent-feedback.md#parallel-work)
+One integrator owns shared definitions, exports, status and rebuilds.
+Share checked imports, failed calls and reasons for interface changes
+promptly. A returned job may still need a draft check. Even after it
+passes, resolve conflicts, recompile on the target pins and
+[check the joint claim and callers](../docs/agent-feedback.md#choosing-a-check).
+Retain the manifest procedure for
+[frozen claims](research-planning.md#optional-source-graphs-and-proof-views).
+[Lean concurrency](../docs/agent-feedback.md#parallel-work)
 depends on compiler resources independently of team size.
 
 ## P2.6 Leave a short, usable handoff
 
-For work that needs a handoff, update the topic in place. A paragraph
-with the goal, checked scope, links and next open question often suffices.
+For work that needs a handoff, update the topic in place. Link the goal
+and checked scope. Add only what Git, logs and the source cannot recover,
+especially open promises, pending [delivery](../CONTRIBUTING.md) and
+the first unchecked use.
 Keep a failed route only while its reason and retry condition could change
 that decision. Retiring a stale note leaves open goals and drafts intact.
 
 ### Returning to a topic
 
-Compare the handoff with the source, checkout, pins and ongoing work.
+Identify the intended base and head before measuring scope. Compare
+them with the actual checkout, source, handoff, pins and ongoing work.
 Replay the closest relevant use or blocker if needed. A past search miss
 may reflect the representation or a missing build artifact. See the
 [fixed-time slice](research-planning.md#fixed-time-slice). Resume at the
@@ -100,22 +131,31 @@ files there. `git show :path/to/File.lean` reads the staged version.
 Verify completed parts separately from unfinished goals. Interrupted
 checks are pending. See the [recovery exercise](research-planning.md#p267-interrupted-work).
 
-For a requested transfer, include the base, pins, relevant edits, selected
-new drafts, the last check and the remaining goal. For a standalone draft,
+For an authorized transfer, take the base, head, unpushed commits,
+toolchain, locks and cache origin from Git and build records. Include
+commands, the last verified object, running, failed or interrupted checks
+and how to resume. Identify local-only work. For a standalone draft,
 include the cold-start command too. For example, build its import with
 `lake build --wfail +LeanGeometry.GMT.Rectifiable.TangentPlane` before
 replaying `lake env lean`. When importing a draft compiled in the project
 root, append `.` after Lake's search paths so the source directory cannot
 shadow built modules.
 
-`git diff HEAD` misses untracked files. Exclude private data, unrelated
-files and caches. Use an authorized durable destination and test the
-restored work. A local commit alone cannot survive loss of the machine.
-For an offline transfer, `git bundle` can carry committed work.
-A truncated pack can pass `git bundle verify`.
-Check a separately retained digest, clone into a fresh directory, run
-`git fsck --full --strict`, match the expected commit and base, and replay
-the last mathematical check. Uncommitted edits require separate transfer.
+1. Save committed work at an authorized durable destination or in a
+   `git bundle`. Separately save `git diff --cached --binary` and
+   `git diff --binary` for the index and working tree. Copy selected
+   untracked drafts separately. Exclude credentials, private paths,
+   unrelated edits and caches. Keep a separate inventory and digests.
+2. Check every item before recovery. A truncated pack can pass
+   `git bundle verify`. Report missing or damaged items and preserve
+   the originals. Restore in a fresh directory. Run `git fsck --full --strict`
+   and match the base and commits. For replayed patches compare each
+   tree and map old to new commits. Recheck the new head and any affected
+   review. Reissue required migration certificates even for identical trees.
+3. Apply nonempty staged changes with `git apply --index`, then unstaged
+   changes with `git apply`. Restore drafts. Compare each layer, replay
+   the last mathematical check and try the first unfinished use.
+
 See the [reviewed source and evidence pair](README.md#p6-integration-and-recovery).
 
 ### P2.6.8 Share and revise methods

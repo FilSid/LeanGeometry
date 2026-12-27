@@ -1,0 +1,210 @@
+module
+
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.WitnessTransport
+public import DifferentialGeometry.Analysis.Real.SqrtBounds
+public import DifferentialGeometry.Geometry.Metric.Convergence.Curvature.Scalar
+
+@[expose] public section
+
+open DifferentialGeometry.RicciFlow
+open DifferentialGeometry.Geometry.Curvature
+open DifferentialGeometry.Geometry.Connection
+open DifferentialGeometry.Analysis.Real
+open DifferentialGeometry.Geometry.Metric.Convergence.CovariantDerivative.Bounds
+
+set_option autoImplicit false
+
+namespace DifferentialGeometry.RicciFlow.Perelman.CanonicalNeighborhood
+
+noncomputable section
+
+universe u uE uH
+
+open _root_.Bundle
+open scoped _root_.Manifold ContDiff _root_.Topology
+
+def scalarComparisonC (n : ℕ) (eps Kb : ℝ) : ℝ :=
+  (n : ℝ) ^ 2 * witnessLambda eps * witnessRiemannC eps +
+    (n : ℝ) * (witnessLambda eps - 1) * Kb
+
+theorem witnessLambda_sub_one_le {eps : ℝ} (h0 : 0 ≤ eps) (h1 : eps ≤ 1 / 2) :
+    witnessLambda eps - 1 ≤ 2 * eps := by
+  have hpos : (0 : ℝ) < 1 - eps := by linarith
+  have hid : witnessLambda eps * (1 - eps) = 1 := by
+    rw [witnessLambda]
+    field_simp
+  have hle : witnessLambda eps ≤ 2 := by
+    rw [witnessLambda, inv_le_comm₀ hpos (by norm_num)]
+    linarith
+  nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 2 - witnessLambda eps) h0]
+
+theorem scalarComparisonC_nonneg {n : ℕ} {eps Kb : ℝ} (h0 : 0 ≤ eps) (h1 : eps < 1)
+    (hKb : 0 ≤ Kb) : 0 ≤ scalarComparisonC n eps Kb := by
+  have hL1 : (1 : ℝ) ≤ witnessLambda eps := one_le_witnessLambda h0 h1
+  have hC0 : 0 ≤ witnessRiemannC eps := witnessRiemannC_nonneg h0 h1
+  have hn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+  unfold scalarComparisonC
+  have t1 : 0 ≤ (n : ℝ) ^ 2 * witnessLambda eps * witnessRiemannC eps := by positivity
+  have t2 : 0 ≤ (n : ℝ) * (witnessLambda eps - 1) * Kb := by
+    have : (0 : ℝ) ≤ witnessLambda eps - 1 := by linarith
+    positivity
+  linarith
+
+theorem scalarComparisonC_le {n : ℕ} {eps Kb : ℝ} (h0 : 0 ≤ eps) (h1 : eps ≤ 1 / 4)
+    (hKb : 0 ≤ Kb) :
+    scalarComparisonC n eps Kb ≤ 27 * (n : ℝ) ^ 2 * (eps + eps * Kb) := by
+  have hL1 : (1 : ℝ) ≤ witnessLambda eps := one_le_witnessLambda h0 (by linarith)
+  have hL : witnessLambda eps ≤ 4 / 3 := witnessLambda_le h1
+  have hC0 : 0 ≤ witnessRiemannC eps := witnessRiemannC_nonneg h0 (by linarith)
+  have hC : witnessRiemannC eps ≤ 20 * eps := witnessRiemannC_le h0 h1
+  have hLm : witnessLambda eps - 1 ≤ 2 * eps := witnessLambda_sub_one_le h0 (by linarith)
+  have hprod1 : witnessLambda eps * witnessRiemannC eps ≤ 80 / 3 * eps := by nlinarith
+  have hprod2 : (witnessLambda eps - 1) * Kb ≤ 2 * eps * Kb := by nlinarith
+  have e1 : (n : ℝ) ^ 2 * witnessLambda eps * witnessRiemannC eps ≤
+      (n : ℝ) ^ 2 * (80 / 3 * eps) := by
+    rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left hprod1 (sq_nonneg _)
+  have e2 : (n : ℝ) * (witnessLambda eps - 1) * Kb ≤ (n : ℝ) * (2 * eps * Kb) := by
+    rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left hprod2 (Nat.cast_nonneg n)
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · unfold scalarComparisonC
+    norm_num
+  · have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+    have hsq : (0 : ℝ) ≤ (n : ℝ) ^ 2 := sq_nonneg _
+    have hnn : (0 : ℝ) ≤ eps * Kb := mul_nonneg h0 hKb
+    have hcoef : 2 * (n : ℝ) ≤ 27 * (n : ℝ) ^ 2 := by nlinarith
+    have g1 : (n : ℝ) ^ 2 * (80 / 3 * eps) ≤ 27 * (n : ℝ) ^ 2 * eps := by nlinarith
+    have g2 : (n : ℝ) * (2 * eps * Kb) ≤ 27 * (n : ℝ) ^ 2 * (eps * Kb) := by
+      calc (n : ℝ) * (2 * eps * Kb) = 2 * (n : ℝ) * (eps * Kb) := by ring
+        _ ≤ 27 * (n : ℝ) ^ 2 * (eps * Kb) := mul_le_mul_of_nonneg_right hcoef hnn
+    unfold scalarComparisonC
+    linarith [e1, e2, g1, g2]
+
+theorem scalarComparisonC_tendsto (n : ℕ) (Kb : ℝ) :
+    Filter.Tendsto (fun e : ℝ => scalarComparisonC n e Kb)
+      (nhdsWithin 0 (Set.Ioi (0 : ℝ))) (nhds 0) := by
+  have hcont : ContinuousAt (fun e : ℝ => scalarComparisonC n e Kb) 0 := by
+    unfold scalarComparisonC witnessRiemannC Bounds.riemannDiffC witnessLambda
+    fun_prop (disch := norm_num)
+  have hval : scalarComparisonC n 0 Kb = 0 := by
+    unfold scalarComparisonC witnessRiemannC Bounds.riemannDiffC witnessLambda
+    norm_num
+  have hten := hcont.tendsto
+  rw [hval] at hten
+  exact hten.mono_left nhdsWithin_le_nhds
+
+section General
+
+variable {E : Type uE} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable [FiniteDimensional ℝ E]
+variable {H : Type uH} [TopologicalSpace H]
+variable {I : ModelWithCorners ℝ E H}
+variable {M' : Type u} [TopologicalSpace M'] [ChartedSpace H M'] [IsManifold I ∞ M']
+variable [T2Space M'] [BoundarylessManifold I M']
+
+def ScalarCurvatureComparisonOfRicciBound (I : ModelWithCorners ℝ E H)
+    (scalarC : ℝ → ℝ → ℝ) : Prop :=
+  ∀ (N' : Type u) [TopologicalSpace N'] [ChartedSpace H N'] [IsManifold I ∞ N']
+    [T2Space N'] [BoundarylessManifold I N'] (g₁ g₂ : SmoothRiemannianMetric I N')
+    (K : Set N') (eps Kb : ℝ), 0 < eps → eps ≤ 1 / 2 → 0 ≤ Kb →
+    MetricUniformEquivalentOn (I := I) K g₂ g₁ (witnessLambda eps) →
+    MetricCovDerivOrderBoundOn (I := I) K 1 g₁ g₂ eps →
+    MetricCovDerivOrderBoundOn (I := I) K 2 g₁ g₂ eps →
+    (∀ z ∈ K, ∀ v w : TangentSpace I z,
+      |ricciTensor (I := I) g₂ z v w| ≤
+        Kb * Real.sqrt (g₂.inner z v v) * Real.sqrt (g₂.inner z w w)) →
+    ∀ z ∈ K, |metricScalarAt (I := I) g₁ z - metricScalarAt (I := I) g₂ z| ≤
+      scalarC eps Kb
+
+end General
+
+section Transport
+
+variable {E : Type uE} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type uH} [TopologicalSpace H]
+variable {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+variable {M : Type u} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+variable [T2Space M] [SigmaCompactSpace M] [BoundarylessManifold I M]
+variable {N : Type u} [TopologicalSpace N] [ChartedSpace H N] [IsManifold I ∞ N]
+variable [T2Space N] [SigmaCompactSpace N] [BoundarylessManifold I N]
+
+omit [I.Boundaryless] [NeZero (Module.finrank ℝ E)] in
+theorem modelComparison_scalar_sub_le_of_ricciBound
+    {eps : ℝ} (heps0 : 0 < eps) (heps1 : eps ≤ 1 / 2)
+    {h : ℝ → SmoothRiemannianMetric I N} {ghat : ℝ → SmoothRiemannianMetric I M}
+    {p : N} {x : M} {F : PartialDiffeomorph I I N M (∞ : WithTop ℕ∞)}
+    (C : ModelComparison (I := I) eps h ghat p x F)
+    {s : ℝ} (hs : s ∈ Set.Icc (-(modelDepth eps)) (0 : ℝ))
+    {y : sourceOpen (I := I) F} (hy : y ∈ witnessWindow (I := I) F eps h p)
+    {Kb : ℝ}
+    (hKb : ∀ v w : TangentSpace I y,
+      |ricciTensor (I := I) (witnessModelMetric (I := I) F h s) y v w| ≤
+        Kb * Real.sqrt ((witnessModelMetric (I := I) F h s).inner y v v) *
+          Real.sqrt ((witnessModelMetric (I := I) F h s).inner y w w)) :
+    |metricScalarAt (I := I) (ghat s) ((F : N → M) (y : N)) -
+        metricScalarAt (I := I) (h s) (y : N)| ≤
+      scalarComparisonC (Module.finrank ℝ E) eps Kb := by
+  let _ : SigmaCompactSpace (sourceOpen (I := I) F) :=
+    isSigmaCompact_iff_sigmaCompactSpace.mp
+      (DifferentialGeometry.Topology.Compactness.isSigmaCompact_of_isOpen I (sourceOpen (I := I) F).isOpen)
+  have horder := three_le_modelOrder heps0 heps1
+  have hEq := modelComparison_metricUniformEquivalentOn (I := I) heps0.le (by linarith) C hs
+  have hJet1 := modelComparison_metricCovDerivOrderBoundOn (I := I) C hs
+    (a := 1) le_rfl (by omega)
+  have hJet2 := modelComparison_metricCovDerivOrderBoundOn (I := I) C hs
+    (a := 2) (by omega) (by omega)
+  have hmain := DifferentialGeometry.Geometry.Metric.Convergence.Curvature.abs_metricScalarAt_sub_le_of_jetBounds (I := I)
+    (M' := ↥(sourceOpen (I := I) F))
+    (witnessModelMetric (I := I) F h s) (witnessPullbackMetric (I := I) F ghat s)
+    hEq hJet1 hJet2 hy hKb
+  have hsrc : metricScalarAt (I := I) (witnessPullbackMetric (I := I) F ghat s) y =
+      metricScalarAt (I := I) (ghat s) ((F : N → M) (y : N)) :=
+    openPullbackMetric_scalar (I := I) F (sourceOpen (I := I) F) (sourceOpen_subset F)
+      (ghat s) y
+  have hmod : metricScalarAt (I := I) (witnessModelMetric (I := I) F h s) y =
+      metricScalarAt (I := I) (h s) (y : N) :=
+    RicciRestriction.metricScalarAt_restrictOpen (I := I) (h s) (sourceOpen (I := I) F) y
+  rw [hsrc, hmod] at hmain
+  exact hmain
+
+omit [I.Boundaryless] [NeZero (Module.finrank ℝ E)] in
+theorem modelComparison_scalar_sub_le_of_riemannBound
+    {eps : ℝ} (heps0 : 0 < eps) (heps1 : eps ≤ 1 / 2)
+    {h : ℝ → SmoothRiemannianMetric I N} {ghat : ℝ → SmoothRiemannianMetric I M}
+    {p : N} {x : M} {F : PartialDiffeomorph I I N M (∞ : WithTop ℕ∞)}
+    (C : ModelComparison (I := I) eps h ghat p x F)
+    {s : ℝ} (hs : s ∈ Set.Icc (-(modelDepth eps)) (0 : ℝ))
+    {y : sourceOpen (I := I) F} (hy : y ∈ witnessWindow (I := I) F eps h p)
+    {Kb : ℝ} (hKb0 : 0 ≤ Kb)
+    (hKb : ∀ a b c : TangentSpace I y,
+      (witnessModelMetric (I := I) F h s).inner y
+          (riemannOp (cov := leviCivitaConnection (I := I) (witnessModelMetric (I := I) F h s)) (hcov := leviCivitaConnection_contMDiffCovariantDerivative (I := I) (witnessModelMetric (I := I) F h s))
+            y a b c)
+          (riemannOp (cov := leviCivitaConnection (I := I) (witnessModelMetric (I := I) F h s)) (hcov := leviCivitaConnection_contMDiffCovariantDerivative (I := I) (witnessModelMetric (I := I) F h s))
+            y a b c) ≤
+        Kb * (witnessModelMetric (I := I) F h s).inner y a a *
+          (witnessModelMetric (I := I) F h s).inner y b b *
+          (witnessModelMetric (I := I) F h s).inner y c c) :
+    |metricScalarAt (I := I) (ghat s) ((F : N → M) (y : N)) -
+        metricScalarAt (I := I) (h s) (y : N)| ≤
+      scalarComparisonC (Module.finrank ℝ E) eps
+        ((Module.finrank ℝ E : ℝ) * Real.sqrt Kb) := by
+  refine modelComparison_scalar_sub_le_of_ricciBound (I := I) heps0 heps1 C hs hy ?_
+  intro v w
+  refine DifferentialGeometry.Geometry.Metric.Convergence.Curvature.abs_ricciTensor_le_of_riemannOp_le (I := I) (witnessModelMetric (I := I) F h s)
+    ?_ v w
+  intro a b c
+  refine sqrt_le_mul_sqrt_of_le_sq_mul (Real.sqrt_nonneg Kb)
+    (metric_inner_self_nonneg (I := I) (witnessModelMetric (I := I) F h s) y a)
+    (metric_inner_self_nonneg (I := I) (witnessModelMetric (I := I) F h s) y b)
+    (metric_inner_self_nonneg (I := I) (witnessModelMetric (I := I) F h s) y c) ?_
+  rw [Real.sq_sqrt hKb0]
+  exact hKb a b c
+
+end Transport
+
+end
+
+end DifferentialGeometry.RicciFlow.Perelman.CanonicalNeighborhood

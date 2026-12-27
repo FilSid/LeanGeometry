@@ -1,0 +1,23 @@
+module
+
+import LeanGeometry.KahlerRicciFlow
+import LeanGeometry.Geometry.Kahler.ComponentPotential
+import LeanGeometryTests.Kahler.Lecture.Reduction
+import Mathlib.Util.AssertNoSorry
+
+#check KAWA.exists_ddC_of_connected
+
+example : KahlerLecture.ComponentReduction := @KAWA.exists_ddC_of_connected
+
+open Matrix KAWA Filter Set
+open scoped Manifold ContDiff Topology Matrix.Norms.Elementwise Kronecker ComplexOrder ENNReal
+variable {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
+  [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] [T2Space X] [CompactSpace X]
+  {w₀ : ↥(closedForms n X)} {w : ℝ → ↥(closedForms n X)} {T : ℝ}
+
+example (hw : IsKahlerRicciFlow w₀ w T) :
+    ContinuousOn (fun p : X × ℝ ↦ riemannNorm (w p.2) p.1) (univ ×ˢ Ico 0 T) :=
+  continuousOn_riemannNorm hw
+
+assert_no_sorry continuousOn_riemannNorm
+#print axioms continuousOn_riemannNorm

@@ -1,0 +1,158 @@
+module
+
+public import DifferentialGeometry.Analysis.Elliptic.ConnectionLaplacian.SobolevBounds.Chart.Representation
+public import DifferentialGeometry.Analysis.Sobolev.Tensor.Defs
+
+@[expose] public section
+
+open DifferentialGeometry.Analysis.Elliptic
+open DifferentialGeometry.Geometry.Connection
+
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+
+open Bundle Manifold Set IsManifold ContinuousLinearMap Filter
+open MeasureTheory
+open scoped Manifold Topology Bundle ContDiff BigOperators ENNReal NNReal
+
+namespace DifferentialGeometry.Analysis.Spectral.Tensor.EllipticBridge.PouComponentBound
+
+
+
+
+open DifferentialGeometry.Analysis.Integration.Measure.Riemannian
+open DifferentialGeometry.Analysis.Integration.L2.SmoothSections
+
+open DifferentialGeometry.Analysis.Sobolev.Chart
+open DifferentialGeometry.Analysis.Sobolev.Euclidean
+open DifferentialGeometry.Analysis.Sobolev.Tensor
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [I.Boundaryless] [BoundarylessManifold I M]
+  [T2Space M] [SigmaCompactSpace M]
+
+private local instance : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+
+local notation "EuclN" => EuclideanSpace ℝ (Fin (Module.finrank ℝ E))
+
+private local instance : MeasurableSpace E := borel E
+private local instance : BorelSpace E := ⟨rfl⟩
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [I.Boundaryless] [BoundarylessManifold I M] in
+private lemma sum_wkpNorm_sq_α_le_wtwokTwoNorm_sq
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) (α : M)
+    (T : SmoothCcTensor g r s) :
+    (∑ Idx : Fin r → Fin (Module.finrank ℝ E),
+        ∑ Jdx : Fin s → Fin (Module.finrank ℝ E),
+          (iteratedWeakSobolevNorm (d := Module.finrank ℝ E) 0 2
+              (tensorChartComp (I := I) (M := M) g r s T α Idx Jdx)
+              (chartTargetEuclid (I := I) (M := M) α)) ^ 2) ≤
+      (wtwokTwoNorm (I := I) (M := M) g 0 T) ^ 2 := by
+  classical
+  set w : M → (Fin r → Fin (Module.finrank ℝ E)) →
+      (Fin s → Fin (Module.finrank ℝ E)) → ℝ≥0∞ :=
+    fun α' Idx Jdx => iteratedWeakSobolevNorm (d := Module.finrank ℝ E) 0 2
+      (tensorChartComp (I := I) (M := M) g r s T α' Idx Jdx)
+      (chartTargetEuclid (I := I) (M := M) α') with hw_def
+  set S : M → ℝ≥0∞ := fun α' =>
+    ∑ Idx : Fin r → Fin (Module.finrank ℝ E),
+      ∑ Jdx : Fin s → Fin (Module.finrank ℝ E),
+        w α' Idx Jdx with hS_def
+  have h_inner :
+      ∀ Idx : Fin r → Fin (Module.finrank ℝ E),
+        (∑ Jdx : Fin s → Fin (Module.finrank ℝ E), (w α Idx Jdx) ^ 2) ≤
+          (∑ Jdx : Fin s → Fin (Module.finrank ℝ E), w α Idx Jdx) ^ 2 := by
+    intro Idx
+    exact Finset.sum_sq_le_sq_sum_of_nonneg (fun Jdx _ => zero_le)
+  have h_double :
+      (∑ Idx : Fin r → Fin (Module.finrank ℝ E),
+          ∑ Jdx : Fin s → Fin (Module.finrank ℝ E), (w α Idx Jdx) ^ 2) ≤
+        (∑ Idx : Fin r → Fin (Module.finrank ℝ E),
+            ∑ Jdx : Fin s → Fin (Module.finrank ℝ E), w α Idx Jdx) ^ 2 := by
+    refine le_trans (Finset.sum_le_sum (fun Idx _ => h_inner Idx)) ?_
+    exact Finset.sum_sq_le_sq_sum_of_nonneg (fun Idx _ => zero_le)
+  have hSα_eq : S α =
+      ∑ Idx : Fin r → Fin (Module.finrank ℝ E),
+        ∑ Jdx : Fin s → Fin (Module.finrank ℝ E), w α Idx Jdx := rfl
+  have h_tsum_le : S α ≤ ∑' β : M, S β := le_tsum S α
+  have h_tsum_eq : (∑' β : M, S β) = wtwokTwoNorm (I := I) (M := M) g 0 T := by
+    unfold wtwokTwoNorm
+    refine tsum_congr (fun β => ?_)
+    simp only [hS_def, hw_def, Nat.mul_zero]
+  have h_Sα_le_wt : S α ≤ wtwokTwoNorm (I := I) (M := M) g 0 T := by
+    rw [← h_tsum_eq]
+    exact h_tsum_le
+  have h_Sα_sq_le_wt_sq :
+      (S α) ^ 2 ≤ (wtwokTwoNorm (I := I) (M := M) g 0 T) ^ 2 :=
+    pow_le_pow_left' h_Sα_le_wt 2
+  calc (∑ Idx : Fin r → Fin (Module.finrank ℝ E),
+          ∑ Jdx : Fin s → Fin (Module.finrank ℝ E),
+            (iteratedWeakSobolevNorm (d := Module.finrank ℝ E) 0 2
+                (tensorChartComp (I := I) (M := M) g r s T α Idx Jdx)
+                (chartTargetEuclid (I := I) (M := M) α)) ^ 2)
+      = (∑ Idx : Fin r → Fin (Module.finrank ℝ E),
+            ∑ Jdx : Fin s → Fin (Module.finrank ℝ E), (w α Idx Jdx) ^ 2) := by
+        simp only [hw_def]
+    _ ≤ (∑ Idx : Fin r → Fin (Module.finrank ℝ E),
+            ∑ Jdx : Fin s → Fin (Module.finrank ℝ E), w α Idx Jdx) ^ 2 := h_double
+    _ = (S α) ^ 2 := by rw [hSα_eq]
+    _ ≤ (wtwokTwoNorm (I := I) (M := M) g 0 T) ^ 2 := h_Sα_sq_le_wt_sq
+
+omit [BoundarylessManifold I M] in
+omit [NeZero (Module.finrank ℝ E)] in
+theorem chart_α_pou_sq_repr_L2_le_wtwokTwoNorm_sq
+    (g : SmoothRiemannianMetric I M) (r s : ℕ) (α : M) :
+    ∃ K : ℝ, 0 ≤ K ∧
+      ∀ (T : SmoothCcTensor g r s),
+        ∫⁻ y in chartTargetEuclid (I := I) (M := M) α,
+            ENNReal.ofReal
+              (((chartAtlasPOU I M α : M → ℝ)
+                  ((extChartAt I α).symm ((toEuclidean (E := E)).symm y))) ^ 2 *
+                ‖tensorRSChartESectionRepr (I := I) r s α
+                    (fun z : M => T.toSection z)
+                    ((extChartAt I α).symm ((toEuclidean (E := E)).symm y))‖ ^ 2)
+            ∂(volume : Measure EuclN) ≤
+          ENNReal.ofReal K *
+            (wtwokTwoNorm (I := I) (M := M) g 0 T) ^ 2 := by
+  classical
+  obtain ⟨K_up, hK_up_nn, hK_up_le⟩ :=
+    chartTargetPouWeightedL2NormSq_repr_le_sum_chartComp
+      (E := E) (I := I) (M := M) g r s α
+  refine ⟨K_up, hK_up_nn, ?_⟩
+  intro T
+  set sym : EuclN → M := fun y : EuclN =>
+    (extChartAt I α).symm ((toEuclidean (E := E)).symm y) with hsym_def
+  set sec : EuclN → ℝ := fun y : EuclN =>
+    ‖tensorRSChartESectionRepr (I := I) r s α
+      (fun z : M => T.toSection z) (sym y)‖ with hsec_def
+  have h_LHS_eq :
+      ∫⁻ y in chartTargetEuclid (I := I) (M := M) α,
+          ENNReal.ofReal
+            (((chartAtlasPOU I M α : M → ℝ) (sym y)) ^ 2 * (sec y) ^ 2)
+          ∂(volume : Measure EuclN) =
+        ∫⁻ y in chartTargetEuclid (I := I) (M := M) α,
+            ENNReal.ofReal (((chartAtlasPOU I M α : M → ℝ) (sym y)) ^ 2) *
+              ENNReal.ofReal ((sec y) ^ 2)
+            ∂(volume : Measure EuclN) := by
+    refine lintegral_congr_ae ?_
+    refine Filter.Eventually.of_forall ?_
+    intro y
+    exact ENNReal.ofReal_mul (sq_nonneg _)
+  simp only [hsym_def, hsec_def] at h_LHS_eq
+  rw [h_LHS_eq]
+  refine le_trans (hK_up_le T) ?_
+  have h_sum_le := sum_wkpNorm_sq_α_le_wtwokTwoNorm_sq
+    (I := I) (M := M) g r s α T
+  exact mul_le_mul_of_nonneg_left h_sum_le (zero_le)
+
+
+
+
+end DifferentialGeometry.Analysis.Spectral.Tensor.EllipticBridge.PouComponentBound
+
+end

@@ -4,16 +4,21 @@ from contextlib import chdir, redirect_stdout
 from hashlib import sha256
 from io import StringIO
 import json
+import os
+import subprocess
+import sys
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 if __package__:
-    from . import check_contribution, ci_scope, pr_certificate, retirement, test_pr_diff
+    from . import check_contribution, ci_scope, pr_certificate, preflight_pr_diff, retirement, test_pr_diff
     from .test_pr_diff import HEAD, MAIN, REVIEW, TARGET, git, main_report, make_report
 else:
     import check_contribution
     import ci_scope
     import pr_certificate
+    import preflight_pr_diff
     import retirement
     import test_pr_diff
     from test_pr_diff import HEAD, MAIN, REVIEW, TARGET, git, main_report, make_report
@@ -73,10 +78,11 @@ def log_for(head, package, entry):
     for field, argv in retirement.commands(entry).items():
         lines.append("$ " + " ".join(argv))
         if field == "axioms":
-            module, = entry["modules"]
             name = entry["probe"].partition("::")[2]
-            lines.extend([f"Module {module} (1 declarations)", "  " + name,
-                          "Checked 1 declarations (0 private) in 1 modules. Axioms [propext]"])
+            for module in entry["modules"]:
+                lines.extend([f"Module {module} (1 declarations)", "  " + name])
+            count = len(entry["modules"])
+            lines.append(f"Checked {count} declarations (0 private) in {count} modules. Axioms [propext]")
         lines.append("Exit 0")
     return ("\n".join(lines) + "\n").encode()
 
@@ -243,6 +249,82 @@ class RetirementTests(History):
             with self.subTest(output=output), self.assertRaises(ValueError):
                 retirement.validate_audit(output, entry)
 
+    def test_overlapping_retirement_tokens_require_both_packages(self):
+        files, entries = self.plan(KAWA, BRIDGE)
+        head, merge = self.propose(files, entries)
+        tokens = ["retirement/" + retirement.digest(e) for e in entries.values()]
+        reports = reports_for(head, entries)
+
+        def verify(claims, records):
+            return self.history.collect(head, merge, checked={"."}, claims=claims, reports=records)
+
+        self.assertEqual(verify(tokens, reports.values())[1], [TARGET])
+        with self.assertRaisesRegex(ValueError, "Duplicate claim"):
+            verify(tokens + tokens[:1], reports.values())
+        for package in (KAWA, BRIDGE):
+            with self.subTest(package=package), self.assertRaisesRegex(ValueError, package):
+                verify(tokens, [v for k, v in reports.items() if k != package])
+
+        # A shared name must be supplied by a provider allowed for each old package.
+        entries[BRIDGE]["modules"] = ["LeanGeometry.Other"]
+        reports = reports_for(head, entries)
+        with self.assertRaisesRegex(ValueError, "providers for " + BRIDGE):
+            pr_certificate.check_coverage({"main"}, [TARGET], reports.values(), head, retirements=entries)
+
+    def test_local_providers_match_each_physical_audit_row(self):
+        files, entries = self.plan(BRIDGE)
+        other = "LeanGeometry.Other"
+        entry = entries[BRIDGE]
+        entry["modules"].append(other)
+        files["LeanGeometry/Other.lean"] = "def onlyOther := 0\n"
+        head, _ = self.propose(files, entries)
+        diff = ci_scope.proposed_changes(self.base, head)
+        required = pr_certificate.evidence_scopes(diff)
+        reports = reports_for(head, entries)
+        root = self.history.root
+        paper, log = root / "paper.md", root / "paper.log"
+        direct, second = root / "direct.md", root / "second.md"
+        direct.write_text(reports["main"])
+        second.write_text(reports["main"].replace(MODULE, other))
+        duplicate = log_for(head, BRIDGE, entry)
+
+        def check(data, clients, *, local=False, reader=pr_certificate):
+            log.write_bytes(data)
+            paper.write_text(reports[BRIDGE].replace(sha256(duplicate).hexdigest(), sha256(data).hexdigest()))
+            paths = [*clients, paper]
+            texts = {p: p.read_text() for p in paths}
+            if local:
+                with redirect_stdout(StringIO()):
+                    return check_contribution.check_reports(diff, head, required, paths, [TARGET], [log], False)
+            return preflight_pr_diff.check_evidence(reader, diff, required, head, [TARGET], texts,
+                                                    {paper: sha256(data).hexdigest()})
+
+        # Both modules are registered but the target occurs in only one of them.
+        single = duplicate.replace(f"Module {other} (1 declarations)\n  {TARGET}".encode(),
+                                   f"Module {other} (1 declarations)\n  onlyOther".encode())
+        for local in (True, False):
+            check(single, [direct], local=local)
+            for clients in ([second], [direct, second]):
+                with self.subTest(local=local, clients=clients), self.assertRaisesRegex(ValueError, "provider mismatch"):
+                    check(single, clients, local=local)
+            # The same generated name in two modules needs both provider records.
+            with self.assertRaisesRegex(ValueError, "provider mismatch"):
+                check(duplicate, [direct], local=local)
+            result = check(duplicate, [direct, second], local=local)
+            if not local:
+                self.assertEqual(result["individually_redundant_reports"], [])
+        # Deployed readers check the logs without exposing the physical rows.
+        pe = pr_certificate.package_evidence
+        legacy = SimpleNamespace(check_coverage=pr_certificate.check_coverage, claim_keys=pr_certificate.claim_keys,
+                                 package_evidence=SimpleNamespace(log_entries=pe.log_entries,
+                                                                  check_log=pe.check_log))
+        check(single, [direct], reader=legacy)
+        result = check(duplicate, [direct, second], reader=legacy)
+        self.assertEqual(len(result["individually_redundant_reports"]), 2)
+        with patch.object(pe, "check_providers", side_effect=[None, ValueError("unrelated")]):
+            with self.assertRaisesRegex(ValueError, "unrelated"):
+                check(duplicate, [direct, second])
+
     def test_declared_roots_and_historical_names_cannot_shrink(self):
         files, entries = self.plan(QIN)
         suffix = QIN + "/lakefile.lean"
@@ -290,6 +372,111 @@ class RetirementTests(History):
             with self.subTest(event=event), patch.object(retirement, "run") as run:
                 ci_scope.verify_replacements(event, self.base, merge, pr_head)
                 run.assert_called_once_with(entries)
+
+    def test_trusted_paper_signal_matches_the_transition(self):
+        output = self.history.root / "output"
+
+        def check(base, head, merge, projects, expected):
+            git("update-ref", "--no-deref", "HEAD", merge)
+            for event in (("pull_request", "push") if head else ("push",)):
+                output.write_text("")
+                env = dict(os.environ, GITHUB_EVENT_NAME=event, BASE_SHA=base, GITHUB_SHA=merge,
+                           PR_HEAD=head if event == "pull_request" else "", GITHUB_OUTPUT=str(output))
+                raw = subprocess.check_output([sys.executable, "-B", ci_scope.__file__], env=env)
+                self.assertEqual(json.loads(raw), projects)
+                self.assertEqual(output.read_text(), f"paper_retirement={expected}\n")
+
+        files, entries = self.plan(BRIDGE)
+        head, merge = self.propose(files, entries)
+        check(self.base, head, merge, [".", KAWA], "true")
+        self.base = merge
+        files[MAIN] += "def additional := 1\n"
+        head, merge = self.propose(files, entries)
+        check(self.base, head, merge, ["."], "false")
+        check("0" * 40, None, merge, [".", KAWA], "true")
+
+    def test_later_edits_check_current_contracts_without_replaying_the_move(self):
+        files, entries = self.plan(BRIDGE)
+        entry = entries[BRIDGE]
+        entry["modules"].append("LeanGeometry.Internal")
+        helper = "LeanGeometry/Internal.lean"
+        files[helper] = "def auxiliary := 0\n"
+        head, deployed = self.propose(files, entries)
+        self.assertEqual(ci_scope.proposed_changes(self.base, head, merge=deployed).retirements, entries)
+        self.base = deployed
+
+        # Historical providers and the migration-only #check prefix can change.
+        del files[helper]
+        client, test = entry["client"], "test/LeanGeometryTests/KawaQin.lean"
+        for path in (client, test):
+            files[path] = files[path].replace(f"#check {TARGET}\n", "-- Exercise the result directly.\n")
+        head, merge = self.propose(files, entries)
+        diff = ci_scope.proposed_changes(self.base, head, merge=merge)
+        self.assertEqual((diff.projects, diff.retirements), ({"."}, {}))
+        git("update-ref", "--no-deref", "HEAD", merge)
+        with patch.object(retirement, "run") as run:
+            ci_scope.verify_replacements("pull_request", self.base, merge, head)
+            ci_scope.verify_replacements("push", self.base, merge, None)
+            run.assert_not_called()
+
+        for path in (MAIN, client, test):
+            tip, _ = self.propose({p: v for p, v in files.items() if p != path}, entries)
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, path):
+                ci_scope.proposed_changes(self.base, tip)
+        for registry in ({}, {BRIDGE: dict(entry, source=head)}):
+            tip, _ = self.propose(files, registry)
+            with self.assertRaisesRegex(ValueError, "remain intact"):
+                ci_scope.proposed_changes(self.base, tip)
+        for path in ("KawaQin.lean", "lakefile.toml", "lean-toolchain"):
+            tip, _ = self.propose({**files, BRIDGE + "/" + path: "restored"}, entries)
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "still active"):
+                ci_scope.proposed_changes(self.base, tip)
+
+    def test_later_retirement_and_unavailable_push_predecessor(self):
+        files, entries = self.plan(QIN, BRIDGE)
+        _, self.base = self.propose(*self.plan(QIN))
+        files[MAIN] += "def additional := 1\n"
+        head, merge = self.propose(files, entries)
+        git("update-ref", "--no-deref", "HEAD", merge)
+        for event, pr_head in (("pull_request", head), ("push", None)):
+            with self.subTest(event=event), patch.object(retirement, "run") as run:
+                ci_scope.verify_replacements(event, self.base, merge, pr_head)
+                run.assert_called_once_with({BRIDGE: entries[BRIDGE]})
+        with patch.object(retirement, "run") as run:
+            ci_scope.verify_replacements("push", "0" * 40, merge, None)
+            run.assert_called_once_with(entries)
+
+    def test_deployed_clients_still_need_distinct_exercises(self):
+        files, entries = self.plan(QIN, BRIDGE)
+        _, self.base = self.propose(files, entries)
+        for entry in entries.values():
+            client = entry["client"]
+            test = "test/" + retirement.module_path(entry["tests"][0])
+            module, name = entry["probe"].split("::")
+            prefix = f"import {module}\n"
+            for path, text in (
+                (client, "-- placeholder\n"),
+                (test, ""),
+                (client, prefix + f"#check {name}\n"),
+                (test, prefix + f"/- /- sample -/\nexample := {name}\n-/"),
+                (client, prefix + '#eval "\n#guard true\n"'),
+                (client, prefix + '#eval r#"a " quote\nexample : True := True.intro\n"#'),
+                (test, prefix + '#eval r##"more "#\n#guard true\n"##'),
+                (test, "-- copied client\n" + files[client]),
+            ):
+                with self.subTest(path=path, text=text):
+                    tip, _ = self.propose({**files, path: text}, entries)
+                    with self.assertRaisesRegex(ValueError, "exercise|Empty retirement input"):
+                        ci_scope.proposed_changes(self.base, tip)
+            # A missing push predecessor cannot establish unchanged client identity.
+            _, merge = self.propose({**files, client: "-- missing"}, entries)
+            git("update-ref", "--no-deref", "HEAD", merge)
+            with self.assertRaisesRegex(ValueError, "exercise"):
+                ci_scope.scope("push", "0" * 40, merge, None)
+            changed = {client: prefix + '#eval r#"a " quote"#\n' + f"#guard (fun (_ : True) => true) {name}\n",
+                       test: prefix + f"private lemma use_result : True := {name}\n"}
+            tip, _ = self.propose({**files, **changed}, entries)
+            self.assertEqual(ci_scope.proposed_changes(self.base, tip).retirements, {})
 
     def test_missing_registry_and_parent_without_bridge(self):
         files, _ = self.plan(OPENGA)
@@ -424,7 +611,12 @@ class RetirementTests(History):
                 head, merge = self.propose({**files, path: "update"}, entries)
                 self.assertEqual(self.scope(head, merge, "pull_request"), projects)
                 self.assertEqual(self.scope(head, merge, "push"), projects)
-                self.assertEqual(self.history.collect(head, merge, checked=projects), ({}, [], []))
-                with self.assertRaisesRegex(ValueError, "already retired"):
-                    self.history.collect(head, merge, checked=projects,
-                                         reports=[make_report(dict(REVIEW, revision=head), BRIDGE)])
+                stale = make_report(dict(REVIEW, revision=head), BRIDGE)
+                self.assertEqual(self.history.collect(head, merge, checked=projects, reports=[stale]),
+                                 ({}, [], []))
+
+        # In a later package change, an already retired package cannot claim a build.
+        head, merge = self.propose({**files, KAWA + "/checks/client.txt": "import KAWANegative"}, entries)
+        with self.assertRaisesRegex(ValueError, "already retired"):
+            self.history.collect(head, merge, checked={KAWA},
+                                 reports=[make_report(dict(REVIEW, revision=head), BRIDGE)])

@@ -57,11 +57,14 @@ class Tree:
         if not isinstance(self.registry, dict) or self.registry.keys() - SUCCESSORS.keys():
             raise ValueError("Unknown package retirement.")
 
-    def text(self, path):
+    def blob(self, path):
         mode, kind, oid = self.files.get(path, (None, None, None))
         if mode not in (b"100644", b"100755") or kind != b"blob":
             raise ValueError(f"Missing regular retirement input {path}.")
-        text = self.git("cat-file", "blob", oid.decode("ascii")).decode()
+        return oid.decode("ascii")
+
+    def text(self, path):
+        text = self.git("cat-file", "blob", self.blob(path)).decode()
         if not text.strip():
             raise ValueError(f"Empty retirement input {path}.")
         return text
@@ -178,7 +181,33 @@ def modules(values, root):
         raise ValueError(f"Expected distinct {root} modules.")
 
 
-def successor(tree, package, entry, *, initial):
+def current_exercise(text, path):
+    """Reject inert clients. Lean checks elaboration and reviewers judge the application."""
+    # Do not mistake prose or quoted commands for a test. Block comments nest.
+    # In a raw string a quote only closes the literal with its matching hashes.
+    token = re.compile(r'''/-|--[^\n]*|(?<![\w'])r(#*)".*?"\1|'"'|"(?:[^"\\]|\\.)*"|«[^»]*»''', re.S)
+    block = re.compile(r'/-|-/')
+    parts = []
+    pos = depth = 0
+    while match := (block if depth else token).search(text, pos):
+        if not depth:
+            # Distinct literals can distinguish two guards. Keep them on one line.
+            literal = " " if match[0].startswith(('/-', '--')) else repr(match[0])
+            parts.extend((text[pos:match.start()], literal))
+        if match[0] == "/-":
+            depth += 1
+        elif match[0] == "-/":
+            depth -= 1
+        pos = match.end()
+    source = "".join(parts) + text[pos:]
+    use = re.search(r"(?m)^[ \t]*(?:(?:@\[[^\]\n]*\]|private|public|protected|noncomputable)[ \t]+)*"
+                    r"(?:example|theorem|lemma|#guard)\b", source)
+    if depth or not use or not re.search(r"(?m)^[ \t]*(?:(?:public|meta)\s+)*import\s+", source[:use.start()]):
+        raise ValueError(f"Missing independent replacement exercise in {path}.")
+    return " ".join(source[use.start():].split())
+
+
+def successor(tree, package, entry, *, initial, previous=None):
     dest, root = SUCCESSORS[package]
     if (not isinstance(entry, dict) or entry.keys() != {
             "source", "destination", "modules", "files", "declarations", "tests", "client", "probe"}
@@ -219,25 +248,41 @@ def successor(tree, package, entry, *, initial):
         if (config["name"] != root or set(live) - set(roots)
                 or initial and sorted(roots) != sorted(live)):
             raise ValueError(f"Expected the complete maintained module list for {dest}.")
-    for module in live:
-        path = ("" if dest == "main" else dest + "/") + module_path(module)
-        if not re.search(r"(?m)^(?!(?:--|/-|import |module$|public import ))\w", tree.text(path)):
-            raise ValueError(f"Empty replacement source {path}.")
     client = entry["client"]
     if (not isinstance(client, str)
             or not re.fullmatch(r"test/independent/[A-Za-z0-9_]+\.lean", client)):
         raise ValueError(f"Expected an independent Lean client for {package}.")
-    driver, _ = header(tree.text("test/LeanGeometryTests.lean"))
-    for module in entry["tests"]:
-        if module not in driver:
-            raise ValueError(f"Unregistered replacement test {module}.")
     module, _, name = entry["probe"].partition("::")
     if (module not in live or not re.fullmatch(r"[\w.']+", name)
             or entry["declarations"] and name not in entry["declarations"].values()):
         raise ValueError("Expected a mapped replacement probe.")
+    prefix = "" if dest == "main" else dest + "/"
+    clients = [client, *("test/" + module_path(m) for m in entry["tests"])]
+    if not initial:
+        # Keep the public import and real clients. Lean checks current registration,
+        # use and axiom safety. Historical providers and probe syntax describe the move.
+        tree.text(prefix + module_path(module))
+        tree.text("test/LeanGeometryTests.lean")
+        # Compare against the whole group if any client changed. A push without
+        # a known predecessor must check every group.
+        if (previous and previous.rev != tree.rev
+                and all(previous.blob(p) == tree.blob(p) for p in clients)):
+            return
+        exercises = {current_exercise(tree.text(p), p) for p in clients}
+        if len(exercises) != len(clients):
+            raise ValueError(f"Duplicate replacement exercise for {package}.")
+        return
+    for provider in live:
+        path = prefix + module_path(provider)
+        if not re.search(r"(?m)^(?!(?:--|/-|import |module$|public import ))\w", tree.text(path)):
+            raise ValueError(f"Empty replacement source {path}.")
+    driver, _ = header(tree.text("test/LeanGeometryTests.lean"))
+    for test in entry["tests"]:
+        if test not in driver:
+            raise ValueError(f"Unregistered replacement test {test}.")
     # A fixed prefix avoids attempting to parse arbitrary Lean strings or comments.
     exercises = set()
-    for path in [client, *("test/" + module_path(m) for m in entry["tests"])]:
+    for path in clients:
         imports, lines = header(tree.text(path))
         if module not in imports or lines[:1] != ["#check " + name]:
             raise ValueError(f"Missing direct replacement probe in {path}.")
@@ -265,7 +310,7 @@ def transitions(before, after):
                 raise ValueError("Retire QinBridge before or with its parent.")
             entry = registry[package]
             try:
-                successor(after, package, entry, initial=package not in old)
+                successor(after, package, entry, initial=package not in old, previous=before)
                 for key, target in entry["declarations"].items():
                     name = key.partition("::")[2]
                     if mapped.setdefault(target, name) != name:
@@ -340,6 +385,12 @@ def commands(entry):
 
 
 def validate_audit(output, entry):
+    used, _ = audit_records(output, entry)
+    return used
+
+
+def audit_records(output, entry):
+    """Validate the complete transcript and retain every defining module and name."""
     rows = re.findall(r"(?m)^Module (\S+) \((\d+) declarations\)$", output)
     counts = [int(count) for _, count in rows]
     summaries = re.findall(r"(?m)^Checked (\d+) declarations \((\d+) private\) in (\d+) modules\. "
@@ -368,7 +419,7 @@ def validate_audit(output, entry):
             or tuple(entry["probe"].split("::")) not in names or
             set(entry["declarations"].values()) - {name for _, name in names}):
         raise ValueError("Missing replacement audit target.")
-    return used
+    return used, names
 
 
 def run(retired):

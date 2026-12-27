@@ -17,7 +17,7 @@ import all LeanGeometry.Ilmanen1995.ShrinkerGraphSecondDerivatives
 import all LeanGeometry.Ilmanen1995.StrongChartEquation
 import all LeanGeometry.Ilmanen1995.PointwiseShrinkerEquation
 import all LeanGeometry.Ilmanen1995.MixedSurfaceVariation
-import all LeanGeometry.Ilmanen1995.VectorFirstVariation
+import all LeanGeometry.Geometry.Submanifold.Variation.Chart
 import all LeanGeometry.Ilmanen1995.TranslatedSurfaceTest
 import all LeanGeometry.Ilmanen1995.WeakChartDerivative
 import Mathlib.Tactic.Positivity

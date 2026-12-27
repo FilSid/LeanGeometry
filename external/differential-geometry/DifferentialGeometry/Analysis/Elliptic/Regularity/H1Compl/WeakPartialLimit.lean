@@ -1,0 +1,124 @@
+module
+
+public import Mathlib.Analysis.Normed.Operator.Extend
+public import Mathlib.MeasureTheory.Function.LpSpace.Complete
+public import DifferentialGeometry.Analysis.Elliptic.Regularity.H1Compl.GradientLipschitzBound
+public import DifferentialGeometry.Analysis.Sobolev.H1.Multiplication
+
+@[expose] public section
+
+noncomputable section
+
+open Bundle Manifold Set MeasureTheory Filter Topology Function
+open scoped Manifold Topology ContDiff Matrix InnerProductSpace BigOperators
+  RealInnerProductSpace ENNReal NNReal
+
+namespace DifferentialGeometry.Analysis.Elliptic.Regularity.H1Compl
+
+
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+
+open DifferentialGeometry.Analysis.Elliptic.Regularity.ChartBilinear.H1Compl
+open DifferentialGeometry.Analysis.Sobolev.Chart
+
+private local instance : MeasurableSpace E := borel E
+private local instance : BorelSpace E := ⟨rfl⟩
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+local notation "EuclN" => EuclideanSpace ℝ (Fin (Module.finrank ℝ E))
+
+variable [I.Boundaryless] [T2Space M] [CompactSpace M]
+
+structure ChartPushedPartialLipschitz
+    (g : SmoothRiemannianMetric I M) (α : M)
+    (j : Fin (Module.finrank ℝ E)) where
+  C : ℝ
+  C_nonneg : 0 ≤ C
+  bound : ∀ v : SmoothScalar g,
+    ‖chartPushedPartialLpLin (I := I) (M := M) g α j v‖ ≤ C * ‖v‖
+
+noncomputable def chartPushedPartialCLM
+    (g : SmoothRiemannianMetric I M) (α : M)
+    (j : Fin (Module.finrank ℝ E))
+    (hLip : ChartPushedPartialLipschitz (I := I) (M := M) g α j) :
+    SmoothScalar g →L[ℝ]
+      Lp ℝ 2 ((chartPulledWeightedMeasure (I := I) g α).restrict
+        (Sobolev.Chart.chartTargetEuclid (I := I) (M := M) α)) :=
+  (chartPushedPartialLpLin (I := I) (M := M) g α j).mkContinuous hLip.C
+    hLip.bound
+
+omit [NeZero (Module.finrank ℝ E)] in
+@[simp] lemma chartPushedPartialCLM_apply
+    (g : SmoothRiemannianMetric I M) (α : M)
+    (j : Fin (Module.finrank ℝ E))
+    (hLip : ChartPushedPartialLipschitz (I := I) (M := M) g α j)
+    (v : SmoothScalar g) :
+    chartPushedPartialCLM (I := I) (M := M) g α j hLip v =
+      chartPushedPartialLpLin (I := I) (M := M) g α j v := rfl
+
+noncomputable def H1ComplPartialCLM
+    (g : SmoothRiemannianMetric I M) (α : M)
+    (j : Fin (Module.finrank ℝ E))
+    (hLip : ChartPushedPartialLipschitz (I := I) (M := M) g α j) :
+    H1Compl g →L[ℝ]
+      Lp ℝ 2 ((chartPulledWeightedMeasure (I := I) g α).restrict
+        (Sobolev.Chart.chartTargetEuclid (I := I) (M := M) α)) :=
+  ContinuousLinearMap.extend
+    (chartPushedPartialCLM (I := I) (M := M) g α j hLip)
+    (smoothToH1Compl (I := I) (M := M) g)
+
+
+
+noncomputable def chartPushedWeakPartialLp
+    (g : SmoothRiemannianMetric I M) (α : M)
+    (j : Fin (Module.finrank ℝ E))
+    (hLip : ChartPushedPartialLipschitz (I := I) (M := M) g α j)
+    (u_h : H1Compl g) :
+    Lp ℝ 2 ((chartPulledWeightedMeasure (I := I) g α).restrict
+      (Sobolev.Chart.chartTargetEuclid (I := I) (M := M) α)) :=
+  H1ComplPartialCLM (I := I) (M := M) g α j hLip u_h
+
+omit [NeZero (Module.finrank ℝ E)] in
+theorem chartPushedWeakPartialLp_smoothToH1Compl
+    (g : SmoothRiemannianMetric I M) (α : M)
+    (j : Fin (Module.finrank ℝ E))
+    (hLip : ChartPushedPartialLipschitz (I := I) (M := M) g α j)
+    (v : SmoothScalar g) :
+    chartPushedWeakPartialLp (I := I) (M := M) g α j hLip
+        (smoothToH1Compl (I := I) (M := M) g v) =
+      chartPushedPartialLp (I := I) (M := M) g α j v
+        (chartPushedPartial_memLp (I := I) (M := M) g α j v) := by
+  unfold chartPushedWeakPartialLp
+  rw [show H1ComplPartialCLM (I := I) (M := M) g α j hLip
+      (smoothToH1Compl (I := I) (M := M) g v) =
+      chartPushedPartialCLM (I := I) (M := M) g α j hLip v from by
+    unfold H1ComplPartialCLM
+    exact ContinuousLinearMap.extend_eq
+      (chartPushedPartialCLM (I := I) (M := M) g α j hLip)
+      (e := smoothToH1Compl (I := I) (M := M) g)
+      (Sobolev.H1.denseRange_smoothToH1Compl (I := I) (M := M) g)
+      (Sobolev.H1.isUniformInducing_smoothToH1Compl (I := I) (M := M) g) v]
+  rfl
+
+omit [NeZero (Module.finrank ℝ E)] in
+theorem chartPushedWeakPartialLp_continuous
+    (g : SmoothRiemannianMetric I M) (α : M)
+    (j : Fin (Module.finrank ℝ E))
+    (hLip : ChartPushedPartialLipschitz (I := I) (M := M) g α j) :
+    Continuous (chartPushedWeakPartialLp (I := I) (M := M) g α j hLip) := by
+  unfold chartPushedWeakPartialLp
+  exact (H1ComplPartialCLM (I := I) (M := M) g α j hLip).continuous
+
+
+
+
+end DifferentialGeometry.Analysis.Elliptic.Regularity.H1Compl
+
+end

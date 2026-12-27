@@ -1,5 +1,6 @@
 module
 
+public import LeanGeometry.GMT.Rectifiable.Surface
 public import LeanGeometry.Ilmanen1995.PositiveDensityOfLowDefect
 import LeanGeometry.Ilmanen1995.PrescribedZoomSpatialTangents
 import LeanGeometry.Ilmanen1995.VagueCurvatureBudget
@@ -221,12 +222,6 @@ private theorem rescaled_ball_mass_le_of_outside_cone {W : Measure (SurfaceVarif
   rw [← dist_eq_norm] at hz
   exact (dist_triangle y z x).trans (by
     linarith [Metric.mem_ball.mp hy, mul_le_mul_of_nonneg_right hδ hr.le])
-
-/-- Every sufficiently short secant based at `x` and ending in `A`
-lies in the prescribed cone about `P`. This includes all points of
-the carrier in the cone estimate, even points of zero singleton mass. -/
-@[expose] public def HasStrongSurfaceTangent (A : Set E) (x : E) (P : SurfacePlane E) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∀ᶠ z in 𝓝 x, z ∈ A → ‖(z-x) - P.val (z-x)‖ ≤ ε * ‖z-x‖
 
 local notation "Plane" => ℝ × ℝ
 

@@ -1,0 +1,239 @@
+module
+
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryPortStagePlaneTypes
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryPortZeroBlockIsolation
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Function Metric Bundle Manifold Filter
+open scoped ContDiff Manifold Topology
+open DifferentialGeometry.Analysis
+
+namespace DifferentialGeometry.Geometry.Collapse
+
+local notation "E3" => EuclideanSpace ℝ (Fin 3)
+local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace
+
+attribute [local instance] LocalChartFamilyWithZeroModelsOn.instMetricN
+  LocalChartFamilyWithZeroModelsOn.instChartedN LocalChartFamilyWithZeroModelsOn.instMetricC
+
+section Generic
+
+variable {X : Type} [mX : MetricSpace X] [ChartedSpace E3 X] [IsManifold 𝓘(ℝ, E3) ∞ X]
+  [CompleteSpace X] [SigmaCompactSpace X] {g : SmoothRiemannianMetric 𝓘(ℝ, E3) X}
+  {hmetric : ∀ a b : X, riemannianEDistOf g a b = ENNReal.ofReal (dist a b)}
+  {ρ : X → ℝ} {hρ : ∀ p, 0 < ρ p} {Λ : ℝ} {β : ℕ → ℝ} {Δ σs : ℝ} {K : ℕ}
+  {σc μ b s b' s' ε γc βc : ℝ}
+  {N C : X → Type} [∀ a, MetricSpace (N a)] [∀ a, ChartedSpace E3 (N a)]
+  [∀ a, MetricSpace (C a)] {o : ∀ a, C a} {δ εr e T V : ℝ}
+  {Lmax τ γ vs ζ Λz : ℝ} {U₁ U₂ Ue₁ Ue₂ : Set X}
+
+theorem stageCloud_rho_ratio_of_meet (L : LocalChartFamilyWithEdgeFamilyOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc
+    βc Lmax τ γ δ εr e T V vs U₁ U₂ Ue₁ Ue₂)
+    (Z : ZeroModelFamilyOn 𝓘(ℝ, E3) X g ρ hρ β N C o δ εr e T V U₁) (hΔ : 1 ≤ Δ) (hΛ : 0 ≤ Λ)
+    (hsmall : Λ * (1000000 * Δ) ≤ 1 / 4) (st : Fin 3)
+    (sel : DifferentialGeometry.Geometry.Metric.BlockSpace (fun _ : BlockTag L Z => ℝ²) → X)
+    (hsel : ∀ x ∈ stageCloudEnlarged L Z st, projectedGlobalMap L Z (stageTags L Z st)
+        (sel x) = x)
+    {εc σ : ℝ} (hε : 0 < εc) (hσε : σ ≤ εc / 10000) {p q : X}
+    {x y : DifferentialGeometry.Geometry.Metric.BlockSpace (fun _ : BlockTag L Z => ℝ²)}
+    (hpx : projectedGlobalMap L Z (stageTags L Z st) p = x) (hx : x ∈ stageCloud L Z st)
+    (hy : y ∈ stageCloud L Z st) (hqy : projectedGlobalMap L Z (stageTags L Z st) q = y)
+    (hmeet : (closedBall y (80 * εc⁻¹ * (σ * ρ (sel y))) ∩
+      ball x (8 * εc⁻¹ * (σ * ρ (sel x)))).Nonempty) :
+    27 / 125 * ρ p ≤ ρ q := by
+  classical
+  obtain ⟨z, hz1, hz2⟩ := hmeet
+  have hεi : 0 < εc⁻¹ := inv_pos.mpr hε
+  have hrx := hρ (sel x)
+  have hry := hρ (sel y)
+  have h1 := mem_closedBall.mp hz1
+  have h2 := mem_ball.mp hz2
+  have hσ : 0 < σ := by
+    by_contra h
+    push Not at h
+    have h3 : σ * ρ (sel x) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg h hrx.le
+    have h4 : 8 * εc⁻¹ * (σ * ρ (sel x)) ≤ 0 := by nlinarith only [h3, hεi]
+    linarith only [h2, h4, dist_nonneg (x := z) (y := x)]
+  have hd : dist y x ≤ 88 * εc⁻¹ * max (σ * ρ (sel y)) (σ * ρ (sel x)) := by
+    have h3 : dist y x ≤ dist z y + dist z x := dist_triangle_left y x z
+    have hm1 : σ * ρ (sel y) ≤ max (σ * ρ (sel y)) (σ * ρ (sel x)) := le_max_left _ _
+    have hm2 : σ * ρ (sel x) ≤ max (σ * ρ (sel y)) (σ * ρ (sel x)) := le_max_right _ _
+    nlinarith only [h1, h2, h3, hm1, hm2, hεi]
+  have hΔ0 : (0 : ℝ) ≤ Δ := by linarith only [hΔ]
+  have hxT := cloud_subset_enlarged L Z hΔ0 st hx
+  have hyT := cloud_subset_enlarged L Z hΔ0 st hy
+  have hLs : 88 * εc⁻¹ * σ ≤ 1 / 5 := by
+    have : εc⁻¹ * σ ≤ 1 / 10000 := by
+      rw [inv_mul_le_iff₀ hε]
+      linarith only [hσε]
+    linarith only [this]
+  have hmcb := (stage_cloud_metric_comparability L Z hΔ hΛ hsmall st sel hsel hσ.le (by positivity) hLs x
+      hxT y
+    hyT hd).1
+  have h5 : 3 / 5 * ρ (sel x) ≤ ρ (sel y) := by
+    have h6 : σ * (3 / 5 * ρ (sel x)) ≤ σ * ρ (sel y) := by
+      have : σ * ρ (sel x) / (5 / 3) = σ * (3 / 5 * ρ (sel x)) := by ring
+      linarith only [hmcb, this]
+    exact le_of_mul_le_mul_left h6 hσ
+  have h7 := cloud_preimage_ratio L Z hΔ hΛ hsmall st sel hsel x hx p
+    (by rw [stage_target_star_projection_global_map]; exact hpx)
+  have hsel' : ∀ w ∈ stageCloudEnlarged L Z st,
+      projectedGlobalMap L Z (stageTags L Z st) (Function.update sel y q w) = w := by
+    intro w hw
+    by_cases hwy : w = y
+    · rw [hwy, Function.update_self]
+      exact hqy
+    · rw [Function.update_of_ne hwy]
+      exact hsel w hw
+  have h8 := cloud_preimage_ratio L Z hΔ hΛ hsmall st (Function.update sel y q) hsel'
+      y hy
+    (sel y) (by rw [stage_target_star_projection_global_map]; exact hsel y hyT)
+  rw [Function.update_self] at h8
+  linarith only [h5, h7, h8]
+
+end Generic
+
+section R
+
+variable {X : Type} [mX : MetricSpace X] [ChartedSpace E3 X] [IsManifold 𝓘(ℝ, E3) ∞ X]
+  [CompleteSpace X] [SigmaCompactSpace X] {g : SmoothRiemannianMetric 𝓘(ℝ, E3) X}
+  {hmetric : ∀ a b : X, riemannianEDistOf g a b = ENNReal.ofReal (dist a b)}
+  {ρ : X → ℝ} {hρ : ∀ p, 0 < ρ p} {Λ : ℝ} {β : ℕ → ℝ} {Δ σs : ℝ} {K : ℕ}
+  {σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V : ℝ}
+  {vs ζ Λz : ℝ} {U₁ U₂ Ue₁ Ue₂ : Set X}
+
+attribute [local instance] LocalChartFamilyWithZeroModelsOn.instMetricN
+  LocalChartFamilyWithZeroModelsOn.instChartedN LocalChartFamilyWithZeroModelsOn.instMetricC
+
+theorem zero_support_not_mem_ball_of_radius_lt
+    (P : LocalChartFamilyWithZeroCurvatureAndEdgeSectionsOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs
+        ζ Λz U₁ U₂ Ue₁ Ue₂)
+    (hΛ : 0 ≤ Λ) (hT : 0 < T) (he : e < 1 / 10) (hεr : 0 ≤ 1 + εr) {k : X}
+    (hk : k ∈ P.zero.centres) {a z : X} {Cr : ℝ}
+    (hz : z ∈ tsupport (fun y => Calculus.annularCutoff Calculus.cutoffProfile
+      ((P.zero.zero k hk).radial y)))
+    (hza : dist z a < Cr * ρ a) (hC : Λ * Cr ≤ 1 / 4)
+    (hρa : 80 / 3 * ((P.zero.zero k hk).radius / T) < ρ a) : False := by
+  have h1 := rho_le_of_mem_tsupport_zero_annularCutoff P hT he hεr hk hz
+  have h2 := (scale_mem_of_dist_lt P.lipschitz_scale hΛ (hρ a) hza hC).1
+  have h3 : 20 * (P.zero.zero k hk).radius / T = 20 * ((P.zero.zero k hk).radius / T) := by ring
+  linarith only [h1, h2, h3, hρa]
+
+end R
+
+section C14
+
+variable {X : Type} [mX : MetricSpace X] [ChartedSpace E3 X] [IsManifold 𝓘(ℝ, E3) ∞ X]
+  [CompleteSpace X] [SigmaCompactSpace X] {g : SmoothRiemannianMetric 𝓘(ℝ, E3) X}
+  {hmetric : ∀ a b : X, riemannianEDistOf g a b = ENNReal.ofReal (dist a b)}
+  {ρ : X → ℝ} {hρ : ∀ p, 0 < ρ p} {Λ : ℝ} {β : ℕ → ℝ} {Δ σs : ℝ} {K : ℕ}
+  {σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz : ℝ}
+  {U₁ U₂ Ue₁ Ue₂ : Set X}
+
+open Classical in
+theorem FirstStagePlaneFamily.zero_block_eq_zero_and_plane_le_ker
+    {P : LocalChartFamilyWithZeroCurvatureAndEdgeSectionsOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs
+        ζ Λz U₁ U₂ Ue₁ Ue₂} {Γ sg eg : ℝ} (A : FirstStagePlaneFamily P Γ sg eg) (hΔ : 1 ≤ Δ)
+            (hΛ : 0 ≤ Λ)
+    (hLΛ : 1000000 * Δ * Λ < 1 / 100000) (hT : 0 < T) (he : e < 1 / 10) (hεr : 0 ≤ 1 + εr)
+    {εc σ : ℝ} (hε : 0 < εc) (hσε : σ ≤ εc / 10000) (x₀ : X)
+    (k : P.zero.finite_centres.toFinset) {p : X} {x y :
+        DifferentialGeometry.Geometry.Metric.BlockSpace (fun _ : BlockTag P.toLocalChartFamilyWithEdgeFamilyOn P.zero => ℝ²)}
+    (hpx : projectedGlobalMap P.toLocalChartFamilyWithEdgeFamilyOn P.zero (stageTags P.toLocalChartFamilyWithEdgeFamilyOn
+        P.zero 0) p =
+      x) (hx : x ∈ stageCloud P.toLocalChartFamilyWithEdgeFamilyOn P.zero 0)
+    (hρp : 200 * (P.zero.zero k.1 ((Set.Finite.mem_toFinset _).mp k.2)).radius / T < ρ p)
+    (hy : y ∈ stageCloud P.toLocalChartFamilyWithEdgeFamilyOn P.zero 0)
+    (hmeet : (closedBall y (80 * εc⁻¹ * A.radius x₀ σ ρ y) ∩
+      ball x (8 * εc⁻¹ * A.radius x₀ σ ρ x)).Nonempty) :
+    blockProjCLM (V
+        := fun _ : BlockTag P.toLocalChartFamilyWithEdgeFamilyOn P.zero => ℝ²) (.inr (.inr (.inr (.inl k)))) y =
+            0 ∧
+      A.plane y ≤ LinearMap.ker ((blockProjCLM (V
+          := fun _ : BlockTag P.toLocalChartFamilyWithEdgeFamilyOn P.zero => ℝ²) (.inr (.inr (.inr (.inl k)))) :
+          DifferentialGeometry.Geometry.Metric.BlockSpace (fun _ : BlockTag P.toLocalChartFamilyWithEdgeFamilyOn P.zero => ℝ²) →L[ℝ] WithLp 2
+              (ℝ² × ℝ)) :
+                  DifferentialGeometry.Geometry.Metric.BlockSpace (fun _ : BlockTag P.toLocalChartFamilyWithEdgeFamilyOn P.zero => ℝ²) →ₗ[ℝ] WithLp 2
+                      (ℝ² × ℝ)) := by
+  have hsmall : Λ * (1000000 * Δ) ≤ 1 / 4 := by nlinarith only [hLΛ]
+  have hk := (Set.Finite.mem_toFinset _).mp k.2
+  have hR := (P.zero.zero k.1 hk).radius_pos
+  have hRT : 0 < (P.zero.zero k.1 hk).radius / T := div_pos hR hT
+  set q := A.pre ⟨y, hy⟩ with hqdef
+  set a := A.ref ⟨y, hy⟩ with hadef
+  obtain ⟨hqa, -, hqy⟩ := A.pre_spec ⟨y, hy⟩
+  have hqy' : projectedGlobalMap P.toLocalChartFamilyWithEdgeFamilyOn P.zero (stageTags P.toLocalChartFamilyWithEdgeFamilyOn
+      P.zero 0)
+      q = y := hqy
+  have hsel := A.toStagePlaneData.rsel_spec x₀
+    (projectedGlobalMap P.toLocalChartFamilyWithEdgeFamilyOn P.zero (stageTags P.toLocalChartFamilyWithEdgeFamilyOn P.zero 0))
+    fun z => (A.rpre_spec z).2
+  have hchain := stageCloud_rho_ratio_of_meet P.toLocalChartFamilyWithEdgeFamilyOn P.zero hΔ hΛ hsmall 0 (A.rsel x₀) hsel hε
+    hσε hpx hx hy hqy' hmeet
+  have hρp' : 200 * ((P.zero.zero k.1 hk).radius / T) < ρ p := by
+    have : 200 * (P.zero.zero k.1 hk).radius / T = 200 * ((P.zero.zero k.1 hk).radius / T) := by
+      ring
+    linarith only [hρp, this]
+  have hρq : 20 * (P.zero.zero k.1 hk).radius / T < ρ q := by
+    have : 20 * (P.zero.zero k.1 hk).radius / T = 20 * ((P.zero.zero k.1 hk).radius / T) := by
+      ring
+    linarith only [hchain, hρp', hRT, this]
+  have hsa := scale_mem_of_dist_lt P.lipschitz_scale hΛ (hρ a.1) (mem_ball.mp hqa)
+    (by nlinarith only [hLΛ, hΔ, hΛ] : Λ * (200) ≤ 1 / 4)
+  have hρa : 80 / 3 * ((P.zero.zero k.1 hk).radius / T) < ρ a.1 := by linarith only [hchain, hρp', hRT, hsa.2]
+  refine ⟨?_, ?_⟩
+  · have hz := globalBlockMap_zero_block_eq_zero_of_rho_gt P hT he hεr k hρq
+    rw [blockProjCLM_apply, ← hqy']
+    change DifferentialGeometry.Geometry.Metric.blockRestrict _ (globalBlockMap P.toLocalChartFamilyWithEdgeFamilyOn P.zero q) _ = 0
+    rw [DifferentialGeometry.Geometry.Metric.blockRestrict_apply]
+    split_ifs
+    · exact hz
+    · rfl
+  have habs : (.inr (.inr (.inr (.inl k))) : BlockTag P.toLocalChartFamilyWithEdgeFamilyOn P.zero) ∉
+      listedBlockTags P.toLocalChartFamilyWithEdgeFamilyOn P.zero a.1 := by
+    intro h
+    obtain ⟨z, hz, hza⟩ := (mem_listedBlockTags (i := a.1)).mp h
+    exact zero_support_not_mem_ball_of_radius_lt P hΛ hT he hεr hk hz (mem_ball.mp hza)
+      (by nlinarith only [hLΛ, hΔ, hΛ]) hρa
+  rw [A.toStagePlaneData.plane_of_mem hy]
+  refine stagePlane_le_ker_proj A.model A.prune A.coord a q _ ?_
+    (Eventually.of_forall fun u => ?_)
+  · refine (A.prune a).differentiableAt.comp _ ?_
+    rw [A.model_eq a]
+    exact ((contDiff_piLp' (p := 2) (contDiff_modelComponent P.toLocalChartFamilyWithEdgeFamilyOn P.zero a.1
+        (listedBlockTags P.toLocalChartFamilyWithEdgeFamilyOn P.zero a.1)
+        (listedEdgeTags P.toLocalChartFamilyWithEdgeFamilyOn a.1)
+        (A.Ac a) (A.cc a) (A.scalarBlockLinearMap a) (A.c1 a) (A.Bτ a) (A.cτ a))).differentiable (by simp)) _
+  · beta_reduce
+    rw [A.prune_eq a, A.model_eq a, Function.comp_apply, DifferentialGeometry.Geometry.Metric.blockRestrict_apply]
+    split_ifs
+    · change modelComponent P.toLocalChartFamilyWithEdgeFamilyOn P.zero a.1
+        (listedBlockTags P.toLocalChartFamilyWithEdgeFamilyOn P.zero a.1) (listedEdgeTags
+            P.toLocalChartFamilyWithEdgeFamilyOn a.1)
+        (A.Ac a) (A.cc a) (A.scalarBlockLinearMap a) (A.c1 a) (A.Bτ a) (A.cτ a) (.inr (.inr (.inr (.inl k)))) u = 0
+      simp only [modelComponent, habs, ite_false]
+      rfl
+    · rfl
+
+open Classical in
+theorem FirstStagePlaneFamily.pruned_model_marker_block_eq_zero
+    {P : LocalChartFamilyWithZeroCurvatureAndEdgeSectionsOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs
+        ζ Λz U₁ U₂ Ue₁ Ue₂} {Γ sg eg : ℝ} (A : FirstStagePlaneFamily P Γ sg eg)
+    (a : P.toLocalChartFamilyWithEdgeFamilyOn.circle.finite_centres.toFinset)
+        (c : MarkerIndex P.toLocalChartFamilyWithEdgeFamilyOn)
+    (hc : ρ (markerCentre P.toLocalChartFamilyWithEdgeFamilyOn c) ≤ ρ a.1 / 2) (u : ℝ²) :
+    (A.prune a ∘ A.model a) u (markerTag P.toLocalChartFamilyWithEdgeFamilyOn P.zero c) = 0 := by
+  rw [Function.comp_apply, A.prune_eq a, DifferentialGeometry.Geometry.Metric.blockRestrict_apply,
+    ite_eq_right (first_keep_marker P.toLocalChartFamilyWithEdgeFamilyOn P.zero c hc)]
+
+end C14
+
+end DifferentialGeometry.Geometry.Collapse

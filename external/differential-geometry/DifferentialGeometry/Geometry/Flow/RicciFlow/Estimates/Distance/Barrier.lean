@@ -1,0 +1,950 @@
+module
+
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Estimates.Distance.CalabiSupport
+public import DifferentialGeometry.Geometry.Comparison.Distance.Calabi
+public import DifferentialGeometry.Analysis.Parabolic.MaximumPrinciple.Scalar.Weak
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+universe u uE uH
+
+namespace DifferentialGeometry.RicciFlow
+
+open _root_.Bundle Filter Set
+open DifferentialGeometry.Analysis.Parabolic
+open DifferentialGeometry.Geometry.Metric.TensorInner.Tangent
+open DifferentialGeometry.Geometry.Exponential.Intrinsic.Geodesic
+open DifferentialGeometry.Analysis.TimeInterval (RealTimeInterval)
+open DifferentialGeometry.Geometry.Curvature (metricRicciAt ricciTensor vec2)
+open DifferentialGeometry.Geometry.Operator.Family
+  (heatOperatorWithDrift_zero_drift heatOperator_eq_laplacianAt laplacianAt
+    laplacianAt_eq)
+open DifferentialGeometry.Geometry.Connection (leviCivitaConnection)
+open DifferentialGeometry.Geometry.Operator
+  (gradientFun gradientFun_const_smul laplacian laplacian_smul_at)
+open scoped _root_.Manifold ContDiff _root_.Topology _root_.Bundle
+
+variable {E : Type uE} [NormedAddCommGroup E] [NormedSpace Real E]
+  [FiniteDimensional Real E]
+  [NeZero (Module.finrank Real E)]
+variable {H : Type uH} [TopologicalSpace H]
+variable {I : ModelWithCorners Real E H} [I.Boundaryless]
+variable {M : Type u} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M]
+  [SigmaCompactSpace M] [T2Space M]
+
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace in
+private theorem intrinsicGeo_velocity_ne
+    [RiemannianBundle (fun y : M => TangentSpace I y)]
+    [PseudoEMetricSpace M] [IsRiemannianManifold I M] [CompleteSpace M]
+    [IsContinuousRiemannianBundle E (fun y : M => TangentSpace I y)]
+    (g : SmoothRiemannianMetric I M)
+    (hEnorm : IsMetricNorm (I := I) (M := M) g)
+    (p : M) (v : TangentSpace I p)
+    (hv : 0 < g.inner p v v) (u : Real) :
+    mfderiv 𝓘(Real, Real) I
+        (intrinsicGeodesic (I := I) g hEnorm p v) u (1 : Real) ≠ 0 := by
+  intro hzero
+  have hspeed :=
+    DifferentialGeometry.Geometry.Exponential.intrinsicGeodesic_speedSq_eq (I := I) g hEnorm p v u
+  have hinner0 :
+      g.inner (intrinsicGeodesic (I := I) g hEnorm p v u)
+          (mfderiv 𝓘(Real, Real) I
+            (intrinsicGeodesic (I := I) g hEnorm p v) u (1 : Real))
+          (mfderiv 𝓘(Real, Real) I
+            (intrinsicGeodesic (I := I) g hEnorm p v) u (1 : Real)) = 0 := by
+    have h := congrArg
+      (fun w : TangentSpace I
+          (intrinsicGeodesic (I := I) g hEnorm p v u) =>
+        g.inner (intrinsicGeodesic (I := I) g hEnorm p v u) w w)
+      hzero
+    simpa only [map_zero] using h
+  exact hv.ne' (hspeed.symm.trans hinner0)
+
+namespace Estimates.Distance
+
+structure ScaledDistanceSupport
+    (S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M))
+    (O : M) (T t : Real) (x : M) (d Λ r : Real) where
+  rho : Real → M → Real
+  eq_at : rho t x = Real.exp (Λ * t) * r
+  upper_nhds :
+    ∀ᶠ p in 𝓝[spacetimeSlab (M := M) T] (t, x),
+      Real.exp (Λ * p.1) *
+          (riemannianEDistOf (I := I)
+            (S.metric p.1) O p.2).toReal ≤
+        rho p.1 p.2
+  time_diff :
+    DifferentiableWithinAt Real
+      (fun s => rho s x) (Set.Icc 0 T) t
+  space_diff_nhds :
+    ∀ᶠ y in 𝓝 x,
+      MDifferentiableAt I 𝓘(Real, Real) (rho t) y
+  grad_diff :
+    MDifferentiableAt I (I.prod 𝓘(Real, E))
+      (T% fun y : M =>
+        gradientFun (I := I) (S.metric t) (rho t) y) x
+  grad_sq :
+    (S.metric t).inner x
+        (gradientFun (I := I) (S.metric t) (rho t) x)
+        (gradientFun (I := I) (S.metric t) (rho t) x) ≤
+      Real.exp (2 * Λ * t)
+  par_lower :
+    -Real.exp (Λ * t) *
+        (2 * (d - 1) / r + Real.sqrt ((d - 1) * Λ)) ≤
+      parabolicOperatorWithDrift
+        (I := I) (DifferentialGeometry.Geometry.Metric.Family.flowG (I := I) S) T
+        (fun _ y => (0 : TangentSpace I y)) rho t x
+
+omit [NeZero (Module.finrank ℝ E)] [I.Boundaryless]
+  [SigmaCompactSpace M] [T2Space M] in
+theorem ScaledDistanceSupport.exists_support_function
+    {S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M)}
+    {O x : M} {T t d Λ r : Real}
+    (h : ScaledDistanceSupport (I := I) S O T t x d Λ r) :
+    ∃ ρ : Real → M → Real,
+      ρ t x = Real.exp (Λ * t) * r ∧
+      (∀ᶠ p in 𝓝[spacetimeSlab (M := M) T] (t, x),
+        Real.exp (Λ * p.1) *
+            (riemannianEDistOf (I := I)
+              (S.metric p.1) O p.2).toReal ≤
+          ρ p.1 p.2) ∧
+      DifferentiableWithinAt Real
+        (fun s => ρ s x) (Set.Icc 0 T) t ∧
+      (∀ᶠ y in 𝓝 x,
+        MDifferentiableAt I 𝓘(Real, Real) (ρ t) y) ∧
+      MDifferentiableAt I (I.prod 𝓘(Real, E))
+        (T% fun y : M =>
+          gradientFun (I := I) (S.metric t) (ρ t) y) x ∧
+      (S.metric t).inner x
+          (gradientFun (I := I) (S.metric t) (ρ t) x)
+          (gradientFun (I := I) (S.metric t) (ρ t) x) ≤
+        Real.exp (2 * Λ * t) ∧
+      -Real.exp (Λ * t) *
+          (2 * (d - 1) / r + Real.sqrt ((d - 1) * Λ)) ≤
+        parabolicOperatorWithDrift
+          (I := I) (DifferentialGeometry.Geometry.Metric.Family.flowG (I := I) S) T
+          (fun _ y => (0 : TangentSpace I y)) ρ t x := by
+  exact
+    ⟨h.rho, h.eq_at, h.upper_nhds, h.time_diff, h.space_diff_nhds,
+      h.grad_diff, h.grad_sq, h.par_lower⟩
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] in
+theorem ricci_quad_of_curv
+    (S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M))
+    {T K : Real}
+    (hK : 0 ≤ K)
+    (hcurv : ∀ s ∈ Set.Icc 0 T, ∀ y : M,
+      nablaKRm04NormSqIntrinsic (I := I) S 0 s y ≤ K) :
+    0 ≤ (Module.finrank Real E : Real) ^ 2 * Real.sqrt K ∧
+    (∀ s ∈ Set.Icc 0 T, ∀ y : M,
+      ∀ v : TangentSpace I y,
+        |ricciTensor (I := I) (S.metric s) y v v| ≤
+          ((Module.finrank Real E : Real) ^ 2 * Real.sqrt K) *
+            (S.metric s).inner y v v) := by
+  let dNat : Nat := Module.finrank Real E
+  let d : Real := (dNat : Real)
+  let Λ : Real := d ^ 2 * Real.sqrt K
+  have hsqrtK : 0 ≤ Real.sqrt K := by
+    rcases hK.eq_or_lt with hK0 | hKpos
+    · rw [← hK0]
+      norm_num
+    · exact (Real.sqrt_pos.2 hKpos).le
+  have hΛ : 0 ≤ Λ := by
+    dsimp only [Λ, d]
+    exact mul_nonneg (sq_nonneg _) hsqrtK
+  have hcurv0 : ∀ s ∈ Set.Icc 0 T, ∀ y : M,
+      DifferentialGeometry.Geometry.Metric.TensorInner.FiberMetric.normSq0S (I := I) (S.metric s) y 4
+        (S.rm04 s y) ≤ K := by
+    intro s hs y
+    simpa only [nablaKRm04NormSqIntrinsic, DifferentialGeometry.Geometry.Metric.Family.nablaKRm04Field_zero,
+      Nat.add_zero] using hcurv s hs y
+  have hricQuad : ∀ s ∈ Set.Icc 0 T, ∀ y : M,
+      ∀ v : TangentSpace I y,
+        |ricciTensor (I := I) (S.metric s) y v v| ≤
+          Λ * (S.metric s).inner y v v := by
+    intro s hs y v
+    simpa only [Λ, d, dNat] using
+      (DifferentialGeometry.Geometry.Metric.Family.ricci_quadratic_form_bound_of_solution_curvature_bound
+        (I := I) S y v (hcurv0 s hs y))
+  simpa only [Λ, d, dNat] using And.intro hΛ hricQuad
+
+private structure CalabiFlowCore
+    (S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M))
+    (O : M) (T t : Real) (x : M) (Λ r n q : Real) where
+  rho0 : M → Real
+  support : Real → M → Real
+  support_t : support t = rho0
+  rho0_x : rho0 x = r
+  upper_nhds :
+    ∀ᶠ p in 𝓝[spacetimeSlab (M := M) T] (t, x),
+      (riemannianEDistOf (I := I)
+        (S.metric p.1) O p.2).toReal ≤
+        support p.1 p.2
+  time_diff :
+    DifferentiableAt Real (fun s => support s x) t
+  time_lower :
+    -Λ * support t x ≤ deriv (fun s => support s x) t
+  space_diff_nhds :
+    ∀ᶠ y in 𝓝 x,
+      MDifferentiableAt I 𝓘(Real, Real) rho0 y
+  grad_diff :
+    MDifferentiableAt I (I.prod 𝓘(Real, E))
+      (T% fun y : M =>
+        gradientFun (I := I) (S.metric t) rho0 y) x
+  grad_sq :
+    (S.metric t).inner x
+        (gradientFun (I := I) (S.metric t) rho0 x)
+        (gradientFun (I := I) (S.metric t) rho0 x) = 1
+  lap_upper :
+    laplacian
+        (I := I) (leviCivitaConnection (I := I) (S.metric t))
+        (S.metric t) rho0 x ≤
+      2 * n / r + n * q
+
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace in
+private theorem calabi_core_of_tail
+    [RiemannianBundle (fun y : M => TangentSpace I y)]
+    [PseudoEMetricSpace M] [IsRiemannianManifold I M] [CompleteSpace M]
+    [IsContinuousRiemannianBundle E
+      (fun y : M => TangentSpace I y)]
+    {D : RealTimeInterval}
+    (S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M))
+    (hS : IsSolutionOn (I := I) S D)
+    (O : M)
+    {T Λ t r n q R : Real}
+    (hreg : Set.Ioc 0 T ⊆ D.regular)
+    (hricBall : ∀ y ∈ Metric.eball O (ENNReal.ofReal R),
+      ∀ v : TangentSpace I y,
+        |ricciTensor (I := I) (S.metric t) y v v| ≤
+          Λ * (S.metric t).inner y v v)
+    (ht : t ∈ Set.Icc 0 T)
+    (htpos : 0 < t)
+    (x : M)
+    (hEnorm : IsMetricNorm (I := I) (M := M) (S.metric t))
+    (tail : CalabiTail
+      (I := I) (S.metric t) hEnorm O x r)
+    (hreach : tail.initialLength + tail.terminalLength * tail.conjugateScale < R)
+    (hq : 0 ≤ q)
+    (hRicTail : 0 < Module.finrank Real E - 1 →
+      let γ : Real → M :=
+        intrinsicGeodesic
+          (I := I) (S.metric t) hEnorm tail.splitPoint tail.endpointVector
+      ∀ u ∈ Set.Ioo (0 : Real) tail.conjugateScale,
+        -(((Module.finrank Real E - 1 : Nat) : Real) * q ^ 2) *
+              (S.metric t).inner (γ u)
+                (DifferentialGeometry.Geometry.Connection.ParallelTransport.curveVelocity
+                  (I := I) γ u)
+                (DifferentialGeometry.Geometry.Connection.ParallelTransport.curveVelocity
+                  (I := I) γ u) ≤
+          ricciTensor (I := I) (S.metric t) (γ u)
+            (DifferentialGeometry.Geometry.Connection.ParallelTransport.curveVelocity
+              (I := I) γ u)
+            (DifferentialGeometry.Geometry.Connection.ParallelTransport.curveVelocity
+              (I := I) γ u))
+    (hn :
+      n = ((Module.finrank Real E - 1 : Nat) : Real)) :
+    Nonempty (CalabiFlowCore (I := I) S O T t x Λ r n q) := by
+  classical
+  obtain ⟨_, hrho0_x, _, hrho0_ev,
+      hgrad0, hgrad0_norm, hlap0⟩ :=
+    calabi_support_of_tail
+      (I := I) (S.metric t) hEnorm q hq tail hRicTail
+  let rho0 : M → Real := fun y =>
+    tail.initialLength +
+      DifferentialGeometry.Geometry.Exponential.Inverse.branchRadius (I := I) (S.metric t) tail.branch y
+  have hleft_fin :
+      Manifold.riemannianEDist I O tail.splitPoint ≠ (⊤ : ENNReal) := by
+    rw [tail.initial_edist]
+    exact ENNReal.ofReal_ne_top
+  obtain ⟨vLeft, hvLeft_exp, hvLeft_norm⟩ :=
+    DifferentialGeometry.Geometry.Exponential.minExp_of_ne_top
+      (I := I) (S.metric t) hEnorm O tail.splitPoint hleft_fin
+  have hvLeft_norm' :
+      Real.sqrt ((S.metric t).inner O vLeft vLeft) =
+        tail.initialLength := by
+    rw [hvLeft_norm, tail.initial_edist,
+      ENNReal.toReal_ofReal tail.initialLength_nonneg]
+  have hvLeft_pos :
+      0 < (S.metric t).inner O vLeft vLeft := by
+    apply Real.sqrt_pos.mp
+    rw [hvLeft_norm']
+    exact tail.initialLength_pos
+  let γ : Real → M :=
+    intrinsicGeodesic (I := I) (S.metric t) hEnorm O vLeft
+  let δ : M → Real → M := fun y =>
+    intrinsicGeodesic (I := I) (S.metric t) hEnorm tail.splitPoint
+      ((tangentSpaceModelContinuousLinearEquiv (I := I) tail.splitPoint).symm
+        (tail.branch.inv y))
+  let L₁ : Real → Real := fun s =>
+    DifferentialGeometry.Geometry.Comparison.Variation.Curve.arcLength
+      (I := I) (S.metric s) γ 0 1
+  let L₂ : Real → M → Real := fun s y =>
+    DifferentialGeometry.Geometry.Comparison.Variation.Curve.arcLength
+      (I := I) (S.metric s) (δ y) 0 1
+  let vSupport : Real → M → Real := fun s y => L₁ s + L₂ s y
+  have hγ_smooth : ContMDiff 𝓘(Real, Real) I 1 γ := by
+    exact contMDiffOn_univ.mp
+      (intrinsicGeodesic_contMDiffOn
+        (I := I) (S.metric t) hEnorm O vLeft)
+  have hδ_smooth : ∀ y : M, ContMDiff 𝓘(Real, Real) I 1 (δ y) := by
+    intro y
+    exact contMDiffOn_univ.mp
+      (intrinsicGeodesic_contMDiffOn
+        (I := I) (S.metric t) hEnorm tail.splitPoint
+          ((tangentSpaceModelContinuousLinearEquiv (I := I) tail.splitPoint).symm
+            (tail.branch.inv y)))
+  have hγ_zero : γ 0 = O := by
+    exact intrinsicGeodesic_zero
+      (I := I) (S.metric t) hEnorm O vLeft
+  have hγ_one : γ 1 = tail.splitPoint := by
+    simpa only [γ, expMapIntrinsic_def] using hvLeft_exp
+  have hδ_zero : ∀ y : M, δ y 0 = tail.splitPoint := by
+    intro y
+    exact intrinsicGeodesic_zero
+      (I := I) (S.metric t) hEnorm tail.splitPoint
+        ((tangentSpaceModelContinuousLinearEquiv (I := I) tail.splitPoint).symm
+          (tail.branch.inv y))
+  have hδ_one : ∀ y ∈ tail.branch.dom, δ y 1 = y := by
+    intro y hy
+    simpa only [δ, expMapIntrinsic_def] using
+      tail.branch.right_inv hy
+  have hL₁_t : L₁ t = tail.initialLength := by
+    rw [show L₁ t =
+        DifferentialGeometry.Geometry.Comparison.Variation.Curve.arcLength
+          (I := I) (S.metric t)
+          (intrinsicGeodesic
+            (I := I) (S.metric t) hEnorm O vLeft) 0 1 by
+      rfl]
+    rw [DifferentialGeometry.Geometry.Comparison.HalfSquaredDistance.arcLength_radial, sub_zero, one_mul, hvLeft_norm']
+  have hL₂_t : ∀ y : M,
+      L₂ t y =
+        DifferentialGeometry.Geometry.Exponential.Inverse.branchRadius (I := I) (S.metric t) tail.branch y := by
+    intro y
+    rw [show L₂ t y =
+        DifferentialGeometry.Geometry.Comparison.Variation.Curve.arcLength
+          (I := I) (S.metric t)
+          (intrinsicGeodesic
+            (I := I) (S.metric t) hEnorm tail.splitPoint
+              ((tangentSpaceModelContinuousLinearEquiv (I := I) tail.splitPoint).symm
+                (tail.branch.inv y))) 0 1 by
+      rfl]
+    rw [DifferentialGeometry.Geometry.Comparison.HalfSquaredDistance.arcLength_radial, sub_zero, one_mul]
+    rfl
+  have hvSupport_t : ∀ y : M, vSupport t y = rho0 y := by
+    intro y
+    rw [show vSupport t y = L₁ t + L₂ t y by rfl,
+      hL₁_t, hL₂_t]
+  have htarget_ev :
+      ∀ᶠ p : Real × M in 𝓝 (t, x), p.2 ∈ tail.branch.dom := by
+    exact continuousAt_snd.preimage_mem_nhds
+      (tail.branch.hom.open_target.mem_nhds tail.target_mem)
+  have hupper :
+      ∀ᶠ p in 𝓝[spacetimeSlab (M := M) T] (t, x),
+        (riemannianEDistOf
+          (I := I) (S.metric p.1) O p.2).toReal ≤
+          vSupport p.1 p.2 := by
+    filter_upwards [htarget_ev.filter_mono inf_le_left] with p hp
+    have hdist :
+        riemannianEDistOf (I := I) (S.metric p.1) O p.2 ≤
+          ENNReal.ofReal (L₁ p.1) + ENNReal.ofReal (L₂ p.1 p.2) := by
+      calc
+        riemannianEDistOf (I := I) (S.metric p.1) O p.2 =
+            riemannianEDistOf (I := I) (S.metric p.1)
+              (γ 0) (δ p.2 1) := by rw [hγ_zero, hδ_one p.2 hp]
+        _ ≤ ENNReal.ofReal (L₁ p.1) +
+              ENNReal.ofReal (L₂ p.1 p.2) := by
+          exact edistOf_le_two_arcs
+            (I := I) (S.metric p.1)
+              (a := 0) (b := 1) (c := 0) (d := 1)
+              zero_le_one zero_le_one
+              (hγ_smooth.contMDiffOn)
+              ((hδ_smooth p.2).contMDiffOn)
+              (hγ_one.trans (hδ_zero p.2).symm)
+    have hL₁_nonneg : 0 ≤ L₁ p.1 := by
+      dsimp only [L₁]
+      unfold DifferentialGeometry.Geometry.Comparison.Variation.Curve.arcLength
+      exact intervalIntegral.integral_nonneg zero_le_one
+        (fun u _ => Real.sqrt_nonneg _)
+    have hL₂_nonneg : 0 ≤ L₂ p.1 p.2 := by
+      dsimp only [L₂]
+      unfold DifferentialGeometry.Geometry.Comparison.Variation.Curve.arcLength
+      exact intervalIntegral.integral_nonneg zero_le_one
+        (fun u _ => Real.sqrt_nonneg _)
+    have hreal :=
+      ENNReal.toReal_mono
+        (ENNReal.add_ne_top.mpr
+          ⟨ENNReal.ofReal_ne_top, ENNReal.ofReal_ne_top⟩) hdist
+    rw [ENNReal.toReal_add ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top,
+      ENNReal.toReal_ofReal hL₁_nonneg,
+      ENNReal.toReal_ofReal hL₂_nonneg] at hreal
+    exact hreal
+  have htreg : t ∈ D.regular :=
+    hreg ⟨htpos, ht.2⟩
+  have hγ_velocity : ∀ u ∈ Set.Icc (0 : Real) 1,
+      mfderiv 𝓘(Real, Real) I γ u (1 : Real) ≠ 0 := by
+    intro u _hu
+    simpa only [γ] using
+      intrinsicGeo_velocity_ne
+        (I := I) (S.metric t) hEnorm O vLeft hvLeft_pos u
+  have hinv_x : tail.branch.inv x = (tail.endpointVector : E) := by
+    have hleft := tail.branch.left_inv tail.source_mem
+    have hexp :
+        expMapIntrinsic (I := I) (S.metric t) hEnorm tail.splitPoint
+          ((tangentSpaceModelContinuousLinearEquiv (I := I) tail.splitPoint).symm
+            (tail.endpointVector : E)) = x := by
+      convert! tail.exp_eq using 1
+    rw [hexp] at hleft
+    exact hleft
+  have hu_round :
+      (tangentSpaceModelContinuousLinearEquiv (I := I) tail.splitPoint).symm
+        (tail.endpointVector : E) = tail.endpointVector := by
+    with_unfolding_all
+      exact (tangentSpaceModelContinuousLinearEquiv (I := I) tail.splitPoint).symm_apply_apply
+        tail.endpointVector
+  have hu_pos :
+      0 < (S.metric t).inner tail.splitPoint tail.endpointVector tail.endpointVector := by
+    apply Real.sqrt_pos.mp
+    rw [tail.endpointVector_norm]
+    exact tail.terminalLength_pos
+  have hinv_pos :
+      0 < (S.metric t).inner tail.splitPoint
+        ((tangentSpaceModelContinuousLinearEquiv (I := I) tail.splitPoint).symm
+          (tail.branch.inv x))
+        ((tangentSpaceModelContinuousLinearEquiv (I := I) tail.splitPoint).symm
+          (tail.branch.inv x)) := by
+    rw [hinv_x]
+    rw [hu_round]
+    exact hu_pos
+  have hδx_velocity : ∀ u ∈ Set.Icc (0 : Real) 1,
+      mfderiv 𝓘(Real, Real) I (δ x) u (1 : Real) ≠ 0 := by
+    intro u _hu
+    simpa only [δ] using
+      intrinsicGeo_velocity_ne
+        (I := I) (S.metric t) hEnorm tail.splitPoint
+          ((tangentSpaceModelContinuousLinearEquiv (I := I) tail.splitPoint).symm
+            (tail.branch.inv x))
+          hinv_pos u
+  have hδ_ball : ∀ u ∈ Set.Icc (0 : Real) 1,
+      δ x u ∈ Metric.eball O (ENNReal.ofReal R) := by
+    intro u hu
+    have hu' : u ∈ Set.Icc (0 : Real) tail.conjugateScale :=
+      ⟨hu.1, hu.2.trans tail.one_lt_conjugateScale.le⟩
+    simpa only [δ, hinv_x, hu_round] using tail.mem_eball hreach hu'
+  have hbpos : 0 < tail.conjugateScale := zero_lt_one.trans tail.one_lt_conjugateScale
+  have htailpos : 0 < tail.terminalLength * tail.conjugateScale :=
+    mul_pos tail.terminalLength_pos hbpos
+  have hleftR : tail.initialLength < R := by
+    linarith
+  have hR : 0 < R := tail.initialLength_pos.trans hleftR
+  have hγ_ball : ∀ u ∈ Set.Icc (0 : Real) 1,
+      γ u ∈ Metric.eball O (ENNReal.ofReal R) := by
+    intro u hu
+    have hseg :=
+      DifferentialGeometry.Geometry.Exponential.intrinsicGeodesic_riemannianEDist_le
+        (I := I) (S.metric t) hEnorm O vLeft
+          (s := (0 : Real)) (t := u) hu.1
+    have hseg' :
+        Manifold.riemannianEDist I O (γ u) ≤
+          ENNReal.ofReal (tail.initialLength * u) := by
+      with_unfolding_all
+        simpa only [γ, intrinsicGeodesic_zero, hvLeft_norm', sub_zero]
+          using hseg
+    have hmul : tail.initialLength * u < R := by
+      calc
+        tail.initialLength * u ≤ tail.initialLength * 1 :=
+          mul_le_mul_of_nonneg_left hu.2 tail.initialLength_nonneg
+        _ = tail.initialLength := mul_one _
+        _ < R := hleftR
+    rw [Metric.mem_eball,
+      IsRiemannianManifold.out (I := I) (γ u) O]
+    rw [Manifold.riemannianEDist_comm]
+    exact hseg'.trans_lt ((ENNReal.ofReal_lt_ofReal_iff hR).2 hmul)
+  have hL₁_deriv :=
+    pathLength_timeDeriv_of_ricciFlow
+      (I := I) S hS zero_le_one htreg γ hγ_smooth hγ_velocity
+  have hL₂_deriv :=
+    pathLength_timeDeriv_of_ricciFlow
+      (I := I) S hS zero_le_one htreg (δ x) (hδ_smooth x) hδx_velocity
+  have hL₁_diff : DifferentiableAt Real L₁ t := by
+    simpa only [L₁] using hL₁_deriv.differentiableAt
+  have hL₂_diff : DifferentiableAt Real (fun s => L₂ s x) t := by
+    simpa only [L₂] using hL₂_deriv.differentiableAt
+  have hL₁_lower :
+      -Λ * L₁ t ≤ deriv L₁ t := by
+    simpa only [L₁] using
+      pathLength_deriv_ge
+        (I := I) S hS (A := Λ) zero_le_one htreg γ hγ_smooth hγ_velocity
+          (fun u hu => hricBall (γ u) (hγ_ball u hu)
+            (mfderiv 𝓘(Real, Real) I γ u (1 : Real)))
+  have hL₂_lower :
+      -Λ * L₂ t x ≤ deriv (fun s => L₂ s x) t := by
+    simpa only [L₂] using
+      pathLength_deriv_ge
+        (I := I) S hS (A := Λ) zero_le_one htreg (δ x)
+          (hδ_smooth x) hδx_velocity
+          (fun u hu => hricBall (δ x u) (hδ_ball u hu)
+            (mfderiv 𝓘(Real, Real) I (δ x) u (1 : Real)))
+  have hv_diffAt :
+      DifferentiableAt Real (fun s => vSupport s x) t := by
+    change DifferentiableAt Real (fun s => L₁ s + L₂ s x) t
+    exact hL₁_diff.add hL₂_diff
+  have hv_lower :
+      -Λ * vSupport t x ≤ deriv (fun s => vSupport s x) t := by
+    change -Λ * (L₁ t + L₂ t x) ≤
+      deriv (fun s => L₁ s + L₂ s x) t
+    have hderiv_add :
+        deriv (fun s => L₁ s + L₂ s x) t =
+          deriv L₁ t + deriv (fun s => L₂ s x) t := by
+      with_unfolding_all exact deriv_add hL₁_diff hL₂_diff
+    rw [hderiv_add]
+    linarith
+  have hrho0_ev' :
+      ∀ᶠ y in 𝓝 x,
+        MDifferentiableAt I 𝓘(Real, Real) rho0 y := by
+    simpa only [rho0] using hrho0_ev
+  have hgrad0' :
+      MDiffAt
+        (T% fun y : M =>
+          gradientFun (I := I) (S.metric t) rho0 y) x := by
+    simpa only [rho0] using hgrad0
+  have hgrad0_norm' :
+      (S.metric t).inner x
+          (gradientFun (I := I) (S.metric t) rho0 x)
+          (gradientFun (I := I) (S.metric t) rho0 x) = 1 := by
+    simpa only [rho0] using hgrad0_norm
+  have hlap0' :
+      laplacian
+          (I := I) (leviCivitaConnection (I := I) (S.metric t))
+          (S.metric t) rho0 x ≤
+        2 * n / r + n * q := by
+    rw [hn]
+    simpa only [rho0] using hlap0
+  refine ⟨{
+    rho0 := rho0
+    support := vSupport
+    support_t := ?_
+    rho0_x := ?_
+    upper_nhds := hupper
+    time_diff := hv_diffAt
+    time_lower := hv_lower
+    space_diff_nhds := hrho0_ev'
+    grad_diff := hgrad0'
+    grad_sq := hgrad0_norm'
+    lap_upper := hlap0'
+  }⟩
+  · funext y
+    exact hvSupport_t y
+  · exact hrho0_x
+
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace in
+private theorem calabi_core_of_solution
+    [RiemannianBundle (fun y : M => TangentSpace I y)]
+    [PseudoEMetricSpace M] [IsRiemannianManifold I M] [CompleteSpace M]
+    [IsContinuousRiemannianBundle E
+      (fun y : M => TangentSpace I y)]
+    {D : RealTimeInterval}
+    (S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M))
+    (hS : IsSolutionOn (I := I) S D)
+    (O : M)
+    {T Λ t r n q : Real}
+    (hreg : Set.Ioc 0 T ⊆ D.regular)
+    (hricQuad : ∀ s ∈ Set.Icc 0 T, ∀ y : M,
+      ∀ v : TangentSpace I y,
+        |ricciTensor (I := I) (S.metric s) y v v| ≤
+          Λ * (S.metric s).inner y v v)
+    (ht : t ∈ Set.Icc 0 T)
+    (htpos : 0 < t)
+    (x : M)
+    (hfinite : Manifold.riemannianEDist I O x ≠ (⊤ : ENNReal))
+    (hOx : O ≠ x)
+    (hEnorm : IsMetricNorm (I := I) (M := M) (S.metric t))
+    (hq : 0 ≤ q)
+    (hRicLower :
+      DifferentialGeometry.Geometry.Comparison.BonnetMyers.RicciBoundedBelow
+        (I := I) (S.metric t) (-(n * q ^ 2)))
+    (hr : r = (Manifold.riemannianEDist I O x).toReal)
+    (hn :
+      n = ((Module.finrank Real E - 1 : Nat) : Real)) :
+    Nonempty (CalabiFlowCore (I := I) S O T t x Λ r n q) := by
+  classical
+  have hRicLower' :
+      DifferentialGeometry.Geometry.Comparison.BonnetMyers.RicciBoundedBelow
+        (I := I) (S.metric t)
+          (-(((Module.finrank Real E - 1 : Nat) : Real) * q ^ 2)) := by
+    simpa only [← hn] using hRicLower
+  obtain ⟨tail, _⟩ :=
+    exists_calabiData
+      (I := I) (S.metric t) hEnorm q hq hRicLower' hOx hfinite
+  let R : Real := tail.initialLength + tail.terminalLength * tail.conjugateScale + 1
+  have hreach : tail.initialLength + tail.terminalLength * tail.conjugateScale < R := by
+    dsimp only [R]
+    linarith
+  have hRicTail : 0 < Module.finrank Real E - 1 →
+      let γ : Real → M :=
+        intrinsicGeodesic
+          (I := I) (S.metric t) hEnorm tail.splitPoint tail.endpointVector
+      ∀ u ∈ Set.Ioo (0 : Real) tail.conjugateScale,
+        -(((Module.finrank Real E - 1 : Nat) : Real) * q ^ 2) *
+              (S.metric t).inner (γ u)
+                (DifferentialGeometry.Geometry.Connection.ParallelTransport.curveVelocity
+                  (I := I) γ u)
+                (DifferentialGeometry.Geometry.Connection.ParallelTransport.curveVelocity
+                  (I := I) γ u) ≤
+          ricciTensor (I := I) (S.metric t) (γ u)
+            (DifferentialGeometry.Geometry.Connection.ParallelTransport.curveVelocity
+              (I := I) γ u)
+            (DifferentialGeometry.Geometry.Connection.ParallelTransport.curveVelocity
+              (I := I) γ u) := by
+    intro _
+    dsimp only
+    intro u _
+    exact hRicLower' _ _
+  subst r
+  exact calabi_core_of_tail
+    (I := I) S hS O hreg
+      (fun y _hy v => hricQuad t ht y v) ht htpos x hEnorm
+      tail hreach hq hRicTail hn
+
+omit [NeZero (Module.finrank ℝ E)] [I.Boundaryless]
+  [SigmaCompactSpace M] [T2Space M] in
+private theorem CalabiFlowCore.scale
+    [VectorBundle Real E (TangentSpace I : M → Type _)]
+    {S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M)}
+    {O x : M} {T t d Λ r n q : Real}
+    (C : CalabiFlowCore (I := I) S O T t x Λ r n q)
+    (hT : 0 < T)
+    (ht : t ∈ Set.Icc 0 T)
+    (hcoef :
+      2 * (d - 1) / r + Real.sqrt ((d - 1) * Λ) =
+        2 * n / r + n * q) :
+    Nonempty (ScaledDistanceSupport (I := I) S O T t x d Λ r) := by
+  let rho : Real → M → Real := fun s y =>
+    Real.exp (Λ * s) * C.support s y
+  have hrho_t : ∀ y : M,
+      rho t y = Real.exp (Λ * t) * C.rho0 y := by
+    intro y
+    rw [show rho t y = Real.exp (Λ * t) * C.support t y by rfl,
+      C.support_t]
+  have hrho_tx : rho t x = Real.exp (Λ * t) * r := by
+    rw [hrho_t, C.rho0_x]
+  have hupper :
+      ∀ᶠ p in 𝓝[spacetimeSlab (M := M) T] (t, x),
+        Real.exp (Λ * p.1) *
+            (riemannianEDistOf
+              (I := I) (S.metric p.1) O p.2).toReal ≤
+          rho p.1 p.2 := by
+    filter_upwards [C.upper_nhds] with p hp
+    exact mul_le_mul_of_nonneg_left hp (Real.exp_pos _).le
+  have hrho_t_fun :
+      rho t = Real.exp (Λ * t) • C.rho0 := by
+    funext y
+    simpa only [Pi.smul_apply, smul_eq_mul] using hrho_t y
+  have hrho_space :
+      ∀ᶠ y in 𝓝 x,
+        MDifferentiableAt I 𝓘(Real, Real) (rho t) y := by
+    rw [hrho_t_fun]
+    filter_upwards [C.space_diff_nhds] with y hy
+    exact hy.const_smul _
+  have hgrad_ev :
+      (fun y : M =>
+        gradientFun (I := I) (S.metric t) (rho t) y) =ᶠ[𝓝 x]
+        (fun y : M =>
+          Real.exp (Λ * t) •
+            gradientFun (I := I) (S.metric t) C.rho0 y) := by
+    filter_upwards [C.space_diff_nhds] with y hy
+    rw [hrho_t_fun]
+    exact
+      gradientFun_const_smul
+        (I := I) (S.metric t) (Real.exp (Λ * t)) hy
+  have hgrad_scaled :
+      MDiffAt
+        (T% fun y : M =>
+          Real.exp (Λ * t) •
+            gradientFun (I := I) (S.metric t) C.rho0 y) x := by
+    simpa only [Pi.smul_apply] using
+      C.grad_diff.smul_const_section (a := Real.exp (Λ * t))
+  have hgrad_total :
+      (T% fun y : M =>
+        gradientFun (I := I) (S.metric t) (rho t) y) =ᶠ[𝓝 x]
+        (T% fun y : M =>
+          Real.exp (Λ * t) •
+            gradientFun (I := I) (S.metric t) C.rho0 y) := by
+    filter_upwards [hgrad_ev] with y hy
+    change TotalSpace.mk' E y _ = TotalSpace.mk' E y _
+    rw [hy]
+  have hrho_grad :
+      MDiffAt
+        (T% fun y : M =>
+          gradientFun (I := I) (S.metric t) (rho t) y) x :=
+    hgrad_scaled.congr_of_eventuallyEq hgrad_total
+  have hgrad_x :
+      gradientFun (I := I) (S.metric t) (rho t) x =
+        Real.exp (Λ * t) •
+          gradientFun (I := I) (S.metric t) C.rho0 x :=
+    hgrad_ev.self_of_nhds
+  have hexp_sq :
+      Real.exp (Λ * t) ^ 2 = Real.exp (2 * Λ * t) := by
+    rw [← Real.exp_nat_mul]
+    congr 1
+    push_cast
+    ring
+  have hrho_grad_norm :
+      (S.metric t).inner x
+          (gradientFun (I := I) (S.metric t) (rho t) x)
+          (gradientFun (I := I) (S.metric t) (rho t) x) ≤
+        Real.exp (2 * Λ * t) := by
+    rw [hgrad_x, SmoothRiemannianMetric.metric_inner_smul_self (I := I) (S.metric t) x,
+      C.grad_sq, mul_one, hexp_sq]
+  have huniq :=
+    uniqueDiffOn_Icc hT t ht
+  have hv_time :
+      DifferentiableWithinAt Real
+        (fun s => C.support s x) (Set.Icc 0 T) t :=
+    C.time_diff.differentiableWithinAt
+  have hcancel :
+      0 ≤
+        derivWithin (fun s => C.support s x) (Set.Icc 0 T) t +
+          Λ * C.support t x := by
+    rw [C.time_diff.derivWithin huniq]
+    linarith [C.time_lower]
+  have hlin :
+      HasDerivAt (fun s : Real => Λ * s) Λ t := by
+    simpa using (hasDerivAt_id t).const_mul Λ
+  have hexp :
+      HasDerivAt (fun s : Real => Real.exp (Λ * s))
+        (Real.exp (Λ * t) * Λ) t :=
+    hlin.exp
+  have hrho_time :
+      DifferentiableWithinAt Real
+        (fun s => rho s x) (Set.Icc 0 T) t := by
+    change DifferentiableWithinAt Real
+      (fun s => Real.exp (Λ * s) * C.support s x) _ t
+    exact hexp.differentiableAt.differentiableWithinAt.mul hv_time
+  have hrho_deriv :
+      derivWithin (fun s => rho s x) (Set.Icc 0 T) t =
+        Real.exp (Λ * t) *
+          (derivWithin (fun s => C.support s x) (Set.Icc 0 T) t +
+            Λ * C.support t x) := by
+    change derivWithin
+      (fun s => Real.exp (Λ * s) * C.support s x) _ t = _
+    rw [derivWithin_fun_mul
+      hexp.differentiableAt.differentiableWithinAt hv_time,
+      hexp.differentiableAt.derivWithin huniq, hexp.deriv]
+    ring
+  have hlap_rho :
+      laplacianAt (I := I) (DifferentialGeometry.Geometry.Metric.Family.flowG (I := I) S) t (rho t) x =
+        Real.exp (Λ * t) *
+          laplacian
+            (I := I) (leviCivitaConnection (I := I) (S.metric t))
+            (S.metric t) C.rho0 x := by
+    rw [hrho_t_fun, laplacianAt_eq]
+    simpa only [DifferentialGeometry.Geometry.Metric.Family.flowG, DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily.connection] using
+      (laplacian_smul_at
+        (I := I) (leviCivitaConnection (I := I) (S.metric t))
+          (S.metric t) (Real.exp (Λ * t))
+          C.space_diff_nhds C.grad_diff)
+  have hpar :
+      -Real.exp (Λ * t) * (2 * n / r + n * q) ≤
+        parabolicOperatorWithDrift
+          (I := I) (DifferentialGeometry.Geometry.Metric.Family.flowG (I := I) S) T
+          (fun _ y => (0 : TangentSpace I y)) rho t x := by
+    rw [parabolicOperatorWithDrift_eq,
+      heatOperatorWithDrift_zero_drift, heatOperator_eq_laplacianAt,
+      hrho_deriv, hlap_rho]
+    have htime_mul :=
+      mul_nonneg (Real.exp_pos (Λ * t)).le hcancel
+    have hlap_mul :=
+      mul_le_mul_of_nonneg_left C.lap_upper (Real.exp_pos (Λ * t)).le
+    linarith
+  refine ⟨{
+    rho := rho
+    eq_at := hrho_tx
+    upper_nhds := hupper
+    time_diff := hrho_time
+    space_diff_nhds := hrho_space
+    grad_diff := hrho_grad
+    grad_sq := hrho_grad_norm
+    par_lower := ?_
+  }⟩
+  rw [hcoef]
+  exact hpar
+
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace in
+theorem exists_scaled_distance_support_of_calabi_tail
+    [RiemannianBundle (fun y : M => TangentSpace I y)]
+    [PseudoEMetricSpace M] [IsRiemannianManifold I M] [CompleteSpace M]
+    [IsContinuousRiemannianBundle E
+      (fun y : M => TangentSpace I y)]
+    {D : RealTimeInterval}
+    (S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M))
+    (hS : IsSolutionOn (I := I) S D)
+    (O : M)
+    {T t d Λ r q R : Real}
+    (hT : 0 < T)
+    (hreg : Set.Ioc 0 T ⊆ D.regular)
+    (ht : t ∈ Set.Icc 0 T)
+    (htpos : 0 < t)
+    (x : M)
+    (hEnorm : IsMetricNorm (I := I) (M := M) (S.metric t))
+    (tail : CalabiTail
+      (I := I) (S.metric t) hEnorm O x r)
+    (hreach : tail.initialLength + tail.terminalLength * tail.conjugateScale < R)
+    (hq : 0 ≤ q)
+    (hRicTail : 0 < Module.finrank Real E - 1 →
+      let γ : Real → M :=
+        intrinsicGeodesic
+          (I := I) (S.metric t) hEnorm tail.splitPoint tail.endpointVector
+      ∀ u ∈ Set.Ioo (0 : Real) tail.conjugateScale,
+        -(((Module.finrank Real E - 1 : Nat) : Real) * q ^ 2) *
+              (S.metric t).inner (γ u)
+                (DifferentialGeometry.Geometry.Connection.ParallelTransport.curveVelocity
+                  (I := I) γ u)
+                (DifferentialGeometry.Geometry.Connection.ParallelTransport.curveVelocity
+                  (I := I) γ u) ≤
+          ricciTensor (I := I) (S.metric t) (γ u)
+            (DifferentialGeometry.Geometry.Connection.ParallelTransport.curveVelocity
+              (I := I) γ u)
+            (DifferentialGeometry.Geometry.Connection.ParallelTransport.curveVelocity
+              (I := I) γ u))
+    (hricBall : ∀ y ∈ Metric.eball O (ENNReal.ofReal R),
+      ∀ v : TangentSpace I y,
+        |ricciTensor (I := I) (S.metric t) y v v| ≤
+          Λ * (S.metric t).inner y v v)
+    (hcoef :
+      2 * (d - 1) / r + Real.sqrt ((d - 1) * Λ) =
+        2 * ((Module.finrank Real E - 1 : Nat) : Real) / r +
+          ((Module.finrank Real E - 1 : Nat) : Real) * q) :
+    Nonempty (ScaledDistanceSupport (I := I) S O T t x d Λ r) := by
+  let n : Real := ((Module.finrank Real E - 1 : Nat) : Real)
+  obtain ⟨core⟩ :=
+    calabi_core_of_tail
+      (I := I) (Λ := Λ) (n := n) S hS O hreg hricBall ht htpos x
+        hEnorm tail hreach hq hRicTail rfl
+  obtain ⟨h⟩ := core.scale (d := d) hT ht (by
+    simpa only [n] using hcoef)
+  exact ⟨h⟩
+
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace in
+private opaque completeInst
+    (g : SmoothRiemannianMetric I M)
+    (h : RiemannianMetricComplete (I := I) g) :
+    letI : IsManifold I 1 M :=
+      IsManifold.of_le
+        (I := I) (M := M) (n := ∞)
+        (by decide : (1 : WithTop ℕ∞) ≤ ∞)
+    letI : TopologicalSpace.MetrizableSpace M :=
+      Manifold.metrizableSpace I M
+    letI : T3Space M := inferInstance
+    letI : RiemannianBundle (fun y : M => TangentSpace I y) :=
+      ⟨g.toRiemannianMetric⟩
+    letI : IsContinuousRiemannianBundle E
+        (fun y : M => TangentSpace I y) :=
+      ⟨⟨g.inner, g.contMDiff.continuous, by intro y v w; rfl⟩⟩
+    letI : EMetricSpace M :=
+      EMetricSpace.ofRiemannianMetric I M
+    CompleteSpace M := by
+  exact h.complete
+
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace in
+theorem exists_scaled_distance_support_of_ricci_bound
+    {D : RealTimeInterval}
+    (S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M))
+    (hS : IsSolutionOn (I := I) S D)
+    (O : M)
+    {T t Λ : Real}
+    (hT : 0 < T)
+    (hreg : Set.Ioc 0 T ⊆ D.regular)
+    (hΛ : 0 ≤ Λ)
+    (hricQuad : ∀ s ∈ Set.Icc 0 T, ∀ y : M,
+      ∀ v : TangentSpace I y,
+        |ricciTensor (I := I) (S.metric s) y v v| ≤
+          Λ * (S.metric s).inner y v v)
+    (hcomplete_t :
+      RiemannianMetricComplete (I := I) (S.metric t))
+    (ht : t ∈ Set.Icc 0 T)
+    (htpos : 0 < t)
+    (x : M)
+    (hfinite :
+      riemannianEDistOf (I := I) (S.metric t) O x ≠ ⊤)
+    (hOx : O ≠ x) :
+    Nonempty
+      (ScaledDistanceSupport (I := I) S O T t x
+        (Module.finrank Real E : Real) Λ
+        (riemannianEDistOf
+          (I := I) (S.metric t) O x).toReal) := by
+  classical
+  let dNat : Nat := Module.finrank Real E
+  let d : Real := (dNat : Real)
+  let nNat : Nat := dNat - 1
+  let n : Real := (nNat : Real)
+  let r : Real :=
+    (riemannianEDistOf (I := I) (S.metric t) O x).toReal
+  have hdNat_pos : 0 < dNat := by
+    exact Nat.pos_of_ne_zero (NeZero.ne _)
+  have hdNat_one : 1 ≤ dNat := hdNat_pos
+  have hdn : d - 1 = n := by
+    dsimp only [d, n, nNat]
+    rw [Nat.cast_sub hdNat_one]
+    norm_num
+  let : IsManifold I 1 M :=
+    IsManifold.of_le
+      (I := I) (M := M) (n := ∞)
+      (by decide : (1 : WithTop ℕ∞) ≤ ∞)
+  let : TopologicalSpace.MetrizableSpace M := Manifold.metrizableSpace I M
+  let : T3Space M := inferInstance
+  let : RiemannianBundle (fun y : M => TangentSpace I y) :=
+    ⟨(S.metric t).toRiemannianMetric⟩
+  let : IsContinuousRiemannianBundle E
+      (fun y : M => TangentSpace I y) :=
+    ⟨⟨(S.metric t).inner,
+      (S.metric t).contMDiff.continuous,
+      by intro y v w; rfl⟩⟩
+  let : EMetricSpace M :=
+    EMetricSpace.ofRiemannianMetric I M
+  let : CompleteSpace M :=
+    completeInst (I := I) (g := S.metric t) hcomplete_t
+  have hEnorm : IsMetricNorm (I := I) (M := M) (S.metric t) := by
+    intro y w
+    rw [← ofReal_norm, norm_eq_sqrt_real_inner]
+    congr 2
+  have hfinite' :
+      Manifold.riemannianEDist I O x ≠ (⊤ : ENNReal) := by
+    simpa only [riemannianEDistOf] using hfinite
+  obtain ⟨q, hq, hRicLower, hnq⟩ :=
+    DifferentialGeometry.exists_calabi_coefficient_of_abs_ricci_le
+      (I := I) (S.metric t) hΛ (hricQuad t ht)
+  have hr : r = (Manifold.riemannianEDist I O x).toReal := by
+    simp only [r, riemannianEDistOf]
+  have hnDim :
+      n = ((Module.finrank Real E - 1 : Nat) : Real) := by
+    rfl
+  obtain ⟨core⟩ :=
+    calabi_core_of_solution
+      (I := I) S hS O hreg hricQuad ht htpos x hfinite' hOx
+        hEnorm hq hRicLower hr hnDim
+  have hcoef :
+      2 * (d - 1) / r + Real.sqrt ((d - 1) * Λ) =
+        2 * n / r + n * q := by
+    calc
+      2 * (d - 1) / r + Real.sqrt ((d - 1) * Λ) =
+          2 * n / r + Real.sqrt ((d - 1) * Λ) := by rw [hdn]
+      _ = 2 * n / r + n * q := by rw [hnq]
+  obtain ⟨h⟩ := core.scale hT ht hcoef
+  exact ⟨h⟩
+
+end Estimates.Distance
+
+end DifferentialGeometry.RicciFlow
+
+end

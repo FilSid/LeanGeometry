@@ -1,0 +1,918 @@
+module
+
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.LGeometry.Cost.Continuity.TimeParameter
+public import DifferentialGeometry.Analysis.Parabolic.TimeSobolev.H1.EnergyContinuity
+public import DifferentialGeometry.Analysis.Integration.Integral.UniformConvergence
+public import Mathlib.Topology.UniformSpace.Uniformizable
+public import DifferentialGeometry.Analysis.Parabolic.TimeSobolev.H1.Compactness.Basic
+public import DifferentialGeometry.Topology.UniformConvergence.CompactTarget
+
+@[expose] public section
+
+open DifferentialGeometry.Analysis.Parabolic
+
+set_option autoImplicit false
+
+noncomputable section
+
+namespace DifferentialGeometry.RicciFlow.Perelman
+
+open _root_.Bundle Filter Function MeasureTheory Set
+open scoped ContDiff _root_.Manifold _root_.Topology Interval
+
+open DifferentialGeometry.Analysis.Parabolic.TimeSobolev
+
+universe u uE uH
+
+variable {E : Type uE} [NormedAddCommGroup E] [InnerProductSpace Real E]
+  [FiniteDimensional Real E] [NeZero (Module.finrank Real E)]
+variable {H : Type uH} [TopologicalSpace H]
+variable {I : ModelWithCorners Real E H} [I.Boundaryless]
+variable {M : Type u} [PseudoMetricSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] [T2Space M] [CompactSpace M]
+variable {D : Analysis.TimeInterval.RealTimeInterval}
+
+omit [NeZero (Module.finrank Real E)] [I.Boundaryless] [CompactSpace M]
+  [T2Space M] in
+private theorem chartKin_param
+    {G : DifferentialGeometry.Geometry.Metric.Family.MetricConnectionFamilyOn (I := I) (M := M) D}
+    (hG : DifferentialGeometry.Geometry.Metric.Family.MetricFamilySmoothOn (I := I) (M := M) D G.metric)
+    (p : M) {L : Real} (hL : 0 ≤ L)
+    (tau : Nat → Real → Real) (tauLim : Real → Real)
+    (htau : ∀ n, ContinuousOn (tau n) (Icc (0 : Real) L))
+    (htauLim : ContinuousOn tauLim (Icc (0 : Real) L))
+    {J : Set Real} (hJc : IsCompact J) (hJreg : J ⊆ D.regular)
+    (htauJ : ∀ n (r : Icc (0 : Real) L), tau n r.1 ∈ J)
+    (htauLimJ : ∀ r : Icc (0 : Real) L, tauLim r.1 ∈ J)
+    (htauConvergence : TendstoUniformly
+      (fun n (r : Icc (0 : Real) L) ↦ tau n r.1)
+      (fun r ↦ tauLim r.1) atTop)
+    {K : Set E} (hKc : IsCompact K)
+    (hKchart : K ⊆ interior (extChartAt I p).target)
+    (v : Nat → timeH1 E L) (vLim : timeH1 E L)
+    (hvK : ∀ n (r : Icc (0 : Real) L), (v n).toFun r.1 ∈ K)
+    (hvLimK : ∀ r : Icc (0 : Real) L, vLim.toFun r.1 ∈ K)
+    (hv : TendstoUniformly
+      (fun n (r : Icc (0 : Real) L) ↦ (v n).toFun r.1)
+      (fun r ↦ vLim.toFun r.1) atTop)
+    (hdv : Tendsto (fun n ↦ (v n).deriv) atTop (nhds vLim.deriv)) :
+    Tendsto (fun n ↦ ∫ r in (0 : Real)..L,
+      (1 / 2 : Real) * inner Real
+        (DifferentialGeometry.Geometry.Operator.Family.Gram.chartGramOp (I := I) G p
+          (tau n r, (v n).toFun r) ((v n).deriv r))
+        ((v n).deriv r)) atTop
+      (nhds (∫ r in (0 : Real)..L,
+        (1 / 2 : Real) * inner Real
+          (DifferentialGeometry.Geometry.Operator.Family.Gram.chartGramOp (I := I) G p
+            (tauLim r, vLim.toFun r) (vLim.deriv r))
+          (vLim.deriv r))) := by
+  let : CompleteSpace E := FiniteDimensional.completeSpace Real E
+  have hinit : Tendsto (fun n ↦ (v n).initial) atTop (nhds vLim.initial) := by
+    have h0 := hv.tendsto_at ⟨0, ⟨le_rfl, hL⟩⟩
+    simpa only [timeH1.toFun_zero] using h0
+  have hpair : Tendsto (fun n ↦ ((v n).initial, (v n).deriv)) atTop
+      (nhds (vLim.initial, vLim.deriv)) := hinit.prodMk_nhds hdv
+  have hback := (WithLp.prodContinuousLinearEquiv 2 ℝ E (timeL2 E L)).symm.continuous.tendsto
+      (vLim.initial, vLim.deriv) |>.comp hpair
+  have hback' : Tendsto
+      (fun n ↦ WithLp.toLp 2 ((v n).initial, (v n).deriv)) atTop
+      (nhds (WithLp.toLp 2 (vLim.initial, vLim.deriv))) := by
+    simpa only [Function.comp_def, WithLp.prodContinuousLinearEquiv_symm_apply] using hback
+  have hu : Tendsto v atTop (nhds vLim) := by
+    exact hback'
+  exact DifferentialGeometry.Analysis.Parabolic.TimeSobolev.tendsto_integral_quadratic_of_tendsto_timeH1
+    (Q := fun tau u ↦ DifferentialGeometry.Geometry.Operator.Family.Gram.chartGramOp (I := I) G p (tau, u))
+    (J := J) (K := K) (L := L)
+    (u := v) (uLim := vLim)
+    (DifferentialGeometry.Geometry.Operator.Family.Gram.chartGramOp_cont (I := I) hG hJreg p hKchart)
+    hJc hKc htau htauLim htauConvergence htauJ htauLimJ
+    hu hvK hvLimK hL
+
+omit [NeZero (Module.finrank Real E)] [I.Boundaryless] [T2Space M] in
+private theorem lScalar_param
+    (S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M))
+    (hS : ScalarContinuousOn (I := I) (M := M) S D)
+    {Rn : Nat → Real} {R a b : Real} (hab : a ≤ b)
+    (hRn : Tendsto Rn atTop (nhds R))
+    {J : Set Real} (hJc : IsCompact J) (hJcar : J ⊆ D.carrier)
+    (hJn : ∀ n s, s ∈ Icc a b → Rn n - s ^ 2 ∈ J)
+    (hJlim : ∀ s ∈ Icc a b, R - s ^ 2 ∈ J)
+    (alpha : Nat → Real → M) (alphaLim : Real → M)
+    (halpha : ∀ n, ContinuousOn (alpha n) (Icc a b))
+    (hconv : TendstoUniformly
+      (fun n (s : Icc a b) ↦ alpha n s.1)
+      (fun s ↦ alphaLim s.1) atTop) :
+    Tendsto
+      (fun n ↦ ∫ s in a..b,
+        2 * s ^ 2 * S.scalar (Rn n - s ^ 2) (alpha n s))
+      atTop
+      (nhds (∫ s in a..b,
+        2 * s ^ 2 * S.scalar (R - s ^ 2) (alphaLim s))) := by
+  let : IsManifold I 1 M := IsManifold.of_le (by decide : (1 : WithTop ℕ∞) ≤ ∞)
+  let : CompleteSpace E := FiniteDimensional.completeSpace Real E
+  let : ContinuousSMul Real E := inferInstance
+  let : T2Space E := inferInstance
+  have hM : CompactSpace M := inferInstance
+  have hMuniv : IsCompact (univ : Set M) := hM.isCompact_univ
+  let P : Real × (Real × M) → Real := fun q ↦
+    2 * q.1 ^ 2 * S.scalar q.2.1 q.2.2
+  have hP : ContinuousOn P (Icc a b ×ˢ (J ×ˢ (univ : Set M))) := by
+    have hscalar : ContinuousOn (fun q : Real × (Real × M) ↦
+        S.scalar q.2.1 q.2.2) (Icc a b ×ˢ (J ×ˢ (univ : Set M))) :=
+      hS.scalar_continuousOn.comp continuous_snd.continuousOn
+        (fun q hq ↦ ⟨hJcar hq.2.1, mem_univ _⟩)
+    exact ((continuous_const.mul (continuous_fst.pow 2)).continuousOn.mul hscalar)
+  have halphaLim : ContinuousOn alphaLim (Icc a b) := by
+    rw [continuousOn_iff_continuous_domRestrict]
+    have hcont : ∀ᶠ n in atTop, Continuous (fun s : Icc a b => alpha n s.1) :=
+      Eventually.of_forall fun n => by
+        simpa only [Set.domRestrict_eq, Function.comp_def] using
+          (halpha n).domRestrict
+    simpa only [Set.domRestrict_eq, Function.comp_def] using
+      hconv.continuous hcont.frequently
+  have htime : TendstoUniformly
+      (fun n (s : Icc a b) ↦ Rn n - s.1 ^ 2)
+      (fun s ↦ R - s.1 ^ 2) atTop := by
+    rw [Metric.tendstoUniformly_iff]
+    intro eps heps
+    have hdiff : Tendsto (fun n ↦ Rn n - R) atTop (nhds 0) := by
+      simpa only [sub_self] using hRn.sub_const R
+    have hev : ∀ᶠ n in atTop, dist (Rn n - R) 0 < eps :=
+      hdiff.eventually (Metric.ball_mem_nhds 0 heps)
+    filter_upwards [hev] with n hn s
+    rw [dist_eq_norm] at hn ⊢
+    rw [norm_sub_rev]
+    have heq : (Rn n - s.1 ^ 2) - (R - s.1 ^ 2) = Rn n - R := by ring
+    rw [heq]
+    simpa only [sub_zero] using hn
+  have hpair : TendstoUniformly
+      (fun n (s : Icc a b) ↦ (Rn n - s.1 ^ 2, alpha n s.1))
+      (fun s ↦ (R - s.1 ^ 2, alphaLim s.1)) atTop := by
+    rw [Metric.tendstoUniformly_iff]
+    intro eps heps
+    have h1 := (Metric.tendstoUniformly_iff.1 htime) eps heps
+    have h2 := (Metric.tendstoUniformly_iff.1 hconv) eps heps
+    filter_upwards [h1, h2] with n hn1 hn2 s
+    rw [Prod.dist_eq]
+    exact max_lt (hn1 s) (hn2 s)
+  have hcomp : TendstoUniformly
+      (fun n (s : Icc a b) ↦
+        S.scalar (Rn n - s.1 ^ 2) (alpha n s.1))
+      (fun s ↦ S.scalar (R - s.1 ^ 2) (alphaLim s.1)) atTop := by
+    have huc : UniformContinuousOn (fun q : Real × M ↦ S.scalar q.1 q.2)
+        (J ×ˢ (univ : Set M)) :=
+      (hJc.prod hMuniv).uniformContinuousOn_of_continuous
+        (hS.scalar_continuousOn.mono (Set.prod_mono hJcar (le_refl _)))
+    exact huc.comp_tendstoUniformly
+      (s := J ×ˢ (univ : Set M))
+      (F := fun n (s : Icc a b) ↦ (Rn n - s.1 ^ 2, alpha n s.1))
+      (f := fun s ↦ (R - s.1 ^ 2, alphaLim s.1))
+      (fun n s ↦ ⟨hJn n s.1 s.2, mem_univ _⟩)
+      (fun s ↦ ⟨hJlim s.1 s.2, mem_univ _⟩)
+      hpair
+  let g : Icc a b → Real := fun s ↦ 2 * s.1 ^ 2
+  have hgcont : Continuous (fun x : Real => 2 * x ^ 2) := by fun_prop
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hgcont.continuousOn
+  let D : Real := max C 0 + 1
+  have hD : 0 < D := by positivity
+  have hbound : ∀ s : Icc a b, ‖g s‖ ≤ D := by
+    intro s
+    have h := hC s.1 s.2
+    dsimp only [g, D]
+    have hCmax : C ≤ max C 0 := le_max_left C 0
+    linarith
+  have hprod : TendstoUniformly
+      (fun n (s : Icc a b) ↦
+        g s * S.scalar (Rn n - s.1 ^ 2) (alpha n s.1))
+      (fun s ↦ g s * S.scalar (R - s.1 ^ 2) (alphaLim s.1)) atTop := by
+    rw [Metric.tendstoUniformly_iff] at hcomp ⊢
+    intro eps heps
+    have hev := hcomp (eps / D) (div_pos heps hD)
+    filter_upwards [hev] with n hn s
+    have hns := hn s
+    rw [dist_eq_norm] at hns ⊢
+    let a : Real := S.scalar (Rn n - s.1 ^ 2) (alpha n s.1)
+    let b : Real := S.scalar (R - s.1 ^ 2) (alphaLim s.1)
+    have hns' : ‖b - a‖ < eps / D := by
+      simpa only [a, b] using hns
+    change ‖g s * b - g s * a‖ < eps
+    have hdiff : g s * b - g s * a = g s * (b - a) := by ring
+    rw [hdiff, norm_mul]
+    calc
+      ‖g s‖ * ‖b - a‖ ≤ D * ‖b - a‖ :=
+        mul_le_mul_of_nonneg_right (hbound s) (norm_nonneg _)
+      _ < D * (eps / D) := mul_lt_mul_of_pos_left hns' hD
+      _ = eps := by field_simp
+  have hfg : TendstoUniformlyOn
+      (fun n (q : Real × Unit) ↦
+        2 * q.1 ^ 2 * S.scalar (Rn n - q.1 ^ 2) (alpha n q.1))
+      (fun q : Real × Unit ↦
+        2 * q.1 ^ 2 * S.scalar (R - q.1 ^ 2) (alphaLim q.1))
+      atTop (uIcc a b ×ˢ (univ : Set Unit)) := by
+    rw [Metric.tendstoUniformlyOn_iff]
+    intro eps heps
+    rw [Metric.tendstoUniformly_iff] at hprod
+    filter_upwards [hprod eps heps] with n hn q hq
+    exact hn ⟨q.1, by simpa only [uIcc_of_le hab] using hq.1⟩
+  have hf : ∀ᶠ n in atTop, ∀ t ∈ (univ : Set Unit),
+      IntervalIntegrable
+        (fun x : Real ↦ 2 * x ^ 2 * S.scalar (Rn n - x ^ 2) (alpha n x))
+        volume a b := by
+    filter_upwards with n
+    intro t ht
+    have hpairn : ContinuousOn
+        (fun x : Real ↦ (x, (Rn n - x ^ 2, alpha n x))) (Icc a b) :=
+      continuous_id.continuousOn.prodMk
+        ((continuous_const.sub (continuous_id.pow 2)).continuousOn.prodMk (halpha n))
+    have hcont : ContinuousOn
+        (fun x : Real ↦ 2 * x ^ 2 * S.scalar (Rn n - x ^ 2) (alpha n x))
+        (Icc a b) := by
+      simpa only [P] using hP.comp'
+        (f := fun x : Real => (x, (Rn n - x ^ 2, alpha n x)))
+        (g := P) hpairn (fun x hx ↦
+          (show (x, (Rn n - x ^ 2, alpha n x)) ∈
+              Icc a b ×ˢ (J ×ˢ (univ : Set M)) from
+            ⟨hx, hJn n x hx, mem_univ _⟩))
+    exact hcont.intervalIntegrable_of_Icc hab
+  have hg : ∀ t ∈ (univ : Set Unit),
+      IntervalIntegrable
+        (fun x : Real ↦ 2 * x ^ 2 * S.scalar (R - x ^ 2) (alphaLim x))
+        volume a b := by
+    intro t ht
+    have hpairLim : ContinuousOn
+        (fun x : Real ↦ (x, (R - x ^ 2, alphaLim x))) (Icc a b) :=
+      continuous_id.continuousOn.prodMk
+        ((continuous_const.sub (continuous_id.pow 2)).continuousOn.prodMk halphaLim)
+    have hcont : ContinuousOn
+        (fun x : Real ↦ 2 * x ^ 2 * S.scalar (R - x ^ 2) (alphaLim x))
+        (Icc a b) := by
+      simpa only [P] using hP.comp'
+        (f := fun x : Real => (x, (R - x ^ 2, alphaLim x)))
+        (g := P) hpairLim (fun x hx ↦
+          (show (x, (R - x ^ 2, alphaLim x)) ∈
+              Icc a b ×ˢ (J ×ˢ (univ : Set M)) from
+            ⟨hx, hJlim x hx, mem_univ _⟩))
+    exact hcont.intervalIntegrable_of_Icc hab
+  have hmain := TendstoUniformlyOn.intervalIntegral
+    (P := Unit) (E := Real) (l := atTop) (J := (univ : Set Unit))
+    (a := a) (b := b)
+    (f := fun n (q : Real × Unit) ↦
+      2 * q.1 ^ 2 * S.scalar (Rn n - q.1 ^ 2) (alpha n q.1))
+    (g := fun q : Real × Unit ↦
+      2 * q.1 ^ 2 * S.scalar (R - q.1 ^ 2) (alphaLim q.1))
+    hfg hf hg
+  simpa only using hmain.tendsto_at (mem_univ Unit.unit)
+
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace in
+omit [NeZero (Module.finrank Real E)] [T2Space M] in
+private theorem lAction_head_param
+    (S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M))
+    (hMet : DifferentialGeometry.Geometry.Metric.Family.MetricFamilySmoothOn (I := I) (M := M) D (S.family D).metric)
+    (hSc : ScalarContinuousOn (I := I) (M := M) S D)
+    {Rn : Nat → Real} {R a c : Real} (hac : a ≤ c)
+    (hRn : Tendsto Rn atTop (nhds R)) (p : M)
+    (alpha : Nat → Real → M) (gamma : Real → M)
+    (v : Nat → timeH1 E (c - a)) (vLim : timeH1 E (c - a))
+    (hsrc : ∀ n, MapsTo (alpha n) (Icc a c) (chartAt H p).source)
+    (hrep : ∀ n, EqOn (v n).toFun
+      (fun r ↦ extChartAt I p (alpha n (a + r)))
+      (Icc (0 : Real) (c - a)))
+    (hsrcLim : MapsTo gamma (Icc a c) (chartAt H p).source)
+    (hrepLim : EqOn vLim.toFun
+      (fun r ↦ extChartAt I p (gamma (a + r)))
+      (Icc (0 : Real) (c - a)))
+    {K : Set E} (hKc : IsCompact K)
+    (hKchart : K ⊆ interior (extChartAt I p).target)
+    (hvK : ∀ n (r : Icc (0 : Real) (c - a)), (v n).toFun r.1 ∈ K)
+    (hvLimK : ∀ r : Icc (0 : Real) (c - a), vLim.toFun r.1 ∈ K)
+    (hv : TendstoUniformly
+      (fun n (r : Icc (0 : Real) (c - a)) ↦ (v n).toFun r.1)
+      (fun r ↦ vLim.toFun r.1) atTop)
+    (hdv : Tendsto (fun n ↦ (v n).deriv) atTop (nhds vLim.deriv))
+    (halpha : ∀ n, ContinuousOn (alpha n) (Icc a c))
+    (huniform : TendstoUniformly
+      (fun n (s : Icc a c) ↦ alpha n s.1)
+      (fun s ↦ gamma s.1) atTop)
+    {J : Set Real} (hJc : IsCompact J) (hJreg : J ⊆ D.regular)
+    (hJn : ∀ n s, s ∈ Icc a c → Rn n - s ^ 2 ∈ J)
+    (hJlim : ∀ s ∈ Icc a c, R - s ^ 2 ∈ J) :
+    Tendsto (fun n ↦ lRegularizedAction S (Rn n) (alpha n) a c) atTop
+      (nhds (lRegularizedAction S R gamma a c)) := by
+  let : IsManifold I 1 M := IsManifold.of_le (by decide : (1 : WithTop ℕ∞) ≤ ∞)
+  let : CompleteSpace E := FiniteDimensional.completeSpace Real E
+  let : ContinuousSMul Real E := inferInstance
+  let : T2Space E := inferInstance
+  let tau : Nat → Real → Real := fun n r ↦ Rn n - (a + r) ^ 2
+  let tauLim : Real → Real := fun r ↦ R - (a + r) ^ 2
+  have hL : 0 ≤ c - a := sub_nonneg.mpr hac
+  have htau (n : Nat) : ContinuousOn (tau n) (Icc (0 : Real) (c - a)) :=
+    (continuous_const.sub ((continuous_const.add continuous_id).pow 2)).continuousOn
+  have htauLim : ContinuousOn tauLim (Icc (0 : Real) (c - a)) :=
+    (continuous_const.sub ((continuous_const.add continuous_id).pow 2)).continuousOn
+  have hshift (r : Icc (0 : Real) (c - a)) : a + r.1 ∈ Icc a c :=
+    ⟨by linarith only [r.2.1], by linarith only [r.2.2]⟩
+  have htauJ (n : Nat) (r : Icc (0 : Real) (c - a)) : tau n r.1 ∈ J := by
+    exact hJn n (a + r.1) (hshift r)
+  have htauLimJ (r : Icc (0 : Real) (c - a)) : tauLim r.1 ∈ J := by
+    exact hJlim (a + r.1) (hshift r)
+  have htauConvergence : TendstoUniformly
+      (fun n (r : Icc (0 : Real) (c - a)) ↦ tau n r.1)
+      (fun r ↦ tauLim r.1) atTop := by
+    rw [Metric.tendstoUniformly_iff]
+    intro epsilon hepsilon
+    have hev : ∀ᶠ n in atTop, dist (Rn n) R < epsilon :=
+      hRn.eventually (Metric.ball_mem_nhds R hepsilon)
+    filter_upwards [hev] with n hn
+    intro r
+    simpa only [tau, tauLim, dist_sub_right, dist_comm] using hn
+  have hkin := chartKin_param (I := I) hMet p hL tau tauLim
+    htau htauLim hJc hJreg htauJ htauLimJ htauConvergence hKc hKchart
+    v vLim hvK hvLimK hv hdv
+  have hpot := lScalar_param S hSc hac hRn hJc
+    (hJreg.trans D.regular_subset) hJn hJlim alpha gamma halpha huniform
+  let t : Fin 2 → Real :=
+    Fin.cases a (Fin.cases c fun k ↦ Fin.elim0 k)
+  have ht0 : t 0 = a := rfl
+  have ht1 : t (Fin.last 1) = c := rfl
+  have htLen : partitionIntervalLength t 0 = c - a := rfl
+  have htStart : t (0 : Fin 1).castSucc = a := rfl
+  have htEnd : t (0 : Fin 1).succ = c := rfl
+  have htmono : Monotone t := by
+    intro i j hij
+    fin_cases i <;> fin_cases j
+    · exact le_rfl
+    · exact hac
+    · exact False.elim ((by decide : ¬ ((1 : Fin 2) ≤ 0)) hij)
+    · exact le_rfl
+  have hact (n : Nat) : lRegularizedAction S (Rn n) (alpha n) a c =
+      (∫ r in (0 : Real)..(c - a), (1 / 2 : Real) * inner Real
+        (DifferentialGeometry.Geometry.Operator.Family.Gram.chartGramOp (I := I) (S.family D) p
+          (Rn n - (a + r) ^ 2, (v n).toFun r) ((v n).deriv r))
+        ((v n).deriv r)) +
+      ∫ s in a..c, 2 * s ^ 2 * S.scalar (Rn n - s ^ 2) (alpha n s) := by
+    have hregn : ∀ s ∈ Icc a c, Rn n - s ^ 2 ∈ D.regular :=
+      fun s hs ↦ hJreg (hJn n s hs)
+    let vn : (i : Fin 1) → timeH1 E (partitionIntervalLength t i) :=
+      Fin.cases (v n) fun k ↦ Fin.elim0 k
+    have hvn0 : vn 0 = v n := rfl
+    have hraw := lRegularizedAction_chart (I := I) (m := 1) S hMet hSc (Rn n) a c t htmono
+      ht0 ht1 (fun _ ↦ p) (alpha n)
+      vn
+      (fun i ↦ by
+        have hi : i = 0 := Fin.eq_zero i
+        subst i
+        simpa only [htStart, htEnd] using hsrc n)
+      (fun i ↦ by
+        have hi : i = 0 := Fin.eq_zero i
+        subst i
+        intro r hr
+        change r ∈ Icc (0 : Real) (c - a) at hr
+        change (vn 0).toFun r = extChartAt I p (alpha n (a + r))
+        rw [hvn0]
+        exact hrep n hr) hregn
+    rw [Fin.sum_univ_one] at hraw
+    dsimp only [partitionIntervalLength, t] at hraw
+    rw [hvn0] at hraw
+    exact hraw
+  have hactLim : lRegularizedAction S R gamma a c =
+      (∫ r in (0 : Real)..(c - a), (1 / 2 : Real) * inner Real
+        (DifferentialGeometry.Geometry.Operator.Family.Gram.chartGramOp (I := I) (S.family D) p
+          (R - (a + r) ^ 2, vLim.toFun r) (vLim.deriv r))
+        (vLim.deriv r)) +
+      ∫ s in a..c, 2 * s ^ 2 * S.scalar (R - s ^ 2) (gamma s) := by
+    have hregLim : ∀ s ∈ Icc a c, R - s ^ 2 ∈ D.regular :=
+      fun s hs ↦ hJreg (hJlim s hs)
+    let vLimFin : (i : Fin 1) → timeH1 E (partitionIntervalLength t i) :=
+      Fin.cases vLim fun k ↦ Fin.elim0 k
+    have hvLim0 : vLimFin 0 = vLim := rfl
+    have hraw := lRegularizedAction_chart (I := I) (m := 1) S hMet hSc R a c t htmono
+      ht0 ht1 (fun _ ↦ p) gamma
+      vLimFin
+      (fun i ↦ by
+        have hi : i = 0 := Fin.eq_zero i
+        subst i
+        simpa only [htStart, htEnd] using hsrcLim)
+      (fun i ↦ by
+        have hi : i = 0 := Fin.eq_zero i
+        subst i
+        intro r hr
+        change r ∈ Icc (0 : Real) (c - a) at hr
+        change (vLimFin 0).toFun r = extChartAt I p (gamma (a + r))
+        rw [hvLim0]
+        exact hrepLim hr) hregLim
+    rw [Fin.sum_univ_one] at hraw
+    dsimp only [partitionIntervalLength, t] at hraw
+    rw [hvLim0] at hraw
+    exact hraw
+  have hsum := hkin.add hpot
+  rw [show (fun n ↦ lRegularizedAction S (Rn n) (alpha n) a c) =
+      (fun n ↦
+        (∫ r in (0 : Real)..(c - a), (1 / 2 : Real) * inner Real
+          (DifferentialGeometry.Geometry.Operator.Family.Gram.chartGramOp (I := I) (S.family D) p
+            (Rn n - (a + r) ^ 2, (v n).toFun r) ((v n).deriv r))
+          ((v n).deriv r)) +
+        ∫ s in a..c, 2 * s ^ 2 * S.scalar (Rn n - s ^ 2) (alpha n s)) by
+        funext n
+        exact hact n,
+    hactLim]
+  simpa only [tau, tauLim] using hsum
+
+omit [NeZero (Module.finrank Real E)] [I.Boundaryless] [CompactSpace M] in
+private theorem rampDown_add_param {L : Real} (hL : 0 < L) (z w : E) :
+    timeH1.rampDown L (z + w) =
+      timeH1.rampDown L z + timeH1.rampDown L w :=
+  timeH1.rampDown_add hL z w
+
+private def rampDownLMParam (L : Real) (hL : 0 < L) :
+    E →ₗ[Real] timeH1 E L :=
+  timeH1.rampDownLinearMap L hL
+
+omit [NeZero (Module.finrank Real E)] in
+private theorem rampDown_lim_param {L : Real} (hL : 0 < L)
+    {z : Nat → E} {z₀ : E} (hz : Tendsto z atTop (nhds z₀)) :
+    Tendsto (fun n ↦ timeH1.rampDown L (z n)) atTop
+      (nhds (timeH1.rampDown L z₀)) :=
+  timeH1.rampDown_tendsto hL hz
+
+omit [NeZero (Module.finrank Real E)] [T2Space M] in
+theorem chart_head_T_lim
+    (S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M))
+    (hMet : DifferentialGeometry.Geometry.Metric.Family.MetricFamilySmoothOn (I := I) (M := M) D (S.family D).metric)
+    (hSc : ScalarContinuousOn (I := I) (M := M) S D)
+    {Rn : Nat → Real} {R a c : Real} (hRn : Tendsto Rn atTop (nhds R))
+    (hac : a < c) (p : M) (gamma : Real → M)
+    (u₀ : timeH1 E (c - a))
+    (hsrc₀ : MapsTo gamma (Icc a c) (chartAt H p).source)
+    (hrep₀ : EqOn u₀.toFun (fun r ↦ extChartAt I p (gamma (a + r)))
+      (Icc (0 : Real) (c - a)))
+    (z : Nat → E) (hz : Tendsto z atTop (nhds 0))
+    (K : Set E) (hKc : IsCompact K)
+    (hKchart : K ⊆ interior (extChartAt I p).target)
+    (hK : ∀ n (r : Icc (0 : Real) (c - a)),
+      (u₀ + timeH1.rampDown (c - a) (z n)).toFun r.1 ∈ K)
+    (hK₀ : ∀ r : Icc (0 : Real) (c - a), u₀.toFun r.1 ∈ K)
+    (J : Set Real) (hJc : IsCompact J) (hJreg : J ⊆ D.regular)
+    (hJn : ∀ n s, s ∈ Icc a c → Rn n - s ^ 2 ∈ J)
+    (hJlim : ∀ s ∈ Icc a c, R - s ^ 2 ∈ J) :
+    Tendsto
+      (fun n ↦ lRegularizedAction S (Rn n)
+        (fun s ↦ (extChartAt I p).symm
+          ((u₀ + timeH1.rampDown (c - a) (z n)).toFun (s - a))) a c)
+      atTop (nhds (lRegularizedAction S R gamma a c)) := by
+  let : IsManifold I 1 M := IsManifold.of_le (by decide : (1 : WithTop ℕ∞) ≤ ∞)
+  let : CompleteSpace E := FiniteDimensional.completeSpace Real E
+  let v : Nat → timeH1 E (c - a) := fun n ↦
+    u₀ + timeH1.rampDown (c - a) (z n)
+  let beta : Nat → Real → M := fun n s ↦
+    (extChartAt I p).symm ((v n).toFun (s - a))
+  let beta₀ : Real → M := fun s ↦
+    (extChartAt I p).symm (u₀.toFun (s - a))
+  have hL : 0 < c - a := sub_pos.mpr hac
+  have hv : Tendsto v atTop (nhds u₀) := by
+    have hr := rampDown_lim_param (E := E) hL hz
+    have hr₀ : timeH1.rampDown (c - a) (0 : E) = 0 := by
+      simpa only [zero_smul] using
+        timeH1.rampDown_smul hL (0 : Real) (0 : E)
+    simpa only [v, hr₀, add_zero] using tendsto_const_nhds.add hr
+  have hcoord := timeH1_tendstoUniformly v u₀ hv
+  have hderiv : Tendsto (fun n ↦ (v n).deriv) atTop (nhds u₀.deriv) := by
+    change Tendsto ((timeH1.timeDeriv E (c - a)) ∘ v) atTop
+      (nhds ((timeH1.timeDeriv E (c - a)) u₀))
+    exact (timeH1.timeDeriv E (c - a)).continuous.continuousAt.tendsto.comp hv
+  have hsymm : UniformContinuousOn (extChartAt I p).symm K :=
+    hKc.uniformContinuousOn_of_continuous <|
+      (continuousOn_extChartAt_symm p).mono (hKchart.trans interior_subset)
+  have huniform : TendstoUniformly
+      (fun n (s : Icc a c) ↦ beta n s.1)
+      (fun s ↦ beta₀ s.1) atTop := by
+    have hshift : MapsTo (fun s : Icc a c ↦ s.1 - a)
+        univ (Icc (0 : Real) (c - a)) := by
+      intro s _
+      exact ⟨sub_nonneg.mpr s.2.1, sub_le_sub_right s.2.2 a⟩
+    have hc' := hcoord.comp (fun s : Icc a c ↦
+      ⟨s.1 - a, hshift (mem_univ s)⟩)
+    apply UniformContinuousOn.comp_tendstoUniformly
+      (s := K) (F := fun n (s : Icc a c) ↦ (v n).toFun (s.1 - a))
+      (f := fun s ↦ u₀.toFun (s.1 - a))
+    · exact fun n s ↦ hK n ⟨s.1 - a, hshift (mem_univ s)⟩
+    · exact fun s ↦ hK₀ ⟨s.1 - a, hshift (mem_univ s)⟩
+    · exact hsymm
+    · simpa only [beta, beta₀, Function.comp_def] using hc'
+  have hcont (n : Nat) : ContinuousOn (beta n) (Icc a c) := by
+    have hcoordCont : ContinuousOn (fun s ↦ (v n).toFun (s - a))
+        (Icc a c) :=
+      (v n).continuousOn_toFun.comp (continuous_sub_right a).continuousOn
+        (fun s hs ↦ ⟨sub_nonneg.mpr hs.1, sub_le_sub_right hs.2 a⟩)
+    exact (continuousOn_extChartAt_symm p).comp hcoordCont
+      (fun s hs ↦ interior_subset (hKchart (hK n ⟨s - a,
+        ⟨sub_nonneg.mpr hs.1, sub_le_sub_right hs.2 a⟩⟩)))
+  have hsrc (n : Nat) : MapsTo (beta n) (Icc a c)
+      (chartAt H p).source := by
+    intro s hs
+    rw [← extChartAt_source (I := I) p]
+    exact (extChartAt I p).map_target
+      (interior_subset (hKchart (hK n ⟨s - a,
+        ⟨sub_nonneg.mpr hs.1, sub_le_sub_right hs.2 a⟩⟩)))
+  have hrep (n : Nat) : EqOn (v n).toFun
+      (fun r ↦ extChartAt I p (beta n (a + r)))
+      (Icc (0 : Real) (c - a)) := by
+    intro r hr
+    simp only [beta, add_sub_cancel_left]
+    exact ((extChartAt I p).right_inv
+      (interior_subset (hKchart (hK n ⟨r, hr⟩)))).symm
+  have hsrcLim : MapsTo beta₀ (Icc a c) (chartAt H p).source := by
+    intro s hs
+    rw [← extChartAt_source (I := I) p]
+    exact (extChartAt I p).map_target
+      (interior_subset (hKchart (hK₀ ⟨s - a,
+        ⟨sub_nonneg.mpr hs.1, sub_le_sub_right hs.2 a⟩⟩)))
+  have hrepLim : EqOn u₀.toFun
+      (fun r ↦ extChartAt I p (beta₀ (a + r)))
+      (Icc (0 : Real) (c - a)) := by
+    intro r hr
+    simp only [beta₀, add_sub_cancel_left]
+    exact ((extChartAt I p).right_inv
+      (interior_subset (hKchart (hK₀ ⟨r, hr⟩)))).symm
+  have hlim := lAction_head_param (I := I) S hMet hSc hac.le hRn p
+    beta beta₀ v u₀ hsrc hrep hsrcLim hrepLim hKc hKchart hK hK₀
+    hcoord hderiv hcont huniform hJc hJreg hJn hJlim
+  have heq : EqOn beta₀ gamma (Icc a c) := by
+    intro s hs
+    apply (extChartAt I p).injOn
+    · simpa only [extChartAt_source] using hsrcLim hs
+    · rw [extChartAt_source]
+      exact hsrc₀ hs
+    · calc
+        extChartAt I p (beta₀ s) = u₀.toFun (s - a) :=
+          (extChartAt I p).right_inv
+            (interior_subset (hKchart (hK₀ ⟨s - a,
+              ⟨sub_nonneg.mpr hs.1, sub_le_sub_right hs.2 a⟩⟩)))
+        _ = extChartAt I p (gamma (a + (s - a))) :=
+          hrep₀ ⟨sub_nonneg.mpr hs.1, sub_le_sub_right hs.2 a⟩
+        _ = extChartAt I p (gamma s) := by
+          congr 2
+          ring
+  have heqAct : lRegularizedAction S R beta₀ a c = lRegularizedAction S R gamma a c :=
+    lRegularizedAction_congr (I := I) S R beta₀ gamma a c (by
+      have heq' : EqOn beta₀ gamma (uIcc a c) := by
+        simpa only [uIcc_of_le hac.le] using heq
+      exact heq'.mono uIoo_subset_uIcc_self)
+  rw [heqAct] at hlim
+  simpa only [beta, v] using hlim
+
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace in
+omit [NeZero (Module.finrank Real E)] in
+private theorem lCost_lt_of_head_tail_param
+    (S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M)) (hS : IsSolutionOn (I := I) S D)
+    {R tau c : Real} (htau : 0 < tau) (hc : 0 < c)
+    (hcb : c < Real.sqrt tau) (x y : M) (alpha beta : Real → M)
+    (halpha : ContMDiff (modelWithCornersSelf Real Real) I 1 alpha)
+    (hbetaC1 : ContMDiffOn (modelWithCornersSelf Real Real) I 1 beta
+      (Icc (0 : Real) c))
+    (hbeta₀ : beta 0 = x) (hbetaC : beta c = alpha c)
+    (hend : alpha (Real.sqrt tau) = y)
+    (hreg : ∀ s ∈ Icc (0 : Real) (Real.sqrt tau), R - s ^ 2 ∈ D.regular)
+    (A : Real)
+    (hsmall : lRegularizedAction S R beta 0 c +
+      lRegularizedAction S R alpha c (Real.sqrt tau) < A) :
+    lCost S R x y tau < A := by
+  classical
+  let : IsManifold I 1 M := IsManifold.of_le (by decide : (1 : WithTop ℕ∞) ≤ ∞)
+  let b : Real := Real.sqrt tau
+  have hb : 0 < b := Real.sqrt_pos.2 htau
+  have hcb' : c < b := hcb
+  have hreg₀c : ∀ s ∈ Icc (0 : Real) c,
+      R - s ^ 2 ∈ D.regular := fun s hs ↦
+    hreg s ⟨hs.1, hs.2.trans hcb'.le⟩
+  have hregcb : ∀ s ∈ Icc c b,
+      R - s ^ 2 ∈ D.regular := fun s hs ↦
+    hreg s ⟨hc.le.trans hs.1, hs.2⟩
+  obtain ⟨etaCurve, m, t, p, w, heta₀, heta₁, htmono, htfirst, htlast,
+      _hcnode, hsrc, hrep⟩ :=
+    exists_chartH1_join (I := I) 0 c b hc hcb' beta alpha
+      hbetaC1 halpha.contMDiffOn hbetaC
+  obtain ⟨delta, _u, hdelta, hdelta₀, hdeltab, _hsrcDelta, _hrepDelta,
+      _hu, _huniform, hdeltaAct⟩ :=
+    lAction_c1_dense (I := I) S hS.smoothMetric ⟨hS.scalarCont⟩
+      R 0 b t htmono htfirst htlast p etaCurve w hsrc hrep hreg
+  have hetaHead : ContMDiffOn (modelWithCornersSelf Real Real) I 1 etaCurve
+      (Icc (0 : Real) c) := hbetaC1.congr fun s hs ↦ heta₀ hs
+  have hetaTail : ContMDiffOn (modelWithCornersSelf Real Real) I 1 etaCurve
+      (Icc c b) := halpha.contMDiffOn.congr fun s hs ↦ heta₁ hs
+  have hetaHeadInt := intervalIntegrable_lRegularizedLagrangian_of_contMDiffOn_one (I := I) S hS.smoothMetric
+    ⟨hS.scalarCont⟩ R 0 c hc.le etaCurve hetaHead hreg₀c
+  have hetaTailInt := intervalIntegrable_lRegularizedLagrangian_of_contMDiffOn_one (I := I) S hS.smoothMetric
+    ⟨hS.scalarCont⟩ R c b hcb'.le etaCurve hetaTail hregcb
+  have hetaAdd := lRegularizedAction_add (I := I) S R etaCurve 0 c b
+    hetaHeadInt hetaTailInt
+  have hetaHeadAct : lRegularizedAction S R etaCurve 0 c =
+      lRegularizedAction S R beta 0 c :=
+    lRegularizedAction_congr (I := I) S R etaCurve beta 0 c (by
+      intro s hs
+      have hs' : s ∈ Ioo (0 : Real) c := by
+        simpa only [uIoo_of_le hc.le] using hs
+      exact heta₀ ⟨hs'.1.le, hs'.2.le⟩)
+  have hetaTailAct : lRegularizedAction S R etaCurve c b =
+      lRegularizedAction S R alpha c b :=
+    lRegularizedAction_congr (I := I) S R etaCurve alpha c b (by
+      intro s hs
+      have hs' : s ∈ Ioo c b := by
+        simpa only [uIoo_of_le hcb'.le] using hs
+      exact heta₁ ⟨hs'.1.le, hs'.2.le⟩)
+  have hetaLt : lRegularizedAction S R etaCurve 0 b < A := by
+    rw [← hetaAdd, hetaHeadAct, hetaTailAct]
+    exact hsmall
+  have hdeltaSmall : ∀ᶠ k in atTop,
+      lRegularizedAction S R (delta k) 0 b < A :=
+    hdeltaAct.eventually (Iio_mem_nhds hetaLt)
+  obtain ⟨k, hk⟩ := hdeltaSmall.exists
+  rw [lCost_eq_regularity (I := I) S R x y tau htau.le]
+  have htimeN : Icc (R - tau) R ⊆ D.carrier := by
+    intro r hr
+    have hnonneg : 0 ≤ R - r := by linarith only [hr.2]
+    have hle : R - r ≤ tau := by linarith only [hr.1]
+    have hsqrt : Real.sqrt (R - r) ∈ Icc (0 : Real) b := by
+      refine ⟨Real.sqrt_nonneg _, ?_⟩
+      simpa only [b] using Real.sqrt_le_sqrt hle
+    have hregR := hreg (Real.sqrt (R - r)) hsqrt
+    have heqR : R - (Real.sqrt (R - r)) ^ 2 = r := by
+      rw [Real.sq_sqrt hnonneg]
+      ring
+    exact D.regular_subset (by simpa only [heqR] using hregR)
+  have hbackN : ∀ s ∈ Icc (0 : Real) b,
+      R - s ^ 2 ∈ Icc (R - tau) R := by
+    intro s hs
+    have hsq : s ^ 2 ≤ tau := by
+      calc
+        s ^ 2 ≤ b ^ 2 := (sq_le_sq₀ hs.1 hb.le).2 hs.2
+        _ = tau := by simp only [b, Real.sq_sqrt htau.le]
+    exact ⟨by linarith only [hsq], by linarith only [sq_nonneg s]⟩
+  exact lt_of_le_of_lt
+    (lRegularizedCostC1_le (I := I) S hS R (R - tau) R
+      0 b hb.le htimeN hbackN x y (delta k) (hdelta k)
+      ((hdelta₀ k).trans ((heta₀ ⟨le_rfl, hc.le⟩).trans hbeta₀))
+      ((hdeltab k).trans ((heta₁ ⟨hcb'.le, le_rfl⟩).trans
+        (by simpa only [b] using hend))) hreg) hk
+
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace in
+omit [NeZero (Module.finrank Real E)] [I.Boundaryless] [T2Space M] [CompactSpace M] in
+private theorem chart_rampDown_c1_param
+    (p : M) {c : Real} (hc : 0 < c) (u₀ : timeH1 E c)
+    (hu₀ : ContDiffOn Real 1 u₀.toFun (Icc (0 : Real) c))
+    (z : E)
+    (htar : ∀ r : Icc (0 : Real) c,
+      (u₀ + timeH1.rampDown c z).toFun r.1 ∈ (extChartAt I p).target) :
+    ContMDiffOn (modelWithCornersSelf Real Real) I 1
+      (fun s ↦ (extChartAt I p).symm
+        ((u₀ + timeH1.rampDown c z).toFun s)) (Icc (0 : Real) c) := by
+  let : IsManifold I 1 M := IsManifold.of_le (by decide : (1 : WithTop ℕ∞) ≤ ∞)
+  let : IsScalarTower Real Real E := inferInstance
+  let : CompleteSpace E := FiniteDimensional.completeSpace Real E
+  let w₀ : timeH1 E c := u₀ + timeH1.rampDown c z
+  have hwC1 : ContDiffOn Real 1 w₀.toFun (Icc (0 : Real) c) := by
+    have hrampC1 : ContDiffOn Real 1
+        (fun r : Real ↦ ((c - r) / c) • z) (Icc (0 : Real) c) :=
+      (((contDiff_const.sub contDiff_id).div_const c).smul_const z).contDiffOn
+    apply (hu₀.add hrampC1).congr
+    intro r hr
+    rw [timeH1.toFun_add _ _ hr, timeH1.rampDown_apply hc.le z hr]
+  let w : timeH1 E (c - 0) := (sub_zero c).symm ▸ w₀
+  have hwfun : w.toFun = w₀.toFun := timeH1_toFun_cast (sub_zero c) w₀
+  apply curve_c1_local I p _ w
+  · intro s hs
+    rw [← extChartAt_source (I := I) p]
+    exact (extChartAt I p).map_target (htar ⟨s, hs⟩)
+  · intro r hr
+    rw [hwfun]
+    simp only [zero_add]
+    exact ((extChartAt I p).right_inv
+      (htar ⟨r, by simpa only [sub_zero] using hr⟩)).symm
+  · rw [hwfun]
+    simpa only [sub_zero] using hwC1
+
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace in
+omit [NeZero (Module.finrank Real E)] in
+theorem lCost_lt_param
+    (S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := I) (M := M)) (hS : IsSolutionOn (I := I) S D)
+    {Rn : Nat → Real} {R tau : Real} (hRn : Tendsto Rn atTop (nhds R))
+    (htau : 0 < tau) (x y : M) (alpha : Real → M)
+    (halpha : ContMDiff (modelWithCornersSelf Real Real) I 1 alpha)
+    (hstart : alpha 0 = x) (hend : alpha (Real.sqrt tau) = y)
+    (hreg : ∀ s ∈ Icc (0 : Real) (Real.sqrt tau),
+      R - s ^ 2 ∈ D.regular)
+    (A : Real) (hA : lRegularizedAction S R alpha 0 (Real.sqrt tau) < A)
+    (q : Nat → M) (hq : Tendsto q atTop (nhds x)) :
+    ∀ᶠ n in atTop, lCost S (Rn n) (q n) y tau < A := by
+  classical
+  let : IsManifold I 1 M := IsManifold.of_le (by decide : (1 : WithTop ℕ∞) ≤ ∞)
+  let : CompleteSpace E := FiniteDimensional.completeSpace Real E
+  let : ContinuousSMul Real E := inferInstance
+  let : T2Space E := inferInstance
+  let b : Real := Real.sqrt tau
+  have hb : 0 < b := Real.sqrt_pos.2 htau
+  have hxSource : alpha 0 ∈ (chartAt H x).source := by
+    rw [hstart]
+    exact mem_chart_source H x
+  obtain ⟨c, hc, hcb₂, hsrcHead⟩ :=
+    DifferentialGeometry.Topology.Manifold.CurveChart.exists_chart_initial_segment (H := H)
+      (a := (0 : Real)) (b := b / 2) (half_pos hb)
+      (halpha.continuous.continuousOn.mono
+        (Icc_subset_Icc_right (half_le_self hb.le))) hxSource
+  have hcb : c < b := lt_of_le_of_lt hcb₂ (half_lt_self hb)
+  let gamma : Real → M := fun r ↦ alpha r
+  have hgamma : ContMDiffOn (modelWithCornersSelf Real Real) I 1 gamma
+      (Icc (0 : Real) c) := halpha.contMDiffOn
+  have hgammaSource : MapsTo gamma (Icc (0 : Real) c)
+      (chartAt H x).source := hsrcHead
+  let u₀ : timeH1 E c := chartTimeH1 I hc.le x gamma hgamma hgammaSource
+  have hrep₀ : EqOn u₀.toFun (fun r ↦ extChartAt I x (alpha r))
+      (Icc (0 : Real) c) := by
+    simpa only [u₀, gamma, Function.comp_def] using
+      chartTimeH1_toFun I hc.le x gamma hgamma hgammaSource
+  have htar₀ (r : Icc (0 : Real) c) :
+      u₀.toFun r.1 ∈ (extChartAt I x).target := by
+    rw [hrep₀ r.2]
+    exact (extChartAt I x).map_source (by
+      rw [extChartAt_source]
+      exact hgammaSource r.2)
+  obtain ⟨K, hKc, _hKclosed, hintoK, hKtar⟩ :=
+    exists_compact_closed_between
+      (isCompact_Icc.image_of_continuousOn u₀.continuousOn_toFun)
+      (isOpen_extChartAt_target (I := I) x)
+      (by rintro _ ⟨r, hr, rfl⟩; exact htar₀ ⟨r, hr⟩)
+  have hKchart : K ⊆ interior (extChartAt I x).target := by
+    simpa only [(isOpen_extChartAt_target (I := I) x).interior_eq] using hKtar
+  have hK₀ (r : Icc (0 : Real) c) : u₀.toFun r.1 ∈ K :=
+    interior_subset (hintoK ⟨r.1, r.2, rfl⟩)
+  have hqSource : ∀ᶠ n in atTop, q n ∈ (chartAt H x).source :=
+    hq.eventually ((chartAt H x).open_source.mem_nhds (mem_chart_source H x))
+  let z : Nat → E := fun n ↦ extChartAt I x (q n) - extChartAt I x x
+  have hz : Tendsto z atTop (nhds 0) := by
+    have hcq := (continuousAt_extChartAt (I := I) x).tendsto.comp hq
+    have hcst : Tendsto (fun _ : Nat ↦ extChartAt I x x) atTop
+        (nhds (extChartAt I x x)) := tendsto_const_nhds
+    simpa only [z, Function.comp_apply, sub_self] using hcq.sub hcst
+  let v : Nat → timeH1 E c := fun n ↦ u₀ + timeH1.rampDown c (z n)
+  have hv : Tendsto v atTop (nhds u₀) := by
+    have hr := rampDown_lim_param (E := E) hc hz
+    have hr₀ : timeH1.rampDown c (0 : E) = 0 := by
+      simpa only [zero_smul] using timeH1.rampDown_smul hc (0 : Real) (0 : E)
+    simpa only [v, hr₀, add_zero] using tendsto_const_nhds.add hr
+  have hcoord := timeH1_tendstoUniformly v u₀ hv
+  have hu₀Range : IsCompact
+      (range fun r : Icc (0 : Real) c ↦ u₀.toFun r.1) := by
+    rw [← image_univ]
+    exact isCompact_univ.image_of_continuousOn
+      (u₀.continuousOn_toFun.comp continuous_subtype_val.continuousOn
+        (fun _ _ ↦ Subtype.property _))
+  have hvK : ∀ᶠ n in atTop, ∀ r : Icc (0 : Real) c, (v n).toFun r.1 ∈ K :=
+    DifferentialGeometry.Topology.eventually_forall_mem_of_tendstoUniformly_of_isCompact_range (fun r : Icc (0 : Real) c ↦ u₀.toFun r.1)
+      (fun n r ↦ (v n).toFun r.1) K hu₀Range
+      (fun r ↦ hintoK ⟨r.1, r.2, rfl⟩) hcoord
+  let J₀ : Set Real := (fun s : Real ↦ R - s ^ 2) '' Icc (0 : Real) b
+  have hJ₀c : IsCompact J₀ :=
+    isCompact_Icc.image_of_continuousOn
+      (continuous_const.sub (continuous_id.pow 2)).continuousOn
+  have hJ₀regularity : J₀ ⊆ D.regular := by
+    rintro _ ⟨s, hs, rfl⟩
+    exact hreg s (by simpa only [b] using hs)
+  obtain ⟨epsilon, hepsilon, hthick⟩ :=
+    hJ₀c.exists_thickening_subset_open D.regular_isOpen hJ₀regularity
+  let eta : Real := epsilon / 2
+  have heta : 0 < eta := half_pos hepsilon
+  let KT : Set Real := Icc (R - eta) (R + eta)
+  have hRnKT : ∀ᶠ n in atTop, Rn n ∈ KT := by
+    have hball := hRn.eventually (Metric.ball_mem_nhds R heta)
+    filter_upwards [hball] with n hn
+    rw [Real.dist_eq, abs_lt] at hn
+    exact ⟨by linarith only [hn.1], by linarith only [hn.2]⟩
+  let J : Set Real := (fun q : Real × Real ↦ q.1 - q.2 ^ 2) ''
+    (KT ×ˢ Icc (0 : Real) b)
+  have hJc : IsCompact J :=
+    (isCompact_Icc.prod isCompact_Icc).image_of_continuousOn
+      (continuous_fst.sub (continuous_snd.pow 2)).continuousOn
+  have hJreg : J ⊆ D.regular := by
+    rintro _ ⟨r, hr, rfl⟩
+    apply hthick
+    apply Metric.mem_thickening_iff.mpr
+    refine ⟨R - r.2 ^ 2, ⟨r.2, hr.2, rfl⟩, ?_⟩
+    rw [Real.dist_eq]
+    have hdist : |r.1 - R| ≤ eta := by
+      rw [abs_le]
+      exact ⟨by linarith only [hr.1.1], by linarith only [hr.1.2]⟩
+    simpa only [sub_sub_sub_cancel_right] using hdist.trans_lt (half_lt_self hepsilon)
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (hqSource.and (hvK.and hRnKT))
+  let q' : Nat → M := fun n ↦ q (n + N)
+  let z' : Nat → E := fun n ↦ z (n + N)
+  let Rn' : Nat → Real := fun n ↦ Rn (n + N)
+  have hq'Source (n : Nat) : q' n ∈ (chartAt H x).source :=
+    (hN _ (Nat.le_add_left N n)).1
+  have hz' : Tendsto z' atTop (nhds 0) := hz.comp (tendsto_add_atTop_nat N)
+  have hRn' : Tendsto Rn' atTop (nhds R) := hRn.comp (tendsto_add_atTop_nat N)
+  have hv'K (n : Nat) (r : Icc (0 : Real) c) :
+      (u₀ + timeH1.rampDown c (z' n)).toFun r.1 ∈ K := by
+    simpa only [v, z'] using (hN _ (Nat.le_add_left N n)).2.1 r
+  have hRn'KT (n : Nat) : Rn' n ∈ KT :=
+    (hN _ (Nat.le_add_left N n)).2.2
+  have hJn (n : Nat) (s : Real) (hs : s ∈ Icc (0 : Real) b) :
+      Rn' n - s ^ 2 ∈ J :=
+    ⟨(Rn' n, s), ⟨hRn'KT n, hs⟩, rfl⟩
+  have hJlim (s : Real) (hs : s ∈ Icc (0 : Real) b) :
+      R - s ^ 2 ∈ J := by
+    refine ⟨(R, s), ⟨?_, hs⟩, rfl⟩
+    exact ⟨by linarith only [heta], by linarith only [heta]⟩
+  let beta : Nat → Real → M := fun n s ↦
+    (extChartAt I x).symm ((u₀ + timeH1.rampDown c (z' n)).toFun s)
+  have hheadLim : Tendsto
+      (fun n ↦ lRegularizedAction S (Rn' n) (beta n) 0 c) atTop
+      (nhds (lRegularizedAction S R alpha 0 c)) := by
+    have hlim := chart_head_T_lim (I := I) S hS.smoothMetric ⟨hS.scalarCont⟩
+      hRn' hc x alpha
+    rw [sub_zero] at hlim
+    simp only [sub_zero, zero_add] at hlim
+    exact hlim u₀ hsrcHead hrep₀ z' hz' K hKc hKchart hv'K hK₀ J hJc hJreg
+      (fun n s hs ↦ hJn n s ⟨hs.1, hs.2.trans hcb.le⟩)
+      (fun s hs ↦ hJlim s ⟨hs.1, hs.2.trans hcb.le⟩)
+  have hu₀c1 : ContDiffOn Real 1 u₀.toFun (Icc (0 : Real) c) := by
+    exact (chartCoord_contDiff I x gamma hgamma hgammaSource).congr
+      (fun r hr ↦ by simpa only [gamma, Function.comp_apply] using hrep₀ hr)
+  have hbetaC1 (n : Nat) : ContMDiffOn
+      (modelWithCornersSelf Real Real) I 1 (beta n) (Icc (0 : Real) c) :=
+    chart_rampDown_c1_param (I := I) x hc u₀ hu₀c1 (z' n)
+      (fun r ↦ interior_subset (hKchart (hv'K n r)))
+  have hbetaSource (n : Nat) : MapsTo (beta n) (Icc (0 : Real) c)
+      (chartAt H x).source := by
+    intro s hs
+    rw [← extChartAt_source (I := I) x]
+    exact (extChartAt I x).map_target
+      (interior_subset (hKchart (hv'K n ⟨s, hs⟩)))
+  have hbeta₀ (n : Nat) : beta n 0 = q' n := by
+    apply (extChartAt I x).injOn
+    · simpa only [extChartAt_source] using hbetaSource n ⟨le_rfl, hc.le⟩
+    · rw [extChartAt_source]
+      exact hq'Source n
+    · have hright : extChartAt I x (beta n 0) =
+          (u₀ + timeH1.rampDown c (z' n)).toFun 0 :=
+        (extChartAt I x).right_inv
+          (interior_subset (hKchart (hv'K n ⟨0, ⟨le_rfl, hc.le⟩⟩)))
+      have hu₀0 : u₀.toFun 0 = extChartAt I x x := by
+        calc
+          u₀.toFun 0 = extChartAt I x (alpha 0) := by
+            simpa only using hrep₀ ⟨le_rfl, hc.le⟩
+          _ = extChartAt I x x := congrArg (extChartAt I x) hstart
+      rw [hright, timeH1.toFun_add _ _ ⟨le_rfl, hc.le⟩,
+        timeH1.rampDown_zero hc, hu₀0]
+      simp only [z', z, q', add_sub_cancel]
+  have hbetaC (n : Nat) : beta n c = alpha c := by
+    apply (extChartAt I x).injOn
+    · simpa only [extChartAt_source] using hbetaSource n ⟨hc.le, le_rfl⟩
+    · rw [extChartAt_source]
+      exact hsrcHead ⟨hc.le, le_rfl⟩
+    · have hright : extChartAt I x (beta n c) =
+          (u₀ + timeH1.rampDown c (z' n)).toFun c :=
+        (extChartAt I x).right_inv
+          (interior_subset (hKchart (hv'K n ⟨c, ⟨hc.le, le_rfl⟩⟩)))
+      rw [hright, timeH1.toFun_add _ _ ⟨hc.le, le_rfl⟩,
+        timeH1.rampDown_end hc, add_zero, hrep₀ ⟨hc.le, le_rfl⟩]
+  have hreg₀c : ∀ s ∈ Icc (0 : Real) c, R - s ^ 2 ∈ D.regular := by
+    intro s hs
+    exact hreg s ⟨hs.1, by simpa only [b] using hs.2.trans hcb.le⟩
+  have hregcb : ∀ s ∈ Icc c b, R - s ^ 2 ∈ D.regular := by
+    intro s hs
+    exact hreg s ⟨hc.le.trans hs.1, by simpa only [b] using hs.2⟩
+  have hheadInt := intervalIntegrable_lRegularizedLagrangian_of_contMDiffOn_one (I := I) S hS.smoothMetric ⟨hS.scalarCont⟩
+    R 0 c hc.le alpha halpha.contMDiffOn hreg₀c
+  have htailInt := intervalIntegrable_lRegularizedLagrangian_of_contMDiffOn_one (I := I) S hS.smoothMetric ⟨hS.scalarCont⟩
+    R c b hcb.le alpha halpha.contMDiffOn hregcb
+  have halphaAdd := lRegularizedAction_add (I := I) S R alpha 0 c b hheadInt htailInt
+  have htailLim : Tendsto (fun n ↦ lRegularizedAction S (Rn' n) alpha c b) atTop
+      (nhds (lRegularizedAction S R alpha c b)) :=
+    ((lRegularizedAction_T_cont (I := I) S hS R c b alpha halpha
+      (by simpa only [uIcc_of_le hcb.le] using hregcb)).tendsto.comp hRn')
+  have hpiece : Tendsto
+      (fun n ↦ lRegularizedAction S (Rn' n) (beta n) 0 c +
+        lRegularizedAction S (Rn' n) alpha c b)
+      atTop (nhds (lRegularizedAction S R alpha 0 b)) := by
+    have hsum := hheadLim.add htailLim
+    rw [halphaAdd] at hsum
+    exact hsum
+  have hsmall : ∀ᶠ n in atTop,
+      lRegularizedAction S (Rn' n) (beta n) 0 c +
+        lRegularizedAction S (Rn' n) alpha c b < A :=
+    hpiece.eventually (Iio_mem_nhds (by simpa only [b] using hA))
+  have hcost' : ∀ᶠ n in atTop, lCost S (Rn' n) (q' n) y tau < A := by
+    filter_upwards [hsmall] with n hn
+    exact lCost_lt_of_head_tail_param (I := I) S hS htau hc hcb (q' n) y
+      alpha (beta n) halpha (hbetaC1 n) (hbeta₀ n) (hbetaC n) hend
+      (fun s hs ↦ hJreg (hJn n s hs)) A hn
+  rw [← map_add_atTop_eq_nat N]
+  change ∀ᶠ n in atTop, lCost S (Rn (n + N)) (q (n + N)) y tau < A
+  exact hcost'
+
+end DifferentialGeometry.RicciFlow.Perelman
+
+end

@@ -2,7 +2,7 @@ name: Lean CI
 
 on:
   pull_request:
-    # Retargeting a PR to main or adding certificate links must check again.
+    # Retargeting to main or adding migration evidence must check again.
     types: [opened, synchronize, reopened, edited]
   push:
     branches:
@@ -21,6 +21,7 @@ jobs:
     outputs:
       scope: ${{ steps.scope.outputs.scope }}
       runners: ${{ steps.scope.outputs.runners }}
+      paper_retirement: ${{ steps.scope.outputs.paper_retirement }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -53,6 +54,7 @@ jobs:
           if [[ -n "$entry" ]]; then
             git cat-file blob "$revision:scripts/retirement.py" > "$policy/retirement.py"
             git cat-file blob "$revision:scripts/RetirementAudit.lean" > "$policy/RetirementAudit.lean"
+            git cat-file blob "$revision:test/independent/LibraryAxioms.lean" > "$policy/LibraryAxioms.lean"
             echo 'replacements=true' >> "$GITHUB_OUTPUT"
           else
             echo 'replacements=false' >> "$GITHUB_OUTPUT"
@@ -84,24 +86,8 @@ jobs:
           fi
           printf 'Lake projects selected for verification: `%s`\n' "$scope" >> "$GITHUB_STEP_SUMMARY"
 
-          # Co-locate the parent and child only when both are selected and the
-          # matching child toolchain has the parent's full dependency records.
-          parent=papers/Tosatti-KAWA
-          child=$parent/QinBridge
-          together=false
-          if jq -e --arg p "$parent" --arg c "$child" 'index($p) and index($c)' <<< "$scope" >/dev/null &&
-             cmp -s "$parent/lean-toolchain" "$child/lean-toolchain" &&
-             jq -es '.[0].packages - .[1].packages == []' \
-               "$parent/lake-manifest.json" "$child/lake-manifest.json" >/dev/null; then
-            together=true
-          fi
-          runners=$(jq -ce --arg p "$parent" --arg c "$child" --argjson pair "$together" '
-            . as $scope |
-            map(if $pair and . == $p then {package: ., also: $c}
-                elif $pair and . == $c then empty
-                else {package: .} end) |
-            select(([.[] | .package, (.also // empty)] | sort) == ($scope | sort))
-          ' <<< "$scope")
+          # Every active project has exactly one runner under its own lock.
+          runners=$(jq -ce 'map({package: .})' <<< "$scope")
           echo "runners=$runners" >> "$GITHUB_OUTPUT"
 
       - name: Verify toolchain and dependency pins
@@ -112,6 +98,8 @@ jobs:
             exit 1
           fi
           python3 scripts/check_dependency_lock.py
+          python3 scripts/check_samples.py
+          python3 scripts/check_external.py --files-only
 
       - name: Verify project skills
         run: python3 .agents/scripts/verify_repository.py
@@ -166,18 +154,15 @@ jobs:
         if: matrix.package == fromJSON(needs.plan.outputs.runners)[0].package
         run: python3 scripts/check_imports.py
 
-      - name: Prepare the root's sparse dependency with Lean's import parser
-        if: matrix.package == '.'
-        run: python3 scripts/prepare_paperlib_checkout.py
-
       - name: Verify the selected Lake project
         id: primary
         env:
           PACKAGE: ${{ matrix.package }}
+          PAPER_RETIREMENT: ${{ needs.plan.outputs.paper_retirement }}
         run: bash scripts/ci_project.sh "$PACKAGE"
 
       # Lean runs only on the unprivileged build runner, never in the certificate job.
-      - name: Build and audit the replacements selected by the base
+      - name: Run the deployed axiom and replacement checks
         id: replacements
         if: matrix.package == '.' && steps.policy.outputs.replacements == 'true'
         env: *selector
@@ -185,28 +170,19 @@ jobs:
           set -euo pipefail
           # Recheck the prepared sources without loading bytecode or other build outputs.
           policy=$(mktemp -d)
-          cp -- "$POLICY_DIR"/{ci_scope.py,retirement.py,RetirementAudit.lean} "$policy/"
+          cp -- "$POLICY_DIR"/{ci_scope.py,retirement.py,RetirementAudit.lean,LibraryAxioms.lean} "$policy/"
           digest=$(cd "$policy" && sha256sum * | sha256sum)
           test "$digest" = "$POLICY_DIGEST"
           POLICY_DIR="$policy" python3 -I -B -c "$RUN_POLICY" --verify-replacements
-
-      # Finish the complete parent check before the child can touch parent outputs.
-      - name: Verify the downstream project under its own lock
-        id: downstream
-        if: matrix.also != ''
-        env:
-          ALSO: ${{ matrix.also }}
-        run: bash scripts/ci_project.sh "$ALSO"
+          git diff --exit-code HEAD -- lake-manifest.json
 
       - name: Require all selected checks
         if: always()
         env:
           PACKAGE: ${{ matrix.package }}
-          ALSO: ${{ matrix.also }}
           PRIMARY: ${{ steps.primary.outcome }}
           VERIFY: ${{ steps.policy.outputs.replacements }}
           REPLACEMENTS: ${{ steps.replacements.outcome }}
-          DOWNSTREAM: ${{ steps.downstream.outcome }}
         run: |
           test "$PRIMARY" = success
           if [[ "$PACKAGE" == . ]]; then
@@ -214,11 +190,6 @@ jobs:
               true:success|false:skipped) ;;
               *) exit 1 ;;
             esac
-          fi
-          if [[ -n "$ALSO" ]]; then
-            test "$DOWNSTREAM" = success
-          else
-            test "$DOWNSTREAM" = skipped
           fi
 
   # Keep the existing required check even on a documentation-only run.
@@ -272,7 +243,7 @@ jobs:
             exit 1
           fi
 
-      - name: Bind PR evidence to the current head
+      - name: Verify the PR revision and any required migration evidence
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -283,7 +254,7 @@ jobs:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: python3 -B scripts/pr_certificate.py
 
-      - name: Preserve the PR certificate and referenced records
+      - name: Preserve the CI record and any migration reports
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

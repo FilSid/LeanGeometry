@@ -1,0 +1,651 @@
+module
+
+public import DifferentialGeometry.Geometry.Curvature.CurvatureOperator.TensorAction.Field
+public import DifferentialGeometry.Geometry.Metric.ComparisonEndomorphism
+public import DifferentialGeometry.Geometry.Operator.Gradient.MetricSharpSmoothness
+public import DifferentialGeometry.Geometry.Curvature.CurvatureOperator.Bounds.SlotInsertion
+public import DifferentialGeometry.Geometry.Metric.TensorInner.FiberNorm.SlotPairing
+public import DifferentialGeometry.Geometry.Coordinates.TensorRegularity
+public import DifferentialGeometry.Analysis.Integration.DivergenceTheorem.Green.GradientFormula
+public import DifferentialGeometry.Geometry.Connection.OperatorField.NormalForm
+
+@[expose] public section
+
+open DifferentialGeometry.SmoothRiemannianMetric
+  (abs_metric_inner_le_sqrt_metric_quadratic)
+open DifferentialGeometry.Geometry.Metric.TensorInner.FiberNorm.OrthonormalFrame (coframeS coframeS_apply riemannianFiberNormSq_eq_sum_componentRS_sq)
+open DifferentialGeometry.Geometry.Metric.TensorInner.FiberNorm (fiberNormSqComponent fiberNormSqSummand riemannianFiberNormSq riemannianFiberNormSq_nonneg)
+open DifferentialGeometry.Geometry.Connection.Realization
+open DifferentialGeometry.Geometry.Curvature.CurvatureOperator.Bounds
+open DifferentialGeometry.Geometry.Curvature
+open DifferentialGeometry.Geometry.Operator
+
+noncomputable section
+
+open Bundle Manifold MeasureTheory Set Filter DifferentialGeometry.Geometry.TensorField
+open scoped Manifold Topology ContDiff ENNReal BigOperators
+
+namespace DifferentialGeometry.Analysis.Sobolev.TensorHilbert
+
+open DifferentialGeometry.Geometry.Metric.Perturbation
+
+open DifferentialGeometry.Geometry.TensorField.Multilinear.Bundle (contMDiffAt_section_apply contMDiff_section_apply)
+
+variable
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+      [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+      [IsManifold I ∞ M] [CompactSpace M] [BoundarylessManifold I M]
+      [I.Boundaryless] [T2Space M] [SigmaCompactSpace M]
+
+omit [CompactSpace M] in
+omit [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] [I.Boundaryless] [T2Space M]
+    [SigmaCompactSpace M] in
+theorem metricFlat_chartComponent_contMDiffOn (g₀ : SmoothRiemannianMetric I M)
+    (Y : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
+    (γ : M) (j : Fin (Module.finrank ℝ E)) :
+    ContMDiffOn I 𝓘(ℝ) ∞
+      (fun b : M => (g₀.inner b (Y b)).toLinearMap (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) γ j b))
+      (chartAt H γ).source := by
+  have h_total : ContMDiffOn I (I.prod 𝓘(ℝ, ℝ)) ∞
+      (fun b : M => (⟨b, g₀.inner b (Y b) (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) γ j b)⟩ :
+        TotalSpace ℝ (Bundle.Trivial M ℝ)))
+      (trivializationAt E (TangentSpace I) γ).baseSet :=
+    ContMDiffOn.clm_bundle_apply₂ (F₁ := E) (F₂ := E) (F₃ := ℝ) (b := id)
+      g₀.contMDiff.contMDiffOn Y.contMDiff.contMDiffOn
+      (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVec_contMDiffOn (I := I) γ j)
+  have hbase_eq :
+      (trivializationAt E (TangentSpace I) γ).baseSet = (chartAt H γ).source :=
+    trivializationAt_baseSet_eq_chartAt_source (I := I) γ
+  rw [hbase_eq] at h_total
+  intro b hb
+  have hpb := h_total b hb
+  rw [Bundle.contMDiffWithinAt_totalSpace_iff] at hpb
+  exact hpb.2
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [BoundarylessManifold I M] [I.Boundaryless]
+    [T2Space M] [SigmaCompactSpace M] in
+lemma metricComparisonDifferenceEndomorphism_eq_metricSharp_flatDiff (g₀ g₁ : SmoothRiemannianMetric I M) (x : M)
+    (v : TangentSpace I x) :
+    DifferentialGeometry.Geometry.Metric.ComparisonEndomorphism.metricComparisonDifferenceEndomorphism (I := I) g₀ g₁ x v =
+      DifferentialGeometry.Geometry.Metric.metricSharp (I := I) g₁ x
+        ((g₀.inner x v).toLinearMap - (g₁.inner x v).toLinearMap) := by
+  rw [DifferentialGeometry.Geometry.Metric.metricComparisonDifferenceEndomorphism_apply, DifferentialGeometry.Geometry.Metric.inverseMetricSharpFib_g0FlatCLM_eq_metricSharp]
+  have hv : DifferentialGeometry.Geometry.Metric.metricSharp
+      (I := I) g₁ x (g₁.inner x v).toLinearMap = v := by
+    rw [← DifferentialGeometry.Geometry.Metric.inverseMetricSharpFib_g0FlatCLM_eq_metricSharp (I := I) g₁ g₁ x v]
+    exact DifferentialGeometry.Geometry.Metric.inverseMetricSharpFib_g0FlatCLM (I := I) g₁ x v
+  have hsharp_sub : DifferentialGeometry.Geometry.Metric.metricSharp (I := I) g₁ x
+        ((g₀.inner x v).toLinearMap - (g₁.inner x v).toLinearMap)
+      = DifferentialGeometry.Geometry.Metric.metricSharp
+          (I := I) g₁ x (g₀.inner x v).toLinearMap
+        - DifferentialGeometry.Geometry.Metric.metricSharp
+          (I := I) g₁ x (g₁.inner x v).toLinearMap := by
+    rw [DifferentialGeometry.Geometry.Metric.metricSharp_def,
+      DifferentialGeometry.Geometry.Metric.metricSharp_def,
+      DifferentialGeometry.Geometry.Metric.metricSharp_def, map_sub]
+  rw [hsharp_sub, hv]
+
+omit [CompactSpace M] in
+omit [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] [I.Boundaryless] [T2Space M]
+    [SigmaCompactSpace M] in
+theorem metricFlatDiff_chartComponent_contMDiffOn (g₀ g₁ : SmoothRiemannianMetric I M)
+    (Y : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
+    (γ : M) (j : Fin (Module.finrank ℝ E)) :
+    ContMDiffOn I 𝓘(ℝ) ∞
+      (fun b : M => ((g₀.inner b (Y b)).toLinearMap - (g₁.inner b (Y b)).toLinearMap)
+        (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) γ j b))
+      (chartAt H γ).source := by
+  have h0 := metricFlat_chartComponent_contMDiffOn (I := I) g₀ Y γ j
+  have h1 := metricFlat_chartComponent_contMDiffOn (I := I) g₁ Y γ j
+  refine (h0.sub h1).congr ?_
+  intro b hb
+  rw [LinearMap.sub_apply]
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [BoundarylessManifold I M]
+    [I.Boundaryless] [SigmaCompactSpace M] in
+theorem metricComparisonDifferenceEndomorphism_contMDiff (g₀ g₁ : SmoothRiemannianMetric I M) :
+    ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞
+      (fun x : M => TotalSpace.mk' (E →L[ℝ] E)
+        (E := fun z : M => TangentSpace I z →L[ℝ] TangentSpace I z) x
+        (DifferentialGeometry.Geometry.Metric.ComparisonEndomorphism.metricComparisonDifferenceEndomorphism (I := I) g₀ g₁ x)) := by
+  apply contMDiff_clm_section_of_pointwise (I := I) (M := M)
+    (F₁ := E) (V₁ := fun z : M => TangentSpace I z)
+    (F₂ := E) (V₂ := fun z : M => TangentSpace I z)
+    (φ := fun x => DifferentialGeometry.Geometry.Metric.ComparisonEndomorphism.metricComparisonDifferenceEndomorphism (I := I) g₀ g₁ x)
+  intro Y
+  have hsharpY : ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+      (fun b : M => TotalSpace.mk' E
+        (E := fun z : M => TangentSpace I z) b
+        (DifferentialGeometry.Geometry.Metric.metricSharp (I := I) g₁ b
+          ((g₀.inner b (Y b)).toLinearMap - (g₁.inner b (Y b)).toLinearMap))) := by
+    apply metricSharp_contMDiff_total (I := I) g₁
+    intro γ j
+    exact metricFlatDiff_chartComponent_contMDiffOn (I := I) g₀ g₁ Y γ j
+  refine hsharpY.congr (fun x => ?_)
+  rw [metricComparisonDifferenceEndomorphism_eq_metricSharp_flatDiff (I := I) g₀ g₁ x (Y x)]
+
+def metricComparisonDifferenceSlotEndo (g₀ g₁ : SmoothRiemannianMetric I M) (x : M) :
+    Tensor0SSpace 2 I x →L[ℝ] Tensor0SSpace 2 I x :=
+  SlotSubstitution.slotInsertEndoFib (I := I) (M := M) 2 0 x (DifferentialGeometry.Geometry.Metric.ComparisonEndomorphism.metricComparisonDifferenceEndomorphism (I := I) g₀ g₁ x)
+
+omit [NeZero (Module.finrank ℝ E)] [I.Boundaryless] [BoundarylessManifold I M]
+    [SigmaCompactSpace M] in
+theorem gInvDiffSlotEndo_contMDiff (g₀ g₁ : SmoothRiemannianMetric I M) :
+    ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel 2 2 ℝ E)) ∞
+      (fun x : M => TotalSpace.mk' (TensorRSModel 2 2 ℝ E)
+        (E := fun z : M => TensorRSSpace 2 2 I z) x
+        (TensorRSSpace.ofCLM (metricComparisonDifferenceSlotEndo (I := I) g₀ g₁ x))) :=
+  slotInsertEndoFib_contMDiff (I := I) (M := M) g₀ 2 0
+    (fun x : M => DifferentialGeometry.Geometry.Metric.ComparisonEndomorphism.metricComparisonDifferenceEndomorphism (I := I) g₀ g₁ x)
+    (metricComparisonDifferenceEndomorphism_contMDiff (I := I) g₀ g₁)
+
+def metricComparisonDifferenceFibreEndo (g₀ g₁ : SmoothRiemannianMetric I M) (x : M) :
+    TensorRSSpace 0 2 I x →L[ℝ] TensorRSSpace 0 2 I x :=
+  have : FiniteDimensional ℝ (TensorRSSpace 0 2 I x) :=
+    inferInstanceAs (FiniteDimensional ℝ (Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x))
+  have : T2Space (TensorRSSpace 0 2 I x) :=
+    inferInstanceAs (T2Space (Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x))
+  LinearMap.toContinuousLinearMap
+    { toFun := fun v => (metricComparisonDifferenceSlotEndo (I := I) g₀ g₁ x).comp
+        (show Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x from v)
+      map_add' := fun v v' => by
+        rw [show (show Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x from v + v') =
+            (show Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x from v) +
+              (show Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x from v') from rfl,
+          ContinuousLinearMap.comp_add]
+      map_smul' := fun c v => by
+        rw [show (show Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x from c • v) =
+            c • (show Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x from v) from rfl,
+          ContinuousLinearMap.comp_smul]
+        rfl }
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [BoundarylessManifold I M] [I.Boundaryless]
+    [T2Space M] [SigmaCompactSpace M] in
+@[simp] lemma metricComparisonDifferenceFibreEndo_apply (g₀ g₁ : SmoothRiemannianMetric I M) (x : M)
+    (v : TensorRSSpace 0 2 I x) :
+    metricComparisonDifferenceFibreEndo (I := I) g₀ g₁ x v =
+      (metricComparisonDifferenceSlotEndo (I := I) g₀ g₁ x).comp
+        (show Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x from v) := by
+  have : FiniteDimensional ℝ (TensorRSSpace 0 2 I x) :=
+    inferInstanceAs (FiniteDimensional ℝ (Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x))
+  have : T2Space (TensorRSSpace 0 2 I x) :=
+    inferInstanceAs (T2Space (Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x))
+  rw [metricComparisonDifferenceFibreEndo, LinearMap.coe_toContinuousLinearMap']
+  rfl
+
+omit [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] [SigmaCompactSpace M] in
+omit [I.Boundaryless] in
+theorem metricComparisonDifferenceFibreEndo_contMDiff (g₀ g₁ : SmoothRiemannianMetric I M) :
+    ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel 0 2 ℝ E →L[ℝ] TensorRSModel 0 2 ℝ E)) ∞
+      (fun x : M => TotalSpace.mk' (TensorRSModel 0 2 ℝ E →L[ℝ] TensorRSModel 0 2 ℝ E)
+        (E := fun z : M => TensorRSSpace 0 2 I z →L[ℝ] TensorRSSpace 0 2 I z) x
+        (metricComparisonDifferenceFibreEndo (I := I) g₀ g₁ x)) := by
+  apply contMDiff_clm_section_of_pointwise (I := I) (M := M)
+    (F₁ := TensorRSModel 0 2 ℝ E) (V₁ := fun z : M => TensorRSSpace 0 2 I z)
+    (F₂ := TensorRSModel 0 2 ℝ E) (V₂ := fun z : M => TensorRSSpace 0 2 I z)
+    (φ := fun x => metricComparisonDifferenceFibreEndo (I := I) g₀ g₁ x)
+  intro Z
+  apply contMDiff_clm_section_of_pointwise (I := I) (M := M)
+    (F₁ := Tensor0SModel 0 ℝ E) (V₁ := fun z : M => Tensor0SSpace 0 I z)
+    (F₂ := Tensor0SModel 2 ℝ E) (V₂ := fun z : M => Tensor0SSpace 2 I z)
+    (φ := fun x => (show Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x from
+      metricComparisonDifferenceFibreEndo (I := I) g₀ g₁ x (Z x)))
+  intro ζ
+  have hZinner : ContMDiff I (I.prod 𝓘(ℝ, Tensor0SModel 2 ℝ E)) ∞
+      (fun x : M => TotalSpace.mk' (Tensor0SModel 2 ℝ E)
+        (E := fun z : M => Tensor0SSpace 2 I z) x
+        ((show Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x from Z x) (ζ x))) :=
+    ContMDiff.clm_bundle_apply (b := id) Z.contMDiff ζ.contMDiff
+  have happ : ContMDiff I (I.prod 𝓘(ℝ, Tensor0SModel 2 ℝ E)) ∞
+      (fun x : M => TotalSpace.mk' (Tensor0SModel 2 ℝ E)
+        (E := fun z : M => Tensor0SSpace 2 I z) x
+        (metricComparisonDifferenceSlotEndo (I := I) g₀ g₁ x
+          ((show Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x from Z x) (ζ x)))) := by
+    have hslot : ContMDiff I (I.prod 𝓘(ℝ, Tensor0SModel 2 ℝ E →L[ℝ] Tensor0SModel 2 ℝ E)) ∞
+        (fun x : M => TotalSpace.mk' (Tensor0SModel 2 ℝ E →L[ℝ] Tensor0SModel 2 ℝ E)
+          (E := fun z : M => Tensor0SSpace 2 I z →L[ℝ] Tensor0SSpace 2 I z) x
+          (metricComparisonDifferenceSlotEndo (I := I) g₀ g₁ x)) :=
+      gInvDiffSlotEndo_contMDiff (I := I) g₀ g₁
+    exact ContMDiff.clm_bundle_apply (b := id) hslot hZinner
+  refine happ.congr ?_
+  intro x
+  rw [show (show Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x from
+        metricComparisonDifferenceFibreEndo (I := I) g₀ g₁ x (Z x)) (ζ x) =
+      metricComparisonDifferenceSlotEndo (I := I) g₀ g₁ x
+        ((show Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x from Z x) (ζ x)) from by
+    rw [metricComparisonDifferenceFibreEndo_apply, ContinuousLinearMap.comp_apply]]
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [BoundarylessManifold I M] [I.Boundaryless]
+    [T2Space M] [SigmaCompactSpace M] in
+private lemma exists_orthonormalFrame_fiberNormSq_rank22_repr (g₀ : SmoothRiemannianMetric I M)
+    (x : M) :
+    ∃ (n : ℕ) (e : Fin n → TangentSpace I x),
+      n = Module.finrank ℝ (TangentSpace I x) ∧
+      (∀ i j : Fin n, g₀.inner x (e i) (e j) = if i = j then (1 : ℝ) else 0) ∧
+      (∀ u : TangentSpace I x,
+        ∑ b : Fin n, (g₀.inner x u (e b)) ^ 2 = g₀.inner x u u) ∧
+      (∀ S : TensorRSSpace 2 2 I x,
+        riemannianFiberNormSq (I := I) (M := M) g₀ 2 2 x S =
+          ∑ K : Fin 2 → Fin n, ∑ J : Fin 2 → Fin n,
+            fiberNormSqSummand (I := I) (M := M) g₀ x 2 2 S n e K J) := by
+  classical
+  let cd : InnerProductSpace.Core ℝ (TangentSpace I x) := g₀.toRiemannianMetric.toCore x
+  have hc : ContinuousAt (fun v : TangentSpace I x => cd.inner v v) 0 :=
+    g₀.toRiemannianMetric.continuousAt x
+  have hbnd : Bornology.IsVonNBounded ℝ {v : TangentSpace I x |
+      RCLike.re (cd.inner v v) < 1} :=
+    g₀.toRiemannianMetric.isVonNBounded x
+  let nag : NormedAddCommGroup (TangentSpace I x) :=
+    cd.toNormedAddCommGroupOfTopology hc hbnd
+  let ips : InnerProductSpace ℝ (TangentSpace I x) :=
+    InnerProductSpace.ofCoreOfTopology cd hc hbnd
+  set n : ℕ := Module.finrank ℝ (TangentSpace I x) with hn_def
+  set eob : OrthonormalBasis (Fin n) ℝ (TangentSpace I x) := stdOrthonormalBasis ℝ _ with heob_def
+  have hinner_eq : ∀ u v : TangentSpace I x, (inner ℝ u v : ℝ) = g₀.inner x u v :=
+    fun u v => rfl
+  refine ⟨n, fun i => eob i, rfl, ?_, ?_, ?_⟩
+  · intro i j
+    have horth : Orthonormal ℝ (fun i : Fin n => eob i) := eob.orthonormal
+    have hite := (orthonormal_iff_ite (𝕜 := ℝ) (E := TangentSpace I x)).mp horth i j
+    rw [← hinner_eq (eob i) (eob j)]; exact hite
+  · intro u
+    have hpar := eob.sum_inner_mul_inner u u
+    rw [← hinner_eq u u, ← hpar]
+    refine Finset.sum_congr rfl (fun b _ => ?_)
+    rw [← hinner_eq u (eob b), sq, real_inner_comm (eob b) u]
+  · intro S; rfl
+
+private lemma slotInsert_sqsum_kroneckerDelta_eq_dim_mul_sqsum (n : ℕ) (f : Fin n → Fin n → ℝ) :
+    (∑ K : Fin 2 → Fin n, ∑ J : Fin 2 → Fin n,
+      (f (J 0) (K 0) * (if K 1 = J 1 then (1 : ℝ) else 0)) ^ 2)
+      = (n : ℝ) * ∑ J : Fin 2 → Fin n, (f (J 0) (J 1)) ^ 2 := by
+  classical
+  have key : ∀ g : (Fin 2 → Fin n) → ℝ,
+      (∑ p : Fin 2 → Fin n, g p) = ∑ a : Fin n, ∑ b : Fin n, g ![a, b] := by
+    intro g
+    rw [← (finTwoArrowEquiv (Fin n)).symm.sum_comp g, Fintype.sum_prod_type]; rfl
+  have hL : (∑ K : Fin 2 → Fin n, ∑ J : Fin 2 → Fin n,
+      (f (J 0) (K 0) * (if K 1 = J 1 then (1 : ℝ) else 0)) ^ 2)
+      = ∑ k0 : Fin n, ∑ k1 : Fin n, ∑ j0 : Fin n, ∑ j1 : Fin n,
+          (f j0 k0 * (if k1 = j1 then (1 : ℝ) else 0)) ^ 2 := by
+    rw [key]
+    refine Finset.sum_congr rfl (fun k0 _ => Finset.sum_congr rfl (fun k1 _ => ?_))
+    rw [key]; rfl
+  have hR : ((n : ℝ) * ∑ J : Fin 2 → Fin n, (f (J 0) (J 1)) ^ 2)
+      = (n : ℝ) * ∑ j0 : Fin n, ∑ j1 : Fin n, (f j0 j1) ^ 2 := by
+    rw [key]; rfl
+  rw [hL, hR]
+  have hcollapse : ∀ (a : ℝ) (k1 j1 : Fin n),
+      (a * (if k1 = j1 then (1 : ℝ) else 0)) ^ 2 = a ^ 2 * (if k1 = j1 then (1 : ℝ) else 0) := by
+    intro a k1 j1; by_cases h : k1 = j1 <;> simp [h]
+  have step1 : ∑ k0 : Fin n, ∑ k1 : Fin n, ∑ j0 : Fin n, ∑ j1 : Fin n,
+          (f j0 k0 * (if k1 = j1 then (1 : ℝ) else 0)) ^ 2
+        = ∑ k0 : Fin n, ∑ j0 : Fin n, ∑ j1 : Fin n, (f j0 k0) ^ 2 := by
+    refine Finset.sum_congr rfl (fun k0 _ => ?_)
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl (fun j0 _ => ?_)
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl (fun j1 _ => ?_)
+    rw [Finset.sum_congr rfl (fun k1 _ => hcollapse (f j0 k0) k1 j1),
+      ← Finset.mul_sum, Finset.sum_ite_eq' Finset.univ j1 (fun _ => (1 : ℝ))]
+    simp
+  rw [step1]
+  have step2 : ∀ k0 j0 : Fin n, (∑ _j1 : Fin n, (f j0 k0) ^ 2) = (n : ℝ) * (f j0 k0) ^ 2 := by
+    intro k0 j0; rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]; ring
+  rw [Finset.sum_congr rfl (fun k0 _ => Finset.sum_congr rfl (fun j0 _ => step2 k0 j0))]
+  rw [Finset.mul_sum, Finset.sum_comm]
+  refine Finset.sum_congr rfl (fun j0 _ => ?_)
+  rw [Finset.mul_sum]
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [BoundarylessManifold I M] [I.Boundaryless]
+    [T2Space M] [SigmaCompactSpace M] in
+private lemma riemannianFiberNormSq_slotInsert_eq_dim_mul (g₀ : SmoothRiemannianMetric I M) (x : M)
+    (Λ : TangentSpace I x →L[ℝ] TangentSpace I x) :
+    ∃ (n : ℕ) (e : Fin n → TangentSpace I x),
+      n = Module.finrank ℝ E ∧
+      (∀ i j : Fin n, g₀.inner x (e i) (e j) = if i = j then (1 : ℝ) else 0) ∧
+      (∀ u : TangentSpace I x,
+        ∑ b : Fin n, (g₀.inner x u (e b)) ^ 2 = g₀.inner x u u) ∧
+      riemannianFiberNormSq (I := I) (M := M) g₀ 2 2 x
+          (show TensorRSSpace 2 2 I x from
+            TensorRSSpace.ofCLM (SlotSubstitution.slotInsertEndoFib (I := I) (M := M) 2 0 x Λ))
+        = (n : ℝ) * ∑ J : Fin 2 → Fin n, (g₀.inner x (Λ (e (J 0))) (e (J 1))) ^ 2 := by
+  obtain ⟨n, e, hn, horth, hpar, hrepr22⟩ := exists_orthonormalFrame_fiberNormSq_rank22_repr
+    (I := I) g₀ x
+  have hnE : n = Module.finrank ℝ E := by
+    rw [hn]; rfl
+  refine ⟨n, e, hnE, horth, hpar, ?_⟩
+  have h22 : riemannianFiberNormSq (I := I) (M := M) g₀ 2 2 x
+      (show TensorRSSpace 2 2 I x from
+        TensorRSSpace.ofCLM (SlotSubstitution.slotInsertEndoFib (I := I) (M := M) 2 0 x Λ))
+      = ∑ K : Fin 2 → Fin n, ∑ J : Fin 2 → Fin n,
+          (fiberNormSqComponent (I := I) (M := M) g₀ x 2 2
+            (show TensorRSSpace 2 2 I x from
+              TensorRSSpace.ofCLM (SlotSubstitution.slotInsertEndoFib (I := I) (M := M) 2 0 x Λ)) n e K J) ^ 2 :=
+    riemannianFiberNormSq_eq_sum_componentRS_sq (I := I) (M := M) g₀ x 2 2 e hrepr22 _
+  rw [h22]
+  have h22' : (∑ K : Fin 2 → Fin n, ∑ J : Fin 2 → Fin n,
+          (fiberNormSqComponent (I := I) (M := M) g₀ x 2 2
+            (show TensorRSSpace 2 2 I x from
+              TensorRSSpace.ofCLM (SlotSubstitution.slotInsertEndoFib (I := I) (M := M) 2 0 x Λ)) n e K J) ^ 2)
+      = ∑ K : Fin 2 → Fin n, ∑ J : Fin 2 → Fin n,
+          (g₀.inner x (Λ (e (J 0))) (e (K 0)) *
+            (if K 1 = J 1 then (1 : ℝ) else 0)) ^ 2 := by
+    refine Finset.sum_congr rfl (fun K _ => Finset.sum_congr rfl (fun J _ => ?_))
+    rw [fiberNormSqComponent_slotInsertEndoFib_eq_inner_mul_ite (I := I) g₀ x Λ e horth K J]
+  rw [h22',
+    slotInsert_sqsum_kroneckerDelta_eq_dim_mul_sqsum n (fun a b => g₀.inner x (Λ (e a)) (e b))]
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [BoundarylessManifold I M] [I.Boundaryless]
+    [T2Space M] [SigmaCompactSpace M] in
+theorem riemannianFiberNormSq_gInvDiffSlotEndo_le
+    (g₀ g₁ : SmoothRiemannianMetric I M)
+    (h : ∀ y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)
+    (htie : ∀ (y : M) (v w : TangentSpace I y),
+      g₁.inner y v w = g₀.inner y v w + h y v w)
+    {δ : ℝ} (hδ_lt : δ < 1) (hδ_nn : 0 ≤ δ) (hδ : metricCauchySchwarzBound (I := I) g₀ h δ)
+    (x : M) :
+    riemannianFiberNormSq (I := I) (M := M) g₀ 2 2 x
+        (show TensorRSSpace 2 2 I x from
+          TensorRSSpace.ofCLM (metricComparisonDifferenceSlotEndo (I := I) g₀ g₁ x))
+      ≤ ((Module.finrank ℝ E : ℝ) * (δ / (1 - δ))) ^ 2 := by
+  classical
+  set Λ : TangentSpace I x →L[ℝ] TangentSpace I x := DifferentialGeometry.Geometry.Metric.ComparisonEndomorphism.metricComparisonDifferenceEndomorphism (I := I) g₀ g₁ x with
+    hΛ
+  obtain ⟨n, e, hn, horth, hpar, _⟩ :=
+    riemannianFiberNormSq_slotInsert_eq_dim_mul (I := I) g₀ x Λ
+  subst hn
+  have heq :=
+    DifferentialGeometry.Geometry.Metric.riemannianFiberNormSq_slotInsertEndoFib_eq_card_mul_sum_sq_norm
+      (I := I) (M := M) g₀ x (s := 2) (k := 0) Λ
+        e (by
+          intro i j
+          exact horth i j)
+  rw [show metricComparisonDifferenceSlotEndo (I := I) g₀ g₁ x = SlotSubstitution.slotInsertEndoFib (I := I) (M := M) 2 0 x
+    Λ from rfl]
+  rw [heq]
+  rw [show (2 - 1 : ℕ) = 1 by norm_num, pow_one]
+  change (Module.finrank ℝ E : ℝ) *
+      (∑ a : Fin (Module.finrank ℝ E), g₀.inner x (Λ (e a)) (Λ (e a))) ≤
+    ((Module.finrank ℝ E : ℝ) * (δ / (1 - δ))) ^ 2
+  set r : ℝ := δ / (1 - δ) with hr
+  have hr_nn : 0 ≤ r := div_nonneg hδ_nn (by linarith)
+  have hper : ∀ i : Fin (Module.finrank ℝ E), g₀.inner x (Λ (e i)) (Λ (e i)) ≤ r ^ 2 := by
+    intro i
+    have hsqrt := DifferentialGeometry.Geometry.Metric.sqrt_inner_metricComparisonDifferenceEndomorphism_le (I := I) g₀ g₁ h htie hδ_lt hδ_nn hδ x (e i)
+    rw [← hΛ] at hsqrt
+    have he1 : g₀.inner x (e i) (e i) = 1 := by rw [horth i i]; simp
+    rw [he1, Real.sqrt_one, mul_one] at hsqrt
+    have hLnn : 0 ≤ g₀.inner x (Λ (e i)) (Λ (e i)) :=
+      DifferentialGeometry.metric_inner_self_nonneg (I := I) (M := M) g₀ x (Λ (e i))
+    have hsq := Real.sq_sqrt hLnn
+    nlinarith [Real.sqrt_nonneg (g₀.inner x (Λ (e i)) (Λ (e i))), hsqrt, hsq, hr_nn]
+  have hsum_le : (∑ a : Fin (Module.finrank ℝ E), g₀.inner x (Λ (e a)) (Λ (e a))) ≤
+      (Module.finrank ℝ E : ℝ) * r ^ 2 := by
+    calc (∑ a : Fin (Module.finrank ℝ E), g₀.inner x (Λ (e a)) (Λ (e a)))
+        ≤ ∑ _a : Fin (Module.finrank ℝ E), r ^ 2 := Finset.sum_le_sum (fun a _ => hper a)
+      _ = (Module.finrank ℝ E : ℝ) * r ^ 2 := by
+          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+          ring
+  have hdim_nn : (0 : ℝ) ≤ (Module.finrank ℝ E : ℝ) := Nat.cast_nonneg _
+  calc (Module.finrank ℝ E : ℝ) *
+        (∑ a : Fin (Module.finrank ℝ E), g₀.inner x (Λ (e a)) (Λ (e a)))
+      ≤ (Module.finrank ℝ E : ℝ) * ((Module.finrank ℝ E : ℝ) * r ^ 2) :=
+        mul_le_mul_of_nonneg_left hsum_le hdim_nn
+    _ = ((Module.finrank ℝ E : ℝ) * r) ^ 2 := by ring
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [BoundarylessManifold I M] [I.Boundaryless]
+    [T2Space M] [SigmaCompactSpace M] in
+theorem exists_metricComparisonDifferenceFibreEndo_neumannFibreBound
+    (g₀ : SmoothRiemannianMetric I M) :
+    ∃ Cnorm : ℝ, 0 ≤ Cnorm ∧
+      ∀ (g₁ : SmoothRiemannianMetric I M)
+        (h : ∀ y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ),
+        (∀ (y : M) (v w : TangentSpace I y),
+          g₁.inner y v w = g₀.inner y v w + h y v w) →
+        ∀ {δ : ℝ}, δ < 1 / 2 → 0 ≤ δ → metricCauchySchwarzBound (I := I) g₀ h δ →
+        ∀ (x : M) (v : TensorRSSpace 0 2 I x),
+          riemannianFiberNormSq (I := I) (M := M) g₀ 0 2 x
+              (metricComparisonDifferenceFibreEndo (I := I) g₀ g₁ x v) ≤
+            (Cnorm * δ) ^ 2 *
+              riemannianFiberNormSq (I := I) (M := M) g₀ 0 2 x v := by
+  refine ⟨2 * (Module.finrank ℝ E : ℝ), by positivity, ?_⟩
+  intro g₁ h htie δ hδ_half hδ_nn hδ x v
+  have hδ_lt1 : δ < 1 := by linarith only [hδ_half]
+  rw [metricComparisonDifferenceFibreEndo_apply]
+  have hcomp := DifferentialGeometry.Geometry.Connection.OperatorField.riemannianFiberNormSq_compRS_le_mul (I := I) (M := M) g₀ 0 2 2 x
+    (show TensorRSSpace 2 2 I x from TensorRSSpace.ofCLM
+      (metricComparisonDifferenceSlotEndo (I := I) g₀ g₁ x))
+    (show TensorRSSpace 0 2 I x from v)
+  have hslotcomp :
+      (show Tensor0SSpace 2 I x →L[ℝ] Tensor0SSpace 2 I x from
+          (show TensorRSSpace 2 2 I x from
+            TensorRSSpace.ofCLM (metricComparisonDifferenceSlotEndo (I := I) g₀ g₁ x))).comp
+          (show Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x from
+            (show TensorRSSpace 0 2 I x from v)) =
+        (metricComparisonDifferenceSlotEndo (I := I) g₀ g₁ x).comp
+          (show Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x from v) := by
+    rfl
+  rw [hslotcomp] at hcomp
+  have hslot_le := riemannianFiberNormSq_gInvDiffSlotEndo_le (I := I) g₀ g₁ h htie hδ_lt1 hδ_nn hδ x
+  have hv_nn : 0 ≤ riemannianFiberNormSq (I := I) (M := M) g₀ 0 2 x v :=
+    riemannianFiberNormSq_nonneg (I := I) (M := M) g₀ 0 2 x v
+  have hcoeff : 0 < 1 - δ := by linarith only [hδ_half]
+  have hslot_le' : riemannianFiberNormSq (I := I) (M := M) g₀ 2 2 x
+        (show TensorRSSpace 2 2 I x from
+          TensorRSSpace.ofCLM (metricComparisonDifferenceSlotEndo (I := I) g₀ g₁ x))
+      ≤ ((2 * (Module.finrank ℝ E : ℝ)) * δ) ^ 2 := by
+    refine hslot_le.trans ?_
+    have hdimnn : (0 : ℝ) ≤ (Module.finrank ℝ E : ℝ) := Nat.cast_nonneg _
+    have hbase_nn : 0 ≤ (Module.finrank ℝ E : ℝ) * (δ / (1 - δ)) :=
+      mul_nonneg hdimnn (div_nonneg hδ_nn hcoeff.le)
+    have hratio : δ / (1 - δ) ≤ 2 * δ := by
+      rw [div_le_iff₀ hcoeff]
+      nlinarith only [hδ_half, hδ_nn]
+    have hbase_le : (Module.finrank ℝ E : ℝ) * (δ / (1 - δ))
+        ≤ (2 * (Module.finrank ℝ E : ℝ)) * δ := by
+      calc (Module.finrank ℝ E : ℝ) * (δ / (1 - δ))
+          ≤ (Module.finrank ℝ E : ℝ) * (2 * δ) :=
+            mul_le_mul_of_nonneg_left hratio hdimnn
+        _ = (2 * (Module.finrank ℝ E : ℝ)) * δ := by ring
+    exact pow_le_pow_left₀ hbase_nn hbase_le 2
+  calc riemannianFiberNormSq (I := I) (M := M) g₀ 0 2 x
+          ((metricComparisonDifferenceSlotEndo (I := I) g₀ g₁ x).comp
+            (show Tensor0SSpace 0 I x →L[ℝ] Tensor0SSpace 2 I x from v))
+      ≤ riemannianFiberNormSq (I := I) (M := M) g₀ 2 2 x
+            (show TensorRSSpace 2 2 I x from
+              TensorRSSpace.ofCLM (metricComparisonDifferenceSlotEndo (I := I) g₀ g₁ x)) *
+          riemannianFiberNormSq (I := I) (M := M) g₀ 0 2 x v := hcomp
+    _ ≤ ((2 * (Module.finrank ℝ E : ℝ)) * δ) ^ 2 *
+          riemannianFiberNormSq (I := I) (M := M) g₀ 0 2 x v :=
+        mul_le_mul_of_nonneg_right hslot_le' hv_nn
+
+def metricComparisonEndomorphism (g₀ g₁ : SmoothRiemannianMetric I M) (x : M) :
+    TangentSpace I x →L[ℝ] TangentSpace I x :=
+  (inverseMetricSharpFib (I := I) g₁ x).comp (DifferentialGeometry.Geometry.Metric.ComparisonEndomorphism.g0FlatCLM (I := I) g₀ x)
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [BoundarylessManifold I M] [I.Boundaryless]
+    [T2Space M] [SigmaCompactSpace M] in
+@[simp] lemma metricComparisonEndomorphism_apply (g₀ g₁ : SmoothRiemannianMetric I M) (x : M)
+    (v : TangentSpace I x) :
+    metricComparisonEndomorphism (I := I) g₀ g₁ x v =
+      inverseMetricSharpFib (I := I) g₁ x (DifferentialGeometry.Geometry.Metric.ComparisonEndomorphism.g0FlatCLM (I := I) g₀ x v) := by
+  rw [metricComparisonEndomorphism, ContinuousLinearMap.comp_apply]
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [BoundarylessManifold I M] [I.Boundaryless]
+    [T2Space M] [SigmaCompactSpace M] in
+lemma metricComparisonEndomorphism_eq_diff_add_id (g₀ g₁ : SmoothRiemannianMetric I M) (x : M)
+    (v : TangentSpace I x) :
+    metricComparisonEndomorphism (I := I) g₀ g₁ x v = DifferentialGeometry.Geometry.Metric.ComparisonEndomorphism.metricComparisonDifferenceEndomorphism (I := I) g₀ g₁ x v + v := by
+  rw [metricComparisonEndomorphism_apply, DifferentialGeometry.Geometry.Metric.metricComparisonDifferenceEndomorphism_apply, sub_add_cancel]
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [BoundarylessManifold I M] [I.Boundaryless]
+    [T2Space M] [SigmaCompactSpace M] in
+theorem sqrt_inner_metricComparisonEndomorphism_le
+    (g₀ g₁ : SmoothRiemannianMetric I M)
+    (h : ∀ y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)
+    (htie : ∀ (y : M) (v w : TangentSpace I y),
+      g₁.inner y v w = g₀.inner y v w + h y v w)
+    {δ : ℝ} (hδ_lt : δ < 1) (hδ_nn : 0 ≤ δ) (hδ : metricCauchySchwarzBound (I := I) g₀ h δ)
+    (x : M) (v : TangentSpace I x) :
+    Real.sqrt (g₀.inner x (metricComparisonEndomorphism (I := I) g₀ g₁ x v)
+        (metricComparisonEndomorphism (I := I) g₀ g₁ x v))
+      ≤ (1 / (1 - δ)) * Real.sqrt (g₀.inner x v v) := by
+  have hcoeff : 0 < 1 - δ := by linarith
+  rw [metricComparisonEndomorphism_eq_diff_add_id]
+  set Dv : TangentSpace I x := DifferentialGeometry.Geometry.Metric.ComparisonEndomorphism.metricComparisonDifferenceEndomorphism (I := I) g₀ g₁ x v with hDv
+  set Nv : ℝ := Real.sqrt (g₀.inner x v v) with hNv
+  have hNv_nn : 0 ≤ Nv := Real.sqrt_nonneg _
+  have haa_nn : 0 ≤ g₀.inner x Dv Dv := DifferentialGeometry.metric_inner_self_nonneg (I := I) (M := M) g₀ x Dv
+  have hbb_nn : 0 ≤ g₀.inner x v v := DifferentialGeometry.metric_inner_self_nonneg (I := I) (M := M) g₀ x v
+  have hsum_nn : 0 ≤ g₀.inner x (Dv + v) (Dv + v) :=
+    DifferentialGeometry.metric_inner_self_nonneg (I := I) (M := M) g₀ x (Dv + v)
+  have hND_nn : 0 ≤ Real.sqrt (g₀.inner x Dv Dv) := Real.sqrt_nonneg _
+  have hND_sq : (Real.sqrt (g₀.inner x Dv Dv)) ^ 2 = g₀.inner x Dv Dv :=
+    Real.sq_sqrt haa_nn
+  have hNv_sq : Nv ^ 2 = g₀.inner x v v := by rw [hNv, Real.sq_sqrt hbb_nn]
+  have hcross : g₀.inner x Dv v ≤ Real.sqrt (g₀.inner x Dv Dv) * Nv := by
+    have habs := abs_metric_inner_le_sqrt_metric_quadratic (I := I) (M := M) g₀ x Dv v
+    rw [← hNv] at habs
+    exact le_trans (le_abs_self _) habs
+  have hexpand : g₀.inner x (Dv + v) (Dv + v) =
+      g₀.inner x Dv Dv + 2 * g₀.inner x Dv v + g₀.inner x v v := by
+    have h1 : g₀.inner x (Dv + v) (Dv + v)
+        = g₀.inner x Dv (Dv + v) + g₀.inner x v (Dv + v) := by
+      rw [map_add (g₀.inner x), add_apply]
+    have h2 : g₀.inner x Dv (Dv + v) = g₀.inner x Dv Dv + g₀.inner x Dv v :=
+      map_add (g₀.inner x Dv) Dv v
+    have h3 : g₀.inner x v (Dv + v) = g₀.inner x v Dv + g₀.inner x v v :=
+      map_add (g₀.inner x v) Dv v
+    have h4 : g₀.inner x v Dv = g₀.inner x Dv v := g₀.symm x v Dv
+    rw [h1, h2, h3, h4]; ring
+  have htri : Real.sqrt (g₀.inner x (Dv + v) (Dv + v)) ≤
+      Real.sqrt (g₀.inner x Dv Dv) + Nv := by
+    have hsum_pos_nn : 0 ≤ Real.sqrt (g₀.inner x Dv Dv) + Nv := add_nonneg hND_nn hNv_nn
+    have hle_sq : g₀.inner x (Dv + v) (Dv + v) ≤ (Real.sqrt (g₀.inner x Dv Dv) + Nv) ^ 2 := by
+      rw [hexpand]
+      have hexp2 : (Real.sqrt (g₀.inner x Dv Dv) + Nv) ^ 2 =
+          (Real.sqrt (g₀.inner x Dv Dv)) ^ 2 + 2 * (Real.sqrt (g₀.inner x Dv Dv) * Nv) + Nv ^
+            2 := by
+        ring
+      rw [hexp2, hND_sq, hNv_sq]
+      nlinarith [hcross]
+    calc Real.sqrt (g₀.inner x (Dv + v) (Dv + v))
+        ≤ Real.sqrt ((Real.sqrt (g₀.inner x Dv Dv) + Nv) ^ 2) := Real.sqrt_le_sqrt hle_sq
+      _ = Real.sqrt (g₀.inner x Dv Dv) + Nv := by rw [Real.sqrt_sq hsum_pos_nn]
+  have hdiff := DifferentialGeometry.Geometry.Metric.sqrt_inner_metricComparisonDifferenceEndomorphism_le (I := I) g₀ g₁ h htie hδ_lt hδ_nn hδ x v
+  rw [← hDv, ← hNv] at hdiff
+  calc Real.sqrt (g₀.inner x (Dv + v) (Dv + v))
+      ≤ Real.sqrt (g₀.inner x Dv Dv) + Nv := htri
+    _ ≤ (δ / (1 - δ)) * Nv + Nv := by linarith [hdiff]
+    _ = (1 / (1 - δ)) * Nv := by
+        have hne : (1 - δ) ≠ 0 := ne_of_gt hcoeff
+        field_simp
+        ring
+
+def gInvSlotEndo (g₀ g₁ : SmoothRiemannianMetric I M) (x : M) :
+    Tensor0SSpace 2 I x →L[ℝ] Tensor0SSpace 2 I x :=
+  SlotSubstitution.slotInsertEndoFib (I := I) (M := M) 2 0 x (metricComparisonEndomorphism (I := I) g₀ g₁ x)
+
+omit [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] [SigmaCompactSpace M] in
+omit [I.Boundaryless] in
+theorem gInvSlotEndo_contMDiff (g₀ g₁ : SmoothRiemannianMetric I M) :
+    ContMDiff I (I.prod 𝓘(ℝ, TensorRSModel 2 2 ℝ E)) ∞
+      (fun x : M => TotalSpace.mk' (TensorRSModel 2 2 ℝ E)
+        (E := fun z : M => TensorRSSpace 2 2 I z) x
+        (TensorRSSpace.ofCLM (gInvSlotEndo (I := I) g₀ g₁ x))) := by
+  apply slotInsertEndoFib_contMDiff (I := I) (M := M) g₀ 2 0
+    (fun x : M => metricComparisonEndomorphism (I := I) g₀ g₁ x)
+  apply contMDiff_clm_section_of_pointwise (I := I) (M := M)
+    (F₁ := E) (V₁ := fun z : M => TangentSpace I z)
+    (F₂ := E) (V₂ := fun z : M => TangentSpace I z)
+    (φ := fun x => metricComparisonEndomorphism (I := I) g₀ g₁ x)
+  intro Y
+  have hsharpY : ContMDiff I (I.prod 𝓘(ℝ, E)) ∞
+      (fun b : M => TotalSpace.mk' E
+        (E := fun z : M => TangentSpace I z) b
+        (DifferentialGeometry.Geometry.Metric.metricSharp
+          (I := I) g₁ b (g₀.inner b (Y b)).toLinearMap)) := by
+    apply metricSharp_contMDiff_total (I := I) g₁
+    intro γ j
+    exact metricFlat_chartComponent_contMDiffOn (I := I) g₀ Y γ j
+  refine hsharpY.congr (fun x => ?_)
+  rw [metricComparisonEndomorphism_apply, DifferentialGeometry.Geometry.Metric.inverseMetricSharpFib_g0FlatCLM_eq_metricSharp]
+
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [BoundarylessManifold I M] [I.Boundaryless]
+    [T2Space M] [SigmaCompactSpace M] in
+theorem riemannianFiberNormSq_gInvSlotEndo_le
+    (g₀ g₁ : SmoothRiemannianMetric I M)
+    (h : ∀ y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)
+    (htie : ∀ (y : M) (v w : TangentSpace I y),
+      g₁.inner y v w = g₀.inner y v w + h y v w)
+    {δ : ℝ} (hδ_lt : δ < 1) (hδ_nn : 0 ≤ δ) (hδ : metricCauchySchwarzBound (I := I) g₀ h δ)
+    (x : M) :
+    riemannianFiberNormSq (I := I) (M := M) g₀ 2 2 x
+        (show TensorRSSpace 2 2 I x from
+          TensorRSSpace.ofCLM (gInvSlotEndo (I := I) g₀ g₁ x))
+      ≤ ((Module.finrank ℝ E : ℝ) * (1 / (1 - δ))) ^ 2 := by
+  classical
+  set Λ : TangentSpace I x →L[ℝ] TangentSpace I x := metricComparisonEndomorphism (I := I) g₀ g₁ x with hΛ
+  obtain ⟨n, e, hn, horth, hpar, _⟩ :=
+    riemannianFiberNormSq_slotInsert_eq_dim_mul (I := I) g₀ x Λ
+  subst hn
+  have heq :=
+    DifferentialGeometry.Geometry.Metric.riemannianFiberNormSq_slotInsertEndoFib_eq_card_mul_sum_sq_norm
+      (I := I) (M := M) g₀ x (s := 2) (k := 0) Λ e horth
+  rw [show gInvSlotEndo (I := I) g₀ g₁ x = SlotSubstitution.slotInsertEndoFib (I := I) (M := M) 2 0 x Λ from rfl,
+    heq]
+  rw [show (2 - 1 : ℕ) = 1 by norm_num, pow_one]
+  change (Module.finrank ℝ E : ℝ) *
+      (∑ a : Fin (Module.finrank ℝ E), g₀.inner x (Λ (e a)) (Λ (e a))) ≤
+    ((Module.finrank ℝ E : ℝ) * (1 / (1 - δ))) ^ 2
+  set r : ℝ := 1 / (1 - δ) with hr
+  have hcoeff : 0 < 1 - δ := by linarith
+  have hr_nn : 0 ≤ r := by rw [hr]; positivity
+  have hper : ∀ i : Fin (Module.finrank ℝ E), g₀.inner x (Λ (e i)) (Λ (e i)) ≤ r ^ 2 := by
+    intro i
+    have hsqrt := sqrt_inner_metricComparisonEndomorphism_le (I := I) g₀ g₁ h htie hδ_lt hδ_nn hδ x (e i)
+    rw [← hΛ] at hsqrt
+    have he1 : g₀.inner x (e i) (e i) = 1 := by rw [horth i i]; simp
+    rw [he1, Real.sqrt_one, mul_one] at hsqrt
+    have hLnn : 0 ≤ g₀.inner x (Λ (e i)) (Λ (e i)) :=
+      DifferentialGeometry.metric_inner_self_nonneg (I := I) (M := M) g₀ x (Λ (e i))
+    have hsq := Real.sq_sqrt hLnn
+    nlinarith [Real.sqrt_nonneg (g₀.inner x (Λ (e i)) (Λ (e i))), hsqrt, hsq, hr_nn]
+  have hsum_le : (∑ a : Fin (Module.finrank ℝ E), g₀.inner x (Λ (e a)) (Λ (e a))) ≤
+      (Module.finrank ℝ E : ℝ) * r ^ 2 := by
+    calc (∑ a : Fin (Module.finrank ℝ E), g₀.inner x (Λ (e a)) (Λ (e a)))
+        ≤ ∑ _a : Fin (Module.finrank ℝ E), r ^ 2 := Finset.sum_le_sum (fun a _ => hper a)
+      _ = (Module.finrank ℝ E : ℝ) * r ^ 2 := by
+          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+          ring
+  have hdim_nn : (0 : ℝ) ≤ (Module.finrank ℝ E : ℝ) := Nat.cast_nonneg _
+  calc (Module.finrank ℝ E : ℝ) *
+        (∑ a : Fin (Module.finrank ℝ E), g₀.inner x (Λ (e a)) (Λ (e a)))
+      ≤ (Module.finrank ℝ E : ℝ) * ((Module.finrank ℝ E : ℝ) * r ^ 2) :=
+        mul_le_mul_of_nonneg_left hsum_le hdim_nn
+    _ = ((Module.finrank ℝ E : ℝ) * r) ^ 2 := by ring
+omit [NeZero (Module.finrank ℝ E)] [CompactSpace M] [BoundarylessManifold I M] [I.Boundaryless]
+    [T2Space M] [SigmaCompactSpace M] in
+lemma inner_sharp_mixed (g₀ g₁ : SmoothRiemannianMetric I M) (x : M)
+    (om : Tensor0SSpace 1 I x) (v : TangentSpace I x) :
+    g₀.inner x (inverseMetricSharpFib (I := I) g₁ x om) v =
+      DifferentialGeometry.Geometry.Metric.TensorInner.Cotangent.cotangentToDual (I := I) (x := x) om (metricComparisonEndomorphism (I := I) g₀ g₁ x v) := by
+  rw [show DifferentialGeometry.Geometry.Metric.TensorInner.Cotangent.cotangentToDual (I := I) (x := x) om (metricComparisonEndomorphism (I := I) g₀ g₁ x v) =
+      DifferentialGeometry.Geometry.Metric.TensorInner.Cotangent.cotangentToDualLinear (I := I) (x := x) om
+        (metricComparisonEndomorphism (I := I) g₀ g₁ x v) from rfl]
+  rw [← inverseMetricSharpFib_inner (I := I) g₁ x om
+    (metricComparisonEndomorphism (I := I) g₀ g₁ x v)]
+  rw [g₁.symm x (inverseMetricSharpFib (I := I) g₁ x om)
+    (metricComparisonEndomorphism (I := I) g₀ g₁ x v)]
+  rw [metricComparisonEndomorphism_apply]
+  rw [inverseMetricSharpFib_inner (I := I) g₁ x
+    (DifferentialGeometry.Geometry.Metric.ComparisonEndomorphism.g0FlatCLM (I := I) g₀ x v) (inverseMetricSharpFib (I := I) g₁ x om)]
+  rw [DifferentialGeometry.Geometry.Metric.TensorInner.Cotangent.cotangentToDualLinear_apply, DifferentialGeometry.Geometry.Metric.cotangentToDual_g0FlatCLM]
+  rw [g₀.symm x v (inverseMetricSharpFib (I := I) g₁ x om)]
+
+end DifferentialGeometry.Analysis.Sobolev.TensorHilbert
+
+end

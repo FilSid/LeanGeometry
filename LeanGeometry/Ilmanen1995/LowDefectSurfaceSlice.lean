@@ -21,21 +21,6 @@ local notation "frame" => (![(1, 0), (0, 1)] : Fin 2 → Plane)
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- The normal displacement from the origin on the position–plane carrier. -/
-@[expose] public def surfaceVarifoldNormalPosition (q : SurfaceVarifoldPoint E) : E :=
-  q.1 - q.2.val q.1
-
-public theorem continuous_surfaceVarifoldNormalPosition :
-    Continuous (surfaceVarifoldNormalPosition (E := E)) :=
-  continuous_fst.sub ((continuous_subtype_val.comp continuous_snd).clm_apply continuous_fst)
-
-public theorem norm_surfaceVarifoldNormalPosition_le (q : SurfaceVarifoldPoint E) :
-    ‖surfaceVarifoldNormalPosition q‖ ≤ ‖q.1‖ := by
-  obtain ⟨L, -, hL⟩ := q.2.property
-  change ‖q.1 - q.2.val q.1‖ ≤ ‖q.1‖
-  rw [← hL, ← L.starProjection_orthogonal_val]
-  exact Lᗮ.norm_starProjection_apply_le _
-
 /-- Test the normal displacement against an ambient vector field. -/
 @[expose] public def surfaceVarifoldDriftTest (Y : E → E) (q : SurfaceVarifoldPoint E) : ℝ :=
   ⟪surfaceVarifoldNormalPosition q, Y q.1⟫_ℝ

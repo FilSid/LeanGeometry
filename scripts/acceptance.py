@@ -1,7 +1,9 @@
 """Issue main-library reports from independent reviews at one clean revision.
 
-    python3 scripts/acceptance.py REVIEW.json > REPORT.md
-    python3 scripts/acceptance.py --batch NEW_DIR REVIEW1.json REVIEW2.json ...
+    python3 scripts/acceptance.py --provenance DIR REVIEW.json > REPORT.md
+    python3 scripts/acceptance.py --provenance DIR --batch NEW_DIR REVIEW1.json REVIEW2.json ...
+
+See docs/acceptance.md#build-provenance for the reviewed strict build record.
 """
 
 import json
@@ -16,13 +18,26 @@ from textwrap import dedent, indent
 
 ROOT = Path(__file__).resolve().parents[1]
 STANDARD_AXIOMS = frozenset({"Quot.sound", "Classical.choice", "propext"})
-CHECKS = (
+CERTIFICATE_CHECKS = (
     ("python3", "scripts/check_dependency_lock.py"),
     ("python3", "scripts/check_imports.py"),
     ("lake", "build", "--wfail"),
     ("lake", "test", "--wfail"),
     ("lake", "env", "lean", "-DwarningAsError=true", "--run", "test/independent/LibraryAxioms.lean"),
 )
+
+# Keep the deployed base checker and historical certificates readable.
+# Additional mandatory checks are recorded in the issuance log.
+CHECKS = (
+    ("python3", "scripts/check_independent.py", "--compiler-only"),
+    *CERTIFICATE_CHECKS[:-1],
+    ("python3", "scripts/check_samples.py", "--built"),
+    ("python3", "scripts/check_external.py", "--build"),
+    ("lake", "env", "python3", "scripts/check_independent.py"),
+    CERTIFICATE_CHECKS[-1],
+)
+AXIOM_RECORD = re.compile(r"^'(\S+)' (?:does not depend on any axioms|depends on axioms: "
+                          r"\[([\w.]+(?:,\s+[\w.]+)*)\])$", re.MULTILINE)
 
 # Keep issuance and intake on the same Markdown format.
 REVIEW_FIELDS = ("claim", "source", "author", "reviewer", "verdict", "comparison")
@@ -31,7 +46,7 @@ HEADER = """# LeanGeometry formalization certificate
 **READY FOR FORMAL ACCEPTANCE** at `{revision}` for the following main-library claim only.
 
 ## Independent fidelity review"""
-CHECKLIST = "\n".join(f"- `{shlex.join(command)}`" for command in CHECKS)
+CHECKLIST = "\n".join(f"- `{shlex.join(command)}`" for command in CERTIFICATE_CHECKS)
 CLIENT_HEADING = "Public client with defining modules, `assert_no_sorry`, signatures and transitive axioms"
 MODULE = re.compile(r"LeanGeometry(?:\.[A-Za-z][A-Za-z0-9_]*)*")
 IDENTIFIER = re.compile(r"[^\W\d][\w']*(?:\.[^\W\d][\w']*)*")
@@ -40,13 +55,28 @@ the stated claim only. Other packages, parent claims and merge decisions
 require separate evidence."""
 
 
-def run(*args, source=None):
+def production():
+    # Parsing archived reports and invoking independent clients need no producer module.
+    if __package__:
+        from . import build_provenance
+    else:
+        import build_provenance
+    return build_provenance
+
+
+def run(*args, source=None, env=None):
     print("Checking", shlex.join(args), file=sys.stderr, flush=True)
-    proc = subprocess.run(args, cwd=ROOT, input=source, text=True,
+    proc = subprocess.run(args, cwd=ROOT, input=source, text=True, env=env,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if proc.returncode:
         print(proc.stdout, file=sys.stderr)
         raise ValueError(f"Failed command `{shlex.join(args)}`")
+    if env is not None:
+        try:
+            production().check_diagnostics(proc.stdout)
+        except ValueError:
+            print(proc.stdout, file=sys.stderr)
+            raise
     return proc.stdout.strip()
 
 
@@ -158,17 +188,25 @@ def _check_lean_output(audit, client, names, providers):
         owners[name] = owner
     if re.search(r"^Provider\b", client, re.MULTILINE):
         raise ValueError("Unexpected extra provider evidence.")
-    summary = re.fullmatch(r"Checked [1-9]\d* declarations \(\d+ private\) in [1-9]\d* modules\. "
+    summary = re.fullmatch(r"Checked ([1-9]\d*) declarations \((\d+) private\) in ([1-9]\d*) modules\. "
                            r"Axioms \[([^\]\n]*)\]", audit)
     # Lean wraps long lists after commas, especially for long declaration names.
-    records = list(re.finditer(r"^'(\S+)' (?:does not depend on any axioms|depends on axioms: "
-                               r"\[([\w.]+(?:,\s+[\w.]+)*)\])$", client, re.MULTILINE))
+    records = list(AXIOM_RECORD.finditer(client))
     if (not summary or [record[1] for record in records] != names
             or len(re.findall(r"^'\S+' ", client, re.MULTILINE)) != len(names)):
         raise ValueError("Incomplete or mismatched axiom evidence.")
-    for entries in [summary[1], *(record[2] for record in records)]:
-        if entries and set(re.split(r",\s+", entries)) - STANDARD_AXIOMS:
+    total, private, modules = map(int, summary.groups()[:3])
+    if private > total:
+        raise ValueError("More private declarations than total declarations.")
+
+    def axiom_set(entries):
+        used = set(re.split(r",\s+", entries)) if entries else set()
+        if used - STANDARD_AXIOMS:
             raise ValueError("Unexpected axiom in certificate.")
+        return used
+
+    library_axioms = axiom_set(summary[4])
+    signatures, axioms = {}, {}
 
     # Each #print sig precedes its own #print axioms. Structures can print
     # binders before the type, and levels and attributes appear in real output.
@@ -188,10 +226,32 @@ def _check_lean_output(audit, client, names, providers):
         has_binders = signature["kind"] in {"class", "structure", "recursor"}
         if not re.search(r"\s:\s+\S" if has_binders else r"^\s+:\s+\S", typed):
             raise ValueError(f"Missing type for {record[1]}.")
+        name = record[1]
+        used = axiom_set(record[2])
+        # The library audit traverses local definitions, including those
+        # outside our namespace. A pure re-export need not be reachable.
+        if MODULE.fullmatch(owners[name]) and not used <= library_axioms:
+            raise ValueError(f"Local axioms for {name} exceed the library audit.")
+        signatures[name] = block[signature.start():].rstrip()
+        axioms[name] = sorted(used)
         start = record.end()
     if client[start:].strip():
         raise ValueError("Unexpected trailing client evidence.")
-    return owners
+    return owners, signatures, axioms, (total, private, modules, tuple(sorted(library_axioms)))
+
+
+def _check_library_audit(seen, review):
+    """LibraryAxioms counts each local definition once per defining module."""
+    audit = review["library_audit"]
+    key = review["revision"], "main"
+    previous, local = seen.setdefault(key, (audit, set()))
+    if previous != audit:
+        raise ValueError(f"Conflicting library audits for {review['revision']}: {previous} and {audit}.")
+    local.update((owner, name) for name, owner in review["owners"].items() if MODULE.fullmatch(owner))
+    total, private, _, _ = audit
+    if len(local) > total - private:
+        raise ValueError(f"Certified {len(local)} local definitions but the library audit lists "
+                         f"only {total - private} nonprivate declarations.")
 
 
 def parse_certificate(report, revision):
@@ -225,18 +285,33 @@ def parse_certificate(report, revision):
     review.update(revision=revision, module=imported[1], declarations=names, summary=summary,
                   providers=providers, client_output=result)
     _validate_main_review(review)
-    review["owners"] = _check_lean_output(audit.removeprefix(CHECKLIST + "\n\n"), result, names, providers)
+    review["owners"], review["signatures"], review["axioms"], review["library_audit"] = _check_lean_output(
+        audit.removeprefix(CHECKLIST + "\n\n"), result, names, providers)
+    _check_library_audit({}, review)
     return review
 
 
-def run_client(review):
+def check_consistency(seen, review):
+    """Compare per-entry evidence and the shared library audit within one batch or PR."""
+    for name, owner in review["owners"].items():
+        key = review["revision"], review["module"], name
+        evidence = owner, review["signatures"][name], review["axioms"][name]
+        previous = seen.setdefault(key, evidence)
+        for label, old, new in zip(("providers", "signatures", "axiom sets"), previous, evidence):
+            if old != new:
+                raise ValueError(f"Conflicting {label} for {name} through {review['module']}. "
+                                 "Replay both clients in the same trusted Lean environment.")
+    _check_library_audit(seen, review)
+
+
+def run_client(review, *, env=None):
     """Regenerate the probe from checked identifiers. Never run submitted text."""
     validate(review)
     return run("lake", "env", "lean", "-DautoImplicit=false", "-DwarningAsError=true",
-               "--stdin", source=public_client(review["module"], review["declarations"], review.get("providers")))
+               "--stdin", env=env, source=public_client(review["module"], review["declarations"], review.get("providers")))
 
 
-def _report(review, audit, client):
+def _report(review, audit, client, *, seen=None):
     rev = review["revision"]
     probe = public_client(review["module"], review["declarations"], review.get("providers"))
     summary = "\n".join(indent(f"{k.title():12}{review[k]}", "    ") for k in REVIEW_FIELDS)
@@ -264,11 +339,13 @@ def _report(review, audit, client):
 """
     # A successful process can still produce truncated or unexpected output.
     # Enforce the same format here, at PR intake and in the proof reader.
-    parse_certificate(report, rev)
+    parsed = parse_certificate(report, rev)
+    if seen is not None:
+        check_consistency(seen, parsed)
     return report
 
 
-def certificates(reviews):
+def certificates(reviews, provenance=None):
     """Share only this run's repository checks. Return all reports or raise."""
     if not reviews:
         raise ValueError("Supply at least one independent review.")
@@ -282,25 +359,28 @@ def certificates(reviews):
 
     rev = reviews[0]["revision"]
     check_revision(rev)
-    for command in CHECKS[:-1]:
-        print(run(*command), file=sys.stderr)
-    audit = run(*CHECKS[-1])
-    print(audit, file=sys.stderr)
+    with production().verified_build(ROOT, provenance, rev) as env:
+        print("Root CI also verifies Starter in two configurations, the knowledge map and lock cleanliness.",
+              file=sys.stderr)
+        for command in CHECKS[:-1]:
+            print(run(*command, env=env), file=sys.stderr)
+        audit = run(*CHECKS[-1], env=env)
+        print(audit, file=sys.stderr)
 
-    reports = []
-    for i, review in enumerate(reviews, 1):
-        if len(reviews) > 1:
-            check_revision(rev)
-        try:
-            reports.append(_report(review, audit, run_client(review)))
-        except ValueError as error:
-            raise ValueError(f"Review {i} ({review['module']}): {error}") from error
-    check_revision(rev)
+        reports, seen = [], {}
+        for i, review in enumerate(reviews, 1):
+            if len(reviews) > 1:
+                check_revision(rev)
+            try:
+                reports.append(_report(review, audit, run_client(review, env=env), seen=seen))
+            except ValueError as error:
+                raise ValueError(f"Review {i} ({review['module']}): {error}") from error
+        check_revision(rev)
     return reports
 
 
-def certificate(review):
-    return certificates([review])[0]
+def certificate(review, provenance=None):
+    return certificates([review], provenance)[0]
 
 
 def unique_fields(pairs):
@@ -317,7 +397,7 @@ def _read_review(name):
         raise ValueError(f"{name}: {error}") from error
 
 
-def _issue_batch(output, inputs):
+def _issue_batch(output, inputs, provenance):
     if output.resolve().is_relative_to(ROOT.resolve()):
         raise ValueError("Keep the batch output outside the checkout.")
     if output.exists() or output.is_symlink():
@@ -325,7 +405,7 @@ def _issue_batch(output, inputs):
     reviews = [_read_review(name) for name in inputs]
     # Stage beside the destination so a failed write cannot publish a subset.
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
-        reports = certificates(reviews)
+        reports = certificates(reviews, provenance)
         staged = Path(tmp) / "reports"
         staged.mkdir(mode=0o700)
         for i, report in enumerate(reports, 1):
@@ -343,14 +423,17 @@ def main(args):
         if args in (["-h"], ["--help"]):
             print(__doc__)
             return 0
+        if args[:1] != ["--provenance"] or len(args) < 3:
+            raise ValueError("Supply --provenance DIR first. See docs/acceptance.md#build-provenance.")
+        provenance, args = Path(args[1]), args[2:]
         if args[:1] == ["--batch"] and len(args) >= 4:
-            _issue_batch(Path(args[1]), args[2:])
+            _issue_batch(Path(args[1]), args[2:], provenance)
             return 0
         if len(args) != 1 or args[0] == "--batch":
             raise ValueError(__doc__)
         review = _read_review(args[0])
-        report = certificate(review)
-    except (OSError, ValueError) as error:
+        report = certificate(review, provenance)
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print("# LeanGeometry formalization report\n\n**NOT READY**\n")
         print(error)
         if isinstance(review, dict):

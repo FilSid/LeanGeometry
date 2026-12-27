@@ -1,0 +1,723 @@
+module
+
+public import Mathlib.Analysis.Convex.Contractible
+public import DifferentialGeometry.Geometry.Measure.Area.NormalSecondIntegral
+public import DifferentialGeometry.Geometry.MinimalSurface.Curvature.DiskStationarity
+public import DifferentialGeometry.Geometry.MinimalSurface.Stability.EveryAreaMinimizer
+public import DifferentialGeometry.Geometry.MinimalSurface.Curvature.DiskFullJacobiPotential
+public import DifferentialGeometry.Geometry.Submanifold.NormalBundle
+public import DifferentialGeometry.Topology.Compactness.SigmaCompactOpen
+
+@[expose] public section
+
+set_option autoImplicit false
+noncomputable section
+
+local notation "diskInterior" =>
+  TopologicalSpace.Opens.mk (Metric.ball (0 : ℂ) 1) Metric.isOpen_ball
+
+section
+
+open DifferentialGeometry DifferentialGeometry.Topology Set
+open scoped Manifold ContDiff _root_.Topology
+
+namespace DifferentialGeometry.Geometry.MinimalSurface
+
+open DifferentialGeometry.Geometry DifferentialGeometry.Geometry.MinimalSurface
+
+theorem isExteriorSpanningDisk.exists_unit_normal
+    {M : Type*} [TopologicalSpace M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M] [IsManifold (𝓡 3) ∞ M]
+    (g : SmoothRiemannianMetric (𝓡 3) M)
+    {W : Set M} {γ : freeLoop M} {u : C(closedDisk, M)}
+    (hu : isExteriorSpanningDisk W γ u) {U : ℂ → M}
+    (hU : SmoothDiskExtension (E := EuclideanSpace ℝ (Fin 3)) u U) :
+    ∃ ν : ∀ z : diskInterior, TangentSpace (𝓡 3) (U z),
+      ContMDiff 𝓘(ℝ, ℂ) (𝓡 3).tangent ∞
+        (fun z : diskInterior => (⟨U z, ν z⟩ : TangentBundle (𝓡 3) M)) ∧
+      (∀ z : diskInterior, g.inner (U z) (ν z) (ν z) = 1) ∧
+      ∀ (z : diskInterior) (v : ℂ),
+        g.inner (U z) (ν z)
+          (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) (fun w : diskInterior => U w) z v) = 0 := by
+  obtain ⟨_, _, hemb, _, _, U₀, hU₀, hiU₀⟩ := hu
+  have hinj : ∀ z : diskInterior, Function.Injective
+      (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) (fun w : diskInterior => U w) z) := by
+    intro z
+    have heq : U =ᶠ[𝓝 (z : ℂ)] U₀ :=
+      (hU.eventuallyEq_diskExtension z.property).trans
+        (hU₀.eventuallyEq_diskExtension z.property).symm
+    rw [DifferentialGeometry.mfderiv_restrict_open, heq.mfderiv_eq]
+    exact hiU₀ z (Metric.ball_subset_closedBall z.property)
+  obtain ⟨_, ν, hν, hunit, hnormal⟩ :=
+    exists_normalAtlas_unitNormal_of_isEmbedding g hemb hU hinj
+  exact ⟨ν, hν, hunit, hnormal⟩
+
+
+end DifferentialGeometry.Geometry.MinimalSurface
+
+namespace DifferentialGeometry.Geometry.MinimalSurface
+
+open _root_.Bundle Filter DifferentialGeometry.Geometry.MinimalSurface
+open DifferentialGeometry.Geometry DifferentialGeometry.Geometry.MinimalSurface
+open scoped _root_.Topology
+
+theorem exists_normal_test_flows_of_attains_leastExteriorDiskArea
+    {M : Type*} [TopologicalSpace M] [T2Space M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M] [IsManifold (𝓡 3) ∞ M]
+    (g : SmoothRiemannianMetric (𝓡 3) M)
+    {W : Set M} {γ : freeLoop M} {u : C(closedDisk, M)}
+    (hu : isExteriorSpanningDisk W γ u)
+    (harea : riemannianDiskArea g u = leastExteriorDiskArea g W γ) :
+    ∃ U : ℂ → M, SmoothDiskExtension (E := EuclideanSpace ℝ (Fin 3)) u U ∧
+      (∀ z ∈ Metric.closedBall (0 : ℂ) 1,
+        Function.Injective (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) U z)) ∧
+        ∃ ν : ∀ z : diskInterior, TangentSpace (𝓡 3) (U z),
+          ContMDiff 𝓘(ℝ, ℂ) (𝓡 3).tangent ∞
+            (fun z : diskInterior => (⟨U z, ν z⟩ : TangentBundle (𝓡 3) M)) ∧
+          (∀ z : diskInterior, g.inner (U z) (ν z) (ν z) = 1) ∧
+          (∀ (z : diskInterior) (a : ℂ),
+            g.inner (U z) (ν z)
+              (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) (fun w : diskInterior => U w) z a) = 0) ∧
+          ∀ (φ : diskInterior → ℝ), ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ) ∞ φ →
+            HasCompactSupport φ →
+            ∃ (X : ∀ a : M, TangentSpace (𝓡 3) a)
+              (hX : ContMDiff (𝓡 3) (𝓡 3).tangent ∞
+                (fun a => (⟨a, X a⟩ : TangentBundle (𝓡 3) M)))
+              (hXc : HasCompactSupport X),
+              tsupport X ⊆ interior W ∧
+              let Φ := Diffeomorph.compactSupportFlow X hX hXc
+              let v : ℝ → C(closedDisk, M) := fun t =>
+                (⟨Φ t, (Φ t).continuous⟩ : C(M, M)).comp u
+              ContMDiff (𝓘(ℝ, ℝ).prod (𝓡 3)) (𝓡 3) ∞
+                (fun p : ℝ × M => Φ p.1 p.2) ∧
+              Φ 0 = Diffeomorph.refl (𝓡 3) M ∞ ∧
+              (∀ z : diskInterior,
+                HasMFDerivAt 𝓘(ℝ, ℝ) (𝓡 3)
+                  (fun t => Φ t (u ⟨z, Metric.ball_subset_closedBall z.property⟩)) 0
+                  ((1 : ℝ →L[ℝ] ℝ).smulRight (φ z • ν z))) ∧
+              (∀ t : ℝ, isExteriorSpanningDisk W γ (v t)) ∧
+              IsLocalMin (fun t => riemannianDiskArea g (v t)) 0 := by
+  have huOrig := hu
+  obtain ⟨_, _, hemb, _, hint, U, hU, hiU⟩ := hu
+  have hinj : ∀ z : diskInterior, Function.Injective
+      (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) (fun w : diskInterior => U w) z) := by
+    intro z
+    rw [DifferentialGeometry.mfderiv_restrict_open]
+    exact hiU z (Metric.ball_subset_closedBall z.property)
+  have hintU : ∀ z : diskInterior, U z ∈ interior W := by
+    intro z
+    let zK : closedDisk := ⟨z, Metric.ball_subset_closedBall z.property⟩
+    change U (zK : ℂ) ∈ interior W
+    rw [hU.1 zK]
+    apply hint zK
+    change ‖(z : ℂ)‖ < 1
+    have hz : (z : ℂ) ∈ Metric.ball (0 : ℂ) 1 := z.property
+    simpa only [Metric.mem_ball, dist_zero_right] using hz
+  obtain ⟨_, ν, hν, hunit, hnormal, hext⟩ :=
+    exists_normalAtlas_unitNormal_ambientExtension_of_isEmbedding
+      g hemb hU hinj (interior W) isOpen_interior hintU
+  refine ⟨U, hU, hiU, ν, hν, hunit, hnormal, ?_⟩
+  intro φ hφ hφc
+  obtain ⟨X, hX, hXc, hXO, hXi, _⟩ := hext ν hν hnormal φ hφ hφc
+  refine ⟨X, hX, hXc, hXO, ?_⟩
+  let Φ := Diffeomorph.compactSupportFlow X hX hXc
+  let v : ℝ → C(closedDisk, M) := fun t =>
+    (⟨Φ t, (Φ t).continuous⟩ : C(M, M)).comp u
+  have hcenter : ∀ z : closedDisk, Φ 0 (u z) = u z := by
+    intro z
+    exact DFunLike.congr_fun (Diffeomorph.compactSupportFlow_zero X hX hXc) (u z)
+  have hfix (t : ℝ) : EqOn (Φ t) id (interior W)ᶜ :=
+    (Diffeomorph.compactSupportFlow_eqOn_compl_tsupport X hX hXc t).1.mono
+      (compl_subset_compl.mpr hXO)
+  refine ⟨Diffeomorph.contMDiff_compactSupportFlow X hX hXc,
+    Diffeomorph.compactSupportFlow_zero X hX hXc, ?_, ?_, ?_⟩
+  · intro z
+    let zK : closedDisk := ⟨z, Metric.ball_subset_closedBall z.property⟩
+    have hcurve := Diffeomorph.isMIntegralCurve_compactSupportFlow X hX hXc (u zK) 0
+    change HasMFDerivAt 𝓘(ℝ, ℝ) (𝓡 3) (fun t => Φ t (u zK)) 0
+      ((1 : ℝ →L[ℝ] ℝ).smulRight (X (Φ 0 (u zK)))) at hcurve
+    have hspeed : ((1 : ℝ →L[ℝ] ℝ).smulRight (X (Φ 0 (u zK)))) =
+        ((1 : ℝ →L[ℝ] ℝ).smulRight (φ z • ν z)) := by
+      rw [hcenter zK, hXi z]
+      rfl
+    exact hspeed ▸ hcurve
+  · intro t
+    exact huOrig.comp_diffeomorph_of_eqOn_compl_interior (Φ t) (hfix t)
+  · exact isLocalMin_area_comp_diffeomorph_of_attains_leastExteriorDiskArea
+      g huOrig harea Φ hcenter (Filter.Eventually.of_forall hfix)
+
+end DifferentialGeometry.Geometry.MinimalSurface
+
+end
+
+
+section
+
+open Bundle Filter Manifold Set MeasureTheory DifferentialGeometry
+open DifferentialGeometry.Geometry DifferentialGeometry.Topology
+open DifferentialGeometry.Analysis.Integration.Measure.Riemannian
+open DifferentialGeometry.Geometry.Curvature
+open scoped Manifold ContDiff _root_.Topology BigOperators
+
+local notation "D" => TopologicalSpace.Opens.mk (Metric.ball (0 : ℂ) 1) Metric.isOpen_ball
+
+private local instance : MeasurableSpace D := borel D
+private local instance : BorelSpace D := ⟨rfl⟩
+
+variable {M : Type*} [TopologicalSpace M]
+  [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M] [IsManifold (𝓡 3) ∞ M] [T2Space M]
+
+end
+
+section
+
+open Bundle Filter Manifold Set MeasureTheory DifferentialGeometry
+open DifferentialGeometry.Geometry DifferentialGeometry.Topology
+open DifferentialGeometry.Geometry.Operator
+open DifferentialGeometry.Geometry.Curvature DifferentialGeometry.Analysis.Integration.Measure.Riemannian
+open scoped Manifold ContDiff _root_.Topology BigOperators
+
+local notation "D" => TopologicalSpace.Opens.mk (Metric.ball (0 : ℂ) 1) Metric.isOpen_ball
+
+private local instance : MeasurableSpace D := borel D
+private local instance : BorelSpace D := ⟨rfl⟩
+
+variable {M : Type*} [TopologicalSpace M] [T2Space M]
+  [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M] [IsManifold (𝓡 3) ∞ M]
+
+namespace DifferentialGeometry.Geometry.MinimalSurface
+
+private theorem exists_orthonormalBasis_finrank_two
+    (gD : SmoothRiemannianMetric 𝓘(ℝ, ℂ) D) (q : D) :
+    ∃ b : Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q),
+      ∀ i j, gD.inner q (b i) (b j) = if i = j then 1 else 0 := by
+  obtain ⟨b, hb⟩ := DifferentialGeometry.Geometry.Metric.TensorInner.Tensor0S.Coordinates.exists_orthonormal_basis gD q
+  have hdim : Module.finrank ℝ (TangentSpace 𝓘(ℝ, ℂ) q) = 2 := by
+    change Module.finrank ℝ ℂ = 2
+    rw [Module.finrank_eq_card_basis Complex.basisOneI, Fintype.card_fin]
+  let e := finCongr hdim
+  refine ⟨b.reindex e, ?_⟩
+  intro i j
+  rw [Module.Basis.reindex_apply, Module.Basis.reindex_apply, hb]
+  simp only [Equiv.apply_eq_iff_eq]
+
+private theorem original_disk_jacobi_stability_of_all_normal_flow_localMin
+    (g : SmoothRiemannianMetric (𝓡 3) M)
+    (u : C(closedDisk, M)) (U : ℂ → M)
+    (hExt : SmoothDiskExtension (E := EuclideanSpace ℝ (Fin 3)) u U)
+    (hImm : ∀ z ∈ Metric.closedBall (0 : ℂ) 1,
+      Function.Injective (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) U z))
+    (ν : ∀ q : D, TangentSpace (𝓡 3) (U q))
+    (hν : ContMDiff 𝓘(ℝ, ℂ) ((𝓡 3).tangent) ∞
+      (fun q : D => (⟨U q, ν q⟩ : TangentBundle (𝓡 3) M)))
+    (hunit : ∀ q : D, g.inner (U q) (ν q) (ν q) = 1)
+    (hnormal : ∀ (q : D) (v : ℂ), g.inner (U q) (ν q)
+      (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) (fun p : D => U p) q v) = 0)
+    (hflows : ∀ (φ : D → ℝ),
+      ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ) ∞ φ → HasCompactSupport φ →
+      ∃ (X : ∀ x : M, TangentSpace (𝓡 3) x)
+        (hX : ContMDiff (𝓡 3) ((𝓡 3).prod (𝓡 3)) ∞
+          (fun x : M => (⟨x, X x⟩ : TangentBundle (𝓡 3) M)))
+        (hXc : HasCompactSupport X),
+        (∀ q : D,
+          (mfderiv 𝓘(ℝ, ℝ) (𝓡 3)
+            (fun t => Diffeomorph.compactSupportFlow X hX hXc t (U q)) 0 (1 : ℝ) : EuclideanSpace ℝ (Fin 3)) =
+              φ q • ν q) ∧
+        IsLocalMin (fun t => riemannianDiskArea g
+          ((⟨Diffeomorph.compactSupportFlow X hX hXc t,
+            (Diffeomorph.compactSupportFlow X hX hXc t).contMDiff.continuous⟩ : C(M, M)).comp u)) 0) :
+    ∃ (hUD : ContMDiff 𝓘(ℝ, ℂ) (𝓡 3) ∞ (fun q : D => U q))
+      (hiD : ∀ q : D, Function.Injective
+        (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) (fun p : D => U p) q)),
+    let gD := g.pullback (fun q : D => U q) hUD hiD
+    let μ := riemannianVolumeMeasure (I := 𝓘(ℝ, ℂ)) (M := D) gD
+    (∀ (q : D) (b : Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q)),
+      (∀ i j, gD.inner q (b i) (b j) = if i = j then 1 else 0) →
+        ∑ i : Fin 2, secondFundamentalFormAmbientAt gD g
+          (fun p : D => U p) q (b i) (b i) = 0) ∧
+    let W : D → ℝ := fun q => scalarCurv gD q / 2 - scalarCurv g (U q) / 2
+    ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ) ∞ W ∧
+    ∀ (φ : D → ℝ), ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ) ∞ φ → HasCompactSupport φ →
+      let Q : D → ℝ := fun q =>
+        gD.inner q (gradFun gD φ q) (gradFun gD φ q) + W q * φ q ^ 2
+      Integrable Q μ ∧ (0 ≤ ∫ q : D, Q q ∂μ) ∧
+      ∃ (X : ∀ x : M, TangentSpace (𝓡 3) x)
+        (hX : ContMDiff (𝓡 3) ((𝓡 3).prod (𝓡 3)) ∞
+          (fun x : M => (⟨x, X x⟩ : TangentBundle (𝓡 3) M)))
+        (hXc : HasCompactSupport X),
+        (∀ q : D,
+          (mfderiv 𝓘(ℝ, ℝ) (𝓡 3)
+            (fun t => Diffeomorph.compactSupportFlow X hX hXc t (U q)) 0 (1 : ℝ) :
+              EuclideanSpace ℝ (Fin 3)) = φ q • ν q) ∧
+      let L : ℝ → ℝ := fun t => riemannianDiskArea g
+        ((⟨Diffeomorph.compactSupportFlow X hX hXc t,
+          (Diffeomorph.compactSupportFlow X hX hXc t).contMDiff.continuous⟩ : C(M, M)).comp u)
+      IsLocalMin L 0 ∧ HasDerivAt L 0 0 ∧
+      ∀ (b : ∀ q : D, Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q)),
+        (∀ (q : D) (i j : Fin 2),
+          gD.inner q (b q i) (b q j) = if i = j then 1 else 0) →
+      let J : D → ℝ := fun q =>
+        let II := secondFundamentalFormAmbientAt gD g (fun p : D => U p) q
+        gD.inner q (gradFun gD φ q) (gradFun gD φ q) +
+          (metricScalarAt gD q / 2 -
+            (metricScalarAt g (U q) +
+              ∑ i : Fin 2, ∑ j : Fin 2,
+                g.inner (U q) (II (b q i) (b q j)) (II (b q i) (b q j))) / 2) * φ q ^ 2
+      Integrable J μ ∧ HasDerivAt (deriv L) (∫ q : D, J q ∂μ) 0 ∧
+        (0 ≤ ∫ q : D, J q ∂μ) := by
+  classical
+  have hExtCopy := hExt
+  obtain ⟨_, s, _, hDs, hUs⟩ := hExtCopy
+  have hUD : ContMDiff 𝓘(ℝ, ℂ) (𝓡 3) ∞ (fun q : D => U q) :=
+    hUs.comp_contMDiff contMDiff_subtype_val
+      (fun q => hDs (Metric.ball_subset_closedBall q.property))
+  have hiD : ∀ q : D, Function.Injective
+      (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) (fun p : D => U p) q) := by
+    intro q
+    rw [DifferentialGeometry.mfderiv_restrict_open]
+    exact hImm q (Metric.ball_subset_closedBall q.property)
+  let f : D → M := fun q => U q
+  let gD := g.pullback f hUD hiD
+  have hscalar :=
+    SmoothDiskExtension.normal_scalar_trace_eq_zero_of_all_normal_flow_localMin
+      g u U hExt hImm hUD hiD ν hν.continuous hnormal hflows
+  have hmetric (x : D) (v w : TangentSpace 𝓘(ℝ, ℂ) x) :
+      g.inner (f x) (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) f x v)
+        (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) f x w) = gD.inner x v w := rfl
+  have hmean : ∀ (q : D) (b : Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q)),
+      (∀ i j, gD.inner q (b i) (b j) = if i = j then 1 else 0) →
+      (∑ i : Fin 2, secondFundamentalFormAmbientAt gD g
+        (fun p : D => U p) q (b i) (b i)) = 0 := by
+    intro q b hb
+    let II := secondFundamentalFormAmbientAt gD g f q
+    let S : TangentSpace (𝓡 3) (U q) := ∑ i : Fin 2, II (b i) (b i)
+    have hnormalTrace : g.inner (U q) (ν q) S = 0 := by
+      change g.inner (U q) (ν q) (∑ i : Fin 2, II (b i) (b i)) = 0
+      rw [map_sum]
+      have htrace := normal_scalar_secondFundamentalForm_disk_trace_eq_sum_orthonormal
+        D g U hUD hiD q (ν q) b hb
+      exact htrace.2.symm.trans (hscalar q)
+    have htangentTrace (i : Fin 2) :
+        g.inner (U q) (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) f q (b i)) S = 0 := by
+      change g.inner (U q) (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) f q (b i))
+        (∑ j : Fin 2, II (b j) (b j)) = 0
+      rw [map_sum]
+      apply Finset.sum_eq_zero
+      intro j _
+      exact (g.symm (U q) (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) f q (b i)) (II (b j) (b j))).trans
+        (secondFundamentalFormAmbientAt_inner_mfderiv_eq_zero_of_inner_map
+          (gN := gD) (gM := g) (iota := f) hUD hmetric q (b j) (b j) (b i))
+    let frame : Option (Fin 2) → TangentSpace (𝓡 3) (U q) :=
+      fun i => i.elim (ν q) (fun j => mfderiv 𝓘(ℝ, ℂ) (𝓡 3) f q (b j))
+    have hframe : ∀ i j, g.inner (U q) (frame i) (frame j) =
+        if i = j then (1 : ℝ) else 0 := by
+      intro i j
+      cases i with
+      | none =>
+        cases j with
+        | none =>
+          change g.inner (U q) (ν q) (ν q) = 1
+          exact hunit q
+        | some j =>
+          change g.inner (U q) (ν q) (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) f q (b j)) = 0
+          exact hnormal q (b j)
+      | some i =>
+        cases j with
+        | none =>
+          change g.inner (U q) (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) f q (b i)) (ν q) = 0
+          exact (g.symm (U q) _ _).trans (hnormal q (b i))
+        | some j =>
+          have hpair : g.inner (U q)
+              (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) f q (b i))
+              (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) f q (b j)) = if i = j then 1 else 0 := hb i j
+          simpa only [frame, Option.elim_some, Option.some.injEq] using hpair
+    have hcard : Fintype.card (Option (Fin 2)) =
+        Module.finrank ℝ (TangentSpace (𝓡 3) (U q)) := by
+      change Fintype.card (Option (Fin 2)) = Module.finrank ℝ (EuclideanSpace ℝ (Fin 3))
+      simp only [Fintype.card_option, Fintype.card_fin, finrank_euclideanSpace_fin]
+    have hcoeff (i : Option (Fin 2)) : g.inner (U q) (frame i) S = 0 := by
+      cases i with
+      | none => exact hnormalTrace
+      | some i => exact htangentTrace i
+    change S = 0
+    rw [DifferentialGeometry.Geometry.Metric.Coordinates.expand_orthonormal
+      g (U q) hcard frame hframe S]
+    simp only [hcoeff, zero_smul, Finset.sum_const_zero]
+  let μ := riemannianVolumeMeasure (I := 𝓘(ℝ, ℂ)) (M := D) gD
+  refine ⟨hUD, hiD, hmean, ?_⟩
+  let W : D → ℝ := fun q => scalarCurv gD q / 2 - scalarCurv g (U q) / 2
+  have hW : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ) ∞ W :=
+    ((scalarCurv_contMDiff gD).div_const 2).sub
+      (((scalarCurv_contMDiff g).comp hUD).div_const 2)
+  refine ⟨hW, ?_⟩
+  intro φ hφ hφc
+  let Q : D → ℝ := fun q =>
+    gD.inner q (gradFun gD φ q) (gradFun gD φ q) + W q * φ q ^ 2
+  have hQc : Continuous Q :=
+    (normGradSqFun_continuous gD hφ).add (hW.continuous.mul (hφ.continuous.pow 2))
+  have hQcs : HasCompactSupport Q := by
+    apply hφc.of_isClosed_subset (isClosed_tsupport _)
+    apply closure_minimal ?_ (isClosed_tsupport φ)
+    intro q hq
+    by_contra hnot
+    have hφq : φ q = 0 := by
+      by_contra hne
+      exact hnot (subset_tsupport φ hne)
+    have hgrad : gradFun gD φ q = 0 := by
+      by_contra hne
+      exact hnot (support_gradFun_subset gD φ hne)
+    apply hq
+    change gD.inner q (gradFun gD φ q) (gradFun gD φ q) + W q * φ q ^ 2 = 0
+    rw [hgrad, hφq, map_zero,
+      zero_pow (by decide : 2 ≠ 0), mul_zero, add_zero]
+  have hQint : Integrable Q μ :=
+    DifferentialGeometry.Analysis.Integration.DivergenceTheorem.Global.Continuous.integrable_of_hasCompactSupport_riemannianVolumeMeasure
+      gD hQc hQcs
+  obtain ⟨X, hX, hXc, hvelocity, hmin⟩ := hflows φ hφ hφc
+  let L : ℝ → ℝ := fun t => riemannianDiskArea g
+    ((⟨Diffeomorph.compactSupportFlow X hX hXc t,
+      (Diffeomorph.compactSupportFlow X hX hXc t).contMDiff.continuous⟩ : C(M, M)).comp u)
+  let J (b : ∀ q : D, Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q)) : D → ℝ := fun q =>
+    let II := secondFundamentalFormAmbientAt gD g (fun p : D => U p) q
+    gD.inner q (gradFun gD φ q) (gradFun gD φ q) +
+      (metricScalarAt gD q / 2 -
+        (metricScalarAt g (U q) +
+          ∑ i : Fin 2, ∑ j : Fin 2,
+            g.inner (U q) (II (b q i) (b q j)) (II (b q i) (b q j))) / 2) * φ q ^ 2
+  have hvariation
+      (b : ∀ q : D, Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q))
+      (hb : ∀ (q : D) (i j : Fin 2),
+        gD.inner q (b q i) (b q j) = if i = j then 1 else 0) :
+      Integrable (J b) μ ∧ HasDerivAt L 0 0 ∧
+        HasDerivAt (deriv L) (∫ q : D, J b q ∂μ) 0 :=
+    SmoothDiskExtension.hasDerivAt_deriv_diskArea_normal_compactSupportFlow
+      g u U hExt hImm hUD hiD ν hν hunit hnormal hmean φ hφ hφc X hX hXc hvelocity b hb
+  have hnonneg
+      (b : ∀ q : D, Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q))
+      (hb : ∀ (q : D) (i j : Fin 2),
+        gD.inner q (b q i) (b q j) = if i = j then 1 else 0) :
+      0 ≤ ∫ q : D, J b q ∂μ := by
+    rw [← (hvariation b hb).2.2.deriv]
+    exact DifferentialGeometry.Analysis.second_deriv_nonneg_of_isLocalMin
+      hmin (hvariation b hb).2.1.continuousAt
+  have hex (q : D) :
+      ∃ b : Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q),
+        ∀ i j, gD.inner q (b i) (b j) = if i = j then 1 else 0 :=
+    exists_orthonormalBasis_finrank_two gD q
+  let b₀ : ∀ q : D, Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q) :=
+    fun q => (hex q).choose
+  have hb₀ : ∀ (q : D) (i j : Fin 2),
+      gD.inner q (b₀ q i) (b₀ q j) = if i = j then 1 else 0 :=
+    fun q => (hex q).choose_spec
+  have hJle (q : D) : J b₀ q ≤ Q q := by
+    let II := secondFundamentalFormAmbientAt gD g (fun p : D => U p) q
+    let S : ℝ := ∑ i : Fin 2, ∑ j : Fin 2,
+      g.inner (U q) (II (b₀ q i) (b₀ q j)) (II (b₀ q i) (b₀ q j))
+    have hS : 0 ≤ S := by
+      apply Finset.sum_nonneg
+      intro i _
+      apply Finset.sum_nonneg
+      intro j _
+      by_cases hz : II (b₀ q i) (b₀ q j) = 0
+      · simpa only [hz, map_zero, zero_apply] using (le_rfl : (0 : ℝ) ≤ 0)
+      · exact le_of_lt (g.pos (U q) _ hz)
+    change gD.inner q (gradFun gD φ q) (gradFun gD φ q) +
+        (metricScalarAt gD q / 2 - (metricScalarAt g (U q) + S) / 2) * φ q ^ 2 ≤
+      gD.inner q (gradFun gD φ q) (gradFun gD φ q) +
+        (scalarCurv gD q / 2 - scalarCurv g (U q) / 2) * φ q ^ 2
+    rw [metricScalar_eq_scal, metricScalar_eq_scal]
+    have hcoefficient : scalarCurv gD q / 2 - (scalarCurv g (U q) + S) / 2 ≤
+        scalarCurv gD q / 2 - scalarCurv g (U q) / 2 := by
+      linarith only [hS]
+    exact _root_.add_le_add
+      (le_refl (gD.inner q (gradFun gD φ q) (gradFun gD φ q)))
+      (mul_le_mul_of_nonneg_right hcoefficient (sq_nonneg (φ q)))
+  have hQnonneg : 0 ≤ ∫ q : D, Q q ∂μ :=
+    le_trans (hnonneg b₀ hb₀) (integral_mono (hvariation b₀ hb₀).1 hQint hJle)
+  refine ⟨hQint, hQnonneg, X, hX, hXc, hvelocity, hmin, (hvariation b₀ hb₀).2.1, ?_⟩
+  intro b hb
+  exact ⟨(hvariation b hb).1, (hvariation b hb).2.2, hnonneg b hb⟩
+
+end DifferentialGeometry.Geometry.MinimalSurface
+
+end
+
+section
+
+open Bundle Filter Manifold Set MeasureTheory DifferentialGeometry
+open DifferentialGeometry.Geometry DifferentialGeometry.Topology
+open DifferentialGeometry.Geometry.Operator
+open DifferentialGeometry.Geometry.Curvature DifferentialGeometry.Analysis.Integration.Measure.Riemannian
+open DifferentialGeometry.Geometry.MinimalSurface
+open scoped Manifold ContDiff _root_.Topology BigOperators
+
+local notation "D" => TopologicalSpace.Opens.mk (Metric.ball (0 : ℂ) 1) Metric.isOpen_ball
+
+private local instance : MeasurableSpace D := borel D
+private local instance : BorelSpace D := ⟨rfl⟩
+
+variable {M : Type*} [TopologicalSpace M] [T2Space M]
+  [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M] [IsManifold (𝓡 3) ∞ M]
+
+namespace DifferentialGeometry.Geometry.MinimalSurface
+
+private theorem disk_flow_velocity_of_parent
+    (u : C(closedDisk, M)) (U : ℂ → M)
+    (hExt : SmoothDiskExtension (E := EuclideanSpace ℝ (Fin 3)) u U)
+    (ν : ∀ q : D, TangentSpace (𝓡 3) (U q))
+    (φ : D → ℝ) (X : ∀ x : M, TangentSpace (𝓡 3) x)
+    (hX : ContMDiff (𝓡 3) ((𝓡 3).tangent) ∞
+      (fun x : M => (⟨x, X x⟩ : TangentBundle (𝓡 3) M)))
+    (hXc : HasCompactSupport X)
+    (hderiv : ∀ q : D, HasMFDerivAt 𝓘(ℝ, ℝ) (𝓡 3)
+      (fun t => Diffeomorph.compactSupportFlow X hX hXc t
+        (u ⟨q, Metric.ball_subset_closedBall q.property⟩)) 0
+      ((1 : ℝ →L[ℝ] ℝ).smulRight (φ q • ν q))) :
+    ∀ q : D,
+      (mfderiv 𝓘(ℝ, ℝ) (𝓡 3)
+        (fun t => Diffeomorph.compactSupportFlow X hX hXc t (U q)) 0 (1 : ℝ) :
+          EuclideanSpace ℝ (Fin 3)) = φ q • ν q := by
+  intro q
+  let zK : closedDisk := ⟨q, Metric.ball_subset_closedBall q.property⟩
+  exact (congrArg (fun x : M =>
+    mfderiv 𝓘(ℝ, ℝ) (𝓡 3)
+      (fun t => Diffeomorph.compactSupportFlow X hX hXc t x) 0 (1 : ℝ))
+    (hExt.1 zK)).trans
+      ((congrArg (fun K : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 3) => K (1 : ℝ))
+        (hderiv q).mfderiv).trans (one_smul ℝ (φ q • ν q)))
+
+theorem every_area_attaining_exterior_disk_jacobi_form
+    (g : SmoothRiemannianMetric (𝓡 3) M) (W : Set M) (γ : freeLoop M) :
+    ∀ (u : C(closedDisk, M)), isExteriorSpanningDisk W γ u →
+      riemannianDiskArea g u = leastExteriorDiskArea g W γ →
+    ∃ (U : ℂ → M), SmoothDiskExtension (E := EuclideanSpace ℝ (Fin 3)) u U ∧
+      (∀ z ∈ Metric.closedBall (0 : ℂ) 1,
+        Function.Injective (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) U z)) ∧
+    ∃ (ν : ∀ q : D, TangentSpace (𝓡 3) (U q)),
+      ContMDiff 𝓘(ℝ, ℂ) ((𝓡 3).tangent) ∞
+        (fun q : D => (⟨U q, ν q⟩ : TangentBundle (𝓡 3) M)) ∧
+      (∀ q : D, g.inner (U q) (ν q) (ν q) = 1) ∧
+      (∀ (q : D) (a : ℂ), g.inner (U q) (ν q)
+        (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) (fun p : D => U p) q a) = 0) ∧
+    ∃ (hUD : ContMDiff 𝓘(ℝ, ℂ) (𝓡 3) ∞ (fun q : D => U q))
+      (hiD : ∀ q : D, Function.Injective
+        (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) (fun p : D => U p) q)),
+    let gD := g.pullback (fun q : D => U q) hUD hiD
+    let μ := riemannianVolumeMeasure (I := 𝓘(ℝ, ℂ)) (M := D) gD
+    (∀ (q : D) (b : Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q)),
+      (∀ i j, gD.inner q (b i) (b j) = if i = j then 1 else 0) →
+        ∑ i : Fin 2, secondFundamentalFormAmbientAt gD g
+          (fun p : D => U p) q (b i) (b i) = 0) ∧
+    let V : D → ℝ := fun q => scalarCurv gD q / 2 - scalarCurv g (U q) / 2
+    ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ) ∞ V ∧
+    ∀ (φ : D → ℝ), ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ) ∞ φ → HasCompactSupport φ →
+      let Q : D → ℝ := fun q =>
+        gD.inner q (gradFun gD φ q) (gradFun gD φ q) + V q * φ q ^ 2
+      Integrable Q μ ∧ (0 ≤ ∫ q : D, Q q ∂μ) ∧
+      ∃ (X : ∀ x : M, TangentSpace (𝓡 3) x)
+        (hX : ContMDiff (𝓡 3) ((𝓡 3).tangent) ∞
+          (fun x : M => (⟨x, X x⟩ : TangentBundle (𝓡 3) M)))
+        (hXc : HasCompactSupport X),
+        tsupport X ⊆ interior W ∧
+      let Φ := Diffeomorph.compactSupportFlow X hX hXc
+      let v : ℝ → C(closedDisk, M) := fun t =>
+        (⟨Φ t, (Φ t).continuous⟩ : C(M, M)).comp u
+      let L : ℝ → ℝ := fun t => riemannianDiskArea g (v t)
+      ContMDiff (𝓘(ℝ, ℝ).prod (𝓡 3)) (𝓡 3) ∞
+        (fun p : ℝ × M => Φ p.1 p.2) ∧
+      Φ 0 = Diffeomorph.refl (𝓡 3) M ∞ ∧
+      (∀ q : D, HasMFDerivAt 𝓘(ℝ, ℝ) (𝓡 3)
+        (fun t => Φ t (u ⟨q, Metric.ball_subset_closedBall q.property⟩)) 0
+        ((1 : ℝ →L[ℝ] ℝ).smulRight (φ q • ν q))) ∧
+      (∀ q : D,
+        (mfderiv 𝓘(ℝ, ℝ) (𝓡 3) (fun t => Φ t (U q)) 0 (1 : ℝ) :
+          EuclideanSpace ℝ (Fin 3)) = φ q • ν q) ∧
+      (∀ t : ℝ, isExteriorSpanningDisk W γ (v t)) ∧
+      IsLocalMin L 0 ∧ HasDerivAt L 0 0 ∧
+      ∀ (b : ∀ q : D, Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q)),
+        (∀ (q : D) (i j : Fin 2),
+          gD.inner q (b q i) (b q j) = if i = j then 1 else 0) →
+      let J : D → ℝ := fun q =>
+        let II := secondFundamentalFormAmbientAt gD g (fun p : D => U p) q
+        gD.inner q (gradFun gD φ q) (gradFun gD φ q) +
+          (metricScalarAt gD q / 2 -
+            (metricScalarAt g (U q) +
+              ∑ i : Fin 2, ∑ j : Fin 2,
+                g.inner (U q) (II (b q i) (b q j)) (II (b q i) (b q j))) / 2) * φ q ^ 2
+      Integrable J μ ∧ HasDerivAt (deriv L) (∫ q : D, J q ∂μ) 0 ∧
+        (0 ≤ ∫ q : D, J q ∂μ) := by
+  classical
+  intro u hu harea
+  obtain ⟨U, hExt, hImm, ν, hν, hunit, hnormal, hparentFlows⟩ :=
+    exists_normal_test_flows_of_attains_leastExteriorDiskArea g hu harea
+  have hflows : ∀ (φ : D → ℝ),
+      ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ) ∞ φ → HasCompactSupport φ →
+      ∃ (X : ∀ x : M, TangentSpace (𝓡 3) x)
+        (hX : ContMDiff (𝓡 3) ((𝓡 3).prod (𝓡 3)) ∞
+          (fun x : M => (⟨x, X x⟩ : TangentBundle (𝓡 3) M)))
+        (hXc : HasCompactSupport X),
+        (∀ q : D,
+          (mfderiv 𝓘(ℝ, ℝ) (𝓡 3)
+            (fun t => Diffeomorph.compactSupportFlow X hX hXc t (U q)) 0 (1 : ℝ) :
+              EuclideanSpace ℝ (Fin 3)) = φ q • ν q) ∧
+        IsLocalMin (fun t => riemannianDiskArea g
+          ((⟨Diffeomorph.compactSupportFlow X hX hXc t,
+            (Diffeomorph.compactSupportFlow X hX hXc t).contMDiff.continuous⟩ :
+              C(M, M)).comp u)) 0 := by
+    intro φ hφ hφc
+    obtain ⟨X, hX, hXc, _, _, _, hderiv, _, hmin⟩ := hparentFlows φ hφ hφc
+    exact ⟨X, hX, hXc, disk_flow_velocity_of_parent u U hExt ν φ X hX hXc hderiv, hmin⟩
+  obtain ⟨hUD, hiD, hmean, hV, hscalar⟩ :=
+    original_disk_jacobi_stability_of_all_normal_flow_localMin
+      g u U hExt hImm ν hν hunit hnormal hflows
+  let gD := g.pullback (fun q : D => U q) hUD hiD
+  let μ := riemannianVolumeMeasure (I := 𝓘(ℝ, ℂ)) (M := D) gD
+  have hex (q : D) :
+      ∃ b : Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q),
+        ∀ i j, gD.inner q (b i) (b j) = if i = j then 1 else 0 :=
+    exists_orthonormalBasis_finrank_two gD q
+  let b₀ : ∀ q : D, Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q) :=
+    fun q => (hex q).choose
+  have hb₀ : ∀ (q : D) (i j : Fin 2),
+      gD.inner q (b₀ q i) (b₀ q j) = if i = j then 1 else 0 :=
+    fun q => (hex q).choose_spec
+  refine ⟨U, hExt, hImm, ν, hν, hunit, hnormal, hUD, hiD, hmean, hV, ?_⟩
+  intro φ hφ hφc
+  have hQ := hscalar φ hφ hφc
+  refine ⟨hQ.1, hQ.2.1, ?_⟩
+  obtain ⟨X, hX, hXc, hsupport, hjoint, hzero, hderiv, hadmissible, hmin⟩ :=
+    hparentFlows φ hφ hφc
+  have hvelocity := disk_flow_velocity_of_parent u U hExt ν φ X hX hXc hderiv
+  let Φ := Diffeomorph.compactSupportFlow X hX hXc
+  let L : ℝ → ℝ := fun t => riemannianDiskArea g
+    ((⟨Φ t, (Φ t).continuous⟩ : C(M, M)).comp u)
+  let J (b : ∀ q : D, Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q)) : D → ℝ := fun q =>
+    let II := secondFundamentalFormAmbientAt gD g (fun p : D => U p) q
+    gD.inner q (gradFun gD φ q) (gradFun gD φ q) +
+      (metricScalarAt gD q / 2 -
+        (metricScalarAt g (U q) +
+          ∑ i : Fin 2, ∑ j : Fin 2,
+            g.inner (U q) (II (b q i) (b q j)) (II (b q i) (b q j))) / 2) * φ q ^ 2
+  have hvariation
+      (b : ∀ q : D, Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q))
+      (hb : ∀ (q : D) (i j : Fin 2),
+        gD.inner q (b q i) (b q j) = if i = j then 1 else 0) :
+      Integrable (J b) μ ∧ HasDerivAt L 0 0 ∧
+        HasDerivAt (deriv L) (∫ q : D, J b q ∂μ) 0 :=
+    SmoothDiskExtension.hasDerivAt_deriv_diskArea_normal_compactSupportFlow
+      g u U hExt hImm hUD hiD ν hν hunit hnormal hmean φ hφ hφc X hX hXc hvelocity b hb
+  refine ⟨X, hX, hXc, hsupport, hjoint, hzero, hderiv, hvelocity, hadmissible,
+    hmin, (hvariation b₀ hb₀).2.1, ?_⟩
+  intro b hb
+  have hv := hvariation b hb
+  refine ⟨hv.1, hv.2.2, ?_⟩
+  exact hv.2.2.deriv ▸
+    DifferentialGeometry.Analysis.second_deriv_nonneg_of_isLocalMin
+      hmin hv.2.1.continuousAt
+
+end DifferentialGeometry.Geometry.MinimalSurface
+
+end
+
+section
+
+open Bundle Filter Manifold Set MeasureTheory DifferentialGeometry
+open DifferentialGeometry.Geometry DifferentialGeometry.Topology
+open DifferentialGeometry.Geometry.Operator
+open DifferentialGeometry.Geometry.Curvature DifferentialGeometry.Analysis.Integration.Measure.Riemannian
+open DifferentialGeometry.Geometry.MinimalSurface
+open scoped Manifold ContDiff _root_.Topology BigOperators
+
+local notation "D" => TopologicalSpace.Opens.mk (Metric.ball (0 : ℂ) 1) Metric.isOpen_ball
+
+private local instance : MeasurableSpace D := borel D
+private local instance : BorelSpace D := ⟨rfl⟩
+
+variable {M : Type*} [TopologicalSpace M] [T2Space M]
+  [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M] [IsManifold (𝓡 3) ∞ M]
+
+namespace DifferentialGeometry.Geometry.MinimalSurface
+
+theorem every_area_attaining_exterior_disk_smooth_full_jacobi_potential
+    (g : SmoothRiemannianMetric (𝓡 3) M) (W : Set M) (γ : freeLoop M) :
+    ∀ (u : C(closedDisk, M)), isExteriorSpanningDisk W γ u →
+      riemannianDiskArea g u = leastExteriorDiskArea g W γ →
+    ∃ (U : ℂ → M), SmoothDiskExtension (E := EuclideanSpace ℝ (Fin 3)) u U ∧
+      (∀ z ∈ Metric.closedBall (0 : ℂ) 1,
+        Function.Injective (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) U z)) ∧
+    ∃ (ν : ∀ q : D, TangentSpace (𝓡 3) (U q)),
+      ContMDiff 𝓘(ℝ, ℂ) ((𝓡 3).tangent) ∞
+        (fun q : D => (⟨U q, ν q⟩ : TangentBundle (𝓡 3) M)) ∧
+      (∀ q : D, g.inner (U q) (ν q) (ν q) = 1) ∧
+      (∀ (q : D) (a : ℂ), g.inner (U q) (ν q)
+        (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) (fun p : D => U p) q a) = 0) ∧
+    ∃ (hUD : ContMDiff 𝓘(ℝ, ℂ) (𝓡 3) ∞ (fun q : D => U q))
+      (hiD : ∀ q : D, Function.Injective
+        (mfderiv 𝓘(ℝ, ℂ) (𝓡 3) (fun p : D => U p) q)),
+    let gD := g.pullback (fun q : D => U q) hUD hiD
+    let μ := riemannianVolumeMeasure (I := 𝓘(ℝ, ℂ)) (M := D) gD
+    (∀ (q : D) (b : Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q)),
+      (∀ i j, gD.inner q (b i) (b j) = if i = j then 1 else 0) →
+        ∑ i : Fin 2, secondFundamentalFormAmbientAt gD g
+          (fun p : D => U p) q (b i) (b i) = 0) ∧
+    ∃ VJ : C^∞⟮𝓘(ℝ, ℂ), D; ℝ⟯,
+      (∀ q : D, VJ q = scalarCurv gD q - scalarCurv g (U q) +
+        ricciTensor g (U q) (ν q) (ν q)) ∧
+      (∀ (q : D) (b : Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q)),
+        (∀ i j, gD.inner q (b i) (b j) = if i = j then 1 else 0) →
+        let II := secondFundamentalFormAmbientAt gD g (fun p : D => U p) q
+        VJ q = metricScalarAt gD q / 2 -
+          (metricScalarAt g (U q) +
+            ∑ i : Fin 2, ∑ j : Fin 2,
+              g.inner (U q) (II (b i) (b j)) (II (b i) (b j))) / 2) ∧
+      (∀ q : D, VJ q ≤ scalarCurv gD q / 2 - scalarCurv g (U q) / 2) ∧
+      (∀ (φ : D → ℝ), ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ) ∞ φ → HasCompactSupport φ →
+        let QJ : D → ℝ := fun q =>
+          gD.inner q (gradFun gD φ q) (gradFun gD φ q) + VJ q * φ q ^ 2
+        Integrable QJ μ ∧ 0 ≤ ∫ q : D, QJ q ∂μ) := by
+  classical
+  intro u hu harea
+  obtain ⟨U, hExt, hImm, ν, hν, hunit, hnormal, hUD, hiD, hmean, _, hfull⟩ :=
+    every_area_attaining_exterior_disk_jacobi_form g W γ u hu harea
+  let gD := g.pullback (fun q : D => U q) hUD hiD
+  let μ := riemannianVolumeMeasure (I := 𝓘(ℝ, ℂ)) (M := D) gD
+  obtain ⟨VJ, hformula, hcoeff, hbound⟩ :=
+    exists_smooth_full_jacobi_potential_of_zero_mean_curvature_complex
+      D g (by simp) U hUD hiD ν hν hunit hnormal hmean
+  have hex (q : D) :
+      ∃ b : Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q),
+        ∀ i j, gD.inner q (b i) (b j) = if i = j then 1 else 0 :=
+    exists_orthonormalBasis_finrank_two gD q
+  let b₀ : ∀ q : D, Module.Basis (Fin 2) ℝ (TangentSpace 𝓘(ℝ, ℂ) q) :=
+    fun q => (hex q).choose
+  have hb₀ : ∀ (q : D) (i j : Fin 2),
+      gD.inner q (b₀ q i) (b₀ q j) = if i = j then 1 else 0 :=
+    fun q => (hex q).choose_spec
+  refine ⟨U, hExt, hImm, ν, hν, hunit, hnormal, hUD, hiD, hmean,
+    VJ, hformula, hcoeff, hbound, ?_⟩
+  intro φ hφ hφc
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, hJ⟩ := (hfull φ hφ hφc).2.2
+  let J : D → ℝ := fun q =>
+    let II := secondFundamentalFormAmbientAt gD g (fun p : D => U p) q
+    gD.inner q (gradFun gD φ q) (gradFun gD φ q) +
+      (metricScalarAt gD q / 2 -
+        (metricScalarAt g (U q) +
+          ∑ i : Fin 2, ∑ j : Fin 2,
+            g.inner (U q) (II (b₀ q i) (b₀ q j)) (II (b₀ q i) (b₀ q j))) / 2) * φ q ^ 2
+  have hv := hJ b₀ hb₀
+  have heq : (fun q : D =>
+      gD.inner q (gradFun gD φ q) (gradFun gD φ q) + VJ q * φ q ^ 2) = J := by
+    funext q
+    exact congrArg (fun c : ℝ =>
+      gD.inner q (gradFun gD φ q) (gradFun gD φ q) + c * φ q ^ 2)
+      (hcoeff q (b₀ q) (hb₀ q))
+  change Integrable
+    (fun q : D => gD.inner q (gradFun gD φ q) (gradFun gD φ q) + VJ q * φ q ^ 2) μ ∧
+      0 ≤ ∫ q : D,
+        (gD.inner q (gradFun gD φ q) (gradFun gD φ q) + VJ q * φ q ^ 2) ∂μ
+  rw [heq]
+  exact ⟨hv.1, hv.2.2⟩
+
+end DifferentialGeometry.Geometry.MinimalSurface
+
+end

@@ -1,0 +1,80 @@
+module
+
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryAffineHeight
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryPortRawAlignment
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryPortZeroMeetingTcp
+public import DifferentialGeometry.Geometry.Collapse.Fibration.ZeroRawAlignmentApplications
+public import DifferentialGeometry.Geometry.Collapse.Comparison
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Function Metric Bundle Manifold Filter
+open scoped ContDiff Manifold Topology
+open DifferentialGeometry.Analysis
+
+namespace DifferentialGeometry.Geometry.Collapse
+
+local notation "E3" => EuclideanSpace ℝ (Fin 3)
+local notation "E1" => EuclideanSpace ℝ (Fin 1)
+local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace
+
+attribute [local instance] LocalChartFamilyWithZeroCurvatureAndEdgeSectionsOn.instMetricSpaceN
+  LocalChartFamilyWithZeroCurvatureAndEdgeSectionsOn.instChartedSpaceN
+  LocalChartFamilyWithZeroCurvatureAndEdgeSectionsOn.instMetricSpaceC
+
+theorem zero_raw_supplier {E₀ ν : ℝ} (hE : 0 < E₀) (hν : 0 < ν) (hν1 : ν < 1) :
+    ∃ σ : ℝ, 0 < σ ∧ σ ≤ 1 / 1000 ∧ ∃ η₁ : ℝ, 0 < η₁ ∧
+    ∀ {X : Type} [MetricSpace X] [ChartedSpace E3 X] [IsManifold 𝓘(ℝ, E3) ∞ X]
+      [CompleteSpace X] [SigmaCompactSpace X] {g : SmoothRiemannianMetric 𝓘(ℝ, E3) X}
+      {hmetric : ∀ a b : X, riemannianEDistOf g a b = ENNReal.ofReal (dist a b)}
+      {ρ : X → ℝ} {hρ : ∀ p, 0 < ρ p} {Λ : ℝ} {β : ℕ → ℝ} {Δ σs : ℝ} {K : ℕ}
+      {σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V ζ Λz : ℝ} {vs : ℝ} {U₁ U₂ Ue₁ Ue₂ : Set X}
+      (P : LocalChartFamilyWithZeroCurvatureAndEdgeSectionsOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V
+          vs ζ Λz U₁ U₂ Ue₁ Ue₂),
+      0 ≤ Λ → 1 ≤ Δ → 1000000 * Δ * Λ < 1 / 100000 → e < 1 / 40 → 1600 * (1000000 * Δ) ≤ T →
+      3 * ν ≤ β 3 → β 3 < 1 → 3 * β 2 ≤ σ → β 1 ≤ η₁ → σ⁻¹ ≤ Lmax →
+      ∀ i ∈ P.circle.centres, ∀ k (hk : k ∈ P.zero.centres),
+        (tsupport (fun y => Calculus.annularCutoff Calculus.cutoffProfile
+          ((P.zero.zero k hk).radial y)) ∩ ball i (10 * ρ i)).Nonempty →
+        ∃ A₀ : ℝ² →L[ℝ] E1, A₀.comp (ContinuousLinearMap.adjoint A₀) = ContinuousLinearMap.id ℝ _ ∧
+          ∀ x, dist x i < 1000 * ρ i →
+            ‖EuclideanSpace.single 0 ((ρ i)⁻¹ * (dist k x - dist k i)) -
+              A₀ (circleRawCoord P.toLocalChartFamilyWithEdgeFamilyOn i
+                x)‖ < E₀ := by
+  obtain ⟨σ, hσ, hσ1, h1⟩ := pair_complete hE hν hν1 (j := 1) le_rfl one_le_two
+  obtain ⟨η, hη, hk1⟩ := h1 0 le_rfl
+  refine ⟨σ, hσ, hσ1, η, hη, ?_⟩
+  intro X mX _ _ _ _ g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V ζ Λz vs
+      U₁ U₂ Ue₁ Ue₂ P
+    hΛ hΔ hLΛ he hT hν3 hβ3 hβ2σ hβ1 hσL i hi k hk hmeet
+  have hri := hρ i
+  let P' := P.toLocalChartFamilyWithEdgeFamilyOn
+  have hsec := sectionalBoundedBelowAt_of_buffer P' hσ (by linarith only [hσ1]) hσL i
+    (P'.circle.centres_subset hi).1
+  have hno := CircleFamilyOn.no_three P.circle hi hν3 hβ3
+  have hii : i ∈ ball i (10 * ρ i) := mem_ball_self (mul_pos (by norm_num) hri)
+  obtain ⟨h1, h2, -⟩ := zero_radius_bounds_of_meeting_ball P hΛ hΔ hLΛ he hT
+    (Λz' := 0) (by linarith only [hΔ, hT]) i hk hmeet i hii
+  obtain ⟨Zf, mZ, z, F, hF⟩ := P.zero_shell_split k hk i h1 h2
+  let Ai := P'.circleAdapted i hi
+  have hc12 : (1 / 2 : ℝ) ≤ ρ i / ρ i := by rw [div_self hri.ne']; norm_num
+  have hc2 : ρ i / ρ i ≤ 2 := by rw [div_self hri.ne']; norm_num
+  have hd : dist i i ≤ 0 * ρ i := by rw [dist_self, zero_mul]
+  obtain ⟨A₀, hA₀, hal⟩ := @hk1 X mX _ _ _ _ g hmetric i i (ρ i) (ρ i) hri hri hc12 hc2 hd hsec
+    hno Zf Ai.Y mZ Ai.instY z Ai.a (β 1) (β 2) hβ1 hβ2σ F Ai.split
+  refine ⟨A₀, hA₀, fun x hx => ?_⟩
+  have hmain := hal x hx
+  rw [hF x, hF i, sub_self, mul_zero, div_self hri.ne', one_smul, one_smul] at hmain
+  have hz : WithLp.toLp 2 (Function.const (Fin 1) (0 : ℝ)) = (0 : E1) := rfl
+  rw [hz, sub_zero] at hmain
+  rw [circleRawCoord_eq_of_mem_centres P' hi, EuclideanSpace.single_zero_eq_toLp_const]
+  exact hmain
+
+end DifferentialGeometry.Geometry.Collapse

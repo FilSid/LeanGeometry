@@ -1,5 +1,6 @@
 module
 
+public import LeanGeometry.MeanCurvatureFlow.ChartArea
 public import LeanGeometry.MeanCurvatureFlow.Monotonicity
 public import LeanGeometry.MeanCurvatureFlow.Density
 

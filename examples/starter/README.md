@@ -82,8 +82,9 @@ lake exe mathlib/cache --cache-from=master get \
 lake build --wfail
 ```
 
-At this pin Lake can warn about missing manifests **inside** `QinCompat`
-and `OpenGACompat`. Both are path packages in LeanGeometry. Check that the
+Lake can warn about missing manifests **inside** the five local packages,
+`DifferentialGeometry`, `OpenGALib`, `FormalPapers`, `RemovableSingularityLean`
+and `gmt_foundations`. Check that the
 new project's `lake-manifest.json` records them under the pinned checkout
 and commit that manifest. Subsequent builds need no update.
 
@@ -91,7 +92,7 @@ Put an additional client under `GeometryStarter/`, e.g. `GeometryStarter/Wider.l
 and build it with `lake build --wfail +GeometryStarter.Wider`.
 Use [public imports](../../docs/architecture.md#public-imports-and-compatibility)
 for names in exported theorem statements. Cross-package imports can require
-Python 3.11+, generated compatibility sources and
+Python 3.11+, pinned local dependencies and
 [more Mathlib artifacts](../../docs/agent-feedback.md#starting-with-a-single-topic).
 
 ### Reproduce a result from a source revision
@@ -100,7 +101,8 @@ For example, the [unit tangent certificate](https://github.com/FilSid/LeanGeomet
 identifies a particular source commit. To repeat its mathematical client
 on a fresh machine with Git, Elan and Python 3.11 or later, use a separate
 checkout. The commit supplies `lean-toolchain`, the Lake manifest and
-the compatibility sources. Keep the committed lock.
+the compatibility sources. Keep the committed lock. Only this historical
+revision needs the sparse setup command below.
 
 ```sh
 git clone https://github.com/FilSid/LeanGeometry.git tangent-check

@@ -1,0 +1,89 @@
+module
+
+public import DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.CompactFoldSpec
+public import DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.CompactFoldGenericShape
+public import DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.ConeFoldApex
+public import DifferentialGeometry.Analysis.Complex.DiskAutomorphism.Basic
+public import DifferentialGeometry.Analysis.Complex.DiskAutomorphism.MoebiusDenominator
+public import Mathlib.Algebra.Ring.IsFormallyReal
+public import Batteries.Tactic.OpenPrivate
+public import DifferentialGeometry.Geometry.Hyperbolic.CanonicalCoordinates
+public import DifferentialGeometry.Analysis.Complex.ConformalJacobian
+import all DifferentialGeometry.Geometry.Hyperbolic.CanonicalCoordinates
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Complex
+open scoped ComplexConjugate ContDiff
+
+open DifferentialGeometry.Geometry.Hyperbolic (one_sub_normSq_mob norm_mob_lt_one norm_conj_mul_lt_one)
+
+namespace DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert
+
+section
+
+export Complex (one_sub_conj_mul_ne_zero one_add_conj_mul_ne_zero)
+
+def mobInv (a w : ℂ) : ℂ := (w + a) / (1 + conj a * w)
+
+theorem mob_mobInv {a w : ℂ} (ha : normSq a ≠ 1) (hw : 1 + conj a * w ≠ 0) :
+    diskMoebius a (mobInv a w) = w := by
+  have ha' := Complex.one_sub_conj_mul_self_ne_zero ha
+  have hnum : (w + a) / (1 + conj a * w) - a = w * (1 - conj a * a) / (1 + conj a * w) := by
+    rw [eq_div_iff hw, sub_mul, div_mul_cancel₀ _ hw]
+    ring
+  have hden : 1 - conj a * ((w + a) / (1 + conj a * w)) =
+      (1 - conj a * a) / (1 + conj a * w) := by
+    rw [eq_div_iff hw, sub_mul, mul_assoc, div_mul_cancel₀ _ hw]
+    ring
+  rw [diskMoebius, mobInv, hnum, hden, div_div_div_cancel_right₀ hw, mul_div_assoc, div_self ha', mul_one]
+
+theorem mobInv_mob {a z : ℂ} (ha : normSq a ≠ 1) (hz : 1 - conj a * z ≠ 0) :
+    mobInv a (diskMoebius a z) = z := by
+  have ha' := Complex.one_sub_conj_mul_self_ne_zero ha
+  have hnum : (z - a) / (1 - conj a * z) + a = z * (1 - conj a * a) / (1 - conj a * z) := by
+    rw [eq_div_iff hz, add_mul, div_mul_cancel₀ _ hz]
+    ring
+  have hden : 1 + conj a * ((z - a) / (1 - conj a * z)) =
+      (1 - conj a * a) / (1 - conj a * z) := by
+    rw [eq_div_iff hz, add_mul, mul_assoc, div_mul_cancel₀ _ hz]
+    ring
+  rw [mobInv, diskMoebius, hnum, hden, div_div_div_cancel_right₀ hz, mul_div_assoc, div_self ha', mul_one]
+
+theorem one_sub_conj_mul_mobInv {a w : ℂ} (h : 1 + conj a * w ≠ 0) :
+    1 - conj a * mobInv a w = (1 - normSq a) / (1 + conj a * w) := by
+  rw [mobInv, Complex.normSq_eq_conj_mul_self]
+  field_simp
+  ring
+
+end
+
+namespace CompactShape
+
+variable {σ : CompactShape}
+
+theorem disc_eq_mob (h : σ.curv = .hyperbolic) (v z : ℂ) : σ.disc v z = diskMoebius v z := by
+  rw [disc, eps_of_hyp _ h, diskMoebius]
+  simp
+
+theorem discInv_eq_mobInv (h : σ.curv = .hyperbolic) (v w : ℂ) :
+    σ.discInv v w = Seifert.mobInv v w := by
+  rw [discInv, eps_of_hyp _ h, Seifert.mobInv]
+  simp
+
+theorem plane_hyp (h : σ.curv = .hyperbolic) : σ.plane = Metric.ball 0 1 := by
+  ext z
+  simp only [plane, eps_of_hyp _ h, one_mul, Set.mem_ofPred_eq, Metric.mem_ball, dist_zero_right]
+  constructor
+  · intro hz
+    nlinarith [norm_nonneg z]
+  · intro hz
+    nlinarith [norm_nonneg z]
+
+end CompactShape
+
+end DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert

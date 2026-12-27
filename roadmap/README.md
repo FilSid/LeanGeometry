@@ -1,5 +1,11 @@
 # LeanGeometry research roadmap
 
+LeanGeometry is a library of mathematical theorems for geometry research.
+Its purpose is to make results reliable to use, easy to extend and
+available to researchers while the library is still growing. Start
+from the question at hand. A useful contribution may be one lemma
+that lets the next proof use a theorem under its actual hypotheses.
+
 Browse by [subject](#existing-results-and-proposed-work) or start from
 a [paper or set of notes](#start-from-a-source). Both paths lead to the same
 mathematical work. For instance, follow the Brakke flow row or the
@@ -15,13 +21,35 @@ Our current priorities are geometric measure theory (GMT), smooth mean
 curvature flow (MCF) and Brakke flow. The [GMT and flow roadmap](gmt-and-mcf.md)
 records the mathematical conventions and next steps.
 
-For the infrastructure review before merging, resume [P6](#p6-integration-and-recovery).
+**Current work** · [P8 plan and handoff](p8-architecture.md#current-task).
+See the [revision records](https://github.com/FilSid/LeanGeometry/blob/evidence/p8/README.md) for verification and delivery status.
+The [historical dispositions](p8-workflow.md#historical-dispositions)
+assign each of 104 findings to one outcome or stage.
+See the [P7 closing record](p7-upstreams.md) for the migration baseline.
+Keep [P6](#p6-integration-and-recovery) for historical replay.
 
 Our first joint goal is [Proposition 14.6.2](https://aosunmath.github.io/GMT-stack/tag/8F7B94661BFD/).
 Show that a smooth closed embedded MCF gives an
 integral Brakke flow. This connects the geometry of a single time slice to
 the evolution of its area measure. The smooth case gives equality. The [plane examples](../test/LeanGeometryTests/BrakkePlane.lean)
 already distinguish mass loss from spontaneous creation at a time endpoint.
+
+## Delivery sequence
+
+| Stage | Entry condition and deliverable |
+| --- | --- |
+| [P7-Plan](p7-upstreams.md#publishing-and-resuming) | Start from current main. Verify the remote plan and recover all four stages from it. |
+| [P7.0 handoff](p7-upstreams.md#p70-handoff) | Verify the separate maintainer merge and replay the complete PR checks on current main before any migration or acceptance changes. |
+| [P7.1a through P7-Final](p7-upstreams.md#milestones-and-evidence) | Preserve the public mathematics while changing upstream sources. Verify and push the whole revision as the P8-W baseline. Keep the original migration evidence tied to its revision. |
+| [P8-W0 through W4](p8-workflow.md#approved-sequence) | Compare the two audits, saved work and #29 against P7. Test mandatory AGENTS.md discovery, fresh independent source review, recovery and delivery from a fork. Require passing and failing controls and a real cross-model handoff on unseen mathematics. |
+| [P8.0 through P8.5](p8-architecture.md) | After W4, port shared foundations, move comparisons to Bridges and integrate KAWA and QinBridge by subject. Verify replacements in joint hosted CI before retiring the child then the parent. Simplify everyday contributions and verify the full migration before closing development at P8.5. |
+
+P8.5 closes this development effort. The [open research directions](gmt-and-mcf.md#open-research-directions)
+include Proposition 14.6.2 and the remaining Ilmanen questions.
+They are available for future research across and beyond the current
+priority subjects. Follow the [publication decision](p7-upstreams.md#publication-decision).
+Keep one current handoff and follow the [publication and language rules](p7-upstreams.md#publishing-and-resuming)
+across stages and collaborating sessions.
 
 ## Existing results and proposed work
 
@@ -34,7 +62,7 @@ the next proposed mathematical task.
 | GMT | [Flat tangents, density, varifolds and first variation](../papers/GMT-stack/README.md#local-gmt) in general dimension and [proper immersed surfaces](../LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean) in dimension two | [Prove unit blow-up almost everywhere](gmt-and-mcf.md#resuming-the-tangent-plane-problem) for rectifiable carriers, identify smooth embedded area and prove the general first variation decomposition. |
 | Smooth MCF | [Huisken monotonicity](../LeanGeometry/MeanCurvatureFlow/Monotonicity.lean), [endpoint Gaussian density](../LeanGeometry/MeanCurvatureFlow/Density.lean) and [local weighted transport](../LeanGeometry/Geometry/Submanifold/Variation/VectorTransport.lean) | Derive the [transport identity](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L4-L14) for time-dependent test functions on closed flows, then integrate it over compact time intervals. |
 | Brakke flow | [Local integral flows](../papers/GMT-stack/README.md#local-brakke-flow), whole-space transfer to PaperLib, stationary flows, mass drops and [a shrinker identity](../LeanGeometry/Ilmanen1995/ShrinkerBrakkeEquality.lean) | [Combine the smooth and static results](gmt-and-mcf.md#first-joint-theorem) for closed embedded flows. Extend the [positive integer multiplicity test](../test/LeanGeometryTests/BrakkeMultiplicity.lean#L121-L127) from linear to translated hyperplanes. |
-| Ilmanen (1995) | [Corrected Theorem 3](../papers/Ilmanen1995/README.md) for `0 < ε ≤ 1` and [individual sheet limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean) toward Theorem 1 | Resume Theorem 1 by applying the local graph and interior regularity arguments to each limiting sheet. A common subsequence across balls and global assembly remain open. See [R59–R62](../docs/research-progress.md) for the other gaps. Theorems 1, 2 and 4 remain incomplete. |
+| Ilmanen (1995) | [A version of Theorem 3](../papers/Ilmanen1995/README.md) for `0 < ε ≤ 1` with area control on `0 < s ≤ R` and [individual sheet limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean) toward Theorem 1 | Resume Theorem 1 by applying the local graph and interior regularity arguments to each limiting sheet. A common subsequence across balls and global assembly remain open. See [R59–R62](../docs/research-progress.md) for the other gaps. Theorems 1, 2 and 4 remain incomplete. |
 
 The GMT and smooth MCF tasks can advance in parallel. Once the
 [first migration phase](#gradual-ilmanen-migration) is complete, Ilmanen
@@ -50,11 +78,11 @@ work can resume from the existing sheet limits while Brakke theory develops.
 - For previous results, see [Huisken (1990)](../papers/Huisken1990/README.md)
   and [De Lellis and Spadaro](../papers/DeLellisSpadaro-QValuedFunctionsRevisited/README.md).
 
-[Tosatti–KAWA](../papers/Tosatti-KAWA/README.md) and its
-[QinBridge extension](../papers/Tosatti-KAWA/QinBridge/README.md) remain in
-progress. They build separately from the main library. QinBridge depends on
-KAWA. Their [checklist](../papers/Tosatti-KAWA/docs/Checklist.md) tracks
-which statements are complete.
+[Tosatti–KAWA](../papers/Tosatti-KAWA/README.md) and the
+[elliptic extension](../papers/Tosatti-KAWA/QinBridge/README.md)
+use the [main library](../docs/kawa-imports.md). Their
+[checklist](../papers/Tosatti-KAWA/docs/Checklist.md) tracks complete
+results, corrections and outstanding mathematics.
 
 ## Tracking a project
 
@@ -78,9 +106,9 @@ the [migration boundary](#gradual-ilmanen-migration) before resuming.
 
 ## P6 integration and recovery
 
-Can a new researcher recover a mathematical argument, its limits and its
-evidence without the original chat, machine or model? Use this sequence
-for the current refactor. Preserve work and evidence alongside review.
+This historical sequence records how to recover a mathematical argument,
+its limits and its evidence. See the [P6 archive and PR #27 verification](https://github.com/FilSid/LeanGeometry/blob/5046501c6917de84c3ed6d3d2c6f55991253511c/README.md).
+Keep each report with the revision it actually reviewed.
 
 1. **P6.1 closed for the reviewed scope.** The [106 claims](https://github.com/FilSid/LeanGeometry/tree/b69f52c3292e2a958bca31bde1a04c6713e31c1b/f919e7f61f1fae4f7d07147ffc618a57dd9202ae)
    include the original ten, 91 candidates and five extra ownership or
@@ -141,8 +169,9 @@ for the current refactor. Preserve work and evidence alongside review.
 
 ## Architecture follow-up
 
-Two implementation tasks remain open after the P1 design review.
-Only the first is a prerequisite for resuming the Ilmanen proofs.
+[P8.0](p8-architecture.md) has ported the first batch of these P1 targets.
+Use the [current import map](../papers/Ilmanen1995/README.md#shared-foundations)
+to locate the proofs. Keep the original dependencies below for comparison.
 
 1. **Extract the shared Ilmanen foundations.** Start with the dependency of
    [smooth MCF](../LeanGeometry/MeanCurvatureFlow/Basic.lean) on
@@ -161,7 +190,7 @@ Only the first is a prerequisite for resuming the Ilmanen proofs.
 
 ## Gradual Ilmanen migration
 
-Keep Ilmanen in the main package. This plan covers future extractions.
+Keep Ilmanen in the main package. Apply these checks to each extraction.
 The [R50–R52 comparison](../docs/ilmanen-migration.md) records an earlier
 migration. Check the [paper index](../papers/Ilmanen1995/README.md) and
 [research log](../docs/research-progress.md) before selecting a batch.

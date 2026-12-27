@@ -1,0 +1,106 @@
+module
+
+public import DifferentialGeometry.Geometry.Comparison.AdaptedStabilityRiemannian
+public import DifferentialGeometry.Analysis.InnerProductSpace.DirectionalSaturation
+public import DifferentialGeometry.Analysis.Calculus.Manifold.GermDerivative
+public import DifferentialGeometry.Geometry.Metric.Comparison.DistanceScaling
+public import DifferentialGeometry.Geometry.Metric.Scaling
+public import Mathlib.Topology.Order.IsLUB
+public import Mathlib.Order.Filter.AtTopBot.CountablyGenerated
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Function Bundle
+open scoped Manifold ContDiff Topology
+
+namespace DifferentialGeometry.Geometry.Collapse
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace
+
+section Dual
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+theorem exists_lt_abs_sub_le_of_slopes (g : SmoothRiemannianMetric I M) (x : M)
+    (f h : TangentSpace I x →L[ℝ] ℝ) {θ δ₀ δ₁ δ₂ δ₃ s₁ s₂ : ℝ} (hθ : 0 < θ) (hθ1 : θ < 1)
+    (h0 : 0 ≤ δ₀) (h1 : 0 ≤ δ₁) (h2 : 0 ≤ δ₂) (h3 : 0 ≤ δ₃)
+    (hbud : δ₀ + δ₁ + δ₂ + δ₃ ≤ θ ^ 2 / 100000)
+    (hf : ∀ u : TangentSpace I x, |f u| ≤ (1 + δ₀) * Real.sqrt (g.inner x u u))
+    (hh : ∀ u : TangentSpace I x, |h u| ≤ (1 + δ₀) * Real.sqrt (g.inner x u u))
+    (v : TangentSpace I x) (hv : g.inner x v v = 1) (hfs : |f v - s₁| ≤ δ₁)
+    (hhs : |h v - s₂| ≤ δ₂) (hs₁ : 1 - δ₃ ≤ s₁) (hs₂ : 1 - δ₃ ≤ s₂) :
+    ∃ θ' < θ, ∀ u : TangentSpace I x, |f u - h u| ≤ θ' * Real.sqrt (g.inner x u u) := by
+  let K : InnerProductSpace.Core ℝ (TangentSpace I x) := g.toRiemannianMetric.toCore x
+  have hKcont : ContinuousAt (fun v : TangentSpace I x => K.inner v v) 0 :=
+    g.toRiemannianMetric.continuousAt x
+  have hKbounded : Bornology.IsVonNBounded ℝ
+      {v : TangentSpace I x | RCLike.re (K.inner v v) < 1} :=
+    g.toRiemannianMetric.isVonNBounded x
+  let _ : NormedAddCommGroup (TangentSpace I x) :=
+    K.toNormedAddCommGroupOfTopology hKcont hKbounded
+  let _ : InnerProductSpace ℝ (TangentSpace I x) :=
+    InnerProductSpace.ofCoreOfTopology K hKcont hKbounded
+  have _ : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
+  have _ : CompleteSpace (TangentSpace I x) := FiniteDimensional.completeSpace ℝ _
+  have hinner (v w : TangentSpace I x) : inner ℝ v w = g.inner x v w := rfl
+  have hnorm (v : TangentSpace I x) : ‖v‖ = Real.sqrt (g.inner x v v) := by
+    rw [norm_eq_sqrt_real_inner, hinner]
+  have hfn : ‖f‖ ≤ 1 + δ₀ := ContinuousLinearMap.opNorm_le_bound _ (by linarith) fun u => by
+    rw [Real.norm_eq_abs, hnorm]
+    exact hf u
+  have hhn : ‖h‖ ≤ 1 + δ₀ := ContinuousLinearMap.opNorm_le_bound _ (by linarith) fun u => by
+    rw [Real.norm_eq_abs, hnorm]
+    exact hh u
+  have hv1 : ‖v‖ = 1 := by rw [hnorm, hv, Real.sqrt_one]
+  have hlt := ContinuousLinearMap.norm_sub_lt_of_slopes f h hθ hθ1 h0 h1 h2 h3 hbud hfn hhn v hv1 hfs hhs hs₁ hs₂
+  refine ⟨‖f - h‖, hlt, fun u => ?_⟩
+  have hle := (f - h).le_opNorm u
+  rw [Real.norm_eq_abs, hnorm, sub_apply] at hle
+  exact hle
+
+end Dual
+
+section Row
+
+theorem abs_sign_sub_div_le {a : ℝ} (ha : a = 1 ∨ a = -1) (d p q ℓ : ℝ) :
+    |a * d - (a * q - a * p) / ℓ| = |d - (q - p) / ℓ| := by
+  have he : a * d - (a * q - a * p) / ℓ = a * (d - (q - p) / ℓ) := by ring
+  rw [he, abs_mul]
+  rcases ha with rfl | rfl <;> simp
+
+end Row
+
+section Consumer
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+theorem covector_comparison (g : SmoothRiemannianMetric I M) {η : M → ℝ} {x : M}
+    (hη : MDifferentiableAt I 𝓘(ℝ, ℝ) η x) (a : ℝ) {R : ℝ} (hR : 0 < R)
+    (h : TangentSpace I x →L[ℝ] ℝ) {θ δ₀ δ₁ δ₂ δ₃ s₁ s₂ : ℝ} (hθ : 0 < θ) (hθ1 : θ < 1)
+    (h0 : 0 ≤ δ₀) (h1 : 0 ≤ δ₁) (h2 : 0 ≤ δ₂) (h3 : 0 ≤ δ₃)
+    (hbud : δ₀ + δ₁ + δ₂ + δ₃ ≤ θ ^ 2 / 100000)
+    (hηn : ∀ u : TangentSpace I x, |mvfderiv I η x u| ≤ (1 + δ₀) * Real.sqrt (g.inner x u u))
+    (hhn : ∀ u : TangentSpace I x, |h u| ≤
+      (1 + δ₀) * Real.sqrt ((scaleMetric (R⁻¹ ^ 2) (pow_pos (inv_pos.mpr hR) 2) g).inner x u u))
+    (v : TangentSpace I x)
+    (hv : (scaleMetric (R⁻¹ ^ 2) (pow_pos (inv_pos.mpr hR) 2) g).inner x v v = 1)
+    (hfs : |mvfderiv I (fun y => (η y - a) / R) x v - s₁| ≤ δ₁) (hhs : |h v - s₂| ≤ δ₂)
+    (hs₁ : 1 - δ₃ ≤ s₁) (hs₂ : 1 - δ₃ ≤ s₂) :
+    ∃ θ' < θ, ∀ u : TangentSpace I x, |mvfderiv I (fun y => (η y - a) / R) x u - h u| ≤
+      θ' * Real.sqrt ((scaleMetric (R⁻¹ ^ 2) (pow_pos (inv_pos.mpr hR) 2) g).inner x u u) :=
+  exists_lt_abs_sub_le_of_slopes (scaleMetric (R⁻¹ ^ 2) (pow_pos (inv_pos.mpr hR) 2) g) x
+    (mvfderiv I (fun y => (η y - a) / R) x) h hθ hθ1 h0 h1 h2 h3 hbud
+    (abs_mvfderiv_affineHeight_le g hη a hR hηn) hhn v hv hfs hhs hs₁ hs₂
+
+end Consumer
+
+end DifferentialGeometry.Geometry.Collapse

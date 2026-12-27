@@ -1,0 +1,405 @@
+module
+
+public import DifferentialGeometry.Topology.ThreeManifold.Surgery.GeometricCutoffRemainingFields
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Surgery.Contract.EndNeckFields
+public import DifferentialGeometry.Topology.ThreeManifold.Surgery.CapPersistence
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Surgery.Topology.GeometricCutoffGeometryReduction.Defs
+public import DifferentialGeometry.Geometry.Neck.GeometricCutoffRemainingFields
+public import DifferentialGeometry.Geometry.Neck.PrecisionMonotonicity
+public import DifferentialGeometry.Analysis.ParameterSelection.ReciprocalScale
+public import DifferentialGeometry.Geometry.Comparison.Volume.Model
+public import DifferentialGeometry.Topology.ThreeManifold.SelfAttachment.Defs
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Bundle Manifold
+open DifferentialGeometry.Geometry.Curvature
+open scoped Manifold ContDiff Topology
+
+universe u
+
+namespace DifferentialGeometry.RicciFlow.Surgery.Topology
+
+theorem exists_normalizedNeck_iff_of_le {M : Type u} [TopologicalSpace M]
+    [ChartedSpace DifferentialGeometry.Topology.Homotopy.LoopModel.ThreeSpace M] [IsManifold DifferentialGeometry.Topology.Manifold.Background.ThreeModel ∞ M]
+    {g : SmoothRiemannianMetric DifferentialGeometry.Topology.Manifold.Background.ThreeModel M} {δ : ℝ} {L : ℕ} :
+    (∃ k : ℕ, L ≤ k ∧ Nonempty (DifferentialGeometry.Geometry.Neck.StaticCap.NormalizedNeck g δ k)) ↔
+      Nonempty (DifferentialGeometry.Geometry.Neck.StaticCap.NormalizedNeck g δ L) := by
+  constructor
+  · rintro ⟨k, hLk, ⟨N⟩⟩
+    exact ⟨N.lowerOrder hLk⟩
+  · intro h
+    exact ⟨L, le_rfl, h⟩
+
+variable {H : EventData.ObservedHistory.{u}} {i : Fin H.eventCount} {parameters : CutoffParameters}
+
+theorem nominal_time_of_incomingBackwardNeck
+    {nominalRadius : Nonempty (H.event i).transition.trace.tubes.Index → ℝ}
+    {delta : (H.event i).transition.trace.tubes.Index → ℝ}
+    {order : (H.event i).transition.trace.tubes.Index → ℕ}
+    (neck : ∀ α, DifferentialGeometry.Geometry.Neck.StaticCap.NormalizedNeck (H.event i).terminal.metric (delta α) (order α))
+    (backward : ∀ α, IncomingBackwardNeck H i (neck α) (nominalRadius ⟨α⟩)) :
+    ∀ h, (nominalRadius h) ^ 2 ≤ H.time i.succ := by
+  intro h
+  cases h with
+  | intro α =>
+    have hle := (backward α).left_nonneg
+    linarith
+
+private theorem exists_pos_mul_sq_gt {r δ : ℝ} (hδ : 0 < δ) :
+    ∃ ρ : ℝ, 0 < ρ ∧ r < δ ^ 2 * ρ := by
+  refine ⟨max (r / δ ^ 2) 0 + 1, by positivity, ?_⟩
+  have hmax : r / δ ^ 2 ≤ max (r / δ ^ 2) 0 := le_max_left _ _
+  have hsq : (0 : ℝ) < δ ^ 2 := pow_pos hδ 2
+  have hne : δ ^ 2 ≠ 0 := ne_of_gt hsq
+  calc r = δ ^ 2 * (r / δ ^ 2) := (mul_div_cancel₀ r hne).symm
+    _ ≤ δ ^ 2 * max (r / δ ^ 2) 0 := mul_le_mul_of_nonneg_left hmax hsq.le
+    _ < δ ^ 2 * (max (r / δ ^ 2) 0 + 1) := by nlinarith
+
+theorem exists_neckRadius_nominalSmall (q : CutoffParameters) (htime : 0 ≤ H.time i.succ)
+    (s : (H.event i).transition.trace.tubes.Index → ℝ) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ∀ h : Nonempty (H.event i).transition.trace.tubes.Index,
+      canonicalNominalRadius s h < (q.delta (H.time i.succ)) ^ 2 * ρ := by
+  by_cases hne : Nonempty (H.event i).transition.trace.tubes.Index
+  · obtain ⟨ρ, hρ, hlt⟩ := exists_pos_mul_sq_gt (r := canonicalNominalRadius s hne)
+      (δ := q.delta (H.time i.succ)) (q.delta_pos _ htime)
+    exact ⟨ρ, hρ, fun h => by rw [Subsingleton.elim h hne]; exact hlt⟩
+  · exact ⟨1, one_pos, fun h => absurd h hne⟩
+
+def CutoffParameters.withNeckRadius (q : CutoffParameters) (ρ : ℝ → ℝ)
+    (hρ : ∀ t, 0 ≤ t → 0 < ρ t) : CutoffParameters where
+  delta := q.delta
+  neckRadius := ρ
+  protectedRadius := q.protectedRadius
+  delta_pos := q.delta_pos
+  delta_lt_one := q.delta_lt_one
+  neckRadius_pos := hρ
+  protectedRadius_pos := q.protectedRadius_pos
+  fixed := q.fixed
+  modelRadius := q.modelRadius
+  modelRadius_pos := q.modelRadius_pos
+  modelOrder := q.modelOrder
+  modelAccuracy := q.modelAccuracy
+  modelAccuracy_pos := q.modelAccuracy_pos
+  recenterConstant := q.recenterConstant
+  recenterConstant_ge_four := q.recenterConstant_ge_four
+
+private theorem cutoff_scale_shrinking_bound {d r C : ℝ} (hd : 0 < d) (hr : 0 < r)
+    (hC : 0 < C) (q : ℝ) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ρ ≤ r ∧ q < C * ((d * ρ) ^ 2)⁻¹ ∧
+      ((d * ρ)^2)⁻¹ ≤ max ((d * r)^2)⁻¹ (4 * (max q 0 + 1) / C) := by
+  let b := max q 0 + 1
+  have hb : 0 < b := by dsimp [b]; positivity
+  have hqb : q < b := by dsimp [b]; linarith [le_max_left q 0]
+  let z := Real.sqrt (C / b) / (2 * d)
+  have hz : 0 < z := div_pos (Real.sqrt_pos.2 (div_pos hC hb)) (by positivity)
+  have hzsquare : (d * z)^2 = C / (4 * b) := by
+    have hsqrt := Real.sq_sqrt (div_pos hC hb).le
+    have hdz : d * z = Real.sqrt (C / b) / 2 := by
+      dsimp [z]
+      field_simp
+    rw [hdz, div_pow, hsqrt]
+    field_simp
+    norm_num
+  have hzscale : ((d * z)^2)⁻¹ = 4 * b / C := by
+    rw [hzsquare, inv_div]
+  let ρ := min r z
+  have hρ : 0 < ρ := lt_min hr hz
+  have hscale : 4 * b / C ≤ ((d * ρ)^2)⁻¹ := by
+    rw [← hzscale]
+    apply inv_anti₀ (sq_pos_of_pos (mul_pos hd hρ))
+    have hp := mul_le_mul_of_nonneg_left (min_le_right r z) hd.le
+    dsimp [ρ]
+    nlinarith [mul_pos hd hz, mul_pos hd hρ]
+  refine ⟨ρ, hρ, min_le_left _ _, ?_, ?_⟩
+  · have hc := mul_le_mul_of_nonneg_left hscale hC.le
+    have hc' : C * (4 * b / C) = 4 * b := by field_simp
+    rw [hc'] at hc
+    exact hqb.trans_le (by linarith)
+  · dsimp [ρ]
+    rcases le_total r z with h | h
+    · rw [min_eq_left h]
+      exact le_max_left _ _
+    · rw [min_eq_right h, hzscale]
+      exact le_max_right _ _
+
+theorem CutoffParameters.exists_neckRadius_le_cutoff_scale_gt_with_bound (p : CutoffParameters)
+    {s C : ℝ} (hs : 0 ≤ s) (hC : 0 < C) (q : ℝ) :
+    ∃ (ρ : ℝ → ℝ) (hρ : ∀ t, 0 ≤ t → 0 < ρ t),
+      (∀ t, 0 ≤ t → ρ t ≤ p.neckRadius t) ∧
+      (Antitone p.neckRadius → Antitone ρ) ∧
+      (AntitoneOn p.neckRadius (Ici 0) → AntitoneOn ρ (Ici 0)) ∧
+      q < C * ((p.delta s * (p.withNeckRadius ρ hρ).neckRadius s)^2)⁻¹ ∧
+      ((p.delta s * ρ s)^2)⁻¹ ≤
+        max ((p.delta s * p.neckRadius s)^2)⁻¹ (4 * (max q 0 + 1) / C) := by
+  obtain ⟨r, hr, hrle, hscale, hbound⟩ :=
+    DifferentialGeometry.Analysis.ParameterSelection.exists_pos_le_of_lt_mul_inv_sq
+      (p.delta_pos s hs) (p.neckRadius_pos s hs) hC q
+  let ρ := fun t => min (p.neckRadius t) r
+  have hρ : ∀ t, 0 ≤ t → 0 < ρ t := fun t ht => lt_min (p.neckRadius_pos t ht) hr
+  have hρs : ρ s = r := min_eq_right hrle
+  refine ⟨ρ, hρ, fun t _ => min_le_left _ _, fun h => h.min antitone_const,
+    fun h => h.min antitoneOn_const, ?_, ?_⟩
+  · change q < C * ((p.delta s * ρ s)^2)⁻¹
+    rw [hρs]
+    exact hscale
+  · rw [hρs]
+    exact hbound
+
+theorem CutoffParameters.exists_neckRadius_le_protected_cutoff_scale_gt_with_bound
+    (p : CutoffParameters) {s C : ℝ} (hs : 0 ≤ s) (hC : 0 < C) (q : ℝ) :
+    ∃ (ρ : ℝ → ℝ) (_ : ∀ t, 0 ≤ t → 0 < ρ t),
+      (∀ t, 0 ≤ t → ρ t ≤ p.neckRadius t) ∧
+      (Antitone p.neckRadius → Antitone ρ) ∧
+      (AntitoneOn p.neckRadius (Ici 0) → AntitoneOn ρ (Ici 0)) ∧
+      p.delta s * ρ s ≤ p.protectedRadius s ∧
+      q < C * ((p.delta s * ρ s)^2)⁻¹ ∧
+      ((p.delta s * ρ s)^2)⁻¹ ≤
+        max (max ((p.delta s * p.neckRadius s)^2)⁻¹ ((p.protectedRadius s)^2)⁻¹)
+          (4 * (max q 0 + 1) / C) := by
+  have hd := p.delta_pos s hs
+  have hp := p.protectedRadius_pos s hs
+  let r := p.protectedRadius s / p.delta s
+  have hr : 0 < r := div_pos hp hd
+  let ρ₀ := fun t => min (p.neckRadius t) r
+  have hρ₀ : ∀ t, 0 ≤ t → 0 < ρ₀ t :=
+    fun t ht => lt_min (p.neckRadius_pos t ht) hr
+  obtain ⟨ρ, hρ, hρle, hmono, hmonoOn, hscale, hbound⟩ :=
+    (p.withNeckRadius ρ₀ hρ₀).exists_neckRadius_le_cutoff_scale_gt_with_bound hs hC q
+  have hprotect : p.delta s * ρ s ≤ p.protectedRadius s := by
+    have hle : ρ s ≤ r := (hρle s hs).trans (min_le_right _ _)
+    have hh := (le_div_iff₀ hd).mp hle
+    nlinarith
+  refine ⟨ρ, hρ, (fun t ht => (hρle t ht).trans (min_le_left _ _)),
+    (fun h => hmono (h.min antitone_const)),
+    (fun h => hmonoOn (h.min antitoneOn_const)), hprotect, hscale, ?_⟩
+  refine hbound.trans (max_le_max_right _ ?_)
+  change ((p.delta s * min (p.neckRadius s) r)^2)⁻¹ ≤ _
+  rcases le_total (p.neckRadius s) r with h | h
+  · rw [min_eq_left h]
+    exact le_max_left _ _
+  · rw [min_eq_right h]
+    have hprod : p.delta s * r = p.protectedRadius s := by
+      dsimp [r]
+      field_simp
+    rw [hprod]
+    exact le_max_right _ _
+
+theorem CutoffParameters.exists_neckRadius_le_cutoff_scale_gt (p : CutoffParameters)
+    {s C : ℝ} (hs : 0 ≤ s) (hC : 0 < C) (q : ℝ) :
+    ∃ (ρ : ℝ → ℝ) (hρ : ∀ t, 0 ≤ t → 0 < ρ t),
+      (∀ t, 0 ≤ t → ρ t ≤ p.neckRadius t) ∧
+      (Antitone p.neckRadius → Antitone ρ) ∧
+      (AntitoneOn p.neckRadius (Ici 0) → AntitoneOn ρ (Ici 0)) ∧
+      q < C * ((p.delta s * (p.withNeckRadius ρ hρ).neckRadius s) ^ 2)⁻¹  := by
+  obtain ⟨ρ, hρ, hle, hmono, hmonoOn, hscale, _⟩ :=
+    p.exists_neckRadius_le_cutoff_scale_gt_with_bound hs hC q
+  exact ⟨ρ, hρ, hle, hmono, hmonoOn, hscale⟩
+
+theorem HasRecenterConstants.withNeckRadius {q : CutoffParameters}
+    (h : HasRecenterConstants.{u} q) {ρ : ℝ → ℝ} (hρ : ∀ t, 0 ≤ t → 0 < ρ t) :
+    HasRecenterConstants.{u} (q.withNeckRadius ρ hρ) := by
+  obtain ⟨c, δ₀, hc, hδ₀, hconst, huniv, hsmall⟩ := h
+  exact ⟨c, δ₀, hc, hδ₀, hconst, huniv, hsmall⟩
+
+theorem exists_cutoffParameters_nominal_small (q : CutoffParameters) (htime : 0 ≤ H.time i.succ)
+    (s : (H.event i).transition.trace.tubes.Index → ℝ) :
+    ∃ q' : CutoffParameters,
+      q'.delta = q.delta ∧ q'.protectedRadius = q.protectedRadius ∧ q'.fixed = q.fixed ∧
+      q'.modelRadius = q.modelRadius ∧ q'.modelOrder = q.modelOrder ∧
+      q'.modelAccuracy = q.modelAccuracy ∧ q'.recenterConstant = q.recenterConstant ∧
+      (HasRecenterConstants.{u} q → HasRecenterConstants.{u} q') ∧
+      ∀ h, canonicalNominalRadius s h <
+        (q'.delta (H.time i.succ)) ^ 2 * q'.neckRadius (H.time i.succ) := by
+  obtain ⟨ρ, hρ, hlt⟩ := exists_neckRadius_nominalSmall (H := H) (i := i) q htime s
+  exact ⟨q.withNeckRadius (fun _ => ρ) (fun _ _ => hρ), rfl, rfl, rfl, rfl, rfl, rfl, rfl,
+    fun hq => hq.withNeckRadius _, hlt⟩
+
+theorem singularEndpoint_iff_not_bounded {P : DifferentialGeometry.Topology.ThreeManifold.EventData.OrientedThreeStage.{u}} {a s : ℝ}
+    (G : P.IncomingSlab a s) :
+    G.SingularEndpoint ↔ ∀ d ∈ Ico a s, ¬ ∃ K : ℝ,
+      ∀ t ∈ Ioo d s, ∀ x : P.Carrier, G.riemannNorm t x ≤ K := by
+  constructor
+  · intro h d hd hb
+    obtain ⟨K, hK⟩ := hb
+    obtain ⟨t, ht, x, hx⟩ := h (max K 0 + 1) (by positivity) d hd
+    have hle := hK t ht x
+    have hmax := le_max_left K (0 : ℝ)
+    linarith
+  · intro h L hL d hd
+    by_contra hc
+    have hb : ∀ t ∈ Ioo d s, ∀ x : P.Carrier, G.riemannNorm t x ≤ L := by
+      intro t ht x
+      by_contra hlt
+      exact hc ⟨t, ht, x, lt_of_not_ge hlt⟩
+    exact h d hd ⟨L, hb⟩
+
+theorem protected_interior_mono_protectedRadius {ρ₁ ρ₂ : ℝ} (h₁ : 0 < ρ₁)
+    (h : ρ₁ ≤ ρ₂) :
+    (∀ x : (H.event i).incoming.terminalRegularOpen,
+      metricScalarAt (H.event i).terminal.metric x ≤ ((ρ₁) ^ 2)⁻¹ →
+      x.1 ∈ interior (Subtype.val '' (H.event i).transition.trace.retainedCore)) →
+    (∀ x : (H.event i).incoming.terminalRegularOpen,
+      metricScalarAt (H.event i).terminal.metric x ≤ ((ρ₂) ^ 2)⁻¹ →
+      x.1 ∈ interior (Subtype.val '' (H.event i).transition.trace.retainedCore)) := by
+  intro hf x hx
+  refine hf x ?_
+  have hsq : ρ₁ ^ 2 ≤ ρ₂ ^ 2 := by nlinarith
+  have hinv : ((ρ₂) ^ 2)⁻¹ ≤ ((ρ₁) ^ 2)⁻¹ := by
+    simpa only [one_div] using one_div_le_one_div_of_le (pow_pos h₁ 2) hsq
+  linarith
+
+theorem retained_meets_protected_anti_protectedRadius {ρ₁ ρ₂ : ℝ} (h₁ : 0 < ρ₁)
+    (h : ρ₁ ≤ ρ₂) :
+    (∀ c : ConnectedComponents (H.event i).transition.trace.tubes.core,
+      (∃ x : (H.event i).transition.trace.tubes.core,
+        ConnectedComponents.mk x = c ∧ x ∈ (H.event i).transition.trace.retainedCore) →
+      ∃ x : (H.event i).incoming.terminalRegularOpen,
+        ∃ hx : x.1 ∈ (H.event i).transition.trace.tubes.core,
+          ConnectedComponents.mk ⟨x.1, hx⟩ = c ∧
+            metricScalarAt (H.event i).terminal.metric x ≤ ((ρ₂) ^ 2)⁻¹) →
+    (∀ c : ConnectedComponents (H.event i).transition.trace.tubes.core,
+      (∃ x : (H.event i).transition.trace.tubes.core,
+        ConnectedComponents.mk x = c ∧ x ∈ (H.event i).transition.trace.retainedCore) →
+      ∃ x : (H.event i).incoming.terminalRegularOpen,
+        ∃ hx : x.1 ∈ (H.event i).transition.trace.tubes.core,
+          ConnectedComponents.mk ⟨x.1, hx⟩ = c ∧
+            metricScalarAt (H.event i).terminal.metric x ≤ ((ρ₁) ^ 2)⁻¹) := by
+  intro hf c hc
+  obtain ⟨x, hx, hmk, hsc⟩ := hf c hc
+  have hsq : ρ₁ ^ 2 ≤ ρ₂ ^ 2 := by nlinarith
+  have hinv : ((ρ₂) ^ 2)⁻¹ ≤ ((ρ₁) ^ 2)⁻¹ := by
+    simpa only [one_div] using one_div_le_one_div_of_le (pow_pos h₁ 2) hsq
+  exact ⟨x, hx, hmk, hsc.trans hinv⟩
+
+def twoBallRetainedCutCap :
+    DifferentialGeometry.Topology.ThreeManifold.CutCapTopology DifferentialGeometry.Topology.ThreeManifold.TubeDomain (Topology.Manifold.ThreeBall ⊕ Topology.Manifold.ThreeBall) PEmpty (Topology.Manifold.ThreeBall ⊕ Topology.Manifold.ThreeBall) where
+  tubes := DifferentialGeometry.Topology.ThreeManifold.Surgery.cylinderTubeSystem
+  capping := DifferentialGeometry.Topology.ThreeManifold.Surgery.twoBallCapping
+  presentation := (Homeomorph.sumEmpty (Topology.Manifold.ThreeBall ⊕ Topology.Manifold.ThreeBall) PEmpty).symm
+  nontrivial := Or.inl ⟨PUnit.unit⟩
+
+theorem twoBallRetainedCutCap_retainedCore_eq_univ :
+    twoBallRetainedCutCap.retainedCore = Set.univ := by
+  ext x
+  exact ⟨fun _ => Set.mem_univ x,
+    fun _ => ⟨twoBallRetainedCutCap.capping.coreInclusion x, rfl⟩⟩
+
+theorem twoBallRetainedCutCap_retainedBoundary_true (z : DifferentialGeometry.Topology.Homotopy.LoopModel.Sphere 2) :
+    twoBallRetainedCutCap.tubes.coreBoundarySphere (PUnit.unit, true) z ∈
+      twoBallRetainedCutCap.retainedCore := by
+  rw [twoBallRetainedCutCap_retainedCore_eq_univ]
+  exact Set.mem_univ _
+
+theorem twoBallRetainedCutCap_retainedBoundary_false (z : DifferentialGeometry.Topology.Homotopy.LoopModel.Sphere 2) :
+    twoBallRetainedCutCap.tubes.coreBoundarySphere (PUnit.unit, false) z ∈
+      twoBallRetainedCutCap.retainedCore := by
+  rw [twoBallRetainedCutCap_retainedCore_eq_univ]
+  exact Set.mem_univ _
+
+theorem not_twoBallRetainedCutCap_one_retained_side :
+    ¬ ((∀ z : DifferentialGeometry.Topology.Homotopy.LoopModel.Sphere 2, twoBallRetainedCutCap.tubes.coreBoundarySphere (PUnit.unit, true) z ∈
+          twoBallRetainedCutCap.retainedCore) ↔
+        ¬ (∀ z : DifferentialGeometry.Topology.Homotopy.LoopModel.Sphere 2,
+          twoBallRetainedCutCap.tubes.coreBoundarySphere (PUnit.unit, false) z ∈
+            twoBallRetainedCutCap.retainedCore)) :=
+  fun h => (h.mp twoBallRetainedCutCap_retainedBoundary_true)
+    twoBallRetainedCutCap_retainedBoundary_false
+
+structure GeometricCutoffScaleFrontier (H : EventData.ObservedHistory.{u}) (i : Fin H.eventCount)
+    (parameters : CutoffParameters) where
+  neck : (H.event i).transition.trace.tubes.Index →
+    DifferentialGeometry.Geometry.Neck.StaticCap.NormalizedNeck (H.event i).terminal.metric (parameters.delta (H.time i.succ))
+      (max (parameters.modelOrder + 6)
+        (2 * ⌊(parameters.delta (H.time i.succ))⁻¹⌋₊ + 4))
+  scale_const : ∀ α β, (neck α).scale = (neck β).scale
+  nominal_small : ∀ h, canonicalNominalRadius (fun α => (neck α).scale) h <
+    (parameters.delta (H.time i.succ)) ^ 2 * parameters.neckRadius (H.time i.succ)
+  backward : ∀ α, IncomingBackwardNeck H i (neck α)
+    (canonicalNominalRadius (fun α => (neck α).scale) ⟨α⟩)
+  singular : (H.event i).incoming.SingularEndpoint
+  buffer_disjoint : Pairwise fun α β =>
+    Disjoint (Set.range (neck α).chart) (Set.range (neck β).chart)
+  tube_eq : ∀ α, ∀ x : DifferentialGeometry.Topology.ThreeManifold.TubeDomain,
+    ∀ hx : (x.1, x.2.1) ∈ DifferentialGeometry.Geometry.Neck.StaticCap.neckBuffer (parameters.delta (H.time i.succ)),
+    (H.event i).transition.trace.tubes.tube α x = ((neck α).chart ⟨(x.1, x.2.1), hx⟩).1
+  protected_interior : ∀ x : (H.event i).incoming.terminalRegularOpen,
+    metricScalarAt (H.event i).terminal.metric x ≤
+      ((parameters.protectedRadius (H.time i.succ)) ^ 2)⁻¹ →
+    x.1 ∈ interior (Subtype.val '' (H.event i).transition.trace.retainedCore)
+  retained_meets_protected : ∀ c : ConnectedComponents (H.event i).transition.trace.tubes.core,
+    (∃ x : (H.event i).transition.trace.tubes.core,
+      ConnectedComponents.mk x = c ∧ x ∈ (H.event i).transition.trace.retainedCore) →
+    ∃ x : (H.event i).incoming.terminalRegularOpen,
+      ∃ hx : x.1 ∈ (H.event i).transition.trace.tubes.core,
+        ConnectedComponents.mk ⟨x.1, hx⟩ = c ∧
+          metricScalarAt (H.event i).terminal.metric x ≤
+            ((parameters.protectedRadius (H.time i.succ)) ^ 2)⁻¹
+  one_retained_side : ∀ α,
+    (H.event i).RetainedBoundary (α, true) ↔ ¬ (H.event i).RetainedBoundary (α, false)
+  old_tube_band : ∀ x ∈ (H.event i).transition.trace.retainedCore,
+    EventData.MetricCutCapEvent.TubeBandHit (H.event i) x → x ∈ (H.event i).old
+  curvature_preserving : ∀ a : ℝ, 0 < a →
+    (∀ x : (H.event i).incoming.terminalRegularOpen,
+      InFixedHamiltonIveyRegion (H.event i).terminal.metric a x) →
+    ∀ x : (H.stage i.succ).Carrier, InFixedHamiltonIveyRegion (H.event i).outputMetric a x
+  scalar_preserving : ∀ L : ℝ, L ≤ 0 →
+    (∀ x : (H.event i).incoming.terminalRegularOpen,
+      L ≤ metricScalarAt (H.event i).terminal.metric x) →
+    ∀ x : (H.stage i.succ).Carrier, L ≤ metricScalarAt (H.event i).outputMetric x
+  recenter : HasRecenterConstants.{u} parameters
+  staticFrontier : ∀ b : (H.event i).RetainedBoundaryIndex,
+    PresentedStaticCapFrontier H i parameters.fixed parameters.modelRadius parameters.modelOrder
+      parameters.modelAccuracy
+      (recenterNeck (H := H) (i := i) (parameters := parameters) recenter neck
+        (fun _ => le_rfl) (fun _ => le_rfl) b) b
+
+namespace GeometricCutoffScaleFrontier
+
+variable {H : EventData.ObservedHistory.{u}} {i : Fin H.eventCount} {parameters : CutoffParameters}
+
+def toGeometryFrontier (F : GeometricCutoffScaleFrontier H i parameters) :
+    GeometricCutoffGeometryFrontier H i parameters where
+  delta := fun _ => parameters.delta (H.time i.succ)
+  delta_le := fun _ => le_rfl
+  order := fun _ => max (parameters.modelOrder + 6)
+    (2 * ⌊(parameters.delta (H.time i.succ))⁻¹⌋₊ + 4)
+  order_lower := fun _ => le_rfl
+  neck := F.neck
+  scale_const := F.scale_const
+  nominal_small := F.nominal_small
+  nominal_time := nominal_time_of_incomingBackwardNeck F.neck F.backward
+  backward := F.backward
+  singular := F.singular
+  buffer_disjoint := F.buffer_disjoint
+  tube_eq := F.tube_eq
+  protected_interior := F.protected_interior
+  retained_meets_protected := F.retained_meets_protected
+  one_retained_side := F.one_retained_side
+  old_tube_band := F.old_tube_band
+  curvature_preserving := F.curvature_preserving
+  scalar_preserving := F.scalar_preserving
+  recenter := F.recenter
+  staticFrontier := F.staticFrontier
+
+def toFrontier (F : GeometricCutoffScaleFrontier H i parameters) :
+    GeometricCutoffFrontier H i parameters :=
+  F.toGeometryFrontier.toFrontier
+
+theorem nonempty_geometricCutoffGeometryFrontier
+    (h : Nonempty (GeometricCutoffScaleFrontier H i parameters)) :
+    Nonempty (GeometricCutoffGeometryFrontier H i parameters) :=
+  h.map toGeometryFrontier
+
+theorem nonempty_geometricCutoffRecord
+    (h : Nonempty (GeometricCutoffScaleFrontier H i parameters)) :
+    Nonempty (GeometricCutoffRecord H i parameters) :=
+  h.map fun F => GeometricCutoffRecord.ofFrontier F.toFrontier
+
+end GeometricCutoffScaleFrontier
+
+end DifferentialGeometry.RicciFlow.Surgery.Topology

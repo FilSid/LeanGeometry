@@ -1,0 +1,608 @@
+module
+
+public import DifferentialGeometry.Analysis.InnerProductSpace.FormSaturation
+public import DifferentialGeometry.Analysis.Real.Inequalities
+public import DifferentialGeometry.Analysis.Order.MonotoneBound
+public import DifferentialGeometry.Geometry.Metric.L2Product
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryAugmentedInteriorKernels
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryLocalChartFamilyWithZeroCurvature
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryPortSlimRawRow
+public import DifferentialGeometry.Geometry.Collapse.LocalExport.BoundaryReplacementCentre
+public import DifferentialGeometry.Geometry.Collapse.Fibration.SlimDerivativeComparison
+public import DifferentialGeometry.Geometry.Geodesic.Rescaling
+public import DifferentialGeometry.Topology.MetricSpace.WithLpProduct
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Function Metric Bundle Manifold Filter
+open scoped ContDiff Manifold Topology
+open DifferentialGeometry.Geometry.Metric.TensorInner.Tangent DifferentialGeometry.Geometry.Metric
+open DifferentialGeometry.Geometry.Exponential.Intrinsic.Geodesic
+open DifferentialGeometry.Analysis
+
+namespace DifferentialGeometry.Geometry.Collapse
+
+local notation "E3" => EuclideanSpace ℝ (Fin 3)
+local notation "E1" => EuclideanSpace ℝ (Fin 1)
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace
+
+local instance instMetricSpaceNBoundaryPortSlimDerivative {X : Type} [MetricSpace X] [ChartedSpace E3 X]
+    [IsManifold 𝓘(ℝ, E3) ∞ X] [CompleteSpace X] [SigmaCompactSpace X]
+    {g : SmoothRiemannianMetric 𝓘(ℝ, E3) X}
+    {hmetric : ∀ a b : X, riemannianEDistOf g a b = ENNReal.ofReal (dist a b)}
+    {ρ : X → ℝ} {hρ : ∀ p, 0 < ρ p} {Λ : ℝ} {β : ℕ → ℝ} {Δ σs : ℝ} {K : ℕ}
+    {σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz : ℝ} {U₁ U₂ Ue₁ Ue₂ : Set X}
+    (P : LocalChartFamilyWithZeroCurvatureAndEdgeSectionsOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V
+      vs ζ Λz U₁ U₂ Ue₁ Ue₂) (a : X) : MetricSpace (P.N a) :=
+  P.instMetricN a
+
+local instance instChartedSpaceNBoundaryPortSlimDerivative {X : Type} [MetricSpace X] [ChartedSpace E3 X]
+    [IsManifold 𝓘(ℝ, E3) ∞ X] [CompleteSpace X] [SigmaCompactSpace X]
+    {g : SmoothRiemannianMetric 𝓘(ℝ, E3) X}
+    {hmetric : ∀ a b : X, riemannianEDistOf g a b = ENNReal.ofReal (dist a b)}
+    {ρ : X → ℝ} {hρ : ∀ p, 0 < ρ p} {Λ : ℝ} {β : ℕ → ℝ} {Δ σs : ℝ} {K : ℕ}
+    {σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz : ℝ} {U₁ U₂ Ue₁ Ue₂ : Set X}
+    (P : LocalChartFamilyWithZeroCurvatureAndEdgeSectionsOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V
+      vs ζ Λz U₁ U₂ Ue₁ Ue₂) (a : X) : ChartedSpace E3 (P.N a) :=
+  P.instChartedN a
+
+local instance instMetricSpaceCBoundaryPortSlimDerivative {X : Type} [MetricSpace X] [ChartedSpace E3 X]
+    [IsManifold 𝓘(ℝ, E3) ∞ X] [CompleteSpace X] [SigmaCompactSpace X]
+    {g : SmoothRiemannianMetric 𝓘(ℝ, E3) X}
+    {hmetric : ∀ a b : X, riemannianEDistOf g a b = ENNReal.ofReal (dist a b)}
+    {ρ : X → ℝ} {hρ : ∀ p, 0 < ρ p} {Λ : ℝ} {β : ℕ → ℝ} {Δ σs : ℝ} {K : ℕ}
+    {σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz : ℝ} {U₁ U₂ Ue₁ Ue₂ : Set X}
+    (P : LocalChartFamilyWithZeroCurvatureAndEdgeSectionsOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V
+      vs ζ Λz U₁ U₂ Ue₁ Ue₂) (a : X) : MetricSpace (P.C a) :=
+  P.instMetricC a
+
+variable {X : Type} [mX : MetricSpace X] [ChartedSpace E3 X] [IsManifold 𝓘(ℝ, E3) ∞ X]
+  [CompleteSpace X] [SigmaCompactSpace X] {g : SmoothRiemannianMetric 𝓘(ℝ, E3) X}
+  {hmetric : ∀ a b : X, riemannianEDistOf g a b = ENNReal.ofReal (dist a b)}
+  {ρ : X → ℝ} {hρ : ∀ p, 0 < ρ p} {Λ : ℝ} {β : ℕ → ℝ} {Δ σs : ℝ} {K : ℕ}
+  {σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz : ℝ} {U₁ U₂ Ue₁ Ue₂ : Set X}
+
+theorem exists_rescaled_minimizing_geodesic (g : SmoothRiemannianMetric 𝓘(ℝ, E3) X)
+    (hmetric : ∀ a b : X, riemannianEDistOf g a b = ENNReal.ofReal (dist a b)) (x y : X) :
+    ∃ v : TangentSpace 𝓘(ℝ, E3) x, g.inner x v v = dist x y ^ 2 ∧
+      ∀ (R : ℝ) (hR : 0 < R),
+        let hMc : CompleteSpace X := ‹CompleteSpace X›
+        letI := mX.rescale R⁻¹ (inv_pos.mpr hR)
+        letI := radialScaledBundle g R⁻¹ (inv_pos.mpr hR)
+        letI : IsContinuousRiemannianBundle E3 (fun x : X => TangentSpace 𝓘(ℝ, E3) x) :=
+          Bundle.instIsContinuousRiemannianBundle ((scaleMetric (R⁻¹ ^ 2) (pow_pos (inv_pos.mpr hR) 2) g).toContinuousRiemannianMetric)
+        letI : IsRiemannianManifold 𝓘(ℝ, E3) X :=
+          radialScaledManifold (m := mX) g hmetric R⁻¹ (inv_pos.mpr hR)
+        letI : CompleteSpace X := (mX.rescale_completeSpace_iff R⁻¹ (inv_pos.mpr hR)).mpr hMc
+        let gR : SmoothRiemannianMetric 𝓘(ℝ, E3) X :=
+          scaleMetric (R⁻¹ ^ 2) (pow_pos (inv_pos.mpr hR) 2) g
+        have hnR : IsMetricNorm (I := 𝓘(ℝ, E3)) (M := X) gR := isMetricNorm_of_riemannianBundle gR
+        ∀ c t : ℝ, c * t = 1 → intrinsicGeodesic gR hnR x (c • v) t = y := by
+  by_cases hxy : x = y
+  · let hRB : RiemannianBundle (fun z : X => TangentSpace 𝓘(ℝ, E3) z) := ⟨g.toRiemannianMetric⟩
+    have hRM : IsRiemannianManifold 𝓘(ℝ, E3) X := ⟨fun a b => by
+      change edist a b = riemannianEDistOf g a b
+      rw [edist_dist, hmetric]⟩
+    have hcont : IsContinuousRiemannianBundle E3 (fun z : X => TangentSpace 𝓘(ℝ, E3) z) :=
+      ⟨⟨g.inner, g.contMDiff.continuous, fun _ _ _ => rfl⟩⟩
+    have hEnorm : IsMetricNorm (I := 𝓘(ℝ, E3)) g := isMetricNorm_of_riemannianBundle g
+    have hM : CompleteSpace X := ‹CompleteSpace X›
+    have hfin : riemannianEDist 𝓘(ℝ, E3) x y ≠ ⊤ := by
+      rw [← IsRiemannianManifold.out (I := 𝓘(ℝ, E3)), edist_dist]
+      exact ENNReal.ofReal_ne_top
+    obtain ⟨v, hv, hlen⟩ :=
+      Exponential.minExp_of_ne_top g hEnorm x y hfin
+    have hdlen : (riemannianEDist 𝓘(ℝ, E3) x y).toReal = dist x y := by
+      rw [← IsRiemannianManifold.out (I := 𝓘(ℝ, E3)), edist_dist, ENNReal.toReal_ofReal dist_nonneg]
+    rw [hdlen] at hlen
+    refine ⟨v, ?_, fun R hR => ?_⟩
+    · rw [← hlen, Real.sq_sqrt (metric_inner_self_nonneg g x v)]
+    · intro hMc gR hnR c t hct
+      have h1 := intrinsicGeodesic_radialScaled_eq g hEnorm hR x (c • v)
+      have h2 := intrinsicGeo_smul_apply g hEnorm x v c t
+      have h3 : intrinsicGeodesic g hEnorm x v 1 = y := hv
+      refine (congrFun h1 t).trans ?_
+      rw [h2, hct]
+      exact h3
+  · let hRB : RiemannianBundle (fun z : X => TangentSpace 𝓘(ℝ, E3) z) := ⟨g.toRiemannianMetric⟩
+    have hRM : IsRiemannianManifold 𝓘(ℝ, E3) X := ⟨fun a b => by
+      change edist a b = riemannianEDistOf g a b
+      rw [edist_dist, hmetric]⟩
+    have hcont : IsContinuousRiemannianBundle E3 (fun z : X => TangentSpace 𝓘(ℝ, E3) z) :=
+      ⟨⟨g.inner, g.contMDiff.continuous, fun _ _ _ => rfl⟩⟩
+    have hEnorm : IsMetricNorm (I := 𝓘(ℝ, E3)) g := isMetricNorm_of_riemannianBundle g
+    obtain ⟨w, hw, hgeo⟩ :=
+      exists_unit_speed_geodesic (I := 𝓘(ℝ, E3)) (M := X) g hmetric x y hxy
+    change intrinsicGeodesic g hEnorm x w (dist x y) = y at hgeo
+    let v : TangentSpace 𝓘(ℝ, E3) x := dist x y • w
+    have hv : g.inner x v v = dist x y ^ 2 := by
+      rw [show v = dist x y • w from rfl, SmoothRiemannianMetric.metric_inner_smul_self, hw]
+      ring
+    refine ⟨v, hv, fun R hR => ?_⟩
+    intro hMc gR hnR c t hct
+    have h1 := intrinsicGeodesic_radialScaled_eq g hEnorm hR x (c • v)
+    have h2 := intrinsicGeo_smul_apply g hEnorm x v c t
+    have h3 : intrinsicGeodesic g hEnorm x v 1 = y := by
+      rw [show v = dist x y • w from rfl,
+        intrinsicGeo_smul_apply g hEnorm x w (dist x y) 1, mul_one]
+      exact hgeo
+    refine (congrFun h1 t).trans ?_
+    rw [h2, hct]
+    exact h3
+
+theorem SlimCentreOn.abs_mvfderiv_le {β₁ : ℝ} {j : X}
+    (S : SlimCentreOn X g hmetric ρ hρ β₁ Δ σs K j) (hσs : 0 ≤ σs) {x : X}
+    (hx : x ∈ ball j (10 ^ 6 * Δ * ρ j)) (z : TangentSpace 𝓘(ℝ, E3) x) :
+    |mvfderiv 𝓘(ℝ, E3) S.coord x z| ≤ (1 + σs) * (ρ j)⁻¹ * Real.sqrt (g.inner x z z) := by
+  have hdiff : MDifferentiableAt 𝓘(ℝ, E3) 𝓘(ℝ, ℝ) S.coord x :=
+    (S.contMDiffOn_coord.contMDiffAt (isOpen_ball.mem_nhds hx)).mdifferentiableAt (by simp)
+  have hM : CompleteSpace X := ‹CompleteSpace X›
+  exact Comparison.abs_mvfderiv_le_of_lipschitzOn_riemannianEDistOf g hmetric isOpen_ball hx hdiff
+    (fun y _ z _ => S.abs_coord_sub_le hσs y z) z
+
+theorem SlimCentreOn.test_phys {β₁ : ℝ} {j : X} (S : SlimCentreOn X g hmetric ρ hρ β₁ Δ σs K j)
+    {x y : X} (hx : x ∈ ball j (10 ^ 6 * Δ * ρ j)) (hy : y ∈ ball j (10 ^ 6 * Δ / σs * ρ j))
+    (hxy : 10 ^ 6 * Δ * ρ j < dist x y) {v : TangentSpace 𝓘(ℝ, E3) x}
+    (hvv : g.inner x v v = dist x y ^ 2)
+    (hgeo : let hMc : CompleteSpace X := ‹CompleteSpace X›
+      letI := mX.rescale (ρ j)⁻¹ (inv_pos.mpr (hρ j))
+      letI := radialScaledBundle g (ρ j)⁻¹ (inv_pos.mpr (hρ j))
+      letI : IsContinuousRiemannianBundle E3 (fun x : X => TangentSpace 𝓘(ℝ, E3) x) :=
+        Bundle.instIsContinuousRiemannianBundle ((scaleMetric ((ρ j)⁻¹ ^ 2) (pow_pos (inv_pos.mpr (hρ j)) 2) g).toContinuousRiemannianMetric)
+      letI : IsRiemannianManifold 𝓘(ℝ, E3) X :=
+        radialScaledManifold (m := mX) g hmetric (ρ j)⁻¹ (inv_pos.mpr (hρ j))
+      letI : CompleteSpace X :=
+        (mX.rescale_completeSpace_iff (ρ j)⁻¹ (inv_pos.mpr (hρ j))).mpr hMc
+      let gR : SmoothRiemannianMetric 𝓘(ℝ, E3) X :=
+        scaleMetric ((ρ j)⁻¹ ^ 2) (pow_pos (inv_pos.mpr (hρ j)) 2) g
+      have hnR : IsMetricNorm (I := 𝓘(ℝ, E3)) (M := X) gR := isMetricNorm_of_riemannianBundle gR
+      ∀ c t : ℝ, c * t = 1 → intrinsicGeodesic gR hnR x (c • v) t = y) :
+    |mvfderiv 𝓘(ℝ, E3) S.coord x v - ((splitMap S y).fst - (splitMap S x).fst)| <
+      σs * ((ρ j)⁻¹ * dist x y) := by
+  have hr := hρ j
+  have hL : 0 < 10 ^ 6 * Δ * ρ j := pos_of_mem_ball hx
+  have hx' : (ρ j)⁻¹ * dist x j < 10 ^ 6 * Δ := inv_mul_dist_lt_of_mem_ball hr hx
+  have hy' : (ρ j)⁻¹ * dist y j < 10 ^ 6 * Δ / σs := inv_mul_dist_lt_of_mem_ball hr hy
+  have hxy' : 10 ^ 6 * Δ < (ρ j)⁻¹ * dist x y := by
+    rw [lt_inv_mul_iff₀ hr]
+    linarith
+  have hd : 0 < dist x y := hL.trans hxy
+  set d := dist x y with hddef
+  set r := (ρ j)⁻¹ * d with hrdef
+  have hrpos : 0 < r := by positivity
+  have hct : ρ j / d * r = 1 := by rw [hrdef]; field_simp [hr.ne', hd.ne']
+  have hcr : ρ j / d = r⁻¹ := by rw [hrdef]; field_simp [hr.ne', hd.ne']
+  have hw1 : (ρ j)⁻¹ ^ 2 * g.inner x ((ρ j / d) • v) ((ρ j / d) • v) = 1 := by
+    rw [SmoothRiemannianMetric.metric_inner_smul_self, hvv]
+    field_simp [hr.ne', hd.ne']
+  have hsm : mvfderiv 𝓘(ℝ, E3) S.coord x ((ρ j / d) • v) =
+      r⁻¹ * mvfderiv 𝓘(ℝ, E3) S.coord x v := by
+    rw [map_smul, smul_eq_mul, hcr]
+  suffices hT' : |mvfderiv 𝓘(ℝ, E3) S.coord x ((ρ j / d) • v) -
+      ((splitMap S y).fst - (splitMap S x).fst) / r| < σs by
+    rw [hsm] at hT'
+    exact DifferentialGeometry.Analysis.Order.abs_sub_lt_of_inv_mul_sub_div_lt hrpos hT'
+  let P := S.zeroLevelChart
+  let iZ := S.instZ
+  let hMc : CompleteSpace X := ‹CompleteSpace X›
+  let mR : MetricSpace X := mX.rescale (ρ j)⁻¹ (inv_pos.mpr hr)
+  let bR := radialScaledBundle g (ρ j)⁻¹ (inv_pos.mpr hr)
+  let cR : IsContinuousRiemannianBundle E3 (fun x : X => TangentSpace 𝓘(ℝ, E3) x) :=
+    Bundle.instIsContinuousRiemannianBundle ((scaleMetric ((ρ j)⁻¹ ^ 2) (pow_pos (inv_pos.mpr hr) 2) g).toContinuousRiemannianMetric)
+  let iR : IsRiemannianManifold 𝓘(ℝ, E3) X :=
+    radialScaledManifold (m := mX) g hmetric (ρ j)⁻¹ (inv_pos.mpr hr)
+  let kR : CompleteSpace X := (mX.rescale_completeSpace_iff (ρ j)⁻¹ (inv_pos.mpr hr)).mpr hMc
+  let gR : SmoothRiemannianMetric 𝓘(ℝ, E3) X :=
+    scaleMetric ((ρ j)⁻¹ ^ 2) (pow_pos (inv_pos.mpr hr) 2) g
+  have hnR : IsMetricNorm (I := 𝓘(ℝ, E3)) (M := X) gR := isMetricNorm_of_riemannianBundle gR
+  have hxR : x ∈ ball j (10 ^ 6 * Δ) := hx'
+  have hyR : y ∈ ball j (10 ^ 6 * Δ / σs) := hy'
+  have hxyR : 10 ^ 6 * Δ < dist x y := hxy'
+  have hw : gR.inner x ((ρ j / d) • v) ((ρ j / d) • v) = 1 := by
+    rw [scaleMetric_inner]
+    exact hw1
+  have hg : intrinsicGeodesic gR hnR x ((ρ j / d) • v) (dist x y) = y := hgeo _ _ hct
+  exact P.test x hxR y hyR hxyR _ hw hg
+
+theorem exists_slimRawCoord_displacement (S : SlimFamilyOn X g hmetric ρ hρ β Δ σs K U₁) {δ : ℝ}
+    (hΔ : 1 ≤ Δ) (hδ1 : δ < 1) (hβ : β 1 ≤ min (1 / (1000 * (1000000 * Δ))) (δ / 100)) {i : X}
+    (hi : i ∈ S.centres) {x : X} (hx : x ∈ ball i (95 / 100 * (1000000 * Δ) * ρ i)) {a : ℝ}
+    (ha : a = 1 ∨ a = -1) :
+    ∃ y ∈ ball i (21 * (1000000 * Δ) * ρ i),
+      |(ρ i)⁻¹ * dist x y - 10 * (1000000 * Δ)| < 2 * δ ∧
+      10 * (1000000 * Δ) - δ < a * (slimRaw S i y - slimRaw S i x) := by
+  have hri := hρ i
+  have hΔ0 : 0 < Δ := by linarith
+  have hL0 : 0 < 1000000 * Δ * ρ i := by positivity
+  have hLp : 0 < 1000000 * Δ := by positivity
+  obtain ⟨-, hdist, hlift⟩ := reference_comparison S hΔ hβ hi
+  let iZ := (S.centre i hi).instZ
+  set F := splitMap (S.centre i hi) with hF
+  have hdist' : ∀ x ∈ ball i (100 * (1000000 * Δ) * ρ i),
+      ∀ x' ∈ ball i (100 * (1000000 * Δ) * ρ i),
+      |dist (F x) (F x') - (ρ i)⁻¹ * dist x x'| ≤ δ := hdist
+  have hlift' : ∀ y, dist y (F i) < 20 * (1000000 * Δ) →
+      ∃ x ∈ ball i (21 * (1000000 * Δ) * ρ i), dist y (F x) < δ := hlift
+  have hx100 : x ∈ ball i (100 * (1000000 * Δ) * ρ i) :=
+    _root_.Metric.ball_subset_ball (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by norm_num) hLp.le) hri.le) hx
+  have hi100 : i ∈ ball i (100 * (1000000 * Δ) * ρ i) := mem_ball_self (by positivity)
+  have hxi := hdist' x hx100 i hi100
+  have hxi' : (ρ i)⁻¹ * dist x i < 95 / 100 * (1000000 * Δ) :=
+    inv_mul_dist_lt_of_mem_ball hri hx
+  have ha2 : a * a = 1 := by rcases ha with rfl | rfl <;> norm_num
+  have haabs : |a| = 1 := by rcases ha with rfl | rfl <;> norm_num
+  let ystar : WithLp 2 (ℝ × (S.centre i hi).Z) :=
+    WithLp.toLp 2 ((F x).fst + 10 * (1000000 * Δ) * a, (F x).snd)
+  have hxs : dist (F x) ystar = 10 * (1000000 * Δ) := by
+    have he : F x = WithLp.toLp 2 ((F x).fst, (F x).snd) := rfl
+    calc dist (F x) ystar = dist (WithLp.toLp 2 ((F x).fst, (F x).snd)) ystar := by rw [← he]
+      _ = dist (F x).fst ((F x).fst + 10 * (1000000 * Δ) * a) := DifferentialGeometry.Topology.MetricSpace.WithLp.dist_toLp_eq_dist_of_same_snd _ _ _
+      _ = 10 * (1000000 * Δ) := by
+        rw [Real.dist_eq, sub_add_cancel_left, abs_neg, abs_mul, haabs, mul_one,
+          abs_of_pos (by positivity)]
+  have hys : dist ystar (F i) < 20 * (1000000 * Δ) := by
+    have h1 := dist_triangle ystar (F x) (F i)
+    rw [dist_comm ystar (F x), hxs] at h1
+    have h2 := (abs_le.mp hxi).2
+    nlinarith only [h1, h2, hxi', hδ1, hΔ, hLp, hL0, hri]
+  obtain ⟨y, hy, hyd⟩ := hlift' ystar hys
+  have hy100 : y ∈ ball i (100 * (1000000 * Δ) * ρ i) :=
+    _root_.Metric.ball_subset_ball (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by norm_num) hLp.le) hri.le) hy
+  have hxy := hdist' x hx100 y hy100
+  have hFxy : |dist (F x) (F y) - 10 * (1000000 * Δ)| < δ := by
+    have t1 := dist_triangle (F x) ystar (F y)
+    have t2 := dist_triangle (F x) (F y) ystar
+    have t3 := dist_comm (F y) ystar
+    rw [hxs] at t1 t2
+    rw [abs_lt]
+    constructor <;> linarith
+  have hfst : |(F y).fst - ((F x).fst + 10 * (1000000 * Δ) * a)| < δ := by
+    have h := WithLp.dist_fst_le (F y) ystar
+    rw [Real.dist_eq] at h
+    have hyd' : dist (F y) ystar < δ := by rw [dist_comm]; exact hyd
+    exact lt_of_le_of_lt h hyd'
+  refine ⟨y, hy, ?_, ?_⟩
+  · rw [abs_lt] at hFxy ⊢
+    rw [abs_le] at hxy
+    constructor <;> linarith [hxy.1, hxy.2, hFxy.1, hFxy.2]
+  · simp only [slim_raw_of_mem S hi]
+    have he : a * ((F y).fst - (F x).fst) =
+        a * ((F y).fst - ((F x).fst + 10 * (1000000 * Δ) * a)) +
+          10 * (1000000 * Δ) * (a * a) := by ring
+    have hb : |a * ((F y).fst - ((F x).fst + 10 * (1000000 * Δ) * a))| < δ := by
+      rw [abs_mul, haabs, one_mul]
+      exact hfst
+    rw [he, ha2, mul_one]
+    linarith [neg_abs_le (a * ((F y).fst - ((F x).fst + 10 * (1000000 * Δ) * a)))]
+
+theorem coordinate_derivative (S : SlimFamilyOn X g hmetric ρ hρ β Δ σs K U₁) {θ E δ : ℝ}
+    (hΔ : 1 ≤ Δ) (hθ : 0 < θ) (hθ1 : θ < 1) (hE : 0 ≤ E) (hEθ : E < θ ^ 2 / 10 ^ 6)
+    (hδ : 0 < δ) (hδθ : δ < θ ^ 2 / 10 ^ 6) (hσs : 0 < σs) (hσθ : σs < θ ^ 2 / 10 ^ 6)
+    (hβ : β 1 ≤ min (1 / (1000 * (1000000 * Δ))) (δ / 100)) {i j : X} (hi : i ∈ S.centres)
+    (hj : j ∈ S.centres) (hs1 : 99 / 100 < ρ j / ρ i) (hs2 : ρ j / ρ i < 101 / 100)
+    (hdij : dist i j < 2 * (1000000 * Δ) * ρ i) {a : ℝ} (ha : a = 1 ∨ a = -1)
+    (hRA : ∀ x ∈ ball i (30 * (1000000 * Δ) * ρ i),
+      |ρ j / ρ i * slimRaw S j x - a * slimRaw S i x - ρ j / ρ i * slimRaw S j i| < E)
+    {x : X} (hxi : x ∈ ball i (95 / 100 * (1000000 * Δ) * ρ i))
+    (hxj : x ∈ ball j (1000000 * Δ * ρ j)) (w : TangentSpace 𝓘(ℝ, E3) x) :
+    |ρ j / ρ i * mvfderiv 𝓘(ℝ, E3) (S.centre j hj).coord x w -
+        a * mvfderiv 𝓘(ℝ, E3) (S.centre i hi).coord x w| ≤
+      θ * Real.sqrt ((ρ i)⁻¹ ^ 2 * g.inner x w w) := by
+  have hri := hρ i
+  have hrj := hρ j
+  have hΔ0 : 0 < Δ := by linarith only [hΔ]
+  have hθ2 : θ ^ 2 < 1 := by nlinarith only [hθ, hθ1]
+  have hδ1 : δ < 1 := by linarith only [hδθ, hθ2]
+  have h106 : (10 : ℝ) ^ 6 * Δ = 1000000 * Δ := by norm_num
+  have hLpos : 0 < 1000000 * Δ := by positivity
+  have hsj : 0 < ρ j / ρ i := div_pos hrj hri
+  have hij : ρ i < 100 / 99 * ρ j := by
+    rw [lt_div_iff₀ hri] at hs1
+    linarith only [hs1]
+  have hji : ρ j < 101 / 100 * ρ i := by
+    rw [div_lt_iff₀ hri] at hs2
+    linarith only [hs2]
+  obtain ⟨y, hy21, hdxy, hay⟩ := exists_slimRawCoord_displacement S hΔ hδ1 hβ hi hxi ha
+  obtain ⟨v, hvv, hgeo⟩ := exists_rescaled_minimizing_geodesic g hmetric x y
+  set d := dist x y with hd
+  set r := (ρ i)⁻¹ * d with hr
+  have hr1 : 10 * (1000000 * Δ) - 2 * δ < r := by linarith only [(abs_lt.mp hdxy).1]
+  have hr2 : r < 10 * (1000000 * Δ) - 2 * δ + 4 * δ := by linarith only [(abs_lt.mp hdxy).2]
+  have hD : 0 < 10 * (1000000 * Δ) - 2 * δ := by linarith only [hΔ, hδ1]
+  have hrpos : 0 < r := hD.trans hr1
+  have hdeq : d = ρ i * r := by rw [hr]; field_simp [hri.ne']
+  have hL6 : (1000000 : ℝ) ≤ 1000000 * Δ := by linarith only [hΔ]
+  have hxLi : x ∈ ball i (10 ^ 6 * Δ * ρ i) := by
+    rw [h106]
+    refine _root_.Metric.ball_subset_ball ?_ hxi
+    simpa only [one_mul] using
+      (Order.mul_mul_le_mul_mul (k := 95 / 100) (k' := 1) (by norm_num) hLpos.le hri.le)
+  have hσ24 : σs * 24 ≤ 1 := by linarith only [hσθ, hθ2]
+  have hyLi : y ∈ ball i (10 ^ 6 * Δ / σs * ρ i) := by
+    rw [h106]
+    refine _root_.Metric.ball_subset_ball ?_ hy21
+    exact mul_le_mul_of_nonneg_right
+      (Order.mul_le_div_of_mul_le_one hLpos.le hσs (by linarith only [hσ24])) hri.le
+  have hxyi : 10 ^ 6 * Δ * ρ i < d := by
+    rw [h106, hdeq]
+    exact num_far hL6 hδ1 hri (by linarith only [hri]) hr1
+  have Ti := (S.centre i hi).test_phys hxLi hyLi hxyi hvv (hgeo (ρ i) hri)
+  have hxLj : x ∈ ball j (10 ^ 6 * Δ * ρ j) := by rw [h106]; exact hxj
+  have hyLj : y ∈ ball j (10 ^ 6 * Δ / σs * ρ j) := by
+    rw [h106, mem_ball]
+    have hyi : dist y i < 21 * (1000000 * Δ) * ρ i := hy21
+    have htri := dist_triangle y i j
+    have h24 := mul_le_mul_of_nonneg_right (Order.mul_le_div_of_mul_le_one hLpos.le hσs hσ24) hrj.le
+    have hl := num_lift hLpos hri hij hyi hdij
+    exact htri.trans_lt (hl.trans_le h24)
+  have hxyj : 10 ^ 6 * Δ * ρ j < d := by
+    rw [h106, hdeq]
+    exact num_far hL6 hδ1 hri hji.le hr1
+  have Tj := (S.centre j hj).test_phys hxLj hyLj hxyj hvv (hgeo (ρ j) hrj)
+  have hrj' : (ρ j)⁻¹ * d = r / (ρ j / ρ i) := by rw [hr]; field_simp [hri.ne', hrj.ne']
+  rw [hrj'] at Tj
+  have hRx := hRA x (_root_.Metric.ball_subset_ball
+    (Order.mul_mul_le_mul_mul (k := 95 / 100) (k' := 30) (by norm_num) hLpos.le hri.le) hxi)
+  have hRy := hRA y (_root_.Metric.ball_subset_ball
+    (Order.mul_mul_le_mul_mul (k := 21) (k' := 30) (by norm_num) hLpos.le hri.le) hy21)
+  simp only [slim_raw_of_mem S hj, slim_raw_of_mem S hi] at hRx hRy hay
+  set uix := (splitMap (S.centre i hi) x).fst
+  set uiy := (splitMap (S.centre i hi) y).fst
+  set ujx := (splitMap (S.centre j hj) x).fst
+  set ujy := (splitMap (S.centre j hj) y).fst
+  set c := (splitMap (S.centre j hj) i).fst
+  have hinc : |ρ j / ρ i * (ujy - ujx) - a * (uiy - uix)| < 2 * E := by
+    have he : ρ j / ρ i * (ujy - ujx) - a * (uiy - uix) =
+        (ρ j / ρ i * ujy - a * uiy - ρ j / ρ i * c) -
+          (ρ j / ρ i * ujx - a * uix - ρ j / ρ i * c) := by
+      ring
+    rw [he]
+    calc _ ≤ |ρ j / ρ i * ujy - a * uiy - ρ j / ρ i * c| +
+          |ρ j / ρ i * ujx - a * uix - ρ j / ρ i * c| := abs_sub _ _
+      _ < E + E := add_lt_add hRy hRx
+      _ = 2 * E := by ring
+  obtain ⟨ε, hεdef, hε0, hσε, hε1, hεθ⟩ : ∃ ε : ℝ,
+      ε = σs + (3 * δ + 2 * E) / (10 * (1000000 * Δ) - 2 * δ) ∧ 0 ≤ ε ∧ σs ≤ ε ∧ ε ≤ 1 / 2 ∧
+        2 * ε + 12 * Real.sqrt ε ≤ θ :=
+    ⟨_, rfl, budget hθ hθ1 hσs.le hσθ hδ.le hδθ hE hEθ hL6⟩
+  let B : E3 →L[ℝ] E3 →L[ℝ] ℝ := ((ρ i)⁻¹ ^ 2) • (g.inner x : E3 →L[ℝ] E3 →L[ℝ] ℝ)
+  have hB : ∀ z z' : E3, B z z' = (ρ i)⁻¹ ^ 2 * g.inner x z z' := fun _ _ => rfl
+  have hsqrt : ∀ z : E3, Real.sqrt (B z z) = (ρ i)⁻¹ * Real.sqrt (g.inner x z z) := by
+    intro z
+    rw [hB, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (inv_nonneg.mpr hri.le)]
+  have hsymm : ∀ z z' : E3, B z z' = B z' z := by
+    intro z z'
+    rw [hB, hB, g.symm x z z']
+  have hpos : ∀ z : E3, 0 ≤ B z z := fun z => by
+    rw [hB]
+    exact mul_nonneg (sq_nonneg _) (metric_inner_self_nonneg g x z)
+  let f : E3 →L[ℝ] ℝ := (ρ j / ρ i) • (mvfderiv 𝓘(ℝ, E3) (S.centre j hj).coord x : E3 →L[ℝ] ℝ)
+  let h : E3 →L[ℝ] ℝ := a • (mvfderiv 𝓘(ℝ, E3) (S.centre i hi).coord x : E3 →L[ℝ] ℝ)
+  have hfapp : ∀ z : E3, f z = ρ j / ρ i * mvfderiv 𝓘(ℝ, E3) (S.centre j hj).coord x z :=
+    fun _ => rfl
+  have happ : ∀ z : E3, h z = a * mvfderiv 𝓘(ℝ, E3) (S.centre i hi).coord x z := fun _ => rfl
+  have haabs : |a| = 1 := by rcases ha with ha | ha <;> rw [ha] <;> norm_num
+  have hf : ∀ z, |f z| ≤ (1 + ε) * Real.sqrt (B z z) := by
+    intro z
+    have hb := (S.centre j hj).abs_mvfderiv_le hσs.le hxLj z
+    have hg0 := Real.sqrt_nonneg (g.inner x z z)
+    rw [hfapp, abs_mul, abs_of_pos hsj, hsqrt]
+    have hk : ρ j / ρ i * ((1 + σs) * (ρ j)⁻¹ * Real.sqrt (g.inner x z z)) =
+        (1 + σs) * ((ρ i)⁻¹ * Real.sqrt (g.inner x z z)) := by field_simp [hri.ne', hrj.ne']
+    calc ρ j / ρ i * |mvfderiv 𝓘(ℝ, E3) (S.centre j hj).coord x z|
+        ≤ ρ j / ρ i * ((1 + σs) * (ρ j)⁻¹ * Real.sqrt (g.inner x z z)) :=
+          mul_le_mul_of_nonneg_left hb hsj.le
+      _ = (1 + σs) * ((ρ i)⁻¹ * Real.sqrt (g.inner x z z)) := hk
+      _ ≤ (1 + ε) * ((ρ i)⁻¹ * Real.sqrt (g.inner x z z)) := by
+        exact mul_le_mul_of_nonneg_right (add_le_add (le_refl (1 : ℝ)) hσε)
+          (mul_nonneg (inv_nonneg.mpr hri.le) (Real.sqrt_nonneg _))
+  have hh : ∀ z, |h z| ≤ (1 + ε) * Real.sqrt (B z z) := by
+    intro z
+    have hb := (S.centre i hi).abs_mvfderiv_le hσs.le hxLi z
+    rw [happ, abs_mul, haabs, one_mul, hsqrt]
+    calc |mvfderiv 𝓘(ℝ, E3) (S.centre i hi).coord x z|
+        ≤ (1 + σs) * (ρ i)⁻¹ * Real.sqrt (g.inner x z z) := hb
+      _ = (1 + σs) * ((ρ i)⁻¹ * Real.sqrt (g.inner x z z)) := by ring
+      _ ≤ (1 + ε) * ((ρ i)⁻¹ * Real.sqrt (g.inner x z z)) := by
+        exact mul_le_mul_of_nonneg_right (add_le_add (le_refl (1 : ℝ)) hσε)
+          (mul_nonneg (inv_nonneg.mpr hri.le) (Real.sqrt_nonneg _))
+  have hcr : ρ i / d = r⁻¹ := by rw [hr, mul_inv_rev, inv_inv, div_eq_mul_inv, mul_comm]
+  have hw : B ((ρ i / d) • v) ((ρ i / d) • v) = 1 := by
+    change (ρ i)⁻¹ ^ 2 * g.inner x ((ρ i / d) • v) ((ρ i / d) • v) = 1
+    rw [SmoothRiemannianMetric.metric_inner_smul_self, hvv, hdeq]
+    field_simp [hri.ne', hrpos.ne']
+  have hfw : 1 - ε ≤ f ((ρ i / d) • v) := by
+    change 1 - ε ≤ ρ j / ρ i * mvfderiv 𝓘(ℝ, E3) (S.centre j hj).coord x ((ρ i / d) • v)
+    rw [map_smul, smul_eq_mul, hcr]
+    have hV : 10 * (1000000 * Δ) - 2 * δ + δ < a * (uiy - uix) := by linarith only [hay]
+    rw [hεdef]
+    exact lower_j hsj hD hr1 hr2 Tj hinc hV
+  have hhw : 1 - ε ≤ h ((ρ i / d) • v) := by
+    change 1 - ε ≤ a * mvfderiv 𝓘(ℝ, E3) (S.centre i hi).coord x ((ρ i / d) • v)
+    rw [map_smul, smul_eq_mul, hcr]
+    have hV : 10 * (1000000 * Δ) - 2 * δ + δ < a * (uiy - uix) := by linarith only [hay]
+    rw [hεdef]
+    exact lower_i ha hD hr1 hr2 hE Ti hV
+  have key := DifferentialGeometry.Analysis.abs_sub_le_of_form_saturation B hsymm hpos f h hε0 hε1 hf hh _ hw hfw hhw w
+  have key' : |ρ j / ρ i * mvfderiv 𝓘(ℝ, E3) (S.centre j hj).coord x w -
+      a * mvfderiv 𝓘(ℝ, E3) (S.centre i hi).coord x w| ≤
+      (2 * ε + 12 * Real.sqrt ε) * Real.sqrt ((ρ i)⁻¹ ^ 2 * g.inner x w w) := key
+  exact key'.trans (mul_le_mul_of_nonneg_right hεθ (Real.sqrt_nonneg _))
+
+theorem mem_slim_ball_of_slimCutoffProfile_ne_zero (S : SlimFamilyOn X g hmetric ρ hρ β Δ σs K U₁) {δ E vs : ℝ}
+    (hΔ : 1 ≤ Δ) (hδ1 : δ < 1) (hβ : β 1 ≤ min (1 / (1000 * (1000000 * Δ))) (δ / 100))
+    {i j : X} (hi : i ∈ S.centres) (hj : j ∈ S.centres) (hs1 : 99 / 100 < ρ j / ρ i)
+    (hdij : dist i j < 2 * (1000000 * Δ) * ρ i) {a : ℝ} (ha : a = 1 ∨ a = -1)
+    (hE1 : E < 1 / 100) (hvs1 : vs < 1 / 100)
+    (hRA : ∀ x ∈ ball i (30 * (1000000 * Δ) * ρ i),
+      |ρ j / ρ i * slimRaw S j x - a * slimRaw S i x - ρ j / ρ i * slimRaw S j i| < E)
+    (hval : ∀ x ∈ ball i (10 ^ 6 * Δ * ρ i), |(S.centre i hi).coord x - slimRaw S i x| < vs)
+    {x : X} (hxi : x ∈ ball i (95 / 100 * (1000000 * Δ) * ρ i))
+    (hf : slimCutoffProfile ((a * (S.centre i hi).coord x + ρ j / ρ i * slimRaw S j i) /
+      (ρ j / ρ i * (100000 * Δ))) ≠ 0) :
+    x ∈ ball j (91 / 100 * (1000000 * Δ) * ρ j) := by
+  have hri := hρ i
+  have hrj := hρ j
+  have hΔ0 : 0 < Δ := by linarith only [hΔ]
+  have hLpos : 0 < 1000000 * Δ := by positivity
+  have hsj : 0 < ρ j / ρ i := div_pos hrj hri
+  have hij : ρ i < 100 / 99 * ρ j := by
+    rw [lt_div_iff₀ hri] at hs1
+    linarith only [hs1]
+  have haabs : |a| = 1 := by rcases ha with rfl | rfl <;> norm_num
+  set t := (a * (S.centre i hi).coord x + ρ j / ρ i * slimRaw S j i) /
+    (ρ j / ρ i * (100000 * Δ)) with ht
+  have htl : -(89 / 10) < t := by
+    by_contra hle
+    exact hf (intervalPlateauProfile_zero_left (by norm_num) (by linarith only [not_lt.mp hle]))
+  have htr : t < 89 / 10 := by
+    by_contra hle
+    exact hf (intervalPlateauProfile_zero_right (by norm_num) (by linarith only [not_lt.mp hle]))
+  have hden : 0 < ρ j / ρ i * (100000 * Δ) := by positivity
+  have hlam : |a * (S.centre i hi).coord x + ρ j / ρ i * slimRaw S j i| <
+      89 / 10 * (ρ j / ρ i * (100000 * Δ)) := by
+    rw [abs_lt]
+    rw [ht, lt_div_iff₀ hden] at htl
+    rw [ht, div_lt_iff₀ hden] at htr
+    constructor <;> linarith only [htl, htr]
+  have hRx := hRA x (_root_.Metric.ball_subset_ball (by linarith only [mul_pos hLpos hri]) hxi)
+  have hvx := hval x (_root_.Metric.ball_subset_ball (by linarith only [mul_pos hLpos hri]) hxi)
+  have huj : |slimRaw S j x| < 89 / 10 * (100000 * Δ) + 1 := by
+    have he : ρ j / ρ i * slimRaw S j x =
+        (a * (S.centre i hi).coord x + ρ j / ρ i * slimRaw S j i) +
+          a * (slimRaw S i x - (S.centre i hi).coord x) +
+          (ρ j / ρ i * slimRaw S j x - a * slimRaw S i x - ρ j / ρ i * slimRaw S j i) := by ring
+    have hb : |ρ j / ρ i * slimRaw S j x| < 89 / 10 * (ρ j / ρ i * (100000 * Δ)) + vs + E := by
+      rw [he]
+      have h1 := abs_add_le (a * (S.centre i hi).coord x + ρ j / ρ i * slimRaw S j i +
+        a * (slimRaw S i x - (S.centre i hi).coord x))
+        (ρ j / ρ i * slimRaw S j x - a * slimRaw S i x - ρ j / ρ i * slimRaw S j i)
+      have h2 := abs_add_le (a * (S.centre i hi).coord x + ρ j / ρ i * slimRaw S j i)
+        (a * (slimRaw S i x - (S.centre i hi).coord x))
+      have h3 : |a * (slimRaw S i x - (S.centre i hi).coord x)| < vs := by
+        rw [abs_mul, haabs, one_mul, abs_sub_comm]
+        exact hvx
+      linarith only [h1, h2, h3, hlam, hRx]
+    rw [abs_mul, abs_of_pos hsj] at hb
+    have hvE : vs + E < ρ j / ρ i := by
+      have := abs_nonneg ((S.centre i hi).coord x - slimRaw S i x)
+      linarith only [hE1, hvs1, hs1]
+    have hq : (89 / 10 * (ρ j / ρ i * (100000 * Δ)) + vs + E) / (ρ j / ρ i) <
+        89 / 10 * (100000 * Δ) + 1 := by
+      rw [div_lt_iff₀ hsj]
+      nlinarith only [hvE]
+    calc |slimRaw S j x| = ρ j / ρ i * |slimRaw S j x| / (ρ j / ρ i) := by field_simp [hsj.ne']
+      _ < (89 / 10 * (ρ j / ρ i * (100000 * Δ)) + vs + E) / (ρ j / ρ i) :=
+          div_lt_div_of_pos_right hb hsj
+      _ < _ := hq
+  obtain ⟨-, hdist, -⟩ := reference_comparison S hΔ hβ hj
+  let iZ := (S.centre j hj).instZ
+  set F := splitMap (S.centre j hj) with hF
+  have hdist' : ∀ x ∈ ball j (100 * (1000000 * Δ) * ρ j),
+      ∀ x' ∈ ball j (100 * (1000000 * Δ) * ρ j),
+      |dist (F x) (F x') - (ρ j)⁻¹ * dist x x'| ≤ δ := hdist
+  have hx100 : x ∈ ball j (100 * (1000000 * Δ) * ρ j) := by
+    rw [mem_ball]
+    have hxi' : dist x i < 95 / 100 * (1000000 * Δ) * ρ i := hxi
+    have htri := dist_triangle x i j
+    nlinarith only [hxi', htri, hdij, hij, hΔ0, hri, hrj]
+  have hxj := hdist' x hx100 j (mem_ball_self (by positivity))
+  have hFj : F j = WithLp.toLp 2 ((0 : ℝ), (S.centre j hj).z) := split_map_center _
+  have hFx : |(F x).fst| < 89 / 10 * (100000 * Δ) + 1 := by
+    rw [← slim_raw_of_mem S hj]
+    exact huj
+  have hd := dist_toLp_le_add (F x) (F j)
+  rw [hFj] at hd
+  have hd1 : dist (F x).fst (WithLp.toLp 2 ((0 : ℝ), (S.centre j hj).z)).fst = |(F x).fst| := by
+    rw [Real.dist_eq]
+    change |(F x).fst - 0| = _
+    rw [sub_zero]
+  have hd2 : dist (F x).snd (WithLp.toLp 2 ((0 : ℝ), (S.centre j hj).z)).snd ≤ 10 ^ 3 * Δ :=
+    (S.centre j hj).factor_dist _ _
+  rw [hd1] at hd
+  rw [hFj] at hxj
+  have hdj : (ρ j)⁻¹ * dist x j < 91 / 100 * (1000000 * Δ) := by
+    have := (abs_le.mp hxj).1
+    linarith only [this, hd, hd2, hFx, hδ1, hΔ]
+  rw [mem_ball]
+  rw [inv_mul_lt_iff₀ hrj] at hdj
+  linarith only [hdj]
+
+theorem exists_slim_chart_derivative_comparison {Δ β₂ θ E : ℝ} (hΔ : 1 ≤ Δ) (hβ₂ : 0 < β₂) (hβ₂1 : β₂ < 1) (hθ : 0 < θ)
+    (hθ1 : θ < 1) (hE : 0 < E) (hEθ : E < θ ^ 2 / 10 ^ 6) :
+    ∃ Lc η₀ : ℝ, 0 < Lc ∧ 0 < η₀ ∧
+      ∀ (X : Type) [MetricSpace X] [ChartedSpace E3 X] [IsManifold 𝓘(ℝ, E3) ∞ X]
+        [CompleteSpace X] [SigmaCompactSpace X] (g : SmoothRiemannianMetric 𝓘(ℝ, E3) X)
+        (hmetric : ∀ a b : X, riemannianEDistOf g a b = ENNReal.ofReal (dist a b))
+        (ρ : X → ℝ) (hρ : ∀ p, 0 < ρ p) (Λ : ℝ) (β : ℕ → ℝ) (σs : ℝ) (K : ℕ)
+        (σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz : ℝ)
+        (U₁ U₂ Ue₁ Ue₂ : Set X)
+        (P : LocalChartFamilyWithZeroCurvatureAndEdgeSectionsOn X g hmetric ρ hρ Λ β Δ σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz U₁ U₂ Ue₁ Ue₂),
+        β 2 = β₂ → β 1 ≤ η₀ → Lc ≤ Lmax → 0 ≤ Λ → 1000000 * Δ * Λ < 1 / 100000 →
+        0 < σs → σs < θ ^ 2 / 10 ^ 6 → vs < θ / 100 →
+        ∀ i (hi : i ∈ P.slim.centres), ∀ j (hj : j ∈ slimList P.slim i), ∃ a : ℝ,
+          (a = 1 ∨ a = -1) ∧
+          (∀ x ∈ ball i (30 * (1000000 * Δ) * ρ i),
+            |ρ j / ρ i * slimRaw P.slim j x - a * slimRaw P.slim i x -
+              ρ j / ρ i * slimRaw P.slim j i| < E) ∧
+          (∀ x ∈ ball i (95 / 100 * (1000000 * Δ) * ρ i), x ∈ ball j (1000000 * Δ * ρ j) →
+            ∀ w : TangentSpace 𝓘(ℝ, E3) x,
+              |ρ j / ρ i * mvfderiv 𝓘(ℝ, E3) (P.slim.centre j hj.1).coord x w -
+                a * mvfderiv 𝓘(ℝ, E3) (P.slim.centre i hi).coord x w| ≤
+                θ * Real.sqrt ((ρ i)⁻¹ ^ 2 * g.inner x w w)) ∧
+          (∀ x ∈ ball i (95 / 100 * (1000000 * Δ) * ρ i),
+            slimCutoffProfile ((a * (P.slim.centre i hi).coord x +
+              ρ j / ρ i * slimRaw P.slim j i) / (ρ j / ρ i * (100000 * Δ))) ≠ 0 →
+            x ∈ ball j (91 / 100 * (1000000 * Δ) * ρ j)) ∧
+          ∀ x ∈ ball i (95 / 100 * (1000000 * Δ) * ρ i), x ∈ ball j (1000000 * Δ * ρ j) →
+            |ρ j / ρ i * (P.slim.centre j hj.1).coord x -
+              (a * (P.slim.centre i hi).coord x + ρ j / ρ i * slimRaw P.slim j i)| < θ := by
+  obtain ⟨Lc, η₀, hLc, hη₀, hRArow⟩ := exists_raw_alignment hΔ hβ₂ hβ₂1 hE
+  have hθ2 : θ ^ 2 < 1 := by nlinarith only [hθ, hθ1]
+  have hΔ0 : 0 < Δ := by linarith only [hΔ]
+  have hδr0 : (0 : ℝ) < θ ^ 2 / (2 * 10 ^ 6) := by positivity
+  have hδrθ : θ ^ 2 / (2 * 10 ^ 6) < θ ^ 2 / 10 ^ 6 := by
+    apply div_lt_div_of_pos_left (by positivity) (by positivity) (by norm_num)
+  have hδr1 : θ ^ 2 / (2 * 10 ^ 6) < 1 := by
+    rw [div_lt_one (by positivity)]
+    linarith only [hθ2]
+  refine ⟨Lc, min η₀ (min (1 / (1000 * (1000000 * Δ))) (θ ^ 2 / (2 * 10 ^ 6) / 100)), hLc,
+    lt_min hη₀ (lt_min (by positivity) (by positivity)), ?_⟩
+  intro X _ _ _ _ _ g hmetric ρ hρ Λ β σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs ζ Λz U₁
+    U₂ Ue₁ Ue₂ P hβ2 hβ1 hLmax hΛ hLΛ hσs hσθ hvθ i hi j hj
+  have hβη : β 1 ≤ η₀ := hβ1.trans (min_le_left _ _)
+  have hβref : β 1 ≤ min (1 / (1000 * (1000000 * Δ))) (θ ^ 2 / (2 * 10 ^ 6) / 100) :=
+    hβ1.trans (min_le_right _ _)
+  obtain ⟨a, ha, hRA⟩ := hRArow X g hmetric ρ hρ Λ β σs K σc μ b s b' s' ε γc βc Lmax τ γ δ εr e T V vs U₁ U₂
+    Ue₁ Ue₂ P.toLocalChartFamilyWithEdgeFamilyOn hβ2 hβη hLmax hΛ hLΛ i hi j hj
+  obtain ⟨-, hs1, hs2, hdij⟩ := slim_list_bounds P.toLocalChartFamilyWithEdgeFamilyOn hΔ0 hΛ hLΛ hj
+  have hri := hρ i
+  have hii : i ∈ ball i (10 ^ 6 * Δ * ρ i) := mem_ball_self (by positivity)
+  have hvs0 : 0 ≤ vs := (abs_nonneg _).trans (P.slim_value_sgpRaw hi hii).le
+  have hEθ' : E < θ / 100 := by nlinarith only [hEθ, hθ, hθ1]
+  refine ⟨a, ha, hRA, fun x hxi hxj w => ?_, fun x hxi hf => ?_, fun x hxi hxj => ?_⟩
+  · exact coordinate_derivative P.slim hΔ hθ hθ1 hE.le hEθ hδr0 hδrθ hσs hσθ hβref hi hj.1 hs1
+      hs2 hdij ha hRA hxi hxj w
+  · exact mem_slim_ball_of_slimCutoffProfile_ne_zero P.slim hΔ hδr1 hβref hi hj.1 hs1 hdij ha (by linarith only [hEθ', hθ1])
+      (by linarith only [hvθ, hθ1]) hRA (fun x hx => P.slim_value_sgpRaw hi hx) hxi hf
+  · have hxL : x ∈ ball i (10 ^ 6 * Δ * ρ i) := by
+      refine _root_.Metric.ball_subset_ball ?_ hxi
+      have := Order.mul_mul_le_mul_mul (k := 95 / 100) (k' := 1) (L := 1000000 * Δ) (by norm_num)
+        (by positivity) hri.le
+      norm_num at this ⊢
+      linarith only [this]
+    have hxj' : x ∈ ball j (10 ^ 6 * Δ * ρ j) := by norm_num; exact hxj
+    have h := abs_mul_sub_add_lt_of_abs_sub_lt (div_pos (hρ j) hri) ha (P.slim_value_sgpRaw hj.1 hxj')
+      (P.slim_value_sgpRaw hi hxL) (hRA x (_root_.Metric.ball_subset_ball (by
+        have := Order.mul_mul_le_mul_mul (k := 95 / 100) (k' := 30) (L := 1000000 * Δ)
+          (by norm_num) (by positivity) hri.le
+        linarith only [this]) hxi))
+    exact h.trans (DifferentialGeometry.Analysis.Real.mul_add_add_lt_of_lt_one_add_hundredth hs2 hvs0 hvθ hEθ')
+
+end DifferentialGeometry.Geometry.Collapse

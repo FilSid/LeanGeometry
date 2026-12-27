@@ -1,0 +1,56 @@
+module
+
+public import DifferentialGeometry.Topology.ThreeManifold.ConnectedSum.Reduction
+public import DifferentialGeometry.Topology.ThreeManifold.ConnectedSum.OrientationPrelude
+
+public section
+
+set_option autoImplicit false
+noncomputable section
+open Set Function Manifold Topology TopologicalSpace Metric
+open scoped Manifold ContDiff Topology
+
+namespace DifferentialGeometry.Topology.ThreeManifold.ConnectedSum
+open DifferentialGeometry.Topology ConnectedSumQuotient
+
+universe u v
+
+variable {M : ClosedOrientedManifold.{u} 3} {N : ClosedOrientedManifold.{v} 3}
+variable (c : OrientedBallChart M) (d : OrientedBallChart N)
+  (aD : csSphere ≃ₘ⟮𝓡 2, 𝓡 2⟯ csSphere)
+
+variable [ChartedSpace csModel (ConnectedSumQuotient c.toBallChart d.toBallChart aD.toHomeomorph)]
+variable [IsManifold (𝓡 3) ∞ (ConnectedSumQuotient c.toBallChart d.toBallChart aD.toHomeomorph)]
+
+
+omit [ChartedSpace csModel (ConnectedSumQuotient c.toBallChart d.toBallChart aD.toHomeomorph)]
+  [IsManifold (𝓡 3) ∞ (ConnectedSumQuotient c.toBallChart d.toBallChart aD.toHomeomorph)] in
+theorem range_interiorLeft_disjoint_range_interiorRight :
+    Disjoint (Set.range (interiorLeft c.toBallChart d.toBallChart aD))
+      (Set.range (interiorRight c.toBallChart d.toBallChart aD)) := by
+  rw [Set.disjoint_left]
+  rintro x ⟨u, rfl⟩ ⟨v, hv⟩
+  exact interiorLeft_ne_interiorRight c.toBallChart d.toBallChart aD u v hv.symm
+
+omit [ChartedSpace csModel (ConnectedSumQuotient c.toBallChart d.toBallChart aD.toHomeomorph)]
+  [IsManifold (𝓡 3) ∞ (ConnectedSumQuotient c.toBallChart d.toBallChart aD.toHomeomorph)] in
+theorem seamMap_of_unit (z : csSphere) :
+    ∃ w : Seam, seamMap c.toBallChart d.toBallChart aD.toHomeomorph w =
+      inl c.toBallChart d.toBallChart aD.toHomeomorph (c.toBallChart.boundaryMap z) :=
+  ConnectedSumQuotient.seamMap_of_unit c.toBallChart d.toBallChart aD z
+
+omit [ChartedSpace csModel (ConnectedSumQuotient c.toBallChart d.toBallChart aD.toHomeomorph)]
+  [IsManifold (𝓡 3) ∞ (ConnectedSumQuotient c.toBallChart d.toBallChart aD.toHomeomorph)] in
+theorem range_interior_left_right_union_seamChartX_source :
+    Set.range (interiorLeft c.toBallChart d.toBallChart aD) ∪
+        Set.range (interiorRight c.toBallChart d.toBallChart aD) ∪
+        (seamChartX c.toBallChart d.toBallChart aD.toHomeomorph).source = Set.univ := by
+  rw [seamChartX_source]
+  ext x
+  simp only [mem_union, mem_range, mem_univ, iff_true]
+  rcases interior_seam_cover c.toBallChart d.toBallChart aD x with h | h | h
+  · exact Or.inl (Or.inl h)
+  · exact Or.inl (Or.inr h)
+  · exact Or.inr h
+
+end DifferentialGeometry.Topology.ThreeManifold.ConnectedSum

@@ -1,0 +1,151 @@
+module
+
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Preservation.ScalarLowerBound
+public import DifferentialGeometry.Analysis.Calculus.DiniComparison
+public import Mathlib.Order.CompletePartialOrder
+public import DifferentialGeometry.Topology.Order.Interval
+public import DifferentialGeometry.Topology.Order.ENNRealLiminf
+public import DifferentialGeometry.Topology.Order.SubtypeIntervals
+
+@[expose] public section
+
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Set Filter
+open Bundle Manifold
+open scoped Topology ENNReal Manifold ContDiff
+
+
+namespace DifferentialGeometry.RicciFlow.Extinction.Families
+
+universe u
+
+def horizonClamp (H t : ℝ) : ℝ := max 0 (min t H)
+
+theorem horizonClamp_mem {H : ℝ} (hH : 0 ≤ H) (t : ℝ) :
+    horizonClamp H t ∈ Icc (0 : ℝ) H :=
+  ⟨le_max_left 0 (min t H), max_le hH (min_le_right t H)⟩
+
+theorem horizonClamp_eq_self {H t : ℝ} (ht : t ∈ Icc (0 : ℝ) H) :
+    horizonClamp H t = t := by
+  unfold horizonClamp
+  rw [min_eq_left ht.2, max_eq_right ht.1]
+
+theorem continuous_horizonClamp (H : ℝ) : Continuous (horizonClamp H) := by
+  unfold horizonClamp
+  fun_prop
+
+def horizonExtend (H : ℝ) (hH : 0 ≤ H) (f : Icc (0 : ℝ) H → ℝ) : ℝ → ℝ :=
+  fun t => f ⟨horizonClamp H t, horizonClamp_mem hH t⟩
+
+theorem horizonExtend_apply {H : ℝ} (hH : 0 ≤ H) (f : Icc (0 : ℝ) H → ℝ)
+    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) H) :
+    horizonExtend H hH f t = f ⟨t, ht⟩ := by
+  rw [horizonExtend]
+  exact congrArg f (Subtype.ext (horizonClamp_eq_self ht))
+
+theorem horizonExtend_nonneg {H : ℝ} (hH : 0 ≤ H) (f : Icc (0 : ℝ) H → ℝ)
+    (hf : ∀ t, 0 ≤ f t) (t : ℝ) : 0 ≤ horizonExtend H hH f t :=
+  hf _
+
+theorem continuousWithinAt_horizonExtend_Icc {H : ℝ} (hH : 0 ≤ H) {f : Icc (0 : ℝ) H → ℝ}
+    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) H) (hf : ContinuousAt f ⟨t, ht⟩) :
+    ContinuousWithinAt (horizonExtend H hH f) (Icc (0 : ℝ) H) t := by
+  rw [continuousWithinAt_iff_continuousAt_domRestrict _ ht]
+  have heq : (Icc (0 : ℝ) H).domRestrict (horizonExtend H hH f) = f :=
+    funext fun y => horizonExtend_apply hH f y.2
+  rw [heq]
+  exact hf
+
+theorem continuousAt_horizonClamp_subtype {H : ℝ} (hH : 0 ≤ H) (t : ℝ) :
+    ContinuousAt (fun s : ℝ => (⟨horizonClamp H s, horizonClamp_mem hH s⟩ : Icc (0 : ℝ) H)) t := by
+  rw [ContinuousAt, nhds_subtype (Icc (0 : ℝ) H), tendsto_comap_iff]
+  have hfun : Subtype.val ∘ (fun s : ℝ =>
+      (⟨horizonClamp H s, horizonClamp_mem hH s⟩ : Icc (0 : ℝ) H)) = horizonClamp H := rfl
+  rw [hfun]
+  exact (continuous_horizonClamp H).continuousAt
+
+theorem continuousAt_horizonExtend {H : ℝ} (hH : 0 ≤ H) {f : Icc (0 : ℝ) H → ℝ}
+    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) H) (hf : ContinuousAt f ⟨t, ht⟩) :
+    ContinuousAt (horizonExtend H hH f) t := by
+  have hsub : (⟨horizonClamp H t, horizonClamp_mem hH t⟩ : Icc (0 : ℝ) H) = ⟨t, ht⟩ :=
+    Subtype.ext (horizonClamp_eq_self ht)
+  have hf' : ContinuousAt f (⟨horizonClamp H t, horizonClamp_mem hH t⟩ : Icc (0 : ℝ) H) := by
+    rw [hsub]
+    exact hf
+  exact hf'.comp (continuousAt_horizonClamp_subtype hH t)
+
+theorem continuousWithinAt_horizonExtend_Ici {H : ℝ} (hH : 0 ≤ H) {f : Icc (0 : ℝ) H → ℝ}
+    {e : ℝ} (he : e ∈ Ico (0 : ℝ) H)
+    (hr : ContinuousWithinAt f (Ici (⟨e, ⟨he.1, he.2.le⟩⟩ : Icc (0 : ℝ) H))
+      (⟨e, ⟨he.1, he.2.le⟩⟩ : Icc (0 : ℝ) H)) :
+    ContinuousWithinAt (horizonExtend H hH f) (Ici e) e := by
+  have heIcc : e ∈ Icc (0 : ℝ) H := ⟨he.1, he.2.le⟩
+  have hp : (⟨e, ⟨he.1, he.2.le⟩⟩ : Icc (0 : ℝ) H) = ⟨e, heIcc⟩ := Subtype.ext rfl
+  have hr' : ContinuousWithinAt f (Ici (⟨e, heIcc⟩ : Icc (0 : ℝ) H)) ⟨e, heIcc⟩ := by
+    rw [← hp]
+    exact hr
+  have hIcc : Tendsto (horizonExtend H hH f) (𝓝[Icc e H] e)
+      (𝓝 (horizonExtend H hH f e)) := by
+    rw [← DifferentialGeometry.Topology.map_subtype_val_Ici heIcc, tendsto_map'_iff]
+    have hfun : (horizonExtend H hH f) ∘ (Subtype.val : Icc (0 : ℝ) H → ℝ) = f :=
+      funext fun y => horizonExtend_apply hH f y.2
+    rw [hfun, horizonExtend_apply hH f heIcc]
+    exact hr'
+  have hunion : 𝓝[Icc e H] e = 𝓝[Ici e] e := by
+    rw [← Set.Icc_union_Ioi_eq_Ici he.2.le, nhdsWithin_union]
+    have hbot : 𝓝[Ioi H] e = ⊥ := by
+      rw [nhdsWithin_restrict (Ioi H) (t := Iio H) he.2 isOpen_Iio]
+      simp [Set.Ioi_inter_Iio]
+    rw [hbot, sup_bot_eq]
+  rw [ContinuousWithinAt, ← hunion]
+  exact hIcc
+
+theorem horizonExtend_eventJump_ereal {H : ℝ} (hH : 0 ≤ H) {f : Icc (0 : ℝ) H → ℝ}
+    (hf0 : ∀ t, 0 ≤ f t) {e : ℝ} (he : e ∈ Ioc (0 : ℝ) H)
+    (hbase : ENNReal.ofReal (f ⟨e, ⟨he.1.le, he.2⟩⟩) ≤
+      liminf (fun t : Icc (0 : ℝ) H => ENNReal.ofReal (f t))
+        (𝓝[<] (⟨e, ⟨he.1.le, he.2⟩⟩ : Icc (0 : ℝ) H))) :
+    ((horizonExtend H hH f e : ℝ) : EReal) ≤
+      liminf (fun s : ℝ => ((horizonExtend H hH f s : ℝ) : EReal)) (𝓝[<] e) := by
+  set v : ℝ → ℝ := horizonExtend H hH f with hv
+  have hv0 : ∀ s, 0 ≤ v s := fun s => horizonExtend_nonneg hH f hf0 s
+  have hve : ∀ t : Icc (0 : ℝ) H, v t.1 = f t := fun t => horizonExtend_apply hH f t.2
+  have hmap : map (Subtype.val : Icc (0 : ℝ) H → ℝ)
+      (𝓝[<] (⟨e, ⟨he.1.le, he.2⟩⟩ : Icc (0 : ℝ) H)) = 𝓝[<] e :=
+    DifferentialGeometry.Topology.map_subtype_val_Iio he
+  have hlim : liminf (fun s : ℝ => ENNReal.ofReal (v s)) (𝓝[<] e) =
+      liminf (fun t : Icc (0 : ℝ) H => ENNReal.ofReal (f t))
+        (𝓝[<] (⟨e, ⟨he.1.le, he.2⟩⟩ : Icc (0 : ℝ) H)) := by
+    rw [← hmap, ← liminf_comp (u := fun s : ℝ => ENNReal.ofReal (v s))
+      (v := (Subtype.val : Icc (0 : ℝ) H → ℝ))
+      (f := 𝓝[<] (⟨e, ⟨he.1.le, he.2⟩⟩ : Icc (0 : ℝ) H))]
+    exact liminf_congr (Eventually.of_forall fun t => by
+      rw [Function.comp_apply, hve t])
+  have hbase' : ENNReal.ofReal (v e) ≤
+      liminf (fun s : ℝ => ENNReal.ofReal (v s)) (𝓝[<] e) := by
+    rw [hve ⟨e, ⟨he.1.le, he.2⟩⟩, hlim]
+    exact hbase
+  have hmono := EReal.coe_ennreal_strictMono.monotone hbase'
+  rw [DifferentialGeometry.Topology.liminf_coe_ennreal] at hmono
+  rw [DifferentialGeometry.Topology.liminf_coe_ofReal_toEReal (w := v) hv0] at hmono
+  rw [EReal.coe_ennreal_ofReal, max_eq_left (hv0 e)] at hmono
+  exact hmono
+
+theorem scalarLowerBarrier_three_neg_inv {c t : ℝ} (hc : c ≠ 0) (htc : t + c ≠ 0) :
+    scalarLowerBarrier 3 (-3 / (2 * c)) t = -3 / (2 * (t + c)) := by
+  unfold scalarLowerBarrier
+  have hden : 1 - (2 / 3 : ℝ) * (-3 / (2 * c)) * t = (t + c) / c := by
+    field_simp
+    ring
+  rw [hden]
+  field_simp
+
+namespace ObservedComparisonRecord
+
+end ObservedComparisonRecord
+
+end DifferentialGeometry.RicciFlow.Extinction.Families

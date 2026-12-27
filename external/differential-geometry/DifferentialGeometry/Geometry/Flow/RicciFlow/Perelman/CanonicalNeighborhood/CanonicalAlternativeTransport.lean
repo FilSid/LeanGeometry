@@ -1,0 +1,170 @@
+module
+
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.CapRegionStructure
+public import DifferentialGeometry.Geometry.Flow.RicciFlow.Perelman.CanonicalNeighborhood.PositiveComponentModels
+public import DifferentialGeometry.Geometry.Neck.FiniteHornGeometry
+public import DifferentialGeometry.Topology.Manifold.PartialDiffeomorphTrans
+
+public section
+
+set_option autoImplicit false
+noncomputable section
+open Set
+open scoped Manifold ContDiff Topology ENNReal
+
+namespace DifferentialGeometry.RicciFlow.Perelman.CanonicalNeighborhood
+
+open DifferentialGeometry.Geometry.Neck
+
+open DifferentialGeometry.Geometry.Curvature
+open DifferentialGeometry.Topology.Homotopy.LoopModel
+
+universe u
+
+theorem canonicalAlternative_transport_positive {P : Type u} [TopologicalSpace P]
+    [ChartedSpace ThreeSpace P]
+    {M : Type u} [TopologicalSpace M] [ChartedSpace ThreeSpace M] [IsManifold DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel ∞ M]
+    {D : Analysis.TimeInterval.RealTimeInterval} {S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel) (M := M)}
+    {x : M} {t : ℝ} {eps C : ℝ} {U : Set P}
+    (data : Geometry.Neck.PositiveComponent (M := P) U) (e : PartialDiffeomorph DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel P M ∞)
+    (he : U ⊆ e.source) (hwhole : e '' U = connectedComponent x)
+    (hsec : SecLower (S.metric t) (C⁻¹ * S.scalar t x) (e '' U)) :
+    Nonempty (CanonicalAlternative S D eps C x t (connectedComponent x)) := by
+  obtain ⟨d⟩ := positiveComponent_transport_of_partialDiffeomorph_lift data e he
+  exact ⟨hwhole ▸ CanonicalAlternative.positive hwhole d hsec⟩
+
+theorem roundComponent_transport_of_comparison {P : Type u} [TopologicalSpace P]
+    [ChartedSpace ThreeSpace P] [IsManifold DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel ∞ P] [T2Space P]
+    {M : Type u} [TopologicalSpace M] [ChartedSpace ThreeSpace M] [IsManifold DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel ∞ M]
+    {Sm : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel) (M := P)}
+    {p : P} {S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel) (M := M)}
+    {x : M} {t : ℝ} {epsR : ℝ} {U V : Set P} {order' : ℕ} {eps : ℝ}
+    (R : RoundComponent Sm epsR p 0 U) (hQ : 0 < S.scalar t x)
+    (Fmap : PartialDiffeomorph DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel P M ∞)
+    (cmp : DifferentialGeometry.Geometry.Neck.MetricComparisonOn
+      (fun _ => scaleMetric (I := DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel) (Sm.scalar 0 p) R.Q_pos (Sm.metric 0))
+      (fun _ => scaleMetric (I := DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel) (S.scalar t x) hQ (S.metric t))
+      (Fmap : P → M) V {0} order' eps)
+    (order : ℕ) (eps' : ℝ) (horderR : order ≤ ⌈epsR⁻¹⌉₊)
+    (hepsR : 0 < epsR) (hepsR_small : epsR ≤ Geometry.Metric.backgroundJetSmallness ThreeSpace order)
+    (horder : order ≤ order') (heps : 0 ≤ eps)
+    (hge : Geometry.Metric.backgroundJetConstant ThreeSpace order * ((order : ℝ) + 1) * eps ≤ eps' - epsR)
+    (horder' : ⌈eps'⁻¹⌉₊ ≤ order) (heps'half : eps' ≤ 1 / 2)
+    (hbase : Fmap p = x) (hU_source : R.map.target ⊆ Fmap.source) (hUV : R.map.target ⊆ V) :
+    letI : TopologicalSpace R.Z := R.topology
+    letI : ChartedSpace ThreeSpace R.Z := R.charted
+    letI : IsManifold DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel ∞ R.Z := R.smooth
+    letI : T2Space R.Z := R.t2
+    letI : CompactSpace R.Z := R.compact
+    letI : ConnectedSpace R.Z := R.connected
+    (Phi : R.Z ≃ₘ⟮DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel, DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel⟯ P) → (∀ y, Phi y = R.map y) →
+      Nonempty (RoundComponent S eps' x t (Fmap '' U)) := by
+  intro Phi hPhi
+  refine ⟨?_⟩
+  letI : TopologicalSpace R.Z := R.topology
+  letI : ChartedSpace ThreeSpace R.Z := R.charted
+  letI : IsManifold DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel ∞ R.Z := R.smooth
+  letI : T2Space R.Z := R.t2
+  letI : CompactSpace R.Z := R.compact
+  letI : ConnectedSpace R.Z := R.connected
+  have hmap_mem (y : R.Z) : R.map y ∈ R.map.target :=
+    PartialEquiv.map_source R.map.toPartialEquiv (by rw [R.source_eq]; trivial)
+  have hc₁ : DifferentialGeometry.Geometry.Neck.MetricComparisonOn (fun _ => R.metric)
+      (fun _ => scaleMetric (I := DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel) (Sm.scalar 0 p) R.Q_pos (Sm.metric 0))
+      (R.map : R.Z → P) Set.univ {0} order epsR :=
+    (R.comparison).mono (subset_refl _) horderR le_rfl
+  have hV' : ∀ y ∈ (Set.univ : Set R.Z), Phi y ∈ V := fun y _ => hPhi y ▸ hUV (hmap_mem y)
+  have hT := Geometry.Metric.MetricTransportedErrorTower.ofPullbackCrossOfClose cmp (fun _ => R.metric) Phi
+    (R.map : R.Z → P) (fun y => (hPhi y).symm) hc₁ isOpen_univ hV' horder heps
+    hepsR hepsR_small
+    (fun _ _ _ _ _ _ _ => DifferentiableWithinAt.singleton)
+  have hGV : ∀ y ∈ (Set.univ : Set R.Z), R.map y ∈ V := fun y _ => hUV (hmap_mem y)
+  have hG : ∀ y ∈ (Set.univ : Set R.Z), MDifferentiableAt DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel (R.map : R.Z → P) y :=
+    fun y _ => R.map.mdifferentiableAt (by decide) (by rw [R.source_eq]; trivial)
+  have hF : ∀ y ∈ (Set.univ : Set R.Z),
+      MDifferentiableAt DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel (Fmap : P → M) (R.map y) :=
+    fun y _ => Fmap.mdifferentiableAt (by decide) (hU_source (hmap_mem y))
+  have hcc := hc₁.trans cmp hT hGV hG hF
+    (fun _ _ _ _ _ _ _ => DifferentiableWithinAt.singleton)
+  have hcc' := hcc.mono (subset_refl _) horder' (by linarith)
+  refine
+    { Z := R.Z
+      topology := R.topology
+      charted := R.charted
+      smooth := R.smooth
+      t2 := R.t2
+      compact := R.compact
+      connected := R.connected
+      metric := R.metric
+      p := R.p
+      scalar_one := R.scalar_one
+      constant_curvature := R.constant_curvature
+      map := PartialDiffeomorph.trans R.map Fmap
+      source_eq := ?_
+      target_eq := ?_
+      center_eq := ?_
+      Q_pos := hQ
+      comparison := hcc'
+      metric_bounds := ?_ }
+  · rw [PartialDiffeomorph.trans_source, R.source_eq, univ_inter]
+    exact Set.eq_univ_of_forall fun z => hU_source (hmap_mem z)
+  · rw [PartialDiffeomorph.trans_target]
+    rw [Set.inter_eq_self_of_subset_right hU_source, R.target_eq]
+  · rw [PartialDiffeomorph.trans_apply, R.center_eq, hbase]
+  · intro z v
+    rw [PartialDiffeomorph.trans_apply]
+    have hpb := hcc'.pullback_eq 0 z (Set.mem_univ z) (fun _ => v)
+    have hcf := hcc'.equivalence 0 rfl z (Set.mem_univ z) v
+    rw [hpb] at hcf
+    rw [scaleMetric_inner] at hcf
+    have hnn : 0 ≤ R.metric.inner z v v := DifferentialGeometry.Geometry.Compactness.CheegerGromov.Pointed.Bounds.HasCurvDerivBound.inner_self_nonneg R.metric z v
+    have h1 : (1 : ℝ) / 2 ≤ 1 - eps' := by linarith
+    have h2 : 1 + eps' ≤ 2 := by linarith
+    refine ⟨?_, ?_⟩
+    · calc (1 / 2 : ℝ) * R.metric.inner z v v ≤ (1 - eps') * R.metric.inner z v v :=
+          mul_le_mul_of_nonneg_right h1 hnn
+        _ ≤ _ := hcf.1
+    · calc _ ≤ (1 + eps') * R.metric.inner z v v := hcf.2
+        _ ≤ 2 * R.metric.inner z v v := mul_le_mul_of_nonneg_right h2 hnn
+
+theorem canonicalAlternative_transport_round {P : Type u} [TopologicalSpace P]
+    [ChartedSpace ThreeSpace P] [IsManifold DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel ∞ P] [T2Space P]
+    {M : Type u} [TopologicalSpace M] [ChartedSpace ThreeSpace M] [IsManifold DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel ∞ M]
+    {Sm : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel) (M := P)}
+    {p : P} {D : Analysis.TimeInterval.RealTimeInterval} {S : DifferentialGeometry.Geometry.Metric.SolutionBasic.SolutionFamily (I := DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel) (M := M)}
+    {x : M} {t : ℝ} {epsR : ℝ} {U V : Set P} {order' : ℕ} {eps C : ℝ}
+    (R : RoundComponent Sm epsR p 0 U)
+    (hQ : 0 < S.scalar t x) (Fmap : PartialDiffeomorph DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel P M ∞)
+    (hconn : Fmap '' U = connectedComponent x)
+    (cmp : DifferentialGeometry.Geometry.Neck.MetricComparisonOn
+      (fun _ => scaleMetric (I := DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel) (Sm.scalar 0 p) R.Q_pos (Sm.metric 0))
+      (fun _ => scaleMetric (I := DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel) (S.scalar t x) hQ (S.metric t))
+      (Fmap : P → M) V {0} order' eps)
+    (order : ℕ) (eps' : ℝ) (horderR : order ≤ ⌈epsR⁻¹⌉₊)
+    (hepsR : 0 < epsR) (hepsR_small : epsR ≤ Geometry.Metric.backgroundJetSmallness ThreeSpace order)
+    (horder : order ≤ order') (heps : 0 ≤ eps)
+    (hge : Geometry.Metric.backgroundJetConstant ThreeSpace order * ((order : ℝ) + 1) * eps ≤ eps' - epsR)
+    (horder' : ⌈eps'⁻¹⌉₊ ≤ order) (heps'half : eps' ≤ 1 / 2)
+    (hbase : Fmap p = x) (hU_source : R.map.target ⊆ Fmap.source) (hUV : R.map.target ⊆ V) :
+    letI : TopologicalSpace R.Z := R.topology
+    letI : ChartedSpace ThreeSpace R.Z := R.charted
+    letI : IsManifold DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel ∞ R.Z := R.smooth
+    letI : T2Space R.Z := R.t2
+    letI : CompactSpace R.Z := R.compact
+    letI : ConnectedSpace R.Z := R.connected
+    (Phi : R.Z ≃ₘ⟮DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel, DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel⟯ P) → (∀ y, Phi y = R.map y) →
+      Nonempty (CanonicalAlternative S D eps' C x t (connectedComponent x)) := by
+  intro Phi hPhi
+  refine ⟨?_⟩
+  letI : TopologicalSpace R.Z := R.topology
+  letI : ChartedSpace ThreeSpace R.Z := R.charted
+  letI : IsManifold DifferentialGeometry.Topology.ThreeManifold.CapCore.ThreeSpaceModel ∞ R.Z := R.smooth
+  letI : T2Space R.Z := R.t2
+  letI : CompactSpace R.Z := R.compact
+  letI : ConnectedSpace R.Z := R.connected
+  exact hconn ▸ CanonicalAlternative.round hconn
+    (Classical.choice (roundComponent_transport_of_comparison R hQ Fmap cmp order eps'
+      horderR hepsR hepsR_small horder heps hge horder' heps'half hbase hU_source hUV Phi hPhi))
+
+
+end DifferentialGeometry.RicciFlow.Perelman.CanonicalNeighborhood

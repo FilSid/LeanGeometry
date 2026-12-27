@@ -69,7 +69,7 @@ def inspect(module, names):
     head = acceptance.run("git", "rev-parse", "HEAD")
     acceptance.check_revision(head)
     pins = acceptance.run("git", "ls-tree", head, "--", "lean-toolchain", "lakefile.lean",
-                          "lakefile.toml", "lake-manifest.json", "compat")
+                          "lakefile.toml", "lake-manifest.json", "compat", "external")
     with tempfile.TemporaryDirectory() as temp:
         scratch = Path(temp)
         # The trusted-tree mode of LeanAFskills uses the pinned driver and a fresh process.

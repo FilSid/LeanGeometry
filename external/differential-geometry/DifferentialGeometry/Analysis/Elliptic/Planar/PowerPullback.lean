@@ -1,0 +1,194 @@
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import DifferentialGeometry.Analysis.Elliptic.Planar.CoordinateChange
+public import DifferentialGeometry.Geometry.Curvature.IndexFormPointwiseGE
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+namespace DifferentialGeometry.Analysis
+
+def planarComplexMulMatrix (q : ℂ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![q.re, -q.im; q.im, q.re]
+
+def planarMatrixSpin (K : Matrix (Fin 2) (Fin 2) ℝ) : ℂ :=
+  (K 0 0 - K 1 1 : ℝ) + (K 0 1 + K 1 0 : ℝ) * Complex.I
+
+theorem planar_principal_contraction_complex_conjugate
+    (A : Matrix (Fin 2) (Fin 2) ℝ) {q : ℂ} (hq : q ≠ 0)
+    (T : ℂ →L[ℝ] ℂ →L[ℝ] ℝ) :
+    let K := planarComplexMulMatrix q⁻¹ * A * planarComplexMulMatrix q
+    (∑ i : Fin 2, ∑ j : Fin 2, K i j *
+      T (q * ((![1, Complex.I] : Fin 2 → ℂ) i))
+        (q * ((![1, Complex.I] : Fin 2 → ℂ) j))) =
+      ‖q‖ ^ 2 * (∑ i : Fin 2, ∑ j : Fin 2, A i j *
+        T ((![1, Complex.I] : Fin 2 → ℂ) i)
+          ((![1, Complex.I] : Fin 2 → ℂ) j)) := by
+  intro K
+  rw [← Complex.normSq_eq_norm_sq]
+  simp only [K, planarComplexMulMatrix, Matrix.mul_apply, Fin.sum_univ_two,
+    Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  rw [Geometry.clm2_expand T (q * 1) (q * 1),
+    Geometry.clm2_expand T (q * 1) (q * Complex.I),
+    Geometry.clm2_expand T (q * Complex.I) (q * 1),
+    Geometry.clm2_expand T (q * Complex.I) (q * Complex.I)]
+  simp only [Complex.inv_re, Complex.inv_im,
+    Complex.mul_re, Complex.mul_im,
+    Complex.I_re, Complex.I_im, mul_one, mul_zero, add_zero, zero_sub]
+  field_simp [(Complex.normSq_pos.mpr hq).ne']
+  simp only [Complex.normSq_apply]
+  ring
+
+private theorem planar_second_derivative_contraction
+    (K : Matrix (Fin 2) (Fin 2) ℝ) (D : ℂ →L[ℝ] ℝ) (delta : ℂ) :
+    (∑ i : Fin 2, ∑ j : Fin 2, K i j *
+      D (delta * ((![1, Complex.I] : Fin 2 → ℂ) i) *
+        ((![1, Complex.I] : Fin 2 → ℂ) j))) = D (delta * planarMatrixSpin K) := by
+  have hsum : (∑ i : Fin 2, ∑ j : Fin 2, K i j •
+      (delta * ((![1, Complex.I] : Fin 2 → ℂ) i) *
+        ((![1, Complex.I] : Fin 2 → ℂ) j))) = delta * planarMatrixSpin K := by
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, planarMatrixSpin, Complex.real_smul]
+    apply Complex.ext <;>
+      simp only [Complex.add_re, Complex.add_im,
+        Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+        Complex.one_re, Complex.one_im, Complex.I_re, Complex.I_im] <;> ring
+  rw [← hsum]
+  simp only [map_sum, map_smul, smul_eq_mul]
+
+theorem planar_full_contraction_complex_conjugate
+    (A : Matrix (Fin 2) (Fin 2) ℝ) {q : ℂ} (hq : q ≠ 0)
+    (delta beta : ℂ) (c value : ℝ)
+    (T : ℂ →L[ℝ] ℂ →L[ℝ] ℝ) (D : ℂ →L[ℝ] ℝ) :
+    let K := planarComplexMulMatrix q⁻¹ * A * planarComplexMulMatrix q
+    let b := star q * beta - q⁻¹ * delta * planarMatrixSpin K
+    (∑ i : Fin 2, ∑ j : Fin 2, K i j *
+      (T (q * ((![1, Complex.I] : Fin 2 → ℂ) i))
+          (q * ((![1, Complex.I] : Fin 2 → ℂ) j)) +
+        D (delta * ((![1, Complex.I] : Fin 2 → ℂ) i) *
+          ((![1, Complex.I] : Fin 2 → ℂ) j)))) + D (q * b) +
+      (‖q‖ ^ 2 * c) * value =
+    ‖q‖ ^ 2 * ((∑ i : Fin 2, ∑ j : Fin 2, A i j *
+      T ((![1, Complex.I] : Fin 2 → ℂ) i)
+        ((![1, Complex.I] : Fin 2 → ℂ) j)) + D beta + c * value) := by
+  intro K b
+  have hb : q * b = (‖q‖ ^ 2 : ℝ) • beta - delta * planarMatrixSpin K := by
+    change q * (star q * beta - q⁻¹ * delta * planarMatrixSpin K) = _
+    calc
+      _ = (q * star q) * beta - (q * q⁻¹) * (delta * planarMatrixSpin K) := by ring
+      _ = _ := by
+        rw [Complex.star_def, Complex.mul_conj', mul_inv_cancel₀ hq, one_mul]
+        simp only [Complex.real_smul, Complex.ofReal_pow]
+  simp only [mul_add, Finset.sum_add_distrib]
+  rw [planar_principal_contraction_complex_conjugate A hq T,
+    planar_second_derivative_contraction K D delta, hb, map_sub, map_smul]
+  simp only [smul_eq_mul]
+  ring
+
+theorem planarScalarOperator_comp_complex_conjugate
+    (A : Matrix (Fin 2) (Fin 2) ℝ) {q : ℂ} (hq : q ≠ 0)
+    (delta beta : ℂ) (c : ℝ) {f : ℂ → ℝ} {P : ℂ → ℂ} {w : ℂ}
+    (hf : ContDiffAt ℝ 2 f (P w)) (hP : ContDiffAt ℝ 2 P w)
+    (hfirst : ∀ v : ℂ, fderiv ℝ P w v = q * v)
+    (hsecond : ∀ v t : ℂ, fderiv ℝ (fderiv ℝ P) w v t = delta * v * t) :
+    let K := planarComplexMulMatrix q⁻¹ * A * planarComplexMulMatrix q
+    let b := star q * beta - q⁻¹ * delta * planarMatrixSpin K
+    planarScalarOperator (fun _ => K) (fun _ => ![b.re, b.im])
+      (fun _ => ‖q‖ ^ 2 * c) (fun z => f (P z)) w =
+    ‖q‖ ^ 2 * planarScalarOperator (fun _ => A)
+      (fun _ => ![beta.re, beta.im]) (fun _ => c) f (P w) := by
+  intro K b
+  have hdecomp (v : ℂ) : v.re • (1 : ℂ) + v.im • Complex.I = v := by
+    apply Complex.ext <;> simp
+  have hD (D : ℂ →L[ℝ] ℝ) (v : ℂ) :
+      (∑ i : Fin 2, (![v.re, v.im] : Fin 2 → ℝ) i *
+        D ((![1, Complex.I] : Fin 2 → ℂ) i)) = D v := by
+    calc
+      _ = v.re * D 1 + v.im * D Complex.I := by
+        simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+          Matrix.cons_val_fin_one]
+      _ = D (v.re • (1 : ℂ) + v.im • Complex.I) := by
+        simp only [map_add, map_smul, smul_eq_mul]
+      _ = D v := congrArg D (hdecomp v)
+  rw [planarScalarOperator_comp _ _ _ hf hP]
+  simp only [planarCoordinateDrift, hfirst, hsecond]
+  have hvec : (∑ i : Fin 2, (![b.re, b.im] : Fin 2 → ℝ) i •
+      (q * ((![1, Complex.I] : Fin 2 → ℂ) i))) = q * b := by
+    calc
+      _ = q * (b.re • (1 : ℂ) + b.im • Complex.I) := by
+        simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+          Matrix.cons_val_fin_one, Complex.real_smul]
+        ring
+      _ = q * b := by rw [hdecomp b]
+  rw [hvec]
+  simp only [map_add, map_sum, map_smul, smul_eq_mul]
+  have hid := planar_full_contraction_complex_conjugate A hq delta beta c
+    (f (P w)) (fderiv ℝ (fderiv ℝ f) (P w)) (fderiv ℝ f (P w))
+  dsimp only at hid
+  simp only [mul_add, Finset.sum_add_distrib] at hid
+  rw [planarScalarOperator, hD]
+  simpa only [K, b, mul_add, add_assoc] using hid
+
+theorem planarScalarOperator_normalized_power_pullback
+    {m : ℕ} (hm : 1 ≤ m) (center : ℂ) {w : ℂ} (hw : w ≠ 0)
+    (A : Matrix (Fin 2) (Fin 2) ℝ) (beta : ℂ) (c : ℝ) {f : ℂ → ℝ}
+    (hf : ContDiffAt ℝ 2 f (center + w ^ (m + 1) / ((m + 1 : ℕ) : ℂ))) :
+    let P : ℂ → ℂ := fun v => center + v ^ (m + 1) / ((m + 1 : ℕ) : ℂ)
+    let K := planarComplexMulMatrix (w ^ m)⁻¹ * A * planarComplexMulMatrix (w ^ m)
+    let b := star (w ^ m) * beta - ((m : ℂ) / w) * planarMatrixSpin K
+    planarScalarOperator (fun _ => K) (fun _ => ![b.re, b.im])
+      (fun _ => ‖w ^ m‖ ^ 2 * c) (fun z => f (P z)) w =
+    ‖w ^ m‖ ^ 2 * planarScalarOperator (fun _ => A)
+      (fun _ => ![beta.re, beta.im]) (fun _ => c) f (P w) := by
+  intro P K b
+  have hderiv (z : ℂ) :
+      HasFDerivAt (fun v : ℂ => center + v ^ (m + 1) / ((m + 1 : ℕ) : ℂ))
+        (ContinuousLinearMap.mul ℝ ℂ (z ^ m)) z := by
+    have hm : ((m + 1 : ℕ) : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero m
+    have hd : HasDerivAt
+        (fun v : ℂ => center + v ^ (m + 1) / ((m + 1 : ℕ) : ℂ)) (z ^ m) z := by
+      convert (hasDerivAt_const z center).add
+        ((hasDerivAt_pow (m + 1) z).div_const ((m + 1 : ℕ) : ℂ)) using 1
+      simp only [Nat.add_sub_cancel, zero_add, mul_div_cancel_left₀ _ hm]
+    convert hd.hasFDerivAt.restrictScalars ℝ using 1
+    ext v
+    change z ^ m * v = v * z ^ m
+    exact mul_comm _ _
+  have hP : ContDiffAt ℝ 2 P w :=
+    contDiffAt_const.add ((contDiffAt_id.pow (m + 1)).div_const ((m + 1 : ℕ) : ℂ))
+  have hfirst (v : ℂ) : fderiv ℝ P w v = w ^ m * v := by
+    rw [(hderiv w).fderiv]
+    rfl
+  have hsecond (v t : ℂ) :
+      fderiv ℝ (fderiv ℝ P) w v t = ((m : ℂ) * w ^ (m - 1)) * v * t := by
+    have hfun : fderiv ℝ P = fun z => ContinuousLinearMap.mul ℝ ℂ (z ^ m) :=
+      funext fun z => (hderiv z).fderiv
+    rw [hfun]
+    have hp := (hasDerivAt_pow m w).hasFDerivAt.restrictScalars ℝ
+    have hd := ((ContinuousLinearMap.mul ℝ ℂ).hasFDerivAt.comp w hp).fderiv
+    change fderiv ℝ ((ContinuousLinearMap.mul ℝ ℂ) ∘ (fun z : ℂ => z ^ m)) w v t = _
+    rw [hd]
+    change (v * ((m : ℂ) * w ^ (m - 1))) * t = _
+    ring
+  have hquot : (w ^ m)⁻¹ * ((m : ℂ) * w ^ (m - 1)) = (m : ℂ) / w := by
+    have he : w ^ m = w ^ (m - 1) * w := by
+      rw [← pow_succ, Nat.sub_add_cancel hm]
+    rw [he]
+    field_simp [hw]
+  have hid := planarScalarOperator_comp_complex_conjugate A (pow_ne_zero m hw)
+    ((m : ℂ) * w ^ (m - 1)) beta c (f := f) (P := P) (w := w) hf hP hfirst hsecond
+  dsimp only at hid
+  simpa only [hquot] using hid
+
+end DifferentialGeometry.Analysis

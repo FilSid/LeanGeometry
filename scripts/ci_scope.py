@@ -2,6 +2,7 @@
 
 import json
 import os
+from pathlib import Path
 import re
 import subprocess
 import sys
@@ -78,6 +79,11 @@ class Diff(NamedTuple):
     projects: set[str]
     retirements: dict | None = None
     inactive: frozenset[str] = frozenset()
+    merge_files: dict[str, str] | None = None  # Keep PR paths separate from the tested integration.
+
+    @property
+    def paper_retirement(self):
+        return bool({KAWA, BRIDGE}.intersection(self.retirements or {}))
 
 
 def git(*args):
@@ -188,16 +194,18 @@ def proposed_changes(base, head, *, merge=None):
     if proposed.retirements != merged.retirements or proposed.inactive != merged.inactive:
         raise ValueError("PR and test merge disagree about package retirement. Refresh the head.")
     retirement.verify_integration(git, head, merge, proposed.retirements)
-    return proposed._replace(projects=proposed.projects | merged.projects)
+    return proposed._replace(projects=proposed.projects | merged.projects, merge_files=merged.files)
 
 
-def scope(event, base, sha, head):
+def selection(event, base, sha, head):
+    """Derive live projects and the one-time paper comparison from the same Git plan."""
     if event == "pull_request":
         if not (base and head and sha) or commit("HEAD") != sha:
             raise ValueError("PR checkout does not match the tested merge.")
-        return proposed_changes(base, head, merge=sha).projects
+        diff = proposed_changes(base, head, merge=sha)
+        selected = diff.projects
     # Pushes can lack a usable previous tip. Never omit builds in that case.
-    if event == "push" and sha and re.fullmatch("[0-9a-f]{40}", sha):
+    elif event == "push" and sha and re.fullmatch("[0-9a-f]{40}", sha):
         if commit("HEAD") != sha:
             raise ValueError("Push checkout does not match the tested revision.")
         try:
@@ -205,30 +213,64 @@ def scope(event, base, sha, head):
         except ValueError:
             verify_history(sha)
             # This is already a trusted main tip. Rebuild every active project.
-            return ALL - retirement.deployed(git, sha).keys()
+            return ALL - retirement.deployed(git, sha).keys(), True
         diff = plan(base, sha)
-        if commit(sha + "^1") == base:
-            return diff.projects
-        return (ALL - diff.inactive) | diff.projects
-    return ALL
+        selected = diff.projects
+        if commit(sha + "^1") != base:
+            selected = (ALL - diff.inactive) | selected
+    else:
+        return ALL, True
+    return selected, diff.paper_retirement
+
+
+def scope(event, base, sha, head):
+    return selection(event, base, sha, head)[0]
+
+
+def audit_current(sha):
+    """Use the deployed auditor once for each current inventory on the unprivileged runner."""
+    tree = retirement.Tree(git, sha)
+    vendors = tree.json("docs/upstreams.json")["vendored"]
+    maintained = {k: v["maintained"] for k, v in vendors.items() if v["status"] == "adopted"}
+    # The validated retirement registry is append-only. Additional modules may change.
+    for owner in retirement.ADAPTERS:
+        slug = retirement.SUCCESSORS[owner][0].removeprefix("external/")
+        if not set(tree.registry[owner]["modules"]) <= set(maintained.get(slug, ())):
+            raise ValueError(f"Incomplete external audit for {owner}.")
+    modules = sorted(m for names in maintained.values() for m in names)
+    if (not modules or len(set(modules)) != len(modules)
+            or not all(re.fullmatch(r"[A-Za-z_][\w']*(?:\.[\w']+)*", m) for m in modules)):
+        raise ValueError("Expected distinct external audit targets.")
+    auditor = Path(__file__).with_name("LibraryAxioms.lean")
+    command = ["lake", "env", "lean", "-DwarningAsError=true", "--run", auditor]
+    subprocess.run(["lake", "build", "--wfail", *("+" + m for m in modules)], check=True)
+    subprocess.run(command, check=True)
+    output = subprocess.check_output([*command, "--external", *modules], text=True)
+    print(output, end="", flush=True)
+    subprocess.run([sys.executable, "-B", "scripts/check_external.py", "--built-audit"],
+                   input=output, text=True, check=True)
 
 
 def verify_replacements(event, base, sha, head):
+    """Run the four migration phases once per actual transition on this revision."""
     if commit("HEAD") != sha:
         raise ValueError("Replacement checkout does not match the tested revision.")
     if event == "pull_request":
-        proposed_changes(base, head, merge=sha)
+        diff = proposed_changes(base, head, merge=sha)
     elif event == "push":
         verify_history(sha)
         try:
             verify_history(base, sha)
         except (TypeError, ValueError):
-            pass  # No previous push tip. Check all deployed replacements below.
-        else:
-            plan(base, sha)
+            # Without a predecessor we cannot rule out a new transition.
+            retirement.run(retirement.deployed(git, sha))
+            return
+        diff = plan(base, sha)
     else:
         raise ValueError("Unknown replacement build event.")
-    retirement.run(retirement.deployed(git, sha))
+    if diff.retirements:
+        retirement.run(diff.retirements)
+    return diff
 
 
 if __name__ == "__main__":
@@ -236,9 +278,14 @@ if __name__ == "__main__":
         event = (os.getenv("GITHUB_EVENT_NAME"), os.getenv("BASE_SHA"),
                  os.getenv("GITHUB_SHA"), os.getenv("PR_HEAD"))
         if sys.argv[1:] == ["--verify-replacements"]:
-            verify_replacements(*event)
+            diff = verify_replacements(*event)
+            if diff is not None and not diff.paper_retirement:
+                audit_current(event[2])
             sys.exit(0)
-        selected = scope(*event)
+        selected, paper_retirement = selection(*event)
     except ValueError as error:
         sys.exit(f"Cannot verify CI scope. {error}")
+    if output := os.getenv("GITHUB_OUTPUT"):
+        with open(output, "a") as stream:
+            print("paper_retirement=" + str(paper_retirement).lower(), file=stream)
     print(json.dumps(sorted(selected), separators=(",", ":")))

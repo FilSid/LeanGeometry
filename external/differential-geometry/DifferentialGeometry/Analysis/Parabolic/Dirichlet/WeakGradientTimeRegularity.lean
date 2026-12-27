@@ -1,0 +1,103 @@
+module
+
+public import DifferentialGeometry.Analysis.Parabolic.Dirichlet.WeakEquationLocal
+public import DifferentialGeometry.Analysis.Parabolic.TimeSobolev.TimeMeasureRestrict
+public import DifferentialGeometry.Analysis.Parabolic.TimeSobolev.MixedWeakDerivative
+public import DifferentialGeometry.Analysis.Sobolev.Euclidean.WeakDerivative.Basic
+
+public section
+
+noncomputable section
+
+open Filter Manifold MeasureTheory Set
+open scoped ContDiff ENNReal Manifold Topology
+
+namespace DifferentialGeometry.Analysis.Parabolic.Dirichlet
+
+open DifferentialGeometry.Analysis.Elliptic.WithBoundary
+open DifferentialGeometry.Analysis.Parabolic.TimeSobolev
+
+variable {n : ℕ} [NeZero n]
+variable {M : Type*} [TopologicalSpace M]
+  [ChartedSpace (EuclideanHalfSpace n) M]
+  [IsManifold (modelWithCornersEuclideanHalfSpace n) ∞ M]
+  [T2Space M] [CompactSpace M]
+
+local notation "I_hs" => modelWithCornersEuclideanHalfSpace n
+local notation "EuN" => EuclideanSpace ℝ (Fin n)
+local notation "EuStd" => EuclideanSpace ℝ (Fin (Module.finrank ℝ EuN))
+
+theorem exists_timeH1_localWeakPartial_of_spatial_weak_deriv_time_deriv
+    (q : SmoothRiemannianMetric I_hs M) {T : ℝ}
+    (u : timeL2 (H1ComplDirichlet q) T)
+    (α : M) {Ω Ω₀ : Set EuStd} (hΩ : IsOpen Ω) (hΩc : IsCompact (closure Ω))
+    (hΩs : closure Ω ⊆ toEuclidean (E := EuN) '' interior (extChartAt I_hs α).target)
+    {a b : ℝ} (hab : a < b) (hI : Icc a b ⊆ Icc (0 : ℝ) T)
+    (hΩ₀ : IsOpen Ω₀) (hsub : Ω₀ ⊆ Ω) :
+    let μ := volume.restrict (Icc a b)
+    let ν := μ.prod (volume.restrict Ω₀)
+    let U := dirichletLocalSpacetimeLp q α hΩ.measurableSet hΩc
+      (hΩs.trans (image_mono interior_subset)) (timeMeasure T) u
+    ∀ R : Lp ℝ 2 ν, ∀ DR : Fin (Module.finrank ℝ EuN) → Lp ℝ 2 ν,
+      (∀ φ : ℝ × EuStd → ℝ, ContDiff ℝ (⊤ : ℕ∞) φ → HasCompactSupport φ →
+        tsupport φ ⊆ Ioo a b ×ˢ Ω₀ →
+        (∫ p, U p * fderiv ℝ φ p (1, 0) ∂ν) = -∫ p, R p * φ p ∂ν) →
+      (∀ i, ∀ᵐ t ∂μ, DeGiorgi.HasWeakPartialDeriv i
+        (fun x => DR i (t, x)) (fun x => R (t, x)) Ω₀) →
+      ∀ i, ∃ w : timeH1 (Lp ℝ 2 (volume.restrict Ω₀)) (b - a),
+        ∀ᵐ s ∂timeMeasure (b - a),
+          ((w.toFun s : EuStd → ℝ) =ᵐ[volume.restrict Ω₀]
+            dirichletLocalWeakPartialLp q α hΩ hΩc hΩs i (u (a + s))) ∧
+          ((w.deriv s : EuStd → ℝ) =ᵐ[volume.restrict Ω₀] fun x => DR i (a + s, x)) := by
+  intro μ ν U R DR hR hDR
+  have hμ : (timeMeasure T).restrict (Icc a b) = μ :=
+    Measure.restrict_restrict_of_subset hI
+  have hμle : μ ≤ timeMeasure T := by
+    rw [← hμ]
+    exact Measure.restrict_le_self
+  have hmeasure : ν ≤ (timeMeasure T).prod (volume.restrict Ω) :=
+    Measure.prod_mono hμle (Measure.restrict_mono hsub le_rfl)
+  have hshift : MeasurePreserving (fun s : ℝ => a + s)
+      (timeMeasure (b - a)) μ := by
+    rw [← hμ]
+    exact measurePreserving_add_right_timeMeasure_restrict hI
+  intro i
+  have hU : MemLp U 2 ν := (Lp.memLp U).mono_measure hmeasure
+  let U₀ : Lp ℝ 2 ν := hU.toLp U
+  have hU₀ : (U₀ : ℝ × EuStd → ℝ) =ᵐ[ν] U := hU.coeFn_toLp
+  let V := dirichletLocalSpacetimeWeakPartialLp q α hΩ hΩc hΩs (timeMeasure T) i u
+  have hVi : MemLp V 2 ν := (Lp.memLp V).mono_measure hmeasure
+  let V₀ : Lp ℝ 2 ν := hVi.toLp V
+  have hV₀ : (V₀ : ℝ × EuStd → ℝ) =ᵐ[ν] V := hVi.coeFn_toLp
+  have hfirst : ∀ᵐ t ∂μ, DeGiorgi.HasWeakPartialDeriv i
+      (fun z => V (t, z)) (fun z => U (t, z)) Ω₀ := by
+    exact ((hasWeakPartialDeriv_dirichletLocalSpacetimeWeakPartialLp q α
+      hΩ hΩc hΩs (timeMeasure T) i u).filter_mono (ae_mono hμle)).mono
+      (fun t ht => ht.restrict hΩ₀ hsub)
+  have hspace : ∀ᵐ t ∂volume.restrict (Icc a b), DeGiorgi.HasWeakPartialDeriv i
+      (fun z => V₀ (t, z)) (fun z => U₀ (t, z)) Ω₀ := by
+    filter_upwards [hfirst, Measure.ae_ae_of_ae_prod hV₀,
+      Measure.ae_ae_of_ae_prod hU₀] with t ht heV heU
+    exact DeGiorgi.HasWeakPartialDeriv.congr_ae ht
+      (Filter.EventuallyEq.symm heU) (Filter.EventuallyEq.symm heV)
+  have htime : ∀ φ : ℝ × EuStd → ℝ, ContDiff ℝ (⊤ : ℕ∞) φ →
+      HasCompactSupport φ → tsupport φ ⊆ Ioo a b ×ˢ Ω₀ →
+      (∫ p, U₀ p * fderiv ℝ φ p (1, 0) ∂ν) = -∫ p, R p * φ p ∂ν := by
+    intro φ hφ hφc hφs
+    refine (integral_congr_ae ?_).trans (hR φ hφ hφc hφs)
+    filter_upwards [hU₀] with p hp
+    rw [hp]
+  obtain ⟨w, hw⟩ := exists_timeH1_of_weak_spatial_deriv hab hΩ₀ U₀ R V₀ (DR i) i
+    hspace (hDR i) htime
+  have hP₀ : ∀ᵐ t ∂μ, (fun x => V₀ (t, x)) =ᵐ[volume.restrict Ω₀]
+      dirichletLocalWeakPartialLp q α hΩ hΩc hΩs i (u t) := by
+    have hc := (dirichletLocalSpacetimeWeakPartialLp_coeFn q α hΩ hΩc hΩs
+      (timeMeasure T) i u).filter_mono (ae_mono hμle)
+    exact ((Measure.ae_ae_of_ae_prod hV₀).and hc).mono
+      (fun t h => Filter.EventuallyEq.trans h.1
+        (ae_restrict_of_ae_restrict_of_subset hsub h.2))
+  refine ⟨w, ?_⟩
+  exact (hw.and (hshift.quasiMeasurePreserving.ae hP₀)).mono
+    (fun s h => ⟨Filter.EventuallyEq.trans h.1.1 h.2, h.1.2⟩)
+
+end DifferentialGeometry.Analysis.Parabolic.Dirichlet

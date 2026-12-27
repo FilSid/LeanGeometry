@@ -1,0 +1,138 @@
+module
+
+public import DifferentialGeometry.Analysis.Parabolic.Energy.TimeCutoff
+public import DifferentialGeometry.Analysis.Complex.CircleRotation
+public import DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert.CompactFoldEuclidAngles
+open DifferentialGeometry.Analysis.Parabolic.Energy (timeCutoff_eq_zero_of_le timeCutoff_eq_one_of_le timeCutoff_mem_Icc)
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Complex
+open scoped ComplexConjugate
+
+namespace DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert
+
+theorem discAngle_zero : discAngle 0 = 0 := by
+  simp [discAngle, DifferentialGeometry.Geometry.Euclidean.halfArg]
+
+namespace ConeShape
+
+variable (σ : ConeShape)
+
+theorem etaOne_refl_one (z : ℂ) : σ.etaOne (σ.refl 1 z) = σ.etaOne z := by
+  simp only [etaOne, Geometry.Hyperbolic.coneHeight, σ.coneDisc_vertexOne_refl_one, Complex.norm_conj]
+
+theorem ne_centre_of_im_pos {z : ℂ} (hz : 0 < z.im) : z ≠ σ.centre :=
+  sub_ne_zero.1 (σ.centre_ne hz)
+
+theorem discOne_refl_two {z : ℂ} (hz : 0 < z.im) :
+    σ.discOne (σ.refl 2 z) = conj (σ.discOne z) * exp (((2 * σ.θ₁ : ℝ) : ℂ) * I) := by
+  rw [discOne, σ.coneDisc_vertexOne_refl_two (σ.ne_centre_of_im_pos hz), mul_comm, discOne]
+  push_cast
+  ring_nf
+
+theorem norm_discOne_refl_two {z : ℂ} (hz : 0 < z.im) :
+    ‖σ.discOne (σ.refl 2 z)‖ = ‖σ.discOne z‖ := by
+  rw [σ.discOne_refl_two hz, norm_mul, Complex.norm_conj, _root_.Complex.norm_exp_ofReal_mul_I, mul_one]
+
+theorem etaOne_refl_two {z : ℂ} (hz : 0 < z.im) : σ.etaOne (σ.refl 2 z) = σ.etaOne z := by
+  simp only [etaOne, Geometry.Hyperbolic.coneHeight]
+  rw [← discOne, ← discOne, σ.norm_discOne_refl_two hz]
+
+theorem discAngle_discOne_refl_one (z : ℂ) :
+    discAngle (σ.discOne (σ.refl 1 z)) = -discAngle (σ.discOne z) := by
+  rw [discOne_refl_one, Geometry.Euclidean.EuclidShape.discAngle_conj]
+
+theorem discAngle_discOne_refl_two {z : ℂ} (hz : z ∈ σ.domOne)
+    (hφ : 2 * σ.θ₁ - Real.pi < discAngle (σ.discOne z)) :
+    discAngle (σ.discOne (σ.refl 2 z)) = 2 * σ.θ₁ - discAngle (σ.discOne z) := by
+  have hm : discAngle (σ.discOne z) ∈ Set.Ioo (-Real.pi) Real.pi := Analysis.Complex.halfArg_mem _ _ _
+  have hθ := σ.θ₁_pos
+  have hθ' := σ.θ₁_le
+  have h0 : conj (σ.discOne z) ≠ 0 := by
+    rw [map_ne_zero]
+    exact σ.discOne_ne_zero hz
+  have hpos : 0 < ‖conj (σ.discOne z)‖ + (conj (σ.discOne z)).re := by
+    rw [Complex.norm_conj, conj_re]
+    exact hz.2
+  rw [σ.discOne_refl_two hz.1, discAngle_mul_exp h0 hpos, Geometry.Euclidean.EuclidShape.discAngle_conj]
+  · ring
+  · rw [Geometry.Euclidean.EuclidShape.discAngle_conj]
+    linarith [hm.2]
+  · rw [Geometry.Euclidean.EuclidShape.discAngle_conj]
+    linarith
+
+theorem angleOneCone_refl_one (z : ℂ) :
+    σ.angleOneCone (σ.refl 1 z) = 2 * Real.pi - σ.angleOneCone z := by
+  rw [angleOneCone, angleOneCone, σ.bridgeOne_refl_one, σ.etaOne_refl_one, conj_re, conj_im,
+    Analysis.Complex.negHalfArg_neg]
+
+theorem angleTwoCone_refl_two (hθ : σ.θ₂ = 0) {z : ℂ} (hz : 0 < z.im) :
+    σ.angleTwoCone (σ.refl 2 z) = -σ.angleTwoCone z := by
+  rw [angleTwoCone, angleTwoCone, σ.bridgeTwo_refl_two hθ hz, σ.etaOne_refl_two hz, conj_re,
+    conj_im, Analysis.Complex.halfArg_neg]
+
+theorem angleCone_refl_one (p : ℕ) {a b φa φb : ℝ} (hφ : φa < φb) (z : ℂ)
+    (hl : |discAngle (σ.discOne z)| ≤ φa) :
+    σ.angleCone p a b φa φb (σ.refl 1 z) = 2 * Real.pi - σ.angleCone p a b φa φb z := by
+  have h1 : discAngle (σ.discOne z) ≤ φa := le_trans (le_abs_self _) hl
+  have h2 : -discAngle (σ.discOne z) ≤ φa := le_trans (neg_le_abs _) hl
+  rw [angleCone, angleCone, angleConeBlend, angleConeBlend, coneLambda, coneLambda,
+    σ.etaOne_refl_one, σ.discAngle_discOne_refl_one, timeCutoff_eq_zero_of_le hφ h1,
+    timeCutoff_eq_zero_of_le hφ h2, σ.angleOneCone_refl_one]
+  ring
+
+theorem cornerCone_refl_one (p : ℕ) {a b φa φb : ℝ} (hφ : φa < φb) (z : ℂ)
+    (hl : |discAngle (σ.discOne z)| ≤ φa) :
+    σ.cornerCone p a b φa φb (σ.refl 1 z) = conj (σ.cornerCone p a b φa φb z) := by
+  rw [cornerCone, cornerCone, σ.angleCone_refl_one p hφ z hl, σ.etaOne_refl_one, map_add,
+    map_mul, Complex.conj_ofReal, Complex.exp_two_pi_sub_mul_I]
+  simp [map_neg, map_div₀, map_ofNat]
+
+theorem angleCone_refl_two (hθ : σ.θ₂ = 0) {p : ℕ} (hp : σ.θ₁ * p = Real.pi) {a b φa φb : ℝ}
+    (hφ : φa < φb) (hb0 : 0 < φb) {z : ℂ} (hz : z ∈ σ.domOne)
+    (hl : φb ≤ discAngle (σ.discOne z)) (hl' : φb ≤ 2 * σ.θ₁ - discAngle (σ.discOne z)) :
+    σ.angleCone p a b φa φb (σ.refl 2 z) = -σ.angleCone p a b φa φb z := by
+  have hθ1 := σ.θ₁_le
+  have hφ0 : 2 * σ.θ₁ - Real.pi < discAngle (σ.discOne z) := by linarith
+  have hr := σ.discAngle_discOne_refl_two hz hφ0
+  rw [angleCone, angleCone, angleConeBlend, angleConeBlend, coneLambda, coneLambda,
+    σ.etaOne_refl_two hz.1, hr, timeCutoff_eq_one_of_le hφ hl, timeCutoff_eq_one_of_le hφ hl',
+    σ.angleTwoCone_refl_two hθ hz.1]
+  have e : (p : ℝ) * (2 * σ.θ₁ - discAngle (σ.discOne z)) =
+      2 * Real.pi - p * discAngle (σ.discOne z) := by
+    rw [← hp]
+    ring
+  rw [e]
+  ring
+
+theorem cornerCone_refl_two (hθ : σ.θ₂ = 0) {p : ℕ} (hp : σ.θ₁ * p = Real.pi) {a b φa φb : ℝ}
+    (hφ : φa < φb) (hb0 : 0 < φb) {z : ℂ} (hz : z ∈ σ.domOne)
+    (hl : φb ≤ discAngle (σ.discOne z)) (hl' : φb ≤ 2 * σ.θ₁ - discAngle (σ.discOne z)) :
+    σ.cornerCone p a b φa φb (σ.refl 2 z) = conj (σ.cornerCone p a b φa φb z) := by
+  rw [cornerCone, cornerCone, σ.angleCone_refl_two hθ hp hφ hb0 hz hl hl', σ.etaOne_refl_two hz.1,
+    map_add, map_mul, Complex.conj_ofReal, ← exp_neg_ofReal_mul_I_eq_conj]
+  simp [map_neg, map_div₀, map_ofNat]
+
+def apexBefore (p : ℕ) (z : ℂ) : ℂ := -(3 / 2) - conj (σ.discOne z) ^ p / 2
+
+theorem apexBefore_eq (p : ℕ) (z : ℂ) :
+    σ.apexBefore p z = -conj (σ.coneApexOne p z) := by
+  simp only [apexBefore, coneApexOne, discOne, map_add, map_div₀, map_pow, map_ofNat]
+  ring
+
+theorem apexBefore_refl_one (p : ℕ) (z : ℂ) :
+    σ.apexBefore p (σ.refl 1 z) = conj (σ.apexBefore p z) := by
+  rw [apexBefore_eq, apexBefore_eq, σ.coneApexOne_refl_one, map_neg]
+
+theorem apexBefore_refl_two {p : ℕ} (hp : σ.θ₁ * p = Real.pi) {z : ℂ} (hz : 0 < z.im) :
+    σ.apexBefore p (σ.refl 2 z) = conj (σ.apexBefore p z) := by
+  rw [apexBefore_eq, apexBefore_eq, σ.coneApexOne_refl_two hp hz, map_neg]
+
+end ConeShape
+
+end DifferentialGeometry.Topology.ThreeManifold.GraphManifold.Seifert

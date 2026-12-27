@@ -103,12 +103,18 @@ def check_evidence(reader, diff, required, head, claims, reports, digests):
     records = dict(zip(reports, reviews, strict=True))
     check_logs(records, digests)
     bound = reader.package_evidence.log_entries(entries) if entries else {}
+    audits = {}
     for path, record in records.items():
         if record.get("package") in bound:
             data = path.with_suffix(".log").read_bytes()
             if hashlib.sha256(data).hexdigest() != record["log_sha256"]:
                 raise ValueError("Retirement log changed while checking.")
-            reader.package_evidence.check_log(data, record, bound[record["package"]])
+            package = record["package"]
+            audits[package] = reader.package_evidence.check_log(data, record, bound[package])
+    # Older deployed readers validate the same logs but do not return physical pairs.
+    check_providers = getattr(reader.package_evidence, "check_providers", None) if entries else None
+    if check_providers:
+        check_providers(entries, reviews, audits)
     keys = {p: list(reader.claim_keys(r)) for p, r in records.items() if "package" not in r}
     if set(claims) != set().union(*keys.values()) or len(set(claims)) != len(claims):
         raise ValueError("Expected one entry in claims.txt for every certified target.")
@@ -130,8 +136,19 @@ def check_evidence(reader, diff, required, head, claims, reports, digests):
             require_rejection(reason, coverage, required, claims, rest, head)
             rejected.append(name)
         else:
-            coverage(required, claims, rest, head)
-            redundant.append(name)
+            # A second import can cover a name but miss its other defining module.
+            try:
+                remaining = coverage(required, claims, rest, head)
+                if check_providers:
+                    check_providers(entries, remaining, audits)
+            except ValueError as error:
+                # Even the deployed reader rejects loss of a whole owner's provider.
+                if scope != "main" or not entries or not str(error).startswith((
+                        "Missing replacement claims or providers for ", "Replacement provider mismatch for ")):
+                    raise
+                rejected.append(name)
+            else:
+                redundant.append(name)
 
     # Remove one scope at a time. For an individual claim, ask only about
     # that claim so other claims sharing a certificate cannot mask a failure.

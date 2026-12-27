@@ -1,5 +1,6 @@
 """Offline tests of PR certificate collection. No GitHub or Lean processes."""
 
+import hashlib
 import os
 from pathlib import Path
 import tempfile
@@ -37,12 +38,10 @@ def main_report():
     review = dict(REVIEW, module="LeanGeometry.GMT.Rectifiable.Density",
                   declarations=[TARGET])
     name = review["declarations"][0]
-    evidence = ["fixture"] * (len(acceptance.CHECKS) - 1) + [
-        "Checked 5 declarations (2 private) in 1 modules. Axioms [propext]",
-        f"Provider {name} {review['module']}\ntheorem {name} : True\n'{name}' depends on axioms: [propext]"]
-    with patch("sys.stderr"), patch.object(acceptance, "run", side_effect=evidence), \
-            patch.object(acceptance, "check_revision"):
-        return acceptance.certificate(review).strip()
+    return acceptance._report(
+        review, "Checked 5 declarations (2 private) in 1 modules. Axioms [propext]",
+        f"Provider {name} {review['module']}\ntheorem {name} : True\n'{name}' depends on axioms: [propext]",
+    ).strip()
 
 
 class CollectorTests(unittest.TestCase):
@@ -54,7 +53,8 @@ class CollectorTests(unittest.TestCase):
         self.pr = dict(number=7, head=dict(sha=HEAD), state="open", merge_commit_sha=MERGE,
                        body=f"Claim: {TARGET}\n",
                        base=dict(sha=BASE, ref="main", repo=dict(full_name=REPO)))
-        self.files = {MAIN: "M"}
+        # Mixed root dependency and library changes retain the full migration checks.
+        self.files = {MAIN: "M", "lake-manifest.json": "M"}
         self.responses = {}
 
     def attach(self, cid, report):
@@ -84,12 +84,16 @@ class CollectorTests(unittest.TestCase):
         client = "\n".join(f"Provider {name} {owner}" for name, owner in expected.items())
         for name in expected:
             client += f"\ntheorem {name} : True\n'{name}' depends on axioms: [propext]"
-        report = acceptance._report(review, "Checked 1 declarations (0 private) in 1 modules. Axioms []",
+        report = acceptance._report(review, "Checked 1 declarations (0 private) in 1 modules. Axioms [propext]",
                                     client).strip()
         self.pr["body"] = f"Claim: {local}\nClaim: {module}::{reused}\n"
         comment = self.attach(14, report)
         self.assertEqual(self.collect(), {"14": report})
         self.assertEqual(acceptance.parse_certificate(report, HEAD)["providers"], expected)
+        comment["body"] = report.replace("Axioms [propext]", "Axioms []")
+        with self.assertRaisesRegex(ValueError, "axiom"):
+            self.collect()
+        comment["body"] = report
         body = self.pr["body"]
         for wrong in (reused, f"LeanGeometry::{reused}", f"{module}::{local}"):
             self.pr["body"] = body.replace(f"{module}::{reused}", wrong)
@@ -114,11 +118,68 @@ class CollectorTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "No current certificate"):
                     pr_certificate.check_coverage({"main"}, [expected], [report], HEAD)
             pr_certificate.check_coverage({"main"}, [module + "::" + name], [report], HEAD)
+            # A pure re-export consumes no local declaration, even inside our namespace.
+            pr_certificate.check_coverage({"main"}, [module + "::" + name],
+                                          [report.replace("0 private", "1 private")], HEAD)
             with self.assertRaisesRegex(ValueError, "Conflicting providers"):
                 pr_certificate.check_coverage({"main"}, [module + "::" + name, name],
-                                              [report, report.replace(owner, module)], HEAD)
+                                              [report, report.replace(owner, module).replace(
+                                                  "Axioms []", "Axioms [propext]")], HEAD)
             with self.assertRaisesRegex(ValueError, "provider"):
                 acceptance._report(dict(review, providers={}), audit, output)
+
+    def test_consistent_declarations_across_reports(self):
+        report = self.report.replace("Axioms [propext]", "Axioms [propext, Quot.sound]")
+        self.attach(10, report)
+        other = self.attach(11, report)
+        self.assertEqual(len(self.collect()), 2)
+        for old, new, error in [
+            ("2 private", "6 private", "private"),
+            ("Axioms [propext, Quot.sound]", "Axioms [Quot.sound]", "axiom"),
+            (f"theorem {TARGET} : True", f"theorem {TARGET} : False", "signature"),
+            (f"theorem {TARGET} : True", f"theorem {TARGET} :\n  True", "Replay both clients"),
+            ("axioms: [propext]", "axioms: [Quot.sound]", "axiom"),
+        ]:
+            with self.subTest(new=new), self.assertRaisesRegex(ValueError, error):
+                other["body"] = report.replace(old, new)
+                self.collect()
+
+    def test_whole_library_summary_agrees_across_imports(self):
+        report = self.report.replace("Axioms [propext]", "Axioms [propext, Quot.sound]")
+        root = report.replace("public import LeanGeometry.GMT.Rectifiable.Density", "public import LeanGeometry")
+        self.attach(10, report)
+        second = self.attach(11, root.replace("propext, Quot.sound", "Quot.sound, propext"))
+        self.assertEqual(len(self.collect()), 2)
+        for old, new in [
+            ("5 declarations", "6 declarations"),
+            ("2 private", "3 private"),
+            ("1 modules", "2 modules"),
+            ("propext, Quot.sound", "propext, Classical.choice"),
+        ]:
+            with self.subTest(new=new), self.assertRaisesRegex(ValueError, "Conflicting library audits"):
+                second["body"] = root.replace(old, new)
+                self.collect()
+
+    def test_public_inventory_counts_distinct_local_definitions(self):
+        with self.assertRaisesRegex(ValueError, "nonprivate"):
+            pr_certificate.check_coverage({"main"}, [TARGET], [self.report.replace("2 private", "5 private")], HEAD)
+        report = self.report.replace("2 private", "4 private").replace("1 modules", "2 modules")
+        root = report.replace("public import LeanGeometry.GMT.Rectifiable.Density", "public import LeanGeometry")
+        pr_certificate.check_coverage({"main"}, [TARGET], [report, root], HEAD)
+        for other in (root.replace(TARGET, OTHER_TARGET),
+                      root.replace("LeanGeometry.GMT.Rectifiable.Density", "LeanGeometry.Other")):
+            with self.subTest(other=other), self.assertRaisesRegex(ValueError, "nonprivate"):
+                pr_certificate.check_coverage({"main"}, [TARGET], [report, other], HEAD)
+
+    def test_axiom_order_and_import_context(self):
+        report = self.report.replace("Axioms [propext]", "Axioms [propext, Quot.sound]")
+        complete = report.replace("axioms: [propext]", "axioms: [propext, Quot.sound]")
+        self.attach(10, complete)
+        self.attach(11, report.replace("axioms: [propext]", "axioms: [Quot.sound,\n propext]"))
+        # A separate entry may pretty-print the same type differently.
+        root = complete.replace("public import LeanGeometry.GMT.Rectifiable.Density", "public import LeanGeometry")
+        self.attach(12, root.replace(" : True", " :\n  True"))
+        self.assertEqual(len(self.collect()), 3)
 
     def test_documentation_scope_rechecks_git_paths(self):
         self.pr["body"] = None
@@ -128,6 +189,42 @@ class CollectorTests(unittest.TestCase):
             self.files = {"README.md": "A", path: "D"}
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "additional Lean"):
                 self.collect(checked=set())
+
+    def test_ordinary_library_change_needs_ci_and_no_comment_or_claim_protocol(self):
+        self.files = {MAIN: "A", "test/LeanGeometryTests/GMT.lean": "M"}
+        for body in (None, "", "Claim: a sentence.\nCertificate: example"):
+            self.pr["body"] = body
+            with self.subTest(body=body), patch.object(pr_certificate, "body_fields",
+                                                       side_effect=AssertionError):
+                self.assertEqual(self.collect(checked={"."}), {})
+        with self.assertRaisesRegex(ValueError, "additional Lean"):
+            self.collect(checked=set())
+
+    def test_package_or_pin_change_keeps_library_reports(self):
+        self.pr["body"] = "Ordinary work"
+        for path in (*pr_certificate.PACKAGE_INPUTS, "docs/upstreams.json", "external/X/SOURCE_MAP.json",
+                     "external/X/F.lean", OTHER):
+            self.files = {MAIN: "M", path: "M"}
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "Missing current evidence.*main"):
+                self.collect()
+
+    def test_ordinary_receipt_binds_checks_without_asserting_review(self):
+        with tempfile.TemporaryDirectory() as temp:
+            summary = Path(temp) / "summary"
+            env = dict(GITHUB_REPOSITORY=REPO, PR_NUMBER="7", PR_HEAD=HEAD, PR_BASE=BASE,
+                       GITHUB_SHA=MERGE, RUNNER_TEMP=temp, GITHUB_STEP_SUMMARY=str(summary),
+                       CI_SCOPE='["."]', CI_RUNNERS='[{"package":"."}]')
+            with patch.dict(os.environ, env), patch.object(pr_certificate, "collect",
+                                                           return_value=({}, [], [])):
+                self.assertEqual(pr_certificate.main(), 0)
+            folder = Path(temp) / "pr-evidence"
+            self.assertEqual(list(folder.iterdir()), [folder / "verification.md"])
+            receipt = (folder / "verification.md").read_text()
+            self.assertEqual(receipt, summary.read_text())
+            for value in (REPO, "#7", HEAD, MERGE, BASE, "passed for LeanGeometry",
+                          "independent review", "no mathematical verdict"):
+                self.assertIn(value, receipt)
+            self.assertNotIn("distinct declared", receipt)
 
     def test_paper_report_cannot_cover_an_omitted_dependency_check(self):
         self.pr["body"] = None
@@ -247,17 +344,38 @@ class CollectorTests(unittest.TestCase):
 
     def test_metadata_drift(self):
         self.attach(11, self.report)
-        for change in (dict(head=dict(sha=BASE)), dict(base=dict(self.pr["base"], sha=HEAD)),
-                       dict(base=dict(self.pr["base"], ref="other")),
-                       dict(base=dict(self.pr["base"], repo={"full_name": "other/repo"})),
-                       dict(number=8), dict(merge_commit_sha=None), dict(merge_commit_sha=BASE),
-                       dict(state="closed"), dict(body="Edited")):
-            with self.subTest(change=change), self.assertRaises(ValueError):
-                self.collect(**change)
+        for self.files in (self.files, {MAIN: "M"}):
+            for change in (dict(head=dict(sha=BASE)), dict(base=dict(self.pr["base"], sha=HEAD)),
+                           dict(base=dict(self.pr["base"], ref="other")),
+                           dict(base=dict(self.pr["base"], repo={"full_name": "other/repo"})),
+                           dict(number=8), dict(merge_commit_sha=None), dict(merge_commit_sha=BASE),
+                           dict(state="closed"), dict(body="Edited")):
+                with self.subTest(files=self.files, change=change), self.assertRaises(ValueError):
+                    self.collect(**change)
+
+    def test_duplicate_claim_is_not_extra_coverage(self):
+        self.attach(7, self.report)
+        self.pr["body"] += f"Claim: {TARGET}  \n"
+        with self.assertRaisesRegex(ValueError, "Duplicate claim"):
+            self.collect()
+        # The same upstream declaration can be advertised through two different imports.
+        pr_certificate.validate_claims(["LeanGeometry.A::foo", "LeanGeometry.B::foo"])
+
+    def test_changed_comment_during_collection(self):
+        original = self.attach(34, self.report)
+        for change, error in [({"body": self.report + " "}, "changed"),
+                              ({"issue_url": original["issue_url"] + "0"}, "another PR")]:
+            comments = iter((original, {**original, **change}))
+            diff = ci_scope.Diff(self.files, {"."})
+            with self.subTest(error=error), patch.object(ci_scope, "commit", return_value=BASE), \
+                    patch.object(ci_scope, "proposed_changes", return_value=diff), \
+                    self.assertRaisesRegex(ValueError, error):
+                pr_certificate.collect(REPO, 7, HEAD, BASE, merge=MERGE, checked={"."},
+                                       fetch=lambda path: self.pr if path == PULL else next(comments))
 
     def test_repeated_comment(self):
         self.attach(11, self.report)
-        self.pr["body"] *= 2
+        self.attach(11, self.report)
         with self.assertRaisesRegex(ValueError, "once"):
             self.collect()
 
@@ -280,6 +398,9 @@ class CollectorTests(unittest.TestCase):
             for value in [HEAD, BASE, "f"*40, "#issuecomment-22"]:
                 self.assertIn(value, receipt)
             self.assertIn(f"passed for LeanGeometry, {BRIDGE} on test merge", receipt)
+            self.assertIn("2 distinct declared main targets", receipt)
+            self.assertIn("full diff for omissions", receipt)
+            self.assertIn("cannot attest to upstream cache production", receipt)
             self.assertNotIn(REVIEW["claim"], receipt)
             _, first, package, second, unusual = receipt.split("[Record ")
             self.assertIn(TARGET, first)
@@ -295,6 +416,23 @@ class CollectorTests(unittest.TestCase):
             folder = Path(temp) / "pr-evidence"
             self.assertEqual((folder / "verification.md").read_text(), receipt)
             self.assertEqual((folder / "22.txt").read_text(), self.report)
+
+    def test_oversize_summary_preserves_full_receipt_and_digest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            summary = Path(temp) / "summary"
+            env = dict(GITHUB_REPOSITORY=REPO, PR_NUMBER="7", PR_HEAD=HEAD, PR_BASE=BASE,
+                       GITHUB_SHA=MERGE, RUNNER_TEMP=temp, GITHUB_STEP_SUMMARY=str(summary),
+                       CI_SCOPE='["."]', CI_RUNNERS='[{"package":"."}]')
+            records = {"1": self.report}
+            reviews = pr_certificate.check_coverage({"main"}, [TARGET], records.values(), HEAD)
+            with patch.dict(os.environ, env), patch.object(pr_certificate, "STEP_SUMMARY_BYTES", 800), \
+                    patch.object(pr_certificate, "collect", return_value=(records, [TARGET], reviews)):
+                self.assertEqual(pr_certificate.main(), 0)
+            data = (Path(temp) / "pr-evidence/verification.md").read_bytes()
+            self.assertGreater(len(data), 800)
+            self.assertLess(len(summary.read_bytes()), 800)
+            self.assertIn(TARGET.encode(), data)
+            self.assertIn(hashlib.sha256(data).hexdigest(), summary.read_text())
 
     def test_missing_or_foreign_link(self):
         with self.assertRaisesRegex(ValueError, "main"):

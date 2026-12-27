@@ -1,0 +1,56 @@
+module
+
+public import DifferentialGeometry.Geometry.Comparison.FiniteMetric.FourPointApproximants
+public import DifferentialGeometry.Geometry.Metric.Approximation.FiniteMetric.SigmaCompact
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+open Bundle
+open scoped Manifold ContDiff ENNReal Topology
+open DifferentialGeometry.Geometry.Comparison.Toponogov
+
+namespace DifferentialGeometry.Geometry.Comparison.FiniteMetric
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [NeZero (Module.finrank ℝ E)]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type*} [MetricSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [SigmaCompactSpace M]
+  [RiemannianBundle (fun x : M => TangentSpace I x)] [IsRiemannianManifold I M]
+
+attribute [-instance] DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedAddCommGroup
+  DifferentialGeometry.Geometry.TensorField.tangentSpaceNormedSpace
+
+theorem fourPointComparison_zero_ball_finite [CompleteSpace M] {n : ℕ∞ω}
+    (g : ContMDiffRiemannianMetric I n E (TangentSpace I : M → Type _)) (hn : (2 : ℕ∞ω) ≤ n)
+    (hnorm : ∀ (x : M) (w : TangentSpace I x), ‖w‖ₑ = ENNReal.ofReal (Real.sqrt (g.inner x w w)))
+    (o : M) (R : ℝ)
+    (hsec : ∀ y ∈ Metric.ball o (32 * R), ∀ v w : TangentSpace I y,
+      0 ≤ g.sectionalCurvature y v w) :
+    fourPointComparison 0 (Metric.ball o R) := by
+  obtain ⟨gSeq, hbil, hcurv⟩ :=
+    DifferentialGeometry.Geometry.Metric.Approximation.FiniteMetric.exists_smooth_approximants_sigmaCompact g hn
+  exact fourPointComparison_zero_ball_of_approximants g hnorm gSeq hbil hcurv o R hsec
+
+theorem metricComparisonAngle_sum_le_two_pi_finite [CompleteSpace M] {n : ℕ∞ω}
+    (g : ContMDiffRiemannianMetric I n E (TangentSpace I : M → Type _)) (hn : (2 : ℕ∞ω) ≤ n)
+    (hnorm : ∀ (x : M) (w : TangentSpace I x), ‖w‖ₑ = ENNReal.ofReal (Real.sqrt (g.inner x w w)))
+    (hsec : ∀ y : M, ∀ w₁ w₂ : TangentSpace I y, 0 ≤ g.sectionalCurvature y w₁ w₂)
+    (p a b c : M) (ha : a ≠ p) (hb : b ≠ p) (hc : c ≠ p) :
+    metricComparisonAngle a p b + metricComparisonAngle b p c + metricComparisonAngle c p a ≤
+      2 * Real.pi := by
+  set R : ℝ := dist p a + dist p b + dist p c + 1 with hR
+  have hcomp := fourPointComparison_zero_ball_finite g hn hnorm p R (fun y _ => hsec y)
+  have hmem (z : M) (hz : dist p z ≤ dist p a + dist p b + dist p c) : z ∈ Metric.ball p R :=
+    Metric.mem_ball'.mpr (by linarith)
+  have h := hcomp p (Metric.mem_ball_self (by positivity)) a
+    (hmem a (by linarith [dist_nonneg (x := p) (y := b), dist_nonneg (x := p) (y := c)])) b
+    (hmem b (by linarith [dist_nonneg (x := p) (y := a), dist_nonneg (x := p) (y := c)])) c
+    (hmem c (by linarith [dist_nonneg (x := p) (y := a), dist_nonneg (x := p) (y := b)]))
+    ha hb hc
+  simpa only [comparisonAngleNegCurvature_zero, metricComparisonAngle] using h
+
+end DifferentialGeometry.Geometry.Comparison.FiniteMetric

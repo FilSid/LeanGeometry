@@ -1,0 +1,651 @@
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import Mathlib.Geometry.Manifold.VectorBundle.Hom
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Analysis.Calculus.DerivativeTest
+public import Mathlib.Analysis.Calculus.FDeriv.ContinuousMultilinearMap
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Mathlib.Analysis.Calculus.Rademacher
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.Trace
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Normed.Module.Alternating.Curry
+public import Mathlib.Analysis.ODE.Basic
+public import Mathlib.Geometry.Manifold.DerivationBundle
+public import Mathlib.Geometry.Manifold.IntegralCurve.ExistUnique
+public import Mathlib.Geometry.Manifold.Metrizable
+public import Mathlib.Geometry.Manifold.Riemannian.PathELength
+public import Mathlib.Geometry.Manifold.SmoothApprox
+public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
+public import Mathlib.LinearAlgebra.Alternating.DomCoprod
+public import Mathlib.LinearAlgebra.Alternating.Uncurry.Fin
+public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+public import Mathlib.MeasureTheory.Function.ContinuousMapDense
+public import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
+public import Mathlib.RingTheory.Derivation.Lie
+public import Mathlib.Tactic
+public import DifferentialGeometry.Geometry.Exponential.NormalBall.Defs
+public import DifferentialGeometry.Geometry.Metric.Basic
+public import DifferentialGeometry.Geometry.TensorField.Defs
+public import DifferentialGeometry.Topology.Manifold.PartialDiffeomorph.Opens
+public import DifferentialGeometry.Geometry.Connection.LeviCivita.Koszul.Lipschitz
+
+public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+universe u uE uH
+
+open Bundle Set TopologicalSpace
+open scoped Manifold ContDiff Topology
+
+namespace DifferentialGeometry.Geometry.Exponential.NormalBall.NormalBallChart
+
+
+
+
+variable {E : Type uE} [NormedAddCommGroup E] [NormedSpace Real E]
+variable [FiniteDimensional Real E]
+variable {H : Type uH} [TopologicalSpace H]
+variable {I : ModelWithCorners Real E H} [I.Boundaryless]
+variable {M : Type u} [TopologicalSpace M] [ChartedSpace H M]
+variable [IsManifold I ∞ M] [T2Space (TangentBundle I M)]
+
+
+
+namespace OverlapOn
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I ∞ M] [T2Space (TangentBundle I M)] in
+theorem source {p q : M}
+    {c : NormalBallChart (I := I) p}
+    {d : NormalBallChart (I := I) q} {U : Set E}
+    (h : c.OverlapOn d U) {z : E} (hz : z ∈ U) :
+    z ∈ c.hom.source :=
+  c.ball_subset (h z hz).1
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I ∞ M] [T2Space (TangentBundle I M)] in
+theorem target {p q : M}
+    {c : NormalBallChart (I := I) p}
+    {d : NormalBallChart (I := I) q} {U : Set E}
+    (h : c.OverlapOn d U) {z : E} (hz : z ∈ U) :
+    c.hom z ∈ d.hom.target := by
+  obtain ⟨w, hw, heq⟩ := (h z hz).2
+  rw [← heq]
+  exact d.hom.map_source (d.ball_subset hw)
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I ∞ M] [T2Space (TangentBundle I M)] in
+theorem coord_mem {p q : M}
+    {c : NormalBallChart (I := I) p}
+    {d : NormalBallChart (I := I) q} {U : Set E}
+    (h : c.OverlapOn d U) {z : E} (hz : z ∈ U) :
+    c.transition d z ∈ Metric.ball (0 : E) d.radius := by
+  obtain ⟨w, hw, heq⟩ := (h z hz).2
+  have hcoord : c.transition d z = w := by
+    change d.hom.symm (c.hom z) = w
+    rw [← heq]
+    exact d.hom.left_inv (d.ball_subset hw)
+  rw [hcoord]
+  exact hw
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I ∞ M] [T2Space (TangentBundle I M)] in
+theorem map_eq {p q : M}
+    {c : NormalBallChart (I := I) p}
+    {d : NormalBallChart (I := I) q} {U : Set E}
+    (h : c.OverlapOn d U) {z : E} (hz : z ∈ U) :
+    d.hom (c.transition d z) = c.hom z := by
+  change d.hom (d.hom.symm (c.hom z)) = c.hom z
+  exact d.hom.right_inv (h.target hz)
+
+end OverlapOn
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I ∞ M] [T2Space (TangentBundle I M)] in
+theorem transition_smooth {p q : M}
+    (c : NormalBallChart (I := I) p)
+    (d : NormalBallChart (I := I) q) {U : Set E}
+    (hovl : c.OverlapOn d U) :
+    ContDiffOn Real (⊤ : ℕ∞) (c.transition d) U := by
+  rw [← contMDiffOn_iff_contDiffOn]
+  have hc : ContMDiffOn (modelWithCornersSelf Real E) I ∞ c.hom U :=
+    c.smooth_to.mono fun z hz => (hovl z hz).1
+  have hmap : MapsTo c.hom U
+      (d.hom '' Metric.ball (0 : E) d.radius) :=
+    fun z hz => (hovl z hz).2
+  have hcomp := d.smooth_inv.comp hc hmap
+  change ContMDiffOn (modelWithCornersSelf Real E)
+    (modelWithCornersSelf Real E) ∞ (c.transition d) U at hcomp
+  exact hcomp
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I ∞ M] [T2Space (TangentBundle I M)] in
+theorem transition_cancel {p q : M}
+    (c : NormalBallChart (I := I) p)
+    (d : NormalBallChart (I := I) q) {U : Set E}
+    (hovl : c.OverlapOn d U) {z : E} (hz : z ∈ U) :
+    d.transition c (c.transition d z) = z := by
+  change c.hom.symm (d.hom (c.transition d z)) = z
+  rw [hovl.map_eq hz]
+  exact c.hom.left_inv (hovl.source hz)
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I ∞ M] [T2Space (TangentBundle I M)] in
+@[simp] theorem tangent_zero {p : M}
+    (c : NormalBallChart (I := I) p) :
+    c.tangent 0 = (⟨p, (0 : E)⟩ : TangentBundle I M) := by
+  simp only [tangent, Prod.fst_zero, Prod.snd_zero]
+  rw [c.map_zero]
+  apply TotalSpace.mk_inj.mpr
+  change (mfderiv (modelWithCornersSelf Real E) I
+    (fun u : E => c.hom u) 0) 0 = (0 : E)
+  exact ContinuousLinearMap.map_zero _
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space (TangentBundle I M)] in
+theorem transition_isom (g : SmoothRiemannianMetric I M) {p q : M}
+    (c : NormalBallChart (I := I) p)
+    (d : NormalBallChart (I := I) q) {U : Set E}
+    (hovl : c.OverlapOn d U) {z : E} (hz : z ∈ U) (u v : E) :
+    d.metric g (c.transition d z)
+        (fderiv Real (c.transition d) z u)
+        (fderiv Real (c.transition d) z v) =
+      c.metric g z u v := by
+  have hcz : z ∈ c.hom.source := hovl.source hz
+  have htarget : c.hom z ∈ d.hom.target := hovl.target hz
+  have hdz : c.transition d z ∈ d.hom.source :=
+    d.ball_subset (hovl.coord_mem hz)
+  have hcDiff : MDifferentiableAt (modelWithCornersSelf Real E) I c.hom z :=
+    ((c.hom.contMDiffOn_toFun.mdifferentiableOn one_ne_zero z hcz).mdifferentiableAt
+      (c.hom.open_source.mem_nhds hcz))
+  have hdInvDiff : MDifferentiableAt I (modelWithCornersSelf Real E)
+      d.hom.symm (c.hom z) :=
+    ((d.hom.symm.contMDiffOn_toFun.mdifferentiableOn one_ne_zero
+      (c.hom z) htarget).mdifferentiableAt
+        (d.hom.open_target.mem_nhds htarget))
+  have htransDiff : MDifferentiableAt (modelWithCornersSelf Real E)
+      (modelWithCornersSelf Real E) (c.transition d) z := by
+    have hcomp := hdInvDiff.comp z hcDiff
+    change MDifferentiableAt (modelWithCornersSelf Real E)
+      (modelWithCornersSelf Real E) (c.transition d) z at hcomp
+    exact hcomp
+  have hdDiff : MDifferentiableAt (modelWithCornersSelf Real E) I
+      d.hom (c.transition d z) :=
+    ((d.hom.contMDiffOn_toFun.mdifferentiableOn one_ne_zero
+      (c.transition d z) hdz).mdifferentiableAt
+        (d.hom.open_source.mem_nhds hdz))
+  have hnear : ∀ᶠ w in nhds z, c.hom w ∈ d.hom.target :=
+    hcDiff.continuousAt.eventually (d.hom.open_target.mem_nhds htarget)
+  have heq : d.hom ∘ c.transition d =ᶠ[nhds z] c.hom := by
+    filter_upwards [hnear] with w hw
+    change d.hom (d.hom.symm (c.hom w)) = c.hom w
+    exact d.hom.right_inv hw
+  have hcomp :
+      (mfderiv (modelWithCornersSelf Real E) I d.hom
+        (c.transition d z)).comp
+          (mfderiv (modelWithCornersSelf Real E)
+            (modelWithCornersSelf Real E) (c.transition d) z) =
+        mfderiv (modelWithCornersSelf Real E) I c.hom z := by
+    have hderiv := Filter.EventuallyEq.mfderiv_eq
+      (I := modelWithCornersSelf Real E) (I' := I) heq
+    rw [mfderiv_comp z hdDiff htransDiff] at hderiv
+    exact hderiv.trans (by ext w; rfl)
+  rw [d.metric_apply g, c.metric_apply g, hovl.map_eq hz]
+  have hu := DFunLike.congr_fun hcomp u
+  have hv := DFunLike.congr_fun hcomp v
+  rw [mfderiv_eq_fderiv (𝕜 := Real) (E := E) (E' := E)
+    (f := c.transition d) (x := z)] at hu hv
+  change (mfderiv (modelWithCornersSelf Real E) I d.hom
+      (c.transition d z))
+        (fderiv Real (c.transition d) z u) =
+      mfderiv (modelWithCornersSelf Real E) I c.hom z u at hu
+  change (mfderiv (modelWithCornersSelf Real E) I d.hom
+      (c.transition d z))
+        (fderiv Real (c.transition d) z v) =
+      mfderiv (modelWithCornersSelf Real E) I c.hom z v at hv
+  exact congrArg₂
+    (fun a b => g.inner (c.hom z) a b) hu hv
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space (TangentBundle I M)] in
+private theorem push_smooth {p : M}
+    (c : NormalBallChart (I := I) p) {U : Set E}
+    (hU : IsOpen U)
+    (hf : ContMDiffOn (modelWithCornersSelf Real E) I ∞ c.hom U)
+    (v : E) :
+    ContMDiffOn (modelWithCornersSelf Real E)
+      (I.prod (modelWithCornersSelf Real E)) ∞
+      (fun z => TotalSpace.mk' E
+        (E := fun b : M => TangentSpace I b)
+        (c.hom z)
+        (mfderiv (modelWithCornersSelf Real E) I c.hom z v)) U := by
+  have htm :=
+    hf.contMDiffOn_tangentMapWithin (m := ∞) le_rfl hU.uniqueMDiffOn
+  have hσ : ContMDiff (modelWithCornersSelf Real E)
+      (modelWithCornersSelf Real E).tangent ∞
+      (fun z : E =>
+        (TotalSpace.mk' E z v :
+          TangentBundle (modelWithCornersSelf Real E) E)) :=
+    (contMDiff_vectorSpace_iff_contDiff
+      (V := fun _ : E => v)).mpr contDiff_const
+  have hcomp : ContMDiffOn (modelWithCornersSelf Real E) I.tangent ∞
+      (fun z => tangentMapWithin (modelWithCornersSelf Real E) I
+        c.hom U (TotalSpace.mk' E z v)) U :=
+    htm.comp (hσ.contMDiffOn (s := U)) (fun z hz => hz)
+  refine hcomp.congr ?_
+  intro z hz
+  have hmf : mfderivWithin (modelWithCornersSelf Real E) I
+      c.hom U z =
+      mfderiv (modelWithCornersSelf Real E) I c.hom z :=
+    mfderivWithin_of_isOpen hU hz
+  change TotalSpace.mk' E (E := fun b : M => TangentSpace I b)
+      (c.hom z)
+      (mfderiv (modelWithCornersSelf Real E) I c.hom z v) =
+    tangentMapWithin (modelWithCornersSelf Real E) I c.hom U
+      (TotalSpace.mk' E z v)
+  dsimp only [tangentMapWithin]
+  rw [hmf]
+
+omit [I.Boundaryless] [T2Space (TangentBundle I M)] in
+theorem metric_cont_diff_on (g : SmoothRiemannianMetric I M) {p : M}
+    (c : NormalBallChart (I := I) p) {U : Set E}
+    (hU : IsOpen U)
+    (hf : ContMDiffOn (modelWithCornersSelf Real E) I ∞ c.hom U) :
+    ContDiffOn Real (⊤ : ℕ∞) (c.metric g) U := by
+  have hscalar : ∀ v w : E,
+      ContMDiffOn (modelWithCornersSelf Real E)
+        (modelWithCornersSelf Real Real) ∞
+        (fun z => g.inner (c.hom z)
+          (mfderiv (modelWithCornersSelf Real E) I c.hom z v)
+          (mfderiv (modelWithCornersSelf Real E) I c.hom z w)) U := by
+    intro v w
+    have hg : ContMDiffOn (modelWithCornersSelf Real E)
+        (I.prod (modelWithCornersSelf Real
+          (E →L[Real] E →L[Real] Real))) ∞
+        (fun z => TotalSpace.mk'
+          (E →L[Real] E →L[Real] Real)
+          (E := fun b : M =>
+            TangentSpace I b →L[Real] TangentSpace I b →L[Real] Real)
+          (c.hom z) (g.inner (c.hom z))) U :=
+      g.contMDiff.comp_contMDiffOn hf
+    have hv := c.push_smooth hU hf v
+    have hw := c.push_smooth hU hf w
+    have htotal : ContMDiffOn (modelWithCornersSelf Real E)
+        (I.prod (modelWithCornersSelf Real Real)) ∞
+        (fun z => TotalSpace.mk' Real
+          (E := Bundle.Trivial M Real)
+          (c.hom z)
+          (g.inner (c.hom z)
+            (mfderiv (modelWithCornersSelf Real E) I c.hom z v)
+            (mfderiv (modelWithCornersSelf Real E) I c.hom z w))) U :=
+      ContMDiffOn.clm_bundle_apply₂
+        (E₁ := fun b : M => TangentSpace I b)
+        (E₂ := fun b : M => TangentSpace I b)
+        (E₃ := fun _ : M => Real)
+        (b := fun z => c.hom z)
+        (ψ := fun z => g.inner (c.hom z))
+        (v := fun z =>
+          mfderiv (modelWithCornersSelf Real E) I c.hom z v)
+        (w := fun z =>
+          mfderiv (modelWithCornersSelf Real E) I c.hom z w)
+        hg hv hw
+    intro z hz
+    have h_at := htotal z hz
+    rw [contMDiffWithinAt_totalSpace_iff] at h_at
+    exact h_at.2
+  rw [contDiffOn_clm_apply]
+  intro v
+  rw [contDiffOn_clm_apply]
+  intro w
+  rw [← contMDiffOn_iff_contDiffOn]
+  exact (hscalar v w).congr fun z _ => c.metric_apply g z v w
+
+namespace MetricDerivBound
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space (TangentBundle I M)] in
+theorem of_eq_on (g : SmoothRiemannianMetric I M) {p₀ : M}
+    {c : NormalBallChart (I := I) p₀} {U : Set E} (hU : IsOpen U)
+    {f : E → E →L[Real] E →L[Real] Real} {p : Nat} {C : Real}
+    (heq : Set.EqOn (c.metric g) f U)
+    (hf : ∀ z ∈ U, ‖iteratedFDeriv Real p f z‖ ≤ C) :
+    c.MetricDerivBound g U p C := by
+  intro z hz
+  have hev : c.metric g =ᶠ[nhds z] f :=
+    Filter.eventuallyEq_of_mem (hU.mem_nhds hz) fun q hq => heq hq
+  rw [(Filter.EventuallyEq.iteratedFDeriv Real hev p).eq_of_nhds]
+  exact hf z hz
+
+end MetricDerivBound
+
+namespace MetricEquivOn
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space (TangentBundle I M)] in
+theorem coercive (g : SmoothRiemannianMetric I M) {p : M}
+    {c : NormalBallChart (I := I) p} {U : Set E}
+    (h : c.MetricEquivOn g U) {z : E} (hz : z ∈ U) :
+    IsCoercive (c.metric g z) := by
+  refine ⟨1 / 2, by norm_num, ?_⟩
+  intro v
+  simpa [pow_two, mul_assoc] using (h z hz v).1
+
+omit [I.Boundaryless] [T2Space (TangentBundle I M)] in
+theorem sharp_norm_le (g : SmoothRiemannianMetric I M) {p : M}
+    {c : NormalBallChart (I := I) p} {U : Set E}
+    (h : c.MetricEquivOn g U) {z : E} (hz : z ∈ U)
+    (eta : E →L[Real] Real) :
+    ‖(h.coercive g hz).sharp eta‖ ≤ 2 * ‖eta‖ := by
+  have hbound := IsCoercive.sharp_norm_le (h.coercive g hz)
+    (c := (1 / 2 : Real)) (by norm_num)
+    (fun v => by simpa [pow_two, mul_assoc] using (h z hz v).1) eta
+  norm_num at hbound ⊢
+  exact hbound
+
+attribute [-instance] TensorField.tangentSpaceNormedAddCommGroup
+  TensorField.tangentSpaceNormedSpace in
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space (TangentBundle I M)] in
+theorem abs_apply_le (g : SmoothRiemannianMetric I M) {p : M}
+    {c : NormalBallChart (I := I) p} {U : Set E}
+    (h : c.MetricEquivOn g U) {z : E} (hz : z ∈ U) (v w : E) :
+    |c.metric g z v w| ≤ 2 * ‖v‖ * ‖w‖ := by
+  let : RiemannianBundle (fun y : M ↦ TangentSpace I y) :=
+    ⟨g.toRiemannianMetric⟩
+  let dHom : E →L[Real] TangentSpace I (c.hom z) :=
+    mfderiv (modelWithCornersSelf Real E) I c.hom z
+  have hcs : |c.metric g z v w| ≤ ‖dHom v‖ * ‖dHom w‖ := by
+    rw [c.metric_apply]
+    exact abs_real_inner_le_norm (dHom v) (dHom w)
+  have hvSq : ‖dHom v‖ ^ 2 ≤ 2 * ‖v‖ ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq]
+    have hv := (h z hz v).2
+    change inner Real (dHom v) (dHom v) ≤ 2 * ‖v‖ ^ 2 at hv
+    exact hv
+  have hwSq : ‖dHom w‖ ^ 2 ≤ 2 * ‖w‖ ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq]
+    have hw := (h z hz w).2
+    change inner Real (dHom w) (dHom w) ≤ 2 * ‖w‖ ^ 2 at hw
+    exact hw
+  have hprodSq :
+      (‖dHom v‖ * ‖dHom w‖) ^ 2 ≤ (2 * ‖v‖ * ‖w‖) ^ 2 := by
+    have hmul := mul_le_mul hvSq hwSq (sq_nonneg ‖dHom w‖)
+      (mul_nonneg (by norm_num) (sq_nonneg ‖v‖))
+    nlinarith [sq_nonneg ‖v‖, sq_nonneg ‖w‖]
+  exact hcs.trans <| le_of_sq_le_sq hprodSq
+    (mul_nonneg (mul_nonneg (by norm_num) (norm_nonneg v)) (norm_nonneg w))
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space (TangentBundle I M)] in
+protected theorem deriv_zero (g : SmoothRiemannianMetric I M) {p : M}
+    {c : NormalBallChart (I := I) p} {U : Set E}
+    (h : c.MetricEquivOn g U) :
+    c.MetricDerivBound g U 0 2 := by
+  intro z hz
+  rw [norm_iteratedFDeriv_zero]
+  refine ContinuousLinearMap.opNorm_le_bound₂ _ (by norm_num) fun v w ↦ ?_
+  simpa only [Real.norm_eq_abs] using h.abs_apply_le g hz v w
+
+end MetricEquivOn
+
+namespace MetricBounds
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space (TangentBundle I M)] in
+theorem fderiv_apply_le (g : SmoothRiemannianMetric I M) {p : M}
+    {c : NormalBallChart (I := I) p} (h : c.MetricBounds g)
+    {z : E} (hz : z ∈ Metric.ball (0 : E) h.radius) (u v w : E) :
+    ‖fderiv Real (c.metric g) z u v w‖ ≤
+      h.C 1 * ‖u‖ * ‖v‖ * ‖w‖ := by
+  let D := fderiv Real (c.metric g) z
+  let T := iteratedFDeriv Real 1 (c.metric g) z
+  have hT : ‖T‖ ≤ h.C 1 := h.deriv 1 z hz
+  have hDu : ‖D u‖ ≤ h.C 1 * ‖u‖ := by
+    calc
+      ‖D u‖ = ‖T (fun _ : Fin 1 ↦ u)‖ := by
+        simp only [D, T, iteratedFDeriv_one_apply]
+      _ ≤ ‖T‖ * ∏ _ : Fin 1, ‖u‖ :=
+        ContinuousMultilinearMap.le_opNorm _ _
+      _ = ‖T‖ * ‖u‖ := by simp
+      _ ≤ h.C 1 * ‖u‖ :=
+        mul_le_mul_of_nonneg_right hT (norm_nonneg u)
+  calc
+    ‖D u v w‖ ≤ ‖D u‖ * ‖v‖ * ‖w‖ :=
+      ContinuousLinearMap.le_opNorm₂ (D u) v w
+    _ ≤ (h.C 1 * ‖u‖) * ‖v‖ * ‖w‖ := by gcongr
+    _ = h.C 1 * ‖u‖ * ‖v‖ * ‖w‖ := rfl
+
+omit [I.Boundaryless] [T2Space (TangentBundle I M)] in
+theorem koszul_vec_norm_le (g : SmoothRiemannianMetric I M) {p : M}
+    {c : NormalBallChart (I := I) p} (h : c.MetricBounds g)
+    {z : E} (hz : z ∈ Metric.ball (0 : E) h.radius) (v w : E) :
+    ‖Geodesic.Equation.koszulVec (h.equiv.coercive g hz)
+        (fderiv Real (c.metric g) z) v w‖ ≤
+      3 * h.C 1 * ‖v‖ * ‖w‖ := by
+  have hraw := Geodesic.Equation.koszul_vec_norm_le
+    (h.equiv.coercive g hz)
+    (c := (1 / 2 : Real)) (by norm_num)
+    (fun u ↦ by
+      simpa [pow_two, mul_assoc] using (h.equiv z hz u).1)
+    (fderiv Real (c.metric g) z)
+    (C := h.C 1) (h.C_nonneg 1)
+    (h.fderiv_apply_le g hz) v w
+  norm_num at hraw ⊢
+  ring_nf at hraw ⊢
+  exact hraw
+
+omit [I.Boundaryless] [T2Space (TangentBundle I M)] in
+theorem koszul_vec_pair_le (g : SmoothRiemannianMetric I M) {p : M}
+    {c : NormalBallChart (I := I) p} (h : c.MetricBounds g)
+    {z y : E}
+    (hz : z ∈ Metric.ball (0 : E) h.radius)
+    (hy : y ∈ Metric.ball (0 : E) h.radius)
+    (hmetric : ‖c.metric g y - c.metric g z‖ ≤ h.C 1 * ‖z - y‖)
+    (hjet : ∀ u v w : E,
+      ‖(fderiv Real (c.metric g) z -
+          fderiv Real (c.metric g) y) u v w‖ ≤
+        (h.C 2 * ‖z - y‖) * ‖u‖ * ‖v‖ * ‖w‖)
+    (v w : E) :
+    ‖Geodesic.Equation.koszulVec (h.equiv.coercive g hz)
+          (fderiv Real (c.metric g) z) v w -
+        Geodesic.Equation.koszulVec (h.equiv.coercive g hy)
+          (fderiv Real (c.metric g) y) v w‖ ≤
+      (6 * (h.C 1) ^ 2 + 3 * h.C 2) *
+        ‖z - y‖ * ‖v‖ * ‖w‖ := by
+  have hraw := Geodesic.Equation.koszul_vec_sub_le
+    (h.equiv.coercive g hz) (h.equiv.coercive g hy)
+    (cB := (1 / 2 : Real)) (cC := (1 / 2 : Real))
+    (by norm_num) (by norm_num)
+    (fun u ↦ by
+      simpa [pow_two, mul_assoc] using (h.equiv z hz u).1)
+    (fun u ↦ by
+      simpa [pow_two, mul_assoc] using (h.equiv y hy u).1)
+    (fderiv Real (c.metric g) z) (fderiv Real (c.metric g) y)
+    (Csub := h.C 2 * ‖z - y‖) (CF := h.C 1)
+    (mul_nonneg (h.C_nonneg 2) (norm_nonneg _))
+    (h.C_nonneg 1) hjet (h.fderiv_apply_le g hy) v w
+  norm_num at hraw
+  have hC1 : 0 ≤ h.C 1 := h.C_nonneg 1
+  calc
+    ‖Geodesic.Equation.koszulVec (h.equiv.coercive g hz)
+          (fderiv Real (c.metric g) z) v w -
+        Geodesic.Equation.koszulVec (h.equiv.coercive g hy)
+          (fderiv Real (c.metric g) y) v w‖
+        ≤ 2 * ((3 / 2 : Real) * (h.C 2 * ‖z - y‖) * ‖v‖ * ‖w‖) +
+          2 * (‖c.metric g y - c.metric g z‖ *
+            (2 * ((3 / 2 : Real) * h.C 1 * ‖v‖ * ‖w‖))) := hraw
+    _ ≤ 2 * ((3 / 2 : Real) * (h.C 2 * ‖z - y‖) * ‖v‖ * ‖w‖) +
+          2 * ((h.C 1 * ‖z - y‖) *
+            (2 * ((3 / 2 : Real) * h.C 1 * ‖v‖ * ‖w‖))) := by
+      gcongr
+    _ = (6 * (h.C 1) ^ 2 + 3 * h.C 2) *
+          ‖z - y‖ * ‖v‖ * ‖w‖ := by ring
+
+omit [FiniteDimensional ℝ E] in
+theorem fderiv_fderiv_apply
+    {G : E → E →L[Real] E →L[Real] Real} {q : E}
+    (hG : DifferentiableAt Real (fderiv Real G) q)
+    (d u v w : E) :
+    fderiv Real (fun x ↦ fderiv Real G x u v w) q d =
+      fderiv Real (fderiv Real G) q d u v w := by
+  let : NormedAddCommGroup (E →L[Real] Real) :=
+    ContinuousLinearMap.toNormedAddCommGroup
+  let : NormedSpace Real (E →L[Real] Real) :=
+    ContinuousLinearMap.toNormedSpace
+  let : NormedAddCommGroup (E →L[Real] (E →L[Real] Real)) :=
+    ContinuousLinearMap.toNormedAddCommGroup
+  let : NormedSpace Real (E →L[Real] (E →L[Real] Real)) :=
+    ContinuousLinearMap.toNormedSpace
+  have hu : HasFDerivAt (fun _ : E ↦ u) 0 q :=
+    hasFDerivAt_const (𝕜 := Real) (x := q) u
+  have hv : HasFDerivAt (fun _ : E ↦ v) 0 q :=
+    hasFDerivAt_const (𝕜 := Real) (x := q) v
+  have hw : HasFDerivAt (fun _ : E ↦ w) 0 q :=
+    hasFDerivAt_const (𝕜 := Real) (x := q) w
+  have hfirst := hG.hasFDerivAt.clm_apply hu
+  have hsecond := hfirst.clm_apply hv
+  have hthird := hsecond.clm_apply hw
+  have happ := DFunLike.congr_fun hthird.fderiv d
+  simpa using happ
+
+omit [FiniteDimensional ℝ E] in
+private theorem metric_jet_lip_on_ball
+    {G : E → E →L[Real] E →L[Real] Real} {r C1 C2 : Real}
+    (hsm : ContDiffOn Real (⊤ : ℕ∞) G (Metric.ball (0 : E) r))
+    (hC2 : 0 ≤ C2)
+    (hD1 : ∀ q ∈ Metric.ball (0 : E) r, ‖iteratedFDeriv Real 1 G q‖ ≤ C1)
+    (hD2 : ∀ q ∈ Metric.ball (0 : E) r, ‖iteratedFDeriv Real 2 G q‖ ≤ C2)
+    {z y : E} (hz : z ∈ Metric.ball (0 : E) r)
+    (hy : y ∈ Metric.ball (0 : E) r) :
+    ‖G y - G z‖ ≤ C1 * ‖z - y‖ ∧
+      ∀ u a b : E,
+        ‖(fderiv Real G z - fderiv Real G y) u a b‖ ≤
+          (C2 * ‖z - y‖) * ‖u‖ * ‖a‖ * ‖b‖ := by
+  let : NormedAddCommGroup (E →L[Real] Real) :=
+    ContinuousLinearMap.toNormedAddCommGroup
+  let : NormedSpace Real (E →L[Real] Real) :=
+    ContinuousLinearMap.toNormedSpace
+  let : NormedAddCommGroup (E →L[Real] (E →L[Real] Real)) :=
+    ContinuousLinearMap.toNormedAddCommGroup
+  let : NormedSpace Real (E →L[Real] (E →L[Real] Real)) :=
+    ContinuousLinearMap.toNormedSpace
+  let U := Metric.ball (0 : E) r
+  have hdiff : ∀ q ∈ U, DifferentiableAt Real G q := by
+    intro q hq
+    exact (hsm q hq).contDiffAt (Metric.isOpen_ball.mem_nhds hq)
+      |>.differentiableAt (by simp)
+  have hmetric : ‖G y - G z‖ ≤ C1 * ‖z - y‖ := by
+    have hmean := (convex_ball (0 : E) r).norm_image_sub_le_of_norm_fderiv_le
+      (𝕜 := Real) (C := C1) hdiff (fun q hq ↦ by
+        rw [← norm_iteratedFDeriv_one (f := G)]
+        exact hD1 q hq) hz hy
+    calc
+      ‖G y - G z‖ ≤ C1 * ‖y - z‖ := hmean
+      _ = C1 * ‖z - y‖ := by rw [norm_sub_rev]
+  have hdiffD : ∀ q ∈ U, DifferentiableAt Real (fderiv Real G) q := by
+    intro q hq
+    have hqsm := (hsm q hq).contDiffAt (Metric.isOpen_ball.mem_nhds hq)
+    have hfdsm : ContDiffAt Real 1 (fderiv Real G) q :=
+      hqsm.fderiv_right (m := 1) (by
+        change ((2 : ℕ∞) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞)
+        exact WithTop.coe_le_coe.mpr le_top)
+    exact hfdsm.differentiableAt_one
+  have hboundD : ∀ q ∈ U, ‖fderiv Real (fderiv Real G) q‖ ≤ C2 := by
+    intro q hq
+    refine ContinuousLinearMap.opNorm_le_bound _ hC2 fun d ↦ ?_
+    refine ContinuousLinearMap.opNorm_le_bound _
+      (mul_nonneg hC2 (norm_nonneg d)) fun u ↦ ?_
+    have hdu :
+        iteratedFDeriv Real 2 G q (![d, u] : Fin 2 → E) =
+          fderiv Real (fderiv Real G) q d u := by
+      rw [iteratedFDeriv_two_apply]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+    rw [← hdu]
+    calc
+      ‖iteratedFDeriv Real 2 G q (![d, u] : Fin 2 → E)‖ ≤
+          ‖iteratedFDeriv Real 2 G q‖ *
+            ∏ i : Fin 2, ‖(![d, u] : Fin 2 → E) i‖ :=
+        (iteratedFDeriv Real 2 G q).le_opNorm _
+      _ = ‖iteratedFDeriv Real 2 G q‖ * (‖d‖ * ‖u‖) := by
+        rw [Fin.prod_univ_two]
+        rfl
+      _ ≤ C2 * (‖d‖ * ‖u‖) :=
+        mul_le_mul_of_nonneg_right (hD2 q hq)
+          (mul_nonneg (norm_nonneg d) (norm_nonneg u))
+      _ = (C2 * ‖d‖) * ‖u‖ := (mul_assoc _ _ _).symm
+  have hjetNorm : ‖fderiv Real G z - fderiv Real G y‖ ≤
+      C2 * ‖z - y‖ := by
+    have hmean := (convex_ball (0 : E) r).norm_image_sub_le_of_norm_fderiv_le
+      (𝕜 := Real) (C := C2) hdiffD hboundD hz hy
+    calc
+      ‖fderiv Real G z - fderiv Real G y‖ =
+          ‖fderiv Real G y - fderiv Real G z‖ := norm_sub_rev _ _
+      _ ≤ C2 * ‖y - z‖ := hmean
+      _ = C2 * ‖z - y‖ := by rw [norm_sub_rev y z]
+  have hjet : ∀ u a b : E,
+      ‖(fderiv Real G z - fderiv Real G y) u a b‖ ≤
+        (C2 * ‖z - y‖) * ‖u‖ * ‖a‖ * ‖b‖ := by
+    intro u a b
+    have hu := ContinuousLinearMap.le_opNorm
+      (fderiv Real G z - fderiv Real G y) u
+    calc
+      ‖(fderiv Real G z - fderiv Real G y) u a b‖ ≤
+          ‖(fderiv Real G z - fderiv Real G y) u‖ * ‖a‖ * ‖b‖ :=
+        ContinuousLinearMap.le_opNorm₂ _ a b
+      _ ≤ ((C2 * ‖z - y‖) * ‖u‖) * ‖a‖ * ‖b‖ :=
+        mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right
+            (hu.trans (mul_le_mul_of_nonneg_right hjetNorm (norm_nonneg u)))
+            (norm_nonneg a)) (norm_nonneg b)
+  exact ⟨hmetric, hjet⟩
+
+omit [I.Boundaryless] [T2Space (TangentBundle I M)] in
+theorem koszul_vec_lip_on (g : SmoothRiemannianMetric I M) {p : M}
+    {c : NormalBallChart (I := I) p} (h : c.MetricBounds g)
+    {r : Real}
+    (hr : Metric.ball (0 : E) r ⊆ Metric.ball (0 : E) h.radius)
+    (hrChart : Metric.ball (0 : E) r ⊆ Metric.ball (0 : E) c.radius)
+    {z y : E} (hz : z ∈ Metric.ball (0 : E) r)
+    (hy : y ∈ Metric.ball (0 : E) r) (v w : E) :
+    ‖Geodesic.Equation.koszulVec (h.equiv.coercive g (hr hz))
+          (fderiv Real (c.metric g) z) v w -
+        Geodesic.Equation.koszulVec (h.equiv.coercive g (hr hy))
+          (fderiv Real (c.metric g) y) v w‖ ≤
+      (6 * (h.C 1) ^ 2 + 3 * h.C 2) *
+        ‖z - y‖ * ‖v‖ * ‖w‖ := by
+  exact DifferentialGeometry.Geometry.Connection.koszulVec_sub_le_of_bounds
+    (U := Metric.ball (0 : E) r) (B := c.metric g) (C1 := h.C 1) (C2 := h.C 2)
+    Metric.isOpen_ball (convex_ball 0 r)
+    (((c.metric_cont_diff_on g Metric.isOpen_ball c.smooth_to).mono hrChart).of_le
+      (by norm_num))
+    (fun z hz u => by
+      simpa [pow_two, mul_assoc] using (h.equiv z (hr hz) u).1)
+    (fun z hz => h.deriv 1 z (hr hz))
+    (fun z hz => h.deriv 2 z (hr hz)) hz hy (v := v) (w := w)
+
+omit [I.Boundaryless] [T2Space (TangentBundle I M)] in
+theorem koszul_accel_lip_on (g : SmoothRiemannianMetric I M) {p : M}
+    {c : NormalBallChart (I := I) p} (h : c.MetricBounds g)
+    {r : Real}
+    (hr : Metric.ball (0 : E) r ⊆ Metric.ball (0 : E) h.radius)
+    (hrChart : Metric.ball (0 : E) r ⊆ Metric.ball (0 : E) c.radius)
+    {z y : E × E} {R : Real} (hR : 0 ≤ R)
+    (hz : z.1 ∈ Metric.ball (0 : E) r)
+    (hy : y.1 ∈ Metric.ball (0 : E) r)
+    (hzv : ‖z.2‖ ≤ R) (hyv : ‖y.2‖ ≤ R) :
+    ‖Geodesic.Equation.koszulVec (h.equiv.coercive g (hr hz))
+          (fderiv Real (c.metric g) z.1) z.2 z.2 -
+        Geodesic.Equation.koszulVec (h.equiv.coercive g (hr hy))
+          (fderiv Real (c.metric g) y.1) y.2 y.2‖ ≤
+      ((6 * (h.C 1) ^ 2 + 3 * h.C 2) * R ^ 2 +
+          6 * h.C 1 * R) * ‖z - y‖ := by
+  exact DifferentialGeometry.Geometry.Connection.koszulVec_diag_sub_le_of_bounds
+    (U := Metric.ball (0 : E) r) (B := c.metric g) (C1 := h.C 1) (C2 := h.C 2)
+    Metric.isOpen_ball (convex_ball 0 r)
+    (((c.metric_cont_diff_on g Metric.isOpen_ball c.smooth_to).mono hrChart).of_le
+      (by norm_num))
+    (fun z hz u => by
+      simpa [pow_two, mul_assoc] using (h.equiv z (hr hz) u).1)
+    (fun z hz => h.deriv 1 z (hr hz))
+    (fun z hz => h.deriv 2 z (hr hz)) hR hz hy hzv hyv
+
+end MetricBounds
+
+
+
+
+end DifferentialGeometry.Geometry.Exponential.NormalBall.NormalBallChart

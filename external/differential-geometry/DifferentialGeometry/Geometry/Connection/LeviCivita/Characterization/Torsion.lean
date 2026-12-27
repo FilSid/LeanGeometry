@@ -1,0 +1,347 @@
+module
+
+public import DifferentialGeometry.Geometry.Connection.LeviCivita.Metric
+
+public import DifferentialGeometry.Geometry.Connection.LeviCivita.Basic
+public import DifferentialGeometry.Geometry.Connection.LeviCivita.Koszul.Scalar
+public import DifferentialGeometry.Geometry.Coordinates.Connection.Christoffel
+public import DifferentialGeometry.Geometry.Coordinates.Frame.Coordinate
+public import DifferentialGeometry.Geometry.Metric.TensorInner.Cotangent.InverseMetric
+public import DifferentialGeometry.Geometry.Metric.TensorInner.Cotangent.Riemannian
+
+public section
+
+
+
+namespace DifferentialGeometry.Geometry.Connection
+
+open _root_.Bundle
+open DifferentialGeometry.Geometry.Coordinates
+open DifferentialGeometry.Geometry.Metric.TensorInner.Cotangent
+open scoped Manifold ContDiff
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace Real E]
+variable [FiniteDimensional Real E] [completeSpaceE : CompleteSpace E]
+variable {H : Type*} [TopologicalSpace H]
+variable {I : ModelWithCorners Real E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+variable [SigmaCompactSpace M] [T2Space M]
+
+omit [SigmaCompactSpace M] [T2Space M] in
+theorem torsion_free_at_apply
+    {cov : CovariantDerivative I E (TangentSpace I : M -> Type _)}
+    {x : M}
+    (htf : IsTorsionFreeAt (I := I) cov x)
+    {X Y : (p : M) -> TangentSpace I p}
+    (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) :
+    cov Y x (X x) - cov X x (Y x) = VectorField.mlieBracket I X Y x := by
+  unfold IsTorsionFreeAt at htf
+  have hzero :=
+    congrArg
+      (fun T : TangentSpace I x →L[Real] TangentSpace I x →L[Real] TangentSpace I x =>
+        T (X x) (Y x))
+      htf
+  change cov.torsion x (X x) (Y x) = 0 at hzero
+  rw [cov.torsion_apply hX hY] at hzero
+  exact sub_eq_zero.mp hzero
+
+omit [SigmaCompactSpace M] [T2Space M] in
+theorem torsion_free_apply
+    {cov : CovariantDerivative I E (TangentSpace I : M -> Type _)}
+    (htf : IsTorsionFree (I := I) cov)
+    {x : M} {X Y : (p : M) -> TangentSpace I p}
+    (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) :
+    cov Y x (X x) - cov X x (Y x) = VectorField.mlieBracket I X Y x :=
+  torsion_free_at_apply (I := I) (htf x) hX hY
+
+omit [SigmaCompactSpace M] [T2Space M] in
+theorem difference_symm_of_torsion_eq
+    (cov cov' : CovariantDerivative I E (TangentSpace I : M -> Type _))
+    {x : M} (h : cov.torsion x = cov'.torsion x)
+    (X Y : ContMDiffSection I E (∞ : WithTop ℕ∞) (TangentSpace I : M -> Type _)) :
+    ((CovariantDerivative.difference cov cov' x) (Y x)) (X x) =
+      ((CovariantDerivative.difference cov cov' x) (X x)) (Y x) := by
+  have hdY := IsCovariantDerivativeOn.difference_apply
+    (hcov := cov.isCovariantDerivativeOnUniv) (hcov' := cov'.isCovariantDerivativeOnUniv)
+    (σ := fun p : M => Y p) (x := x) (hx := by trivial)
+    (Y.contMDiff.contMDiffAt.mdifferentiableAt (by simp))
+  have hdX := IsCovariantDerivativeOn.difference_apply
+    (hcov := cov.isCovariantDerivativeOnUniv) (hcov' := cov'.isCovariantDerivativeOnUniv)
+    (σ := fun p : M => X p) (x := x) (hx := by trivial)
+    (X.contMDiff.contMDiffAt.mdifferentiableAt (by simp))
+  have h1 : ((CovariantDerivative.difference cov cov' x) (Y x)) (X x)
+      = (cov (fun p : M => Y p) x) (X x) - (cov' (fun p : M => Y p) x) (X x) := by
+    have h' := congrArg
+      (fun L : TangentSpace I x →L[Real] TangentSpace I x => L (X x)) hdY
+    change ((cov.isCovariantDerivativeOnUniv.difference
+      cov'.isCovariantDerivativeOnUniv x) (Y x)) (X x) = _
+    exact h'
+  have h2 : ((CovariantDerivative.difference cov cov' x) (X x)) (Y x)
+      = (cov (fun p : M => X p) x) (Y x) - (cov' (fun p : M => X p) x) (Y x) := by
+    have h' := congrArg
+      (fun L : TangentSpace I x →L[Real] TangentSpace I x => L (Y x)) hdX
+    change ((cov.isCovariantDerivativeOnUniv.difference
+      cov'.isCovariantDerivativeOnUniv x) (X x)) (Y x) = _
+    exact h'
+  have ht := cov.torsion_apply
+    (x := x) (X := fun p : M => X p) (Y := fun p : M => Y p)
+    (X.contMDiff.contMDiffAt.mdifferentiableAt (by simp))
+    (Y.contMDiff.contMDiffAt.mdifferentiableAt (by simp))
+  have ht' := cov'.torsion_apply
+    (x := x) (X := fun p : M => X p) (Y := fun p : M => Y p)
+    (X.contMDiff.contMDiffAt.mdifferentiableAt (by simp))
+    (Y.contMDiff.contMDiffAt.mdifferentiableAt (by simp))
+  rw [h] at ht
+  rw [h1, h2]
+  linear_combination (norm := module) ht' - ht
+
+omit [SigmaCompactSpace M] [T2Space M] in
+theorem torsion_free_family_apply
+    {D : Analysis.TimeInterval.RealTimeInterval}
+    {G : DifferentialGeometry.Geometry.Metric.Family.MetricConnectionFamilyOn (I := I) (M := M) D}
+    (htf : IsTorsionFreeFamilyOn (I := I) G)
+    (t : Analysis.TimeInterval.RealTimeInterval.FlowTime D)
+    {x : M} {X Y : (p : M) -> TangentSpace I p}
+    (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) :
+    G.connectionAt t Y x (X x) - G.connectionAt t X x (Y x) =
+      VectorField.mlieBracket I X Y x :=
+  torsion_free_apply (I := I) (htf t) hX hY
+
+omit [CompleteSpace E] [SigmaCompactSpace M] [T2Space M] in
+theorem koszulScalar_coordinateFrame_eq_metric_derivs_of_mem
+    (g : SmoothRiemannianMetric I M)
+    (x0 : M) {x : M} (hx : x ∈ coordinateFrameSet (I := I) x0)
+    (i j l : CoordinateIdx (𝕜 := Real) E) :
+    koszulScalar (I := I) g
+        (coordinateFrameAt (I := I) x0 i)
+        (coordinateFrameAt (I := I) x0 j)
+        (coordinateFrameAt (I := I) x0 l) x =
+      mvfderiv (I := I) ((fun y : M =>
+          g.inner y (coordinateFrameAt (I := I) x0 j y)
+            (coordinateFrameAt (I := I) x0 l y))) (x) (((coordinateFrameAt (I := I) x0 i)) (x)) +
+      mvfderiv (I := I) ((fun y : M =>
+          g.inner y (coordinateFrameAt (I := I) x0 i y)
+            (coordinateFrameAt (I := I) x0 l y))) (x) (((coordinateFrameAt (I := I) x0 j)) (x)) -
+      mvfderiv (I := I) ((fun y : M =>
+          g.inner y (coordinateFrameAt (I := I) x0 i y)
+            (coordinateFrameAt (I := I) x0 j y))) (x) (((coordinateFrameAt (I := I) x0 l)) (x)) := by
+  unfold koszulScalar
+  rw [show
+      (fun y : M =>
+        g.inner y (coordinateFrameAt (I := I) x0 l y)
+          (coordinateFrameAt (I := I) x0 i y)) =
+      (fun y : M =>
+        g.inner y (coordinateFrameAt (I := I) x0 i y)
+          (coordinateFrameAt (I := I) x0 l y)) by
+        funext y
+        exact g.symm y (coordinateFrameAt (I := I) x0 l y)
+          (coordinateFrameAt (I := I) x0 i y)]
+  simp [coordinateFrameAt_bracket_zero_of_mem (I := I) hx i j,
+    coordinateFrameAt_bracket_zero_of_mem (I := I) hx j l,
+    coordinateFrameAt_bracket_zero_of_mem (I := I) hx l i]
+
+omit [CompleteSpace E] [SigmaCompactSpace M] [T2Space M] in
+theorem koszulScalar_coordinateFrame_symm
+    (g : SmoothRiemannianMetric I M)
+    (x0 : M) (i j : CoordinateIdx (𝕜 := Real) E)
+    (Z : (p : M) -> TangentSpace I p) :
+    (1 / 2 : Real) *
+        koszulScalar (I := I) g (coordinateFrameAt (I := I) x0 i)
+          (coordinateFrameAt (I := I) x0 j) Z x0 =
+      (1 / 2 : Real) *
+        koszulScalar (I := I) g (coordinateFrameAt (I := I) x0 j)
+          (coordinateFrameAt (I := I) x0 i) Z x0 :=
+  sub_eq_zero.mp (by
+    simpa [coordinateFrameAt_bracket_zero (I := I) x0 i j] using
+      koszulScalar_swap_sub (I := I) g (coordinateFrameAt (I := I) x0 i)
+        (coordinateFrameAt (I := I) x0 j) Z x0)
+
+omit [SigmaCompactSpace M] [T2Space M] in
+theorem coordinate_torsion_coeff_eq_christoffel_skew
+    (cov : CovariantDerivative I E (TangentSpace I : M -> Type _))
+    (x0 : M) (i j k : CoordinateIdx (𝕜 := Real) E) :
+    (coordinateFrameAt_isLocalFrame_one (I := I) x0).coeff k x0
+        (cov.torsion x0
+          (coordinateFrameAt (I := I) x0 i x0)
+          (coordinateFrameAt (I := I) x0 j x0)) =
+      Connection.christoffelSymbolInFrame cov (coordinateFrameAt (I := I) x0)
+          (coordinateFrameAt_isLocalFrame_one (I := I) x0) x0 i j k -
+        Connection.christoffelSymbolInFrame cov (coordinateFrameAt (I := I) x0)
+          (coordinateFrameAt_isLocalFrame_one (I := I) x0) x0 j i k := by
+  let hframe := coordinateFrameAt_isLocalFrame_one (I := I) x0
+  have h := DifferentialGeometry.Geometry.Coordinates.Connection.torsion_coeff_eq_christoffel_skew
+    (I := I) cov (coordinateFrameAt (I := I) x0) hframe i j k
+    (coordinateFrameAt_mdifferentiableAt (I := I) x0 i)
+    (coordinateFrameAt_mdifferentiableAt (I := I) x0 j)
+  rw [coordinateFrameAt_bracket_zero (I := I) x0 i j] at h
+  simpa [hframe] using h
+
+omit [SigmaCompactSpace M] [T2Space M] in
+theorem coordinate_christoffel_symm_of_torsionFree
+    {cov : CovariantDerivative I E (TangentSpace I : M -> Type _)}
+    (htf : IsTorsionFree (I := I) cov)
+    (x0 : M) (i j k : CoordinateIdx (𝕜 := Real) E) :
+    Connection.christoffelSymbolInFrame cov (coordinateFrameAt (I := I) x0)
+        (coordinateFrameAt_isLocalFrame_one (I := I) x0) x0 i j k =
+      Connection.christoffelSymbolInFrame cov (coordinateFrameAt (I := I) x0)
+        (coordinateFrameAt_isLocalFrame_one (I := I) x0) x0 j i k := by
+  have hzero :
+      (coordinateFrameAt_isLocalFrame_one (I := I) x0).coeff k x0
+          (cov.torsion x0
+            (coordinateFrameAt (I := I) x0 i x0)
+            (coordinateFrameAt (I := I) x0 j x0)) = 0 := by
+    rw [htf x0]
+    simp
+  have hskew := coordinate_torsion_coeff_eq_christoffel_skew
+    (I := I) cov x0 i j k
+  rw [hzero] at hskew
+  exact sub_eq_zero.mp hskew.symm
+
+omit [SigmaCompactSpace M] [T2Space M] in
+omit completeSpaceE in
+theorem leviCivitaConnection_coordinateFrame_apply_symm
+    (g : SmoothRiemannianMetric I M) (x0 : M) (i j : CoordinateIdx (𝕜 := Real) E) :
+    (leviCivitaConnection (I := I) g
+        (coordinateFrameAt (I := I) x0 j) x0)
+        (coordinateFrameAt (I := I) x0 i x0) =
+        (leviCivitaConnection (I := I) g
+        (coordinateFrameAt (I := I) x0 i) x0)
+        (coordinateFrameAt (I := I) x0 j x0) := by
+  apply DifferentialGeometry.Geometry.Metric.metricFlatLinear_injective (I := I) g x0
+  ext v
+  have hleft := leviCivitaConnection_inner_eq_koszulScalar_tangent
+    (I := I) g (coordinateFrameAt (I := I) x0 i)
+    (coordinateFrameAt (I := I) x0 j) x0
+    (coordinateFrameAt_mdifferentiableAt (I := I) x0 i)
+    (coordinateFrameAt_mdifferentiableAt (I := I) x0 j) v
+  have hright := leviCivitaConnection_inner_eq_koszulScalar_tangent
+    (I := I) g (coordinateFrameAt (I := I) x0 j)
+    (coordinateFrameAt (I := I) x0 i) x0
+    (coordinateFrameAt_mdifferentiableAt (I := I) x0 j)
+    (coordinateFrameAt_mdifferentiableAt (I := I) x0 i) v
+  have hK := koszulScalar_coordinateFrame_symm (I := I) g x0 i j
+    (DifferentialGeometry.Geometry.Connection.TensorNabla.tangentConstInChart (𝕜 := Real) (I := I) x0 ((trivializationAt E (TangentSpace I) x0).continuousLinearMapAt Real x0 v))
+  simpa [DifferentialGeometry.Geometry.Metric.metricFlatLinear_apply] using hleft.trans (hK.trans hright.symm)
+
+omit [SigmaCompactSpace M] [T2Space M] in
+omit completeSpaceE in
+theorem leviCivitaConnection_coordinate_christoffel_symm
+    (g : SmoothRiemannianMetric I M) (x0 : M) (i j k : CoordinateIdx (𝕜 := Real) E) :
+    Connection.christoffelSymbolInFrame (leviCivitaConnection (I := I) g)
+        (coordinateFrameAt (I := I) x0)
+        (coordinateFrameAt_isLocalFrame_one (I := I) x0) x0 i j k =
+      Connection.christoffelSymbolInFrame (leviCivitaConnection (I := I) g)
+        (coordinateFrameAt (I := I) x0)
+        (coordinateFrameAt_isLocalFrame_one (I := I) x0) x0 j i k := by
+  unfold Connection.christoffelSymbolInFrame
+  rw [leviCivitaConnection_coordinateFrame_apply_symm (I := I) g x0 i j]
+
+omit [SigmaCompactSpace M] [T2Space M] in
+omit completeSpaceE in
+theorem leviCivitaConnection_coordinate_christoffel_formula
+    (g : SmoothRiemannianMetric I M) (x0 : M)
+    (gInv : CoordinateIdx (𝕜 := Real) E -> CoordinateIdx (𝕜 := Real) E -> Real)
+    (hinv : MetricInverseInBasis (I := I) g x0
+      (coordinateFrameAtToBasis (I := I) x0) gInv)
+    (i j k : CoordinateIdx (𝕜 := Real) E) :
+    Connection.christoffelSymbolInFrame (leviCivitaConnection (I := I) g)
+        (coordinateFrameAt (I := I) x0)
+        (coordinateFrameAt_isLocalFrame_one (I := I) x0) x0 i j k =
+      (1 / 2 : Real) *
+        ∑ l : CoordinateIdx (𝕜 := Real) E,
+          gInv k l *
+            (mvfderiv (I := I) ((fun y : M =>
+                  g.inner y (coordinateFrameAt (I := I) x0 j y)
+                    (coordinateFrameAt (I := I) x0 l y))) (x0) (((coordinateFrameAt (I := I) x0 i)) (x0)) +
+              mvfderiv (I := I) ((fun y : M =>
+                  g.inner y (coordinateFrameAt (I := I) x0 i y)
+                    (coordinateFrameAt (I := I) x0 l y))) (x0) (((coordinateFrameAt (I := I) x0 j)) (x0)) -
+              mvfderiv (I := I) ((fun y : M =>
+                  g.inner y (coordinateFrameAt (I := I) x0 i y)
+                    (coordinateFrameAt (I := I) x0 j y))) (x0) (((coordinateFrameAt (I := I) x0 l)) (x0))) := by
+  classical
+  let frame := coordinateFrameAt (I := I) x0
+  let hframe := coordinateFrameAt_isLocalFrame_one (I := I) x0
+  let basis := coordinateFrameAtToBasis (I := I) x0
+  let A : TangentSpace I x0 :=
+    (leviCivitaConnection (I := I) g (frame j) x0) (frame i x0)
+  have hcoeff :
+      Connection.christoffelSymbolInFrame (leviCivitaConnection (I := I) g)
+          frame hframe x0 i j k = basis.coord k A := by
+    unfold Connection.christoffelSymbolInFrame A
+    rw [coordinateFrameAt_coeff_eq_toBasis_coord (I := I) x0]
+  have hcoord :
+      basis.coord k A =
+        ∑ l : CoordinateIdx (𝕜 := Real) E, gInv k l * g.inner x0 (basis l) A :=
+    coord_eq_sum_inverseMetric_mul_inner
+      (I := I) g x0 basis gInv hinv k A
+  have hinner :
+      ∀ l : CoordinateIdx (𝕜 := Real) E,
+        g.inner x0 (basis l) A =
+          (1 / 2 : Real) *
+            koszulScalar (I := I) g (frame i) (frame j) (frame l) x0 := by
+    intro l
+    have hKos := leviCivitaConnection_inner_eq_koszulScalar
+      (I := I) g (frame i) (frame j) (frame l) x0
+      (coordinateFrameAt_mdifferentiableAt (I := I) x0 i)
+      (coordinateFrameAt_mdifferentiableAt (I := I) x0 j)
+      (coordinateFrameAt_mdifferentiableAt (I := I) x0 l)
+    calc
+      g.inner x0 (basis l) A = g.inner x0 A (basis l) := by
+        exact g.symm x0 (basis l) A
+      _ = (1 / 2 : Real) *
+            koszulScalar (I := I) g (frame i) (frame j) (frame l) x0 := by
+        simpa [A, basis, frame] using hKos
+  rw [hcoeff, hcoord]
+  calc
+    (∑ l : CoordinateIdx (𝕜 := Real) E, gInv k l * g.inner x0 (basis l) A)
+        = ∑ l : CoordinateIdx (𝕜 := Real) E,
+            gInv k l * ((1 / 2 : Real) *
+              koszulScalar (I := I) g (frame i) (frame j) (frame l) x0) := by
+          refine Finset.sum_congr rfl fun l _ => ?_
+          rw [hinner l]
+    _ = (1 / 2 : Real) *
+        ∑ l : CoordinateIdx (𝕜 := Real) E,
+          gInv k l * koszulScalar (I := I) g (frame i) (frame j) (frame l) x0 := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun l _ => ?_
+          ring
+    _ = (1 / 2 : Real) *
+        ∑ l : CoordinateIdx (𝕜 := Real) E,
+          gInv k l *
+            (mvfderiv (I := I) ((fun y : M =>
+                  g.inner y (coordinateFrameAt (I := I) x0 j y)
+                    (coordinateFrameAt (I := I) x0 l y))) (x0) (((coordinateFrameAt (I := I) x0 i)) (x0)) +
+              mvfderiv (I := I) ((fun y : M =>
+                  g.inner y (coordinateFrameAt (I := I) x0 i y)
+                    (coordinateFrameAt (I := I) x0 l y))) (x0) (((coordinateFrameAt (I := I) x0 j)) (x0)) -
+              mvfderiv (I := I) ((fun y : M =>
+                  g.inner y (coordinateFrameAt (I := I) x0 i y)
+                    (coordinateFrameAt (I := I) x0 j y))) (x0) (((coordinateFrameAt (I := I) x0 l)) (x0))) := by
+          congr 1
+          refine Finset.sum_congr rfl fun l _ => ?_
+          rw [koszulScalar_coordinateFrame_eq_metric_derivs_of_mem (I := I) g x0 (coordinateFrameAt_mem (I := I) x0) i j l]
+
+omit [SigmaCompactSpace M] [T2Space M] in
+theorem leviCivitaConnection_coordinate_torsion_basis_zero
+    (g : SmoothRiemannianMetric I M) (x0 : M) (i j : CoordinateIdx (𝕜 := Real) E) :
+    (leviCivitaConnection (I := I) g).torsion x0
+        (coordinateFrameAt (I := I) x0 i x0)
+        (coordinateFrameAt (I := I) x0 j x0) = 0 := by
+  let hframe := coordinateFrameAt_isLocalFrame_one (I := I) x0
+  let hx : x0 ∈ coordinateFrameSet (I := I) x0 :=
+    coordinateFrameAt_mem (I := I) x0
+  apply (hframe.toBasisAt hx).repr.injective
+  ext k
+  have hcoeff :
+      hframe.coeff k x0
+          ((leviCivitaConnection (I := I) g).torsion x0
+            (coordinateFrameAt (I := I) x0 i x0)
+            (coordinateFrameAt (I := I) x0 j x0)) = 0 := by
+    rw [coordinate_torsion_coeff_eq_christoffel_skew
+      (I := I) (leviCivitaConnection (I := I) g) x0 i j k]
+    rw [leviCivitaConnection_coordinate_christoffel_symm (I := I) g x0 i j k]
+    ring
+  simpa [hframe, hx, IsLocalFrameOn.coeff] using hcoeff
+
+end DifferentialGeometry.Geometry.Connection

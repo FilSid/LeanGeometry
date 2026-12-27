@@ -1,6 +1,7 @@
 module
 
-import LeanGeometry.Compat.Brakke.PaperLib
+import LeanGeometry.Bridges.Brakke.PaperLib
+import LeanGeometry.MeanCurvatureFlow.Brakke.WholeSpace
 import Mathlib.Util.AssertNoSorry
 
 /-! Whole-space comparison, leaving the local formula unchanged. -/

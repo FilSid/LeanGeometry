@@ -5,7 +5,12 @@ description: Use in LeanGeometry or a fork to start, resume, review or deliver m
 
 # Geometry research in LeanGeometry
 
-Follow [project rules](../../../AGENTS.md). Use [lean-workflow](../lean-workflow/SKILL.md)
+Every participant must first read the current [project rules](../../../AGENTS.md).
+For key formal work, even solo, arrange a fresh [source review](../../../docs/acceptance.md#independent-source-review)
+as soon as authorized and feasible. Keep candidates and previous judgments
+out of the initial review. Reopen affected checks when scope grows.
+
+Use [lean-workflow](../lean-workflow/SKILL.md)
 or the relevant [LeanAFskills](../../INDEX.md) directly for search, proof,
 review and orchestration. Use these project resources as needed.
 
@@ -16,7 +21,8 @@ review and orchestration. Use these project resources as needed.
   or [recover interrupted work](../../../roadmap/agent-workflow.md#p267-recover-interrupted-work).
   Keep [the handoff](../../../roadmap/agent-workflow.md#p26-leave-a-short-usable-handoff)
   current. Use [lean-learnings](../lean-learnings/SKILL.md) for transferable Lean techniques.
-- For [formal delivery](../../../docs/acceptance.md#issue-the-result-automatically)
-  use the project issuer. For an upstream contribution follow the
-  [PR guide](../../../CONTRIBUTING.md). For intake use the
+- At [delivery](../../../docs/acceptance.md#when-to-start-acceptance)
+  match the statement and its use to the source. Link the independent
+  review for this revision. The [PR guide](../../../CONTRIBUTING.md)
+  covers checking the branch and any package reports. For intake use the
   [receiving criteria](../../../docs/acceptance.md#receiving-a-contribution).

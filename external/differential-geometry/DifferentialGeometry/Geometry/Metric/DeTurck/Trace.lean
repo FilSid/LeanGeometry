@@ -1,0 +1,342 @@
+module
+
+public import DifferentialGeometry.Geometry.Connection.ChartBridge.Scalar.Hessian
+public import DifferentialGeometry.Geometry.Connection.ConnectionDifference.Basic
+public import DifferentialGeometry.Analysis.Matrix.InverseConjugation
+
+@[expose] public section
+
+open DifferentialGeometry.Geometry.Connection
+open DifferentialGeometry.Geometry.Operator
+
+noncomputable section
+
+open Bundle Manifold Set
+open scoped Manifold Topology ContDiff Matrix
+
+namespace DifferentialGeometry.Geometry.Metric.DeTurck
+
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+variable [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M]
+
+def deTurckChartLocal (g g' : SmoothRiemannianMetric I M) (α : M) (x : M) :
+    TangentSpace I x :=
+  ∑ j : Fin (Module.finrank ℝ E), ∑ k : Fin (Module.finrank ℝ E),
+    chartInvGramMatrix (I := I) g α x j k •
+      ConnectionDifference.connectionDifference (I := I) g g' x
+        (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) α j x)
+        (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) α k x)
+
+omit [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] in
+omit [SigmaCompactSpace M] [T2Space M] in
+lemma deTurckChartLocal_def (g g' : SmoothRiemannianMetric I M) (α : M) (x : M) :
+    deTurckChartLocal (I := I) g g' α x =
+      ∑ j : Fin (Module.finrank ℝ E), ∑ k : Fin (Module.finrank ℝ E),
+        chartInvGramMatrix (I := I) g α x j k •
+          ConnectionDifference.connectionDifference (I := I) g g' x
+            (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) α j x)
+            (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) α k x) := rfl
+
+private def deTurckCobMatrix (α : M) (x : M) :
+    Matrix (Fin (Module.finrank ℝ E)) (Fin (Module.finrank ℝ E)) ℝ :=
+  Matrix.of fun i k =>
+    (DifferentialGeometry.Geometry.Coordinates.Frame.centeredChartTangentBasis (I := I) x).repr
+      ((DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) α i x : TangentSpace I x)) k
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M] in
+private lemma chartBasisVecFiber_eq_sum_model (α : M) (x : M)
+    (i : Fin (Module.finrank ℝ E)) :
+    (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) α i x : TangentSpace I x) =
+      ∑ k : Fin (Module.finrank ℝ E),
+        deTurckCobMatrix (I := I) α x i k •
+          DifferentialGeometry.Geometry.Coordinates.Frame.centeredChartTangentBasis (I := I) x k := by
+  classical
+  unfold deTurckCobMatrix
+  simp only [Matrix.of_apply]
+  exact ((DifferentialGeometry.Geometry.Coordinates.Frame.centeredChartTangentBasis (I := I) x).sum_repr
+    (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) α i x : TangentSpace I x)).symm
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M] in
+private lemma deTurckCobMatrix_eq_toMatrix_transpose (α : M) (x : M) :
+    deTurckCobMatrix (I := I) α x =
+      ((DifferentialGeometry.Geometry.Coordinates.Frame.centeredChartTangentBasis (I := I) x).toMatrix
+        (fun i : Fin (Module.finrank ℝ E) =>
+          DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) α i x))ᵀ := by
+  classical
+  unfold deTurckCobMatrix
+  ext i k
+  rfl
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M] in
+private lemma deTurckCobMatrix_isUnit (α : M) {x : M}
+    (hx : x ∈ (trivializationAt E (TangentSpace I) α).baseSet) :
+    IsUnit (deTurckCobMatrix (I := I) α x) := by
+  classical
+  rw [deTurckCobMatrix_eq_toMatrix_transpose]
+  set chartBasis : Module.Basis (Fin (Module.finrank ℝ E)) ℝ (TangentSpace I x) :=
+    DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisFamily (I := I) α hx with hCB_def
+  have hfam_eq : (fun i : Fin (Module.finrank ℝ E) =>
+      DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) α i x)
+      = (chartBasis : Fin (Module.finrank ℝ E) → TangentSpace I x) := by
+    funext i
+    rw [hCB_def]
+    exact (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisFamily_apply (I := I) α hx i).symm
+  rw [hfam_eq]
+  have hbase_unit : IsUnit ((DifferentialGeometry.Geometry.Coordinates.Frame.centeredChartTangentBasis (I := I) x).toMatrix
+      (chartBasis : Fin (Module.finrank ℝ E) → TangentSpace I x)) :=
+    ⟨⟨_, chartBasis.toMatrix (DifferentialGeometry.Geometry.Coordinates.Frame.centeredChartTangentBasis (I := I) x),
+        Module.Basis.toMatrix_mul_toMatrix_flip _ _,
+        Module.Basis.toMatrix_mul_toMatrix_flip _ _⟩, rfl⟩
+  rw [Matrix.isUnit_iff_isUnit_det] at hbase_unit ⊢
+  rwa [Matrix.det_transpose]
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M] in
+private lemma chartGramMatrix_self_eq_model (g : SmoothRiemannianMetric I M) (x : M)
+    (k l : Fin (Module.finrank ℝ E)) :
+    DifferentialGeometry.Geometry.Metric.Coordinates.chartGramMatrix (I := I) g x x k l =
+      g.inner x (DifferentialGeometry.Geometry.Coordinates.Frame.centeredChartTangentBasis (I := I) x k)
+        (DifferentialGeometry.Geometry.Coordinates.Frame.centeredChartTangentBasis (I := I) x l) := by
+  rw [DifferentialGeometry.Geometry.Metric.Coordinates.chartGramMatrix_apply, chartBasisVecFiber_self (I := I) x k,
+    chartBasisVecFiber_self (I := I) x l]
+
+omit [NeZero (Module.finrank ℝ E)] [SigmaCompactSpace M] [T2Space M] [BoundarylessManifold I M] in
+private lemma chartGramMatrix_eq_cob_conj (g : SmoothRiemannianMetric I M)
+    (α : M) (x : M) :
+    DifferentialGeometry.Geometry.Metric.Coordinates.chartGramMatrix (I := I) g α x =
+      deTurckCobMatrix (I := I) α x *
+        DifferentialGeometry.Geometry.Metric.Coordinates.chartGramMatrix (I := I) g x x *
+        (deTurckCobMatrix (I := I) α x)ᵀ := by
+  classical
+  set P := deTurckCobMatrix (I := I) α x with hP_def
+  ext i j
+  rw [DifferentialGeometry.Geometry.Metric.Coordinates.chartGramMatrix_apply]
+  have hbilinear :
+      g.inner x (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) α i x)
+          (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) α j x)
+        = ∑ k : Fin (Module.finrank ℝ E), ∑ l : Fin (Module.finrank ℝ E),
+            (P i k * P j l) *
+              g.inner x (DifferentialGeometry.Geometry.Coordinates.Frame.centeredChartTangentBasis (I := I) x k)
+                (DifferentialGeometry.Geometry.Coordinates.Frame.centeredChartTangentBasis (I := I) x l) := by
+    have hscalar : ∀ {n : ℕ} (a b : Fin n → ℝ) (u w : Fin n → TangentSpace I x),
+        g.inner x (∑ p : Fin n, a p • u p) (∑ q : Fin n, b q • w q) =
+          ∑ p : Fin n, ∑ q : Fin n, (a p * b q) * g.inner x (u p) (w q) := by
+      intro n a b u w
+      classical
+      have houter : g.inner x (∑ p : Fin n, a p • u p) =
+          ∑ p : Fin n, a p • g.inner x (u p) := by
+        rw [map_sum]
+        refine Finset.sum_congr rfl ?_
+        intro p _
+        rw [map_smul]
+      rw [houter, sum_apply]
+      refine Finset.sum_congr rfl ?_
+      intro p _
+      rw [smul_apply, smul_eq_mul]
+      rw [map_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl ?_
+      intro q _
+      rw [map_smul, smul_eq_mul]
+      ring
+    rw [chartBasisVecFiber_eq_sum_model (I := I) α x i,
+        chartBasisVecFiber_eq_sum_model (I := I) α x j]
+    exact hscalar (fun k => P i k) (fun l => P j l)
+      (fun k => DifferentialGeometry.Geometry.Coordinates.Frame.centeredChartTangentBasis (I := I) x k)
+      (fun l => DifferentialGeometry.Geometry.Coordinates.Frame.centeredChartTangentBasis (I := I) x l)
+  rw [hbilinear]
+  rw [Matrix.mul_apply]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl ?_
+  intro l _
+  rw [Matrix.mul_apply, Finset.sum_mul]
+  refine Finset.sum_congr rfl ?_
+  intro k _
+  rw [Matrix.transpose_apply, chartGramMatrix_self_eq_model (I := I) g x k l]
+  ring
+
+private def deTurckModelTrace (g g' : SmoothRiemannianMetric I M) (x : M) :
+    TangentSpace I x :=
+  ∑ p : Fin (Module.finrank ℝ E), ∑ q : Fin (Module.finrank ℝ E),
+    (DifferentialGeometry.Geometry.Metric.Coordinates.chartGramMatrix (I := I) g x x)⁻¹ p q •
+      ConnectionDifference.connectionDifference (I := I) g g' x
+        (DifferentialGeometry.Geometry.Coordinates.Frame.centeredChartTangentBasis (I := I) x p)
+        (DifferentialGeometry.Geometry.Coordinates.Frame.centeredChartTangentBasis (I := I) x q)
+
+omit [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] in
+omit [SigmaCompactSpace M] [T2Space M] in
+private lemma deTurckChartLocal_eq_modelTrace (g g' : SmoothRiemannianMetric I M)
+    (α : M) {x : M}
+    (hx : x ∈ (trivializationAt E (TangentSpace I) α).baseSet) :
+    deTurckChartLocal (I := I) g g' α x = deTurckModelTrace (I := I) g g' x := by
+  classical
+  set n := Module.finrank ℝ E with hn_def
+  set P := deTurckCobMatrix (I := I) α x with hP_def
+  set Gx := DifferentialGeometry.Geometry.Metric.Coordinates.chartGramMatrix (I := I) g x x with hGx_def
+  set Gα := DifferentialGeometry.Geometry.Metric.Coordinates.chartGramMatrix (I := I) g α x with hGα_def
+  set A := ConnectionDifference.connectionDifference (I := I) g g' x with hA_def
+  set e := fun k : Fin n => DifferentialGeometry.Geometry.Coordinates.Frame.centeredChartTangentBasis (I := I) x k with he_def
+  have hP_unit : IsUnit P := deTurckCobMatrix_isUnit (I := I) α hx
+  have hGα_eq : Gα = P * Gx * Pᵀ := chartGramMatrix_eq_cob_conj (I := I) g α x
+  have hframe : ∀ j : Fin n,
+      (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) α j x : TangentSpace I x) =
+        ∑ p : Fin n, P j p • e p := fun j =>
+    chartBasisVecFiber_eq_sum_model (I := I) α x j
+  rw [deTurckChartLocal_def]
+  have hstep1 : ∀ j k : Fin n,
+      A (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) α j x)
+          (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) α k x) =
+        ∑ p : Fin n, ∑ q : Fin n, (P j p * P k q) • A (e p) (e q) := by
+    have hvector : ∀ {m : ℕ} (B : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] TangentSpace I x)
+        (a b : Fin m → ℝ) (u w : Fin m → TangentSpace I x),
+        B (∑ p : Fin m, a p • u p) (∑ q : Fin m, b q • w q) =
+          ∑ p : Fin m, ∑ q : Fin m, (a p * b q) • B (u p) (w q) := by
+      intro m B a b u w
+      classical
+      have houter : B (∑ p : Fin m, a p • u p) = ∑ p : Fin m, a p • B (u p) := by
+        rw [map_sum]
+        refine Finset.sum_congr rfl ?_
+        intro p _
+        rw [map_smul]
+      rw [houter, sum_apply]
+      refine Finset.sum_congr rfl ?_
+      intro p _
+      rw [smul_apply]
+      rw [map_sum, Finset.smul_sum]
+      refine Finset.sum_congr rfl ?_
+      intro q _
+      rw [map_smul, smul_smul]
+    intro j k
+    rw [hframe j, hframe k]
+    exact hvector A (fun p => P j p) (fun q => P k q) e e
+  have hcoeff : ∀ j k : Fin n,
+      chartInvGramMatrix (I := I) g α x j k = Gα⁻¹ j k := fun _ _ => rfl
+  calc
+    ∑ j : Fin n, ∑ k : Fin n,
+        chartInvGramMatrix (I := I) g α x j k •
+          A (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) α j x)
+            (DifferentialGeometry.Geometry.Coordinates.Frame.chartBasisVecFiber (I := I) α k x)
+        = ∑ j : Fin n, ∑ k : Fin n,
+            Gα⁻¹ j k •
+              ∑ p : Fin n, ∑ q : Fin n, (P j p * P k q) • A (e p) (e q) := by
+          refine Finset.sum_congr rfl (fun j _ => Finset.sum_congr rfl (fun k _ => ?_))
+          rw [hcoeff j k, hstep1 j k]
+    _ = ∑ j : Fin n, ∑ k : Fin n, ∑ p : Fin n, ∑ q : Fin n,
+            (Gα⁻¹ j k * (P j p * P k q)) • A (e p) (e q) := by
+          refine Finset.sum_congr rfl (fun j _ => Finset.sum_congr rfl (fun k _ => ?_))
+          rw [Finset.smul_sum]
+          refine Finset.sum_congr rfl (fun p _ => ?_)
+          rw [Finset.smul_sum]
+          refine Finset.sum_congr rfl (fun q _ => ?_)
+          rw [smul_smul]
+    _ = ∑ p : Fin n, ∑ q : Fin n, ∑ j : Fin n, ∑ k : Fin n,
+            (Gα⁻¹ j k * (P j p * P k q)) • A (e p) (e q) := by
+          rw [show (∑ j : Fin n, ∑ k : Fin n, ∑ p : Fin n, ∑ q : Fin n,
+                (Gα⁻¹ j k * (P j p * P k q)) • A (e p) (e q))
+              = ∑ jk : Fin n × Fin n, ∑ pq : Fin n × Fin n,
+                  (Gα⁻¹ jk.1 jk.2 * (P jk.1 pq.1 * P jk.2 pq.2)) •
+                    A (e pq.1) (e pq.2) by
+            rw [← Finset.sum_product', Finset.univ_product_univ]
+            refine Finset.sum_congr rfl (fun jk _ => ?_)
+            rw [← Finset.sum_product', Finset.univ_product_univ]]
+          rw [show (∑ p : Fin n, ∑ q : Fin n, ∑ j : Fin n, ∑ k : Fin n,
+                (Gα⁻¹ j k * (P j p * P k q)) • A (e p) (e q))
+              = ∑ pq : Fin n × Fin n, ∑ jk : Fin n × Fin n,
+                  (Gα⁻¹ jk.1 jk.2 * (P jk.1 pq.1 * P jk.2 pq.2)) •
+                    A (e pq.1) (e pq.2) by
+            rw [← Finset.sum_product', Finset.univ_product_univ]
+            refine Finset.sum_congr rfl (fun pq _ => ?_)
+            rw [← Finset.sum_product', Finset.univ_product_univ]]
+          rw [Finset.sum_comm]
+    _ = ∑ p : Fin n, ∑ q : Fin n,
+            (Pᵀ * Gα⁻¹ * P) p q • A (e p) (e q) := by
+          refine Finset.sum_congr rfl (fun p _ => Finset.sum_congr rfl (fun q _ => ?_))
+          have hpull : ∑ j : Fin n, ∑ k : Fin n,
+                (Gα⁻¹ j k * (P j p * P k q)) • A (e p) (e q)
+              = (∑ j : Fin n, ∑ k : Fin n, Gα⁻¹ j k * (P j p * P k q)) •
+                  A (e p) (e q) := by
+            rw [Finset.sum_smul]
+            refine Finset.sum_congr rfl (fun j _ => ?_)
+            rw [Finset.sum_smul]
+          rw [hpull]
+          congr 1
+          rw [Matrix.mul_apply]
+          rw [show (∑ a : Fin n, (Pᵀ * Gα⁻¹) p a * P a q)
+                = ∑ a : Fin n, ∑ b : Fin n,
+                    P b p * Gα⁻¹ b a * P a q from ?_]
+          · rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl (fun j _ => ?_)
+            refine Finset.sum_congr rfl (fun k _ => ?_)
+            ring
+          · refine Finset.sum_congr rfl (fun a _ => ?_)
+            rw [Matrix.mul_apply, Finset.sum_mul]
+            refine Finset.sum_congr rfl (fun b _ => ?_)
+            rw [Matrix.transpose_apply]
+    _ = ∑ p : Fin n, ∑ q : Fin n, Gx⁻¹ p q • A (e p) (e q) := by
+          have hconj : Pᵀ * Gα⁻¹ * P = Gx⁻¹ := by
+            rw [hGα_eq]
+            exact Matrix.transpose_mul_conj_inv_mul P Gx hP_unit
+          rw [hconj]
+    _ = deTurckModelTrace (I := I) g g' x := rfl
+
+def deTurckFun (g g' : SmoothRiemannianMetric I M) (x : M) :
+    TangentSpace I x :=
+  deTurckChartLocal (I := I) g g' x x
+
+omit [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] in
+omit [SigmaCompactSpace M] [T2Space M] in
+lemma deTurckFun_def (g g' : SmoothRiemannianMetric I M) (x : M) :
+    deTurckFun (I := I) g g' x = deTurckChartLocal (I := I) g g' x x := rfl
+
+omit [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] in
+omit [SigmaCompactSpace M] [T2Space M] in
+theorem deTurckChartLocal_eq_deTurckFun (g g' : SmoothRiemannianMetric I M)
+    (α : M) {x : M}
+    (hx : x ∈ (trivializationAt E (TangentSpace I) α).baseSet) :
+    deTurckChartLocal (I := I) g g' α x = deTurckFun (I := I) g g' x := by
+  have hbase_x : x ∈ (trivializationAt E (TangentSpace I) x).baseSet := by
+    rw [trivializationAt_baseSet_eq_chartAt_source]
+    exact mem_chart_source H x
+  rw [deTurckFun_def]
+  rw [deTurckChartLocal_eq_modelTrace (I := I) g g' α hx,
+    deTurckChartLocal_eq_modelTrace (I := I) g g' x hbase_x]
+
+omit [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] in
+omit [SigmaCompactSpace M] [T2Space M] in
+theorem deTurckChartLocal_eq_deTurckFun_of_mem_source
+    (g g' : SmoothRiemannianMetric I M) (α : M) {x : M}
+    (hx : x ∈ (chartAt H α).source) :
+    deTurckChartLocal (I := I) g g' α x = deTurckFun (I := I) g g' x := by
+  refine deTurckChartLocal_eq_deTurckFun (I := I) g g' α ?_
+  rwa [trivializationAt_baseSet_eq_chartAt_source]
+
+omit [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] in
+omit [SigmaCompactSpace M] in
+lemma deTurckChartLocal_self (g : SmoothRiemannianMetric I M) (α : M) (x : M) :
+    deTurckChartLocal (I := I) g g α x = (0 : TangentSpace I x) := by
+  classical
+  rw [deTurckChartLocal_def]
+  refine Finset.sum_eq_zero (fun j _ => Finset.sum_eq_zero (fun k _ => ?_))
+  rw [ConnectionDifference.connectionDifference_self (I := I) g]
+  simp
+
+omit [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] in
+omit [SigmaCompactSpace M] in
+@[simp]
+theorem deTurckFun_self (g : SmoothRiemannianMetric I M) :
+    deTurckFun (I := I) g g = fun x => (0 : TangentSpace I x) := by
+  funext x
+  rw [deTurckFun_def]
+  exact deTurckChartLocal_self (I := I) g x x
+
+omit [NeZero (Module.finrank ℝ E)] [BoundarylessManifold I M] in
+omit [SigmaCompactSpace M] in
+theorem deTurckFun_self_apply (g : SmoothRiemannianMetric I M) (x : M) :
+    deTurckFun (I := I) g g x = (0 : TangentSpace I x) := by
+  rw [deTurckFun_self]
+
+
+end DifferentialGeometry.Geometry.Metric.DeTurck

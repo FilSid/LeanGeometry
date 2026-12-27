@@ -35,7 +35,7 @@ public theorem finite_components_meeting_innerBall (hR : 1 < R) :
   exact hFinite.subset (image_mono (preimage_mono Metric.ball_subset_closedBall))
 
 set_option maxHeartbeats 1200000 in
-/-- Ilmanen's corrected local curvature estimate for the original immersion
+/-- Ilmanen’s estimate with `0 < ε ≤ 1` and area control on `(0,R]` for the immersion
 proper into its open ambient ball, in the finite-energy case. Each smaller
 outer ball uses one physical coarea kernel for the regular cuts, and its
 estimate is transferred through literal equality of the original measures
@@ -84,7 +84,7 @@ public theorem correctedLocalCurvatureEstimate [IsManifold IP 2 M]
   linarith
 
 
-/-- Ilmanen's corrected equation (10) for an immersion proper in the
+/-- Version of (10) with `0 < ε ≤ 1` and radii in `(0,R]` for an immersion proper in the
 open Euclidean outer ball. The actual centered area ratio and curvature
 energies may be infinite. The finite component correction is written
 on the left to express subtraction without ambiguity in this case. -/

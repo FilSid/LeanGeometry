@@ -1,10 +1,13 @@
 module
 
-public import LeanGeometry.GMT.Varifold.Surface
+public import LeanGeometry.GMT.Varifold.Integral
+public import LeanGeometry.GMT.Varifold.FirstVariation
+public import LeanGeometry.GMT.Varifold.SurfaceVariation
 public import LeanGeometry.Ilmanen1995.IntegralSurfaceVarifold
 
-/-! # Surface varifolds and integrality
+/-! # Varifolds on open sets and the surface projection model
 
-The integrality theorem here applies to proper immersed surfaces.
-For the measure and mass API alone, import `LeanGeometry.GMT.Varifold.Surface`.
+For the general theory alone use `Integral` and `FirstVariation`, both
+of which export `Basic`. This entry also retains the integrality theorem
+for proper immersed surfaces in the two-dimensional projection model.
 -/

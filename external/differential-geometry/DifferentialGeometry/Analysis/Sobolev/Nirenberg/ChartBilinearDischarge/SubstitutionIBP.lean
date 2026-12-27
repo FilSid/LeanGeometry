@@ -1,0 +1,945 @@
+module
+
+public import DifferentialGeometry.Analysis.Sobolev.Nirenberg.ChartBilinearDischarge.SubstitutionIBPExpand
+
+@[expose] public section
+
+noncomputable section
+
+open Bundle Manifold Set MeasureTheory Filter Topology Function
+open scoped Manifold Topology ContDiff Matrix InnerProductSpace BigOperators
+  RealInnerProductSpace ENNReal NNReal Pointwise
+
+namespace DifferentialGeometry.Analysis.Sobolev.Nirenberg.ChartBilinearDischarge
+
+
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)]
+variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+open DifferentialGeometry.Analysis.Elliptic
+open DifferentialGeometry.Analysis.Elliptic.Regularity.ChartBilinear.H1Compl
+open DifferentialGeometry.Analysis.Sobolev.Nirenberg.TestFunction
+open DifferentialGeometry.Analysis.Sobolev.Nirenberg.SubstitutionIdentity
+
+private local instance : MeasurableSpace E := borel E
+private local instance : BorelSpace E := ⟨rfl⟩
+private local instance : MeasurableSpace M := borel M
+private local instance : BorelSpace M := ⟨rfl⟩
+
+local notation "EuclN" => EuclideanSpace ℝ (Fin (Module.finrank ℝ E))
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] in
+lemma exists_abs_le_of_continuous_of_hasCompactSupport
+    {η : EuclN → ℝ} (hη_cont : Continuous η) (hη_cs : HasCompactSupport η) :
+    ∃ M_η : ℝ, 0 ≤ M_η ∧ ∀ x, |η x| ≤ M_η := by
+  obtain ⟨C, hC⟩ := hη_cont.bounded_above_of_compact_support hη_cs
+  refine ⟨max C 0, le_max_right _ _, fun x => ?_⟩
+  have hx : |η x| ≤ C := by
+    simpa only [Real.norm_eq_abs] using hC x
+  exact hx.trans (le_max_left _ _)
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] in
+private lemma exists_bound_partial_eta
+    {η : EuclN → ℝ} (hη : ContDiff ℝ (⊤ : ℕ∞) η) (hη_cs : HasCompactSupport η)
+    (j : Fin (Module.finrank ℝ E)) :
+    ∃ M_dη : ℝ, 0 ≤ M_dη ∧
+      ∀ x, |(fderiv ℝ η x) (EuclideanSpace.single j 1)| ≤ M_dη := by
+  classical
+  have h_top_ne_zero : ((⊤ : ℕ∞) : WithTop ℕ∞) ≠ 0 := by decide
+  have h_partial_eta_cont : Continuous
+      (fun z : EuclN => (fderiv ℝ η z) (EuclideanSpace.single j 1)) :=
+    (hη.continuous_fderiv h_top_ne_zero).clm_apply continuous_const
+  have h_partial_eta_cs : HasCompactSupport
+      (fun z : EuclN => (fderiv ℝ η z) (EuclideanSpace.single j 1)) :=
+    hη_cs.fderiv_apply (𝕜 := ℝ) (EuclideanSpace.single j 1)
+  exact exists_abs_le_of_continuous_of_hasCompactSupport h_partial_eta_cont
+    h_partial_eta_cs
+
+omit [NeZero (Module.finrank ℝ E)] in
+private lemma F_ij_memLp_restrict
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    {K_0 : Set EuclN} (hK_0_compact : IsCompact K_0)
+    {h : ℝ}
+    (h_thick : Metric.cthickening |h| K_0 ⊆
+      chartTargetEuclid (I := I) (M := M) α)
+    (i : Fin (Module.finrank ℝ E)) (j : Fin (Module.finrank ℝ E)) :
+    MemLp (fun y => weightedInvGramOnEuclid (I := I) g α i j y *
+        D.weakPartial i y) 2
+      ((volume : Measure EuclN).restrict (Metric.cthickening |h| K_0)) := by
+  classical
+  have h_thick_compact : IsCompact (Metric.cthickening |h| K_0) :=
+    cthickening_K_0_isCompact (E := E) hK_0_compact
+  have h_thick_meas : MeasurableSet (Metric.cthickening |h| K_0) :=
+    h_thick_compact.measurableSet
+  obtain ⟨C, hC_nn, hC_bd⟩ :=
+    Regularity.ChartBilinear.weightedInvGramOnEuclid_bounded_on_compact (I := I) (M := M) g α i j h_thick_compact h_thick
+  have hwp_lp : MemLp (D.weakPartial i) 2
+      ((volume : Measure EuclN).restrict (Metric.cthickening |h| K_0)) :=
+    D.weak_partial_locally_memLp i (Metric.cthickening |h| K_0) h_thick_compact
+      h_thick
+  have h_weight_cont : ContinuousOn (weightedInvGramOnEuclid (I := I) g α i j)
+      (chartTargetEuclid (I := I) (M := M) α) :=
+    (weightedInvGramOnEuclid_contDiffOn (I := I) g α i j).continuousOn
+  have h_weight_cont_thick : ContinuousOn
+      (weightedInvGramOnEuclid (I := I) g α i j)
+      (Metric.cthickening |h| K_0) :=
+    h_weight_cont.mono h_thick
+  have h_weight_aesm : AEStronglyMeasurable
+      (weightedInvGramOnEuclid (I := I) g α i j)
+      ((volume : Measure EuclN).restrict (Metric.cthickening |h| K_0)) :=
+    h_weight_cont_thick.aestronglyMeasurable_of_isCompact h_thick_compact
+      h_thick_meas
+  have h_pt_bound : ∀ᵐ y
+      ∂((volume : Measure EuclN).restrict (Metric.cthickening |h| K_0)),
+      ‖weightedInvGramOnEuclid (I := I) g α i j y * D.weakPartial i y‖ ≤
+        ‖C * D.weakPartial i y‖ := by
+    rw [ae_restrict_iff' h_thick_meas]
+    refine Filter.Eventually.of_forall ?_
+    intro y hy
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg hC_nn]
+    exact mul_le_mul_of_nonneg_right (hC_bd y hy) (abs_nonneg _)
+  have h_prod_aesm : AEStronglyMeasurable
+      (fun y => weightedInvGramOnEuclid (I := I) g α i j y * D.weakPartial i y)
+      ((volume : Measure EuclN).restrict (Metric.cthickening |h| K_0)) :=
+    h_weight_aesm.mul hwp_lp.aestronglyMeasurable
+  exact MemLp.mono (hwp_lp.const_mul C) h_prod_aesm h_pt_bound
+
+private noncomputable def F_ij_extended
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    {h : ℝ} (K_0 : Set EuclN)
+    (i j : Fin (Module.finrank ℝ E)) : EuclN → ℝ :=
+  (Metric.cthickening |h| K_0).indicator
+    (fun y => weightedInvGramOnEuclid (I := I) g α i j y *
+      D.weakPartial i y)
+
+omit [NeZero (Module.finrank ℝ E)] in
+private lemma F_ij_extended_memLp
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    {K_0 : Set EuclN} (hK_0_compact : IsCompact K_0)
+    {h : ℝ}
+    (h_thick : Metric.cthickening |h| K_0 ⊆
+      chartTargetEuclid (I := I) (M := M) α)
+    (i j : Fin (Module.finrank ℝ E)) :
+    MemLp (F_ij_extended (I := I) (M := M) D (h := h) K_0 i j) 2
+      (volume : Measure EuclN) := by
+  classical
+  unfold F_ij_extended
+  have h_thick_compact : IsCompact (Metric.cthickening |h| K_0) :=
+    cthickening_K_0_isCompact (E := E) hK_0_compact
+  have h_thick_meas : MeasurableSet (Metric.cthickening |h| K_0) :=
+    h_thick_compact.measurableSet
+  exact (MeasureTheory.memLp_indicator_iff_restrict h_thick_meas.nullMeasurableSet).mpr
+    (F_ij_memLp_restrict (I := I) (M := M) D hK_0_compact h_thick i j)
+
+omit [NeZero (Module.finrank ℝ E)] in
+lemma memLp_indicator_uChart_of_cthickening_subset
+    [I.Boundaryless]
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    {K_0 : Set EuclN} (hK_0_compact : IsCompact K_0)
+    {h : ℝ}
+    (h_thick : Metric.cthickening |h| K_0 ⊆
+      chartTargetEuclid (I := I) (M := M) α) :
+    MemLp ((Metric.cthickening |h| K_0).indicator D.uChart) 2
+      (volume : Measure EuclN) := by
+  classical
+  have h_thick_compact : IsCompact (Metric.cthickening |h| K_0) :=
+    cthickening_K_0_isCompact (E := E) hK_0_compact
+  have h_thick_meas : MeasurableSet (Metric.cthickening |h| K_0) :=
+    h_thick_compact.measurableSet
+  refine (MeasureTheory.memLp_indicator_iff_restrict h_thick_meas.nullMeasurableSet).mpr ?_
+  exact Regularity.ChartBilinear.memLp_volume_restrict_of_memLp_chartPulledWeightedMeasure (I := I) (M := M)
+    D.u_chart_memLp_weighted h_thick_compact h_thick_meas h_thick
+
+omit [NeZero (Module.finrank ℝ E)] in
+lemma memLp_indicator_weakPartial_of_cthickening_subset
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    {K_0 : Set EuclN} (hK_0_compact : IsCompact K_0)
+    {h : ℝ}
+    (h_thick : Metric.cthickening |h| K_0 ⊆
+      chartTargetEuclid (I := I) (M := M) α)
+    (j : Fin (Module.finrank ℝ E)) :
+    MemLp ((Metric.cthickening |h| K_0).indicator (D.weakPartial j)) 2
+      (volume : Measure EuclN) := by
+  classical
+  have h_thick_compact : IsCompact (Metric.cthickening |h| K_0) :=
+    cthickening_K_0_isCompact (E := E) hK_0_compact
+  have h_thick_meas : MeasurableSet (Metric.cthickening |h| K_0) :=
+    h_thick_compact.measurableSet
+  refine (MeasureTheory.memLp_indicator_iff_restrict h_thick_meas.nullMeasurableSet).mpr ?_
+  exact D.weak_partial_locally_memLp j (Metric.cthickening |h| K_0)
+    h_thick_compact h_thick
+
+omit [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] in
+lemma memLp_diffQuot_of_memLp
+    {F : EuclN → ℝ} (hF_lp : MemLp F 2 (volume : Measure EuclN))
+    (k : Fin (Module.finrank ℝ E)) {h : ℝ} (hh : h ≠ 0) :
+    MemLp (DifferentialGeometry.Analysis.Sobolev.diffQuot
+      (d := Module.finrank ℝ E) k h F) 2 (volume : Measure EuclN) := by
+  classical
+  rw [memLp_iff]
+  have h_dq_eq : DifferentialGeometry.Analysis.Sobolev.diffQuot
+      (d := Module.finrank ℝ E) k h F =
+      h⁻¹ • (DifferentialGeometry.Analysis.Sobolev.translate
+        (d := Module.finrank ℝ E) k h F - F) := by
+    funext x
+    rw [DifferentialGeometry.Analysis.Sobolev.diffQuot_apply_of_ne
+      (d := Module.finrank ℝ E) k hh F x]
+    show (F (x + h • EuclideanSpace.single k 1) - F x) / h =
+      (h⁻¹ • (DifferentialGeometry.Analysis.Sobolev.translate
+        (d := Module.finrank ℝ E) k h F - F)) x
+    exact div_eq_inv_mul _ _
+  rw [h_dq_eq]
+  have hτF_lp : MemLp (DifferentialGeometry.Analysis.Sobolev.translate
+      (d := Module.finrank ℝ E) k h F) 2 (volume : Measure EuclN) :=
+    DifferentialGeometry.Analysis.Sobolev.memLp_translate
+      (d := Module.finrank ℝ E) (p := 2) k h hF_lp
+  have h_diff_lp : MemLp ((DifferentialGeometry.Analysis.Sobolev.translate
+      (d := Module.finrank ℝ E) k h F) - F) 2 (volume : Measure EuclN) :=
+    hτF_lp.sub hF_lp
+  exact (h_diff_lp.const_smul h⁻¹).eLpNorm_lt_top
+
+private noncomputable def testFactor
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    (η : EuclN → ℝ) (k : Fin (Module.finrank ℝ E)) (h : ℝ)
+    (j : Fin (Module.finrank ℝ E)) : EuclN → ℝ :=
+  fun z => (η z)^2 *
+    DifferentialGeometry.Analysis.Sobolev.diffQuot
+      (d := Module.finrank ℝ E) k h (D.weakPartial j) z +
+    2 * η z * (fderiv ℝ η z) (EuclideanSpace.single j 1) *
+      DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h D.uChart z
+
+private noncomputable def testFactorExtended
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    (η : EuclN → ℝ) (k : Fin (Module.finrank ℝ E)) (h : ℝ) (K_0 : Set EuclN)
+    (j : Fin (Module.finrank ℝ E)) : EuclN → ℝ :=
+  fun z => (η z)^2 *
+    DifferentialGeometry.Analysis.Sobolev.diffQuot
+      (d := Module.finrank ℝ E) k h
+      ((Metric.cthickening |h| K_0).indicator (D.weakPartial j)) z +
+    2 * η z * (fderiv ℝ η z) (EuclideanSpace.single j 1) *
+      DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        ((Metric.cthickening |h| K_0).indicator D.uChart) z
+
+omit [NeZero (Module.finrank ℝ E)] in
+private lemma testFactorExtended_memLp_two
+    [I.Boundaryless]
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    {K_0 : Set EuclN} (hK_0_compact : IsCompact K_0)
+    {η : EuclN → ℝ} (hη : ContDiff ℝ (⊤ : ℕ∞) η) (hη_support : HasCompactSupport η)
+    (k : Fin (Module.finrank ℝ E))
+    {h : ℝ} (hh : h ≠ 0)
+    (h_thick : Metric.cthickening |h| K_0 ⊆
+      chartTargetEuclid (I := I) (M := M) α)
+    (j : Fin (Module.finrank ℝ E)) :
+    MemLp (testFactorExtended (I := I) (M := M) D η k h K_0 j) 2
+      (volume : Measure EuclN) := by
+  classical
+  have hη_cont : Continuous η := hη.continuous
+  obtain ⟨M_η, hM_η_nn, hM_η_bd⟩ :=
+    exists_abs_le_of_continuous_of_hasCompactSupport hη_cont hη_support
+  obtain ⟨M_dη, hM_dη_nn, hM_dη_bd⟩ :=
+    exists_bound_partial_eta hη hη_support j
+  have h_top_ne_zero : ((⊤ : ℕ∞) : WithTop ℕ∞) ≠ 0 := by decide
+  have h_partial_eta_cont : Continuous
+      (fun z : EuclN => (fderiv ℝ η z) (EuclideanSpace.single j 1)) :=
+    (hη.continuous_fderiv h_top_ne_zero).clm_apply continuous_const
+  have hu_ext_lp := memLp_indicator_uChart_of_cthickening_subset (I := I) (M := M) D
+    hK_0_compact h_thick
+  have hwp_ext_lp := memLp_indicator_weakPartial_of_cthickening_subset (I := I) (M := M) D
+    hK_0_compact h_thick j
+  have hdq_u_ext_lp : MemLp
+      (DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        ((Metric.cthickening |h| K_0).indicator D.uChart)) 2
+      (volume : Measure EuclN) :=
+    memLp_diffQuot_of_memLp hu_ext_lp k hh
+  have hdq_wp_ext_lp : MemLp
+      (DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        ((Metric.cthickening |h| K_0).indicator (D.weakPartial j))) 2
+      (volume : Measure EuclN) :=
+    memLp_diffQuot_of_memLp hwp_ext_lp k hh
+  unfold testFactorExtended
+  have ht1'_pt_bd : ∀ z, ‖(η z)^2 *
+      DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        ((Metric.cthickening |h| K_0).indicator (D.weakPartial j)) z‖ ≤
+      ‖M_η^2 *
+      DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        ((Metric.cthickening |h| K_0).indicator (D.weakPartial j)) z‖ := by
+    intro z
+    simp only [Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg hM_η_nn]
+    exact mul_le_mul_of_nonneg_right
+      (pow_le_pow_left₀ (abs_nonneg _) (hM_η_bd z) 2) (abs_nonneg _)
+  have ht1'_aesm : AEStronglyMeasurable (fun z => (η z)^2 *
+      DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        ((Metric.cthickening |h| K_0).indicator (D.weakPartial j)) z)
+      (volume : Measure EuclN) :=
+    (hη_cont.pow 2).aestronglyMeasurable.mul hdq_wp_ext_lp.aestronglyMeasurable
+  have ht1'_lp : MemLp (fun z => (η z)^2 *
+      DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        ((Metric.cthickening |h| K_0).indicator (D.weakPartial j)) z) 2
+      (volume : Measure EuclN) :=
+    MemLp.mono (hdq_wp_ext_lp.const_mul (M_η^2)) ht1'_aesm
+      (Filter.Eventually.of_forall ht1'_pt_bd)
+  have ht2'_pt_bd : ∀ z, ‖2 * η z * (fderiv ℝ η z) (EuclideanSpace.single j 1) *
+      DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        ((Metric.cthickening |h| K_0).indicator D.uChart) z‖ ≤
+      ‖(2 * M_η * M_dη) *
+      DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        ((Metric.cthickening |h| K_0).indicator D.uChart) z‖ := by
+    intro z
+    simp only [Real.norm_eq_abs, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2),
+      abs_of_nonneg hM_η_nn, abs_of_nonneg hM_dη_nn]
+    exact mul_le_mul_of_nonneg_right
+      (mul_le_mul (mul_le_mul_of_nonneg_left (hM_η_bd z) (by norm_num))
+        (hM_dη_bd z) (abs_nonneg _) (mul_nonneg (by norm_num) hM_η_nn))
+      (abs_nonneg _)
+  have ht2'_aesm : AEStronglyMeasurable
+      (fun z => 2 * η z * (fderiv ℝ η z) (EuclideanSpace.single j 1) *
+        DifferentialGeometry.Analysis.Sobolev.diffQuot
+          (d := Module.finrank ℝ E) k h
+          ((Metric.cthickening |h| K_0).indicator D.uChart) z)
+      (volume : Measure EuclN) := by
+    have h1 : AEStronglyMeasurable
+        (fun z : EuclN => 2 * η z * (fderiv ℝ η z) (EuclideanSpace.single j 1))
+        (volume : Measure EuclN) :=
+      ((continuous_const.mul hη_cont).mul h_partial_eta_cont).aestronglyMeasurable
+    exact h1.mul hdq_u_ext_lp.aestronglyMeasurable
+  have ht2'_lp : MemLp
+      (fun z => 2 * η z * (fderiv ℝ η z) (EuclideanSpace.single j 1) *
+        DifferentialGeometry.Analysis.Sobolev.diffQuot
+          (d := Module.finrank ℝ E) k h
+          ((Metric.cthickening |h| K_0).indicator D.uChart) z) 2
+      (volume : Measure EuclN) :=
+    MemLp.mono (hdq_u_ext_lp.const_mul (2 * M_η * M_dη)) ht2'_aesm
+      (Filter.Eventually.of_forall ht2'_pt_bd)
+  exact ht1'_lp.add ht2'_lp
+
+omit [NeZero (Module.finrank ℝ E)] in
+private lemma testFactor_eq_testFactorExtended_on_tsupport
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    {K_0 : Set EuclN}
+    {η : EuclN → ℝ} {h : ℝ}
+    (hη_support_in_K_0 : tsupport η ⊆ K_0)
+    (k : Fin (Module.finrank ℝ E))
+    (j : Fin (Module.finrank ℝ E))
+    {z : EuclN} (hz : z ∈ tsupport η) :
+    testFactor (I := I) (M := M) D η k h j z =
+      testFactorExtended (I := I) (M := M) D η k h K_0 j z := by
+  classical
+  have h_K_0_thick : K_0 ⊆ Metric.cthickening |h| K_0 :=
+    Metric.self_subset_cthickening _
+  have hz_K_0 : z ∈ K_0 := hη_support_in_K_0 hz
+  have hz_thick : z ∈ Metric.cthickening |h| K_0 := h_K_0_thick hz_K_0
+  have hz_shift : z + h • EuclideanSpace.single k 1 ∈ Metric.cthickening |h| K_0 := by
+    refine Metric.mem_cthickening_of_dist_le _ _ |h| K_0 hz_K_0 ?_
+    rw [dist_eq_norm]
+    have hcalc : (z + h • EuclideanSpace.single k 1) - z =
+        h • EuclideanSpace.single k 1 := by
+      rw [add_sub_cancel_left]
+    rw [hcalc, norm_smul]
+    simp [Real.norm_eq_abs]
+  have h_dq_wp : DifferentialGeometry.Analysis.Sobolev.diffQuot
+      (d := Module.finrank ℝ E) k h (D.weakPartial j) z =
+    DifferentialGeometry.Analysis.Sobolev.diffQuot
+      (d := Module.finrank ℝ E) k h
+      ((Metric.cthickening |h| K_0).indicator (D.weakPartial j)) z := by
+    by_cases hh_eq : h = 0
+    · rw [hh_eq]; simp [DifferentialGeometry.Analysis.Sobolev.diffQuot]
+    · rw [DifferentialGeometry.Analysis.Sobolev.diffQuot_apply_of_ne
+            (d := Module.finrank ℝ E) k hh_eq,
+          DifferentialGeometry.Analysis.Sobolev.diffQuot_apply_of_ne
+            (d := Module.finrank ℝ E) k hh_eq]
+      congr 1
+      rw [Set.indicator_of_mem hz_shift, Set.indicator_of_mem hz_thick]
+  have h_dq_u : DifferentialGeometry.Analysis.Sobolev.diffQuot
+      (d := Module.finrank ℝ E) k h D.uChart z =
+    DifferentialGeometry.Analysis.Sobolev.diffQuot
+      (d := Module.finrank ℝ E) k h
+      ((Metric.cthickening |h| K_0).indicator D.uChart) z := by
+    by_cases hh_eq : h = 0
+    · rw [hh_eq]; simp [DifferentialGeometry.Analysis.Sobolev.diffQuot]
+    · rw [DifferentialGeometry.Analysis.Sobolev.diffQuot_apply_of_ne
+            (d := Module.finrank ℝ E) k hh_eq,
+          DifferentialGeometry.Analysis.Sobolev.diffQuot_apply_of_ne
+            (d := Module.finrank ℝ E) k hh_eq]
+      congr 1
+      rw [Set.indicator_of_mem hz_shift, Set.indicator_of_mem hz_thick]
+  unfold testFactor testFactorExtended
+  rw [h_dq_wp, h_dq_u]
+
+omit [NeZero (Module.finrank ℝ E)] in
+private lemma testFactor_eq_zero_outside_tsupport
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    {η : EuclN → ℝ} (k : Fin (Module.finrank ℝ E)) (h : ℝ)
+    (j : Fin (Module.finrank ℝ E))
+    {z : EuclN} (hz : z ∉ tsupport η) :
+    testFactor (I := I) (M := M) D η k h j z = 0 := by
+  simp only [testFactor, image_eq_zero_of_notMem_tsupport hz, zero_pow (by decide : 2 ≠ 0),
+    zero_mul, mul_zero, add_zero]
+
+omit [NeZero (Module.finrank ℝ E)] in
+private lemma testFactorExtended_eq_zero_outside_tsupport
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    {η : EuclN → ℝ} {h : ℝ} (k : Fin (Module.finrank ℝ E)) (K_0 : Set EuclN)
+    (j : Fin (Module.finrank ℝ E))
+    {z : EuclN} (hz : z ∉ tsupport η) :
+    testFactorExtended (I := I) (M := M) D η k h K_0 j z = 0 := by
+  simp only [testFactorExtended, image_eq_zero_of_notMem_tsupport hz, zero_pow (by decide : 2 ≠ 0),
+    zero_mul, mul_zero, add_zero]
+
+omit [NeZero (Module.finrank ℝ E)] in
+private lemma testFactor_eq_testFactorExtended
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    {K_0 : Set EuclN}
+    {η : EuclN → ℝ}
+    (hη_support_in_K_0 : tsupport η ⊆ K_0)
+    (k : Fin (Module.finrank ℝ E)) {h : ℝ}
+    (j : Fin (Module.finrank ℝ E)) :
+    testFactor (I := I) (M := M) D η k h j =
+      testFactorExtended (I := I) (M := M) D η k h K_0 j := by
+  funext z
+  by_cases hz : z ∈ tsupport η
+  · exact testFactor_eq_testFactorExtended_on_tsupport (I := I) (M := M) D
+      hη_support_in_K_0 k j hz
+  · rw [testFactor_eq_zero_outside_tsupport (I := I) (M := M) D k h j hz,
+      testFactorExtended_eq_zero_outside_tsupport (I := I) (M := M) D k K_0 j hz]
+
+omit [NeZero (Module.finrank ℝ E)] in
+private lemma testFactor_memLp_two
+    [I.Boundaryless]
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    {K_0 : Set EuclN} (hK_0_compact : IsCompact K_0)
+    {η : EuclN → ℝ} (hη : ContDiff ℝ (⊤ : ℕ∞) η) (hη_support : HasCompactSupport η)
+    (hη_support_in_K_0 : tsupport η ⊆ K_0)
+    (k : Fin (Module.finrank ℝ E))
+    {h : ℝ} (hh : h ≠ 0)
+    (h_thick : Metric.cthickening |h| K_0 ⊆
+      chartTargetEuclid (I := I) (M := M) α)
+    (j : Fin (Module.finrank ℝ E)) :
+    MemLp (testFactor (I := I) (M := M) D η k h j) 2
+      (volume : Measure EuclN) := by
+  rw [testFactor_eq_testFactorExtended (I := I) (M := M) D
+    hη_support_in_K_0 k (h := h) j]
+  exact testFactorExtended_memLp_two (I := I) (M := M) D hK_0_compact hη hη_support
+    k hh h_thick j
+
+omit [NeZero (Module.finrank ℝ E)] in
+theorem chartBilinear_factor_integrable
+    [I.Boundaryless]
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    {K_0 : Set EuclN} (hK_0_compact : IsCompact K_0)
+    {η : EuclN → ℝ} (hη : ContDiff ℝ (⊤ : ℕ∞) η) (hη_support : HasCompactSupport η)
+    (hη_support_in_K_0 : tsupport η ⊆ K_0)
+    (k : Fin (Module.finrank ℝ E))
+    {h : ℝ} (hh : h ≠ 0)
+    (h_thick : Metric.cthickening |h| K_0 ⊆
+      chartTargetEuclid (I := I) (M := M) α)
+    (i j : Fin (Module.finrank ℝ E)) :
+    Integrable (fun y =>
+      weightedInvGramOnEuclid (I := I) g α i j y *
+        D.weakPartial i y *
+        DifferentialGeometry.Analysis.Sobolev.diffQuot
+          (d := Module.finrank ℝ E) k (-h)
+          (fun z => (η z) ^ 2 *
+            DifferentialGeometry.Analysis.Sobolev.diffQuot
+              (d := Module.finrank ℝ E) k h (D.weakPartial j) z +
+            2 * η z * (fderiv ℝ η z) (EuclideanSpace.single j 1) *
+              DifferentialGeometry.Analysis.Sobolev.diffQuot
+                (d := Module.finrank ℝ E) k h D.uChart z) y)
+      ((volume : Measure EuclN).restrict (Metric.cthickening |h| K_0)) := by
+  classical
+  have hF_lp : MemLp (fun y =>
+      weightedInvGramOnEuclid (I := I) g α i j y * D.weakPartial i y) 2
+      ((volume : Measure EuclN).restrict (Metric.cthickening |h| K_0)) :=
+    F_ij_memLp_restrict (I := I) (M := M) D hK_0_compact h_thick i j
+  have h_test_lp_global :
+      MemLp (testFactor (I := I) (M := M) D η k h j) 2
+        (volume : Measure EuclN) :=
+    testFactor_memLp_two (I := I) (M := M) D hK_0_compact hη hη_support
+      hη_support_in_K_0 k hh h_thick j
+  have hnh : (-h) ≠ 0 := neg_ne_zero.mpr hh
+  have h_dq_test_lp_global :
+      MemLp (DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k (-h)
+        (testFactor (I := I) (M := M) D η k h j)) 2
+        (volume : Measure EuclN) :=
+    memLp_diffQuot_of_memLp h_test_lp_global k hnh
+  have h_dq_test_lp_restrict :
+      MemLp (DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k (-h)
+        (testFactor (I := I) (M := M) D η k h j)) 2
+        ((volume : Measure EuclN).restrict (Metric.cthickening |h| K_0)) :=
+    h_dq_test_lp_global.restrict _
+  let _ : ENNReal.HolderTriple (2 : ℝ≥0∞) 2 1 := by
+    constructor
+    rw [show (1 : ℝ≥0∞)⁻¹ = 1 from inv_one]
+    rw [ENNReal.inv_two_add_inv_two]
+  exact MemLp.integrable_mul
+    (μ := (volume : Measure EuclN).restrict (Metric.cthickening |h| K_0))
+    (p := (2 : ℝ≥0∞)) (q := (2 : ℝ≥0∞)) hF_lp h_dq_test_lp_restrict
+
+omit [NeZero (Module.finrank ℝ E)] in
+theorem chartBilinear_factor_integrable_after
+    [I.Boundaryless]
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    {K_0 : Set EuclN} (hK_0_compact : IsCompact K_0)
+    {η : EuclN → ℝ} (hη : ContDiff ℝ (⊤ : ℕ∞) η) (hη_support : HasCompactSupport η)
+    (hη_support_in_K_0 : tsupport η ⊆ K_0)
+    (k : Fin (Module.finrank ℝ E))
+    {h : ℝ} (hh : h ≠ 0)
+    (h_thick : Metric.cthickening |h| K_0 ⊆
+      chartTargetEuclid (I := I) (M := M) α)
+    (i j : Fin (Module.finrank ℝ E)) :
+    Integrable (fun y =>
+      DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        (fun z => weightedInvGramOnEuclid (I := I) g α i j z *
+          D.weakPartial i z) y *
+      ((η y) ^ 2 *
+        DifferentialGeometry.Analysis.Sobolev.diffQuot
+          (d := Module.finrank ℝ E) k h (D.weakPartial j) y +
+        2 * η y * (fderiv ℝ η y) (EuclideanSpace.single j 1) *
+          DifferentialGeometry.Analysis.Sobolev.diffQuot
+            (d := Module.finrank ℝ E) k h D.uChart y))
+      ((volume : Measure EuclN).restrict (Metric.cthickening |h| K_0)) := by
+  classical
+  have hF_ext_lp : MemLp (F_ij_extended (I := I) (M := M) D (h := h) K_0 i j) 2
+      (volume : Measure EuclN) :=
+    F_ij_extended_memLp (I := I) (M := M) D hK_0_compact h_thick i j
+  have h_dq_F_ext_lp : MemLp
+      (DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        (F_ij_extended (I := I) (M := M) D (h := h) K_0 i j)) 2
+      (volume : Measure EuclN) :=
+    memLp_diffQuot_of_memLp hF_ext_lp k hh
+  have h_test_lp : MemLp (testFactor (I := I) (M := M) D η k h j) 2
+      (volume : Measure EuclN) :=
+    testFactor_memLp_two (I := I) (M := M) D hK_0_compact hη hη_support
+      hη_support_in_K_0 k hh h_thick j
+  have h_int_prod_global : Integrable (fun y =>
+      DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        (F_ij_extended (I := I) (M := M) D (h := h) K_0 i j) y *
+      testFactor (I := I) (M := M) D η k h j y)
+      (volume : Measure EuclN) :=
+    DifferentialGeometry.Analysis.Sobolev.integrable_mul_of_memLp_two
+      (d := Module.finrank ℝ E) h_dq_F_ext_lp h_test_lp
+  have h_int_prod_restrict : Integrable (fun y =>
+      DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        (F_ij_extended (I := I) (M := M) D (h := h) K_0 i j) y *
+      testFactor (I := I) (M := M) D η k h j y)
+      ((volume : Measure EuclN).restrict (Metric.cthickening |h| K_0)) :=
+    h_int_prod_global.restrict
+  have h_pointwise_eq :
+      ∀ᵐ y ∂((volume : Measure EuclN).restrict (Metric.cthickening |h| K_0)),
+      DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        (F_ij_extended (I := I) (M := M) D (h := h) K_0 i j) y *
+      testFactor (I := I) (M := M) D η k h j y =
+      DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        (fun z => weightedInvGramOnEuclid (I := I) g α i j z *
+          D.weakPartial i z) y *
+      ((η y) ^ 2 *
+        DifferentialGeometry.Analysis.Sobolev.diffQuot
+          (d := Module.finrank ℝ E) k h (D.weakPartial j) y +
+        2 * η y * (fderiv ℝ η y) (EuclideanSpace.single j 1) *
+          DifferentialGeometry.Analysis.Sobolev.diffQuot
+            (d := Module.finrank ℝ E) k h D.uChart y) := by
+    refine Filter.Eventually.of_forall ?_
+    intro y
+    have h_test_eq : testFactor (I := I) (M := M) D η k h j y =
+        (η y) ^ 2 *
+          DifferentialGeometry.Analysis.Sobolev.diffQuot
+            (d := Module.finrank ℝ E) k h (D.weakPartial j) y +
+          2 * η y * (fderiv ℝ η y) (EuclideanSpace.single j 1) *
+            DifferentialGeometry.Analysis.Sobolev.diffQuot
+              (d := Module.finrank ℝ E) k h D.uChart y := rfl
+    by_cases hy : y ∈ tsupport η
+    · have h_K_0_thick : K_0 ⊆ Metric.cthickening |h| K_0 :=
+        Metric.self_subset_cthickening _
+      have hy_K_0 : y ∈ K_0 := hη_support_in_K_0 hy
+      have hy_thick : y ∈ Metric.cthickening |h| K_0 := h_K_0_thick hy_K_0
+      have hy_shift : y + h • EuclideanSpace.single k 1 ∈ Metric.cthickening |h| K_0 := by
+        refine Metric.mem_cthickening_of_dist_le _ _ |h| K_0 hy_K_0 ?_
+        rw [dist_eq_norm]
+        have hcalc : (y + h • EuclideanSpace.single k 1) - y =
+            h • EuclideanSpace.single k 1 := by
+          rw [add_sub_cancel_left]
+        rw [hcalc, norm_smul]
+        simp [Real.norm_eq_abs]
+      have h_F_ext_eq : DifferentialGeometry.Analysis.Sobolev.diffQuot
+          (d := Module.finrank ℝ E) k h
+          (F_ij_extended (I := I) (M := M) D (h := h) K_0 i j) y =
+          DifferentialGeometry.Analysis.Sobolev.diffQuot
+            (d := Module.finrank ℝ E) k h
+            (fun z => weightedInvGramOnEuclid (I := I) g α i j z *
+              D.weakPartial i z) y := by
+        unfold F_ij_extended
+        rw [DifferentialGeometry.Analysis.Sobolev.diffQuot_apply_of_ne
+              (d := Module.finrank ℝ E) k hh,
+            DifferentialGeometry.Analysis.Sobolev.diffQuot_apply_of_ne
+              (d := Module.finrank ℝ E) k hh]
+        congr 1
+        congr 1
+        · rw [Set.indicator_of_mem hy_shift]
+        · rw [Set.indicator_of_mem hy_thick]
+      rw [h_F_ext_eq, h_test_eq]
+    · have h_test_zero : testFactor (I := I) (M := M) D η k h j y = 0 :=
+        testFactor_eq_zero_outside_tsupport (I := I) (M := M) D k h j hy
+      rw [h_test_zero]
+      have hηy : η y = 0 := image_eq_zero_of_notMem_tsupport hy
+      have h_rhs_test : (η y) ^ 2 *
+          DifferentialGeometry.Analysis.Sobolev.diffQuot
+            (d := Module.finrank ℝ E) k h (D.weakPartial j) y +
+            2 * η y * (fderiv ℝ η y) (EuclideanSpace.single j 1) *
+              DifferentialGeometry.Analysis.Sobolev.diffQuot
+                (d := Module.finrank ℝ E) k h D.uChart y = 0 := by
+        rw [show (η y)^2 = 0 from by rw [hηy]; ring, zero_mul]
+        rw [show 2 * η y = 0 from by rw [hηy]; ring]
+        ring
+      rw [h_rhs_test, mul_zero, mul_zero]
+  exact h_int_prod_restrict.congr h_pointwise_eq
+
+omit [NeZero (Module.finrank ℝ E)] in
+theorem chartBilinear_diffQuot_ibp_per_ij
+    [I.Boundaryless]
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    {K_0 : Set EuclN} (hK_0_compact : IsCompact K_0)
+    {η : EuclN → ℝ} (hη : ContDiff ℝ (⊤ : ℕ∞) η) (hη_support : HasCompactSupport η)
+    (hη_support_in_K_0 : tsupport η ⊆ K_0)
+    (k : Fin (Module.finrank ℝ E))
+    {h : ℝ} (hh : h ≠ 0)
+    (h_thick : Metric.cthickening |h| K_0 ⊆
+      chartTargetEuclid (I := I) (M := M) α)
+    (i j : Fin (Module.finrank ℝ E)) :
+    ∫ y in Metric.cthickening |h| K_0,
+      weightedInvGramOnEuclid (I := I) g α i j y *
+        D.weakPartial i y *
+        DifferentialGeometry.Analysis.Sobolev.diffQuot
+          (d := Module.finrank ℝ E) k (-h)
+          (fun z => (η z) ^ 2 *
+            DifferentialGeometry.Analysis.Sobolev.diffQuot
+              (d := Module.finrank ℝ E) k h (D.weakPartial j) z +
+            2 * η z * (fderiv ℝ η z) (EuclideanSpace.single j 1) *
+              DifferentialGeometry.Analysis.Sobolev.diffQuot
+                (d := Module.finrank ℝ E) k h D.uChart z) y
+      ∂(volume : Measure EuclN) =
+    - ∫ y in Metric.cthickening |h| K_0,
+        DifferentialGeometry.Analysis.Sobolev.diffQuot
+          (d := Module.finrank ℝ E) k h
+          (fun z => weightedInvGramOnEuclid (I := I) g α i j z *
+            D.weakPartial i z) y *
+        ((η y) ^ 2 *
+          DifferentialGeometry.Analysis.Sobolev.diffQuot
+            (d := Module.finrank ℝ E) k h (D.weakPartial j) y +
+          2 * η y * (fderiv ℝ η y) (EuclideanSpace.single j 1) *
+            DifferentialGeometry.Analysis.Sobolev.diffQuot
+              (d := Module.finrank ℝ E) k h D.uChart y)
+      ∂(volume : Measure EuclN) := by
+  classical
+  have h_thick_compact : IsCompact (Metric.cthickening |h| K_0) :=
+    cthickening_K_0_isCompact (E := E) hK_0_compact
+  have h_thick_meas : MeasurableSet (Metric.cthickening |h| K_0) :=
+    h_thick_compact.measurableSet
+  have hF_ext_lp : MemLp (F_ij_extended (I := I) (M := M) D (h := h) K_0 i j) 2
+      (volume : Measure EuclN) :=
+    F_ij_extended_memLp (I := I) (M := M) D hK_0_compact h_thick i j
+  have h_test_lp : MemLp (testFactor (I := I) (M := M) D η k h j) 2
+      (volume : Measure EuclN) :=
+    testFactor_memLp_two (I := I) (M := M) D hK_0_compact hη hη_support
+      hη_support_in_K_0 k hh h_thick j
+  have h_global_ibp :
+      ∫ y, DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        (F_ij_extended (I := I) (M := M) D (h := h) K_0 i j) y *
+      testFactor (I := I) (M := M) D η k h j y ∂(volume : Measure EuclN) =
+      - ∫ y, F_ij_extended (I := I) (M := M) D (h := h) K_0 i j y *
+        DifferentialGeometry.Analysis.Sobolev.diffQuot
+          (d := Module.finrank ℝ E) k (-h)
+          (testFactor (I := I) (M := M) D η k h j) y ∂(volume : Measure EuclN) :=
+    DifferentialGeometry.Analysis.Sobolev.integral_diffQuot_mul_eq_neg_integral_mul_diffQuot
+      (d := Module.finrank ℝ E) k hh hF_ext_lp h_test_lp
+  have h_lhs_eq :
+      ∫ y, DifferentialGeometry.Analysis.Sobolev.diffQuot
+        (d := Module.finrank ℝ E) k h
+        (F_ij_extended (I := I) (M := M) D (h := h) K_0 i j) y *
+      testFactor (I := I) (M := M) D η k h j y ∂(volume : Measure EuclN) =
+      ∫ y in Metric.cthickening |h| K_0,
+        DifferentialGeometry.Analysis.Sobolev.diffQuot
+          (d := Module.finrank ℝ E) k h
+          (fun z => weightedInvGramOnEuclid (I := I) g α i j z *
+            D.weakPartial i z) y *
+        ((η y) ^ 2 *
+          DifferentialGeometry.Analysis.Sobolev.diffQuot
+            (d := Module.finrank ℝ E) k h (D.weakPartial j) y +
+          2 * η y * (fderiv ℝ η y) (EuclideanSpace.single j 1) *
+            DifferentialGeometry.Analysis.Sobolev.diffQuot
+              (d := Module.finrank ℝ E) k h D.uChart y)
+      ∂(volume : Measure EuclN) := by
+    have h_global_to_restricted :
+        ∫ y, DifferentialGeometry.Analysis.Sobolev.diffQuot
+          (d := Module.finrank ℝ E) k h
+          (F_ij_extended (I := I) (M := M) D (h := h) K_0 i j) y *
+        testFactor (I := I) (M := M) D η k h j y ∂(volume : Measure EuclN) =
+        ∫ y in Metric.cthickening |h| K_0,
+          DifferentialGeometry.Analysis.Sobolev.diffQuot
+            (d := Module.finrank ℝ E) k h
+            (F_ij_extended (I := I) (M := M) D (h := h) K_0 i j) y *
+          testFactor (I := I) (M := M) D η k h j y
+        ∂(volume : Measure EuclN) := by
+      symm
+      refine MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero ?_
+      intro y hy_compl
+      have hy_not_K_0 : y ∉ K_0 := fun h_in =>
+        hy_compl (Metric.self_subset_cthickening _ h_in)
+      have hy_not_tsupp : y ∉ tsupport η := fun h_in =>
+        hy_not_K_0 (hη_support_in_K_0 h_in)
+      have h_test_zero : testFactor (I := I) (M := M) D η k h j y = 0 :=
+        testFactor_eq_zero_outside_tsupport (I := I) (M := M) D k h j hy_not_tsupp
+      rw [h_test_zero, mul_zero]
+    rw [h_global_to_restricted]
+    refine integral_congr_ae ?_
+    refine (ae_restrict_iff' h_thick_meas).mpr ?_
+    refine Filter.Eventually.of_forall ?_
+    intro y hy
+    dsimp only [testFactor]
+    by_cases hy_tsupp : y ∈ tsupport η
+    · have hy_K_0 : y ∈ K_0 := hη_support_in_K_0 hy_tsupp
+      have hy_thick : y ∈ Metric.cthickening |h| K_0 :=
+        Metric.self_subset_cthickening _ hy_K_0
+      have hy_shift : y + h • EuclideanSpace.single k 1 ∈ Metric.cthickening |h| K_0 := by
+        refine Metric.mem_cthickening_of_dist_le _ _ |h| K_0 hy_K_0 ?_
+        rw [dist_eq_norm]
+        have hcalc : (y + h • EuclideanSpace.single k 1) - y =
+            h • EuclideanSpace.single k 1 := by
+          rw [add_sub_cancel_left]
+        rw [hcalc, norm_smul]
+        simp [Real.norm_eq_abs]
+      have h_F_ext_eq : DifferentialGeometry.Analysis.Sobolev.diffQuot
+          (d := Module.finrank ℝ E) k h
+          (F_ij_extended (I := I) (M := M) D (h := h) K_0 i j) y =
+          DifferentialGeometry.Analysis.Sobolev.diffQuot
+            (d := Module.finrank ℝ E) k h
+            (fun z => weightedInvGramOnEuclid (I := I) g α i j z *
+              D.weakPartial i z) y := by
+        unfold F_ij_extended
+        rw [DifferentialGeometry.Analysis.Sobolev.diffQuot_apply_of_ne
+              (d := Module.finrank ℝ E) k hh,
+            DifferentialGeometry.Analysis.Sobolev.diffQuot_apply_of_ne
+              (d := Module.finrank ℝ E) k hh]
+        congr 1
+        congr 1
+        · rw [Set.indicator_of_mem hy_shift]
+        · rw [Set.indicator_of_mem hy_thick]
+      rw [h_F_ext_eq]
+    · have hηy : η y = 0 := image_eq_zero_of_notMem_tsupport hy_tsupp
+      have h_test_explicit_zero : (η y) ^ 2 *
+            DifferentialGeometry.Analysis.Sobolev.diffQuot
+              (d := Module.finrank ℝ E) k h (D.weakPartial j) y +
+            2 * η y * (fderiv ℝ η y) (EuclideanSpace.single j 1) *
+              DifferentialGeometry.Analysis.Sobolev.diffQuot
+                (d := Module.finrank ℝ E) k h D.uChart y = 0 := by
+        exact testFactor_eq_zero_outside_tsupport (I := I) (M := M) D k h j hy_tsupp
+      rw [h_test_explicit_zero, mul_zero, mul_zero]
+  have h_rhs_eq :
+      ∫ y, F_ij_extended (I := I) (M := M) D (h := h) K_0 i j y *
+        DifferentialGeometry.Analysis.Sobolev.diffQuot
+          (d := Module.finrank ℝ E) k (-h)
+          (testFactor (I := I) (M := M) D η k h j) y ∂(volume : Measure EuclN) =
+      ∫ y in Metric.cthickening |h| K_0,
+        weightedInvGramOnEuclid (I := I) g α i j y *
+          D.weakPartial i y *
+          DifferentialGeometry.Analysis.Sobolev.diffQuot
+            (d := Module.finrank ℝ E) k (-h)
+            (fun z => (η z) ^ 2 *
+              DifferentialGeometry.Analysis.Sobolev.diffQuot
+                (d := Module.finrank ℝ E) k h (D.weakPartial j) z +
+              2 * η z * (fderiv ℝ η z) (EuclideanSpace.single j 1) *
+                DifferentialGeometry.Analysis.Sobolev.diffQuot
+                  (d := Module.finrank ℝ E) k h D.uChart z) y
+      ∂(volume : Measure EuclN) := by
+    have h_global_to_restricted :
+        ∫ y, F_ij_extended (I := I) (M := M) D (h := h) K_0 i j y *
+        DifferentialGeometry.Analysis.Sobolev.diffQuot
+          (d := Module.finrank ℝ E) k (-h)
+          (testFactor (I := I) (M := M) D η k h j) y ∂(volume : Measure EuclN) =
+        ∫ y in Metric.cthickening |h| K_0,
+          F_ij_extended (I := I) (M := M) D (h := h) K_0 i j y *
+          DifferentialGeometry.Analysis.Sobolev.diffQuot
+            (d := Module.finrank ℝ E) k (-h)
+            (testFactor (I := I) (M := M) D η k h j) y
+        ∂(volume : Measure EuclN) := by
+      symm
+      refine MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero ?_
+      intro y hy_compl
+      unfold F_ij_extended
+      rw [Set.indicator_of_notMem hy_compl, zero_mul]
+    rw [h_global_to_restricted]
+    refine integral_congr_ae ?_
+    refine (ae_restrict_iff' h_thick_meas).mpr ?_
+    refine Filter.Eventually.of_forall ?_
+    intro y hy_thick
+    dsimp only [F_ij_extended, testFactor]
+    rw [Set.indicator_of_mem hy_thick]
+    unfold testFactor
+    rfl
+  rw [← h_rhs_eq, ← h_lhs_eq]
+  exact (neg_neg _).symm.trans (congrArg Neg.neg h_global_ibp.symm)
+
+omit [NeZero (Module.finrank ℝ E)] in
+theorem variational_identity_after_ibp_of_compact_support
+    [I.Boundaryless]
+    {g : SmoothRiemannianMetric I M} {α : M}
+    (D : ChartBilinearH1ComplData (I := I) (M := M) g α)
+    {K_0 : Set EuclN} (hK_0_compact : IsCompact K_0)
+    {η : EuclN → ℝ} (hη : ContDiff ℝ (⊤ : ℕ∞) η) (hη_support : HasCompactSupport η)
+    (hη_support_in_K_0 : tsupport η ⊆ K_0)
+    (k : Fin (Module.finrank ℝ E))
+    {h : ℝ} (hh : h ≠ 0)
+    (h_thick : Metric.cthickening |h| K_0 ⊆
+      chartTargetEuclid (I := I) (M := M) α)
+    (h_expanded :
+      (∫ y in Metric.cthickening |h| K_0,
+          (∑ i : Fin (Module.finrank ℝ E),
+            ∑ j : Fin (Module.finrank ℝ E),
+              weightedInvGramOnEuclid (I := I) g α i j y *
+                D.weakPartial i y *
+                DifferentialGeometry.Analysis.Sobolev.diffQuot
+                  (d := Module.finrank ℝ E) k (-h)
+                  (fun z => (η z) ^ 2 *
+                    DifferentialGeometry.Analysis.Sobolev.diffQuot
+                      (d := Module.finrank ℝ E) k h (D.weakPartial j) z +
+                    2 * η z * (fderiv ℝ η z) (EuclideanSpace.single j 1) *
+                      DifferentialGeometry.Analysis.Sobolev.diffQuot
+                        (d := Module.finrank ℝ E) k h D.uChart z) y)
+          ∂(volume : Measure EuclN)) +
+        (∫ y in Metric.cthickening |h| K_0,
+          densityOnEuclid (I := I) g α y * D.uChart y *
+            nirenbergTestFunction (d := Module.finrank ℝ E) k h η
+              D.uChart y
+          ∂(volume : Measure EuclN)) =
+        ∫ y in Metric.cthickening |h| K_0,
+          densityOnEuclid (I := I) g α y * D.fChart y *
+            nirenbergTestFunction (d := Module.finrank ℝ E) k h η
+              D.uChart y
+          ∂(volume : Measure EuclN)) :
+    -(∫ y in Metric.cthickening |h| K_0,
+        (∑ i : Fin (Module.finrank ℝ E),
+          ∑ j : Fin (Module.finrank ℝ E),
+            DifferentialGeometry.Analysis.Sobolev.diffQuot
+              (d := Module.finrank ℝ E) k h
+              (fun z => weightedInvGramOnEuclid (I := I) g α i j z *
+                D.weakPartial i z) y *
+            ((η y) ^ 2 *
+              DifferentialGeometry.Analysis.Sobolev.diffQuot
+                (d := Module.finrank ℝ E) k h (D.weakPartial j) y +
+              2 * η y * (fderiv ℝ η y) (EuclideanSpace.single j 1) *
+                DifferentialGeometry.Analysis.Sobolev.diffQuot
+                  (d := Module.finrank ℝ E) k h D.uChart y))
+        ∂(volume : Measure EuclN)) +
+      (∫ y in Metric.cthickening |h| K_0,
+        densityOnEuclid (I := I) g α y * D.uChart y *
+          nirenbergTestFunction (d := Module.finrank ℝ E) k h η D.uChart y
+        ∂(volume : Measure EuclN)) =
+      ∫ y in Metric.cthickening |h| K_0,
+        densityOnEuclid (I := I) g α y * D.fChart y *
+          nirenbergTestFunction (d := Module.finrank ℝ E) k h η D.uChart y
+        ∂(volume : Measure EuclN) := by
+  have h_ibp_per_ij : ∀ i j : Fin (Module.finrank ℝ E),
+      ∫ y in Metric.cthickening |h| K_0,
+        weightedInvGramOnEuclid (I := I) g α i j y *
+          D.weakPartial i y *
+          DifferentialGeometry.Analysis.Sobolev.diffQuot
+            (d := Module.finrank ℝ E) k (-h)
+            (fun z => (η z) ^ 2 *
+              DifferentialGeometry.Analysis.Sobolev.diffQuot
+                (d := Module.finrank ℝ E) k h (D.weakPartial j) z +
+              2 * η z * (fderiv ℝ η z) (EuclideanSpace.single j 1) *
+                DifferentialGeometry.Analysis.Sobolev.diffQuot
+                  (d := Module.finrank ℝ E) k h D.uChart z) y
+        ∂(volume : Measure EuclN) =
+      - ∫ y in Metric.cthickening |h| K_0,
+          DifferentialGeometry.Analysis.Sobolev.diffQuot
+            (d := Module.finrank ℝ E) k h
+            (fun z => weightedInvGramOnEuclid (I := I) g α i j z *
+              D.weakPartial i z) y *
+          ((η y) ^ 2 *
+            DifferentialGeometry.Analysis.Sobolev.diffQuot
+              (d := Module.finrank ℝ E) k h (D.weakPartial j) y +
+            2 * η y * (fderiv ℝ η y) (EuclideanSpace.single j 1) *
+              DifferentialGeometry.Analysis.Sobolev.diffQuot
+                (d := Module.finrank ℝ E) k h D.uChart y)
+        ∂(volume : Measure EuclN) := by
+    intro i j
+    exact chartBilinear_diffQuot_ibp_per_ij (I := I) (M := M) D
+      hK_0_compact hη hη_support hη_support_in_K_0 k hh h_thick i j
+  have h_principal_integrable : ∀ i j : Fin (Module.finrank ℝ E),
+      Integrable (fun y =>
+        weightedInvGramOnEuclid (I := I) g α i j y *
+          D.weakPartial i y *
+          DifferentialGeometry.Analysis.Sobolev.diffQuot
+            (d := Module.finrank ℝ E) k (-h)
+            (fun z => (η z) ^ 2 *
+              DifferentialGeometry.Analysis.Sobolev.diffQuot
+                (d := Module.finrank ℝ E) k h (D.weakPartial j) z +
+              2 * η z * (fderiv ℝ η z) (EuclideanSpace.single j 1) *
+                DifferentialGeometry.Analysis.Sobolev.diffQuot
+                  (d := Module.finrank ℝ E) k h D.uChart z) y)
+        ((volume : Measure EuclN).restrict (Metric.cthickening |h| K_0)) := by
+    intro i j
+    exact chartBilinear_factor_integrable (I := I) (M := M) D
+      hK_0_compact hη hη_support hη_support_in_K_0 k hh h_thick i j
+  have h_principal_integrable_after : ∀ i j : Fin (Module.finrank ℝ E),
+      Integrable (fun y =>
+        DifferentialGeometry.Analysis.Sobolev.diffQuot
+          (d := Module.finrank ℝ E) k h
+          (fun z => weightedInvGramOnEuclid (I := I) g α i j z *
+            D.weakPartial i z) y *
+        ((η y) ^ 2 *
+          DifferentialGeometry.Analysis.Sobolev.diffQuot
+            (d := Module.finrank ℝ E) k h (D.weakPartial j) y +
+          2 * η y * (fderiv ℝ η y) (EuclideanSpace.single j 1) *
+            DifferentialGeometry.Analysis.Sobolev.diffQuot
+              (d := Module.finrank ℝ E) k h D.uChart y))
+        ((volume : Measure EuclN).restrict (Metric.cthickening |h| K_0)) := by
+    intro i j
+    exact chartBilinear_factor_integrable_after (I := I) (M := M) D
+      hK_0_compact hη hη_support hη_support_in_K_0 k hh h_thick i j
+  exact variational_identity_after_ibp (I := I) (M := M) D
+    k h_expanded h_ibp_per_ij h_principal_integrable h_principal_integrable_after
+
+
+
+
+end DifferentialGeometry.Analysis.Sobolev.Nirenberg.ChartBilinearDischarge
