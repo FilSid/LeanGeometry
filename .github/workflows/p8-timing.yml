@@ -1,0 +1,99 @@
+# One-off development measurement. The library and PR checks are untouched.
+name: P8 proof timing
+on:
+  push:
+    branches: [verify/p8-timing]
+permissions:
+  contents: read
+jobs:
+  pair:
+    if: github.repository == 'FilSid/LeanGeometry' && startsWith(github.event.head_commit.message, '[p8:timing] ')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      LEAN_NUM_THREADS: "4"
+      LAKE_ARTIFACT_CACHE: "false"
+      MATHLIB_NO_CACHE_ON_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: 34951e739c27115c8300f8e77eebe2ac30fd0aaf
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+      - name: Prepare only the relevant local import closure
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 34951e739c27115c8300f8e77eebe2ac30fd0aaf
+          python3 -B scripts/check_dependency_lock.py
+          lake exe mathlib/cache --cache-from=master get > "$RUNNER_TEMP/cache.log" 2>&1 || { tail -c 1500 "$RUNNER_TEMP/cache.log"; exit 1; }
+          lake build --wfail +LeanGeometry.Ilmanen1995.RegularBallActualRefinedSplice > "$RUNNER_TEMP/imports.log" 2>&1 || { tail -c 2500 "$RUNNER_TEMP/imports.log"; exit 1; }
+          tail -n 5 "$RUNNER_TEMP/imports.log"
+      - name: Alternate three fresh comparisons, including the direct downstream caller
+        run: |
+          set -euo pipefail
+          lean --version
+          export LEAN_NUM_THREADS=1
+          lake env python3 -B -u - <<'PY'
+          from pathlib import Path
+          import os, hashlib, subprocess as sp, shutil, statistics as stats, time
+          here=Path.cwd()
+          base=Path(os.environ['RUNNER_TEMP'])/'pairs'
+          base.mkdir()
+          d=Path('LeanGeometry/Ilmanen1995')
+          names=['MaterialOldSlitNativeClosedPairs','MaterialEarlierSlitPrefixSplice','RegularBallActualRefinedSplice']
+          old={}
+          for name in names:
+              file=d/(name+'.lean')
+              old[name]=file.read_text()
+              print('SOURCE',name,hashlib.sha256(file.read_bytes()).hexdigest(),flush=True)
+          new=old.copy()
+          a,b,caller=names
+          start=old[a].index('      have heq : (inUnit ts)')
+          stop=old[a].index('    rw [show m s (inUnit t)',start)
+          assert old[a][start:stop].count('cases newEnd')==2
+          new[a]=old[a][:start]+'''      exact disjoint_left.mp (data.openEdge_disjoint_vertices (emb ⟨k,newChild⟩))
+                  q.property ⟨(emb ⟨k,newChild⟩,newEnd),hNewEnd.trans hsame.symm⟩
+          '''+old[a][stop:]
+          assert old[b].count('cases s <;> cases t <;> simp_all')==1
+          new[b]=old[b].replace('cases s <;> cases t <;> simp_all','simpa only [Bool.not_not] using congrArg Bool.not he')
+          for label,text in [('before',old),('after',new)]:
+              (base/label/d).mkdir(parents=True)
+              for name,source in text.items():
+                  f=base/label/d/(name+'.lean')
+                  f.write_text(source)
+                  print(label,name,hashlib.sha256(f.read_bytes()).hexdigest(),flush=True)
+          if os.getenv('PREP_ONLY'): raise SystemExit()
+          times={label:[] for label in ['before','after']}
+          for index,label in enumerate(['before','after','after','before','before','after']):
+              source=base/label
+              dest=base/str(index)
+              dest.mkdir()
+              shutil.copytree(here/'.lake/build/lib/lean/LeanGeometry',dest/'LeanGeometry',
+                              copy_function=os.symlink,ignore=lambda directory,files:
+                              [f for f in files if Path(directory).name=='Ilmanen1995' and f.split('.')[0] in names])
+              env=dict(os.environ,LEAN_PATH=str(dest)+':'+os.environ['LEAN_PATH'])
+              row=[]
+              for name in names:
+                  path=source/d/(name+'.lean')
+                  output=dest/d/(name+'.olean')
+                  assert not output.is_symlink() and not output.exists()
+                  print('START',index,label,name,flush=True)
+                  start=time.monotonic()
+                  sp.run(['/usr/bin/time','-f','CPU %U %S RSS %M','lean','-j1','-DwarningAsError=true',
+                          '-DautoImplicit=false','--root='+str(source),'-o',output,path],env=env,check=True)
+                  row.append(round(time.monotonic()-start,3))
+                  assert output.is_file()
+                  print('TIMED',index,label,name,row[-1],flush=True)
+              row.append(round(sum(row),3))
+              times[label].append(row)
+          for label,rows in times.items():
+              print('MEDIANS',label,list(map(stats.median,zip(*rows))))
+          PY
+          git diff --exit-code HEAD
