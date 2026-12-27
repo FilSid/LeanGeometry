@@ -1,3 +1,4 @@
+-- Modified by LeanGeometry, 2026-12-27. Keep the model norm in affine length reparametrization.
 module
 
 public import Mathlib.Geometry.Manifold.IntegralCurve.Transform
@@ -667,10 +668,7 @@ theorem isMIntegralCurveOn_geodesicVectorField_comp_affine [I.Boundaryless]
 
 section AffinePathELengthReparam
 
-variable [Bundle.RiemannianBundle (fun (x : M) ↦ TangentSpace I x)]
-
-omit [Module.Finite ℝ E] [NeZero (Module.finrank ℝ E)] [IsManifold I ∞ M]
-  [RiemannianBundle (fun (x : M) ↦ TangentSpace I x)] in
+omit [Module.Finite ℝ E] [NeZero (Module.finrank ℝ E)] [IsManifold I ∞ M] in
 theorem pathELength_comp_affineHomeo
     (γ : ℝ → M) {a b : ℝ} (c d : ℝ) (hab : a ≤ b) (hc : 0 < c)
     (hγ : MDifferentiableOn 𝓘(ℝ, ℝ) I γ (Set.Icc a b)) :

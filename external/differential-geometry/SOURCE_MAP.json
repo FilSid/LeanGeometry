@@ -15621,7 +15621,7 @@
 "DifferentialGeometry/Geometry/Geodesic/PhaseField.lean": ["3827a10402ac92f47285085d25665082f2bbb09c", "3827a10402ac92f47285085d25665082f2bbb09c"],
 "DifferentialGeometry/Geometry/Geodesic/RadialGauge.lean": ["1dd07c66b36018d3d5f08615b805008bc4669fb0", "1dd07c66b36018d3d5f08615b805008bc4669fb0"],
 "DifferentialGeometry/Geometry/Geodesic/Ray.lean": ["9faf938cec4bda63e9ebd3b82dbb6657cd9639c9", "9faf938cec4bda63e9ebd3b82dbb6657cd9639c9"],
-"DifferentialGeometry/Geometry/Geodesic/Reparametrization/Affine.lean": ["2ae54671dd5c654d97b6f0849a392171b1e7412f", "2ae54671dd5c654d97b6f0849a392171b1e7412f"],
+"DifferentialGeometry/Geometry/Geodesic/Reparametrization/Affine.lean": ["2ae54671dd5c654d97b6f0849a392171b1e7412f", "d684edb33cbd95937a43613d0487bcb1b8be851c"],
 "DifferentialGeometry/Geometry/Geodesic/Rescaling.lean": ["6b364af34cde2ab52dab41894f20f96e362b52f9", "6b364af34cde2ab52dab41894f20f96e362b52f9"],
 "DifferentialGeometry/Geometry/Geodesic/ScalarHighTail.lean": ["faa214f625663e150eeed862a6693f42ea99ed9a", "faa214f625663e150eeed862a6693f42ea99ed9a"],
 "DifferentialGeometry/Geometry/Geodesic/SeedSegment.lean": ["299e6b2c0dc3669259d6a6af68d3d5811f401080", "299e6b2c0dc3669259d6a6af68d3d5811f401080"],

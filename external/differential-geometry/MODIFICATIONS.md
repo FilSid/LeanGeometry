@@ -81,3 +81,15 @@ both Git blob identities, including the support and provenance edits.
 Keep both imports exactly as released. The external checker verifies
 these two edges individually against the inherited Batteries revision
 `b4b25a3886a16daacaf6615c2eea7170a6e8f458` in the root lock.
+
+### Affine length under the model norm
+
+In `Geometry/Geodesic/Reparametrization/Affine`, the length identity
+`pathELength_comp_affineHomeo` deliberately omits the section's
+Riemannian bundle. With the metric taking priority, elaborating
+the statement first selected that bundle and Lean then refused
+to omit it. Remove the unused section variable and its matching
+`omit` item. Retain the omissions of finite dimension, nonzero
+rank and manifold regularity. The two lengths use the original
+model norm. The focused original and adapted prints with `pp.all`,
+including proof and axiom list, matched byte for byte.
