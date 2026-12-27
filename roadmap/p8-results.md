@@ -1220,3 +1220,10 @@ Private record digests (SHA-256) in review order follow.
 The separate registry review at `24d0d28d` checked the complete
 Lake target set, twelve target mutations and thirteen malformed
 audit controls. Synthetic audit output was used for the controls.
+
+The post-repair run passed 193 Python tests, verification of all 13
+skills and the five individual topic probes. Two isolated applications
+used just the CalabiYau provider for failure of a positive uniform
+bound and the Disconnected provider for both counterexamples, with
+the usual inspection utilities where needed. Focused and integrated
+dependency results must remain separate.
