@@ -1367,3 +1367,75 @@ The 213 new public rows have the same providers through their direct
 entries and through PotentialAndVolume. The two old Lake projects
 are still present. Retirement, hosted coexistence and final PR
 certificates are separate checks.
+
+## P8.4 · Coexistence and retirement
+
+### Proposed replacements
+
+P8.3 is preserved at `8fa2ce7c`. Keep both original projects at
+[the historical tree](https://github.com/FilSid/LeanGeometry/tree/a6d0c3930d7b0a6a75501775e6d28d19f2d80874/papers/Tosatti-KAWA)
+throughout coexistence. The original subtree ID
+`ac7f9a15cdce8abdcb23f59bc73d7eca1e14d329` agrees at both
+revisions. The original in-project kernel check replayed 3,060
+safe declarations across 221 modules, including 2,203 theorems.
+The transitive check found only the three standard axioms in
+84,435 constants.
+
+The [proposal at 964acf06](https://github.com/FilSid/LeanGeometry/blob/964acf06fa15c004892c6ff9d3a049e600c2815a/scripts/p8-proposed.json)
+is separate from the deployed registry. It covers every historical
+public row. Seven names have several physical owners. Keep all
+1,728 rows when checking the 1,716 distinct targets.
+
+| Owner | Historical inputs | Public rows | Live declaring modules | Registered tests |
+| --- | ---: | ---: | ---: | ---: |
+| KAWA | 357 | 1,516 | 187 | 166 |
+| QinBridge | 71 | 212 | 47 | 36 |
+
+The [original lecture](../LeanGeometry/KahlerRicciFlow/LegacyLecture.lean)
+and [integration](../LeanGeometry/KahlerRicciFlow/LegacyIntegration.lean)
+helper names have opt-in aliases in `KAWA.Legacy` at `08af16ba`.
+Each of the 416 proof aliases has the original theorem as its body.
+The two size functions preserve the original abbreviation hint and
+reducibility. Both module inventories have exactly the intended rows.
+The [ordinary client](../test/independent/KahlerAuxiliary.lean)
+checks the original provider and exported alias, exact type, universe
+parameters, body and historical axiom set. The [module client](../test/LeanGeometryTests/Kahler/Legacy.lean)
+checks the public imports. The unchanged trusted and candidate literal
+generators agreed on 19 focused batches for the 418 records. Both
+readers accepted the outputs. An incorrect provider and duplicate
+mapping were rejected. These checks preserve the original compiler
+names without requiring direct references to them in certificates.
+
+### Restoring verification
+
+The [client runner](../scripts/check_kawa.py) checks the two
+independent output streams against the import graph, including
+physical duplicate declarations, axiom lists, private declarations,
+source counts and dependency edges. It checks competing providers
+through isolated imports and reruns the registered clients on stdin.
+The original QinBridge edge filter recorded 3,111 relocated edges.
+The independent comparison at `46602452` found and restored all
+15 additional private references into the lecture modules. Thirteen
+reach ComponentPotential and two reach UniformComparison. All previous
+edges and non-edge output were preserved. The earlier log fails the
+new cross-package check.
+
+The [kernel port](../scripts/kawa/README.md) at `741d8609` derives
+the actual closure, including private imports, from the given roots.
+Keep original and relocated records, direct kernel results and
+independent source recompilations separate. Check the raw logs and
+each fallback. The local Git source comparison used the original
+Qin release at `260d78bd`. All five source maps passed.
+
+The [temporary workflow](https://github.com/FilSid/LeanGeometry/blob/964acf06fa15c004892c6ff9d3a049e600c2815a/.github/workflows/p8-rehearsal.yml)
+has SHA-256
+`e3bd271750db0a2b2d8b705de9ffb6b8d51e564bf36916dd375061c6bbe8b103`.
+It checks matching parent and child toolchains and all nine parent
+dependency records before reusing the completed parent's locked Git
+dependencies. The two approved proposal digests for the rehearsal are
+`30198c8edebb2bd5a23a66b2126531e5fcbb32ac49e2c06eed54707df53b3bc0`
+and `b61af6d2253bcfca429369c71d3173788e372b64e5e19c768dbbdcafa2b556f0`
+in table order. The deployed policy validated both historical and
+successor inventories locally. The preflight at `964acf06` covered
+28,258 paths for both readers and the ordered local merge. This was
+a scope check only.

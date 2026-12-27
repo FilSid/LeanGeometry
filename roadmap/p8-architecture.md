@@ -2,29 +2,27 @@
 
 ## Current task
 
-**2026-12-27 UTC · P8.4 next.** W0 through W4 and P8.0 through
-P8.3 are complete. Keep `c2bc3eea` for rollback. See the
-[integrated results](p8-results.md#integrated-build-and-qin-comparisons),
-[21 source decisions](p8-results.md#p83-independent-source-decisions),
-[import guide](../docs/kawa-imports.md#qinbridge-imports) and
-[auxiliary probes](../docs/p8-inventory.md#auxiliary-targets-found-in-the-parent).
-The approved strict run is `jacobi` at `9b4128b7`. The previous
-two attempts failed. Preserve their logs. Verified private P8.3 bundle
-SHA-256 `a87b70311a99413f4d41947d95b105ddf92a986ff4c5035282be234f80063185`
-contains 1,013 files. The scope preflight at `c2bc3eea` agreed
-with trusted main on 28,244 paths and the ordered local merge.
-Neither old project has retired.
+**2026-12-27 UTC · P8.4 coexistence.** W0 through W4 and P8.0
+through P8.3 are complete. Roll back P8.4 to `8fa2ce7c`.
+The approved `jacobi` producer at `9b4128b7` backs the P8.3
+[results and limits](p8-results.md#integrated-build-and-qin-comparisons).
+Keep the [21 independent decisions](p8-results.md#p83-independent-source-decisions)
+and original participation disclosure. Verified private P8.3 bundle
+SHA-256 `a87b70311a99413f4d41947d95b105ddf92a986ff4c5035282be234f80063185`.
 
-Follow [P8.4](#p84--verify-replacements-and-retire-both-lake-projects)
-in order. Reconcile both inventories, keep historical sources and
-review disclosures and check the literal generator on every replacement,
-including the 386 parent and 32 child auxiliary rows. Port the
-text, independent and kernel checks. Require actual hosted
-coexistence before retirement. Rehearse the child transition,
-joint deletion and invalid parent-first case. Retire QinBridge,
-verify the intermediate state, then retire KAWA and check clean
-independence. Keep P7 retirements intact. Preserve all reviews
-and scope limits. One cumulative PR after P8.5, no P9 or merge.
+Inspect [both proposed replacements](p8-results.md#proposed-replacements)
+and the [verification port](p8-results.md#restoring-verification)
+through `964acf06`. Both old projects remain unchanged and active.
+The alias probes and the old joint project replay have passed.
+Reconcile each ongoing text and external check including timeouts,
+the expanded private edge audit and every provider. Check the
+explicitly selected `[p8:joint]` run if already triggered. Keep
+the hosted SHA fixed and require complete receipts. Retain the earlier
+W3 smoke run separately. Rehearse both valid transitions and invalid
+parent-first removal. Only after all prerequisites pass, retire QinBridge
+and verify the child transition before retiring KAWA. Keep P7 records.
+Require clean independence, current evidence and P8.5 before one
+cumulative PR. No P9, direct main push, force push or merge.
 
 - **Baseline and rollback.** [P7-Final](p7-upstreams.md#p7-final) is
   `5ef2f37e9f3cdfe76b5ac2f723e99c003f747487` on `refactor/p7-upstreams`.
