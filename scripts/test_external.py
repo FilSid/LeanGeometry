@@ -26,6 +26,8 @@ class JointImports(unittest.TestCase):
                          {(x, y) for x in (False, True) for y in (False, True)})
         for client in clients:
             self.assertEqual(client.count("#synth "), len(ext.INSTANCE_OUTPUT))
+            tau = client.index("import TauCeti.Geometry.Manifold.VectorBundle.Section.Module")
+            self.assertEqual(client.index(ext.QIN_LAPLACIAN) < tau, client.index(ext.QIN_ENTRY) < tau)
 
 
 class SourceTests(unittest.TestCase):

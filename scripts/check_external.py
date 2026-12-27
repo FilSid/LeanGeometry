@@ -295,27 +295,35 @@ def validate(index, args):
 
 
 QIN_ENTRY = "DifferentialGeometry.Topology.Simplex.Coordinates"
+QIN_LAPLACIAN = "DifferentialGeometry.Geometry.Operator.Laplacian.Basic"
 INSTANCE_OUTPUT = [
     "StdSimplex.contractibleSpace (Fin 3)",
     "StdSimplex.locallyPathConnectedSpace Empty",
     "instContMDiffCovariantDerivativeRealTrivialTrivial",
+    "instSMulContMDiffMap",
+    "instModuleContMDiffMap",
+    "instIsScalarTowerContMDiffMap",
+    "instSMulCommClassContMDiffMap",
 ]
 
 
 def joint_imports(source):
     """Exercise both modes because legacy imports also load hidden dependencies."""
     header, imports, body = source.split("\n\n", 2)
-    qin, *other = imports.splitlines()
-    require(header == "module" and qin == f"import {QIN_ENTRY}" and
+    qin = [f"import {QIN_ENTRY}", f"import {QIN_LAPLACIAN}"]
+    lines = imports.splitlines()
+    other = lines[len(qin):]
+    require(header == "module" and lines[:len(qin)] == qin and
             any(line.startswith("import TauCeti.") for line in other),
             "Expected Qin and Tau Ceti provider imports")
     for mode in ("module", ""):
-        for group in ([qin, *other], [*other, qin]):
+        for group in (qin + other, other + qin):
             yield "\n".join([mode, *group, "", body])
 
 
 def check_qin_instances():
-    subprocess.run(["lake", "build", "--wfail", "+LeanGeometry.Imports.Bundles"], check=True)
+    subprocess.run(["lake", "build", "--wfail", "+LeanGeometry.Imports.Bundles",
+                    "+TauCeti.Geometry.Manifold.VectorBundle.Section.Module"], check=True)
     source = (ROOT / "test/external/QinProviders.lean").read_text()
     for client in joint_imports(source):
         result = subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "--stdin"],
