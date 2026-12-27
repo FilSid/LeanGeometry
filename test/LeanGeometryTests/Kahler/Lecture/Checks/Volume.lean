@@ -1,0 +1,26 @@
+module
+
+import LeanGeometry.KahlerRicciFlow
+import LeanGeometry.Geometry.Kahler.ComponentPotential
+import LeanGeometryTests.Kahler.Lecture.Reduction
+
+#check KAWA.exists_ddC_of_connected
+
+example : KahlerLecture.ComponentReduction := @KAWA.exists_ddC_of_connected
+
+open KAWA
+open scoped ContDiff Manifold Topology
+
+local notation "V(" m ")" => (Fin m → ℂ)
+variable {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace V(n) X]
+variable [IsManifold 𝓘(ℂ, V(n)) ω X]
+
+example (Ω Θ : PositiveVolume n X) (e : Chart n X) {z : V(n)} (hz : z ∈ e.val.target) :
+    volumeLogRatio Ω Θ (e.val.symm z) = Real.log (Ω.density e z / Θ.density e z) :=
+  volumeLogRatio_chart Ω Θ e hz
+
+example (Ω Θ : PositiveVolume n X) :
+    scaleVolume Θ (volumeLogRatio Ω Θ) = Ω := scaleVolume_logRatio Ω Θ
+
+example (Ω : PositiveVolume n X) (φ : C^∞⟮𝓘(ℝ, V(n)), X; 𝓘(ℝ, ℝ), ℝ⟯) :
+    volumeLogRatio (scaleVolume Ω φ) Ω = φ := volumeLogRatio_scale Ω φ

@@ -1,0 +1,32 @@
+module
+
+import LeanGeometry.KahlerRicciFlow
+import LeanGeometry.Geometry.Kahler.ComponentPotential
+import LeanGeometryTests.Kahler.Lecture.Reduction
+import Mathlib.Util.AssertNoSorry
+
+#check KAWA.exists_ddC_of_connected
+
+example : KahlerLecture.ComponentReduction := @KAWA.exists_ddC_of_connected
+
+open KAWA
+open Set Filter
+open scoped Matrix.Norms.Elementwise ContDiff Manifold Topology
+
+local notation "V(" m ")" => (Fin m → ℂ)
+local notation "M(" m ")" => Matrix (Fin m) (Fin m) ℂ
+variable {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace V(n) X]
+  [IsManifold 𝓘(ℂ, V(n)) ω X] [T2Space X] [CompactSpace X]
+  {w₀ b : ↥(closedForms n X)} {w : ℝ → ↥(closedForms n X)} {T t : ℝ}
+
+example (hw : IsKahlerRicciFlow w₀ w T) (h₀ : IsKahler w₀) (ht : t ∈ Ico 0 T)
+    (hp : IsKahler (w t)) (x : X) :
+    HasDerivWithinAt (fun s ↦ metricTrace h₀ (w s) x)
+      (-metricTrace h₀ (ricciForm (w t) hp) x) (Ico 0 T) t :=
+  hw.hasDerivWithinAt_trace h₀ ht hp x
+
+example [NeZero n] (hw : IsKahlerRicciFlow w₀ w T) (h₀ : IsKahler w₀) (ht : t ∈ Ioo 0 T)
+    (hp : IsKahler (w t)) (x : X) :
+    deriv (fun s ↦ Real.log (metricTrace h₀ (w s) x)) t =
+      -metricTrace h₀ (ricciForm (w t) hp) x / metricTrace h₀ (w t) x :=
+  hw.deriv_log_trace h₀ ht hp x
