@@ -62,9 +62,9 @@ The 200 text clients include `inspect.txt` and `edges.txt` in each project.
 ## Reviews to commission before retirement
 
 The [participation disclosure](../papers/Tosatti-KAWA/docs/IndependentReview.md)
-matches all three modules. No substitute independent review covering
-their helpers was found. Their five public declarations and 16 further
-public consumers need review. Keep the earlier credit and disclosure.
+matches all three modules. At P8.0 no substitute independent review covered their helpers.
+The plan below concerns their five public declarations and 16 further
+public consumers. Keep the earlier credit and disclosure.
 
 - At P8.2 start the review of Tosatti v5 p. 4 before moving
   `ComponentPotential`. Follow the private restriction and gluing steps,
@@ -81,7 +81,10 @@ public consumers need review. Keep the earlier credit and disclosure.
 Give each [independent reviewer](acceptance.md#independent-source-review)
 the source and task first. Withhold this analysis and the candidate until
 expectations are recorded. Require judgments on the implementations and
-actual clients before sharing earlier verdicts. Both reviews remain open.
+actual clients before sharing earlier verdicts. The
+[review decisions](../roadmap/p8-results.md#p83-independent-source-decisions)
+now cover these 21 responsibilities. Recheck any subsequent change
+to the statements, helpers or clients.
 
 ## Maintaining the plan
 

@@ -1139,3 +1139,84 @@ of generated theorems. With the explicit supplemental imports, 35
 original entries recover 28,701 entry, provider and name combinations.
 2,783 of these require a supplement. Recheck against the integrated
 producer before relying on this result.
+
+### P8.3 independent source decisions
+
+Two fresh reviewers read the supplied Tosatti v5 PDF independently,
+sealed their own expectations, then inspected the original and
+relocated sources and clients before considering previous opinions.
+Preserve the [participation disclosure](../papers/Tosatti-KAWA/docs/IndependentReview.md).
+The original reviewer contributed to three helpers. These new
+reviewers did not implement the mathematics. The following 21
+judgments were matched to the [P8.0 inventory](../docs/p8-inventory.md),
+actual declaring modules and independent axiom rows.
+
+**Lemma 2.1, p. 4.** The reviewer accepted ten responsibilities
+at `15c319a4` and checked the delta through `24d0d28d`.
+Restriction uses genuine smooth primitives. The connected reduction
+now receives the required solver, with a separate zero-dimensional case.
+Existence gives one global potential. Uniqueness on all of X up to
+one additive constant requires preconnectedness. The two-point and
+doubled examples rule out a global constant without it. The representative
+formula and injectivity give the comparison with real de Rham cohomology.
+No finite-dimensionality claim follows here.
+
+**Proposition 6.4, pp. 78–79.** The reviewer accepted eleven
+responsibilities at `896141a3`. The mathematics and independent client
+were unchanged at `24d0d28d`. For a given long-time solution, use one
+positive bound before all nonnegative times. Multiplication by $n!$
+relates the integral in the printed argument to the Riemannian volume.
+The ray proof uses centered componentwise Poisson equations and
+rigidity. It also applies to curves. The second mixed calculation
+requires dimension at least two, and the first mixed calculation uses
+positive dimension. Numerical growth does not assert abundance.
+The statement supplies no long-time solution.
+
+Both readers checked the same injective real comparison and the
+private calls into ComponentPotential. I confirm these scopes as
+integrator. The source verdicts do not certify a later build or a
+retirement. Names below use the `KAWA` namespace.
+
+| Review | Declaration | Provider below LeanGeometry |
+| --- | --- | --- |
+| Volume | `class_zero_of_bounded_kahler_ray` | [Geometry.Kahler.BoundedRay](../LeanGeometry/Geometry/Kahler/BoundedRay.lean) |
+| Volume | `IsKahlerRicciFlowOn.bounded_volume_iff_firstChern_zero` | [KahlerRicciFlow.CalabiYau](../LeanGeometry/KahlerRicciFlow/CalabiYau.lean) |
+| Volume | `IsKahlerRicciFlowOn.bounded_volume_iff_deRham_firstChern_zero` | [KahlerRicciFlow.CalabiYau](../LeanGeometry/KahlerRicciFlow/CalabiYau.lean) |
+| Volume | `IsKahlerRicciFlowOn.bounded_topPower_iff_deRham_firstChern_zero` | [KahlerRicciFlow.CalabiYau](../LeanGeometry/KahlerRicciFlow/CalabiYau.lean) |
+| Volume | `exists_componentwise_constant_trace` | [Geometry.Kahler.ComponentTrace](../LeanGeometry/Geometry/Kahler/ComponentTrace.lean) |
+| Potential | `ddbar_two_point_counterexample` | [Geometry.Kahler.Disconnected](../LeanGeometry/Geometry/Kahler/Disconnected.lean) |
+| Potential | `ddbar_disjoint_union_counterexample` | [Geometry.Kahler.Disconnected](../LeanGeometry/Geometry/Kahler/Disconnected.lean) |
+| Volume | `IsKahlerRicciFlowOn.canonical_second_mixed_zero` | [KahlerRicciFlow.IntersectionGrowth](../LeanGeometry/KahlerRicciFlow/IntersectionGrowth.lean) |
+| Volume | `nef_mixed_vanishing` | [Geometry.Kahler.Intersections](../LeanGeometry/Geometry/Kahler/Intersections.lean) |
+| Volume | `nef_class_zero_of_trace_integral_zero` | [Geometry.Kahler.NefRigidity](../LeanGeometry/Geometry/Kahler/NefRigidity.lean) |
+| Volume | `firstMixed_eq_zero_iff_of_nef` | [Geometry.Kahler.NefRigidity](../LeanGeometry/Geometry/Kahler/NefRigidity.lean) |
+| Volume | `nefNumericalDimension_zero_iff` | [Geometry.Kahler.NumericalDimension](../LeanGeometry/Geometry/Kahler/NumericalDimension.lean) |
+| Potential | `exists_exact_potential` | [Geometry.Kahler.Potential](../LeanGeometry/Geometry/Kahler/Potential.lean) |
+| Potential | `ddbar_lemma_on_components` | [Geometry.Kahler.Potential](../LeanGeometry/Geometry/Kahler/Potential.lean) |
+| Potential | `ddbar_lemma` | [Geometry.Kahler.Potential](../LeanGeometry/Geometry/Kahler/Potential.lean) |
+| Potential | `ddbar_lemma_iff_preconnected` | [Geometry.Kahler.Potential](../LeanGeometry/Geometry/Kahler/Potential.lean) |
+| Potential | `isExactForm_iff_exists_ddC` | [Geometry.Kahler.Potential](../LeanGeometry/Geometry/Kahler/Potential.lean) |
+| Potential | `h11ToDeRham_injective` | [Geometry.Kahler.Potential](../LeanGeometry/Geometry/Kahler/Potential.lean) |
+| Volume | `IsKahlerRicciFlowOn.bounded_topPower_iff_bounded_volume` | [Bridges.Kahler.VolumeNormalization](../LeanGeometry/Bridges/Kahler/VolumeNormalization.lean) |
+| Potential | `exists_kahler_exact_restriction` | [Geometry.Kahler.ComponentPotential](../LeanGeometry/Geometry/Kahler/ComponentPotential.lean) |
+| Potential | `exists_ddC_of_connected` | [Geometry.Kahler.ComponentPotential](../LeanGeometry/Geometry/Kahler/ComponentPotential.lean) |
+
+Private record digests (SHA-256) in review order follow.
+
+| Review | Record | Digest |
+| --- | --- | --- |
+| Potential | expectations | `5411965e3b7c9cfb57133f0666fae29d1b4bc48fed45cadf741d4143c64482c2` |
+| Potential | old-review | `409414c98f5c18855dd353f1725cf8bf2ee017d640343ea566e29187498d5f4e` |
+| Potential | relocated-initial | `94cfb784d13e00365d2bc2d85918148781955d5ee2f356aab87c23860703d145` |
+| Potential | verdict | `0ea9622362852d77224cba5b8bc2ba399a64aaf6f00b8bd88f5c33a7e7058191` |
+| Potential | delta-24d0d28d | `54691bda6f0c26bcad80e4a0928e52938517263aca3a8b8cd8bb2f07a4ffd551` |
+| Volume | expectations | `4c919cc41d8eb8ba12e3cd783dd67be99fa9daa579ada1c2c989d9245247930f` |
+| Volume | initial-review | `f85f4b12837da6720ff2988ef8cd595cfa104123feb5d4a96112c601083da862` |
+| Volume | relocated-initial | `9f13e8f0065d42fccf1bcc07c707de5a0b454b96e9af74c4f33c5fdebe19a2c3` |
+| Volume | relocated-review | `0cfb2f12c52e47a0b58e71fb14bbb57d9a23d570e15f0d1000c9c3de3affe8c8` |
+| Volume | verdict-896141a3 | `370b52bcd98be7b12b7681b7e5c33c2dc25f3b47f51439978c4bd7448939be02` |
+| Registry | review | `35abdd101e35c65dbdd0031d39e55fea96915ab932fc30721400765981fa7395` |
+
+The separate registry review at `24d0d28d` checked the complete
+Lake target set, twelve target mutations and thirteen malformed
+audit controls. Synthetic audit output was used for the controls.
