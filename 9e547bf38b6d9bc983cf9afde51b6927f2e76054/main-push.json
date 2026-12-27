@@ -1,0 +1,242 @@
+{
+  "repository": "FilSid/LeanGeometry",
+  "run": {
+    "id": 52127641364,
+    "name": "Lean CI",
+    "path": ".github/workflows/lean.yml",
+    "event": "push",
+    "head_branch": "main",
+    "head_sha": "9e547bf38b6d9bc983cf9afde51b6927f2e76054",
+    "run_attempt": 1,
+    "html_url": "https://github.com/FilSid/LeanGeometry/actions/runs/52127641364",
+    "run_started_at": "2026-12-27T15:07:37Z",
+    "updated_at": "2026-12-27T17:03:31Z",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "jobs": [
+    {
+      "id": 161186800744,
+      "name": "plan",
+      "html_url": "https://github.com/FilSid/LeanGeometry/actions/runs/52127641364/job/161186800744",
+      "started_at": "2026-12-27T15:07:40Z",
+      "completed_at": "2026-12-27T15:08:28Z",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success",
+          "started_at": "2026-12-27T15:07:41Z",
+          "completed_at": "2026-12-27T15:07:41Z"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "conclusion": "success",
+          "started_at": "2026-12-27T15:07:41Z",
+          "completed_at": "2026-12-27T15:07:49Z"
+        },
+        {
+          "number": 3,
+          "name": "Read only the deployed scope and retirement policy",
+          "conclusion": "success",
+          "started_at": "2026-12-27T15:07:49Z",
+          "completed_at": "2026-12-27T15:07:49Z"
+        },
+        {
+          "number": 4,
+          "name": "Check the actual diff using the base revision's policy",
+          "conclusion": "success",
+          "started_at": "2026-12-27T15:07:49Z",
+          "completed_at": "2026-12-27T15:07:50Z"
+        },
+        {
+          "number": 5,
+          "name": "Verify toolchain and dependency pins",
+          "conclusion": "success",
+          "started_at": "2026-12-27T15:07:50Z",
+          "completed_at": "2026-12-27T15:07:55Z"
+        },
+        {
+          "number": 6,
+          "name": "Verify project skills",
+          "conclusion": "success",
+          "started_at": "2026-12-27T15:07:55Z",
+          "completed_at": "2026-12-27T15:07:55Z"
+        },
+        {
+          "number": 7,
+          "name": "Test the certificate and reader tools",
+          "conclusion": "success",
+          "started_at": "2026-12-27T15:07:55Z",
+          "completed_at": "2026-12-27T15:08:27Z"
+        },
+        {
+          "number": 14,
+          "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "conclusion": "success",
+          "started_at": "2026-12-27T15:08:27Z",
+          "completed_at": "2026-12-27T15:08:27Z"
+        },
+        {
+          "number": 15,
+          "name": "Complete job",
+          "conclusion": "success",
+          "started_at": "2026-12-27T15:08:27Z",
+          "completed_at": "2026-12-27T15:08:27Z"
+        }
+      ],
+      "decoded_text_sha256": "fbe57a46b319fc242b886850f8ecdadf3a2a36706bd41baa9b584984ea31159f"
+    },
+    {
+      "id": 161187135433,
+      "name": "lean (.)",
+      "html_url": "https://github.com/FilSid/LeanGeometry/actions/runs/52127641364/job/161187135433",
+      "started_at": "2026-12-27T15:08:30Z",
+      "completed_at": "2026-12-27T17:03:25Z",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success",
+          "started_at": "2026-12-27T15:08:31Z",
+          "completed_at": "2026-12-27T15:08:32Z"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "conclusion": "success",
+          "started_at": "2026-12-27T15:08:32Z",
+          "completed_at": "2026-12-27T15:08:37Z"
+        },
+        {
+          "number": 3,
+          "name": "Prepare the trusted policy before running project code",
+          "conclusion": "success",
+          "started_at": "2026-12-27T15:08:37Z",
+          "completed_at": "2026-12-27T15:08:37Z"
+        },
+        {
+          "number": 4,
+          "name": "Isolate caches",
+          "conclusion": "success",
+          "started_at": "2026-12-27T15:08:37Z",
+          "completed_at": "2026-12-27T15:08:37Z"
+        },
+        {
+          "number": 5,
+          "name": "Set up the Lean toolchain",
+          "conclusion": "success",
+          "started_at": "2026-12-27T15:08:37Z",
+          "completed_at": "2026-12-27T15:08:54Z"
+        },
+        {
+          "number": 6,
+          "name": "Check import boundaries and test registration",
+          "conclusion": "success",
+          "started_at": "2026-12-27T15:08:54Z",
+          "completed_at": "2026-12-27T15:08:54Z"
+        },
+        {
+          "number": 7,
+          "name": "Verify the selected Lake project",
+          "conclusion": "success",
+          "started_at": "2026-12-27T15:08:54Z",
+          "completed_at": "2026-12-27T17:02:29Z"
+        },
+        {
+          "number": 8,
+          "name": "Run the deployed axiom and replacement checks",
+          "conclusion": "success",
+          "started_at": "2026-12-27T17:02:29Z",
+          "completed_at": "2026-12-27T17:03:23Z"
+        },
+        {
+          "number": 9,
+          "name": "Require all selected checks",
+          "conclusion": "success",
+          "started_at": "2026-12-27T17:03:23Z",
+          "completed_at": "2026-12-27T17:03:23Z"
+        },
+        {
+          "number": 18,
+          "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "conclusion": "success",
+          "started_at": "2026-12-27T17:03:23Z",
+          "completed_at": "2026-12-27T17:03:23Z"
+        },
+        {
+          "number": 19,
+          "name": "Complete job",
+          "conclusion": "success",
+          "started_at": "2026-12-27T17:03:23Z",
+          "completed_at": "2026-12-27T17:03:23Z"
+        }
+      ]
+    },
+    {
+      "id": 161232908707,
+      "name": "check",
+      "html_url": "https://github.com/FilSid/LeanGeometry/actions/runs/52127641364/job/161232908707",
+      "started_at": "2026-12-27T17:03:27Z",
+      "completed_at": "2026-12-27T17:03:30Z",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success",
+          "started_at": "2026-12-27T17:03:28Z",
+          "completed_at": "2026-12-27T17:03:28Z"
+        },
+        {
+          "number": 2,
+          "name": "Require successful verification for the planned projects",
+          "conclusion": "success",
+          "started_at": "2026-12-27T17:03:28Z",
+          "completed_at": "2026-12-27T17:03:28Z"
+        },
+        {
+          "number": 3,
+          "name": "Read the checker from the PR base",
+          "conclusion": "skipped",
+          "started_at": "2026-12-27T17:03:28Z",
+          "completed_at": "2026-12-27T17:03:28Z"
+        },
+        {
+          "number": 4,
+          "name": "Verify the tested merge without changing the base checkout",
+          "conclusion": "skipped",
+          "started_at": "2026-12-27T17:03:28Z",
+          "completed_at": "2026-12-27T17:03:28Z"
+        },
+        {
+          "number": 5,
+          "name": "Verify the PR revision and any required migration evidence",
+          "conclusion": "skipped",
+          "started_at": "2026-12-27T17:03:28Z",
+          "completed_at": "2026-12-27T17:03:28Z"
+        },
+        {
+          "number": 6,
+          "name": "Preserve the CI record and any migration reports",
+          "conclusion": "skipped",
+          "started_at": "2026-12-27T17:03:28Z",
+          "completed_at": "2026-12-27T17:03:28Z"
+        },
+        {
+          "number": 7,
+          "name": "Complete job",
+          "conclusion": "success",
+          "started_at": "2026-12-27T17:03:28Z",
+          "completed_at": "2026-12-27T17:03:28Z"
+        }
+      ],
+      "decoded_text_sha256": "f2c3b26b0f01d4e2ed9b4da33689adea0ce4f16dd4b2ca4fc92216e835abc33d"
+    }
+  ],
+  "artifact_count": 0,
+  "source": "Selected GitHub Actions REST fields for the run and attempt, plus SHA-256 of the two saved decoded logs. Full root log unavailable."
+}

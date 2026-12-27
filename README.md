@@ -8,14 +8,17 @@ lists the delivery conditions. Only the maintainer can approve and merge.
 
 ## Current task
 
-**2026-12-27 UTC · Merged by the maintainer.** [PR 32](https://github.com/FilSid/LeanGeometry/pull/32)
-landed on main at [9e547bf3](https://github.com/FilSid/LeanGeometry/commit/9e547bf38b6d9bc983cf9afde51b6927f2e76054).
-[Merge identity and prior evidence](#merge-on-main) were verified.
-The [main push](https://github.com/FilSid/LeanGeometry/actions/runs/52127641364)
-is in progress. Keep that migration check distinct from local checks
-of the routine path that subsequent PRs will use. Complete the
-post-merge readback on this evidence branch. No new PR, development
-stage or repeated cold build is planned.
+**2026-12-27 UTC · P7 through P8.5 closed.** The maintainer merged
+[PR 32](https://github.com/FilSid/LeanGeometry/pull/32) at
+[9e547bf3](https://github.com/FilSid/LeanGeometry/commit/9e547bf38b6d9bc983cf9afde51b6927f2e76054).
+[Merge identity and prior evidence](#merge-on-main) agree.
+[Hosted main verification](#hosted-main-verification) passed on attempt 1.
+All [four standalone projects](#four-retired-projects) have retired.
+[Routine contribution checks](#routine-contribution-after-deployment)
+passed locally with the deployed policy. At closure no subsequent
+ordinary PR had exercised that path on GitHub. No extra PR, cold
+build, workflow or source change was needed. No further development
+stage is scheduled.
 
 See [P8.4 closure](#p84-closure), [independent handoff](#p85-integrated-handoff),
 [replay](#final-acceptance-replay), [interface changes](#cumulative-public-interface),
@@ -556,9 +559,9 @@ The policy digest was
 The four deployed policy files, workflow, build scripts and independent
 clients match the earlier [integrated trial](#p85-integrated-handoff).
 That trial actually ran the strict checks, 13 routine probes and both
-current axiom audits on its own merge. Two Ilmanen proof files and
-three roadmap files changed since that test. Keep those results tied
-to their original revision.
+current axiom audits on its own merge. The old and new trial bases
+differ in two Ilmanen proof files and three roadmap files. Keep the
+integrated results tied to their original revision.
 
 ### Four retired projects
 
@@ -590,3 +593,34 @@ failed. Missing reports failed for vendor, mixed library and vendor,
 and library with lock or upstream inventory edits. The two focused suites
 passed 4 and 14 tests with one in common. Local retirement checks
 intercepted the build and audit commands to verify dispatch only.
+
+### Hosted main verification
+
+[Lean CI 52127641364](https://github.com/FilSid/LeanGeometry/actions/runs/52127641364)
+passed on the push to merged main, attempt 1, on 2026-12-27 UTC.
+The run started at 15:07:37 and was marked successful by 17:03:31.
+The [saved GitHub step results](9e547bf38b6d9bc983cf9afde51b6927f2e76054/main-push.json)
+cover this push only.
+
+| Job | UTC | Verified result |
+| --- | --- | --- |
+| [Plan](https://github.com/FilSid/LeanGeometry/actions/runs/52127641364/job/161186800744) | 15:07:40–15:08:28 | Passed. Lean 4.36.0, 15 locked packages, 17 source endpoints, 5 source maps, 1,571 maintained module records and both suites of 221 and 6 tests |
+| [Root](https://github.com/FilSid/LeanGeometry/actions/runs/52127641364/job/161187135433) | 15:08:30–17:03:25 | Passed. Import boundaries, test registration, project verification, deployed axiom and replacement checks and final step all succeeded |
+| [Check](https://github.com/FilSid/LeanGeometry/actions/runs/52127641364/job/161232908707) | 17:03:27–17:03:30 | Passed. The log records successful plan and Lean results for scope `["."]` |
+
+The root verification step finished at 17:02:29. The subsequent
+deployed check ran for 54 seconds. The [predecessor policy](https://github.com/FilSid/LeanGeometry/blob/a6d0c3930d7b0a6a75501775e6d28d19f2d80874/scripts/ci_scope.py)
+requires [build, tests, independent client and recursive audit](https://github.com/FilSid/LeanGeometry/blob/a6d0c3930d7b0a6a75501775e6d28d19f2d80874/scripts/retirement.py)
+for each replacement. This establishes coverage from the successful
+steps and pinned code. The full root log could not be retrieved through
+the connector or storage redirect. Individual lines and counts were
+not recounted for this push. The earlier [cold build](#final-independent-cold-build)
+has its own full log and detailed comparisons.
+
+All four PR-only steps were skipped on push as specified by the
+[workflow](https://github.com/FilSid/LeanGeometry/blob/9e547bf38b6d9bc983cf9afde51b6927f2e76054/.github/workflows/lean.yml).
+The push had zero artifacts. The [official PR record](#official-merge-verification)
+remains separate. A second reader checked the job identities, results,
+source policy and evidence boundaries. The private post-merge supplement
+contains 41 files and a verified manifest. Its ZIP SHA-256 is
+`251dc656def645b26dc780291bd9183b71ca39769479a8fba8bf93cdc9ac4dc3`.
