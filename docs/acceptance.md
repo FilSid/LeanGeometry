@@ -213,10 +213,11 @@ A contributor should be able to answer three questions.
    [project runner](../scripts/ci_project.sh) builds the library and
    registered tests together with warnings as errors. It exercises
    independent clients, both Starter routes and the knowledge map.
-   It checks pins, external sources and licenses, current imports and
-   [transitive axioms](architecture.md#import-checks-and-verification)
-   including private declarations. A documentation-only run records
-   when Lean was skipped.
+   CI checks pins, external sources and licenses and current imports.
+   For routine changes the worker runs the base revision's
+   [transitive axiom audit](architecture.md#import-checks-and-verification)
+   on the current library and vendor inventory, including private
+   declarations. A documentation-only run records when Lean was skipped.
 
 For an ordinary main-library change this completes the submission.
 No mandatory claim list, certificate issuance, report comments or replay.
@@ -452,6 +453,11 @@ decide mathematical fidelity. Never compose a review on
 someone else's behalf. Only a zero exit with a complete certificate counts.
 
 The issuer and root CI share the [independent client list](../scripts/check_independent.py).
+Routine CI runs both Kähler applications. It omits the historical
+helper inventory and transfer tables. The migration path checks the
+helpers and compares both tables, running the applications during
+table generation. An older selector with no mode signal keeps this
+full path.
 Both verify the installed Lean commit against [the pin](upstreams.json)
 before building and again in the Lake environment. Every Lean file under
 `test/independent/` must be accounted for. The library audit uses `--run`

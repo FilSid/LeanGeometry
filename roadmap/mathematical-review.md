@@ -38,7 +38,7 @@ from the specification before seeing either implementation. Its key line was
    Both extra assumptions disappeared. The original client and the singleton
    call passed. The reviewer can reuse the projection analysis and focus on
    the changed assumptions and proof. The new head needs its own independent
-   verdict, verification and certificate.
+   verdict and verification. This historical drill also required a certificate.
 
 The statement concerns restriction of measures. It makes no claim about
 regularity of the restricted varifold or openness of a geometric domain.
