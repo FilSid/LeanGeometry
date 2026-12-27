@@ -20,7 +20,8 @@ at the exact SHA, attempt, workflow digest and pins. Compare the complete
 logs and review all timeout pairs. A newer documentation push neither
 changes the frozen build nor provides a hosted verdict.
 
-Reconcile independent preservation reviews. After all prerequisites
+Independent [preservation and downstream checks](p8-results.md#coexistence-review-and-downstream-client)
+passed at the frozen revision. After all prerequisites
 pass, retire QinBridge atomically with its record. Preserve the entire
 parent-owned tree until the separate KAWA retirement. Verify the actual
 child transition and issue fresh evidence before removing KAWA. Keep

@@ -1591,3 +1591,39 @@ respective controls.
 | Frozen relocated output | `d5917c2655dc37a2f642a84f51147d86aa0e21c73c36999824fff2de4ae842b2` |
 | Reconciled 42 timeout rows | `52784b4d7b5ff6ba7e9b8d6980b29e759ea0bff4f6e544cd4a4e79efd2c8e8d8` |
 | Fresh relocated private-object check | `003a1bcb97ab57cc0acfb1e1c2fbfcf39d7fcd1c45dfea556e51dcc447205e19` |
+
+#### Coexistence review and downstream client
+
+The preservation reviewer recorded the original clients and statements
+before seeing the relocation and recorded an initial judgment before
+reading earlier reviews. Both projects passed that comparison at
+`155b3a78`. The review includes all 49 proposed groups. It covers
+the original Lean development and its restrictions. It gives no verdict
+on a later removal, a hosted job or additional claims from the paper.
+
+- All 2,628 original KAWA declarations and all 212 public QinBridge
+  declarations survive. Of 220 private QinBridge rows, two unused
+  syntax records disappeared. Both were axiom-free and had no incoming
+  uses. The other 218 retained their types and bodies under the
+  reviewed renamings and reflexive instance equalities.
+- Nine of the 12 differently printed signatures still contained
+  omissions with `pp.all`, although the underlying expression output
+  was complete. Enabling deep terms and proofs and raising the print
+  budget eliminated every omission. The five pairs of imports gave
+  byte-identical output, 16,352,022 bytes on each side.
+- A separate Lake client with just one direct dependency on the root
+  verified the ten inherited Git pins and its actual search path.
+  Both module modes passed for nine imports. These 18 invocations
+  exercised 34 applications and 46 checks of declaring modules and
+  axioms. The client used existing products without a build or cache
+  restore. The reviewed build matched before and after the run.
+  Repeat this client after rebuilding without the old projects.
+
+| Local record | SHA-256 |
+| --- | --- |
+| Original expectation manifest | `6713b45e617ec3c6b3e9e405044b9259ce5ca2e311d1a095ec6702d41aa9dc1d` |
+| Initial judgment manifest | `ac8480a21e66a97f77504bcfce88cfe2ecd4745a6dabc7b97932f28eedfc113b` |
+| Preservation verdict | `e22bd54c445ca867fa2806f41788a849004f37a68b44669f64c4f524dafd620a` |
+| Complete review manifest | `3c5748dc111a1e238fccc04d750f78763326f5ab297634c43d88357b4109ba8b` |
+| Expanded comparison log | `15d539456c2a550e1dfad529d0e96ad1b9cceab361a3acf2b8a58fe4f26b6ef8` |
+| Downstream client result | `014b3bac84984fb11ad2fc3da79ac3b878243e4c92986f0fb20dfc814e5fd564` |
