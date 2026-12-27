@@ -256,3 +256,46 @@ All 36 build, test, application and axiom commands exited successfully.
 For retirement owners the logs describe the replacements. The Qin
 adapter contract uses the historical 120-module set. The separate
 full vendor audit covers all 1,502 maintained Qin modules.
+
+### Final applications and proof review
+
+At `2fa945ec` both DLS clients and both Starter modes passed. The
+isolated downstream project built its own copy of Gaussian and
+GeometryStarter against the pinned dependencies. Lake reported five
+missing per-vendor manifests when creating the downstream manifest.
+These are the known package-resolution notices. The strict Lean checks,
+two axiom probes and unchanged root lock check passed.
+
+All 24 known workflow cases produced the expected exits including
+three expected Lean failures. On the first attempt the supplementary
+S16 zero client failed because its public statement used a private
+import. Only that off-tree fixture changed to a public import. The
+complete retry passed. The truncated bundle was rejected. All 17 F6
+anchors, 29 knowledge-map entries and 498 explorer selections passed.
+The map test caught a wrong topic. The explorer check uses a DOM test
+double. These are regressions distinct from the independent handoff.
+
+Independent reviewers confirmed 93 PDE, area and metric declarations,
+149 further GMT and geometry declarations and the two edited proofs.
+All 89 GMT client executions and 29 import probes passed. The 79
+archived caller outputs still match. The old rectifiability import
+keeps both implications but drops unrelated immersion exports. Use
+explicit subject imports for those. The chart area derivative still
+uses the full velocity equation, sign and cutoff term.
+
+The native proof supplies both outgoing parameters explicitly. The
+prefix splice cancels Boolean negation in the endpoint flags. Both
+sealed consumers and the root caller checks passed. Removing broad
+simplification removed two stored `congr_simp` records from
+`MaterialEarlierSlitPrefixSplice`. For `refinedSlitParameter`,
+160 of 163 entry routes retain another stored copy including the root.
+For `retainedNativeSlitShore`, none of the 160 routes retains a stored
+copy. Both names resolve on demand in Lean 4.36.0 through the original
+narrow import. Both passed `assert_no_sorry` and the axiom checks.
+A raw inventory can observe these changes.
+
+The [paper successor](https://github.com/FilSid/LeanGeometry/blob/2fa945ecedab6e4a574420e37979e1ae37291178/docs/package-retirements.json)
+checks matched 202 text clients, 10 expanded printouts, 49 public
+batches and 250 direct probes covering 1,729 physical public rows.
+Separate local kernel review, evidence issuance, cumulative comparison
+and remote verification remain required.
