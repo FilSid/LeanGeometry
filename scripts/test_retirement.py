@@ -7,16 +7,18 @@ import json
 import os
 import subprocess
 import sys
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 if __package__:
-    from . import check_contribution, ci_scope, pr_certificate, retirement, test_pr_diff
+    from . import check_contribution, ci_scope, pr_certificate, preflight_pr_diff, retirement, test_pr_diff
     from .test_pr_diff import HEAD, MAIN, REVIEW, TARGET, git, main_report, make_report
 else:
     import check_contribution
     import ci_scope
     import pr_certificate
+    import preflight_pr_diff
     import retirement
     import test_pr_diff
     from test_pr_diff import HEAD, MAIN, REVIEW, TARGET, git, main_report, make_report
@@ -76,10 +78,11 @@ def log_for(head, package, entry):
     for field, argv in retirement.commands(entry).items():
         lines.append("$ " + " ".join(argv))
         if field == "axioms":
-            module, = entry["modules"]
             name = entry["probe"].partition("::")[2]
-            lines.extend([f"Module {module} (1 declarations)", "  " + name,
-                          "Checked 1 declarations (0 private) in 1 modules. Axioms [propext]"])
+            for module in entry["modules"]:
+                lines.extend([f"Module {module} (1 declarations)", "  " + name])
+            count = len(entry["modules"])
+            lines.append(f"Checked {count} declarations (0 private) in {count} modules. Axioms [propext]")
         lines.append("Exit 0")
     return ("\n".join(lines) + "\n").encode()
 
@@ -267,6 +270,60 @@ class RetirementTests(History):
         reports = reports_for(head, entries)
         with self.assertRaisesRegex(ValueError, "providers for " + BRIDGE):
             pr_certificate.check_coverage({"main"}, [TARGET], reports.values(), head, retirements=entries)
+
+    def test_local_providers_match_each_physical_audit_row(self):
+        files, entries = self.plan(BRIDGE)
+        other = "LeanGeometry.Other"
+        entry = entries[BRIDGE]
+        entry["modules"].append(other)
+        files["LeanGeometry/Other.lean"] = "def onlyOther := 0\n"
+        head, _ = self.propose(files, entries)
+        diff = ci_scope.proposed_changes(self.base, head)
+        required = pr_certificate.evidence_scopes(diff)
+        reports = reports_for(head, entries)
+        root = self.history.root
+        paper, log = root / "paper.md", root / "paper.log"
+        direct, second = root / "direct.md", root / "second.md"
+        direct.write_text(reports["main"])
+        second.write_text(reports["main"].replace(MODULE, other))
+        duplicate = log_for(head, BRIDGE, entry)
+
+        def check(data, clients, *, local=False, reader=pr_certificate):
+            log.write_bytes(data)
+            paper.write_text(reports[BRIDGE].replace(sha256(duplicate).hexdigest(), sha256(data).hexdigest()))
+            paths = [*clients, paper]
+            texts = {p: p.read_text() for p in paths}
+            if local:
+                with redirect_stdout(StringIO()):
+                    return check_contribution.check_reports(diff, head, required, paths, [TARGET], [log], False)
+            return preflight_pr_diff.check_evidence(reader, diff, required, head, [TARGET], texts,
+                                                    {paper: sha256(data).hexdigest()})
+
+        # Both modules are registered but the target occurs in only one of them.
+        single = duplicate.replace(f"Module {other} (1 declarations)\n  {TARGET}".encode(),
+                                   f"Module {other} (1 declarations)\n  onlyOther".encode())
+        for local in (True, False):
+            check(single, [direct], local=local)
+            for clients in ([second], [direct, second]):
+                with self.subTest(local=local, clients=clients), self.assertRaisesRegex(ValueError, "provider mismatch"):
+                    check(single, clients, local=local)
+            # The same generated name in two modules needs both provider records.
+            with self.assertRaisesRegex(ValueError, "provider mismatch"):
+                check(duplicate, [direct], local=local)
+            result = check(duplicate, [direct, second], local=local)
+            if not local:
+                self.assertEqual(result["individually_redundant_reports"], [])
+        # Deployed readers check the logs without exposing the physical rows.
+        pe = pr_certificate.package_evidence
+        legacy = SimpleNamespace(check_coverage=pr_certificate.check_coverage, claim_keys=pr_certificate.claim_keys,
+                                 package_evidence=SimpleNamespace(log_entries=pe.log_entries,
+                                                                  check_log=pe.check_log))
+        check(single, [direct], reader=legacy)
+        result = check(duplicate, [direct, second], reader=legacy)
+        self.assertEqual(len(result["individually_redundant_reports"]), 2)
+        with patch.object(pe, "check_providers", side_effect=[None, ValueError("unrelated")]):
+            with self.assertRaisesRegex(ValueError, "unrelated"):
+                check(duplicate, [direct, second])
 
     def test_declared_roots_and_historical_names_cannot_shrink(self):
         files, entries = self.plan(QIN)

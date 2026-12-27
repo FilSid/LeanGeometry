@@ -384,6 +384,12 @@ def commands(entry):
 
 
 def validate_audit(output, entry):
+    used, _ = audit_records(output, entry)
+    return used
+
+
+def audit_records(output, entry):
+    """Validate the complete transcript and retain every defining module and name."""
     rows = re.findall(r"(?m)^Module (\S+) \((\d+) declarations\)$", output)
     counts = [int(count) for _, count in rows]
     summaries = re.findall(r"(?m)^Checked (\d+) declarations \((\d+) private\) in (\d+) modules\. "
@@ -412,7 +418,7 @@ def validate_audit(output, entry):
             or tuple(entry["probe"].split("::")) not in names or
             set(entry["declarations"].values()) - {name for _, name in names}):
         raise ValueError("Missing replacement audit target.")
-    return used
+    return used, names
 
 
 def run(retired):
