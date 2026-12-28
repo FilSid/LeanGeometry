@@ -36,9 +36,48 @@ private theorem rescale_antitone {a : ℝ} {F R : ℝ → ℝ}
     fun t ↦ ⟨mul_nonneg (exp_pos _).le (hF t),hh t⟩⟩
 
 variable {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
-    [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] [T3Space X] [PreconnectedSpace X]
+    [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] [T3Space X]
     {w : ↥(closedForms n X)} {f : C^∞⟮𝓘(ℝ, Fin n → ℂ), X; ℝ⟯} {a : ℝ}
 local notation "V" => (Fin n → ℂ)
+
+/-- Along a given smooth holomorphic gradient flow, the rescaled metric
+decreases on each complex line at a rate determined by the Ricci form. -/
+theorem IsKahlerRicciShrinker.antitone_rescaled_pullbackPairing
+    (hs : IsKahlerRicciShrinker w f a)
+    (hR : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ v,
+      0 ≤ hs.positive.ricci.val e z ![v, Complex.I • v])
+    (Φ : Flow ℝ X) (hγ : ∀ x, hs.positive.IsGradientCurveOn f (fun t ↦ Φ t x) univ)
+    (hd : ∀ (t : ℝ) (e q : Chart n X) z, z ∈ e.val.target →
+      Φ t (e.val.symm z) ∈ q.val.source →
+      let F := fun s ↦ q.val ∘ Φ s ∘ e.val.symm
+      ContDiffAt ℂ 2 (F t) z ∧ ContDiffAt ℝ 2 (Function.uncurry F) (t,z))
+    (e : Chart n X) {z : V} (hz : z ∈ e.val.target) (v : V) :
+    let H (t : ℝ) := exp (-2 * a * t) * pullbackPairing w (Φ t) e z v (Complex.I • v)
+    Antitone H ∧ ∀ t, 0 ≤ H t ∧ HasDerivAt H (-2 * exp (-2 * a * t) *
+      pullbackPairing hs.positive.ricci (Φ t) e z v (Complex.I • v)) t := by
+  let G (c : ↥(closedForms n X)) (t : ℝ) := pullbackPairing c (Φ t) e z v (Complex.I • v)
+  have hpos (c : ↥(closedForms n X))
+      (hc : ∀ (q : Chart n X) y, y ∈ q.val.target → ∀ u, 0 ≤ c.val q y ![u, Complex.I • u])
+      (t : ℝ) : 0 ≤ G c t := by
+    let q := achart V (Φ t (e.val.symm z))
+    have hq : Φ t (e.val.symm z) ∈ q.val.source := mem_chart_source _ _
+    unfold G pullbackPairing
+    dsimp only
+    rw [map_smul]
+    exact hc q _ (q.val.map_source hq) _
+  refine rescale_antitone (a := a) (F := G w) (R := G hs.positive.ricci)
+    (hpos w ?_) (hpos _ hR) ?_
+  · intro q y hy u
+    by_cases hu : u = 0
+    · rw [hu,(w.val q y).map_coord_zero (0 : Fin 2) rfl]
+    exact (hs.positive q y hy u hu).le
+  intro t
+  have he : G hs.positive.ricci t + G (ddC n X f) t = a * G w t :=
+    congrArg (fun c : ↥(closedForms n X) ↦ G c t) hs.equation
+  rw [← he,add_sub_cancel_left]
+  exact hs.positive.hasDerivAt_pullbackPairing f Φ hγ hd e hz v (Complex.I • v) t
+
+variable [PreconnectedSpace X]
 
 /-- Nonnegative Ricci implies monotonicity both for the potential and
 for each complex line of the rescaled pullback metric. -/
@@ -72,27 +111,6 @@ theorem IsKahlerRicciShrinker.exists_global_monotonicity (hs : IsKahlerRicciShri
         rw [← hs.positive.chartGradient_pairing f e hz, hs.positive.gradientSq_apply f e hz]) x t
     convert h.add_const b using 1
     linarith only [hb (Φ t x)]
-  intro e z hz v
-  let G (c : ↥(closedForms n X)) (t : ℝ) := pullbackPairing c (Φ t) e z v (Complex.I • v)
-  have hpos (c : ↥(closedForms n X))
-      (hc : ∀ (q : Chart n X) y, y ∈ q.val.target → ∀ u, 0 ≤ c.val q y ![u, Complex.I • u])
-      (t : ℝ) : 0 ≤ G c t := by
-    let q := achart V (Φ t (e.val.symm z))
-    have hq : Φ t (e.val.symm z) ∈ q.val.source := mem_chart_source _ _
-    unfold G pullbackPairing
-    dsimp only
-    rw [map_smul]
-    exact hc q _ (q.val.map_source hq) _
-  refine rescale_antitone (a := a) (F := G w) (R := G hs.positive.ricci)
-    (hpos w ?_) (hpos _ hR) ?_
-  · intro q y hy u
-    by_cases hu : u = 0
-    · rw [hu,(w.val q y).map_coord_zero (0 : Fin 2) rfl]
-    exact (hs.positive q y hy u hu).le
-  intro t
-  have he : G hs.positive.ricci t + G (ddC n X f) t = a * G w t :=
-    congrArg (fun c : ↥(closedForms n X) ↦ G c t) hs.equation
-  rw [← he,add_sub_cancel_left]
-  exact hs.positive.hasDerivAt_pullbackPairing f Φ hγ hd e hz v (Complex.I • v) t
+  exact fun e _ hz ↦ hs.antitone_rescaled_pullbackPairing hR Φ hγ hd e hz
 
 end LeanGeometry.Kahler
