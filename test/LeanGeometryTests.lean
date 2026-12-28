@@ -297,6 +297,7 @@ import LeanGeometryTests.ShrinkerProjectionPositive
 import LeanGeometryTests.ShrinkerProjectionShell
 import LeanGeometryTests.ShrinkerProjectionShellData
 import LeanGeometryTests.ShrinkerPullback
+import LeanGeometryTests.ShrinkerRadialCone
 import LeanGeometryTests.ShrinkerRankOneSpan
 import LeanGeometryTests.ShrinkerRealMetric
 import LeanGeometryTests.ShrinkerRealProduct
