@@ -271,6 +271,7 @@ import LeanGeometryTests.ShrinkerProjectedSupport
 import LeanGeometryTests.ShrinkerProjectionCutoff
 import LeanGeometryTests.ShrinkerProjectionNull
 import LeanGeometryTests.ShrinkerProjectionShell
+import LeanGeometryTests.ShrinkerProjectionShellData
 import LeanGeometryTests.ShrinkerPullback
 import LeanGeometryTests.ShrinkerRealMetric
 import LeanGeometryTests.ShrinkerRealProduct
