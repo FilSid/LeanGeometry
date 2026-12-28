@@ -145,6 +145,7 @@ import LeanGeometryTests.MCFDensityOnly
 import LeanGeometryTests.MCFMonotonicityOnly
 import LeanGeometryTests.MCFLegacyFlow
 import LeanGeometryTests.MCFLegacyGaussian
+import LeanGeometryTests.ShrinkerCompactFactor
 import LeanGeometryTests.ShrinkerConeEnergy
 import LeanGeometryTests.ShrinkerConeFlow
 import LeanGeometryTests.ShrinkerConeGradient
