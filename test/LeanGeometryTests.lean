@@ -450,6 +450,7 @@ import LeanGeometryTests.ShrinkerTracePowers
 import LeanGeometryTests.ShrinkerTrajectory
 import LeanGeometryTests.ShrinkerTransition
 import LeanGeometryTests.ShrinkerTransport
+import LeanGeometryTests.ShrinkerTransportRestriction
 import LeanGeometryTests.ShrinkerTransportedVolume
 import LeanGeometryTests.ShrinkerTruncatedVolume
 import LeanGeometryTests.ShrinkerVariation
