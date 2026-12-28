@@ -252,6 +252,7 @@ import LeanGeometryTests.ShrinkerReebEmbedding
 import LeanGeometryTests.ShrinkerReebFlow
 import LeanGeometryTests.ShrinkerReebInvariant
 import LeanGeometryTests.ShrinkerRescaledPotential
+import LeanGeometryTests.ShrinkerRescaledPrimitive
 import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.ShrinkerScalar
 import LeanGeometryTests.ShrinkerSign
