@@ -274,6 +274,7 @@ import LeanGeometryTests.ShrinkerNormalizedTorus
 import LeanGeometryTests.ShrinkerOrbitBounds
 import LeanGeometryTests.ShrinkerPairing
 import LeanGeometryTests.ShrinkerPointCone
+import LeanGeometryTests.ShrinkerPointRigidity
 import LeanGeometryTests.ShrinkerPolarized
 import LeanGeometryTests.ShrinkerPolynomialFamily
 import LeanGeometryTests.ShrinkerPotential
