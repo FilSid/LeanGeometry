@@ -221,6 +221,7 @@ import LeanGeometryTests.ShrinkerRealProduct
 import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.ShrinkerScalar
 import LeanGeometryTests.ShrinkerSign
+import LeanGeometryTests.ShrinkerSingularBound
 import LeanGeometryTests.ShrinkerSlice
 import LeanGeometryTests.ShrinkerStokes
 import LeanGeometryTests.ShrinkerSublevelCutoff
