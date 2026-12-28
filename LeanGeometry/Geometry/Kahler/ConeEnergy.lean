@@ -23,12 +23,12 @@ the weak equation across the singular set are separate problems.
 public section
 namespace LeanGeometry.Kahler
 open MeasureTheory Set Real Filter
-open scoped Topology
+open scoped Topology ContDiff
 
 private noncomputable def cutoff (t : ℝ) : ℝ := smoothTransition (2 - t)
 
-private theorem smooth_cutoff : ContDiff ℝ 1 cutoff :=
-  (smoothTransition.contDiff (n := 1)).comp (contDiff_const.sub contDiff_id)
+private theorem smooth_cutoff : ContDiff ℝ ∞ cutoff :=
+  (smoothTransition.contDiff (n := ⊤)).comp (contDiff_const.sub contDiff_id)
 
 private theorem cutoff_zero {t : ℝ} (h : 2 ≤ t) : cutoff t = 0 :=
   smoothTransition.zero_of_nonpos (sub_nonpos.mpr h)
@@ -44,7 +44,7 @@ private theorem deriv_cutoff_zero {t : ℝ} (h : t < 1) : deriv cutoff t = 0 := 
 private theorem cutoff_bound : ∃ C : ℝ, 0 ≤ C ∧ ∀ t,
     0 ≤ -deriv cutoff t ∧ -deriv cutoff t ≤ C ∧ (2 < t → deriv cutoff t = 0) := by
   obtain ⟨C, hC⟩ := (isCompact_Icc (a := (1 : ℝ)) (b := 2)).exists_bound_of_continuousOn
-    (smooth_cutoff.continuous_deriv le_rfl).continuousOn
+    (smooth_cutoff.continuous_deriv (by simp)).continuousOn
   have hc := (norm_nonneg _).trans (hC 1 ⟨le_rfl, one_le_two⟩)
   have ha : Antitone cutoff := fun _ _ h ↦ smoothTransition.monotone (sub_le_sub_left h _)
   have hz (t : ℝ) (ht : 2 < t) : deriv cutoff t = 0 := by
@@ -153,24 +153,24 @@ private theorem signed_energy_bound {R C t g u v : ℝ}
   have hp := mul_nonneg (mul_nonneg hc.1 (exp_pos (-u / R)).le) (mul_nonneg zero_le_two ht)
   linarith only [hp, mul_le_mul_of_nonneg_right he hg]
 
-/-- Weighted energy rigidity from integration by parts with product tests.
+/-- Weighted energy rigidity from integration by parts with smooth product tests.
 Here `f` is nonnegative, `u ≥ -f`, and `G`, `U` denote the squared gradient
 norms of `f`, `u`. The test identity expresses `Δ_f u = d` and
 `⟪∇f, ∇u⟫ = 2f - G`. It suffices to know finite energy for `f`.
 The measure on the regular locus has finite nonzero mass and full support. -/
-theorem drift_and_energy_eq_zero_of_product_tests [TopologicalSpace X]
+theorem drift_and_energy_eq_zero_of_smooth_tests [TopologicalSpace X]
     [OpensMeasurableSpace X] [μ.IsOpenPosMeasure] [NeZero μ]
     {f u G U : X → ℝ} {d : ℝ}
     (hf : ∀ x, 0 ≤ f x) (hu : ∀ x, -f x ≤ u x)
     (hg : ∀ x, 0 ≤ G x) (hi : Integrable G μ) (hc : Continuous U) (hU : ∀ x, 0 ≤ U x)
-    (htest : ∀ η ψ : ℝ → ℝ, ContDiff ℝ 1 η → ContDiff ℝ 1 ψ →
+    (htest : ∀ η ψ : ℝ → ℝ, ContDiff ℝ ∞ η → ContDiff ℝ ∞ ψ →
       (∃ b, ∀ t, b ≤ t → η t = 0) →
       let H := fun x ↦ η (f x) * ψ (u x) * d +
         deriv η (f x) * ψ (u x) * (2 * f x - G x) + η (f x) * deriv ψ (u x) * U x
       Integrable H μ ∧ (∫ x, H x ∂μ) = 0) :
     d = 0 ∧ ∀ x, U x = 0 := by
   obtain ⟨C,hC,hb⟩ := cutoff_bound
-  have hη (R : ℝ) : ContDiff ℝ 1 (fun t ↦ cutoff (t / R)) :=
+  have hη (R : ℝ) : ContDiff ℝ ∞ (fun t ↦ cutoff (t / R)) :=
     smooth_cutoff.comp (contDiff_id.div_const R)
   have hs (R : ℝ) (hR : 0 < R) : ∃ b, ∀ t, b ≤ t → cutoff (t / R) = 0 :=
     ⟨2 * R, fun _ ht ↦ cutoff_zero ((le_div_iff₀ hR).mpr ht)⟩
@@ -206,7 +206,7 @@ theorem drift_and_energy_eq_zero_of_product_tests [TopologicalSpace X]
   refine energy_zero (H := H) hc hU (hi.const_mul (C * exp 2))
     (fun x ↦ mul_nonneg (mul_nonneg hC (exp_pos _).le) (hg x)) ?_ ?_ ?_
   · intro R hR
-    have hψ : ContDiff ℝ 1 (fun s ↦ -R * exp (-s / R)) :=
+    have hψ : ContDiff ℝ ∞ (fun s ↦ -R * exp (-s / R)) :=
       contDiff_const.mul (contDiff_id.neg.div_const R).exp
     have hw := htest _ _ (hη R) hψ (hs R hR)
     have he : H R = fun x ↦ deriv cutoff (f x / R) / R * (-R * exp (-u x / R)) *
@@ -225,5 +225,20 @@ theorem drift_and_energy_eq_zero_of_product_tests [TopologicalSpace X]
     apply hl.congr'
     filter_upwards [ht x] with R h
     simp only [H, h.1, h.2, one_mul, neg_zero, zero_mul, add_zero]
+
+/-- Weighted energy rigidity for a weak equation tested against all C¹ products. -/
+theorem drift_and_energy_eq_zero_of_product_tests [TopologicalSpace X]
+    [OpensMeasurableSpace X] [μ.IsOpenPosMeasure] [NeZero μ]
+    {f u G U : X → ℝ} {d : ℝ}
+    (hf : ∀ x, 0 ≤ f x) (hu : ∀ x, -f x ≤ u x)
+    (hg : ∀ x, 0 ≤ G x) (hi : Integrable G μ) (hc : Continuous U) (hU : ∀ x, 0 ≤ U x)
+    (htest : ∀ η ψ : ℝ → ℝ, ContDiff ℝ 1 η → ContDiff ℝ 1 ψ →
+      (∃ b, ∀ t, b ≤ t → η t = 0) →
+      let H := fun x ↦ η (f x) * ψ (u x) * d +
+        deriv η (f x) * ψ (u x) * (2 * f x - G x) + η (f x) * deriv ψ (u x) * U x
+      Integrable H μ ∧ (∫ x, H x ∂μ) = 0) :
+    d = 0 ∧ ∀ x, U x = 0 :=
+  drift_and_energy_eq_zero_of_smooth_tests (d := d) hf hu hg hi hc hU
+    (fun η ψ hη hψ ↦ htest η ψ (hη.of_le (by simp)) (hψ.of_le (by simp)))
 
 end LeanGeometry.Kahler

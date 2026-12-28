@@ -24,7 +24,7 @@ example [MeasurableSpace X] [OpensMeasurableSpace X]
     (Φ : Flow ℝ X) (hflow : ∀ x t (e : Chart n X), Φ t x ∈ e.val.source →
       HasDerivAt (fun s ↦ e.val (Φ s x)) (hw.chartGradient f e (e.val (Φ t x))) t)
     (hb : ∀ x, ∀ᶠ t in atBot, φ (Φ t x) ∈ Icc L C) (hG : Integrable (hw.gradientSq f) μ)
-    (htest : ∀ η ψ : ℝ → ℝ, ContDiff ℝ 1 η → ContDiff ℝ 1 ψ →
+    (htest : ∀ η ψ : ℝ → ℝ, ContDiff ℝ ∞ η → ContDiff ℝ ∞ ψ →
       (∃ b, ∀ t, b ≤ t → η t = 0) →
       let H := fun x ↦ η (f x) * ψ (φ x - f x) * (2 * n - κ) +
         deriv η (f x) * ψ (φ x - f x) *
@@ -49,7 +49,7 @@ example [MeasurableSpace X] [OpensMeasurableSpace X]
         w.val q (F (r,z)) ![D (a,u), Complex.I • D (b,v)] =
           a * b + r ^ 2 * w.val e z ![u, Complex.I • v] := by
   obtain ⟨hk, he, hr, _, c, hd, hgrad, _, hfix, hen, _, A, hA, _⟩ :=
-    hw.rigidity_of_invariant_potential hs hp ha hi Φ hflow hb hG htest
+    hw.rigidity_of_smooth_tests hs hp ha hi Φ hflow hb hG htest
   refine ⟨hk, hr, he, c, hfix, ⟨A, hA⟩, ?_⟩
   intro e q z hz hu r hpos hx hh ha'
   refine hw.radial_metric Φ hd hen ?_ e q hz hu hpos hx hh ha'
@@ -57,4 +57,5 @@ example [MeasurableSpace X] [OpensMeasurableSpace X]
   rw [hgrad a _ (a.val.map_source hy)]
   exact hflow y t a hy
 
+assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.rigidity_of_smooth_tests
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.rigidity_of_invariant_potential

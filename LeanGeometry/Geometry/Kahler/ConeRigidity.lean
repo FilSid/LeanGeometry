@@ -23,13 +23,13 @@ open scoped Manifold ContDiff Topology
 
 private theorem translate_tests {Y : Type*} [MeasurableSpace Y] {μ : Measure Y}
     {f u B G U : Y → ℝ} {d : ℝ}
-    (htest : ∀ η ψ : ℝ → ℝ, ContDiff ℝ 1 η → ContDiff ℝ 1 ψ →
+    (htest : ∀ η ψ : ℝ → ℝ, ContDiff ℝ ∞ η → ContDiff ℝ ∞ ψ →
       (∃ b, ∀ t, b ≤ t → η t = 0) →
       let H := fun x ↦ η (f x) * ψ (u x) * d +
         deriv η (f x) * ψ (u x) * (B x - G x) + η (f x) * deriv ψ (u x) * U x
       Integrable H μ ∧ (∫ x, H x ∂μ) = 0)
     {g v : Y → ℝ} {a b : ℝ} (hg : ∀ x, g x = a + f x) (hv : ∀ x, v x = b + u x)
-    (η ψ : ℝ → ℝ) (hη : ContDiff ℝ 1 η) (hψ : ContDiff ℝ 1 ψ)
+    (η ψ : ℝ → ℝ) (hη : ContDiff ℝ ∞ η) (hψ : ContDiff ℝ ∞ ψ)
     (hcut : ∃ c, ∀ t, c ≤ t → η t = 0) :
     let H := fun x ↦ η (g x) * ψ (v x) * d +
       deriv η (g x) * ψ (v x) * (B x - G x) + η (g x) * deriv ψ (v x) * U x
@@ -63,9 +63,9 @@ private theorem gradientSq_shift (hw : IsPositiveForm w) {f g : FunR}
   rfl
 
 /-- Regular-locus conclusions for the original soliton and a single radial
-coordinate. The weak identity uses the derivative of φ along the given flow.
+coordinate. The smooth test identity uses the derivative of φ along the given flow.
 Its derivation by singular integration by parts is a separate input. -/
-theorem rigidity_of_invariant_potential [MeasurableSpace X] [OpensMeasurableSpace X]
+theorem rigidity_of_smooth_tests [MeasurableSpace X] [OpensMeasurableSpace X]
     [PreconnectedSpace X] {μ : Measure X} [IsFiniteMeasure μ] [μ.IsOpenPosMeasure] [NeZero μ]
     (hw : IsPositiveForm w) {f φ : FunR} {κ L C : ℝ}
     (hs : hw.ricci + ddC n X f = w) (hp : ddC n X φ = w)
@@ -75,7 +75,7 @@ theorem rigidity_of_invariant_potential [MeasurableSpace X] [OpensMeasurableSpac
     (Φ : Flow ℝ X) (hflow : ∀ x t (e : Chart n X), Φ t x ∈ e.val.source →
       HasDerivAt (fun s ↦ e.val (Φ s x)) (hw.chartGradient f e (e.val (Φ t x))) t)
     (hb : ∀ x, ∀ᶠ t in atBot, φ (Φ t x) ∈ Icc L C) (hG : Integrable (hw.gradientSq f) μ)
-    (htest : ∀ η ψ : ℝ → ℝ, ContDiff ℝ 1 η → ContDiff ℝ 1 ψ →
+    (htest : ∀ η ψ : ℝ → ℝ, ContDiff ℝ ∞ η → ContDiff ℝ ∞ ψ →
       (∃ b, ∀ t, b ≤ t → η t = 0) →
       let H := fun x ↦ η (f x) * ψ (φ x - f x) * (2 * n - κ) +
         deriv η (f x) * ψ (φ x - f x) *
@@ -134,7 +134,7 @@ theorem rigidity_of_invariant_potential [MeasurableSpace X] [OpensMeasurableSpac
     (U := hw.gradientSq (φ - f)) (d := 2 * n - κ) htest hgp
     (v := fun x ↦ p x - g x) huv
   simp only [hB, ← henergy, ← hw.gradientSq_shift huv] at htest'
-  obtain ⟨hk, ⟨b, he⟩, hr, hdd, hen⟩ := hw.ricci_eq_zero_of_product_tests
+  obtain ⟨hk, ⟨b, he⟩, hr, hdd, hen⟩ := hw.ricci_eq_zero_of_smooth_tests
     (κ := κ) (by rw [hd, hs]) hd' (fun x ↦ (hbound x).1) hnonneg
     (by rw [henergy]; exact hG) hpair' htest'
   have he' (x : X) : φ x = (L + b + c) + f x := by
@@ -142,5 +142,39 @@ theorem rigidity_of_invariant_potential [MeasurableSpace X] [OpensMeasurableSpac
     linarith only [hh]
   exact ⟨hk, ⟨_, he'⟩, hr, hd.symm.trans hdd, c, hdd, hgrad, fun x ↦ (hbound x).1,
     fun x ↦ (hbound x).2.2.2, hen, (hw.potential_flow Φ hen hΦ).2, hw.radial_homeomorph Φ hen hΦ⟩
+
+/-- The invariant potential gives rigidity when the weak equation is known for all C¹ products. -/
+theorem rigidity_of_invariant_potential [MeasurableSpace X] [OpensMeasurableSpace X]
+    [PreconnectedSpace X] {μ : Measure X} [IsFiniteMeasure μ] [μ.IsOpenPosMeasure] [NeZero μ]
+    (hw : IsPositiveForm w) {f φ : FunR} {κ L C : ℝ}
+    (hs : hw.ricci + ddC n X f = w) (hp : ddC n X φ = w)
+    (ha : ∀ (e : Chart n X) z, z ∈ e.val.target → DifferentiableAt ℂ (hw.chartGradient f e) z)
+    (hi : ∀ (e : Chart n X) z, z ∈ e.val.target →
+      fderiv ℝ (φ ∘ e.val.symm) z (Complex.I • hw.chartGradient f e z) = 0)
+    (Φ : Flow ℝ X) (hflow : ∀ x t (e : Chart n X), Φ t x ∈ e.val.source →
+      HasDerivAt (fun s ↦ e.val (Φ s x)) (hw.chartGradient f e (e.val (Φ t x))) t)
+    (hb : ∀ x, ∀ᶠ t in atBot, φ (Φ t x) ∈ Icc L C) (hG : Integrable (hw.gradientSq f) μ)
+    (htest : ∀ η ψ : ℝ → ℝ, ContDiff ℝ 1 η → ContDiff ℝ 1 ψ →
+      (∃ b, ∀ t, b ≤ t → η t = 0) →
+      let H := fun x ↦ η (f x) * ψ (φ x - f x) * (2 * n - κ) +
+        deriv η (f x) * ψ (φ x - f x) *
+          (deriv (fun s ↦ φ (Φ s x)) 0 - hw.gradientSq f x) +
+        η (f x) * deriv ψ (φ x - f x) * hw.gradientSq (φ - f) x
+      Integrable H μ ∧ (∫ x, H x ∂μ) = 0) :
+    κ = 2 * n ∧ (∃ b : ℝ, ∀ x, φ x = b + f x) ∧ hw.ricci = 0 ∧ ddC n X f = w ∧
+    ∃ c : ℝ,
+      let g : FunR := ContMDiffMap.const c + f
+      ddC n X g = w ∧ (∀ (e : Chart n X) z, z ∈ e.val.target →
+        hw.chartGradient g e z = hw.chartGradient f e z) ∧
+      (∀ x, 0 ≤ g x) ∧ (∀ x, g x = 0 ↔ ∀ t, Φ t x = x) ∧
+      (∀ x, hw.gradientSq g x = 2 * g x) ∧
+      (∀ x t, g (Φ t x) = exp (2 * t) * g x) ∧
+      let P := {x : X // 0 < g x}
+      ∃ e : (Ioi (0 : ℝ) × {x : P // √(2 * g x.val) = 1}) ≃ₜ P,
+        (∀ r p, (e (r,p)).val = Φ (log r.val) p.val.val) ∧
+        (∀ x, (e.symm x).1.val = √(2 * g x.val)) ∧
+        (∀ x, (e.symm x).2.val.val = Φ (-log (√(2 * g x.val))) x.val) :=
+  hw.rigidity_of_smooth_tests (κ := κ) hs hp ha hi Φ hflow hb hG
+    (fun η ψ hη hψ ↦ htest η ψ (hη.of_le (by simp)) (hψ.of_le (by simp)))
 
 end LeanGeometry.Kahler.IsPositiveForm

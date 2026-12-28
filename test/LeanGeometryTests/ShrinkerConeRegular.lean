@@ -21,7 +21,7 @@ example [MeasurableSpace X] [OpensMeasurableSpace X]
     (hi : Integrable (hw.gradientSq f) μ)
     (hpair : ∀ (e : Chart n X) z, z ∈ e.val.target →
       fderiv ℝ (φ ∘ e.val.symm) z (hw.chartGradient f e z) = 2 * f (e.val.symm z))
-    (htest : ∀ η ψ : ℝ → ℝ, ContDiff ℝ 1 η → ContDiff ℝ 1 ψ →
+    (htest : ∀ η ψ : ℝ → ℝ, ContDiff ℝ ∞ η → ContDiff ℝ ∞ ψ →
       (∃ b, ∀ t, b ≤ t → η t = 0) →
       let H := fun x ↦ η (f x) * ψ (φ x - f x) * (2 * n - κ) +
         deriv η (f x) * ψ (φ x - f x) * (2 * f x - hw.gradientSq f x) +
@@ -37,10 +37,11 @@ example [MeasurableSpace X] [OpensMeasurableSpace X]
         (∀ r p, (e (r,p)).val = Φ (log r.val) p.val.val) ∧
         (∀ x, (e.symm x).1.val = √(2 * f x.val)) ∧
         (∀ x, (e.symm x).2.val.val = Φ (-log (√(2 * f x.val))) x.val) := by
-  obtain ⟨hk,he,hr,hd,hen⟩ := hw.ricci_eq_zero_of_product_tests
+  obtain ⟨hk,he,hr,hd,hen⟩ := hw.ricci_eq_zero_of_smooth_tests
     hs hp hf hφ hi hpair htest
   exact ⟨hk,he,hr,hd,hen,(hw.potential_flow Φ hen hflow).2,hw.radial_homeomorph Φ hen hflow⟩
 
+assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.ricci_eq_zero_of_smooth_tests
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.ricci_eq_zero_of_product_tests
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.potential_flow
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.radial_homeomorph

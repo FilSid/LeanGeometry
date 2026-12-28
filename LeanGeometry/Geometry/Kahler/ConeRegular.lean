@@ -37,9 +37,9 @@ private theorem locally_constant_of_gradientSq_eq_zero (hw : IsPositiveForm w) (
   rw [mfderiv, ite_eq_left (hd x), ModelWithCorners.range_eq_univ, fderivWithin_univ]
   exact (hw.gradientSq_eq_zero_iff f e (e.val.map_source hx)).mp (h _)
 
-/-- The product test identity gives the drift coefficient, equality of the two
+/-- The smooth product test identity gives the drift coefficient, equality of the two
 potentials up to a constant, the full Ricci form and the real gradient length. -/
-theorem ricci_eq_zero_of_product_tests [MeasurableSpace X] [OpensMeasurableSpace X]
+theorem ricci_eq_zero_of_smooth_tests [MeasurableSpace X] [OpensMeasurableSpace X]
     [PreconnectedSpace X] {μ : Measure X} [IsFiniteMeasure μ] [μ.IsOpenPosMeasure] [NeZero μ]
     (hw : IsPositiveForm w) {f φ : FunR} {κ : ℝ}
     (hs : hw.ricci + ddC n X f = w) (hp : ddC n X φ = w)
@@ -47,7 +47,7 @@ theorem ricci_eq_zero_of_product_tests [MeasurableSpace X] [OpensMeasurableSpace
     (hi : Integrable (hw.gradientSq f) μ)
     (hpair : ∀ (e : Chart n X) z, z ∈ e.val.target →
       fderiv ℝ (φ ∘ e.val.symm) z (hw.chartGradient f e z) = 2 * f (e.val.symm z))
-    (htest : ∀ η ψ : ℝ → ℝ, ContDiff ℝ 1 η → ContDiff ℝ 1 ψ →
+    (htest : ∀ η ψ : ℝ → ℝ, ContDiff ℝ ∞ η → ContDiff ℝ ∞ ψ →
       (∃ b, ∀ t, b ≤ t → η t = 0) →
       let H := fun x ↦ η (f x) * ψ (φ x - f x) * (2 * n - κ) +
         deriv η (f x) * ψ (φ x - f x) * (2 * f x - hw.gradientSq f x) +
@@ -55,7 +55,7 @@ theorem ricci_eq_zero_of_product_tests [MeasurableSpace X] [OpensMeasurableSpace
       Integrable H μ ∧ (∫ x, H x ∂μ) = 0) :
     κ = 2 * n ∧ (∃ c : ℝ, ∀ x, φ x = c + f x) ∧
       hw.ricci = 0 ∧ ddC n X f = w ∧ ∀ x, hw.gradientSq f x = 2 * f x := by
-  obtain ⟨hd, hu⟩ := drift_and_energy_eq_zero_of_product_tests
+  obtain ⟨hd, hu⟩ := drift_and_energy_eq_zero_of_smooth_tests
     (u := fun x ↦ φ x - f x) (d := 2 * n - κ) hf
     (fun x ↦ by rw [← zero_sub (f x)]; exact sub_le_sub (hφ x) le_rfl)
     (hw.gradientSq_nonneg f) hi (hw.gradientSq_continuous (φ - f))
@@ -79,6 +79,26 @@ theorem ricci_eq_zero_of_product_tests [MeasurableSpace X] [OpensMeasurableSpace
   rw [hcomp, fderiv_const_add, ← hw.chartGradient_pairing f e (e.val.map_source hx),
     ← hw.gradientSq_apply f e (e.val.map_source hx), e.val.left_inv hx] at h
   exact h
+
+/-- The regular-locus conclusion also follows from the identity for all C¹ products. -/
+theorem ricci_eq_zero_of_product_tests [MeasurableSpace X] [OpensMeasurableSpace X]
+    [PreconnectedSpace X] {μ : Measure X} [IsFiniteMeasure μ] [μ.IsOpenPosMeasure] [NeZero μ]
+    (hw : IsPositiveForm w) {f φ : FunR} {κ : ℝ}
+    (hs : hw.ricci + ddC n X f = w) (hp : ddC n X φ = w)
+    (hf : ∀ x, 0 ≤ f x) (hφ : ∀ x, 0 ≤ φ x)
+    (hi : Integrable (hw.gradientSq f) μ)
+    (hpair : ∀ (e : Chart n X) z, z ∈ e.val.target →
+      fderiv ℝ (φ ∘ e.val.symm) z (hw.chartGradient f e z) = 2 * f (e.val.symm z))
+    (htest : ∀ η ψ : ℝ → ℝ, ContDiff ℝ 1 η → ContDiff ℝ 1 ψ →
+      (∃ b, ∀ t, b ≤ t → η t = 0) →
+      let H := fun x ↦ η (f x) * ψ (φ x - f x) * (2 * n - κ) +
+        deriv η (f x) * ψ (φ x - f x) * (2 * f x - hw.gradientSq f x) +
+        η (f x) * deriv ψ (φ x - f x) * hw.gradientSq (φ - f) x
+      Integrable H μ ∧ (∫ x, H x ∂μ) = 0) :
+    κ = 2 * n ∧ (∃ c : ℝ, ∀ x, φ x = c + f x) ∧
+      hw.ricci = 0 ∧ ddC n X f = w ∧ ∀ x, hw.gradientSq f x = 2 * f x :=
+  hw.ricci_eq_zero_of_smooth_tests (κ := κ) hs hp hf hφ hi hpair
+    (fun η ψ hη hψ ↦ htest η ψ (hη.of_le (by simp)) (hψ.of_le (by simp)))
 
 /-- The orbit equation is forced by the actual gradient flow and its energy.
 Its homogeneity conclusion also applies where the energy vanishes. -/
