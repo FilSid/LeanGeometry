@@ -40,18 +40,21 @@ private theorem point_bound {U : Opens E} {ψ u : E → ℝ} {B : ℝ}
 /-- Continuous representatives agree on overlaps. The bound is inherited
 from the original measurable representative, including at every chart
 point where the representatives may initially have differed. -/
-theorem exists_bounded_representative (w : ↥(closedForms n X)) (U : Opens X)
+theorem exists_bounded_representative_of_order {k : WithTop ℕ∞} (hk : 2 ≤ k)
+    (w : ↥(closedForms n X)) (U : Opens X)
     (ψ : X → ℝ) {B : ℝ} (hb : ∀ x ∈ U, |ψ x| ≤ B)
     (h : ∀ e : Chart n X, ∃ u : E → ℝ,
       (ψ ∘ (euclideanChart e).symm) =ᵐ[(volume : Measure E).restrict (potentialDomain e U : Set E)] u ∧
-      ContDiffOn ℝ 2 u (potentialDomain e U) ∧
+      ContDiffOn ℝ k u (potentialDomain e U) ∧
       ∀ v y, y ∈ potentialDomain e U → weakLevi u v y = leviTestValue w e v y) :
     ∃ f : X → ℝ, ContinuousOn f U ∧ (∀ x ∈ U, |f x| ≤ B) ∧
+      (∀ e : Chart n X, (ψ ∘ (euclideanChart e).symm) =ᵐ[
+        (volume : Measure E).restrict (potentialDomain e U : Set E)] (f ∘ (euclideanChart e).symm)) ∧
       ∀ (e : Chart n X) z, z ∈ e.val.target → e.val.symm z ∈ U →
-        ContDiffAt ℝ 2 (f ∘ e.val.symm) z ∧ localDDC (f ∘ e.val.symm) z = w.val e z := by
+        ContDiffAt ℝ k (f ∘ e.val.symm) z ∧ localDDC (f ∘ e.val.symm) z = w.val e z := by
   choose u ha hc hL using h
   obtain ⟨f,hf,huf⟩ := exists_chart_representative U ψ u (fun e ↦ (hc e).continuousOn) ha
-  refine ⟨f,hf,?_,?_⟩
+  refine ⟨f,hf,?_,?_,?_⟩
   · intro x hx
     let e := achart V x
     let a := euclideanChart e
@@ -62,6 +65,13 @@ theorem exists_bounded_representative (w : ↥(closedForms n X)) (U : Opens X)
       change a.symm (a x) ∈ U
       rwa [a.left_inv he]
     exact fun y hy ↦ hb _ hy.2
+  · intro e
+    let a := euclideanChart e
+    filter_upwards [ha e,ae_restrict_mem (potentialDomain e U).isOpen.measurableSet] with y hy hy'
+    change ψ (a.symm y) = f (a.symm y)
+    rw [huf e _ hy'.2 (a.map_target hy'.1), show euclideanChart e (a.symm y) = y
+      from a.right_inv hy'.1]
+    exact hy
   intro e z hz hx
   let q := euclideanModelEquiv n
   have hd : q z ∈ potentialDomain e U := by
@@ -73,14 +83,28 @@ theorem exists_bounded_representative (w : ↥(closedForms n X)) (U : Opens X)
     rw [Function.comp_apply,huf e _ ht.2 (e.val.map_target ht.1)]
     change u e (q (e.val (e.val.symm t))) = u e (q t)
     rw [e.val.right_inv ht.1]
-  have hreg : ContDiffAt ℝ 2 (u e ∘ q) z :=
+  have hreg : ContDiffAt ℝ k (u e ∘ q) z :=
     ((hc e).contDiffAt ((potentialDomain e U).isOpen.mem_nhds hd)).comp z q.contDiff.contDiffAt
   refine ⟨hreg.congr_of_eventuallyEq he,?_⟩
   rw [localDDC_congr he]
-  apply localDDC_eq_of_weakLevi w e hz hreg
+  apply localDDC_eq_of_weakLevi w e hz (hreg.of_le hk)
   intro v
   rw [Function.comp_assoc, q.self_comp_symm, Function.comp_id, hL e _ _ hd]
   change w.val e (q.symm (q z)) ![q.symm (q v),Complex.I • q.symm (q v)] = _
   rw [q.symm_apply_apply,q.symm_apply_apply]
+
+/-- Twice differentiable version retaining just the classical Hessian
+and the pointwise bound. -/
+theorem exists_bounded_representative (w : ↥(closedForms n X)) (U : Opens X)
+    (ψ : X → ℝ) {B : ℝ} (hb : ∀ x ∈ U, |ψ x| ≤ B)
+    (h : ∀ e : Chart n X, ∃ u : E → ℝ,
+      (ψ ∘ (euclideanChart e).symm) =ᵐ[(volume : Measure E).restrict (potentialDomain e U : Set E)] u ∧
+      ContDiffOn ℝ 2 u (potentialDomain e U) ∧
+      ∀ v y, y ∈ potentialDomain e U → weakLevi u v y = leviTestValue w e v y) :
+    ∃ f : X → ℝ, ContinuousOn f U ∧ (∀ x ∈ U, |f x| ≤ B) ∧
+      ∀ (e : Chart n X) z, z ∈ e.val.target → e.val.symm z ∈ U →
+        ContDiffAt ℝ 2 (f ∘ e.val.symm) z ∧ localDDC (f ∘ e.val.symm) z = w.val e z := by
+  obtain ⟨f,hf,hb',_,hd⟩ := exists_bounded_representative_of_order le_rfl w U ψ hb h
+  exact ⟨f,hf,hb',hd⟩
 
 end LeanGeometry.Kahler
