@@ -166,6 +166,7 @@ import LeanGeometryTests.ShrinkerEinstein
 import LeanGeometryTests.ShrinkerEvolution
 import LeanGeometryTests.ShrinkerFactor
 import LeanGeometryTests.ShrinkerFlowVariation
+import LeanGeometryTests.ShrinkerHamiltonLocal
 import LeanGeometryTests.ShrinkerHorizontalBochner
 import LeanGeometryTests.ShrinkerHorizontalDerivative
 import LeanGeometryTests.ShrinkerHorizontalSpectrum
