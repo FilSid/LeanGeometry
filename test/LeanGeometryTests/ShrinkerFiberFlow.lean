@@ -7,7 +7,15 @@ open KAWA LeanGeometry.Kahler Set Topology Function
 open scoped ContDiff
 
 variable {n d : ℕ} {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] {π : X → Y}
-    [ChartedSpace (Fin n → ℂ) X]
+
+example (Φ : Flow ℝ X) (hπ : IsQuotientMap π)
+    (hf : ∀ t x y, π x = π y → π (Φ t x) = π (Φ t y)) :
+    ∃! Ψ : Flow ℝ Y, ∀ t x, π (Φ t x) = Ψ t (π x) :=
+  existsUnique_quotient_flow Φ hπ hf
+
+assert_no_sorry LeanGeometry.Kahler.existsUnique_quotient_flow
+
+variable [ChartedSpace (Fin n → ℂ) X]
 
 example (Φ : Flow ℝ X)
     (hΦ : ∀ (t : ℝ) (e q : Chart n X) z, z ∈ e.val.target →

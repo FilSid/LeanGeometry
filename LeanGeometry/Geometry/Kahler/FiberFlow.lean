@@ -21,7 +21,9 @@ open KAWA Set Topology Function
 variable {n d : ℕ} {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     {π : X → Y}
 
-private theorem existsUnique_quotient_flow (Φ : Flow ℝ X) (hπ : IsQuotientMap π)
+/-- A continuous real flow preserving the fibers of a quotient map
+induces a unique continuous flow on the quotient. -/
+theorem existsUnique_quotient_flow (Φ : Flow ℝ X) (hπ : IsQuotientMap π)
     (hf : ∀ t x y, π x = π y → π (Φ t x) = π (Φ t y)) :
     ∃! Ψ : Flow ℝ Y, ∀ t x, π (Φ t x) = Ψ t (π x) := by
   obtain ⟨s, hs⟩ := hπ.surjective.hasRightInverse
