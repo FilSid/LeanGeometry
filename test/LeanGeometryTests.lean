@@ -238,6 +238,7 @@ import LeanGeometryTests.ShrinkerHolomorphic
 import LeanGeometryTests.ShrinkerHomogeneousCutoff
 import LeanGeometryTests.ShrinkerHorizontalBochner
 import LeanGeometryTests.ShrinkerHorizontalDerivative
+import LeanGeometryTests.ShrinkerHorizontalRicci
 import LeanGeometryTests.ShrinkerHorizontalSpectrum
 import LeanGeometryTests.ShrinkerHorizontalSubmersion
 import LeanGeometryTests.ShrinkerInvariant
