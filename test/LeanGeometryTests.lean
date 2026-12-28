@@ -199,6 +199,7 @@ import LeanGeometryTests.ShrinkerHorizontalDerivative
 import LeanGeometryTests.ShrinkerHorizontalSpectrum
 import LeanGeometryTests.ShrinkerHorizontalSubmersion
 import LeanGeometryTests.ShrinkerInvariant
+import LeanGeometryTests.ShrinkerLeviPenalty
 import LeanGeometryTests.ShrinkerLocalEnergy
 import LeanGeometryTests.ShrinkerLogPotential
 import LeanGeometryTests.ShrinkerLogSum
