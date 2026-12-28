@@ -303,6 +303,7 @@ import LeanGeometryTests.ShrinkerPrimitiveTraceTest
 import LeanGeometryTests.ShrinkerPrimitiveTransgression
 import LeanGeometryTests.ShrinkerPrimitiveTransport
 import LeanGeometryTests.ShrinkerPrimitiveVelocity
+import LeanGeometryTests.ShrinkerPrimitiveVertical
 import LeanGeometryTests.ShrinkerPrimitiveWeakLevi
 import LeanGeometryTests.ShrinkerProduct
 import LeanGeometryTests.ShrinkerProductTest
