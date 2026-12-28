@@ -252,6 +252,7 @@ import LeanGeometryTests.ShrinkerInvariant
 import LeanGeometryTests.ShrinkerLaurentCoaction
 import LeanGeometryTests.ShrinkerLaurentReeb
 import LeanGeometryTests.ShrinkerLeviCoordinates
+import LeanGeometryTests.ShrinkerLeviDistribution
 import LeanGeometryTests.ShrinkerLeviPenalty
 import LeanGeometryTests.ShrinkerLeviSymbol
 import LeanGeometryTests.ShrinkerLeviTrace
