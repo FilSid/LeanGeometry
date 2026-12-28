@@ -229,6 +229,7 @@ import LeanGeometryTests.ShrinkerFiberMaximum
 import LeanGeometryTests.ShrinkerFiberMetricLimit
 import LeanGeometryTests.ShrinkerFiberProjection
 import LeanGeometryTests.ShrinkerFiberRegular
+import LeanGeometryTests.ShrinkerFiberSlice
 import LeanGeometryTests.ShrinkerFiberSubmersion
 import LeanGeometryTests.ShrinkerFiberVariance
 import LeanGeometryTests.ShrinkerFiberVarianceDerivative
