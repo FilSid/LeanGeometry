@@ -152,6 +152,7 @@ import LeanGeometryTests.ShrinkerAffineProjectionShell
 import LeanGeometryTests.ShrinkerAffineRigidity
 import LeanGeometryTests.ShrinkerAmbient
 import LeanGeometryTests.ShrinkerAmbientIntegrable
+import LeanGeometryTests.ShrinkerAmbientMixed
 import LeanGeometryTests.ShrinkerAmbientProduct
 import LeanGeometryTests.ShrinkerAmbientRemoval
 import LeanGeometryTests.ShrinkerAmbientVolume
