@@ -307,6 +307,7 @@ import LeanGeometryTests.ShrinkerPrimitiveNormalized
 import LeanGeometryTests.ShrinkerPrimitiveOrder
 import LeanGeometryTests.ShrinkerPrimitivePairing
 import LeanGeometryTests.ShrinkerPrimitivePencil
+import LeanGeometryTests.ShrinkerPrimitiveResidual
 import LeanGeometryTests.ShrinkerPrimitiveRestriction
 import LeanGeometryTests.ShrinkerPrimitiveSchur
 import LeanGeometryTests.ShrinkerPrimitiveSlice
