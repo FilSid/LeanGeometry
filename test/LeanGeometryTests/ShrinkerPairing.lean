@@ -31,3 +31,11 @@ assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.gradientPair_continuous
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.gradientPair_comm
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.gradientPair_self
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.gradientPair_sq_le
+
+example (hw : IsPositiveForm w) (f : FunR) (e : Chart n X) {z : V} (hz : z ∈ e.val.target)
+    (v : V) : fderiv ℝ (f ∘ e.val.symm) z v ^ 2 ≤
+      hw.gradientSq f (e.val.symm z) * w.val e z ![v, Complex.I • v] := by
+  rw [← hw.chartGradient_pairing f e hz,hw.gradientSq_apply f e hz]
+  exact hw.chartPairing_sq_le e hz _ v
+
+assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.chartPairing_sq_le

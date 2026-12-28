@@ -84,7 +84,8 @@ private theorem pair_linear (A : V [⋀^Fin 2]→L[ℝ] ℝ) (x u v : V) (a : �
   rfl
 
 omit [IsManifold 𝓘(ℂ, V) ω X] in
-private theorem pair_bound (hw : IsPositiveForm w) (e : Chart n X)
+/-- Cauchy–Schwarz on arbitrary real tangent vectors in a holomorphic chart. -/
+theorem chartPairing_sq_le (hw : IsPositiveForm w) (e : Chart n X)
     {z : V} (hz : z ∈ e.val.target) (u v : V) :
     w.val e z ![u, I • v] ^ 2 ≤ w.val e z ![u, I • u] * w.val e z ![v, I • v] := by
   have hn (y : V) : 0 ≤ w.val e z ![y, I • y] := by
@@ -109,6 +110,6 @@ theorem gradientPair_sq_le (hw : IsPositiveForm w) (p q : FunR) (x : X) :
   have hz := e.val.map_source hx
   change (fderiv ℝ (p ∘ e.val.symm) (e.val x) (hw.chartGradient q e (e.val x))) ^ 2 ≤ _
   rw [← hw.chartGradient_pairing p e hz]
-  exact hw.pair_bound e hz _ _
+  exact hw.chartPairing_sq_le e hz _ _
 
 end LeanGeometry.Kahler.IsPositiveForm
