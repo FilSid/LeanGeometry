@@ -29,7 +29,7 @@ variable {f : X → Y} {y : Y} {P : V(n) ≃L[ℂ] (V(m) × V(d))}
   {z z' : OpenPartialHomeomorph X V(n)} {u u' : OpenPartialHomeomorph {p // f p = y} V(d)}
 
 /-- Construct a chart on the fiber with its subspace topology. -/
-private theorem slice_of_chart (x : {p // f p = y}) (hx : x.val ∈ z.source)
+theorem exists_fiber_slice_of_chart (x : {p // f p = y}) (hx : x.val ∈ z.source)
     (hz : z ∈ maximalAtlas I(n) ω X)
     (hq : ∀ p ∈ z.source, f p ∈ (chartAt V(m) y).source ∧ (P (z p)).1 = chartAt V(m) y (f p)) :
     ∃ u : OpenPartialHomeomorph {p // f p = y} V(d),
@@ -149,7 +149,7 @@ theorem submersion_fiber_atlas (hf : ContMDiff I(n) I(m) ω f)
         (∀ x, chartAt V(n - m) x = u x) ∧ atlas V(n - m) {p // f p = y} = range u := by
   obtain ⟨P,hP⟩ := submersion_fiber_charts hf hs hy
   choose a ha hz hq using hP
-  choose b hb hh using fun x ↦ slice_of_chart x (ha x) (hz x) (hq x)
+  choose b hb hh using fun x ↦ exists_fiber_slice_of_chart x (ha x) (hz x) (hq x)
   let c : ChartedSpace V(n - m) {p // f p = y} :=
     { atlas := range b
       chartAt := b

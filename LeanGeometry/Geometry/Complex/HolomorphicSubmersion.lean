@@ -241,6 +241,25 @@ theorem holomorphic_submersion_of_surjective_mfderiv (hf : ContMDiff I(n) I(m) �
     funext i
     rw [he _ (hz ▸ z.map_target hu') i, z.right_inv hu', hP]
 
+/-- A single linear splitting works at every point of a nonempty
+total space. In the target we use the preferred chart at the image
+point. In particular for a vector space target this chart is the
+identity, independently of the point. -/
+theorem submersion_charts [Nonempty X] (hf : ContMDiff I(n) I(m) ω f)
+    (hs : ∀ x, Surjective (mfderiv I(n) I(m) f x)) :
+    ∃ P : V(n) ≃L[ℂ] (V(m) × V(n - m)),
+      ∀ x, ∃ z : OpenPartialHomeomorph X V(n),
+        x ∈ z.source ∧ z ∈ maximalAtlas I(n) ω X ∧
+        ∀ p ∈ z.source, f p ∈ (chartAt V(m) (f x)).source ∧
+          (P (z p)).1 = chartAt V(m) (f x) (f p) := by
+  let p := Classical.arbitrary X
+  obtain ⟨h,_⟩ := submersion_chart_with_fixed_target (hf p) (hs p)
+  obtain ⟨P,hP⟩ := split_first_coordinates h
+  refine ⟨P, fun x ↦ ?_⟩
+  obtain ⟨_,z,hx,hz,hsub,hproj⟩ := submersion_chart_with_fixed_target (hf x) (hs x)
+  exact ⟨z,hx,hz,fun u hu ↦ ⟨hsub (mem_image_of_mem f hu),
+    funext fun i ↦ (hP (z u) i).trans (hproj u hu i).symm⟩⟩
+
 /-- Along a fiber one base chart and one linear split suffice for all product charts. -/
 theorem submersion_fiber_charts (hf : ContMDiff I(n) I(m) ω f)
     (hs : ∀ x, Surjective (mfderiv I(n) I(m) f x)) {y : Y} (hy : y ∈ range f) :
@@ -248,13 +267,11 @@ theorem submersion_fiber_charts (hf : ContMDiff I(n) I(m) ω f)
       ∀ x : {p // f p = y}, ∃ z : OpenPartialHomeomorph X V(n),
         x.val ∈ z.source ∧ z ∈ maximalAtlas I(n) ω X ∧
         ∀ p ∈ z.source, f p ∈ (chartAt V(m) y).source ∧ (P (z p)).1 = chartAt V(m) y (f p) := by
-  obtain ⟨p, hp⟩ := hy
-  obtain ⟨h,_⟩ := submersion_chart_with_fixed_target (hf p) (hs p)
-  obtain ⟨P,hP⟩ := split_first_coordinates h
+  have : Nonempty X := hy.elim fun p _ ↦ ⟨p⟩
+  obtain ⟨P,hP⟩ := submersion_charts hf hs
   refine ⟨P, fun x ↦ ?_⟩
-  obtain ⟨_,z,hx,hz,hsub,hproj⟩ := submersion_chart_with_fixed_target (hf x.val) (hs x.val)
-  rw [x.property] at hsub hproj
-  exact ⟨z, hx, hz, fun u hu ↦ ⟨hsub (mem_image_of_mem f hu),
-    funext fun i ↦ (hP (z u) i).trans (hproj u hu i).symm⟩⟩
+  obtain ⟨z,hx,hz,h⟩ := hP x.val
+  rw [x.property] at h
+  exact ⟨z,hx,hz,h⟩
 
 end KAWA

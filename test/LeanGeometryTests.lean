@@ -464,6 +464,7 @@ import LeanGeometryTests.ShrinkerSmoothDistribution
 import LeanGeometryTests.ShrinkerSmoothProjection
 import LeanGeometryTests.ShrinkerStokes
 import LeanGeometryTests.ShrinkerSublevelCutoff
+import LeanGeometryTests.ShrinkerSubmersionCharts
 import LeanGeometryTests.ShrinkerSupport
 import LeanGeometryTests.ShrinkerTestBounds
 import LeanGeometryTests.ShrinkerTestLocality
