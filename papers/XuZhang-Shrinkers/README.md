@@ -42,8 +42,12 @@ homogeneity with the original scale. [PrimitiveTensor](../../test/LeanGeometryTe
 identifies a positive semidefinite weak Levi limit on that flow and
 gives a C¹ potential. [PrimitiveBlocks](../../test/LeanGeometryTests/ShrinkerPrimitiveBlocks.lean)
 identifies the horizontal block almost everywhere in a given product
-chart by first comparing pullbacks on the same domain. Higher
-regularity and the geometric realization of those charts remain open.
+chart by first comparing pullbacks on the same domain.
+[FiberMetricLimit](../../test/LeanGeometryTests/ShrinkerFiberMetricLimit.lean)
+builds those charts, sections and weak blocks for one descended flow
+and potential, assuming a proper surjective projection with the stated
+holomorphic descent and compact chain hypotheses. The construction of
+such a projection remains open.
 
 - **Volume.** FiberDensityCurvature derives the second derivative and
   concavity of the log density in holomorphic orbit coordinates.
@@ -52,8 +56,12 @@ regularity and the geometric realization of those charts remain open.
   combines FiberDensityMass and FiberDensityConvergence to deduce local
   L¹ convergence from tested transgression, normalized fiber mass,
   uniform convergence and matrix and pushforward data. The geometric
-  application must justify integrability of the right-hand side of the
-  tested identity. FiberDensity gives the equality and saturation steps.
+  application uses the mixed Stokes identity from PrimitiveNormalized.
+  PrimitiveVerticalTest and PrimitiveDerivative compute the vertical
+  pushforward on smooth tests, and PrimitiveConstantMeasure turns zero
+  distributional derivatives into a positive constant density. The
+  remaining transfers are tracked in the [roadmap](Roadmap.md).
+  FiberDensity gives the equality and saturation steps.
 - **Horizontal distribution.** HorizontalSpectrum uses the spectral theorem
   and the equality of pushforward measures to obtain a projection and its
   trace. HorizontalSubmersion recovers the horizontal isometry and kernel.
@@ -70,9 +78,8 @@ regularity and the geometric realization of those charts remain open.
   potential, shrinker equation at scale a and nonnegative Ricci on the
   same compact factor.
 - **Open.** Construct the polarized Fano fibration of Sun and Zhang,
-  descend the dynamics, apply direct-image positivity, derive the
-  cohomology and transgression identities and the limit form with the
-  required regularity. Establish the geometric Bochner identities, flat
+  justify the descent hypotheses, prove direct-image positivity,
+  and finish the volume comparison and regularity of the limit form. Establish the geometric Bochner identities, flat
   leaves, parallel distributions and global holomorphic isometric
   splitting, including the global topology and a regular fiber.
 

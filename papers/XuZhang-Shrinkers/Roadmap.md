@@ -11,51 +11,66 @@ The [previous results](README.md) and [independent review](Review.md)
 cover successive supporting revisions. The initial return point was
 `9129b267`. No source claim has passed acceptance.
 
-**Current task C4–5, A3 and F15.** The hard unsolved connections in
-1.2 are A–D in the [dependency table](#dependency-graph-and-outstanding-milestones).
-The geometric assumptions of a fibration and positivity of its direct
-image remain open. In particular an analytic descent law is not automatic
-from the bare data we have proved so far.
+**Current task C4–6, A4, F16 and B1.** The [dependency table](#dependency-graph-and-outstanding-milestones)
+lists the four major open connections for 1.2. A and B remain especially
+substantial. Keep C and D moving in parallel with their construction.
 
-* C3–4 (integrator, volume). SchurProjection at c0712de6 and
-  HorizontalProjectionTrace at 9de98d24 now give projection and complex
-  trace d on the same gradient flow, including d = 0. LeviTrace at
-  54ba4335, LeviSymbol at 9c9a14b3 and LeviCoefficients at ed3fe0d8
-  expand contractions in fixed directions with globally smooth local
-  multipliers. LeviDistribution at 529e6c09 and LeviSum at 05239097
-  turn the weak tests into the operator equation with constant right
-  side. Test the actual
+* C4 (integrator). For the elliptic step continue the running build of
+  `TauCeti.Analysis.Distribution.WaveFrontSet.EllipticRegularity` in
+  `../scratch/elliptic.log`. All paths here are relative to the repo
+  root. Test the actual
   `Distribution.singularSupport_sum_smul_smulLeftCLM_iteratedLineDerivOp_of_forall_ne_zero`
-  on these data. The pinned WaveFrontSet.EllipticRegularity dependency
-  is building (`../scratch/elliptic.log`). SmulLeft and SingularSupport
-  are also building (`../scratch/eldist.log`). Use SmoothDistribution
-  (volume) to recover pointwise smoothness. Drafts in
-  `/workspace/scratch` are LeviElliptic.lean, LeviRegularity.lean
-  and InverseMetric.lean. PreLeviRegularity.lean is only an external
-  consumer probe, with the first theorem as input.
-* C5 (integrator). Apply the weak trace theorem to G/a in Euclidean
-  charts using the actual inverse metric. Retest the directions
-  against the smooth representative to identify the weak matrix with
-  the continuous Hessian almost everywhere. Transfer the projection
-  identity everywhere by continuity. The volume equality must
-  eventually hold almost everywhere on the whole space.
-* A3 (cone). CompactHolomorphic at 4133b73e and FiberFlow at 9c70a5c0
-  descend the flow through chains of compact holomorphic images.
-  AnalyticDescent at 6129b115 and FiberRegular at e0ce67c7 give
-  ambient germs and regular-value invariance using local analytic
-  descent. FiberSubmersion at 9ee76339 gives openness. FiberChart
-  at f03c85c7 constructs the holomorphic product coordinates and
-  sections. Next pass these to PrimitiveBlocks and keep the original
-  tensor, descent and regularity data on one flow.
-* F15 (primitive). PrimitiveInterpolation at 9d4c27bd and
-  PrimitiveNormalized at 04160481 give the tested mixed identity.
+  in `../scratch/LeviElliptic.lean`. Then test LeviRegularity.lean and
+  SmoothLimit.lean there, in order. CheckLeviElliptic, PreLeviRegularity
+  and PreSmoothLimit passed strict external probes with the upstream
+  signatures as binders. These probes do not discharge the binders.
+  The actual SmulLeft and SingularSupport imports built. SmoothDistribution
+  at 658e2a33 identifies the continuous representative directly.
+* C3–5. SchurProjection at c0712de6 and HorizontalProjectionTrace at
+  9de98d24 give projection and complex trace d on the actual flow,
+  including d = 0. LeviTrace at 54ba4335, LeviSymbol at 9c9a14b3 and
+  LeviCoefficients at ed3fe0d8 give a globally smooth local operator
+  with positive symbol. LeviDistribution at 529e6c09 and LeviSum at
+  05239097 compute its distributional right side. The cofactor proof
+  of smoothness of the inverse metric passed at 05dbb0af after the
+  operator norm proof timed out. PrimitiveRestriction at bc9094ed
+  identifies the weak matrix of a smooth potential, SmoothProjection
+  at 816a63cd extends the identities to the entire chart. Next apply
+  them to G/a and the almost everywhere determinant equality.
+* C6 (integrator). Test `IsPositiveForm.chartGradient_of_projection`
+  in `../scratch/ProjectionGradient.lean`, then extend its gradient
+  identity from the same weak limit and prove |∇G|² = 2aG everywhere.
+  This supplies the input to the Bochner argument D. The matrix itself
+  is identified with the classical Hessian only almost everywhere.
+* A3–4 (cone). CompactHolomorphic at 4133b73e, FiberFlow at 9c70a5c0
+  and PrimitiveChain at 768ce1e9 give descent along chains of compact
+  holomorphic images. AnalyticDescent at 6129b115, FiberRegular at
+  e0ce67c7 and FiberSubmersion at 9ee76339 give an open invariant
+  regular base. FiberChart at f03c85c7 and FiberBlocks at 2554e96f
+  construct the local sections and weak blocks. FiberMetricLimit at
+  81ce3026 combines them on a single flow. The proper projection,
+  analytic descent law and chains remain assumptions. For the first
+  step toward existence, test the real soliton equation against the
+  pinned DG Hessian API, aiming for properness of f via PotentialGrowth.
+  This requires the same real metric, Ricci and scale.
+* F15–16 (primitive). PrimitiveInterpolation at 9d4c27bd and
+  PrimitiveNormalized at 04160481 give mixed transgression.
   PrimitiveTraceMass at 6e514f15 reduces trace mass convergence to
   pushforwards and positivity. PrimitiveFixedVertical at 970b20e6
-  and PrimitiveVerticalTest at 26e68131 prove invariance through the
-  interpolation using d flat slots in Stokes. Next use affine tests
-  to show all distributional derivatives of the common pushforward
-  vanish. Apply the pinned Constancy.Basic on a ball to get the same
-  factor times Lebesgue measure. The base primitive is G/a.
+  and PrimitiveVerticalTest at 26e68131 prove interpolation invariance.
+  PrimitiveAffine at 0b773f3a and PrimitiveDerivative at 4dcaf661 kill
+  the distributional derivatives. PrimitiveConstantMeasure at a228d240
+  gives the positive multiple of Haar measure. Apply this to all
+  interpolations on one ball. Then use PrimitiveDominance at 4694ee01,
+  PrimitiveSchurOrder at eee8ae27 and PrimitiveRatio at 6f701bb4 for the
+  local determinant error, to eliminate the L¹ convergence hypothesis.
+* B1 (volume). For direct-image positivity test
+  `fiber_variance_le_of_annihilator` on a finite measure. The intended
+  application uses the complex weighted Laplacian on a compact regular
+  fiber. The desired bound is twice the variance of the complex scalar
+  at most the mean Ricci curvature on the soliton gradient. The kernel,
+  integrated Bochner estimate and differentiating the fiber density
+  along the descended flow are still due.
 * C1–2. SchurSaturation at d5daa836 and SchurHorizontal at 0328386d
   produce lifts preserving length. HorizontalRicci at 9f3ddc47 and
   HorizontalNull at 9054464a give nonzero Ricci-null vectors from
