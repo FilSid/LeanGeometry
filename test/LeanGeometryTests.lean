@@ -183,6 +183,7 @@ import LeanGeometryTests.ShrinkerConstantScalar
 import LeanGeometryTests.ShrinkerContinuation
 import LeanGeometryTests.ShrinkerContraction
 import LeanGeometryTests.ShrinkerCutoffBounds
+import LeanGeometryTests.ShrinkerCutoffMass
 import LeanGeometryTests.ShrinkerDensity
 import LeanGeometryTests.ShrinkerDensityConvergence
 import LeanGeometryTests.ShrinkerDensityCurvature
