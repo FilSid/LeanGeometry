@@ -231,6 +231,7 @@ import LeanGeometryTests.ShrinkerFiberRegular
 import LeanGeometryTests.ShrinkerFiberSubmersion
 import LeanGeometryTests.ShrinkerFiberVariance
 import LeanGeometryTests.ShrinkerFiberVarianceDerivative
+import LeanGeometryTests.ShrinkerFiberVarianceEnergy
 import LeanGeometryTests.ShrinkerField
 import LeanGeometryTests.ShrinkerFlowPairing
 import LeanGeometryTests.ShrinkerFlowVariation
