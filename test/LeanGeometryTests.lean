@@ -180,6 +180,7 @@ import LeanGeometryTests.ShrinkerDrift
 import LeanGeometryTests.ShrinkerDriftContinuity
 import LeanGeometryTests.ShrinkerEinstein
 import LeanGeometryTests.ShrinkerEndomorphism
+import LeanGeometryTests.ShrinkerEquations
 import LeanGeometryTests.ShrinkerEvolution
 import LeanGeometryTests.ShrinkerFactor
 import LeanGeometryTests.ShrinkerFiberMaximum
