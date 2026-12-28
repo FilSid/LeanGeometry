@@ -262,6 +262,7 @@ import LeanGeometryTests.ShrinkerPolarized
 import LeanGeometryTests.ShrinkerPolynomialFamily
 import LeanGeometryTests.ShrinkerPotential
 import LeanGeometryTests.ShrinkerPrimitiveCompactImage
+import LeanGeometryTests.ShrinkerPrimitiveDescent
 import LeanGeometryTests.ShrinkerPrimitiveGradient
 import LeanGeometryTests.ShrinkerPrimitiveHessian
 import LeanGeometryTests.ShrinkerPrimitiveLimit
