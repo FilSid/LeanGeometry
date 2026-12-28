@@ -11,66 +11,72 @@ The [previous results](README.md) and [independent review](Review.md)
 cover successive supporting revisions. The initial return point was
 `9129b267`. No source claim has passed acceptance.
 
-**Current task C4–6, A4, F16 and B1.** The [dependency table](#dependency-graph-and-outstanding-milestones)
-lists the four major open connections for 1.2. A and B remain especially
-substantial. Keep C and D moving in parallel with their construction.
+**Current task B1–2, F17, A4, C7.** The [dependency table](#dependency-graph-and-outstanding-milestones)
+lists the four open connections for 1.2. A and B are especially
+substantial. A fresh independent comparison of the smooth claims
+is in progress, beginning with the manuscript alone.
 
-* C4 (integrator). For the elliptic step continue the running build of
-  `TauCeti.Analysis.Distribution.WaveFrontSet.EllipticRegularity` in
-  `../scratch/elliptic.log`. All paths here are relative to the repo
-  root. Test the actual
-  `Distribution.singularSupport_sum_smul_smulLeftCLM_iteratedLineDerivOp_of_forall_ne_zero`
-  in `../scratch/LeviElliptic.lean`. Then test LeviRegularity.lean and
-  SmoothLimit.lean there, in order. CheckLeviElliptic, PreLeviRegularity
-  and PreSmoothLimit passed strict external probes with the upstream
-  signatures as binders. These probes do not discharge the binders.
-  The actual SmulLeft and SingularSupport imports built. SmoothDistribution
-  at 658e2a33 identifies the continuous representative directly.
-* C3–5. SchurProjection at c0712de6 and HorizontalProjectionTrace at
-  9de98d24 give projection and complex trace d on the actual flow,
-  including d = 0. LeviTrace at 54ba4335, LeviSymbol at 9c9a14b3 and
+* B1–2. FiberVariance at 6bcad67e proves the complex L² dual bound,
+  FiberVarianceDerivative at 7ef45bf3 and FiberVarianceEnergy at
+  b29101b1 show that zero antiholomorphic energy forces constancy.
+  Next (volume) obtain that energy identity for the complex weighted
+  Laplacian using divergence. Prove the kernel regularity and the
+  integrated Bochner bound. In parallel (integrator) test
+  `hasDerivAt_fiber_moments` in `../scratch/FiberVariation.lean` and
+  show log concavity of the total mass from twice the variance of
+  S ≤ the mean of R for ρ' = −2 S ρ and S' = R. For the application
+  S is the complex scalar minus a times the fiber dimension, and R
+  is Ricci evaluated twice on the soliton gradient. Prove these
+  identities for the actual transported fiber density.
+* F15–17 (primitive). The normalized transgression, distributional
+  constancy and local estimates are now combined. PrimitiveMassLimit
+  at a125ecc1 supplies the positive common factor and vanishing of
+  residual trace mass from weak base tests and dominance.
+  PrimitiveRadon at 18f2ce4f and PrimitiveMeasurable at 23964f30
+  remove the measurable density assumptions. PrimitiveVolumeLimit at
+  0c1696a4 supplies the actual pushed Riemannian density, lower bound
+  and local L¹ convergence for the normalized positive forms.
+  PrimitiveConcavity at 2e1b585f accepts a log-concave representative.
+  Next apply this at time zero to prove determinant equality in one
+  base patch, then transfer through the regular domain to X. B and
+  the analytic nullity of the discarded set remain necessary.
+* A3–4 (cone). FiberMetricLimit at 81ce3026 combines the flow,
+  descended potential, regular product charts and weak blocks. It
+  assumes the proper projection, analytic descent law and compact
+  holomorphic chains. First approach to existence is properness of f.
+  Lake rejected `+DifferentialGeometry.Geometry.Metric.RicciSoliton.Defs`
+  as unknown. Its sources and PotentialGrowth are outside the pinned
+  library roots. Keep pins and configuration unchanged. Hessian.Basic
+  built. ShrinkerRealKoszul at 5e74efdb computes the real chart Hessian.
+  Resume `../scratch/ShrinkerRealChristoffel.lean` and the direct
+  index form estimate in `../scratch/real-bridge.md`, with details
+  below. This work resumes after the independent reviewer rotation.
+* C4–7 (integrator). For elliptic regularity check
+  `../scratch/elliptic.log` for the actual pinned
+  `TauCeti.Analysis.Distribution.WaveFrontSet.EllipticRegularity`.
+  When it builds, the queued scripts `../scratch/run-elliptic-chain`
+  and `../scratch/last-ell` check LeviElliptic, LeviRegularity,
+  SmoothLimit and SmoothVolumeLimit, with individual check and build
+  logs in `../scratch`. CheckLeviElliptic, PreLeviRegularity,
+  PreSmoothLimit and PreSmoothVolumeLimit passed strict external
+  consumer probes with upstream signatures as binders. Only actual
+  imports discharge these binders. SmoothDistribution at 658e2a33
+  uses the real SingularSupport module. The separate DG scalar
+  Bochner dependency for D is building in `../scratch/dgboch.log`.
+* C3–6. HorizontalProjectionTrace at 9de98d24 gives projection and
+  complex trace d on the actual flow. LeviTrace, LeviSymbol and
   LeviCoefficients at ed3fe0d8 give a globally smooth local operator
-  with positive symbol. LeviDistribution at 529e6c09 and LeviSum at
-  05239097 compute its distributional right side. The cofactor proof
-  of smoothness of the inverse metric passed at 05dbb0af after the
+  with positive symbol. LeviDistribution and LeviSum at 05239097
+  compute its distributional right side. The cofactor proof of
+  smoothness of the inverse metric passed at 05dbb0af after the
   operator norm proof timed out. PrimitiveRestriction at bc9094ed
   identifies the weak matrix of a smooth potential, SmoothProjection
-  at 816a63cd extends the identities to the entire chart. Next apply
-  them to G/a and the almost everywhere determinant equality.
-* C6 (integrator). Test `IsPositiveForm.chartGradient_of_projection`
-  in `../scratch/ProjectionGradient.lean`, then extend its gradient
-  identity from the same weak limit and prove |∇G|² = 2aG everywhere.
-  This supplies the input to the Bochner argument D. The matrix itself
-  is identified with the classical Hessian only almost everywhere.
-* A3–4 (cone). CompactHolomorphic at 4133b73e, FiberFlow at 9c70a5c0
-  and PrimitiveChain at 768ce1e9 give descent along chains of compact
-  holomorphic images. AnalyticDescent at 6129b115, FiberRegular at
-  e0ce67c7 and FiberSubmersion at 9ee76339 give an open invariant
-  regular base. FiberChart at f03c85c7 and FiberBlocks at 2554e96f
-  construct the local sections and weak blocks. FiberMetricLimit at
-  81ce3026 combines them on a single flow. The proper projection,
-  analytic descent law and chains remain assumptions. For the first
-  step toward existence, test the real soliton equation against the
-  pinned DG Hessian API, aiming for properness of f via PotentialGrowth.
-  This requires the same real metric, Ricci and scale.
-* F15–16 (primitive). PrimitiveInterpolation at 9d4c27bd and
-  PrimitiveNormalized at 04160481 give mixed transgression.
-  PrimitiveTraceMass at 6e514f15 reduces trace mass convergence to
-  pushforwards and positivity. PrimitiveFixedVertical at 970b20e6
-  and PrimitiveVerticalTest at 26e68131 prove interpolation invariance.
-  PrimitiveAffine at 0b773f3a and PrimitiveDerivative at 4dcaf661 kill
-  the distributional derivatives. PrimitiveConstantMeasure at a228d240
-  gives the positive multiple of Haar measure. Apply this to all
-  interpolations on one ball. Then use PrimitiveDominance at 4694ee01,
-  PrimitiveSchurOrder at eee8ae27 and PrimitiveRatio at 6f701bb4 for the
-  local determinant error, to eliminate the L¹ convergence hypothesis.
-* B1 (volume). For direct-image positivity test
-  `fiber_variance_le_of_annihilator` on a finite measure. The intended
-  application uses the complex weighted Laplacian on a compact regular
-  fiber. The desired bound is twice the variance of the complex scalar
-  at most the mean Ricci curvature on the soliton gradient. The kernel,
-  integrated Bochner estimate and differentiating the fiber density
-  along the descended flow are still due.
+  at 816a63cd extends the identities to the entire chart.
+  ProjectionGradient at d00f6fcb and ProjectedLimit at db6da690 prove
+  ∇G = P∇f and |∇G|² = 2aG everywhere from the weak formula and
+  almost everywhere identification. VolumeEquality at f7850426 uses
+  one almost everywhere determinant hypothesis for the projection and
+  for compactness in 1.3 with a proper surjection and a base chart.
 * C1–2. SchurSaturation at d5daa836 and SchurHorizontal at 0328386d
   produce lifts preserving length. HorizontalRicci at 9f3ddc47 and
   HorizontalNull at 9054464a give nonzero Ricci-null vectors from
@@ -303,12 +309,28 @@ corresponding statements work from the stated inputs alone.
 | W | Derive the weighted integration identity for the actual functions and measure, including cutoff limits at the singular set. Identify the vertex and establish the global singular volume equation. | ConeRigidity, ConeMetric and ConeMeasure |
 | Theorem 1.5 | S → W → vanishing Ricci and cone geometry of the original current with its given polarization. Include nonisolated singularities. | Singular cone client |
 
+## Real metric and properness
+
+For the real bridge use the real Euclidean model and its existing
+smooth metric. Identify the Christoffel correction with the chart
+Koszul expression and get the actual hessFun on the same metric.
+Then identify the real Ricci tensor and obtain Ric + Hess f = a g.
+Check `Comparison.BonnetMyers.LengthBound.sum_index_form_weighted_frame_eq_integral`
+and nonnegativity of the index form for a minimizing segment of length
+L. For a Hamilton-shifted nonnegative potential F on a unit-speed
+segment, F″ = a − Ric(γ′,γ′) and |F′|² ≤ 2aF. On bounded sublevel
+endpoints, √F grows at most linearly in distance from the closer
+endpoint. Test with w(t) = t(L−t) and integrate w² F″ twice. Control
+the positive part of (w²)″ near the endpoints by this upper bound.
+The target is a uniform length bound for all pairs in each closed
+sublevel. The weighted frame and integration steps are pending.
+
 ## Delivery gate
 
-At 470aff93 the 227 changed library modules and their 227 clients built
-together with warnings as errors. The transitive audit covered 2225
-declarations, 1372 private, finding only the three standard axioms
-(see `../scratch/joint7.log`). Repeat after the extensions.
+At 81ce3026 the 263 changed library modules and their 263 clients built
+together with warnings as errors. The transitive audit covered 2528
+declarations, 1611 private, finding only the three standard axioms
+(see `../scratch/joint8.log`). Repeat after the extensions.
 Root compatibility is building separately (see
 `../scratch/root-build.log`).
 
