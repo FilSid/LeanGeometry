@@ -293,6 +293,7 @@ import LeanGeometryTests.ShrinkerPrimitiveSchur
 import LeanGeometryTests.ShrinkerPrimitiveSlice
 import LeanGeometryTests.ShrinkerPrimitiveSmooth
 import LeanGeometryTests.ShrinkerPrimitiveTensor
+import LeanGeometryTests.ShrinkerPrimitiveTrace
 import LeanGeometryTests.ShrinkerPrimitiveTransport
 import LeanGeometryTests.ShrinkerPrimitiveVelocity
 import LeanGeometryTests.ShrinkerPrimitiveWeakLevi
