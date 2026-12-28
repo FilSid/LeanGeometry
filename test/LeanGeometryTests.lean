@@ -316,6 +316,7 @@ import LeanGeometryTests.ShrinkerPolynomialFamily
 import LeanGeometryTests.ShrinkerPotential
 import LeanGeometryTests.ShrinkerPrimitiveAffine
 import LeanGeometryTests.ShrinkerPrimitiveAtlas
+import LeanGeometryTests.ShrinkerPrimitiveBall
 import LeanGeometryTests.ShrinkerPrimitiveBlocks
 import LeanGeometryTests.ShrinkerPrimitiveCancellation
 import LeanGeometryTests.ShrinkerPrimitiveChain
