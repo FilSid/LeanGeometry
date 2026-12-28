@@ -204,6 +204,7 @@ import LeanGeometryTests.ShrinkerHorizontalSubmersion
 import LeanGeometryTests.ShrinkerInvariant
 import LeanGeometryTests.ShrinkerLeviPenalty
 import LeanGeometryTests.ShrinkerLocalEnergy
+import LeanGeometryTests.ShrinkerLocalPotential
 import LeanGeometryTests.ShrinkerLogPotential
 import LeanGeometryTests.ShrinkerLogSum
 import LeanGeometryTests.ShrinkerLogWeights
