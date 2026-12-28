@@ -155,6 +155,7 @@ import LeanGeometryTests.ShrinkerCanonicalPotential
 import LeanGeometryTests.ShrinkerCanonicalRotation
 import LeanGeometryTests.ShrinkerCapacity
 import LeanGeometryTests.ShrinkerCartan
+import LeanGeometryTests.ShrinkerCartierFamily
 import LeanGeometryTests.ShrinkerCartierFiber
 import LeanGeometryTests.ShrinkerCartierWeights
 import LeanGeometryTests.ShrinkerCoefficients
