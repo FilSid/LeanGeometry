@@ -231,6 +231,7 @@ import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.ShrinkerScalar
 import LeanGeometryTests.ShrinkerSign
 import LeanGeometryTests.ShrinkerSingularBound
+import LeanGeometryTests.ShrinkerSingularProjection
 import LeanGeometryTests.ShrinkerSingularProjectionFinite
 import LeanGeometryTests.ShrinkerSingularProjectionHeight
 import LeanGeometryTests.ShrinkerSlice
