@@ -150,6 +150,7 @@ import LeanGeometryTests.ShrinkerConeFlow
 import LeanGeometryTests.ShrinkerConeGradient
 import LeanGeometryTests.ShrinkerConeMeasure
 import LeanGeometryTests.ShrinkerConeMetric
+import LeanGeometryTests.ShrinkerConeNormalization
 import LeanGeometryTests.ShrinkerConeRegular
 import LeanGeometryTests.ShrinkerDensity
 import LeanGeometryTests.ShrinkerDensityConvergence
