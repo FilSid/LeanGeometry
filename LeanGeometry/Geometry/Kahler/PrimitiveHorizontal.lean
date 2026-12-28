@@ -26,7 +26,9 @@ local notation "M(" k ")" => Matrix (Fin k) (Fin k) ℂ
     V(n) →L[ℂ] V(d) :=
   ContinuousLinearMap.pi fun i ↦ ContinuousLinearMap.proj (σ.symm (.inl i))
 
-private theorem projection_blocks (σ : Fin n ≃ Fin d ⊕ Fin r) (A : M(d)) :
+/-- A base matrix pulled back along the projection fills exactly the
+horizontal block in the original ordering. -/
+theorem projection_blocks (σ : Fin n ≃ Fin d ⊕ Fin r) (A : M(d)) :
     let J := LinearMap.toMatrix' (horizontalProjection σ).toLinearMap
     (Jᴴ * A * J).submatrix σ.symm σ.symm = fromBlocks A 0 0 0 := by
   intro J

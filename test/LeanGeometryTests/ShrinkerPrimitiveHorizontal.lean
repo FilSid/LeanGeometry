@@ -13,6 +13,13 @@ variable {d r n : ℕ}
 local notation "V(" k ")" => (Fin k → ℂ)
 local notation "M(" k ")" => Matrix (Fin k) (Fin k) ℂ
 
+example (σ : Fin n ≃ Fin d ⊕ Fin r) (A : M(d)) :
+    let J := LinearMap.toMatrix' (horizontalProjection σ).toLinearMap
+    (Jᴴ * A * J).submatrix σ.symm σ.symm = fromBlocks A 0 0 0 :=
+  projection_blocks σ A
+
+assert_no_sorry LeanGeometry.Kahler.projection_blocks
+
 example (σ : Fin n ≃ Fin d ⊕ Fin r)
     (P : V(d) → V(n)) {z : V(n)} (hP : DifferentiableAt ℂ P (horizontalProjection σ z))
     (A : M(n)) :
