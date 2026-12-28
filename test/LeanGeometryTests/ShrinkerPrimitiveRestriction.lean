@@ -16,6 +16,18 @@ local notation "E" => EuclideanSpace ℂ (Fin m)
 local notation "q" => euclideanModelEquiv m
 local notation "Mat" => Matrix (Fin m) (Fin m) ℂ
 
+example {D : Opens E} {A : E → Mat} {g : W → ℝ}
+    (hA : ∀ x ∈ D, (A x).IsHermitian)
+    (hg : ∀ x ∈ D, ContDiffAt ℝ 2 g ((euclideanModelEquiv m).symm x))
+    (hw : ∀ v : W, let L := fun x ↦ 2 * (star v ⬝ᵥ (A x *ᵥ v)).re
+      LocallyIntegrableOn L D volume ∧ ∀ φ : 𝓓(D, ℝ),
+        (∫ x, weakLevi φ (q v) x * g ((euclideanModelEquiv m).symm x)) = ∫ x, φ x * L x) :
+    A =ᵐ[volume.restrict D] fun x ↦
+      leviMatrix (fderiv ℝ (fderiv ℝ g) ((euclideanModelEquiv m).symm x)) := by
+  exact ae_eq_leviMatrix_of_test hA hg hw
+
+assert_no_sorry LeanGeometry.Kahler.ae_eq_leviMatrix_of_test
+
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
     [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X]
 

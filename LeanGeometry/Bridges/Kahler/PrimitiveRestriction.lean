@@ -2,6 +2,8 @@ module
 
 public import LeanGeometry.Bridges.Kahler.PrimitiveSlice
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+import LeanGeometry.Bridges.Kahler.LeviCoordinates
+import LeanGeometry.Bridges.Kahler.WeakLeviIBP
 import Mathlib.Tactic.Linarith
 
 /-! # Equality of pullbacks of the limiting tensor
@@ -67,6 +69,31 @@ private theorem ae_eq_matrix {D : Opens E} {A B : E → Mat}
     exact Complex.ext h₁ h₂
   filter_upwards [ae_all_iff.mpr fun i ↦ ae_all_iff.mpr (he i)] with x hx
   exact sub_eq_zero.mp (show C x = 0 from Matrix.ext fun i j ↦ hx i j)
+
+/-- Whenever the potential of a weak Hermitian matrix is twice
+continuously differentiable, its ordinary Levi matrix realizes that
+same field almost everywhere in coordinates. -/
+theorem ae_eq_leviMatrix_of_test {D : Opens E} {A : E → Mat} {g : W → ℝ}
+    (hA : ∀ x ∈ D, (A x).IsHermitian)
+    (hg : ∀ x ∈ D, ContDiffAt ℝ 2 g ((euclideanModelEquiv m).symm x))
+    (hw : ∀ v : W, let L := fun x ↦ 2 * (star v ⬝ᵥ (A x *ᵥ v)).re
+      LocallyIntegrableOn L D volume ∧ ∀ φ : 𝓓(D, ℝ),
+        (∫ x, weakLevi φ (q v) x * g ((euclideanModelEquiv m).symm x)) = ∫ x, φ x * L x) :
+    A =ᵐ[volume.restrict D] fun x ↦
+      leviMatrix (fderiv ℝ (fderiv ℝ g) ((euclideanModelEquiv m).symm x)) := by
+  let f := g ∘ (euclideanModelEquiv m).symm
+  have hf : ContDiffOn ℝ 2 f D := fun x hx ↦
+    ((hg x hx).comp x (euclideanModelEquiv m).symm.contDiff.contDiffAt).contDiffWithinAt
+  refine ae_eq_matrix hA (fun x hx ↦ isHermitian_leviMatrix (hg x hx)) fun v ↦ ?_
+  have hi : LocallyIntegrableOn (weakLevi f (q v)) D volume :=
+    (continuousOn_weakLevi hf (q v)).locallyIntegrableOn D.isOpen.measurableSet
+  have he := ae_eq_of_test (hw v).1 hi fun η ↦
+    ((hw v).2 η).symm.trans (integral_weakLevi_eq hf (q v) η)
+  filter_upwards [he,ae_restrict_mem D.isOpen.measurableSet] with x hx hxD
+  refine hx.trans ?_
+  have h := weakLevi_coordinates (hg x hxD) v
+  rw [ContinuousLinearEquiv.apply_symm_apply,localDDC,extDeriv_dC_apply_I (hg x hxD)] at h
+  exact h
 
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
     [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X]
