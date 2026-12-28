@@ -168,6 +168,7 @@ import LeanGeometryTests.ShrinkerEinstein
 import LeanGeometryTests.ShrinkerEndomorphism
 import LeanGeometryTests.ShrinkerEvolution
 import LeanGeometryTests.ShrinkerFactor
+import LeanGeometryTests.ShrinkerField
 import LeanGeometryTests.ShrinkerFlowVariation
 import LeanGeometryTests.ShrinkerGradientTest
 import LeanGeometryTests.ShrinkerHamilton
