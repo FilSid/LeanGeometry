@@ -341,6 +341,7 @@ import LeanGeometryTests.ShrinkerPrimitiveMaximum
 import LeanGeometryTests.ShrinkerPrimitiveMeasurable
 import LeanGeometryTests.ShrinkerPrimitiveMeasure
 import LeanGeometryTests.ShrinkerPrimitiveNormalized
+import LeanGeometryTests.ShrinkerPrimitiveOpen
 import LeanGeometryTests.ShrinkerPrimitiveOrder
 import LeanGeometryTests.ShrinkerPrimitivePairing
 import LeanGeometryTests.ShrinkerPrimitivePencil

@@ -112,6 +112,39 @@ private theorem restrictedOne (β : ↥(smoothOneForms n X)) :
       (restrictedData_eq β.val f (f.val.map_source hx)).eq_of_nhds, hy, hd]
     exact β.property.2.2 _ _ _ (ambientChart_target e hz) hx' v
 
+/-- Restriction of a closed real (1,1)-form to a nonempty open
+submanifold with its induced holomorphic charts. -/
+noncomputable def restrictClosed (α : ↥(closedForms n X)) (U : Opens X) [Nonempty U] :
+    ↥(closedForms n U) :=
+  ⟨_, restrictedClosed α⟩
+
+/-- The restriction formula is independent of the choice of ambient
+chart inducing the given chart on the open submanifold. -/
+theorem restrictClosed_chart (α : ↥(closedForms n X)) (e : Chart n U) (f : Chart n X)
+    (hef : e.val = f.val.subtypeRestr hU) {z : V(n)} (hz : z ∈ e.val.target) :
+    (restrictClosed α U).val e z = α.val f z := by
+  have hx : (ambientChart e).val.symm z ∈ f.val.source := by
+    rw [← ambientChart_inv e hz]
+    have h := e.val.map_target hz
+    rw [hef,OpenPartialHomeomorph.subtypeRestr_source] at h
+    rw [hef]
+    exact h
+  have h : f.val ∘ (ambientChart e).val.symm =ᶠ[𝓝 z] id := by
+    filter_upwards [e.val.open_target.eventually_mem hz] with y hy
+    rw [Function.comp_apply,← ambientChart_inv e hy]
+    have he : f.val (e.val.symm y).val = e.val (e.val.symm y) := by rw [hef]; rfl
+    exact he.trans (e.val.right_inv hy)
+  change restrictedData α.val e z = _
+  rw [(restrictedData_eq α.val e hz).eq_of_nhds]
+  apply ContinuousAlternatingMap.ext
+  intro v
+  have hv : v = ![v 0,v 1] := by
+    funext i
+    fin_cases i <;> rfl
+  rw [hv,α.property.2.2 _ f z (ambientChart_target e hz) hx,h.fderiv_eq (𝕜 := ℂ),fderiv_id]
+  rw [show f.val ((ambientChart e).val.symm z) = z from h.eq_of_nhds]
+  rfl
+
 end Restrict
 
 variable [IsManifold 𝓘(ℂ, V(n)) ω X] [T2Space X] [CompactSpace X]
