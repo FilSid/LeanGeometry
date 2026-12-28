@@ -150,6 +150,7 @@ import LeanGeometryTests.ShrinkerAffineEquations
 import LeanGeometryTests.ShrinkerAffineFamily
 import LeanGeometryTests.ShrinkerAffineRigidity
 import LeanGeometryTests.ShrinkerAmbient
+import LeanGeometryTests.ShrinkerAmbientProduct
 import LeanGeometryTests.ShrinkerAmbientVolume
 import LeanGeometryTests.ShrinkerBoundedRepresentative
 import LeanGeometryTests.ShrinkerCanonical
