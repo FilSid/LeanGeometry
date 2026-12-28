@@ -154,6 +154,7 @@ import LeanGeometryTests.ShrinkerConeMetric
 import LeanGeometryTests.ShrinkerConeNormalization
 import LeanGeometryTests.ShrinkerConePositivity
 import LeanGeometryTests.ShrinkerConeRegular
+import LeanGeometryTests.ShrinkerConeRigidity
 import LeanGeometryTests.ShrinkerConstantScalar
 import LeanGeometryTests.ShrinkerDensity
 import LeanGeometryTests.ShrinkerDensityConvergence
