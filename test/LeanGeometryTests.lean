@@ -146,6 +146,7 @@ import LeanGeometryTests.MCFMonotonicityOnly
 import LeanGeometryTests.MCFLegacyFlow
 import LeanGeometryTests.MCFLegacyGaussian
 import LeanGeometryTests.ShrinkerConeFlow
+import LeanGeometryTests.ShrinkerDensity
 import LeanGeometryTests.Kahler.Legacy
 import LeanGeometryTests.Kahler.Lecture.Checks.Analytic
 import LeanGeometryTests.Kahler.Lecture.Checks.ApproxBarrier
