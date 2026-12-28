@@ -49,7 +49,8 @@ theorem IsPositiveForm.log_det_fderiv (hw : IsPositiveForm w) (e : Chart n X)
   rw [(hd.log (hw.det_pos e hz).ne').fderiv, _root_.smul_apply, smul_eq_mul,
     Complex.ofReal_mul, Complex.ofReal_inv, hr hz, hj, inv_mul_cancel_left₀ hi]
 
-private theorem fderiv_form_eval (w : ↥(closedForms n X)) (e : Chart n X)
+/-- Differentiate the coefficient representation while fixing both arguments. -/
+theorem fderiv_form_eval (w : ↥(closedForms n X)) (e : Chart n X)
     {z : V} (hz : z ∈ e.val.target) (p u v : V) :
     fderiv ℝ (w.val e) z p ![u,v] =
       2 * (star u ⬝ᵥ (fderiv ℝ (metricMatrix w e) z p *ᵥ v)).im := by

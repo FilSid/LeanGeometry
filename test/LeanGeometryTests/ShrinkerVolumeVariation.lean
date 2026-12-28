@@ -66,3 +66,11 @@ example [IsManifold 𝓘(ℂ, V) ω X] (hw : IsPositiveForm w) (f : C^∞⟮𝓘
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.log_det_fderiv
 assert_no_sorry LeanGeometry.Kahler.metricMatrix_variation
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.log_det_variation
+
+example (w : ↥(closedForms n X)) (e : Chart n X) {z : V}
+    (hz : z ∈ e.val.target) (p u v : V) :
+    fderiv ℝ (w.val e) z p ![u,v] =
+      2 * (star u ⬝ᵥ (fderiv ℝ (metricMatrix w e) z p *ᵥ v)).im :=
+  fderiv_form_eval w e hz p u v
+
+assert_no_sorry LeanGeometry.Kahler.fderiv_form_eval
