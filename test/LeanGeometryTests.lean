@@ -260,6 +260,7 @@ import LeanGeometryTests.ShrinkerPrimitiveWeakLevi
 import LeanGeometryTests.ShrinkerProduct
 import LeanGeometryTests.ShrinkerProductTest
 import LeanGeometryTests.ShrinkerProjectedSupport
+import LeanGeometryTests.ShrinkerProjectionCutoff
 import LeanGeometryTests.ShrinkerPullback
 import LeanGeometryTests.ShrinkerRealMetric
 import LeanGeometryTests.ShrinkerRealProduct
