@@ -174,6 +174,7 @@ import LeanGeometryTests.ShrinkerHorizontalBochner
 import LeanGeometryTests.ShrinkerHorizontalDerivative
 import LeanGeometryTests.ShrinkerHorizontalSpectrum
 import LeanGeometryTests.ShrinkerHorizontalSubmersion
+import LeanGeometryTests.ShrinkerInvariant
 import LeanGeometryTests.ShrinkerMetric
 import LeanGeometryTests.ShrinkerMoments
 import LeanGeometryTests.ShrinkerProduct
