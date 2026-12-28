@@ -63,5 +63,23 @@ example (w : ↥(closedForms n X)) (Φ : Flow ℝ X)
     HasLocalFiberBlocks w Φ a σ π p H :=
   hasLocalFiberBlocks_of_descent w Φ ha hU hd hm σ hπ hp hh hH
 
+example (w : ↥(closedForms n X)) (Φ : Flow ℝ X)
+    {a : ℝ} (ha : 0 < a) {U : ℝ → X → ℝ} {G : X → ℝ}
+    (hU : TendstoLocallyUniformly U (fun x ↦ G x / a) atTop)
+    (hd : ∀ (s : ℝ) (e : Chart n X) z, z ∈ e.val.target →
+      ContDiffAt ℝ 2 (U s ∘ e.val.symm) z ∧ ∀ u v,
+        Real.exp (-2 * a * s) * pullbackPairing w (Φ s) e z u v =
+          Real.exp (-2 * a * s) * w.val e z ![u,v] + localDDC (U s ∘ e.val.symm) z ![u,v])
+    (hm : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ v : V(n),
+      let H (t : ℝ) := Real.exp (-2 * a * t) * pullbackPairing w (Φ t) e z v (Complex.I • v)
+      Antitone H ∧ ∀ t, 0 ≤ H t)
+    (σ : Fin n ≃ Fin k ⊕ Fin r) {π : X → Y} {p : Y → V(d)} {H : Y → ℝ}
+    (hπ : IsProperMap π) (hp : Continuous p)
+    (hh : ∀ (e : Chart n X) z, z ∈ e.val.target → ContDiffAt ℂ ω ((p ∘ π) ∘ e.val.symm) z)
+    (hH : ∀ x, π x ∈ regularValues n k π p → G x = H (π x)) :
+    HasLocalFiberBlocks w Φ a σ π p H :=
+  hasLocalFiberBlocks_of_regular_descent w Φ ha hU hd hm σ hπ hp hh hH
+
 assert_no_sorry LeanGeometry.Kahler.HasLocalFiberBlocks
 assert_no_sorry LeanGeometry.Kahler.hasLocalFiberBlocks_of_descent
+assert_no_sorry LeanGeometry.Kahler.hasLocalFiberBlocks_of_regular_descent

@@ -56,6 +56,47 @@ the descended function divided by the shrinker scale. -/
         let J := LinearMap.toMatrix' (fderiv ℂ P z).toLinearMap
         (Jᴴ * A (P z) * J).submatrix σ.symm σ.symm = fromBlocks (β u) 0 0 0
 
+/-- Descent on the regular locus alone yields the horizontal blocks.
+The function on the base may take arbitrary values elsewhere. -/
+theorem hasLocalFiberBlocks_of_regular_descent (w : ↥(closedForms n X)) (Φ : Flow ℝ X)
+    {a : ℝ} (ha : 0 < a) {U : ℝ → X → ℝ} {G : X → ℝ}
+    (hU : TendstoLocallyUniformly U (fun x ↦ G x / a) atTop)
+    (hd : ∀ (s : ℝ) (e : Chart n X) z, z ∈ e.val.target →
+      ContDiffAt ℝ 2 (U s ∘ e.val.symm) z ∧ ∀ u v,
+        Real.exp (-2 * a * s) * pullbackPairing w (Φ s) e z u v =
+          Real.exp (-2 * a * s) * w.val e z ![u,v] + localDDC (U s ∘ e.val.symm) z ![u,v])
+    (hm : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ v : V(n),
+      let H (t : ℝ) := Real.exp (-2 * a * t) * pullbackPairing w (Φ t) e z v (Complex.I • v)
+      Antitone H ∧ ∀ t, 0 ≤ H t)
+    (σ : Fin n ≃ Fin k ⊕ Fin r) {π : X → Y} {p : Y → V(d)} {H : Y → ℝ}
+    (hπ : IsProperMap π) (hp : Continuous p)
+    (hh : ∀ (e : Chart n X) z, z ∈ e.val.target → ContDiffAt ℂ ω ((p ∘ π) ∘ e.val.symm) z)
+    (hH : ∀ x, π x ∈ regularValues n k π p → G x = H (π x)) :
+    HasLocalFiberBlocks w Φ a σ π p H := by
+  intro e x hx g hg hr
+  obtain ⟨P, S, D, B, hP, hS, hxD, hxB, hD, hB⟩ :=
+    exists_regular_product_chart σ hπ hp hh e hx hg hr
+  refine ⟨P, S, D, B, hP, hS, hxD, hxB, hD, hB, ?_⟩
+  let b (y : E(k)) := H (g.symm ((euclideanModelEquiv k).symm y)) / a
+  apply ae_horizontal_of_eqOn w Φ ha hU hd hm σ D B e e P S b
+  · intro y hy
+    obtain ⟨-, h₁, h₂, -⟩ := hD y hy
+    exact ⟨h₁, h₂.of_le (by simp)⟩
+  · intro y hy
+    obtain ⟨-, -, -, h₁, -, h₂, -⟩ := hB y hy
+    exact ⟨h₁, h₂.of_le (by simp)⟩
+  · intro y hy
+    obtain ⟨-, hr', -, -, -, -, he, -⟩ := hB y hy
+    dsimp only [b]
+    rw [hH _ (by rw [he]; exact hr'), he]
+  · intro y hy
+    obtain ⟨-, -, -, -, he, hm⟩ := hD y hy
+    refine ⟨hm, ?_⟩
+    dsimp only [b]
+    have hr' := (hB _ hm).2.1
+    rw [(euclideanModelEquiv k).symm_apply_apply] at hr'
+    rw [hH _ (by rw [he]; exact hr'), he, (euclideanModelEquiv k).symm_apply_apply]
+
 /-- No product chart, section or derivative of the descended potential
 needs to be supplied to obtain the horizontal-block formula. -/
 theorem hasLocalFiberBlocks_of_descent (w : ↥(closedForms n X)) (Φ : Flow ℝ X)
@@ -72,27 +113,7 @@ theorem hasLocalFiberBlocks_of_descent (w : ↥(closedForms n X)) (Φ : Flow ℝ
     (hπ : IsProperMap π) (hp : Continuous p)
     (hh : ∀ (e : Chart n X) z, z ∈ e.val.target → ContDiffAt ℂ ω ((p ∘ π) ∘ e.val.symm) z)
     (hH : ∀ x, G x = H (π x)) :
-    HasLocalFiberBlocks w Φ a σ π p H := by
-  intro e x hx g hg hr
-  obtain ⟨P, S, D, B, hP, hS, hxD, hxB, hD, hB⟩ :=
-    exists_regular_product_chart σ hπ hp hh e hx hg hr
-  refine ⟨P, S, D, B, hP, hS, hxD, hxB, hD, hB, ?_⟩
-  let b (y : E(k)) := H (g.symm ((euclideanModelEquiv k).symm y)) / a
-  apply ae_horizontal_of_eqOn w Φ ha hU hd hm σ D B e e P S b
-  · intro y hy
-    obtain ⟨-, h₁, h₂, -⟩ := hD y hy
-    exact ⟨h₁, h₂.of_le (by simp)⟩
-  · intro y hy
-    obtain ⟨-, -, -, h₁, -, h₂, -⟩ := hB y hy
-    exact ⟨h₁, h₂.of_le (by simp)⟩
-  · intro y hy
-    obtain ⟨-, -, -, -, -, -, he, -⟩ := hB y hy
-    dsimp only [b]
-    rw [hH, he]
-  · intro y hy
-    obtain ⟨-, -, -, -, he, hm⟩ := hD y hy
-    refine ⟨hm, ?_⟩
-    dsimp only [b]
-    rw [hH, he, (euclideanModelEquiv k).symm_apply_apply]
+    HasLocalFiberBlocks w Φ a σ π p H :=
+  hasLocalFiberBlocks_of_regular_descent w Φ ha hU hd hm σ hπ hp hh (fun x _ ↦ hH x)
 
 end LeanGeometry.Kahler
