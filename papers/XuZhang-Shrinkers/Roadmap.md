@@ -11,25 +11,29 @@ The [previous results](README.md) and [independent review](Review.md)
 cover successive supporting revisions. The initial return point was
 `9129b267`. No source claim has passed acceptance.
 
-**Current task S5.** Starting at b6f94728, assemble the actual metric,
-volume and radial conclusions of §4 in one theorem for a finite weight
-family on the regular locus. The draft is
-`/workspace/scratch/PolarizedCone.lean`. The independently reviewed
-client [CanonicalPotential](../../test/LeanGeometryTests/ShrinkerCanonicalPotential.lean)
-now supplies the invariant potential. Use A.exists_coefficients and
-hw.exists_volume_of_anticanonical, then run hw.rigidity_of_homogeneous
-with that same dual density Ω and the local metric weight bound.
-Use hw.volume_eq_smul_of_ae_conePotential_eq and hw.radial_metric
-on the same witnesses. Use Ψ.extend_homogeneous_potential with the
-same shift, embedding and dense locus. Test the full result jointly.
+**Current task S7.** At 3c04a405 the checked
+[PolarizedCone client](../../test/LeanGeometryTests/ShrinkerPolarized.lean)
+derives the regular warped metric, canonical measure comparison and
+ambient radius with a single additive normalization. It still assumes
+a bound on the normalized metric weight at the vertex. Eliminate this
+bound using the bounded local potential ψ of Definition 2.7 and
+a finite projection of the singular locus. The two pieces are now
+checked separately as FiberMaximum and LeviPenalty. The joint draft is
+`/workspace/scratch/SingularBound.lean`.
 
-**Next Lean test.** Remove the assumption of homogeneous singular
-equations. For a finite sum ∑ᵢ exp(αᵢ t)cᵢ vanishing for every real t,
-with pairwise distinct real weights, prove every coefficient zero.
-Group repeated weights first. Apply this to polynomial generators of
-the invariant singular ideal. This leaves the geometric construction
-of the ambient action, charts, frame, local bounds near singularities,
-and the current and Monge–Ampère statements open.
+**Next Lean test.** For u with s components, s+1 < n, and finite
+fibres on the singular locus, choose a compact neighborhood K of
+the vertex o avoiding other singular points over u(o). For regular x
+choose hᵢ(x) ≠ 0 vanishing on all singular points. Apply
+boundedAbove_of_fiber_maximum with penalty |L−L(x)|², L = (u,hᵢ).
+Rule out local maxima using not_isLocalMax_of_levi_penalty. Apply
+this separately to φ and 2ψ−φ, both with ddC equal to the positive
+form. This route, proposed in independent source review, avoids a
+Hartogs extension assumption. The regular vertex needs no projection.
+Use the resulting bound in the proof of rigidity_of_anticanonical.
+The smooth representatives of the local potentials, the algebraic
+description of the regular charts, the action and frame, and singular
+current and Monge–Ampère steps remain outstanding.
 
 **Method checked in W6.** On the affine model take ℓ = log ∑|hᵢ|² from
 homogeneous equations of the singular set. LogSumSquares gives a
@@ -41,18 +45,18 @@ support is compact by properness on the ambient space. This bypasses
 resolution for the particular tests here. The algebraic construction
 of the homogeneous equations remains open.
 
-**Concurrent task F.** Both rescaled monotonicities at TeX 564–580
-hold locally on the same trajectory with one transport for every v.
-The next gap is continuation using completeness of the length metric,
-followed by identifying the transport with the flow differential.
-GradientTrajectory proves chart changes and uniqueness on overlaps.
-Use GradientVelocity and the length metric to prove convergence at
-finite endpoints, then obtain global curves and a jointly smooth flow.
-On the current pins, directly building DifferentialGeometry.Analysis.ODE
-modules Flow.Complete and LinearGrowthComplete fails with “unknown
-module” despite the source files. The dependency exposes selected
-roots only. Test Flow.CompactSupport, whose smooth dependence theorem
-accepts complete fields. Keep the dependency and pins unchanged.
+**Concurrent task F4.** The Hamilton speed bound and completeness
+now give global curves through every point for nonnegative Ricci via
+[GradientComplete](../../test/LeanGeometryTests/ShrinkerComplete.lean).
+Use scaledGradientField with constant multiplier one, convert each
+curve to IsMIntegralCurve, and build the actual Flow with joint real
+smoothness. Draft `/workspace/scratch/GradientFlow.lean`. Transport
+in holomorphic charts must give the same differential in both
+monotonicities. On the pins, Flow.Complete and LinearGrowthComplete
+fail as unknown modules despite source files on disk. The supported
+root DifferentialGeometry.Analysis.ODE.Flow.CompactSupport built
+successfully. Its contMDiff_globalFlow_joint_of_complete accepts a
+complete field without any support restriction. Keep all pins fixed.
 The pinned Cheeger–Gromoll theorem needs a minimizing line. Two ends
 do not supply it even for ℂ. Munteanu–Wang needs nonnegative sectional
 curvature and everywhere positive Ricci. Neither eliminates A–D.
@@ -76,11 +80,13 @@ curvature and everywhere positive Ricci. Neither eliminates A–D.
 | S2 | integrator | Differentiate the eigenform and construct the invariant potential | CanonicalPotential reviewed at 7217e2d8 |
 | S3 | cone | Choose one frame from a weight decomposition and take the dual | CanonicalCoefficients reviewed at 7217e2d8 |
 | S4 | volume | Transfer the actual weighted measure to the flat volume | ConeVolume reviewed at 7217e2d8 |
-| S5 | integrator | Joint regular metric, measure and ambient radius | ConeVertex at b6f94728, assembly in progress |
-| S6 | integrator | Produce homogeneous defining equations from invariant polynomial zeros | Next |
-| F2 | cone | Unique maximal trajectory and continuation by finite endpoint limits | GradientTrajectory at 787d53b3 |
-| F3 | volume | Metric speed, Cauchy criterion and limits | GradientVelocity in strict testing |
-| F4 | integrator, cone | Smooth dependence and holomorphic slices of the complete flow | Testing imports and linearized ODE |
+| S5 | integrator | Joint regular metric, measure and ambient radius | PolarizedCone at 3c04a405, in review |
+| S6 | cone | Produce homogeneous defining equations from invariant polynomial zeros | Group equal monomial weights first |
+| S7 | integrator | Bound the equivariant weight by the local potential | FiberMaximum at dc232a07 and LeviPenalty at d31ec339 |
+| S8 | volume | Construct u from the normal affine coordinate ring via codimension and Noether normalization | Checking pinned algebraic inputs |
+| F2 | cone | Unique maximal trajectory and continuation by finite endpoint limits | GradientComplete at 928e6205 |
+| F3 | volume | Metric speed, Cauchy criterion and limits | GradientEndpoint at a357bcb0 |
+| F4 | integrator, cone | Smooth dependence and holomorphic slices of the complete flow | CompactSupport available, linearized ODE in testing |
 
 Local probes and checked scratch sources live in `/workspace/scratch`.
 The resumption probe is `ResumeProbe.lean` there. It exposed the missing
@@ -99,7 +105,7 @@ corresponding statements work from the stated inputs alone.
 
 | Path | Required connection and present obstruction | Next consumer |
 | --- | --- | --- |
-| F | Construct a global holomorphic gradient flow with joint C² regularity. F1 gives the normalized speed bound for nonnegative Ricci. Local ODE solutions need manifold continuation and dependence on initial data. | Rescaling in 1.2. RicciSign bypasses this step in the sign argument of 1.4 |
+| F | Construct a global holomorphic gradient flow with joint C² regularity. F1 gives the normalized speed bound for nonnegative Ricci. F2 and F3 solve continuation. Joint dependence on initial data and identification of the transport remain. | Rescaling in 1.2. RicciSign bypasses this step in the sign argument of 1.4 |
 | A | From the smooth shrinker construct the Sun–Zhang polarized Fano fibration, global topology and descended dynamics. The regular fiber and horizontal data are currently inputs. | B, C, D |
 | B | Use direct-image positivity on the regular base and justify the actual pushforwards, fiber cohomology, transgression and integrability for the rescaled forms. | FiberDensityCurvature, FiberDensityMass, FiberDensityConvergence |
 | C | From A and B construct the limit form with regularity, prove the product identity for eigenvalues and extend the projection. | HorizontalSpectrum, HorizontalSubmersion |
@@ -112,6 +118,11 @@ corresponding statements work from the stated inputs alone.
 | Theorem 1.5 | S → W → vanishing Ricci and cone geometry of the original current with its given polarization. Include nonisolated singularities. | Singular cone client |
 
 ## Delivery gate
+
+At b6f94728 the 78 changed library modules and their 78 clients built
+together with warnings as errors. The transitive audit covered 786
+declarations, 379 private, finding only the three standard axioms.
+Repeat after changes.
 
 Continue on the same branch with small checked commits and milestone pushes.
 Update the current task, failed calls and dependencies as evidence changes.

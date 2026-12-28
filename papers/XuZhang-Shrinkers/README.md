@@ -27,8 +27,10 @@ checks the Einstein case at zero potential.
 [GradientMonotonicity](../../test/LeanGeometryTests/ShrinkerMonotonicity.lean)
 uses the Hamilton shift and common local trajectory to test both
 rescalings. [Trajectory](../../test/LeanGeometryTests/ShrinkerTrajectory.lean)
-checks uniqueness under chart changes. See the live roadmap for the
-continuation and global product dependencies.
+checks uniqueness under chart changes.
+[GradientComplete](../../test/LeanGeometryTests/ShrinkerComplete.lean)
+uses the speed bound, length metric and finite endpoint extension to
+obtain a gradient trajectory for all real times through each point.
 
 - **Volume.** FiberDensityCurvature derives the second derivative and
   concavity of the log density in holomorphic orbit coordinates.
@@ -163,7 +165,11 @@ gives one dual density and an invariant potential.
 tests the measure comparison under change of reference metric.
 [Vertex](../../test/LeanGeometryTests/ShrinkerVertex.lean)
 extends regular homogeneity by density and excludes other singular
-zeros using properness. The analytic and algebraic input constructions
+zeros using properness.
+[PolarizedCone](../../test/LeanGeometryTests/ShrinkerPolarized.lean)
+combines the canonical measure comparison with the regular warped
+metric and ambient radius, conditional on the affine data and the
+bound at the vertex. The analytic and algebraic input constructions
 and the singular current identification are still open.
 
 ## Verification at `41075170798357c5ed7378e1b75fbb74ac7a973b`
