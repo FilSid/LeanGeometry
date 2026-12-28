@@ -249,6 +249,7 @@ import LeanGeometryTests.ShrinkerPolynomialFamily
 import LeanGeometryTests.ShrinkerPotential
 import LeanGeometryTests.ShrinkerPrimitiveHessian
 import LeanGeometryTests.ShrinkerPrimitiveLimit
+import LeanGeometryTests.ShrinkerPrimitivePairing
 import LeanGeometryTests.ShrinkerPrimitiveWeakLevi
 import LeanGeometryTests.ShrinkerProduct
 import LeanGeometryTests.ShrinkerProductTest
