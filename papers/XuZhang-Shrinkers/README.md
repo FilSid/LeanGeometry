@@ -31,6 +31,11 @@ checks uniqueness under chart changes.
 [GradientComplete](../../test/LeanGeometryTests/ShrinkerComplete.lean)
 uses the speed bound, length metric and finite endpoint extension to
 obtain a gradient trajectory for all real times through each point.
+[GradientFlow](../../test/LeanGeometryTests/ShrinkerGradientFlow.lean)
+gives one jointly smooth flow with holomorphic slices. Its differential
+occurs in the actual rescaled metric in
+[GlobalMonotonicity](../../test/LeanGeometryTests/ShrinkerGlobalMonotonicity.lean).
+Pointwise limits there still need identification and regularity.
 
 - **Volume.** FiberDensityCurvature derives the second derivative and
   concavity of the log density in holomorphic orbit coordinates.

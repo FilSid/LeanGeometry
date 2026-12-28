@@ -122,3 +122,49 @@ The real Gram comparison cancels the common basis factor in the ratio of metric 
 The algebraic construction of the family and actions, bounds near singularities, and identification with the singular current and Monge–Ampère measure remain open. The paper requires the warped metric on the punctured regular locus and the global pluripotential equation. An ambient homeomorphism alone would leave these requirements open.
 
 Seven registered clients, a combined section-to-measure test using a second reference metric, and a Euclidean weight check passed under strict Lean options. Sixteen declarations used only `propext`, `Classical.choice` and `Quot.sound`. All four main results remain pending.
+
+## Gradient velocity and continuation
+
+**Revision** `928e62050983a2dbad2687405818e65ef292f2c5`
+**Reviewer** `source_review`
+
+The supporting results pass review for Theorem 1.2. On a preconnected complete Kähler–Ricci shrinker with nonnegative Ricci curvature they give a unique global trajectory from every point, with no flow or speed bound supplied. The chart equation gives the real tangent velocity. Its squared speed in the very metric witnessing completeness is |∇f|². The Hamilton shift and monotonicity bound that speed on times bounded above. The resulting distance estimate gives a limit at either finite endpoint. A common existence time near that limit permits restart inside the interval, and uniqueness on the overlap gives continuation.
+
+All six registered clients passed in one strict check. Additional tests gave a left endpoint limit, a global C¹ manifold integral curve and uniqueness after arbitrary time translation. The sixteen audited declarations used only `propext`, `Classical.choice` and `Quot.sound`.
+
+This revision establishes individual trajectories under the curvature sign used in Theorem 1.2. Joint dependence on initial data, holomorphic time maps, descent through the fibration and the splitting remain open here. The more general completeness assertion cited at TeX 300 and completeness on a singular regular locus do not follow from this argument.
+
+## Equivariant rigidity and the vertex
+
+**Revision** `3c04a405e3dcbbbda92f01f2b7331569c24e987b`
+**Reviewer** `source_review`
+
+The conditional results pass source review for §4. Under the stated geometric data, a bound on each applicable weight near the vertex suffices. The orbit increment is an integral of a continuous ambient function, so contraction propagates the bound. One anticanonical component supplies the canonical density. With φ = b + f the regular Riemannian volume is exp(−b)Ω. The separate radial shift gives G = F − F(o) for the ambient potential F. Density extends homogeneity, and properness, a lower bound and uniform contraction exclude any additional nonpositive point. The regular metric calculation includes radial unit speed, orthogonality and the squared radial factor. The ambient punctured homeomorphism has no smoothness assertion on singular strata.
+
+The penalty and compact maximum lemmas also pass. The first uses a nonzero kernel direction even at critical points. The second needs continuity of the function only on the regular part of the compact neighbourhood. At this revision their application to both φ and 2ψ−φ for a bounded local potential ψ still needs proof.
+
+Five registered clients passed in one strict check. An additional test used the same regular density and ambient shift to obtain the compact ambient unit level and the punctured homeomorphism. Six audited declarations used only `propext`, `Classical.choice` and `Quot.sound`.
+
+Theorem 1.5 remains pending. The action, homogeneous defining functions, frame family, regular geometry, weighted moments and vertex bound still have to be obtained from the paper's hypotheses. The singular current and global Monge–Ampère equation require separate identification.
+
+## Complete holomorphic gradient flow
+
+**Revision** `598f8344fd71afb71ce728e261592387ef7f92b6`
+**Reviewer** `source_review`
+
+The flow result passes review under the smooth hypotheses used for Theorem 1.2, including preconnectedness and nonnegative Ricci curvature. The section at multiplier one agrees with the chart gradient in the real tangent model. Global trajectories give completeness of this field, which in turn gives one jointly smooth real flow. Local uniqueness of the variational equation preserves complex linearity of the spatial derivative. Changing the output chart propagates this conclusion through arbitrary times without requiring a trajectory to stay in one chart. Spatial complex C² regularity and joint real C² regularity in valid charts follow.
+
+The three registered clients and a further test of uniqueness and holomorphic inverse time maps passed in one strict check. Eight declarations used only `propext`, `Classical.choice` and `Quot.sound`. Descent to the base, the global metric comparison and the splitting remain separate. The result does not address completeness without the curvature sign or completeness on a singular regular locus.
+
+## Homogeneous equations and local anticanonical weights
+
+**Revision** `dc90fbfe15a2a3157c55bf65d0fe0167f4296959`, including `9600f9aa` and `8552cd3d`
+**Reviewer** `source_review`
+
+The supporting results pass review. Given algebra generators and identification of the regular locus with the smooth complex points, finite presentation gives finitely many polynomial equations for the complement. Grouping monomials by actual real weight respects repetitions. Invariance and independence of distinct exponential characters preserve the common zero set.
+
+For a singular vertex the upper estimate needs a projection of dimension s with s+1 < n and a finite singular fibre over the vertex. One further equation separates each regular point. The compact maximum argument applies to φ and 2ψ−φ, where ψ is a bounded local representative with the same complex Hessian on the regular locus. Both have positive Levi form. This proves both bounds on every relevant normalized weight without assuming extension across the singular set. A regular vertex needs no projection.
+
+Six registered clients passed in a strict combined check. An independent test composed the affine, homogeneous, vertex and rigidity results to obtain regular Ricci flatness and the volume comparison with no supplied weight bound. A further test used a zero-dimensional projection for finite singular sets when n ≥ 2. Eight declarations used only `propext`, `Classical.choice` and `Quot.sound`.
+
+The finite projection in general, the regular representative of the bounded weak potential, the affine and action data, the frame family and the remaining geometric identifications still require justification from the source hypotheses. The global current and Monge–Ampère conclusions remain open.
