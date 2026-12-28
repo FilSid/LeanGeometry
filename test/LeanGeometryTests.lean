@@ -241,6 +241,7 @@ import LeanGeometryTests.ShrinkerFiberVarianceOperator
 import LeanGeometryTests.ShrinkerFiberVarianceStokes
 import LeanGeometryTests.ShrinkerFiberVariation
 import LeanGeometryTests.ShrinkerField
+import LeanGeometryTests.ShrinkerFlowDensity
 import LeanGeometryTests.ShrinkerFlowPairing
 import LeanGeometryTests.ShrinkerFlowVariation
 import LeanGeometryTests.ShrinkerFrame
