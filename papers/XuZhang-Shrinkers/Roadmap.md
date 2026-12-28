@@ -11,7 +11,7 @@ The [previous results](README.md) and [independent review](Review.md)
 cover successive supporting revisions. The initial return point was
 `9129b267`. No source claim has passed acceptance.
 
-**Current task S14–15, S13 and F11 in parallel.** The immediate
+**Current task S15, S13 and F12 in parallel.** The immediate
 missing step in 1.5 is equality with the given current across the
 singular set. The mixed test method in the
 [review proposal](Review.md#proposed-shortcut-for-the-current-and-mixed-powers)
@@ -32,28 +32,42 @@ now has the following checks on this branch.
   positive size. [ShellMass](../../test/LeanGeometryTests/ShrinkerShellMass.lean)
   at 1f72d088 removes them using the parallelogram law and multilinearity.
 
-**Next Lean tests S14–15.** Check `integrableAtFilter_ambient_test`
-in `/workspace/scratch/TestMass.lean` using the actual lower Hessian
-bound in ProjectionHessian (volume). The preflight with that bound
-as a parameter reached a deprecated addition name, changed to
-`_root_.add_apply`. Test `integral_eq_of_ambient_support` in
-`../scratch/AmbientRemoval.lean` using the local estimate. Compact
-ambient support and measurable locally bounded potentials must suffice.
-Compose both for all tuples of regular functions. Then pass to
-arbitrary complex matrix slots via RankOneSpan at bdb3e86e and the
-integral extension (volume). Preserve integrability of both sides in
-that step. Identify the original current using its local potential
-and restriction to compact tests on the regular manifold. The
-extended notes are in `/workspace/scratch/rank-one-current.md`.
+* [TestMass](../../test/LeanGeometryTests/ShrinkerTestMass.lean)
+  at 7a419a6f bounds signed ambient Hessians by applying the positive
+  estimate twice. [AffineRemoval](../../test/LeanGeometryTests/ShrinkerAffineRemoval.lean)
+  at d8b97d91 gives the integral equality with no extra local mass
+  assumption. Independent review covers this step and F7–10.
+* [AffineRepresentative](../../test/LeanGeometryTests/ShrinkerAffineRepresentative.lean)
+  at 80004b56 extends the equality to arbitrary complex matrix tuples
+  and derives the compact regular test law by localizing a smooth
+  representative. AmbientMixedChart at 70d79c94 proves independence of
+  the regular chart. The new extension needs review.
+
+**Next Lean test S15.** In `/workspace/scratch/CurrentTest.lean`
+check additivity of the scalar test integrand. Apply
+`integral_eq_of_local_tests` in `TestLocality.lean` in the same
+directory to pass to every compact test by a finite partition.
+Build `lake build --wfail +TauCeti.Analysis.Distribution.TestFunction.PartitionOfUnity`
+first (log `../scratch/testpart.log`). Use closedness of the original
+affine embedding (volume). Test the given current on each coefficient
+and a real smooth scalar test. Show that the potential F−F(o)
+represents that exact current and inherits positivity.
 
 **Parallel S13.** LeviCoordinates at b321f310 and ChartSolitonPotential
 at 8d94ce42 give the comparison solution and the correctly normalized
 polarization. ChartRepresentative at 84e7b95a and BoundedRepresentative
-at 56c8ebee give the global bound and regular Hessian. Build the pinned
+at 56c8ebee give the global bound and regular Hessian. At aa686e26 the latter lemma
+preserves the order of differentiability and almost everywhere equality.
+VolumeRepresentative at db225fdb and MixedRepresentative at 572d340a
+convert this to the regular mixed test law. WeakPotentialTests at
+fe00d555 specifies the weak hypothesis. Build the pinned
 `lake build --wfail +TauCeti.Analysis.InnerProductSpace.Harmonic.Weyl`
-(log `../scratch/weyl.log`), then check WeakPotential and RegularPotential
-in `../scratch` against the real import. Only the signature preflight
-has passed. Feed the bounded weak chart tests into TorusRigidity.
+(log `../scratch/weyl.log`), then check SmoothWeakPotential (cone) and
+RegularPotentialFinal (integrator) in `../scratch` against the real
+import. SmoothPreRegular passed with the stated conclusion as a binder.
+Harmonic regularity must give C∞ for the localized Stokes test.
+The pinned Weyl statement alone supplies C², so use the pinned
+Harmonic.Analytic for the upgrade. Feed the bounded weak chart tests into TorusRigidity.
 Normalize the result by subtracting the vertex value.
 
 **S10 measure.** TruncatedVolume at 4af4f323 and AmbientProduct at
@@ -109,7 +123,7 @@ support is compact by properness on the ambient space. This bypasses
 resolution for the particular tests here. ConeEquations groups equal
 monomial weights before separating distinct real exponents.
 
-**Concurrent task F11.** [Shrinker's limit](../../test/LeanGeometryTests/ShrinkerLimit.lean)
+**Concurrent task F12.** [Shrinker's limit](../../test/LeanGeometryTests/ShrinkerLimit.lean)
 at 761f2dfa gives one shift b and one holomorphic gradient flow Φ with
 F_t = exp(−2at)(f ∘ Φ_t + b) decreasing locally uniformly to a locally
 Lipschitz G. G scales by exp(2at). The scalar estimate at aa45a234 gives
@@ -124,10 +138,15 @@ at 8545ea77 gives the C¹ potential, positive semidefinite limit
 matrix, weak Hessian, coordinate change and homogeneity on one flow.
 [PrimitiveSlice](../../test/LeanGeometryTests/ShrinkerPrimitiveSlice.lean)
 at fc8a899a passes to the limit after restriction to any holomorphic
-slice. Next propagate the maximum of G on a compact connected
-holomorphic image along complex lines. This must eventually apply
-to the actual fibers. No uniform convergence of metric coefficients
-has been established.
+slice. PrimitiveCompactImage at e31b3b16 and PrimitiveDescent at
+b20b379b give constancy on compact connected holomorphic images
+and descent through a quotient. PrimitiveRestriction at 5f411041
+compares two pulled-back matrices almost everywhere on the common
+domain when the limiting potentials agree. Next test the product
+parametrization and its restriction to one horizontal section, then
+use the resulting block structure for determinant limits. This
+requires actual fibers in the final client. No uniform convergence of
+metric coefficients has been established.
 The pinned
 DifferentialGeometry modules Flow.Complete and LinearGrowthComplete
 are not exposed as build roots. Flow.CompactSupport built successfully
@@ -164,8 +183,8 @@ curvature and everywhere positive Ricci. Neither eliminates A–D.
 | S11 | integrator | Obtain complex flow, regularity and velocity from the Reeb action | TorusFlow at eaf13139, TorusRigidity at 785e2ed5 |
 | S12 | cone | Construct the family of eigenframes from Cartier data | CartierFamily at 4d9f2ed7 and CartierTensor at 2cd3fe1f |
 | S13 | cone, integrator | Bounded weak potential to a smooth regular representative | WeakLevi and ChartRepresentative checked, Weyl dependency compiling |
-| S14 | integrator, volume, cone | Establish local mass and pass mixed tests through the singular set | ShellMass and AffineProjectionShell checked, signed test pending |
-| S15 | volume, integrator | Recover the original current on all ambient test components | RankOneSpan, integral extension in progress |
+| S14 | integrator, volume, cone | Establish local mass and pass mixed tests through the singular set | AffineRemoval reviewed through d8b97d91 |
+| S15 | volume, integrator | Recover the original current on all ambient test components | AffineRepresentative at 80004b56, local-to-global passage pending |
 | F2 | cone | Unique maximal trajectory and continuation by finite endpoint limits | GradientComplete at 928e6205 |
 | F3 | volume | Metric speed, Cauchy criterion and limits | GradientEndpoint at a357bcb0 |
 | F4 | integrator, cone | Smooth dependence and holomorphic slices of the complete flow | GradientFlow reviewed at 598f8344 |
@@ -174,7 +193,8 @@ curvature and everywhere positive Ricci. Neither eliminates A–D.
 | F7 | primitive, integrator | Time-integrated primitives and their Hessian | PrimitiveLimit at d99f7f7e |
 | F8–9 | primitive | Identify the weak limit and prove C¹ regularity | PrimitivePairing at 04868dee and PrimitiveGradient at 51924597 |
 | F10 | primitive | Construct the limit tensor and its transformation laws | PrimitiveTensor at 8545ea77 |
-| F11 | primitive | Restrict to holomorphic slices before passing to the weak limit | PrimitiveSlice at fc8a899a, maximum principle pending |
+| F11 | primitive | Restrict to holomorphic slices before passing to the weak limit | PrimitiveDescent at b20b379b |
+| F12 | primitive | Compare a local product chart with its restriction to a section | PrimitiveRestriction at 5f411041, block form pending |
 
 Local probes and checked scratch sources live in `/workspace/scratch`.
 The resumption probe is `ResumeProbe.lean` there. It exposed the missing
@@ -207,12 +227,11 @@ corresponding statements work from the stated inputs alone.
 
 ## Delivery gate
 
-At 84e7b95a the 135 changed library modules and their 135 clients built
-together with warnings as errors. The transitive audit covered 1276
-declarations, 672 private, finding only the three standard axioms.
-A repeat for 170 modules and clients at fc8a899a is in progress
-(see `../scratch/joint5.log`). The independent reviewer is checking
-F7–10 and S14. Root compatibility is building separately (see
+At fc8a899a the 170 changed library modules and their 170 clients built
+together with warnings as errors. The transitive audit covered 1613
+declarations, 913 private, finding only the three standard axioms
+(see `../scratch/joint5.log`). Repeat after the extensions.
+Root compatibility is building separately (see
 `../scratch/root-build.log`).
 
 Continue on the same branch with small checked commits and milestone pushes.

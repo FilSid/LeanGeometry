@@ -247,3 +247,23 @@ Theorem 1.5 remains pending. The analytic and algebraic data must represent the 
 This is a mathematical proposal outside the checked declarations. For current equality alone test against η times the wedge α of D|uᵢ|² for n−1 ambient linear forms. Choose a polynomial P vanishing on the projection of the singular set. Insert a smooth cutoff in |P(u)|² tending to one off its zero set. Its differentiated terms vanish against α. The weak local potential law and the smooth restriction of the current give the same integral as compact regular Stokes for F. Passing to the limit requires integrability of the two potential terms and nullity of the omitted set for the tested density. No derivatives of the bounded local potential are needed.
 
 For a recursive-product proof, allow arbitrary smooth globally semipositive ambient forms in the remaining slots. Establish the degree-zero symmetry first for constant tuples by projection cutoffs. On compact supports dominate each variable slot by a multiple of the flat ambient form. The convex logarithmic cutoff errors are then controlled by the constant case, using positivity and the quadratic cross-term estimate. After passing one recurrence, obtain the next symmetry by inserting Dζ as (Dζ+cβ)−cβ for a compact ambient test ζ and flat positive β. Both terms are semipositive for large c. Permutation of the resulting Hessian slots gives symmetry without differentiating their coefficients.
+
+## Rescaled tensor and projection tests
+
+**Reviewer** `source_review`
+
+* Smooth limit through `8545ea77ed3e32ec15424772ccd82a92e93fa183`
+* ShellMass at `1f72d08806df9a9adb0c9cfd7bc3009574483fca` and AffineProjectionShell at `f99241cdd7eea8e4c465338a227e52857932e623`
+* AmbientRemoval at `9efb75cbd5d2429db6bf6cffb9ded514fbce5a21`, TestMass at `7a419a6f1b3302ec74588b178edbf665057f77f7` and AffineRemoval at `d8b97d9182bb7e0e6922982a43ec50bcffa708b3`
+
+These supporting arguments pass review against Xu–Zhang §§3–4. All four main claims remain pending at the reviewed scope.
+
+For scale a > 0 the rescaled potential tends to G and its integrated primitive to G/a. The weak line tests identify the decreasing Hermitian limit A with D(G/a), including the factor two in the real metric pairing. The chart changes and flow transport hold pointwise. The velocity estimate gives C¹ regularity of G, dG(Q) = 2aG for Q = ∇f, and the correct gradient bound. Neither continuity nor constant rank of A follows from this argument.
+
+A useful further test after compact fiber constancy is to compare the primitive on a product parametrization i(z,y) and on j(z,y) = i(z,y₀). Apply the finite-time slice result to both maps on the same domain. Equality of the limiting potentials gives equality of their weak Levi tests. Uniqueness and polarization should yield (di)*A = (dj)*A almost everywhere and rank at most the base dimension. This avoids restricting an almost everywhere identity to a section. The fibration itself, transverse lower bound, direct image estimates, determinant saturation, regularity and global splitting still require justification for 1.2 and its applications.
+
+On a normal affine domain, codimension two gives a polynomial relation on every projection to one fewer coordinate and a finite projection of the singular set. The cofactor formula cancels differentiated cutoffs. Local inverses show that the tested density vanishes almost everywhere on the omitted set, including for projections of deficient rank. Compact regular Stokes and Fatou bound mass near each ambient point. Three perturbations per coordinate recover the unperturbed tuple. A uniform lower Levi bound then allows signed ambient tests.
+
+The affine equality uses a proper continuous potential with smooth regular Hessian equal to the metric, a bounded measurable local potential and its compact regular test law. It applies to smooth tests with compact support on the variety inside the potential domain, including support meeting singularities. There is no assumed local mass bound. Applying this to the original current still requires identifying these test laws and their scope on general forms. The strict truncation measure convention alone proves no equivalence to an independently defined recursive product or global plurisubharmonicity.
+
+Thirty-nine registered clients passed three combined strict Lean checks against the available compiled modules. Additional applications verified that dG annihilates the kernel of A and vanishes precisely where G does, obtained local mass for any regular tuple directly from the affine hypotheses, and derived the equality using only the tuple of ring elements and smooth ambient test to construct both pullbacks. Seventy declarations used only `propext`, `Classical.choice` and `Quot.sound`.
