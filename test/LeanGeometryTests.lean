@@ -257,6 +257,7 @@ import LeanGeometryTests.ShrinkerLeviCoefficients
 import LeanGeometryTests.ShrinkerLeviCoordinates
 import LeanGeometryTests.ShrinkerLeviDistribution
 import LeanGeometryTests.ShrinkerLeviPenalty
+import LeanGeometryTests.ShrinkerLeviSum
 import LeanGeometryTests.ShrinkerLeviSymbol
 import LeanGeometryTests.ShrinkerLeviTrace
 import LeanGeometryTests.ShrinkerLimit
