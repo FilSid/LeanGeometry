@@ -196,6 +196,7 @@ import LeanGeometryTests.ShrinkerConeVolume
 import LeanGeometryTests.ShrinkerConstantScalar
 import LeanGeometryTests.ShrinkerContinuation
 import LeanGeometryTests.ShrinkerContraction
+import LeanGeometryTests.ShrinkerCurrentAgreement
 import LeanGeometryTests.ShrinkerCurrentPositive
 import LeanGeometryTests.ShrinkerCurrentPotential
 import LeanGeometryTests.ShrinkerCurrentTest
