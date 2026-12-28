@@ -262,6 +262,7 @@ import LeanGeometryTests.ShrinkerPrimitiveGradient
 import LeanGeometryTests.ShrinkerPrimitiveHessian
 import LeanGeometryTests.ShrinkerPrimitiveLimit
 import LeanGeometryTests.ShrinkerPrimitiveMatrix
+import LeanGeometryTests.ShrinkerPrimitiveMaximum
 import LeanGeometryTests.ShrinkerPrimitivePairing
 import LeanGeometryTests.ShrinkerPrimitiveSlice
 import LeanGeometryTests.ShrinkerPrimitiveTensor
