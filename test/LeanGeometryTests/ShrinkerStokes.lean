@@ -5,6 +5,7 @@ import Mathlib.Util.AssertNoSorry
 
 open KAWA MeasureTheory LeanGeometry.Kahler
 open DifferentialGeometry.Analysis.Integration.Measure.Riemannian
+open DifferentialGeometry.Analysis.Integration.Measure.Chart
 open DifferentialGeometry.Geometry.Metric.Coordinates
 open DifferentialGeometry.Analysis.Multilinear.Coordinates
 open scoped Manifold ContDiff
@@ -26,6 +27,13 @@ example (hw : IsPositiveForm w) (p : X) {x : X} (hx : x ∈ (chartAt V p).source
         (euclideanModelEquiv n).symm.toLinearEquiv) (metricMatrix w (achart V p) (chartAt V p x)) :=
   hw.chartGramMatrix_eq_realGram p hx
 
+omit [T2Space X] [SigmaCompactSpace X] in
+example (hw : IsPositiveForm w) (p : X) {z : V} (hz : z ∈ (chartAt V p).target) :
+    fderiv ℝ (fun y ↦ Real.log (chartDensityOnE (realMetricOfPositive w hw) p
+      (euclideanModelEquiv n y))) z =
+      fderiv ℝ (fun y ↦ Real.log (metricMatrix w (achart V p) y).det.re) z :=
+  hw.fderiv_log_chartDensityOnE p hz
+
 example (hw : IsPositiveForm w) (t p : FunR) (ht : HasCompactSupport t) :
     (∫ x, let e := achart V x
           let z := e.val x
@@ -36,3 +44,4 @@ example (hw : IsPositiveForm w) (t p : FunR) (ht : HasCompactSupport t) :
 
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.chartGramMatrix_eq_realGram
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.integral_scaledGradient_divergence
+assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.fderiv_log_chartDensityOnE

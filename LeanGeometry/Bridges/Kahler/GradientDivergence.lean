@@ -52,7 +52,9 @@ theorem chartGramMatrix_eq_realGram (hw : IsPositiveForm w) (p : X) {x : X}
     Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul, Complex.I_mul_im]
   rfl
 
-private theorem logDensity (hw : IsPositiveForm w) (p : X) {z : V}
+/-- The transition from real Gram density to Hermitian determinant
+introduces only a constant, which disappears after log differentiation. -/
+theorem fderiv_log_chartDensityOnE (hw : IsPositiveForm w) (p : X) {z : V}
     (hz : z ∈ (chartAt V p).target) :
     fderiv ℝ (fun y ↦ Real.log (chartDensityOnE (realMetricOfPositive w hw) p
       (euclideanModelEquiv n y))) z =
@@ -93,7 +95,7 @@ private theorem divergence (hw : IsPositiveForm w) (t p : FunR) (x : X) :
   dsimp only at h
   rw [show e.val.symm z = x from e.val.left_inv hx] at h
   refine Eq.trans ?_ h
-  rw [← hw.logDensity x hz]
+  rw [← hw.fderiv_log_chartDensityOnE x hz]
   refine Eq.trans (congrArg (fun L : V →L[ℝ] ℝ ↦
     LinearMap.trace ℝ V (fderiv ℝ U z).toLinearMap + L (U z)) hd.symm) ?_
   have hu : U z = t x • hw.chartGradient p e z := by
