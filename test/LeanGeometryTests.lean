@@ -213,6 +213,7 @@ import LeanGeometryTests.ShrinkerMonotonicity
 import LeanGeometryTests.ShrinkerOrbitBounds
 import LeanGeometryTests.ShrinkerPairing
 import LeanGeometryTests.ShrinkerPolarized
+import LeanGeometryTests.ShrinkerPolynomialFamily
 import LeanGeometryTests.ShrinkerPotential
 import LeanGeometryTests.ShrinkerProduct
 import LeanGeometryTests.ShrinkerProductTest
