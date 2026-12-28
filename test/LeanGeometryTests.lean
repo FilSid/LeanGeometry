@@ -379,6 +379,7 @@ import LeanGeometryTests.ShrinkerSingularProjectionHeight
 import LeanGeometryTests.ShrinkerSingularShrinker
 import LeanGeometryTests.ShrinkerSlice
 import LeanGeometryTests.ShrinkerSmoothAction
+import LeanGeometryTests.ShrinkerSmoothDistribution
 import LeanGeometryTests.ShrinkerStokes
 import LeanGeometryTests.ShrinkerSublevelCutoff
 import LeanGeometryTests.ShrinkerSupport
