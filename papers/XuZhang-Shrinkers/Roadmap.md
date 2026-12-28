@@ -17,23 +17,32 @@ records the separate costs of Sun–Zhang, Berndtsson and Li–Zhang.
 The [smooth review](Review.md#independent-smooth-source-review-through-b29101b1)
 covers eight supporting results through b29101b1. New work needs review.
 
-* A5 (integrator). Next prove `existsUnique_descended_flow_of_homogeneous`.
-  From a flow, a quotient and separating coordinates with real
-  infinitesimal weights derive the diagonal action, holomorphic germs
-  and invariance of all regular strata. Then restrict descent of G to
-  compact connected regular fibers. Constructing enough holomorphic
-  functions, properness, full measure of regular points and the global
-  topology for D are still open.
+* A5 (integrator). HomogeneousFlow at 9215b8a0 and
+  HomogeneousGradient at 670daa10 derive diagonal equivariance,
+  holomorphic germs and invariance of all regular strata directly
+  from complex infinitesimal weights. FiberSlice at a4143ada and
+  LevelManifold at 87235fd9 construct a manifold from local equations
+  without assuming a global target manifold. FiberBlocks at 5ed57ff8
+  needs descent only over regular values. Next verify
+  `exists_regular_fiber_manifold` including the injective differential
+  and `exists_regular_descended_potential` for the given quotient.
+  Drafts in `../scratch/{RegularFiber,RegularDescent}.lean`.
+  Apply them to the flow in FiberMetricLimit. Constructing enough
+  holomorphic functions, properness, full measure of regular points
+  and the global topology for D remain open.
 * B1–2. FiberVariance at 6bcad67e proves the complex L² dual bound,
   FiberVarianceDerivative at 7ef45bf3 and FiberVarianceEnergy at
   b29101b1 show that zero antiholomorphic energy forces constancy.
-  Next (volume) obtain that energy identity for the complex weighted
+  FiberVarianceField at 9ee090ee and FiberVarianceOperator at
+  c2de70c2 provide smooth tangent sections and the operator product
+  rule. Next (volume) obtain the energy identity for the complex weighted
   Laplacian using divergence. Prove the kernel regularity and the
   integrated Bochner bound. FiberVariation at
   45995790 and FiberLogConcavity at ddefa8f3 give mass variation and
   log concavity from the variance bound. ScalarOrbit at 5eb0a15d gives
   S′ = R on the actual flow. Next prove ρ′ = −2 S ρ for the transported
-  ambient density, including the horizontal Jacobian. The Li–Zhang
+  ambient density, including the horizontal Jacobian. Start with
+  `../scratch/MatrixEvolution.lean` and Jacobi for the determinant. The Li–Zhang
   lower bound remains a separate requirement.
 * F15–17 (primitive). The normalized transgression, distributional
   constancy and local estimates are now combined. PrimitiveMassLimit
@@ -45,9 +54,13 @@ covers eight supporting results through b29101b1. New work needs review.
   and local L¹ convergence for the normalized positive forms.
   PrimitiveConcavity at 2e1b585f accepts a log-concave representative.
   PrimitiveSaturation at e126ab82 identifies equality in an adapted
-  frame from saturation. Next apply this at time zero to prove determinant equality in one
-  base patch, then transfer through the regular domain to X. B and
-  the analytic nullity of the discarded set remain necessary.
+  frame from saturation. PrimitiveSection at 286d5fa2 uses one
+  section for all charts. PrimitiveOpenForm and PrimitiveAtlas at
+  cb8af619 restrict the form and assemble determinant equality from
+  an open cover of full measure. Next check the time zero equality
+  in one base patch and the passage from a differential lower bound
+  to a positive section determinant. B and the analytic nullity of
+  the discarded set remain necessary.
 * A3–4 (cone). FiberMetricLimit at 81ce3026 combines the flow,
   descended potential, regular product charts and weak blocks. It
   assumes the proper projection, analytic descent law and compact
@@ -56,8 +69,9 @@ covers eight supporting results through b29101b1. New work needs review.
   as unknown. Its sources and PotentialGrowth are outside the pinned
   library roots. Keep pins and configuration unchanged. Hessian.Basic
   built. ShrinkerRealKoszul at 5e74efdb computes the real chart Hessian.
-  ShrinkerRealChristoffel identifies the lowered chart symbols.
-  Next connect the real Hessian, Ricci and the direct
+  ShrinkerRealChristoffel at a35e5e0f identifies the lowered chart
+  symbols. ShrinkerRealHessian at 1ef4dd6c proves the equality for
+  any potential with holomorphic gradient. Next connect Ricci and the direct
   index form estimate in `../scratch/real-bridge.md`, with details
   below.
 * C4–7 (integrator). For elliptic regularity check
