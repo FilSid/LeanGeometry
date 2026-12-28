@@ -151,6 +151,7 @@ import LeanGeometryTests.ShrinkerConeCutoff
 import LeanGeometryTests.ShrinkerConeEnergy
 import LeanGeometryTests.ShrinkerConeFlow
 import LeanGeometryTests.ShrinkerConeGradient
+import LeanGeometryTests.ShrinkerConeIntegration
 import LeanGeometryTests.ShrinkerConeMeasure
 import LeanGeometryTests.ShrinkerConeMetric
 import LeanGeometryTests.ShrinkerConeNormalization
