@@ -251,6 +251,7 @@ import LeanGeometryTests.ShrinkerLaurentCoaction
 import LeanGeometryTests.ShrinkerLaurentReeb
 import LeanGeometryTests.ShrinkerLeviCoordinates
 import LeanGeometryTests.ShrinkerLeviPenalty
+import LeanGeometryTests.ShrinkerLeviTrace
 import LeanGeometryTests.ShrinkerLimit
 import LeanGeometryTests.ShrinkerLocalEnergy
 import LeanGeometryTests.ShrinkerLocalPotential
