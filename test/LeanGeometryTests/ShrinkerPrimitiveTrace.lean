@@ -14,6 +14,14 @@ variable {n d r : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n →
 local notation "V" => (Fin n → ℂ)
 local notation "M(" k ")" => Matrix (Fin k) (Fin k) ℂ
 
+example (hw : IsPositiveForm w) (A : Fin n → ↥(closedForms n X))
+    (e : Chart n X) {z : V} (hz : z ∈ e.val.target) (J : M(n)) :
+    mixedDensity w A (e.val.symm z) * (Jᴴ * metricMatrix w e z * J).det.re =
+      (mixedDet (fun i ↦ Jᴴ * metricMatrix (A i) e z * J)).re :=
+  IsPositiveForm.mixedDensity_frame hw A e hz J
+
+assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.mixedDensity_frame
+
 example (hw : IsPositiveForm w) (σ : Fin n ≃ Fin d ⊕ Fin r) (hd : 0 < d)
     (S : Finset (Fin n)) (hS : S.card = d - 1)
     (e : Chart n X) {z : V} (hz : z ∈ e.val.target) (J : M(n))

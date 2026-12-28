@@ -26,7 +26,9 @@ variable {n d r : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n →
 local notation "V" => (Fin n → ℂ)
 local notation "M(" k ")" => Matrix (Fin k) (Fin k) ℂ
 
-private theorem mixedDensity_frame (hw : IsPositiveForm w) (A : Fin n → ↥(closedForms n X))
+/-- In a local frame the denominator of the mixed density is the
+determinant of the reference metric in that same frame. -/
+theorem mixedDensity_frame (hw : IsPositiveForm w) (A : Fin n → ↥(closedForms n X))
     (e : Chart n X) {z : V} (hz : z ∈ e.val.target) (J : M(n)) :
     mixedDensity w A (e.val.symm z) * (Jᴴ * metricMatrix w e z * J).det.re =
       (mixedDet (fun i ↦ Jᴴ * metricMatrix (A i) e z * J)).re := by
