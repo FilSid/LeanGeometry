@@ -11,20 +11,37 @@ The [previous results](README.md) and [independent review](Review.md)
 cover the supporting work through `41075170`. The initial return point
 was `9129b267`. No source claim has passed acceptance.
 
-**Current task W.** Ricci nonnegativity at constant scalar now follows
-without a supplied flow. The global splitting in 1.2 stays open. On the
-regular locus in 1.5 put u = φ − f. Probe the pinned
-`Global.integral_divergence_eq_zero_of_hasCompactSupport` from
-`DifferentialGeometry.Analysis.Integration.DivergenceTheorem.Global.Support`.
-For smooth compactly supported T apply it to exp(−f) T ∇u. The next
-Lean goal is a smooth real metric with inner product `realMetricAt w`
-from `hw : IsPositiveForm w` without CompactSpace. Then construct
-the corresponding gradient section, compare its divergence in charts
-with 2 tr(ddᶜu), and prove Δ_f u is a single constant via Hamilton and
-ConeNormalization. This avoids guessing the drift from the Reeb weights.
-The existing KAWA Stokes client uses CompactSpace and cannot accept the
-regular locus. Keep only smooth tests in the final energy proof, since
-both actual tests are smooth and the pinned theorem needs a smooth field.
+**Current task W5.** The weighted compact-support identity now holds
+for the actual metric at 078c66d5. Compose ConeDrift, WeightedStokes,
+ConeProductTest and ConeRigidity in
+`LeanGeometry.Bridges.Kahler.ConeIntegration`. The next Lean statement
+is `hw.rigidity_of_cutoffs`. Given an invariant potential, the normalized
+soliton equation, holomorphic gradient and its flow, sublevel bounds,
+the two finite moments from Definition 2.7 and geometric cutoffs, deduce
+Ricci zero and one normalized radial coordinate on the regular locus.
+No free measure, drift constant, energy of φ − f or integral identity.
+Use the same weighted volume throughout. The C¹ API now follows from
+smooth tests, so the compact-support requirement in the pinned global
+divergence theorem poses no loss.
+
+**Next W6.** Remove the cutoff input. On an affine variety try
+ℓ = log ∑|hᵢ|² from homogeneous equations cutting out the singular set.
+For a finite set of weights, |dℓ(∇f)| is bounded and tr(ddᶜℓ) ≥ 0.
+For m = j + 1 and a fixed f-sublevel b take the product of smooth
+transitions η(f) = θ(b+2−f), χ(ℓ) = θ(1+ℓ/m). Its support is compact
+away from the singular set. Integrate the divergence of ηχ ∇ℓ.
+The resulting zero-integral H bounds ηχ′ |∇ℓ|² up to a constant.
+Hence the cutoff energies have bounded total mass and tend to zero
+inside the sublevel. This route would replace the resolution argument
+for these tests. Constructing the holomorphic equations and proving
+their properties from the algebraic source are outstanding.
+
+**Concurrent task F.** Use the single trajectory and transport in
+LocalGradientTransport (2b777562) to prove the two monotonicities
+at TeX 564–580. The pinned Cheeger–Gromoll result needs a minimizing
+line. Two ends do not supply it even for ℂ. The pinned Munteanu–Wang
+theorem needs nonnegative sectional curvature and everywhere positive
+Ricci, both stronger than 1.2. Neither eliminates A–D.
 
 | Step | Owner | Next verified use | State |
 | --- | --- | --- | --- |
@@ -33,13 +50,15 @@ both actual tests are smooth and the pinned theorem needs a smooth field.
 | R1 | integrator | Prove Ric(∇f,·) = 0 and infinitesimal invariance from the affine energy | Checked at ec382916 |
 | R2 | volume | Differentiate gP = Ric | RicciEndomorphism at f98170a6 |
 | R3 | cone | Constant first trace → constant higher traces → P² = aP and semidefinite Ricci | RicciTracePowers and RicciMoments tested on the algebraic inputs |
-| R4 | integrator | Compose R1–R3 with only the original scalar and soliton assumptions | RicciSign at 498a1ba0, review reopened |
+| R4 | integrator | Compose R1–R3 with only the original scalar and soliton assumptions | RicciSign reviewed at 498a1ba0 |
 | S1 | cone | Remove the backward bounds from 1.5 using positive weights and a locally bounded potential at the vertex | ConeContraction at ba0adc0f |
 | W1 | volume | Recover the uncut integral identity by Cauchy estimates and vanishing cutoff energy | ConeCutoff and local energy at f351ae9d |
-| W2 | cone | Cauchy inequality for gradient pairings and the product chain rule | Current |
-| W3 | volume | Derive integrable uncut tests for sublevel-bounded u | Current |
-| W4 | integrator | Equip the same noncompact regular locus with smooth metric and gradient section, then apply compactly supported divergence | Current |
-| W5 | integrator | Use the actual cutoff products in W4 to discharge both integral identities in W1 and W3 | After W2–W4 |
+| W2 | cone | Cauchy inequality for gradient pairings and the product chain rule | Reviewed at 901d4e16 |
+| W3 | volume | Derive integrable uncut tests for sublevel-bounded u | ConeTestBounds at c6f47775 |
+| W4 | integrator | Equip the same noncompact regular locus with smooth metric and gradient section, then apply compactly supported divergence | GradientDivergence and WeightedStokes through 078c66d5, review pending |
+| W5 | integrator | Use the actual cutoff products in W4 to discharge both integral identities in W1 and W3 | Current. ConeLocalEnergy at a6009108 |
+| W6 | volume, integrator | Obtain geometric cutoffs from a logarithmic potential | Current estimate |
+| F1 | cone | Derive rescaled monotonicity on a shared interval from the actual shrinker | Current |
 
 Local probes and checked scratch sources live in `/workspace/scratch`.
 The resumption probe is `ResumeProbe.lean` there. It exposed the missing

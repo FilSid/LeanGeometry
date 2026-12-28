@@ -115,6 +115,13 @@ positive homogeneous coordinates, an embedding and local potential bounds.
 local energy via Fatou and removes the singular cutoff from a bounded
 test under explicit energy, domination and cut integral hypotheses.
 
+[The weighted volume client](../../test/LeanGeometryTests/ShrinkerWeightedStokes.lean)
+proves the compactly supported weak equation for u = φ − f with the
+given metric. ConeDrift supplies a single constant via Hamilton and
+Cartan. The divergence bridge compares the real and complex densities,
+then applies the pinned compact-support theorem to the smooth section
+exp(−f) T ∇u. This works on a noncompact, possibly incomplete manifold.
+
 **Open.** Starting with the polarized klt variety, current and soliton of
 Definition 2.7, construct the invariant potential and flow, establish
 contraction to the vertex and the orbit bounds, identify the measure

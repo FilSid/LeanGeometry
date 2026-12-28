@@ -48,3 +48,25 @@ These supporting claims pass review. I reran all three registered clients togeth
 `RicciEndomorphism`, `RicciTracePowers` and `RicciMoments` pass review for the proposed local argument. The commutator has the correct sign. The trace recurrence works even at critical points. The proof of semipositivity uses the Hermitian residual BA⁻¹B − aB, avoiding any assumption that A⁻¹B is Hermitian in Euclidean coordinates. Applying this to the given shrinker still requires infinitesimal Ricci invariance and propagation from constant scalar to the required power traces. All four main statements remain open.
 
 I reran the five registered clients together under strict Lean options. Additional tests covered the energy difference between two points, the trace recurrence at zero velocity and the reverse implication of the local equivalence. That last direction still lacks a registered application at this revision. All eight public declarations reported only `propext`, `Classical.choice` and `Quot.sound`.
+
+## Ricci sign and singular cutoffs
+
+**Revision** `498a1ba0d339e09805e0e2dee8ecb9236fe8819f`
+**Reviewer** `source_review`
+
+The Ricci sign step of Corollary 1.4 passes review. On a preconnected Kähler–Ricci shrinker of positive scale a, constant scalar curvature alone gives nonnegative Ricci on every complex line. `RicciInvariant` uses the reverse implication of the local Hamilton equivalence, resolving the earlier application gap. `RicciSign` obtains P² = aP for the actual Ricci endomorphism by propagating constant trace through the fourth power. No flow or prior curvature sign is assumed. Rigidity still requires the global splitting in Theorem 1.2.
+
+For Theorem 1.5, `ConeContraction` proves backward convergence to the vertex and bounds uniform on compact sets given a flow and positive homogeneous coordinates inducing the topology. `ConeCutoff` obtains local integrability by Fatou’s lemma and removes the cutoff error from tested identities. The geometric flow and coordinates, invariant potential, singular cutoffs, weighted integration by parts and global pluripotential conclusion remain to be established from the source data. All four main statements remain pending.
+
+I reran the 11 clients added since `41075170` together under strict Lean options. An independent client obtained the sign, vanishing on the gradient and ddᶜf ≤ aω from constancy of twice the complex scalar. The 26 public declarations reported only `propext`, `Classical.choice` and `Quot.sound`.
+
+## Regular-locus drift and product tests
+
+**Revision** `901d4e16a9c46f18c8c2d25263094122198d9a7b`
+**Reviewer** `source_review`
+
+The supporting results pass mathematical review. The real metric and scaled gradient use the given form without assuming completeness or compactness. The coordinate divergence has the correct factor of two and the derivative of the multiplier. The drift subtracts the mixed gradient pairing. On a preconnected regular locus, given an invariant potential φ and the holomorphic soliton gradient, Hamilton’s identity gives constant drift of φ − f. Its constant is 2n − κ − 2c when Δ_f f = κ − 2f and ∇f(φ) = 2(f + c). This calculation does not identify κ with an algebraic volume character.
+
+Smooth product tests suffice for the regular-locus rigidity argument. The cutoff estimates prove integrability and remove the error assuming local energy, sublevel bounds, cutoffs and tested identities. At this revision the divergence calculation still needs integration against the actual weighted volume. Deriving the singular cutoffs and their applications, constructing the potential and flow, and proving the global pluripotential conclusion remain open. All four main results are pending.
+
+All 50 registered shrinker clients passed together under strict Lean options, along with the four previous versions of changed clients, including the C¹ applications. The 139 distinct declarations checked reported only `propext`, `Classical.choice` and `Quot.sound`.
