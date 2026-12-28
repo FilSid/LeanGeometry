@@ -145,6 +145,7 @@ import LeanGeometryTests.MCFDensityOnly
 import LeanGeometryTests.MCFMonotonicityOnly
 import LeanGeometryTests.MCFLegacyFlow
 import LeanGeometryTests.MCFLegacyGaussian
+import LeanGeometryTests.ShrinkerAffineAction
 import LeanGeometryTests.ShrinkerAffineEquations
 import LeanGeometryTests.ShrinkerAffineFamily
 import LeanGeometryTests.ShrinkerAffineRigidity
