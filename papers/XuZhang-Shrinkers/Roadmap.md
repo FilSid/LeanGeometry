@@ -8,29 +8,28 @@ Resume here after any interruption. Read [AGENTS.md](../../AGENTS.md),
 branch and uncommitted files before touching any draft. The branch is
 `feat/xu-zhang-kahler-shrinkers`, with starting base `9e547bf3`.
 The [previous results](README.md) and [independent review](Review.md)
-cover the supporting work through `41075170`. The initial return point
-was `9129b267`. No source claim has passed acceptance.
+cover successive supporting revisions. The initial return point was
+`9129b267`. No source claim has passed acceptance.
 
-**Current task S2.** At e9ef9d69 the new client
-[AmbientRigidity](../../test/LeanGeometryTests/ShrinkerAmbient.lean)
-derives the regular-locus result without assumed singular cutoffs or
-weak identities. It takes homogeneous equations, an invariant potential
-with local bounds on the ambient space, the gradient flow with positive
-weights, properness and moments of orders zero and two of the original
-volume. It does not construct the polarized klt variety, singular current,
-anticanonical line bundle or their regularity. Those remain central gaps.
+**Current task S5.** Starting at b6f94728, assemble the actual metric,
+volume and radial conclusions of §4 in one theorem for a finite weight
+family on the regular locus. The draft is
+`/workspace/scratch/PolarizedCone.lean`. The independently reviewed
+client [CanonicalPotential](../../test/LeanGeometryTests/ShrinkerCanonicalPotential.lean)
+now supplies the invariant potential. Use A.exists_coefficients and
+hw.exists_volume_of_anticanonical, then run hw.rigidity_of_homogeneous
+with that same dual density Ω and the local metric weight bound.
+Use hw.volume_eq_smul_of_ae_conePotential_eq and hw.radial_metric
+on the same witnesses. Use Ψ.extend_homogeneous_potential with the
+same shift, embedding and dense locus. Test the full result jointly.
 
-**Next Lean test.** In a chart put A = ∇f, J = DA. For a nonvanishing
-coefficient τ of K^m with Dτ(A) + m tr(J) τ = rτ, r real, show
-D(log Ω)(iA) = 2 Im tr(J), where log Ω = log|τ|²/m. Draft
-`/workspace/scratch/Eigen.lean` uses the real norm differential and
-complex linearity. Apply this to `conePotential_rotated_zero` and feed
-the same φ = f + log(Ω/dV) to AmbientRigidity. Derive the infinitesimal
-weight identity by differentiating the finite chart action with
-`hasDerivAt_flow_fderiv` and Jacobi's formula. In parallel select a
-nowhere vanishing anticanonical section, take its dual and identify the
-actual canonical measure. Extension of the potential with local bounds
-and the singular Monge–Ampère statement are separate dependencies.
+**Next Lean test.** Remove the assumption of homogeneous singular
+equations. For a finite sum ∑ᵢ exp(αᵢ t)cᵢ vanishing for every real t,
+with pairwise distinct real weights, prove every coefficient zero.
+Group repeated weights first. Apply this to polynomial generators of
+the invariant singular ideal. This leaves the geometric construction
+of the ambient action, charts, frame, local bounds near singularities,
+and the current and Monge–Ampère statements open.
 
 **Method checked in W6.** On the affine model take ℓ = log ∑|hᵢ|² from
 homogeneous equations of the singular set. LogSumSquares gives a
@@ -46,6 +45,14 @@ of the homogeneous equations remains open.
 hold locally on the same trajectory with one transport for every v.
 The next gap is continuation using completeness of the length metric,
 followed by identifying the transport with the flow differential.
+GradientTrajectory proves chart changes and uniqueness on overlaps.
+Use GradientVelocity and the length metric to prove convergence at
+finite endpoints, then obtain global curves and a jointly smooth flow.
+On the current pins, directly building DifferentialGeometry.Analysis.ODE
+modules Flow.Complete and LinearGrowthComplete fails with “unknown
+module” despite the source files. The dependency exposes selected
+roots only. Test Flow.CompactSupport, whose smooth dependence theorem
+accepts complete fields. Keep the dependency and pins unchanged.
 The pinned Cheeger–Gromoll theorem needs a minimizing line. Two ends
 do not supply it even for ℂ. Munteanu–Wang needs nonnegative sectional
 curvature and everywhere positive Ricci. Neither eliminates A–D.
@@ -64,11 +71,16 @@ curvature and everywhere positive Ricci. Neither eliminates A–D.
 | W3 | volume | Derive integrable uncut tests for sublevel-bounded u | ConeTestBounds at c6f47775 |
 | W4 | integrator | Equip the same noncompact regular locus with smooth metric and gradient section, then apply compactly supported divergence | GradientDivergence and WeightedStokes reviewed at 72dd693d |
 | W5 | integrator | Use the actual cutoff products in W4 to discharge both integral identities in W1 and W3 | ConeIntegration reviewed at ccaa5775 |
-| W6 | volume, integrator | Obtain geometric cutoffs from a logarithmic potential | HomogeneousCutoff at b2cec1c6 and AmbientRigidity at e9ef9d69, review pending |
+| W6 | volume, integrator | Obtain geometric cutoffs from a logarithmic potential | HomogeneousCutoff at b2cec1c6 and AmbientRigidity at e9ef9d69, reviewed |
 | F1 | cone | Derive rescaled monotonicity on a shared interval from the actual shrinker | GradientMonotonicity at 8a26b713, reviewed |
-| S2 | integrator | Differentiate the eigenform and construct the invariant potential | Current |
-| S3 | cone | Choose one frame from a weight decomposition and take the dual | Current |
-| S4 | volume | Transfer the actual weighted measure to the flat volume | Current |
+| S2 | integrator | Differentiate the eigenform and construct the invariant potential | CanonicalPotential reviewed at 7217e2d8 |
+| S3 | cone | Choose one frame from a weight decomposition and take the dual | CanonicalCoefficients reviewed at 7217e2d8 |
+| S4 | volume | Transfer the actual weighted measure to the flat volume | ConeVolume reviewed at 7217e2d8 |
+| S5 | integrator | Joint regular metric, measure and ambient radius | ConeVertex at b6f94728, assembly in progress |
+| S6 | integrator | Produce homogeneous defining equations from invariant polynomial zeros | Next |
+| F2 | cone | Unique maximal trajectory and continuation by finite endpoint limits | GradientTrajectory at 787d53b3 |
+| F3 | volume | Metric speed, Cauchy criterion and limits | GradientVelocity in strict testing |
+| F4 | integrator, cone | Smooth dependence and holomorphic slices of the complete flow | Testing imports and linearized ODE |
 
 Local probes and checked scratch sources live in `/workspace/scratch`.
 The resumption probe is `ResumeProbe.lean` there. It exposed the missing

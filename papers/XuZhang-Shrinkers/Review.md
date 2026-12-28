@@ -96,3 +96,29 @@ For nonnegative Ricci curvature at scale a > 0, one Hamilton shift gives 2a(f+b)
 The logarithmic cutoff formula and integral estimates are correct. The pointwise bounds, compactness and geometric construction of the cutoffs remain to be proved. The rigidity application still requires the invariant potential, complete flow, bounds and moments. The singular extension and measure conclusion remain open.
 
 Five registered clients and independent checks of additive renormalization and integrable zero-mean Stokes tests passed together under strict Lean options. Nine declarations used only `propext`, `Classical.choice` and `Quot.sound`. All four main results remain pending.
+
+## Homogeneous cutoffs and the canonical potential
+
+**Revision** `e9ef9d69af90732392599468c000c8ab93a59d93`
+**Reviewer** `source_review`
+
+The supporting results pass review. For homogeneous holomorphic equations cutting out the singular set, the logarithm of the squared norm has semipositive complex Hessian and bounded derivative along the given gradient flow. Ambient properness gives compact support. Weighted integration by parts gives bounded total cutoff energy and vanishing energy on the inner sublevel. No assumption isolates the singularities at the vertex.
+
+`AmbientRigidity` uses the same flow, positive coordinate weights and local bounds on the invariant potential. It obtains Ricci flatness, a normalized homogeneous potential vanishing precisely above the vertex and a radial homeomorphism on the positive locus.
+
+For given coefficients of τ in K^m, the Jacobian power, density |τ|^(2/m), sign of the volume ratio and rotated divergence agree with §4. The weighted identity is between smooth densities. The affine data, frame, infinitesimal invariance, local bounds and moment comparisons still need derivation from the source. The metric and singular pluripotential conclusions remain open.
+
+Eleven registered clients and independent tests of the empty singular set and joint frame and potential formulas passed in one strict run using the rebuilt Stokes dependency. Twenty declarations used only `propext`, `Classical.choice` and `Quot.sound`. All four main results remain pending.
+
+## Anticanonical sections and regular-locus measures
+
+**Revision** `7217e2d8bfb4211e908d099145eeb78ca64e5b7d`
+**Reviewer** `source_review`
+
+The supporting results pass source review. A finite family generating at the vertex, with closed zero sets and the stated action, yields one nowhere vanishing component by backward contraction. Restriction to the regular locus preserves that choice. The derivative of the complex determinant at the identity is the complex trace. For anticanonical weight r, inversion gives weight −r, and the logarithmic density of the dual frame has derivative 2 Im tr(DA) along iA. This gives the required invariant potential. Euclidean dilations with a constant coefficient give −2r/m = 2n.
+
+The real Gram comparison cancels the common basis factor in the ratio of metric densities. The associated Borel measure is independent of the reference metric. For the same canonical volume, exp(−φ)Ω equals exp(−f)dV, and φ−f = c almost everywhere gives dV = exp(−c)Ω without any finite-volume assumption.
+
+The algebraic construction of the family and actions, bounds near singularities, and identification with the singular current and Monge–Ampère measure remain open. The paper requires the warped metric on the punctured regular locus and the global pluripotential equation. An ambient homeomorphism alone would leave these requirements open.
+
+Seven registered clients, a combined section-to-measure test using a second reference metric, and a Euclidean weight check passed under strict Lean options. Sixteen declarations used only `propext`, `Classical.choice` and `Quot.sound`. All four main results remain pending.

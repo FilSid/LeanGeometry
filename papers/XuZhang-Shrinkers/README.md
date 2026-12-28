@@ -6,7 +6,7 @@ The [source record](Expectations.md) identifies the supplied PDF and TeX
 by hash, locates the passages and sets out the required hypotheses and
 joint conclusions. No erratum or change of statement has been adopted.
 **Theorem 1.2, Corollaries 1.3 and 1.4, and Theorem 1.5 remain open.**
-The [independent review](Review.md) and its [flow addendum](Review.md#flow-variation-addendum) cover all 32 supporting modules.
+The [independent review](Review.md) and its [flow addendum](Review.md#flow-variation-addendum) cover the initial 32 modules and subsequent revisions listed there.
 These claims remain unfrozen pending completion and author confirmation.
 
 ## Smooth geometry, §1 and Definition 2.1
@@ -23,6 +23,12 @@ The [metric client](../../test/LeanGeometryTests/ShrinkerMetric.lean)
 checks the Einstein case at zero potential.
 
 ## Theorem 1.2, §3
+
+[GradientMonotonicity](../../test/LeanGeometryTests/ShrinkerMonotonicity.lean)
+uses the Hamilton shift and common local trajectory to test both
+rescalings. [Trajectory](../../test/LeanGeometryTests/ShrinkerTrajectory.lean)
+checks uniqueness under chart changes. See the live roadmap for the
+continuation and global product dependencies.
 
 - **Volume.** FiberDensityCurvature derives the second derivative and
   concavity of the log density in holomorphic orbit coordinates.
@@ -146,6 +152,20 @@ local potential bounds and the measure comparison. Prove
 the global singular Monge–Ampère equation and cone structure for the
 given metric and polarization.
 
+## Progress on the actual measures and singular locus
+
+[AmbientRigidity](../../test/LeanGeometryTests/ShrinkerAmbient.lean)
+uses the actual weighted volume and constructs the cutoffs for a
+regular locus described by homogeneous functions. From finite weight
+sections [CanonicalPotential](../../test/LeanGeometryTests/ShrinkerCanonicalPotential.lean)
+gives one dual density and an invariant potential.
+[ConeVolume](../../test/LeanGeometryTests/ShrinkerConeVolume.lean)
+tests the measure comparison under change of reference metric.
+[Vertex](../../test/LeanGeometryTests/ShrinkerVertex.lean)
+extends regular homogeneity by density and excludes other singular
+zeros using properness. The analytic and algebraic input constructions
+and the singular current identification are still open.
+
 ## Verification at `41075170798357c5ed7378e1b75fbb74ac7a973b`
 
 The 32 new library modules and their 32 registered clients built together
@@ -161,7 +181,7 @@ base and proof revisions below.
 set -eu
 base=9e547bf38b6d9bc983cf9afde51b6927f2e76054
 proof=41075170798357c5ed7378e1b75fbb74ac7a973b
-mapfile -t modules < <(git diff --name-only "$base" "$proof" -- LeanGeometry/Geometry/Kahler |
+mapfile -t modules < <(git diff --name-only "$base" "$proof" -- LeanGeometry/Geometry/Kahler LeanGeometry/Bridges/Kahler |
   sed 's/\.lean$//;s@/@.@g')
 mapfile -t clients < <(git diff --name-only "$base" "$proof" -- test/LeanGeometryTests/ |
   sed 's/\.lean$//;s@^test/@@;s@/@.@g')
