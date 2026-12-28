@@ -185,6 +185,7 @@ import LeanGeometryTests.ShrinkerMetric
 import LeanGeometryTests.ShrinkerMoments
 import LeanGeometryTests.ShrinkerPairing
 import LeanGeometryTests.ShrinkerProduct
+import LeanGeometryTests.ShrinkerProductTest
 import LeanGeometryTests.ShrinkerPullback
 import LeanGeometryTests.ShrinkerRealMetric
 import LeanGeometryTests.ShrinkerRealProduct
