@@ -410,6 +410,7 @@ import LeanGeometryTests.ShrinkerReebCoordinates
 import LeanGeometryTests.ShrinkerReebEmbedding
 import LeanGeometryTests.ShrinkerReebFlow
 import LeanGeometryTests.ShrinkerReebInvariant
+import LeanGeometryTests.ShrinkerRegularDescent
 import LeanGeometryTests.ShrinkerRegularFiber
 import LeanGeometryTests.ShrinkerRegularPotential
 import LeanGeometryTests.ShrinkerRescaledPotential
