@@ -185,6 +185,7 @@ import LeanGeometryTests.ShrinkerHorizontalSubmersion
 import LeanGeometryTests.ShrinkerInvariant
 import LeanGeometryTests.ShrinkerLocalEnergy
 import LeanGeometryTests.ShrinkerLogSum
+import LeanGeometryTests.ShrinkerLogWeights
 import LeanGeometryTests.ShrinkerMetric
 import LeanGeometryTests.ShrinkerMoments
 import LeanGeometryTests.ShrinkerMonotonicity
