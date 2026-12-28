@@ -178,6 +178,7 @@ import LeanGeometryTests.ShrinkerHorizontalSubmersion
 import LeanGeometryTests.ShrinkerInvariant
 import LeanGeometryTests.ShrinkerMetric
 import LeanGeometryTests.ShrinkerMoments
+import LeanGeometryTests.ShrinkerPairing
 import LeanGeometryTests.ShrinkerProduct
 import LeanGeometryTests.ShrinkerPullback
 import LeanGeometryTests.ShrinkerRealProduct
