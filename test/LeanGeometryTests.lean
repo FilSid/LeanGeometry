@@ -225,6 +225,7 @@ import LeanGeometryTests.ShrinkerFiberChart
 import LeanGeometryTests.ShrinkerFiberDomains
 import LeanGeometryTests.ShrinkerFiberFlow
 import LeanGeometryTests.ShrinkerFiberMaximum
+import LeanGeometryTests.ShrinkerFiberMetricLimit
 import LeanGeometryTests.ShrinkerFiberProjection
 import LeanGeometryTests.ShrinkerFiberRegular
 import LeanGeometryTests.ShrinkerFiberSubmersion
