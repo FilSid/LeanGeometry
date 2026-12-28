@@ -1,6 +1,10 @@
 # Xu and Zhang, On the Structure of Kähler-Ricci Shrinkers
 
-See the [live proof roadmap](Roadmap.md) for current work, dependencies and restart instructions.
+**Paused at the user's request.** See the [milestone handoff](Pause.md)
+for the last verified Lean revision, remaining mathematical obligations,
+local draft archive and checks. The [proof roadmap](Roadmap.md) gives
+the critical path and first unfinished Lean call. Wait for a new
+instruction before resuming.
 The [prerequisite assessment](Prerequisites.md) records the three additional
 sources and the scope of the public results needed for the smooth claims.
 
@@ -245,6 +249,10 @@ has been proved. See the [criterion](Criterion.md) and
 [review](Review.md#from-local-weak-tests-to-the-original-current).
 
 ## Verification at `41075170798357c5ed7378e1b75fbb74ac7a973b`
+
+This historical check covers the original 32 modules. Use the
+[expanded commands at d3fe0a3c](Pause.md#verification) for the
+current branch, including the pure analysis and complex chart results.
 
 The 32 new library modules and their 32 registered clients built together
 under `lake build --wfail`. The clients include 87 distinct

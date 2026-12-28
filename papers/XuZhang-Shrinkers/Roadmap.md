@@ -2,16 +2,30 @@
 
 ## Current task
 
-Resume here after any interruption. Read [AGENTS.md](../../AGENTS.md),
-[the research workflow](../../roadmap/agent-workflow.md), the
-[exact four targets](Expectations.md) and this section. Check the actual
-branch and uncommitted files before touching any draft. The branch is
-`feat/xu-zhang-kahler-shrinkers`, with starting base `9e547bf3`.
-The [previous results](README.md) and [independent review](Review.md)
-cover successive supporting revisions. The initial return point was
-`9129b267`. No source claim has passed acceptance.
+**Paused at the user's request.** The last Lean revision is
+`d3fe0a3c66101e59b5374038a2dcd158a70d2b83` on
+`feat/xu-zhang-kahler-shrinkers`. Later commits for this milestone
+only update documentation. The comparison base is
+`9e547bf38b6d9bc983cf9afde51b6927f2e76054`. No PR was opened.
+Wait for a new instruction before resuming proofs. All four source
+claims remain unfrozen.
 
-**Current task A4–5, B1–3, F17, C7.** The [dependency table](#dependency-graph-and-outstanding-milestones)
+On resumption start with [AGENTS.md](../../AGENTS.md),
+[the workflow](../../roadmap/agent-workflow.md), the [four original
+claims](Expectations.md) and the [milestone handoff](Pause.md).
+Check the branch, worktree, saved drafts and running jobs. Each
+path below gives a dependency or a proposed next check after resumption.
+
+**First unfinished call.** A4, `chartRealCurvature_apply` in
+`../scratch/ShrinkerRealCurvature.lean`, is blocked on the continuous
+trilinear map at lines 38–46. See [the failure and next check](Pause.md#real-ricci-and-properness).
+B1–2, B3 and C7 can be resumed independently. The interface consuming
+A and B is now [PrimitiveFibers](../../test/LeanGeometryTests/ShrinkerPrimitiveFibers.lean).
+The shortest path to 1.3 is A → B → PrimitiveFibers. The path to
+1.2 also needs C → D. The sign argument for 1.4 still needs the
+global splitting. The 1.5 review is separate.
+
+The [dependency table](#dependency-graph-and-outstanding-milestones)
 lists the four open connections for 1.2. The [prerequisite assessment](Prerequisites.md)
 records the separate costs of Sun–Zhang, Berndtsson and Li–Zhang.
 The [smooth review](Review.md#independent-smooth-source-review-through-b29101b1)
@@ -40,8 +54,11 @@ specific results through 5fb0aaf5. Later work remains unfrozen.
   rule. FiberVarianceStokes at c8a847c3 gives the complex divergence
   theorem for arbitrary positive volume. FiberVarianceIBP at f8424351
   gives mixed integration by parts. At bdc438be the abstract estimate
-  and its kernel criterion also apply to complex observables. Next
-  (volume) prove the kernel regularity and the integrated Bochner bound. FiberVariation at
+  and its kernel criterion also apply to complex observables.
+  The coordinate formula at 66679168, the positive trace and
+  acceleration field at 232607c0 and the variance criterion at
+  7973dea8 leave kernel regularity and the integrated Bochner
+  estimate open. See `../scratch/variance-handoff.md`. FiberVariation at
   45995790 and FiberLogConcavity at ddefa8f3 give mass variation and
   log concavity from the variance bound. ScalarOrbit at 5eb0a15d gives
   S′ = R on the actual flow. MatrixEvolution at 0558fb7f,
@@ -60,12 +77,14 @@ specific results through 5fb0aaf5. Later work remains unfrozen.
   differential estimate on homogeneous coordinates. IntegralBound
   at 0d69bbde, PotentialCutoff at 55f56e9d and WeightedCompact at
   a8f7ae3b provide a one-sided limit lemma, sublevel cutoffs and local
-  finiteness. Next (integrator) check `IsPositiveForm.integrable_neg_divergence`
-  in `../scratch/WeightedFlux.lean`. The target is integrability
-  and a nonpositive integral for −div_f(W∇p) assuming only integrable
-  negative parts of this quantity and of W⟨∇F,∇p⟩ on a smooth
-  exhaustion F. Apply first with W = u², p = F and then W = −u,
-  p = u to obtain weighted integrability of u² and |∇u|².
+  finiteness. WeightedFlux at 18b2720e and ExteriorDrift at a4333309
+  give the one-sided divergence principle. WeightedDivergence at
+  a0ea9c51 gives cancellation for integrable flux. DriftMoment at
+  ee5cbf3a and DriftEnergy at 5119cdac give mass, first moment and
+  Dirichlet energy criteria without a prior energy assumption.
+  The next check is the joint specialization to u with
+  ⟨∇F,∇u⟩ = λu, L_f u = −λu, L_f F = c − dF and d > 0. See the
+  [intended bounds](Pause.md#homogeneous-growth).
   The [energy comparison](Prerequisites.md#li–zhang) is preferred
   over the initial exterior adjoint test.
 * F15–17 (primitive). The normalized transgression, distributional
@@ -85,14 +104,19 @@ specific results through 5fb0aaf5. Later work remains unfrozen.
   the saturation conclusion. PrimitiveLocal at 261604b4 uses the
   nonnegative time family at max(s,0) on a full regular ball.
   PrimitiveCriterion at 0d807be5 formulates section positivity and
-  log concavity for the actual pushforward. Next assemble the balls,
-  handle d = 0, and prove the regular fiber change of variables.
-  See `../scratch/primitive-handoff.md`. B and the analytic nullity
-  of the discarded set remain necessary.
+  log concavity for the actual pushforward. PrimitiveRegular at
+  8ca01d30 and PrimitiveProjection at 48e83209 assemble regular
+  balls. PrimitiveZero at 32cd227d handles d = 0. PrimitiveFibers
+  at 61f82b47 combines these with descent and flow uniqueness.
+  For d > 0 both geometric estimates and the full-measure regular
+  set are still needed. The common splitting and induced slice
+  charts at 4c1095a8 supply the first inputs to the pending change
+  of variables. See `../scratch/primitive-handoff.md`.
 * A3–4 (cone). FiberMetricLimit at 81ce3026 combines the flow,
   descended potential, regular product charts and weak blocks. It
   assumes the proper projection, analytic descent law and compact
-  holomorphic chains. First approach to existence is properness of f.
+  holomorphic chains. The later A5 result removes the last two
+  hypotheses. The first step toward existence is properness of f.
   Lake rejected `+DifferentialGeometry.Geometry.Metric.RicciSoliton.Defs`
   as unknown. Its sources and PotentialGrowth are outside the pinned
   library roots. Keep pins and configuration unchanged. Hessian.Basic
@@ -101,21 +125,18 @@ specific results through 5fb0aaf5. Later work remains unfrozen.
   symbols. ShrinkerRealHessian at 1ef4dd6c proves the equality for
   any potential with holomorphic gradient. The real interval estimate
   at cdce0ce9 bounds length from the index inequality, endpoint
-  values and the scalar gradient bound. Next connect Ricci and the direct
-  index form estimate in `../scratch/real-bridge.md`, with details
-  below.
-* C4–7 (integrator). For elliptic regularity check
-  `../scratch/elliptic.log` for the actual pinned
-  `TauCeti.Analysis.Distribution.WaveFrontSet.EllipticRegularity`.
-  When it builds, the queued scripts `../scratch/run-elliptic-chain`
-  and `../scratch/last-ell` check LeviElliptic, LeviRegularity,
-  SmoothLimit and SmoothVolumeLimit, with individual check and build
-  logs in `../scratch`. CheckLeviElliptic, PreLeviRegularity,
-  PreSmoothLimit and PreSmoothVolumeLimit passed strict external
-  consumer probes with upstream signatures as binders. Only actual
-  imports discharge these binders. SmoothDistribution at 658e2a33
-  uses the real SingularSupport module. The separate DG scalar
-  Bochner dependency for D is building in `../scratch/dgboch.log`.
+  values and the scalar gradient bound. ShrinkerRealConnection
+  at 50b34198 proves the metric, rotation and trace identities.
+  The extended client at d3fe0a3c checks all eleven public types.
+  The real Ricci contraction and direct geometric index inequality
+  remain open. See `../scratch/real-bridge.md`.
+* C4–7 (integrator). The pinned elliptic regularity build and
+  separate DG scalar Bochner build were interrupted for this pause.
+  The scripts that would import new modules have been stopped.
+  SmoothDistribution at 658e2a33 uses the actual SingularSupport
+  module. Four consumer probes passed only with upstream signatures
+  supplied as binders. Recheck with the real imports in the order
+  [listed in the handoff](Pause.md#weak-limit-and-splitting).
 * C3–6. HorizontalProjectionTrace at 9de98d24 gives projection and
   complex trace d on the actual flow. LeviTrace, LeviSymbol and
   LeviCoefficients at ed3fe0d8 give a globally smooth local operator
@@ -146,9 +167,15 @@ specific results through 5fb0aaf5. Later work remains unfrozen.
   The [independent target](ConeExpectation.md) and verdict fix the
   scope. The change at 916aba39 reuses the general transition bound
   and the gradient chain rule. The direct client ShrinkerTransition
-  passed. Recheck the affected downstream tests and review on this
-  revision. Root compatibility, author confirmation and final delivery
-  checks are outstanding.
+  passed, as did the affected shrinker clients in the joint run.
+  Refresh the independent review for the new revision. Root
+  compatibility, author confirmation and final delivery checks are
+  outstanding.
+
+## Earlier milestones
+
+These notes record earlier reductions and checks. The current task
+and handoff above supersede any earlier directions to proceed.
 
 **S14–15.** The mixed test method in the
 [review proposal](Review.md#proposed-shortcut-for-the-current-and-mixed-powers)
@@ -353,13 +380,13 @@ corresponding statements work from the stated inputs alone.
 
 | Path | Required connection and present obstruction | Next consumer |
 | --- | --- | --- |
-| F | Construct a global holomorphic gradient flow with joint C² regularity. F1 gives the normalized speed bound for nonnegative Ricci. F2–F5 give global smooth dependence, holomorphicity and the actual differential. F6–12 give the weak limit. The determinant limit remains. | Rescaling in 1.2. RicciSign bypasses this step in the sign argument of 1.4 |
+| F | Construct a global holomorphic gradient flow with joint C² regularity. F1 gives the normalized speed bound for nonnegative Ricci. F2–F5 give global smooth dependence, holomorphicity and the actual differential. F6–12 give the weak limit. PrimitiveFibers now gives determinant equality from regular projection data and the two estimates in B. | Rescaling in 1.2. RicciSign bypasses this step in the sign argument of 1.4 |
 | A | From the smooth shrinker prove the required analytic consequences of Sun–Zhang, global topology and descended dynamics. The regular fiber and horizontal data are currently inputs. | B, C, D |
-| B | Use direct-image positivity on the regular base and justify the actual pushforwards, fiber cohomology, transgression and integrability for the rescaled forms. | FiberDensityCurvature, FiberDensityMass, FiberDensityConvergence |
+| B | The transgression and mass limit arguments are checked. Prove the pushforward formula, weighted variance bound and sharp homogeneous differential estimate. | FiberDensityCurvature, FiberDensityMass, FiberDensityConvergence |
 | C | From A and B construct the limit form with regularity, prove the product identity for eigenvalues and extend the projection. | HorizontalSpectrum, HorizontalSubmersion |
 | D | Prove the geometric Bochner identities and parallelism, completeness and flatness of leaves, and a global holomorphic isometric product with the regular fiber. The current projection arguments work in fixed tangent spaces. | CompactFactor, ProductSlice, ProductShrinker |
 | Theorem 1.2 | A → B → C → D, then obtain one actual Gaussian product and the compact shrinking factor with nonnegative Ricci from the given metric. | 1.3 and 1.4 |
-| Corollary 1.3 | Use 1.2 or the shorter route via dense volume equality in DenseCompact. | Compactness in the original topology |
+| Corollary 1.3 | PrimitiveFibers uses positivity at one arbitrary point. It still needs the regular projection, connected regular fibers, the full-measure statement and, when d > 0, both estimates in B. | Compactness in the original topology |
 | Corollary 1.4 | H + R → Ricci sign → 1.2 → ProductEinstein and RealProduct. Check the scalar convention and rigidity with trivial finite quotient. | Rigidity from constant scalar alone |
 | S | Define the polarized klt variety and the singular shrinking current of Definition 2.7. Construct the invariant potential, contracting action and weighted measure on the regular locus. | W |
 | W | Derive the weighted integration identity for the actual functions and measure, including cutoff limits at the singular set. Identify the vertex and establish the global singular volume equation. | ConeRigidity, ConeMetric and ConeMeasure |
@@ -378,26 +405,24 @@ segment, F″ = a − Ric(γ′,γ′) and |F′|² ≤ 2aF. On bounded sublevel
 endpoints, √F grows at most linearly in distance from the closer
 endpoint. Test with w(t) = t(L−t) and integrate w² F″ twice. Control
 the positive part of (w²)″ near the endpoints by this upper bound.
-The target is a uniform length bound for all pairs in each closed
-sublevel. The weighted frame and integration steps are pending.
+The scalar length bound at cdce0ce9 requires strict positivity.
+Shift F by a positive constant when applying it. Its geometric
+hypotheses still need the weighted frame and integration steps.
 
 ## Delivery gate
 
-The joint run begun at 9b6f8c86 built 289 changed library modules
-and their 289 clients with warnings as errors. The transitive audit
-covered 2789 declarations, 1764 private, finding only the three
-standard axioms (see `../scratch/joint9.log`). Further work continued
-during the run. Repeat after the extensions (`../scratch/joint10.log`).
-Root compatibility is building separately (see
-`../scratch/root-build.log`).
+The [milestone verification](Pause.md#verification) supersedes the
+earlier joint runs. At d3fe0a3c the strict build of 349 changed
+library modules and 348 registered clients passed. The transitive
+audit covered 3407 declarations including 2163 private, with only
+`propext`, `Classical.choice` and `Quot.sound`. The full root build,
+whole-library acceptance, revision-specific independent review and
+author confirmation are still outstanding.
 
-Continue on the same branch with small checked commits and milestone pushes.
-Update the current task, failed calls and dependencies as evidence changes.
-Reopen affected client tests and reviews. Use the [verification commands](README.md#verification-at-41075170798357c5ed7378e1b75fbb74ac7a973b)
-with the new proof revision. Check root compatibility separately.
-A supporting proof, build, review, push or change of context leaves the
-main task active. If a real constraint forces a stop, record the limiting
-evidence, attempted repairs, durable revision, pending work and precise
-restart step here. Once **all four** source clients and the repository
-acceptance checks pass, run the contribution check against current main
-and open exactly one PR. Upstream CI is required. Do not merge.
+The user requested a pause and no PR at this checkpoint. If instructed
+to resume the original task, continue on the same branch with small
+checked commits and milestone pushes. Reopen affected clients and
+reviews. Preserve all four original claims. Only after they pass the
+repository acceptance checks, and when publication is authorized,
+check the contribution against current main and open one PR. Require
+upstream CI. Do not merge.
