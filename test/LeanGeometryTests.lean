@@ -219,6 +219,7 @@ import LeanGeometryTests.ShrinkerEmbeddedVelocity
 import LeanGeometryTests.ShrinkerEndomorphism
 import LeanGeometryTests.ShrinkerEquations
 import LeanGeometryTests.ShrinkerEvolution
+import LeanGeometryTests.ShrinkerExteriorDrift
 import LeanGeometryTests.ShrinkerFactor
 import LeanGeometryTests.ShrinkerFiberBlocks
 import LeanGeometryTests.ShrinkerFiberChart
