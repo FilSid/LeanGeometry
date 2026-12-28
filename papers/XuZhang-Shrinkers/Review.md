@@ -267,3 +267,53 @@ On a normal affine domain, codimension two gives a polynomial relation on every 
 The affine equality uses a proper continuous potential with smooth regular Hessian equal to the metric, a bounded measurable local potential and its compact regular test law. It applies to smooth tests with compact support on the variety inside the potential domain, including support meeting singularities. There is no assumed local mass bound. Applying this to the original current still requires identifying these test laws and their scope on general forms. The strict truncation measure convention alone proves no equivalence to an independently defined recursive product or global plurisubharmonicity.
 
 Thirty-nine registered clients passed three combined strict Lean checks against the available compiled modules. Additional applications verified that dG annihilates the kernel of A and vanishes precisely where G does, obtained local mass for any regular tuple directly from the affine hypotheses, and derived the equality using only the tuple of ring elements and smooth ambient test to construct both pullbacks. Seventy declarations used only `propext`, `Classical.choice` and `Quot.sound`.
+
+## From local weak tests to the original current
+
+**Reviewer** `source_review`, through `f14fb3ef811d53916ccfce0731dfb5aea31b12a6`.
+The reviewer compared the regularity and assembly drafts before integration.
+The checked-in files at `fff876ac` (RegularPotential), `dbdcdea0`
+(CurrentAgreement), `e3a49bb9` (NormalizedTorus) and `c832c311`
+(SingularShrinker) have the same SHA-256 prefixes as those drafts,
+respectively 2c3bd241, c3872420, d917c7a4 and 5b57f22f.
+
+The supporting results pass this comparison. The reviewer found no assumed
+Ricci vanishing, cone potential or global measure equality. There are two
+local requirements. On the regular locus, the distributional directional
+Hessian uses the correct factor of one half. The weak solution is compared
+to a classical one, traced, smoothed by Weyl's lemma and tested again in
+all directions. On the ambient variety, the local potential must represent
+the given current on all matrix coefficients with scalar test functions.
+The output recovers those coefficients for the continuous upper extension
+and proves positivity on decomposable tests. The metric conclusion uses a
+link homeomorphism and the full radial and angular pairing, without a
+separate metric completion assertion.
+
+This uses the connected dense regular locus in an affine immersion, a
+split torus with Laurent coactions and an equivariant anticanonical Cartier
+power. ChartLift at `248e704e` verifies the local inverse condition precisely
+for immersions. A topological embedding alone is insufficient. No conversion
+from another formalization of a Fano cone was checked. The normalized
+measure uses the [non-pluripolar convention](Criterion.md). Equivalence
+to a recursive product and to local ambient psh extension are unproved.
+
+The reviewer checked 34 registered clients and an additional use of the
+ambient moments. The 53 audited declarations used only `propext`,
+`Classical.choice` and `Quot.sound`. These checks do not include final
+acceptance of the composite, the point case or the new caller. The same
+reviewer had suggested arguments for the mixed cutoffs and comparison
+of pullbacks. **A fresh independent verdict is required for those claims
+and their dependents before freeze.**
+
+## Horizontal restrictions and mixed coefficients
+
+The same review covers F11–12 through `f3cbc795` and the smooth
+transgression at `f14fb3ef`. The weak horizontal identity is almost
+everywhere. Use the descent of G/a as primitive at scale a. The mixed
+Schur coefficient has the required binomial factor. The smooth pencil
+uses convex combinations of εω and the actual rescaled metric, with
+flat horizontal slots. In particular the possibly rough residual does
+not occur as a smooth input to Stokes. Subtraction via the weak trace
+requires a separate vertical pushforward identity. The compact integrals
+are for a given fiber, and the fibration and the required pushforwards
+remain to be constructed.

@@ -200,11 +200,31 @@ specifies the local and global current identities on those tests.
 identifies the strict truncation product with the regular volume
 extended by zero, for a potential with the prescribed regular Hessian.
 
-**Open.** Check all geometric inputs against the source, including the
-equivariant anticanonical data. Pass from bounded weak potentials to
-regular representatives, identify the original current on all points,
-and establish the singular cone statement for the same polarization.
-See the [current criterion](Criterion.md).
+[SingularShrinker](../../test/LeanGeometryTests/ShrinkerSingularShrinker.lean)
+combines these conclusions for the original current in positive dimension.
+The caller supplies all nonnegative real moments against the ambient top
+wedge, including q = 0, and the holomorphic affine immersion. It derives
+the local chart lifts. WeakPotential and RegularPotential give a bounded
+smooth representative on regular charts from the distributional equation.
+CurrentAgreement and CurrentPositive identify the given current with
+the Hessian of F−F(o) on every ambient coefficient and prove positivity
+on decomposable tests. NormalizedTorus gives both complex flows, the
+radial metric for r² = 2(F−F(o)), upper regularization and the normalized
+volume law for a single nowhere vanishing section.
+[PointRigidity](../../test/LeanGeometryTests/ShrinkerPointRigidity.lean)
+treats dimension zero. The entire variety is regular in this case.
+
+**Scope awaiting independent confirmation.** The affine presentation
+uses complex points of a normal finitely generated domain, a connected
+dense regular locus, the complexified torus in split coordinates and an
+equivariant invertible module for an anticanonical Cartier power with
+its natural regular tensor. Neither klt nor current invariance is used
+as a separate premise. The conventions are positivity of the weak
+Hessian with upper extension and the non-pluripolar product defined by
+strict regular truncations and extension by zero. No equivalence with
+local ambient psh extensions or the recursive Bedford–Taylor construction
+has been proved. See the [criterion](Criterion.md) and
+[review](Review.md#from-local-weak-tests-to-the-original-current).
 
 ## Verification at `41075170798357c5ed7378e1b75fbb74ac7a973b`
 
