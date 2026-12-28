@@ -11,7 +11,7 @@ The [previous results](README.md) and [independent review](Review.md)
 cover successive supporting revisions. The initial return point was
 `9129b267`. No source claim has passed acceptance.
 
-**Current task A4–5, B1–2, F17, C7.** The [dependency table](#dependency-graph-and-outstanding-milestones)
+**Current task A4–5, B1–3, F17, C7.** The [dependency table](#dependency-graph-and-outstanding-milestones)
 lists the four open connections for 1.2. The [prerequisite assessment](Prerequisites.md)
 records the separate costs of Sun–Zhang, Berndtsson and Li–Zhang.
 The [smooth review](Review.md#independent-smooth-source-review-through-b29101b1)
@@ -38,23 +38,34 @@ specific results through 5fb0aaf5. Later work remains unfrozen.
   FiberVarianceField at 9ee090ee and FiberVarianceOperator at
   c2de70c2 provide smooth tangent sections and the operator product
   rule. FiberVarianceStokes at c8a847c3 gives the complex divergence
-  theorem for arbitrary positive volume. Next (volume) obtain the
-  mixed integration by parts formula and the energy identity. Prove the kernel regularity and the
-  integrated Bochner bound. FiberVariation at
+  theorem for arbitrary positive volume. FiberVarianceIBP at f8424351
+  gives mixed integration by parts. At bdc438be the abstract estimate
+  and its kernel criterion also apply to complex observables. Next
+  (volume) prove the kernel regularity and the integrated Bochner bound. FiberVariation at
   45995790 and FiberLogConcavity at ddefa8f3 give mass variation and
   log concavity from the variance bound. ScalarOrbit at 5eb0a15d gives
   S′ = R on the actual flow. MatrixEvolution at 0558fb7f,
   MatrixFlowVolume at 815751d3 and TransportedVolume at aa8978d0
   give the determinant derivative and a normalized ambient volume
-  cocycle. Next (integrator) verify `IsPositiveForm.scalarTransport_spec`
-  and `IsPositiveForm.withDensity_restricted_primitive` in ScalarTransport
-  and TransportRestriction. Use the negative logarithm of the entire
+  cocycle. ScalarTransport at 23241c84 and TransportRestriction at
+  72728931 give the actual scalar transport and restriction identity.
+  ScalarConcavity at 35df73ec reduces log concavity along compact
+  families of trajectories to the Ricci variance inequality. Next
+  identify the regular fiber integral with the ambient pushforward.
+  Use the negative logarithm of the entire
   fiber density, including the initial density, for the Levi identity.
 * B3. PrimitiveBall at 6a898373 supplies the whole preimage, local
   section and the regular projection on a ball. PrimitiveLower at
   82ab42a4 proves positive definiteness on every section from the
-  differential estimate on homogeneous coordinates. Next prove
-  weighted integrability of u² and |∇u|² for homogeneous harmonic u.
+  differential estimate on homogeneous coordinates. IntegralBound
+  at 0d69bbde, PotentialCutoff at 55f56e9d and WeightedCompact at
+  a8f7ae3b provide a one-sided limit lemma, sublevel cutoffs and local
+  finiteness. Next (integrator) check `IsPositiveForm.integrable_neg_divergence`
+  in `../scratch/WeightedFlux.lean`. The target is integrability
+  and a nonpositive integral for −div_f(W∇p) assuming only integrable
+  negative parts of this quantity and of W⟨∇F,∇p⟩ on a smooth
+  exhaustion F. Apply first with W = u², p = F and then W = −u,
+  p = u to obtain weighted integrability of u² and |∇u|².
   The [energy comparison](Prerequisites.md#li–zhang) is preferred
   over the initial exterior adjoint test.
 * F15–17 (primitive). The normalized transgression, distributional
@@ -71,10 +82,13 @@ specific results through 5fb0aaf5. Later work remains unfrozen.
   section for all charts. PrimitiveOpenForm and PrimitiveAtlas at
   cb8af619 restrict the form and assemble determinant equality from
   an open cover of full measure. PrimitiveRigidity at d9560286 gives
-  the saturation conclusion. Next apply PrimitiveLocal to a regular
-  ball using the nonnegative time family at max(s,0), then assemble
-  all balls via PrimitiveCriterion. See `../scratch/primitive-handoff.md`. B and the analytic nullity of
-  the discarded set remain necessary.
+  the saturation conclusion. PrimitiveLocal at 261604b4 uses the
+  nonnegative time family at max(s,0) on a full regular ball.
+  PrimitiveCriterion at 0d807be5 formulates section positivity and
+  log concavity for the actual pushforward. Next assemble the balls,
+  handle d = 0, and prove the regular fiber change of variables.
+  See `../scratch/primitive-handoff.md`. B and the analytic nullity
+  of the discarded set remain necessary.
 * A3–4 (cone). FiberMetricLimit at 81ce3026 combines the flow,
   descended potential, regular product charts and weak blocks. It
   assumes the proper projection, analytic descent law and compact
@@ -85,7 +99,9 @@ specific results through 5fb0aaf5. Later work remains unfrozen.
   built. ShrinkerRealKoszul at 5e74efdb computes the real chart Hessian.
   ShrinkerRealChristoffel at a35e5e0f identifies the lowered chart
   symbols. ShrinkerRealHessian at 1ef4dd6c proves the equality for
-  any potential with holomorphic gradient. Next connect Ricci and the direct
+  any potential with holomorphic gradient. The real interval estimate
+  at cdce0ce9 bounds length from the index inequality, endpoint
+  values and the scalar gradient bound. Next connect Ricci and the direct
   index form estimate in `../scratch/real-bridge.md`, with details
   below.
 * C4–7 (integrator). For elliptic regularity check
@@ -128,7 +144,10 @@ specific results through 5fb0aaf5. Later work remains unfrozen.
   at 0c0ee485 passed the [fresh mathematical review](Review.md#theorem-15-independent-second-review)
   through 470aff93, including the projection and drift cutoffs.
   The [independent target](ConeExpectation.md) and verdict fix the
-  scope. Root compatibility, author confirmation and final delivery
+  scope. The change at 916aba39 reuses the general transition bound
+  and the gradient chain rule. The direct client ShrinkerTransition
+  passed. Recheck the affected downstream tests and review on this
+  revision. Root compatibility, author confirmation and final delivery
   checks are outstanding.
 
 **S14–15.** The mixed test method in the
@@ -364,10 +383,11 @@ sublevel. The weighted frame and integration steps are pending.
 
 ## Delivery gate
 
-At 81ce3026 the 263 changed library modules and their 263 clients built
-together with warnings as errors. The transitive audit covered 2528
-declarations, 1611 private, finding only the three standard axioms
-(see `../scratch/joint8.log`). Repeat after the extensions.
+The joint run begun at 9b6f8c86 built 289 changed library modules
+and their 289 clients with warnings as errors. The transitive audit
+covered 2789 declarations, 1764 private, finding only the three
+standard axioms (see `../scratch/joint9.log`). Further work continued
+during the run. Repeat after the extensions (`../scratch/joint10.log`).
 Root compatibility is building separately (see
 `../scratch/root-build.log`).
 
