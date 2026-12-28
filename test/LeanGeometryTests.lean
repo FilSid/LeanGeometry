@@ -157,6 +157,7 @@ import LeanGeometryTests.ShrinkerDensityEstimate
 import LeanGeometryTests.ShrinkerEvolution
 import LeanGeometryTests.ShrinkerHorizontalBochner
 import LeanGeometryTests.ShrinkerHorizontalDerivative
+import LeanGeometryTests.ShrinkerHorizontalSpectrum
 import LeanGeometryTests.ShrinkerHorizontalSubmersion
 import LeanGeometryTests.ShrinkerMetric
 import LeanGeometryTests.ShrinkerProduct
