@@ -19,7 +19,8 @@ variable {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ
     {w : ↥(closedForms n X)}
 local notation "V" => (Fin n → ℂ)
 
-private theorem inv_entry (hw : IsPositiveForm w) (e : Chart n X)
+/-- Each entry of the inverse Hermitian matrix is smooth in the original chart. -/
+theorem IsPositiveForm.contDiffAt_inverse_metric_entry (hw : IsPositiveForm w) (e : Chart n X)
     {z : V} (hz : z ∈ e.val.target) (i j : Fin n) :
     ContDiffAt ℝ ∞ (fun y ↦ (metricMatrix w e y)⁻¹ i j) z := by
   have hinv := (metricMatrix_det_contDiffAt w e hz).inv (hw.posDef e hz).det_pos.ne'
@@ -43,7 +44,7 @@ theorem IsPositiveForm.contDiffOn_inverse_metric (hw : IsPositiveForm w) (e : Ch
   intro A U
   refine ⟨?_,fun _ hy ↦ (hw.posDef e hy.1).inv⟩
   intro i j y hy
-  exact ((inv_entry hw e hy.1 i j).comp y
+  exact ((hw.contDiffAt_inverse_metric_entry e hy.1 i j).comp y
     (euclideanModelEquiv n).symm.contDiff.contDiffAt).contDiffWithinAt
 
 end LeanGeometry.Kahler
