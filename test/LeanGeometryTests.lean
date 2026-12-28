@@ -148,6 +148,7 @@ import LeanGeometryTests.MCFLegacyGaussian
 import LeanGeometryTests.ShrinkerAffineAction
 import LeanGeometryTests.ShrinkerAffineEquations
 import LeanGeometryTests.ShrinkerAffineFamily
+import LeanGeometryTests.ShrinkerAffineProjectionShell
 import LeanGeometryTests.ShrinkerAffineRigidity
 import LeanGeometryTests.ShrinkerAmbient
 import LeanGeometryTests.ShrinkerAmbientIntegrable
