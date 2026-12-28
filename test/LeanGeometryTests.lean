@@ -326,6 +326,7 @@ import LeanGeometryTests.ShrinkerVolumeRepresentative
 import LeanGeometryTests.ShrinkerVolumeVariation
 import LeanGeometryTests.ShrinkerWeakLevi
 import LeanGeometryTests.ShrinkerWeakLeviIBP
+import LeanGeometryTests.ShrinkerWeakPotentialTests
 import LeanGeometryTests.ShrinkerWeightedStokes
 import LeanGeometryTests.Kahler.Legacy
 import LeanGeometryTests.Kahler.Lecture.Checks.Analytic
