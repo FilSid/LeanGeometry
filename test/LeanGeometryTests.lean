@@ -216,6 +216,7 @@ import LeanGeometryTests.ShrinkerHorizontalSpectrum
 import LeanGeometryTests.ShrinkerHorizontalSubmersion
 import LeanGeometryTests.ShrinkerInvariant
 import LeanGeometryTests.ShrinkerLaurentCoaction
+import LeanGeometryTests.ShrinkerLaurentReeb
 import LeanGeometryTests.ShrinkerLeviPenalty
 import LeanGeometryTests.ShrinkerLimit
 import LeanGeometryTests.ShrinkerLocalEnergy
