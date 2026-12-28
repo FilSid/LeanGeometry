@@ -149,6 +149,7 @@ import LeanGeometryTests.ShrinkerConeEnergy
 import LeanGeometryTests.ShrinkerConeFlow
 import LeanGeometryTests.ShrinkerDensity
 import LeanGeometryTests.ShrinkerDensityEstimate
+import LeanGeometryTests.ShrinkerEvolution
 import LeanGeometryTests.ShrinkerProduct
 import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.Kahler.Legacy
