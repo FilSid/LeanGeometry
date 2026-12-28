@@ -161,6 +161,7 @@ import LeanGeometryTests.ShrinkerCartierFiber
 import LeanGeometryTests.ShrinkerCartierTensor
 import LeanGeometryTests.ShrinkerCartierWeights
 import LeanGeometryTests.ShrinkerChartRepresentative
+import LeanGeometryTests.ShrinkerChartSolitonPotential
 import LeanGeometryTests.ShrinkerCoefficients
 import LeanGeometryTests.ShrinkerCompactFactor
 import LeanGeometryTests.ShrinkerComplete
