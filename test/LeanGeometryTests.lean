@@ -150,6 +150,7 @@ import LeanGeometryTests.ShrinkerAffineEquations
 import LeanGeometryTests.ShrinkerAffineFamily
 import LeanGeometryTests.ShrinkerAffineProjectionShell
 import LeanGeometryTests.ShrinkerAffineRemoval
+import LeanGeometryTests.ShrinkerAffineRepresentative
 import LeanGeometryTests.ShrinkerAffineRigidity
 import LeanGeometryTests.ShrinkerAmbient
 import LeanGeometryTests.ShrinkerAmbientIntegrable
