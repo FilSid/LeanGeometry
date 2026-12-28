@@ -11,30 +11,40 @@ The [previous results](README.md) and [independent review](Review.md)
 cover successive supporting revisions. The initial return point was
 `9129b267`. No source claim has passed acceptance.
 
-**Current task S14, S13 and F10 in parallel.** The immediate missing
-step in 1.5 is equality with the given current across the singular set.
-[MixedRemoval](../../test/LeanGeometryTests/ShrinkerMixedRemoval.lean)
-at 2a4003d7 passes to the limit once the two potential tests are
-integrable. [MixedCutoff](../../test/LeanGeometryTests/ShrinkerMixedCutoff.lean)
-at fdb72706 cancels all derivatives of a cutoff through a short
-projection u. ProjectedSupport at b9dce539 and SingularPolynomial
-at 1efd022e localize the test on the regular manifold.
-
-**Next Lean test S14.** For continuous D nonnegative off one compact
-subset of the regular part, deduce Integrable D from zero integrals
-of compact truncations qⱼD with 0 ≤ qⱼ ≤ 1 tending to D almost
-everywhere. Test `integrable_of_compact_negative_part` in
-`/workspace/scratch/CutoffMass.lean`. Use mixed Stokes against one
-on qⱼ ρ(u) ζ |p|². The shell where ζ varies and ρ is nonzero must
-be compact in the smooth locus. Prove shell separation for a finite
-singular fiber and all sufficiently small signed perturbations (cone).
-Transfer polynomial nullity on the full rank set using local inverse
-charts (volume). Remove the perturbations by multilinearity and the
-parallelogram identity (integrator). Bound a smooth ambient Hessian
-by a multiple of the flat metric on its compact support. The
+**Current task S14–15, S13 and F11 in parallel.** The immediate
+missing step in 1.5 is equality with the given current across the
+singular set. The mixed test method in the
 [review proposal](Review.md#proposed-shortcut-for-the-current-and-mixed-powers)
-records the scalar test and remaining comparison issues. The extended
-notes are in `/workspace/scratch/rank-one-current.md`.
+now has the following checks on this branch.
+
+* [MixedProjectionNull](../../test/LeanGeometryTests/ShrinkerMixedProjectionNull.lean)
+  at d5e84d17 cancels cutoff derivatives and proves that the discarded
+  set contributes zero almost everywhere even for a degenerate tuple.
+  It uses local inverses after completing the projection by one coordinate.
+* [ProjectionMass](../../test/LeanGeometryTests/ShrinkerProjectionMass.lean)
+  at 5c8c1fd3 uses Stokes against one on qⱼ ρ(u) ζ t. The signed
+  densities have zero integral. All negative values are confined to
+  a compact regular set. CutoffMass at 3aa51e20 gives integrability
+  of the limit by Fatou.
+* [AffineProjectionShell](../../test/LeanGeometryTests/ShrinkerAffineProjectionShell.lean)
+  at f99241cd supplies the shell and the polynomial relation from
+  the normal affine presentation. The perturbations have a common
+  positive size. [ShellMass](../../test/LeanGeometryTests/ShrinkerShellMass.lean)
+  at 1f72d088 removes them using the parallelogram law and multilinearity.
+
+**Next Lean tests S14–15.** Check `integrableAtFilter_ambient_test`
+in `/workspace/scratch/TestMass.lean` using the actual lower Hessian
+bound in ProjectionHessian (volume). The preflight with that bound
+as a parameter reached a deprecated addition name, changed to
+`_root_.add_apply`. Test `integral_eq_of_ambient_support` in
+`../scratch/AmbientRemoval.lean` using the local estimate. Compact
+ambient support and measurable locally bounded potentials must suffice.
+Compose both for all tuples of regular functions. Then pass to
+arbitrary complex matrix slots via RankOneSpan at bdb3e86e and the
+integral extension (volume). Preserve integrability of both sides in
+that step. Identify the original current using its local potential
+and restriction to compact tests on the regular manifold. The
+extended notes are in `/workspace/scratch/rank-one-current.md`.
 
 **Parallel S13.** LeviCoordinates at b321f310 and ChartSolitonPotential
 at 8d94ce42 give the comparison solution and the correctly normalized
@@ -99,7 +109,7 @@ support is compact by properness on the ambient space. This bypasses
 resolution for the particular tests here. ConeEquations groups equal
 monomial weights before separating distinct real exponents.
 
-**Concurrent task F10.** [Shrinker's limit](../../test/LeanGeometryTests/ShrinkerLimit.lean)
+**Concurrent task F11.** [Shrinker's limit](../../test/LeanGeometryTests/ShrinkerLimit.lean)
 at 761f2dfa gives one shift b and one holomorphic gradient flow Φ with
 F_t = exp(−2at)(f ∘ Φ_t + b) decreasing locally uniformly to a locally
 Lipschitz G. G scales by exp(2at). The scalar estimate at aa45a234 gives
@@ -109,10 +119,15 @@ at a fixed large time. PrimitiveLimit at d99f7f7e gives the exact formula
 the limit in directional weak Levi tests. PrimitiveVelocity at 01e4fd5f
 identifies the limiting pairing on the gradient. PrimitiveGradient at
 51924597 gives C¹ regularity of G and the derivative estimate.
-Next construct the limiting Hermitian matrix in every chart, with
-positive semidefinite differences from each rescaled metric. Prove
-its change of chart and homogeneity. No uniform convergence of metric
-coefficients has been established.
+[PrimitiveTensor](../../test/LeanGeometryTests/ShrinkerPrimitiveTensor.lean)
+at 8545ea77 gives the C¹ potential, positive semidefinite limit
+matrix, weak Hessian, coordinate change and homogeneity on one flow.
+[PrimitiveSlice](../../test/LeanGeometryTests/ShrinkerPrimitiveSlice.lean)
+at fc8a899a passes to the limit after restriction to any holomorphic
+slice. Next propagate the maximum of G on a compact connected
+holomorphic image along complex lines. This must eventually apply
+to the actual fibers. No uniform convergence of metric coefficients
+has been established.
 The pinned
 DifferentialGeometry modules Flow.Complete and LinearGrowthComplete
 are not exposed as build roots. Flow.CompactSupport built successfully
@@ -149,7 +164,8 @@ curvature and everywhere positive Ricci. Neither eliminates A–D.
 | S11 | integrator | Obtain complex flow, regularity and velocity from the Reeb action | TorusFlow at eaf13139, TorusRigidity at 785e2ed5 |
 | S12 | cone | Construct the family of eigenframes from Cartier data | CartierFamily at 4d9f2ed7 and CartierTensor at 2cd3fe1f |
 | S13 | cone, integrator | Bounded weak potential to a smooth regular representative | WeakLevi and ChartRepresentative checked, Weyl dependency compiling |
-| S14 | integrator, volume, cone | Establish local mass and pass mixed tests through the singular set | Projection cutoffs and Fatou estimate in progress |
+| S14 | integrator, volume, cone | Establish local mass and pass mixed tests through the singular set | ShellMass and AffineProjectionShell checked, signed test pending |
+| S15 | volume, integrator | Recover the original current on all ambient test components | RankOneSpan, integral extension in progress |
 | F2 | cone | Unique maximal trajectory and continuation by finite endpoint limits | GradientComplete at 928e6205 |
 | F3 | volume | Metric speed, Cauchy criterion and limits | GradientEndpoint at a357bcb0 |
 | F4 | integrator, cone | Smooth dependence and holomorphic slices of the complete flow | GradientFlow reviewed at 598f8344 |
@@ -157,7 +173,8 @@ curvature and everywhere positive Ricci. Neither eliminates A–D.
 | F6 | integrator | Local Lipschitz estimates and convergence of normalized potentials | ShrinkerLimit at 761f2dfa |
 | F7 | primitive, integrator | Time-integrated primitives and their Hessian | PrimitiveLimit at d99f7f7e |
 | F8–9 | primitive | Identify the weak limit and prove C¹ regularity | PrimitivePairing at 04868dee and PrimitiveGradient at 51924597 |
-| F10 | primitive | Construct the limit tensor and its transformation laws | Polarization in progress |
+| F10 | primitive | Construct the limit tensor and its transformation laws | PrimitiveTensor at 8545ea77 |
+| F11 | primitive | Restrict to holomorphic slices before passing to the weak limit | PrimitiveSlice at fc8a899a, maximum principle pending |
 
 Local probes and checked scratch sources live in `/workspace/scratch`.
 The resumption probe is `ResumeProbe.lean` there. It exposed the missing
@@ -193,7 +210,10 @@ corresponding statements work from the stated inputs alone.
 At 84e7b95a the 135 changed library modules and their 135 clients built
 together with warnings as errors. The transitive audit covered 1276
 declarations, 672 private, finding only the three standard axioms.
-Repeat after changes.
+A repeat for 170 modules and clients at fc8a899a is in progress
+(see `../scratch/joint5.log`). The independent reviewer is checking
+F7–10 and S14. Root compatibility is building separately (see
+`../scratch/root-build.log`).
 
 Continue on the same branch with small checked commits and milestone pushes.
 Update the current task, failed calls and dependencies as evidence changes.
