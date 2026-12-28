@@ -286,6 +286,7 @@ import LeanGeometryTests.ShrinkerPrimitivePairing
 import LeanGeometryTests.ShrinkerPrimitiveRestriction
 import LeanGeometryTests.ShrinkerPrimitiveSchur
 import LeanGeometryTests.ShrinkerPrimitiveSlice
+import LeanGeometryTests.ShrinkerPrimitiveSmooth
 import LeanGeometryTests.ShrinkerPrimitiveTensor
 import LeanGeometryTests.ShrinkerPrimitiveTransport
 import LeanGeometryTests.ShrinkerPrimitiveVelocity
