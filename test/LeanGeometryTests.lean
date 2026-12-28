@@ -220,6 +220,7 @@ import LeanGeometryTests.ShrinkerEndomorphism
 import LeanGeometryTests.ShrinkerEquations
 import LeanGeometryTests.ShrinkerEvolution
 import LeanGeometryTests.ShrinkerFactor
+import LeanGeometryTests.ShrinkerFiberDomains
 import LeanGeometryTests.ShrinkerFiberFlow
 import LeanGeometryTests.ShrinkerFiberMaximum
 import LeanGeometryTests.ShrinkerFiberProjection
