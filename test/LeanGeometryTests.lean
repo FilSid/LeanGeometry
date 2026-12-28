@@ -154,6 +154,7 @@ import LeanGeometryTests.ShrinkerDensityEstimate
 import LeanGeometryTests.ShrinkerEvolution
 import LeanGeometryTests.ShrinkerProduct
 import LeanGeometryTests.ShrinkerRicci
+import LeanGeometryTests.ShrinkerScalar
 import LeanGeometryTests.Kahler.Legacy
 import LeanGeometryTests.Kahler.Lecture.Checks.Analytic
 import LeanGeometryTests.Kahler.Lecture.Checks.ApproxBarrier
