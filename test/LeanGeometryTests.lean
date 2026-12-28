@@ -252,6 +252,7 @@ import LeanGeometryTests.ShrinkerHorizontalRicci
 import LeanGeometryTests.ShrinkerHorizontalSpectrum
 import LeanGeometryTests.ShrinkerHorizontalSubmersion
 import LeanGeometryTests.ShrinkerInvariant
+import LeanGeometryTests.ShrinkerInverseMetric
 import LeanGeometryTests.ShrinkerLaurentCoaction
 import LeanGeometryTests.ShrinkerLaurentReeb
 import LeanGeometryTests.ShrinkerLeviCoefficients
