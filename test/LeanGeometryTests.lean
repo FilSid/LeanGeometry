@@ -216,6 +216,7 @@ import LeanGeometryTests.ShrinkerLogSum
 import LeanGeometryTests.ShrinkerLogWeights
 import LeanGeometryTests.ShrinkerMetric
 import LeanGeometryTests.ShrinkerMixedDet
+import LeanGeometryTests.ShrinkerMixedDetPositive
 import LeanGeometryTests.ShrinkerMoments
 import LeanGeometryTests.ShrinkerMonotonicity
 import LeanGeometryTests.ShrinkerOrbitBounds
