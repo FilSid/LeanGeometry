@@ -296,6 +296,7 @@ import LeanGeometryTests.ShrinkerPointRigidity
 import LeanGeometryTests.ShrinkerPolarized
 import LeanGeometryTests.ShrinkerPolynomialFamily
 import LeanGeometryTests.ShrinkerPotential
+import LeanGeometryTests.ShrinkerPrimitiveAffine
 import LeanGeometryTests.ShrinkerPrimitiveBlocks
 import LeanGeometryTests.ShrinkerPrimitiveChain
 import LeanGeometryTests.ShrinkerPrimitiveCoefficient
