@@ -226,6 +226,7 @@ import LeanGeometryTests.ShrinkerLogPotential
 import LeanGeometryTests.ShrinkerLogSum
 import LeanGeometryTests.ShrinkerLogWeights
 import LeanGeometryTests.ShrinkerMetric
+import LeanGeometryTests.ShrinkerMixedCofactor
 import LeanGeometryTests.ShrinkerMixedDensity
 import LeanGeometryTests.ShrinkerMixedDet
 import LeanGeometryTests.ShrinkerMixedDetPositive
