@@ -11,7 +11,7 @@ The [previous results](README.md) and [independent review](Review.md)
 cover successive supporting revisions. The initial return point was
 `9129b267`. No source claim has passed acceptance.
 
-**Current task S11–S13.** The [affine rigidity test](../../test/LeanGeometryTests/ShrinkerAffineRigidity.lean)
+**Current task S13.** The [affine rigidity test](../../test/LeanGeometryTests/ShrinkerAffineRigidity.lean)
 at 7bbc32d8 now constructs positive coordinates, equations of the singular
 set, the short finite projection and the canonical weight bound using
 the same affine presentation. It proves the regular cone metric and
@@ -30,12 +30,25 @@ and [CartierFamily](../../test/LeanGeometryTests/ShrinkerCartierFamily.lean)
 convert an equivariant invertible module on the affine variety and
 its tensor restriction into generating eigenframes on the same flow.
 
-**Next Lean test.** Combine these two constructions in
-`/workspace/scratch/TorusRigidity.lean`. Use the Laurent coactions on
-functions and sections to eliminate both finite character expansions.
-Check the original homogeneous metric pairing in arbitrary charts,
-invariance under the complete rotation and one global section supplying
-the same density and both measure identities.
+**Integration at 785e2ed5.** [TorusRigidity](../../test/LeanGeometryTests/ShrinkerTorusRigidity.lean)
+uses Laurent coactions on functions and sections. Equivariance of the
+anticanonical tensor on the smooth locus remains part of the geometric
+input. It gives the real dilation pairing and rotation invariance,
+a nowhere vanishing section and the regular cone geometry with
+pushforward volumes. The strong public test passed. Independent review
+covers AffineAction and CartierFamily. It still needs to cover the new
+composite and clients.
+
+**Next Lean test S13.** In `/workspace/scratch/LeviCoordinates.lean`,
+check weakLevi_coordinates and localDDC_eq_of_weakLevi, with exactly
+the factor 1/2 from the two real directions. At 84e7b95a
+[ChartRepresentative](../../test/LeanGeometryTests/ShrinkerChartRepresentative.lean)
+glues continuous representatives across smooth changes of chart.
+Combine this with the chart soliton potential and the single-chart
+Weyl lemma to prove existence of a bounded C² potential matching the
+current on the regular charts. Then apply TorusRigidity using the
+distributional local tests. Direct checks of the external drafts use
+`../scratch/check ../scratch/<Name>.lean` after the relevant Lake builds.
 
 **Current obstruction S13.** The vertex argument still consumes a
 bounded C² local representative on the regular locus. Test the weak
@@ -48,8 +61,10 @@ chart changes (integrator). Build the pinned dependency with
 The [current targets](CurrentTargets.md) distinguish the full current
 equality and the recursive product identity. The independent
 [criterion](Criterion.md) also discusses the shorter non-pluripolar
-formulation and the unverified convention in Li. Volume is checking
-the mixed integration by parts identities. The original scope stays open.
+formulation and the unverified convention in Li. Mixed integration by parts for a compact test on the smooth locus
+is checked at 3a2d4e2e. SingularPolynomial at 1efd022e gives a nonzero
+relation on the projected singular set. Volume is deriving the cofactor
+formula and vanishing of the mixed terms for a projection cutoff. The original scope stays open.
 
 **S7 checked.** On a compact neighborhood avoiding the other singular
 points over u(o), apply the maximum principle with the penalty
@@ -72,7 +87,7 @@ monomial weights before separating distinct real exponents.
 **Concurrent task F7.** [Shrinker's limit](../../test/LeanGeometryTests/ShrinkerLimit.lean)
 at 761f2dfa gives one shift b and one holomorphic gradient flow Φ with
 F_t = exp(−2at)(f ∘ Φ_t + b) decreasing locally uniformly to a locally
-Lipschitz G. G scales by exp(2at). The next scalar test is to show
+Lipschitz G. G scales by exp(2at). The scalar estimate at aa45a234 gives
 2 exp(−2as) ∫₀ˢ exp(2at) F_t dt → G/a locally uniformly by splitting
 at a fixed large time. For the same primitives U_s prove
 ω_s = exp(−2as)ω + ddC U_s by integrating the pullback derivative.
@@ -109,16 +124,16 @@ curvature and everywhere positive Ricci. Neither eliminates A–D.
 | S7 | integrator | Bound the equivariant weight by the local potential | VertexWeight reviewed at dc90fbfe |
 | S8 | volume | Construct u from the normal affine coordinate ring via codimension and Noether normalization | Reviewed at 3064852a |
 | S9 | cone | Recover finite positive homogeneous generators from the algebraic torus | Reviewed at 5c9950a5 |
-| S10 | integrator | Prove the global current and normalized measure identities including the singular set | Mixed reference measure at e9885926, diagonal IBP pending |
-| S11 | integrator | Obtain complex flow, regularity and velocity from the Reeb action | TorusFlow at eaf13139 |
+| S10 | integrator | Prove the global current and normalized measure identities including the singular set | MixedStokes at 3a2d4e2e, singular cutoff pending |
+| S11 | integrator | Obtain complex flow, regularity and velocity from the Reeb action | TorusFlow at eaf13139, TorusRigidity at 785e2ed5 |
 | S12 | cone | Construct the family of eigenframes from Cartier data | CartierFamily at 4d9f2ed7 and CartierTensor at 2cd3fe1f |
-| S13 | cone, integrator | Bounded weak potential to a smooth regular representative | Weyl lemma and coordinate tests |
+| S13 | cone, integrator | Bounded weak potential to a smooth regular representative | WeakLevi and ChartRepresentative checked, Weyl dependency compiling |
 | F2 | cone | Unique maximal trajectory and continuation by finite endpoint limits | GradientComplete at 928e6205 |
 | F3 | volume | Metric speed, Cauchy criterion and limits | GradientEndpoint at a357bcb0 |
 | F4 | integrator, cone | Smooth dependence and holomorphic slices of the complete flow | GradientFlow reviewed at 598f8344 |
 | F5 | integrator | Pull back using the actual differential on all real times | GlobalMonotonicity reviewed at e994600c |
 | F6 | integrator | Local Lipschitz estimates and convergence of normalized potentials | ShrinkerLimit at 761f2dfa |
-| F7 | primitive, integrator | Time-integrated primitives and their Hessian | Next |
+| F7 | primitive, integrator | Time-integrated primitives and their Hessian | Scalar convergence at aa45a234, parameter differentiation in progress |
 
 Local probes and checked scratch sources live in `/workspace/scratch`.
 The resumption probe is `ResumeProbe.lean` there. It exposed the missing

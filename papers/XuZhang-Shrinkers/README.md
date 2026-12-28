@@ -179,10 +179,19 @@ functions including the complexified dilations. It constructs the
 positive coordinates, the equations and the projection and proves the
 volume identities for the pushforwards on the ambient space.
 
-**Open.** Construct the flow and anticanonical family from the source
-data. Justify the smooth representative of the bounded local potential,
-the singular current identification and the singular cone statement
-for the original metric and polarization.
+[TorusRigidity](../../test/LeanGeometryTests/ShrinkerTorusRigidity.lean)
+applies this to the split torus with Reeb velocity specified only in
+the given affine generators. It constructs the complexified action on
+all points and on the smooth locus. It uses a Laurent coaction on the
+invertible anticanonical module and its natural tensor restriction.
+One section yields the same volume and potential identities. The radial
+flow is a homothety and rotation preserves the ambient potential.
+
+**Open.** Check all geometric inputs against the source, including the
+equivariant anticanonical data. Pass from bounded weak potentials to
+regular representatives, identify the original current on all points,
+and establish the singular cone statement for the same polarization.
+See the [current criterion](Criterion.md).
 
 ## Verification at `41075170798357c5ed7378e1b75fbb74ac7a973b`
 
