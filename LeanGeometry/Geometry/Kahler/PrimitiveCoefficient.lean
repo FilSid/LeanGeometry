@@ -85,4 +85,22 @@ theorem mixedDet_eq_schur_trace (σ : Fin n ≃ Fin d ⊕ Fin r) (hd : 0 < d)
   have h := (Complex.nonneg_iff.mp hD.det_pos.le).2
   simpa only [Complex.mul_re,Complex.natCast_re,Complex.natCast_im,← h,zero_mul,sub_zero] using he
 
+/-- The highest horizontal coefficient gives the vertical determinant.
+In particular it does not depend on the horizontal or mixed blocks. -/
+theorem mixedDet_eq_vertical_det (σ : Fin n ≃ Fin d ⊕ Fin r)
+    {Q A : M(n)} {H : M(d)} {B : Matrix (Fin d) (Fin r) ℂ} {D : M(r)}
+    (hQ : Q.submatrix σ.symm σ.symm = fromBlocks 1 0 0 0)
+    (hA : A.submatrix σ.symm σ.symm = fromBlocks H B Bᴴ D) (hD : D.PosDef)
+    (S : Finset (Fin n)) (hS : S.card = d) :
+    (n.choose S.card : ℝ) * (mixedDet (fun i ↦ if i ∈ S then Q else A)).re =
+      D.det.re := by
+  have hc := pencil_coeff Q A S
+  rw [pencil_blocks σ hQ hA hD,coeff_C_mul] at hc
+  have ht := (-(H - B * D⁻¹ * Bᴴ)).charpoly_monic.coeff_natDegree
+  rw [charpoly_natDegree_eq_dim,Fintype.card_fin] at ht
+  have ht' : (-(H - B * D⁻¹ * Bᴴ)).charpoly.coeff S.card = 1 := by rw [hS]; exact ht
+  rw [ht',mul_one] at hc
+  simpa only [Complex.mul_re,Complex.natCast_re,Complex.natCast_im,zero_mul,sub_zero] using
+    congrArg Complex.re hc.symm
+
 end LeanGeometry.Kahler
