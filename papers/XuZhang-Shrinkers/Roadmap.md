@@ -11,42 +11,51 @@ The [previous results](README.md) and [independent review](Review.md)
 cover successive supporting revisions. The initial return point was
 `9129b267`. No source claim has passed acceptance.
 
-**Current task C3–4, A2 and F14.** The hard unsolved connections in
+**Current task C4–5, A3 and F15.** The hard unsolved connections in
 1.2 are A–D in the [dependency table](#dependency-graph-and-outstanding-milestones).
 The geometric assumptions of a fibration and positivity of its direct
 image remain open. In particular an analytic descent law is not automatic
 from the bare data we have proved so far.
 
-* C3 (volume). Check `projection_trace_of_det_eq` with the actual
-  frame and initial metric of HorizontalNull. Input only the block
-  form and volume equality. Obtain idempotence and complex trace d
-  including d = 0.
-* C4 (integrator). Test `levi_symbol_pos` in
-  `/workspace/scratch/LeviSymbol.lean` on the inverse metric.
-  [LeviTrace](../../test/LeanGeometryTests/ShrinkerLeviTrace.lean)
-  at 54ba4335 expresses the complex trace as a sum over fixed
-  directions with smooth coefficients. Test the variable coefficient
-  elliptic theorem in the pinned
-  `TauCeti.Analysis.Distribution.WaveFrontSet.EllipticRegularity`
-  (building, `../scratch/elliptic.log`). The principal symbol is the
-  same directional expression evaluated on a rank-one matrix. Convert
-  the directional distributional Levi formulas for G/a using C3 to
-  a smooth right side. Restrict to a ball with a smooth extension of
-  each coefficient. Obtain smoothness of the original continuous
-  representative. This would remove the extra smoothness assumption
-  in C without relying on a smooth regular-value set alone.
-* A2 (cone). CompactHolomorphic at 4133b73e and FiberFlow at 9c70a5c0
+* C3–4 (integrator, volume). SchurProjection at c0712de6 and
+  HorizontalProjectionTrace at 9de98d24 now give projection and complex
+  trace d on the same gradient flow, including d = 0. LeviTrace at
+  54ba4335, LeviSymbol at 9c9a14b3 and LeviCoefficients at ed3fe0d8
+  expand contractions in fixed directions with globally smooth local
+  multipliers. LeviDistribution at 529e6c09 and LeviSum at 05239097
+  turn the weak tests into the operator equation with constant right
+  side. Test the actual
+  `Distribution.singularSupport_sum_smul_smulLeftCLM_iteratedLineDerivOp_of_forall_ne_zero`
+  on these data. The pinned WaveFrontSet.EllipticRegularity dependency
+  is building (`../scratch/elliptic.log`). SmulLeft and SingularSupport
+  are also building (`../scratch/eldist.log`). Use SmoothDistribution
+  (volume) to recover pointwise smoothness. Drafts in
+  `/workspace/scratch` are LeviElliptic.lean, LeviRegularity.lean
+  and InverseMetric.lean. PreLeviRegularity.lean is only an external
+  consumer probe, with the first theorem as input.
+* C5 (integrator). Apply the weak trace theorem to G/a in Euclidean
+  charts using the actual inverse metric. Retest the directions
+  against the smooth representative to identify the weak matrix with
+  the continuous Hessian almost everywhere. Transfer the projection
+  identity everywhere by continuity. The volume equality must
+  eventually hold almost everywhere on the whole space.
+* A3 (cone). CompactHolomorphic at 4133b73e and FiberFlow at 9c70a5c0
   descend the flow through chains of compact holomorphic images.
-  AnalyticDescent at 6129b115 and FiberRegular at e0ce67c7 derive
-  the ambient germs and regular-value invariance using the local
-  analytic descent law. Next prove openness and construct submersion
-  coordinates and holomorphic sections for PrimitiveBlocks.
-* F14 (primitive). PrimitiveInterpolation at 9d4c27bd and
+  AnalyticDescent at 6129b115 and FiberRegular at e0ce67c7 give
+  ambient germs and regular-value invariance using local analytic
+  descent. FiberSubmersion at 9ee76339 gives openness. FiberChart
+  at f03c85c7 constructs the holomorphic product coordinates and
+  sections. Next pass these to PrimitiveBlocks and keep the original
+  tensor, descent and regularity data on one flow.
+* F15 (primitive). PrimitiveInterpolation at 9d4c27bd and
   PrimitiveNormalized at 04160481 give the tested mixed identity.
-  Try Stokes with d flat horizontal slots for independence of the
-  normalized vertical pushforward from the interpolation parameter.
-  Then test linear functions against the distributional derivatives
-  of this pushforward. The primitive on the base is G/a.
+  PrimitiveTraceMass at 6e514f15 reduces trace mass convergence to
+  pushforwards and positivity. PrimitiveFixedVertical at 970b20e6
+  and PrimitiveVerticalTest at 26e68131 prove invariance through the
+  interpolation using d flat slots in Stokes. Next use affine tests
+  to show all distributional derivatives of the common pushforward
+  vanish. Apply the pinned Constancy.Basic on a ball to get the same
+  factor times Lebesgue measure. The base primitive is G/a.
 * C1–2. SchurSaturation at d5daa836 and SchurHorizontal at 0328386d
   produce lifts preserving length. HorizontalRicci at 9f3ddc47 and
   HorizontalNull at 9054464a give nonzero Ricci-null vectors from
@@ -171,7 +180,7 @@ support is compact by properness on the ambient space. This bypasses
 resolution for the particular tests here. ConeEquations groups equal
 monomial weights before separating distinct real exponents.
 
-**Concurrent task F13.** [Shrinker's limit](../../test/LeanGeometryTests/ShrinkerLimit.lean)
+**Background F1–13.** [Shrinker's limit](../../test/LeanGeometryTests/ShrinkerLimit.lean)
 at 761f2dfa gives one shift b and one holomorphic gradient flow Φ with
 F_t = exp(−2at)(f ∘ Φ_t + b) decreasing locally uniformly to a locally
 Lipschitz G. G scales by exp(2at). The scalar estimate at aa45a234 gives
