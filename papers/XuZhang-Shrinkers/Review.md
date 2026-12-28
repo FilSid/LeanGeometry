@@ -192,3 +192,34 @@ Backward limits of complex characters give the unique fixed character. Reducedne
 The two pushforwards agree up to exp(−b), vanish on the complement of the regular image and have finite mass on every compact set. This statement does not identify a recursive Monge–Ampère product. The source links to the coordinate algebra, complexified action, regular geometry and current are still needed.
 
 Eight registered clients, including the chart Cauchy inequality, passed a combined strict check. Additional tests recovered a holomorphic projection from the new generators without assuming injectivity of evaluation separately, and excluded singular complex points in dimension one. Twenty declarations used only `propext`, `Classical.choice` and `Quot.sound`.
+
+## Affine cone rigidity and the smooth potential limit
+
+**Reviewer** `source_review`
+**AffineRigidity** `7bbc32d808b20b0ef2fb75b30a09d3333204a085`
+**ShrinkerLimit** `761f2dfac0072222a71e2a0256f00f2bab95063f`
+
+Both supporting results pass independent review against Xu–Zhang §§3–4.
+
+From ordinary affine generators the first result derives positive homogeneous coordinates, the equations and projection needed at the singular set, and the vertex weight bound. The regular metric is Ricci-flat with the stated warped pairing. The same anticanonical component yields the canonical density and both ambient pushforwards agree up to exp(−b). The hypotheses still include the analytic realization, compatible action and flow, section family, local regular potential and weighted estimates. Evaluation need not exhaust all complex points. The global current and pluripotential product remain to be identified. The separate eigensection lemma assumes a finite character expansion.
+
+For nonnegative Ricci curvature the second result constructs a nonnegative locally Lipschitz limit G on the whole smooth space. One gradient flow supplies local uniform convergence, G ∘ Φ_t = exp(2at) G, and metric monotonicity. Cauchy–Schwarz and both time-zero bounds give the required common chart estimate. The Hamilton identity is used internally. The integral potentials, distributional metric limit, descent, smoothness and splitting remain open. At general scale a the expected limit of the integral potentials is G/a.
+
+Five registered clients passed together in a strict check. Independent applications recovered the shift F−F(o), its gradient norm identity, pointwise convergence and comparison with the original metric on the same flow. Six audited declarations used only `propext`, `Classical.choice` and `Quot.sound`.
+
+## Cartier sections and the Reeb action
+
+**Reviewer** `source_review`
+
+* CartierWeights, CartierFiber and CartierFamily through `4d9f2ed732f15b77ebe4d5eb7ceb3e404a1ef3e5`, with the coefficient lemma in `cac690ae7cd88ef65c380a6e1b56aade631dfa05`
+* ReebFlow at `db44033ccb813eb574712a60058fb6ee8258eaed`
+* SmoothAction at `8aecdcbd56cbb2ae2f18d80d860df7f7354feb1b`
+* AffineAction at `aaa21c1d922abb292a344fa87865a0533bc133e4`
+
+These supporting results match the indicated steps of Xu–Zhang §4. Invertibility gives a section generating at the vertex. Dual evaluation gives closed zero sets, and independence of characters extracts eigensections even when restricted weights coincide. The inverse section action induces forward transport in the fibres. Its regular coefficient gains the m-th power of the Jacobian, with the opposite exponent on the dual.
+
+Evaluation on all complex points and finite character expansions produce a continuous complex flow. Localization proves invariance of the smooth locus. Ambient holomorphic lifts of regular charts give joint holomorphicity. In the convention P(z) = exp(−izξ), the derivative along imaginary time is J grad f. Complex linearity therefore gives grad f in real time. This has the correct sign for P(z)x = exp(z)x.
+
+The remaining inputs include the analytic realization and chart lifts, equivariant invertible module with anticanonical coefficient laws, and character expansions for the complexified action. The real dilation and compact rotation must use that same action. The singular current and global product still need identification.
+
+Six registered clients passed in a combined strict check. Additional applications obtained a single module section nonzero everywhere with nonvanishing regular coefficients, and the gradient flow on the smooth locus equivariant for the real restriction of the ambient action. Sixteen declarations used only `propext`, `Classical.choice` and `Quot.sound`. The check used available compiled modules. The joint rebuild remains a separate audit.

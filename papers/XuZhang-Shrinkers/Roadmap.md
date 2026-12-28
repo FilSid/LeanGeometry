@@ -11,7 +11,7 @@ The [previous results](README.md) and [independent review](Review.md)
 cover successive supporting revisions. The initial return point was
 `9129b267`. No source claim has passed acceptance.
 
-**Current task S11.** The [affine rigidity test](../../test/LeanGeometryTests/ShrinkerAffineRigidity.lean)
+**Current task S11–S13.** The [affine rigidity test](../../test/LeanGeometryTests/ShrinkerAffineRigidity.lean)
 at 7bbc32d8 now constructs positive coordinates, equations of the singular
 set, the short finite projection and the canonical weight bound using
 the same affine presentation. It proves the regular cone metric and
@@ -20,19 +20,36 @@ nullity of the singular complement. This does not yet identify the
 given current there. The action on functions includes the complexified
 dilations exp(−itξ). The compact torus alone acts by rotations.
 
-**Next Lean test.** Remove the separate holomorphic-gradient, velocity
-and smooth-flow assumptions of rigidity_of_affine_action. For a
-holomorphic ℂ-action in regular charts, the derivative in the imaginary
-direction is J∇f by Definition 2.7. Show in
-`/workspace/scratch/ReebFlow.lean` that the real time restriction has
-velocity ∇f, its chart field is holomorphic and the chart maps have the
-joint regularity used by AffineRigidity. Then obtain this action from
-the weight decomposition and regular embedded charts. Check that
-algebraic automorphisms preserve the smooth locus. In parallel, build
-the anticanonical family from the equivariant invertible module (cone)
-and mixed integration by parts from polarized determinants (volume).
-For the singular current test and unresolved extension of a bounded
-weak local potential see [CurrentTargets](CurrentTargets.md).
+[TorusFlow](../../test/LeanGeometryTests/ShrinkerTorusFlow.lean)
+at eaf13139 now supplies both complex actions and all three regular
+flow hypotheses from the infinitesimal rotation in affine coordinates.
+SmoothAction proves invariance of the smooth locus by localization.
+The charts have local ambient holomorphic lifts. Evaluation covers
+all complex points. [CartierTensor](../../test/LeanGeometryTests/ShrinkerCartierTensor.lean)
+and [CartierFamily](../../test/LeanGeometryTests/ShrinkerCartierFamily.lean)
+convert an equivariant invertible module on the affine variety and
+its tensor restriction into generating eigenframes on the same flow.
+
+**Next Lean test.** Combine these two constructions in
+`/workspace/scratch/TorusRigidity.lean`. Use the Laurent coactions on
+functions and sections to eliminate both finite character expansions.
+Check the original homogeneous metric pairing in arbitrary charts,
+invariance under the complete rotation and one global section supplying
+the same density and both measure identities.
+
+**Current obstruction S13.** The vertex argument still consumes a
+bounded C² local representative on the regular locus. Test the weak
+Levi identities against smooth compactly supported functions in each
+Euclidean chart. Compare with the existing smooth solution from the
+soliton equation, use TauCeti's Weyl lemma on the difference (cone)
+and glue the representatives using preservation of null sets by
+chart changes (integrator). Build the pinned dependency with
+`lake build --wfail +TauCeti.Analysis.InnerProductSpace.Harmonic.Weyl`.
+The [current targets](CurrentTargets.md) distinguish the full current
+equality and the recursive product identity. The independent
+[criterion](Criterion.md) also discusses the shorter non-pluripolar
+formulation and the unverified convention in Li. Volume is checking
+the mixed integration by parts identities. The original scope stays open.
 
 **S7 checked.** On a compact neighborhood avoiding the other singular
 points over u(o), apply the maximum principle with the penalty
@@ -92,15 +109,16 @@ curvature and everywhere positive Ricci. Neither eliminates A–D.
 | S7 | integrator | Bound the equivariant weight by the local potential | VertexWeight reviewed at dc90fbfe |
 | S8 | volume | Construct u from the normal affine coordinate ring via codimension and Noether normalization | Reviewed at 3064852a |
 | S9 | cone | Recover finite positive homogeneous generators from the algebraic torus | Reviewed at 5c9950a5 |
-| S10 | integrator | Prove the global current and normalized measure identities including the singular set | Mixed determinant through 338749c0, geometric IBP pending |
-| S11 | integrator | Obtain complex flow, regularity and velocity from the Reeb action | Next |
-| S12 | cone | Construct the family of eigenframes from Cartier data | Character separation at 44fbb7e1 |
+| S10 | integrator | Prove the global current and normalized measure identities including the singular set | Mixed reference measure at e9885926, diagonal IBP pending |
+| S11 | integrator | Obtain complex flow, regularity and velocity from the Reeb action | TorusFlow at eaf13139 |
+| S12 | cone | Construct the family of eigenframes from Cartier data | CartierFamily at 4d9f2ed7 and CartierTensor at 2cd3fe1f |
+| S13 | cone, integrator | Bounded weak potential to a smooth regular representative | Weyl lemma and coordinate tests |
 | F2 | cone | Unique maximal trajectory and continuation by finite endpoint limits | GradientComplete at 928e6205 |
 | F3 | volume | Metric speed, Cauchy criterion and limits | GradientEndpoint at a357bcb0 |
 | F4 | integrator, cone | Smooth dependence and holomorphic slices of the complete flow | GradientFlow reviewed at 598f8344 |
 | F5 | integrator | Pull back using the actual differential on all real times | GlobalMonotonicity reviewed at e994600c |
 | F6 | integrator | Local Lipschitz estimates and convergence of normalized potentials | ShrinkerLimit at 761f2dfa |
-| F7 | integrator | Time-integrated primitives and their Hessian | Next |
+| F7 | primitive, integrator | Time-integrated primitives and their Hessian | Next |
 
 Local probes and checked scratch sources live in `/workspace/scratch`.
 The resumption probe is `ResumeProbe.lean` there. It exposed the missing
