@@ -11,7 +11,49 @@ The [previous results](README.md) and [independent review](Review.md)
 cover successive supporting revisions. The initial return point was
 `9129b267`. No source claim has passed acceptance.
 
-**Current task S13.** The [affine rigidity test](../../test/LeanGeometryTests/ShrinkerAffineRigidity.lean)
+**Current task S14, S13 and F10 in parallel.** The immediate missing
+step in 1.5 is equality with the given current across the singular set.
+[MixedRemoval](../../test/LeanGeometryTests/ShrinkerMixedRemoval.lean)
+at 2a4003d7 passes to the limit once the two potential tests are
+integrable. [MixedCutoff](../../test/LeanGeometryTests/ShrinkerMixedCutoff.lean)
+at fdb72706 cancels all derivatives of a cutoff through a short
+projection u. ProjectedSupport at b9dce539 and SingularPolynomial
+at 1efd022e localize the test on the regular manifold.
+
+**Next Lean test S14.** For continuous D nonnegative off one compact
+subset of the regular part, deduce Integrable D from zero integrals
+of compact truncations qⱼD with 0 ≤ qⱼ ≤ 1 tending to D almost
+everywhere. Test `integrable_of_compact_negative_part` in
+`/workspace/scratch/CutoffMass.lean`. Use mixed Stokes against one
+on qⱼ ρ(u) ζ |p|². The shell where ζ varies and ρ is nonzero must
+be compact in the smooth locus. Prove shell separation for a finite
+singular fiber and all sufficiently small signed perturbations (cone).
+Transfer polynomial nullity on the full rank set using local inverse
+charts (volume). Remove the perturbations by multilinearity and the
+parallelogram identity (integrator). Bound a smooth ambient Hessian
+by a multiple of the flat metric on its compact support. The
+[review proposal](Review.md#proposed-shortcut-for-the-current-and-mixed-powers)
+records the scalar test and remaining comparison issues. The extended
+notes are in `/workspace/scratch/rank-one-current.md`.
+
+**Parallel S13.** LeviCoordinates at b321f310 and ChartSolitonPotential
+at 8d94ce42 give the comparison solution and the correctly normalized
+polarization. ChartRepresentative at 84e7b95a and BoundedRepresentative
+at 56c8ebee give the global bound and regular Hessian. Build the pinned
+`lake build --wfail +TauCeti.Analysis.InnerProductSpace.Harmonic.Weyl`
+(log `../scratch/weyl.log`), then check WeakPotential and RegularPotential
+in `../scratch` against the real import. Only the signature preflight
+has passed. Feed the bounded weak chart tests into TorusRigidity.
+Normalize the result by subtracting the vertex value.
+
+**S10 measure.** TruncatedVolume at 4af4f323 and AmbientProduct at
+cac3431d recover the pushforward regular volume by strict truncations
+for every positive reference metric. The convention is extension by
+zero of the non-pluripolar measure. See [current targets](CurrentTargets.md)
+and the [criterion](Criterion.md) for the distinct recursive product
+and outstanding source convention.
+
+**Previous S11–12.** The [affine rigidity test](../../test/LeanGeometryTests/ShrinkerAffineRigidity.lean)
 at 7bbc32d8 now constructs positive coordinates, equations of the singular
 set, the short finite projection and the canonical weight bound using
 the same affine presentation. It proves the regular cone metric and
@@ -35,36 +77,9 @@ uses Laurent coactions on functions and sections. Equivariance of the
 anticanonical tensor on the smooth locus remains part of the geometric
 input. It gives the real dilation pairing and rotation invariance,
 a nowhere vanishing section and the regular cone geometry with
-pushforward volumes. The strong public test passed. Independent review
-covers AffineAction and CartierFamily. It still needs to cover the new
-composite and clients.
-
-**Next Lean test S13.** In `/workspace/scratch/LeviCoordinates.lean`,
-check weakLevi_coordinates and localDDC_eq_of_weakLevi, with exactly
-the factor 1/2 from the two real directions. At 84e7b95a
-[ChartRepresentative](../../test/LeanGeometryTests/ShrinkerChartRepresentative.lean)
-glues continuous representatives across smooth changes of chart.
-Combine this with the chart soliton potential and the single-chart
-Weyl lemma to prove existence of a bounded C² potential matching the
-current on the regular charts. Then apply TorusRigidity using the
-distributional local tests. Direct checks of the external drafts use
-`../scratch/check ../scratch/<Name>.lean` after the relevant Lake builds.
-
-**Current obstruction S13.** The vertex argument still consumes a
-bounded C² local representative on the regular locus. Test the weak
-Levi identities against smooth compactly supported functions in each
-Euclidean chart. Compare with the existing smooth solution from the
-soliton equation, use TauCeti's Weyl lemma on the difference (cone)
-and glue the representatives using preservation of null sets by
-chart changes (integrator). Build the pinned dependency with
-`lake build --wfail +TauCeti.Analysis.InnerProductSpace.Harmonic.Weyl`.
-The [current targets](CurrentTargets.md) distinguish the full current
-equality and the recursive product identity. The independent
-[criterion](Criterion.md) also discusses the shorter non-pluripolar
-formulation and the unverified convention in Li. Mixed integration by parts for a compact test on the smooth locus
-is checked at 3a2d4e2e. SingularPolynomial at 1efd022e gives a nonzero
-relation on the projected singular set. Volume is deriving the cofactor
-formula and vanishing of the mixed terms for a projection cutoff. The original scope stays open.
+pushforward volumes. The strong public test passed. Independent review covers
+the composite at 785e2ed5 and strict truncations at 4af4f323.
+A new review must cover the weak and singular extensions.
 
 **S7 checked.** On a compact neighborhood avoiding the other singular
 points over u(o), apply the maximum principle with the penalty
@@ -84,14 +99,20 @@ support is compact by properness on the ambient space. This bypasses
 resolution for the particular tests here. ConeEquations groups equal
 monomial weights before separating distinct real exponents.
 
-**Concurrent task F7.** [Shrinker's limit](../../test/LeanGeometryTests/ShrinkerLimit.lean)
+**Concurrent task F10.** [Shrinker's limit](../../test/LeanGeometryTests/ShrinkerLimit.lean)
 at 761f2dfa gives one shift b and one holomorphic gradient flow Φ with
 F_t = exp(−2at)(f ∘ Φ_t + b) decreasing locally uniformly to a locally
 Lipschitz G. G scales by exp(2at). The scalar estimate at aa45a234 gives
 2 exp(−2as) ∫₀ˢ exp(2at) F_t dt → G/a locally uniformly by splitting
-at a fixed large time. For the same primitives U_s prove
-ω_s = exp(−2as)ω + ddC U_s by integrating the pullback derivative.
-No uniform convergence of the metric coefficients has been proved.
+at a fixed large time. PrimitiveLimit at d99f7f7e gives the exact formula
+ω_s = exp(−2as)ω + ddC U_s. PrimitivePairing at 04868dee identifies
+the limit in directional weak Levi tests. PrimitiveVelocity at 01e4fd5f
+identifies the limiting pairing on the gradient. PrimitiveGradient at
+51924597 gives C¹ regularity of G and the derivative estimate.
+Next construct the limiting Hermitian matrix in every chart, with
+positive semidefinite differences from each rescaled metric. Prove
+its change of chart and homogeneity. No uniform convergence of metric
+coefficients has been established.
 The pinned
 DifferentialGeometry modules Flow.Complete and LinearGrowthComplete
 are not exposed as build roots. Flow.CompactSupport built successfully
@@ -128,12 +149,15 @@ curvature and everywhere positive Ricci. Neither eliminates A–D.
 | S11 | integrator | Obtain complex flow, regularity and velocity from the Reeb action | TorusFlow at eaf13139, TorusRigidity at 785e2ed5 |
 | S12 | cone | Construct the family of eigenframes from Cartier data | CartierFamily at 4d9f2ed7 and CartierTensor at 2cd3fe1f |
 | S13 | cone, integrator | Bounded weak potential to a smooth regular representative | WeakLevi and ChartRepresentative checked, Weyl dependency compiling |
+| S14 | integrator, volume, cone | Establish local mass and pass mixed tests through the singular set | Projection cutoffs and Fatou estimate in progress |
 | F2 | cone | Unique maximal trajectory and continuation by finite endpoint limits | GradientComplete at 928e6205 |
 | F3 | volume | Metric speed, Cauchy criterion and limits | GradientEndpoint at a357bcb0 |
 | F4 | integrator, cone | Smooth dependence and holomorphic slices of the complete flow | GradientFlow reviewed at 598f8344 |
 | F5 | integrator | Pull back using the actual differential on all real times | GlobalMonotonicity reviewed at e994600c |
 | F6 | integrator | Local Lipschitz estimates and convergence of normalized potentials | ShrinkerLimit at 761f2dfa |
-| F7 | primitive, integrator | Time-integrated primitives and their Hessian | Scalar convergence at aa45a234, parameter differentiation in progress |
+| F7 | primitive, integrator | Time-integrated primitives and their Hessian | PrimitiveLimit at d99f7f7e |
+| F8–9 | primitive | Identify the weak limit and prove C¹ regularity | PrimitivePairing at 04868dee and PrimitiveGradient at 51924597 |
+| F10 | primitive | Construct the limit tensor and its transformation laws | Polarization in progress |
 
 Local probes and checked scratch sources live in `/workspace/scratch`.
 The resumption probe is `ResumeProbe.lean` there. It exposed the missing
@@ -166,9 +190,9 @@ corresponding statements work from the stated inputs alone.
 
 ## Delivery gate
 
-At 3ee6a425 the 104 changed library modules and their 104 clients built
-together with warnings as errors. The transitive audit covered 946
-declarations, 489 private, finding only the three standard axioms.
+At 84e7b95a the 135 changed library modules and their 135 clients built
+together with warnings as errors. The transitive audit covered 1276
+declarations, 672 private, finding only the three standard axioms.
 Repeat after changes.
 
 Continue on the same branch with small checked commits and milestone pushes.

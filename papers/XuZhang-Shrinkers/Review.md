@@ -223,3 +223,27 @@ Evaluation on all complex points and finite character expansions produce a conti
 The remaining inputs include the analytic realization and chart lifts, equivariant invertible module with anticanonical coefficient laws, and character expansions for the complexified action. The real dilation and compact rotation must use that same action. The singular current and global product still need identification.
 
 Six registered clients passed in a combined strict check. Additional applications obtained a single module section nonzero everywhere with nonvanishing regular coefficients, and the gradient flow on the smooth locus equivariant for the real restriction of the ambient action. Sixteen declarations used only `propext`, `Classical.choice` and `Quot.sound`. The check used available compiled modules. The joint rebuild remains a separate audit.
+
+## Polarized action, mixed Stokes and strict truncations
+
+**Reviewer** `source_review`
+
+* TorusRigidity through `785e2ed5f90febf63ef369bafebb8c8151b10591`, including LaurentCoaction, LaurentReeb, EmbeddedVelocity, TorusFlow, CartierTensor and ReebInvariant
+* Mixed determinants, densities and Stokes, plus WeakLevi through `3a2d4e2eebdf1eeef6f7fc64d3ace48068c7ea4e`
+* TruncatedVolume at `4af4f3235fa77d9bbe37ce934e2b9a8a7f55eebd`
+
+These supporting results pass review against Xu–Zhang §4. Evaluation of the Laurent tensors gives finite character expansions. The strict Reeb condition applies to nontrivial occurring characters of functions. The section weights can have either sign. Pullback of the m top forms gives the m-th Jacobian power for anticanonical coefficients. The complex flow uses the original coordinates. Its imaginary direction gives the Reeb rotations and real time gives the gradient flow. A single nowhere vanishing section gives the canonical regular density. Its comparison factor exp(−b) is independent of the additive shift making the radial potential zero at the vertex.
+
+The mixed determinant is normalized by n!, recovers the determinant on the diagonal and gives |det B|²/n! on rank-one rows. It is nonnegative for semidefinite factors. The ratio to a positive reference determinant removes the chart Jacobian. On a complex manifold of dimension N the single Hessian slot gives the trace divided by N, and the divergence factor is 2N. Compact localization and polarization give symmetry for one compact test, an unrestricted smooth second potential and semipositive closed remaining slots. Compactness here is on the regular manifold. An ambient compact support meeting the singular locus needs an additional argument.
+
+Strict truncations use the Hessian of max(f,−k) on f > −k. The crease has been excluded. Their supremum recovers the regular Riemannian volume for every smooth potential with positive complex Hessian. With the explicit non-pluripolar convention of extension by zero, this gives the desired measure after pushforward. It proves no equivalence with a separately defined recursive product.
+
+Eighteen registered clients passed combined strict checks. Additional applications verified complex-time scaling by exp(2 Re z) for F−F(o), uniqueness of the gradient flow selected by the action, Stokes against the constant one, and the dimension-two rank-one normalization. A joint test also derived stabilization for every k > 0 of the shifted cone potential and the ambient measure equation for the same frame and arbitrary reference metric. Forty-eight declarations used only `propext`, `Classical.choice` and `Quot.sound`. These client checks used available compiled modules.
+
+Theorem 1.5 remains pending. The analytic and algebraic data must represent the given polarized cone and Cartier power. The bounded regular potential, global psh assertion and equality with the original current are separate issues. WeakLevi supplies the correctly normalized chart tests and local integrability tools.
+
+### Proposed shortcut for the current and mixed powers
+
+This is a mathematical proposal outside the checked declarations. For current equality alone test against η times the wedge α of D|uᵢ|² for n−1 ambient linear forms. Choose a polynomial P vanishing on the projection of the singular set. Insert a smooth cutoff in |P(u)|² tending to one off its zero set. Its differentiated terms vanish against α. The weak local potential law and the smooth restriction of the current give the same integral as compact regular Stokes for F. Passing to the limit requires integrability of the two potential terms and nullity of the omitted set for the tested density. No derivatives of the bounded local potential are needed.
+
+For a recursive-product proof, allow arbitrary smooth globally semipositive ambient forms in the remaining slots. Establish the degree-zero symmetry first for constant tuples by projection cutoffs. On compact supports dominate each variable slot by a multiple of the flat ambient form. The convex logarithmic cutoff errors are then controlled by the constant case, using positivity and the quadratic cross-term estimate. After passing one recurrence, obtain the next symmetry by inserting Dζ as (Dζ+cβ)−cβ for a compact ambient test ζ and flat positive β. Both terms are semipositive for large c. Permutation of the resulting Hessian slots gives symmetry without differentiating their coefficients.
