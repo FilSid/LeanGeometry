@@ -293,6 +293,7 @@ import LeanGeometryTests.ShrinkerProjectionCutoff
 import LeanGeometryTests.ShrinkerProjectionHessian
 import LeanGeometryTests.ShrinkerProjectionMass
 import LeanGeometryTests.ShrinkerProjectionNull
+import LeanGeometryTests.ShrinkerProjectionPositive
 import LeanGeometryTests.ShrinkerProjectionShell
 import LeanGeometryTests.ShrinkerProjectionShellData
 import LeanGeometryTests.ShrinkerPullback
