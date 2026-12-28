@@ -171,6 +171,7 @@ import LeanGeometryTests.ShrinkerHorizontalSpectrum
 import LeanGeometryTests.ShrinkerHorizontalSubmersion
 import LeanGeometryTests.ShrinkerMetric
 import LeanGeometryTests.ShrinkerProduct
+import LeanGeometryTests.ShrinkerPullback
 import LeanGeometryTests.ShrinkerRealProduct
 import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.ShrinkerScalar
