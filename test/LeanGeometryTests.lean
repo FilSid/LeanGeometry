@@ -202,6 +202,7 @@ import LeanGeometryTests.ShrinkerLogWeights
 import LeanGeometryTests.ShrinkerMetric
 import LeanGeometryTests.ShrinkerMoments
 import LeanGeometryTests.ShrinkerMonotonicity
+import LeanGeometryTests.ShrinkerOrbitBounds
 import LeanGeometryTests.ShrinkerPairing
 import LeanGeometryTests.ShrinkerPotential
 import LeanGeometryTests.ShrinkerProduct
