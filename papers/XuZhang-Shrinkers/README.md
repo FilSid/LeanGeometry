@@ -35,7 +35,11 @@ obtain a gradient trajectory for all real times through each point.
 gives one jointly smooth flow with holomorphic slices. Its differential
 occurs in the actual rescaled metric in
 [GlobalMonotonicity](../../test/LeanGeometryTests/ShrinkerGlobalMonotonicity.lean).
-Pointwise limits there still need identification and regularity.
+[ShrinkerLimit](../../test/LeanGeometryTests/ShrinkerLimit.lean) uses the
+metric comparison and Cauchy inequality to get a common local Lipschitz
+bound and local uniform convergence of the rescaled potential. It gives
+homogeneity with the original scale. Identification of the limiting
+form and its further regularity remain open.
 
 - **Volume.** FiberDensityCurvature derives the second derivative and
   concavity of the log density in holomorphic orbit coordinates.
@@ -152,13 +156,6 @@ ambient weights give the sublevel and backward bounds. This client
 proves regular-locus Ricci vanishing and the radial homeomorphism with
 zero set exactly over the vertex.
 
-**Open.** Starting with the polarized klt variety, current and soliton of
-Definition 2.7, construct the invariant potential and flow, establish
-the homogeneous coordinates, the equations for the singular locus,
-local potential bounds and the measure comparison. Prove
-the global singular Monge–Ampère equation and cone structure for the
-given metric and polarization.
-
 ## Progress on the actual measures and singular locus
 
 [AmbientRigidity](../../test/LeanGeometryTests/ShrinkerAmbient.lean)
@@ -174,8 +171,18 @@ zeros using properness.
 [PolarizedCone](../../test/LeanGeometryTests/ShrinkerPolarized.lean)
 combines the canonical measure comparison with the regular warped
 metric and ambient radius, conditional on the affine data and the
-bound at the vertex. The analytic and algebraic input constructions
-and the singular current identification are still open.
+bound at the vertex.
+[AffineRigidity](../../test/LeanGeometryTests/ShrinkerAffineRigidity.lean)
+derives this bound from a bounded local potential on the regular charts.
+It starts with a normal domain, ordinary generators and an action on
+functions including the complexified dilations. It constructs the
+positive coordinates, the equations and the projection and proves the
+volume identities for the pushforwards on the ambient space.
+
+**Open.** Construct the flow and anticanonical family from the source
+data. Justify the smooth representative of the bounded local potential,
+the singular current identification and the singular cone statement
+for the original metric and polarization.
 
 ## Verification at `41075170798357c5ed7378e1b75fbb74ac7a973b`
 

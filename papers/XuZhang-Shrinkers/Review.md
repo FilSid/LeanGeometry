@@ -168,3 +168,27 @@ For a singular vertex the upper estimate needs a projection of dimension s with 
 Six registered clients passed in a strict combined check. An independent test composed the affine, homogeneous, vertex and rigidity results to obtain regular Ricci flatness and the volume comparison with no supplied weight bound. A further test used a zero-dimensional projection for finite singular sets when n ≥ 2. Eight declarations used only `propext`, `Classical.choice` and `Quot.sound`.
 
 The finite projection in general, the regular representative of the bounded weak potential, the affine and action data, the frame family and the remaining geometric identifications still require justification from the source hypotheses. The global current and Monge–Ampère conclusions remain open.
+
+## Global rescaling and affine defining functions
+
+**Revision** `e994600c3d029d68acf3cc1410c6a5c7b7c32d71`, including `780125f9` and `d501ae64`
+**Reviewer** `source_review`
+
+The supporting results pass source review. One global flow and one Hamilton shift give both monotonicities. The vectors in the metric calculation are spatial derivatives of the time map. The pairing agrees in arbitrary valid target charts, even when an orbit leaves a previous chart. With scale a, the derivatives are −2 exp(−2at) times the complex scalar along the orbit and the pulled-back Ricci pairing respectively. Both families are nonnegative for every real time. Their pointwise limits still need the local regularity, rank and geometric arguments of §3.
+
+On the affine side the same generating coordinates give continuous evaluations, holomorphic restrictions and a homogeneous tuple with the exact prescribed common zero set. The identification of the regular locus with the smooth complex points remains an input.
+
+The three registered clients, a zero-time and positive-time comparison against the original metric and potential, and applications from algebra generators through the vertex weight bound to regular Ricci flatness and the volume comparison passed under strict options. The six declarations checked used only `propext`, `Classical.choice` and `Quot.sound`. All four main results remain pending.
+
+## Normality, homogeneous generators and ambient measures
+
+**Revision** `5c9950a555ee3e6548416afb5858552075bfe082`
+**Reviewer** `source_review`
+
+The supporting results pass review. Smoothness at every prime of height at most one yields the required height bound for the whole singular ideal. No irreducibility of its zero locus is assumed. Noether normalization, the quotient dimension inequality and separation of rational points by their kernels give a projection with finite fibres in fewer than n−1 coordinates when a singular point exists.
+
+Backward limits of complex characters give the unique fixed character. Reducedness and finite generation then force the invariant functions to be scalars. Discarding these components leaves positive homogeneous generators, with the original topology and holomorphic chart restrictions. In applying this result to the paper, the action on functions must include pullback along the complexified dilations exp(−itξ). The compact torus alone cannot realize positive real exponential weights.
+
+The two pushforwards agree up to exp(−b), vanish on the complement of the regular image and have finite mass on every compact set. This statement does not identify a recursive Monge–Ampère product. The source links to the coordinate algebra, complexified action, regular geometry and current are still needed.
+
+Eight registered clients, including the chart Cauchy inequality, passed a combined strict check. Additional tests recovered a holomorphic projection from the new generators without assuming injectivity of evaluation separately, and excluded singular complex points in dimension one. Twenty declarations used only `propext`, `Classical.choice` and `Quot.sound`.

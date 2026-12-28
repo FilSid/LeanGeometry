@@ -11,32 +11,28 @@ The [previous results](README.md) and [independent review](Review.md)
 cover successive supporting revisions. The initial return point was
 `9129b267`. No source claim has passed acceptance.
 
-**Current task S8–S9.** The next integration test is to obtain the
-regular metric, mass comparison and ambient radius of
-[PolarizedCone](../../test/LeanGeometryTests/ShrinkerPolarized.lean)
-from a normal affine algebra and Definition 2.7 on its smooth points.
-Remove the input equations using
-[ConeAffineFamily](../../test/LeanGeometryTests/ShrinkerAffineFamily.lean)
-and remove all weight bounds using
-[VertexWeight](../../test/LeanGeometryTests/ShrinkerVertexWeight.lean).
-The latter uses a bounded regular representative of a local potential
-at the vertex. An independent test in [Review](Review.md) has already
-checked their composition with a projection supplied.
+**Current task S11.** The [affine rigidity test](../../test/LeanGeometryTests/ShrinkerAffineRigidity.lean)
+at 7bbc32d8 now constructs positive coordinates, equations of the singular
+set, the short finite projection and the canonical weight bound using
+the same affine presentation. It proves the regular cone metric and
+both pushforward volume identities including compact finiteness and
+nullity of the singular complement. This does not yet identify the
+given current there. The action on functions includes the complexified
+dilations exp(−itξ). The compact torus alone acts by rotations.
 
-**Next Lean test.** For the singular vertex o construct s+1 < n and u
-with finite singular fibre over u(o) using the normality of the
-coordinate ring. Test `exists_finite_singular_projection_on` with
-`regular_evaluation` and `anticanonical_weight_bounded`. Assemble the
-regular conclusions in `/workspace/scratch/AffineRigidity.lean` with
-the original measure. In parallel obtain positive generators from
-finite weight decompositions and uniqueness of the fixed character.
-Next justify joint smoothness and the velocity of the action on the
-regular charts, construct the anticanonical family, and connect weak
-local potentials to their smooth representatives there. For the
-remaining ambient conclusion see the
-[independent current targets](CurrentTargets.md). These are open
-proof obligations. On the present pins, no proof of the singular
-current and the full Monge–Ampère conclusion is available yet.
+**Next Lean test.** Remove the separate holomorphic-gradient, velocity
+and smooth-flow assumptions of rigidity_of_affine_action. For a
+holomorphic ℂ-action in regular charts, the derivative in the imaginary
+direction is J∇f by Definition 2.7. Show in
+`/workspace/scratch/ReebFlow.lean` that the real time restriction has
+velocity ∇f, its chart field is holomorphic and the chart maps have the
+joint regularity used by AffineRigidity. Then obtain this action from
+the weight decomposition and regular embedded charts. Check that
+algebraic automorphisms preserve the smooth locus. In parallel, build
+the anticanonical family from the equivariant invertible module (cone)
+and mixed integration by parts from polarized determinants (volume).
+For the singular current test and unresolved extension of a bounded
+weak local potential see [CurrentTargets](CurrentTargets.md).
 
 **S7 checked.** On a compact neighborhood avoiding the other singular
 points over u(o), apply the maximum principle with the penalty
@@ -56,13 +52,15 @@ support is compact by properness on the ambient space. This bypasses
 resolution for the particular tests here. ConeEquations groups equal
 monomial weights before separating distinct real exponents.
 
-**Concurrent task F6.** At e994600c both global differential identities
-and pointwise limits use one flow supplied by the shrinker itself. See
-[GlobalMonotonicity](../../test/LeanGeometryTests/ShrinkerGlobalMonotonicity.lean).
-Next use the Cauchy estimate on dF_t and the metric comparison to
-obtain local Lipschitz bounds independent of time, continuity of G and
-locally uniform convergence. Prove convergence of U_t and the complex
-Hessian formula by integrating the pullback derivative. The pinned
+**Concurrent task F7.** [Shrinker's limit](../../test/LeanGeometryTests/ShrinkerLimit.lean)
+at 761f2dfa gives one shift b and one holomorphic gradient flow Φ with
+F_t = exp(−2at)(f ∘ Φ_t + b) decreasing locally uniformly to a locally
+Lipschitz G. G scales by exp(2at). The next scalar test is to show
+2 exp(−2as) ∫₀ˢ exp(2at) F_t dt → G/a locally uniformly by splitting
+at a fixed large time. For the same primitives U_s prove
+ω_s = exp(−2as)ω + ddC U_s by integrating the pullback derivative.
+No uniform convergence of the metric coefficients has been proved.
+The pinned
 DifferentialGeometry modules Flow.Complete and LinearGrowthComplete
 are not exposed as build roots. Flow.CompactSupport built successfully
 and its smooth-dependence theorem gives F4 without a support assumption.
@@ -92,14 +90,17 @@ curvature and everywhere positive Ricci. Neither eliminates A–D.
 | S5 | integrator | Joint regular metric, measure and ambient radius | PolarizedCone at 3c04a405, reviewed |
 | S6 | cone | Produce homogeneous defining equations from invariant polynomial zeros | ConeAffineEquations reviewed through dc90fbfe, ConeAffineFamily at d501ae64 |
 | S7 | integrator | Bound the equivariant weight by the local potential | VertexWeight reviewed at dc90fbfe |
-| S8 | volume | Construct u from the normal affine coordinate ring via codimension and Noether normalization | Checking regular local smoothness on the pins |
-| S9 | cone | Recover finite positive homogeneous generators from the algebraic torus | Weight-zero separation and backward limit of characters in progress |
-| S10 | integrator | Prove the global current and normalized measure identities including the singular set | CurrentTargets recorded before implementation |
+| S8 | volume | Construct u from the normal affine coordinate ring via codimension and Noether normalization | Reviewed at 3064852a |
+| S9 | cone | Recover finite positive homogeneous generators from the algebraic torus | Reviewed at 5c9950a5 |
+| S10 | integrator | Prove the global current and normalized measure identities including the singular set | Mixed determinant through 338749c0, geometric IBP pending |
+| S11 | integrator | Obtain complex flow, regularity and velocity from the Reeb action | Next |
+| S12 | cone | Construct the family of eigenframes from Cartier data | Character separation at 44fbb7e1 |
 | F2 | cone | Unique maximal trajectory and continuation by finite endpoint limits | GradientComplete at 928e6205 |
 | F3 | volume | Metric speed, Cauchy criterion and limits | GradientEndpoint at a357bcb0 |
 | F4 | integrator, cone | Smooth dependence and holomorphic slices of the complete flow | GradientFlow reviewed at 598f8344 |
-| F5 | integrator | Pull back using the actual differential on all real times | GlobalMonotonicity at e994600c, review pending |
-| F6 | integrator | Local Lipschitz estimates and convergence of normalized potentials and forms | Next |
+| F5 | integrator | Pull back using the actual differential on all real times | GlobalMonotonicity reviewed at e994600c |
+| F6 | integrator | Local Lipschitz estimates and convergence of normalized potentials | ShrinkerLimit at 761f2dfa |
+| F7 | integrator | Time-integrated primitives and their Hessian | Next |
 
 Local probes and checked scratch sources live in `/workspace/scratch`.
 The resumption probe is `ResumeProbe.lean` there. It exposed the missing
@@ -132,9 +133,9 @@ corresponding statements work from the stated inputs alone.
 
 ## Delivery gate
 
-At b6f94728 the 78 changed library modules and their 78 clients built
-together with warnings as errors. The transitive audit covered 786
-declarations, 379 private, finding only the three standard axioms.
+At 3ee6a425 the 104 changed library modules and their 104 clients built
+together with warnings as errors. The transitive audit covered 946
+declarations, 489 private, finding only the three standard axioms.
 Repeat after changes.
 
 Continue on the same branch with small checked commits and milestone pushes.
