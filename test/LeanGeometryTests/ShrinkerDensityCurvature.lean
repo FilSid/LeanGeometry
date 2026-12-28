@@ -37,6 +37,7 @@ example (μ : PositiveVolume n X) (e : Chart n X) {p u : V(n)}
     (fun s hs ↦ by simpa [orbitDensity, F, J] using hi s hs)
   exact ⟨hc.1, fun hlow ↦ hc.2 hlow 0 le_rfl⟩
 
+assert_no_sorry LeanGeometry.Kahler.orbitDensity
 assert_no_sorry LeanGeometry.Kahler.hasDerivAt_deriv_of_imaginary_invariant
 assert_no_sorry LeanGeometry.Kahler.hasDerivAt_deriv_log_orbitDensity
 assert_no_sorry LeanGeometry.Kahler.concaveOn_log_orbitDensity

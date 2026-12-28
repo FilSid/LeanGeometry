@@ -30,5 +30,6 @@ example {n m k : ℕ} {X N : Type*} [TopologicalSpace X] [TopologicalSpace N]
   rw [hc, φ.apply_symm_apply, hp.scalar_eq] at hh
   exact hh.symm
 
+assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.scalar
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.scalar_eq
 assert_no_sorry LeanGeometry.Kahler.IsHolomorphicProduct.scalar_eq

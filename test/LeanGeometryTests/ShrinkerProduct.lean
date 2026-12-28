@@ -32,6 +32,9 @@ example [CompactSpace N] (h : IsHolomorphicProduct w b σ φ) (hw : IsPositiveFo
   exact ⟨h.eq_zero_of_ricci_pos hw hb (achart V(n) p) hz hp,
     h.compactSpace_of_ricci_pos hw hb ⟨achart V(n) p, _, hz, hp⟩⟩
 
+assert_no_sorry LeanGeometry.Kahler.productMatrix
+assert_no_sorry LeanGeometry.Kahler.productCoordinates
+assert_no_sorry LeanGeometry.Kahler.IsHolomorphicProduct
 assert_no_sorry LeanGeometry.Kahler.IsHolomorphicProduct.snd_contDiffAt
 assert_no_sorry LeanGeometry.Kahler.IsHolomorphicProduct.ricci_apply
 assert_no_sorry LeanGeometry.Kahler.IsHolomorphicProduct.eq_zero_of_ricci_pos
