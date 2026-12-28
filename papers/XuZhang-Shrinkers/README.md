@@ -1,17 +1,139 @@
 # Xu and Zhang, On the Structure of Kähler-Ricci Shrinkers
 
-The [independent source record](Expectations.md) identifies the supplied
-edition by both file hashes, gives the intended hypotheses and joint
-conclusions, and describes how to test them. It precedes the Lean work.
-The four source claims are open and unfrozen. No author confirmation or
-draft declarations are assumed.
+The [source record](Expectations.md) identifies the supplied PDF and TeX
+by hash, locates the passages and sets out the required hypotheses and
+joint conclusions. No erratum or change of statement has been adopted.
+**Theorem 1.2, Corollaries 1.3 and 1.4, and Theorem 1.5 remain open.**
+The [independent review](Review.md) covers the first 29 supporting modules.
+These claims remain unfrozen pending completion and author confirmation.
 
-| Passage | Work and next use | Outstanding mathematical input |
-| --- | --- | --- |
-| Theorem 1.2, pp. 2, 5–11 | Density estimates (volume), geometric splitting (integrator) | Construct the polarized fibration and descend the flow. Prove positivity, convergence of the rescaled forms and regularity. Obtain the parallel distributions, the global holomorphic isometry and the compact shrinking factor together. |
-| Corollary 1.3, p. 2 | Ricci in product coordinates (integrator) | Use the global splitting from 1.2 at the point of strict positivity. |
-| Corollary 1.4, pp. 3, 11–12 | Backward flow and the compact factor (integrator) | Derive the flow identities for the given shrinker, apply 1.2 and identify the Einstein and real Gaussian factors. |
-| Theorem 1.5, pp. 3, 12–17 | Cutoff estimates and radial parametrization (cone) | Construct the potential and justify singular integration by parts, then obtain the metric cone and extend the Monge–Ampère equation on the given variety. |
+## Smooth geometry, §1 and Definition 2.1
 
-Independent reviewer for all four passages: `source_review`. The modules,
-clients and reviewed scope below track proofs separately from these goals.
+[IsKahlerRicciShrinker](../../LeanGeometry/Geometry/Kahler/RicciShrinker.lean)
+uses a positive closed real (1,1)-form, the associated complete Riemannian
+length metric, a smooth real potential with holomorphic metric gradient,
+and Ric + ddC f = aω for arbitrary positive a. Here ddC is i∂∂̄. The
+noncompact definitions in RicciDensity and ConeGradient agree with
+the existing compact Kähler constructions. Connectedness is separate.
+ProductScalar uses the complex trace. Identifying it with half the
+Riemannian scalar in an independent tensor convention remains separate.
+The [metric client](../../test/LeanGeometryTests/ShrinkerMetric.lean)
+checks the Einstein case at zero potential.
+
+## Theorem 1.2, §3
+
+- **Volume.** FiberDensityCurvature derives the second derivative and
+  concavity of the log density in holomorphic orbit coordinates.
+  FiberDensityEstimate bounds the determinant error by the Schur trace.
+  [The mass client](../../test/LeanGeometryTests/ShrinkerDensityMass.lean)
+  combines FiberDensityMass and FiberDensityConvergence to deduce local
+  L¹ convergence from tested transgression, normalized fiber mass,
+  uniform convergence and matrix and pushforward data. The geometric
+  application must justify integrability of the right-hand side of the
+  tested identity. FiberDensity gives the equality and saturation steps.
+- **Horizontal distribution.** HorizontalSpectrum uses the spectral theorem
+  and the equality of pushforward measures to obtain a projection and its
+  trace. HorizontalSubmersion recovers the horizontal isometry and kernel.
+  HorizontalBochner and HorizontalDerivative prove the equality cases
+  and projection derivative in a fixed inner product space under the
+  stated Bochner and frame hypotheses.
+- **After splitting.** HolomorphicProduct computes Ricci in a given
+  holomorphic isometric product. [CompactFactor](../../LeanGeometry/Geometry/Kahler/CompactFactor.lean)
+  shows that a nonempty compact connected fiber holomorphically immersed
+  in the product with the dimension of the second factor fills a slice.
+  ProductSlice proves holomorphicity of the inverse slice, its pairing
+  formula and Ricci restriction. [The factor client](../../test/LeanGeometryTests/ShrinkerFactor.lean)
+  applies ProductShrinker to that product and obtains the restricted
+  potential, shrinker equation at scale a and nonnegative Ricci on the
+  same compact factor.
+- **Open.** Construct the polarized Fano fibration of Sun and Zhang,
+  descend the dynamics, apply direct-image positivity, derive the
+  cohomology and transgression identities and the limit form with the
+  required regularity. Establish the geometric Bochner identities, flat
+  leaves, parallel distributions and global holomorphic isometric
+  splitting, including the global topology and a regular fiber.
+
+## Corollary 1.3, §1
+
+[The compactness client](../../test/LeanGeometryTests/ShrinkerCompactFactor.lean)
+uses a splitting and a compact immersed fiber. Strict positivity at just
+one point forces the second projection to have injective differential.
+The dimension count removes the Euclidean factor, giving compactness
+of the original space. Producing those inputs from Ricci nonnegativity
+is the missing implication of Theorem 1.2.
+
+## Corollary 1.4, end of §3
+
+[ConstantScalar](../../LeanGeometry/Geometry/Kahler/ConstantScalar.lean)
+proves the compact Einstein conclusion directly by taking the trace,
+evaluating at extrema and applying Stokes to the exact primitive form.
+It gives constancy of the potential on every connected component.
+Given a product and compact factor, ProductScalar and ProductEinstein
+transfer the curvature and prove that the very same factor is Einstein.
+[The real product client](../../test/LeanGeometryTests/ShrinkerRealProduct.lean)
+also obtains compactness from the fiber and uses RealProduct to transport
+the pairing to the unit Euclidean metric in real dimension 2k. This is
+the product case of rigidity with trivial quotient group.
+
+[The gradient-flow client](../../test/LeanGeometryTests/ShrinkerPullback.lean)
+requires a global holomorphic gradient flow with the stated C² regularity
+and the identity |∇f|² + c = 2af. FlowVariation commutes space and time
+derivatives, GradientVariation applies Cartan’s formula, and
+GradientPullback evaluates the transported metric in changing charts.
+ShrinkerEvolution integrates on a fixed complex line and takes the backward
+limit to prove Ricci nonnegativity. The metric evolution is derived here.
+
+**Open.** Derive the Hamilton identity with constant c from the soliton
+and scalar hypotheses. Construct the required complete flow with its
+regularity and use the missing splitting of Theorem 1.2.
+
+## Theorem 1.5, §4
+
+[The regular-locus client](../../test/LeanGeometryTests/ShrinkerConeRigidity.lean)
+combines ConeRigidity and ConeMetric. ConeNormalization fixes a single
+additive constant via Cartan's identity. ConePositivity uses backward
+orbit bounds to obtain the sign and characterize stationary points.
+ConeEnergy uses cutoffs and weak tests, and ConeRegular proves vanishing
+Ricci and the potential identities. ConeFlow and ConeMetric give the radial
+homeomorphism on the positive set and the pairing dr² + r²g on angular
+and radial vectors for that same shift, with flow regularity as stated.
+ConeMeasure extends proportionality across a common null complement
+given the weighted equality on the regular set.
+
+**Open.** Starting with the polarized klt variety, current and soliton of
+Definition 2.7, construct the invariant potential and flow, establish
+contraction to the vertex and the orbit bounds, identify the measure
+and justify the singular integration by parts and integrability behind
+the weak tests. Relate the positive set to the punctured cone and prove
+the global singular Monge–Ampère equation and cone structure for the
+given metric and polarization.
+
+## Verification at `41075170798357c5ed7378e1b75fbb74ac7a973b`
+
+The 32 new library modules and their 32 registered clients built together
+under `lake build --wfail`. The clients include 87 distinct
+`assert_no_sorry` checks. The repository's transitive audit inspected
+258 declarations including 112 private declarations across the 32 modules.
+It found only `propext`, `Classical.choice` and `Quot.sound`.
+
+To repeat the focused checks in Bash from the repository root, use the
+base and proof revisions below.
+
+```bash
+set -eu
+base=9e547bf38b6d9bc983cf9afde51b6927f2e76054
+proof=41075170798357c5ed7378e1b75fbb74ac7a973b
+mapfile -t modules < <(git diff --name-only "$base" "$proof" -- LeanGeometry/Geometry/Kahler |
+  sed 's/\.lean$//;s@/@.@g')
+mapfile -t clients < <(git diff --name-only "$base" "$proof" -- test/LeanGeometryTests/ |
+  sed 's/\.lean$//;s@^test/@@;s@/@.@g')
+lake build --wfail "${modules[@]/#/+}" "${clients[@]/#/+}"
+lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean \
+  --external "${modules[@]}"
+```
+
+The static import check covers the library and test tree. The new modules
+are direct imports and leave the public root import graph unchanged.
+The separate root freshness check required rebuilds of unrelated modules
+including LeanGeometry.ClosedBall. A complete root build, the whole-library
+audit and upstream CI remain pending.
