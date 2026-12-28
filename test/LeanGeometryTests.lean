@@ -156,6 +156,7 @@ import LeanGeometryTests.ShrinkerAmbientIntegrable
 import LeanGeometryTests.ShrinkerAmbientMixed
 import LeanGeometryTests.ShrinkerAmbientProduct
 import LeanGeometryTests.ShrinkerAmbientRemoval
+import LeanGeometryTests.ShrinkerAmbientTestIntegral
 import LeanGeometryTests.ShrinkerAmbientVolume
 import LeanGeometryTests.ShrinkerBoundedRepresentative
 import LeanGeometryTests.ShrinkerCanonical
