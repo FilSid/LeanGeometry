@@ -371,6 +371,7 @@ import LeanGeometryTests.ShrinkerProjectionShellData
 import LeanGeometryTests.ShrinkerPullback
 import LeanGeometryTests.ShrinkerRadialCone
 import LeanGeometryTests.ShrinkerRankOneSpan
+import LeanGeometryTests.ShrinkerRealKoszul
 import LeanGeometryTests.ShrinkerRealMetric
 import LeanGeometryTests.ShrinkerRealProduct
 import LeanGeometryTests.ShrinkerReebConstants
