@@ -255,6 +255,7 @@ import LeanGeometryTests.ShrinkerHamilton
 import LeanGeometryTests.ShrinkerHamiltonLocal
 import LeanGeometryTests.ShrinkerHolomorphic
 import LeanGeometryTests.ShrinkerHomogeneousCutoff
+import LeanGeometryTests.ShrinkerHomogeneousFlow
 import LeanGeometryTests.ShrinkerHorizontalBochner
 import LeanGeometryTests.ShrinkerHorizontalDerivative
 import LeanGeometryTests.ShrinkerHorizontalNull
