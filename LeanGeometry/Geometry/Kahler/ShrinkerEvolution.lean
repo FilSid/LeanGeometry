@@ -48,31 +48,28 @@ theorem localDDC_flow_eq_smul (Φ : Flow ℝ X) (ha : 0 < a)
   rw [he, localDDC_const_add _ (exp (2 * a * t) • (f ∘ e.val.symm)), ddC_apply _ e hz]
   exact extDeriv_dC_smul _ _ _
 
-/-- Integrate the metric evolution on each complex line. Positivity at
-arbitrarily negative times then gives nonnegativity of the Ricci form.
-The family `b` represents the unscaled pullbacks of the initial metric. -/
-theorem IsPositiveForm.ricci_nonneg_of_flow (hw : IsPositiveForm w)
+/-- The backward limit argument only needs the value on a fixed complex
+line. This version also applies when the pullback is computed in a
+different target chart at each time. -/
+theorem IsPositiveForm.ricci_nonneg_of_pairing (hw : IsPositiveForm w)
     (ha : 0 < a) (heq : hw.ricci + ddC n X f = a • w)
     (Φ : Flow ℝ X) (hd : ∀ x t, HasDerivAt (fun s ↦ f (Φ s x)) (2 * a * f (Φ t x) - c) t)
-    (b : ℝ → ↥(closedForms n X)) (h₀ : b 0 = w) (hb : ∀ t, IsPositiveForm (b t))
-    (hevol : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ v : Fin n → ℂ, ∀ t,
-      HasDerivAt (fun s ↦ (b s).val e z ![v, Complex.I • v])
-        (2 * localDDC (f ∘ Φ t ∘ e.val.symm) z ![v, Complex.I • v]) t)
-    (e : Chart n X) {z : Fin n → ℂ} (hz : z ∈ e.val.target) (v : Fin n → ℂ) :
-    (∀ t, a * (b t).val e z ![v, Complex.I • v] = hw.ricci.val e z ![v, Complex.I • v] +
+    (e : Chart n X) {z : Fin n → ℂ} (hz : z ∈ e.val.target) (v : Fin n → ℂ)
+    (q : ℝ → ℝ) (h₀ : q 0 = w.val e z ![v, Complex.I • v]) (hb : ∀ t, 0 ≤ q t)
+    (hevol : ∀ t, HasDerivAt q
+      (2 * localDDC (f ∘ Φ t ∘ e.val.symm) z ![v, Complex.I • v]) t) :
+    (∀ t, a * q t = hw.ricci.val e z ![v, Complex.I • v] +
       exp (2 * a * t) * (ddC n X f).val e z ![v, Complex.I • v]) ∧
       0 ≤ hw.ricci.val e z ![v, Complex.I • v] := by
-  let q (t : ℝ) := (b t).val e z ![v, Complex.I • v]
   let H := (ddC n X f).val e z ![v, Complex.I • v]
   let R := hw.ricci.val e z ![v, Complex.I • v]
   have hinit : R + H = a * q 0 := by
-    unfold q
     rw [h₀]
     exact congrArg (fun u : ↥(closedForms n X) ↦ u.val e z ![v, Complex.I • v]) heq
   have hder (t : ℝ) :
       HasDerivAt (fun s ↦ a * q s - exp (2 * a * s) * H) 0 t := by
     have hdq : HasDerivAt q (2 * (exp (2 * a * t) * H)) t := by
-      have hh := hevol e z hz v t
+      have hh := hevol t
       rw [localDDC_flow_eq_smul Φ ha hd t e hz, ContinuousAlternatingMap.smul_apply] at hh
       exact hh
     convert (hdq.const_mul a).sub (((hasDerivAt_id' t).const_mul (2 * a)).exp.mul_const H)
@@ -91,7 +88,25 @@ theorem IsPositiveForm.ricci_nonneg_of_flow (hw : IsPositiveForm w)
   have ht := hform (t / (2 * a))
   rw [mul_div_cancel₀ _ (mul_pos zero_lt_two ha).ne'] at ht
   rw [← ht]
-  apply mul_nonneg ha.le
+  exact mul_nonneg ha.le (hb _)
+
+/-- Integrate the metric evolution on each complex line. Positivity at
+arbitrarily negative times then gives nonnegativity of the Ricci form.
+The family `b` represents the unscaled pullbacks of the initial metric. -/
+theorem IsPositiveForm.ricci_nonneg_of_flow (hw : IsPositiveForm w)
+    (ha : 0 < a) (heq : hw.ricci + ddC n X f = a • w)
+    (Φ : Flow ℝ X) (hd : ∀ x t, HasDerivAt (fun s ↦ f (Φ s x)) (2 * a * f (Φ t x) - c) t)
+    (b : ℝ → ↥(closedForms n X)) (h₀ : b 0 = w) (hb : ∀ t, IsPositiveForm (b t))
+    (hevol : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ v : Fin n → ℂ, ∀ t,
+      HasDerivAt (fun s ↦ (b s).val e z ![v, Complex.I • v])
+        (2 * localDDC (f ∘ Φ t ∘ e.val.symm) z ![v, Complex.I • v]) t)
+    (e : Chart n X) {z : Fin n → ℂ} (hz : z ∈ e.val.target) (v : Fin n → ℂ) :
+    (∀ t, a * (b t).val e z ![v, Complex.I • v] = hw.ricci.val e z ![v, Complex.I • v] +
+      exp (2 * a * t) * (ddC n X f).val e z ![v, Complex.I • v]) ∧
+      0 ≤ hw.ricci.val e z ![v, Complex.I • v] := by
+  refine hw.ricci_nonneg_of_pairing ha heq Φ hd e hz v
+    (fun t ↦ (b t).val e z ![v, Complex.I • v]) (by rw [h₀]) ?_ (hevol e z hz v)
+  intro t
   by_cases hv : v = 0
   · subst v
     exact ((b _).val e z).map_coord_zero (0 : Fin 2) rfl |>.ge

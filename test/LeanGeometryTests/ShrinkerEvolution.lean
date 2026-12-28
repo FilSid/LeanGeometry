@@ -26,4 +26,5 @@ example (hw : IsPositiveForm w) (heq : hw.ricci + ddC n X f = w)
       (by rwa [one_smul]) Φ (by simpa only [mul_one] using hd) b h₀ hb hevol e hz v
 
 assert_no_sorry LeanGeometry.Kahler.localDDC_flow_eq_smul
+assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.ricci_nonneg_of_pairing
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.ricci_nonneg_of_flow
