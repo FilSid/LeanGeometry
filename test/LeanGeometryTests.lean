@@ -194,6 +194,7 @@ import LeanGeometryTests.ShrinkerMetric
 import LeanGeometryTests.ShrinkerMoments
 import LeanGeometryTests.ShrinkerMonotonicity
 import LeanGeometryTests.ShrinkerPairing
+import LeanGeometryTests.ShrinkerPotential
 import LeanGeometryTests.ShrinkerProduct
 import LeanGeometryTests.ShrinkerProductTest
 import LeanGeometryTests.ShrinkerPullback
