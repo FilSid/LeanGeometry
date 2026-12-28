@@ -225,6 +225,7 @@ import LeanGeometryTests.ShrinkerProductTest
 import LeanGeometryTests.ShrinkerPullback
 import LeanGeometryTests.ShrinkerRealMetric
 import LeanGeometryTests.ShrinkerRealProduct
+import LeanGeometryTests.ShrinkerReebConstants
 import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.ShrinkerScalar
 import LeanGeometryTests.ShrinkerSign
