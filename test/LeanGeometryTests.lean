@@ -285,6 +285,7 @@ import LeanGeometryTests.ShrinkerLocalRepresentative
 import LeanGeometryTests.ShrinkerLogPotential
 import LeanGeometryTests.ShrinkerLogSum
 import LeanGeometryTests.ShrinkerLogWeights
+import LeanGeometryTests.ShrinkerMatrixEvolution
 import LeanGeometryTests.ShrinkerMetric
 import LeanGeometryTests.ShrinkerMixedCofactor
 import LeanGeometryTests.ShrinkerMixedCutoff
