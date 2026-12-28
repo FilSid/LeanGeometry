@@ -229,6 +229,7 @@ import LeanGeometryTests.ShrinkerFiberMetricLimit
 import LeanGeometryTests.ShrinkerFiberProjection
 import LeanGeometryTests.ShrinkerFiberRegular
 import LeanGeometryTests.ShrinkerFiberSubmersion
+import LeanGeometryTests.ShrinkerFiberVariance
 import LeanGeometryTests.ShrinkerField
 import LeanGeometryTests.ShrinkerFlowPairing
 import LeanGeometryTests.ShrinkerFlowVariation
