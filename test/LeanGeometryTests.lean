@@ -173,6 +173,7 @@ import LeanGeometryTests.ShrinkerCartierFamily
 import LeanGeometryTests.ShrinkerCartierFiber
 import LeanGeometryTests.ShrinkerCartierTensor
 import LeanGeometryTests.ShrinkerCartierWeights
+import LeanGeometryTests.ShrinkerChartLift
 import LeanGeometryTests.ShrinkerChartNull
 import LeanGeometryTests.ShrinkerChartRepresentative
 import LeanGeometryTests.ShrinkerChartSolitonPotential
