@@ -1,5 +1,7 @@
 # Xu and Zhang, On the Structure of Kähler-Ricci Shrinkers
 
+See the [live proof roadmap](Roadmap.md) for current work, dependencies and restart instructions.
+
 The [source record](Expectations.md) identifies the supplied PDF and TeX
 by hash, locates the passages and sets out the required hypotheses and
 joint conclusions. No erratum or change of statement has been adopted.
