@@ -148,6 +148,7 @@ import LeanGeometryTests.MCFLegacyGaussian
 import LeanGeometryTests.ShrinkerAffineEquations
 import LeanGeometryTests.ShrinkerAffineFamily
 import LeanGeometryTests.ShrinkerAmbient
+import LeanGeometryTests.ShrinkerAmbientVolume
 import LeanGeometryTests.ShrinkerCanonical
 import LeanGeometryTests.ShrinkerCanonicalPotential
 import LeanGeometryTests.ShrinkerCanonicalRotation
