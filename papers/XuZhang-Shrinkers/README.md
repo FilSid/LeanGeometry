@@ -4,7 +4,7 @@ The [source record](Expectations.md) identifies the supplied PDF and TeX
 by hash, locates the passages and sets out the required hypotheses and
 joint conclusions. No erratum or change of statement has been adopted.
 **Theorem 1.2, Corollaries 1.3 and 1.4, and Theorem 1.5 remain open.**
-The [independent review](Review.md) covers the first 29 supporting modules.
+The [independent review](Review.md) and its [flow addendum](Review.md#flow-variation-addendum) cover all 32 supporting modules.
 These claims remain unfrozen pending completion and author confirmation.
 
 ## Smooth geometry, §1 and Definition 2.1

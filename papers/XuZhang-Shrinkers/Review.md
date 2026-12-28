@@ -15,3 +15,14 @@ I recorded the [source expectations](Expectations.md) for Xu and Zhang’s suppl
 The smooth predicate leaves connectedness separate. Scalar curvature uses complex trace. The mixed mass bound assumes a tested identity, and geometric use must justify the fiber integrals because Lean assigns zero to nonintegrable Bochner integrals.
 
 I reran the 29 registered clients together under strict Lean options, including an independent test of the real metric pairing and Einstein equation with common witnesses. All 83 public declarations reported only `propext`, `Classical.choice` and `Quot.sound`. This focused check is separate from the whole-library audit and CI.
+
+## Flow variation addendum
+
+**Revision** `41075170798357c5ed7378e1b75fbb74ac7a973b`
+**Reviewer** `source_review`
+
+I recorded the expected variation formulas before inspecting the extension. `FlowVariation`, `GradientVariation`, `GradientPullback` and the revised `ShrinkerEvolution` pass review for their supporting claims.
+
+This updates the Corollary 1.4 assessment. Given the shrinker equation at positive scale, the identity |∇f|² = 2af − c and a global holomorphic gradient flow with joint C² regularity, the proof now derives both evolution identities. It differentiates both transported vectors, checks that the pairing is independent of the target chart and obtains nonnegative Ricci curvature on every complex line by the backward limit. Deriving the Hamilton identity and constructing the required flow from the constant-scalar shrinker hypotheses remain open, as does the splitting. All four main results remain pending.
+
+I reran all 32 registered clients together under strict Lean options and independently used the Ricci bound to obtain ddᶜf ≤ aω. All 87 public declarations reported only `propext`, `Classical.choice` and `Quot.sound`.
