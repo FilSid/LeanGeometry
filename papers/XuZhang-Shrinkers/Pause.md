@@ -218,21 +218,25 @@ its imports before checking it. To use the local wrapper regenerate
 The helper scripts in scratch are historical. Inspect them before use.
 Some write to the checkout or start more than one build.
 
-The cold builds below were interrupted for this pause. Their partial
-logs and any remaining cache entries do not establish success.
+The three original cold builds were interrupted for this pause.
+The first and third targets below are still outstanding. The second
+later built as a dependency of the existing integration tests.
 
-| Log under `../scratch` | Target to rebuild with `lake build --wfail` |
+| Initial log under `../scratch` | Target for `lake build --wfail` |
 | --- | --- |
 | `elliptic.log` | `+TauCeti.Analysis.Distribution.WaveFrontSet.EllipticRegularity` |
 | `dgboch.log` | `+DifferentialGeometry.Geometry.Curvature.Bochner.Scalar.Identity` |
 | `root-build.log` | `+LeanGeometry` |
 
 The queued `run-elliptic-chain`, `last-ell` and `build-dg-next` were
-stopped before the follow-up imports. The DG follow-ups are
+stopped before the follow-up imports. The caller build then compiled
+the DG targets for the scalar Bochner identity and
 `Connection.ChartBridge.Curvature.BasisBracket`,
 `Comparison.Variation.PerpendicularFrame.IndexForm`,
 `Comparison.BonnetMyers.LengthBound` and `Comparison.HopfRinow.Proper`
-under `DifferentialGeometry.Geometry`. Reuse the pinned roots.
+under `DifferentialGeometry.Geometry`. See `pause-callers-build.log`.
+The presence of these dependencies does not verify the A4 drafts.
+Reuse the pinned roots and check freshness on resumption.
 No new research stage was started during the pause.
 
 ## Verification
@@ -246,9 +250,36 @@ declarations, including 2163 private ones. It found only `Quot.sound`,
 
 The import parser checked 2159 library modules and 700 test modules.
 Its list of reachable tests matches the 348 branch clients plus 205
-existing tests. The test aggregate is excluded by the repository's
-focused check. See `../scratch/pause-graph.log`. The 349-module audit
-is distinct from the whole-library audit required for delivery.
+existing tests. All 46 additional downstream
+library modules and the 205 existing clients passed a warning-strict
+build. This includes the original unmodified FiberAtlas and
+HolomorphicSubmersion clients through the complete topic import.
+The four initially missing knowledge map imports were waiting on
+cold dependencies. After the build all 12 affected entries passed.
+See `../scratch/pause-graph.log`, `affected-original.log`,
+`pause-callers-build.log` and `pause-indexed-final.log`. The test
+aggregate is excluded by the repository's focused check.
+
+The final verification took the reverse closure in the Lean import graph
+and built **395 library modules and 553 registered clients** together
+under `--wfail` (15199 jobs). The combined transitive audit inspected
+**4321 declarations including 2428 private** across the 395 modules.
+Only `Quot.sound`, `Classical.choice` and `propext` occurred. The
+commands below reproduced the exact module and test lists. Local
+records are `../scratch/pause-final.log`, `pause-final-build.log`,
+`pause-final-axioms.log`, `pause-final-mods.txt` and
+`pause-final-tests.txt`. The Lean tree is unchanged since d3fe0a3c.
+
+All three independent Kähler clients identified by the import parser
+ran successfully. KahlerAuxiliary ran directly and the KAWA audit ran
+KahlerLecture and KahlerIntegration. That audit checked 2639 and 462
+declarations respectively and matched all seven names with multiple
+providers. Its `--audit-only` mode omits the additional textual replay
+of registered clients. The affected registered tests ran as Lake targets
+above. See `../scratch/pause-independent.log`, `pause-kawa.log` and
+`pause-kawa/{axioms,edges}.tsv`. This is technical verification.
+The independent mathematical reviews remain limited to the claims
+and revisions recorded in the source index.
 
 Reproduce the focused checks on the proof revision from a checkout
 with the same pins. Run the Bash commands below without concurrent
@@ -270,9 +301,25 @@ graph=$(mktemp)
 python3 scripts/check_imports.py "${modules[@]}" > "$graph"
 mapfile -t affected < <(grep -E '^(Direct tests:|Other reachable tests:)' "$graph" |
   grep -Eo '\+LeanGeometryTests\.[^ ]+' | sort -u)
-lake build --wfail "${affected[@]}"
+mapfile -t libraries < <(python3 -B - "${modules[@]}" <<'PY_GRAPH'
+import sys
+from pathlib import Path
+from scripts.check_imports import sources, imports, closure
+graph = imports(sources(Path('LeanGeometry')))
+reverse = {name: set() for name in graph}
+for mod, deps in graph.items():
+    for dep in deps & graph.keys():
+        reverse[dep].add(mod)
+print(*sorted(set().union(*(closure(reverse, m) for m in sys.argv[1:]))), sep='\n')
+PY_GRAPH
+)
+lake build --wfail "${libraries[@]/#/+}" "${affected[@]}"
+lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean \
+  --external "${libraries[@]}"
 read -ra indexed <<< "$(sed -n 's/^Indexed imports: //p' "$graph")"
 lake env python3 scripts/check_knowledge_map.py "${indexed[@]}"
+lake env lean -DwarningAsError=true test/independent/KahlerAuxiliary.lean
+lake env python3 -B scripts/check_kawa.py --audit-only
 ```
 
 The full LeanGeometry root, aggregate compatibility, whole-library

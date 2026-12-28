@@ -132,6 +132,8 @@ specific results through 5fb0aaf5. Later work remains unfrozen.
   remain open. See `../scratch/real-bridge.md`.
 * C4–7 (integrator). The pinned elliptic regularity build and
   separate DG scalar Bochner build were interrupted for this pause.
+  The affected callers later built the latter and the required
+  DG comparison modules. The TauCeti import remains unavailable.
   The scripts that would import new modules have been stopped.
   SmoothDistribution at 658e2a33 uses the actual SingularSupport
   module. Four consumer probes passed only with upstream signatures
@@ -415,9 +417,13 @@ The [milestone verification](Pause.md#verification) supersedes the
 earlier joint runs. At d3fe0a3c the strict build of 349 changed
 library modules and 348 registered clients passed. The transitive
 audit covered 3407 declarations including 2163 private, with only
-`propext`, `Classical.choice` and `Quot.sound`. The full root build,
-whole-library acceptance, revision-specific independent review and
-author confirmation are still outstanding.
+`propext`, `Classical.choice` and `Quot.sound`. Including the downstream
+imports, the combined strict build covered 395 library modules and
+553 clients. The extended audit checked 4321 declarations, 2428
+private, with the same three axioms. All three independent Kähler
+clients and the 12 affected topic entries passed. The full root
+build, whole-library acceptance, revision-specific independent
+review and author confirmation are still outstanding.
 
 The user requested a pause and no PR at this checkpoint. If instructed
 to resume the original task, continue on the same branch with small
