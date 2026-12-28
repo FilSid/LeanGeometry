@@ -158,6 +158,7 @@ import LeanGeometryTests.ShrinkerDensity
 import LeanGeometryTests.ShrinkerDensityConvergence
 import LeanGeometryTests.ShrinkerDensityCurvature
 import LeanGeometryTests.ShrinkerDensityEstimate
+import LeanGeometryTests.ShrinkerEinstein
 import LeanGeometryTests.ShrinkerEvolution
 import LeanGeometryTests.ShrinkerFactor
 import LeanGeometryTests.ShrinkerHorizontalBochner
