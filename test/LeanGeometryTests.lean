@@ -222,6 +222,7 @@ import LeanGeometryTests.ShrinkerGradientEndpoint
 import LeanGeometryTests.ShrinkerGradientFlow
 import LeanGeometryTests.ShrinkerGradientLength
 import LeanGeometryTests.ShrinkerGradientLimit
+import LeanGeometryTests.ShrinkerGradientMoments
 import LeanGeometryTests.ShrinkerGradientTest
 import LeanGeometryTests.ShrinkerGradientVelocity
 import LeanGeometryTests.ShrinkerHamilton
