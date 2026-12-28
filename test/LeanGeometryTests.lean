@@ -224,6 +224,7 @@ import LeanGeometryTests.ShrinkerMixedDensity
 import LeanGeometryTests.ShrinkerMixedDet
 import LeanGeometryTests.ShrinkerMixedDetPositive
 import LeanGeometryTests.ShrinkerMixedDetTransform
+import LeanGeometryTests.ShrinkerMixedPolarization
 import LeanGeometryTests.ShrinkerMoments
 import LeanGeometryTests.ShrinkerMonotonicity
 import LeanGeometryTests.ShrinkerOrbitBounds
