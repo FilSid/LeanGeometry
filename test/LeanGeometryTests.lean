@@ -423,6 +423,7 @@ import LeanGeometryTests.ShrinkerRescaledPotential
 import LeanGeometryTests.ShrinkerRescaledPrimitive
 import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.ShrinkerScalar
+import LeanGeometryTests.ShrinkerScalarConcavity
 import LeanGeometryTests.ShrinkerScalarDifferential
 import LeanGeometryTests.ShrinkerScalarOrbit
 import LeanGeometryTests.ShrinkerScalarTransport
