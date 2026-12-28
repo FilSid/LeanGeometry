@@ -476,6 +476,7 @@ import LeanGeometryTests.ShrinkerWeakLeviIBP
 import LeanGeometryTests.ShrinkerWeakPotential
 import LeanGeometryTests.ShrinkerWeakPotentialTests
 import LeanGeometryTests.ShrinkerWeightedCompact
+import LeanGeometryTests.ShrinkerWeightedFlux
 import LeanGeometryTests.ShrinkerWeightedStokes
 import LeanGeometryTests.Kahler.Legacy
 import LeanGeometryTests.Kahler.Lecture.Checks.Analytic
