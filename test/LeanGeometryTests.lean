@@ -251,6 +251,7 @@ import LeanGeometryTests.ShrinkerMixedPolarization
 import LeanGeometryTests.ShrinkerMixedProjectionNull
 import LeanGeometryTests.ShrinkerMixedRankOne
 import LeanGeometryTests.ShrinkerMixedRemoval
+import LeanGeometryTests.ShrinkerMixedRepresentative
 import LeanGeometryTests.ShrinkerMixedStokes
 import LeanGeometryTests.ShrinkerMixedSupport
 import LeanGeometryTests.ShrinkerMixedVolume
