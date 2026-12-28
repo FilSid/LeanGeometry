@@ -179,6 +179,7 @@ import LeanGeometryTests.ShrinkerFlowVariation
 import LeanGeometryTests.ShrinkerGradientTest
 import LeanGeometryTests.ShrinkerHamilton
 import LeanGeometryTests.ShrinkerHamiltonLocal
+import LeanGeometryTests.ShrinkerHomogeneousCutoff
 import LeanGeometryTests.ShrinkerHorizontalBochner
 import LeanGeometryTests.ShrinkerHorizontalDerivative
 import LeanGeometryTests.ShrinkerHorizontalSpectrum
