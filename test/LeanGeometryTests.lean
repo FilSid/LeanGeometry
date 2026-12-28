@@ -148,6 +148,7 @@ import LeanGeometryTests.MCFLegacyGaussian
 import LeanGeometryTests.ShrinkerConeEnergy
 import LeanGeometryTests.ShrinkerConeFlow
 import LeanGeometryTests.ShrinkerDensity
+import LeanGeometryTests.ShrinkerDensityEstimate
 import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.Kahler.Legacy
 import LeanGeometryTests.Kahler.Lecture.Checks.Analytic
