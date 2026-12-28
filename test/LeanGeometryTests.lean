@@ -258,6 +258,7 @@ import LeanGeometryTests.ShrinkerPrimitiveHessian
 import LeanGeometryTests.ShrinkerPrimitiveLimit
 import LeanGeometryTests.ShrinkerPrimitiveMatrix
 import LeanGeometryTests.ShrinkerPrimitivePairing
+import LeanGeometryTests.ShrinkerPrimitiveTransport
 import LeanGeometryTests.ShrinkerPrimitiveVelocity
 import LeanGeometryTests.ShrinkerPrimitiveWeakLevi
 import LeanGeometryTests.ShrinkerProduct
