@@ -231,6 +231,7 @@ import LeanGeometryTests.ShrinkerMixedDetPositive
 import LeanGeometryTests.ShrinkerMixedDetTransform
 import LeanGeometryTests.ShrinkerMixedDiagonal
 import LeanGeometryTests.ShrinkerMixedPolarization
+import LeanGeometryTests.ShrinkerMixedStokes
 import LeanGeometryTests.ShrinkerMixedSupport
 import LeanGeometryTests.ShrinkerMixedVolume
 import LeanGeometryTests.ShrinkerMoments
