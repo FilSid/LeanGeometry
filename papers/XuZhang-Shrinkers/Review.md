@@ -26,3 +26,14 @@ I recorded the expected variation formulas before inspecting the extension. `Flo
 This updates the Corollary 1.4 assessment. Given the shrinker equation at positive scale, the identity |∇f|² = 2af − c and a global holomorphic gradient flow with joint C² regularity, the proof now derives both evolution identities. It differentiates both transported vectors, checks that the pairing is independent of the target chart and obtains nonnegative Ricci curvature on every complex line by the backward limit. Deriving the Hamilton identity and constructing the required flow from the constant-scalar shrinker hypotheses remain open, as does the splitting. All four main results remain pending.
 
 I reran all 32 registered clients together under strict Lean options and independently used the Ricci bound to obtain ddᶜf ≤ aω. All 87 public declarations reported only `propext`, `Classical.choice` and `Quot.sound`.
+
+## Local variation and Hamilton identity
+
+**Revision** `05bf38c5c94d53529fa0b5ffbbfecc66b56c2c22`
+**Reviewer** `source_review`
+
+I recorded the criteria for a local proof of Ricci nonnegativity before inspecting this extension. The proposed trace method is an alternative to the flow argument in Corollary 1.4.
+
+`GradientCartan` proves that the gradient varies the Kähler form by twice ddᶜf and its rotation preserves the form infinitesimally. `VolumeVariation` has the correct two Jacobian terms even for a degenerate form. Its logarithmic determinant formula uses a positive form. `HamiltonLocal` proves vanishing of a derivative under a rotated identity with a holomorphic correction. At this revision one still has to supply the geometric inputs, derive Ricci invariance and use the actual Ricci endomorphism to prove nonnegativity. All four main results remain pending.
+
+These supporting claims pass review. I reran all three registered clients together under strict Lean options and independently obtained the metric variation with right side 2(aA − B) for the shrinker's own metric A and Ricci matrix B. The seven public results reported only `propext`, `Classical.choice` and `Quot.sound`.
