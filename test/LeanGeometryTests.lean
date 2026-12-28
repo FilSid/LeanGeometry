@@ -397,6 +397,7 @@ import LeanGeometryTests.ShrinkerPrimitiveVolumeError
 import LeanGeometryTests.ShrinkerPrimitiveVolumeLimit
 import LeanGeometryTests.ShrinkerPrimitiveVolumeWeight
 import LeanGeometryTests.ShrinkerPrimitiveWeakLevi
+import LeanGeometryTests.ShrinkerPrimitiveZero
 import LeanGeometryTests.ShrinkerProduct
 import LeanGeometryTests.ShrinkerProductTest
 import LeanGeometryTests.ShrinkerProjectedLimit
