@@ -4,7 +4,7 @@ public import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.Average
 import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 
-/-! # Testing a real fiber observable against complex functions
+/-! # Testing a complex fiber observable against complex functions
 
 On a finite measure space a dual estimate on tests dense in the
 mean-zero subspace bounds the unnormalized variance. For a linear test
@@ -57,6 +57,35 @@ private theorem dual_estimate {A Z : Lp ℂ 2 μ} {T : ι → Lp ℂ 2 μ} {cost
 /-- A bound on the functional given by the observable extends from
 the tests to its centered value, yielding the finite-measure variance
 bound. This includes the case of a measure of total mass zero. -/
+theorem complex_fiber_variance_le_of_dense [IsFiniteMeasure μ] {S : X → ℂ} (hS : MemLp S 2 μ)
+    (F : ι → X → ℂ) (hF : ∀ i, MemLp (F i) 2 μ)
+    (hdense : ∀ (g : X → ℂ) (hg : MemLp g 2 μ), (∫ x, g x ∂μ) = 0 →
+      hg.toLp g ∈ closure (range fun i ↦ (hF i).toLp (F i)))
+    {cost : ℝ} (hcost : 0 ≤ cost)
+    (hbound : ∀ i, ‖∫ x, conj (S x) * F i x ∂μ‖ ^ 2 ≤ cost * ∫ x, ‖F i x‖ ^ 2 ∂μ) :
+    (∫ x, ‖S x - (∫ y, S y ∂μ) / (μ.real univ : ℂ)‖ ^ 2 ∂μ) ≤ cost := by
+  let m := ⨍ y, S y ∂μ
+  let M := fun _ : X ↦ m
+  have hm : MemLp M 2 μ := memLp_const _
+  have hz := hS.sub hm
+  have hzero : (∫ x, (S - M) x ∂μ) = 0 := integral_sub_average μ S
+  have he : ⟪hS.toLp S, hz.toLp (S - M)⟫_ℂ =
+      ⟪hz.toLp (S - M), hz.toLp (S - M)⟫_ℂ := by
+    have hh : ⟪hm.toLp M, hz.toLp (S - M)⟫_ℂ = 0 := by
+      rw [test_inner hm hz]
+      change (∫ x, conj m * (S - M) x ∂μ) = 0
+      rw [integral_const_mul, hzero, mul_zero]
+    rw [MemLp.toLp_sub hS hm] at hh ⊢
+    rw [inner_sub_left, hh, sub_zero]
+  have hi : (∫ x, ‖S x - (∫ y, S y ∂μ) / (μ.real univ : ℂ)‖ ^ 2 ∂μ) = ‖hz.toLp (S - M)‖ ^ 2 := by
+    rw [test_norm hz]
+    simp only [Pi.sub_apply, M, m, average_eq, Complex.real_smul, Complex.ofReal_inv, div_eq_inv_mul]
+  rw [hi]
+  refine dual_estimate (hdense _ hz hzero) he hcost fun i ↦ ?_
+  rw [test_inner hS (hF i), test_norm (hF i)]
+  exact hbound i
+
+/-- The corresponding test estimate for a real observable. -/
 theorem fiber_variance_le_of_dense [IsFiniteMeasure μ] {S : X → ℝ} (hS : MemLp S 2 μ)
     (F : ι → X → ℂ) (hF : ∀ i, MemLp (F i) 2 μ)
     (hdense : ∀ (g : X → ℂ) (hg : MemLp g 2 μ), (∫ x, g x ∂μ) = 0 →
@@ -64,31 +93,11 @@ theorem fiber_variance_le_of_dense [IsFiniteMeasure μ] {S : X → ℝ} (hS : Me
     {cost : ℝ} (hcost : 0 ≤ cost)
     (hbound : ∀ i, ‖∫ x, (S x : ℂ) * F i x ∂μ‖ ^ 2 ≤ cost * ∫ x, ‖F i x‖ ^ 2 ∂μ) :
     (∫ x, (S x - (∫ y, S y ∂μ) / μ.real univ) ^ 2 ∂μ) ≤ cost := by
-  let m := ⨍ y, S y ∂μ
-  let A := fun x ↦ (S x : ℂ)
-  let M := fun _ : X ↦ (m : ℂ)
-  have ha : MemLp A 2 μ := hS.ofReal
-  have hm : MemLp M 2 μ := memLp_const _
-  have hz := ha.sub hm
-  have hzero : (∫ x, (A - M) x ∂μ) = 0 := by
-    simp only [Pi.sub_apply, A, M, ← Complex.ofReal_sub, integral_complex_ofReal, m,
-      integral_sub_average, Complex.ofReal_zero]
-  have he : ⟪ha.toLp A, hz.toLp (A - M)⟫_ℂ =
-      ⟪hz.toLp (A - M), hz.toLp (A - M)⟫_ℂ := by
-    have hh : ⟪hm.toLp M, hz.toLp (A - M)⟫_ℂ = 0 := by
-      rw [test_inner hm hz]
-      change (∫ x, conj (m : ℂ) * (A - M) x ∂μ) = 0
-      rw [integral_const_mul, hzero, mul_zero]
-    rw [MemLp.toLp_sub ha hm] at hh ⊢
-    rw [inner_sub_left, hh, sub_zero]
-  have hi : (∫ x, (S x - (∫ y, S y ∂μ) / μ.real univ) ^ 2 ∂μ) = ‖hz.toLp (A - M)‖ ^ 2 := by
-    rw [test_norm hz]
-    simp only [Pi.sub_apply, A, M, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
-      sq_abs, m, average_eq, smul_eq_mul, div_eq_inv_mul]
-  rw [hi]
-  refine dual_estimate (hdense _ hz hzero) he hcost fun i ↦ ?_
-  rw [test_inner ha (hF i), test_norm (hF i)]
-  simpa only [A, Complex.conj_ofReal] using hbound i
+  have hs : MemLp (fun x ↦ (S x : ℂ)) 2 μ := hS.ofReal
+  have h := complex_fiber_variance_le_of_dense hs F hF hdense hcost (fun i ↦ by
+    simpa only [Complex.conj_ofReal] using hbound i)
+  simpa only [integral_complex_ofReal, ← Complex.ofReal_div, ← Complex.ofReal_sub,
+    Complex.norm_real, Real.norm_eq_abs, sq_abs] using h
 
 variable [AddCommGroup ι] [Module ℂ ι]
 
@@ -123,6 +132,17 @@ theorem mean_zero_mem_closure_of_annihilator
 
 /-- Variance bound directly from the adjoint kernel and the dual test
 estimate. The finite measure need not be normalized. -/
+theorem complex_fiber_variance_le_of_annihilator [IsFiniteMeasure μ] {S : X → ℂ} (hS : MemLp S 2 μ)
+    (F : ι →ₗ[ℂ] (X → ℂ)) (hF : ∀ i, MemLp (F i) 2 μ)
+    (hker : ∀ g : X → ℂ, MemLp g 2 μ →
+      (∀ i, (∫ x, conj (g x) * F i x ∂μ) = 0) → ∃ c : ℂ, ∀ᵐ x ∂μ, g x = c)
+    {cost : ℝ} (hcost : 0 ≤ cost)
+    (hbound : ∀ i, ‖∫ x, conj (S x) * F i x ∂μ‖ ^ 2 ≤ cost * ∫ x, ‖F i x‖ ^ 2 ∂μ) :
+    (∫ x, ‖S x - (∫ y, S y ∂μ) / (μ.real univ : ℂ)‖ ^ 2 ∂μ) ≤ cost :=
+  complex_fiber_variance_le_of_dense hS F hF (mean_zero_mem_closure_of_annihilator F hF hker)
+    hcost hbound
+
+/-- Real-observable version of the adjoint kernel criterion. -/
 theorem fiber_variance_le_of_annihilator [IsFiniteMeasure μ] {S : X → ℝ} (hS : MemLp S 2 μ)
     (F : ι →ₗ[ℂ] (X → ℂ)) (hF : ∀ i, MemLp (F i) 2 μ)
     (hker : ∀ g : X → ℂ, MemLp g 2 μ →

@@ -63,6 +63,21 @@ theorem ae_eq_const_of_barEnergy_identity (hw : IsPositiveForm w)
 
 /-- The unnormalized variance inequality on a compact connected fiber
 from regularity of the weak adjoint equation and two smooth-test estimates. -/
+theorem complex_fiber_variance_le_of_regular_kernel (hw : IsPositiveForm w)
+    {S : X → ℂ} (hS : MemLp S 2 μ) (F : FunC →ₗ[ℂ] (X → ℂ))
+    (hF : ∀ u, MemLp (F u) 2 μ)
+    (hreg : ∀ g : X → ℂ, MemLp g 2 μ →
+      (∀ u, (∫ x, conj (g x) * F u x ∂μ) = 0) → ∃ u : FunC, g =ᵐ[μ] (u : X → ℂ))
+    (hibp : ∀ u : FunC, (∫ x, conj (u x) * F u x ∂μ).re = ∫ x, hw.barEnergy u x ∂μ)
+    {cost : ℝ} (hcost : 0 ≤ cost)
+    (hbound : ∀ u, ‖∫ x, conj (S x) * F u x ∂μ‖ ^ 2 ≤ cost * ∫ x, ‖F u x‖ ^ 2 ∂μ) :
+    (∫ x, ‖S x - (∫ y, S y ∂μ) / (μ.real univ : ℂ)‖ ^ 2 ∂μ) ≤ cost := by
+  refine complex_fiber_variance_le_of_annihilator hS F hF ?_ hcost hbound
+  intro g hg hg0
+  obtain ⟨u, hu⟩ := hreg g hg hg0
+  exact hw.ae_eq_const_of_barEnergy_identity F hibp hg0 u hu
+
+/-- Real-observable version of the weak kernel criterion. -/
 theorem fiber_variance_le_of_regular_kernel (hw : IsPositiveForm w)
     {S : X → ℝ} (hS : MemLp S 2 μ) (F : FunC →ₗ[ℂ] (X → ℂ))
     (hF : ∀ u, MemLp (F u) 2 μ)
