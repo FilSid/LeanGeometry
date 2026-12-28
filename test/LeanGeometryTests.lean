@@ -412,6 +412,7 @@ import LeanGeometryTests.ShrinkerPullback
 import LeanGeometryTests.ShrinkerRadialCone
 import LeanGeometryTests.ShrinkerRankOneSpan
 import LeanGeometryTests.ShrinkerRealChristoffel
+import LeanGeometryTests.ShrinkerRealConnection
 import LeanGeometryTests.ShrinkerRealHessian
 import LeanGeometryTests.ShrinkerRealIndex
 import LeanGeometryTests.ShrinkerRealKoszul
