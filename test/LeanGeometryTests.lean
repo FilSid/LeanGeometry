@@ -337,6 +337,7 @@ import LeanGeometryTests.ShrinkerSingularPolynomial
 import LeanGeometryTests.ShrinkerSingularProjection
 import LeanGeometryTests.ShrinkerSingularProjectionFinite
 import LeanGeometryTests.ShrinkerSingularProjectionHeight
+import LeanGeometryTests.ShrinkerSingularShrinker
 import LeanGeometryTests.ShrinkerSlice
 import LeanGeometryTests.ShrinkerSmoothAction
 import LeanGeometryTests.ShrinkerStokes
