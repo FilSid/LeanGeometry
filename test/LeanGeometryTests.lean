@@ -151,6 +151,7 @@ import LeanGeometryTests.ShrinkerAffineFamily
 import LeanGeometryTests.ShrinkerAffineRigidity
 import LeanGeometryTests.ShrinkerAmbient
 import LeanGeometryTests.ShrinkerAmbientVolume
+import LeanGeometryTests.ShrinkerBoundedRepresentative
 import LeanGeometryTests.ShrinkerCanonical
 import LeanGeometryTests.ShrinkerCanonicalPotential
 import LeanGeometryTests.ShrinkerCanonicalRotation
