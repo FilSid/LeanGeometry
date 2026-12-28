@@ -147,6 +147,7 @@ import LeanGeometryTests.MCFLegacyFlow
 import LeanGeometryTests.MCFLegacyGaussian
 import LeanGeometryTests.ShrinkerAmbient
 import LeanGeometryTests.ShrinkerCanonical
+import LeanGeometryTests.ShrinkerCanonicalPotential
 import LeanGeometryTests.ShrinkerCanonicalRotation
 import LeanGeometryTests.ShrinkerCapacity
 import LeanGeometryTests.ShrinkerCartan
