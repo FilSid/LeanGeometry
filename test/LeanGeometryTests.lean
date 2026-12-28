@@ -149,6 +149,7 @@ import LeanGeometryTests.ShrinkerAffineAction
 import LeanGeometryTests.ShrinkerAffineClosed
 import LeanGeometryTests.ShrinkerAffineEquations
 import LeanGeometryTests.ShrinkerAffineFamily
+import LeanGeometryTests.ShrinkerAffinePositive
 import LeanGeometryTests.ShrinkerAffineProjectionShell
 import LeanGeometryTests.ShrinkerAffineRemoval
 import LeanGeometryTests.ShrinkerAffineRepresentative
