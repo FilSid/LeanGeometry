@@ -270,6 +270,7 @@ import LeanGeometryTests.ShrinkerMixedSupport
 import LeanGeometryTests.ShrinkerMixedVolume
 import LeanGeometryTests.ShrinkerMoments
 import LeanGeometryTests.ShrinkerMonotonicity
+import LeanGeometryTests.ShrinkerNormalizedTorus
 import LeanGeometryTests.ShrinkerOrbitBounds
 import LeanGeometryTests.ShrinkerPairing
 import LeanGeometryTests.ShrinkerPointCone
