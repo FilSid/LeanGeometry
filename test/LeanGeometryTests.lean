@@ -146,6 +146,7 @@ import LeanGeometryTests.MCFMonotonicityOnly
 import LeanGeometryTests.MCFLegacyFlow
 import LeanGeometryTests.MCFLegacyGaussian
 import LeanGeometryTests.ShrinkerAffineEquations
+import LeanGeometryTests.ShrinkerAffineFamily
 import LeanGeometryTests.ShrinkerAmbient
 import LeanGeometryTests.ShrinkerCanonical
 import LeanGeometryTests.ShrinkerCanonicalPotential
