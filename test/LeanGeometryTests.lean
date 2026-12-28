@@ -183,6 +183,7 @@ import LeanGeometryTests.ShrinkerPullback
 import LeanGeometryTests.ShrinkerRealProduct
 import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.ShrinkerScalar
+import LeanGeometryTests.ShrinkerSign
 import LeanGeometryTests.ShrinkerSlice
 import LeanGeometryTests.ShrinkerTracePowers
 import LeanGeometryTests.ShrinkerVariation
