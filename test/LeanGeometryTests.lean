@@ -153,6 +153,7 @@ import LeanGeometryTests.ShrinkerAffineRigidity
 import LeanGeometryTests.ShrinkerAmbient
 import LeanGeometryTests.ShrinkerAmbientIntegrable
 import LeanGeometryTests.ShrinkerAmbientProduct
+import LeanGeometryTests.ShrinkerAmbientRemoval
 import LeanGeometryTests.ShrinkerAmbientVolume
 import LeanGeometryTests.ShrinkerBoundedRepresentative
 import LeanGeometryTests.ShrinkerCanonical
