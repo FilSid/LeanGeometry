@@ -78,6 +78,15 @@ regularity and the geometric realization of those charts remain open.
 
 ## Corollary 1.3, §1
 
+[DenseCompact](../../test/LeanGeometryTests/ShrinkerDenseCompact.lean)
+also gives a route before the final product theorem. At every point of
+volume equality a positive-dimensional base supplies a nonzero direction
+of unchanged length, hence a Ricci-null vector. The determinant of the Ricci
+matrix is continuous and nonzero near the specified point. Dense equality
+therefore forces a zero-dimensional base chart, whose compact fiber is open
+and closed. Existence of this fibration and density equality are still open.
+
+
 [The compactness client](../../test/LeanGeometryTests/ShrinkerCompactFactor.lean)
 uses a splitting and a compact immersed fiber. Strict positivity at just
 one point forces the second projection to have injective differential.
@@ -214,7 +223,7 @@ volume law for a single nowhere vanishing section.
 [PointRigidity](../../test/LeanGeometryTests/ShrinkerPointRigidity.lean)
 treats dimension zero. The entire variety is regular in this case.
 
-**Scope awaiting independent confirmation.** The affine presentation
+**Scope of the [independent mathematical pass](Review.md#theorem-15-independent-second-review) at 470aff93.** The affine presentation
 uses complex points of a normal finitely generated domain, a connected
 dense regular locus, the complexified torus in split coordinates and an
 equivariant invertible module for an anticanonical Cartier power with

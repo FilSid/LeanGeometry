@@ -317,3 +317,48 @@ not occur as a smooth input to Stokes. Subtraction via the weak trace
 requires a separate vertical pushforward identity. The compact integrals
 are for a given fiber, and the fibration and the required pushforwards
 remain to be constructed.
+
+## Theorem 1.5, independent second review
+
+**PASS for the mathematical statement in the specified conventions.**
+Reviewer `referee`, revision `470aff939040e307b318a7706013109b28571183`.
+The [independent expectation](ConeExpectation.md) preceded exposure to
+the implementation and previous reviews. The reviewer contributed no
+mathematics or implementation and considered prior findings after
+recording the initial judgment. The reviewer checked that the 192
+reachable local and client files and pins had not changed since
+`762fb9ab9e95e59e38b3cb231a57a39131ecc910`.
+
+The [positive-dimensional](../../test/LeanGeometryTests/ShrinkerSingularShrinker.lean)
+and [point](../../test/LeanGeometryTests/ShrinkerPointRigidity.lean)
+clients jointly meet the target. The algebraic torus and Cartier
+power in §4, lines 823–840, are presented by their coactions and
+natural anticanonical tensors. The chart, immersion and dense regular
+locus present the smooth analytification. These inputs supply no
+preferred frame, cone, energy identity or volume proportionality.
+The result uses the original current and Reeb field. The same
+G = F−F(o) gives the radial and angular pairing, link and normalized
+measure on the original space, with zero mass on the entire singular
+set. In dimension zero there are no two-form components.
+
+The reviewer independently checked both cutoff arguments. In the
+projection proof contraction with the signed minors vector kills
+cutoff derivatives even at deficient rank. Where that vector is
+nonzero, the completed coordinate map gives the required null
+preimage. Proper shell separation, compact regular Stokes, Fatou and
+polarization supply local mass and signed integrability. For the
+drift cutoff the homogeneous weights bound the logarithmic derivative
+and the inner cutoff energy decays as O(1/(j+1)). The zeroth and
+second moments suffice there.
+
+The reviewer ran the registered clients with strict options and
+`assert_no_sorry` and an independent strict client extracting the
+joint witnesses, checking the endpoints' axioms. The integrator's
+joint run built 227 modules and 227 clients. Its external audit
+checked 2225 declarations (1372 private) with only `Quot.sound`,
+`Classical.choice` and `propext`. The scope is the weak Hessian
+with upper regularization and the non-pluripolar measure described
+[above](#from-local-weak-tests-to-the-original-current). No separate
+analytification construction, recursive product comparison or metric
+completion assertion is included. Root compatibility, author confirmation,
+upstream CI and the remaining three source claims remain open.

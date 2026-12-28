@@ -11,40 +11,58 @@ The [previous results](README.md) and [independent review](Review.md)
 cover successive supporting revisions. The initial return point was
 `9129b267`. No source claim has passed acceptance.
 
-**Current task A1, F13 and C1–2.** The hard unsolved connections in
-1.2 are still A–D in the [dependency table](#dependency-graph-and-outstanding-milestones).
-Construct the polarized fibration from the shrinker and prove the
-required positivity of the direct image. No such result on the pins
-has yet been identified. The following are the next actual uses.
+**Current task C3–4, A2 and F14.** The hard unsolved connections in
+1.2 are A–D in the [dependency table](#dependency-graph-and-outstanding-milestones).
+The geometric assumptions of a fibration and positivity of its direct
+image remain open. In particular an analytic descent law is not automatic
+from the bare data we have proved so far.
 
-* A1 (cone). CompactHolomorphic at 4133b73e proves constancy. Check
-  `existsUnique_descended_flow` for a quotient with fibers joined by
-  compact holomorphic images. Then test the local analytic descent
-  law on each flow coordinate and transport regular charts.
-* F13 (primitive). Combine the mixed pencil and the weak trace using
-  the same rescaled metric. Check the vertical pushforward for the
-  interpolated smooth forms. The primitive is G/a. Do not use the
-  nonsmooth residual as a slot in smooth Stokes.
-* C1–2 (integrator, volume). SchurSaturation at d5daa836 identifies
-  the Schur complement with the horizontal weak limit whenever
-  the density equality holds. SchurHorizontal at 0328386d lifts
-  arbitrary base vectors to directions where the rescaled limit and
-  initial metric agree. GlobalMonotonicity at 53325811 applies to
-  the chosen flow. Test `ricci_eq_zero_of_limit_eq` on the lifted
-  vectors. Then prove the existence of a nonzero Ricci-null vector
-  in any such product chart of positive base dimension. For 1.3
-  strict positivity at one point persists on an open neighbourhood.
-  Thus density of these charts and almost everywhere equality would
-  force dimension zero without the final splitting in D. The fibration
-  and measure hypotheses still have to be proved. For 1.4 the scalar
-  argument is checked but the actual splitting is open.
+* C3 (volume). Check `projection_trace_of_det_eq` with the actual
+  frame and initial metric of HorizontalNull. Input only the block
+  form and volume equality. Obtain idempotence and complex trace d
+  including d = 0.
+* C4 (integrator). Test `levi_symbol_pos` in
+  `/workspace/scratch/LeviSymbol.lean` on the inverse metric.
+  [LeviTrace](../../test/LeanGeometryTests/ShrinkerLeviTrace.lean)
+  at 54ba4335 expresses the complex trace as a sum over fixed
+  directions with smooth coefficients. Test the variable coefficient
+  elliptic theorem in the pinned
+  `TauCeti.Analysis.Distribution.WaveFrontSet.EllipticRegularity`
+  (building, `../scratch/elliptic.log`). The principal symbol is the
+  same directional expression evaluated on a rank-one matrix. Convert
+  the directional distributional Levi formulas for G/a using C3 to
+  a smooth right side. Restrict to a ball with a smooth extension of
+  each coefficient. Obtain smoothness of the original continuous
+  representative. This would remove the extra smoothness assumption
+  in C without relying on a smooth regular-value set alone.
+* A2 (cone). CompactHolomorphic at 4133b73e and FiberFlow at 9c70a5c0
+  descend the flow through chains of compact holomorphic images.
+  AnalyticDescent at 6129b115 and FiberRegular at e0ce67c7 derive
+  the ambient germs and regular-value invariance using the local
+  analytic descent law. Next prove openness and construct submersion
+  coordinates and holomorphic sections for PrimitiveBlocks.
+* F14 (primitive). PrimitiveInterpolation at 9d4c27bd and
+  PrimitiveNormalized at 04160481 give the tested mixed identity.
+  Try Stokes with d flat horizontal slots for independence of the
+  normalized vertical pushforward from the interpolation parameter.
+  Then test linear functions against the distributional derivatives
+  of this pushforward. The primitive on the base is G/a.
+* C1–2. SchurSaturation at d5daa836 and SchurHorizontal at 0328386d
+  produce lifts preserving length. HorizontalRicci at 9f3ddc47 and
+  HorizontalNull at 9054464a give nonzero Ricci-null vectors from
+  volume equality at a positive base dimension. For 1.3
+  [DenseCompact](../../test/LeanGeometryTests/ShrinkerDenseCompact.lean)
+  at d13c7a09 proves compactness without D, assuming that equality on
+  a dense set and one nonempty compact fiber in a base chart. These
+  hypotheses remain to be proved. For 1.4 the scalar argument is
+  checked but the splitting is open.
 * S16. The positive-dimensional [client](../../test/LeanGeometryTests/ShrinkerSingularShrinker.lean)
   at 458e5d39 and the [point case](../../test/LeanGeometryTests/ShrinkerPointRigidity.lean)
-  at 0c0ee485 passed strict builds. Repeat the joint audit. Seek a
-  fresh source verdict covering the actual clients, including the
-  cutoff argument. The [scope comparison](Review.md#from-local-weak-tests-to-the-original-current)
-  documents why the earlier reviewer cannot certify those steps.
-  Keep all claims unfrozen.
+  at 0c0ee485 passed the [fresh mathematical review](Review.md#theorem-15-independent-second-review)
+  through 470aff93, including the projection and drift cutoffs.
+  The [independent target](ConeExpectation.md) and verdict fix the
+  scope. Root compatibility, author confirmation and final delivery
+  checks are outstanding.
 
 **S14–15.** The mixed test method in the
 [review proposal](Review.md#proposed-shortcut-for-the-current-and-mixed-powers)
@@ -219,7 +237,7 @@ curvature and everywhere positive Ricci. Neither eliminates A–D.
 | S13 | cone, integrator | Bounded weak potential to a smooth regular representative | RegularPotential at fff876ac |
 | S14 | integrator, volume, cone | Establish local mass and pass mixed tests through the singular set | AffineRemoval reviewed through d8b97d91 |
 | S15 | volume, integrator | Recover the original current on all ambient test components | CurrentAgreement at dbdcdea0 |
-| S16 | integrator | Use the original weak potentials, moments, current and polarization in one client | Positive dimension at 458e5d39, point at 0c0ee485, review pending |
+| S16 | integrator | Use the original weak potentials, moments, current and polarization in one client | Positive dimension at 458e5d39, point at 0c0ee485, reviewed at 470aff93 |
 | F2 | cone | Unique maximal trajectory and continuation by finite endpoint limits | GradientComplete at 928e6205 |
 | F3 | volume | Metric speed, Cauchy criterion and limits | GradientEndpoint at a357bcb0 |
 | F4 | integrator, cone | Smooth dependence and holomorphic slices of the complete flow | GradientFlow reviewed at 598f8344 |
@@ -255,7 +273,7 @@ corresponding statements work from the stated inputs alone.
 | C | From A and B construct the limit form with regularity, prove the product identity for eigenvalues and extend the projection. | HorizontalSpectrum, HorizontalSubmersion |
 | D | Prove the geometric Bochner identities and parallelism, completeness and flatness of leaves, and a global holomorphic isometric product with the regular fiber. The current projection arguments work in fixed tangent spaces. | CompactFactor, ProductSlice, ProductShrinker |
 | Theorem 1.2 | A → B → C → D, then obtain one actual Gaussian product and the compact shrinking factor with nonnegative Ricci from the given metric. | 1.3 and 1.4 |
-| Corollary 1.3 | Apply 1.2 with the given Ricci bound. Use compactSpace_of_ricci_pos at the specified single positive point. | Compactness in the original topology |
+| Corollary 1.3 | Use 1.2 or the shorter route via dense volume equality in DenseCompact. | Compactness in the original topology |
 | Corollary 1.4 | H + R → Ricci sign → 1.2 → ProductEinstein and RealProduct. Check the scalar convention and rigidity with trivial finite quotient. | Rigidity from constant scalar alone |
 | S | Define the polarized klt variety and the singular shrinking current of Definition 2.7. Construct the invariant potential, contracting action and weighted measure on the regular locus. | W |
 | W | Derive the weighted integration identity for the actual functions and measure, including cutoff limits at the singular set. Identify the vertex and establish the global singular volume equation. | ConeRigidity, ConeMetric and ConeMeasure |
@@ -263,10 +281,10 @@ corresponding statements work from the stated inputs alone.
 
 ## Delivery gate
 
-At 67458198 the 205 changed library modules and their 205 clients built
-together with warnings as errors. The transitive audit covered 2008
-declarations, 1205 private, finding only the three standard axioms
-(see `../scratch/joint6.log`). Repeat after the extensions.
+At 470aff93 the 227 changed library modules and their 227 clients built
+together with warnings as errors. The transitive audit covered 2225
+declarations, 1372 private, finding only the three standard axioms
+(see `../scratch/joint7.log`). Repeat after the extensions.
 Root compatibility is building separately (see
 `../scratch/root-build.log`).
 
