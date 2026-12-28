@@ -222,6 +222,7 @@ import LeanGeometryTests.ShrinkerEvolution
 import LeanGeometryTests.ShrinkerFactor
 import LeanGeometryTests.ShrinkerFiberFlow
 import LeanGeometryTests.ShrinkerFiberMaximum
+import LeanGeometryTests.ShrinkerFiberProjection
 import LeanGeometryTests.ShrinkerFiberRegular
 import LeanGeometryTests.ShrinkerFiberSubmersion
 import LeanGeometryTests.ShrinkerField
