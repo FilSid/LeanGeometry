@@ -220,6 +220,7 @@ import LeanGeometryTests.ShrinkerTrajectory
 import LeanGeometryTests.ShrinkerTransition
 import LeanGeometryTests.ShrinkerTransport
 import LeanGeometryTests.ShrinkerVariation
+import LeanGeometryTests.ShrinkerVertex
 import LeanGeometryTests.ShrinkerVolumeVariation
 import LeanGeometryTests.ShrinkerWeightedStokes
 import LeanGeometryTests.Kahler.Legacy
