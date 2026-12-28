@@ -214,6 +214,7 @@ import LeanGeometryTests.ShrinkerDivergence
 import LeanGeometryTests.ShrinkerDrift
 import LeanGeometryTests.ShrinkerDriftContinuity
 import LeanGeometryTests.ShrinkerEinstein
+import LeanGeometryTests.ShrinkerEmbeddedRegular
 import LeanGeometryTests.ShrinkerEmbeddedVelocity
 import LeanGeometryTests.ShrinkerEndomorphism
 import LeanGeometryTests.ShrinkerEquations
