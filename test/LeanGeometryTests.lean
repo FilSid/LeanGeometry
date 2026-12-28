@@ -209,6 +209,7 @@ import LeanGeometryTests.ShrinkerMoments
 import LeanGeometryTests.ShrinkerMonotonicity
 import LeanGeometryTests.ShrinkerOrbitBounds
 import LeanGeometryTests.ShrinkerPairing
+import LeanGeometryTests.ShrinkerPolarized
 import LeanGeometryTests.ShrinkerPotential
 import LeanGeometryTests.ShrinkerProduct
 import LeanGeometryTests.ShrinkerProductTest
