@@ -181,6 +181,7 @@ import LeanGeometryTests.ShrinkerRealProduct
 import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.ShrinkerScalar
 import LeanGeometryTests.ShrinkerSlice
+import LeanGeometryTests.ShrinkerTracePowers
 import LeanGeometryTests.ShrinkerVariation
 import LeanGeometryTests.ShrinkerVolumeVariation
 import LeanGeometryTests.Kahler.Legacy
