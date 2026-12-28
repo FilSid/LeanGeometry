@@ -15,7 +15,9 @@ cover successive supporting revisions. The initial return point was
 lists the four open connections for 1.2. The [prerequisite assessment](Prerequisites.md)
 records the separate costs of Sun–Zhang, Berndtsson and Li–Zhang.
 The [smooth review](Review.md#independent-smooth-source-review-through-b29101b1)
-covers eight supporting results through b29101b1. New work needs review.
+covers eight supporting results through b29101b1. The separate
+[prerequisite review](PrerequisiteReview.md) at 5502a4b8 covers eight
+specific results through 5fb0aaf5. Later work remains unfrozen.
 
 * A5 (integrator). HomogeneousFlow at 9215b8a0 and
   HomogeneousGradient at 670daa10 derive diagonal equivariance,
@@ -23,27 +25,38 @@ covers eight supporting results through b29101b1. New work needs review.
   from complex infinitesimal weights. FiberSlice at a4143ada and
   LevelManifold at 87235fd9 construct a manifold from local equations
   without assuming a global target manifold. FiberBlocks at 5ed57ff8
-  needs descent only over regular values. Next verify
-  `exists_regular_fiber_manifold` including the injective differential
-  and `exists_regular_descended_potential` for the given quotient.
-  Drafts in `../scratch/{RegularFiber,RegularDescent}.lean`.
-  Apply them to the flow in FiberMetricLimit. Constructing enough
-  holomorphic functions, properness, full measure of regular points
-  and the global topology for D remain open.
+  needs descent only over regular values. RegularFiber at afe6eb5e and
+  RegularDescent at 9a594030 construct the analytic immersion and the
+  descended potential. HomogeneousMetricLimit at 0c19eb14 combines
+  these with the original gradient flow and one common limit tensor.
+  No analytic direct-image or singular chain hypothesis remains there.
+  Next construct the analytic projection, full measure of the regular
+  locus, and global topology for D. Properness of the potential is A4.
 * B1–2. FiberVariance at 6bcad67e proves the complex L² dual bound,
   FiberVarianceDerivative at 7ef45bf3 and FiberVarianceEnergy at
   b29101b1 show that zero antiholomorphic energy forces constancy.
   FiberVarianceField at 9ee090ee and FiberVarianceOperator at
   c2de70c2 provide smooth tangent sections and the operator product
-  rule. Next (volume) obtain the energy identity for the complex weighted
-  Laplacian using divergence. Prove the kernel regularity and the
+  rule. FiberVarianceStokes at c8a847c3 gives the complex divergence
+  theorem for arbitrary positive volume. Next (volume) obtain the
+  mixed integration by parts formula and the energy identity. Prove the kernel regularity and the
   integrated Bochner bound. FiberVariation at
   45995790 and FiberLogConcavity at ddefa8f3 give mass variation and
   log concavity from the variance bound. ScalarOrbit at 5eb0a15d gives
-  S′ = R on the actual flow. Next prove ρ′ = −2 S ρ for the transported
-  ambient density, including the horizontal Jacobian. Start with
-  `../scratch/MatrixEvolution.lean` and Jacobi for the determinant. The Li–Zhang
-  lower bound remains a separate requirement.
+  S′ = R on the actual flow. MatrixEvolution at 0558fb7f,
+  MatrixFlowVolume at 815751d3 and TransportedVolume at aa8978d0
+  give the determinant derivative and a normalized ambient volume
+  cocycle. Next (integrator) verify `IsPositiveForm.scalarTransport_spec`
+  and `IsPositiveForm.withDensity_restricted_primitive` in ScalarTransport
+  and TransportRestriction. Use the negative logarithm of the entire
+  fiber density, including the initial density, for the Levi identity.
+* B3. PrimitiveBall at 6a898373 supplies the whole preimage, local
+  section and the regular projection on a ball. PrimitiveLower at
+  82ab42a4 proves positive definiteness on every section from the
+  differential estimate on homogeneous coordinates. Next prove
+  weighted integrability of u² and |∇u|² for homogeneous harmonic u.
+  The [energy comparison](Prerequisites.md#li–zhang) is preferred
+  over the initial exterior adjoint test.
 * F15–17 (primitive). The normalized transgression, distributional
   constancy and local estimates are now combined. PrimitiveMassLimit
   at a125ecc1 supplies the positive common factor and vanishing of
@@ -57,9 +70,10 @@ covers eight supporting results through b29101b1. New work needs review.
   frame from saturation. PrimitiveSection at 286d5fa2 uses one
   section for all charts. PrimitiveOpenForm and PrimitiveAtlas at
   cb8af619 restrict the form and assemble determinant equality from
-  an open cover of full measure. Next check the time zero equality
-  in one base patch and the passage from a differential lower bound
-  to a positive section determinant. B and the analytic nullity of
+  an open cover of full measure. PrimitiveRigidity at d9560286 gives
+  the saturation conclusion. Next apply PrimitiveLocal to a regular
+  ball using the nonnegative time family at max(s,0), then assemble
+  all balls via PrimitiveCriterion. See `../scratch/primitive-handoff.md`. B and the analytic nullity of
   the discarded set remain necessary.
 * A3–4 (cone). FiberMetricLimit at 81ce3026 combines the flow,
   descended potential, regular product charts and weak blocks. It

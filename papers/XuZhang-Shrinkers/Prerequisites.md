@@ -2,7 +2,9 @@
 
 [Source expectations](Expectations.md) · [Current proof obligations](Roadmap.md)
 
-These are the supplied PDF versions. Line numbers for Xu–Zhang refer
+The [independent source record](PrerequisiteExpectation.md) and
+[review through 5fb0aaf5](PrerequisiteReview.md) cover the three inputs
+and the limits of eight supporting modules. These are the supplied PDF versions. Line numbers for Xu–Zhang refer
 to the supplied TeX. This is scope selection for supporting mathematics.
 A projection, a sign estimate or a topological conclusion used below
 must itself be proved from the source hypotheses before acceptance.
@@ -79,7 +81,10 @@ For complex scalar curvature S₀, shrinking coefficient a and vertical
 complex dimension r put S = S₀ − ar, Q = ∇f and R = Ric(Q,Q). Transport
 the **ambient** volume, including the horizontal Jacobian, divide by
 a fixed base frame and normalize by exp(−2adt) for base dimension d.
-Prove ρ′ = −2Sρ, S′ = R, and the fiber Levi identity for −log ρ.
+If ρ is the factor relative to the initial measure with local density
+m₀, prove ρ′ = −2Sρ, S′ = R and the fiber Levi identity for
+**−log(ρ m₀)**. The relative factor alone equals one at time zero
+and therefore cannot give the required initial curvature.
 The normalized moments then give (log ∫ρ)″ = 4 Var(S) − 2 E(R).
 The application needs 2 Var(S) ≤ E(R). Induced fiber volume alone
 loses the horizontal Jacobian. See the [independent review](Review.md#independent-smooth-source-review-through-b29101b1).
@@ -97,7 +102,7 @@ stronger goal. The source uses weighted L² bounds, a mean value
 inequality with noncollapsing and a parabolic Schwarz estimate. The
 later study of the birational locus is independent of this call.
 
-**Alternative to test.** For Hamilton-normalized F, set L = Δ − ∇F·∇
+**Initial comparison to test.** For Hamilton-normalized F, set L = Δ − ∇F·∇
 in real conventions. Use LF = 2a(n−F) and |∇F|² ≤ 2aF. For a
 homogeneous holomorphic h of rate λ, Bochner gives
 LU ≥ −2(λ−a)U for U = |∇ Re h|². Test for exponential integrability
@@ -111,3 +116,24 @@ F(Φ_t x) ≤ exp(2at)F(x) for t ≥ 0 to control the differential in
 the rescaled metric. This would give a reusable estimate for finite
 families without any projectivity assumption. Integrability, comparison
 and the application to actual coordinates all remain to be checked.
+
+**Preferred energy argument.** Ordinary Bochner and Cauchy–Schwarz
+give L√U ≥ (a−λ)√U on U > 0. If λ > a, put q = (λ/a−1)/2,
+choose C > n + 2 max(q−1,0) and put P = (F−C)^q on F > 2C.
+There LP < (a−λ)P. Use the divergence of P²∇(√U/P) with respect
+to exp(−F) times volume. Test above a threshold M exceeding the
+compact core bound, using the square of a cutoff times a smooth
+increasing function of √U/P−M vanishing below zero. The estimate
+ψ²/ψ′ ≤ c s² on s > 0 gives the energy bound by ∫ U exp(−F).
+The function s₊²/(1+s₊) is only C¹ at zero. Use a smooth flat
+transition or justify passage from smooth tests. The threshold
+removes any issue at zeros of U. For λ = a use P = 1 and anchor
+constancy at a point. For λ < a take P = 1 and let M decrease to
+zero. See the [review](PrerequisiteReview.md) for the signs.
+
+For u = Re h or Im h and a decreasing compact cutoff η(F), the
+weighted divergence of η(F)u²∇F has integral zero. Its integrand is
+η u²(2a(n−F)+2λ) + η′u²|∇F|². This bounds the weighted mass of
+u² outside a fixed compact sublevel by the mass inside. Testing
+Lu = −λu with η(F)u gives ∫ηU = λ∫(η−η′)u² in the same measure.
+This route needs only the Gaussian weight at exponent one.
