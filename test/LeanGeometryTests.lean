@@ -282,6 +282,7 @@ import LeanGeometryTests.ShrinkerTracePowers
 import LeanGeometryTests.ShrinkerTrajectory
 import LeanGeometryTests.ShrinkerTransition
 import LeanGeometryTests.ShrinkerTransport
+import LeanGeometryTests.ShrinkerTruncatedVolume
 import LeanGeometryTests.ShrinkerVariation
 import LeanGeometryTests.ShrinkerVertex
 import LeanGeometryTests.ShrinkerVertexWeight
