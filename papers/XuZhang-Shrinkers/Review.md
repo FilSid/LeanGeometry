@@ -37,3 +37,14 @@ I recorded the criteria for a local proof of Ricci nonnegativity before inspecti
 `GradientCartan` proves that the gradient varies the Kähler form by twice ddᶜf and its rotation preserves the form infinitesimally. `VolumeVariation` has the correct two Jacobian terms even for a degenerate form. Its logarithmic determinant formula uses a positive form. `HamiltonLocal` proves vanishing of a derivative under a rotated identity with a holomorphic correction. At this revision one still has to supply the geometric inputs, derive Ricci invariance and use the actual Ricci endomorphism to prove nonnegativity. All four main results remain pending.
 
 These supporting claims pass review. I reran all three registered clients together under strict Lean options and independently obtained the metric variation with right side 2(aA − B) for the shrinker's own metric A and Ricci matrix B. The seven public results reported only `propext`, `Classical.choice` and `Quot.sound`.
+
+## Hamilton identity and Ricci traces
+
+**Revision** `35bef7a08bfac01ab198cedf66d4f9660df7d80c`
+**Reviewer** `source_review`
+
+`HamiltonLocal` and `Hamilton` establish the conserved quantity |∇f|² + 2S − 2af on a preconnected manifold, where S is the complex scalar. This proves the affine identity needed for Corollary 1.4 with arbitrary additive normalization of f. It requires no flow.
+
+`RicciEndomorphism`, `RicciTracePowers` and `RicciMoments` pass review for the proposed local argument. The commutator has the correct sign. The trace recurrence works even at critical points. The proof of semipositivity uses the Hermitian residual BA⁻¹B − aB, avoiding any assumption that A⁻¹B is Hermitian in Euclidean coordinates. Applying this to the given shrinker still requires infinitesimal Ricci invariance and propagation from constant scalar to the required power traces. All four main statements remain open.
+
+I reran the five registered clients together under strict Lean options. Additional tests covered the energy difference between two points, the trace recurrence at zero velocity and the reverse implication of the local equivalence. That last direction still lacks a registered application at this revision. All eight public declarations reported only `propext`, `Classical.choice` and `Quot.sound`.

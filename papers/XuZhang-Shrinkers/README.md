@@ -79,15 +79,21 @@ the product case of rigidity with trivial quotient group.
 
 [The gradient-flow client](../../test/LeanGeometryTests/ShrinkerPullback.lean)
 requires a global holomorphic gradient flow with the stated C² regularity
-and the identity |∇f|² + c = 2af. FlowVariation commutes space and time
+and now obtains |∇f|² + c = 2af from the constant scalar. FlowVariation commutes space and time
 derivatives, GradientVariation applies Cartan’s formula, and
 GradientPullback evaluates the transported metric in changing charts.
 ShrinkerEvolution integrates on a fixed complex line and takes the backward
 limit to prove Ricci nonnegativity. The metric evolution is derived here.
 
-**Open.** Derive the Hamilton identity with constant c from the soliton
-and scalar hypotheses. Construct the required complete flow with its
-regularity and use the missing splitting of Theorem 1.2.
+[The local sign client](../../test/LeanGeometryTests/ShrinkerSign.lean)
+uses just the shrinker and constant complex scalar. Hamilton gives one
+constant |∇f|² + 2S − 2af on the preconnected manifold. RicciInvariant
+gives contraction and Lie derivative zero along the gradient. The trace
+recurrence for P = g⁻¹Ric then yields P² = aP and nonnegative Ricci
+including at critical points. No global flow is required here.
+
+**Open.** Apply the still missing splitting of Theorem 1.2 to this sign
+and identify the original real product and compact Einstein factor.
 
 ## Theorem 1.5, §4
 
@@ -101,6 +107,13 @@ homeomorphism on the positive set and the pairing dr² + r²g on angular
 and radial vectors for that same shift, with flow regularity as stated.
 ConeMeasure extends proportionality across a common null complement
 given the weighted equality on the regular set.
+
+[ConeContraction](../../test/LeanGeometryTests/ShrinkerContraction.lean)
+derives contraction, the backward bounds and the punctured domain from
+positive homogeneous coordinates, an embedding and local potential bounds.
+[ConeCutoff](../../test/LeanGeometryTests/ShrinkerConeCutoff.lean) obtains
+local energy via Fatou and removes the singular cutoff from a bounded
+test under explicit energy, domination and cut integral hypotheses.
 
 **Open.** Starting with the polarized klt variety, current and soliton of
 Definition 2.7, construct the invariant potential and flow, establish

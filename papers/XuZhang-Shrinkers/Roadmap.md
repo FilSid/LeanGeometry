@@ -11,29 +11,35 @@ The [previous results](README.md) and [independent review](Review.md)
 cover the supporting work through `41075170`. The initial return point
 was `9129b267`. No source claim has passed acceptance.
 
-**Current task R.** The Hamilton identity is proved for the noncompact
-form equation, with no completeness assumption. The flow client now
-takes constant scalar in place of the Hamilton identity. Work on
-`RicciSign.lean` to eliminate the entire flow premise from the sign
-argument. The next goal in a chart is
-`hw.ricci.val e z ![hw.chartGradient f e z, v] = 0` for every v, using
-the affine energy identity and the converse in HamiltonLocal.
-Then apply Cartan to Ricci, identify its Lie derivative with zero and
-apply the Ricci trace recurrence. For P = g⁻¹ Ric and J = D∇f, the
-commutator in the equation is JP − PJ. Reversing these terms fails
-when differentiating gP = Ric. If successful this bypasses F for 1.4.
-The separate global splitting required by 1.2 stays open.
+**Current task W.** Ricci nonnegativity at constant scalar now follows
+without a supplied flow. The global splitting in 1.2 stays open. On the
+regular locus in 1.5 put u = φ − f. Probe the pinned
+`Global.integral_divergence_eq_zero_of_hasCompactSupport` from
+`DifferentialGeometry.Analysis.Integration.DivergenceTheorem.Global.Support`.
+For smooth compactly supported T apply it to exp(−f) T ∇u. The next
+Lean goal is a smooth real metric with inner product `realMetricAt w`
+from `hw : IsPositiveForm w` without CompactSpace. Then construct
+the corresponding gradient section, compare its divergence in charts
+with 2 tr(ddᶜu), and prove Δ_f u is a single constant via Hamilton and
+ConeNormalization. This avoids guessing the drift from the Reeb weights.
+The existing KAWA Stokes client uses CompactSpace and cannot accept the
+regular locus. Keep only smooth tests in the final energy proof, since
+both actual tests are smooth and the pinned theorem needs a smooth field.
 
 | Step | Owner | Next verified use | State |
 | --- | --- | --- | --- |
 | H1–H2 | volume, cone | VolumeVariation and GradientCartan give the trace and rotation identities | Checked, review through 05bf38c5 |
-| H3–H4 | integrator | HamiltonLocal and Hamilton give the global constant and specialize to constant scalar | Checked at 843e6549, retested with the converse, review reopened |
-| R1 | integrator | Prove Ric(∇f,·) = 0 and infinitesimal invariance from the affine energy | Current |
+| H3–H4 | integrator | HamiltonLocal and Hamilton give the global constant and specialize to constant scalar | Reviewed through 35bef7a0 |
+| R1 | integrator | Prove Ric(∇f,·) = 0 and infinitesimal invariance from the affine energy | Checked at ec382916 |
 | R2 | volume | Differentiate gP = Ric | RicciEndomorphism at f98170a6 |
 | R3 | cone | Constant first trace → constant higher traces → P² = aP and semidefinite Ricci | RicciTracePowers and RicciMoments tested on the algebraic inputs |
-| R4 | integrator | Compose R1–R3 with only the original scalar and soliton assumptions | Next |
-| S1 | cone | Remove the backward bounds from 1.5 using positive weights and a locally bounded potential at the vertex | In progress |
-| W1 | volume | Recover the uncut integral identity by Cauchy estimates and vanishing cutoff energy | In progress |
+| R4 | integrator | Compose R1–R3 with only the original scalar and soliton assumptions | RicciSign at 498a1ba0, review reopened |
+| S1 | cone | Remove the backward bounds from 1.5 using positive weights and a locally bounded potential at the vertex | ConeContraction at ba0adc0f |
+| W1 | volume | Recover the uncut integral identity by Cauchy estimates and vanishing cutoff energy | ConeCutoff and local energy at f351ae9d |
+| W2 | cone | Cauchy inequality for gradient pairings and the product chain rule | Current |
+| W3 | volume | Derive integrable uncut tests for sublevel-bounded u | Current |
+| W4 | integrator | Equip the same noncompact regular locus with smooth metric and gradient section, then apply compactly supported divergence | Current |
+| W5 | integrator | Use the actual cutoff products in W4 to discharge both integral identities in W1 and W3 | After W2–W4 |
 
 Local probes and checked scratch sources live in `/workspace/scratch`.
 The resumption probe is `ResumeProbe.lean` there. It exposed the missing
@@ -52,7 +58,7 @@ corresponding statements work from the stated inputs alone.
 
 | Path | Required connection and present obstruction | Next consumer |
 | --- | --- | --- |
-| F | Construct a global holomorphic gradient flow with joint C² regularity. In the constant-scalar case H gives the speed bound along finite orbits. Local ODE solutions need manifold continuation and dependence on initial data. | Rescaling in 1.2 and the manuscript flow argument in 1.4 |
+| F | Construct a global holomorphic gradient flow with joint C² regularity. In the constant-scalar case H gives the speed bound along finite orbits. Local ODE solutions need manifold continuation and dependence on initial data. | Rescaling in 1.2. RicciSign bypasses this step in the sign argument of 1.4 |
 | A | From the smooth shrinker construct the Sun–Zhang polarized Fano fibration, global topology and descended dynamics. The regular fiber and horizontal data are currently inputs. | B, C, D |
 | B | Use direct-image positivity on the regular base and justify the actual pushforwards, fiber cohomology, transgression and integrability for the rescaled forms. | FiberDensityCurvature, FiberDensityMass, FiberDensityConvergence |
 | C | From A and B construct the limit form with regularity, prove the product identity for eigenvalues and extend the projection. | HorizontalSpectrum, HorizontalSubmersion |
