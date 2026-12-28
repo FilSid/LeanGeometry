@@ -331,6 +331,7 @@ import LeanGeometryTests.ShrinkerRescaledPotential
 import LeanGeometryTests.ShrinkerRescaledPrimitive
 import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.ShrinkerScalar
+import LeanGeometryTests.ShrinkerSchurHorizontal
 import LeanGeometryTests.ShrinkerSchurSaturation
 import LeanGeometryTests.ShrinkerShellMass
 import LeanGeometryTests.ShrinkerSign
