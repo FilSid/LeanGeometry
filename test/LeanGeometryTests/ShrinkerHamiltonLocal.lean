@@ -19,4 +19,5 @@ example {p q : V → ℝ} {A : V → V} {J : V → ℂ} {z : V}
     fderiv ℝ (fun y ↦ fderiv ℝ p y (A y) + 2 * (J y).re - 2 * q y) z = 0 :=
   (hasFDerivAt_zero_of_rotated_identity hp hq ha hj hi hb).fderiv
 
+assert_no_sorry LeanGeometry.Kahler.hasFDerivAt_zero_iff_of_rotated_identity
 assert_no_sorry LeanGeometry.Kahler.hasFDerivAt_zero_of_rotated_identity
