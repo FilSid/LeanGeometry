@@ -204,6 +204,7 @@ import LeanGeometryTests.ShrinkerSublevelCutoff
 import LeanGeometryTests.ShrinkerSupport
 import LeanGeometryTests.ShrinkerTestBounds
 import LeanGeometryTests.ShrinkerTracePowers
+import LeanGeometryTests.ShrinkerTransition
 import LeanGeometryTests.ShrinkerTransport
 import LeanGeometryTests.ShrinkerVariation
 import LeanGeometryTests.ShrinkerVolumeVariation
