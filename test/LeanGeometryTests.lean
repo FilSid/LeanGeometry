@@ -422,6 +422,7 @@ import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.ShrinkerScalar
 import LeanGeometryTests.ShrinkerScalarDifferential
 import LeanGeometryTests.ShrinkerScalarOrbit
+import LeanGeometryTests.ShrinkerScalarTransport
 import LeanGeometryTests.ShrinkerSchurHorizontal
 import LeanGeometryTests.ShrinkerSchurProjection
 import LeanGeometryTests.ShrinkerSchurSaturation
