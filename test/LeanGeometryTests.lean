@@ -164,6 +164,7 @@ import LeanGeometryTests.ShrinkerDensityConvergence
 import LeanGeometryTests.ShrinkerDensityCurvature
 import LeanGeometryTests.ShrinkerDensityEstimate
 import LeanGeometryTests.ShrinkerDensityMass
+import LeanGeometryTests.ShrinkerDivergence
 import LeanGeometryTests.ShrinkerEinstein
 import LeanGeometryTests.ShrinkerEndomorphism
 import LeanGeometryTests.ShrinkerEvolution
