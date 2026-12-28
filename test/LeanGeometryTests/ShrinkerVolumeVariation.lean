@@ -18,6 +18,16 @@ example (hw : IsPositiveForm w) (e : Chart n X) {z : V} (hz : z ∈ e.val.target
       ((metricMatrix w e z)⁻¹ * fderiv ℝ (metricMatrix w e) z v).trace :=
   hw.log_det_fderiv e hz v
 
+example (w : ↥(closedForms n X)) (e : Chart n X)
+    {z : V} (hz : z ∈ e.val.target) {U : V → V} (hU : DifferentiableAt ℂ U z)
+    (b : ↥(closedForms n X))
+    (h : ∀ u v, b.val e z ![u,v] = fderiv ℝ (w.val e) z (U z) ![u,v] +
+      w.val e z ![fderiv ℝ U z u,v] + w.val e z ![u,fderiv ℝ U z v]) :
+    let J := LinearMap.toMatrix' (fderiv ℂ U z).toLinearMap
+    metricMatrix b e z = fderiv ℝ (metricMatrix w e) z (U z) +
+      Jᴴ * metricMatrix w e z + metricMatrix w e z * J :=
+  metricMatrix_variation w e hz hU b h
+
 example (hw : IsPositiveForm w) (e : Chart n X)
     {z : V} (hz : z ∈ e.val.target) {U : V → V} (hU : DifferentiableAt ℂ U z)
     (b : ↥(closedForms n X))
@@ -54,4 +64,5 @@ example [IsManifold 𝓘(ℂ, V) ω X] (hw : IsPositiveForm w) (f : C^∞⟮𝓘
   exact hv
 
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.log_det_fderiv
+assert_no_sorry LeanGeometry.Kahler.metricMatrix_variation
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.log_det_variation

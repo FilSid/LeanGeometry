@@ -16,7 +16,7 @@ are local, so the manifold need not be compact.
 -/
 
 public section
-namespace LeanGeometry.Kahler.IsPositiveForm
+namespace LeanGeometry.Kahler
 
 open KAWA Matrix Filter
 open scoped Topology ContDiff ComplexOrder Matrix.Norms.Elementwise
@@ -28,7 +28,7 @@ local notation "M" => Matrix (Fin n) (Fin n) ℂ
 
 /-- Jacobi's formula on the open chart target. The real trace identity
 also holds as an equality in ℂ. -/
-theorem log_det_fderiv (hw : IsPositiveForm w) (e : Chart n X)
+theorem IsPositiveForm.log_det_fderiv (hw : IsPositiveForm w) (e : Chart n X)
     {z : V} (hz : z ∈ e.val.target) (v : V) :
     (fderiv ℝ (fun y ↦ Real.log (metricMatrix w e y).det.re) z v : ℂ) =
       ((metricMatrix w e z)⁻¹ * fderiv ℝ (metricMatrix w e) z v).trace := by
@@ -69,11 +69,32 @@ private theorem fderiv_form_eval (w : ↥(closedForms n X)) (e : Chart n X)
     ((metricMatrix_smooth w e hz).differentiableAt (by simp)).hasFDerivAt
   exact DFunLike.congr_fun (hw.unique (hm.congr_of_eventuallyEq he)) p
 
+/-- The Lie derivative of a closed real (1,1) form in a holomorphic chart.
+The coefficient derivative and the Jacobian terms can be separated even
+when the coefficient matrix is singular. -/
+theorem metricMatrix_variation (w : ↥(closedForms n X)) (e : Chart n X)
+    {z : V} (hz : z ∈ e.val.target) {U : V → V} (hU : DifferentiableAt ℂ U z)
+    (b : ↥(closedForms n X))
+    (h : ∀ u v, b.val e z ![u,v] = fderiv ℝ (w.val e) z (U z) ![u,v] +
+      w.val e z ![fderiv ℝ U z u,v] + w.val e z ![u,fderiv ℝ U z v]) :
+    let J := LinearMap.toMatrix' (fderiv ℂ U z).toLinearMap
+    metricMatrix b e z = fderiv ℝ (metricMatrix w e) z (U z) +
+      Jᴴ * metricMatrix w e z + metricMatrix w e z * J := by
+  intro J
+  have hJ (v : V) : J *ᵥ v = fderiv ℝ U z v := by
+    rw [hU.fderiv_restrictScalars ℝ]
+    exact LinearMap.toMatrix'_mulVec _ _
+  refine metricMatrix_eq_of_eval b e fun u v ↦ ?_
+  rw [h, fderiv_form_eval w e hz, metricMatrix_eval w e hz, metricMatrix_eval w e hz,
+    add_mulVec, add_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_add, dotProduct_add,
+    dotProduct_mulVec (star u) Jᴴ, ← star_mulVec, hJ, hJ, Complex.add_im, Complex.add_im,
+    mul_add, mul_add]
+
 /-- The metric trace of the Lie derivative equals the infinitesimal
 change of the logarithmic volume under the holomorphic vector field.
 The two occurrences of the Jacobian come from its action on the two
 slots of the real form. -/
-theorem log_det_variation (hw : IsPositiveForm w) (e : Chart n X)
+theorem IsPositiveForm.log_det_variation (hw : IsPositiveForm w) (e : Chart n X)
     {z : V} (hz : z ∈ e.val.target) {U : V → V} (hU : DifferentiableAt ℂ U z)
     (b : ↥(closedForms n X))
     (h : ∀ u v, b.val e z ![u,v] = fderiv ℝ (w.val e) z (U z) ![u,v] +
@@ -84,15 +105,8 @@ theorem log_det_variation (hw : IsPositiveForm w) (e : Chart n X)
   let J := LinearMap.toMatrix' (fderiv ℂ U z).toLinearMap
   let A := metricMatrix w e z
   let D := fderiv ℝ (metricMatrix w e) z (U z)
-  have hJ (v : V) : J *ᵥ v = fderiv ℝ U z v := by
-    rw [hU.fderiv_restrictScalars ℝ]
-    exact LinearMap.toMatrix'_mulVec _ _
-  have hb : metricMatrix b e z = D + Jᴴ * A + A * J := by
-    refine metricMatrix_eq_of_eval b e fun u v ↦ ?_
-    rw [h, fderiv_form_eval w e hz, metricMatrix_eval w e hz, metricMatrix_eval w e hz,
-      add_mulVec, add_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_add, dotProduct_add,
-      dotProduct_mulVec (star u) Jᴴ, ← star_mulVec, hJ, hJ, Complex.add_im, Complex.add_im,
-      mul_add, mul_add]
+  have hb : metricMatrix b e z = D + Jᴴ * A + A * J :=
+    metricMatrix_variation w e hz hU b h
   have hi : IsUnit A.det := isUnit_iff_ne_zero.mpr (hw.posDef e hz).det_pos.ne'
   have ht : (A⁻¹ * metricMatrix b e z).trace = (A⁻¹ * D).trace + star J.trace + J.trace := by
     rw [hb, Matrix.mul_add, Matrix.mul_add, trace_add, trace_add,
@@ -102,4 +116,4 @@ theorem log_det_variation (hw : IsPositiveForm w) (e : Chart n X)
   rw [ht, Complex.add_re, Complex.add_re, Complex.star_def, Complex.conj_re,
     Complex.ofReal_re, two_mul, add_assoc]
 
-end LeanGeometry.Kahler.IsPositiveForm
+end LeanGeometry.Kahler
