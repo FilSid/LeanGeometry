@@ -37,6 +37,18 @@ example {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ)
     ∃ C : ℝ, ∀ x, hw.gradientSq f x + 2 * hw.scalar x - 2 * a * f x = C :=
   hw.hamilton_identity he hA
 
+-- No compactness, completeness or soliton data enter the volume calculation.
+example {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
+    [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] {w : ↥(closedForms n X)}
+    (hw : IsPositiveForm w) (f : C^∞⟮𝓘(ℝ, Fin n → ℂ), X; ℝ⟯)
+    (e : Chart n X) {z : Fin n → ℂ} (hz : z ∈ e.val.target)
+    (ha : DifferentiableAt ℂ (hw.chartGradient f e) z) :
+    let A := hw.chartGradient f e
+    fderiv ℝ (fun y ↦ Real.log (metricMatrix w e y).det.re) z (Complex.I • A z) =
+      2 * (LinearMap.toMatrix' (fderiv ℂ A z).toLinearMap).trace.im :=
+  hw.rotated_divergence f e hz ha
+
+assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.rotated_divergence
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.scalar_apply
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.hamilton_identity
 assert_no_sorry LeanGeometry.Kahler.IsKahlerRicciShrinker.affine_gradientSq

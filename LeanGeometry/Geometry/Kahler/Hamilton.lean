@@ -88,12 +88,15 @@ private theorem divergence {f : FunR} (hw : IsPositiveForm w) (he : hw.ricci + d
   rw [hw.scalar_apply e hz]
   exact h.trans (congrArg (fun b : ℝ ↦ 2 * b) (eq_sub_of_add_eq' ht))
 
-private theorem rotated_divergence (hw : IsPositiveForm w) (f : FunR) (e : Chart n X)
+/-- Infinitesimal invariance of the metric volume under the rotated
+gradient, in a holomorphic chart. No shrinker equation is required. -/
+theorem rotated_divergence (hw : IsPositiveForm w) (f : FunR) (e : Chart n X)
     {z : V} (hz : z ∈ e.val.target) (ha : DifferentiableAt ℂ (hw.chartGradient f e) z) :
     let A := hw.chartGradient f e
     let L := fun y ↦ Real.log (metricMatrix w e y).det.re
-    fderiv ℝ L z (I • A z) = 2 * (jacTrace A z).im := by
+    fderiv ℝ L z (I • A z) = 2 * (LinearMap.toMatrix' (fderiv ℂ A z).toLinearMap).trace.im := by
   intro A L
+  change fderiv ℝ L z (I • A z) = 2 * (jacTrace A z).im
   have h0 : metricMatrix (0 : ↥(closedForms n X)) e z = 0 := by
     apply metricMatrix_eq_of_eval
     intro u v
@@ -127,6 +130,7 @@ private theorem hamilton_deriv {f : FunR} (hw : IsPositiveForm w)
   have hi : ∀ᶠ y in 𝓝 z, fderiv ℝ (F - L) y (I • A y) = 2 * (-(jacTrace A) y).im := by
     filter_upwards [e.val.open_target.eventually_mem hz] with y hy
     have hr := hw.rotated_divergence f e hy ((hA e y hy).differentiableAt (by simp))
+    change fderiv ℝ L y (I • A y) = 2 * (jacTrace A y).im at hr
     rw [hs y hy, hw.chartGradient_rotated_zero f e hy, hr, neg_im]
     ring
   have hb (v : V) : localDDC (F - L) z ![A z,I • v] = fderiv ℝ (a • F) z v := by
