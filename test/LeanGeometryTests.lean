@@ -179,6 +179,7 @@ import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.ShrinkerScalar
 import LeanGeometryTests.ShrinkerSlice
 import LeanGeometryTests.ShrinkerVariation
+import LeanGeometryTests.ShrinkerVolumeVariation
 import LeanGeometryTests.Kahler.Legacy
 import LeanGeometryTests.Kahler.Lecture.Checks.Analytic
 import LeanGeometryTests.Kahler.Lecture.Checks.ApproxBarrier
