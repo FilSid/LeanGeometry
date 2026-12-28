@@ -315,6 +315,7 @@ import LeanGeometryTests.ShrinkerTruncatedVolume
 import LeanGeometryTests.ShrinkerVariation
 import LeanGeometryTests.ShrinkerVertex
 import LeanGeometryTests.ShrinkerVertexWeight
+import LeanGeometryTests.ShrinkerVolumeRepresentative
 import LeanGeometryTests.ShrinkerVolumeVariation
 import LeanGeometryTests.ShrinkerWeakLevi
 import LeanGeometryTests.ShrinkerWeakLeviIBP
