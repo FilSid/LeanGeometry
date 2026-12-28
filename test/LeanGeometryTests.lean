@@ -238,6 +238,7 @@ import LeanGeometryTests.ShrinkerMixedDetTransform
 import LeanGeometryTests.ShrinkerMixedDiagonal
 import LeanGeometryTests.ShrinkerMixedPolarization
 import LeanGeometryTests.ShrinkerMixedRankOne
+import LeanGeometryTests.ShrinkerMixedRemoval
 import LeanGeometryTests.ShrinkerMixedStokes
 import LeanGeometryTests.ShrinkerMixedSupport
 import LeanGeometryTests.ShrinkerMixedVolume
