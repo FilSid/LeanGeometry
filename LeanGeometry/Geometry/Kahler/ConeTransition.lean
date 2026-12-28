@@ -3,6 +3,8 @@ module
 public import LeanGeometry.Geometry.Kahler.ConeSublevelCutoff
 public import LeanGeometry.Geometry.Kahler.ConeDrift
 import LeanGeometry.Geometry.Kahler.ConeLocalEnergy
+import LeanGeometry.Analysis.TransitionBound
+import LeanGeometry.Geometry.Kahler.GradientComposition
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -24,27 +26,6 @@ namespace LeanGeometry.Kahler.IsPositiveForm
 
 open KAWA Filter Set Real
 open scoped Manifold ContDiff Topology
-
-private theorem transition_deriv_zero {t : ℝ} (ht : 1 < t) :
-    deriv smoothTransition t = 0 := by
-  have he : smoothTransition =ᶠ[𝓝 t] fun _ ↦ 1 :=
-    (lt_mem_nhds ht).mono fun _ h ↦ smoothTransition.one_of_one_le h.le
-  rw [he.deriv_eq, deriv_const]
-
-private theorem transition_deriv_bound :
-    ∃ M : ℝ, 0 ≤ M ∧ ∀ t, deriv smoothTransition t ∈ Icc (0 : ℝ) M := by
-  have hs : ContDiff ℝ 1 smoothTransition := smoothTransition.contDiff (n := 1)
-  obtain ⟨M,hM⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).exists_bound_of_continuousOn
-    (hs.continuous_deriv le_rfl).continuousOn
-  have h₀ := (norm_nonneg _).trans (hM 0 ⟨le_rfl, zero_le_one⟩)
-  refine ⟨M, h₀, fun t ↦ ⟨smoothTransition.monotone.deriv_nonneg, ?_⟩⟩
-  rcases lt_or_ge t 0 with ht | ht
-  · have he : smoothTransition =ᶠ[𝓝 t] fun _ ↦ 0 :=
-      (gt_mem_nhds ht).mono fun _ h ↦ smoothTransition.zero_of_nonpos h.le
-    rwa [he.deriv_eq, deriv_const]
-  rcases le_or_gt t 1 with ht' | ht'
-  · exact (le_abs_self _).trans (hM t ⟨ht, ht'⟩)
-  · rwa [transition_deriv_zero ht']
 
 private theorem transition_estimate {t p q L G R F C M m : ℝ}
     (hC : 0 ≤ C) (ht : t ∈ Icc (0 : ℝ) 1) (hp : p ∈ Icc (0 : ℝ) M)
@@ -85,20 +66,6 @@ variable {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ
 local notation "V" => (Fin n → ℂ)
 local notation "FunR" => C^∞⟮𝓘(ℝ, V), X; ℝ⟯
 
-private theorem chain_pair (hw : IsPositiveForm w) (f r T : FunR) {g : ℝ → ℝ} {d : ℝ}
-    (he : ∀ y, T y = g (f y)) (x : X) (h : HasDerivAt g d (f x)) :
-    hw.gradientPair T r x = d * hw.gradientPair f r x := by
-  let e := achart V x
-  have hx : x ∈ e.val.source := mem_chart_source _ _
-  have hz := e.val.map_source hx
-  have hg : HasDerivAt g d ((f ∘ e.val.symm) (e.val x)) := by
-    rwa [Function.comp_apply, e.val.left_inv hx]
-  have hd := hg.comp_hasFDerivAt (e.val x)
-    ((smooth_in_chart f e hz).differentiableAt (by simp)).hasFDerivAt
-  change fderiv ℝ (T ∘ e.val.symm) (e.val x) (hw.chartGradient r e (e.val x)) = _
-  rw [show T ∘ e.val.symm = g ∘ (f ∘ e.val.symm) from funext fun _ ↦ he _, hd.fderiv]
-  rfl
-
 private theorem transition_pair (hw : IsPositiveForm w) (f ℓ : FunR) (b : ℝ) (j : ℕ)
     (x : X) (r : FunR) :
     let p := deriv smoothTransition (b + 2 - f x) * smoothTransition (1 + ℓ x / (j + 1 : ℝ))
@@ -123,7 +90,8 @@ private theorem transition_pair (hw : IsPositiveForm w) (f ℓ : FunR) (b : ℝ)
     simpa only [Function.comp_def, ← mul_div_assoc, mul_one] using
       (hs' _).comp (ℓ x) (((hasDerivAt_id' (ℓ x)).div_const m).const_add 1)
   rw [show sublevelCutoff f ℓ b j = A * B from rfl, hw.gradientPair_mul_left,
-    hw.chain_pair f r A (fun _ ↦ rfl) x hdg, hw.chain_pair ℓ r B (fun _ ↦ rfl) x hdh]
+    hw.gradientPair_comp_left f r A (EventuallyEq.refl _ _) hdg,
+    hw.gradientPair_comp_left ℓ r B (EventuallyEq.refl _ _) hdh]
   change smoothTransition (b + 2 - f x) * _ + smoothTransition (1 + ℓ x / m) * _ = _
   unfold p q m
   ring
@@ -142,7 +110,7 @@ theorem sublevelCutoff_bounds (hw : IsPositiveForm w) (f ℓ : FunR) (b : ℝ)
         2 * M / (j + 1 : ℝ) * (H j x + D) ∧
       (f x ≤ b → hw.gradientSq (T j) x ≤ M / (j + 1 : ℝ) * (H j x + D)) := by
   intro T H
-  obtain ⟨M,hM,hd⟩ := transition_deriv_bound
+  obtain ⟨M,hM,hd⟩ := exists_deriv_smoothTransition_bound
   refine ⟨M, (1 + M) * C, hM, fun j x ↦ ?_⟩
   let m : ℝ := j + 1
   let y := b + 2 - f x
@@ -176,6 +144,6 @@ theorem sublevelCutoff_bounds (hw : IsPositiveForm w) (f ℓ : FunR) (b : ℝ)
   refine ⟨h.1, h.2.1, fun hx ↦ h.2.2 ?_⟩
   have hy : 1 < y := by unfold y; linarith only [hx]
   unfold p
-  rw [transition_deriv_zero hy, zero_mul]
+  rw [deriv_smoothTransition_eq_zero_of_one_lt hy, zero_mul]
 
 end LeanGeometry.Kahler.IsPositiveForm
