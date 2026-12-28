@@ -8,6 +8,12 @@ import Mathlib.Util.AssertNoSorry
 open LeanGeometry.Kahler KAWA Matrix
 open scoped ContDiff Manifold ComplexOrder
 
+example {m : ℕ} (i : Fin m) (z v w : Fin m → ℂ) :
+    leviValue (fderiv ℝ (fderiv ℝ (fun y : Fin m → ℂ ↦ ‖y i‖ ^ 2)) z) v w = star (v i) * w i :=
+  leviValue_norm_sq i z v w
+
+assert_no_sorry LeanGeometry.Kahler.leviValue_norm_sq
+
 variable {n : ℕ} {X : Type*} [TopologicalSpace X]
     [ChartedSpace (Fin (n + 1) → ℂ) X] [IsManifold 𝓘(ℂ, Fin (n + 1) → ℂ) ω X]
 local notation "V" => (Fin (n + 1) → ℂ)

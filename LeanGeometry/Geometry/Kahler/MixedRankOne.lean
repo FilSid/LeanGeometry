@@ -23,7 +23,8 @@ open scoped ContDiff Manifold ComplexOrder
 variable {m n : ℕ} {X : Type*} [TopologicalSpace X]
 local notation "W" => (Fin m → ℂ)
 
-private theorem leviValue_norm_sq (i : Fin m) (z v w : W) :
+/-- The Levi form of one squared coordinate is its rank-one Hermitian pairing. -/
+theorem leviValue_norm_sq (i : Fin m) (z v w : W) :
     leviValue (fderiv ℝ (fderiv ℝ (fun y : W ↦ ‖y i‖ ^ 2)) z) v w = star (v i) * w i := by
   let R := Complex.reCLM.comp (ContinuousLinearMap.proj i : W →L[ℝ] ℂ)
   let S := Complex.imCLM.comp (ContinuousLinearMap.proj i : W →L[ℝ] ℂ)
