@@ -153,6 +153,7 @@ import LeanGeometryTests.ShrinkerCapacity
 import LeanGeometryTests.ShrinkerCartan
 import LeanGeometryTests.ShrinkerCoefficients
 import LeanGeometryTests.ShrinkerCompactFactor
+import LeanGeometryTests.ShrinkerComplete
 import LeanGeometryTests.ShrinkerConeCutoff
 import LeanGeometryTests.ShrinkerConeEnergy
 import LeanGeometryTests.ShrinkerConeFlow
