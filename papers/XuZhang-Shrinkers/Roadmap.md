@@ -11,9 +11,20 @@ The [previous results](README.md) and [independent review](Review.md)
 cover successive supporting revisions. The initial return point was
 `9129b267`. No source claim has passed acceptance.
 
-**Current task S15, S13 and F12 in parallel.** The immediate
-missing step in 1.5 is equality with the given current across the
-singular set. The mixed test method in the
+**Current task S16 and F13 in parallel.** For 1.5 assemble the actual
+current and the cone on the original space. The critical path is
+Weyl → WeakPotential → RegularPotential → CurrentAgreement and
+NormalizedTorus → SingularShrinker. The next Lean proposition is
+`IsPositiveForm.exists_regular_potential` with the real smooth
+representative theorem in scope. Run `../scratch/check ../scratch/RegularPotentialFinal.lean`
+after the WeakPotential build. Validate the composite on the actual
+inputs, including the zero-dimensional case. Check the presentation
+of the anticanonical sheaf and the product convention with the reviewer.
+For 1.2 the next test is Stokes
+for the mixed transgression, with the same family of rescaled forms.
+A–D below remain necessary. The two corollaries still need 1.2.
+
+**S14–15.** The mixed test method in the
 [review proposal](Review.md#proposed-shortcut-for-the-current-and-mixed-powers)
 now has the following checks on this branch.
 
@@ -43,15 +54,23 @@ now has the following checks on this branch.
   representative. AmbientMixedChart at 70d79c94 proves independence of
   the regular chart. The new extension needs review.
 
-**Next Lean test S15.** In `/workspace/scratch/CurrentTest.lean`
-check additivity of the scalar test integrand. Apply
-`integral_eq_of_local_tests` in `TestLocality.lean` in the same
-directory to pass to every compact test by a finite partition.
-Build `lake build --wfail +TauCeti.Analysis.Distribution.TestFunction.PartitionOfUnity`
-first (log `../scratch/testpart.log`). Use closedness of the original
-affine embedding (volume). Test the given current on each coefficient
-and a real smooth scalar test. Show that the potential F−F(o)
-represents that exact current and inherits positivity.
+**S15 to S16.** AffineClosed at 4ca43b3e, CurrentTest at 2b6dbe03
+and TestLocality at 7349d5be give compact support, additive scalar
+tests and the finite partition argument. CurrentPotential at cc27bcfe
+specifies the given current and its local potentials on all coefficients.
+[CurrentPositive](../../test/LeanGeometryTests/ShrinkerCurrentPositive.lean)
+at 3dbfeb72 proves positivity on decomposable tests from the Hessian
+identity. [RadialCone](../../test/LeanGeometryTests/ShrinkerRadialCone.lean)
+at a6984174 specifies the normalized metric and flows. GradientMoments
+at 400cfd61 and AmbientMoments at 7bb566ab address every real power
+including zero and the n! normalization. PointCone at c9a0a8ce addresses
+the empty family of two-form components in dimension zero.
+
+The drafts `CurrentAgreement.lean`, `NormalizedTorus.lean` and
+`SingularShrinker.lean` are in `/workspace/scratch`. Their preflight
+versions take the missing calls as arguments. They do not count as
+proofs. Test the real imports and callers before registration.
+The independent review of this expansion is pending.
 
 **Parallel S13.** LeviCoordinates at b321f310 and ChartSolitonPotential
 at 8d94ce42 give the comparison solution and the correctly normalized
@@ -62,7 +81,9 @@ VolumeRepresentative at db225fdb and MixedRepresentative at 572d340a
 convert this to the regular mixed test law. WeakPotentialTests at
 fe00d555 specifies the weak hypothesis. Build the pinned
 `lake build --wfail +TauCeti.Analysis.InnerProductSpace.Harmonic.Weyl`
-(log `../scratch/weyl.log`), then check SmoothWeakPotential (cone) and
+(log `../scratch/weyl.log`, concurrent read failure in Lp.Restriction,
+successful retry `../scratch/CWeylRetry.log`). Harmonic.Analytic built. Then
+check WeakPotential (cone) and
 RegularPotentialFinal (integrator) in `../scratch` against the real
 import. SmoothPreRegular passed with the stated conclusion as a binder.
 Harmonic regularity must give C∞ for the localized Stokes test.
@@ -123,7 +144,7 @@ support is compact by properness on the ambient space. This bypasses
 resolution for the particular tests here. ConeEquations groups equal
 monomial weights before separating distinct real exponents.
 
-**Concurrent task F12.** [Shrinker's limit](../../test/LeanGeometryTests/ShrinkerLimit.lean)
+**Concurrent task F13.** [Shrinker's limit](../../test/LeanGeometryTests/ShrinkerLimit.lean)
 at 761f2dfa gives one shift b and one holomorphic gradient flow Φ with
 F_t = exp(−2at)(f ∘ Φ_t + b) decreasing locally uniformly to a locally
 Lipschitz G. G scales by exp(2at). The scalar estimate at aa45a234 gives
@@ -142,9 +163,13 @@ slice. PrimitiveCompactImage at e31b3b16 and PrimitiveDescent at
 b20b379b give constancy on compact connected holomorphic images
 and descent through a quotient. PrimitiveRestriction at 5f411041
 compares two pulled-back matrices almost everywhere on the common
-domain when the limiting potentials agree. Next test the product
-parametrization and its restriction to one horizontal section, then
-use the resulting block structure for determinant limits. This
+domain when the limiting potentials agree. PrimitiveBlocks at 4b5be51d
+proves the horizontal block formula by comparison with one section.
+PrimitiveSmooth at 5c849157, PrimitiveSchur at f5a9aba7, PrimitiveMass
+at f1b09c47 and PrimitivePencil at 67458198 supply joint smoothness,
+compact estimates, compact fiber integrals and differentiation of
+finite multilinear expansions. Next derive the tested transgression
+and determinant estimate for the actual forms. This
 requires actual fibers in the final client. No uniform convergence of
 metric coefficients has been established.
 The pinned
@@ -179,12 +204,13 @@ curvature and everywhere positive Ricci. Neither eliminates A–D.
 | S7 | integrator | Bound the equivariant weight by the local potential | VertexWeight reviewed at dc90fbfe |
 | S8 | volume | Construct u from the normal affine coordinate ring via codimension and Noether normalization | Reviewed at 3064852a |
 | S9 | cone | Recover finite positive homogeneous generators from the algebraic torus | Reviewed at 5c9950a5 |
-| S10 | integrator | Prove the global current and normalized measure identities including the singular set | MixedStokes at 3a2d4e2e, singular cutoff pending |
+| S10 | integrator | Prove the global current and normalized measure identities including the singular set | AmbientProduct at cac3431d, AffineRemoval at d8b97d91 |
 | S11 | integrator | Obtain complex flow, regularity and velocity from the Reeb action | TorusFlow at eaf13139, TorusRigidity at 785e2ed5 |
 | S12 | cone | Construct the family of eigenframes from Cartier data | CartierFamily at 4d9f2ed7 and CartierTensor at 2cd3fe1f |
-| S13 | cone, integrator | Bounded weak potential to a smooth regular representative | WeakLevi and ChartRepresentative checked, Weyl dependency compiling |
+| S13 | cone, integrator | Bounded weak potential to a smooth regular representative | WeakLevi, ChartRepresentative and the pinned Weyl import checked |
 | S14 | integrator, volume, cone | Establish local mass and pass mixed tests through the singular set | AffineRemoval reviewed through d8b97d91 |
-| S15 | volume, integrator | Recover the original current on all ambient test components | AffineRepresentative at 80004b56, local-to-global passage pending |
+| S15 | volume, integrator | Recover the original current on all ambient test components | CurrentPositive at 3dbfeb72, CurrentAgreement awaits S13 |
+| S16 | integrator | Use the original weak potentials, moments, current and polarization in one client | NormalizedTorus and SingularShrinker await S13 and S15 |
 | F2 | cone | Unique maximal trajectory and continuation by finite endpoint limits | GradientComplete at 928e6205 |
 | F3 | volume | Metric speed, Cauchy criterion and limits | GradientEndpoint at a357bcb0 |
 | F4 | integrator, cone | Smooth dependence and holomorphic slices of the complete flow | GradientFlow reviewed at 598f8344 |
@@ -194,7 +220,8 @@ curvature and everywhere positive Ricci. Neither eliminates A–D.
 | F8–9 | primitive | Identify the weak limit and prove C¹ regularity | PrimitivePairing at 04868dee and PrimitiveGradient at 51924597 |
 | F10 | primitive | Construct the limit tensor and its transformation laws | PrimitiveTensor at 8545ea77 |
 | F11 | primitive | Restrict to holomorphic slices before passing to the weak limit | PrimitiveDescent at b20b379b |
-| F12 | primitive | Compare a local product chart with its restriction to a section | PrimitiveRestriction at 5f411041, block form pending |
+| F12 | primitive | Compare a local product chart with its restriction to a section | PrimitiveBlocks at 4b5be51d |
+| F13 | primitive | Use Stokes to evaluate mixed transgression and control the Schur error | PrimitiveCoefficient at f3cbc795, Stokes pending |
 
 Local probes and checked scratch sources live in `/workspace/scratch`.
 The resumption probe is `ResumeProbe.lean` there. It exposed the missing
@@ -213,7 +240,7 @@ corresponding statements work from the stated inputs alone.
 
 | Path | Required connection and present obstruction | Next consumer |
 | --- | --- | --- |
-| F | Construct a global holomorphic gradient flow with joint C² regularity. F1 gives the normalized speed bound for nonnegative Ricci. F2–F5 give global smooth dependence, holomorphicity and the actual differential. The analytic limit remains. | Rescaling in 1.2. RicciSign bypasses this step in the sign argument of 1.4 |
+| F | Construct a global holomorphic gradient flow with joint C² regularity. F1 gives the normalized speed bound for nonnegative Ricci. F2–F5 give global smooth dependence, holomorphicity and the actual differential. F6–12 give the weak limit. The determinant limit remains. | Rescaling in 1.2. RicciSign bypasses this step in the sign argument of 1.4 |
 | A | From the smooth shrinker construct the Sun–Zhang polarized Fano fibration, global topology and descended dynamics. The regular fiber and horizontal data are currently inputs. | B, C, D |
 | B | Use direct-image positivity on the regular base and justify the actual pushforwards, fiber cohomology, transgression and integrability for the rescaled forms. | FiberDensityCurvature, FiberDensityMass, FiberDensityConvergence |
 | C | From A and B construct the limit form with regularity, prove the product identity for eigenvalues and extend the projection. | HorizontalSpectrum, HorizontalSubmersion |

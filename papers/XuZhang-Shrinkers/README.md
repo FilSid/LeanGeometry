@@ -38,8 +38,12 @@ occurs in the actual rescaled metric in
 [ShrinkerLimit](../../test/LeanGeometryTests/ShrinkerLimit.lean) uses the
 metric comparison and Cauchy inequality to get a common local Lipschitz
 bound and local uniform convergence of the rescaled potential. It gives
-homogeneity with the original scale. Identification of the limiting
-form and its further regularity remain open.
+homogeneity with the original scale. [PrimitiveTensor](../../test/LeanGeometryTests/ShrinkerPrimitiveTensor.lean)
+identifies a positive semidefinite weak Levi limit on that flow and
+gives a C¹ potential. [PrimitiveBlocks](../../test/LeanGeometryTests/ShrinkerPrimitiveBlocks.lean)
+identifies the horizontal block almost everywhere in a given product
+chart by first comparing pullbacks on the same domain. Higher
+regularity and the geometric realization of those charts remain open.
 
 - **Volume.** FiberDensityCurvature derives the second derivative and
   concavity of the log density in holomorphic orbit coordinates.
@@ -186,6 +190,15 @@ all points and on the smooth locus. It uses a Laurent coaction on the
 invertible anticanonical module and its natural tensor restriction.
 One section yields the same volume and potential identities. The radial
 flow is a homothety and rotation preserves the ambient potential.
+
+[AffineRemoval](../../test/LeanGeometryTests/ShrinkerAffineRemoval.lean)
+allows mixed ambient tests to meet the singular locus. The proof uses
+finite projections and a signed compact bound before taking limits.
+[CurrentPotential](../../test/LeanGeometryTests/ShrinkerCurrentPotential.lean)
+specifies the local and global current identities on those tests.
+[AmbientProduct](../../test/LeanGeometryTests/ShrinkerAmbientProduct.lean)
+identifies the strict truncation product with the regular volume
+extended by zero, for a potential with the prescribed regular Hessian.
 
 **Open.** Check all geometric inputs against the source, including the
 equivariant anticanonical data. Pass from bounded weak potentials to
