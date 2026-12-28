@@ -272,6 +272,7 @@ import LeanGeometryTests.ShrinkerPrimitiveLimit
 import LeanGeometryTests.ShrinkerPrimitiveMatrix
 import LeanGeometryTests.ShrinkerPrimitiveMaximum
 import LeanGeometryTests.ShrinkerPrimitivePairing
+import LeanGeometryTests.ShrinkerPrimitiveRestriction
 import LeanGeometryTests.ShrinkerPrimitiveSlice
 import LeanGeometryTests.ShrinkerPrimitiveTensor
 import LeanGeometryTests.ShrinkerPrimitiveTransport
