@@ -62,6 +62,13 @@ def scaledGradientField (hw : IsPositiveForm w) (t p : FunR) :
     simp only [Function.comp_apply, e.val.left_inv hy]
     exact hw.raw_chart t p e hy
 
+/-- Value of the global section in the model tangent space at x. -/
+theorem scaledGradientField_apply (hw : IsPositiveForm w) (t p : FunR) (x : X) :
+    hw.scaledGradientField t p x =
+      (euclideanModelEquiv n (t x • hw.chartGradient p (achart V x) (chartAt V x x)) :
+        TangentSpace J x) := by
+  rfl
+
 theorem scaledGradientField_hasCompactSupport [T2Space X] (hw : IsPositiveForm w) (t p : FunR)
     (ht : HasCompactSupport (t : X → ℝ)) : HasCompactSupport (hw.scaledGradientField t p) := by
   refine HasCompactSupport.of_support_subset_isCompact ht ?_

@@ -28,3 +28,11 @@ example [T2Space X] (hw : IsPositiveForm w) (t p : FunR)
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.scaledGradientField
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.scaledGradientField_hasCompactSupport
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.scaledGradientField_model_germ
+
+example (hw : IsPositiveForm w) (f : FunR) (x : X) :
+    hw.scaledGradientField (ContMDiffMap.const 1) f x =
+      (euclideanModelEquiv n (hw.chartGradient f (achart V x) (chartAt V x x)) :
+        TangentSpace J x) := by
+  rw [hw.scaledGradientField_apply, show (ContMDiffMap.const 1 : FunR) x = 1 from rfl, one_smul]
+
+assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.scaledGradientField_apply
