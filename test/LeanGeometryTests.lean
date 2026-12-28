@@ -275,6 +275,7 @@ import LeanGeometryTests.ShrinkerProjectionNull
 import LeanGeometryTests.ShrinkerProjectionShell
 import LeanGeometryTests.ShrinkerProjectionShellData
 import LeanGeometryTests.ShrinkerPullback
+import LeanGeometryTests.ShrinkerRankOneSpan
 import LeanGeometryTests.ShrinkerRealMetric
 import LeanGeometryTests.ShrinkerRealProduct
 import LeanGeometryTests.ShrinkerReebConstants
