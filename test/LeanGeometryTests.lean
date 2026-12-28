@@ -147,6 +147,7 @@ import LeanGeometryTests.MCFLegacyFlow
 import LeanGeometryTests.MCFLegacyGaussian
 import LeanGeometryTests.ShrinkerCartan
 import LeanGeometryTests.ShrinkerCompactFactor
+import LeanGeometryTests.ShrinkerConeCutoff
 import LeanGeometryTests.ShrinkerConeEnergy
 import LeanGeometryTests.ShrinkerConeFlow
 import LeanGeometryTests.ShrinkerConeGradient
