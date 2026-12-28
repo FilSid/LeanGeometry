@@ -213,6 +213,7 @@ import LeanGeometryTests.ShrinkerDensityMass
 import LeanGeometryTests.ShrinkerDivergence
 import LeanGeometryTests.ShrinkerDrift
 import LeanGeometryTests.ShrinkerDriftContinuity
+import LeanGeometryTests.ShrinkerDriftEnergy
 import LeanGeometryTests.ShrinkerDriftMoment
 import LeanGeometryTests.ShrinkerEinstein
 import LeanGeometryTests.ShrinkerEmbeddedRegular
