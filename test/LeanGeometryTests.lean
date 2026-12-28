@@ -186,6 +186,7 @@ import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.ShrinkerScalar
 import LeanGeometryTests.ShrinkerSign
 import LeanGeometryTests.ShrinkerSlice
+import LeanGeometryTests.ShrinkerTestBounds
 import LeanGeometryTests.ShrinkerTracePowers
 import LeanGeometryTests.ShrinkerVariation
 import LeanGeometryTests.ShrinkerVolumeVariation
