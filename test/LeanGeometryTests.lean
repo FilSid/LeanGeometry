@@ -159,6 +159,7 @@ import LeanGeometryTests.ShrinkerConeRegular
 import LeanGeometryTests.ShrinkerConeRigidity
 import LeanGeometryTests.ShrinkerConstantScalar
 import LeanGeometryTests.ShrinkerContraction
+import LeanGeometryTests.ShrinkerCutoffBounds
 import LeanGeometryTests.ShrinkerDensity
 import LeanGeometryTests.ShrinkerDensityConvergence
 import LeanGeometryTests.ShrinkerDensityCurvature
