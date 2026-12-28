@@ -199,6 +199,7 @@ import LeanGeometryTests.ShrinkerSign
 import LeanGeometryTests.ShrinkerSlice
 import LeanGeometryTests.ShrinkerStokes
 import LeanGeometryTests.ShrinkerSublevelCutoff
+import LeanGeometryTests.ShrinkerSupport
 import LeanGeometryTests.ShrinkerTestBounds
 import LeanGeometryTests.ShrinkerTracePowers
 import LeanGeometryTests.ShrinkerTransport
