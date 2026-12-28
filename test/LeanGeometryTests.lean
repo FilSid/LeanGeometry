@@ -180,6 +180,7 @@ import LeanGeometryTests.ShrinkerFactor
 import LeanGeometryTests.ShrinkerField
 import LeanGeometryTests.ShrinkerFlowVariation
 import LeanGeometryTests.ShrinkerFrame
+import LeanGeometryTests.ShrinkerFrameFlow
 import LeanGeometryTests.ShrinkerGradientTest
 import LeanGeometryTests.ShrinkerHamilton
 import LeanGeometryTests.ShrinkerHamiltonLocal
