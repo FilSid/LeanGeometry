@@ -11,23 +11,30 @@ The [previous results](README.md) and [independent review](Review.md)
 cover successive supporting revisions. The initial return point was
 `9129b267`. No source claim has passed acceptance.
 
-**Current task B1–2, F17, A4, C7.** The [dependency table](#dependency-graph-and-outstanding-milestones)
-lists the four open connections for 1.2. A and B are especially
-substantial. A fresh independent comparison of the smooth claims
-is in progress, beginning with the manuscript alone.
+**Current task A4–5, B1–2, F17, C7.** The [dependency table](#dependency-graph-and-outstanding-milestones)
+lists the four open connections for 1.2. The [prerequisite assessment](Prerequisites.md)
+records the separate costs of Sun–Zhang, Berndtsson and Li–Zhang.
+The [smooth review](Review.md#independent-smooth-source-review-through-b29101b1)
+covers eight supporting results through b29101b1. New work needs review.
 
+* A5 (integrator). Next prove `existsUnique_descended_flow_of_homogeneous`.
+  From a flow, a quotient and separating coordinates with real
+  infinitesimal weights derive the diagonal action, holomorphic germs
+  and invariance of all regular strata. Then restrict descent of G to
+  compact connected regular fibers. Constructing enough holomorphic
+  functions, properness, full measure of regular points and the global
+  topology for D are still open.
 * B1–2. FiberVariance at 6bcad67e proves the complex L² dual bound,
   FiberVarianceDerivative at 7ef45bf3 and FiberVarianceEnergy at
   b29101b1 show that zero antiholomorphic energy forces constancy.
   Next (volume) obtain that energy identity for the complex weighted
   Laplacian using divergence. Prove the kernel regularity and the
-  integrated Bochner bound. In parallel (integrator) test
-  `hasDerivAt_fiber_moments` in `../scratch/FiberVariation.lean` and
-  show log concavity of the total mass from twice the variance of
-  S ≤ the mean of R for ρ' = −2 S ρ and S' = R. For the application
-  S is the complex scalar minus a times the fiber dimension, and R
-  is Ricci evaluated twice on the soliton gradient. Prove these
-  identities for the actual transported fiber density.
+  integrated Bochner bound. FiberVariation at
+  45995790 and FiberLogConcavity at ddefa8f3 give mass variation and
+  log concavity from the variance bound. ScalarOrbit at 5eb0a15d gives
+  S′ = R on the actual flow. Next prove ρ′ = −2 S ρ for the transported
+  ambient density, including the horizontal Jacobian. The Li–Zhang
+  lower bound remains a separate requirement.
 * F15–17 (primitive). The normalized transgression, distributional
   constancy and local estimates are now combined. PrimitiveMassLimit
   at a125ecc1 supplies the positive common factor and vanishing of
@@ -37,7 +44,8 @@ is in progress, beginning with the manuscript alone.
   0c1696a4 supplies the actual pushed Riemannian density, lower bound
   and local L¹ convergence for the normalized positive forms.
   PrimitiveConcavity at 2e1b585f accepts a log-concave representative.
-  Next apply this at time zero to prove determinant equality in one
+  PrimitiveSaturation at e126ab82 identifies equality in an adapted
+  frame from saturation. Next apply this at time zero to prove determinant equality in one
   base patch, then transfer through the regular domain to X. B and
   the analytic nullity of the discarded set remain necessary.
 * A3–4 (cone). FiberMetricLimit at 81ce3026 combines the flow,
@@ -48,9 +56,10 @@ is in progress, beginning with the manuscript alone.
   as unknown. Its sources and PotentialGrowth are outside the pinned
   library roots. Keep pins and configuration unchanged. Hessian.Basic
   built. ShrinkerRealKoszul at 5e74efdb computes the real chart Hessian.
-  Resume `../scratch/ShrinkerRealChristoffel.lean` and the direct
+  ShrinkerRealChristoffel identifies the lowered chart symbols.
+  Next connect the real Hessian, Ricci and the direct
   index form estimate in `../scratch/real-bridge.md`, with details
-  below. This work resumes after the independent reviewer rotation.
+  below.
 * C4–7 (integrator). For elliptic regularity check
   `../scratch/elliptic.log` for the actual pinned
   `TauCeti.Analysis.Distribution.WaveFrontSet.EllipticRegularity`.
@@ -298,7 +307,7 @@ corresponding statements work from the stated inputs alone.
 | Path | Required connection and present obstruction | Next consumer |
 | --- | --- | --- |
 | F | Construct a global holomorphic gradient flow with joint C² regularity. F1 gives the normalized speed bound for nonnegative Ricci. F2–F5 give global smooth dependence, holomorphicity and the actual differential. F6–12 give the weak limit. The determinant limit remains. | Rescaling in 1.2. RicciSign bypasses this step in the sign argument of 1.4 |
-| A | From the smooth shrinker construct the Sun–Zhang polarized Fano fibration, global topology and descended dynamics. The regular fiber and horizontal data are currently inputs. | B, C, D |
+| A | From the smooth shrinker prove the required analytic consequences of Sun–Zhang, global topology and descended dynamics. The regular fiber and horizontal data are currently inputs. | B, C, D |
 | B | Use direct-image positivity on the regular base and justify the actual pushforwards, fiber cohomology, transgression and integrability for the rescaled forms. | FiberDensityCurvature, FiberDensityMass, FiberDensityConvergence |
 | C | From A and B construct the limit form with regularity, prove the product identity for eigenvalues and extend the projection. | HorizontalSpectrum, HorizontalSubmersion |
 | D | Prove the geometric Bochner identities and parallelism, completeness and flatness of leaves, and a global holomorphic isometric product with the regular fiber. The current projection arguments work in fixed tangent spaces. | CompactFactor, ProductSlice, ProductShrinker |

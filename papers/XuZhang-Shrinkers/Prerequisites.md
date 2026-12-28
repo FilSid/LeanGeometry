@@ -1,0 +1,113 @@
+# Prerequisites for the smooth Xu–Zhang conclusions
+
+[Source expectations](Expectations.md) · [Current proof obligations](Roadmap.md)
+
+These are the supplied PDF versions. Line numbers for Xu–Zhang refer
+to the supplied TeX. This is scope selection for supporting mathematics.
+A projection, a sign estimate or a topological conclusion used below
+must itself be proved from the source hypotheses before acceptance.
+
+## Sun–Zhang
+
+Song Sun and Junsheng Zhang, arXiv:2410.09661v2, 9 March 2025,
+Theorem 3.1 and Proposition 3.10. PDF SHA256
+`9c1819291ef306dd40064316e616e7fe02cc0aa40d1a7b34b384b7947ecef069`.
+
+**Full result.** Theorem 3.1 produces a polarized Fano fibration for
+every complete Kähler–Ricci shrinker, without a Ricci sign assumption,
+including quasi-projectivity of X. The proof in §3 uses properness,
+the isometric torus, rational approximation of its moment map, Kähler
+reduction and log pairs. Compactness of the critical set in Proposition
+3.5 uses birational changes across critical levels and boundedness of
+Fano-type varieties. The subsequent construction uses base point
+freeness, extension of the homogeneous map, Hörmander sections, an
+equivariant projective embedding and Stein factorization. The full
+algebraic conclusion entails several substantial separate developments
+even once one has a proper holomorphic projection.
+
+**First scope.** Xu–Zhang lines 261–305 and 595–620 use the analytic
+consequences. Seek a proper finite tuple of homogeneous holomorphic
+functions on a nonnegatively Ricci curved shrinker. Its image needs
+regular charts off a negligible set and compact connected regular
+fibers. Prove the needed nullity on the total space as well. The
+analytic projection itself is a major open construction. If this
+requires the reduction or boundedness argument above, it stays on
+the critical path. At the interface, real weights of either sign
+suffice to descend a flow through separating coordinates. The diagonal
+linear maps provide ambient holomorphic extensions at singular points.
+For the limit potential, compact connected regular fibers should
+suffice locally. This can dispense with the present universal analytic
+descent condition and compact chains through every singular fiber.
+Use a point base for the compact case.
+
+**Topology.** At line 779 Xu–Zhang use Proposition 3.10 separately.
+Its proof uses finiteness of the fundamental group, lifting the circle
+action, connected levels, and simple connectivity of a klt weak Fano
+quotient. Either prove simple connectivity or prove triviality of the
+global twisting in a direct product construction. A local product or
+a splitting of a universal cover leaves the original target open.
+
+## Berndtsson
+
+Bo Berndtsson, *Curvature of vector bundles associated to holomorphic
+fibrations*, Annals of Mathematics 169 (2009), 531–560, Theorem 1.2,
+§§4–5 and appendix. PDF SHA256
+`0c09ba296494ee461ebb10beb6e1cb1eb248cd4dd680acbf8da16cc572eff55a`.
+
+**Full result.** A proper holomorphic submersion with Kähler total
+space and a (semi)positive Hermitian line bundle L gives Nakano
+(semi)positivity of the L² direct image of the relative canonical
+bundle twisted by L. Its full proof requires extension of sections,
+holomorphic frames, Chern curvature for arbitrary rank, primitive
+form corrections and a simultaneous estimate for several sections
+and base directions. Even the anticanonical line case over arbitrary
+base directions can involve deformation of complex structure and a
+nontrivial correction for the lift.
+
+**First scope.** Xu–Zhang Lemma 3.2 is used at line 620 for a
+holomorphically lifted orbit. Pull back to a fixed compact connected
+fiber. Keep the weighted complex variance inequality for arbitrary
+smooth weights and complex observables, and the scalar mass variation
+for general finite measures. This also applies to locally trivial
+families with a holomorphic lift. It avoids the independent general
+bundle and deformation theories. The remaining cost includes weak
+elliptic regularity, complex weighted Bochner integration, disintegration
+and identification of the geometric weight. Check strictness separately
+if extending to the positive version of the full theorem.
+
+For complex scalar curvature S₀, shrinking coefficient a and vertical
+complex dimension r put S = S₀ − ar, Q = ∇f and R = Ric(Q,Q). Transport
+the **ambient** volume, including the horizontal Jacobian, divide by
+a fixed base frame and normalize by exp(−2adt) for base dimension d.
+Prove ρ′ = −2Sρ, S′ = R, and the fiber Levi identity for −log ρ.
+The normalized moments then give (log ∫ρ)″ = 4 Var(S) − 2 E(R).
+The application needs 2 Var(S) ≤ E(R). Induced fiber volume alone
+loses the horizontal Jacobian. See the [independent review](Review.md#independent-smooth-source-review-through-b29101b1).
+
+## Li–Zhang
+
+Yu Li and Junsheng Zhang, arXiv:2607.25644v1, 28 July 2026, §4.2–3,
+especially Proposition 4.4. PDF SHA256
+`3511362fd557aed8c35b80d150f1bf7650ef965a6befd85bdb7c184e6b07fa66`.
+
+At lines 603–618 Xu–Zhang need almost everywhere strict positivity
+of the limit determinant. Proposition 4.4 gives a uniform pointwise
+lower bound for the rescaled metrics over compact sets. Retain that
+stronger goal. The source uses weighted L² bounds, a mean value
+inequality with noncollapsing and a parabolic Schwarz estimate. The
+later study of the birational locus is independent of this call.
+
+**Alternative to test.** For Hamilton-normalized F, set L = Δ − ∇F·∇
+in real conventions. Use LF = 2a(n−F) and |∇F|² ≤ 2aF. For a
+homogeneous holomorphic h of rate λ, Bochner gives
+LU ≥ −2(λ−a)U for U = |∇ Re h|². Test for exponential integrability
+by weighted cutoff integration with F and h. For p = λ/a−1 ≥ 0,
+test (F−C)^p as an exterior supersolution of L+2ap for sufficiently
+large C. The intended comparison uses the adjoint test exp(F/2)
+times a compact cutoff in F. Control the error of smoothing the
+positive part before passing to the limit. Treat p < 0 by vanishing.
+A global bound U ≤ C′(1+F)^p then combines with homogeneity and
+F(Φ_t x) ≤ exp(2at)F(x) for t ≥ 0 to control the differential in
+the rescaled metric. This would give a reusable estimate for finite
+families without any projectivity assumption. Integrability, comparison
+and the application to actual coordinates all remain to be checked.
