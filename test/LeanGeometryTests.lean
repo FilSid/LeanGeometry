@@ -242,6 +242,7 @@ import LeanGeometryTests.ShrinkerMixedDiagonal
 import LeanGeometryTests.ShrinkerMixedMass
 import LeanGeometryTests.ShrinkerMixedPerturbation
 import LeanGeometryTests.ShrinkerMixedPolarization
+import LeanGeometryTests.ShrinkerMixedProjectionNull
 import LeanGeometryTests.ShrinkerMixedRankOne
 import LeanGeometryTests.ShrinkerMixedRemoval
 import LeanGeometryTests.ShrinkerMixedStokes
