@@ -317,6 +317,7 @@ import LeanGeometryTests.ShrinkerStokes
 import LeanGeometryTests.ShrinkerSublevelCutoff
 import LeanGeometryTests.ShrinkerSupport
 import LeanGeometryTests.ShrinkerTestBounds
+import LeanGeometryTests.ShrinkerTestLocality
 import LeanGeometryTests.ShrinkerTestMass
 import LeanGeometryTests.ShrinkerTorusFlow
 import LeanGeometryTests.ShrinkerTorusRigidity
