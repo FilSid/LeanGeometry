@@ -289,6 +289,7 @@ import LeanGeometryTests.ShrinkerPotential
 import LeanGeometryTests.ShrinkerPrimitiveBlocks
 import LeanGeometryTests.ShrinkerPrimitiveCoefficient
 import LeanGeometryTests.ShrinkerPrimitiveCompactImage
+import LeanGeometryTests.ShrinkerPrimitiveCutoff
 import LeanGeometryTests.ShrinkerPrimitiveDescent
 import LeanGeometryTests.ShrinkerPrimitiveEstimate
 import LeanGeometryTests.ShrinkerPrimitiveFrames
