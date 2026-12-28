@@ -268,6 +268,7 @@ import LeanGeometryTests.ShrinkerHorizontalProjectionTrace
 import LeanGeometryTests.ShrinkerHorizontalRicci
 import LeanGeometryTests.ShrinkerHorizontalSpectrum
 import LeanGeometryTests.ShrinkerHorizontalSubmersion
+import LeanGeometryTests.ShrinkerIntegralBound
 import LeanGeometryTests.ShrinkerInvariant
 import LeanGeometryTests.ShrinkerInverseMetric
 import LeanGeometryTests.ShrinkerLaurentCoaction
