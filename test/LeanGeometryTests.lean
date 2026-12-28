@@ -162,6 +162,7 @@ import LeanGeometryTests.ShrinkerConeNormalization
 import LeanGeometryTests.ShrinkerConePositivity
 import LeanGeometryTests.ShrinkerConeRegular
 import LeanGeometryTests.ShrinkerConeRigidity
+import LeanGeometryTests.ShrinkerConeVolume
 import LeanGeometryTests.ShrinkerConstantScalar
 import LeanGeometryTests.ShrinkerContraction
 import LeanGeometryTests.ShrinkerCutoffBounds
