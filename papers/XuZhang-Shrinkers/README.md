@@ -64,6 +64,12 @@ The dimension count removes the Euclidean factor, giving compactness
 of the original space. Producing those inputs from Ricci nonnegativity
 is the missing implication of Theorem 1.2.
 
+[The local monotonicity client](../../test/LeanGeometryTests/ShrinkerMonotonicity.lean)
+uses nonnegative Ricci to obtain one Hamilton shift and a joint solution
+of the gradient and linearized equations. Both the shifted potential and
+the transported metric decrease weakly after scaling. Only a local time
+interval is obtained.
+
 ## Corollary 1.4, end of §3
 
 [ConstantScalar](../../LeanGeometry/Geometry/Kahler/ConstantScalar.lean)
@@ -122,11 +128,21 @@ Cartan. The divergence bridge compares the real and complex densities,
 then applies the pinned compact-support theorem to the smooth section
 exp(−f) T ∇u. This works on a noncompact, possibly incomplete manifold.
 
+[AmbientRigidity](../../test/LeanGeometryTests/ShrinkerAmbient.lean)
+uses a finite family of holomorphic homogeneous equations for the
+singular set. The two smooth cutoffs are functions of f and the logarithm
+of the sum of their squares. The first gives compact ambient support.
+The second excludes the singular set. Integration against the gradient
+of the logarithm gives the energy estimates, without a resolution in
+this argument. Local bounds on the invariant potential and positive
+ambient weights give the sublevel and backward bounds. This client
+proves regular-locus Ricci vanishing and the radial homeomorphism with
+zero set exactly over the vertex.
+
 **Open.** Starting with the polarized klt variety, current and soliton of
 Definition 2.7, construct the invariant potential and flow, establish
-contraction to the vertex and the orbit bounds, identify the measure
-and justify the singular integration by parts and integrability behind
-the weak tests. Relate the positive set to the punctured cone and prove
+the homogeneous coordinates, the equations for the singular locus,
+local potential bounds and the measure comparison. Prove
 the global singular Monge–Ampère equation and cone structure for the
 given metric and polarization.
 

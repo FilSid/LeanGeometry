@@ -70,3 +70,29 @@ The supporting results pass mathematical review. The real metric and scaled grad
 Smooth product tests suffice for the regular-locus rigidity argument. The cutoff estimates prove integrability and remove the error assuming local energy, sublevel bounds, cutoffs and tested identities. At this revision the divergence calculation still needs integration against the actual weighted volume. Deriving the singular cutoffs and their applications, constructing the potential and flow, and proving the global pluripotential conclusion remain open. All four main results are pending.
 
 All 50 registered shrinker clients passed together under strict Lean options, along with the four previous versions of changed clients, including the C¹ applications. The 139 distinct declarations checked reported only `propext`, `Classical.choice` and `Quot.sound`.
+
+## Weighted integration and local transport
+
+**Revision** `72dd693d0eae5f137cb1a85ce817ec21b2b9c3e5`
+**Reviewer** `source_review`
+
+The five modules pass review for their stated scope. On the Hausdorff, σ-compact regular manifold, the bridges prove integration by parts for smooth compactly supported tests against exp(−f) times the given metric’s Riemannian volume. They use the real Gram density and the correct negative drift. The integral equality alone does not export an integrability assertion for arbitrary tests.
+
+For constant drift, `ConeLocalEnergy` tests with χ²u and obtains finite sublevel energy by Fatou’s lemma. `ConeProductTest` establishes integrability of the product expression and removes χ using vanishing energy on the smaller sublevel. The extension by one outside it occurs after differentiation. These arguments require appropriate cutoffs, sublevel bounds, finite measure and finite energy of f. Their derivation from singular geometry, the global invariant potential and the pluripotential conclusion remain open.
+
+`LocalGradientTransport` gives one local curve and complex linear transport on a common interval for all directions. Global continuation, identification with a flow differential and the splitting remain open.
+
+The five registered clients and an independent test of Δ_fφ = 2n − 2f in the weighted identity passed together under strict Lean options. The ten public declarations used only `propext`, `Classical.choice` and `Quot.sound`. All four main results remain pending.
+
+## Integrated regular-locus rigidity and local monotonicity
+
+**Revision** `ccaa5775232f3ed57b75d0f19e28011a6028f8a5`
+**Reviewer** `source_review`
+
+The five modules pass review within their stated scope. `rigidity_of_cutoffs` uses the same weighted Riemannian measure in Stokes and the energy bounds. It derives the product identities and vanishing drift. If ∇f(φ) = 2(f+c) and Δ_f f = κ₀−2f, the constant d = Δ_f(φ−f) satisfies 2n−d = κ₀+2c. This is the correct normalized constant. Its identification with the torus character remains separate.
+
+For nonnegative Ricci curvature at scale a > 0, one Hamilton shift gives 2a(f+b) = |∇f|²+2S with complex scalar S. Both rescaled quantities decrease weakly on one local trajectory with common transport in all directions. Global continuation, identification with the flow differential and splitting remain open.
+
+The logarithmic cutoff formula and integral estimates are correct. The pointwise bounds, compactness and geometric construction of the cutoffs remain to be proved. The rigidity application still requires the invariant potential, complete flow, bounds and moments. The singular extension and measure conclusion remain open.
+
+Five registered clients and independent checks of additive renormalization and integrable zero-mean Stokes tests passed together under strict Lean options. Nine declarations used only `propext`, `Classical.choice` and `Quot.sound`. All four main results remain pending.

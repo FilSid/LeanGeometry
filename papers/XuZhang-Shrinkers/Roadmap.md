@@ -11,37 +11,44 @@ The [previous results](README.md) and [independent review](Review.md)
 cover the supporting work through `41075170`. The initial return point
 was `9129b267`. No source claim has passed acceptance.
 
-**Current task W5.** The weighted compact-support identity now holds
-for the actual metric at 078c66d5. Compose ConeDrift, WeightedStokes,
-ConeProductTest and ConeRigidity in
-`LeanGeometry.Bridges.Kahler.ConeIntegration`. The next Lean statement
-is `hw.rigidity_of_cutoffs`. Given an invariant potential, the normalized
-soliton equation, holomorphic gradient and its flow, sublevel bounds,
-the two finite moments from Definition 2.7 and geometric cutoffs, deduce
-Ricci zero and one normalized radial coordinate on the regular locus.
-No free measure, drift constant, energy of φ − f or integral identity.
-Use the same weighted volume throughout. The C¹ API now follows from
-smooth tests, so the compact-support requirement in the pinned global
-divergence theorem poses no loss.
+**Current task S2.** At e9ef9d69 the new client
+[AmbientRigidity](../../test/LeanGeometryTests/ShrinkerAmbient.lean)
+derives the regular-locus result without assumed singular cutoffs or
+weak identities. It takes homogeneous equations, an invariant potential
+with local bounds on the ambient space, the gradient flow with positive
+weights, properness and moments of orders zero and two of the original
+volume. It does not construct the polarized klt variety, singular current,
+anticanonical line bundle or their regularity. Those remain central gaps.
 
-**Next W6.** Remove the cutoff input. On an affine variety try
-ℓ = log ∑|hᵢ|² from homogeneous equations cutting out the singular set.
-For a finite set of weights, |dℓ(∇f)| is bounded and tr(ddᶜℓ) ≥ 0.
-For m = j + 1 and a fixed f-sublevel b take the product of smooth
-transitions η(f) = θ(b+2−f), χ(ℓ) = θ(1+ℓ/m). Its support is compact
-away from the singular set. Integrate the divergence of ηχ ∇ℓ.
-The resulting zero-integral H bounds ηχ′ |∇ℓ|² up to a constant.
-Hence the cutoff energies have bounded total mass and tend to zero
-inside the sublevel. This route would replace the resolution argument
-for these tests. Constructing the holomorphic equations and proving
-their properties from the algebraic source are outstanding.
+**Next Lean test.** In a chart put A = ∇f, J = DA. For a nonvanishing
+coefficient τ of K^m with Dτ(A) + m tr(J) τ = rτ, r real, show
+D(log Ω)(iA) = 2 Im tr(J), where log Ω = log|τ|²/m. Draft
+`/workspace/scratch/Eigen.lean` uses the real norm differential and
+complex linearity. Apply this to `conePotential_rotated_zero` and feed
+the same φ = f + log(Ω/dV) to AmbientRigidity. Derive the infinitesimal
+weight identity by differentiating the finite chart action with
+`hasDerivAt_flow_fderiv` and Jacobi's formula. In parallel select a
+nowhere vanishing anticanonical section, take its dual and identify the
+actual canonical measure. Extension of the potential with local bounds
+and the singular Monge–Ampère statement are separate dependencies.
 
-**Concurrent task F.** Use the single trajectory and transport in
-LocalGradientTransport (2b777562) to prove the two monotonicities
-at TeX 564–580. The pinned Cheeger–Gromoll result needs a minimizing
-line. Two ends do not supply it even for ℂ. The pinned Munteanu–Wang
-theorem needs nonnegative sectional curvature and everywhere positive
-Ricci, both stronger than 1.2. Neither eliminates A–D.
+**Method checked in W6.** On the affine model take ℓ = log ∑|hᵢ|² from
+homogeneous equations of the singular set. LogSumSquares gives a
+pluriharmonic lower support at each regular point. LogWeights gives
+a global bound on |dℓ(∇f)| even with unequal real weights. Integrating
+the gradient of ℓ times both smooth transitions gives uniform total
+energy and vanishing energy on every inner f-sublevel. The cutoff
+support is compact by properness on the ambient space. This bypasses
+resolution for the particular tests here. The algebraic construction
+of the homogeneous equations remains open.
+
+**Concurrent task F.** Both rescaled monotonicities at TeX 564–580
+hold locally on the same trajectory with one transport for every v.
+The next gap is continuation using completeness of the length metric,
+followed by identifying the transport with the flow differential.
+The pinned Cheeger–Gromoll theorem needs a minimizing line. Two ends
+do not supply it even for ℂ. Munteanu–Wang needs nonnegative sectional
+curvature and everywhere positive Ricci. Neither eliminates A–D.
 
 | Step | Owner | Next verified use | State |
 | --- | --- | --- | --- |
@@ -55,10 +62,13 @@ Ricci, both stronger than 1.2. Neither eliminates A–D.
 | W1 | volume | Recover the uncut integral identity by Cauchy estimates and vanishing cutoff energy | ConeCutoff and local energy at f351ae9d |
 | W2 | cone | Cauchy inequality for gradient pairings and the product chain rule | Reviewed at 901d4e16 |
 | W3 | volume | Derive integrable uncut tests for sublevel-bounded u | ConeTestBounds at c6f47775 |
-| W4 | integrator | Equip the same noncompact regular locus with smooth metric and gradient section, then apply compactly supported divergence | GradientDivergence and WeightedStokes through 078c66d5, review pending |
-| W5 | integrator | Use the actual cutoff products in W4 to discharge both integral identities in W1 and W3 | Current. ConeLocalEnergy at a6009108 |
-| W6 | volume, integrator | Obtain geometric cutoffs from a logarithmic potential | Current estimate |
-| F1 | cone | Derive rescaled monotonicity on a shared interval from the actual shrinker | Current |
+| W4 | integrator | Equip the same noncompact regular locus with smooth metric and gradient section, then apply compactly supported divergence | GradientDivergence and WeightedStokes reviewed at 72dd693d |
+| W5 | integrator | Use the actual cutoff products in W4 to discharge both integral identities in W1 and W3 | ConeIntegration reviewed at ccaa5775 |
+| W6 | volume, integrator | Obtain geometric cutoffs from a logarithmic potential | HomogeneousCutoff at b2cec1c6 and AmbientRigidity at e9ef9d69, review pending |
+| F1 | cone | Derive rescaled monotonicity on a shared interval from the actual shrinker | GradientMonotonicity at 8a26b713, reviewed |
+| S2 | integrator | Differentiate the eigenform and construct the invariant potential | Current |
+| S3 | cone | Choose one frame from a weight decomposition and take the dual | Current |
+| S4 | volume | Transfer the actual weighted measure to the flat volume | Current |
 
 Local probes and checked scratch sources live in `/workspace/scratch`.
 The resumption probe is `ResumeProbe.lean` there. It exposed the missing
@@ -77,7 +87,7 @@ corresponding statements work from the stated inputs alone.
 
 | Path | Required connection and present obstruction | Next consumer |
 | --- | --- | --- |
-| F | Construct a global holomorphic gradient flow with joint C² regularity. In the constant-scalar case H gives the speed bound along finite orbits. Local ODE solutions need manifold continuation and dependence on initial data. | Rescaling in 1.2. RicciSign bypasses this step in the sign argument of 1.4 |
+| F | Construct a global holomorphic gradient flow with joint C² regularity. F1 gives the normalized speed bound for nonnegative Ricci. Local ODE solutions need manifold continuation and dependence on initial data. | Rescaling in 1.2. RicciSign bypasses this step in the sign argument of 1.4 |
 | A | From the smooth shrinker construct the Sun–Zhang polarized Fano fibration, global topology and descended dynamics. The regular fiber and horizontal data are currently inputs. | B, C, D |
 | B | Use direct-image positivity on the regular base and justify the actual pushforwards, fiber cohomology, transgression and integrability for the rescaled forms. | FiberDensityCurvature, FiberDensityMass, FiberDensityConvergence |
 | C | From A and B construct the limit form with regularity, prove the product identity for eigenvalues and extend the projection. | HorizontalSpectrum, HorizontalSubmersion |
