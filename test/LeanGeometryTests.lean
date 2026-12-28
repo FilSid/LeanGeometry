@@ -232,6 +232,7 @@ import LeanGeometryTests.ShrinkerLeviPenalty
 import LeanGeometryTests.ShrinkerLimit
 import LeanGeometryTests.ShrinkerLocalEnergy
 import LeanGeometryTests.ShrinkerLocalPotential
+import LeanGeometryTests.ShrinkerLocalRepresentative
 import LeanGeometryTests.ShrinkerLogPotential
 import LeanGeometryTests.ShrinkerLogSum
 import LeanGeometryTests.ShrinkerLogWeights
