@@ -192,6 +192,7 @@ import LeanGeometryTests.ShrinkerConeVolume
 import LeanGeometryTests.ShrinkerConstantScalar
 import LeanGeometryTests.ShrinkerContinuation
 import LeanGeometryTests.ShrinkerContraction
+import LeanGeometryTests.ShrinkerCurrentTest
 import LeanGeometryTests.ShrinkerCutoffBounds
 import LeanGeometryTests.ShrinkerCutoffMass
 import LeanGeometryTests.ShrinkerDensity
