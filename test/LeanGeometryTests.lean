@@ -148,6 +148,7 @@ import LeanGeometryTests.MCFLegacyGaussian
 import LeanGeometryTests.ShrinkerConeEnergy
 import LeanGeometryTests.ShrinkerConeFlow
 import LeanGeometryTests.ShrinkerDensity
+import LeanGeometryTests.ShrinkerDensityConvergence
 import LeanGeometryTests.ShrinkerDensityEstimate
 import LeanGeometryTests.ShrinkerEvolution
 import LeanGeometryTests.ShrinkerProduct
