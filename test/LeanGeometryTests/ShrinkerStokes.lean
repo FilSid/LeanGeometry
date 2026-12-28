@@ -5,6 +5,8 @@ import Mathlib.Util.AssertNoSorry
 
 open KAWA MeasureTheory LeanGeometry.Kahler
 open DifferentialGeometry.Analysis.Integration.Measure.Riemannian
+open DifferentialGeometry.Geometry.Metric.Coordinates
+open DifferentialGeometry.Analysis.Multilinear.Coordinates
 open scoped Manifold ContDiff
 
 attribute [local instance] realEuclideanModel_manifold
@@ -17,6 +19,13 @@ local notation "FunR" => C^∞⟮𝓘(ℝ, V), X; ℝ⟯
 private local instance : MeasurableSpace X := borel X
 private local instance : BorelSpace X := ⟨rfl⟩
 
+omit [T2Space X] [SigmaCompactSpace X] in
+example (hw : IsPositiveForm w) (p : X) {x : X} (hx : x ∈ (chartAt V p).source) :
+    chartGramMatrix (realMetricOfPositive w hw) p x =
+      realGram ((chartModelBasis (EuclideanSpace ℂ (Fin n))).map
+        (euclideanModelEquiv n).symm.toLinearEquiv) (metricMatrix w (achart V p) (chartAt V p x)) :=
+  hw.chartGramMatrix_eq_realGram p hx
+
 example (hw : IsPositiveForm w) (t p : FunR) (ht : HasCompactSupport t) :
     (∫ x, let e := achart V x
           let z := e.val x
@@ -25,4 +34,5 @@ example (hw : IsPositiveForm w) (t p : FunR) (ht : HasCompactSupport t) :
       ∂(riemannianVolumeMeasure (I := J) (M := X) (realMetricOfPositive w hw))) = 0 :=
   hw.integral_scaledGradient_divergence t p ht
 
+assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.chartGramMatrix_eq_realGram
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.integral_scaledGradient_divergence

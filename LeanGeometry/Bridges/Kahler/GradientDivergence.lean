@@ -4,7 +4,7 @@ public import LeanGeometry.Geometry.Kahler.GradientField
 public import LeanGeometry.Geometry.Kahler.GradientDivergence
 public import LeanGeometry.Geometry.Kahler.RealMetric
 public import DifferentialGeometry.Analysis.Integration.DivergenceTheorem.Global.Support
-import LeanGeometry.Geometry.Kahler.RealGram
+public import LeanGeometry.Geometry.Kahler.RealGram
 import LeanGeometry.Geometry.Riemannian.Divergence
 import DifferentialGeometry.Analysis.Integration.Measure.Riemannian.Properties
 
@@ -37,7 +37,8 @@ local notation "E" => EuclideanSpace ℂ (Fin n)
 local notation "J" => realEuclideanModel n
 local notation "FunR" => C^∞⟮𝓘(ℝ, V), X; ℝ⟯
 
-private theorem gram (hw : IsPositiveForm w) (p : X) {x : X}
+/-- The real chart Gram matrix of a positive form, on any chart source. -/
+theorem chartGramMatrix_eq_realGram (hw : IsPositiveForm w) (p : X) {x : X}
     (hx : x ∈ (chartAt V p).source) :
     chartGramMatrix (realMetricOfPositive w hw) p x =
       realGram ((chartModelBasis E).map (euclideanModelEquiv n).symm.toLinearEquiv)
@@ -64,7 +65,7 @@ private theorem logDensity (hw : IsPositiveForm w) (p : X) {z : V}
     have hi : (extChartAt J p).symm (euclideanModelEquiv n y) = (chartAt V p).symm y := by
       change (chartAt V p).symm ((euclideanModelEquiv n).symm (euclideanModelEquiv n y)) = _
       rw [ContinuousLinearEquiv.symm_apply_apply]
-    rw [chartDensityOnE, hi, chartDensity, hw.gram p ((chartAt V p).map_target hy),
+    rw [chartDensityOnE, hi, chartDensity, hw.chartGramMatrix_eq_realGram p ((chartAt V p).map_target hy),
       (chartAt V p).right_inv hy, realGram_density b (hw.posDef (achart V p) hy),
       Real.log_mul (Real.sqrt_pos.mpr (realGram_posDef b Matrix.PosDef.one).det_pos).ne'
         (hw.det_pos (achart V p) hy).ne']
