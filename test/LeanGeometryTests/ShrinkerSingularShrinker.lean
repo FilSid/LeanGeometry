@@ -1,12 +1,15 @@
 module
 
 import LeanGeometry.Bridges.Kahler.SingularShrinker
+import LeanGeometry.Geometry.Kahler.ChartLift
+import LeanGeometry.Bridges.Kahler.AffineProjectionShell
+import LeanGeometry.Bridges.Kahler.AmbientMoments
 import Mathlib.Util.AssertNoSorry
 
 open LeanGeometry.Kahler
 open KAWA Filter Set MeasureTheory Real Topology TopologicalSpace
 open DifferentialGeometry.Analysis.Integration.Measure.Riemannian
-open scoped Manifold ContDiff TensorProduct ComplexOrder Distributions
+open scoped Manifold ContDiff TensorProduct ComplexOrder Distributions ENNReal
 
 attribute [local instance] realEuclideanModel_manifold
 variable {n : ℕ} {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
@@ -32,9 +35,16 @@ local notation "Coeff" => (Fin n → Matrix (Fin d) (Fin d) ℂ)
 
 example (hw : IsPositiveForm w) {f : FunR}
     (heq : hw.ricci + ddC (n + 1) X f = w)
-    (hMom : hw.HasFiniteGradientMoments f)
     (hj : IsEmbedding j) (hd : DenseRange j) {F : Y → ℝ} (hF : IsProperMap F)
     (hlow : ∃ a, ∀ y, a ≤ F y) (hf : ∀ x, F (j x) = f x)
+    (hMom :
+      letI : MeasurableSpace X := borel X
+      letI : MeasurableSpace Y := borel Y
+      let μ := riemannianVolumeMeasure (I := realEuclideanModel (n + 1)) (M := X)
+        (realMetricOfPositive w hw)
+      let L := Function.extend j (fun x ↦ Real.sqrt (hw.gradientSq f x)) 0
+      ∀ q : ℝ, 0 ≤ q → (∫⁻ y, ENNReal.ofReal (L y ^ q) * ENNReal.ofReal (exp (-F y))
+        ∂(((n + 1).factorial : ℝ≥0∞) • μ.map j)) < ⊤)
     (hdim : ringKrullDim R = ↑(n + 1 : ℕ))
     (χ : Y → R →ₐ[ℂ] ℂ) (hsurj : Function.Surjective χ)
     (hsmooth : range j = {y |
@@ -45,8 +55,8 @@ example (hw : IsPositiveForm w) {f : FunR}
     (hp : IsEmbedding p)
     (hchart : ∀ (e : Chart (n + 1) X) z, z ∈ e.val.target →
       ContDiffAt ℂ ω ((p ∘ j) ∘ e.val.symm) z)
-    (hlift : ∀ (e : Chart (n + 1) X) x, x ∈ e.val.source →
-      ∃ l : (Fin d → ℂ) → V, ContDiffAt ℂ ω l (p (j x)) ∧ (l ∘ p ∘ j) =ᶠ[𝓝 x] e.val)
+    (hinj : ∀ (e : Chart (n + 1) X) z, z ∈ e.val.target →
+      Function.Injective (fderiv ℂ ((p ∘ j) ∘ e.val.symm) z))
     (A : T →* (R →ₐ[ℂ] R)) (ρ : R →ₗ[ℂ] R ⊗[ℂ] Laurent)
     (hρ : ∀ g a, A g a = splitTorusEval R g (ρ a))
     (δ : ℂ → T) (b : Fin l → ℝ) (hδ : ∀ z i, (δ z i : ℂ) = Complex.exp (b i * z))
@@ -94,6 +104,14 @@ example (hw : IsPositiveForm w) {f : FunR}
       IsFiniteMeasureOnCompacts (μ.map j) ∧ IsFiniteMeasureOnCompacts (ν.map j) ∧
       ∀ (a : ↥(closedForms (n + 1) X)) (ha : IsPositiveForm a),
         ha.nonPluripolarTop j G = ENNReal.ofReal (exp (-b)) • ν.map j := by
-  exact hw.ricciFlatCone_of_singular_shrinker heq hMom hj hd hF hlow hf hdim χ hsurj hsmooth p₀ hgen hcoord hp hchart hlift A ρ hρ δ b hδ hξ huniq hpos hm B τ hτ hsemi hC T₀ hT
+  have hj' := isOpenEmbedding_of_smoothLocus hj χ hsmooth p₀ hgen hcoord hp.continuous
+  let L := Function.extend j (fun x ↦ Real.sqrt (hw.gradientSq f x)) 0
+  have hL (x : X) : L (j x) = Real.sqrt (hw.gradientSq f x) :=
+    hj.injective.extend_apply _ _ x
+  have hmom := (hw.hasFiniteGradientMoments_iff_map f hj' hf hL).mpr hMom
+  have hlift (e : Chart (n + 1) X) (x : X) (hx : x ∈ e.val.source) :=
+    (chartLift_iff_injective_fderiv (p ∘ j) e hx
+      (hchart e _ (e.val.map_source hx))).mpr (hinj e _ (e.val.map_source hx))
+  exact hw.ricciFlatCone_of_singular_shrinker heq hmom hj hd hF hlow hf hdim χ hsurj hsmooth p₀ hgen hcoord hp hchart hlift A ρ hρ δ b hδ hξ huniq hpos hm B τ hτ hsemi hC T₀ hT
 
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.ricciFlatCone_of_singular_shrinker
