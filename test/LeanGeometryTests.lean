@@ -155,6 +155,7 @@ import LeanGeometryTests.ShrinkerAffineRigidity
 import LeanGeometryTests.ShrinkerAmbient
 import LeanGeometryTests.ShrinkerAmbientIntegrable
 import LeanGeometryTests.ShrinkerAmbientMixed
+import LeanGeometryTests.ShrinkerAmbientMixedChart
 import LeanGeometryTests.ShrinkerAmbientProduct
 import LeanGeometryTests.ShrinkerAmbientRemoval
 import LeanGeometryTests.ShrinkerAmbientTestIntegral
