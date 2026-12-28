@@ -195,6 +195,7 @@ import LeanGeometryTests.ShrinkerSlice
 import LeanGeometryTests.ShrinkerStokes
 import LeanGeometryTests.ShrinkerTestBounds
 import LeanGeometryTests.ShrinkerTracePowers
+import LeanGeometryTests.ShrinkerTransport
 import LeanGeometryTests.ShrinkerVariation
 import LeanGeometryTests.ShrinkerVolumeVariation
 import LeanGeometryTests.Kahler.Legacy
