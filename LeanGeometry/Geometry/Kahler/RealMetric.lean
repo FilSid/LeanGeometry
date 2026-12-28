@@ -172,6 +172,31 @@ private theorem bounded_metric_ball (b : Bilin) (hp : ∀ v : E, v ≠ 0 → 0 <
   rw [Real.le_sqrt (norm_nonneg _) (by positivity), le_div_iff₀ hc₀, mul_comm]
   exact hb.trans (le_of_lt hv)
 
+/-- Construct the smooth metric before imposing compactness or completeness.
+In particular this applies to the regular locus of a singular space. -/
+def realMetricOfPositive (w : ↥(closedForms n X))
+    (hw : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ v : V, v ≠ 0 →
+      0 < w.val e z ![v, I • v]) :
+    Bundle.ContMDiffRiemannianMetric J ∞ E (TangentSpace J : X → Type _) := by
+  have hp (x : X) (u : TangentSpace J x) (hu : u ≠ 0) : 0 < realMetricAt w x u u := by
+    rw [realMetricAt_apply]
+    exact hw (achart V x) _ ((chartAt V x).map_source (mem_chart_source V x))
+      _ ((euclideanModelEquiv n).symm.map_ne_zero_iff.mpr hu)
+  exact {
+    inner := realMetricAt w
+    symm := realMetricAt_symm w
+    pos := hp
+    isVonNBounded := fun x ↦ bounded_metric_ball (realMetricAt w x) (hp x)
+    contMDiff := realMetricAt_contMDiff w }
+
+theorem realMetricOfPositive_inner (w : ↥(closedForms n X))
+    (hw : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ v : V, v ≠ 0 →
+      0 < w.val e z ![v, I • v]) :
+    (realMetricOfPositive w hw).inner = realMetricAt w := by
+  funext x
+  exact ContinuousLinearMap.ext fun u ↦ ContinuousLinearMap.ext fun v ↦
+    (realMetricAt_apply w x u v).trans (realMetricAt_apply w x u v).symm
+
 variable [CompactSpace X] [T2Space X] {w : ↥(closedForms n X)}
 
 theorem realMetricAt_pos (hw : IsKahler w) (x : X) (u : TangentSpace J x) (hu : u ≠ 0) :
@@ -182,12 +207,8 @@ theorem realMetricAt_pos (hw : IsKahler w) (x : X) (u : TangentSpace J x) (hu : 
 
 /-- The real Riemannian metric associated to a Kähler form. -/
 def realMetric (hw : IsKahler w) :
-    Bundle.ContMDiffRiemannianMetric J ∞ E (TangentSpace J : X → Type _) where
-  inner := realMetricAt w
-  symm := realMetricAt_symm w
-  pos := realMetricAt_pos hw
-  isVonNBounded x := bounded_metric_ball (realMetricAt w x) (realMetricAt_pos hw x)
-  contMDiff := realMetricAt_contMDiff w
+    Bundle.ContMDiffRiemannianMetric J ∞ E (TangentSpace J : X → Type _) :=
+  realMetricOfPositive w hw
 
 theorem realMetric_inner (hw : IsKahler w) (x : X) (u v : TangentSpace J x) :
     (realMetric hw).inner x u v =
