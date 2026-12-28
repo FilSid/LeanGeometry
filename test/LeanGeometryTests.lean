@@ -368,6 +368,7 @@ import LeanGeometryTests.ShrinkerPrimitiveOpenForm
 import LeanGeometryTests.ShrinkerPrimitiveOrder
 import LeanGeometryTests.ShrinkerPrimitivePairing
 import LeanGeometryTests.ShrinkerPrimitivePencil
+import LeanGeometryTests.ShrinkerPrimitiveProjection
 import LeanGeometryTests.ShrinkerPrimitivePushforward
 import LeanGeometryTests.ShrinkerPrimitiveRadon
 import LeanGeometryTests.ShrinkerPrimitiveRatio
