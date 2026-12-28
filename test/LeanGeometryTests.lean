@@ -238,6 +238,7 @@ import LeanGeometryTests.ShrinkerRealProduct
 import LeanGeometryTests.ShrinkerReebConstants
 import LeanGeometryTests.ShrinkerReebCoordinates
 import LeanGeometryTests.ShrinkerReebEmbedding
+import LeanGeometryTests.ShrinkerReebFlow
 import LeanGeometryTests.ShrinkerRescaledPotential
 import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.ShrinkerScalar
