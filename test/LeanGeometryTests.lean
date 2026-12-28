@@ -186,6 +186,7 @@ import LeanGeometryTests.ShrinkerEvolution
 import LeanGeometryTests.ShrinkerFactor
 import LeanGeometryTests.ShrinkerFiberMaximum
 import LeanGeometryTests.ShrinkerField
+import LeanGeometryTests.ShrinkerFlowPairing
 import LeanGeometryTests.ShrinkerFlowVariation
 import LeanGeometryTests.ShrinkerFrame
 import LeanGeometryTests.ShrinkerFrameFlow
