@@ -198,6 +198,7 @@ import LeanGeometryTests.ShrinkerTracePowers
 import LeanGeometryTests.ShrinkerTransport
 import LeanGeometryTests.ShrinkerVariation
 import LeanGeometryTests.ShrinkerVolumeVariation
+import LeanGeometryTests.ShrinkerWeightedStokes
 import LeanGeometryTests.Kahler.Legacy
 import LeanGeometryTests.Kahler.Lecture.Checks.Analytic
 import LeanGeometryTests.Kahler.Lecture.Checks.ApproxBarrier
