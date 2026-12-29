@@ -32,6 +32,22 @@ variable {n d : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace V(n) X]
     [IsManifold I(n) ω X] {Z : X → V(d)}
 local notation "FunR" => C^∞⟮𝓘(ℝ, V(n)), X; ℝ⟯
 
+/-- Holomorphy in each chart suffices to give a holomorphic map into a
+normed space. -/
+theorem contMDiff_of_contDiffAt_comp_chart_symm {B : Type*} [NormedAddCommGroup B] [NormedSpace ℂ B]
+    {Z : X → B}
+    (hh : ∀ (e : Chart n X) z, z ∈ e.val.target → ContDiffAt ℂ ω (Z ∘ e.val.symm) z) :
+    ContMDiff I(n) 𝓘(ℂ, B) ω Z := by
+  intro x
+  let e := achart V(n) x
+  have he : x ∈ e.val.source := mem_chart_source _ _
+  have hd := contMDiffAt_of_mem_maximalAtlas
+    (subset_maximalAtlas (I := I(n)) (n := ω) e.property) he
+  have hc := (contMDiffAt_iff_contDiffAt.mpr (hh e _ (e.val.map_source he))).comp x hd
+  apply hc.congr_of_eventuallyEq
+  filter_upwards [e.val.open_source.eventually_mem he] with y hy
+  simp only [comp_apply, e.val.left_inv hy]
+
 /-- A factor through a surjective holomorphic submersion to affine space is
 real smooth whenever its pullback is real smooth. -/
 theorem contDiff_of_holomorphic_submersion_factor
@@ -85,16 +101,7 @@ theorem IsKahlerRicciShrinker.exists_smooth_descended_limit
     {p G : FunR} {b : ℝ} (hp : ∀ x, p x = G x / a)
     (hlim : TendstoLocallyUniformly (fun t x ↦ exp (-2 * a * t) * (f (Φ t x) + b)) G atTop) :
     ∃ H : V(d) → ℝ, ContDiff ℝ ∞ H ∧ ∀ x, p x = H (Z x) := by
-  have hhol : ContMDiff I(n) I(d) ω Z := by
-    intro x
-    let e := achart V(n) x
-    have he : x ∈ e.val.source := mem_chart_source _ _
-    have hd := contMDiffAt_of_mem_maximalAtlas
-      (subset_maximalAtlas (I := I(n)) (n := ω) e.property) he
-    have hc := (contMDiffAt_iff_contDiffAt.mpr (hh e _ (e.val.map_source he))).comp x hd
-    apply hc.congr_of_eventuallyEq
-    filter_upwards [e.val.open_source.eventually_mem he] with y hy
-    simp only [comp_apply, e.val.left_inv hy]
+  have hhol := contMDiff_of_contDiffAt_comp_chart_symm hh
   have hsur (x : X) : Surjective (mfderiv I(n) I(d) Z x) := by
     rw [((hhol x).mdifferentiableAt (by simp)).mfderiv_abuse,
       ModelWithCorners.range_eq_univ, fderivWithin_univ]
