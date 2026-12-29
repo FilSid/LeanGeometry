@@ -246,6 +246,7 @@ import LeanGeometryTests.ShrinkerDiracMultiplierSymbol
 import LeanGeometryTests.ShrinkerDiracNorm
 import LeanGeometryTests.ShrinkerDiracOperator
 import LeanGeometryTests.ShrinkerDiracPairing
+import LeanGeometryTests.ShrinkerDiracPartition
 import LeanGeometryTests.ShrinkerDiracPullback
 import LeanGeometryTests.ShrinkerDiracRellich
 import LeanGeometryTests.ShrinkerDiracRellichGlobal
