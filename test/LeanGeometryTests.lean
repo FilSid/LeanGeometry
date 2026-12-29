@@ -308,6 +308,7 @@ import LeanGeometryTests.ShrinkerHamilton
 import LeanGeometryTests.ShrinkerHamiltonLocal
 import LeanGeometryTests.ShrinkerHolomorphic
 import LeanGeometryTests.ShrinkerHomogeneousCutoff
+import LeanGeometryTests.ShrinkerHomogeneousDifferential
 import LeanGeometryTests.ShrinkerHomogeneousFlow
 import LeanGeometryTests.ShrinkerHomogeneousGradient
 import LeanGeometryTests.ShrinkerHomogeneousMetricLimit
