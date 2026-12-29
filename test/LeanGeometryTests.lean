@@ -204,6 +204,7 @@ import LeanGeometryTests.ShrinkerContinuation
 import LeanGeometryTests.ShrinkerContraction
 import LeanGeometryTests.ShrinkerCountable
 import LeanGeometryTests.ShrinkerCoverComplete
+import LeanGeometryTests.ShrinkerCoverForm
 import LeanGeometryTests.ShrinkerCoverTopology
 import LeanGeometryTests.ShrinkerCurrentAgreement
 import LeanGeometryTests.ShrinkerCurrentPositive
