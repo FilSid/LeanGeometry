@@ -1,8 +1,8 @@
 # Xu and Zhang, On the Structure of Kähler-Ricci Shrinkers
 
-**Research resumed on the development branch at f054d378.** The
-[current task](Roadmap.md#current-task) supersedes the historical
-[pause record](Pause.md). Keep the four original claims separate
+**Paused by the author on 29 December 2026.** See the
+[current task](Roadmap.md#current-task) and [local handoff](LocalPause.md).
+The [cloud pause record](Pause.md) is historical. Keep the four original claims separate
 from conditional inputs and intermediate results.
 The [prerequisite assessment](Prerequisites.md) records the three additional
 sources and the scope of the public results needed for the smooth claims.
@@ -26,7 +26,7 @@ upstream CI are outstanding.
 | --- | --- | --- |
 | Theorem 1.2 | [`exists_product_via_regular_fibers`](../../LeanGeometry/Bridges/Kahler/ShrinkerRegularSplitting.lean) and [`exists_aligned_joint_projection`](../../LeanGeometry/Bridges/Kahler/ShrinkerJointProjection.lean) | [Common projection and product](../../test/independent/XuZhangJointSmoothClient.lean) |
 | Corollary 1.3 | [`compactSpace_via_regular_fibers`](../../LeanGeometry/Bridges/Kahler/ShrinkerRegularSplitting.lean) | [Dependence on 1.2](../../test/independent/XuZhangJointSmoothEdges.lean) |
-| Corollary 1.4 | [`isRigid_of_constant_scalar` and the Fano product equivalence](../../LeanGeometry/Bridges/Kahler/ShrinkerFanoRigidity.lean) | [Rigidity and complex dimensions](../../test/independent/XuZhangFanoProductClient.lean) |
+| Corollary 1.4 | [`exists_fano_kahler_einstein_product_of_constant_scalar`](../../LeanGeometry/Bridges/Kahler/ShrinkerFanoProduct.lean) | [Direct product review](Reviews/SourceOrderCurrentLocal.md) · [Typed test](../../test/LeanGeometryTests/ShrinkerFanoProduct.lean) |
 | Theorem 1.5 | [`ricciFlatCone_of_singular_shrinker`](../../LeanGeometry/Bridges/Kahler/SingularShrinker.lean) and [`ricciFlatCone_of_point_shrinker`](../../LeanGeometry/Bridges/Kahler/PointRigidity.lean) | [Both dimensions](../../test/independent/XuZhangCone.lean) |
 
 ## Smooth geometry, §1 and Definition 2.1
@@ -268,10 +268,14 @@ line of the proof, the scalar is the complex trace c and
 Δℂ f_N = n − k − c at scale one. At arbitrary positive scale the
 same identity gives a(n − k) − c. The trace vanishes and f_N is
 constant on this same compact factor. Its Ricci form is aω_N.
-The Riemannian trace of Ricci is 2c. Only when applying the definition
-of rigidity on p. 3 do we identify the real Euclidean factor with
-ℝ²ᵏ. The [independent comparison](Reviews/ComplexRigidityVerdictLocal.md)
-tests both the normalized formula and the inverse holomorphic map.
+The Riemannian trace of Ricci is 2c. In this simply connected setting
+rigidity means precisely the global product. The [direct theorem](../../LeanGeometry/Bridges/Kahler/ShrinkerFanoProduct.lean)
+retains the same isometry, the original potential f = a|z|²/2 + C
+and the compact Kähler–Einstein factor with c₁(N) = (a/2π)[ω_N] in
+the Kähler cone. Neither the statement nor its deduction introduces
+a quotient group. The [focused review](Reviews/SourceOrderCurrentLocal.md)
+accepts this step given 1.2. Its present invocation of 1.2 still has
+the source-order gap recorded in the [handoff](LocalPause.md).
 
 ### Separate comparison with Riemannian terminology
 

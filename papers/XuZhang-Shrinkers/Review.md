@@ -1,5 +1,8 @@
 # Independent mathematical review
 
+For the revised proof order see the [current assessment](#direct-product-at-6ed87c0c).
+Earlier judgments retain their original scope. All four claims are unfrozen.
+
 **Revision** `b0434b083ccb1f2ca25cb87f373282e3dd2c2f94`
 **Reviewer** `source_review`
 
@@ -668,3 +671,24 @@ additional clients are registered under `test/independent` with prefix
 `XuZhang` and without the local suffix. The original logs stay outside
 the library. The [routine check](../../scripts/check_independent.py)
 replays the registered Lean files.
+
+## Direct product at 6ed87c0c
+
+Reviewer `source_order_review` recorded the [expected argument](Reviews/SourceOrderExpectationLocal.md)
+before examining the proposed solution. The [assessment](Reviews/SourceOrderCurrentLocal.md)
+includes the checked file digests and the registration recheck. At the
+pause the test aggregator also imports the remaining batch tests, so
+its hash has changed. The direct theorem and its test are unchanged.
+
+**Corollary 1.4 passes for its own deduction from 1.2.** In complex
+dimensions k and n−k the product has the original potential and a compact
+Fano Kähler–Einstein factor. The [test](../../test/LeanGeometryTests/ShrinkerFanoProduct.lean)
+calls the statement in that form. The more general Riemannian comparison
+has a separate client and is outside this request.
+
+**Theorem 1.2 and the full dependency chains of 1.3 and 1.4 remain open.**
+The family supplier already uses parallel coordinates. The proof of
+simple connectivity uses a splitting on the cover. The supplied family
+and its downstream proof cannot replace the two Sun–Zhang inputs in their
+source order. See the [local handoff](LocalPause.md) for the scalar,
+distance and topology work, which still needs mathematical review.
