@@ -241,6 +241,7 @@ import LeanGeometryTests.ShrinkerDiracLeibniz
 import LeanGeometryTests.ShrinkerDiracLogChange
 import LeanGeometryTests.ShrinkerDiracRellich
 import LeanGeometryTests.ShrinkerDiracRellichGlobal
+import LeanGeometryTests.ShrinkerDiracRiesz
 import LeanGeometryTests.ShrinkerDiracSection
 import LeanGeometryTests.ShrinkerDiracSmoothing
 import LeanGeometryTests.ShrinkerDiracSmoothingCommutator
