@@ -166,6 +166,7 @@ import LeanGeometryTests.ShrinkerAmbientRemoval
 import LeanGeometryTests.ShrinkerAmbientTestIntegral
 import LeanGeometryTests.ShrinkerAmbientVolume
 import LeanGeometryTests.ShrinkerAnalyticDescent
+import LeanGeometryTests.ShrinkerAnticanonicalImage
 import LeanGeometryTests.ShrinkerBoundedRepresentative
 import LeanGeometryTests.ShrinkerCanonical
 import LeanGeometryTests.ShrinkerCanonicalPotential
