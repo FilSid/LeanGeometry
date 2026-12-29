@@ -34,6 +34,7 @@ CLIENTS = (
     "XuZhangCompactness.lean",
     "XuZhangCone.lean",
     "XuZhangGrowth.lean",
+    "XuZhangMeasure.lean",
     "XuZhangPotentialGrowth.lean",
     "XuZhangReal.lean",
     "XuZhangSign.lean",

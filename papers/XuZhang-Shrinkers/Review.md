@@ -444,3 +444,16 @@ All 236 local library inputs remained unchanged at 805f08ae. The
 proof of this corollary uses a whole-space variance estimate. The
 regular-fiber argument, parallelism, global splitting and the
 constant-scalar endpoint are outside this verdict.
+
+### Regular-base volume and projection at 939d828c
+
+The reviewer recorded [expectations](Reviews/MeasureExpectationLocal.md)
+and a [first judgment](Reviews/MeasureInitialLocal.md) independently.
+The [comparison](Reviews/MeasureReviewLocal.md) passes five conditional
+results. Its [client](../../test/independent/XuZhangMeasure.lean) tests
+simultaneous measure equality, transport, and the parallel limit under
+the specified hypotheses on a homogeneous projection. The client passed
+again after the explicit volume normalization of cb4bcba8. The original
+review does not cover that change, its new induced-volume consequences
+or construction of the projection. Reopen those in the joint comparison.
+The archived expectation has trailing spaces removed on the blank line at line 12. The initial hash describes the original file.

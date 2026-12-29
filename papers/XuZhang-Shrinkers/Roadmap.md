@@ -8,69 +8,74 @@ Use [AGENTS.md](../../AGENTS.md), [the workflow](../../roadmap/agent-workflow.md
 Base 9e547bf38b6d9bc983cf9afde51b6927f2e76054. No source claim is frozen.
 One PR only after joint acceptance. Do not merge.
 
-1. **Current task, two coupled goals.** Exclude a free prime-order
-   holomorphic isometric action preserving the potential on a compact
-   Kähler shrinker. Build smooth exterior sections, the weighted Dirac
-   operator and its global integration and compactness estimates. In
-   parallel recover the full measure statement of §3, Proposition 3.5,
-   on the regular locus of the same homogeneous map. The geometric
-   input for that map must precede the final product. Preserve the
-   source argument as well as the auxiliary result below.
-2. **Equivariant fibration.** Construct a proper holomorphic map with
-   homogeneous coordinates, connected compact fibers and regular base
-   of full preimage measure. The noncompact Sun–Zhang input remains
-   open. Evaluate the rational perturbation at the compact level
-   {G = 1}, using proper C¹ G from 7e96309e and homogeneity to propagate
-   cG ≤ dG(−Jη) ≤ CG along the gradient flow. This would control zeros
-   of nearby generators. The torus, a proper Hamiltonian and production
-   of enough global functions require proofs. A proper psh exhaustion
-   alone does not supply them. The general unsigned Sun–Zhang structure
-   theorem is outside the current claim. Keep the analytic coordinate
-   criterion separate from the algebraic construction.
-3. **Xu–Zhang §3.** For a homogeneous projection, the local differential
-   bound (839c2328), simultaneous fiber atlas and concavity (0926b5a6)
-   give the smooth parallel limit at 5a63bc5c. These use anticanonical
-   rank-one positivity in the directions needed here. The general
-   higher-rank direct-image theorem is a separate question. Expose
-   μₛ = ν = μ, with μₛ = exp(2ars)π∗(ωₛⁿ/n!), ν = V_F βᵈ/d! and
-   β the weak Levi form of the descended G/a. Retain the mixed-volume,
-   local L¹, transport, monotonicity and saturation steps. Supply the
-   fibration and apply the result without assuming a product.
-4. **Global splitting.** Parallelism (37159159), horizontal flatness
-   (730e7254), a global frame under simple connectivity (d7f4e63a),
-   proper coordinates (91cf9730), and ordered translations (521eb183)
-   give a holomorphic metric product with compact connected zero fiber,
-   its actual restricted potential and Ricci sign at 218591de. The
-   auxiliary proof here assumes simple connectivity. The universal
-   covering (5180d8a9), lifted completeness and equation (ae4f8e92,
-   b7d55b6d), proper lifted potential and deck restriction (805f08ae)
-   give the free compact action under failure of simple connectivity
-   at 766727b8. Eliminate this obstruction. For 1.3 retain the product
-   argument as well. For 1.4 use RicciSign before invoking 1.2, then
-   ProductEinstein and the real quotient (66a5af47) for that factor.
-5. **Review.** See [independent comparisons](Review.md#local-independent-reviews-after-the-cloud-handoff).
-   1.5 passes at e7c2ab90 with the stated conventions. The supporting
+1. **Current task.** Assemble the original constant-scalar argument
+   using c18a07be, the product and 13b82c6d, with the real Einstein
+   and finite quotient witnesses for the very same factor. In parallel
+   construct the proper equivariant projection before any product on X,
+   then apply the regular-base argument to that map. Keep the alternate
+   proof separate. Verify with independent clients from real inputs.
+2. **Analytic fibration input.** The whole-space argument supplies a
+   smooth limit, without assuming an algebraic fibration. Use its
+   parallel frame and proper growth (91cf9730) for holomorphic
+   coordinates Z with 2G = a‖Z‖². The gradient rate is c8cbbf20.
+   Proper holomorphic submersions to a complex vector space have
+   connected fibers by local convexity and properness (e091dad3).
+   All values are regular and the flow descends uniquely (249d5acf).
+   Keep these witnesses together before constructing translations.
+   This method uses a stronger auxiliary projection estimate than
+   Sun–Zhang. It does not prove their general structure theorem.
+3. **Xu–Zhang §3.** For a given homogeneous projection, the local
+   differential bound (839c2328), simultaneous fiber atlas and
+   concavity (0926b5a6) give a smooth parallel limit at 5a63bc5c.
+   The measure and transport results at 939d828c give μₛ = ν = μ
+   with the weak Levi form of G/a on the regular base. The normalized
+   mixed volume disintegration (f6bc46c6) identifies its coefficient
+   with 2^d V_F almost everywhere (8b32ddab). Extend to every fiber.
+   Preserve the original local L¹, monotonicity and saturation steps.
+   Prove Riemannian submersion and flatness for the same base,
+   identify the rank-one anticanonical metric, its curvature in
+   base directions and JW invariance. The full higher-rank direct
+   image theorem remains separate. Do not infer a fibration from
+   the final splitting.
+4. **Theorems and review.** Simple connectivity is now proved at
+   33ce26f6. The auxiliary splitting and the positive-point
+   corollary are at 893afbd7, with no topological assumption beyond
+   the connected Hausdorff manifold setting. See the
+   [review index](Review.md#local-independent-reviews-after-the-cloud-handoff).
+   1.5 passes at e7c2ab90 with the recorded conventions. Supporting
    smooth and growth reviews are at ee1dff2f and 7e96309e. Corollary
-   1.3 and the two projection results pass at 1705842a. Later work,
-   including the splitting, needs fresh review and joint verification.
+   1.3 and the two projection results pass at 1705842a. The five
+   conditional §3 results pass at 939d828c. Recheck subsequent changes
+   to dependencies and all later endpoints together.
+5. **Possible extension of the fibration input.** Independently of the
+   whole-space saturation argument, the proper C¹ limit from 7e96309e
+   offers a test for rational perturbations at {G = 1}. Propagating
+   cG ≤ dG(−Jη) ≤ CG by homogeneity would control the zeros of nearby
+   generators. Constructing the compact torus, proper Hamiltonians,
+   orbifold reduction, the algebraic basepoint-free input and enough
+   global holomorphic functions would still require proofs. A proper
+   psh exhaustion alone is insufficient. Do not import a stronger
+   algebraic or index theorem as an unverified hypothesis.
 
 ## Compact covering obstruction
 
-The proposed analytic proof uses the weighted Dolbeault operator plus
-its adjoint in polyvector coordinates on the compact factor. For
-L = log det(g) − F the shrinker equation gives ∂∂̄L = −ag with the
-chart index convention. The expected square identity controls the
-antiholomorphic derivative and a times the exterior degree. Prove
-formal adjointness, density of the range on odd sections by local
-Friedrichs approximation, the one-dimensional fixed kernel by the
-scalar estimate and compactness in the graph norm by local Rellich.
-The abstract graph result (fd47d038) and local scalar compactness
-(5d965f73) are available. A free cyclic action supplies normalized
-smooth character functions (1300520b). Weighted Clifford multiplication
-(95200ed5) commuting modulo compact operators contradicts the cyclic
-Fredholm index computation (9c850ebb) once the geometric hypotheses
-are established. The geometry and analysis connecting these results
-remain open. No index or fixed point theorem is assumed.
+The universal covering (5180d8a9), lifted completeness and equation
+(ae4f8e92, b7d55b6d) and proper lifted potential give finite deck
+fibers. On this cover, parallelism (37159159), horizontal flatness
+(730e7254), global frame (d7f4e63a), coordinates (91cf9730), and
+ordered translations (521eb183) give a compact connected central
+fiber with the restricted potential at 218591de. A nontrivial
+fundamental group induces a free cyclic action on it (766727b8).
+
+On that compact shrinker the weighted Dolbeault operator plus its
+adjoint on exterior sections has a degree estimate and even coercivity
+modulo constants (2bdd06eb). Local Friedrichs approximation and weak
+duality give dense range (2b297327), and local Rellich estimates give
+compactness in the graph norm (c72fbcb5). The smooth cyclic character
+multipliers (1300520b) and the graph argument (9c850ebb) now rule out
+the free action. No index or fixed-point theorem is assumed. Generalize
+the compact calculation to positive Ricci potentials without a
+holomorphic gradient, retaining the shrinker applications.
 
 ## Whole-space projection and compactness
 
