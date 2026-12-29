@@ -45,7 +45,7 @@ equivariant projective embedding and Stein factorization. The full
 algebraic conclusion entails several substantial separate developments
 even once one has a proper holomorphic projection.
 
-**First scope.** Xu–Zhang lines 261–305 and 595–620 use the analytic
+**Earlier analytic scope, superseded.** Xu–Zhang lines 261–305 and 595–620 use the analytic
 consequences. Seek a proper finite tuple of homogeneous holomorphic
 functions on a nonnegatively Ricci curved shrinker. Its image needs
 regular charts off a negligible set and compact connected regular
@@ -159,7 +159,7 @@ This route needs only the Gaussian weight at exponent one.
 ## Reuse decisions for the resumed proof
 
 The earlier source assessments above are planning records. The
-[current proof](README.md#theorem-12-3) uses a purely analytic substitute
+[earlier comparison proof](README.md#theorem-12-3) uses an analytic substitute
 for the fibration input under nonnegative Ricci curvature. The direct
 image, volume and leaf calculations are separate from that substitute.
 
@@ -194,3 +194,54 @@ image, volume and leaf calculations are separate from that substitute.
   At 60ce6aff the 28 additional direct Qin imports were recorded,
   all within the same 1,502 maintained modules. There is no change
   to the vendor code, licenses, toolchain or package pins.
+
+## Distance comparison at 532e5a1b
+
+The [compact bounds](../../LeanGeometry/Bridges/Kahler/ShrinkerDistanceSeed.lean)
+and [distance supports](../../LeanGeometry/Bridges/Kahler/ShrinkerDistanceSupport.lean)
+adapt parts of [differential-geometry v1.0.0](https://github.com/qinz1yang/differential-geometry/tree/260d78bde1734eea2c25ed8b015c254d680f481f),
+commit `260d78bde1734eea2c25ed8b015c254d680f481f`. The original
+`Geometry/Metric/RicciSoliton/ScalarLowerBound.lean` includes 296
+archived modules in its transitive closure. It has no maintained
+Lake target in this checkout. The local adaptation takes only the
+comparison ingredients. In particular it bounds Ricci directly on
+compact sets, uses the shortened minimizing segment up to its endpoint
+and allows any positive seed radius and any Bakry–Émery lower bound.
+The application to the sign of scalar curvature is still open.
+
+Each modified file identifies the original sources, authors, copyright
+and changes. Keep the [license](../../external/differential-geometry/LICENSE),
+[notice](../../external/differential-geometry/NOTICE) and
+[source map](../../external/differential-geometry/SOURCE_MAP.json).
+The source column below is relative to `DifferentialGeometry/`.
+The five suffixes refer to `ShrinkerDistanceSupport` and its four
+supporting modules. The seed estimate also uses the pointwise bound
+from `Geometry/Comparison/BonnetMyers/RicciPointwise.lean`.
+
+| Local module suffix | Source | Original Git blob |
+| --- | --- | --- |
+| Geodesic | `Geometry/Metric/MinimizingSegment.lean` | `7498932377147cee49303e591655754da8605575` |
+| Geodesic | `Geometry/Comparison/Variation/NoConjugatePoints/MinimizingSegment.lean` | `586e0aadcadc53e7ac726b8f4207a9a192a7ce1e` |
+| Trace | `Analysis/InnerProductSpace/Trace.lean` | `c4a70d8b3d93791248b98d42623b52047590e199` |
+| Trace | `Geometry/Connection/MetricTrace/LineSplit.lean` | `7f0cf47f82604a9fc6e41ed29e386800025c693c` |
+| Hessian | `Geometry/Comparison/Hessian/AlongGeodesic.lean` | `6c90c43314590647a09f8a478563fc7131fbd420` |
+| Hessian | `Geometry/Connection/ChartBridge/Scalar/Laplacian.lean` | `75ee3b51ff2729c3962969189777ab8687530ff1` |
+| Hessian | `Geometry/Comparison/Laplacian/Radial.lean` | `21aa0bb9c3b1828caa69c98c812615c7ba254338` |
+| Calabi | `Geometry/Comparison/Distance/Calabi.lean` | `d0b99419e4d107a667bd7d76df5f5bb64aeca966` |
+| Calabi | `Geometry/Comparison/Volume/RadialComparison.lean` | `bd3cd782f20ebb9939afe7ef3c79e1da9e4a917c` |
+| Main | `Geometry/Metric/RicciSoliton/ScalarLowerBound.lean` | `f49f74b0466b004ca278574bd07b2199b3ed9f3a` |
+
+At 6bb42dc9 the 15 added direct entry points all belonged to the
+existing 1,502 maintained Qin modules. The upstream inventory, vendored
+code, Lake configuration and dependency pins are unchanged.
+
+## Additional candidates for Sun–Zhang
+
+The [local handoff](LocalPause.md) records exploratory routes for
+Theorem 3.1 and Proposition 3.10. These include the compact cut and a
+graded trace argument. The review of [MMP](https://github.com/AxiomMath/MMP/tree/53e5ba1a99cff54a19cae10b910942ef991710e2)
+and [Stacks](https://github.com/AxiomMath/Stacks/tree/ea58435651f8d008abd1b5ec5e534e75a56957bb)
+was at source level. In particular their algebraic Stein factorization
+requires a proper morphism of schemes. Analytic realization, normality,
+connectedness of the analytic fibers and torus compatibility must still
+be proved for the same map. No external algebraic theorem is assumed.
