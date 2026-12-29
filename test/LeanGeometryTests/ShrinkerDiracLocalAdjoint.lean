@@ -127,8 +127,38 @@ example (hw : IsPositiveForm w)
       ∫ z, polyPair G L u (polyDirac G L v) z ∂μ :=
   hw.integral_polyDirac μ e hL hu hv hc hs
 
-variable [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] [T3Space X]
+variable [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X]
     {f : C^∞⟮𝓘(ℝ, Fin n → ℂ), X; ℝ⟯} {a : ℝ}
+
+example (hw : IsPositiveForm w)
+    (hRic : hw.ricci + ddC n X f = a • w)
+    (e : Chart n X)
+    (hu : ∀ z ∈ e.val.target, ContDiffAt ℝ ∞ u z)
+    (hv : ∀ z ∈ e.val.target, ContDiffAt ℝ ∞ v z)
+    (hc : HasCompactSupport u) (hs : tsupport u ⊆ e.val.target) :
+    let G := metricMatrix w e
+    let L := chartLogWeight w f e
+    (∫ z, polyPair G L u (polyDirac G L (polyDirac G L v)) z ∂μ) =
+      (∫ z, polyBarPair G L u v z ∂μ) +
+      (a : ℂ) * ∫ z, polyPair G L u
+        (fun y ↦ Matrix.diagonal (fun I : Finset (Fin n) ↦ (I.card : ℂ)) *ᵥ v y) z ∂μ :=
+  hw.integral_polyDirac_sq_of_ricci_add_ddC_eq μ hRic e hu hv hc hs
+
+example (hw : IsPositiveForm w)
+    (hRic : hw.ricci + ddC n X f = a • w)
+    (e : Chart n X)
+    (hu : ∀ z ∈ e.val.target, ContDiffAt ℝ ∞ u z)
+    (hv : ∀ z ∈ e.val.target, ContDiffAt ℝ ∞ v z)
+    (hc : HasCompactSupport u) (hs : tsupport u ⊆ e.val.target) :
+    let G := metricMatrix w e
+    let L := chartLogWeight w f e
+    (∫ z, polyPair G L (polyDirac G L u) (polyDirac G L v) z ∂μ) =
+      (∫ z, polyBarPair G L u v z ∂μ) +
+      (a : ℂ) * ∫ z, polyPair G L u
+        (fun y ↦ Matrix.diagonal (fun I : Finset (Fin n) ↦ (I.card : ℂ)) *ᵥ v y) z ∂μ :=
+  hw.integral_polyDirac_pair_of_ricci_add_ddC_eq μ hRic e hu hv hc hs
+
+variable [T3Space X]
 
 example (hr : IsKahlerRicciShrinker w f a)
     (e : Chart n X)
@@ -178,3 +208,6 @@ assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.integral_polyCodifferential
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.integral_polyDirac
 assert_no_sorry LeanGeometry.Kahler.IsKahlerRicciShrinker.integral_polyDirac_sq
 assert_no_sorry LeanGeometry.Kahler.IsKahlerRicciShrinker.integral_polyDirac_pair
+
+assert_no_sorry IsPositiveForm.integral_polyDirac_sq_of_ricci_add_ddC_eq
+assert_no_sorry IsPositiveForm.integral_polyDirac_pair_of_ricci_add_ddC_eq

@@ -144,11 +144,12 @@ theorem IsPositiveForm.integral_polyDirac (hw : IsPositiveForm w)
     hw.integral_polyCodifferential μ e hL hu hv hc hs, add_comm]
 
 
-variable [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] [T3Space X]
+variable [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X]
     {f : C^∞⟮𝓘(ℝ, Fin n → ℂ), X; ℝ⟯} {a : ℝ}
 
 /-- Integrated local Kodaira–Bochner formula with an independent test field. -/
-theorem IsKahlerRicciShrinker.integral_polyDirac_sq (hr : IsKahlerRicciShrinker w f a)
+theorem IsPositiveForm.integral_polyDirac_sq_of_ricci_add_ddC_eq (hw : IsPositiveForm w)
+    (hRic : hw.ricci + ddC n X f = a • w)
     (e : Chart n X)
     (hu : ∀ z ∈ e.val.target, ContDiffAt ℝ ∞ u z)
     (hv : ∀ z ∈ e.val.target, ContDiffAt ℝ ∞ v z)
@@ -164,13 +165,13 @@ theorem IsKahlerRicciShrinker.integral_polyDirac_sq (hr : IsKahlerRicciShrinker 
   let q (y : V) := T *ᵥ v y
   let Y (i : Fin n) (y : V) := lift (G y) *ᵥ raisedBar G i v y
   have hL (z : V) (hz : z ∈ e.val.target) : ContDiffAt ℝ ∞ L z :=
-    hr.positive.chartLogWeight_smooth f e hz
+    hw.chartLogWeight_smooth f e hz
   have hq (z : V) (hz : z ∈ tsupport u) : ContDiffAt ℝ ∞ (polyPair G L u q) z :=
     polyPair_smooth (metricMatrix_smooth w e (hs hz)) (hL z (hs hz)) (hu z (hs hz))
       ((T.mulVecLin.toContinuousLinearMap.restrictScalars ℝ).contDiff.contDiffAt.comp z
         (hv z (hs hz)))
   have hb (z : V) (hz : z ∈ tsupport u) : ContDiffAt ℝ ∞ (polyBarPair G L u v) z :=
-    hr.positive.polyBarPair_smooth e (hs hz) (hL z (hs hz)) (hu z (hs hz)) (hv z (hs hz))
+    hw.polyBarPair_smooth e (hs hz) (hL z (hs hz)) (hu z (hs hz)) (hv z (hs hz))
   have hq0 (z : V) (hz : z ∉ tsupport u) : polyPair G L u q z = 0 := by
     rw [polyPair, image_eq_zero_of_notMem_tsupport hz, star_zero, zero_dotProduct, mul_zero]
   have hb0 (z : V) (hz : z ∉ tsupport u) : polyBarPair G L u v z = 0 := by
@@ -178,11 +179,11 @@ theorem IsKahlerRicciShrinker.integral_polyDirac_sq (hr : IsKahlerRicciShrinker 
       smul_zero, add_zero, star_zero, zero_dotProduct, Finset.sum_const_zero, mul_zero]
   have hy (i : Fin n) (z : V) (hz : z ∈ tsupport u) : ContDiffAt ℝ ∞ (Y i) z :=
     smooth_lift_mulVec (metricMatrix_smooth w e (hs hz))
-      (hr.positive.raisedBar_smooth e (hs hz) (hv z (hs hz)) i)
+      (hw.raisedBar_smooth e (hs hz) (hv z (hs hz)) i)
   have hd (z : V) (hz : z ∈ e.val.target) :
       ContDiffAt ℝ ∞ (polyDirac G L (polyDirac G L v)) z :=
-    hr.positive.polyDirac_smooth e hz (hL z hz)
-      (hr.positive.polyDirac_smooth e hz (hL z hz) (hv z hz))
+    hw.polyDirac_smooth e hz (hL z hz)
+      (hw.polyDirac_smooth e hz (hL z hz) (hv z hz))
   have hi : Integrable (fun z ↦ (a : ℂ) * polyPair G L u q z) μ :=
     (integrable_of_smooth_on_compact μ hc.isCompact hq hq0).const_mul _
   rw [← integral_const_mul, ← integral_add
@@ -200,7 +201,8 @@ theorem IsKahlerRicciShrinker.integral_polyDirac_sq (hr : IsKahlerRicciShrinker 
   · intro z hz
     rw [polyPair, image_eq_zero_of_notMem_tsupport hz, star_zero, zero_dotProduct, mul_zero]
   · intro z hz
-    have h := hr.polyDirac_sq e (hs hz) ((hv z (hs hz)).of_le (by simp))
+    have h := hw.polyDirac_sq_of_ricci_add_ddC_eq hRic e (hs hz)
+      ((hv z (hs hz)).of_le (by simp))
     change lift (G z) *ᵥ polyDirac G L (polyDirac G L v) z =
       -(∑ i, weightedPartial L i (Y i) z) + (a : ℂ) • (lift (G z) *ᵥ q z) at h
     change polyBarPair G L u v z + (a : ℂ) * polyPair G L u q z -
@@ -210,9 +212,27 @@ theorem IsKahlerRicciShrinker.integral_polyDirac_sq (hr : IsKahlerRicciShrinker 
     unfold Y
     ring
 
+/-- The Kähler–Ricci shrinker specialization of
+`IsPositiveForm.integral_polyDirac_sq_of_ricci_add_ddC_eq`. -/
+theorem IsKahlerRicciShrinker.integral_polyDirac_sq [T3Space X]
+    {f : C^∞⟮𝓘(ℝ, V), X; ℝ⟯} {a : ℝ}
+    (hr : IsKahlerRicciShrinker w f a)
+    (e : Chart n X)
+    (hu : ∀ z ∈ e.val.target, ContDiffAt ℝ ∞ u z)
+    (hv : ∀ z ∈ e.val.target, ContDiffAt ℝ ∞ v z)
+    (hc : HasCompactSupport u) (hs : tsupport u ⊆ e.val.target) :
+    let G := metricMatrix w e
+    let L := chartLogWeight w f e
+    (∫ z, polyPair G L u (polyDirac G L (polyDirac G L v)) z ∂μ) =
+      (∫ z, polyBarPair G L u v z ∂μ) +
+      (a : ℂ) * ∫ z, polyPair G L u
+        (fun y ↦ Matrix.diagonal (fun I : Finset (Fin n) ↦ (I.card : ℂ)) *ᵥ v y) z ∂μ :=
+  IsPositiveForm.integral_polyDirac_sq_of_ricci_add_ddC_eq μ hr.positive hr.equation e hu hv hc hs
+
 /-- The weighted energy pairing of two Dirac derivatives equals the full
 antiholomorphic derivative pairing plus the scale times the degree pairing. -/
-theorem IsKahlerRicciShrinker.integral_polyDirac_pair (hr : IsKahlerRicciShrinker w f a)
+theorem IsPositiveForm.integral_polyDirac_pair_of_ricci_add_ddC_eq (hw : IsPositiveForm w)
+    (hRic : hw.ricci + ddC n X f = a • w)
     (e : Chart n X)
     (hu : ∀ z ∈ e.val.target, ContDiffAt ℝ ∞ u z)
     (hv : ∀ z ∈ e.val.target, ContDiffAt ℝ ∞ v z)
@@ -225,9 +245,26 @@ theorem IsKahlerRicciShrinker.integral_polyDirac_pair (hr : IsKahlerRicciShrinke
         (fun y ↦ Matrix.diagonal (fun I : Finset (Fin n) ↦ (I.card : ℂ)) *ᵥ v y) z ∂μ := by
   intro G L
   have hL (z : V) (hz : z ∈ e.val.target) : ContDiffAt ℝ ∞ L z :=
-    hr.positive.chartLogWeight_smooth f e hz
-  exact (hr.positive.integral_polyDirac μ e hL hu
-      (fun z hz ↦ hr.positive.polyDirac_smooth e hz (hL z hz) (hv z hz)) hc hs).trans
-    (hr.integral_polyDirac_sq μ e hu hv hc hs)
+    hw.chartLogWeight_smooth f e hz
+  exact (hw.integral_polyDirac μ e hL hu
+      (fun z hz ↦ hw.polyDirac_smooth e hz (hL z hz) (hv z hz)) hc hs).trans
+    (hw.integral_polyDirac_sq_of_ricci_add_ddC_eq μ hRic e hu hv hc hs)
+
+/-- The Kähler–Ricci shrinker specialization of
+`IsPositiveForm.integral_polyDirac_pair_of_ricci_add_ddC_eq`. -/
+theorem IsKahlerRicciShrinker.integral_polyDirac_pair [T3Space X]
+    {f : C^∞⟮𝓘(ℝ, V), X; ℝ⟯} {a : ℝ}
+    (hr : IsKahlerRicciShrinker w f a)
+    (e : Chart n X)
+    (hu : ∀ z ∈ e.val.target, ContDiffAt ℝ ∞ u z)
+    (hv : ∀ z ∈ e.val.target, ContDiffAt ℝ ∞ v z)
+    (hc : HasCompactSupport u) (hs : tsupport u ⊆ e.val.target) :
+    let G := metricMatrix w e
+    let L := chartLogWeight w f e
+    (∫ z, polyPair G L (polyDirac G L u) (polyDirac G L v) z ∂μ) =
+      (∫ z, polyBarPair G L u v z ∂μ) +
+      (a : ℂ) * ∫ z, polyPair G L u
+        (fun y ↦ Matrix.diagonal (fun I : Finset (Fin n) ↦ (I.card : ℂ)) *ᵥ v y) z ∂μ :=
+  IsPositiveForm.integral_polyDirac_pair_of_ricci_add_ddC_eq μ hr.positive hr.equation e hu hv hc hs
 
 end LeanGeometry.Kahler

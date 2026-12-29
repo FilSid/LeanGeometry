@@ -12,8 +12,8 @@ import Mathlib.Tactic.Module
 
 The weighted holomorphic derivatives commute with each other. On a Kähler chart the
 antiholomorphic derivatives with raised indices do too. Their mixed commutator involves
-the Chern connection and the Levi matrix of the log density. We compute it at the
-scale of a Kähler–Ricci shrinker, where that Levi matrix equals minus the scaled metric.
+the Chern connection and the Levi matrix of the log density.
+When `Ric + ddᶜ f = a • ω`, the Levi matrix equals minus the scaled metric.
 -/
 
 public section
@@ -34,32 +34,45 @@ section Weight
 
 variable [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] {f : C^∞⟮𝓘(ℝ, Fin n → ℂ), X; ℝ⟯}
 
-/-- The factor in the mixed derivative is exactly the soliton scale. -/
-theorem IsKahlerRicciShrinker.chartLogWeight_levi [T3Space X] {a : ℝ}
-    (hs : IsKahlerRicciShrinker w f a) (e : Chart n X) (hz : z ∈ e.val.target) :
-    leviMatrix (fderiv ℝ (fderiv ℝ (chartLogWeight w f e)) z) =
-      -(a • metricMatrix w e z) := by
+/-- The curvature of the coordinate density `exp (-f) det g` is the Ricci form
+plus `ddᶜ f`, with a minus sign for the log-density Hessian. -/
+theorem IsPositiveForm.localDDC_chartLogWeight (hw : IsPositiveForm w)
+    (f : C^∞⟮𝓘(ℝ, V), X; ℝ⟯) (e : Chart n X) (hz : z ∈ e.val.target) :
+    localDDC (chartLogWeight w f e) z = -(hw.ricci + ddC n X f).val e z := by
   let D := fun y ↦ Real.log (metricMatrix w e y).det.re
   have hD : ContDiffAt ℝ ∞ D z :=
     (reCLM.contDiff.contDiffAt.comp z (metricMatrix_det_contDiffAt w e hz)).log
-      (hs.positive.det_pos e hz).ne'
+      (hw.det_pos e hz).ne'
+  change localDDC (D - (f ∘ e.val.symm)) z =
+    -(hw.ricci.val e z + (ddC n X f).val e z)
+  rw [localDDC_sub (hD.of_le (by simp)) ((smooth_in_chart f e hz).of_le (by simp)),
+    hw.ricci_apply e hz, ddC_apply f e hz]
+  unfold D localDDC
+  abel
+
+/-- The log-density Levi matrix when the weighted Ricci form is a multiple
+of the Kähler form. -/
+theorem IsPositiveForm.chartLogWeight_levi_of_ricci_add_ddC_eq {a : ℝ}
+    (hw : IsPositiveForm w) (hRic : hw.ricci + ddC n X f = a • w)
+    (e : Chart n X) (hz : z ∈ e.val.target) :
+    leviMatrix (fderiv ℝ (fderiv ℝ (chartLogWeight w f e)) z) =
+      -(a • metricMatrix w e z) := by
   have h : localDDC (chartLogWeight w f e) z = ((-a) • w).val e z := by
-    have he := congrArg (fun b : ↥(closedForms n X) ↦ b.val e z) hs.equation
-    change hs.positive.ricci.val e z + (ddC n X f).val e z = (a • w).val e z at he
-    rw [hs.positive.ricci_apply e hz, ddC_apply f e hz] at he
-    change localDDC (D - (f ∘ e.val.symm)) z = _
-    rw [localDDC_sub (hD.of_le (by simp)) ((smooth_in_chart f e hz).of_le (by simp))]
-    change _ = (-a) • w.val e z
-    rw [_root_.neg_smul a (w.val e z)]
-    change _ = -(a • w).val e z
-    rw [← he]
-    unfold D localDDC
-    abel
+    rw [hw.localDDC_chartLogWeight f e hz, hRic]
+    change -(a • w.val e z) = (-a) • w.val e z
+    exact (neg_smul a (w.val e z)).symm
   rw [← neg_smul, ← metricMatrix_smul]
   symm
   refine metricMatrix_eq_of_eval _ _ fun x y ↦ ?_
   rw [← h, localDDC, extDeriv_dC_eq
-    ((hs.positive.chartLogWeight_smooth f e hz).of_le (by simp)), dotProduct_leviMatrix]
+    ((hw.chartLogWeight_smooth f e hz).of_le (by simp)), dotProduct_leviMatrix]
+
+/-- The log-density Levi matrix of a Kähler–Ricci shrinker. -/
+theorem IsKahlerRicciShrinker.chartLogWeight_levi [T3Space X] {a : ℝ}
+    (hs : IsKahlerRicciShrinker w f a) (e : Chart n X) (hz : z ∈ e.val.target) :
+    leviMatrix (fderiv ℝ (fderiv ℝ (chartLogWeight w f e)) z) =
+      -(a • metricMatrix w e z) :=
+  hs.positive.chartLogWeight_levi_of_ricci_add_ddC_eq hs.equation e hz
 
 end Weight
 
@@ -271,11 +284,12 @@ private theorem partial_lower (hw : IsPositiveForm w) (e : Chart n X)
     (hw.raisedBar_differentiableAt e hz hu i), wirtinger_apply hG, smul_add, add_assoc]
   rw [smul_comm (G z j i)]
 
-/-- The commutator of the weighted and raised derivatives on a shrinker.
+/-- The commutator of the weighted and raised derivatives for `Ric + ddᶜ f = a • ω`.
 Symmetry of the holomorphic metric derivatives places the free index of the
 Chern symbol in the position used for the connection on exterior powers. -/
-theorem IsKahlerRicciShrinker.weightedPartial_raisedBar [IsManifold 𝓘(ℂ, V) ω X]
-    [T3Space X] {f : C^∞⟮𝓘(ℝ, V), X; ℝ⟯} {a : ℝ} (hs : IsKahlerRicciShrinker w f a)
+theorem IsPositiveForm.weightedPartial_raisedBar_of_ricci_add_ddC_eq [IsManifold 𝓘(ℂ, V) ω X]
+    {f : C^∞⟮𝓘(ℝ, V), X; ℝ⟯} {a : ℝ} (hw : IsPositiveForm w)
+    (hRic : hw.ricci + ddC n X f = a • w)
     (e : Chart n X) (hz : z ∈ e.val.target) (hu : ContDiffAt ℝ 2 u z) (i k : Fin n) :
     let G := metricMatrix w e
     let L := chartLogWeight w f e
@@ -283,15 +297,15 @@ theorem IsKahlerRicciShrinker.weightedPartial_raisedBar [IsManifold 𝓘(ℂ, V)
       (if k = i then (a : ℂ) • u z else 0) -
         ∑ l, chernSymbol w e z l i k • raisedBar G l u z := by
   intro G L
-  have hL : ContDiffAt ℝ 2 L z := (hs.positive.chartLogWeight_smooth f e hz).of_le (by simp)
-  have hi : IsUnit (G z).det := isUnit_iff_ne_zero.mpr (hs.positive.posDef e hz).det_pos.ne'
+  have hL : ContDiffAt ℝ 2 L z := (hw.chartLogWeight_smooth f e hz).of_le (by simp)
+  have hi : IsUnit (G z).det := isUnit_iff_ne_zero.mpr (hw.posDef e hz).det_pos.ne'
   have h (j : Fin n) :
       wirtingerBar (weightedPartial L k u) z (Pi.single j 1) =
         (∑ l, wirtinger G z (Pi.single k 1) j l • raisedBar G l u z) +
         (∑ l, G z j l • weightedPartial L k (raisedBar G l u) z) -
         G z j k • ((a : ℂ) • u z) := by
-    rw [bar_weightedPartial hL hu, hs.chartLogWeight_levi e hz,
-      partial_lower hs.positive e hz hu, Matrix.neg_apply, Matrix.smul_apply,
+    rw [bar_weightedPartial hL hu, hw.chartLogWeight_levi_of_ricci_add_ddC_eq hRic e hz,
+      partial_lower hw e hz hu, Matrix.neg_apply, Matrix.smul_apply,
       Complex.real_smul, neg_smul, mul_smul, sub_eq_add_neg, smul_comm (a : ℂ)]
   have he : (∑ j, (G z)⁻¹ i j • (G z j k • ((a : ℂ) • u z))) =
       if k = i then (a : ℂ) • u z else 0 := by
@@ -312,5 +326,17 @@ theorem IsKahlerRicciShrinker.weightedPartial_raisedBar [IsManifold 𝓘(ℂ, V)
       sum_matrix_smul _ (wirtinger G z (Pi.single k 1)) (fun l ↦ raisedBar G l u z), hΓ]
   rw [he']
   abel
+
+/-- The Kähler–Ricci shrinker specialization of
+`IsPositiveForm.weightedPartial_raisedBar_of_ricci_add_ddC_eq`. -/
+theorem IsKahlerRicciShrinker.weightedPartial_raisedBar [IsManifold 𝓘(ℂ, V) ω X]
+    [T3Space X] {f : C^∞⟮𝓘(ℝ, V), X; ℝ⟯} {a : ℝ} (hs : IsKahlerRicciShrinker w f a)
+    (e : Chart n X) (hz : z ∈ e.val.target) (hu : ContDiffAt ℝ 2 u z) (i k : Fin n) :
+    let G := metricMatrix w e
+    let L := chartLogWeight w f e
+    weightedPartial L k (raisedBar G i u) z - raisedBar G i (weightedPartial L k u) z =
+      (if k = i then (a : ℂ) • u z else 0) -
+        ∑ l, chernSymbol w e z l i k • raisedBar G l u z :=
+  IsPositiveForm.weightedPartial_raisedBar_of_ricci_add_ddC_eq hs.positive hs.equation e hz hu i k
 
 end LeanGeometry.Kahler

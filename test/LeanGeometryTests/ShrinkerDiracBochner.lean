@@ -130,7 +130,51 @@ example (hw : IsPositiveForm w) (e : Chart n X) (hz : z ∈ e.val.target) :
     ContDiffAt ℝ ∞ (chartLogWeight w f e) z :=
   hw.chartLogWeight_smooth f e hz
 
-variable [T3Space X] {a : ℝ}
+variable {a : ℝ}
+
+example (hw : IsPositiveForm w) (e : Chart n X) (hz : z ∈ e.val.target) :
+    localDDC (chartLogWeight w f e) z = -(hw.ricci + ddC n X f).val e z :=
+  hw.localDDC_chartLogWeight f e hz
+
+example (hw : IsPositiveForm w)
+    (hRic : hw.ricci + ddC n X f = a • w) (e : Chart n X) (hz : z ∈ e.val.target) :
+    leviMatrix (fderiv ℝ (fderiv ℝ (chartLogWeight w f e)) z) =
+      -(a • metricMatrix w e z) :=
+  hw.chartLogWeight_levi_of_ricci_add_ddC_eq hRic e hz
+
+example (hw : IsPositiveForm w)
+    (hRic : hw.ricci + ddC n X f = a • w) (e : Chart n X) (hz : z ∈ e.val.target)
+    (hu : ContDiffAt ℝ 2 u z) (i k : Fin n) :
+    let G := metricMatrix w e
+    let L := chartLogWeight w f e
+    weightedPartial L k (raisedBar G i u) z - raisedBar G i (weightedPartial L k u) z =
+      (if k = i then (a : ℂ) • u z else 0) -
+        ∑ l, chernSymbol w e z l i k • raisedBar G l u z :=
+  hw.weightedPartial_raisedBar_of_ricci_add_ddC_eq hRic e hz hu i k
+
+example (hw : IsPositiveForm w)
+    (hRic : hw.ricci + ddC n X f = a • w) (e : Chart n X) (hz : z ∈ e.val.target)
+    (hu : ContDiffAt ℝ 2 u z) :
+    let G := metricMatrix w e
+    let L := chartLogWeight w f e
+    polyDirac G L (polyDirac G L u) z =
+      -(∑ i, (infinitesimal (chernSymbol w e z i) *ᵥ raisedBar G i u z +
+        weightedPartial L i (raisedBar G i u) z)) +
+      (a : ℂ) • (Matrix.diagonal (fun I : Finset (Fin n) ↦ (I.card : ℂ)) *ᵥ u z) :=
+  hw.polyDirac_sq_connection_of_ricci_add_ddC_eq hRic e hz hu
+
+example (hw : IsPositiveForm w)
+    (hRic : hw.ricci + ddC n X f = a • w) (e : Chart n X) (hz : z ∈ e.val.target)
+    (hu : ContDiffAt ℝ 2 u z) :
+    let G := metricMatrix w e
+    let L := chartLogWeight w f e
+    lift (G z) *ᵥ polyDirac G L (polyDirac G L u) z =
+      -(∑ i, weightedPartial L i (fun y ↦ lift (G y) *ᵥ raisedBar G i u y) z) +
+      (a : ℂ) • (lift (G z) *ᵥ (Matrix.diagonal
+        (fun I : Finset (Fin n) ↦ (I.card : ℂ)) *ᵥ u z)) :=
+  hw.polyDirac_sq_of_ricci_add_ddC_eq hRic e hz hu
+
+variable [T3Space X]
 
 example (hs : IsKahlerRicciShrinker w f a) (e : Chart n X) (hz : z ∈ e.val.target) :
     leviMatrix (fderiv ℝ (fderiv ℝ (chartLogWeight w f e)) z) =
@@ -194,3 +238,10 @@ assert_no_sorry LeanGeometry.Kahler.polyCodifferential_smooth
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.polyDirac_smooth
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.wirtinger_lift_metricMatrix
 assert_no_sorry LeanGeometry.Kahler.IsKahlerRicciShrinker.polyDirac_sq
+
+assert_no_sorry IsPositiveForm.localDDC_chartLogWeight
+
+assert_no_sorry IsPositiveForm.chartLogWeight_levi_of_ricci_add_ddC_eq
+assert_no_sorry IsPositiveForm.weightedPartial_raisedBar_of_ricci_add_ddC_eq
+assert_no_sorry IsPositiveForm.polyDirac_sq_connection_of_ricci_add_ddC_eq
+assert_no_sorry IsPositiveForm.polyDirac_sq_of_ricci_add_ddC_eq

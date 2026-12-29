@@ -228,9 +228,10 @@ private theorem sum_connection (Γ : Fin n → M n) (Y : Fin n → W) (v : W) :
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
 
 /-- Local square with Chern connection in the holomorphic divergence.
-The zeroth order term acts by the soliton scale times the degree. -/
-theorem IsKahlerRicciShrinker.polyDirac_sq_connection [IsManifold 𝓘(ℂ, V) ω X]
-    [T3Space X] {f : C^∞⟮𝓘(ℝ, V), X; ℝ⟯} {a : ℝ} (hs : IsKahlerRicciShrinker w f a)
+If `Ric + ddᶜ f = a • ω`, the zeroth order term acts by `a` times the degree. -/
+theorem IsPositiveForm.polyDirac_sq_connection_of_ricci_add_ddC_eq [IsManifold 𝓘(ℂ, V) ω X]
+    {f : C^∞⟮𝓘(ℝ, V), X; ℝ⟯} {a : ℝ} (hw : IsPositiveForm w)
+    (hRic : hw.ricci + ddC n X f = a • w)
     (e : Chart n X) (hz : z ∈ e.val.target) (hu : ContDiffAt ℝ 2 u z) :
     let G := metricMatrix w e
     let L := chartLogWeight w f e
@@ -239,12 +240,25 @@ theorem IsKahlerRicciShrinker.polyDirac_sq_connection [IsManifold 𝓘(ℂ, V) �
         weightedPartial L i (raisedBar G i u) z)) +
       (a : ℂ) • (Matrix.diagonal (fun I : Finset (Fin n) ↦ (I.card : ℂ)) *ᵥ u z) := by
   intro G L
-  have hL : ContDiffAt ℝ 2 L z := (hs.positive.chartLogWeight_smooth f e hz).of_le (by simp)
-  rw [dirac_sq_commutator hs.positive e hz hL hu]
+  have hL : ContDiffAt ℝ 2 L z := (hw.chartLogWeight_smooth f e hz).of_le (by simp)
+  rw [dirac_sq_commutator hw e hz hL hu]
   unfold L
-  simp only [hs.weightedPartial_raisedBar e hz hu]
+  simp only [hw.weightedPartial_raisedBar_of_ricci_add_ddC_eq hRic e hz hu]
   rw [sum_connection (chernSymbol w e z) (fun i ↦ raisedBar G i u z), mulVec_smul,
     Finset.sum_add_distrib]
   abel
+
+/-- The Kähler–Ricci shrinker specialization of
+`IsPositiveForm.polyDirac_sq_connection_of_ricci_add_ddC_eq`. -/
+theorem IsKahlerRicciShrinker.polyDirac_sq_connection [IsManifold 𝓘(ℂ, V) ω X]
+    [T3Space X] {f : C^∞⟮𝓘(ℝ, V), X; ℝ⟯} {a : ℝ} (hs : IsKahlerRicciShrinker w f a)
+    (e : Chart n X) (hz : z ∈ e.val.target) (hu : ContDiffAt ℝ 2 u z) :
+    let G := metricMatrix w e
+    let L := chartLogWeight w f e
+    polyDirac G L (polyDirac G L u) z =
+      -(∑ i, (infinitesimal (chernSymbol w e z i) *ᵥ raisedBar G i u z +
+        weightedPartial L i (raisedBar G i u) z)) +
+      (a : ℂ) • (Matrix.diagonal (fun I : Finset (Fin n) ↦ (I.card : ℂ)) *ᵥ u z) :=
+  IsPositiveForm.polyDirac_sq_connection_of_ricci_add_ddC_eq hs.positive hs.equation e hz hu
 
 end LeanGeometry.Kahler

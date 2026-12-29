@@ -4,11 +4,11 @@ public import LeanGeometry.Geometry.Kahler.DiracBochnerSquare
 public import LeanGeometry.Geometry.Kahler.DiracBochnerLift
 import LeanGeometry.Geometry.Kahler.InverseMetric
 
-/-! # Local weighted Kodaira–Bochner identity for a Kähler–Ricci shrinker
+/-! # Local weighted Kodaira–Bochner identity
 
 In polyvector coordinates `lift (metricMatrix w e z)` is the pointwise exterior metric.
 Absorbing the Chern connection into its derivative puts the second-order term in
-divergence form. The remaining endomorphism is the degree times the soliton scale.
+divergence form. When `Ric + ddᶜ f = a • ω`, the remaining endomorphism is the degree times `a`.
 This is a pointwise identity, before any integration by parts.
 -/
 
@@ -100,8 +100,9 @@ private theorem partial_lift (hw : IsPositiveForm w) (e : Chart n X)
 /-- Weighted Kodaira–Bochner identity for all exterior degrees in one chart.
 The divergence term is ready for integration against a test vector and the
 coordinate density `exp (chartLogWeight w f e z)`. -/
-theorem IsKahlerRicciShrinker.polyDirac_sq [IsManifold 𝓘(ℂ, V) ω X]
-    [T3Space X] {f : C^∞⟮𝓘(ℝ, V), X; ℝ⟯} {a : ℝ} (hs : IsKahlerRicciShrinker w f a)
+theorem IsPositiveForm.polyDirac_sq_of_ricci_add_ddC_eq [IsManifold 𝓘(ℂ, V) ω X]
+    {f : C^∞⟮𝓘(ℝ, V), X; ℝ⟯} {a : ℝ} (hw : IsPositiveForm w)
+    (hRic : hw.ricci + ddC n X f = a • w)
     (e : Chart n X) (hz : z ∈ e.val.target) (hu : ContDiffAt ℝ 2 u z) :
     let G := metricMatrix w e
     let L := chartLogWeight w f e
@@ -110,8 +111,22 @@ theorem IsKahlerRicciShrinker.polyDirac_sq [IsManifold 𝓘(ℂ, V) ω X]
       (a : ℂ) • (lift (G z) *ᵥ (Matrix.diagonal
         (fun I : Finset (Fin n) ↦ (I.card : ℂ)) *ᵥ u z)) := by
   intro G L
-  rw [hs.polyDirac_sq_connection e hz hu, mulVec_add, mulVec_neg, mulVec_sum, mulVec_smul]
+  rw [hw.polyDirac_sq_connection_of_ricci_add_ddC_eq hRic e hz hu,
+    mulVec_add, mulVec_neg, mulVec_sum, mulVec_smul]
   refine congrArg₂ (· + ·) (congrArg Neg.neg (Finset.sum_congr rfl fun i _ ↦ ?_)) rfl
-  exact (partial_lift hs.positive e hz L (hs.positive.raisedBar_differentiableAt e hz hu i) i).symm
+  exact (partial_lift hw e hz L (hw.raisedBar_differentiableAt e hz hu i) i).symm
+
+/-- The Kähler–Ricci shrinker specialization of
+`IsPositiveForm.polyDirac_sq_of_ricci_add_ddC_eq`. -/
+theorem IsKahlerRicciShrinker.polyDirac_sq [IsManifold 𝓘(ℂ, V) ω X]
+    [T3Space X] {f : C^∞⟮𝓘(ℝ, V), X; ℝ⟯} {a : ℝ} (hs : IsKahlerRicciShrinker w f a)
+    (e : Chart n X) (hz : z ∈ e.val.target) (hu : ContDiffAt ℝ 2 u z) :
+    let G := metricMatrix w e
+    let L := chartLogWeight w f e
+    lift (G z) *ᵥ polyDirac G L (polyDirac G L u) z =
+      -(∑ i, weightedPartial L i (fun y ↦ lift (G y) *ᵥ raisedBar G i u y) z) +
+      (a : ℂ) • (lift (G z) *ᵥ (Matrix.diagonal
+        (fun I : Finset (Fin n) ↦ (I.card : ℂ)) *ᵥ u z)) :=
+  IsPositiveForm.polyDirac_sq_of_ricci_add_ddC_eq hs.positive hs.equation e hz hu
 
 end LeanGeometry.Kahler
