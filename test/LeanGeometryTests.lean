@@ -548,6 +548,7 @@ import LeanGeometryTests.ShrinkerRegularDescent
 import LeanGeometryTests.ShrinkerRegularFiber
 import LeanGeometryTests.ShrinkerRegularPotential
 import LeanGeometryTests.ShrinkerRescaledPotential
+import LeanGeometryTests.ShrinkerRescaledPotentialGrowth
 import LeanGeometryTests.ShrinkerRescaledPrimitive
 import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.ShrinkerScalar
