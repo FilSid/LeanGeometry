@@ -559,6 +559,7 @@ import LeanGeometryTests.ShrinkerProductTest
 import LeanGeometryTests.ShrinkerProjectedLimit
 import LeanGeometryTests.ShrinkerProjectedSupport
 import LeanGeometryTests.ShrinkerProjectionCutoff
+import LeanGeometryTests.ShrinkerProjectionDensity
 import LeanGeometryTests.ShrinkerProjectionGradient
 import LeanGeometryTests.ShrinkerProjectionHessian
 import LeanGeometryTests.ShrinkerProjectionMass
