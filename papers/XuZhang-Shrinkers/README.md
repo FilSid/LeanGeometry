@@ -52,13 +52,48 @@ parallel frame and identifies every regular fiber with a full slice.
 [ShrinkerFibration](../../LeanGeometry/Bridges/Kahler/ShrinkerFibration.lean)
 provides that map by an additional whole-space estimate under Ric ≥ 0.
 This step uses a parallel frame on X before the regular-base proof.
-The map is constructed before any global product on X. These results
-do not give the general Sun–Zhang structure theorem without Ricci sign.
+The map precedes the metric product on X. Its holomorphic translation
+family already trivializes the complex fibration. The earlier argument
+on the cover also uses a product there. These results do not give the
+general Sun–Zhang structure theorem without Ricci sign.
 [ShrinkerSplitting](../../LeanGeometry/Bridges/Kahler/ShrinkerSplitting.lean)
 retains the shorter alternative proof. The covering argument in
 [ShrinkerSimplyConnected](../../LeanGeometry/Bridges/Kahler/ShrinkerSimplyConnected.lean)
 uses this analytic construction on the cover and the compact Dirac
 obstruction. See the [proof order](Roadmap.md#compact-covering-obstruction).
+
+[ShrinkerJointProjection](../../LeanGeometry/Bridges/Kahler/ShrinkerJointProjection.lean)
+gives one tuple of witnesses for the argument in §3, lines 284–303,
+319–375, 539–701 and 743–793 of the supplied TeX. The rank-one tensor
+frame and the L² metric come from
+[AnticanonicalImageTranslations](../../LeanGeometry/Bridges/Kahler/AnticanonicalImageTranslations.lean).
+For the induced vertical density the integrand is the ambient
+determinant divided by the vertical determinant in compatible frames
+([density calculation](../../LeanGeometry/Bridges/Kahler/AnticanonicalImageDensity.lean)).
+[DirectImageBundle](../../LeanGeometry/Bridges/Kahler/DirectImageBundle.lean)
+establishes semipositivity in all directions on an arbitrary complex
+base with local holomorphic trivializations.
+[DirectImageBundleMetric](../../LeanGeometry/Bridges/Kahler/DirectImageBundleMetric.lean)
+identifies the intrinsic norm of any base anticanonical vector in every
+such chart, allowing different fiber models and arbitrary positive
+vertical reference volumes. Variation of the complex
+structure of the fibers and higher-rank direct images are outside this result.
+
+[RotatedGradientDensity](../../LeanGeometry/Bridges/Kahler/RotatedGradientDensity.lean)
+gives JW invariance from equivariance and preservation of the total
+volume. [LogVolumeOrbit](../../LeanGeometry/Geometry/Kahler/LogVolumeOrbit.lean)
+gives the second derivative with factor −2. The normalized log density
+feeds [ProjectionDensityOrbit](../../LeanGeometry/Bridges/Kahler/ProjectionDensityOrbit.lean).
+The Jacobian exponent is 2∑ⱼ rateⱼ − 2ad. The resulting concavity
+is passed explicitly to the measure, horizontal and product proofs.
+[ShrinkerRadialMeasure](../../LeanGeometry/Bridges/Kahler/ShrinkerRadialMeasure.lean)
+fixes ν as the pushforward and gives the metric fiber formula locally.
+The pullback by Ψₛ uses the pushforward by Ψ₋ₛ. Finally
+[ShrinkerRegularGeometry](../../LeanGeometry/Bridges/Kahler/ShrinkerRegularGeometry.lean)
+gives the vertical kernel, real horizontal isometry, Laplacian 2ad,
+parallelism and vanishing of curvature on the horizontal space.
+The same limit is a/2 times the squared Euclidean norm in both the
+original base and the final product.
 
 The [compact case](../../LeanGeometry/Geometry/Kahler/CompactProduct.lean)
 uses the original shrinker as the second factor, including in dimension
@@ -67,7 +102,7 @@ zero. The noncompact argument now has
 [scalar mass concavity on compact fibers](../../LeanGeometry/Bridges/Kahler/FiberVarianceConcavity.lean)
 and [parallelism conditional on the regular-fiber estimates](../../LeanGeometry/Bridges/Kahler/SmoothVolumeParallel.lean).
 The [current roadmap](Roadmap.md#current-task) distinguishes the
-proved estimates from the remaining geometric constructions.
+established arguments from extensions beyond the four applications.
 
 
 [GradientMonotonicity](../../test/LeanGeometryTests/ShrinkerMonotonicity.lean)
@@ -205,6 +240,18 @@ by the trivial finite group has the product metric, and the original
 potential is a centered real Gaussian plus one constant.
 
 ## Theorem 1.5, §4
+
+The final calls are
+[SingularShrinker](../../LeanGeometry/Bridges/Kahler/SingularShrinker.lean)
+in positive dimension and [PointRigidity](../../LeanGeometry/Bridges/Kahler/PointRigidity.lean)
+in dimension zero. [XuZhangCone](../../test/independent/XuZhangCone.lean)
+checks both. See the [binder inventory](Reviews/ConeBindersLocal.md)
+and [scope comparison](Reviews/ConeVerdictLocal.md) for the analytic
+presentation of the affine variety, the equivariant Cartier data,
+upper regularization, the non-pluripolar product and the factorials.
+The proof works with these presentations directly. It does not perform
+a conversion from abstract schemes or prove an equivalence with a
+separately defined recursive Bedford–Taylor product.
 
 [The regular-locus client](../../test/LeanGeometryTests/ShrinkerConeRigidity.lean)
 combines ConeRigidity and ConeMetric. ConeNormalization fixes a single

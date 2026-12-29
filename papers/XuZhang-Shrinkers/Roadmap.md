@@ -8,14 +8,16 @@ Use [AGENTS.md](../../AGENTS.md), [the workflow](../../roadmap/agent-workflow.md
 Base 9e547bf38b6d9bc983cf9afde51b6927f2e76054. No source claim is frozen.
 One PR only after joint acceptance. Do not merge.
 
-1. **Current task.** Verify a common projection in the full volume
-   identity (cf361795), horizontal submersion, anticanonical curvature in
-   all base directions, JW invariance and concavity. Apply the full
-   fiber and product conclusions on that same projection. Compare
-   with the source, including how the analytic fibration is supplied.
-   Reopen changed clients after the gradient-flow generalization.
-   Complete the integration checks, root import and final reviews.
-   Run the contribution check only on the committed branch.
+1. **Current task.** Library candidate 96aa3edc. The
+   [joint projection](../../LeanGeometry/Bridges/Kahler/ShrinkerJointProjection.lean)
+   at d6c2f1de feeds the smooth endpoints via d15d530a. DirectImageBundleMetric
+   at 96aa3edc identifies the intrinsic L² metric for general locally
+   trivial holomorphic bundles. Finish the independent joint reviews at
+   these pins. Archive the clients, compare the unmodified cone scope
+   and run the full Xu–Zhang strict build and transitive axiom audit.
+   Finish strict library, registered tests, root compatibility and
+   contribution checks. Obtain author confirmation of scope before
+   freezing the four claims. One PR after acceptance, no merge.
 2. **Analytic fibration input.** The whole-space argument supplies a
    smooth limit, without assuming an algebraic fibration. Use its
    parallel frame and proper growth (91cf9730) for holomorphic
@@ -41,10 +43,24 @@ One PR only after joint acceptance. Do not merge.
    The local L¹, monotonicity and saturation steps give the projection
    in the proof of 7abae659. At 7cc5657c each compact connected
    regular fiber fills an entire slice, giving compactness. The
-   rank-one curvature argument is being extended to all directions
-   on locally holomorphically trivial families. The general case with
-   nontrivial variation of complex structure, and the full higher-rank
-   direct image theorem, are separate from the application here.
+   rank-one argument now gives all directions on holomorphically
+   locally trivial families over an arbitrary complex base (22830f05).
+   The general case of varying complex structure and the higher-rank
+   direct image theorem are separate from this application.
+   At a1916425 the original shrinker supplies one π, a holomorphic
+   trivialization by the preliminary parallel gradients, the tensor
+   frame and its L² integral, all-direction curvature, JW invariance
+   and orbit concavity. The Jacobian and chart changes (39279103,
+   89f1b02c, 76653ca1) give concavity of the normalized projected
+   measures on all regular balls. The actual direct image proof is
+   the explicit argument to the three consumers in d6c2f1de. Their
+   general forms (8177fe16) retain the direct fiber estimate by default.
+   The [radial formula](../../LeanGeometry/Bridges/Kahler/ShrinkerRadialMeasure.lean)
+   at d512777d and the [horizontal isometry](../../LeanGeometry/Bridges/Kahler/ShrinkerRegularGeometry.lean)
+   at 641296ad use this same π. A constant shift has no effect on G.
+   This proof constructs a holomorphic trivialization and splits
+   the cover before the measure argument. The metric product of X is
+   obtained afterwards.
 4. **Theorems and review.** Simple connectivity is now proved at
    33ce26f6. The auxiliary splitting and the positive-point
    corollary are at 893afbd7, with no topological assumption beyond
@@ -58,8 +74,10 @@ One PR only after joint acceptance. Do not merge.
    1.5 passes at e7c2ab90 with the recorded conventions. Supporting
    smooth and growth reviews are at ee1dff2f and 7e96309e. Corollary
    1.3 and the two projection results pass at 1705842a. The five
-   conditional §3 results pass at 939d828c. Recheck subsequent changes
-   to dependencies and all later endpoints together.
+   conditional §3 results pass at 939d828c. The metric fiber coefficient
+   and transport pass at 87263895. The three smooth mathematical
+   endpoints pass at 4d501d04. The joint route above supersedes that
+   revision for the comparison of the proof.
 5. **Possible extension of the fibration input.** Independently of the
    whole-space saturation argument, the proper C¹ limit from 7e96309e
    offers a test for rational perturbations at {G = 1}. Propagating
@@ -124,6 +142,9 @@ experiment ledger is outside the library. Each new topic needs a
 strict client and an axiom check. Review remains revision specific.
 
 ## Cloud checkpoint
+
+The remainder is the historical state at f054d378. Open tasks below
+refer to that checkpoint. Use [Current task](#current-task) to resume.
 
 The [dependency table](#dependency-graph-and-outstanding-milestones)
 lists the four open connections for 1.2. The [prerequisite assessment](Prerequisites.md)
