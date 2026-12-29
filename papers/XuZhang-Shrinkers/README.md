@@ -98,6 +98,15 @@ almost everywhere. The [global density theorem](../../LeanGeometry/Bridges/Kahle
 then shows m(y) = m(0) for every y. Every fiber has that volume for
 the induced form. This includes the base of dimension zero.
 
+The [closed form argument](../../LeanGeometry/Geometry/Kahler/ClosedFormKernel.lean)
+and [vertical bracket formula](../../LeanGeometry/Geometry/Kahler/HorizontalBracket.lean)
+give involutivity and total geodesy of the horizontal distribution.
+[HorizontalLeaves](../../LeanGeometry/Geometry/Kahler/HorizontalLeaves.lean)
+allows variable base metrics on the regular locus and extends across a
+dense set by continuity. The [application](../../test/independent/XuZhangLeafAppliedClient.lean)
+uses the given radial map and its volume limit before the second
+Bochner calculation in the regular-base argument.
+
 The [analytic descent argument](../../LeanGeometry/Geometry/Kahler/SubmersionDescent.lean)
 gives the unique quotient flow without assuming a prescribed action.
 For the constructed map the action is the diagonal flow. Because this

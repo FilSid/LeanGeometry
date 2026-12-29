@@ -573,3 +573,16 @@ Dirac smoothing source files noted in the smooth comparison also
 passed fresh strict source checks. The 192 local modules of the
 singular comparison are unchanged since e7c2ab90. The archived cone
 client is byte-identical to the independent original.
+
+## Horizontal distribution at 97e3600e
+
+The [independent expectation](Reviews/LeafExpectationLocal.md) and
+[application expectation](Reviews/LeafAppliedExpectationLocal.md) precede
+the [verdict](Reviews/LeafReviewLocal.md) by leaf_review. Seven modules
+and five independent clients pass for lines 745–760 and the extension
+by continuity in line 761. The [joint client](../../test/independent/XuZhangLeafAppliedClient.lean)
+starts from the shrinker, uses the same radial map and proves the two
+tangency statements for arbitrary horizontal fields on the chart.
+This comparison does not claim the derivation of flat base coordinates
+from complete leaves. The construction of the particular map still
+uses the preliminary parallel frame.

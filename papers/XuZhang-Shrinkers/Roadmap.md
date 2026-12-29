@@ -8,19 +8,24 @@ Use [AGENTS.md](../../AGENTS.md), [the workflow](../../roadmap/agent-workflow.md
 Base 9e547bf38b6d9bc983cf9afde51b6927f2e76054. No source claim is frozen.
 One PR only after joint acceptance. Do not merge.
 
-1. **Current task.** Mathematical candidate 06ff0385. The
-   [joint construction](../../LeanGeometry/Bridges/Kahler/ShrinkerJointProjection.lean)
-   now keeps the first projection pointwise. All seven affected modules
-   and tests build strictly. Their 94 declarations depend on only the
-   three standard axioms. Complete the independent comparisons of this
-   revision and archive the updated clients. The earlier direct-image
-   and smooth reviews at 96aa3edc and d15d530a covered the previous route.
-   Run the full Xu–Zhang and repository builds, test driver, independent
-   clients, root compatibility, knowledge map and whole-library axiom
-   audit. Recheck contribution scope against the current destination.
-   Author confirmation requested for the four mathematical statements
-   and conventions. Leave these claims unfrozen pending that response
-   and joint acceptance. Only then open the single PR and check CI.
+1. **Current task.** Author review reopened Corollary 1.4 and the
+   Sun–Zhang input to 1.2. No authorization to freeze the statements yet.
+   Preserve the complex dimension k of ℂᵏ in the proof of 1.4, the same
+   compact Kähler–Einstein factor of dimension n−k and the complex trace
+   equation on this factor. Keep the real quotient as the inference to
+   the definition on p. 3. Check the two scalar conventions and reopen
+   independent review. Compare Xu–Zhang pp. 2, 4 and 8–11 with Sun–Zhang
+   Theorem 3.1 and Proposition 3.10. Recover the source input independently
+   of preliminary parallelism. Document the distinction between the
+   analytic consequences and the algebraic assertions. The version at
+   06ff0385 has one projection for the analytic volume proof and product,
+   but uses an earlier parallel frame to construct that projection.
+   It remains available as an alternative proof. Do not mark the original
+   dependency order complete. The horizontal distribution calculation
+   passed independent review at 97e3600e. Euclidean sections at a870e7e8
+   and their flat metric client await separate review. Archive clients
+   and repeat affected and whole-repository checks. Keep one PR until
+   after joint acceptance and author confirmation.
 2. **Analytic fibration input.** The whole-space argument supplies a
    smooth limit, without assuming an algebraic fibration. Use its
    parallel frame and proper growth (91cf9730) for holomorphic

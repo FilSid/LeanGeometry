@@ -1,0 +1,16 @@
+# First independent judgment on the kernel and pullback lemmas
+
+Reviewer /root/leaf_review, after sealing `LeafExpectationLocal.md`, before reading any earlier verdicts or implementation report. Scope is the two submitted modules in `LeanGeometry/Geometry/Kahler/` above 149c8b87, identified by file SHA-256 until the landed revision is available.
+
+| File | SHA-256 | Judgment |
+|---|---|---|
+| HorizontalFormKernel.lean | 96534e037db436cdd261d2ff593dabefedff2904ec85a77243f63aca7d599093 | Pass for the chartwise kernel identification in lines 745–748 |
+| PullbackKoszul.lean | 810cfff90134cd5b37fc91c1f50a4f0036a8e91d217ba6ebe8af38af7cc4dad7 | Pass for a general differential identity supporting lines 753–758 |
+
+**Kernel.** I followed `closedForms`, `Chart`, `IsPositiveForm`, `metricMatrix`, `euclideanModelEquiv`, `realMetricPairing` and `chartRealMetric` to their definitions. The Hermitian coefficients have the antiholomorphic row and recover the real two-form as twice the imaginary part of the Hermitian pairing. The metric rotates the second argument by i, a real-linear bijection. The first lemma undoes this rotation. The raised matrix is in the correct order W⁻¹B. Positivity proves W invertible before cancellation. Symmetry moves the raised index to the second slot. Consequently its range is orthogonal to its kernel, and the kernel of w − b equals its fixed space. The final calculation uses idempotence exactly for range ⊆ fixed space. This covers arbitrary n including zero. No b-positivity assumption or constant rank assumption intervenes. Demanding a chart point in its open target for the metric identities is appropriate.
+
+**Pullback.** I checked both product-rule contributions from dF and the variation of the target pairing. The conclusion of `koszul_eq_zero_of_pullback` is exactly `chartKoszul` evaluated on a vector killed by dF. The second derivative is used symmetrically, and symmetry of the target metric is only required at the image. Only local equality near the input point is used. General normed real model spaces and a possibly degenerate pairing are allowed. Differentiability of the pulling-back source form is supplied by smoothness in the intended application. The calculation concerns the pulled-back horizontal metric α(·,J·), not the whole metric w(·,J·). The latter's Koszul expression need not vanish by itself on vertical vectors.
+
+**Checks.** From LeanGeometry, separate sequential `../scratch/xzcheck FILE` runs on each file and on `../scratch/LeafPiecesClientLocal.lean` exited 0 with warnings as errors. The client specializes both lemmas simultaneously to chart metrics with a common w, α, β and local map. It checks the original alternating kernel and the actual chart Koszul expression. All seven exports reported only propext, Classical.choice and Quot.sound via #print axioms. No claim about full-library strict builds, complete axiom audit or CI is made.
+
+**Limits.** These files do not yet establish involutivity, vanishing of the vertical component of the full covariant derivative, extension by density, construction or rigidity of leaves, or flat holomorphic base charts. Those are separate obligations. No mathematical defect found for the two stated partial scopes.
