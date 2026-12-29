@@ -217,6 +217,8 @@ import LeanGeometryTests.ShrinkerCutoffBounds
 import LeanGeometryTests.ShrinkerCutoffMass
 import LeanGeometryTests.ShrinkerCyclicClifford
 import LeanGeometryTests.ShrinkerCyclicCliffordArrays
+import LeanGeometryTests.ShrinkerCyclicFredholm
+import LeanGeometryTests.ShrinkerCyclicFredholmMultipliers
 import LeanGeometryTests.ShrinkerDenseCompact
 import LeanGeometryTests.ShrinkerDensity
 import LeanGeometryTests.ShrinkerDensityConvergence
