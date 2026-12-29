@@ -643,6 +643,8 @@ import LeanGeometryTests.ShrinkerNormalizedFamily
 import LeanGeometryTests.ShrinkerNormalizedLimit
 import LeanGeometryTests.ShrinkerNormalizedTorus
 import LeanGeometryTests.ShrinkerOrbitBounds
+import LeanGeometryTests.ShrinkerOrbitCovering
+import LeanGeometryTests.ShrinkerOrbitCoveringLift
 import LeanGeometryTests.ShrinkerPairing
 import LeanGeometryTests.ShrinkerParallelCoordinateProjection
 import LeanGeometryTests.ShrinkerPointCone
