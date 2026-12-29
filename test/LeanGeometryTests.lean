@@ -214,6 +214,8 @@ import LeanGeometryTests.ShrinkerDensityMass
 import LeanGeometryTests.ShrinkerDivergence
 import LeanGeometryTests.ShrinkerDrift
 import LeanGeometryTests.ShrinkerDriftBochnerDivergence
+import LeanGeometryTests.ShrinkerDriftBochnerGradient
+import LeanGeometryTests.ShrinkerDriftBochnerHessian
 import LeanGeometryTests.ShrinkerDriftBochnerKato
 import LeanGeometryTests.ShrinkerDriftContinuity
 import LeanGeometryTests.ShrinkerDriftCoordinate
