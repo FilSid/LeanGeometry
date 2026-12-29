@@ -184,13 +184,23 @@ theorem totallyBounded_gradeDirac_unit_graph_ball_of_barPair_le
     (totallyBounded_dirac_unit_graph_ball_of_barPair_le henergy)).subset ?_
   exact fun _ hu ↦ hu
 
-/-- Rellich compactness in the original weighted norm for either parity of
-the smooth Dirac graph ball on a compact Kähler–Ricci shrinker. -/
+/-- Rellich compactness in the weighted norm for either parity of the
+smooth Dirac graph ball when `Ric + ddᶜ f = a • ω` and `0 ≤ a`. -/
+theorem totallyBounded_gradeDirac_unit_graph_ball_of_ricci_add_ddC_eq {a : ℝ}
+    (hw : IsPositiveForm w) (ha : 0 ≤ a)
+    (hRic : hw.ricci + ddC n X f = a • w) (b : ℕ) :
+    TotallyBounded {u : ↥(grade hw f b) |
+      ‖u‖ ≤ 1 ∧ ‖gradeDirac hw f b u‖ ≤ 1} :=
+  totallyBounded_gradeDirac_unit_graph_ball_of_barPair_le
+    (integral_barPair_le_norm_sq_dirac_of_ricci_add_ddC_eq hw ha hRic) b
+
+/-- The Kähler–Ricci shrinker specialization of
+`totallyBounded_gradeDirac_unit_graph_ball_of_ricci_add_ddC_eq`. -/
 theorem totallyBounded_gradeDirac_unit_graph_ball {a : ℝ}
     (hs : IsKahlerRicciShrinker w f a) (b : ℕ) :
     TotallyBounded {u : ↥(grade hs.positive f b) |
       ‖u‖ ≤ 1 ∧ ‖gradeDirac hs.positive f b u‖ ≤ 1} :=
-  totallyBounded_gradeDirac_unit_graph_ball_of_barPair_le
-    (integral_barPair_le_norm_sq_dirac hs) b
+  totallyBounded_gradeDirac_unit_graph_ball_of_ricci_add_ddC_eq
+    hs.positive hs.scale_pos.le hs.equation b
 
 end LeanGeometry.Kahler.PolySection

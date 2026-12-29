@@ -23,11 +23,24 @@ example (hw : IsPositiveForm w) (Ω : PositiveVolume n X) (ha : 0 < a)
       (∫ x, hw.barEnergy S x ∂μ) / a :=
   hw.variance_le_barEnergy_of_ricciVolume_ge Ω ha hRic S
 
+example (hw : IsPositiveForm w) (ha : 0 < a)
+    (hRic : hw.ricci + ddC n X f = a • w) (S : FunC) :
+    let μ := hw.weightedVolume f
+    (∫ x, ‖S x - (∫ y, S y ∂μ) / (μ.real univ : ℂ)‖ ^ 2 ∂μ) ≤
+      (∫ x, hw.barEnergy S x ∂μ) / a :=
+  hw.weighted_variance_le_barEnergy_of_ricci_add_ddC_eq ha hRic S
+
 example (hs : IsKahlerRicciShrinker w f a) (S : FunC) :
     let μ := hs.positive.weightedVolume f
     (∫ x, ‖S x - (∫ y, S y ∂μ) / (μ.real univ : ℂ)‖ ^ 2 ∂μ) ≤
       (∫ x, hs.positive.barEnergy S x ∂μ) / a :=
   hs.weighted_variance_le_barEnergy S
+
+example (hw : IsPositiveForm w) (ha : 0 < a)
+    (hRic : hw.ricci + ddC n X f = a • w) (u : PolySection hw f) :
+    ∃ c : ℂ, (∫ x, ‖u.scalar x - c‖ ^ 2 ∂(hw.weightedVolume f)) ≤
+      (∫ x, hw.barEnergy u.scalar x ∂(hw.weightedVolume f)) / a :=
+  hw.exists_scalar_coercivity_of_ricci_add_ddC_eq ha hRic u
 
 example (hs : IsKahlerRicciShrinker w f a) (u : PolySection hs.positive f) :
     ∃ c : ℂ, (∫ x, ‖u.scalar x - c‖ ^ 2 ∂(hs.positive.weightedVolume f)) ≤
@@ -37,3 +50,6 @@ example (hs : IsKahlerRicciShrinker w f a) (u : PolySection hs.positive f) :
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.variance_le_barEnergy_of_ricciVolume_ge
 assert_no_sorry IsKahlerRicciShrinker.weighted_variance_le_barEnergy
 assert_no_sorry IsKahlerRicciShrinker.exists_scalar_coercivity
+
+assert_no_sorry IsPositiveForm.weighted_variance_le_barEnergy_of_ricci_add_ddC_eq
+assert_no_sorry IsPositiveForm.exists_scalar_coercivity_of_ricci_add_ddC_eq

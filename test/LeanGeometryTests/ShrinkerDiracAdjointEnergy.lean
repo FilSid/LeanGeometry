@@ -28,11 +28,25 @@ example (u v : PolySection hw f) :
 
 variable {a : ℝ}
 
+example (hw : IsPositiveForm w)
+    (hRic : hw.ricci + ddC n X f = a • w) (u v : PolySection hw f) :
+    ⟪dirac hw f u, dirac hw f v⟫_ℂ =
+      (∫ x, u.barPair v x ∂hw.weightedVolume f) +
+      (a : ℂ) * ∫ x, u.degreePair v x ∂hw.weightedVolume f :=
+  inner_dirac_dirac_of_ricci_add_ddC_eq hw hRic u v
+
 example (hs : IsKahlerRicciShrinker w f a) (u v : PolySection hs.positive f) :
     ⟪dirac hs.positive f u, dirac hs.positive f v⟫_ℂ =
       (∫ x, u.barPair v x ∂hs.positive.weightedVolume f) +
       (a : ℂ) * ∫ x, u.degreePair v x ∂hs.positive.weightedVolume f :=
   inner_dirac_dirac hs u v
+
+example (hw : IsPositiveForm w)
+    (hRic : hw.ricci + ddC n X f = a • w) (u : PolySection hw f) :
+    ‖dirac hw f u‖ ^ 2 =
+      (∫ x, (u.barPair u x).re ∂hw.weightedVolume f) +
+      a * ∫ x, (u.degreePair u x).re ∂hw.weightedVolume f :=
+  norm_sq_dirac_of_ricci_add_ddC_eq hw hRic u
 
 example (hs : IsKahlerRicciShrinker w f a) (u : PolySection hs.positive f) :
     ‖dirac hs.positive f u‖ ^ 2 =
@@ -44,3 +58,6 @@ assert_no_sorry LeanGeometry.Kahler.PolySection.barPair_integrable
 assert_no_sorry LeanGeometry.Kahler.PolySection.degreePair_integrable
 assert_no_sorry LeanGeometry.Kahler.PolySection.inner_dirac_dirac
 assert_no_sorry LeanGeometry.Kahler.PolySection.norm_sq_dirac
+
+assert_no_sorry PolySection.inner_dirac_dirac_of_ricci_add_ddC_eq
+assert_no_sorry PolySection.norm_sq_dirac_of_ricci_add_ddC_eq

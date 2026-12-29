@@ -19,6 +19,12 @@ example (henergy : ∀ u : PolySection hw f,
       ‖u‖ ≤ 1 ∧ ‖PolySection.gradeDirac hw f b u‖ ≤ 1} :=
   PolySection.totallyBounded_gradeDirac_unit_graph_ball_of_barPair_le henergy b
 
+example {a : ℝ} (hw : IsPositiveForm w) (ha : 0 ≤ a)
+    (hRic : hw.ricci + ddC n X f = a • w) (b : ℕ) :
+    TotallyBounded {u : ↥(PolySection.grade hw f b) |
+      ‖u‖ ≤ 1 ∧ ‖PolySection.gradeDirac hw f b u‖ ≤ 1} :=
+  PolySection.totallyBounded_gradeDirac_unit_graph_ball_of_ricci_add_ddC_eq hw ha hRic b
+
 example {a : ℝ} (hs : IsKahlerRicciShrinker w f a) :
     TotallyBounded {u : ↥(PolySection.grade hs.positive f 0) |
       ‖u‖ ≤ 1 ∧ ‖PolySection.gradeDirac hs.positive f 0 u‖ ≤ 1} :=
@@ -26,3 +32,5 @@ example {a : ℝ} (hs : IsKahlerRicciShrinker w f a) :
 
 assert_no_sorry LeanGeometry.Kahler.PolySection.totallyBounded_gradeDirac_unit_graph_ball_of_barPair_le
 assert_no_sorry LeanGeometry.Kahler.PolySection.totallyBounded_gradeDirac_unit_graph_ball
+
+assert_no_sorry PolySection.totallyBounded_gradeDirac_unit_graph_ball_of_ricci_add_ddC_eq
