@@ -346,8 +346,10 @@ and gives `|B|² ≤ A(1 + S)`.
 
 [CalabiUniform](../../../LeanGeometry/KahlerRicciFlow/CalabiUniform.lean)
 takes a finite cover and uses the same Y for the gradient and heat bounds.
-Applying [CalabiFirst](../../../LeanGeometry/KahlerRicciFlow/CalabiFirst.lean)
-eliminates the separate heat inequality hypothesis. The
+It applies [the cutoff estimate](../../../LeanGeometry/KahlerRicciFlow/CalabiCutoff.lean#L230)
+directly with this evolution inequality. The resulting comparison estimate
+needs no separate heat inequality. [CalabiFirst](../../../LeanGeometry/KahlerRicciFlow/CalabiFirst.lean#L31)
+gives the related bound under an explicit heat inequality. The
 [client](../../../test/LeanGeometryTests/CalabiUniform.lean) works for
 every finite or infinite endpoint. Comparison only on the given open set
 suffices for global flows on compact X. The delayed bound is chosen before
