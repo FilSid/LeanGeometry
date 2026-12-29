@@ -228,6 +228,7 @@ import LeanGeometryTests.ShrinkerDensityEstimate
 import LeanGeometryTests.ShrinkerDensityMass
 import LeanGeometryTests.ShrinkerDiracCompletion
 import LeanGeometryTests.ShrinkerDiracCompletionCyclic
+import LeanGeometryTests.ShrinkerDiracDense
 import LeanGeometryTests.ShrinkerDiracDolbeaultChange
 import LeanGeometryTests.ShrinkerDiracExterior
 import LeanGeometryTests.ShrinkerDiracExteriorDerivative
