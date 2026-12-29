@@ -226,6 +226,7 @@ import LeanGeometryTests.ShrinkerDensityConvergence
 import LeanGeometryTests.ShrinkerDensityCurvature
 import LeanGeometryTests.ShrinkerDensityEstimate
 import LeanGeometryTests.ShrinkerDensityMass
+import LeanGeometryTests.ShrinkerDiracBochner
 import LeanGeometryTests.ShrinkerDiracCompletion
 import LeanGeometryTests.ShrinkerDiracCompletionCyclic
 import LeanGeometryTests.ShrinkerDiracDense
