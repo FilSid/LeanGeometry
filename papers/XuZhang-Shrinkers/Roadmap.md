@@ -8,32 +8,37 @@ Use [AGENTS.md](../../AGENTS.md), [the workflow](../../roadmap/agent-workflow.md
 Base 9e547bf38b6d9bc983cf9afde51b6927f2e76054. No source claim is frozen.
 One PR only after joint acceptance. Do not merge.
 
-1. **Current task.** Keep Xu–Zhang's own argument. External theorems
-   may be simplified, replaced or bypassed. The earlier affine proof
-   (06ff0385) and its leaf supplement (60ccb838) use flat coordinates and
-   the second Bochner formula before identifying complete leaves.
-   Reorder lines 689–779 on the given submersion. Use only the proper
-   homogeneous holomorphic map with connected fibers for the regular
-   argument. Obtain the normalized limit p = G/a from the volume proof,
-   then dπ P = dπ by the local differential bound. Use the first Bochner
-   identity Hess p = P. The flow of ∇p contracts each horizontal leaf
-   and its backward limit R retracts to the center. The endpoint limit
-   (87cee996), holomorphic convergence and continuation (985995b1),
-   and the kernel of dR and base scaling (8217e5f1) are checked.
-   Construct the local sections of (π,R), extend by contraction, prove
-   maximality and constancy of the induced form on each entire leaf,
-   transfer flatness to the base and only then apply the second Bochner
-   formula. Independent review by leaf_order_review. Recheck the
-   submersion argument, actual volume identity and same-map product in
-   that order. Keep any preliminary parallelism internal to the proof
-   of the alternative external input. No use of the resulting product
-   as a source of π. No claim to the general Sun–Zhang theorem.
-   Corollary 1.4 at bf6a2c68 now gives the complex splitting and the
-   trace in dimension n−k before the real quotient, reviewed separately.
-   For the author's clarification supply positivity of the first Chern
-   class, simple connectivity and the connected covering argument.
-   Keep the direct product with a compact Fano Kähler–Einstein factor
-   primary. Complete joint checks, author confirmation and one PR.
+1. **Current task.** Preserve Xu–Zhang's own argument. Other authors'
+   proofs can be replaced. At 5c641d4f the full regular submersion
+   argument goes through the horizontal leaves before the second
+   Bochner formula. The independent joint review identified a remaining
+   proof-order problem upstream. The construction of the direct image
+   still received the parallel frame of the auxiliary whole-space
+   argument. Isolate the alternative to the external fibration theorem.
+   Its output should give a proper homogeneous holomorphic submersion
+   and a holomorphic trivialization, with no parallelism, metric
+   compatibility of the trivialization, radial limit or density as input
+   to the direct image. Normalize any such submersion at just one point,
+   then use its rank-one direct image, volume proof, smooth limit and
+   horizontal leaves to *derive* the radial formula for those same
+   labels. Recheck the entire joint statement on that one projection.
+   Independent reviewers are analytic_bridge_review for the new input,
+   joint_smooth_review for the composition, and leaf_order_review and
+   fano_product_review for the affected endpoints.
+
+   The nonradial steps already checked are the first Bochner Hessian,
+   backward endpoints (87cee996), holomorphic convergence (985995b1),
+   kernel and base dynamics (8217e5f1), entire sections (8103ae4b),
+   maximal leaves with constant induced metric (53b6dec7), smooth
+   descent (f3d2c3ff), variable Levi geometry (c151b56f, 77c56a3e),
+   transfer of the metric from the leaf (b04e2d70, 905c4719), and the
+   flat base with rigidity of the rates (dc3a61fe). Corollary 1.4 now
+   gives the complex trace in dimension n−k at bf6a2c68 and the
+   equivalence of Riemannian rigidity with the compact Fano
+   Kähler–Einstein product at fe2afa56. The topological supplement
+   applies to connected coverings. Revisit the four claims with the
+   author after independent comparison. Check the whole committed
+   change and submit a single PR only after joint acceptance.
 2. **Analytic fibration input.** The whole-space argument supplies a
    smooth limit, without assuming an algebraic fibration. Use its
    parallel frame and proper growth (91cf9730) for holomorphic
