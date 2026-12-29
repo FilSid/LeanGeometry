@@ -522,6 +522,7 @@ import LeanGeometryTests.ShrinkerMatrixFlowVolume
 import LeanGeometryTests.ShrinkerMeasureAE
 import LeanGeometryTests.ShrinkerMeasureBall
 import LeanGeometryTests.ShrinkerMeasureChange
+import LeanGeometryTests.ShrinkerMeasureContinuity
 import LeanGeometryTests.ShrinkerMeasureDisintegration
 import LeanGeometryTests.ShrinkerMeasureFiber
 import LeanGeometryTests.ShrinkerMeasureFlow
