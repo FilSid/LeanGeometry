@@ -183,6 +183,7 @@ import LeanGeometryTests.ShrinkerCoefficients
 import LeanGeometryTests.ShrinkerCompactFactor
 import LeanGeometryTests.ShrinkerCompactHolomorphic
 import LeanGeometryTests.ShrinkerComplete
+import LeanGeometryTests.ShrinkerCompleteGradientFlow
 import LeanGeometryTests.ShrinkerConeCutoff
 import LeanGeometryTests.ShrinkerConeEnergy
 import LeanGeometryTests.ShrinkerConeExtension
