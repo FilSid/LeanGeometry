@@ -242,6 +242,7 @@ import LeanGeometryTests.ShrinkerDiracLeibniz
 import LeanGeometryTests.ShrinkerDiracLocalAdjoint
 import LeanGeometryTests.ShrinkerDiracLogChange
 import LeanGeometryTests.ShrinkerDiracMultiplier
+import LeanGeometryTests.ShrinkerDiracMultiplierNorm
 import LeanGeometryTests.ShrinkerDiracMultiplierSymbol
 import LeanGeometryTests.ShrinkerDiracNorm
 import LeanGeometryTests.ShrinkerDiracOperator
