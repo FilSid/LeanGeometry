@@ -2,6 +2,7 @@ module
 
 public import LeanGeometry.Bridges.Kahler.ShrinkerRadialMeasure
 public import LeanGeometry.Bridges.Kahler.ShrinkerFibration
+public import LeanGeometry.Bridges.Kahler.ShrinkerFamilyProduct
 public import LeanGeometry.Bridges.Kahler.ShrinkerRegularProduct
 public import LeanGeometry.Bridges.Kahler.ShrinkerRadialFiberVolume
 public import LeanGeometry.Bridges.Kahler.ShrinkerSubmersionProduct
@@ -148,29 +149,11 @@ theorem exists_aligned_joint_projection (hs : IsKahlerRicciShrinker w f a)
             chartRealCovDeriv w e (hs.positive.chartRealGradient p e) y v =
               T (((metricMatrix w e (S y))⁻¹ * metricMatrix (ddC n X p) e (S y)) *ᵥ S v)) ∧
           ∀ x, G x = (a / 2) * ∑ j, ‖(φ x).1 j‖ ^ 2 := by
-  obtain ⟨d, Φ, π, hd, hγ, hπ, ho, hm, hh, hsub, hC, hr, hRate, heq, ⟨c, hRad⟩,
-    m, hsm, hp, hmap, hcurv, hrot, hconc, hlog, hL⟩ := hs.exists_direct_image_submersion hR
-  have hc := fun y ↦ (hC y).2.2
-  obtain ⟨hflow, b, q, J, -, -, -, hvol, -⟩ := hs.measure_eq_of_radial_limit hR Φ hγ hd
-    hπ ho hh hr hc (fun _ ↦ a) hRate heq hRad hlog
-  obtain ⟨hm₀, _, hμ, _⟩ := hs.fiber_volume_eq_of_radial_limit hR Φ hγ hd hπ ho hh hr hc
-    (fun _ ↦ a) hRate heq hRad hlog hsm.continuous (fun y ↦ (hp y).le) hmap
-  obtain ⟨G, p, s, r, hZ, hI, hDs, hDr, hss, hrr, hsr, hdZ, hHess,
-    hpG, hrad, hnorm, hsquare, hgeom⟩ :=
-    hs.regular_geometry_with_frame_of_radial_limit hR Φ hγ hd hπ ho hh hr hc (fun _ ↦ a)
-      hRate hRad hlog
-  obtain ⟨M, t, h3, hK, hconn, C, hM, wM, F, σ, φ, hb, hprod, hRic, hpot, hφ, hslice⟩ :=
-    hs.exists_product_of_parallel_submersion hR s r π hZ hh hI hDs hDr hss hrr hsr hdZ
-      ⟨0, (hC 0).1⟩ G p hrad hnorm (fun e z hz ↦ ((hgeom e).2.1 z hz).2.2.1)
-  refine ⟨d, Φ, π, hd, hγ, hπ, ho, hm, hh, hsub, hC, hr, hRate, heq, ⟨c, hRad⟩,
-    m, hsm, hp, hmap, hcurv, hrot, hconc, hlog, hL, ⟨hflow, ?_⟩,
-    G, p, hpG, hrad, hnorm, hsquare, hgeom, M, t, h3, hK, hconn, C, hM, wM, F, σ,
-    φ, hb, hprod, hRic, hpot, hφ, hslice, hm₀, hμ, hHess, ?_⟩
-  · intro u hu
-    obtain ⟨hmat, hA, h, _⟩ := hvol u hu
-    exact ⟨_, hA, hmat, h⟩
-  intro x
-  rw [hφ, hrad]
+  obtain ⟨d, Φ, Z, -, hγ, hZ, -, -, hh, -, -, hr, hRate, -, ht⟩ :=
+    hs.exists_trivialized_homogeneous_submersion hR
+  obtain ⟨A, hd, h⟩ :=
+    hs.exists_aligned_product_of_trivialized_submersion hR Φ hγ Z hZ hh hr hRate ht
+  exact ⟨d, Φ, A ∘ Z, hd, hγ, h⟩
 
 /-- Theorem 1.2 with the common fibration, rank-one direct image,
 normalized measures and flat horizontal submersion. The radial limit
