@@ -777,6 +777,7 @@ import LeanGeometryTests.ShrinkerProperOpenFiber
 import LeanGeometryTests.ShrinkerProperSubmersionFiber
 import LeanGeometryTests.ShrinkerPullback
 import LeanGeometryTests.ShrinkerPullbackKoszul
+import LeanGeometryTests.ShrinkerQuadraticMinimum
 import LeanGeometryTests.ShrinkerRadialCone
 import LeanGeometryTests.ShrinkerRadialFiberDensity
 import LeanGeometryTests.ShrinkerRadialFiberVolume
