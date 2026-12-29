@@ -183,6 +183,7 @@ import LeanGeometryTests.ShrinkerChartSolitonPotential
 import LeanGeometryTests.ShrinkerCoefficients
 import LeanGeometryTests.ShrinkerCompactFactor
 import LeanGeometryTests.ShrinkerCompactHolomorphic
+import LeanGeometryTests.ShrinkerCompactProduct
 import LeanGeometryTests.ShrinkerComplete
 import LeanGeometryTests.ShrinkerCompleteGradientFlow
 import LeanGeometryTests.ShrinkerConeCutoff
