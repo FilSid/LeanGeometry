@@ -207,6 +207,7 @@ import LeanGeometryTests.ShrinkerConePositivity
 import LeanGeometryTests.ShrinkerConeRegular
 import LeanGeometryTests.ShrinkerConeRigidity
 import LeanGeometryTests.ShrinkerConeVolume
+import LeanGeometryTests.ShrinkerConnectedCover
 import LeanGeometryTests.ShrinkerConstantScalar
 import LeanGeometryTests.ShrinkerConstantScalarEvolution
 import LeanGeometryTests.ShrinkerConstantScalarFlow
