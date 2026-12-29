@@ -300,6 +300,7 @@ import LeanGeometryTests.ShrinkerDirectImageLogMass
 import LeanGeometryTests.ShrinkerDirectImageMass
 import LeanGeometryTests.ShrinkerDirectImageMixed
 import LeanGeometryTests.ShrinkerDirectImageScore
+import LeanGeometryTests.ShrinkerDirectImageTranslations
 import LeanGeometryTests.ShrinkerDirectImageVariation
 import LeanGeometryTests.ShrinkerDivergence
 import LeanGeometryTests.ShrinkerDrift
