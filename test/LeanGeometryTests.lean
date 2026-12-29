@@ -381,6 +381,7 @@ import LeanGeometryTests.ShrinkerHorizontalSubmersion
 import LeanGeometryTests.ShrinkerIntegralBound
 import LeanGeometryTests.ShrinkerInvariant
 import LeanGeometryTests.ShrinkerInverseMetric
+import LeanGeometryTests.ShrinkerLaplace
 import LeanGeometryTests.ShrinkerLaurentCoaction
 import LeanGeometryTests.ShrinkerLaurentReeb
 import LeanGeometryTests.ShrinkerLevelManifold
