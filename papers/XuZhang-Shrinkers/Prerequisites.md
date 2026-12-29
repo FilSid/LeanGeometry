@@ -9,6 +9,20 @@ to the supplied TeX. This is scope selection for supporting mathematics.
 A projection, a sign estimate or a topological conclusion used below
 must itself be proved from the source hypotheses before acceptance.
 
+## Inputs used at 96f3c171
+
+The three source assessments below record the initial plan. The
+[reconciled comparison](Review.md#joint-review-at-96f3c171) and
+[reuse decisions](#reuse-decisions-for-the-resumed-proof) describe
+the current application. The following results can be used separately.
+
+| External result and role | Lean proof for the application | Scope |
+| --- | --- | --- |
+| Sun–Zhang 3.1, fibration | [Homogeneous holomorphic family](../../LeanGeometry/Bridges/Kahler/ShrinkerAnalyticFibration.lean) | Ric ≥ 0. The construction uses a whole-space estimate and auxiliary parallel fields. All values are regular. The subsequent [family theorem](../../LeanGeometry/Bridges/Kahler/ShrinkerFamilyProduct.lean) does not use those fields. |
+| Sun–Zhang 3.10, topology | [Simple connectivity](../../LeanGeometry/Bridges/Kahler/ShrinkerSimplyConnected.lean) | Ric ≥ 0. The proof uses a compact obstruction to a free action on the central slice of a product on the cover. |
+| Berndtsson 1.2, curvature | [Direct image](../../LeanGeometry/Bridges/Kahler/DirectImageBundle.lean) and [fiberwise norm](../../LeanGeometry/Bridges/Kahler/DirectImageBundleMetric.lean) | All base directions for the anticanonical line in a locally holomorphically trivial family of compact connected Kähler manifolds. No assertion about varying complex structures or higher rank. |
+| Li–Zhang 4.4, rescaled differential estimate | [Bound on compact sets](../../LeanGeometry/Bridges/Kahler/ShrinkerHomogeneousBound.lean) | A finite tuple of holomorphic functions with arbitrary real weights. The rescaled metric dominates a positive multiple of the pulled-back coordinate metric on each compact set, uniformly for all nonnegative times. |
+
 ## Sun–Zhang
 
 Song Sun and Junsheng Zhang, arXiv:2410.09661v2, 9 March 2025,

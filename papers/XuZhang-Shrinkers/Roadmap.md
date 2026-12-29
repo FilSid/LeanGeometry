@@ -8,23 +8,28 @@ Use [AGENTS.md](../../AGENTS.md), [the workflow](../../roadmap/agent-workflow.md
 Base 9e547bf38b6d9bc983cf9afde51b6927f2e76054. No source claim is frozen.
 One PR only after joint acceptance. Do not merge.
 
-1. **Current task.** Preserve Xu–Zhang's own argument. Other authors'
-   proofs can be replaced. At 5c641d4f the full regular submersion
-   argument goes through the horizontal leaves before the second
-   Bochner formula. The independent joint review identified a remaining
-   proof-order problem upstream. The construction of the direct image
-   still received the parallel frame of the auxiliary whole-space
-   argument. Isolate the alternative to the external fibration theorem.
-   Its output should give a proper homogeneous holomorphic submersion
-   and a holomorphic trivialization, with no parallelism, metric
-   compatibility of the trivialization, radial limit or density as input
-   to the direct image. Normalize any such submersion at just one point,
-   then use its rank-one direct image, volume proof, smooth limit and
-   horizontal leaves to *derive* the radial formula for those same
-   labels. Recheck the entire joint statement on that one projection.
-   Independent reviewers are analytic_bridge_review for the new input,
-   joint_smooth_review for the composition, and leaf_order_review and
-   fano_product_review for the affected endpoints.
+1. **Current task.** Keep all four claims unfrozen at the author's
+   request. The next mathematical step is to address the author's
+   forthcoming changes. Recheck the affected source statements, proofs,
+   independent comparisons and tests before seeking confirmation again.
+   Do not publish. The candidate mathematical revision is
+   `96f3c171e58eb8fd41080d0a0d899bc9c49fc422`. See the
+   [joint review](Review.md#joint-review-at-96f3c171) for its scope.
+   Run the contribution check again against the current destination
+   before any eventual submission.
+
+   At 5c641d4f the direct image still received the auxiliary parallel
+   frame. This has been resolved in the application. The replacement
+   for the external fibration input (74daad79) supplies a holomorphic
+   family. The normalization of a single differential (3c6f4092) and
+   change of labels (68cae210) fix π = A ∘ Z. The direct image for a
+   given family (07784947) and radial limit from the regular-base
+   argument (88c760a3) are combined at 8242fb5a. The complete family
+   theorem (0e0f436e) uses the same π for the measures, horizontal
+   geometry and actual product. The [proof dependency test](../../test/independent/XuZhangJointSmoothEdges.lean)
+   checks that no preliminary frame, whole-space projection or
+   supplier is used in this family theorem, and that both corollaries
+   reach it via Theorem 1.2.
 
    The nonradial steps already checked are the first Bochner Hessian,
    backward endpoints (87cee996), holomorphic convergence (985995b1),
@@ -36,9 +41,7 @@ One PR only after joint acceptance. Do not merge.
    gives the complex trace in dimension n−k at bf6a2c68 and the
    equivalence of Riemannian rigidity with the compact Fano
    Kähler–Einstein product at fe2afa56. The topological supplement
-   applies to connected coverings. Revisit the four claims with the
-   author after independent comparison. Check the whole committed
-   change and submit a single PR only after joint acceptance.
+   applies to connected coverings.
 2. **Analytic fibration input.** The whole-space argument supplies a
    smooth limit, without assuming an algebraic fibration. Use its
    parallel frame and proper growth (91cf9730) for holomorphic
@@ -47,7 +50,10 @@ One PR only after joint acceptance. Do not merge.
    connected fibers by local convexity and properness (e091dad3).
    All values are regular and the flow descends uniquely (249d5acf).
    The resulting map, the full regular locus and its common flow
-   are proved from the shrinker at e1b10d44. The construction already
+   were first obtained at e1b10d44. The new input theorem retains
+   a marked holomorphic trivialization and a positive reference
+   form on the zero fiber. It gives no product metric, parallel fields,
+   density or radial formula to the application. The construction already
    uses the parallelism from the auxiliary projection estimate.
    This method uses a stronger auxiliary projection estimate than
    Sun–Zhang. It does not prove their general structure theorem.
@@ -68,13 +74,13 @@ One PR only after joint acceptance. Do not merge.
    locally trivial families over an arbitrary complex base (22830f05).
    The general case of varying complex structure and the higher-rank
    direct image theorem are separate from this application.
-   At a1916425 the original shrinker supplies one π, a holomorphic
+   In the earlier version a1916425 the shrinker supplied one π, a holomorphic
    trivialization by the preliminary parallel gradients, the tensor
    frame and its L² integral, all-direction curvature, JW invariance
    and orbit concavity. The Jacobian and chart changes (39279103,
    89f1b02c, 76653ca1) give concavity of the normalized projected
-   measures on all regular balls. The actual direct image proof is
-   the explicit argument to the three consumers in d6c2f1de. Their
+   measures on all regular balls. The actual direct image proof was
+   passed explicitly to the three consumers in d6c2f1de. Their
    general forms (8177fe16) retain the direct fiber estimate by default.
    The [radial formula](../../LeanGeometry/Bridges/Kahler/ShrinkerRadialMeasure.lean)
    at d512777d and the [horizontal isometry](../../LeanGeometry/Bridges/Kahler/ShrinkerRegularGeometry.lean)
@@ -90,9 +96,9 @@ One PR only after joint acceptance. Do not merge.
    identifies every labeled slice and only requires one compact fiber.
    The oriented frame is available globally here, so the proof does
    not need a density extension from a smaller regular locus.
-   This proof constructs a holomorphic trivialization and splits
-   the cover before the measure argument. The metric product of X is
-   obtained afterwards.
+   The auxiliary construction still trivializes the family and uses
+   a splitting on the cover before the measure argument. The product
+   metric of X is obtained after that argument in the joint proof.
 4. **Theorems and review.** Simple connectivity is now proved at
    33ce26f6. The auxiliary splitting and the positive-point
    corollary are at 893afbd7, with no topological assumption beyond
@@ -238,7 +244,7 @@ specific results through 5fb0aaf5. Later work remains unfrozen.
   The next check is the joint specialization to u with
   ⟨∇F,∇u⟩ = λu, L_f u = −λu, L_f F = c − dF and d > 0. See the
   [intended bounds](Pause.md#homogeneous-growth).
-  The [energy comparison](Prerequisites.md#li–zhang) is preferred
+  The [energy comparison](Prerequisites.md#lizhang) is preferred
   over the initial exterior adjoint test.
 * F15–17 (primitive). The normalized transgression, distributional
   constancy and local estimates are now combined. PrimitiveMassLimit

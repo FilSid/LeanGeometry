@@ -11,15 +11,19 @@ The [source record](Expectations.md) identifies the supplied PDF and TeX
 by hash, locates the passages and sets out the required hypotheses and
 joint conclusions. No erratum or change of statement has been adopted.
 All four statements now have Lean proofs under the conventions below.
-The complete source comparison and joint acceptance are in progress.
-Corollary 1.3 passes
-[independent review](Reviews/CompactReviewLocal.md) at 1705842a. For Theorem 1.5
-the [independent verdict](Review.md#theorem-15-at-e7c2ab90) accepts the
-positive-dimensional and point clients at e7c2ab90, in the analytic
-and Cartier presentation with the specified non-pluripolar product.
-Author confirmation, final acceptance and upstream CI are outstanding.
-The [independent review](Review.md) and its [flow addendum](Review.md#flow-variation-addendum) cover the initial 32 modules and subsequent revisions listed there.
-These claims remain unfrozen pending completion and author confirmation.
+The [joint review](Review.md#joint-review-at-96f3c171) accepts the
+smooth argument at 96f3c171 with the analytic prerequisite described
+below. The [cone review](Review.md#theorem-15-at-e7c2ab90) accepts
+both dimensions at e7c2ab90. Its 192 library dependencies are unchanged.
+The author has requested that all four claims remain **unfrozen**
+pending further comments. Joint acceptance and upstream CI are outstanding.
+
+| Result | Public application | Independent check |
+| --- | --- | --- |
+| Theorem 1.2 | [`exists_product_via_regular_fibers`](../../LeanGeometry/Bridges/Kahler/ShrinkerRegularSplitting.lean) and [`exists_aligned_joint_projection`](../../LeanGeometry/Bridges/Kahler/ShrinkerJointProjection.lean) | [Common projection and product](../../test/independent/XuZhangJointSmoothClient.lean) |
+| Corollary 1.3 | [`compactSpace_via_regular_fibers`](../../LeanGeometry/Bridges/Kahler/ShrinkerRegularSplitting.lean) | [Dependence on 1.2](../../test/independent/XuZhangJointSmoothEdges.lean) |
+| Corollary 1.4 | [`isRigid_of_constant_scalar` and the Fano product equivalence](../../LeanGeometry/Bridges/Kahler/ShrinkerFanoRigidity.lean) | [Rigidity and complex dimensions](../../test/independent/XuZhangFanoProductClient.lean) |
+| Theorem 1.5 | [`ricciFlatCone_of_singular_shrinker`](../../LeanGeometry/Bridges/Kahler/SingularShrinker.lean) and [`ricciFlatCone_of_point_shrinker`](../../LeanGeometry/Bridges/Kahler/PointRigidity.lean) | [Both dimensions](../../test/independent/XuZhangCone.lean) |
 
 ## Smooth geometry, §1 and Definition 2.1
 
@@ -49,13 +53,24 @@ works for a given homogeneous map with conull regular preimage. It
 obtains a parallel limit via the local volume equality, integrates a
 parallel frame and identifies every regular fiber with a full slice.
 
-[ShrinkerFibration](../../LeanGeometry/Bridges/Kahler/ShrinkerFibration.lean)
-provides that map by an additional whole-space estimate under Ric ≥ 0.
-This step uses a parallel frame on X before the regular-base proof.
-The map precedes the metric product on X. Its holomorphic translation
-family already trivializes the complex fibration. The earlier argument
-on the cover also uses a product there. These results do not give the
-general Sun–Zhang structure theorem without Ricci sign.
+Xu–Zhang use Sun–Zhang to obtain the fibration and simple connectivity.
+Under Ric ≥ 0 the [analytic construction](../../LeanGeometry/Bridges/Kahler/ShrinkerAnalyticFibration.lean)
+supplies a proper homogeneous holomorphic submersion Z with compact
+connected fibers, a marked holomorphic trivialization and a positive
+reference form on the zero fiber. All values are regular. The construction
+itself uses the auxiliary whole-space estimate, parallel fields and a
+radial formula. It also uses a metric product on the universal cover in
+the proof of simple connectivity. It gives no general algebraic structure
+theorem for shrinkers of arbitrary Ricci sign.
+
+The [family argument](../../LeanGeometry/Bridges/Kahler/ShrinkerFamilyProduct.lean)
+can be called independently with any family of this kind. It receives
+no parallel frame, compatibility of the trivialization with the metric,
+radial limit, or equality of measures. A complex linear change of
+coordinates A [normalizes one differential](../../LeanGeometry/Bridges/Kahler/ShrinkerNormalizedFamily.lean).
+The direct image and all subsequent conclusions use π = A ∘ Z. This
+distinction is checked by following [compiled proof dependencies](../../test/independent/XuZhangJointSmoothEdges.lean).
+
 [ShrinkerSplitting](../../LeanGeometry/Bridges/Kahler/ShrinkerSplitting.lean)
 retains the shorter alternative proof. The covering argument in
 [ShrinkerSimplyConnected](../../LeanGeometry/Bridges/Kahler/ShrinkerSimplyConnected.lean)
@@ -65,8 +80,8 @@ obstruction. See the [proof order](Roadmap.md#compact-covering-obstruction).
 [ShrinkerJointProjection](../../LeanGeometry/Bridges/Kahler/ShrinkerJointProjection.lean)
 gives one tuple of witnesses for the argument in §3, lines 284–303,
 319–375, 539–701 and 743–793 of the supplied TeX. The rank-one tensor
-frame and the L² metric come from
-[AnticanonicalImageTranslations](../../LeanGeometry/Bridges/Kahler/AnticanonicalImageTranslations.lean).
+frame and the L² metric come from the
+[given holomorphic family](../../LeanGeometry/Bridges/Kahler/ShrinkerFamilyDensity.lean).
 For the induced vertical density the integrand is the ambient
 determinant divided by the vertical determinant in compatible frames
 ([density calculation](../../LeanGeometry/Bridges/Kahler/AnticanonicalImageDensity.lean)).
@@ -98,30 +113,37 @@ almost everywhere. The [global density theorem](../../LeanGeometry/Bridges/Kahle
 then shows m(y) = m(0) for every y. Every fiber has that volume for
 the induced form. This includes the base of dimension zero.
 
-The [closed form argument](../../LeanGeometry/Geometry/Kahler/ClosedFormKernel.lean)
+The [analytic descent argument](../../LeanGeometry/Geometry/Kahler/SubmersionDescent.lean)
+gives the unique quotient flow without assuming a prescribed action.
+For the constructed map the action is diagonal. The
+[radial limit proof](../../LeanGeometry/Bridges/Kahler/ShrinkerNormalizedLimit.lean)
+starts with the differential bound and the concavity just obtained.
+The mixed-volume lower bound, local L¹ convergence and monotonicity
+give equality on regular balls and then determinant saturation. The
+zero-dimensional case has its own determinant calculation. Smoothness
+and the first Bochner formula give Hess(G/a) = g(P·,·).
+
+At this point the base metric may still vary. The [closed form argument](../../LeanGeometry/Geometry/Kahler/ClosedFormKernel.lean)
 and [vertical bracket formula](../../LeanGeometry/Geometry/Kahler/HorizontalBracket.lean)
 give involutivity and total geodesy of the horizontal distribution.
 [HorizontalLeaves](../../LeanGeometry/Geometry/Kahler/HorizontalLeaves.lean)
-allows variable base metrics on the regular locus and extends across a
-dense set by continuity. The [application](../../test/independent/XuZhangLeafAppliedClient.lean)
-uses the given radial map and its volume limit before the second
-Bochner calculation in the regular-base argument.
+also allows extension from a dense locus by continuity.
+The [maximal horizontal leaves](../../LeanGeometry/Bridges/Kahler/HorizontalIntegralLeaf.lean)
+are obtained as entire sections by contracting along the gradient flow.
+The dilations force the leaf metric to be constant. Its
+[transfer to the base](../../LeanGeometry/Bridges/Kahler/HorizontalFlatPotential.lean)
+gives the [flat base and common rate](../../LeanGeometry/Bridges/Kahler/ShrinkerFlatBase.lean).
+The one-point normalization now identifies G with a‖π‖²/2.
 
-The [analytic descent argument](../../LeanGeometry/Geometry/Kahler/SubmersionDescent.lean)
-gives the unique quotient flow without assuming a prescribed action.
-For the constructed map the action is the diagonal flow. Because this
-base already has global flat coordinates, the proof proceeds directly
-from the horizontal isometry to the second Bochner calculation.
-The [lifted gradients](../../LeanGeometry/Geometry/Kahler/SubmersionBochner.lean)
-of the real and imaginary coordinates are parallel by the harmonic
-Bochner formula. Their [frame expansion](../../LeanGeometry/Geometry/Kahler/ParallelCoordinateProjection.lean)
-gives ∇P = 0 and R(u,v)P = 0. The first Bochner calculation gives
-Hess(G/a) = g(P·,·). The [prescribed-coordinate product](../../LeanGeometry/Bridges/Kahler/ShrinkerSubmersionProduct.lean)
-integrates these same gradients. One compact fiber suffices.
-In `exists_aligned_joint_projection` at 06ff0385 the first component
-of the resulting isometry is exactly π and the fiber at y fills the
-slice labeled y. The original potential has Gaussian normal form on
-that very product.
+Only then does the second Bochner formula give parallel
+[lifted gradients](../../LeanGeometry/Geometry/Kahler/SubmersionBochner.lean)
+of the real and imaginary coordinates. Their [frame expansion](../../LeanGeometry/Geometry/Kahler/ParallelCoordinateProjection.lean)
+gives ∇P = 0 and R(u,v)P = 0. The [prescribed-coordinate product](../../LeanGeometry/Bridges/Kahler/ShrinkerSubmersionProduct.lean)
+integrates these same gradients. One compact fiber suffices. In
+`exists_aligned_joint_projection` at 96f3c171 the first component of
+the resulting isometry is exactly π. The fiber at y fills the slice
+labeled y and the original potential has Gaussian normal form on this
+very product.
 
 The [compact case](../../LeanGeometry/Geometry/Kahler/CompactProduct.lean)
 uses the original shrinker as the second factor, including in dimension
@@ -200,13 +222,13 @@ theorems use the compact connected complex fibers directly.
 
 ## Corollary 1.3, §1
 
-[ShrinkerProjectionLimit](../../LeanGeometry/Bridges/Kahler/ShrinkerProjectionLimit.lean)
-proves compactness directly from the complete shrinker, nonnegative
-Ricci and one positive definite point. The [independent client](../../test/independent/XuZhangCompactness.lean)
-checks the conclusion starting with the real tensor equation. This
-uses the [whole-space argument](Roadmap.md#whole-space-projection-and-compactness).
-The source deduction via the product is
-[compactSpace_via_regular_fibers](../../LeanGeometry/Bridges/Kahler/ShrinkerRegularSplitting.lean).
+The source proof [`compactSpace_via_regular_fibers`](../../LeanGeometry/Bridges/Kahler/ShrinkerRegularSplitting.lean)
+uses Theorem 1.2. A point of positive definite Ricci curvature rules
+out every positive-dimensional Gaussian factor. The [independent test](../../test/independent/XuZhangJointSmoothEdges.lean)
+checks this dependency. [ShrinkerProjectionLimit](../../LeanGeometry/Bridges/Kahler/ShrinkerProjectionLimit.lean)
+also gives compactness independently via the [whole-space argument](Roadmap.md#whole-space-projection-and-compactness).
+Its [client](../../test/independent/XuZhangCompactness.lean) starts
+with the real tensor equation.
 
 [DenseCompact](../../test/LeanGeometryTests/ShrinkerDenseCompact.lean)
 also gives a route before the final product theorem. At every point of
@@ -242,6 +264,21 @@ The Riemannian trace of Ricci is 2c. Only when applying the definition
 of rigidity on p. 3 do we identify the real Euclidean factor with
 ℝ²ᵏ. The [independent comparison](Reviews/ComplexRigidityVerdictLocal.md)
 tests both the normalized formula and the inverse holomorphic map.
+
+[ShrinkerFanoRigidity](../../LeanGeometry/Bridges/Kahler/ShrinkerFanoRigidity.lean)
+proves the statement `isRigid_of_constant_scalar`. It also proves
+`isRigid_iff_exists_fano_kahler_einstein_product` for any connected
+complete Kähler–Ricci shrinker. The [Riemannian definition](../../LeanGeometry/Bridges/Kahler/RigidQuotient.lean)
+allows a finite isometric quotient of a real Einstein manifold times a
+real Euclidean space of arbitrary dimension. Scalar curvature descends
+through the local isometry and is constant. The backward-flow argument
+then supplies the Ricci sign needed for simple connectivity and 1.2.
+Every connected quotient covering of a rigid shrinker has trivial group.
+The converse uses the isometry of the real product with a trivial quotient.
+The [Fano calculation](../../LeanGeometry/Geometry/Kahler/ShrinkerFirstChern.lean)
+gives c₁(N) = (a/2π)[ω_N] in the Kähler cone for any compact shrinker.
+This is the analytic definition of Fano. No general projectivity theorem
+or sign-free simple connectivity theorem is claimed here.
 
 [ConstantScalar](../../LeanGeometry/Geometry/Kahler/ConstantScalar.lean)
 proves the compact Einstein conclusion directly by taking the trace,
@@ -397,9 +434,9 @@ has been proved. See the [criterion](Criterion.md) and
 
 ## Verification at `41075170798357c5ed7378e1b75fbb74ac7a973b`
 
-This historical check covers the original 32 modules. Use the
-[expanded commands at d3fe0a3c](Pause.md#verification) for the
-current branch, including the pure analysis and complex chart results.
+This historical check covers the original 32 modules. Later checks
+are recorded in the [review index](Review.md#joint-review-at-96f3c171)
+and the [cloud handoff](Pause.md#verification).
 
 The 32 new library modules and their 32 registered clients built together
 under `lake build --wfail`. The clients include 87 distinct
@@ -426,5 +463,5 @@ lake env lean -DwarningAsError=true --run test/independent/LibraryAxioms.lean \
 The static import check covers the library and test tree. The new modules
 are direct imports and leave the public root import graph unchanged.
 The separate root freshness check required rebuilds of unrelated modules
-including LeanGeometry.ClosedBall. A complete root build, the whole-library
-audit and upstream CI remain pending.
+including LeanGeometry.ClosedBall. At that revision the root build, the whole-library
+audit and upstream CI were still pending.
