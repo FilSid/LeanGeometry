@@ -313,6 +313,7 @@ import LeanGeometryTests.ShrinkerFlowVariation
 import LeanGeometryTests.ShrinkerFrame
 import LeanGeometryTests.ShrinkerFrameFlow
 import LeanGeometryTests.ShrinkerGlobalMonotonicity
+import LeanGeometryTests.ShrinkerGlobalVarianceCutoff
 import LeanGeometryTests.ShrinkerGlobalVarianceDual
 import LeanGeometryTests.ShrinkerGlobalVarianceField
 import LeanGeometryTests.ShrinkerGlobalVarianceGluing
