@@ -748,6 +748,7 @@ import LeanGeometryTests.ShrinkerSmoothProjection
 import LeanGeometryTests.ShrinkerSmoothVolumeLimit
 import LeanGeometryTests.ShrinkerSmoothVolumeParallel
 import LeanGeometryTests.ShrinkerSmoothVolumeTrace
+import LeanGeometryTests.ShrinkerSplitting
 import LeanGeometryTests.ShrinkerStokes
 import LeanGeometryTests.ShrinkerSublevelCutoff
 import LeanGeometryTests.ShrinkerSubmersionCharts
