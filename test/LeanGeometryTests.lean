@@ -238,6 +238,7 @@ import LeanGeometryTests.ShrinkerDiracDegreeBounds
 import LeanGeometryTests.ShrinkerDiracDegreePairing
 import LeanGeometryTests.ShrinkerDiracDense
 import LeanGeometryTests.ShrinkerDiracDolbeaultChange
+import LeanGeometryTests.ShrinkerDiracDualSection
 import LeanGeometryTests.ShrinkerDiracExtension
 import LeanGeometryTests.ShrinkerDiracExterior
 import LeanGeometryTests.ShrinkerDiracExteriorDerivative
@@ -249,6 +250,7 @@ import LeanGeometryTests.ShrinkerDiracLeibniz
 import LeanGeometryTests.ShrinkerDiracLocalAdjoint
 import LeanGeometryTests.ShrinkerDiracLogChange
 import LeanGeometryTests.ShrinkerDiracMultiplier
+import LeanGeometryTests.ShrinkerDiracMultiplierDual
 import LeanGeometryTests.ShrinkerDiracMultiplierNorm
 import LeanGeometryTests.ShrinkerDiracMultiplierSymbol
 import LeanGeometryTests.ShrinkerDiracNorm
@@ -261,6 +263,7 @@ import LeanGeometryTests.ShrinkerDiracPullbackOperator
 import LeanGeometryTests.ShrinkerDiracPullbackVolume
 import LeanGeometryTests.ShrinkerDiracRellich
 import LeanGeometryTests.ShrinkerDiracRellichGlobal
+import LeanGeometryTests.ShrinkerDiracRellichNorm
 import LeanGeometryTests.ShrinkerDiracRiesz
 import LeanGeometryTests.ShrinkerDiracScalar
 import LeanGeometryTests.ShrinkerDiracScalarCoercivity
