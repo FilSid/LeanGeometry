@@ -315,7 +315,9 @@ import LeanGeometryTests.ShrinkerLevelManifold
 import LeanGeometryTests.ShrinkerLeviCoefficients
 import LeanGeometryTests.ShrinkerLeviCoordinates
 import LeanGeometryTests.ShrinkerLeviDistribution
+import LeanGeometryTests.ShrinkerLeviElliptic
 import LeanGeometryTests.ShrinkerLeviPenalty
+import LeanGeometryTests.ShrinkerLeviRegularity
 import LeanGeometryTests.ShrinkerLeviSum
 import LeanGeometryTests.ShrinkerLeviSymbol
 import LeanGeometryTests.ShrinkerLeviTrace
