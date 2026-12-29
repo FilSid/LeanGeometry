@@ -212,6 +212,7 @@ import LeanGeometryTests.ShrinkerConstantScalarEvolution
 import LeanGeometryTests.ShrinkerConstantScalarFlow
 import LeanGeometryTests.ShrinkerConstantScalarGradient
 import LeanGeometryTests.ShrinkerContinuation
+import LeanGeometryTests.ShrinkerContractingSection
 import LeanGeometryTests.ShrinkerContraction
 import LeanGeometryTests.ShrinkerCountable
 import LeanGeometryTests.ShrinkerCover
@@ -458,6 +459,7 @@ import LeanGeometryTests.ShrinkerHamilton
 import LeanGeometryTests.ShrinkerHamiltonLocal
 import LeanGeometryTests.ShrinkerHarmonicBochner
 import LeanGeometryTests.ShrinkerHolomorphic
+import LeanGeometryTests.ShrinkerHolomorphicLimit
 import LeanGeometryTests.ShrinkerHomogeneousBound
 import LeanGeometryTests.ShrinkerHomogeneousCutoff
 import LeanGeometryTests.ShrinkerHomogeneousDifferential
