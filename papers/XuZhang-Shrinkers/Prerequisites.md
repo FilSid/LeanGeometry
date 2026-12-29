@@ -137,3 +137,42 @@ weighted divergence of η(F)u²∇F has integral zero. Its integrand is
 u² outside a fixed compact sublevel by the mass inside. Testing
 Lu = −λu with η(F)u gives ∫ηU = λ∫(η−η′)u² in the same measure.
 This route needs only the Gaussian weight at exponent one.
+
+## Reuse decisions for the resumed proof
+
+The earlier source assessments above are planning records. The
+[current proof](README.md#theorem-12-3) uses a purely analytic substitute
+for the fibration input under nonnegative Ricci curvature. The direct
+image, volume and leaf calculations are separate from that substitute.
+
+* The [basepoint-free theorem](https://github.com/AxiomMath/MMP/blob/53e5ba1a99cff54a19cae10b910942ef991710e2/MMP/AlgebraicGeometry/MMP/BasepointFree/Basic.lean)
+  applies in arbitrary dimension. The [input data](https://github.com/AxiomMath/MMP/blob/53e5ba1a99cff54a19cae10b910942ef991710e2/MMP/AlgebraicGeometry/MMP/BasepointFree/ProofData.lean)
+  require a proper variety, a klt pair with effective boundary, a nef
+  Cartier divisor D and a positive rational a such that aD−K−Δ is
+  ℚ-Cartier, nef and big. In a reduction along the lines of Sun–Zhang
+  (3.16), clearing denominators D = mL would suggest a = z/m. The
+  analytic quotient, algebraization, klt and positivity arguments
+  would still be needed. The [MMP](https://github.com/AxiomMath/MMP/blob/53e5ba1a99cff54a19cae10b910942ef991710e2/MMP/AlgebraicGeometry/Morphisms/SteinFactorization.lean)
+  and [Stacks](https://github.com/AxiomMath/Stacks/blob/ea58435651f8d008abd1b5ec5e534e75a56957bb/StacksFrontier/AlgebraicGeometry/MoreMorphisms/SteinFactorization/Noetherian.lean)
+  Stein factorizations concern scheme morphisms. The proper
+  holomorphic map here needs analytic connected fibers. We use
+  [the proper submersion argument](../../LeanGeometry/Geometry/Kahler/ProperSubmersionFiber.lean).
+  These candidate interfaces were read at source level. The
+  [MMP manifest](https://github.com/AxiomMath/MMP/blob/53e5ba1a99cff54a19cae10b910942ef991710e2/lake-manifest.json)
+  pins a different Mathlib revision. No MMP or Stacks file or
+  dependency was added.
+* TauCeti has [curvature comparison for Riemannian submersions](https://github.com/TauCetiProject/TauCeti/blob/400c973755de58fa2b4774520d5ba0c5e58c7359/TauCeti/Geometry/Manifold/Riemannian/Submersion/Curvature.lean).
+  Our local calculation starts with a pulled-back form and a
+  pointwise kernel, before the metric on the base has been proved
+  flat. The proof transports the induced form of a complete
+  horizontal leaf to the base. The [homothety lemma](https://github.com/qinz1yang/differential-geometry/blob/260d78bde1734eea2c25ed8b015c254d680f481f/DifferentialGeometry/Geometry/Geodesic/Naturality/Homothety.lean)
+  concerns transport of geodesics, while this step needs a global
+  parameterization and maximality of the leaf.
+* The supported Qin curvature pullback results and the pinned
+  TauCeti Levi-Civita product and model-space curvature formulas
+  enter the [local isometry](../../LeanGeometry/Bridges/Kahler/LocalIsometryScalar.lean)
+  and [product](../../LeanGeometry/Bridges/Kahler/EinsteinProductScalar.lean)
+  proofs. This uses the maintained modules in [the source index](../../docs/upstreams.json).
+  At 60ce6aff the 28 additional direct Qin imports were recorded,
+  all within the same 1,502 maintained modules. There is no change
+  to the vendor code, licenses, toolchain or package pins.
