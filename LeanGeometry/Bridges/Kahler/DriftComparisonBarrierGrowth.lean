@@ -31,7 +31,9 @@ private theorem driftLaplacian_one (hw : IsPositiveForm w) (f : FunR) (x : X) :
   simpa only [hconst, deriv_const, zero_mul, add_zero] using
     hw.driftLaplacian_comp f f (1 : FunR) (g := fun _ ↦ 1) contDiff_const rfl x
 
-private theorem gradientSq_eq_zero_of_rate_lt
+/-- A drift eigenfunction of rate below the shrinking rate has zero gradient
+when its weighted Dirichlet energy is finite. -/
+theorem IsKahlerRicciShrinker.gradientSq_eq_zero_of_drift_eigenfunction_rate_lt
     {f : FunR} {a : ℝ} (hs : IsKahlerRicciShrinker w f a) (F u : FunR)
     {A rate : ℝ} (hA : 0 ≤ A) (hrate : rate < a)
     (hF : ∀ t, IsCompact {x | F x ≤ t})
@@ -115,7 +117,7 @@ theorem IsKahlerRicciShrinker.exists_gradientSq_le_rpow_of_eigenfunction [Precon
     hs.positive.integrable_sq_and_gradientSq_of_drift_eigenfunction f F u hF ha hLF hG hu
   rcases lt_trichotomy rate a with hlt | heq | hgt
   · refine ⟨0, le_rfl, fun x ↦ ?_⟩
-    rw [gradientSq_eq_zero_of_rate_lt hs F u ha.le hlt hF hFG' hu hi, zero_mul]
+    rw [hs.gradientSq_eq_zero_of_drift_eigenfunction_rate_lt F u ha.le hlt hF hFG' hu hi, zero_mul]
   · have hLP (x : X) (_ : 0 < F x) : hs.positive.driftLaplacian f (1 : FunR) x ≤
         (a - rate) * (1 : FunR) x := by
       rw [driftLaplacian_one, heq, sub_self, zero_mul]

@@ -4,7 +4,7 @@ import LeanGeometry.Bridges.Kahler.DriftComparisonBarrierGrowth
 import Mathlib.Util.AssertNoSorry
 
 open LeanGeometry.Kahler
-open KAWA
+open KAWA MeasureTheory
 open scoped Manifold ContDiff Topology
 
 variable {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
@@ -24,3 +24,15 @@ example [PreconnectedSpace X]
   hs.exists_gradientSq_le_rpow_of_eigenfunction F u hF hF₁ hFG hLF hG hu
 
 assert_no_sorry LeanGeometry.Kahler.IsKahlerRicciShrinker.exists_gradientSq_le_rpow_of_eigenfunction
+
+example
+    {f : FunR} {a : ℝ} (hs : IsKahlerRicciShrinker w f a) (F u : FunR)
+    {A rate : ℝ} (hA : 0 ≤ A) (hrate : rate < a)
+    (hF : ∀ t, IsCompact {x | F x ≤ t})
+    (hFG : ∀ x, hs.positive.gradientSq F x ≤ A * (1 + F x))
+    (hu : ∀ x, hs.positive.driftLaplacian f u x = -rate * u x)
+    (hi : Integrable (hs.positive.gradientSq u) (hs.positive.weightedVolume f))
+    (x : X) : hs.positive.gradientSq u x = 0 :=
+  hs.gradientSq_eq_zero_of_drift_eigenfunction_rate_lt F u hA hrate hF hFG hu hi x
+
+assert_no_sorry LeanGeometry.Kahler.IsKahlerRicciShrinker.gradientSq_eq_zero_of_drift_eigenfunction_rate_lt
