@@ -8,19 +8,19 @@ Use [AGENTS.md](../../AGENTS.md), [the workflow](../../roadmap/agent-workflow.md
 Base 9e547bf38b6d9bc983cf9afde51b6927f2e76054. No source claim is frozen.
 One PR only after joint acceptance. Do not merge.
 
-1. **Current task.** Direct-image and smooth joint reviews passed at
-   96aa3edc and d15d530a respectively, subject to the analytic scope
-   recorded in [Review.md](Review.md). First full paper audit passed
-   (754 modules, 700 test modules, 8779 declarations). For closer
-   correspondence to the source, use abb1c6a0 to do the two Bochner
-   calculations on the given submersion and integrate those exact
-   coordinate gradients. Identify the resulting first projection pointwise
-   and prove the global density equals every induced fiber volume.
-   Preserve the general regular-fiber argument. Reopen affected clients
-   and independent reviews. Repeat the full strict paper checks and
-   transitive axiom audit. Finish library, tests, root compatibility
-   and contribution checks. Obtain author confirmation of the four
-   claims before freezing. One PR after acceptance, no merge.
+1. **Current task.** Mathematical candidate 06ff0385. The
+   [joint construction](../../LeanGeometry/Bridges/Kahler/ShrinkerJointProjection.lean)
+   now keeps the first projection pointwise. All seven affected modules
+   and tests build strictly. Their 94 declarations depend on only the
+   three standard axioms. Complete the independent comparisons of this
+   revision and archive the updated clients. The earlier direct-image
+   and smooth reviews at 96aa3edc and d15d530a covered the previous route.
+   Run the full Xu–Zhang and repository builds, test driver, independent
+   clients, root compatibility, knowledge map and whole-library axiom
+   audit. Recheck contribution scope against the current destination.
+   Author confirmation requested for the four mathematical statements
+   and conventions. Leave these claims unfrozen pending that response
+   and joint acceptance. Only then open the single PR and check CI.
 2. **Analytic fibration input.** The whole-space argument supplies a
    smooth limit, without assuming an algebraic fibration. Use its
    parallel frame and proper growth (91cf9730) for holomorphic
@@ -61,6 +61,17 @@ One PR only after joint acceptance. Do not merge.
    The [radial formula](../../LeanGeometry/Bridges/Kahler/ShrinkerRadialMeasure.lean)
    at d512777d and the [horizontal isometry](../../LeanGeometry/Bridges/Kahler/ShrinkerRegularGeometry.lean)
    at 641296ad use this same π. A constant shift has no effect on G.
+   The actual induced volume of each fiber is the same Euclidean
+   density at every point by 25a8ad07. This uses the weak Levi identity
+   for the radial potential from ea7d6fd3, including d = 0. For the
+   analytic descent of functions and flow without a prescribed action,
+   see abb1c6a0. The two Bochner arguments in 1735e409 identify the
+   real Hessian of G/a and the parallel lifts of the Euclidean frame.
+   They give the parallel projection and horizontal curvature using
+   1d9aa2cd. Integrating the very same coordinate gradients at f19ab557
+   identifies every labeled slice and only requires one compact fiber.
+   The oriented frame is available globally here, so the proof does
+   not need a density extension from a smaller regular locus.
    This proof constructs a holomorphic trivialization and splits
    the cover before the measure argument. The metric product of X is
    obtained afterwards.

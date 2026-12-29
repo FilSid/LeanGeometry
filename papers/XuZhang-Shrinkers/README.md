@@ -43,7 +43,7 @@ checks the Einstein case at zero potential.
 gives the holomorphic isometry, the common compact shrinker with
 nonnegative Ricci and the original potential in Gaussian normal form.
 The theorem is valid for d = 0 and d = n and all scales a > 0.
-The regular-base proof in
+A more general regular-base argument in
 [ShrinkerRegularProduct](../../LeanGeometry/Bridges/Kahler/ShrinkerRegularProduct.lean)
 works for a given homogeneous map with conull regular preimage. It
 obtains a parallel limit via the local volume equality, integrates a
@@ -92,8 +92,27 @@ The pullback by Ψₛ uses the pushforward by Ψ₋ₛ. Finally
 [ShrinkerRegularGeometry](../../LeanGeometry/Bridges/Kahler/ShrinkerRegularGeometry.lean)
 gives the vertical kernel, real horizontal isometry, Laplacian 2ad,
 parallelism and vanishing of curvature on the horizontal space.
-The same limit is a/2 times the squared Euclidean norm in both the
-original base and the final product.
+The [weak Levi comparison](../../LeanGeometry/Bridges/Kahler/RadialFiberDensity.lean)
+identifies the matrix of G/a on the base with half the identity
+almost everywhere. The [global density theorem](../../LeanGeometry/Bridges/Kahler/ShrinkerRadialFiberVolume.lean)
+then shows m(y) = m(0) for every y. Every fiber has that volume for
+the induced form. This includes the base of dimension zero.
+
+The [analytic descent argument](../../LeanGeometry/Geometry/Kahler/SubmersionDescent.lean)
+gives the unique quotient flow without assuming a prescribed action.
+For the constructed map the action is the diagonal flow. Because this
+base already has global flat coordinates, the proof proceeds directly
+from the horizontal isometry to the second Bochner calculation.
+The [lifted gradients](../../LeanGeometry/Geometry/Kahler/SubmersionBochner.lean)
+of the real and imaginary coordinates are parallel by the harmonic
+Bochner formula. Their [frame expansion](../../LeanGeometry/Geometry/Kahler/ParallelCoordinateProjection.lean)
+gives ∇P = 0 and R(u,v)P = 0. The first Bochner calculation gives
+Hess(G/a) = g(P·,·). The [prescribed-coordinate product](../../LeanGeometry/Bridges/Kahler/ShrinkerSubmersionProduct.lean)
+integrates these same gradients. One compact fiber suffices.
+In `exists_aligned_joint_projection` at 06ff0385 the first component
+of the resulting isometry is exactly π and the fiber at y fills the
+slice labeled y. The original potential has Gaussian normal form on
+that very product.
 
 The [compact case](../../LeanGeometry/Geometry/Kahler/CompactProduct.lean)
 uses the original shrinker as the second factor, including in dimension
