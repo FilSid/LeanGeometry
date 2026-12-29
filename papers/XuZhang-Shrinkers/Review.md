@@ -457,3 +457,25 @@ again after the explicit volume normalization of cb4bcba8. The original
 review does not cover that change, its new induced-volume consequences
 or construction of the projection. Reopen those in the joint comparison.
 The archived expectation has trailing spaces removed on the blank line at line 12. The initial hash describes the original file.
+
+### Simple connectivity and splitting under nonnegative Ricci
+
+The independent reader recorded the [source expectation](Reviews/TopologyExpectationLocal.md),
+[initial comparison](Reviews/TopologyFirstJudgmentLocal.md) and
+[analytic comparison](Reviews/TopologyAnalyticJudgmentLocal.md).
+The [topology verdict](Reviews/TopologyVerdictLocal.md) at 57afebea
+covers the covering obstruction and its elimination. The
+[product verdict](Reviews/TopologyProductVerdictLocal.md) at 893afbd7
+passes the mathematical statements of Theorem 1.2 and Corollary 1.3
+via the auxiliary whole-space projection. It leaves the requested
+original proof open. The reader separately recorded the
+[equation-level generalization](Reviews/TopologyEquationExpectationLocal.md)
+before its implementation.
+
+The independent clients test the
+[cover and obstruction](../../test/independent/XuZhangTopology.lean),
+[analytic inputs](../../test/independent/XuZhangTopologyAnalysis.lean),
+[simple connectivity](../../test/independent/XuZhangTopologyEndpoint.lean),
+[dimension zero](../../test/independent/XuZhangTopologyPoint.lean) and
+[common product](../../test/independent/XuZhangTopologyProduct.lean).
+Reopen the comparison after any change to these dependencies.
