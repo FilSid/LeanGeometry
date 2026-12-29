@@ -431,3 +431,16 @@ client also checks the scalar normalization, minimizing segments and
 Laplace integrability. Its 123 local input modules were unchanged at
 00c9dd06. The review passes for this scope. The later variance argument
 and the three smooth endpoints still require separate review.
+
+### Corollary 1.3 and projection at 1705842a
+
+The [source expectation](Reviews/CompactInitialExpectationLocal.md),
+[first verdict](Reviews/CompactFirstVerdictLocal.md) and
+[final comparison](Reviews/CompactReviewLocal.md) accept the complete
+compactness corollary, the almost-everywhere projection and the smooth
+projection. The [independent client](../../test/independent/XuZhangCompactness.lean)
+starts from the real Ricci tensor and Hessian on the given metric.
+All 236 local library inputs remained unchanged at 805f08ae. The
+proof of this corollary uses a whole-space variance estimate. The
+regular-fiber argument, parallelism, global splitting and the
+constant-scalar endpoint are outside this verdict.

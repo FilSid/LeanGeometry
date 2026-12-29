@@ -30,6 +30,15 @@ CLIENTS = (
     "InitialGaussianPublic.lean",
     "GaussianAxioms.lean",
     "InitialGaussianAxioms.lean",
+    "XuZhangCompact.lean",
+    "XuZhangCompactness.lean",
+    "XuZhangCone.lean",
+    "XuZhangGrowth.lean",
+    "XuZhangPotentialGrowth.lean",
+    "XuZhangReal.lean",
+    "XuZhangSign.lean",
+    "XuZhangSmooth.lean",
+    "XuZhangVariance.lean",
 )
 MCF = "LeanGeometry.GMT.MeanCurvatureFlow."
 HUISKEN = "LeanGeometry.Huisken1990."
