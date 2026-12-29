@@ -87,6 +87,17 @@ private theorem laplace_rescale_limit {d : ℕ} {L u D : ℝ} (hu : 0 < u)
   simp only [Function.comp_apply, mul_pow]
   field_simp
 
+/-- A nonnegative potential with the same relative growth at infinity
+as a shifted potential inherits exponential integrability at every
+positive rate. This is available before taking any limit of integrals. -/
+theorem integrable_exp_neg_of_ratio {c : ℝ} (hG : Measurable G) (hn : ∀ x, 0 ≤ G x)
+    (hF : ∀ v : ℝ, 0 < v → Integrable (fun x ↦ exp (-v * F x)) μ)
+    (h : ∀ ε : ℝ, 0 < ε → ∃ A, ∀ x, A ≤ F x + c → |G x / (F x + c) - 1| ≤ ε)
+    (v : ℝ) (hv : 0 < v) : Integrable (fun x ↦ exp (-v * G x)) μ := by
+  obtain ⟨D,hD⟩ := affine_minorant_of_ratio hn h (show 0 < (1 : ℝ) / 2 by norm_num)
+    (by norm_num)
+  exact (laplace_majorant hG hF (by norm_num) hv hD).1
+
 /-- Transfer the leading Laplace coefficient at zero, including when
 d = 0. The relative growth hypothesis allows an arbitrary additive
 shift c in the potential used for comparison. -/
@@ -97,10 +108,7 @@ theorem rescaled_potential_laplace {d : ℕ} {L c : ℝ} (hG : Measurable G)
     (hl : Tendsto (fun v : ℝ ↦ v ^ d * ∫ x, exp (-v * F x) ∂μ) (𝓝[>] 0) (𝓝 L)) :
     (∀ v : ℝ, 0 < v → Integrable (fun x ↦ exp (-v * G x)) μ) ∧
     Tendsto (fun v : ℝ ↦ v ^ d * ∫ x, exp (-v * G x) ∂μ) (𝓝[>] 0) (𝓝 L) := by
-  have hi (v : ℝ) (hv : 0 < v) : Integrable (fun x ↦ exp (-v * G x)) μ := by
-    obtain ⟨D,hD⟩ := affine_minorant_of_ratio hn h (show 0 < (1 : ℝ) / 2 by norm_num)
-      (by norm_num)
-    exact (laplace_majorant hG hF (by norm_num) hv hD).1
+  have hi := integrable_exp_neg_of_ratio hG hn hF h
   refine ⟨hi, tendsto_order.mpr ⟨fun b hb ↦ ?_, fun b hb ↦ ?_⟩⟩
   · filter_upwards [hl.eventually_const_lt hb, eventually_mem_nhdsWithin] with v ht hv
     have hv' : 0 < v := hv
