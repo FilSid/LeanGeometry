@@ -436,6 +436,7 @@ import LeanGeometryTests.ShrinkerRealIndex
 import LeanGeometryTests.ShrinkerRealKoszul
 import LeanGeometryTests.ShrinkerRealMetric
 import LeanGeometryTests.ShrinkerRealProduct
+import LeanGeometryTests.ShrinkerRealSpeed
 import LeanGeometryTests.ShrinkerReebConstants
 import LeanGeometryTests.ShrinkerReebCoordinates
 import LeanGeometryTests.ShrinkerReebEmbedding
