@@ -362,6 +362,7 @@ import LeanGeometryTests.ShrinkerEuclideanLeafMetric
 import LeanGeometryTests.ShrinkerEvolution
 import LeanGeometryTests.ShrinkerExteriorDrift
 import LeanGeometryTests.ShrinkerFactor
+import LeanGeometryTests.ShrinkerFanoRigidity
 import LeanGeometryTests.ShrinkerFiberBlocks
 import LeanGeometryTests.ShrinkerFiberChart
 import LeanGeometryTests.ShrinkerFiberDomains
