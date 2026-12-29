@@ -1,0 +1,82 @@
+module
+
+import LeanGeometry.Bridges.Kahler.ShrinkerMeasureBall
+import Mathlib.Util.AssertNoSorry
+
+open LeanGeometry.Kahler
+open KAWA Matrix MeasureTheory Filter Set TopologicalSpace
+open Real (exp)
+open DifferentialGeometry.Analysis.Integration.Measure.Riemannian
+open scoped Manifold ContDiff ComplexOrder Distributions Topology ENNReal
+
+attribute [local instance] realEuclideanModel_manifold
+variable {n d r m : ℕ} {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    [ChartedSpace (Fin n → ℂ) X] [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X]
+    [T3Space X] [PreconnectedSpace X] {w : ↥(closedForms n X)}
+    {f : C^∞⟮𝓘(ℝ, Fin n → ℂ), X; ℝ⟯} {a : ℝ}
+    {π : X → Y} {i : Y → Fin m → ℂ}
+local notation "V(" k ")" => (Fin k → ℂ)
+local notation "FunR" => C^∞⟮𝓘(ℝ, V(n)), X; ℝ⟯
+local notation "E" => EuclideanSpace ℂ (Fin d)
+local notation "q" => euclideanModelEquiv d
+local notation "μ(" Z "," a "," h ")" =>
+  riemannianVolumeMeasure (I := realEuclideanModel n) (M := Z) (realMetricOfPositive a h)
+
+example
+    (hs : IsKahlerRicciShrinker w f a)
+    (hR : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ v,
+      0 ≤ hs.positive.ricci.val e z ![v, Complex.I • v])
+    (Φ : Flow ℝ X) (hγ : ∀ x, hs.positive.IsGradientCurveOn f (fun t ↦ Φ t x) univ)
+    (σ : Fin n ≃ Fin d ⊕ Fin r)
+    (hπ : IsProperMap π) (honto : Function.Surjective π) (hi : Continuous i)
+    (hh : ∀ (e : Chart n X) z, z ∈ e.val.target → ContDiffAt ℂ ω ((i ∘ π) ∘ e.val.symm) z)
+    (hC : ∀ y ∈ regularValues n d π i, IsPreconnected (π ⁻¹' {y}))
+    (rate : Fin m → ℝ)
+    (hRate : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ j,
+      fderiv ℂ ((i ∘ π) ∘ e.val.symm) z (hs.positive.chartGradient f e z) j =
+        (rate j : ℂ) * i (π (e.val.symm z)) j) :
+    ∃ (b : ℝ) (G : X → ℝ) (H : Y → ℝ) (p : ℝ → FunR) (T : Finset (Fin n)),
+      T.card = d ∧ Continuous G ∧ ContinuousOn H (regularValues n d π i) ∧
+      (∀ x, π x ∈ regularValues n d π i → G x = H (π x)) ∧
+      TendstoLocallyUniformly (fun t x ↦ exp (-2 * a * t) * (f (Φ t x) + b)) G atTop ∧
+      (∀ t x, p t x = 2 * exp (-2 * a * t) * (∫ s in 0..t, f (Φ s x) + b)) ∧
+      TendstoLocallyUniformly (fun t x ↦ p t x) (fun x ↦ G x / a) atTop ∧
+      ∀ (g : OpenPartialHomeomorph Y V(d)) (B : Opens E) (e : Chart n X) (R : V(d) → V(n)),
+        (∃ y δ, 0 < δ ∧ (B : Set E) = Metric.ball y δ) →
+        (∀ y ∈ B, let z := (euclideanModelEquiv d).symm y
+          z ∈ g.target ∧ g.symm z ∈ regularValues n d π i ∧ IsEmbeddedChartAt i g (g.symm z) ∧
+          R z ∈ e.val.target ∧ ContDiffAt ℂ ω R z ∧ π (e.val.symm (R z)) = g.symm z) →
+        let β := fun y : E ↦
+          let z := (euclideanModelEquiv d).symm y
+          let J := LinearMap.toMatrix' (fderiv ℂ R z).toLinearMap
+          Jᴴ * limUnder atTop (rescaledMetricMatrix w Φ a e (R z)) * J
+        let h := fun y : E ↦ H (g.symm ((euclideanModelEquiv d).symm y)) / a
+        let ρ := volume.restrict (B : Set E)
+        (∀ y ∈ B, (β y).PosDef) ∧
+        (∀ v : V(d), let L := fun y ↦ 2 * (star v ⬝ᵥ (β y *ᵥ v)).re
+          LocallyIntegrableOn L B volume ∧ ∀ η : 𝓓(B, ℝ),
+            (∫ y, weakLevi η (q v) y * h y) = ∫ y, η y * L y) ∧
+        ∃ U : Opens X, (∀ x, x ∈ U ↔ π x ∈ g.source ∧ q (g (π x)) ∈ B) ∧
+          ∃ (hU : Nonempty U) (hσ : SigmaCompactSpace U),
+          letI := hU
+          letI := hσ
+          letI : MeasurableSpace U := borel U
+          let u := fun x : U ↦ g (π x.val)
+          ∃ hu : ∀ (j : Chart n U) z, z ∈ j.val.target → ContDiffAt ℂ ω (u ∘ j.val.symm) z,
+            let W := restrictClosed w U
+            let Q := ∑ j, ddC n U (smoothProjectionSq u hu j)
+            let μ₀ := μ(U,W,positive_restrictClosed hs.positive U)
+            ∃ c : ℝ, 0 < c ∧
+              (μ₀.withDensity (fun x ↦ ENNReal.ofReal (horizontalMixedDensity W Q W T x))).map
+                (q ∘ u) = ENNReal.ofReal c • ρ ∧
+              let ν := ρ.withDensity (fun y ↦ ENNReal.ofReal (c * (β y).det.re))
+              ν = μ₀.map (q ∘ u) ∧
+              ∀ s ≥ 0, let A := exp (-2 * a * s) • W + ddC n U (primitiveOn U (p s))
+                let k := ENNReal.ofReal (exp (2 * a * r * s))
+                ∃ hA : IsPositiveForm A,
+                  k • μ(U,A,hA).map (q ∘ u) = ν ∧
+                  μ₀.withDensity (fun x ↦ ENNReal.ofReal
+                    (hs.positive.scalarTransport Φ (a * r) s x.val)) = k • μ(U,A,hA) :=
+  hs.exists_measure_eq_of_homogeneous_projection hR Φ hγ σ hπ honto hi hh hC rate hRate
+
+assert_no_sorry LeanGeometry.Kahler.IsKahlerRicciShrinker.exists_measure_eq_of_homogeneous_projection
