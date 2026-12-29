@@ -2,10 +2,10 @@ module
 
 public import LeanGeometry.Geometry.Kahler.GradientTrajectory
 import LeanGeometry.Geometry.Kahler.FlowVariation
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
 import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Analysis.Normed.Module.ContinuousInverse
+import Mathlib.Geometry.Manifold.ContMDiff.Atlas
+import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-! # Holomorphicity of the time maps of a gradient flow
 
@@ -18,7 +18,7 @@ chart preserve the conclusion.
 public section
 namespace LeanGeometry.Kahler
 
-open KAWA Filter Set
+open KAWA Filter Set IsManifold
 open scoped ContDiff Manifold Topology NNReal
 
 section Regularity
@@ -35,55 +35,6 @@ private theorem complex_of_smul (hd : DifferentiableAt ℝ u z)
     map_smul' := hm
     cont := (fderiv ℝ u z).continuous }
   exact (differentiableAt_iff_restrictScalars ℝ hd).mpr ⟨L, rfl⟩
-
-variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
-
-private theorem real_regularity {k : WithTop ℕ∞}
-    (hd : ContDiffAt ℝ k (fderiv ℝ u) z)
-    (hc : ∀ᶠ x in 𝓝 z, DifferentiableAt ℂ u x) : ContDiffAt ℝ k (fderiv ℂ u) z := by
-  let R := ContinuousLinearMap.restrictScalarsL ℂ E F ℝ ℝ
-  have hi : Function.Injective R := (ContinuousLinearMap.restrictScalarsIsometry ℂ E F ℝ ℝ).injective
-  obtain ⟨L, hL⟩ := ContinuousLinearMap.HasLeftInverse.of_injective_of_finiteDimensional hi
-  apply (L.contDiff.contDiffAt.comp z hd).congr_of_eventuallyEq
-  filter_upwards [hc] with x hx
-  rw [Function.comp_apply, hx.fderiv_restrictScalars ℝ]
-  exact (hL _).symm
-
-/-- Complex differentiability together with real C² regularity gives
-complex C² regularity. The symmetry of the real Hessian supplies
-linearity in its second complex argument. -/
-private theorem complex_regularity (hd : ContDiffAt ℝ 2 u z)
-    (hc : ∀ᶠ x in 𝓝 z, DifferentiableAt ℂ u x) : ContDiffAt ℂ 2 u z := by
-  have hD : ContDiffAt ℝ 1 (fderiv ℂ u) z :=
-    real_regularity (hd.fderiv_right (m := 1) (by norm_num)) hc
-  have hD' : ∀ᶠ x in 𝓝 z, DifferentiableAt ℂ (fderiv ℂ u) x := by
-    filter_upwards [hd.eventually (by simp), hD.eventually (by simp), hc.eventually_nhds]
-      with x hx hdx hcx
-    have hreal := hdx.differentiableAt_one
-    have hs (v w : E) :
-        fderiv ℝ (fderiv ℂ u) x v w = fderiv ℝ (fderiv ℝ u) x v w := by
-      let R := ContinuousLinearMap.restrictScalarsL ℂ E F ℝ ℝ
-      have he : fderiv ℝ u =ᶠ[𝓝 x] R ∘ (fderiv ℂ u) :=
-        hcx.mono fun y hy ↦ hy.fderiv_restrictScalars ℝ
-      rw [he.fderiv_eq, (R.hasFDerivAt.comp x hreal.hasFDerivAt).fderiv]
-      rfl
-    apply complex_of_smul hreal
-    intro a v
-    apply ContinuousLinearMap.ext
-    intro w
-    rw [_root_.smul_apply, hs, (hx.isSymmSndFDerivAt (by simp)).eq, ← hs, map_smul,
-      hs, (hx.isSymmSndFDerivAt (by simp)).eq]
-    exact congrArg (a • ·) (hs v w).symm
-  refine (contDiffAt_succ_iff_hasFDerivAt (n := 1)).mpr
-    ⟨fderiv ℂ u, ⟨_, hc, fun _ h ↦ h.hasFDerivAt⟩, ?_⟩
-  refine (contDiffAt_succ_iff_hasFDerivAt (n := 0)).mpr
-    ⟨fderiv ℂ (fderiv ℂ u), ⟨_, hD', fun _ h ↦ h.hasFDerivAt⟩, ?_⟩
-  change ContDiffAt ℂ 0 (fderiv ℂ (fderiv ℂ u)) z
-  rw [contDiffAt_zero]
-  have : FiniteDimensional ℝ (E →L[ℂ] F) :=
-    FiniteDimensional.of_injective (ContinuousLinearMap.restrictScalarsIsometry ℂ E F ℝ ℝ).toLinearMap
-      (ContinuousLinearMap.restrictScalarsIsometry ℂ E F ℝ ℝ).injective
-  exact contDiffAt_zero.mp (real_regularity (hD.fderiv_right (m := 0) (by simp)) hD')
 
 end Regularity
 
@@ -146,10 +97,8 @@ private theorem local_spatial_holomorphic (F : ℝ → V → V) (G : V → V) {z
     exact map_smul (fderiv ℂ (F u) z) c w
   exact (isOpen_Ioo.eventually_mem hs).mono fun _ ht ↦ ⟨htr hs ht, htr ht hs⟩
 
-namespace IsPositiveForm
-
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
-    [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] {w : ↥(closedForms n X)}
+    [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X]
 
 private theorem change_output_chart {p : V → X} {z : V} (hc : ContinuousAt p z)
     (e q : Chart n X) (he : p z ∈ e.val.source) (hq : p z ∈ q.val.source)
@@ -160,18 +109,21 @@ private theorem change_output_chart {p : V → X} {z : V} (hc : ContinuousAt p z
   filter_upwards [hc.eventually (e.val.open_source.eventually_mem he)] with y hy
   simp only [Function.comp_apply, e.val.left_inv hy]
 
-variable (hw : IsPositiveForm w) (f : C^∞⟮𝓘(ℝ, Fin n → ℂ), X; ℝ⟯) (Φ : ℝ → X → X)
+section ChartFlow
+
+variable (U : Chart n X → (Fin n → ℂ) → (Fin n → ℂ)) (Φ : ℝ → X → X)
     (h₀ : ∀ x, Φ 0 x = x) (hΦ : ∀ t, Continuous (Φ t))
-    (hγ : ∀ x, hw.IsGradientCurveOn f (fun t ↦ Φ t x) univ)
-    (ha : ∀ (e : Chart n X) z, z ∈ e.val.target → ContDiffAt ℂ ω (hw.chartGradient f e) z)
+    (hγ : ∀ x t, ContinuousAt (fun s ↦ Φ s x) t ∧ ∀ e : Chart n X, Φ t x ∈ e.val.source →
+      HasDerivAt (fun s ↦ e.val (Φ s x)) (U e (e.val (Φ t x))) t)
+    (ha : ∀ (e : Chart n X) z, z ∈ e.val.target → ContDiffAt ℂ ω (U e) z)
     (hd : ∀ (e q : Chart n X) z t, z ∈ e.val.target → Φ t (e.val.symm z) ∈ q.val.source →
       ContDiffAt ℝ 2 (Function.uncurry (fun s ↦ q.val ∘ Φ s ∘ e.val.symm)) (t, z))
 
-include h₀ hΦ hγ ha hd
+include U h₀ hΦ hγ ha hd
 
 /-- Holomorphicity of each spatial slice, with an arbitrary input
 and output chart. The trajectory may leave either chart at other times. -/
-theorem differentiableAt_gradient_flow (e q : Chart n X) {z : V} (t : ℝ)
+theorem differentiableAt_flow_of_chart_velocity (e q : Chart n X) {z : V} (t : ℝ)
     (hz : z ∈ e.val.target) (hq : Φ t (e.val.symm z) ∈ q.val.source) :
     DifferentiableAt ℂ (q.val ∘ Φ t ∘ e.val.symm) z := by
   let x := e.val.symm z
@@ -184,18 +136,18 @@ theorem differentiableAt_gradient_flow (e q : Chart n X) {z : V} (t : ℝ)
     let F := fun u ↦ g.val ∘ Φ u ∘ e.val.symm
     have hs : Φ s x ∈ g.val.source := mem_chart_source _ _
     have hnear : ∀ᶠ u in 𝓝 s, Φ u x ∈ g.val.source :=
-      (hγ x s (mem_univ s)).1.eventually (g.val.open_source.eventually_mem hs)
+      (hγ x s).1.eventually (g.val.open_source.eventually_mem hs)
     have hF : ∀ᶠ u in 𝓝 s, ContDiffAt ℝ 2 (Function.uncurry F) (u, z) :=
       hnear.mono fun u hu ↦ hd e g z u hz hu
     have hvel : ∀ᶠ u in 𝓝 s, ∀ᶠ y in 𝓝 z,
-        HasDerivAt (fun v ↦ F v y) (hw.chartGradient f g (F u y)) u := by
+        HasDerivAt (fun v ↦ F v y) (U g (F u y)) u := by
       filter_upwards [hnear] with u hu
       filter_upwards [(hc u).eventually (g.val.open_source.eventually_mem hu)] with y hy
-      exact (hγ (e.val.symm y) u (mem_univ u)).2 g hy
+      exact (hγ (e.val.symm y) u).2 g hy
     have hiff (u : ℝ) (hu : Φ u x ∈ g.val.source) :
         u ∈ P ↔ DifferentiableAt ℂ (F u) z :=
       ⟨fun h ↦ h g hu, fun h r hr ↦ change_output_chart (hc u) g r hu hr h⟩
-    have h := local_spatial_holomorphic F (hw.chartGradient f g) hF
+    have h := local_spatial_holomorphic F (U g) hF
       (ha g _ (g.val.map_source hs)) hvel
     filter_upwards [hnear, h] with u hu hsu
     exact (hiff s hs).trans (hsu.trans (hiff u hu).symm)
@@ -211,18 +163,67 @@ theorem differentiableAt_gradient_flow (e q : Chart n X) {z : V} (t : ℝ)
     exact (chart_change_contDiffAt e g hz hg).differentiableAt (by simp)
   exact (show t ∈ P by rw [hcl.eq_univ ⟨0, hzero⟩]; exact mem_univ _) q hq
 
-/-- The real joint C² hypothesis supplies the same order of complex
-regularity of the spatial slices. -/
-theorem contDiffAt_gradient_flow (e q : Chart n X) {z : V} (t : ℝ)
+/-- Each time map is complex analytic in arbitrary source and target
+charts when the local coordinate velocities are holomorphic. -/
+theorem contDiffAt_flow_of_chart_velocity (e q : Chart n X) {z : V} (t : ℝ)
     (hz : z ∈ e.val.target) (hq : Φ t (e.val.symm z) ∈ q.val.source) :
-    ContDiffAt ℂ 2 (q.val ∘ Φ t ∘ e.val.symm) z := by
-  apply complex_regularity
-  · exact (hd e q z t hz hq).comp z (contDiffAt_const.prodMk contDiffAt_id)
+    ContDiffAt ℂ ω (q.val ∘ Φ t ∘ e.val.symm) z := by
+  let F := q.val ∘ Φ t ∘ e.val.symm
+  let s := {y | DifferentiableAt ℂ F y}
   have hc : ContinuousAt (Φ t ∘ e.val.symm) z :=
     (hΦ t).continuousAt.comp (e.val.continuousAt_symm hz)
-  filter_upwards [e.val.open_target.eventually_mem hz,
-    hc.eventually (q.val.open_source.eventually_mem hq)] with y hy hyq
-  exact hw.differentiableAt_gradient_flow f Φ h₀ hΦ hγ ha hd e q t hy hyq
+  have hs : s ∈ 𝓝 z := by
+    filter_upwards [e.val.open_target.eventually_mem hz,
+      hc.eventually (q.val.open_source.eventually_mem hq)] with y hy hyq
+    exact differentiableAt_flow_of_chart_velocity U Φ h₀ hΦ hγ ha hd e q t hy hyq
+  have hd' : DifferentiableOn ℂ F s := fun _ hy ↦
+    (show DifferentiableAt ℂ F _ from hy).differentiableWithinAt
+  exact (hd'.analyticAt_of_finiteDimensional hs).contDiffAt
+
+/-- A flow with holomorphic coordinate velocities and jointly real C²
+regularity in the charts has holomorphic time maps. -/
+theorem contMDiff_flow_of_chart_velocity (t : ℝ) :
+    ContMDiff 𝓘(ℂ, V) 𝓘(ℂ, V) ω (Φ t) := by
+  intro x
+  let e := achart V x
+  let q := achart V (Φ t x)
+  have he : x ∈ e.val.source := mem_chart_source V x
+  have hq : Φ t x ∈ q.val.source := mem_chart_source V (Φ t x)
+  rw [contMDiffAt_iff_of_mem_maximalAtlas (subset_maximalAtlas e.property)
+    (subset_maximalAtlas q.property) he hq]
+  refine ⟨(hΦ t).continuousAt, ContDiffAt.contDiffWithinAt ?_⟩
+  exact contDiffAt_flow_of_chart_velocity U Φ h₀ hΦ hγ ha hd e q (z := e.val x) t
+    (e.val.map_source he) (by rwa [e.val.left_inv he])
+
+end ChartFlow
+
+namespace IsPositiveForm
+
+variable {w : ↥(closedForms n X)} (hw : IsPositiveForm w)
+    (f : C^∞⟮𝓘(ℝ, Fin n → ℂ), X; ℝ⟯) (Φ : ℝ → X → X)
+    (h₀ : ∀ x, Φ 0 x = x) (hΦ : ∀ t, Continuous (Φ t))
+    (hγ : ∀ x, hw.IsGradientCurveOn f (fun t ↦ Φ t x) univ)
+    (ha : ∀ (e : Chart n X) z, z ∈ e.val.target → ContDiffAt ℂ ω (hw.chartGradient f e) z)
+    (hd : ∀ (e q : Chart n X) z t, z ∈ e.val.target → Φ t (e.val.symm z) ∈ q.val.source →
+      ContDiffAt ℝ 2 (Function.uncurry (fun s ↦ q.val ∘ Φ s ∘ e.val.symm)) (t, z))
+
+include hw f h₀ hΦ hγ ha hd
+
+/-- The spatial slices of a holomorphic gradient flow are complex differentiable
+in arbitrary source and target charts. -/
+theorem differentiableAt_gradient_flow (e q : Chart n X) {z : V} (t : ℝ)
+    (hz : z ∈ e.val.target) (hq : Φ t (e.val.symm z) ∈ q.val.source) :
+    DifferentiableAt ℂ (q.val ∘ Φ t ∘ e.val.symm) z :=
+  differentiableAt_flow_of_chart_velocity (hw.chartGradient f) Φ h₀ hΦ
+    (fun x t ↦ hγ x t trivial) ha hd e q t hz hq
+
+/-- Joint real C² regularity of a holomorphic gradient flow gives complex C²
+regularity of the spatial slices in arbitrary source and target charts. -/
+theorem contDiffAt_gradient_flow (e q : Chart n X) {z : V} (t : ℝ)
+    (hz : z ∈ e.val.target) (hq : Φ t (e.val.symm z) ∈ q.val.source) :
+    ContDiffAt ℂ 2 (q.val ∘ Φ t ∘ e.val.symm) z :=
+  (contDiffAt_flow_of_chart_velocity (hw.chartGradient f) Φ h₀ hΦ
+    (fun x t ↦ hγ x t trivial) ha hd e q t hz hq).of_le (by simp)
 
 end IsPositiveForm
 end LeanGeometry.Kahler

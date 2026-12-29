@@ -12,7 +12,7 @@ the one-form dᶜf. No compactness or global existence of the flow is needed.
 -/
 
 public section
-namespace LeanGeometry.Kahler.IsPositiveForm
+namespace LeanGeometry.Kahler
 
 open KAWA ContinuousAlternatingMap Filter
 open scoped Manifold ContDiff Topology
@@ -31,7 +31,9 @@ private theorem hasDerivAt_curry {E F G : Type*}
   have hd := (D.hasFDerivAt.comp_hasDerivAt t hh).clm_apply hV
   simpa only [Function.comp_apply, map_add, _root_.add_apply] using hd
 
-private theorem hasDerivAt_two_form {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+/-- Product rule for a time-dependent two-form evaluated on two
+time-dependent vectors. -/
+theorem hasDerivAt_two_form {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {A : ℝ → E [⋀^Fin 2]→L[ℝ] ℝ} {B : E [⋀^Fin 2]→L[ℝ] ℝ}
     {U V : ℝ → E} {u v : E} {t : ℝ}
     (hA : HasDerivAt A B t) (hU : HasDerivAt U u t) (hV : HasDerivAt V v t) :
@@ -45,6 +47,8 @@ private theorem hasDerivAt_two_form {E : Type*} [NormedAddCommGroup E] [NormedSp
     change a (Matrix.vecCons x (fun _ : Fin 1 ↦ y)) = _
     rw [show (fun _ : Fin 1 ↦ y) = ![y] by funext i; fin_cases i; rfl]
   simpa only [hD] using hd
+
+namespace IsPositiveForm
 
 variable {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
     [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] {w : ↥(closedForms n X)}
@@ -76,4 +80,5 @@ theorem hasDerivAt_pairing (hw : IsPositiveForm w) (f : FunR) (e : Chart n X)
   have hA := ((w.property.2.1 e (γ t) ht).1.differentiableAt (by simp)).hasFDerivAt
   exact hasDerivAt_two_form (hA.comp_hasDerivAt t hγ) hU hV
 
-end LeanGeometry.Kahler.IsPositiveForm
+end IsPositiveForm
+end LeanGeometry.Kahler
