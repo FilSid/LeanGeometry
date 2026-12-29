@@ -239,6 +239,7 @@ import LeanGeometryTests.ShrinkerDiracExteriorPosDef
 import LeanGeometryTests.ShrinkerDiracHermitianBounds
 import LeanGeometryTests.ShrinkerDiracLeibniz
 import LeanGeometryTests.ShrinkerDiracLogChange
+import LeanGeometryTests.ShrinkerDiracPairing
 import LeanGeometryTests.ShrinkerDiracRellich
 import LeanGeometryTests.ShrinkerDiracRellichGlobal
 import LeanGeometryTests.ShrinkerDiracRiesz
