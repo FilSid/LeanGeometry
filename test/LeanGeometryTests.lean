@@ -245,6 +245,7 @@ import LeanGeometryTests.ShrinkerEmbeddedRegular
 import LeanGeometryTests.ShrinkerEmbeddedVelocity
 import LeanGeometryTests.ShrinkerEndomorphism
 import LeanGeometryTests.ShrinkerEquations
+import LeanGeometryTests.ShrinkerEquivariantVolume
 import LeanGeometryTests.ShrinkerEquivariantVolumeLocal
 import LeanGeometryTests.ShrinkerEquivariantVolumePrimitive
 import LeanGeometryTests.ShrinkerEvolution
