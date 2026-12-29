@@ -245,6 +245,7 @@ import LeanGeometryTests.ShrinkerDiracRiesz
 import LeanGeometryTests.ShrinkerDiracSection
 import LeanGeometryTests.ShrinkerDiracSmoothing
 import LeanGeometryTests.ShrinkerDiracSmoothingCommutator
+import LeanGeometryTests.ShrinkerDiracSmoothingDualGraph
 import LeanGeometryTests.ShrinkerDiracSmoothingEstimate
 import LeanGeometryTests.ShrinkerDivergence
 import LeanGeometryTests.ShrinkerDrift
