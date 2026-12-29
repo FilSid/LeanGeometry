@@ -524,6 +524,7 @@ import LeanGeometryTests.ShrinkerMeasureBall
 import LeanGeometryTests.ShrinkerMeasureChange
 import LeanGeometryTests.ShrinkerMeasureContinuity
 import LeanGeometryTests.ShrinkerMeasureDisintegration
+import LeanGeometryTests.ShrinkerMeasureFamily
 import LeanGeometryTests.ShrinkerMeasureFiber
 import LeanGeometryTests.ShrinkerMeasureFlow
 import LeanGeometryTests.ShrinkerMeasureFrame
@@ -533,6 +534,7 @@ import LeanGeometryTests.ShrinkerMeasureJacobian
 import LeanGeometryTests.ShrinkerMeasureNormalization
 import LeanGeometryTests.ShrinkerMeasureRestriction
 import LeanGeometryTests.ShrinkerMeasureSection
+import LeanGeometryTests.ShrinkerMeasureSlice
 import LeanGeometryTests.ShrinkerMeasureTransport
 import LeanGeometryTests.ShrinkerMeasureZero
 import LeanGeometryTests.ShrinkerMetric
