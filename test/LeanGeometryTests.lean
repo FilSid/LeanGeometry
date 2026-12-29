@@ -454,6 +454,7 @@ import LeanGeometryTests.ShrinkerGrowthDerivative
 import LeanGeometryTests.ShrinkerGrowthLimit
 import LeanGeometryTests.ShrinkerHamilton
 import LeanGeometryTests.ShrinkerHamiltonLocal
+import LeanGeometryTests.ShrinkerHarmonicBochner
 import LeanGeometryTests.ShrinkerHolomorphic
 import LeanGeometryTests.ShrinkerHomogeneousBound
 import LeanGeometryTests.ShrinkerHomogeneousCutoff
@@ -816,6 +817,8 @@ import LeanGeometryTests.ShrinkerSplitting
 import LeanGeometryTests.ShrinkerStokes
 import LeanGeometryTests.ShrinkerSublevelCutoff
 import LeanGeometryTests.ShrinkerSubmersionCharts
+import LeanGeometryTests.ShrinkerSubmersionDescent
+import LeanGeometryTests.ShrinkerSubmersionGradientFrame
 import LeanGeometryTests.ShrinkerSubmersionRegular
 import LeanGeometryTests.ShrinkerSubmersionRegularFlow
 import LeanGeometryTests.ShrinkerSupport
