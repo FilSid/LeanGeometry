@@ -567,6 +567,7 @@ import LeanGeometryTests.ShrinkerHorizontalZeroFiber
 import LeanGeometryTests.ShrinkerIntegralBound
 import LeanGeometryTests.ShrinkerInvariant
 import LeanGeometryTests.ShrinkerInverseMetric
+import LeanGeometryTests.ShrinkerIsometricFlowClosure
 import LeanGeometryTests.ShrinkerJointProjection
 import LeanGeometryTests.ShrinkerKahlerRigidity
 import LeanGeometryTests.ShrinkerLaplace
