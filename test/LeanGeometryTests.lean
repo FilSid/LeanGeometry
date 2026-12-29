@@ -526,6 +526,7 @@ import LeanGeometryTests.ShrinkerRealConnection
 import LeanGeometryTests.ShrinkerRealCoordinates
 import LeanGeometryTests.ShrinkerRealCurvature
 import LeanGeometryTests.ShrinkerRealGeodesic
+import LeanGeometryTests.ShrinkerRealGrowthIndex
 import LeanGeometryTests.ShrinkerRealHessian
 import LeanGeometryTests.ShrinkerRealIndex
 import LeanGeometryTests.ShrinkerRealKoszul
