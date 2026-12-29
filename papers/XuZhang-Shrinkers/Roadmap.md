@@ -8,16 +8,56 @@ Use [AGENTS.md](../../AGENTS.md), [the workflow](../../roadmap/agent-workflow.md
 Base 9e547bf38b6d9bc983cf9afde51b6927f2e76054. No source claim is frozen.
 One PR only after joint acceptance. Do not merge.
 
-1. **Current task.** Keep all four claims unfrozen at the author's
-   request. The next mathematical step is to address the author's
-   forthcoming changes. Recheck the affected source statements, proofs,
-   independent comparisons and tests before seeking confirmation again.
-   Do not publish. The candidate mathematical revision is
-   `96f3c171e58eb8fd41080d0a0d899bc9c49fc422`. See the
-   [joint review](Review.md#joint-review-at-96f3c171) for its scope.
-   Run the contribution check again against the current destination
-   before any eventual submission.
+**Current task. The author reopened the argument at c061b5bf.**
+Read the [new source requirements](Reviews/SourceOrderExpectationLocal.md).
+Keep all four statements unfrozen. Work toward the actual associated
+polarized Fano fibration in Xu–Zhang lines 259–303, 539–550 and the
+simple connectivity used in lines 778–784. The alternative proof
+that supplies a trivialized holomorphic family after obtaining parallel
+fields does not satisfy this request. Do not use a preliminary splitting
+or whole-space rigidity to construct the fibration or prove the topology
+in this route. No permission to publish at this stage.
 
+1. **Sun–Zhang, pp. 5–12.** For a complete Kähler–Ricci shrinker at
+   any positive scale, establish scalar nonnegativity, properness,
+   the gradient and Killing flows, and finiteness of the universal
+   covering without a Ricci sign. Check the compact case separately.
+   Current independent tasks are the scalar drift identity, distance
+   support estimate, compact isometry closure, perturbation of the
+   moment map and coverings of reduced levels.
+2. **Structure.** Construct the Hamiltonians, rational circle,
+   reductions and their log pairs. Establish the high-level
+   stabilization, generation, equivariant embedding and Stein
+   factorization. The requested output of Sun–Zhang 3.1 is an actual
+   polarized Fano fibration and quasi-projectivity. Prove 3.10
+   independently of the smooth splitting. Search external Lean
+   sources and verify the exact hypotheses and licenses before reuse.
+3. **Xu–Zhang.** Work on the regular part of that same fibration,
+   without assuming a globally smooth affine base or a holomorphic
+   trivialization. Supply the direct image for varying complex fibers.
+   Use the original descent, measure equality, saturation, Bochner
+   identities, complete horizontal leaves, density and global de Rham
+   argument. Recheck the dependencies of 1.2 and both corollaries.
+4. **Corollary 1.4.** Keep the original wording “is rigid”. Its
+   Kähler conclusion is directly the global holomorphic isometry
+   with a compact Fano Kähler–Einstein manifold times the complex
+   Gaussian, with no quotient group in this statement or deduction.
+   Keep the complex dimensions, the backward pullback identity,
+   and the integral on that same factor. The general Riemannian
+   quotient comparison is separate and is not a paper target.
+5. **Theorem 1.5.** Preserve the independently checked singular
+   argument. Recheck users affected by any shared change. Before a
+   new freeze, obtain current independent judgments and author
+   confirmation. Changes to the registered upstream entries mean
+   the branch checker requests main-library evidence at the final
+   head. Run it again for the actual destination and revision.
+
+## Earlier analytic route through 96f3c171
+
+The following passes and qualifications describe the earlier
+development only. Reuse individual proved inputs where applicable.
+
+1. **Separation of the family proof.**
    At 5c641d4f the direct image still received the auxiliary parallel
    frame. This has been resolved in the application. The replacement
    for the external fibration input (74daad79) supplies a holomorphic

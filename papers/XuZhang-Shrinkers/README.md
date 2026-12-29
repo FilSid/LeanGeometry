@@ -10,13 +10,17 @@ sources and the scope of the public results needed for the smooth claims.
 The [source record](Expectations.md) identifies the supplied PDF and TeX
 by hash, locates the passages and sets out the required hypotheses and
 joint conclusions. No erratum or change of statement has been adopted.
-All four statements now have Lean proofs under the conventions below.
-The [joint review](Review.md#joint-review-at-96f3c171) accepts the
-smooth argument at 96f3c171 with the analytic prerequisite described
-below. The [cone review](Review.md#theorem-15-at-e7c2ab90) accepts
-both dimensions at e7c2ab90. Its 192 library dependencies are unchanged.
-The author has requested that all four claims remain **unfrozen**
-pending further comments. Joint acceptance and upstream CI are outstanding.
+**All four claims remain unfrozen.** The author requires the associated
+polarized Fano fibration itself and the simple connectivity input in
+their original places. The [earlier analytic proof](Review.md#joint-review-at-96f3c171)
+is a separate result. Its production of the input family already uses
+parallel fields. Theorem 1.2 and its corollaries are open for the
+requested proof order. The [cone review](Review.md#theorem-15-at-e7c2ab90)
+covers both dimensions with the conventions described below. See the
+[revised source criteria](Reviews/SourceOrderExpectationLocal.md).
+
+The table lists available results for comparison. Joint acceptance and
+upstream CI are outstanding.
 
 | Result | Public application | Independent check |
 | --- | --- | --- |
@@ -42,6 +46,10 @@ The [metric client](../../test/LeanGeometryTests/ShrinkerMetric.lean)
 checks the Einstein case at zero potential.
 
 ## Theorem 1.2, §3
+
+The following describes the earlier analytic proof. The
+[current task](Roadmap.md#current-task) records the open structural
+theorems and the changes needed to implement the requested argument.
 
 [ShrinkerRegularSplitting](../../LeanGeometry/Bridges/Kahler/ShrinkerRegularSplitting.lean)
 gives the holomorphic isometry, the common compact shrinker with
@@ -265,8 +273,11 @@ of rigidity on p. 3 do we identify the real Euclidean factor with
 ℝ²ᵏ. The [independent comparison](Reviews/ComplexRigidityVerdictLocal.md)
 tests both the normalized formula and the inverse holomorphic map.
 
+### Separate comparison with Riemannian terminology
+
+The general metric definition is outside the requested Kähler proof.
 [ShrinkerFanoRigidity](../../LeanGeometry/Bridges/Kahler/ShrinkerFanoRigidity.lean)
-proves the statement `isRigid_of_constant_scalar`. It also proves
+proves the implication `isRigid_of_constant_scalar`. It also proves
 `isRigid_iff_exists_fano_kahler_einstein_product` for any connected
 complete Kähler–Ricci shrinker. The [Riemannian definition](../../LeanGeometry/Bridges/Kahler/RigidQuotient.lean)
 allows a finite isometric quotient of a real Einstein manifold times a

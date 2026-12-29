@@ -9,6 +9,10 @@ to the supplied TeX. This is scope selection for supporting mathematics.
 A projection, a sign estimate or a topological conclusion used below
 must itself be proved from the source hypotheses before acceptance.
 
+The author has requested the actual Sun–Zhang results at their two
+uses in Xu–Zhang. The two analytic substitutions below are preserved
+for comparison only. See [the reopened task](Roadmap.md#current-task).
+
 ## Inputs used at 96f3c171
 
 The three source assessments below record the initial plan. The
