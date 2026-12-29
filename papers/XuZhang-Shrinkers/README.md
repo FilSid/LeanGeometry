@@ -10,7 +10,11 @@ sources and the scope of the public results needed for the smooth claims.
 The [source record](Expectations.md) identifies the supplied PDF and TeX
 by hash, locates the passages and sets out the required hypotheses and
 joint conclusions. No erratum or change of statement has been adopted.
-**Theorem 1.2, Corollaries 1.3 and 1.4, and Theorem 1.5 remain open.**
+**Theorem 1.2 and Corollaries 1.3 and 1.4 remain open.** For Theorem 1.5
+the [independent verdict](Review.md#theorem-15-at-e7c2ab90) accepts the
+positive-dimensional and point clients at e7c2ab90, in the analytic
+and Cartier presentation with the specified non-pluripolar product.
+Author confirmation, final acceptance and upstream CI are outstanding.
 The [independent review](Review.md) and its [flow addendum](Review.md#flow-variation-addendum) cover the initial 32 modules and subsequent revisions listed there.
 These claims remain unfrozen pending completion and author confirmation.
 
@@ -22,12 +26,25 @@ length metric, a smooth real potential with holomorphic metric gradient,
 and Ric + ddC f = aω for arbitrary positive a. Here ddC is i∂∂̄. The
 noncompact definitions in RicciDensity and ConeGradient agree with
 the existing compact Kähler constructions. Connectedness is separate.
-ProductScalar uses the complex trace. Identifying it with half the
-Riemannian scalar in an independent tensor convention remains separate.
+ProductScalar uses the complex trace. [ShrinkerRealScalar](../../LeanGeometry/Bridges/Kahler/ShrinkerRealScalar.lean)
+proves the Riemannian trace is twice this scalar on the same metric.
+[ShrinkerProper](../../LeanGeometry/Bridges/Kahler/ShrinkerProper.lean)
+gives compact sublevels for the unshifted potential when this trace is
+nonnegative.
 The [metric client](../../test/LeanGeometryTests/ShrinkerMetric.lean)
 checks the Einstein case at zero potential.
 
 ## Theorem 1.2, §3
+
+The [compact case](../../LeanGeometry/Geometry/Kahler/CompactProduct.lean)
+uses the original shrinker as the second factor, including in dimension
+zero. The noncompact argument now has
+[homogeneous differential bounds](../../LeanGeometry/Bridges/Kahler/ShrinkerHomogeneousBound.lean),
+[scalar mass concavity on compact fibers](../../LeanGeometry/Bridges/Kahler/FiberVarianceConcavity.lean)
+and [parallelism conditional on the regular-fiber estimates](../../LeanGeometry/Bridges/Kahler/SmoothVolumeParallel.lean).
+The [current roadmap](Roadmap.md#current-task) distinguishes the
+proved estimates from the remaining geometric constructions.
+
 
 [GradientMonotonicity](../../test/LeanGeometryTests/ShrinkerMonotonicity.lean)
 uses the Hamilton shift and common local trajectory to test both

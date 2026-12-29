@@ -8,31 +8,67 @@ Use [AGENTS.md](../../AGENTS.md), [the workflow](../../roadmap/agent-workflow.md
 Base 9e547bf38b6d9bc983cf9afde51b6927f2e76054. No source claim is frozen.
 One PR only after joint acceptance. Do not merge.
 
-1. A4. The full real soliton equation now uses the Levi-Civita
-   Ricci tensor (a486c4cf). Countability and the speed estimate are
-   available. Finish the arbitrary-weight index lemma, the minimizing
-   geodesic estimate and the Hopf–Rinow application. Transfer properness
-   to the original unshifted potential, including dimension zero.
-2. B1–2. The full induced volume, its Ricci pullback and the auxiliary
-   positive fiber metric now use a common splitting (through ca9884ec).
-   Use the normalized chart formula f29c6b0b and gluing 046db2f9 to turn
-   orthogonality into a weak chart equation. Apply elliptic regularity
-   to remove the extra regularity input of 3c872b0d, then specialize
-   to the scalar score. In parallel move the measure formula to the
-   maximal atlas for disintegration. The transported family and
-   log-concavity argument remain open.
-3. B3. Homogeneous coordinate energy ac22dcbb and arbitrary-scale
-   Hamilton drift 87405393 are ready. Combine the real weighted
-   Bochner calculation through 3a160320, comparison ceff5cf1 and a
-   smooth barrier on large sublevels to obtain the sharp exponent.
-4. C7 and D. The actual TauCeti elliptic regularity import now builds.
-   Complete the weak Levi to projected limit chain and apply it on
-   the same flow as PrimitiveFibers. The backward projection derivative
-   at 1663a860 is a local step only. Global parallelism and product
-   descent remain open. A5 still needs the analytic projection itself.
-5. Theorem 1.5. Finish executing the new independent source clients
-   for f054d378 and preserve the first judgment, presentation and
-   current conventions. No publication before all four claims pass.
+1. **Current integration.** The original complete potential is proper
+   with compact sublevels under nonnegative scalar curvature, including
+   dimension zero (80e19fb9). Its real Ricci tensor, scalar trace, and
+   countable cover are identified at a486c4cf, e7c2ab90 and 3a79c004.
+   For A5, obtain the sharp two-sided radial growth via the index
+   inequality b1a06ef0. The integrator must combine the radial growth
+   with the variable-time derivative estimate in the next section.
+2. **B1–2.** Commit 40ac2191 glues local disintegration by a countable
+   partition. The common chart formula 170ca913, the induced metric
+   and volume, and log concavity of transported fiber masses b6485db1
+   are proved. The integrator must choose the simultaneous fiber atlas
+   and turn the ENNReal mass into the real density used in
+   HasConcaveProjectionDensities. Apply the open-fiber version on the
+   entire preimage of each regular ball. Prove the local marginal
+   identity, including the horizontal Jacobian, with the common P.
+3. **B3 and C7.** The uniform bound required by PrimitiveFibers now
+   follows on every compact set for any finite tuple of homogeneous
+   holomorphic coordinates of real rates (839c2328). It requires no
+   separate flow regularity, moment, exhaustion or countability input.
+   SmoothVolumeTrace (52d93a37) gives the smooth limit on the same flow
+   subject to regular projection data, the differential and log mass
+   bounds. Remove those last two inputs once B1–2 is assembled.
+4. **D.** The full projection Hessian ee1dff2f, backward flow f687d0cc
+   and holomorphic projection 6f71d4ec imply parallelism everywhere
+   (37159159). The rescaled isometry intertwines curvature by a90816a4.
+   Assemble horizontal flatness, construct local parallel frames and
+   glue them. The source needs trivial holonomy, a global holomorphic
+   isometric product and compact factor. No assumption of simple
+   connectivity or an already existing splitting is admissible at the
+   endpoint. The compact branch with k=0 is available at 3adae6e8.
+   The real isometry descends by the trivial finite action at 66a5af47.
+5. **Review.** See [the independent comparisons](Review.md#local-independent-reviews-after-the-cloud-handoff).
+   The cone result passes at e7c2ab90 with the stated conventions.
+   The smooth review at ee1dff2f covers six supporting scopes only.
+   Keep the three smooth claims open, including the alternative below.
+
+## Alternative to the analytic projection under investigation
+
+This is a research proposal. It has no source verdict and no complete
+Lean proof. It aims to produce the smooth projection without using a
+fibration. Keep the regular-fiber proof and its independent inputs live.
+
+Write F=f+b≥1 with gradient energy at most 2aF. Along the original
+flow set ε=exp(−2as), Fₛ=εF∘Φₛ, ωₛ=εΦₛ*ω and G=lim Fₛ. On a minimizing
+unit speed segment of length R compare Fₛ at time
+s=T+log(R/r)/a, T≥0. The derivative of 2Fₛ(γ(r))/(ar²) is controlled
+by the norm of γ′−∇f/(ar). The square of this norm is at most
+1−(2F(γ(r))/(ar))′. Sharp radial growth bounds the integrated defect.
+Uniform convergence on fixed compact sublevels should give G/F→1
+at infinity and properness of G. The current tasks are the segment
+estimate, its geometric input and the exhaustion argument.
+
+The next independent steps are a weighted variance inequality on the
+whole manifold and the invariant mixed volume identity. For the former
+use smooth positive volumes with potential v(εF+aUₛ)+δF, where
+ddC Uₛ=ωₛ−εω, and score Fₛ. Control the weak kernel on noncompact
+supports and justify all limits. For the latter deform by ddC Uₛ
+with moment Fₛ−εF. At finite time the comparison volume has coefficient
+u+vε on ω. Neither an identity at ε=0 nor a global variance inequality
+has been assumed. Further tasks include integrability, the top-rank
+limit, saturation, and the same global product and holonomy problem.
 
 Resume local drafts from the sibling scratch directory. The integrator
 owns registration, commits, dependency builds and joint checks. The
