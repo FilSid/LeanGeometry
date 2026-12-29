@@ -1,7 +1,7 @@
 module
 
+public import LeanGeometry.Bridges.Kahler.ShrinkerProjectionDensity
 public import LeanGeometry.Bridges.Kahler.SmoothVolumeParallel
-import LeanGeometry.Bridges.Kahler.ShrinkerProjectionDensity
 import LeanGeometry.Bridges.Kahler.ShrinkerHomogeneousBound
 
 /-! # The smooth parallel limit for a homogeneous projection
@@ -9,6 +9,9 @@ import LeanGeometry.Bridges.Kahler.ShrinkerHomogeneousBound
 Connected regular fibers give concavity on every regular ball.
 The coordinate growth estimate gives the other input to the horizontal
 determinant argument. All limits and tensors refer to the original flow.
+
+A caller may provide the orbit concavity proved by direct image
+curvature. The default derives it from the variation on regular fibers.
 -/
 
 public section
@@ -48,7 +51,10 @@ theorem IsKahlerRicciShrinker.parallel_limit_of_homogeneous_projection
     (rate : Fin m → ℝ)
     (hRate : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ j,
       fderiv ℂ ((i ∘ π) ∘ e.val.symm) z (hs.positive.chartGradient f e z) j =
-        (rate j : ℂ) * i (π (e.val.symm z)) j) :
+        (rate j : ℂ) * i (π (e.val.symm z)) j)
+    (hlog : HasConcaveProjectionDensities hs.positive
+      (hs.positive.scalarTransport Φ (a * (n - d : ℕ))) π i d :=
+        hs.hasConcaveProjectionDensities_of_regular_fibers hR Φ hγ hπ honto hh hC) :
     ∃ (b : ℝ) (G p : FunR), (∀ x, p x = G x / a) ∧
       TendstoLocallyUniformly (fun t x ↦ exp (-2 * a * t) * (f (Φ t x) + b)) G atTop ∧
       (∀ x, 0 ≤ G x) ∧ (∀ t x, G (Φ t x) = exp (2 * a * t) * G x) ∧
@@ -75,7 +81,6 @@ theorem IsKahlerRicciShrinker.parallel_limit_of_homogeneous_projection
   intro _
   have hcard := Fintype.card_congr σ
   simp only [Fintype.card_sum, Fintype.card_fin] at hcard
-  have h := hs.hasConcaveProjectionDensities_of_regular_fibers hR Φ hγ hπ honto hh hC
-  rwa [show n - d = r by omega] at h
+  simpa only [show n - d = r by omega] using hlog
 
 end LeanGeometry.Kahler

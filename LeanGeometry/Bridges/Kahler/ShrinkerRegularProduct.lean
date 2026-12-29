@@ -47,7 +47,10 @@ theorem exists_product_of_homogeneous_projection (hs : IsKahlerRicciShrinker w f
     (rate : Fin m → ℝ)
     (hRate : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ j,
       fderiv ℂ ((i ∘ π) ∘ e.val.symm) z (hs.positive.chartGradient f e z) j =
-        (rate j : ℂ) * i (π (e.val.symm z)) j) :
+        (rate j : ℂ) * i (π (e.val.symm z)) j)
+    (hlog : HasConcaveProjectionDensities hs.positive
+      (hs.positive.scalarTransport Φ (a * (n - d : ℕ))) π i d :=
+        hs.hasConcaveProjectionDensities_of_regular_fibers hR Φ hγ hπ honto hh hC) :
     ∃ (M : Type u) (_ : TopologicalSpace M) (_ : T3Space M)
       (_ : CompactSpace M) (_ : ConnectedSpace M) (_ : ChartedSpace V(n - d) M)
       (_ : IsManifold I(n - d) ω M) (b : ↥(closedForms (n - d) M))
@@ -64,7 +67,7 @@ theorem exists_product_of_homogeneous_projection (hs : IsKahlerRicciShrinker w f
   let τ : Fin n ≃ Fin d ⊕ Fin (n - d) := Fintype.equivOfCardEq (by
     simp only [Fintype.card_fin, Fintype.card_sum, Nat.add_sub_of_le hd])
   obtain ⟨c, G, p, hp, hl, -, -, hG, hlim⟩ :=
-    hs.parallel_limit_of_homogeneous_projection hR Φ hγ τ hπ honto hi hh hregular hC rate hRate
+    hs.parallel_limit_of_homogeneous_projection hR Φ hγ τ hπ honto hi hh hregular hC rate hRate hlog
   let := hs.simplyConnectedSpace hR
   obtain ⟨s, r, Z, hZ, hhol, hrot, hDs, hDr, hss, hrr, hsr, hdZ, hn⟩ :=
     hs.exists_holomorphic_coordinates_of_limit G p hp hG (d := d) (fun e z hz ↦

@@ -54,7 +54,10 @@ theorem IsKahlerRicciShrinker.exists_measure_eq_on_regularValues
     (rate : Fin m → ℝ)
     (hRate : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ j,
       fderiv ℂ ((i ∘ π) ∘ e.val.symm) z (hs.positive.chartGradient f e z) j =
-        (rate j : ℂ) * i (π (e.val.symm z)) j) :
+        (rate j : ℂ) * i (π (e.val.symm z)) j)
+    (hlog : HasConcaveProjectionDensities hs.positive
+      (hs.positive.scalarTransport Φ (a * (n - d : ℕ))) π i d :=
+        hs.hasConcaveProjectionDensities_of_regular_fibers hR Φ hγ hπ honto hh hC) :
     letI : MeasurableSpace X := borel X
     letI : MeasurableSpace Y := borel Y
     letI := hs.complete.sigmaCompactSpace
@@ -114,7 +117,7 @@ theorem IsKahlerRicciShrinker.exists_measure_eq_on_regularValues
   let := hs.complete.sigmaCompactSpace
   have : SecondCountableTopology X := ChartedSpace.secondCountable_of_sigmaCompact V(n) X
   obtain ⟨b,G,H,p,T,hT,hG,hH,hg,hF,hp,hlim,hball⟩ :=
-    hs.exists_measure_eq_of_homogeneous_projection hR Φ hγ σ hπ honto hi hh hC rate hRate
+    hs.exists_measure_eq_of_homogeneous_projection hR Φ hγ σ hπ honto hi hh hC rate hRate hlog
   let ν := (M.map π).restrict S
   refine ⟨b,G,H,p,T,ν,hT,hG,hH,hg,hF,hp,hlim,rfl,?_,?_⟩
   · intro s hs₀ A k

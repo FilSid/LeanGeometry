@@ -54,7 +54,10 @@ theorem IsKahlerRicciShrinker.exists_common_measure_with_fiber_volume
     (rate : Fin m → ℝ)
     (hRate : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ j,
       fderiv ℂ ((i ∘ π) ∘ e.val.symm) z (hs.positive.chartGradient f e z) j =
-        (rate j : ℂ) * i (π (e.val.symm z)) j) :
+        (rate j : ℂ) * i (π (e.val.symm z)) j)
+    (hlog : HasConcaveProjectionDensities hs.positive
+      (hs.positive.scalarTransport Φ (a * (n - d : ℕ))) π i d :=
+        hs.hasConcaveProjectionDensities_of_regular_fibers hR Φ hγ hπ honto hh hC) :
     letI : MeasurableSpace X := borel X
     letI : MeasurableSpace Y := borel Y
     letI := hs.complete.sigmaCompactSpace
@@ -133,7 +136,7 @@ theorem IsKahlerRicciShrinker.exists_common_measure_with_fiber_volume
   let : BorelSpace Y := ⟨rfl⟩
   let := hs.complete.sigmaCompactSpace
   obtain ⟨b,G,H,p,T,ν,hT,hG,hH,hg,hF,hp,hlim,hν,hvol,hball⟩ :=
-    hs.exists_measure_eq_on_regularValues hR Φ hγ σ hπ honto hi hh hC rate hRate
+    hs.exists_measure_eq_on_regularValues hR Φ hγ σ hπ honto hi hh hC rate hRate hlog
   refine ⟨b,G,H,p,T,ν,hT,hG,hH,hg,hF,hp,hlim,hν,hvol,?_,?_⟩
   · intro Ψ heq
     obtain ⟨Φ',_,hΦ',hreg⟩ := hs.exists_gradient_flow hR

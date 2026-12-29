@@ -1,5 +1,6 @@
 module
 
+public import LeanGeometry.Bridges.Kahler.ShrinkerProjectionDensity
 public import LeanGeometry.Bridges.Kahler.ShrinkerMeasureSection
 public import LeanGeometry.Bridges.Kahler.PrimitiveFibers
 import LeanGeometry.Bridges.Kahler.RegularDescent
@@ -7,7 +8,6 @@ import LeanGeometry.Bridges.Kahler.PrimitiveSmooth
 import LeanGeometry.Bridges.Kahler.PrimitiveLimit
 import LeanGeometry.Bridges.Kahler.TransportRestriction
 import LeanGeometry.Bridges.Kahler.ShrinkerHomogeneousBound
-import LeanGeometry.Bridges.Kahler.ShrinkerProjectionDensity
 import Mathlib.Tactic.Ring
 
 /-! # Xu–Zhang Proposition 3.5 in regular base coordinates
@@ -17,6 +17,9 @@ holomorphic section. Each formula uses the full inverse image of the
 ball. The constant multiplying the weak Levi determinant is fixed by
 the pushforward with all horizontal slots occupied by the flat form.
 The scalar transport and the Riemannian volumes agree before projection.
+
+A caller may provide the orbit concavity proved by direct image
+curvature. The default derives it from the variation on regular fibers.
 -/
 
 public section
@@ -57,7 +60,10 @@ theorem IsKahlerRicciShrinker.exists_measure_eq_of_homogeneous_projection
     (rate : Fin m → ℝ)
     (hRate : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ j,
       fderiv ℂ ((i ∘ π) ∘ e.val.symm) z (hs.positive.chartGradient f e z) j =
-        (rate j : ℂ) * i (π (e.val.symm z)) j) :
+        (rate j : ℂ) * i (π (e.val.symm z)) j)
+    (hlog : HasConcaveProjectionDensities hs.positive
+      (hs.positive.scalarTransport Φ (a * (n - d : ℕ))) π i d :=
+        hs.hasConcaveProjectionDensities_of_regular_fibers hR Φ hγ hπ honto hh hC) :
     ∃ (b : ℝ) (G : X → ℝ) (H : Y → ℝ) (p : ℝ → FunR) (T : Finset (Fin n)),
       T.card = d ∧ Continuous G ∧ ContinuousOn H (regularValues n d π i) ∧
       (∀ x, π x ∈ regularValues n d π i → G x = H (π x)) ∧
@@ -122,7 +128,6 @@ theorem IsKahlerRicciShrinker.exists_measure_eq_of_homogeneous_projection
     (show d - 1 ≤ _ by rw [Finset.card_univ,Fintype.card_fin]; omega)
   obtain ⟨T,_,hT⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset (Fin n)))
     (show d ≤ _ by rw [Finset.card_univ,Fintype.card_fin]; omega)
-  have hlog := hs.hasConcaveProjectionDensities_of_regular_fibers hR Φ hγ hπ honto hh hC
   rw [show n - d = r by omega] at hlog
   obtain ⟨_,_,_,_,_,hρ⟩ := hs.positive.scalarTransport_spec hs.equation Φ hγ hreg r
   refine ⟨b,G,H,p,T,hT,hG,hH,hg,hF,fun _ _ ↦ rfl,hlim,?_⟩
