@@ -491,6 +491,7 @@ import LeanGeometryTests.ShrinkerMatrixFlowVolume
 import LeanGeometryTests.ShrinkerMeasureBall
 import LeanGeometryTests.ShrinkerMeasureRestriction
 import LeanGeometryTests.ShrinkerMeasureSection
+import LeanGeometryTests.ShrinkerMeasureTransport
 import LeanGeometryTests.ShrinkerMeasureZero
 import LeanGeometryTests.ShrinkerMetric
 import LeanGeometryTests.ShrinkerMixedCofactor
