@@ -754,6 +754,7 @@ import LeanGeometryTests.ShrinkerReebFlow
 import LeanGeometryTests.ShrinkerReebInvariant
 import LeanGeometryTests.ShrinkerRegularDescent
 import LeanGeometryTests.ShrinkerRegularFiber
+import LeanGeometryTests.ShrinkerRegularGeometry
 import LeanGeometryTests.ShrinkerRegularPotential
 import LeanGeometryTests.ShrinkerRegularProduct
 import LeanGeometryTests.ShrinkerRegularSplitting
