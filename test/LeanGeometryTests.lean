@@ -535,6 +535,7 @@ import LeanGeometryTests.ShrinkerLocalPotential
 import LeanGeometryTests.ShrinkerLocalRepresentative
 import LeanGeometryTests.ShrinkerLogPotential
 import LeanGeometryTests.ShrinkerLogSum
+import LeanGeometryTests.ShrinkerLogVolumeOrbit
 import LeanGeometryTests.ShrinkerLogWeights
 import LeanGeometryTests.ShrinkerMatrixEvolution
 import LeanGeometryTests.ShrinkerMatrixFlowTrace
