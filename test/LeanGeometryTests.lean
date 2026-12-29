@@ -218,6 +218,7 @@ import LeanGeometryTests.ShrinkerDriftCoordinate
 import LeanGeometryTests.ShrinkerDriftEigenfunction
 import LeanGeometryTests.ShrinkerDriftEnergy
 import LeanGeometryTests.ShrinkerDriftMoment
+import LeanGeometryTests.ShrinkerDriftScale
 import LeanGeometryTests.ShrinkerEinstein
 import LeanGeometryTests.ShrinkerEmbeddedRegular
 import LeanGeometryTests.ShrinkerEmbeddedVelocity
