@@ -312,6 +312,7 @@ import LeanGeometryTests.ShrinkerDirectImageMixed
 import LeanGeometryTests.ShrinkerDirectImageScore
 import LeanGeometryTests.ShrinkerDirectImageTranslations
 import LeanGeometryTests.ShrinkerDirectImageVariation
+import LeanGeometryTests.ShrinkerDirectImageVolume
 import LeanGeometryTests.ShrinkerDivergence
 import LeanGeometryTests.ShrinkerDrift
 import LeanGeometryTests.ShrinkerDriftBochner
