@@ -56,7 +56,27 @@ example (hb : IsKahler b) {U : Set X} (hU : IsOpen U) (e : Chart n X)
   refine ⟨C ε,?_⟩
   intro a w hw hc t ht z hz
   have hf := hw 1 zero_lt_one le_top
-  have ha := hf.2.2.choose 0 ⟨le_rfl,zero_lt_one⟩
-  rw [hf.2.1] at ha
-  obtain ⟨_,H⟩ := hC a ha
+  obtain ⟨_, H⟩ := hC a (hf.initial_kahler zero_lt_one)
   exact (H ⊤ w hw (fun s h _ ↦ hc s h) t (hε.le.trans ht) ENNReal.ofReal_lt_top z hz).2 ε hε ht
+
+-- The order-one input of negative_smooth_convergence_of_interior_estimate.
+-- Choose a single bound before the initial metric on the unit interval.
+example (hb : IsKahler b) (e : Chart n X) (K : Set V)
+    (hK : IsCompact K) (hs : K ⊆ e.val.target) (D : ℝ) (hD : 0 < D) :
+    ∃ A : ℝ, ∀ (a : ↥(closedForms n X)) (v : ℝ → ↥(closedForms n X)),
+      IsKahlerRicciFlow a v 1 →
+      (∀ σ ∈ Ico (0 : ℝ) 1, ∀ (f : Chart n X) y, y ∈ f.val.target → ∀ u : V,
+        D⁻¹ * b.val f y ![u, Complex.I • u] ≤ (v σ).val f y ![u, Complex.I • u] ∧
+        (v σ).val f y ![u, Complex.I • u] ≤ D * b.val f y ![u, Complex.I • u]) →
+      ∀ z ∈ K, ‖iteratedFDeriv ℝ 1 ((v (1/2)).val e) z‖ ≤ A := by
+  obtain ⟨C, hC⟩ := chart_derivative_bound_of_comparison hb isOpen_univ e hK hs
+    (fun _ _ ↦ mem_univ _) hD
+  refine ⟨C (1/2), ?_⟩
+  intro a v hv hc z hz
+  obtain ⟨_, H⟩ := hC a (hv.initial_kahler zero_lt_one)
+  have hflow := (isKahlerRicciFlowOn_ofReal_iff zero_lt_one).mpr hv
+  have hlt {s : ℝ} : ENNReal.ofReal s < ENNReal.ofReal 1 ↔ s < 1 :=
+    ENNReal.ofReal_lt_ofReal_iff zero_lt_one
+  have ht : (0 : ℝ) < 1/2 := half_pos zero_lt_one
+  exact (H _ v hflow (fun t ht ht' f y hy _ ↦ hc t ⟨ht, hlt.mp ht'⟩ f y hy)
+    _ ht.le (hlt.mpr (half_lt_self zero_lt_one)) z hz).2 _ ht le_rfl
