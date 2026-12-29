@@ -8,12 +8,14 @@ Use [AGENTS.md](../../AGENTS.md), [the workflow](../../roadmap/agent-workflow.md
 Base 9e547bf38b6d9bc983cf9afde51b6927f2e76054. No source claim is frozen.
 One PR only after joint acceptance. Do not merge.
 
-1. **Current task.** Assemble the original constant-scalar argument
-   using c18a07be, the product and 13b82c6d, with the real Einstein
-   and finite quotient witnesses for the very same factor. In parallel
-   construct the proper equivariant projection before any product on X,
-   then apply the regular-base argument to that map. Keep the alternate
-   proof separate. Verify with independent clients from real inputs.
+1. **Current task.** Verify a common projection in the full volume
+   identity (cf361795), horizontal submersion, anticanonical curvature in
+   all base directions, JW invariance and concavity. Apply the full
+   fiber and product conclusions on that same projection. Compare
+   with the source, including how the analytic fibration is supplied.
+   Reopen changed clients after the gradient-flow generalization.
+   Complete the integration checks, root import and final reviews.
+   Run the contribution check only on the committed branch.
 2. **Analytic fibration input.** The whole-space argument supplies a
    smooth limit, without assuming an algebraic fibration. Use its
    parallel frame and proper growth (91cf9730) for holomorphic
@@ -21,7 +23,9 @@ One PR only after joint acceptance. Do not merge.
    Proper holomorphic submersions to a complex vector space have
    connected fibers by local convexity and properness (e091dad3).
    All values are regular and the flow descends uniquely (249d5acf).
-   Keep these witnesses together before constructing translations.
+   The resulting map, the full regular locus and its common flow
+   are proved from the shrinker at e1b10d44. The construction already
+   uses the parallelism from the auxiliary projection estimate.
    This method uses a stronger auxiliary projection estimate than
    Sun–Zhang. It does not prove their general structure theorem.
 3. **Xu–Zhang §3.** For a given homogeneous projection, the local
@@ -30,17 +34,26 @@ One PR only after joint acceptance. Do not merge.
    The measure and transport results at 939d828c give μₛ = ν = μ
    with the weak Levi form of G/a on the regular base. The normalized
    mixed volume disintegration (f6bc46c6) identifies its coefficient
-   with 2^d V_F almost everywhere (8b32ddab). Extend to every fiber.
-   Preserve the original local L¹, monotonicity and saturation steps.
-   Prove Riemannian submersion and flatness for the same base,
-   identify the rank-one anticanonical metric, its curvature in
-   base directions and JW invariance. The full higher-rank direct
-   image theorem remains separate. Do not infer a fibration from
-   the final splitting.
+   with 2^d V_F first almost everywhere (8b32ddab) and then on
+   every regular fiber (71cf3d17). Proposition 3.5 at cf361795 uses
+   the same projection and volume at every time. The component
+   quotient case also gives transport at negative times (93def7f2).
+   The local L¹, monotonicity and saturation steps give the projection
+   in the proof of 7abae659. At 7cc5657c each compact connected
+   regular fiber fills an entire slice, giving compactness. The
+   rank-one curvature argument is being extended to all directions
+   on locally holomorphically trivial families. The general case with
+   nontrivial variation of complex structure, and the full higher-rank
+   direct image theorem, are separate from the application here.
 4. **Theorems and review.** Simple connectivity is now proved at
    33ce26f6. The auxiliary splitting and the positive-point
    corollary are at 893afbd7, with no topological assumption beyond
-   the connected Hausdorff manifold setting. See the
+   the connected Hausdorff manifold setting. The regular-base
+   splitting with centered Gaussian potential and Corollary 1.3
+   are at 09f83768. Corollary 1.4 uses the complete gradient flow
+   before any Ricci sign (c18a07be), then this splitting, compact
+   integration (13b82c6d) and the real Einstein and trivial quotient
+   witnesses with the same Gaussian potential (71cb85a8). See the
    [review index](Review.md#local-independent-reviews-after-the-cloud-handoff).
    1.5 passes at e7c2ab90 with the recorded conventions. Supporting
    smooth and growth reviews are at ee1dff2f and 7e96309e. Corollary
@@ -73,9 +86,10 @@ modulo constants (2bdd06eb). Local Friedrichs approximation and weak
 duality give dense range (2b297327), and local Rellich estimates give
 compactness in the graph norm (c72fbcb5). The smooth cyclic character
 multipliers (1300520b) and the graph argument (9c850ebb) now rule out
-the free action. No index or fixed-point theorem is assumed. Generalize
-the compact calculation to positive Ricci potentials without a
-holomorphic gradient, retaining the shrinker applications.
+the free action. No index or fixed-point theorem is assumed. At 039f3108 the
+compact argument works with the weighted Ricci equation alone. It
+derives invariance of the potential under holomorphic isometries and
+no longer needs a holomorphic gradient.
 
 ## Whole-space projection and compactness
 

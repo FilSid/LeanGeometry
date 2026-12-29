@@ -10,7 +10,9 @@ sources and the scope of the public results needed for the smooth claims.
 The [source record](Expectations.md) identifies the supplied PDF and TeX
 by hash, locates the passages and sets out the required hypotheses and
 joint conclusions. No erratum or change of statement has been adopted.
-**Theorem 1.2 and Corollary 1.4 remain open.** Corollary 1.3 passes
+All four statements now have Lean proofs under the conventions below.
+The complete source comparison and joint acceptance are in progress.
+Corollary 1.3 passes
 [independent review](Reviews/CompactReviewLocal.md) at 1705842a. For Theorem 1.5
 the [independent verdict](Review.md#theorem-15-at-e7c2ab90) accepts the
 positive-dimensional and point clients at e7c2ab90, in the analytic
@@ -36,6 +38,27 @@ The [metric client](../../test/LeanGeometryTests/ShrinkerMetric.lean)
 checks the Einstein case at zero potential.
 
 ## Theorem 1.2, §3
+
+[ShrinkerRegularSplitting](../../LeanGeometry/Bridges/Kahler/ShrinkerRegularSplitting.lean)
+gives the holomorphic isometry, the common compact shrinker with
+nonnegative Ricci and the original potential in Gaussian normal form.
+The theorem is valid for d = 0 and d = n and all scales a > 0.
+The regular-base proof in
+[ShrinkerRegularProduct](../../LeanGeometry/Bridges/Kahler/ShrinkerRegularProduct.lean)
+works for a given homogeneous map with conull regular preimage. It
+obtains a parallel limit via the local volume equality, integrates a
+parallel frame and identifies every regular fiber with a full slice.
+
+[ShrinkerFibration](../../LeanGeometry/Bridges/Kahler/ShrinkerFibration.lean)
+provides that map by an additional whole-space estimate under Ric ≥ 0.
+This step uses a parallel frame on X before the regular-base proof.
+The map is constructed before any global product on X. These results
+do not give the general Sun–Zhang structure theorem without Ricci sign.
+[ShrinkerSplitting](../../LeanGeometry/Bridges/Kahler/ShrinkerSplitting.lean)
+retains the shorter alternative proof. The covering argument in
+[ShrinkerSimplyConnected](../../LeanGeometry/Bridges/Kahler/ShrinkerSimplyConnected.lean)
+uses this analytic construction on the cover and the compact Dirac
+obstruction. See the [proof order](Roadmap.md#compact-covering-obstruction).
 
 The [compact case](../../LeanGeometry/Geometry/Kahler/CompactProduct.lean)
 uses the original shrinker as the second factor, including in dimension
@@ -69,8 +92,8 @@ chart by first comparing pullbacks on the same domain.
 [FiberMetricLimit](../../test/LeanGeometryTests/ShrinkerFiberMetricLimit.lean)
 builds those charts, sections and weak blocks for one descended flow
 and potential, assuming a proper surjective projection with the stated
-holomorphic descent and compact chain hypotheses. The construction of
-such a projection remains open.
+holomorphic descent and compact chain hypotheses. The later regular-base
+theorems use the compact connected complex fibers directly.
 
 - **Volume.** FiberDensityCurvature derives the second derivative and
   concavity of the log density in holomorphic orbit coordinates.
@@ -82,9 +105,12 @@ such a projection remains open.
   application uses the mixed Stokes identity from PrimitiveNormalized.
   PrimitiveVerticalTest and PrimitiveDerivative compute the vertical
   pushforward on smooth tests, and PrimitiveConstantMeasure turns zero
-  distributional derivatives into a positive constant density. The
-  remaining transfers are tracked in the [roadmap](Roadmap.md).
-  FiberDensity gives the equality and saturation steps.
+  distributional derivatives into a positive constant density.
+  [ShrinkerMeasureProposition](../../LeanGeometry/Bridges/Kahler/ShrinkerMeasureProposition.lean)
+  gives μₛ = ν = μ on the same regular base, the weak Levi formula
+  and intrinsic fiber volume on each ball. In Euclidean coordinates
+  the factor is 2^d V_F. FiberDensity gives the equality and saturation
+  steps.
 - **Horizontal distribution.** HorizontalSpectrum uses the spectral theorem
   and the equality of pushforward measures to obtain a projection and its
   trace. HorizontalSubmersion recovers the horizontal isometry and kernel.
@@ -106,8 +132,8 @@ such a projection remains open.
   uses the auxiliary projection argument to obtain a product.
   [The deck reduction](../../LeanGeometry/Bridges/Kahler/ShrinkerCoverObstruction.lean)
   proves that failure of simple connectivity would give a free compact
-  action. Excluding this action, providing the original fibration
-  and recording the measure equality of Proposition 3.5 remain open.
+  action. [DiracFixedPoint](../../LeanGeometry/Bridges/Kahler/DiracFixedPoint.lean)
+  excludes it even under the weighted Ricci equation alone.
 
 ## Corollary 1.3, §1
 
@@ -116,7 +142,8 @@ proves compactness directly from the complete shrinker, nonnegative
 Ricci and one positive definite point. The [independent client](../../test/independent/XuZhangCompactness.lean)
 checks the conclusion starting with the real tensor equation. This
 uses the [whole-space argument](Roadmap.md#whole-space-projection-and-compactness).
-The source deduction via the product remains a separate client.
+The source deduction via the product is
+[compactSpace_via_regular_fibers](../../LeanGeometry/Bridges/Kahler/ShrinkerRegularSplitting.lean).
 
 [DenseCompact](../../test/LeanGeometryTests/ShrinkerDenseCompact.lean)
 also gives a route before the final product theorem. At every point of
@@ -124,15 +151,14 @@ volume equality a positive-dimensional base supplies a nonzero direction
 of unchanged length, hence a Ricci-null vector. The determinant of the Ricci
 matrix is continuous and nonzero near the specified point. Dense equality
 therefore forces a zero-dimensional base chart, whose compact fiber is open
-and closed. Existence of this fibration and density equality are still open.
+and closed. The fibration and the corresponding equality are supplied above.
 
 
 [The compactness client](../../test/LeanGeometryTests/ShrinkerCompactFactor.lean)
 uses a splitting and a compact immersed fiber. Strict positivity at just
 one point forces the second projection to have injective differential.
 The dimension count removes the Euclidean factor, giving compactness
-of the original space. Producing those inputs from Ricci nonnegativity
-is the missing implication of Theorem 1.2.
+of the original space.
 
 [The local monotonicity client](../../test/LeanGeometryTests/ShrinkerMonotonicity.lean)
 uses nonnegative Ricci to obtain one Hamilton shift and a joint solution
@@ -144,7 +170,7 @@ interval is obtained.
 
 [ConstantScalar](../../LeanGeometry/Geometry/Kahler/ConstantScalar.lean)
 proves the compact Einstein conclusion directly by taking the trace,
-evaluating at extrema and applying Stokes to the exact primitive form.
+integrating it and applying Stokes to the exact primitive form.
 It gives constancy of the potential on every connected component.
 Given a product and compact factor, ProductScalar and ProductEinstein
 transfer the curvature and prove that the very same factor is Einstein.
@@ -168,8 +194,15 @@ gives contraction and Lie derivative zero along the gradient. The trace
 recurrence for P = g⁻¹Ric then yields P² = aP and nonnegative Ricci
 including at critical points. No global flow is required here.
 
-**Open.** Apply the still missing splitting of Theorem 1.2 to this sign
-and identify the original real product and compact Einstein factor.
+[ConstantScalarFlow](../../LeanGeometry/Bridges/Kahler/ConstantScalarFlow.lean)
+constructs the complete flow from the affine squared speed, without
+assuming Ricci nonnegativity. It proves the pullback identity on pairs
+of vectors and takes the backward limit as in the manuscript.
+[ShrinkerRigidity](../../LeanGeometry/Bridges/Kahler/ShrinkerRigidity.lean)
+applies the regular-base splitting to this sign. The same compact
+factor is Einstein for the real Ricci tensor. The actual quotient
+by the trivial finite group has the product metric, and the original
+potential is a centered real Gaussian plus one constant.
 
 ## Theorem 1.5, §4
 
