@@ -523,6 +523,7 @@ import LeanGeometryTests.ShrinkerRealKoszul
 import LeanGeometryTests.ShrinkerRealMetric
 import LeanGeometryTests.ShrinkerRealPair
 import LeanGeometryTests.ShrinkerRealProduct
+import LeanGeometryTests.ShrinkerRealProductQuotient
 import LeanGeometryTests.ShrinkerRealProper
 import LeanGeometryTests.ShrinkerRealScalar
 import LeanGeometryTests.ShrinkerRealSoliton
