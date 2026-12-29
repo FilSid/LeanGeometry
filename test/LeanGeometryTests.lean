@@ -240,6 +240,7 @@ import LeanGeometryTests.ShrinkerDiracHermitianBounds
 import LeanGeometryTests.ShrinkerDiracLeibniz
 import LeanGeometryTests.ShrinkerDiracLogChange
 import LeanGeometryTests.ShrinkerDiracMultiplier
+import LeanGeometryTests.ShrinkerDiracMultiplierSymbol
 import LeanGeometryTests.ShrinkerDiracNorm
 import LeanGeometryTests.ShrinkerDiracOperator
 import LeanGeometryTests.ShrinkerDiracPairing
