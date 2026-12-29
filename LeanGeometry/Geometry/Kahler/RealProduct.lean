@@ -74,12 +74,18 @@ derivative pulls back the sum of the two real metrics. -/
           ⟪fderiv ℝ p z u,fderiv ℝ p z v⟫
 
 /-- In the real metric the flat factor has dimension 2k and unit coefficient. -/
-theorem IsHolomorphicProduct.real_product (h : IsHolomorphicProduct w b σ φ) :
-    ∃ ψ : X ≃ₜ N × R(k), (∀ x, (ψ x).1 = (φ x).2) ∧ IsRealProduct w b ψ := by
+theorem IsHolomorphicProduct.real_product_norm (h : IsHolomorphicProduct w b σ φ) :
+    ∃ ψ : X ≃ₜ N × R(k), (∀ x, (ψ x).1 = (φ x).2) ∧
+      (∀ x, ‖(ψ x).2‖ ^ 2 = ∑ i, ‖(φ x).1 i‖ ^ 2) ∧ IsRealProduct w b ψ := by
   obtain ⟨T,hT⟩ := euclidean_real k
   let ψ := (φ.trans (Homeomorph.prodComm _ _)).trans
     ((Homeomorph.refl N).prodCongr T.toHomeomorph)
-  refine ⟨ψ, fun _ ↦ rfl, ?_⟩
+  refine ⟨ψ, fun _ ↦ rfl, ?_, ?_⟩
+  · intro x
+    change ‖T (φ x).1‖ ^ 2 = _
+    rw [← real_inner_self_eq_norm_sq, hT, dotProduct, Complex.re_sum]
+    simp only [Pi.star_apply, Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow,
+      Complex.ofReal_re]
   intro e g z hz hg
   let F := productCoordinates σ φ e g
   let P : V(n) →L[ℂ] V(k) := ContinuousLinearMap.pi fun i ↦
@@ -133,5 +139,11 @@ theorem IsHolomorphicProduct.real_product (h : IsHolomorphicProduct w b σ φ) :
   rw [hT, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec (star u) Jᴴ,
     ← star_mulVec, hJ, hJ]
   exact block_real σ _ _ _
+
+/-- In the real metric the flat factor has dimension 2k and unit coefficient. -/
+theorem IsHolomorphicProduct.real_product (h : IsHolomorphicProduct w b σ φ) :
+    ∃ ψ : X ≃ₜ N × R(k), (∀ x, (ψ x).1 = (φ x).2) ∧ IsRealProduct w b ψ := by
+  obtain ⟨ψ, hψ, -, hp⟩ := h.real_product_norm
+  exact ⟨ψ, hψ, hp⟩
 
 end LeanGeometry.Kahler

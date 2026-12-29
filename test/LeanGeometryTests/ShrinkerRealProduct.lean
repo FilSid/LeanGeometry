@@ -31,3 +31,14 @@ example {n k m : ℕ} {F N X : Type*} [TopologicalSpace F] [TopologicalSpace N] 
 
 assert_no_sorry LeanGeometry.Kahler.IsRealProduct
 assert_no_sorry LeanGeometry.Kahler.IsHolomorphicProduct.real_product
+
+example {n k m : ℕ} {N X : Type*} [TopologicalSpace N] [TopologicalSpace X]
+    [ChartedSpace V(m) N] [ChartedSpace V(n) X]
+    {w : ↥(closedForms n X)} {b : ↥(closedForms m N)}
+    {σ : Fin n ≃ Fin k ⊕ Fin m} {φ : X ≃ₜ V(k) × N}
+    (h : IsHolomorphicProduct w b σ φ) :
+    ∃ ψ : X ≃ₜ N × EuclideanSpace ℝ (Fin (2 * k)), (∀ x, (ψ x).1 = (φ x).2) ∧
+      (∀ x, ‖(ψ x).2‖ ^ 2 = ∑ i, ‖(φ x).1 i‖ ^ 2) ∧ IsRealProduct w b ψ :=
+  h.real_product_norm
+
+assert_no_sorry LeanGeometry.Kahler.IsHolomorphicProduct.real_product_norm
