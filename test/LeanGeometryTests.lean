@@ -345,6 +345,7 @@ import LeanGeometryTests.ShrinkerDriftContinuity
 import LeanGeometryTests.ShrinkerDriftCoordinate
 import LeanGeometryTests.ShrinkerDriftEigenfunction
 import LeanGeometryTests.ShrinkerDriftEnergy
+import LeanGeometryTests.ShrinkerDriftMinimum
 import LeanGeometryTests.ShrinkerDriftMoment
 import LeanGeometryTests.ShrinkerDriftScale
 import LeanGeometryTests.ShrinkerEinstein
@@ -793,6 +794,7 @@ import LeanGeometryTests.ShrinkerRealChristoffel
 import LeanGeometryTests.ShrinkerRealConnection
 import LeanGeometryTests.ShrinkerRealCoordinates
 import LeanGeometryTests.ShrinkerRealCurvature
+import LeanGeometryTests.ShrinkerRealDrift
 import LeanGeometryTests.ShrinkerRealGeodesic
 import LeanGeometryTests.ShrinkerRealGrowth
 import LeanGeometryTests.ShrinkerRealGrowthDistance
