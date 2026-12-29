@@ -755,6 +755,8 @@ import LeanGeometryTests.ShrinkerSplitting
 import LeanGeometryTests.ShrinkerStokes
 import LeanGeometryTests.ShrinkerSublevelCutoff
 import LeanGeometryTests.ShrinkerSubmersionCharts
+import LeanGeometryTests.ShrinkerSubmersionRegular
+import LeanGeometryTests.ShrinkerSubmersionRegularFlow
 import LeanGeometryTests.ShrinkerSupport
 import LeanGeometryTests.ShrinkerTestBounds
 import LeanGeometryTests.ShrinkerTestLocality
