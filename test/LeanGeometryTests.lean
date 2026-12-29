@@ -603,6 +603,7 @@ import LeanGeometryTests.ShrinkerMonotonicity
 import LeanGeometryTests.ShrinkerNormalizedTorus
 import LeanGeometryTests.ShrinkerOrbitBounds
 import LeanGeometryTests.ShrinkerPairing
+import LeanGeometryTests.ShrinkerParallelCoordinateProjection
 import LeanGeometryTests.ShrinkerPointCone
 import LeanGeometryTests.ShrinkerPointRigidity
 import LeanGeometryTests.ShrinkerPolarized
@@ -816,6 +817,7 @@ import LeanGeometryTests.ShrinkerSmoothVolumeTrace
 import LeanGeometryTests.ShrinkerSplitting
 import LeanGeometryTests.ShrinkerStokes
 import LeanGeometryTests.ShrinkerSublevelCutoff
+import LeanGeometryTests.ShrinkerSubmersionBochner
 import LeanGeometryTests.ShrinkerSubmersionCharts
 import LeanGeometryTests.ShrinkerSubmersionDescent
 import LeanGeometryTests.ShrinkerSubmersionGradientFrame
