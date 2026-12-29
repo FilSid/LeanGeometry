@@ -228,6 +228,7 @@ import LeanGeometryTests.ShrinkerDensityEstimate
 import LeanGeometryTests.ShrinkerDensityMass
 import LeanGeometryTests.ShrinkerDiracAdjoint
 import LeanGeometryTests.ShrinkerDiracAdjointEnergy
+import LeanGeometryTests.ShrinkerDiracApproximation
 import LeanGeometryTests.ShrinkerDiracBarPairing
 import LeanGeometryTests.ShrinkerDiracBochner
 import LeanGeometryTests.ShrinkerDiracCodifferentialChange
