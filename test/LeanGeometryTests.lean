@@ -391,6 +391,7 @@ import LeanGeometryTests.ShrinkerFlowPairing
 import LeanGeometryTests.ShrinkerFlowVariation
 import LeanGeometryTests.ShrinkerFrame
 import LeanGeometryTests.ShrinkerFrameFlow
+import LeanGeometryTests.ShrinkerGaussianPotential
 import LeanGeometryTests.ShrinkerGlobalMonotonicity
 import LeanGeometryTests.ShrinkerGlobalVarianceContraction
 import LeanGeometryTests.ShrinkerGlobalVarianceCutoff
