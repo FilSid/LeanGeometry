@@ -10,7 +10,8 @@ sources and the scope of the public results needed for the smooth claims.
 The [source record](Expectations.md) identifies the supplied PDF and TeX
 by hash, locates the passages and sets out the required hypotheses and
 joint conclusions. No erratum or change of statement has been adopted.
-**Theorem 1.2 and Corollaries 1.3 and 1.4 remain open.** For Theorem 1.5
+**Theorem 1.2 and Corollary 1.4 remain open.** Corollary 1.3 passes
+[independent review](Reviews/CompactReviewLocal.md) at 1705842a. For Theorem 1.5
 the [independent verdict](Review.md#theorem-15-at-e7c2ab90) accepts the
 positive-dimensional and point clients at e7c2ab90, in the analytic
 and Cartier presentation with the specified non-pluripolar product.
@@ -99,13 +100,23 @@ such a projection remains open.
   applies ProductShrinker to that product and obtains the restricted
   potential, shrinker equation at scale a and nonnegative Ricci on the
   same compact factor.
-- **Open.** Construct the polarized Fano fibration of Sun and Zhang,
-  justify the descent hypotheses, prove direct-image positivity,
-  and finish the volume comparison and regularity of the limit form. Establish the geometric Bochner identities, flat
-  leaves, parallel distributions and global holomorphic isometric
-  splitting, including the global topology and a regular fiber.
+- [The homogeneous projection theorem](../../LeanGeometry/Bridges/Kahler/ShrinkerHomogeneousProjection.lean)
+  proves smoothness and parallelism given the stated regular fibers.
+  [The simply connected case](../../LeanGeometry/Bridges/Kahler/ShrinkerZeroProduct.lean)
+  uses the auxiliary projection argument to obtain a product.
+  [The deck reduction](../../LeanGeometry/Bridges/Kahler/ShrinkerCoverObstruction.lean)
+  proves that failure of simple connectivity would give a free compact
+  action. Excluding this action, providing the original fibration
+  and recording the measure equality of Proposition 3.5 remain open.
 
 ## Corollary 1.3, §1
+
+[ShrinkerProjectionLimit](../../LeanGeometry/Bridges/Kahler/ShrinkerProjectionLimit.lean)
+proves compactness directly from the complete shrinker, nonnegative
+Ricci and one positive definite point. The [independent client](../../test/independent/XuZhangCompactness.lean)
+checks the conclusion starting with the real tensor equation. This
+uses the [whole-space argument](Roadmap.md#whole-space-projection-and-compactness).
+The source deduction via the product remains a separate client.
 
 [DenseCompact](../../test/LeanGeometryTests/ShrinkerDenseCompact.lean)
 also gives a route before the final product theorem. At every point of

@@ -8,50 +8,75 @@ Use [AGENTS.md](../../AGENTS.md), [the workflow](../../roadmap/agent-workflow.md
 Base 9e547bf38b6d9bc983cf9afde51b6927f2e76054. No source claim is frozen.
 One PR only after joint acceptance. Do not merge.
 
-1. **Current integration.** Factor SmoothVolumeLimit through the almost
-   everywhere projection and trace on every chart, keeping the old
-   volume equality theorem as a client. For the original regular-fiber
-   approach use the new B1–3 results below to remove the two estimates
-   from the hypotheses of the parallel limit theorem. For the alternate
-   route combine the same smoothness result with c96eb83e. This needs
-   the global weighted variance below. Do not pass in the fibration
-   or the projection at the endpoint.
-2. **A5 and B1–3.** The real potential has compact sublevels under the
-   scalar sign (80e19fb9). Its bilateral distance growth (1f6bd8dd),
-   Laplace integrability (01fe453d), logarithmic clock bound (465dd49a)
-   and properness and asymptotics of G (7e96309e) are proved. Over
-   regular balls a single constant precedes all choices of chart,
-   time and weight (077a8b8f, 00f888de). The simultaneous atlas and
-   real masses (fe82be55, f0caa092) give HasConcaveProjectionDensities
-   at 0926b5a6. The differential bound is 839c2328. Existence of the
-   global analytic projection in the source approach remains open.
-3. **D.** Parallelism (37159159), horizontal flatness (730e7254), and
-   local extension by radial transport (66f44edf) give a global parallel
-   frame **under simple connectivity** (d7f4e63a). Coordinates with
-   2G = a∑|Zᵢ|² (af3abca3), the zero fiber (b21fce0c) and translations
-   by one parallel field (d2666a04) are available. Assemble ordered
-   translations and their inverses to give an actual holomorphic
-   isometric product with compact zero fiber. Restrict the potential
-   and Ricci inequality to that same factor. For 1.4 use RicciSign
-   first, then ProductEinstein and the real quotient (66a5af47).
-4. **Topology.** Simple connectivity must be proved or eliminated.
-   Construct the universal covering, lift the complete metric,
-   potential and shrinker structure, and use properness upstairs
-   to obtain finite fibers. A deck map preserves the lifted potential
-   and flow, hence G and its compact zero fiber. A fixed-point-free
-   action of prime order there must still be excluded. A possible
-   proof uses the Dolbeault index on a compact Kähler shrinker. That
-   argument and the deck reduction are unproved. A product only on
-   the universal cover would leave Theorem 1.2 open.
-5. **Review.** See [the independent comparisons](Review.md#local-independent-reviews-after-the-cloud-handoff).
-   The cone result passes at e7c2ab90 with the stated conventions.
-   The smooth reviews cover six supporting scopes at ee1dff2f and
-   the growth argument at 7e96309e. No smooth endpoint has passed.
+1. **Current task, two coupled goals.** Exclude a free prime-order
+   holomorphic isometric action preserving the potential on a compact
+   Kähler shrinker. Build smooth exterior sections, the weighted Dirac
+   operator and its global integration and compactness estimates. In
+   parallel recover the full measure statement of §3, Proposition 3.5,
+   on the regular locus of the same homogeneous map. The geometric
+   input for that map must precede the final product. Preserve the
+   source argument as well as the auxiliary result below.
+2. **Equivariant fibration.** Construct a proper holomorphic map with
+   homogeneous coordinates, connected compact fibers and regular base
+   of full preimage measure. The noncompact Sun–Zhang input remains
+   open. Evaluate the rational perturbation at the compact level
+   {G = 1}, using proper C¹ G from 7e96309e and homogeneity to propagate
+   cG ≤ dG(−Jη) ≤ CG along the gradient flow. This would control zeros
+   of nearby generators. The torus, a proper Hamiltonian and production
+   of enough global functions require proofs. A proper psh exhaustion
+   alone does not supply them. The general unsigned Sun–Zhang structure
+   theorem is outside the current claim. Keep the analytic coordinate
+   criterion separate from the algebraic construction.
+3. **Xu–Zhang §3.** For a homogeneous projection, the local differential
+   bound (839c2328), simultaneous fiber atlas and concavity (0926b5a6)
+   give the smooth parallel limit at 5a63bc5c. These use anticanonical
+   rank-one positivity in the directions needed here. The general
+   higher-rank direct-image theorem is a separate question. Expose
+   μₛ = ν = μ, with μₛ = exp(2ars)π∗(ωₛⁿ/n!), ν = V_F βᵈ/d! and
+   β the weak Levi form of the descended G/a. Retain the mixed-volume,
+   local L¹, transport, monotonicity and saturation steps. Supply the
+   fibration and apply the result without assuming a product.
+4. **Global splitting.** Parallelism (37159159), horizontal flatness
+   (730e7254), a global frame under simple connectivity (d7f4e63a),
+   proper coordinates (91cf9730), and ordered translations (521eb183)
+   give a holomorphic metric product with compact connected zero fiber,
+   its actual restricted potential and Ricci sign at 218591de. The
+   auxiliary proof here assumes simple connectivity. The universal
+   covering (5180d8a9), lifted completeness and equation (ae4f8e92,
+   b7d55b6d), proper lifted potential and deck restriction (805f08ae)
+   give the free compact action under failure of simple connectivity
+   at 766727b8. Eliminate this obstruction. For 1.3 retain the product
+   argument as well. For 1.4 use RicciSign before invoking 1.2, then
+   ProductEinstein and the real quotient (66a5af47) for that factor.
+5. **Review.** See [independent comparisons](Review.md#local-independent-reviews-after-the-cloud-handoff).
+   1.5 passes at e7c2ab90 with the stated conventions. The supporting
+   smooth and growth reviews are at ee1dff2f and 7e96309e. Corollary
+   1.3 and the two projection results pass at 1705842a. Later work,
+   including the splitting, needs fresh review and joint verification.
 
-## Whole-space route to the projection
+## Compact covering obstruction
 
-The following auxiliary argument avoids the algebraic projection if
-completed. No independent verdict on the complete argument is available.
+The proposed analytic proof uses the weighted Dolbeault operator plus
+its adjoint in polyvector coordinates on the compact factor. For
+L = log det(g) − F the shrinker equation gives ∂∂̄L = −ag with the
+chart index convention. The expected square identity controls the
+antiholomorphic derivative and a times the exterior degree. Prove
+formal adjointness, density of the range on odd sections by local
+Friedrichs approximation, the one-dimensional fixed kernel by the
+scalar estimate and compactness in the graph norm by local Rellich.
+The abstract graph result (fd47d038) and local scalar compactness
+(5d965f73) are available. A free cyclic action supplies normalized
+smooth character functions (1300520b). Weighted Clifford multiplication
+(95200ed5) commuting modulo compact operators contradicts the cyclic
+Fredholm index computation (9c850ebb) once the geometric hypotheses
+are established. The geometry and analysis connecting these results
+remain open. No index or fixed point theorem is assumed.
+
+## Whole-space projection and compactness
+
+This auxiliary proof gives 1.3 without a topological hypothesis.
+It also provides independently checked estimates for studying the
+fibration input. It does not prove the regular-base measure statement.
 
 Choose F = f+b ≥ 1 with |∇f|² ≤ 2aF, ε = exp(−2as), Fₛ = ε F∘Φₛ,
 ωₛ = ε Φₛ*ω and G = lim Fₛ. The comparison at time T+log(R/r)/a
@@ -64,14 +89,14 @@ with the scalar Laplace inequality (38aa90d4) it yields projection
 and constant trace almost everywhere (c96eb83e) **assuming** that
 v Var(G) ≤ E(G) under exp(−vG) for every v > 0.
 
-The active analytic task is to prove this inequality. Use the smooth
-tilt exp(−v(2εF+aUₛ)) and score Fₛ for 2vε ≤ 1, then pass to the
-limit by domination (1d024f30). The noncompact weighted estimate
-(0c7ec35e) requires orthogonality of the centered score to holomorphic
-functions. Rotation invariance, contraction of the backward flow on
-the holomorphic subspace and the maximum principle on the compact
-G-sublevel are the proposed discharge. For 1.3, strict Ricci at one
-point should force rank zero directly, with no topological step.
+The smooth tilt exp(−v(2εF+aUₛ)) and score Fₛ for 2vε ≤ 1 give
+the required inequality (13265f51, d6c2f1e9). Orthogonality to
+holomorphic functions in the noncompact estimate (0c7ec35e) follows
+from rotation invariance, contraction of the backward flow and a
+maximum principle on a compact sublevel (1797e169). Weak trace
+regularity (895f2869) then yields the smooth projection. At a single
+point of strict Ricci positivity, continuity excludes positive
+limiting rank. Properness makes the entire space compact (1705842a).
 
 Resume local drafts from the sibling scratch directory. The integrator
 owns registration, commits, dependency builds and joint checks. The
