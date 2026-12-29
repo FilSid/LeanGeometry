@@ -538,3 +538,38 @@ and the backward flow proof of parallelism. Follow-up changes to the
 latter require a new comparison. All six archived clients passed strict
 checks. Links to archived clients were updated and trailing whitespace
 removed. Earlier hashes refer to the original scratch files.
+
+### Aligned projection and smooth conclusions at 06ff0385
+
+The [smooth comparison](Reviews/SmoothEndpointsAlignedLocal.md) and
+[direct-image comparison](Reviews/DirectAlignedLocal.md) confirm the three
+smooth source statements, using the original potential on the same product.
+The [joint geometric client](../../test/independent/XuZhangSmoothEndpointsAlignedClient.lean)
+keeps the projection, Hessian, all slice labels and the normalized measures
+together. The [direct-image client](../../test/independent/XuZhangDirectAligned.lean)
+also recovers the intrinsic metric and the normalized orbit function.
+The [affine descent review](Reviews/AffineDescentVerdictLocal.md) checks
+[descent of the flow](../../test/independent/XuZhangAffineDescentApplication.lean)
+without prescribing a diagonal action. The [density review](Reviews/AffineFiberVolumeVerdictLocal.md)
+and [joint fiber client](../../test/independent/XuZhangAffineJointFiberVolume.lean)
+check the mass of each actual metric fiber and the fully normalized
+pushforward, including the zero-dimensional tests.
+
+The [Bochner comparison](Reviews/BochnerVerdictLocal.md) covers
+[the coordinate frame](../../test/independent/XuZhangBochnerFrameClient.lean)
+and its [use for the product](../../test/independent/XuZhangBochnerProductClient.lean).
+After the reviewer saw a worker summary of the projection calculation
+we excluded that calculation from this verdict. A [fresh review](Reviews/HorizontalReviewLocal.md)
+checks the frame expansion, the projection derivative and curvature
+and their [joint application](../../test/independent/XuZhangHorizontalJointClient.lean).
+These results use the global regular base furnished by the preliminary
+construction. At this revision the affine coordinates are already flat.
+The proof does not deduce their flatness from complete horizontal leaves.
+
+The reports use the original scratch filenames. Archived clients have
+the XuZhang prefix. Original report digests precede link updates and
+whitespace normalization. Historical logs remain local. The two
+Dirac smoothing source files noted in the smooth comparison also
+passed fresh strict source checks. The 192 local modules of the
+singular comparison are unchanged since e7c2ab90. The archived cone
+client is byte-identical to the independent original.
