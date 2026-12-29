@@ -8,7 +8,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 A local smooth distributional representative agrees almost everywhere
 with any locally integrable representative. For a measure of full
-support the continuous representatives agree on overlaps, so a compact
+support the continuous representatives agree on overlaps, so a σ-compact
 manifold admits a single smooth representative.
 -/
 
@@ -45,12 +45,15 @@ theorem exists_smooth_ae_of_notMem_singularSupport
   exact hψ
 
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
-    [MeasurableSpace X] [OpensMeasurableSpace X] [CompactSpace X]
+    [MeasurableSpace X] [OpensMeasurableSpace X]
     {μ : Measure X} [μ.IsOpenPosMeasure]
+
+section
+variable [SigmaCompactSpace X]
 
 /-- Glue smooth local representatives without a global choice of chart
 or a partition of unity. -/
-theorem exists_smooth_ae_of_local {f : X → ℂ}
+theorem exists_smooth_ae_of_local_of_sigmaCompact {f : X → ℂ}
     (hl : ∀ x, ∃ (W : Set X) (g : X → ℂ), IsOpen W ∧ x ∈ W ∧
       ContMDiffOn 𝓘(ℝ, V) 𝓘(ℝ, ℂ) ∞ g W ∧ f =ᵐ[μ.restrict W] g) :
     ∃ g : C^∞⟮𝓘(ℝ, V), X; 𝓘(ℝ, ℂ), ℂ⟯, f =ᵐ[μ] (g : X → ℂ) := by
@@ -71,12 +74,23 @@ theorem exists_smooth_ae_of_local {f : X → ℂ}
     exact ((ho x).eventually_mem (hx x)).mono fun y hy ↦ heq x hy
   refine ⟨⟨G, hG⟩, ?_⟩
   have hc : univ ⊆ ⋃ x, W x := fun y _ ↦ mem_iUnion.mpr ⟨y, hx y⟩
-  obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover W ho hc
+  obtain ⟨s, hs₀, hs⟩ := isLindelof_univ.elim_countable_subcover W ho hc
   have ht : f =ᵐ[μ.restrict (⋃ i ∈ s, W i)] G := by
-    refine (ae_eq_restrict_biUnion_finset_iff W s f G).mpr fun i _ ↦ ?_
+    refine (ae_eq_restrict_biUnion_iff W hs₀ f G).mpr fun i _ ↦ ?_
     filter_upwards [he i, ae_restrict_mem (ho i).measurableSet] with y hfy hy
     exact hfy.trans (heq i hy).symm
   rw [univ_subset_iff.mp hs, Measure.restrict_univ] at ht
   exact ht
+
+end
+
+variable [CompactSpace X]
+
+/-- Specialization to compact manifolds. -/
+theorem exists_smooth_ae_of_local {f : X → ℂ}
+    (hl : ∀ x, ∃ (W : Set X) (g : X → ℂ), IsOpen W ∧ x ∈ W ∧
+      ContMDiffOn 𝓘(ℝ, V) 𝓘(ℝ, ℂ) ∞ g W ∧ f =ᵐ[μ.restrict W] g) :
+    ∃ g : C^∞⟮𝓘(ℝ, V), X; 𝓘(ℝ, ℂ), ℂ⟯, f =ᵐ[μ] (g : X → ℂ) :=
+  exists_smooth_ae_of_local_of_sigmaCompact hl
 
 end LeanGeometry.Kahler

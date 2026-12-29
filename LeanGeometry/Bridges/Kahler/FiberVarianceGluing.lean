@@ -19,15 +19,18 @@ open KAWA Complex Filter MeasureTheory Set IsManifold
 open scoped ContDiff Manifold ComplexConjugate Topology
 
 variable {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
-    [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] [MeasurableSpace X] [BorelSpace X] [CompactSpace X]
+    [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] [MeasurableSpace X] [BorelSpace X]
     {μ : Measure X} [μ.IsOpenPosMeasure]
 local notation "V" => (Fin n → ℂ)
 local notation "E" => EuclideanSpace ℂ (Fin n)
 local notation "FunC" => C^∞⟮𝓘(ℝ, V), X; 𝓘(ℝ, ℂ), ℂ⟯
 
+section
+variable [SigmaCompactSpace X]
+
 /-- Recover a global smooth representative from local smooth representatives
 of the density times the conjugate in Euclidean coordinates. -/
-theorem exists_smooth_ae_of_chart_density {g : X → ℂ}
+theorem exists_smooth_ae_of_chart_density_of_sigmaCompact {g : X → ℂ}
     (h : ∀ p : X, let a := euclideanChart (achart V p)
       ∃ d : E → ℝ, (∀ y ∈ a.target, 0 < d y) ∧ ContDiffOn ℝ ∞ d a.target ∧
         μ.restrict a.source =
@@ -36,7 +39,7 @@ theorem exists_smooth_ae_of_chart_density {g : X → ℂ}
           ContDiffOn ℝ ∞ r W ∧
           (fun y ↦ (d y : ℂ) * conj (g (a.symm y))) =ᵐ[volume.restrict W] r) :
     ∃ u : FunC, g =ᵐ[μ] (u : X → ℂ) := by
-  apply exists_smooth_ae_of_local
+  apply exists_smooth_ae_of_local_of_sigmaCompact
   intro p
   let e := achart V p
   let a := euclideanChart e
@@ -82,5 +85,21 @@ theorem exists_smooth_ae_of_chart_density {g : X → ℂ}
       rw [a.right_inv hy, ← hEq hyW, mul_comm, mul_div_cancel_right₀ _ hyne, conj_conj]
     rw [← Measure.restrict_restrict_of_subset (show D ⊆ a.source from inter_subset_left), hmeasure]
     exact (ae_restrict_iff' hD.measurableSet).mpr heq
+
+end
+
+variable [CompactSpace X]
+
+/-- Specialization to compact manifolds. -/
+theorem exists_smooth_ae_of_chart_density {g : X → ℂ}
+    (h : ∀ p : X, let a := euclideanChart (achart V p)
+      ∃ d : E → ℝ, (∀ y ∈ a.target, 0 < d y) ∧ ContDiffOn ℝ ∞ d a.target ∧
+        μ.restrict a.source =
+          ((volume.restrict a.target).withDensity (fun y ↦ ENNReal.ofReal (d y))).map a.symm ∧
+        ∃ (W : Set E) (r : E → ℂ), IsOpen W ∧ a p ∈ W ∧ W ⊆ a.target ∧
+          ContDiffOn ℝ ∞ r W ∧
+          (fun y ↦ (d y : ℂ) * conj (g (a.symm y))) =ᵐ[volume.restrict W] r) :
+    ∃ u : FunC, g =ᵐ[μ] (u : X → ℂ) :=
+  exists_smooth_ae_of_chart_density_of_sigmaCompact h
 
 end LeanGeometry.Kahler

@@ -54,11 +54,23 @@ private theorem density_transfer {μ : Measure X} (a : OpenPartialHomeomorph X E
     exact integral_congr_ae he.symm
 
 variable [ChartedSpace (Fin n → ℂ) X] [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X]
-    [T2Space X] [CompactSpace X] {w : ↥(closedForms n X)}
+    [T2Space X] {w : ↥(closedForms n X)}
+
+/-- The weighted Laplacian preserves compact support. -/
+theorem hasCompactSupport_fiberLaplacian (hw : IsPositiveForm w) (Ω : PositiveVolume n X)
+    {u : FunC} (hu : HasCompactSupport (u : X → ℂ)) : HasCompactSupport (hw.fiberLaplacian Ω u) := by
+  refine HasCompactSupport.of_support_subset_isCompact hu ?_
+  intro x hx
+  exact by_contra fun h ↦ hx (hw.fiberLaplacian_eq_zero_of_eventuallyEq_zero Ω
+    (notMem_tsupport_iff_eventuallyEq.mp h))
+
+section
+variable [SigmaCompactSpace X]
 
 private theorem chart_tests (hw : IsPositiveForm w) (Ω : PositiveVolume n X)
     (g : X → ℂ) (hg : Integrable (fun x ↦ conj (g x)) (hw.measureOfVolume Ω))
-    (ht : ∀ u, (∫ x, conj (g x) * hw.fiberLaplacian Ω u x ∂(hw.measureOfVolume Ω)) = 0)
+    (ht : ∀ u : FunC, HasCompactSupport (u : X → ℂ) →
+      (∫ x, conj (g x) * hw.fiberLaplacian Ω u x ∂(hw.measureOfVolume Ω)) = 0)
     (e : Chart n X) {d : E → ℝ} (hpos : ∀ y ∈ (euclideanChart e).target, 0 < d y)
     (hd : ContinuousOn d (euclideanChart e).target)
     (hm : (hw.measureOfVolume Ω).restrict (euclideanChart e).source =
@@ -74,9 +86,19 @@ private theorem chart_tests (hw : IsPositiveForm w) (Ω : PositiveVolume n X)
     ⟨q.symm y, hs hy, q.apply_symm_apply y⟩
   obtain ⟨u, hu, hz⟩ := exists_euclidean_chart_test e hi η
   let G (x : X) := conj (g x) * hw.fiberLaplacian Ω u x
+  have hc : HasCompactSupport (u : X → ℂ) := by
+    have hsub : q ⁻¹' tsupport η ⊆ e.val.target := by
+      intro z hz
+      obtain ⟨w, hw, he⟩ := hi (η.tsupport_subset hz)
+      exact q.injective he ▸ hw
+    have hk := (q.toHomeomorph.isCompact_preimage.mpr η.hasCompactSupport).image_of_continuousOn
+      (e.val.continuousOn_symm.mono hsub)
+    refine HasCompactSupport.of_support_subset_isCompact hk ?_
+    intro x hx
+    exact by_contra fun h ↦ hx (hz x h).self_of_nhds
   have hG : Integrable G (hw.measureOfVolume Ω) :=
-    integrableOn_univ.mp ((integrableOn_univ.mpr hg).mul_continuousOn
-      (hw.smooth_fiberLaplacian Ω u).continuous.continuousOn isCompact_univ)
+    hg.locallyIntegrable.integrable_smul_right_of_hasCompactSupport
+      (hw.smooth_fiberLaplacian Ω u).continuous (hw.hasCompactSupport_fiberLaplacian Ω hc)
   have hsupport (x : X) (hx : x ∉ a.source ∩ a ⁻¹' (U : Set E)) : G x = 0 := by
     have hzero : (u : X → ℂ) =ᶠ[𝓝 x] 0 := by
       apply hz
@@ -94,7 +116,7 @@ private theorem chart_tests (hw : IsPositiveForm w) (Ω : PositiveVolume n X)
     rw [(density_transfer a hpos hd hm hG).2,
       setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx ↦
         hsupport x (fun h ↦ hx h.1))]
-    exact ht u
+    exact ht u hc
   rw [← hvan, ← Measure.restrict_restrict_of_subset hs, ← integral_indicator U.isOpen.measurableSet]
   apply integral_congr_ae
   filter_upwards [ae_restrict_mem a.open_target.measurableSet] with y hy
@@ -111,16 +133,18 @@ private theorem chart_tests (hw : IsPositiveForm w) (Ω : PositiveVolume n X)
         rwa [a.right_inv hy] at h')), mul_zero]
 
 /-- An element of the orthogonal complement of the range of the weighted
-fiber Laplacian on smooth functions has a smooth representative. -/
-theorem exists_smooth_ae_of_fiberLaplacian_tests (hw : IsPositiveForm w)
-    (Ω : PositiveVolume n X) (g : X → ℂ) (hg : MemLp g 2 (hw.measureOfVolume Ω))
-    (ht : ∀ u, (∫ x, conj (g x) * hw.fiberLaplacian Ω u x ∂(hw.measureOfVolume Ω)) = 0) :
+fiber Laplacian on compactly supported smooth functions
+has a smooth representative. -/
+theorem exists_smooth_ae_of_compact_fiberLaplacian_tests (hw : IsPositiveForm w)
+    (Ω : PositiveVolume n X) [IsFiniteMeasure (hw.measureOfVolume Ω)]
+    (g : X → ℂ) (hg : MemLp g 2 (hw.measureOfVolume Ω))
+    (ht : ∀ u : FunC, HasCompactSupport (u : X → ℂ) →
+      (∫ x, conj (g x) * hw.fiberLaplacian Ω u x ∂(hw.measureOfVolume Ω)) = 0) :
     ∃ u : FunC, g =ᵐ[hw.measureOfVolume Ω] (u : X → ℂ) := by
-  let := hw.measureOfVolume_finite Ω
-  let := hw.measureOfVolume_isOpenPosMeasure Ω
+  let := hw.measureOfVolume_isOpenPosMeasure_of_sigmaCompact Ω
   have hgi : Integrable (fun x ↦ conj (g x)) (hw.measureOfVolume Ω) :=
     Complex.conjCLE.toContinuousLinearMap.integrable_comp (hg.integrable (by norm_num))
-  apply exists_smooth_ae_of_chart_density
+  apply exists_smooth_ae_of_chart_density_of_sigmaCompact
   intro p
   let e := achart V p
   let a := euclideanChart e
@@ -134,5 +158,18 @@ theorem exists_smooth_ae_of_fiberLaplacian_tests (hw : IsPositiveForm w)
   obtain ⟨W, r, ho, hpW, hW, hr, he⟩ := hw.exists_smooth_ae_of_chartFiberLaplacian_tests
     Ω e hloc (hw.chart_tests Ω g hgi ht e hpos hd.continuousOn hm) hp
   exact ⟨W, r, ho, hpW, hW.trans hsub, hr, he⟩
+
+end
+
+variable [CompactSpace X]
+
+/-- An element of the orthogonal complement of the range of the weighted
+fiber Laplacian on smooth functions has a smooth representative. -/
+theorem exists_smooth_ae_of_fiberLaplacian_tests (hw : IsPositiveForm w)
+    (Ω : PositiveVolume n X) (g : X → ℂ) (hg : MemLp g 2 (hw.measureOfVolume Ω))
+    (ht : ∀ u, (∫ x, conj (g x) * hw.fiberLaplacian Ω u x ∂(hw.measureOfVolume Ω)) = 0) :
+    ∃ u : FunC, g =ᵐ[hw.measureOfVolume Ω] (u : X → ℂ) := by
+  let := hw.measureOfVolume_finite Ω
+  exact hw.exists_smooth_ae_of_compact_fiberLaplacian_tests Ω g hg fun u _ ↦ ht u
 
 end LeanGeometry.Kahler.IsPositiveForm

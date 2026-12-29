@@ -7,7 +7,7 @@ import LeanGeometry.Bridges.Kahler.GradientDivergence
 import LeanGeometry.Geometry.Riemannian.Divergence
 import DifferentialGeometry.Analysis.Integration.Measure.Riemannian.Properties
 
-/-! # Weighted divergence on a compact Kähler fiber
+/-! # Weighted divergence for compactly supported complex fields
 
 The metric is used to apply the real divergence theorem. Multiplying
 the field by the ratio of the given volume to the metric volume produces
@@ -146,9 +146,9 @@ private theorem measurable_weight (hw : IsPositiveForm w) (Ω : PositiveVolume n
     Measurable (fun x ↦ ENNReal.ofReal (Real.exp (volumeLogRatio Ω hw.volume x))) :=
   (volumeLogRatio Ω hw.volume).contMDiff.continuous.rexp.measurable.ennreal_ofReal
 
-variable [T2Space X] [CompactSpace X]
+variable [T2Space X]
 
-theorem measureOfVolume_finite (hw : IsPositiveForm w) (Ω : PositiveVolume n X) :
+theorem measureOfVolume_finite [CompactSpace X] (hw : IsPositiveForm w) (Ω : PositiveVolume n X) :
     IsFiniteMeasure (hw.measureOfVolume Ω) := by
   let μ := riemannianVolumeMeasure (I := J) (M := X) (realMetricOfPositive w hw)
   let : IsFiniteMeasure μ := riemannianVolumeMeasure_isFiniteMeasure_of_compactSpace _
@@ -158,7 +158,11 @@ theorem measureOfVolume_finite (hw : IsPositiveForm w) (Ω : PositiveVolume n X)
     (Eventually.of_forall fun _ ↦ (Real.exp_pos _).le)).mpr
   exact h.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
-theorem measureOfVolume_isOpenPosMeasure (hw : IsPositiveForm w) (Ω : PositiveVolume n X) :
+section
+variable [SigmaCompactSpace X]
+
+theorem measureOfVolume_isOpenPosMeasure_of_sigmaCompact (hw : IsPositiveForm w)
+    (Ω : PositiveVolume n X) :
     (hw.measureOfVolume Ω).IsOpenPosMeasure := by
   let μ := riemannianVolumeMeasure (I := J) (M := X) (realMetricOfPositive w hw)
   let : μ.IsOpenPosMeasure := riemannianVolumeMeasure_isOpenPosMeasure _
@@ -169,8 +173,11 @@ theorem measureOfVolume_isOpenPosMeasure (hw : IsPositiveForm w) (Ω : PositiveV
 
 /-- The real part of the complex divergence integrates to zero in the
 volume defining its weight. -/
-theorem integral_fiberDivergence_re (hw : IsPositiveForm w) (Ω : PositiveVolume n X)
-    {Z : Chart n X → V → V} (hZ : IsSmoothChartField Z) :
+private theorem integral_fiberDivergence_re_of_support_subset
+    (hw : IsPositiveForm w) (Ω : PositiveVolume n X)
+    {Z : Chart n X → V → V} (hZ : IsSmoothChartField Z)
+    {K : Set X} (hK : IsCompact K)
+    (hs : ∀ (e : Chart n X) z, z ∈ e.val.target → e.val.symm z ∉ K → Z e z = 0) :
     (∫ x, let e := achart V x
           (fiberDivergence (Real.log ∘ Ω.density e) (Z e) (e.val x)).re
       ∂(hw.measureOfVolume Ω)) = 0 := by
@@ -179,25 +186,84 @@ theorem integral_fiberDivergence_re (hw : IsPositiveForm w) (Ω : PositiveVolume
     integral_withDensity_eq_integral_toReal_smul (hw.measurable_weight Ω)
       (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
   let Y := (hZ.reweight (volumeLogRatio Ω hw.volume)).sectionOfField
+  have hY : HasCompactSupport Y := by
+    refine HasCompactSupport.of_support_subset_isCompact hK ?_
+    intro x hx
+    by_contra h
+    apply hx
+    let e := achart V x
+    have he : x ∈ e.val.source := mem_chart_source V x
+    have hz := hs e _ (e.val.map_source he) (by rwa [e.val.left_inv he])
+    dsimp only [Y]
+    rw [IsSmoothChartField.sectionOfField_apply]
+    change euclideanModelEquiv n (Real.exp _ • Z e (e.val x)) = 0
+    rw [hz, smul_zero, map_zero]
   refine Eq.trans (integral_congr_ae ?_) (Global.integral_divergence_eq_zero_of_hasCompactSupport
-    (realMetricOfPositive w hw) Y (HasCompactSupport.of_compactSpace Y))
+    (realMetricOfPositive w hw) Y hY)
   filter_upwards with x
   rw [ENNReal.toReal_ofReal (Real.exp_pos _).le, smul_eq_mul]
   exact (hw.weighted_divergence Ω hZ x).symm
+
+/-- Compact support of a chart field yields an integrable divergence with zero integral.
+Local finiteness suffices for the support estimate. -/
+theorem integral_fiberDivergence_of_support_subset (hw : IsPositiveForm w)
+    (Ω : PositiveVolume n X) [IsLocallyFiniteMeasure (hw.measureOfVolume Ω)]
+    {Z : Chart n X → V → V} (hZ : IsSmoothChartField Z)
+    {K : Set X} (hK : IsCompact K)
+    (hs : ∀ (e : Chart n X) z, z ∈ e.val.target → e.val.symm z ∉ K → Z e z = 0) :
+    Integrable (fiberDivergenceOn Ω Z) (hw.measureOfVolume Ω) ∧
+      (∫ x, fiberDivergenceOn Ω Z x ∂(hw.measureOfVolume Ω)) = 0 := by
+  have hc : HasCompactSupport (fiberDivergenceOn Ω Z) := by
+    refine HasCompactSupport.of_support_subset_isCompact hK ?_
+    intro x hx
+    by_contra hn
+    apply hx
+    let e := achart V x
+    have he : x ∈ e.val.source := mem_chart_source V x
+    have hz := e.val.map_source he
+    have h : Z e =ᶠ[𝓝 (e.val x)] 0 := by
+      filter_upwards [e.val.open_target.eventually_mem hz,
+        (e.val.continuousAt_symm hz).eventually (hK.isClosed.isOpen_compl.eventually_mem
+          (show e.val.symm (e.val x) ∈ Kᶜ by rwa [e.val.left_inv he]))] with y hy hy'
+      exact hs e _ hy hy'
+    change fiberDivergence _ (Z e) (e.val x) = 0
+    simp [fiberDivergence, wirtinger, h.fderiv_eq (𝕜 := ℝ), h.self_of_nhds]
+  have hi := (hw.smooth_fiberDivergence Ω hZ).continuous.integrable_of_hasCompactSupport
+    (μ := hw.measureOfVolume Ω) hc
+  refine ⟨hi, Complex.ext ?_ ?_⟩
+  · exact (integral_re hi).symm.trans
+      (hw.integral_fiberDivergence_re_of_support_subset Ω hZ hK hs)
+  · refine (integral_im hi).symm.trans ((integral_congr_ae ?_).trans
+      (hw.integral_fiberDivergence_re_of_support_subset Ω (rotated_smooth hZ) hK ?_))
+    · exact Eventually.of_forall fun x ↦ (rotated_re Ω hZ x).symm
+    · intro e z hz hx
+      rw [Pi.smul_apply, hs e _ hz hx, smul_zero]
+
+end
+
+variable [CompactSpace X]
+
+theorem measureOfVolume_isOpenPosMeasure (hw : IsPositiveForm w) (Ω : PositiveVolume n X) :
+    (hw.measureOfVolume Ω).IsOpenPosMeasure :=
+  hw.measureOfVolume_isOpenPosMeasure_of_sigmaCompact Ω
+
+/-- The real part of the complex divergence integrates to zero in the
+volume defining its weight. -/
+theorem integral_fiberDivergence_re (hw : IsPositiveForm w) (Ω : PositiveVolume n X)
+    {Z : Chart n X → V → V} (hZ : IsSmoothChartField Z) :
+    (∫ x, let e := achart V x
+          (fiberDivergence (Real.log ∘ Ω.density e) (Z e) (e.val x)).re
+      ∂(hw.measureOfVolume Ω)) = 0 :=
+  hw.integral_fiberDivergence_re_of_support_subset Ω hZ isCompact_univ
+    (fun _ _ _ hx ↦ (hx trivial).elim)
 
 /-- Complex Stokes formula for the weight of an arbitrary positive volume. -/
 theorem integral_fiberDivergence (hw : IsPositiveForm w) (Ω : PositiveVolume n X)
     {Z : Chart n X → V → V} (hZ : IsSmoothChartField Z) :
     (∫ x, fiberDivergenceOn Ω Z x ∂(hw.measureOfVolume Ω)) = 0 := by
   let := hw.measureOfVolume_finite Ω
-  have h : Integrable (fiberDivergenceOn Ω Z) (hw.measureOfVolume Ω) :=
-    (hw.smooth_fiberDivergence Ω hZ).continuous.integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  apply Complex.ext
-  · exact (integral_re h).symm.trans (hw.integral_fiberDivergence_re Ω hZ)
-  · refine (integral_im h).symm.trans ((integral_congr_ae ?_).trans
-      (hw.integral_fiberDivergence_re Ω (rotated_smooth hZ)))
-    exact Eventually.of_forall fun x ↦ (rotated_re Ω hZ x).symm
+  exact (hw.integral_fiberDivergence_of_support_subset Ω hZ isCompact_univ
+    (fun _ _ _ hx ↦ (hx trivial).elim)).2
 
 end IsPositiveForm
 end LeanGeometry.Kahler

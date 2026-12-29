@@ -84,6 +84,12 @@ def sectionOfField (hZ : IsSmoothChartField Z) :
     filter_upwards [e.val.open_source.mem_nhds hx] with y hy
     exact hZ.raw_chart e hy
 
+/-- Evaluate a smooth field in the preferred tangent trivialization at its center. -/
+theorem sectionOfField_apply (hZ : IsSmoothChartField Z) (x : X) :
+    hZ.sectionOfField x =
+      (euclideanModelEquiv n (Z (achart V x) (chartAt V x x)) : TangentSpace J x) := by
+  rfl
+
 /-- Local expression in the preferred tangent trivialization. -/
 theorem sectionOfField_model_germ (hZ : IsSmoothChartField Z)
     (a : X) {z : V} (hz : z ∈ (chartAt V a).target) :

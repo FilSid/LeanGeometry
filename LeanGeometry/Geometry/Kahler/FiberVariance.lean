@@ -54,12 +54,9 @@ private theorem dual_estimate {A Z : Lp ℂ 2 μ} {T : ι → Lp ℂ 2 μ} {cost
   rw [sq (‖Z‖ ^ 2)] at ht
   exact le_of_mul_le_mul_right ht (pow_pos (norm_pos_iff.mpr h) _)
 
-/-- A bound on the functional given by the observable extends from
-the tests to its centered value, yielding the finite-measure variance
-bound. This includes the case of a measure of total mass zero. -/
-theorem complex_fiber_variance_le_of_dense [IsFiniteMeasure μ] {S : X → ℂ} (hS : MemLp S 2 μ)
+private theorem complex_variance_le_of_centered_mem [IsFiniteMeasure μ] {S : X → ℂ} (hS : MemLp S 2 μ)
     (F : ι → X → ℂ) (hF : ∀ i, MemLp (F i) 2 μ)
-    (hdense : ∀ (g : X → ℂ) (hg : MemLp g 2 μ), (∫ x, g x ∂μ) = 0 →
+    (hdense : ∀ (g : X → ℂ) (hg : MemLp g 2 μ), (∀ x, g x = S x - (⨍ y, S y ∂μ)) →
       hg.toLp g ∈ closure (range fun i ↦ (hF i).toLp (F i)))
     {cost : ℝ} (hcost : 0 ≤ cost)
     (hbound : ∀ i, ‖∫ x, conj (S x) * F i x ∂μ‖ ^ 2 ≤ cost * ∫ x, ‖F i x‖ ^ 2 ∂μ) :
@@ -81,9 +78,25 @@ theorem complex_fiber_variance_le_of_dense [IsFiniteMeasure μ] {S : X → ℂ} 
     rw [test_norm hz]
     simp only [Pi.sub_apply, M, m, average_eq, Complex.real_smul, Complex.ofReal_inv, div_eq_inv_mul]
   rw [hi]
-  refine dual_estimate (hdense _ hz hzero) he hcost fun i ↦ ?_
+  refine dual_estimate (hdense _ hz (fun _ ↦ rfl)) he hcost fun i ↦ ?_
   rw [test_inner hS (hF i), test_norm (hF i)]
   exact hbound i
+
+/-- A bound on the functional given by the observable extends from
+the tests to its centered value, yielding the finite-measure variance
+bound. This includes the case of a measure of total mass zero. -/
+theorem complex_fiber_variance_le_of_dense [IsFiniteMeasure μ] {S : X → ℂ} (hS : MemLp S 2 μ)
+    (F : ι → X → ℂ) (hF : ∀ i, MemLp (F i) 2 μ)
+    (hdense : ∀ (g : X → ℂ) (hg : MemLp g 2 μ), (∫ x, g x ∂μ) = 0 →
+      hg.toLp g ∈ closure (range fun i ↦ (hF i).toLp (F i)))
+    {cost : ℝ} (hcost : 0 ≤ cost)
+    (hbound : ∀ i, ‖∫ x, conj (S x) * F i x ∂μ‖ ^ 2 ≤ cost * ∫ x, ‖F i x‖ ^ 2 ∂μ) :
+    (∫ x, ‖S x - (∫ y, S y ∂μ) / (μ.real univ : ℂ)‖ ^ 2 ∂μ) ≤ cost := by
+  refine complex_variance_le_of_centered_mem hS F hF ?_ hcost hbound
+  intro g hg he
+  apply hdense g hg
+  simp_rw [he]
+  exact integral_sub_average μ S
 
 /-- The corresponding test estimate for a real observable. -/
 theorem fiber_variance_le_of_dense [IsFiniteMeasure μ] {S : X → ℝ} (hS : MemLp S 2 μ)
@@ -101,14 +114,11 @@ theorem fiber_variance_le_of_dense [IsFiniteMeasure μ] {S : X → ℝ} (hS : Me
 
 variable [AddCommGroup ι] [Module ℂ ι]
 
-/-- Every mean-zero function is approximable in complex L² by images
-of the linear test operator if all its annihilators are constant.
-Only the inclusion in the constants is needed. -/
-theorem mean_zero_mem_closure_of_annihilator
+private theorem mem_closure_of_orthogonal
     (F : ι →ₗ[ℂ] (X → ℂ)) (hF : ∀ i, MemLp (F i) 2 μ)
-    (hker : ∀ g : X → ℂ, MemLp g 2 μ →
-      (∀ i, (∫ x, conj (g x) * F i x ∂μ) = 0) → ∃ c : ℂ, ∀ᵐ x ∂μ, g x = c)
-    (g : X → ℂ) (hg : MemLp g 2 μ) (hg0 : (∫ x, g x ∂μ) = 0) :
+    (g : X → ℂ) (hg : MemLp g 2 μ)
+    (hker : ∀ u : X → ℂ, MemLp u 2 μ →
+      (∀ i, (∫ x, conj (u x) * F i x ∂μ) = 0) → (∫ x, conj (u x) * g x ∂μ) = 0) :
     hg.toLp g ∈ closure (range fun i ↦ (hF i).toLp (F i)) := by
   let T : ι →ₗ[ℂ] Lp ℂ 2 μ :=
     { toFun := fun i ↦ (hF i).toLp (F i)
@@ -122,13 +132,43 @@ theorem mean_zero_mem_closure_of_annihilator
   rw [← Submodule.topologicalClosure_coe, ← Submodule.orthogonal_orthogonal_eq_closure]
   apply (Submodule.mem_orthogonal _ _).mpr
   intro u hu
-  obtain ⟨c, hc⟩ := hker u (Lp.memLp u) fun i ↦ by
-    rw [← test_inner (Lp.memLp u) (hF i), Lp.toLp_coeFn]
-    exact (Submodule.mem_orthogonal' _ _).mp hu (T i) ⟨i, rfl⟩
   rw [← Lp.toLp_coeFn u (Lp.memLp u), test_inner]
+  apply hker u (Lp.memLp u)
+  intro i
+  rw [← test_inner (Lp.memLp u) (hF i), Lp.toLp_coeFn]
+  exact (Submodule.mem_orthogonal' _ _).mp hu (T i) ⟨i, rfl⟩
+
+/-- Every mean-zero function is approximable in complex L² by images
+of the linear test operator if all its annihilators are constant.
+Only the inclusion in the constants is needed. -/
+theorem mean_zero_mem_closure_of_annihilator
+    (F : ι →ₗ[ℂ] (X → ℂ)) (hF : ∀ i, MemLp (F i) 2 μ)
+    (hker : ∀ g : X → ℂ, MemLp g 2 μ →
+      (∀ i, (∫ x, conj (g x) * F i x ∂μ) = 0) → ∃ c : ℂ, ∀ᵐ x ∂μ, g x = c)
+    (g : X → ℂ) (hg : MemLp g 2 μ) (hg0 : (∫ x, g x ∂μ) = 0) :
+    hg.toLp g ∈ closure (range fun i ↦ (hF i).toLp (F i)) := by
+  refine mem_closure_of_orthogonal F hF g hg fun u hu ht ↦ ?_
+  obtain ⟨c, hc⟩ := hker u hu ht
   calc
     _ = ∫ x, conj c * g x ∂μ := integral_congr_ae (hc.mono fun x hx ↦ by rw [hx])
     _ = 0 := by rw [integral_const_mul, hg0, mul_zero]
+
+/-- Only the centered observable must be orthogonal to the annihilator.
+This permits nonconstant holomorphic functions in the weak kernel. -/
+theorem complex_variance_le_of_orthogonal [IsFiniteMeasure μ] {S : X → ℂ} (hS : MemLp S 2 μ)
+    (F : ι →ₗ[ℂ] (X → ℂ)) (hF : ∀ i, MemLp (F i) 2 μ)
+    (hker : ∀ g : X → ℂ, MemLp g 2 μ →
+      (∀ i, (∫ x, conj (g x) * F i x ∂μ) = 0) →
+        (∫ x, conj (g x) * (S x - (∫ y, S y ∂μ) / (μ.real univ : ℂ)) ∂μ) = 0)
+    {cost : ℝ} (hcost : 0 ≤ cost)
+    (hbound : ∀ i, ‖∫ x, conj (S x) * F i x ∂μ‖ ^ 2 ≤ cost * ∫ x, ‖F i x‖ ^ 2 ∂μ) :
+    (∫ x, ‖S x - (∫ y, S y ∂μ) / (μ.real univ : ℂ)‖ ^ 2 ∂μ) ≤ cost := by
+  refine complex_variance_le_of_centered_mem hS F hF ?_ hcost hbound
+  intro g hg he
+  refine mem_closure_of_orthogonal F hF g hg fun u hu ht ↦ ?_
+  simp_rw [he]
+  simpa only [average_eq, Complex.real_smul, Complex.ofReal_inv, div_eq_inv_mul]
+    using hker u hu ht
 
 /-- Variance bound directly from the adjoint kernel and the dual test
 estimate. The finite measure need not be normalized. -/
