@@ -828,6 +828,7 @@ import LeanGeometryTests.ShrinkerSubmersionGradientFrame
 import LeanGeometryTests.ShrinkerSubmersionProduct
 import LeanGeometryTests.ShrinkerSubmersionRegular
 import LeanGeometryTests.ShrinkerSubmersionRegularFlow
+import LeanGeometryTests.ShrinkerSubmersionVertical
 import LeanGeometryTests.ShrinkerSupport
 import LeanGeometryTests.ShrinkerTestBounds
 import LeanGeometryTests.ShrinkerTestLocality
