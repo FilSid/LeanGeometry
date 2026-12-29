@@ -764,6 +764,7 @@ import LeanGeometryTests.ShrinkerRicci
 import LeanGeometryTests.ShrinkerRigidity
 import LeanGeometryTests.ShrinkerRotatedGradientFlow
 import LeanGeometryTests.ShrinkerRotatedGradientFlowTools
+import LeanGeometryTests.ShrinkerRotatedGradientVolume
 import LeanGeometryTests.ShrinkerScalar
 import LeanGeometryTests.ShrinkerScalarConcavity
 import LeanGeometryTests.ShrinkerScalarDifferential
