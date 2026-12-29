@@ -31,6 +31,15 @@ example (x : X) : directFamilyChart P T e x = P.symm ((T.symm x).1,e.val (T.symm
 example (z : V(n)) : (directFamilyChart P T e).symm z = T ((P z).1,e.val.symm (P z).2) :=
   directFamilyChart_symm_apply P T e z
 
+example [IsManifold I(r) ω N] {y : V(d)} (g : Chart r N) {v : V(r)}
+    (hv : v ∈ e.val.target) (hg : e.val.symm v ∈ g.val.source)
+    (ht : (y,e.val.symm v) ∈ T.source) :
+    canonicalTransition (directFamilyChart P T e) (directFamilyChart P T g)
+      (T (y,e.val.symm v)) = chartJac e g v :=
+  canonicalTransition_directFamilyChart P T e g hv hg ht
+
+assert_no_sorry canonicalTransition_directFamilyChart
+
 variable [ChartedSpace V(n) X] [IsManifold I(n) ω X] [IsManifold I(r) ω N]
     (hT : ContMDiffOn (I(d).prod I(r)) I(n) ω T T.source)
     (hR : ContMDiffOn I(n) (I(d).prod I(r)) ω T.symm T.target)

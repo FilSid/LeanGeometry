@@ -77,7 +77,9 @@ variable (hT : ContMDiffOn (I(d).prod I(r)) I(n) ω T T.source)
     {y : V(d)} (hy : ∀ x, (y,x) ∈ T.source)
 
 omit [ChartedSpace V(n) X] [IsManifold I(n) ω X] in
-private theorem transition_det (g : Chart r N) {v : V(r)}
+/-- Along a fiber of a holomorphic family, the ambient canonical
+transition in product coordinates is exactly the vertical Jacobian. -/
+theorem canonicalTransition_directFamilyChart (g : Chart r N) {v : V(r)}
     (hv : v ∈ e.val.target) (hg : e.val.symm v ∈ g.val.source)
     (ht : (y,e.val.symm v) ∈ T.source) :
     canonicalTransition (directFamilyChart P T e) (directFamilyChart P T g)
@@ -172,7 +174,7 @@ in the domain of the trivialization. -/
       rw [Θ.atlasDensity_change (ha e) (ha g) (chart_mem P T e hy (e.val.map_target hv))
         (chart_mem P T g hy hg)]
       exact congrArg (fun c ↦ Complex.normSq c * Θ.atlasDensity (a g) (T (y,e.val.symm v)))
-        (transition_det P T e g hv hg (hy _))
+        (canonicalTransition_directFamilyChart P T e g hv hg (hy _))
   }
 
 /-- Fiber coefficient in the associated ambient chart. -/
