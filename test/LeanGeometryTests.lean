@@ -233,6 +233,7 @@ import LeanGeometryTests.ShrinkerDiracBochner
 import LeanGeometryTests.ShrinkerDiracCodifferentialChange
 import LeanGeometryTests.ShrinkerDiracCompletion
 import LeanGeometryTests.ShrinkerDiracCompletionCyclic
+import LeanGeometryTests.ShrinkerDiracCyclic
 import LeanGeometryTests.ShrinkerDiracDegreeBounds
 import LeanGeometryTests.ShrinkerDiracDegreePairing
 import LeanGeometryTests.ShrinkerDiracDense
