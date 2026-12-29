@@ -2,12 +2,15 @@ module
 
 public import LeanGeometry.Bridges.Kahler.ShrinkerRegularProduct
 public import LeanGeometry.Bridges.Kahler.ShrinkerFibration
+public import LeanGeometry.Bridges.Kahler.ShrinkerJointProjection
 
 /-! # The regular-fiber argument for a nonnegative Ricci shrinker
 
 Construct the homogeneous map by whole-space estimates. Starting from
-this map, apply the regular-base proof and obtain a compact factor from
-a regular fiber. The given potential splits with the same isometry.
+this map, the direct image metric supplies concavity on the regular
+base. Measure rigidity and horizontal saturation give a product in
+which a regular fiber fills a slice. The given potential splits with
+this isometry.
 -/
 
 public section
@@ -37,14 +40,11 @@ theorem exists_product_via_regular_fibers (hs : IsKahlerRicciShrinker w f a)
       (∀ (g : Chart (n - d) Y) z, z ∈ g.val.target →
         ∀ v, 0 ≤ hb.positive.ricci.val g z ![v, Complex.I • v]) ∧
       ∀ x, f x = (a / 2) * ∑ j, ‖(φ x).1 j‖ ^ 2 + F (φ x).2 := by
-  obtain ⟨d, Φ, π, hd, hγ, hπ, ho, -, hh, -, hC, hr, hRate, -⟩ :=
-    hs.exists_homogeneous_submersion hR
-  obtain ⟨Y, t, h3, hc, hy, C, hm, b, F, σ, φ, hb, hprod, hRic, hpot, -⟩ :=
-    hs.exists_product_of_homogeneous_projection hR Φ hγ hd hπ ho
-      (continuous_id (X := V(d))) hh
-      (fun _ ↦ ae_of_all _ fun _ ↦ by rw [hr]; exact mem_univ _)
-      (fun y _ ↦ (hC y).2.2) (fun _ ↦ a) hRate
-  exact ⟨d, hd, Y, t, h3, hc, hy, C, hm, b, F, σ, φ, hb, hprod, hRic, hpot⟩
+  obtain ⟨d, Φ, π, hd, hγ, hπ, ho, hm, hh, hsub, hC, hr, hRate, heq, hRad,
+    m, hsm, hp, hmap, hcurv, hrot, hconc, hlog, hL, hvol,
+    G, p, hpG, hrad, hnorm, hsquare, hgeom, Y, t, h3, hc, hy, C, hM, b, F, σ,
+    φ, hb, hprod, hRic, hpot, -⟩ := hs.exists_joint_projection hR
+  exact ⟨d, hd, Y, t, h3, hc, hy, C, hM, b, F, σ, φ, hb, hprod, hRic, hpot⟩
 
 /-- A point of positive definite Ricci curvature excludes any Gaussian
 direction in the splitting (Xu–Zhang Corollary 1.3). -/
