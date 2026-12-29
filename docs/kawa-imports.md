@@ -42,6 +42,37 @@ verification. Ordinary applications can use the subject imports alone.
   [counterexamples](../test/LeanGeometryTests/Kahler/Integration/Checks/Disconnected.lean).
   The map into real de Rham cohomology is injective. Finite dimensionality
   of de Rham cohomology is outside this formalization.
+- [Theorem 3.5, pp. 14–16](https://arxiv.org/pdf/1508.04823v5#page=14).
+  [TrialHeat](../LeanGeometry/KahlerRicciFlow/TrialHeat.lean) solves the
+  scalar perturbation problem conditional on the stated Banach realization
+  and linear heat existence. [PotentialDomain](../LeanGeometry/KahlerRicciFlow/PotentialDomain.lean)
+  constructs a complete graph with zero initial trace.
+  [HeatDomain](../LeanGeometry/KahlerRicciFlow/HeatDomain.lean)
+  applies this graph and leaves the zero-initial heat existence problem.
+  [HeatApproximation](../LeanGeometry/KahlerRicciFlow/HeatApproximation.lean)
+  reduces this to smooth forcing data and two graph estimates.
+  [HeatBounds](../LeanGeometry/KahlerRicciFlow/HeatBounds.lean)
+  obtains all three from autonomous solvability at the two exponents.
+  [HeatConstruction](../LeanGeometry/KahlerRicciFlow/HeatConstruction.lean)
+  only needs one exponent and uses spatial jets for initial extension.
+  [HeatRegularity](../LeanGeometry/KahlerRicciFlow/HeatRegularity.lean)
+  proves time regularity on a closed slab given continuous spatial jets of every order.
+  [HeatRecovery](../LeanGeometry/KahlerRicciFlow/HeatRecovery.lean)
+  recovers a unique flow if the resulting sum is smooth on a shorter interval.
+- [Theorem 3.11, p. 23](https://arxiv.org/pdf/1508.04823v5#page=23).
+  [CalabiKato](../LeanGeometry/KahlerRicciFlow/CalabiKato.lean)
+  proves the gradient bound. [CalabiFirst](../LeanGeometry/KahlerRicciFlow/CalabiFirst.lean)
+  gives first-order chart bounds for global flows from a heat inequality.
+  [CalabiSpace](../LeanGeometry/KahlerRicciFlow/CalabiSpace.lean)
+  gives the exact heat identity.
+  [CalabiCancellation](../LeanGeometry/KahlerRicciFlow/CalabiCancellation.lean)
+  cancels its three metric variations and bounds the result in terms
+  of the squared norm of the connection heat operator.
+  [CalabiUniform](../LeanGeometry/KahlerRicciFlow/CalabiUniform.lean)
+  derives the required heat bound and the first derivative estimate from comparison.
+  [CalabiIntrinsic](../LeanGeometry/KahlerRicciFlow/CalabiIntrinsic.lean)
+  bounds the Hermitian first norm on compact subsets for global flows.
+  See the [scope and remaining steps](../papers/Tosatti-KAWA/docs/NewResults.md#first-derivatives-in-theorem-311).
 - [Proposition 6.4, pp. 78–79](https://arxiv.org/pdf/1508.04823v5#page=78).
   Given a long-time solution, [CalabiYau](../LeanGeometry/KahlerRicciFlow/CalabiYau.lean)
   proves that one positive bound for all nonnegative times exists
