@@ -2,29 +2,41 @@
 
 ## Current task
 
-**Active, resumed from f054d378 on feat/xu-zhang-kahler-shrinkers.**
-Use [AGENTS.md](../../AGENTS.md), [the workflow](../../roadmap/agent-workflow.md),
-[the four source claims](Expectations.md) and the historical [handoff](Pause.md).
-Base 9e547bf38b6d9bc983cf9afde51b6927f2e76054. No source claim is frozen.
-One PR only after joint acceptance. Do not merge.
+**Paused by the author on 29 December 2026.** No proof task, review,
+PR or publication is running. Resume only on instruction. The
+[local handoff](LocalPause.md) records the checked batch through
+`532e5a1b`, outstanding reviews, local drafts and the audit scope.
+Branch `feat/xu-zhang-kahler-shrinkers`, base
+`9e547bf38b6d9bc983cf9afde51b6927f2e76054`, cloud handoff
+[`f054d378`](Pause.md). Keep all four statements unfrozen.
 
-**Current task. The author reopened the argument at c061b5bf.**
+**First task on resumption.** Read [AGENTS.md](../../AGENTS.md),
+[the workflow](../../roadmap/agent-workflow.md), the [original targets](Expectations.md),
+then [the scalar cutoff handoff](LocalPause.md#first-unfinished-proof).
+Combine the verified drift inequality, local minimum tests, quadratic
+cutoff and smooth upper distance supports to prove scalar nonnegativity
+for a complete Kähler–Ricci shrinker without a Ricci sign. The individual
+ingredients are in the branch. Their assembly is open.
+
+**Required proof order after the author's corrections at c061b5bf.**
 Read the [new source requirements](Reviews/SourceOrderExpectationLocal.md).
-Keep all four statements unfrozen. Work toward the actual associated
+Work toward the actual associated
 polarized Fano fibration in Xu–Zhang lines 259–303, 539–550 and the
 simple connectivity used in lines 778–784. The alternative proof
 that supplies a trivialized holomorphic family after obtaining parallel
 fields does not satisfy this request. Do not use a preliminary splitting
 or whole-space rigidity to construct the fibration or prove the topology
-in this route. No permission to publish at this stage.
+in this route. The author authorized a branch push only.
 
 1. **Sun–Zhang, pp. 5–12.** For a complete Kähler–Ricci shrinker at
    any positive scale, establish scalar nonnegativity, properness,
    the gradient and Killing flows, and finiteness of the universal
    covering without a Ricci sign. Check the compact case separately.
-   Current independent tasks are the scalar drift identity, distance
-   support estimate, compact isometry closure, perturbation of the
-   moment map and coverings of reduced levels.
+   The scalar drift identity, distance
+   support estimate, compactness criterion for the isometric flow
+   closure, convex-image perturbation lemma and abstract orbit
+   covering results passed strict checks. Their geometric applications
+   and independent mathematical reviews are pending.
 2. **Structure.** Construct the Hamiltonians, rational circle,
    reductions and their log pairs. Establish the high-level
    stabilization, generation, equivariant embedding and Stein
@@ -43,8 +55,11 @@ in this route. No permission to publish at this stage.
    with a compact Fano Kähler–Einstein manifold times the complex
    Gaussian, with no quotient group in this statement or deduction.
    Keep the complex dimensions, the backward pullback identity,
-   and the integral on that same factor. The general Riemannian
-   quotient comparison is separate and is not a paper target.
+   and the integral on that same factor. The [direct conclusion](../../LeanGeometry/Bridges/Kahler/ShrinkerFanoProduct.lean)
+   at 6ed87c0c [passes given 1.2](Reviews/SourceOrderCurrentLocal.md).
+   Replace its dependency on the earlier proof of 1.2 when the required
+   proof is available. The general Riemannian quotient comparison is
+   separate from the paper target.
 5. **Theorem 1.5.** Preserve the independently checked singular
    argument. Recheck users affected by any shared change. Before a
    new freeze, obtain current independent judgments and author
@@ -612,8 +627,8 @@ hypotheses still need the weighted frame and integration steps.
 
 ## Delivery gate
 
-The [milestone verification](Pause.md#verification) supersedes the
-earlier joint runs. At d3fe0a3c the strict build of 349 changed
+**Historical cloud evidence.** The [cloud verification](Pause.md#verification)
+preceded the [local checks](LocalPause.md#verification). At d3fe0a3c the strict build of 349 changed
 library modules and 348 registered clients passed. The transitive
 audit covered 3407 declarations including 2163 private, with only
 `propext`, `Classical.choice` and `Quot.sound`. Including the downstream
@@ -624,9 +639,9 @@ clients and the 12 affected topic entries passed. The full root
 build, whole-library acceptance, revision-specific independent
 review and author confirmation are still outstanding.
 
-The original pause ended with explicit authorization to resume. Continue
-on the same branch with small checked commits. Reopen affected clients and
-reviews. Preserve all four original claims. Only after they pass the
+The later local pause remains in effect. Upon authorization to resume,
+use the same branch and small checked commits. Reopen affected clients
+and reviews. Preserve all four original claims. Only after they pass the
 repository acceptance checks, and when publication is authorized,
 check the contribution against current main and open one PR. Require
 upstream CI. Do not merge.

@@ -1,5 +1,9 @@
 # Xu–Zhang milestone handoff
 
+**Historical cloud record at f054d378.** The [local pause](LocalPause.md)
+and [current task](Roadmap.md#current-task) supersede the instructions
+and verification counts below. The original record follows.
+
 **Paused by request.** No proof assignments or publication are pending in the
 background. Resume only when requested. Start at [Current task](Roadmap.md#current-task).
 The four [source statements](Expectations.md), normalization, dimensions and
