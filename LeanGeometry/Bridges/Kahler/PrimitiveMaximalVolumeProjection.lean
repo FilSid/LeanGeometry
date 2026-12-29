@@ -19,11 +19,12 @@ variable {n m r : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace V(n) X]
 /-- A chart piece projects to a measurable product-coordinate marginal.
 The Haar factor depends only on the common splitting. -/
 theorem exists_maximalChartVolume_projection
-    (P : V(n) ≃L[ℂ] (V(m) × V(r))) (q : X → V(m))
-    (hqmeas : @Measurable X V(m) (borel X) _ q)
-    (z : OpenPartialHomeomorph X V(n)) (hz : z ∈ maximalAtlas I(n) ω X)
-    (hq : ∀ x ∈ z.source, (P (z x)).1 = q x) :
-    ∃ k : ℝ, 0 < k ∧ ∀ (Ω : PositiveVolume n X) (c : ℝ) (x₀ : X)
+    (P : V(n) ≃L[ℂ] (V(m) × V(r))) :
+    ∃ k : ℝ, 0 < k ∧ ∀ (q : X → V(m)),
+      @Measurable X V(m) (borel X) _ q →
+      ∀ (z : OpenPartialHomeomorph X V(n)), z ∈ maximalAtlas I(n) ω X →
+      (∀ x ∈ z.source, (P (z x)).1 = q x) →
+      ∀ (Ω : PositiveVolume n X) (c : ℝ) (x₀ : X)
       (S : Set X) (ρ : X → ℝ≥0∞),
       @MeasurableSet X (borel X) S → @Measurable X ℝ≥0∞ (borel X) _ ρ →
       letI : MeasurableSpace X := borel X
@@ -37,7 +38,7 @@ theorem exists_maximalChartVolume_projection
             (fun x ↦ euclideanModelEquiv m (q x)) = (volume : Measure E(m)).withDensity H := by
   obtain ⟨k,hk,hproduct⟩ := euclideanSplit_weighted_marginal P
   refine ⟨k,hk,?_⟩
-  intro Ω c x₀ S ρ hS hρ
+  intro q hqmeas z hz hq Ω c x₀ S ρ hS hρ
   let : MeasurableSpace X := borel X
   let : BorelSpace X := ⟨rfl⟩
   let a := maximalEuclideanChart z
