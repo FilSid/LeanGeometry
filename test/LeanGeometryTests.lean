@@ -430,6 +430,7 @@ import LeanGeometryTests.ShrinkerRadialCone
 import LeanGeometryTests.ShrinkerRankOneSpan
 import LeanGeometryTests.ShrinkerRealChristoffel
 import LeanGeometryTests.ShrinkerRealConnection
+import LeanGeometryTests.ShrinkerRealCurvature
 import LeanGeometryTests.ShrinkerRealHessian
 import LeanGeometryTests.ShrinkerRealIndex
 import LeanGeometryTests.ShrinkerRealKoszul
