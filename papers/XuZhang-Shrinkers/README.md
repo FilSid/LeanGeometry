@@ -1,10 +1,9 @@
 # Xu and Zhang, On the Structure of Kähler-Ricci Shrinkers
 
-**Paused at the user's request.** See the [milestone handoff](Pause.md)
-for the last verified Lean revision, remaining mathematical obligations,
-local draft archive and checks. The [proof roadmap](Roadmap.md) gives
-the critical path and first unfinished Lean call. Wait for a new
-instruction before resuming.
+**Research resumed on the development branch at f054d378.** The
+[current task](Roadmap.md#current-task) supersedes the historical
+[pause record](Pause.md). Keep the four original claims separate
+from conditional inputs and intermediate results.
 The [prerequisite assessment](Prerequisites.md) records the three additional
 sources and the scope of the public results needed for the smooth claims.
 

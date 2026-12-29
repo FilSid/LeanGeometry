@@ -2,28 +2,44 @@
 
 ## Current task
 
-**Paused at the user's request.** The last Lean revision is
-`d3fe0a3c66101e59b5374038a2dcd158a70d2b83` on
-`feat/xu-zhang-kahler-shrinkers`. Later commits for this milestone
-only update documentation. The comparison base is
-`9e547bf38b6d9bc983cf9afde51b6927f2e76054`. No PR was opened.
-Wait for a new instruction before resuming proofs. All four source
-claims remain unfrozen.
+**Active, resumed from f054d378 on feat/xu-zhang-kahler-shrinkers.**
+Use [AGENTS.md](../../AGENTS.md), [the workflow](../../roadmap/agent-workflow.md),
+[the four source claims](Expectations.md) and the historical [handoff](Pause.md).
+Base 9e547bf38b6d9bc983cf9afde51b6927f2e76054. No source claim is frozen.
+One PR only after joint acceptance. Do not merge.
 
-On resumption start with [AGENTS.md](../../AGENTS.md),
-[the workflow](../../roadmap/agent-workflow.md), the [four original
-claims](Expectations.md) and the [milestone handoff](Pause.md).
-Check the branch, worktree, saved drafts and running jobs. Each
-path below gives a dependency or a proposed next check after resumption.
+1. A4. The first failed call now works. At 4cc7faf7 the alternating
+   curvature uses continuous bilinear composition. The contraction
+   still needs pair symmetry. Complete the pair and chart comparison,
+   then identify the real bilinear equation with the Ricci operator
+   used by the index form via the Levi-Civita basis identity. In
+   parallel check arbitrary smooth index weights, geodesic second
+   derivatives and Hopf–Rinow. Apply to the original metric, including
+   dimension zero. The countable cover lemma at 22b05475 avoids a
+   global countability assumption.
+2. B1–2. At 9a1aa87f the commutator and acceleration identity hold
+   for arbitrary log density. Integrate the Bochner bound, prove
+   weak adjoint regularity and apply the pullback estimate to the
+   whole transported density. At c419686f positive volume extends
+   to maximal charts. Construct the induced fiber volume and prove
+   disintegration with the common splitting.
+3. B3. Specialize DriftMoment and DriftEnergy to homogeneous
+   coordinates. Relate the drift of the same unshifted potential to
+   Hamilton's constant for arbitrary positive scale. The pointwise
+   comparison and the A5 projection remain open.
+4. C7. Check the four pending elliptic modules using the actual
+   TauCeti theorem. Combine with PrimitiveFibers on the same flow.
+   A5 and D still require the constructions below.
+5. Theorem 1.5. A new independent source comparison is in progress
+   at f054d378. Keep the presentation and current conventions explicit.
 
-**First unfinished call.** A4, `chartRealCurvature_apply` in
-`../scratch/ShrinkerRealCurvature.lean`, is blocked on the continuous
-trilinear map at lines 38–46. See [the failure and next check](Pause.md#real-ricci-and-properness).
-B1–2, B3 and C7 can be resumed independently. The interface consuming
-A and B is now [PrimitiveFibers](../../test/LeanGeometryTests/ShrinkerPrimitiveFibers.lean).
-The shortest path to 1.3 is A → B → PrimitiveFibers. The path to
-1.2 also needs C → D. The sign argument for 1.4 still needs the
-global splitting. The 1.5 review is separate.
+Resume local drafts from the sibling scratch directory. The integrator
+owns registration, commits, dependency builds and joint checks. The
+local xzcheck and xzbuild wrappers share five compile slots. The
+experiment ledger is outside the library. Each new topic needs a
+strict client and an axiom check. Review remains revision specific.
+
+## Cloud checkpoint
 
 The [dependency table](#dependency-graph-and-outstanding-milestones)
 lists the four open connections for 1.2. The [prerequisite assessment](Prerequisites.md)
@@ -425,9 +441,8 @@ clients and the 12 affected topic entries passed. The full root
 build, whole-library acceptance, revision-specific independent
 review and author confirmation are still outstanding.
 
-The user requested a pause and no PR at this checkpoint. If instructed
-to resume the original task, continue on the same branch with small
-checked commits and milestone pushes. Reopen affected clients and
+The original pause ended with explicit authorization to resume. Continue
+on the same branch with small checked commits. Reopen affected clients and
 reviews. Preserve all four original claims. Only after they pass the
 repository acceptance checks, and when publication is authorized,
 check the contribution against current main and open one PR. Require
