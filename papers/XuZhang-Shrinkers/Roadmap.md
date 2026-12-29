@@ -8,30 +8,31 @@ Use [AGENTS.md](../../AGENTS.md), [the workflow](../../roadmap/agent-workflow.md
 Base 9e547bf38b6d9bc983cf9afde51b6927f2e76054. No source claim is frozen.
 One PR only after joint acceptance. Do not merge.
 
-1. A4. The first failed call now works. At 4cc7faf7 the alternating
-   curvature uses continuous bilinear composition. The contraction
-   still needs pair symmetry. Complete the pair and chart comparison,
-   then identify the real bilinear equation with the Ricci operator
-   used by the index form via the Levi-Civita basis identity. In
-   parallel check arbitrary smooth index weights, geodesic second
-   derivatives and Hopf–Rinow. Apply to the original metric, including
-   dimension zero. The countable cover lemma at 22b05475 avoids a
-   global countability assumption.
-2. B1–2. At 9a1aa87f the commutator and acceleration identity hold
-   for arbitrary log density. Integrate the Bochner bound, prove
-   weak adjoint regularity and apply the pullback estimate to the
-   whole transported density. At c419686f positive volume extends
-   to maximal charts. Construct the induced fiber volume and prove
-   disintegration with the common splitting.
-3. B3. Specialize DriftMoment and DriftEnergy to homogeneous
-   coordinates. Relate the drift of the same unshifted potential to
-   Hamilton's constant for arbitrary positive scale. The pointwise
-   comparison and the A5 projection remain open.
-4. C7. Check the four pending elliptic modules using the actual
-   TauCeti theorem. Combine with PrimitiveFibers on the same flow.
-   A5 and D still require the constructions below.
-5. Theorem 1.5. A new independent source comparison is in progress
-   at f054d378. Keep the presentation and current conventions explicit.
+1. A4. The full real soliton equation now uses the Levi-Civita
+   Ricci tensor (a486c4cf). Countability and the speed estimate are
+   available. Finish the arbitrary-weight index lemma, the minimizing
+   geodesic estimate and the Hopf–Rinow application. Transfer properness
+   to the original unshifted potential, including dimension zero.
+2. B1–2. The full induced volume, its Ricci pullback and the auxiliary
+   positive fiber metric now use a common splitting (through ca9884ec).
+   Use the normalized chart formula f29c6b0b and gluing 046db2f9 to turn
+   orthogonality into a weak chart equation. Apply elliptic regularity
+   to remove the extra regularity input of 3c872b0d, then specialize
+   to the scalar score. In parallel move the measure formula to the
+   maximal atlas for disintegration. The transported family and
+   log-concavity argument remain open.
+3. B3. Homogeneous coordinate energy ac22dcbb and arbitrary-scale
+   Hamilton drift 87405393 are ready. Combine the real weighted
+   Bochner calculation through 3a160320, comparison ceff5cf1 and a
+   smooth barrier on large sublevels to obtain the sharp exponent.
+4. C7 and D. The actual TauCeti elliptic regularity import now builds.
+   Complete the weak Levi to projected limit chain and apply it on
+   the same flow as PrimitiveFibers. The backward projection derivative
+   at 1663a860 is a local step only. Global parallelism and product
+   descent remain open. A5 still needs the analytic projection itself.
+5. Theorem 1.5. Finish executing the new independent source clients
+   for f054d378 and preserve the first judgment, presentation and
+   current conventions. No publication before all four claims pass.
 
 Resume local drafts from the sibling scratch directory. The integrator
 owns registration, commits, dependency builds and joint checks. The
