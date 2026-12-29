@@ -290,6 +290,7 @@ import LeanGeometryTests.ShrinkerDiracWeakTranspose
 import LeanGeometryTests.ShrinkerDirectFamilyChart
 import LeanGeometryTests.ShrinkerDirectFamilyTranslation
 import LeanGeometryTests.ShrinkerDirectImageIntegral
+import LeanGeometryTests.ShrinkerDirectImageMixed
 import LeanGeometryTests.ShrinkerDirectImageVariation
 import LeanGeometryTests.ShrinkerDivergence
 import LeanGeometryTests.ShrinkerDrift
