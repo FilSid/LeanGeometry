@@ -700,6 +700,7 @@ import LeanGeometryTests.ShrinkerWeightedCompact
 import LeanGeometryTests.ShrinkerWeightedDivergence
 import LeanGeometryTests.ShrinkerWeightedFlux
 import LeanGeometryTests.ShrinkerWeightedStokes
+import LeanGeometryTests.ShrinkerZeroProduct
 import LeanGeometryTests.Kahler.Legacy
 import LeanGeometryTests.Kahler.Lecture.Checks.Analytic
 import LeanGeometryTests.Kahler.Lecture.Checks.ApproxBarrier
