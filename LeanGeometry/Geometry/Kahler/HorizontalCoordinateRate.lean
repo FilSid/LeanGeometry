@@ -48,7 +48,9 @@ private theorem fderiv_of_two_mul_eq_sum_norm_sq {u : V → C} {g : V → ℝ} {
   rw [dotProduct_comm (u z), two_nsmul]
   ring
 
-private theorem metricMatrix_ddC_half_sum_norm_sq (Z : X → C)
+/-- The Levi form of half the squared norm of a holomorphic map is
+the pullback of the Euclidean metric with Hermitian coefficient one half. -/
+theorem metricMatrix_ddC_half_sum_norm_sq (Z : X → C)
     (hhol : ∀ (e : Chart n X) z, z ∈ e.val.target → ContDiffAt ℂ ω (Z ∘ e.val.symm) z)
     (p : FunR) (hp : ∀ x, 2 * p x = ∑ i, ‖Z x i‖ ^ 2)
     (e : Chart n X) {z : V} (hz : z ∈ e.val.target) :

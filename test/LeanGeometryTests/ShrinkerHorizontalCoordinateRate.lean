@@ -18,6 +18,16 @@ local notation "V" => (Fin n → ℂ)
 local notation "C" => (Fin d → ℂ)
 local notation "FunR" => C^∞⟮𝓘(ℝ, V), X; ℝ⟯
 
+example (Z : X → C)
+    (hhol : ∀ (e : Chart n X) z, z ∈ e.val.target → ContDiffAt ℂ ω (Z ∘ e.val.symm) z)
+    (p : FunR) (hp : ∀ x, 2 * p x = ∑ i, ‖Z x i‖ ^ 2)
+    (e : Chart n X) {z : V} (hz : z ∈ e.val.target) :
+    let D := LinearMap.toMatrix' (fderiv ℂ (Z ∘ e.val.symm) z).toLinearMap
+    metricMatrix (ddC n X p) e z = (1 / 2 : ℝ) • (Dᴴ * D) :=
+  metricMatrix_ddC_half_sum_norm_sq Z hhol p hp e hz
+
+assert_no_sorry LeanGeometry.Kahler.metricMatrix_ddC_half_sum_norm_sq
+
 example (hw : IsPositiveForm w) (f G p : FunR) (Z : X → C) (a : ℝ)
     (hhol : ∀ (e : Chart n X) z, z ∈ e.val.target → ContDiffAt ℂ ω (Z ∘ e.val.symm) z)
     (hG : ∀ x, 2 * G x = a * ∑ i, ‖Z x i‖ ^ 2)
