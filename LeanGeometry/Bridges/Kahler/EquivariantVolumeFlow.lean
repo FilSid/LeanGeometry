@@ -56,7 +56,9 @@ private theorem chart_gradient_of_pairing {w₀ : ↥(closedForms n X)} (hw₀ :
   exact (hw₀.chartGradient_pairing F e hz _).trans (hq _)
 
 omit [T3Space X] [PreconnectedSpace X] in
-private theorem antitone_rescaled_of_speed (hw : IsPositiveForm w) (Φ : Flow ℝ X)
+/-- The normalized potential decreases along the gradient flow under the
+Hamilton speed bound, allowing any additive shift that satisfies the bound. -/
+theorem antitone_rescaled_of_speed (hw : IsPositiveForm w) (Φ : Flow ℝ X)
     (hγ : ∀ x, hw.IsGradientCurveOn f (fun t ↦ Φ t x) univ) (b : ℝ)
     (hen : ∀ x, hw.gradientSq f x ≤ 2 * a * (f x + b)) (x : X) :
     Antitone (fun t : ℝ ↦ Real.exp (-2 * a * t) * (f (Φ t x) + b)) := by

@@ -45,3 +45,11 @@ example (hs : IsKahlerRicciShrinker w f a)
   hs.integral_tilted_rescaled_volume hR b hen Φ hγ hreg hu hv hss
 
 assert_no_sorry LeanGeometry.Kahler.IsKahlerRicciShrinker.integral_tilted_rescaled_volume
+
+example (hw : IsPositiveForm w) (Φ : Flow ℝ X)
+    (hγ : ∀ x, hw.IsGradientCurveOn f (fun t ↦ Φ t x) univ) (b : ℝ)
+    (hen : ∀ x, hw.gradientSq f x ≤ 2 * a * (f x + b)) (x : X) :
+    Antitone (fun t : ℝ ↦ Real.exp (-2 * a * t) * (f (Φ t x) + b)) :=
+  IsKahlerRicciShrinker.antitone_rescaled_of_speed hw Φ hγ b hen x
+
+assert_no_sorry LeanGeometry.Kahler.IsKahlerRicciShrinker.antitone_rescaled_of_speed
