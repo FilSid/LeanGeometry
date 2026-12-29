@@ -16,11 +16,12 @@ local notation "E(" m ")" => EuclideanSpace ℂ (Fin m)
 variable {n m r : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace V(n) X]
   [IsManifold I(n) ω X]
 
-/-- A chart piece projects to a measurable product-coordinate marginal.
-The Haar factor depends only on the common splitting. -/
-theorem exists_maximalChartVolume_projection
-    (P : V(n) ≃L[ℂ] (V(m) × V(r))) :
-    ∃ k : ℝ, 0 < k ∧ ∀ (q : X → V(m)),
+/-- Projection of a weighted chart piece, retaining the specified Haar factor. -/
+theorem maximalChartVolume_projection_of_map_volume
+    (P : V(n) ≃L[ℂ] (V(m) × V(r))) {k : ℝ}
+    (hmap : (volume : Measure E(n)).map (euclideanSplit P) =
+      ENNReal.ofReal k • ((volume : Measure E(m)).prod (volume : Measure E(r)))) :
+    ∀ (q : X → V(m)),
       @Measurable X V(m) (borel X) _ q →
       ∀ (z : OpenPartialHomeomorph X V(n)), z ∈ maximalAtlas I(n) ω X →
       (∀ x ∈ z.source, (P (z x)).1 = q x) →
@@ -36,8 +37,7 @@ theorem exists_maximalChartVolume_projection
       Measurable H ∧
         (((maximalChartVolume Ω z c).withDensity ρ).restrict S).map
             (fun x ↦ euclideanModelEquiv m (q x)) = (volume : Measure E(m)).withDensity H := by
-  obtain ⟨k,hk,hproduct⟩ := euclideanSplit_weighted_marginal P
-  refine ⟨k,hk,?_⟩
+  have hproduct := euclideanSplit_weighted_marginal_of_map_volume P hmap
   intro q hqmeas z hz hq Ω c x₀ S ρ hS hρ
   let : MeasurableSpace X := borel X
   let : BorelSpace X := ⟨rfl⟩
@@ -71,5 +71,28 @@ theorem exists_maximalChartVolume_projection
   change Measure.map (fun t ↦ euclideanModelEquiv m (q (a.symm t))) ν = _
   rw [Measure.map_congr he]
   exact hm.2
+
+/-- A chart piece projects to a measurable product-coordinate marginal.
+The Haar factor depends only on the common splitting. -/
+theorem exists_maximalChartVolume_projection
+    (P : V(n) ≃L[ℂ] (V(m) × V(r))) :
+    ∃ k : ℝ, 0 < k ∧ ∀ (q : X → V(m)),
+      @Measurable X V(m) (borel X) _ q →
+      ∀ (z : OpenPartialHomeomorph X V(n)), z ∈ maximalAtlas I(n) ω X →
+      (∀ x ∈ z.source, (P (z x)).1 = q x) →
+      ∀ (Ω : PositiveVolume n X) (c : ℝ) (x₀ : X)
+      (S : Set X) (ρ : X → ℝ≥0∞),
+      @MeasurableSet X (borel X) S → @Measurable X ℝ≥0∞ (borel X) _ ρ →
+      letI : MeasurableSpace X := borel X
+      let a := maximalEuclideanChart z
+      let L := euclideanSplit P
+      let W := a.target.indicator (fun t ↦ maximalVolumeWeight Ω z c t *
+        (S.indicator ρ) (maximalChartInverse z x₀ t))
+      let H := fun y ↦ ENNReal.ofReal k * ∫⁻ v, W (L.symm (y,v)) ∂volume
+      Measurable H ∧
+        (((maximalChartVolume Ω z c).withDensity ρ).restrict S).map
+            (fun x ↦ euclideanModelEquiv m (q x)) = (volume : Measure E(m)).withDensity H := by
+  obtain ⟨k, hk, hmap⟩ := euclideanSplit_map_volume P
+  exact ⟨k, hk, maximalChartVolume_projection_of_map_volume P hmap⟩
 
 end LeanGeometry.Kahler

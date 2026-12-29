@@ -46,18 +46,18 @@ private theorem map_density {A B : Type*} [MeasurableSpace A] [MeasurableSpace B
     withDensity_apply₀ _ (hp.nullMeasurable hs)]
   rfl
 
-/-- The projection of any measurable weight in a fixed splitting has a
-measurable base density given by the integral of the vertical slices. -/
-theorem euclideanSplit_weighted_marginal {n m r : ℕ}
-    (P : (Fin n → ℂ) ≃L[ℂ] ((Fin m → ℂ) × (Fin r → ℂ))) :
-    ∃ k : ℝ, 0 < k ∧ ∀ W : E(n) → ℝ≥0∞, Measurable W →
+/-- The product marginal with the specified Haar factor of the splitting. -/
+theorem euclideanSplit_weighted_marginal_of_map_volume {n m r : ℕ}
+    (P : (Fin n → ℂ) ≃L[ℂ] ((Fin m → ℂ) × (Fin r → ℂ))) {k : ℝ}
+    (hmap : (volume : Measure E(n)).map (euclideanSplit P) =
+      ENNReal.ofReal k • ((volume : Measure E(m)).prod (volume : Measure E(r)))) :
+    ∀ W : E(n) → ℝ≥0∞, Measurable W →
       let L := euclideanSplit P
       Measurable (fun y ↦ ENNReal.ofReal k * ∫⁻ v, W (L.symm (y,v)) ∂volume) ∧
       ((volume : Measure E(n)).withDensity W).map (Prod.fst ∘ L) =
         (volume : Measure E(m)).withDensity
           (fun y ↦ ENNReal.ofReal k * ∫⁻ v, W (L.symm (y,v)) ∂volume) := by
-  obtain ⟨k,hk,hmap⟩ := euclideanSplit_map_volume P
-  refine ⟨k,hk,fun W hW ↦ ?_⟩
+  intro W hW
   let L := euclideanSplit P
   let R := W ∘ L.symm
   have hR : Measurable R := hW.comp L.symm.continuous.measurable
@@ -73,5 +73,18 @@ theorem euclideanSplit_weighted_marginal {n m r : ℕ}
     withDensity_smul_measure, Measure.map_smul _ measurable_fst.aemeasurable, hm.2,
     ← withDensity_smul' _ _ (ENNReal.ofReal_ne_top : ENNReal.ofReal k ≠ ⊤)]
   rfl
+
+/-- The projection of any measurable weight in a fixed splitting has a
+measurable base density given by the integral of the vertical slices. -/
+theorem euclideanSplit_weighted_marginal {n m r : ℕ}
+    (P : (Fin n → ℂ) ≃L[ℂ] ((Fin m → ℂ) × (Fin r → ℂ))) :
+    ∃ k : ℝ, 0 < k ∧ ∀ W : E(n) → ℝ≥0∞, Measurable W →
+      let L := euclideanSplit P
+      Measurable (fun y ↦ ENNReal.ofReal k * ∫⁻ v, W (L.symm (y,v)) ∂volume) ∧
+      ((volume : Measure E(n)).withDensity W).map (Prod.fst ∘ L) =
+        (volume : Measure E(m)).withDensity
+          (fun y ↦ ENNReal.ofReal k * ∫⁻ v, W (L.symm (y,v)) ∂volume) := by
+  obtain ⟨k, hk, hmap⟩ := euclideanSplit_map_volume P
+  exact ⟨k, hk, euclideanSplit_weighted_marginal_of_map_volume P hmap⟩
 
 end LeanGeometry.Kahler

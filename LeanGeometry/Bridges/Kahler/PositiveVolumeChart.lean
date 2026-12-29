@@ -5,12 +5,14 @@ public import LeanGeometry.Geometry.Kahler.ChartRepresentative
 import LeanGeometry.Geometry.Kahler.RealGram
 import LeanGeometry.Bridges.Kahler.GradientDivergence
 import DifferentialGeometry.Analysis.Integration.Measure.LocalRestriction
+import DifferentialGeometry.Analysis.Integration.Measure.Riemannian.Euclidean
 
 /-! # Positive volume in Euclidean coordinates
 
 On each preferred chart the reference metric cancels out of the
-volume density. The remaining constant depends on the choice of
-Euclidean Haar measure and basis, independently of the chart.
+volume density. The real metric is twice the real part of the Hermitian form.
+In complex dimension n this gives the exact coefficient 2^n relative
+to Euclidean volume, regardless of the auxiliary real basis.
 -/
 
 public section
@@ -134,31 +136,63 @@ private theorem volume_on_chart (hw : IsPositiveForm w) (Ω : PositiveVolume n X
   change ENNReal.ofReal (D g p (a.symm y)) * ENNReal.ofReal (Real.exp _) = _
   rw [← ENNReal.ofReal_mul' (Real.exp_pos _).le, h]
 
+section
+private noncomputable local instance : MeasurableSpace Eu := borel Eu
+private local instance : BorelSpace Eu := ⟨rfl⟩
+private theorem basisDensity_smul_modelHaar : ENNReal.ofReal (basisDensity n) • (τ) =
+    ENNReal.ofReal ((2 : ℝ) ^ n) • (volume : Measure Eu) := by
+  let b := chartModelBasis Eu
+  let G := Matrix.of (fun i j ↦ inner ℝ (b i) (b j))
+  have hG : realGram (b.map (S).toLinearEquiv) 1 = (2 : ℝ) • G := by
+    ext i j
+    simp only [realGram, Matrix.of_apply, Matrix.one_mulVec, Matrix.smul_apply, G, smul_eq_mul,
+      Module.Basis.map_apply]
+    rw [PiLp.inner_apply, dotProduct, Complex.re_sum]
+    refine congrArg (2 * ·) (Finset.sum_congr rfl fun j _ ↦ ?_)
+    rw [mul_comm]
+    rfl
+  have hr : Module.finrank ℝ Eu = n * 2 := by
+    rw [← Module.finrank_mul_finrank ℝ ℂ Eu, Complex.finrank_real_complex,
+      finrank_euclideanSpace_fin, mul_comm]
+  have h : ENNReal.ofReal (Real.sqrt G.det) • b.addHaar = (volume : Measure Eu) := by
+    simpa only [withDensity_const] using addHaar_withDensity_sqrt_det_gramMatrix_eq_volume b
+  change ENNReal.ofReal (Real.sqrt (realGram (b.map (S).toLinearEquiv) 1).det) • b.addHaar = _
+  rw [hG, Matrix.det_smul, Fintype.card_fin, congrArg ((2 : ℝ) ^ ·) hr, pow_mul, Real.sqrt_mul (sq_nonneg _),
+    Real.sqrt_sq (pow_nonneg zero_le_two _), ENNReal.ofReal_mul (pow_nonneg zero_le_two _),
+    mul_smul, h]
+end
+
 private theorem change_haar [m : MeasurableSpace Eu] [hm : BorelSpace Eu]
-    (ν : Measure Eu) [ν.IsAddHaarMeasure] :
-    ∃ c : ℝ, 0 < c ∧ ∀ {A : Type*} [MeasurableSpace A] (U : Set Eu) (d : Eu → ℝ) (b : Eu → A),
-      (letI : MeasurableSpace Eu := borel Eu
-       (((τ).restrict U).withDensity (fun y ↦ ENNReal.ofReal
-         (basisDensity n * d y))).map b) =
-      ((ν.restrict U).withDensity (fun y ↦ ENNReal.ofReal (c * d y))).map b := by
+    {A : Type*} [MeasurableSpace A] (U : Set Eu) (d : Eu → ℝ) (b : Eu → A) :
+    (letI : MeasurableSpace Eu := borel Eu
+     (((τ).restrict U).withDensity (fun y ↦ ENNReal.ofReal
+       (basisDensity n * d y))).map b) =
+    ((volume.restrict U).withDensity (fun y ↦ ENNReal.ofReal (2 ^ n * d y))).map b := by
   have h : m = borel Eu := hm.measurable_eq
   subst m
   let : MeasurableSpace Eu := borel Eu
   let : BorelSpace Eu := ⟨rfl⟩
-  let μ : Measure Eu := τ
-  have he := Measure.isAddLeftInvariant_eq_smul μ ν
-  have hp := Measure.addHaarScalarFactor_pos_of_isAddHaarMeasure μ ν
-  let k := μ.addHaarScalarFactor ν
-  have hk : 0 < (k : ℝ) := by exact_mod_cast hp
-  refine ⟨(k : ℝ) * basisDensity n, mul_pos hk (basisDensity_pos n), fun {_} _ U d b ↦ ?_⟩
-  change (((μ.restrict U).withDensity _).map b) = _
-  rw [he, ← Measure.coe_nnreal_smul, Measure.restrict_smul, withDensity_smul_measure,
-    ← withDensity_smul' _ _ (ENNReal.coe_ne_top : (k : ℝ≥0∞) ≠ ⊤)]
+  have hscale (μ : Measure Eu) (c : ℝ) (hc : 0 < c) :
+      (μ.restrict U).withDensity (fun y ↦ ENNReal.ofReal (c * d y)) =
+        ((ENNReal.ofReal c • μ).restrict U).withDensity (fun y ↦ ENNReal.ofReal (d y)) := by
+    rw [Measure.restrict_smul, withDensity_smul_measure,
+      ← withDensity_smul' _ _ ENNReal.ofReal_ne_top]
+    apply withDensity_congr_ae
+    exact Eventually.of_forall fun y ↦ ENNReal.ofReal_mul hc.le
   apply congrArg (Measure.map b)
-  apply withDensity_congr_ae
-  exact Eventually.of_forall fun y ↦ by
-    simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, ENNReal.ofReal_mul hk.le,
-      ENNReal.ofReal_coe_nnreal]
+  rw [hscale (τ) _ (basisDensity_pos n), hscale volume _ (pow_pos zero_lt_two n),
+    basisDensity_smul_modelHaar]
+
+/-- In the convention ω = i g_{j k̄} dz^j ∧ dż^k, the positive volume with
+complex density Ω has Euclidean density 2^n Ω. The factor includes n = 0. -/
+theorem IsPositiveForm.measureOfVolume_chart (hw : IsPositiveForm w) (Ω : PositiveVolume n X)
+    (p : X) :
+    letI : MeasurableSpace X := borel X
+    let a := euclideanChart (achart V p)
+    (hw.measureOfVolume Ω).restrict a.source =
+      ((MeasureTheory.volume.restrict a.target).withDensity (fun y ↦ ENNReal.ofReal
+        (2 ^ n * Ω.density (achart V p) (S y)))).map a.symm := by
+  exact (volume_on_chart hw Ω p).trans (change_haar _ _ _)
 
 /-- In every preferred Euclidean chart, the measure of an arbitrary
 positive volume is the pushforward of its own density times the same
@@ -173,11 +207,8 @@ theorem exists_measureOfVolume_chart (n : ℕ) :
       (hw.measureOfVolume Ω).restrict a.source =
         ((MeasureTheory.volume.restrict a.target).withDensity (fun y ↦ ENNReal.ofReal
           (c * Ω.density (achart (Fin n → ℂ) p) ((euclideanModelEquiv n).symm y)))).map a.symm := by
-  obtain ⟨c, hc, h⟩ := change_haar (n := n) MeasureTheory.volume
-  refine ⟨c, hc, ?_⟩
-  intro X _ _ _ _ _ w hw Ω p
-  let : MeasurableSpace X := borel X
-  exact (volume_on_chart hw Ω p).trans (h _ _ _)
+  exact ⟨2 ^ n, pow_pos zero_lt_two n, fun {_} _ _ _ _ _ {_} hw Ω p ↦
+    hw.measureOfVolume_chart Ω p⟩
 
 /-- Local coordinates for integration and weak equations. -/
 theorem IsPositiveForm.exists_smooth_measure_density (hw : IsPositiveForm w)

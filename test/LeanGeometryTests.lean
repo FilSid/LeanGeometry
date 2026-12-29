@@ -521,6 +521,7 @@ import LeanGeometryTests.ShrinkerMeasureChange
 import LeanGeometryTests.ShrinkerMeasureFlow
 import LeanGeometryTests.ShrinkerMeasureGlobal
 import LeanGeometryTests.ShrinkerMeasureGluing
+import LeanGeometryTests.ShrinkerMeasureNormalization
 import LeanGeometryTests.ShrinkerMeasureRestriction
 import LeanGeometryTests.ShrinkerMeasureSection
 import LeanGeometryTests.ShrinkerMeasureTransport
