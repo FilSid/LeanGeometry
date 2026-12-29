@@ -343,6 +343,7 @@ import LeanGeometryTests.ShrinkerPointCone
 import LeanGeometryTests.ShrinkerPointRigidity
 import LeanGeometryTests.ShrinkerPolarized
 import LeanGeometryTests.ShrinkerPolynomialFamily
+import LeanGeometryTests.ShrinkerPositiveVolumeChart
 import LeanGeometryTests.ShrinkerPotential
 import LeanGeometryTests.ShrinkerPotentialCutoff
 import LeanGeometryTests.ShrinkerPotentialTrace
