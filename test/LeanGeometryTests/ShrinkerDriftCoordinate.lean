@@ -24,6 +24,20 @@ example (hw : IsPositiveForm w) (f u : FunR)
 
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.driftLaplacian_re_eq_neg_mul
 
+example
+    (hw : IsPositiveForm w) (f : FunR) (h : X → ℂ) {rate : ℝ}
+    (hh : ∀ (e : Chart n X) z, z ∈ e.val.target → ContDiffAt ℂ ω (h ∘ e.val.symm) z)
+    (hRate : ∀ (e : Chart n X) z, z ∈ e.val.target →
+      fderiv ℂ (h ∘ e.val.symm) z (hw.chartGradient f e z) = (rate : ℂ) * h (e.val.symm z)) :
+    ∃ u v : FunR, (∀ x, u x = (h x).re) ∧ (∀ x, v x = (h x).im) ∧
+      ((∀ x, hw.gradientPair f u x = rate * u x) ∧
+        (∀ x, hw.driftLaplacian f u x = -rate * u x)) ∧
+      ((∀ x, hw.gradientPair f v x = rate * v x) ∧
+        (∀ x, hw.driftLaplacian f v x = -rate * v x)) :=
+  hw.exists_holomorphic_drift_eigenfunction_components f h hh hRate
+
+assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.exists_holomorphic_drift_eigenfunction_components
+
 variable [T2Space X] [SigmaCompactSpace X]
 
 example (hw : IsPositiveForm w) (f : FunR) (h : X → ℂ)

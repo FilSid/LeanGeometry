@@ -69,6 +69,36 @@ theorem IsPositiveForm.driftLaplacian_re_eq_neg_mul (hw : IsPositiveForm w) (f u
     metricMatrix (ddC n X u) e (e.val x)).trace.re - hw.gradientPair f u x = _
   rw [hmat, Matrix.mul_zero, trace_zero, zero_re, mul_zero, zero_sub, hG, neg_mul]
 
+/-- The real and imaginary parts of a homogeneous holomorphic function
+are smooth drift eigenfunctions with the common real weight. -/
+theorem IsPositiveForm.exists_holomorphic_drift_eigenfunction_components
+    (hw : IsPositiveForm w) (f : FunR) (h : X → ℂ) {rate : ℝ}
+    (hh : ∀ (e : Chart n X) z, z ∈ e.val.target → ContDiffAt ℂ ω (h ∘ e.val.symm) z)
+    (hRate : ∀ (e : Chart n X) z, z ∈ e.val.target →
+      fderiv ℂ (h ∘ e.val.symm) z (hw.chartGradient f e z) = (rate : ℂ) * h (e.val.symm z)) :
+    ∃ u v : FunR, (∀ x, u x = (h x).re) ∧ (∀ x, v x = (h x).im) ∧
+      ((∀ x, hw.gradientPair f u x = rate * u x) ∧
+        (∀ x, hw.driftLaplacian f u x = -rate * u x)) ∧
+      ((∀ x, hw.gradientPair f v x = rate * v x) ∧
+        (∀ x, hw.driftLaplacian f v x = -rate * v x)) := by
+  let g : X → ℂ := fun x ↦ -I * h x
+  have hg (e : Chart n X) z (hz : z ∈ e.val.target) : ContDiffAt ℂ ω (g ∘ e.val.symm) z :=
+    contDiffAt_const.mul (hh e z hz)
+  have hgRate (e : Chart n X) z (hz : z ∈ e.val.target) :
+      fderiv ℂ (g ∘ e.val.symm) z (hw.chartGradient f e z) = (rate : ℂ) * g (e.val.symm z) := by
+    have H := ((hh e z hz).differentiableAt (by simp)).hasFDerivAt.const_mul (-I)
+    change HasFDerivAt (g ∘ e.val.symm) _ z at H
+    rw [H.fderiv, _root_.smul_apply, smul_eq_mul, hRate e z hz]
+    exact mul_left_comm _ _ _
+  let u : FunR := ⟨fun x ↦ (h x).re, contMDiff_re_of_holomorphic hh⟩
+  let v : FunR := ⟨fun x ↦ (g x).re, contMDiff_re_of_holomorphic hg⟩
+  refine ⟨u, v, fun _ ↦ rfl, fun x ↦ ?_, ?_⟩
+  · change (-I * h x).re = (h x).im
+    simp [Complex.mul_re]
+  · obtain ⟨huG, huL⟩ := hw.driftLaplacian_re_eq_neg_mul f u (fun _ ↦ rfl) hh hRate
+    obtain ⟨hvG, hvL⟩ := hw.driftLaplacian_re_eq_neg_mul f v (fun _ ↦ rfl) hg hgRate
+    exact ⟨⟨huG, huL⟩, ⟨hvG, hvL⟩⟩
+
 /-- The real and imaginary parts of a holomorphic function homogeneous along
 the gradient of f have finite weighted square mass, first moment and Dirichlet
 energy. Both components use the original volume with weight exp(−f). -/
@@ -89,23 +119,10 @@ theorem IsPositiveForm.exists_integrable_components_of_holomorphic_drift_eigenfu
         (∫ x, hw.gradientSq p x ∂(hw.weightedVolume f)) =
           rate * (∫ x, p x ^ 2 ∂(hw.weightedVolume f))
       estimate u ∧ estimate v := by
-  let g : X → ℂ := fun x ↦ -I * h x
-  have hg (e : Chart n X) z (hz : z ∈ e.val.target) : ContDiffAt ℂ ω (g ∘ e.val.symm) z :=
-    contDiffAt_const.mul (hh e z hz)
-  have hgRate (e : Chart n X) z (hz : z ∈ e.val.target) :
-      fderiv ℂ (g ∘ e.val.symm) z (hw.chartGradient f e z) = (rate : ℂ) * g (e.val.symm z) := by
-    have H := ((hh e z hz).differentiableAt (by simp)).hasFDerivAt.const_mul (-I)
-    change HasFDerivAt (g ∘ e.val.symm) _ z at H
-    rw [H.fderiv, _root_.smul_apply, smul_eq_mul, hRate e z hz]
-    exact mul_left_comm _ _ _
-  let u : FunR := ⟨fun x ↦ (h x).re, contMDiff_re_of_holomorphic hh⟩
-  let v : FunR := ⟨fun x ↦ (g x).re, contMDiff_re_of_holomorphic hg⟩
-  refine ⟨u, v, fun _ ↦ rfl, fun x ↦ ?_, ?_⟩
-  · change (-I * h x).re = (h x).im
-    simp [Complex.mul_re]
-  · obtain ⟨huG, huL⟩ := hw.driftLaplacian_re_eq_neg_mul f u (fun _ ↦ rfl) hh hRate
-    obtain ⟨hvG, hvL⟩ := hw.driftLaplacian_re_eq_neg_mul f v (fun _ ↦ rfl) hg hgRate
-    exact ⟨hw.integrable_sq_and_gradientSq_of_drift_eigenfunction f f u hf hd hLf huG huL,
-      hw.integrable_sq_and_gradientSq_of_drift_eigenfunction f f v hf hd hLf hvG hvL⟩
+  obtain ⟨u, v, hu, hv, ⟨huG, huL⟩, ⟨hvG, hvL⟩⟩ :=
+    hw.exists_holomorphic_drift_eigenfunction_components f h hh hRate
+  exact ⟨u, v, hu, hv,
+    hw.integrable_sq_and_gradientSq_of_drift_eigenfunction f f u hf hd hLf huG huL,
+    hw.integrable_sq_and_gradientSq_of_drift_eigenfunction f f v hf hd hLf hvG hvL⟩
 
 end LeanGeometry.Kahler
