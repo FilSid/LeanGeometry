@@ -5,19 +5,18 @@ public import LeanGeometry.Bridges.Kahler.HorizontalBackwardFlat
 public import LeanGeometry.Geometry.Kahler.HorizontalSubmersionMetric
 import LeanGeometry.Geometry.Kahler.HorizontalCoordinateRate
 import LeanGeometry.Bridges.Kahler.ShrinkerHomogeneousBound
-import LeanGeometry.Geometry.Kahler.HorizontalHessian
+import LeanGeometry.Bridges.Kahler.ShrinkerFlatBase
+import Mathlib.Tactic.Linarith
 import LeanGeometry.Geometry.Kahler.SubmersionBochner
 import LeanGeometry.Geometry.Kahler.ParallelCoordinateProjection
 
 /-! # The horizontal metric of the original equivariant submersion
 
-For a radial potential on the regular base the rescaled limit recovers
-the base metric. The projection obtained from volume saturation then
-identifies the metric horizontal spaces of the given map itself. The
-trace, covariant derivative and curvature use the same limit tensor.
-The first Bochner formula identifies the full Hessian. The second
-applies to the coordinates of the given projection, producing the
-parallel frame that gives both parallelism and horizontal flatness.
+Volume saturation gives the smooth limit. The first Bochner identity,
+the horizontal leaves and flat coordinates come from this limit before
+any comparison with the radial formula. The latter identifies the
+linear change of coordinates as an isometry, so the second Bochner
+formula applies to the original coordinates themselves.
 -/
 
 public section
@@ -126,33 +125,67 @@ theorem IsKahlerRicciShrinker.regular_geometry_with_frame_of_radial_limit
         obtain ⟨C, hC₀, h⟩ := hs.homogeneous_differential_bound hR Φ hγ hh rate hRate
           (isCompact_singleton (x := e.val.symm z))
         exact ⟨C, hC₀, h e z hz (mem_singleton _)⟩) (fun _ ↦ hlog)
+  have hsub (e : Chart n X) z (hz : z ∈ e.val.target) :
+      Function.Surjective (fderiv ℂ (π ∘ e.val.symm) z) := by
+    have hreg : π (e.val.symm z) ∈ regularValues n d π id := by rw [hr]; exact mem_univ _
+    exact hreg.2 (OpenPartialHomeomorph.refl V(d))
+      ⟨mem_univ _, contDiffAt_id, id, contDiffAt_id, EventuallyEq.rfl⟩ e z hz rfl
+  obtain ⟨H, -, hf, -, hiso, -, hHess, -, A, hA, hquad⟩ :=
+    hs.exists_flat_base_of_smooth_limit hR Φ hγ hπ ho hh hsub hC rate hRate hp hl hG
+      (fun e ↦ (hlim e).1) (fun e z hz ↦
+        ⟨((hlim e).2 z hz).1, ((hlim e).2 z hz).2.1, ((hlim e).2 z hz).2.2.1⟩)
+  -- Calibrate the coordinates obtained from the leaves against the
+  -- original labels of the fibers. Only this step uses the radial limit.
   have hq (x : X) : G x = (a / 2) * ∑ j, ‖π x j‖ ^ 2 := by
     exact eq_of_tendsto_exp_mul_add (b := b) (c := c) (g := fun t ↦ f (Φ t x)) (mul_pos zero_lt_two hs.scale_pos)
       (by simpa only [neg_mul] using (hl.tendstoLocallyUniformlyOn (s := univ)).tendsto_at (mem_univ x))
       (by simpa only [neg_mul] using (hRad.tendstoLocallyUniformlyOn (s := univ)).tendsto_at (mem_univ x))
-  have hnorm (x : X) : 2 * p x = ∑ j, ‖π x j‖ ^ 2 := by
-    rw [hp, hq, ← mul_div_assoc, div_eq_iff hs.scale_pos.ne']
+  have hnormA (u : V(d)) :
+      ‖euclideanModelEquiv d (A u)‖ ^ 2 = ‖euclideanModelEquiv d u‖ ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+    change ∑ i, ‖A u i‖ ^ 2 = ∑ i, ‖u i‖ ^ 2
+    obtain ⟨x, rfl⟩ := ho u
+    rw [← hquad, ← hf, hp, hq, ← mul_div_assoc, div_eq_iff hs.scale_pos.ne']
     ring
-  have hiso (e : Chart n X) z (hz : z ∈ e.val.target) :=
-    hs.positive.horizontal_isometry_of_half_sum_norm_sq π hh p hnorm e hz (by
-      have hreg : π (e.val.symm z) ∈ regularValues n d π id := by rw [hr]; exact mem_univ _
-      exact hreg.2 (OpenPartialHomeomorph.refl V(d))
-        ⟨mem_univ _, contDiffAt_id, id, contDiffAt_id, EventuallyEq.rfl⟩ e z hz rfl)
-      ((hlim e).2 z hz).1
+  have hinner (u v : V(d)) :
+      ⟪euclideanModelEquiv d (A u), euclideanModelEquiv d (A v)⟫ =
+        ⟪euclideanModelEquiv d u, euclideanModelEquiv d v⟫ := by
+    have h := hnormA (u + v)
+    rw [map_add, map_add, map_add, norm_add_sq_real, norm_add_sq_real,
+      hnormA u, hnormA v] at h
+    linarith only [h]
+  have hnorm (x : X) : 2 * p x = ∑ j, ‖π x j‖ ^ 2 := by
+    rw [hf, hquad]
+    have h := hnormA (π x)
+    rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq] at h
+    exact h
+  have hpair (e : Chart n X) z (hz : z ∈ e.val.target) :
+      let P := (metricMatrix w e z)⁻¹ * metricMatrix (ddC n X p) e z
+      let D := fderiv ℂ (π ∘ e.val.symm) z
+      ∀ u v, v ∈ range P.mulVec → realMetricPairing (w.val e z) (T u) (T v) =
+        ⟪euclideanModelEquiv d (D u), euclideanModelEquiv d (D v)⟫ := by
+    intro P D u v hv
+    have hfix : P *ᵥ v = v := by
+      obtain ⟨v, rfl⟩ := hv
+      rw [mulVec_mulVec, ← sq, show P ^ 2 = P from ((hlim e).2 z hz).1]
+    have hy : S (T z) ∈ e.val.target := by rwa [ContinuousLinearEquiv.symm_apply_apply]
+    have h := chartRealMetric_symm w e hy (T u) (T v)
+    simp only [chartRealMetric, ContinuousLinearEquiv.symm_apply_apply] at h
+    rw [h, realMetricPairing_apply, ContinuousLinearEquiv.symm_apply_apply,
+      ContinuousLinearEquiv.symm_apply_apply, (hiso e z hz).2.2 v u hfix,
+      hA, hinner, real_inner_comm]
   obtain ⟨s, r, hZ, hI, hDs, hDr, hss, hrr, hsr, hdZ⟩ :=
     hs.positive.exists_parallel_frame_of_holomorphic_submersion hR π hh
-      (fun e z hz ↦ ⟨_, (hiso e z hz).2.2.2.1, (hiso e z hz).2.2.2.2.surjOn⟩)
-  refine ⟨G, p, s, r, hZ, hI, hDs, hDr, hss, hrr, hsr, hdZ, ?_, hp, hq, hnorm, hG,
+      (fun e z hz ↦ ⟨_, hpair e z hz, (hiso e z hz).2.1.surjOn⟩)
+  refine ⟨G, p, s, r, hZ, hI, hDs, hDr, hss, hrr, hsr, hdZ, hHess, hp, hq, hnorm, hG,
     fun e ↦ ⟨(hlim e).1, ?_, ?_⟩⟩
-  · intro e y hy v
-    exact hs.chartRealCovDeriv_eq_projection_of_limit G p hp hG (d := d)
-      (fun e z hz ↦ ⟨((hlim e).2 z hz).1, ((hlim e).2 z hz).2.1,
-        ((hlim e).2 z hz).2.2.1⟩) e hy v
   · intro z hz
     obtain ⟨hP, ht, hQ, hΔ, hRic⟩ := (hlim e).2 z hz
-    obtain ⟨hk, horth, _, hi, hb⟩ := hiso e z hz
+    obtain ⟨hk, hb, -⟩ := hiso e z hz
+    have horth := (hs.positive.horizontal_isometry_of_half_sum_norm_sq π hh p hnorm e hz
+      (hsub e z hz) hP).2.1
     exact ⟨hP, ht, hQ, hΔ, hRic, metricMatrix_ddC_half_sum_norm_sq π hh p hnorm e hz,
-      hk, horth, hi, hb⟩
+      hk, horth, hpair e z hz, hb⟩
   intro y hy u v b
   exact hs.positive.parallel_projection_of_coordinates p s r π hnorm hZ hh hDs hDr e y hy u v b
 
