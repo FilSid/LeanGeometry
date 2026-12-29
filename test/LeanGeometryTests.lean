@@ -339,6 +339,7 @@ import LeanGeometryTests.ShrinkerPotentialCutoff
 import LeanGeometryTests.ShrinkerPotentialTrace
 import LeanGeometryTests.ShrinkerPrimitiveAffine
 import LeanGeometryTests.ShrinkerPrimitiveAtlas
+import LeanGeometryTests.ShrinkerPrimitiveAtlasVolume
 import LeanGeometryTests.ShrinkerPrimitiveBall
 import LeanGeometryTests.ShrinkerPrimitiveBlocks
 import LeanGeometryTests.ShrinkerPrimitiveCancellation
