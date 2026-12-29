@@ -286,6 +286,7 @@ import LeanGeometryTests.ShrinkerDiracSmoothingEstimate
 import LeanGeometryTests.ShrinkerDiracTestExtension
 import LeanGeometryTests.ShrinkerDiracVolume
 import LeanGeometryTests.ShrinkerDiracWeakTranspose
+import LeanGeometryTests.ShrinkerDirectImageIntegral
 import LeanGeometryTests.ShrinkerDivergence
 import LeanGeometryTests.ShrinkerDrift
 import LeanGeometryTests.ShrinkerDriftBochner
