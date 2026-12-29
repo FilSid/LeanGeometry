@@ -8,16 +8,19 @@ Use [AGENTS.md](../../AGENTS.md), [the workflow](../../roadmap/agent-workflow.md
 Base 9e547bf38b6d9bc983cf9afde51b6927f2e76054. No source claim is frozen.
 One PR only after joint acceptance. Do not merge.
 
-1. **Current task.** Library candidate 96aa3edc. The
-   [joint projection](../../LeanGeometry/Bridges/Kahler/ShrinkerJointProjection.lean)
-   at d6c2f1de feeds the smooth endpoints via d15d530a. DirectImageBundleMetric
-   at 96aa3edc identifies the intrinsic L² metric for general locally
-   trivial holomorphic bundles. Finish the independent joint reviews at
-   these pins. Archive the clients, compare the unmodified cone scope
-   and run the full Xu–Zhang strict build and transitive axiom audit.
-   Finish strict library, registered tests, root compatibility and
-   contribution checks. Obtain author confirmation of scope before
-   freezing the four claims. One PR after acceptance, no merge.
+1. **Current task.** Direct-image and smooth joint reviews passed at
+   96aa3edc and d15d530a respectively, subject to the analytic scope
+   recorded in [Review.md](Review.md). First full paper audit passed
+   (754 modules, 700 test modules, 8779 declarations). For closer
+   correspondence to the source, use abb1c6a0 to do the two Bochner
+   calculations on the given submersion and integrate those exact
+   coordinate gradients. Identify the resulting first projection pointwise
+   and prove the global density equals every induced fiber volume.
+   Preserve the general regular-fiber argument. Reopen affected clients
+   and independent reviews. Repeat the full strict paper checks and
+   transitive axiom audit. Finish library, tests, root compatibility
+   and contribution checks. Obtain author confirmation of the four
+   claims before freezing. One PR after acceptance, no merge.
 2. **Analytic fibration input.** The whole-space argument supplies a
    smooth limit, without assuming an algebraic fibration. Use its
    parallel frame and proper growth (91cf9730) for holomorphic

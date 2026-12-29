@@ -1,0 +1,21 @@
+# Joint follow-up use of the smooth product
+
+The independent pre-candidate source expectation is [unchanged](SmoothEndpointsExpectationLocal.md). This note makes its joint-use tests explicit after the initial judgment at 497c6893 and after the earlier reports. It precedes opening the new fibration and regular-fibre helper sources. I have seen a conditional Gaussian helper in the active checkout. This is a continuity check of scope, not a new blinded review.
+
+## Client at the original hypotheses
+
+Use the introduction's real tensor convention throughout. From a positive closed Kähler form ω on a connected n-dimensional complex manifold X and smooth real f, let g be its actual Riemannian metric. Assume that metric is complete, grad_g f holomorphic, a > 0, and Ric_g + Hess_g f = a g on all pairs of tangent vectors. Derive the corresponding form equation within the client or by a checked bridge. Use arbitrary n and scale, and do not add a normalization of f. In addition to these inputs:
+
+* **For 1.2** assume real Ric_g ≥ 0 everywhere. Obtain k ≤ n, one compact connected N with its Kähler form b, one potential F and a single global product map φ. Require φ a holomorphic metric isometry to ℂ^k × N, F a shrinker potential at a on b, and the resulting real Ricci on N nonnegative. Check simultaneously ∀ x, f(x) = (a/2)∑ᵢ |φ₁(x)ᵢ|² + F(φ₂(x)). This gauge permits any additive constant in f. A version with translation and common additive offset is equivalent when the factors are recentered and the offset absorbed. The ordinary product norm on the coordinate function type need not be the Euclidean norm, so the sum of squares or a Euclidean-space norm matters.
+* **For 1.3** add ∃ p, ∀ nonzero v in T_pX, Ric_g(p)(v,v)>0. Check compactness by this splitting and, when a single joint product is being supplied, impossibility of positive k for this same product. The p need not lie over a regular value.
+* **For 1.4** replace all sign input by the single real scalar hypothesis ∃ c, ∀ x, Scal_g(x)=c. Check the same product and same metric b on N are used for the real Einstein equation at a, constancy on the compact slice and the isometric quotient of N × ℝ^(2k) by a finite group, including the identity group. If stating the stronger potential compatibility on the quotient itself, require the Euclidean conversion to preserve squared norm on the quotient coordinates, or a direct formula for f on those coordinates. A common N-coordinate alone proves no assertion about the chosen Euclidean origin.
+
+## Same regular fibre as in lines 786–792
+
+For one map π obtained before splitting, take S in its base of complex dimension d with π⁻¹(S) conull and open. On S take a proper holomorphic submersion with compact connected fibres. Confirm the equivariant Φ, Ψ and normalized pushforward measures under this actual π, the associated limiting tensors and regular-base submersion. Through these same geometric data obtain k = d and identify the kernel of dπ on π⁻¹(S) with the differential kernel of the first product coordinate Z = φ₁. Test that equality or the necessary vanishing on every vector tangent to the selected fibre. The following single witness suffices at the last step of the source proof:
+
+    ∃ y ∈ S, ∃ z₀ ∈ ℂ^d, ∀ x ∈ X, π(x) = y ↔ Z(x) = z₀ .
+
+An all-regular-values statement is stronger and natural if available. If stated as an image equality, the right side is the entire set {z₀} × N for the very same φ. Show the proof uses the connected nonempty compact regular fibre, local constancy of Z on it, equal dimensions, openness in the slice and closedness to obtain the entire slice. This needs no prior compactness of N. A compact central fibre of an unrelated product, or a compact subset of one slice, is weaker. If a route computes N as a compact set independently, separate evidence is required for the regular-fibre identification from π and the source dependency chain.
+
+These tests concern one existential tuple or several calls whose terms provably agree. One cannot conjoin conclusions involving independently chosen products, flows or fibrations without identifying them. The full proof still needs the direct-image metric, its curvature and invariance, the exact measure normalization and the horizontal geometry of that π described in the initial expectation.

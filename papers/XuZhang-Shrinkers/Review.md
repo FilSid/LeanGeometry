@@ -517,3 +517,24 @@ and [real input regression](../../test/independent/XuZhangRigidityInputRegressio
 are separate checks. The integrator used two real-metric rewrites from
 the product client. The reviewer therefore excluded the combined
 theorem. A fresh source reader checked the combined endpoint.
+
+### Direct image at 96aa3edc and smooth endpoints at d15d530a
+
+The [direct image verdict](Reviews/DirectReviewLocal.md) checks
+[the bundle](../../test/independent/XuZhangDirectReviewBundle.lean),
+[canonical line](../../test/independent/XuZhangDirectReviewLine.lean),
+[curvature and orbit](../../test/independent/XuZhangDirectReview.lean)
+and [actual application](../../test/independent/XuZhangDirectReviewJoint.lean).
+The family is locally holomorphically trivial. This proves the
+rank-one curvature statement in all directions needed for the
+constructed family. It does not prove arbitrary-rank positivity
+or the algebraic structure theorem.
+
+The [smooth endpoint verdict](Reviews/SmoothEndpointsFinalLocal.md)
+checks [the regular proof](../../test/independent/XuZhangSmoothEndpointsRegularClient.lean)
+and [joint witnesses](../../test/independent/XuZhangSmoothEndpointsJointClient.lean).
+The comparison identifies the stronger analytic preliminary construction
+and the backward flow proof of parallelism. Follow-up changes to the
+latter require a new comparison. All six archived clients passed strict
+checks. Links to archived clients were updated and trailing whitespace
+removed. Earlier hashes refer to the original scratch files.

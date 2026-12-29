@@ -52,6 +52,12 @@ CLIENTS = (
     "XuZhangTopologyEquationAnalysis.lean",
     "XuZhangTopologyPoint.lean",
     "XuZhangTopologyProduct.lean",
+    "XuZhangDirectReview.lean",
+    "XuZhangDirectReviewJoint.lean",
+    "XuZhangDirectReviewBundle.lean",
+    "XuZhangDirectReviewLine.lean",
+    "XuZhangSmoothEndpointsRegularClient.lean",
+    "XuZhangSmoothEndpointsJointClient.lean",
     "XuZhangVariance.lean",
 )
 MCF = "LeanGeometry.GMT.MeanCurvatureFlow."
