@@ -25,6 +25,7 @@ import LeanGeometryTests.VarifoldVariation
 import LeanGeometryTests.DensityCompat
 import LeanGeometryTests.LocalBrakke
 import LeanGeometryTests.BrakkeCompat
+import LeanGeometryTests.FiberIntegralGluing
 import LeanGeometryTests.FixedTimeSlice
 import LeanGeometryTests.SliceRectifiability
 import LeanGeometryTests.PlaneVarifold
