@@ -200,6 +200,7 @@ import LeanGeometryTests.ShrinkerConeRegular
 import LeanGeometryTests.ShrinkerConeRigidity
 import LeanGeometryTests.ShrinkerConeVolume
 import LeanGeometryTests.ShrinkerConstantScalar
+import LeanGeometryTests.ShrinkerConstantScalarGradient
 import LeanGeometryTests.ShrinkerContinuation
 import LeanGeometryTests.ShrinkerContraction
 import LeanGeometryTests.ShrinkerCountable
