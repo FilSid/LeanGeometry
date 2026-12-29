@@ -5,7 +5,7 @@ public import LeanGeometry.Bridges.Kahler.ShrinkerRegularSplitting
 public import LeanGeometry.Bridges.Kahler.ShrinkerRealScalar
 public import LeanGeometry.Geometry.Kahler.RealProductQuotient
 public import LeanGeometry.Bridges.Kahler.ShrinkerRealSoliton
-import LeanGeometry.Bridges.Kahler.ConstantScalarFlow
+public import LeanGeometry.Bridges.Kahler.ShrinkerKahlerRigidity
 
 /-! # Rigidity of a Kähler shrinker with constant scalar curvature
 
@@ -72,24 +72,15 @@ theorem IsKahlerRicciShrinker.exists_rigid_product_with_potential [ConnectedSpac
       (realMetricOfPositive_inner w hs.positive) x
     rw [hc] at h
     exact (eq_div_iff_mul_eq two_ne_zero).mpr ((mul_comm _ _).trans h.symm)
-  obtain ⟨d, hd, Y, t, h3, hcomp, hconn, C, hm, b, F, σ, φ, hb, hprod, -, hpot⟩ :=
-    hs.exists_product_via_regular_fibers
-      (fun e _ hz ↦ hs.ricci_nonneg_of_constant_scalar_via_flow hsc e hz)
-  obtain ⟨he, hconst⟩ := hprod.einstein_factor hs hb.positive hsc
+  obtain ⟨d, hd, Y, t, h3, hcomp, hconn, C, hm, b, F, σ, φ, hb, hprod, -, -, -, -, he,
+    ⟨c₀, hF⟩, hpot⟩ := hs.exists_kahler_einstein_product hsc
   obtain ⟨ψ, hψ, hnorm, hi⟩ := hprod.real_product_norm
   obtain ⟨η, hη, hq⟩ := hi.trivial_quotient
   have hslice (z : V(d)) (y y' : Y) : f (φ.symm (z,y)) = f (φ.symm (z,y')) := by
-    obtain ⟨k, hk⟩ := hconst z y
-    rw [PreconnectedSpace.connectedComponent_eq_univ] at hk
-    exact (hk y (Set.mem_univ y)).trans (hk y' (Set.mem_univ y')).symm
-  obtain ⟨y₀⟩ := hconn.toNonempty
-  have hF (y : Y) : F y = F y₀ := by
-    have h := hslice 0 y y₀
-    rw [hpot, hpot, φ.apply_symm_apply, φ.apply_symm_apply] at h
-    exact add_left_cancel h
+    rw [hpot, hpot, φ.apply_symm_apply, φ.apply_symm_apply, hF, hF]
   refine ⟨d, hd, Y, t, h3, hcomp, hconn, C, hm, b, F, σ, φ, hb, hprod, he,
     hb.positive.ricciTensor_of_einstein he, hslice, trivialProductGroup_finite,
-    fun γ ↦ trivialGroup_isometry γ, ψ, η, hψ, hη, hi, hq, F y₀, hF, ?_⟩
+    fun γ ↦ trivialGroup_isometry γ, ψ, η, hψ, hη, hi, hq, c₀, hF, ?_⟩
   intro x
   rw [hpot, hF, hnorm]
 

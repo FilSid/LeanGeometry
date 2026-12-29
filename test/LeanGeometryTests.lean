@@ -542,6 +542,7 @@ import LeanGeometryTests.ShrinkerIntegralBound
 import LeanGeometryTests.ShrinkerInvariant
 import LeanGeometryTests.ShrinkerInverseMetric
 import LeanGeometryTests.ShrinkerJointProjection
+import LeanGeometryTests.ShrinkerKahlerRigidity
 import LeanGeometryTests.ShrinkerLaplace
 import LeanGeometryTests.ShrinkerLaurentCoaction
 import LeanGeometryTests.ShrinkerLaurentReeb
