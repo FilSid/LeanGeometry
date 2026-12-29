@@ -1,0 +1,28 @@
+module
+
+import LeanGeometry.Bridges.Kahler.ShrinkerSplitting
+import LeanGeometry.Bridges.Kahler.ConstantScalarFlow
+import LeanGeometry.Bridges.Kahler.ShrinkerRealScalar
+import LeanGeometry.Bridges.Kahler.ShrinkerRealSoliton
+import LeanGeometry.Geometry.Kahler.RealProductQuotient
+import Mathlib.Util.AssertNoSorry
+
+open LeanGeometry.Kahler
+
+assert_no_sorry IsKahlerRicciShrinker.exists_product_via_global_projection
+assert_no_sorry IsKahlerRicciShrinker.exists_zero_fiber_product
+assert_no_sorry IsKahlerRicciShrinker.simplyConnectedSpace
+assert_no_sorry IsKahlerRicciShrinker.real_equation
+assert_no_sorry IsKahlerRicciShrinker.exists_gradient_flow_of_constant_scalar
+assert_no_sorry IsKahlerRicciShrinker.ricci_nonneg_of_constant_scalar_via_flow
+assert_no_sorry IsHolomorphicProduct.einstein_factor
+assert_no_sorry IsHolomorphicProduct.real_product
+assert_no_sorry IsRealProduct.trivial_quotient
+#print axioms IsKahlerRicciShrinker.exists_product_via_global_projection
+#print axioms IsKahlerRicciShrinker.exists_zero_fiber_product
+#print axioms IsKahlerRicciShrinker.simplyConnectedSpace
+#print axioms IsKahlerRicciShrinker.real_equation
+#print axioms IsKahlerRicciShrinker.ricci_nonneg_of_constant_scalar_via_flow
+#print axioms IsHolomorphicProduct.einstein_factor
+#print axioms IsHolomorphicProduct.real_product
+#print axioms IsRealProduct.trivial_quotient

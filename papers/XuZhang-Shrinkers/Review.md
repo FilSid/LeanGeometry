@@ -479,3 +479,41 @@ The independent clients test the
 [dimension zero](../../test/independent/XuZhangTopologyPoint.lean) and
 [common product](../../test/independent/XuZhangTopologyProduct.lean).
 Reopen the comparison after any change to these dependencies.
+
+### Weighted Ricci equation at 039f3108
+
+The topology reviewer preserved the [scope extension](Reviews/TopologyEquationAddendumLocal.md)
+and [first decision](Reviews/TopologyEquationFirstLocal.md) before the
+[verdict](Reviews/TopologyEquationVerdictLocal.md). It passes the
+coercivity and compactness argument, the intrinsic invariance of the
+potential and the obstruction to a free finite cyclic action for the
+weighted Ricci equation. The [analytic client](../../test/independent/XuZhangTopologyEquationAnalysis.lean)
+and [geometric client](../../test/independent/XuZhangTopologyEquation.lean)
+require no holomorphicity assumption on the potential gradient.
+
+### Proposition 3.5 with the metric fiber coefficient at 87263895
+
+See the [scope](Reviews/MeasureFiberExpectationLocal.md),
+[initial assessment](Reviews/MeasureFiberInitialLocal.md),
+[verdict](Reviews/MeasureFiberReviewLocal.md) and
+[application](../../test/independent/XuZhangMeasureFiber.lean).
+The coefficient comes from the induced metric on the entire fiber
+and uses the same positive number at every point of the ball. Under
+a chosen equivariant descent, transport uses the correct inverse
+time map. The later direct image argument reopens the joint use of
+this result through the optional concavity proof.
+
+### Corollary 1.4 supporting arguments at 13b82c6d
+
+The [source expectation](Reviews/RigidityExpectationLocal.md),
+[first comparison](Reviews/RigidityInitialLocal.md) and
+[flow comparison](Reviews/RigidityFlowInitialLocal.md) precede the
+[limited verdict](Reviews/RigidityReviewLocal.md). This review covers
+the [complete flow](../../test/independent/XuZhangRigidityFlowClient.lean)
+without a sign assumption, [compact integration](../../test/independent/XuZhangRigidityCompactClient.lean)
+and [conditional metric quotient](../../test/independent/XuZhangRigidityProductClient.lean).
+The [joint prerequisites](../../test/independent/XuZhangRigidityPrereqAudit.lean)
+and [real input regression](../../test/independent/XuZhangRigidityInputRegression.lean)
+are separate checks. The integrator used two real-metric rewrites from
+the product client. The reviewer therefore excluded the combined
+theorem. A fresh source reader checked the combined endpoint.
