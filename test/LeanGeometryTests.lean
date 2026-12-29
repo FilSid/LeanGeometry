@@ -729,6 +729,7 @@ import LeanGeometryTests.ShrinkerSchurProjection
 import LeanGeometryTests.ShrinkerSchurSaturation
 import LeanGeometryTests.ShrinkerShellMass
 import LeanGeometryTests.ShrinkerSign
+import LeanGeometryTests.ShrinkerSimplyConnected
 import LeanGeometryTests.ShrinkerSingularBound
 import LeanGeometryTests.ShrinkerSingularPolynomial
 import LeanGeometryTests.ShrinkerSingularProjection
