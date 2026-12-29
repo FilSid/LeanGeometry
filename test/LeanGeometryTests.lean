@@ -229,6 +229,7 @@ import LeanGeometryTests.ShrinkerDensityMass
 import LeanGeometryTests.ShrinkerDiracCompletion
 import LeanGeometryTests.ShrinkerDiracExteriorOperators
 import LeanGeometryTests.ShrinkerDiracRellich
+import LeanGeometryTests.ShrinkerDiracRellichGlobal
 import LeanGeometryTests.ShrinkerDiracSmoothingEstimate
 import LeanGeometryTests.ShrinkerDivergence
 import LeanGeometryTests.ShrinkerDrift
