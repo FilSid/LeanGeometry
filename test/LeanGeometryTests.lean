@@ -331,6 +331,7 @@ import LeanGeometryTests.ShrinkerGradientMovingCurve
 import LeanGeometryTests.ShrinkerGradientTest
 import LeanGeometryTests.ShrinkerGradientVelocity
 import LeanGeometryTests.ShrinkerGrowthDerivative
+import LeanGeometryTests.ShrinkerGrowthLimit
 import LeanGeometryTests.ShrinkerHamilton
 import LeanGeometryTests.ShrinkerHamiltonLocal
 import LeanGeometryTests.ShrinkerHolomorphic
