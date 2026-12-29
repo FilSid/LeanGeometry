@@ -533,6 +533,7 @@ import LeanGeometryTests.ShrinkerMeasureGlobal
 import LeanGeometryTests.ShrinkerMeasureGluing
 import LeanGeometryTests.ShrinkerMeasureJacobian
 import LeanGeometryTests.ShrinkerMeasureNormalization
+import LeanGeometryTests.ShrinkerMeasurePointwise
 import LeanGeometryTests.ShrinkerMeasureRestriction
 import LeanGeometryTests.ShrinkerMeasureSection
 import LeanGeometryTests.ShrinkerMeasureSlice
