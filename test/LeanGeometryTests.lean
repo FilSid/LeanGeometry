@@ -420,6 +420,7 @@ import LeanGeometryTests.ShrinkerFiberVarianceTransportVolume
 import LeanGeometryTests.ShrinkerFiberVariation
 import LeanGeometryTests.ShrinkerFibration
 import LeanGeometryTests.ShrinkerField
+import LeanGeometryTests.ShrinkerFirstChern
 import LeanGeometryTests.ShrinkerFlowDensity
 import LeanGeometryTests.ShrinkerFlowPairing
 import LeanGeometryTests.ShrinkerFlowVariation
