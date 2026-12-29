@@ -839,6 +839,7 @@ import LeanGeometryTests.ShrinkerRotatedGradientVolume
 import LeanGeometryTests.ShrinkerScalar
 import LeanGeometryTests.ShrinkerScalarConcavity
 import LeanGeometryTests.ShrinkerScalarDifferential
+import LeanGeometryTests.ShrinkerScalarDrift
 import LeanGeometryTests.ShrinkerScalarOrbit
 import LeanGeometryTests.ShrinkerScalarTransport
 import LeanGeometryTests.ShrinkerSchurHorizontal

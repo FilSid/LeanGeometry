@@ -153,12 +153,12 @@ private theorem hamilton_deriv {f : FunR} (hw : IsPositiveForm w)
     Function.comp_apply]
   ring
 
-/-- Hamilton's conserved quantity with no normalization of the potential.
-The complex scalar has coefficient two in the real identity. -/
-theorem hamilton_identity [PreconnectedSpace X] {f : FunR} (hw : IsPositiveForm w)
+/-- Hamilton's conserved quantity is locally constant, even if different
+components require different shifts of the soliton potential. -/
+theorem isLocallyConstant_hamilton {f : FunR} (hw : IsPositiveForm w)
     (he : hw.ricci + ddC n X f = a • w)
     (hA : ∀ (e : Chart n X) z, z ∈ e.val.target → ContDiffAt ℂ ω (hw.chartGradient f e) z) :
-    ∃ C : ℝ, ∀ x, hw.gradientSq f x + 2 * hw.scalar x - 2 * a * f x = C := by
+    IsLocallyConstant (fun x ↦ hw.gradientSq f x + 2 * hw.scalar x - 2 * a * f x) := by
   let H (x : X) := hw.gradientSq f x - 2 * (a * n - hw.scalar x) - 2 * (a * f x)
   have hl : IsLocallyConstant H := by
     apply (IsLocallyConstant.iff_eventually_eq _).mpr
@@ -174,14 +174,19 @@ theorem hamilton_identity [PreconnectedSpace X] {f : FunR} (hw : IsPositiveForm 
       (fun z hz ↦ (hd z hz).differentiableAt.differentiableWithinAt)
       (fun z hz ↦ (hd z hz).fderiv) hy' (Metric.mem_ball_self hr)
     simpa only [Function.comp_apply, e.val.left_inv hy, e.val.left_inv hx] using hh
-  cases isEmpty_or_nonempty X with
-  | inl h => exact ⟨0, fun x ↦ (h.false x).elim⟩
-  | inr h =>
-    obtain ⟨p⟩ := h
-    refine ⟨H p + 2 * (a * n), fun x ↦ ?_⟩
-    rw [← hl.apply_eq_of_preconnectedSpace x p]
-    unfold H
-    ring
+  refine (IsLocallyConstant.iff_eventually_eq _).mpr fun x ↦ ?_
+  filter_upwards [hl.eventually_eq x] with y hy
+  unfold H at hy
+  linarith only [hy]
+
+/-- Hamilton's conserved quantity with no normalization of the potential.
+The complex scalar has coefficient two in the real identity. -/
+theorem hamilton_identity [PreconnectedSpace X] {f : FunR} (hw : IsPositiveForm w)
+    (he : hw.ricci + ddC n X f = a • w)
+    (hA : ∀ (e : Chart n X) z, z ∈ e.val.target → ContDiffAt ℂ ω (hw.chartGradient f e) z) :
+    ∃ C : ℝ, ∀ x, hw.gradientSq f x + 2 * hw.scalar x - 2 * a * f x = C := by
+  obtain ⟨C, hC⟩ := (hw.isLocallyConstant_hamilton he hA).exists_eq_const
+  exact ⟨C, congrFun hC⟩
 
 end IsPositiveForm
 /-- Constant scalar curvature gives the affine energy identity without
