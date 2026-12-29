@@ -671,6 +671,7 @@ import LeanGeometryTests.ShrinkerProjectionPositive
 import LeanGeometryTests.ShrinkerProjectionShell
 import LeanGeometryTests.ShrinkerProjectionShellData
 import LeanGeometryTests.ShrinkerProper
+import LeanGeometryTests.ShrinkerProperOpenFiber
 import LeanGeometryTests.ShrinkerPullback
 import LeanGeometryTests.ShrinkerRadialCone
 import LeanGeometryTests.ShrinkerRankOneSpan
