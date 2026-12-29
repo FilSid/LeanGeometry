@@ -517,6 +517,8 @@ import LeanGeometryTests.ShrinkerSmoothAction
 import LeanGeometryTests.ShrinkerSmoothDistribution
 import LeanGeometryTests.ShrinkerSmoothLimit
 import LeanGeometryTests.ShrinkerSmoothProjection
+import LeanGeometryTests.ShrinkerSmoothVolumeLimit
+import LeanGeometryTests.ShrinkerSmoothVolumeTrace
 import LeanGeometryTests.ShrinkerStokes
 import LeanGeometryTests.ShrinkerSublevelCutoff
 import LeanGeometryTests.ShrinkerSubmersionCharts
