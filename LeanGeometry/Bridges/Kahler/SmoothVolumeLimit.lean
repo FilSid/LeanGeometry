@@ -26,13 +26,17 @@ variable {n d r : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n →
 local notation "V" => (Fin n → ℂ)
 local notation "FunR" => C^∞⟮𝓘(ℝ, V), X; ℝ⟯
 
-/-- The potential, its smooth primitive, the projection and gradient
-length are all obtained on the flow witnessing the volume equality. -/
-theorem IsKahlerRicciShrinker.smooth_limit_of_volume_eq (hs : IsKahlerRicciShrinker w f a)
+/-- An almost everywhere projection of one trace is sufficient for
+regularity. The limit matrix need not come from a given fibration. -/
+theorem IsKahlerRicciShrinker.smooth_limit_of_ae_projection (hs : IsKahlerRicciShrinker w f a)
     (hR : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ v,
       0 ≤ hs.positive.ricci.val e z ![v, Complex.I • v])
     (Φ : Flow ℝ X) (hγ : ∀ x, hs.positive.IsGradientCurveOn f (fun t ↦ Φ t x) univ)
-    {σ : Fin n ≃ Fin d ⊕ Fin r} (hv : HasHorizontalVolumeEquality w Φ a σ) :
+    (hproj : ∀ e : Chart n X, ∀ᵐ y ∂volume.restrict (potentialDomain e ⊤),
+      let z := (euclideanModelEquiv n).symm y
+      let L := limUnder atTop (rescaledMetricMatrix w Φ a e z)
+      let P := (metricMatrix w e z)⁻¹ * L
+      P ^ 2 = P ∧ P.trace = (d : ℂ)) :
     ∃ (b : ℝ) (G p : FunR), (∀ x, p x = G x / a) ∧
       TendstoLocallyUniformly (fun t x ↦ exp (-2 * a * t) * (f (Φ t x) + b)) G atTop ∧
       (∀ x, 0 ≤ G x) ∧ (∀ t x, G (Φ t x) = exp (2 * a * t) * G x) ∧
@@ -45,14 +49,13 @@ theorem IsKahlerRicciShrinker.smooth_limit_of_volume_eq (hs : IsKahlerRicciShrin
           let P := (metricMatrix w e z)⁻¹ * metricMatrix (ddC n X p) e z
           P ^ 2 = P ∧ P.trace = (d : ℂ) ∧
           hs.positive.chartGradient G e z = P *ᵥ hs.positive.chartGradient f e z := by
-  obtain ⟨b, Ψ, g, hδ, hd, hg, hlim, _, hlo, hscale, _, _, _, hweak⟩ :=
+  obtain ⟨b, Ψ, g, hδ, _, hg, hlim, _, hlo, hscale, _, _, _, hweak⟩ :=
     hs.exists_weak_metric_limit hR
   have hflow : Ψ = Φ := Flow.ext fun t x ↦
     (hδ x).eqOn (hγ x) isOpen_univ isPreconnected_univ (mem_univ 0)
       ((Ψ.map_zero_apply x).trans (Φ.map_zero_apply x).symm) (mem_univ t)
   subst Ψ
   let L e z := limUnder atTop (rescaledMetricMatrix w Φ a e z)
-  have hproj := hs.ae_projection_of_volume_eq hR Φ hγ hd hv
   have hL : ∀ e z, z ∈ e.val.target → (L e z).IsHermitian :=
     fun e z hz ↦ ((hweak e).2.2.1 z hz).2.1.isHermitian
   have ht (e : Chart n X) : ∀ᵐ y ∂volume.restrict (potentialDomain e ⊤),
@@ -84,5 +87,31 @@ theorem IsKahlerRicciShrinker.smooth_limit_of_volume_eq (hs : IsKahlerRicciShrin
     have h := (hfull e _ (e.val.map_source hx)).2.2.2
     rwa [e.val.left_inv hx] at h
   exact ⟨(hfull e z hz).1, (hfull e z hz).2.1, (hfull e z hz).2.2.1⟩
+
+/-- The potential, its smooth primitive, the projection and gradient
+length are all obtained on the flow witnessing the volume equality. -/
+theorem IsKahlerRicciShrinker.smooth_limit_of_volume_eq (hs : IsKahlerRicciShrinker w f a)
+    (hR : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ v,
+      0 ≤ hs.positive.ricci.val e z ![v, Complex.I • v])
+    (Φ : Flow ℝ X) (hγ : ∀ x, hs.positive.IsGradientCurveOn f (fun t ↦ Φ t x) univ)
+    {σ : Fin n ≃ Fin d ⊕ Fin r} (hv : HasHorizontalVolumeEquality w Φ a σ) :
+    ∃ (b : ℝ) (G p : FunR), (∀ x, p x = G x / a) ∧
+      TendstoLocallyUniformly (fun t x ↦ exp (-2 * a * t) * (f (Φ t x) + b)) G atTop ∧
+      (∀ x, 0 ≤ G x) ∧ (∀ t x, G (Φ t x) = exp (2 * a * t) * G x) ∧
+      (∀ x, hs.positive.gradientSq G x = 2 * a * G x) ∧
+      ∀ e : Chart n X,
+        (∀ᵐ y ∂volume.restrict (potentialDomain e ⊤),
+          let z := (euclideanModelEquiv n).symm y
+          limUnder atTop (rescaledMetricMatrix w Φ a e z) = metricMatrix (ddC n X p) e z) ∧
+        ∀ z ∈ e.val.target,
+          let P := (metricMatrix w e z)⁻¹ * metricMatrix (ddC n X p) e z
+          P ^ 2 = P ∧ P.trace = (d : ℂ) ∧
+          hs.positive.chartGradient G e z = P *ᵥ hs.positive.chartGradient f e z := by
+  obtain ⟨Ψ, -, hδ, hd⟩ := hs.exists_gradient_flow hR
+  have hflow : Ψ = Φ := Flow.ext fun t x ↦
+    (hδ x).eqOn (hγ x) isOpen_univ isPreconnected_univ (mem_univ 0)
+      ((Ψ.map_zero_apply x).trans (Φ.map_zero_apply x).symm) (mem_univ t)
+  subst Ψ
+  exact hs.smooth_limit_of_ae_projection hR Φ hγ (hs.ae_projection_of_volume_eq hR Φ hγ hd hv)
 
 end LeanGeometry.Kahler

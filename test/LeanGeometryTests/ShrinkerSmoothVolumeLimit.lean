@@ -19,6 +19,31 @@ example (hs : IsKahlerRicciShrinker w f a)
     (hR : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ v,
       0 ≤ hs.positive.ricci.val e z ![v, Complex.I • v])
     (Φ : Flow ℝ X) (hγ : ∀ x, hs.positive.IsGradientCurveOn f (fun t ↦ Φ t x) univ)
+    (hproj : ∀ e : Chart n X, ∀ᵐ y ∂volume.restrict (potentialDomain e ⊤),
+      let z := (euclideanModelEquiv n).symm y
+      let L := limUnder atTop (rescaledMetricMatrix w Φ a e z)
+      let P := (metricMatrix w e z)⁻¹ * L
+      P ^ 2 = P ∧ P.trace = (d : ℂ)) :
+    ∃ (b : ℝ) (G p : FunR), (∀ x, p x = G x / a) ∧
+      TendstoLocallyUniformly (fun t x ↦ exp (-2 * a * t) * (f (Φ t x) + b)) G atTop ∧
+      (∀ x, 0 ≤ G x) ∧ (∀ t x, G (Φ t x) = exp (2 * a * t) * G x) ∧
+      (∀ x, hs.positive.gradientSq G x = 2 * a * G x) ∧
+      ∀ e : Chart n X,
+        (∀ᵐ y ∂volume.restrict (potentialDomain e ⊤),
+          let z := (euclideanModelEquiv n).symm y
+          limUnder atTop (rescaledMetricMatrix w Φ a e z) = metricMatrix (ddC n X p) e z) ∧
+        ∀ z ∈ e.val.target,
+          let P := (metricMatrix w e z)⁻¹ * metricMatrix (ddC n X p) e z
+          P ^ 2 = P ∧ P.trace = (d : ℂ) ∧
+          hs.positive.chartGradient G e z = P *ᵥ hs.positive.chartGradient f e z :=
+  hs.smooth_limit_of_ae_projection hR Φ hγ hproj
+
+assert_no_sorry LeanGeometry.Kahler.IsKahlerRicciShrinker.smooth_limit_of_ae_projection
+
+example (hs : IsKahlerRicciShrinker w f a)
+    (hR : ∀ (e : Chart n X) z, z ∈ e.val.target → ∀ v,
+      0 ≤ hs.positive.ricci.val e z ![v, Complex.I • v])
+    (Φ : Flow ℝ X) (hγ : ∀ x, hs.positive.IsGradientCurveOn f (fun t ↦ Φ t x) univ)
     {σ : Fin n ≃ Fin d ⊕ Fin r} (hv : HasHorizontalVolumeEquality w Φ a σ) :
     ∃ (b : ℝ) (G p : FunR), (∀ x, p x = G x / a) ∧
       TendstoLocallyUniformly (fun t x ↦ exp (-2 * a * t) * (f (Φ t x) + b)) G atTop ∧
