@@ -1,0 +1,9 @@
+# Supplemental test expectations for Euclidean geodesics and Hessians
+
+Before seeing the proposed calculation, and after the affine leaf review at a870e7e8. Source version as in EuclideanExpectationLocal.md, focal line 761. No new proof of the general Petersen implication is inferred from this narrower target.
+
+In the affine section coordinates from the same L, identify the source with EuclideanSpace ℂ (Fin d) as a real inner product space. If using Fin d → ℂ, check the metric is transported by the coordinate identity and agrees with the Euclidean ℓ² metric. The induced metric is constant everywhere by the affine result. Keep both normalizations p=G/a, 2p(L b)=Σ_i |b_i|² and G(L b)=a/2 Σ_i |b_i|².
+
+* For every b,v including v=0, the line through b at velocity v must be defined for every t∈ℝ, have initial position b, initial velocity v, and zero acceleration for the induced Euclidean metric. To support a geodesic-extension claim check agreement with an arbitrary local geodesic with these initial data on its connected interval or an equivalent criterion for geodesic completeness. If only whole lines are exhibited, distinguish existence for all data from a separately formalized extension statement. Intrinsic geodesics suffice, no extra ambient geodesic claim is implied.
+* For every b,u,v, the real Hessian of the restricted p must equal the Euclidean real inner product at u,v. The corresponding Hessian of G is scaled by a, including off-diagonal pairs. In a Euclidean chart the ordinary second derivative suffices after identifying the induced constant metric. Merely recovering a trace or a one-direction bound would not suffice.
+* For a general input potential, test arbitrary independent scale and additive constant if claimed. For the source application retain one common L, π, G and p, d=0 included. A straight-line formula alone must not silently assume ℂ-differentiability of the real norm square.

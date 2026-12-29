@@ -1,0 +1,14 @@
+# Initial judgment on the retraction and plot helpers
+
+Read after the ingredient verdict, before the integrated candidate, author reports or previous judgments. Base 7d82effddc97d71c19598818e4f6f3f62c180db7 with the following added files, pinned by SHA-256.
+
+* LeanGeometry/Geometry/Kahler/HorizontalPlot.lean — ba7aab3095063e75372f805a69dc9329dc22bf6159745dab382e2ccaf108c6d0.
+* LeanGeometry/Bridges/Kahler/HorizontalRetraction.lean — 127d6a58008fb04305931312c5629f7de2a021da28264eb5fe7d0d243f551536.
+
+**Pass for both helper claims.** The constancy theorem on open preconnected domains uses an actual chart around each image point, continuity to stay in that chart and vanishing differential there. The chain rule in eq_of_fderiv_comp_eq_zero correctly restricts the complex differential to real scalars. The stated hypothesis includes differentiability of the plot in charts, precluding reliance on fderiv at a nondifferentiable point. This covers connected local parametrizations and horizontal paths defined on open intervals. A theorem for closed intervals would require an endpoint argument if invoked directly.
+
+The retraction is R(x) = B(Z(x),x). Its differential is the spatial isometry applied to the vector minus its coordinate-gradient expansion. Positivity of the same Kähler form establishes injectivity, so the kernel criterion is an equivalence. The same R works through every point. The section through x has Z as inverse on its image, and its image is the whole R-fiber. Although the statement explicitly lists idempotence and Z(R x) = 0, the fiber characterization also implies R x = x at all Z x = 0. EuclideanRetractionLocal.lean tests this genuinely stronger consumer conclusion directly from the exports, without using a group law for translations. It also tests the constancy result between two parameter values 0 and 1 on an open domain containing both. File SHA-256 0fab9a0b638caae3eebbe33bdb172082eb749781ad1f5e3c0ba42efed82f7a74.
+
+Strict checks from LeanGeometry with ../scratch/xzcheck, one file per invocation, passed both sources, ../scratch/EuclideanRetractionLocal.lean and the ShrinkerSubmersionBochner, ShrinkerHorizontalTranslationOrdered, ShrinkerHorizontalPlot and ShrinkerHorizontalRetraction tests in test/LeanGeometryTests/. Both plot declarations and the retraction passed assert_no_sorry and printed only propext, Classical.choice, Quot.sound. The two newly added tests had yet to appear in test/LeanGeometryTests.lean at the time of inspection. Recheck registration on the integrated revision.
+
+This leaves the link from horizontal velocity to the kernel formula, the Euclidean metric identity and the maximality conclusion for the supplement to be assessed in the integrated result. The main source gap at L760–765 persists for the reasons in EuclideanIngredientsVerdictLocal.md.

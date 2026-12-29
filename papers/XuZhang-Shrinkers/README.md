@@ -231,6 +231,18 @@ interval is obtained.
 
 ## Corollary 1.4, end of §3
 
+The statement on p. 3 is rigidity. In the [proof on p. 11](../../LeanGeometry/Bridges/Kahler/ShrinkerKahlerRigidity.lean)
+the splitting is holomorphic and isometric, with factors ℂᵏ and Nⁿ⁻ᵏ.
+Here n and k are **complex** dimensions. In the notation of the last
+line of the proof, the scalar is the complex trace c and
+Δℂ f_N = n − k − c at scale one. At arbitrary positive scale the
+same identity gives a(n − k) − c. The trace vanishes and f_N is
+constant on this same compact factor. Its Ricci form is aω_N.
+The Riemannian trace of Ricci is 2c. Only when applying the definition
+of rigidity on p. 3 do we identify the real Euclidean factor with
+ℝ²ᵏ. The [independent comparison](Reviews/ComplexRigidityVerdictLocal.md)
+tests both the normalized formula and the inverse holomorphic map.
+
 [ConstantScalar](../../LeanGeometry/Geometry/Kahler/ConstantScalar.lean)
 proves the compact Einstein conclusion directly by taking the trace,
 integrating it and applying Stokes to the exact primitive form.

@@ -586,3 +586,25 @@ tangency statements for arbitrary horizontal fields on the chart.
 This comparison does not claim the derivation of flat base coordinates
 from complete leaves. The construction of the particular map still
 uses the preliminary parallel frame.
+
+## Affine leaf comparison at 60ccb838
+
+The [expectation](Reviews/EuclideanExpectationLocal.md),
+[section review](Reviews/EuclideanVerdictLocal.md) and
+[intrinsic metric review](Reviews/EuclideanLinesVerdictLocal.md) by
+euclidean_review check the global isometric sections at a870e7e8
+and their metric at 60ccb838. The [joint intrinsic client](../../test/independent/XuZhangEuclideanIntrinsic.lean)
+uses the original shrinker hypotheses. Completeness here uses global
+Euclidean coordinates after the second Bochner formula. The original
+order of lines 761–766 requires separate review.
+
+## Complex splitting for Corollary 1.4 at bf6a2c68
+
+The [new expectation](Reviews/ComplexRigidityExpectationLocal.md)
+and [verdict](Reviews/ComplexRigidityVerdictLocal.md) by
+complex_rigidity_review check the complex dimensions, two scalar
+conventions, the identity on the compact factor and the application
+to metric rigidity. The [unit-scale client](../../test/independent/XuZhangComplexRigidityTrace.lean)
+keeps k as the complex dimension throughout the trace calculation.
+This verdict takes Theorem 1.2 as the earlier result used in the
+corollary. The dependency order of Theorem 1.2 is reviewed separately.

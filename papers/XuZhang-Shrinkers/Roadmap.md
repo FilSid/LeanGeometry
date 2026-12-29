@@ -8,24 +8,32 @@ Use [AGENTS.md](../../AGENTS.md), [the workflow](../../roadmap/agent-workflow.md
 Base 9e547bf38b6d9bc983cf9afde51b6927f2e76054. No source claim is frozen.
 One PR only after joint acceptance. Do not merge.
 
-1. **Current task.** Author review reopened Corollary 1.4 and the
-   Sun–Zhang input to 1.2. No authorization to freeze the statements yet.
-   Preserve the complex dimension k of ℂᵏ in the proof of 1.4, the same
-   compact Kähler–Einstein factor of dimension n−k and the complex trace
-   equation on this factor. Keep the real quotient as the inference to
-   the definition on p. 3. Check the two scalar conventions and reopen
-   independent review. Compare Xu–Zhang pp. 2, 4 and 8–11 with Sun–Zhang
-   Theorem 3.1 and Proposition 3.10. Recover the source input independently
-   of preliminary parallelism. Document the distinction between the
-   analytic consequences and the algebraic assertions. The version at
-   06ff0385 has one projection for the analytic volume proof and product,
-   but uses an earlier parallel frame to construct that projection.
-   It remains available as an alternative proof. Do not mark the original
-   dependency order complete. The horizontal distribution calculation
-   passed independent review at 97e3600e. Euclidean sections at a870e7e8
-   and their flat metric client await separate review. Archive clients
-   and repeat affected and whole-repository checks. Keep one PR until
-   after joint acceptance and author confirmation.
+1. **Current task.** Keep Xu–Zhang's own argument. External theorems
+   may be simplified, replaced or bypassed. The earlier affine proof
+   (06ff0385) and its leaf supplement (60ccb838) use flat coordinates and
+   the second Bochner formula before identifying complete leaves.
+   Reorder lines 689–779 on the given submersion. Use only the proper
+   homogeneous holomorphic map with connected fibers for the regular
+   argument. Obtain the normalized limit p = G/a from the volume proof,
+   then dπ P = dπ by the local differential bound. Use the first Bochner
+   identity Hess p = P. The flow of ∇p contracts each horizontal leaf
+   and its backward limit R retracts to the center. The endpoint limit
+   (87cee996), holomorphic convergence and continuation (985995b1),
+   and the kernel of dR and base scaling (8217e5f1) are checked.
+   Construct the local sections of (π,R), extend by contraction, prove
+   maximality and constancy of the induced form on each entire leaf,
+   transfer flatness to the base and only then apply the second Bochner
+   formula. Independent review by leaf_order_review. Recheck the
+   submersion argument, actual volume identity and same-map product in
+   that order. Keep any preliminary parallelism internal to the proof
+   of the alternative external input. No use of the resulting product
+   as a source of π. No claim to the general Sun–Zhang theorem.
+   Corollary 1.4 at bf6a2c68 now gives the complex splitting and the
+   trace in dimension n−k before the real quotient, reviewed separately.
+   For the author's clarification supply positivity of the first Chern
+   class, simple connectivity and the connected covering argument.
+   Keep the direct product with a compact Fano Kähler–Einstein factor
+   primary. Complete joint checks, author confirmation and one PR.
 2. **Analytic fibration input.** The whole-space argument supplies a
    smooth limit, without assuming an algebraic fibration. Use its
    parallel frame and proper growth (91cf9730) for holomorphic
