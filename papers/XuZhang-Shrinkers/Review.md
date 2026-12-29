@@ -376,3 +376,45 @@ upstream CI and the remaining three source claims remain open.
 I inspected the registered tests and logs without running a new build. The joint strict check at `81ce30268bb8ac072b2791b1ff84fb3417a05d6d` reports 263 modules and clients and a standard-axiom audit of 2528 declarations. The separate variance client retry and energy client log show success. This evidence does not certify the entire later revision. Final clients, a current joint audit, compatibility and author confirmation remain pending.
 
 **Orbit variance proposal.** The sign and factor are plausible. With S equal to complex scalar minus ar, R=Ric_g(∇f,∇f), and density transported from the total-space volume divided by a fixed base frame and normalized by exp(−2adt), the proposed identities give (log mass)″=4 Var(S)−2 E(R) under the normalized fibre probability. Hence 2 Var(S)≤E(R) suffices. The relevant fibre weight is the transported relative density, generally distinct from induced fibre volume. Its negative logarithmic Levi form must equal the restricted ambient Ricci form. The factor 1/2 in the unnormalized integrated cost matches the Hermitian Ricci pairing versus the real R. This would establish the required orbit concavity once the transport, weighted integration, kernel and Bochner statements are proved. It would not itself establish general direct-image positivity or strict positivity of the limiting determinant.
+
+## Local independent reviews after the cloud handoff
+
+Both reviewers used fresh contexts, recorded their source expectations
+before exposure, and saved a first judgment before consulting earlier
+decisions. The logs named in their reports are local. The clients below
+are the tested files under repository names. Rerun them separately with
+the pinned environment and the strict options in
+[the verification workflow](../../docs/agent-feedback.md).
+
+### Theorem 1.5 at e7c2ab90
+
+The [expectation](Reviews/ConeReviewExpectationLocal.md),
+[source criterion](Reviews/ConeReviewSourceCriterionLocal.md),
+[first judgment](Reviews/ConeFirstLocal.md) and
+[binder inventory](Reviews/ConeBindersLocal.md) precede the
+[reconciled verdict](Reviews/ConeVerdictLocal.md). The
+[independent client](../../test/independent/XuZhangCone.lean)
+passes for positive dimension and for the point. The comparison found
+the inputs and conclusion faithful in the stated analytic and equivariant
+Cartier presentation with the regular-locus psh criterion and normalized
+non-pluripolar product. A conversion from a bare scheme, or equivalence
+in Lean to a separately defined recursive Bedford–Taylor product, falls
+outside that result. The three strict tests and their 192 local library
+dependencies are unchanged from f054d378. The transitive axiom audit
+checked 2322 declarations, 1134 private, with only `propext`,
+`Classical.choice` and `Quot.sound`.
+
+### Six smooth supporting results at ee1dff2f
+
+See the [expectation](Reviews/SmoothExpectationLocal.md),
+[first judgment](Reviews/SmoothInitialJudgmentLocal.md) and
+[reconciliation](Reviews/SmoothReconciliationLocal.md).
+All six clients passed on the reviewed revision. They check the
+[real equation](../../test/independent/XuZhangReal.lean),
+[Ricci sign](../../test/independent/XuZhangSign.lean),
+[growth estimate](../../test/independent/XuZhangGrowth.lean),
+[variance inequalities](../../test/independent/XuZhangVariance.lean),
+[regular-fiber compactness criterion](../../test/independent/XuZhangCompact.lean)
+and [smooth limit](../../test/independent/XuZhangSmooth.lean).
+The verdict is limited to these statements and their hypotheses.
+Subsequent constructions and the smooth endpoints need their own checks.
