@@ -78,14 +78,14 @@ private theorem translates.comp (hA : translates hw s Z t A) (hB : translates hw
 private def has_shift (hw : IsPositiveForm w) (s : Fin d → FunR) (Z : X → C)
     (t : C → C) : Prop :=
   ∃ A B : C → X → X, (∀ u x, A u (B u x) = x) ∧ (∀ u x, B u (A u x) = x) ∧
-    translates hw s Z t A ∧ translates hw s Z (-t) B
+    translates hw s Z t A ∧ translates hw s Z (-t) B ∧ ∀ x, A 0 x = x
 
 private theorem has_shift.add (ht : has_shift hw s Z t) (hr : has_shift hw s Z r) :
     has_shift hw s Z (t + r) := by
-  obtain ⟨A,B,h,k,ha,hb⟩ := ht
-  obtain ⟨P,Q,p,q,hp,hq⟩ := hr
+  obtain ⟨A,B,h,k,ha,hb,h0⟩ := ht
+  obtain ⟨P,Q,p,q,hp,hq,p0⟩ := hr
   refine ⟨fun u x ↦ A u (P u x), fun u x ↦ Q u (B u x), fun u x ↦ ?_, fun u x ↦ ?_,
-    ha.comp hp, ?_⟩
+    ha.comp hp, ?_, fun x ↦ (congrArg (A 0) (p0 x)).trans (h0 x)⟩
   · simp only [p, h]
   · simp only [k, q]
   · rw [neg_add_rev]
@@ -109,7 +109,7 @@ private theorem shift_zero (hw : IsPositiveForm w) (s : Fin d → FunR) (Z : X �
       rw [h.fderiv]
       simp only [Pi.zero_apply, zero_smul, Finset.sum_const_zero, add_zero]
       rfl
-  exact ⟨_, _, fun _ _ ↦ rfl, fun _ _ ↦ rfl, hi, by rwa [neg_zero]⟩
+  exact ⟨_, _, fun _ _ ↦ rfl, fun _ _ ↦ rfl, hi, by rwa [neg_zero], fun _ ↦ rfl⟩
 
 private theorem shift_sum (p : Fin d → C → C)
     (h : ∀ i, has_shift hw s Z (p i)) (u : Finset (Fin d)) :
@@ -178,12 +178,15 @@ private theorem shift_of_flow (f : FunR) (hf : has_flow hw f)
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       simp only [Pi.smul_apply, map_smul, hg, F]
       rw [smul_assoc]
-  refine ⟨fun u ↦ Φ (p u), fun u ↦ Φ (-p u), fun u x ↦ ?_, fun u x ↦ ?_, ha p, ?_⟩
+  refine ⟨fun u ↦ Φ (p u), fun u ↦ Φ (-p u), fun u x ↦ ?_, fun u x ↦ ?_, ha p, ?_, ?_⟩
   · change Φ (p u) (Φ (-p u) x) = _
     rw [← Φ.map_add, add_neg_cancel, Φ.map_zero_apply]
   · change Φ (-p u) (Φ (p u) x) = _
     rw [← Φ.map_add, neg_add_cancel, Φ.map_zero_apply]
   · simpa only [_root_.neg_apply, neg_smul, Pi.neg_def] using ha (-p)
+  · intro x
+    change Φ (p 0) x = x
+    rw [map_zero, Φ.map_zero_apply]
 
 private theorem full_shift (hw : IsPositiveForm w) (s r : Fin d → FunR) (Z : X → C)
     (hZ : ∀ x i, Z x i = (s i x : ℂ) + I * (r i x : ℂ))
@@ -275,7 +278,8 @@ local notation "S" => ContinuousLinearEquiv.symm (euclideanModelEquiv n)
 /-- Ordered translations along a parallel frame and its rotations.
 The joint differential is the spatial isometry applied to the sum of
 the input vector and the frame expansion of the parameter variation.
-For the inverse the expansion is subtracted. -/
+For the inverse the expansion is subtracted. The zero parameter gives
+the identity on the whole manifold. -/
 theorem exists_ordered_translations [T3Space X] (hw : IsPositiveForm w)
     (hc : IsCompleteMetric w) (s r : Fin d → FunR) (Z : X → C)
     (hZ : ∀ x i, Z x i = (s i x : ℂ) + I * (r i x : ℂ))
@@ -297,18 +301,19 @@ theorem exists_ordered_translations [T3Space X] (hw : IsPositiveForm w)
           (∀ v b, w.val q (F (u,z)) ![D v,D b] = w.val e z ![v,b]) ∧
           ∀ a v, fderiv ℂ F (u,z) (a,v) =
             D (v + ∑ i, a i • hw.chartGradient (s i) e z)) ∧
-      ∀ u (e q : Chart n X) z, z ∈ e.val.target → B u (e.val.symm z) ∈ q.val.source →
+      (∀ u (e q : Chart n X) z, z ∈ e.val.target → B u (e.val.symm z) ∈ q.val.source →
         let F := fun p : C × V ↦ q.val (B p.1 (e.val.symm p.2))
         ContDiffAt ℂ ω F (u,z) ∧ ∃ D : V →L[ℂ] V,
           (∀ v b, w.val q (F (u,z)) ![D v,D b] = w.val e z ![v,b]) ∧
           ∀ a v, fderiv ℂ F (u,z) (a,v) =
-            D (v - ∑ i, a i • hw.chartGradient (s i) e z) := by
+            D (v - ∑ i, a i • hw.chartGradient (s i) e z)) ∧
+      ∀ x, A 0 x = x := by
   have h₁ (i : Fin d) : has_flow hw (s i) :=
     hw.exists_translation_flow hc _ (hs i) fun x ↦ by rw [← hw.gradientPair_self, hss, ite_eq_left rfl]
   have h₂ (i : Fin d) : has_flow hw (r i) :=
     hw.exists_translation_flow hc _ (hr i) fun x ↦ by rw [← hw.gradientPair_self, hrr, ite_eq_left rfl]
-  obtain ⟨A,B,h,k,ha,hb⟩ := full_shift hw s r Z hZ hI h₁ h₂ hss hrr hsr
-  refine ⟨A,B,ha.1,hb.1,h,k,ha.2.1,fun u x ↦ ?_,ha.holomorphic (fun _ _ ↦ rfl),?_⟩
+  obtain ⟨A,B,h,k,ha,hb,h0⟩ := full_shift hw s r Z hZ hI h₁ h₂ hss hrr hsr
+  refine ⟨A,B,ha.1,hb.1,h,k,ha.2.1,fun u x ↦ ?_,ha.holomorphic (fun _ _ ↦ rfl),?_,h0⟩
   · exact (hb.2.1 u x).trans (sub_eq_add_neg _ _).symm
   · intro u e q z hz hq
     have hneg (c : ℂ) (a : C) : (-id : C → C) (c • a) = c • (-id : C → C) a := (smul_neg c a).symm

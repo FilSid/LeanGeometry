@@ -35,12 +35,13 @@ example [T3Space X] (hw : IsPositiveForm w)
           (∀ v b, w.val q (F (u,z)) ![D v,D b] = w.val e z ![v,b]) ∧
           ∀ a v, fderiv ℂ F (u,z) (a,v) =
             D (v + ∑ i, a i • hw.chartGradient (s i) e z)) ∧
-      ∀ u (e q : Chart n X) z, z ∈ e.val.target → B u (e.val.symm z) ∈ q.val.source →
+      (∀ u (e q : Chart n X) z, z ∈ e.val.target → B u (e.val.symm z) ∈ q.val.source →
         let F := fun p : C × V ↦ q.val (B p.1 (e.val.symm p.2))
         ContDiffAt ℂ ω F (u,z) ∧ ∃ D : V →L[ℂ] V,
           (∀ v b, w.val q (F (u,z)) ![D v,D b] = w.val e z ![v,b]) ∧
           ∀ a v, fderiv ℂ F (u,z) (a,v) =
-            D (v - ∑ i, a i • hw.chartGradient (s i) e z) :=
+            D (v - ∑ i, a i • hw.chartGradient (s i) e z)) ∧
+      ∀ x, A 0 x = x :=
   hw.exists_ordered_translations hc s r Z hZ hI hs hr hss hrr hsr
 
 assert_no_sorry LeanGeometry.Kahler.IsPositiveForm.exists_ordered_translations
