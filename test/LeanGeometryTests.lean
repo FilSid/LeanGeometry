@@ -365,6 +365,7 @@ import LeanGeometryTests.ShrinkerExteriorDrift
 import LeanGeometryTests.ShrinkerFactor
 import LeanGeometryTests.ShrinkerFamilyDensity
 import LeanGeometryTests.ShrinkerFamilyProduct
+import LeanGeometryTests.ShrinkerFanoProduct
 import LeanGeometryTests.ShrinkerFanoRigidity
 import LeanGeometryTests.ShrinkerFiberBlocks
 import LeanGeometryTests.ShrinkerFiberChart
