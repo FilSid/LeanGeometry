@@ -608,3 +608,63 @@ to metric rigidity. The [unit-scale client](../../test/independent/XuZhangComple
 keeps k as the complex dimension throughout the trace calculation.
 This verdict takes Theorem 1.2 as the earlier result used in the
 corollary. The dependency order of Theorem 1.2 is reviewed separately.
+
+## Joint review at 96f3c171
+
+The mathematical revision is `96f3c171e58eb8fd41080d0a0d899bc9c49fc422`.
+The following independent judgments refer to the TeX edition identified
+in [Expectations](Expectations.md). They supersede the earlier concerns
+about the application of the direct image and the order of the two
+Bochner arguments. The limitation on the external input remains.
+
+| Review | Expectation before the candidate | Initial comparison | Verdict for this revision |
+| --- | --- | --- | --- |
+| joint_smooth_review | [Smooth conclusions](Reviews/JointSmoothExpectationLocal.md) and [revised application](Reviews/JointSmoothExtensionExpectationLocal.md) | [First judgment](Reviews/JointSmoothInitialLocal.md) and [objection](Reviews/JointSmoothComparisonLocal.md) | [Pass](Reviews/JointSmoothVerdictLocal.md) |
+| analytic_bridge_review | [Analytic input](Reviews/AnalyticBridgeExpectationLocal.md) | [Construction](Reviews/AnalyticBridgeSupplyJudgmentLocal.md), [family](Reviews/AnalyticBridgeFamilyJudgmentLocal.md) and [joint use](Reviews/AnalyticBridgeEndpointJudgmentLocal.md) | [Pass](Reviews/AnalyticBridgeVerdictLocal.md) |
+| leaf_order_review | [Horizontal geometry](Reviews/LeafOrderExpectationLocal.md) | [Comparison](Reviews/LeafOrderVerdictLocal.md) | [Pass](Reviews/LeafOrderRecheckLocal.md) |
+| fano_product_review | [Rigidity](Reviews/FanoProductExpectationLocal.md) and [coverings](Reviews/FanoProductTopologyExpectationLocal.md) | [Ingredients](Reviews/FanoProductIngredientsVerdictLocal.md), [comparison](Reviews/FanoProductVerdictLocal.md) and [recheck](Reviews/FanoProductRecheckLocal.md) | [Pass](Reviews/FanoProductFinalLocal.md) |
+
+The reviewers did no implementation, integration or proof repair for
+these results. The joint and analytic reviewers received earlier
+mathematical suggestions and names of earlier modules in the supplied
+context. Their expectation records disclose this exposure. Their new
+targets concern the composition they had yet to inspect. The first
+objection at 5c641d4f was substantive. The direct-image proof was
+using an auxiliary parallel frame even though the final theorem did
+not assume it.
+
+The [revised construction](../../test/independent/XuZhangAnalyticBridgeSupply.lean)
+uses the whole-space estimate and parallel fields internally. It also
+uses a product on the universal cover in a contradiction argument.
+This replaces the fibration and simple connectivity inputs to §3
+under the given Ricci sign. It does not establish the full Sun–Zhang
+structure theorem. The [family client](../../test/independent/XuZhangAnalyticBridgeProduct.lean)
+starts from a proper scalar-equivariant holomorphic submersion with a
+marked holomorphic trivialization and compact connected Kähler fiber.
+Only one linear normalization is made. The [joint client](../../test/independent/XuZhangJointSmoothClient.lean)
+checks the original hypotheses and the common witnesses. The proof
+derives the direct image, projected measures, saturation, smoothness,
+first Bochner identity and [Euclidean horizontal leaves](../../test/independent/XuZhangLeafOrderPassage.lean)
+before using the second Bochner formula and integrating the frame.
+The [dependency check](../../test/independent/XuZhangJointSmoothEdges.lean)
+traverses compiled declarations to test both the required steps and the
+absence of the preliminary frame in the application. Its local heartbeat
+allowance applies only to this traversal.
+
+Both corollaries use Theorem 1.2. The [rigidity client](../../test/independent/XuZhangFanoProductClient.lean)
+also tests the equivalence with a compact Fano Kähler–Einstein factor
+times the complex Gaussian, the original potential and triviality of
+connected quotient coverings. The scalar conventions are as in the
+[complex splitting review](#complex-splitting-for-corollary-14-at-bf6a2c68).
+The [cone verdict](#theorem-15-at-e7c2ab90) applies without a change
+of hypotheses or conclusion. A comparison against e7c2ab90 found no
+change to its 192 local modules, three registered tests, toolchain,
+Lake configuration or dependency manifest.
+
+The archived reviews retain the reviewers' local filenames and log
+references. Their `xzcheck` command used `lean -j2 -DautoImplicit=false
+-DwarningAsError=true` with the pinned library path. The fifteen
+additional clients are registered under `test/independent` with prefix
+`XuZhang` and without the local suffix. The original logs stay outside
+the library. The [routine check](../../scripts/check_independent.py)
+replays the registered Lean files.
