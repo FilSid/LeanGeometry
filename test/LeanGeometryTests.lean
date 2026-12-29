@@ -203,9 +203,11 @@ import LeanGeometryTests.ShrinkerConstantScalar
 import LeanGeometryTests.ShrinkerContinuation
 import LeanGeometryTests.ShrinkerContraction
 import LeanGeometryTests.ShrinkerCountable
+import LeanGeometryTests.ShrinkerCover
 import LeanGeometryTests.ShrinkerCoverCharacter
 import LeanGeometryTests.ShrinkerCoverComplete
 import LeanGeometryTests.ShrinkerCoverForm
+import LeanGeometryTests.ShrinkerCoverMaps
 import LeanGeometryTests.ShrinkerCoverTopology
 import LeanGeometryTests.ShrinkerCurrentAgreement
 import LeanGeometryTests.ShrinkerCurrentPositive
