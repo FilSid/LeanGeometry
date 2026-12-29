@@ -737,6 +737,7 @@ import LeanGeometryTests.ShrinkerProperOpenFiber
 import LeanGeometryTests.ShrinkerProperSubmersionFiber
 import LeanGeometryTests.ShrinkerPullback
 import LeanGeometryTests.ShrinkerRadialCone
+import LeanGeometryTests.ShrinkerRadialFiberDensity
 import LeanGeometryTests.ShrinkerRadialMeasure
 import LeanGeometryTests.ShrinkerRankOneSpan
 import LeanGeometryTests.ShrinkerRealBilinear
