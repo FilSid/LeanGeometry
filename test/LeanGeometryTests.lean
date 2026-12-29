@@ -208,6 +208,7 @@ import LeanGeometryTests.ShrinkerCoverCharacter
 import LeanGeometryTests.ShrinkerCoverComplete
 import LeanGeometryTests.ShrinkerCoverForm
 import LeanGeometryTests.ShrinkerCoverMaps
+import LeanGeometryTests.ShrinkerCoverObstruction
 import LeanGeometryTests.ShrinkerCoverTopology
 import LeanGeometryTests.ShrinkerCurrentAgreement
 import LeanGeometryTests.ShrinkerCurrentPositive
