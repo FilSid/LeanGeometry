@@ -73,6 +73,19 @@ def parse(kind, modules, text):
     return audit, edges
 
 
+def merge_reports(rows, links, audit, edges, shared):
+    """A public integration import may already occur in the lecture closure."""
+    previous = {key: used for key, used in rows.items() if key[0] in shared}
+    repeated = {key: used for key, used in audit.items() if key[0] in shared}
+    if previous != repeated:
+        raise ValueError("Inconsistent declarations or axioms in shared modules")
+    names = {name for _, name in repeated}
+    if {e for e in links if e[0] in names} != {e for e in edges if e[0] in names}:
+        raise ValueError("Inconsistent dependency edges in shared modules")
+    rows.update(audit)
+    links.extend(edge for edge in edges if edge[0] not in names)
+
+
 def check_links(rows, links, parent):
     names = {n for _, n in rows}
     if any(dep not in names for _, dep in links):
@@ -123,13 +136,19 @@ def check(directory, audit_only):
     graph = check_imports.imports(check_imports.sources(ROOT / "LeanGeometry"))
     driver = check_imports.imports({"driver": ROOT / "test/LeanGeometryTests.lean"})["driver"]
     rows, links, parent = {}, [], set()
-    for kind, expected in scopes(graph).items():
+    groups = scopes(graph)
+    for kind, expected in groups.items():
+        shared = set()
+        if kind == "Integration":
+            # PotentialAndVolume reexports its direct library imports. The
+            # Lean client audits those even when already visited via Lecture.
+            shared = graph[ENTRY[kind]] & groups["Lecture"]
+            expected = expected | shared
         text = lean(directory / f"{kind}.log", f"test/independent/Kahler{kind}.lean")
         audit, edges = parse(kind, expected, text)
         if kind == "Lecture":
             parent.update(n for _, n in audit)
-        rows.update(audit)
-        links.extend(edges)
+        merge_reports(rows, links, audit, edges, shared)
         print(kind, len(expected), "modules,", len(audit), "declarations,", len(edges), "edges", flush=True)
     check_links(rows, links, parent)
     duplicates(rows, directory)

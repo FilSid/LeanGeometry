@@ -63,6 +63,21 @@ class LectureTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 checks.check_links(rows, omitted, parent)
 
+    def test_shared_import(self):
+        key = ("LeanGeometry.Common", "KAWA.bound")
+        edge = ("KAWA.bound", "KAWA.input")
+        shared = {key[0]}
+        rows, links = {key: ["propext"]}, [edge]
+        for audit, edges in [({}, []), ({key: []}, [edge]), (dict(rows), []),
+                             (dict(rows), [edge, (key[1], "KAWA.other")])]:
+            with self.subTest(audit=audit, edges=edges), self.assertRaises(ValueError):
+                checks.merge_reports(rows, links, audit, edges, shared)
+        extra = ("LeanGeometry.Extension", "KAWA.result")
+        use = (extra[1], key[1])
+        checks.merge_reports(rows, links, {**rows, extra: []}, [edge, use], shared)
+        self.assertEqual(rows, {key: ["propext"], extra: []})
+        self.assertEqual(links, [edge, use])
+
     def test_import_closure(self):
         a, b = checks.ENTRY.values()
         graph = {a: {"Mathlib.X"}, b: {a, "LeanGeometry.C"}, "LeanGeometry.C": set()}
