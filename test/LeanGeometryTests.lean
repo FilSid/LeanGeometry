@@ -316,6 +316,7 @@ import LeanGeometryTests.ShrinkerGradientVelocity
 import LeanGeometryTests.ShrinkerHamilton
 import LeanGeometryTests.ShrinkerHamiltonLocal
 import LeanGeometryTests.ShrinkerHolomorphic
+import LeanGeometryTests.ShrinkerHomogeneousBound
 import LeanGeometryTests.ShrinkerHomogeneousCutoff
 import LeanGeometryTests.ShrinkerHomogeneousDifferential
 import LeanGeometryTests.ShrinkerHomogeneousFlow
