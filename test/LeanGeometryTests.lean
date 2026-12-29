@@ -472,6 +472,7 @@ import LeanGeometryTests.ShrinkerLogWeights
 import LeanGeometryTests.ShrinkerMatrixEvolution
 import LeanGeometryTests.ShrinkerMatrixFlowTrace
 import LeanGeometryTests.ShrinkerMatrixFlowVolume
+import LeanGeometryTests.ShrinkerMeasureSection
 import LeanGeometryTests.ShrinkerMeasureZero
 import LeanGeometryTests.ShrinkerMetric
 import LeanGeometryTests.ShrinkerMixedCofactor
