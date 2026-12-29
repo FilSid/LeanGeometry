@@ -63,13 +63,13 @@ private theorem compact_dual_bound (hw : IsPositiveForm w)
 
 /-- The integral of a pointwise curvature cost bounds the unnormalized
 variance when centering removes the full holomorphic component. -/
-theorem variance_le_of_curvature_slope_orthogonal (hw : IsPositiveForm w)
+theorem variance_le_of_curvature_slope_smooth_orthogonal (hw : IsPositiveForm w)
     (Ω : PositiveVolume n X) [IsFiniteMeasure (hw.measureOfVolume Ω)]
     (F : FunR) (hF : ∀ c, IsCompact {x | F x ≤ c}) {a : ℝ} (ha : 0 ≤ a)
     (hg : ∀ x, hw.gradientSq F x ≤ 2 * a * F x)
     (S : FunC) (hS : MemLp (S : X → ℂ) 2 (hw.measureOfVolume Ω))
-    (ho : ∀ u : X → ℂ, MDifferentiable 𝓘(ℂ, V) 𝓘(ℂ, ℂ) u →
-      MemLp u 2 (hw.measureOfVolume Ω) → let μ := hw.measureOfVolume Ω
+    (ho : ∀ u : FunC, MDifferentiable 𝓘(ℂ, V) 𝓘(ℂ, ℂ) u →
+      MemLp (u : X → ℂ) 2 (hw.measureOfVolume Ω) → let μ := hw.measureOfVolume Ω
         (∫ x, conj (u x) * (S x - (∫ y, S y ∂μ) / (μ.real univ : ℂ)) ∂μ) = 0)
     (R : X → ℝ) (hR : Integrable R (hw.measureOfVolume Ω)) (hr : ∀ x, 0 ≤ R x)
     (hpos : ∀ x, let e := achart V x
@@ -97,5 +97,25 @@ theorem variance_le_of_curvature_slope_orthogonal (hw : IsPositiveForm w)
     exact hu.mono fun x hx ↦ by simp only [hx]
   · intro u
     exact hw.compact_dual_bound Ω S R hR hr hpos h u u.property
+
+/-- Version testing orthogonality against all square-integrable holomorphic functions. -/
+theorem variance_le_of_curvature_slope_orthogonal (hw : IsPositiveForm w)
+    (Ω : PositiveVolume n X) [IsFiniteMeasure (hw.measureOfVolume Ω)]
+    (F : FunR) (hF : ∀ c, IsCompact {x | F x ≤ c}) {a : ℝ} (ha : 0 ≤ a)
+    (hg : ∀ x, hw.gradientSq F x ≤ 2 * a * F x)
+    (S : FunC) (hS : MemLp (S : X → ℂ) 2 (hw.measureOfVolume Ω))
+    (ho : ∀ u : X → ℂ, MDifferentiable 𝓘(ℂ, V) 𝓘(ℂ, ℂ) u →
+      MemLp u 2 (hw.measureOfVolume Ω) → let μ := hw.measureOfVolume Ω
+        (∫ x, conj (u x) * (S x - (∫ y, S y ∂μ) / (μ.real univ : ℂ)) ∂μ) = 0)
+    (R : X → ℝ) (hR : Integrable R (hw.measureOfVolume Ω)) (hr : ∀ x, 0 ≤ R x)
+    (hpos : ∀ x, let e := achart V x
+      (metricMatrix (ricciVolume Ω) e (e.val x)).PosSemidef)
+    (h : ∀ x, let e := achart V x
+      ∀ v : V, ‖star (barCoeffs (S ∘ e.val.symm) (e.val x)) ⬝ᵥ v‖ ^ 2 ≤
+        R x * (star v ⬝ᵥ (metricMatrix (ricciVolume Ω) e (e.val x) *ᵥ v)).re) :
+    let μ := hw.measureOfVolume Ω
+    (∫ x, ‖S x - (∫ y, S y ∂μ) / (μ.real univ : ℂ)‖ ^ 2 ∂μ) ≤ ∫ x, R x ∂μ :=
+  hw.variance_le_of_curvature_slope_smooth_orthogonal Ω F hF ha hg S hS
+    (fun u ↦ ho u) R hR hr hpos h
 
 end LeanGeometry.Kahler.IsPositiveForm
