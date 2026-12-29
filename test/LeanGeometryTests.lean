@@ -248,6 +248,7 @@ import LeanGeometryTests.ShrinkerDiracOperator
 import LeanGeometryTests.ShrinkerDiracPairing
 import LeanGeometryTests.ShrinkerDiracPartition
 import LeanGeometryTests.ShrinkerDiracPullback
+import LeanGeometryTests.ShrinkerDiracPullbackOperator
 import LeanGeometryTests.ShrinkerDiracRellich
 import LeanGeometryTests.ShrinkerDiracRellichGlobal
 import LeanGeometryTests.ShrinkerDiracRiesz
