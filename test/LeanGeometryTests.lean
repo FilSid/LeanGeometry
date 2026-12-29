@@ -459,6 +459,7 @@ import LeanGeometryTests.ShrinkerHamilton
 import LeanGeometryTests.ShrinkerHamiltonLocal
 import LeanGeometryTests.ShrinkerHarmonicBochner
 import LeanGeometryTests.ShrinkerHolomorphic
+import LeanGeometryTests.ShrinkerHolomorphicChartLimit
 import LeanGeometryTests.ShrinkerHolomorphicLimit
 import LeanGeometryTests.ShrinkerHolomorphicRetractionChart
 import LeanGeometryTests.ShrinkerHomogeneousBound
