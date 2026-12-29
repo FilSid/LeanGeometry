@@ -1,9 +1,7 @@
 module
 
 public import LeanGeometry.Bridges.Kahler.ShrinkerCoverObstruction
-import LeanGeometry.Bridges.Kahler.DiracCyclic
-import LeanGeometry.Bridges.Kahler.DiracDenseRange
-import LeanGeometry.Bridges.Kahler.DiracRellichCompact
+import LeanGeometry.Bridges.Kahler.DiracFixedPoint
 
 /-! # Simple connectivity from the compact covering obstruction
 
@@ -15,7 +13,7 @@ to the compact zero fiber on a simply connected covering.
 public section
 namespace LeanGeometry.Kahler.IsKahlerRicciShrinker
 
-open KAWA PolySection
+open KAWA
 open scoped ContDiff Manifold
 
 universe u
@@ -36,10 +34,8 @@ theorem not_free_of_compact [T2Space X] [CompactSpace X] (hs : IsKahlerRicciShri
       ContDiffAt ℂ ω H z ∧ ∀ u v, w.val e z ![u, v] =
         w.val q (H z) ![fderiv ℂ H z u, fderiv ℂ H z v]) :
     ¬ (∀ i : ℕ, ¬ orderOf E ∣ i → ∀ x, (E ^ i) x ≠ x) := by
-  intro hfree
-  exact false_of_free_action hs.positive f hp hfree hE hEi hf hi
-    (denseRange_gradeDirac hs) (totallyBounded_gradeDirac_unit_graph_ball hs 0)
-    (exists_even_coercivity hs)
+  exact hs.positive.not_free_of_ricci_add_ddC_eq_of_preserves_potential
+    hs.scale_pos hs.equation hp hE hEi hf hi
 
 /-- A complete connected Kähler shrinker with nonnegative Ricci curvature
 is simply connected. -/
