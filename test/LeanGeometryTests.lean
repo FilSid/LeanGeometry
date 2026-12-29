@@ -346,6 +346,7 @@ import LeanGeometryTests.ShrinkerDriftEnergy
 import LeanGeometryTests.ShrinkerDriftMoment
 import LeanGeometryTests.ShrinkerDriftScale
 import LeanGeometryTests.ShrinkerEinstein
+import LeanGeometryTests.ShrinkerEinsteinProductScalar
 import LeanGeometryTests.ShrinkerEmbeddedRegular
 import LeanGeometryTests.ShrinkerEmbeddedVelocity
 import LeanGeometryTests.ShrinkerEndomorphism
@@ -574,6 +575,7 @@ import LeanGeometryTests.ShrinkerLeviSymbol
 import LeanGeometryTests.ShrinkerLeviTrace
 import LeanGeometryTests.ShrinkerLimit
 import LeanGeometryTests.ShrinkerLocalEnergy
+import LeanGeometryTests.ShrinkerLocalIsometryScalar
 import LeanGeometryTests.ShrinkerLocalPotential
 import LeanGeometryTests.ShrinkerLocalRepresentative
 import LeanGeometryTests.ShrinkerLogPotential
