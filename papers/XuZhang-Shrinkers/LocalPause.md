@@ -284,3 +284,42 @@ build and audit. For the full checks, start from the repository's
 [CI driver](../../scripts/ci_project.sh). The latest local results
 are in `joint200.{build,audit}`, `project200.{build,audit}`,
 `cone200.audit` and `vendors200.log` in the scratch directory.
+
+**Caller replay completed.** All 87 independent clients passed, including
+73 Xu–Zhang clients and the historical Kähler helper. The first routine
+attempt had read an unavailable object file during the Hamilton rebuild.
+After the strict build stabilized, `../scratch/integrate/pauseclients.py`
+ran the full inventory in parallel, with the compiler pin check, the
+same individual Lean commands and the named Gaussian audits from
+`scripts/check_independent.py`. The separate library driver was run as
+above. `../scratch/integrate/checkpause.py` compared exit records with
+all three caller inventories and the joint and cone audit lists. No
+affected caller was missing. The direct 1.4 check also inspected 8,217
+transitive imports and excluded the four legacy rigidity and real
+quotient modules. The subject index passed for 42 entries via 41
+imports, the 17 active upstream samples passed, and the starter example
+passed both locally and in the separate Mathlib-only configuration.
+
+### Open verification and publication gates
+
+* The KAWA lecture and integration audit passed again. Both generated
+  tables match the earlier local audit. An extra comparison with the
+  historical retirement tables in `docs/kawa-audits/` differs for
+  FiberAtlas, HolomorphicSubmersion, ComponentPotential and RealMetric.
+  Axiom sets agree for all shared module and declaration pairs. The
+  [routine checks](../../docs/acceptance.md) omit the dated comparison.
+  Retain the historical tables. Investigate this difference if running
+  the retirement workflow.
+* This is an incremental local verification. No clean-room rebuild,
+  PR-head certificate, upstream CI, approval to freeze, or approval to
+  open a PR is recorded. The contribution check against `origin/main`
+  reports missing main-library evidence for this branch, which changes
+  both the upstream entry list and library code. The two untracked
+  Finder files were excluded for this check only and left untouched.
+  Recheck the current destination and obtain the required evidence at
+  the actual final head before a single PR.
+* Independently review the latest supporting statements. After restoring
+  the requested argument, repeat source review, public applications,
+  dependency checks and transitive audits for all four claims. The
+  current reviewer approved only the deduction specific to 1.4, given
+  1.2. Author confirmation remains withheld.
