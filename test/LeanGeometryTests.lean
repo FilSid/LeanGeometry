@@ -838,6 +838,7 @@ import LeanGeometryTests.ShrinkerSlice
 import LeanGeometryTests.ShrinkerSmoothAction
 import LeanGeometryTests.ShrinkerSmoothDistribution
 import LeanGeometryTests.ShrinkerSmoothLimit
+import LeanGeometryTests.ShrinkerSmoothLimitDescent
 import LeanGeometryTests.ShrinkerSmoothProjection
 import LeanGeometryTests.ShrinkerSmoothVolumeLimit
 import LeanGeometryTests.ShrinkerSmoothVolumeParallel
