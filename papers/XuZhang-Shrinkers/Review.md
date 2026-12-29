@@ -379,7 +379,7 @@ I inspected the registered tests and logs without running a new build. The joint
 
 ## Local independent reviews after the cloud handoff
 
-Both reviewers used fresh contexts, recorded their source expectations
+The reviewers used fresh contexts, recorded their source expectations
 before exposure, and saved a first judgment before consulting earlier
 decisions. The logs named in their reports are local. The clients below
 are the tested files under repository names. Rerun them separately with
@@ -418,3 +418,16 @@ All six clients passed on the reviewed revision. They check the
 and [smooth limit](../../test/independent/XuZhangSmooth.lean).
 The verdict is limited to these statements and their hypotheses.
 Subsequent constructions and the smooth endpoints need their own checks.
+
+### Sharp potential growth at 7e96309e
+
+The [initial expectations](Reviews/GrowthInitialJudgmentLocal.md),
+[first judgment](Reviews/GrowthCandidateJudgmentLocal.md) and
+[review](Reviews/GrowthReviewLocal.md) cover nine auxiliary modules.
+The [independent client](../../test/independent/XuZhangPotentialGrowth.lean)
+derives the properness of G and the unshifted ratio G/f → 1 off compact
+sets from the source data, for the same flow and the same limit. The
+client also checks the scalar normalization, minimizing segments and
+Laplace integrability. Its 123 local input modules were unchanged at
+00c9dd06. The review passes for this scope. The later variance argument
+and the three smooth endpoints still require separate review.

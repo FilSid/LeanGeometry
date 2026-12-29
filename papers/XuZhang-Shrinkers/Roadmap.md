@@ -8,67 +8,70 @@ Use [AGENTS.md](../../AGENTS.md), [the workflow](../../roadmap/agent-workflow.md
 Base 9e547bf38b6d9bc983cf9afde51b6927f2e76054. No source claim is frozen.
 One PR only after joint acceptance. Do not merge.
 
-1. **Current integration.** The original complete potential is proper
-   with compact sublevels under nonnegative scalar curvature, including
-   dimension zero (80e19fb9). Its real Ricci tensor, scalar trace, and
-   countable cover are identified at a486c4cf, e7c2ab90 and 3a79c004.
-   For A5, obtain the sharp two-sided radial growth via the index
-   inequality b1a06ef0. The integrator must combine the radial growth
-   with the variable-time derivative estimate in the next section.
-2. **B1–2.** Commit 40ac2191 glues local disintegration by a countable
-   partition. The common chart formula 170ca913, the induced metric
-   and volume, and log concavity of transported fiber masses b6485db1
-   are proved. The integrator must choose the simultaneous fiber atlas
-   and turn the ENNReal mass into the real density used in
-   HasConcaveProjectionDensities. Apply the open-fiber version on the
-   entire preimage of each regular ball. Prove the local marginal
-   identity, including the horizontal Jacobian, with the common P.
-3. **B3 and C7.** The uniform bound required by PrimitiveFibers now
-   follows on every compact set for any finite tuple of homogeneous
-   holomorphic coordinates of real rates (839c2328). It requires no
-   separate flow regularity, moment, exhaustion or countability input.
-   SmoothVolumeTrace (52d93a37) gives the smooth limit on the same flow
-   subject to regular projection data, the differential and log mass
-   bounds. Remove those last two inputs once B1–2 is assembled.
-4. **D.** The full projection Hessian ee1dff2f, backward flow f687d0cc
-   and holomorphic projection 6f71d4ec imply parallelism everywhere
-   (37159159). The rescaled isometry intertwines curvature by a90816a4.
-   Assemble horizontal flatness, construct local parallel frames and
-   glue them. The source needs trivial holonomy, a global holomorphic
-   isometric product and compact factor. No assumption of simple
-   connectivity or an already existing splitting is admissible at the
-   endpoint. The compact branch with k=0 is available at 3adae6e8.
-   The real isometry descends by the trivial finite action at 66a5af47.
+1. **Current integration.** Factor SmoothVolumeLimit through the almost
+   everywhere projection and trace on every chart, keeping the old
+   volume equality theorem as a client. For the original regular-fiber
+   approach use the new B1–3 results below to remove the two estimates
+   from the hypotheses of the parallel limit theorem. For the alternate
+   route combine the same smoothness result with c96eb83e. This needs
+   the global weighted variance below. Do not pass in the fibration
+   or the projection at the endpoint.
+2. **A5 and B1–3.** The real potential has compact sublevels under the
+   scalar sign (80e19fb9). Its bilateral distance growth (1f6bd8dd),
+   Laplace integrability (01fe453d), logarithmic clock bound (465dd49a)
+   and properness and asymptotics of G (7e96309e) are proved. Over
+   regular balls a single constant precedes all choices of chart,
+   time and weight (077a8b8f, 00f888de). The simultaneous atlas and
+   real masses (fe82be55, f0caa092) give HasConcaveProjectionDensities
+   at 0926b5a6. The differential bound is 839c2328. Existence of the
+   global analytic projection in the source approach remains open.
+3. **D.** Parallelism (37159159), horizontal flatness (730e7254), and
+   local extension by radial transport (66f44edf) give a global parallel
+   frame **under simple connectivity** (d7f4e63a). Coordinates with
+   2G = a∑|Zᵢ|² (af3abca3), the zero fiber (b21fce0c) and translations
+   by one parallel field (d2666a04) are available. Assemble ordered
+   translations and their inverses to give an actual holomorphic
+   isometric product with compact zero fiber. Restrict the potential
+   and Ricci inequality to that same factor. For 1.4 use RicciSign
+   first, then ProductEinstein and the real quotient (66a5af47).
+4. **Topology.** Simple connectivity must be proved or eliminated.
+   Construct the universal covering, lift the complete metric,
+   potential and shrinker structure, and use properness upstairs
+   to obtain finite fibers. A deck map preserves the lifted potential
+   and flow, hence G and its compact zero fiber. A fixed-point-free
+   action of prime order there must still be excluded. A possible
+   proof uses the Dolbeault index on a compact Kähler shrinker. That
+   argument and the deck reduction are unproved. A product only on
+   the universal cover would leave Theorem 1.2 open.
 5. **Review.** See [the independent comparisons](Review.md#local-independent-reviews-after-the-cloud-handoff).
    The cone result passes at e7c2ab90 with the stated conventions.
-   The smooth review at ee1dff2f covers six supporting scopes only.
-   Keep the three smooth claims open, including the alternative below.
+   The smooth reviews cover six supporting scopes at ee1dff2f and
+   the growth argument at 7e96309e. No smooth endpoint has passed.
 
-## Alternative to the analytic projection under investigation
+## Whole-space route to the projection
 
-This is a research proposal. It has no source verdict and no complete
-Lean proof. It aims to produce the smooth projection without using a
-fibration. Keep the regular-fiber proof and its independent inputs live.
+The following auxiliary argument avoids the algebraic projection if
+completed. No independent verdict on the complete argument is available.
 
-Write F=f+b≥1 with gradient energy at most 2aF. Along the original
-flow set ε=exp(−2as), Fₛ=εF∘Φₛ, ωₛ=εΦₛ*ω and G=lim Fₛ. On a minimizing
-unit speed segment of length R compare Fₛ at time
-s=T+log(R/r)/a, T≥0. The derivative of 2Fₛ(γ(r))/(ar²) is controlled
-by the norm of γ′−∇f/(ar). The square of this norm is at most
-1−(2F(γ(r))/(ar))′. Sharp radial growth bounds the integrated defect.
-Uniform convergence on fixed compact sublevels should give G/F→1
-at infinity and properness of G. The current tasks are the segment
-estimate, its geometric input and the exhaustion argument.
+Choose F = f+b ≥ 1 with |∇f|² ≤ 2aF, ε = exp(−2as), Fₛ = ε F∘Φₛ,
+ωₛ = ε Φₛ*ω and G = lim Fₛ. The comparison at time T+log(R/r)/a
+along unit speed minimizing segments now proves G/F → 1 at infinity.
+For Uₛ = 2ε ∫₀ˢ F∘Φₜ dt we have ddC Uₛ = ωₛ−εω. The finite mixed
+integral formula (6f3e4a4a) uses the coefficient u+vε in the comparison
+volume. The rank argument (a22d857d) selects the maximal almost
+everywhere rank, with strictly positive leading coefficient. Together
+with the scalar Laplace inequality (38aa90d4) it yields projection
+and constant trace almost everywhere (c96eb83e) **assuming** that
+v Var(G) ≤ E(G) under exp(−vG) for every v > 0.
 
-The next independent steps are a weighted variance inequality on the
-whole manifold and the invariant mixed volume identity. For the former
-use smooth positive volumes with potential v(εF+aUₛ)+δF, where
-ddC Uₛ=ωₛ−εω, and score Fₛ. Control the weak kernel on noncompact
-supports and justify all limits. For the latter deform by ddC Uₛ
-with moment Fₛ−εF. At finite time the comparison volume has coefficient
-u+vε on ω. Neither an identity at ε=0 nor a global variance inequality
-has been assumed. Further tasks include integrability, the top-rank
-limit, saturation, and the same global product and holonomy problem.
+The active analytic task is to prove this inequality. Use the smooth
+tilt exp(−v(2εF+aUₛ)) and score Fₛ for 2vε ≤ 1, then pass to the
+limit by domination (1d024f30). The noncompact weighted estimate
+(0c7ec35e) requires orthogonality of the centered score to holomorphic
+functions. Rotation invariance, contraction of the backward flow on
+the holomorphic subspace and the maximum principle on the compact
+G-sublevel are the proposed discharge. For 1.3, strict Ricci at one
+point should force rank zero directly, with no topological step.
 
 Resume local drafts from the sibling scratch directory. The integrator
 owns registration, commits, dependency builds and joint checks. The
