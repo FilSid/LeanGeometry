@@ -460,6 +460,7 @@ import LeanGeometryTests.ShrinkerGrowthLimit
 import LeanGeometryTests.ShrinkerHamilton
 import LeanGeometryTests.ShrinkerHamiltonLocal
 import LeanGeometryTests.ShrinkerHarmonicBochner
+import LeanGeometryTests.ShrinkerHermitianFlatCoordinates
 import LeanGeometryTests.ShrinkerHolomorphic
 import LeanGeometryTests.ShrinkerHolomorphicChartLimit
 import LeanGeometryTests.ShrinkerHolomorphicLimit
