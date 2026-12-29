@@ -239,6 +239,7 @@ import LeanGeometryTests.ShrinkerDiracCyclic
 import LeanGeometryTests.ShrinkerDiracDegreeBounds
 import LeanGeometryTests.ShrinkerDiracDegreePairing
 import LeanGeometryTests.ShrinkerDiracDense
+import LeanGeometryTests.ShrinkerDiracDenseRange
 import LeanGeometryTests.ShrinkerDiracDolbeaultChange
 import LeanGeometryTests.ShrinkerDiracDualDensities
 import LeanGeometryTests.ShrinkerDiracDualSection
