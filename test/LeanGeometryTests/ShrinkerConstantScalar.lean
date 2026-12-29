@@ -26,3 +26,11 @@ example {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ)
   exact (hd x (Set.mem_univ x)).trans (hd y (Set.mem_univ y)).symm
 
 assert_no_sorry LeanGeometry.Kahler.einstein_of_constant_scalar
+
+example {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
+    [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] [T2Space X] [CompactSpace X]
+    {w b : ↥(closedForms n X)} {c : ℝ} (hw : IsKahler w) (he : IsExactForm b)
+    (hc : ∀ x, metricTrace hw b x = c) : metricTrace hw b = 0 :=
+  metricTrace_eq_zero_of_constant_of_exact hw he hc
+
+assert_no_sorry LeanGeometry.Kahler.metricTrace_eq_zero_of_constant_of_exact

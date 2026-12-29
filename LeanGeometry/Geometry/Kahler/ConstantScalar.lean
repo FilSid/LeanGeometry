@@ -1,5 +1,6 @@
 module
 
+public import LeanGeometry.Geometry.Complex.ExactForms
 public import LeanGeometry.Geometry.Kahler.RicciContraction
 import LeanGeometry.Geometry.Kahler.Stokes
 import LeanGeometry.Geometry.Kahler.Pluriharmonic
@@ -7,19 +8,38 @@ import LeanGeometry.Geometry.Kahler.Pluriharmonic
 /-! # Constant scalar curvature on the compact shrinking factor
 
 The trace of the soliton equation forces the complex Laplacian to be
-constant. Its values at extrema give zero. Stokes then annihilates the
-exact primitive form, including in complex dimension zero.
+constant. Stokes first gives zero integral for this trace and then
+annihilates the exact primitive form, including in dimension zero.
 -/
 
 public section
 namespace LeanGeometry.Kahler
 
-open KAWA Set Filter
+open KAWA Set MeasureTheory DifferentialGeometry
+open DifferentialGeometry.Analysis.Integration.Measure.Riemannian
 open scoped Manifold ContDiff
 
+attribute [local instance] realEuclideanModel_manifold
 variable {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin n → ℂ) X]
   [IsManifold 𝓘(ℂ, Fin n → ℂ) ω X] [T2Space X] [CompactSpace X]
   {w : ↥(closedForms n X)} {f : C^∞⟮𝓘(ℝ, Fin n → ℂ), X; 𝓘(ℝ, ℝ), ℝ⟯} {a c : ℝ}
+
+private local instance : MeasurableSpace X := borel X
+private local instance : BorelSpace X := ⟨rfl⟩
+
+/-- The trace of an exact real (1,1)-form on a compact Kähler manifold
+vanishes if it is constant. The empty manifold is allowed. -/
+theorem metricTrace_eq_zero_of_constant_of_exact (hw : IsKahler w)
+    {b : ↥(closedForms n X)} (he : IsExactForm b) (hc : ∀ x, metricTrace hw b x = c) :
+    metricTrace hw b = 0 := by
+  refine ContMDiffMap.ext fun x ↦ ?_
+  let : Nonempty X := ⟨x⟩
+  let μ := riemannianVolumeMeasure (realEuclideanModel n) X (realMetric hw)
+  let : IsFiniteMeasure μ := riemannianVolumeMeasure_isFiniteMeasure_of_compactSpace _
+  let : μ.IsOpenPosMeasure := riemannianVolumeMeasure_isOpenPosMeasure _
+  have h : (∫ y, metricTrace hw b y ∂μ) = 0 := integral_metricTrace_exact hw he
+  simp only [hc, integral_const, smul_eq_mul] at h
+  exact (hc x).trans ((mul_eq_zero.mp h).resolve_left (measureReal_univ_pos (μ := μ)).ne')
 
 /-- On a compact Kähler manifold the soliton form equation with constant
 scalar curvature implies the Einstein equation at the same scale and a
@@ -34,16 +54,7 @@ theorem einstein_of_constant_scalar (hw : IsKahler w)
       congrArg (fun u : C^∞⟮𝓘(ℝ, Fin n → ℂ), X; 𝓘(ℝ, ℝ), ℝ⟯ ↦ u x) h
     rw [hc x, metricTrace_self hw x] at hx
     exact eq_sub_of_add_eq' hx
-  have hzero : metricTrace hw (ddC n X f) = 0 := by
-    refine ContMDiffMap.ext fun x ↦ ?_
-    obtain ⟨p, _, hp⟩ := isCompact_univ.exists_isMaxOn ⟨x, mem_univ x⟩
-      f.contMDiff.continuous.continuousOn
-    obtain ⟨q, _, hq⟩ := isCompact_univ.exists_isMinOn ⟨x, mem_univ x⟩
-      f.contMDiff.continuous.continuousOn
-    have hu := (complexLaplacian_maximum hw f (hp.isLocalMax univ_mem)).2
-    have hl := complexLaplacian_minimum hw f (hq.isLocalMin univ_mem)
-    rw [ht] at hu hl
-    exact (ht x).trans (le_antisymm hu hl)
+  have hzero := metricTrace_eq_zero_of_constant_of_exact hw (isExactForm_ddC f) ht
   have hd := exact_primitive_eq_zero hw (isExactForm_ddC f) hzero
   rw [hd, add_zero] at he
   exact ⟨he, constant_on_component_of_ddC_zero f hd⟩
