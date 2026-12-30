@@ -666,6 +666,7 @@ import LeanGeometryTests.ShrinkerMomentCriticalValues
 import LeanGeometryTests.ShrinkerMomentDirection
 import LeanGeometryTests.ShrinkerMomentDualChart
 import LeanGeometryTests.ShrinkerMomentGenerator
+import LeanGeometryTests.ShrinkerMomentInvariant
 import LeanGeometryTests.ShrinkerMomentLevel
 import LeanGeometryTests.ShrinkerMomentQuadratic
 import LeanGeometryTests.ShrinkerMomentSublevel
