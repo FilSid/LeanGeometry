@@ -647,6 +647,7 @@ import LeanGeometryTests.ShrinkerMixedRepresentative
 import LeanGeometryTests.ShrinkerMixedStokes
 import LeanGeometryTests.ShrinkerMixedSupport
 import LeanGeometryTests.ShrinkerMixedVolume
+import LeanGeometryTests.ShrinkerMoment
 import LeanGeometryTests.ShrinkerMomentSublevel
 import LeanGeometryTests.ShrinkerMoments
 import LeanGeometryTests.ShrinkerMonotonicity
