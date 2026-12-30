@@ -2,51 +2,45 @@
 
 ## Current task
 
-**Resumed from 47237b41 on 30 December 2026** on
-`feat/xu-zhang-kahler-shrinkers`. Preserve the local environment and
-[handoff](LocalPause.md). Theorem 1.2, Corollaries 1.3 and 1.4 and
-Theorem 1.5 remain unfrozen. No PR or merge. Read the root AGENTS.md
-first and return here after compression. Use Megaloogle and the shared
-five-slot Lean wrappers. The earlier run is closed.
+**Paused on 30 December 2026 at the author's request.** Wait for further
+instructions. The working branch is `feat/xu-zhang-kahler-shrinkers`.
+The last Lean revision is `f2eee92a`, based on `47237b41`. Theorem 1.2,
+Corollaries 1.3 and 1.4 and Theorem 1.5 are unfrozen. No PR or merge.
 
-**Active dependency.** Prove the regular Kähler reduction and log pair
-of Sun–Zhang pp. 6–7, including (3.3)–(3.16). First construct compatible
-complex quotient charts and prove the Ricci equation on them, then
-justify its interpretation as a current on the coarse quotient. The
-global algebraic statements of 3.1 and the simple connectivity in 3.10
-remain open. No preliminary splitting. Every item needs an actual client,
-strict checks and transitive axiom audit. The integrator registers,
-builds and commits the results.
+After authorization read the actual repository's AGENTS.md first and
+return here after every compression. See the
+[restart sequence](ReductionPause.md#restart-after-authorization),
+[revision table](ReductionPause.md#mathematical-record),
+[reviews](Review.md#local-regular-reduction-through-f2eee92a) and
+[verification](ReductionPause.md#verification-at-the-pause).
+Keep the worktree, local changes, pins, Megaloogle and the shared
+five-slot Lean gate. The [earlier handoff](LocalPause.md) retains
+the original dependencies and prior drafts.
 
-* SZ0–2. [Independent review](Reviews/sz02/R-SZ0-Final.md) through
-  `c71d5c0c`. The scalar sign, properness, finite covers, compact
-  simple connectivity and both complete flows are proved sign-free.
-* SZ3–11, 14. [Review](Reviews/sz02/R-SZ3-Reconciliation.md) through
-  `d9c0f0d1`. The proof uses the Schwarz displacement estimate for
-  small subgroups and pinned TauCeti for the torus. The Hamiltonians
-  require no previous simple connectivity. See [reuse](Prerequisites.md).
-* SZ12–26, 31. [Review](Reviews/sz02/R-SZ12-Supplement.md) through
-  `ad037c1b`. [The soliton torus](../../LeanGeometry/Bridges/Kahler/ShrinkerSolitonTorus.lean)
-  satisfies Lemma 3.3. [The chosen circle](../../LeanGeometry/Bridges/Kahler/ShrinkerSolitonCircle.lean)
-  has an interval of compact connected regular levels with finite
-  cyclic stabilizers. Simple connectivity of one ordinary quotient in
-  the interval still needs proof. All three reviews concern local results.
+**Last result.** SZ0–26 and 31 give the sign-free scalar, covering,
+flow, torus, convexity and regular-circle steps. SZ6 was an external
+reuse investigation. SZ27–30 and 32–55 give the local regular
+reduction, including the variation and smooth Ricci formula,
+generic branch power model, weak Hessian of a coordinate logarithm
+and local orbit-line data. See the
+[precise domains](ReductionPause.md#the-available-equations).
+A fresh independent judgment of SZ49 and 55 remains necessary for a
+freeze. SZ53 has a supplementary local check.
 
-| Item | Required result and use | Dependency or candidate revision |
-| --- | --- | --- |
-| SZ27 | Local models for proper orbit quotients with stabilizers retained | 3740a7a1 |
-| SZ28 | Linearize finite holomorphic actions and split off a nonzero complex orbit direction | bfcd7e59 |
-| SZ29 | Extend real orbits to equivariant holomorphic flow boxes | 29e8d9ad |
-| SZ30 | Smooth heights on nearby levels and an actual real transverse slice | 67848f45 |
-| SZ32 | Generic stabilizer orders along reflecting hyperplanes | ede3c1f6 |
-| SZ33 | Quotient metric, form decomposition and determinant identity | dafd9de6 |
-| SZ34 | Restriction of the corrected potential to a nonholomorphic section | 86c3d75d |
-| SZ35 | Build faithful finite quotient charts on the actual regular level | SZ26–30, 32, XHigh |
-| SZ36 | Cancel the two Jacobian trace terms in straightened coordinates | SZ37–39, integrator |
-| SZ37 | Derive the density potential and its two derivatives in the original atlas | (3.2), High |
-| SZ38 | Pull back the coefficient matrix and soliton potential to a general holomorphic parametrization | SZ33, 37, 39, High |
-| SZ39 | Prove that the logarithmic Jacobian correction is pluriharmonic | Complex differential calculus, High |
-| SZ40 | Transfer the free locus and generic orders to quotient charts | SZ32, 35, High |
+**First open problem.** Derive (3.4) as an equality of currents on
+the actual quotient in Sun–Zhang pp. 6–7. Establish the descended
+log volume and divisor multiplicities, account for intersections and
+higher codimension strata, and prove compatibility of the test
+pairings. The model calculation yields the factor 2π. Its use for
+the actual divisor still needs proof. Record the printed codimension
+issue separately. See the [gap](ReductionPause.md#the-gap-between-the-two-local-calculations).
+
+SZ56–58 were scoped only. Their
+[entry points](ReductionPause.md#preserved-work-and-unproved-steps)
+are tensor-power descent, local integration by parts and non-coordinate
+hyperplanes. No proof is running. The global log pair, positivity
+(3.16), the polarized Fano fibration in 3.1 and the noncompact case
+of 3.10 remain open before the original splitting argument.
 
 **Required proof order after the author's corrections at c061b5bf.**
 Read the [new source requirements](Reviews/SourceOrderExpectationLocal.md).

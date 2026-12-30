@@ -1,7 +1,11 @@
 # Xu and Zhang, On the Structure of Kähler-Ricci Shrinkers
 
-**Paused by the author on 29 December 2026.** See the
-[current task](Roadmap.md#current-task) and [local handoff](LocalPause.md).
+**Paused by the author on 30 December 2026.** See the
+[current task](Roadmap.md#current-task) and
+[regular reduction handoff](ReductionPause.md). The sign-free scalar
+argument, regular circle quotient charts and their smooth Ricci identity
+are available. The current equation on the coarse quotient remains open.
+The [previous local handoff](LocalPause.md) retains earlier work.
 The [cloud pause record](Pause.md) is historical. Keep the four original claims separate
 from conditional inputs and intermediate results.
 The [prerequisite assessment](Prerequisites.md) records the three additional

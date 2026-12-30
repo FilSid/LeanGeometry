@@ -1,4 +1,40 @@
-# Local milestone on 29 December 2026
+# Local pause on 30 December 2026
+
+**Wait for the author's next instruction.** For the current state read
+[Current task](Roadmap.md#current-task) and the
+[regular reduction handoff](ReductionPause.md). The last Lean revision
+is `f2eee92afa0d4cf68214a069b37f5dab66906264`. The new handoff covers
+the [calculation](ReductionPause.md#the-available-equations),
+[remaining problems and drafts](ReductionPause.md#preserved-work-and-unproved-steps)
+and [verification](ReductionPause.md#verification-at-the-pause).
+All four original claims remain unfrozen. Only the current working
+branch may be pushed. Do not open a PR or merge.
+
+## Restoration
+
+Wait for authorization. Read [AGENTS.md](../../AGENTS.md) first,
+then [Current task](Roadmap.md#current-task) and the
+[restart sequence](ReductionPause.md#restart-after-authorization).
+Preserve the same branch, local work, dependency pins and five-slot
+gate. Use Megaloogle. After compression return to Current task.
+Use the original structural inputs before splitting.
+
+## First unfinished proof
+
+Prove the current equation (3.4) of Sun–Zhang on the ordinary quotient.
+The smooth chart formula, transverse Jacobian and coordinate
+Poincaré–Lelong identity are available. Establish the actual log density
+transformation and divisor coefficient and control higher codimension
+strata. See the [remaining gap](ReductionPause.md#the-gap-between-the-two-local-calculations)
+and the [saved entry points](ReductionPause.md#preserved-work-and-unproved-steps).
+Theorem 3.1 and the noncompact case of Proposition 3.10 remain open.
+
+## Previous milestone on 29 December 2026
+
+The rest of this file records the earlier state. Its restoration and
+open-work lists are historical. In particular the scalar sign is now
+proved in the Kähler setting. The first gap has moved to the current
+on the quotient in Sun–Zhang Lemma 3.4.
 
 **Paused at the author's request.** All assigned work has stopped. Keep
 Theorem 1.2, Corollaries 1.3 and 1.4 and Theorem 1.5 unfrozen. The
@@ -13,7 +49,7 @@ All paths starting with `../` in code spans are relative to the **Git
 root** `LeanGeometry/`. The source PDFs, TeX, drafts and experimental
 data live in its parent workspace.
 
-## Restoration
+## Restoration at the previous pause
 
 1. After authorization, read [AGENTS.md](../../AGENTS.md) in the actual
    checkout. Open [Current task](Roadmap.md#current-task) after every
@@ -53,9 +89,11 @@ identity, and adds 11 registered tests. Read the corresponding
 | d6760feb | [ShrinkerRealDrift](../../LeanGeometry/Bridges/Kahler/ShrinkerRealDrift.lean) identifies the chart drift with the real Levi-Civita drift. [ShrinkerDriftMinimum](../../LeanGeometry/Bridges/Kahler/ShrinkerDriftMinimum.lean) tests it at local minima. |
 | 532e5a1b | [ShrinkerDistanceSupport](../../LeanGeometry/Bridges/Kahler/ShrinkerDistanceSupport.lean) and its Geodesic, Trace, Hessian and Calabi modules prove the smooth upper support estimate for Ric + Hess f ≥ a g. See the [adaptation record](Prerequisites.md#distance-comparison-at-532e5a1b). |
 
-## First unfinished proof
+## Scalar problem at the previous pause
 
-**Open.** Prove nonnegativity of the scalar curvature without assuming
+**Completed at 39344ee7.** The earlier task was as follows.
+
+Prove nonnegativity of the scalar curvature without assuming
 Ric ≥ 0. The following is the saved assembly plan. No Lean theorem for
 the assembly is claimed.
 
@@ -301,6 +339,9 @@ imports, the 17 active upstream samples passed, and the starter example
 passed both locally and in the separate Mathlib-only configuration.
 
 ### Open verification and publication gates
+
+See [the current validation record](ReductionPause.md#verification-at-the-pause).
+The following list is from 29 December.
 
 * The KAWA lecture and integration audit passed again. Both generated
   tables match the earlier local audit. An extra comparison with the
