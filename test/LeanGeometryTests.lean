@@ -16,6 +16,7 @@ import LeanGeometryTests.OpenGAOptIn
 import LeanGeometryTests.OpenGAParametrization
 import LeanGeometryTests.OpenGARetirement
 import LeanGeometryTests.OrbitQuotientSlice
+import LeanGeometryTests.CircleReductionVariation
 import LeanGeometryTests.LinearSliceOrbit
 import LeanGeometryTests.CircleReductionJacobian
 import LeanGeometryTests.FiniteLinearStabilizer
