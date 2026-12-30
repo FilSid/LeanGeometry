@@ -38,7 +38,8 @@ variable (hw : IsPositiveForm w) (f : C^∞⟮𝓘(ℝ, Fin n → ℂ), X; ℝ�
 
 include hhol hgen
 
-private theorem gradient_smul (a : Circle) (y : X) (e q : Chart n X)
+/-- A holomorphic Hamiltonian circle transports the gradient of its Hamiltonian. -/
+theorem gradient_smul (a : Circle) (y : X) (e q : Chart n X)
     (he : y ∈ e.val.source) (hq : a • y ∈ q.val.source) :
     fderiv ℂ (q.val ∘ (fun z : X ↦ a • z) ∘ e.val.symm) (e.val y)
       (hw.chartGradient f e (e.val y)) = hw.chartGradient f q (q.val (a • y)) := by
