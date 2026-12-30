@@ -207,7 +207,10 @@ Lake target in this checkout. The local adaptation takes only the
 comparison ingredients. In particular it bounds Ricci directly on
 compact sets, uses the shortened minimizing segment up to its endpoint
 and allows any positive seed radius and any Bakry–Émery lower bound.
-The application to the sign of scalar curvature is still open.
+At `39344ee7` the [upper-support maximum principle](../../LeanGeometry/Bridges/Kahler/ShrinkerDriftNonneg.lean)
+and [scalar application](../../LeanGeometry/Bridges/Kahler/ShrinkerScalarNonneg.lean)
+complete the argument in the connected Kähler case. See the
+[review](Reviews/sz02/R-SZ0-Final.md) for conventions and scope.
 
 Each modified file identifies the original sources, authors, copyright
 and changes. Keep the [license](../../external/differential-geometry/LICENSE),

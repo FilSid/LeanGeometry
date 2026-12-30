@@ -692,3 +692,19 @@ simple connectivity uses a splitting on the cover. The supplied family
 and its downstream proof cannot replace the two Sun–Zhang inputs in their
 source order. See the [local handoff](LocalPause.md) for the scalar,
 distance and topology work, which still needs mathematical review.
+
+## Scalar sign, covers and flows through c71d5c0c
+
+The independent [initial expectation](Reviews/R-SZ0-Expectation.md) predates
+review of the [comparison estimates](Reviews/sz02/R-SZ0-Ingredients.md),
+[scalar argument](Reviews/sz02/R-SZ0-Scalar.md), [covering argument](Reviews/sz02/R-SZ0-Cover.md)
+and [flows](Reviews/sz02/R-SZ0-Flow.md). The [reconciliation](Reviews/sz02/R-SZ0-Final.md)
+matches the candidates to `39344ee7`, `bd76ff61` and `c71d5c0c`. These local
+claims passed, including the small-subgroup supplement. Scalar nonnegativity
+here concerns the Kähler case of Xu–Zhang Lemma 2.2 with no Ricci sign.
+The compact simple-connectivity argument uses a weighted Dirac obstruction.
+The compact algebraic statement and the noncompact reduction are still open.
+No endpoint has been frozen.
+
+The new [independent source record](Reviews/sz02/R-SZ3-Expectation.md)
+covers the Hamiltonian, perturbation and covering steps of Sun–Zhang §3.
