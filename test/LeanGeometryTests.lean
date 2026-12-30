@@ -348,6 +348,7 @@ import LeanGeometryTests.ShrinkerDriftEigenfunction
 import LeanGeometryTests.ShrinkerDriftEnergy
 import LeanGeometryTests.ShrinkerDriftMinimum
 import LeanGeometryTests.ShrinkerDriftMoment
+import LeanGeometryTests.ShrinkerDriftNonneg
 import LeanGeometryTests.ShrinkerDriftScale
 import LeanGeometryTests.ShrinkerEinstein
 import LeanGeometryTests.ShrinkerEinsteinProductScalar
@@ -847,6 +848,7 @@ import LeanGeometryTests.ShrinkerScalar
 import LeanGeometryTests.ShrinkerScalarConcavity
 import LeanGeometryTests.ShrinkerScalarDifferential
 import LeanGeometryTests.ShrinkerScalarDrift
+import LeanGeometryTests.ShrinkerScalarNonneg
 import LeanGeometryTests.ShrinkerScalarOrbit
 import LeanGeometryTests.ShrinkerScalarTransport
 import LeanGeometryTests.ShrinkerSchurHorizontal
