@@ -746,3 +746,52 @@ This implication still needs its premise. The reviewer compared and
 rechecked 29 library modules and 21 registered tests, auditing 317
 declarations with just the three standard axioms. The results concern
 the hypotheses and revisions listed in the records.
+
+## Local regular reduction through f2eee92a
+
+The [first expectation](Reviews/sz02/R-SZ27-Expectation.md),
+[initial judgment](Reviews/sz02/R-SZ27-Initial.md),
+[extension](Reviews/sz02/R-SZ27-Extension.md) and
+[reconciliation](Reviews/sz02/R-SZ27-Reconciliation.md) cover SZ27–30,
+32–46 and 48 at `dad87358`. The reviewer accepted these local results
+and replayed 31 production files and 23 tests. The audit found 459
+declarations including 207 private declarations.
+
+For the remaining smooth claims see the
+[additional scope](Reviews/sz02/R-SZ27-AdditionalExpectation.md),
+[first reading](Reviews/sz02/R-SZ27-SmoothInitial.md) and
+[verdict](Reviews/sz02/R-SZ27-Supplement.md) at `f2eee92a`. The reviewer
+accepted SZ47, 50 and 54. SZ53 had a supplementary check with prior
+knowledge of the charts. The joint client uses one scale-one shrinker,
+circle, quotient correction, chart, family and curvature. The height
+formula holds on the chart, the derivative version near its center.
+The second traversal covered nine production files and four tests,
+with 146 declarations including 66 private. Both audits found only
+`propext`, `Classical.choice` and `Quot.sound`.
+
+Review probes, lists of file hashes and logs live in
+`../scratch/sz02/R-SZ27-*` relative to the repository root. The two
+repository copies that refer to local evidence display filenames in
+place of local links. Original SHA-256 digests are
+`6be7c312528b264876a1c8f6209babef313dd03208aa6e241a655bb56b2ed7d9`
+for Initial and
+`edceb95a7b79d08454707912279fc6f91a7ab3a971d851cc5d06e093c9ce0b6b`
+for Supplement.
+
+## Branch charts and the coordinate current
+
+The separate [expectation](Reviews/sz02/R-SZ51-Expectation.md),
+[first judgment](Reviews/sz02/R-SZ51-Initial.md) and
+[final assessment](Reviews/sz02/R-SZ51-Final.md) give the precise
+scope at the same Lean revision. SZ51 and 52 passed independent
+review of the planar and coordinate Poincaré–Lelong formulas. The
+reviewer verified the actual local power model and its Jacobian in
+SZ49 and 55. The status display had exposed an author summary of these
+two items after the expectations were locked and before the first
+judgment. **Fresh independent review of SZ49 and 55 is still needed
+for a freeze.** All four modules and their clients passed individual
+strict replays. The separate probe checked 37 entries for sorry and
+axiom dependencies.
+
+These findings leave the current on the coarse quotient, global log
+pair and both structural inputs open. No paper endpoint is frozen.
