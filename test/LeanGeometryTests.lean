@@ -919,6 +919,7 @@ import LeanGeometryTests.ShrinkerTorusDirection
 import LeanGeometryTests.ShrinkerTorusFlow
 import LeanGeometryTests.ShrinkerTorusIsotropy
 import LeanGeometryTests.ShrinkerTorusMoment
+import LeanGeometryTests.ShrinkerTorusRegular
 import LeanGeometryTests.ShrinkerTorusRigidity
 import LeanGeometryTests.ShrinkerTorusSmooth
 import LeanGeometryTests.ShrinkerTracePowers
