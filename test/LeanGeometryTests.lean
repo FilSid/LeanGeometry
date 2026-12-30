@@ -654,7 +654,10 @@ import LeanGeometryTests.ShrinkerMixedStokes
 import LeanGeometryTests.ShrinkerMixedSupport
 import LeanGeometryTests.ShrinkerMixedVolume
 import LeanGeometryTests.ShrinkerMoment
+import LeanGeometryTests.ShrinkerMomentConvexChart
+import LeanGeometryTests.ShrinkerMomentConvexChartTransport
 import LeanGeometryTests.ShrinkerMomentGenerator
+import LeanGeometryTests.ShrinkerMomentLevel
 import LeanGeometryTests.ShrinkerMomentSublevel
 import LeanGeometryTests.ShrinkerMoments
 import LeanGeometryTests.ShrinkerMonotonicity
