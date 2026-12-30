@@ -193,6 +193,7 @@ import LeanGeometryTests.ShrinkerCoefficients
 import LeanGeometryTests.ShrinkerCompactFactor
 import LeanGeometryTests.ShrinkerCompactHolomorphic
 import LeanGeometryTests.ShrinkerCompactProduct
+import LeanGeometryTests.ShrinkerCompactTopology
 import LeanGeometryTests.ShrinkerComplete
 import LeanGeometryTests.ShrinkerCompleteGradientFlow
 import LeanGeometryTests.ShrinkerConeCutoff
@@ -431,6 +432,7 @@ import LeanGeometryTests.ShrinkerFiberVarianceTransportVolume
 import LeanGeometryTests.ShrinkerFiberVariation
 import LeanGeometryTests.ShrinkerFibration
 import LeanGeometryTests.ShrinkerField
+import LeanGeometryTests.ShrinkerFiniteCover
 import LeanGeometryTests.ShrinkerFirstChern
 import LeanGeometryTests.ShrinkerFlatBase
 import LeanGeometryTests.ShrinkerFlowDensity
