@@ -16,6 +16,7 @@ import LeanGeometryTests.OpenGAOptIn
 import LeanGeometryTests.OpenGAParametrization
 import LeanGeometryTests.OpenGARetirement
 import LeanGeometryTests.OrbitQuotientSlice
+import LeanGeometryTests.CircleReductionPotential
 import LeanGeometryTests.QinRetirement
 import LeanGeometryTests.RectifiableCompat
 import LeanGeometryTests.TangentPlane
