@@ -850,6 +850,7 @@ import LeanGeometryTests.ShrinkerRealScalar
 import LeanGeometryTests.ShrinkerRealSoliton
 import LeanGeometryTests.ShrinkerRealSpeed
 import LeanGeometryTests.ShrinkerRealVariation
+import LeanGeometryTests.ShrinkerReductionDensity
 import LeanGeometryTests.ShrinkerReebConstants
 import LeanGeometryTests.ShrinkerReebCoordinates
 import LeanGeometryTests.ShrinkerReebEmbedding
