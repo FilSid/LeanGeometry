@@ -277,6 +277,16 @@ module names containing `.Shrinker`, the batch, and the 73 independent
 Xu–Zhang clients. It follows imports to local production sources. The
 whole-project check includes the singular branch as well.
 
+**Independent clients.** All 87 files listed by
+`scripts/check_independent.py` passed separately, including the 73
+Xu–Zhang clients, the dependency tests for the earlier smooth route,
+the cone client, all three Kähler clients and the named Gaussian
+checks. The replay used the script's exact inventory, compiler check,
+individual Lean commands with warnings as errors and Gaussian output
+checks. Three gated workers kept each client's imports separate.
+Passing these clients leaves the source-order objection to the older
+smooth proof in force.
+
 The compiler and 15 locked packages, 17 active upstream sample endpoints,
 the starter in the root environment, and 15 topic entries across 14
 Kähler imports in the wider closure were checked. The new Ricci test
@@ -285,8 +295,9 @@ checked commit. In the postprocessing script the unfiltered audit was
 initially expected to print module names. It prints only a summary.
 The Lean audit succeeded. The corrected comparison checks the source
 inventory and count in that mode and uses exact module lists for the
-two restricted audits. The 58 per-item check lists agree in union
-with the diff. The tests contain 420 distinct `assert_no_sorry`
+two restricted audits. A second full build and audit reproduced the
+first full audit exactly. The union of the 58 per-item lists matches
+the Git diff. The tests contain 420 distinct `assert_no_sorry`
 checks, including four statements split across lines.
 
 ### Reproduction and preservation
@@ -295,7 +306,7 @@ From the LeanGeometry root, `../scratch/sz02/pause/` contains
 `scope.py`, `scope.log`, `callers.log`, `batch.sha256`, the `affected.*`,
 `batch.*`, `joint.*` and `all.*` inventories and logs, `roots.build`,
 `clients.py`, `clients.log`, individual client outputs in `clients/`,
-`extra.py`, `extra.log`, `verify.py` and `check-run.py`. The final
+`results.txt`, `extra.py`, `extra.log`, `verify.py` and `check-run.py`. The final
 inventories come from Lean's parsed import graph and the Git diff.
 The original SZ3 and SZ7 joint check used the label `s37` in
 scratch. That label was later reused by SZ37. Use the distinct
