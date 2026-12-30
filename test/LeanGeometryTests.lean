@@ -902,6 +902,7 @@ import LeanGeometryTests.ShrinkerSmoothProjection
 import LeanGeometryTests.ShrinkerSmoothVolumeLimit
 import LeanGeometryTests.ShrinkerSmoothVolumeParallel
 import LeanGeometryTests.ShrinkerSmoothVolumeTrace
+import LeanGeometryTests.ShrinkerSolitonCircle
 import LeanGeometryTests.ShrinkerSolitonTorus
 import LeanGeometryTests.ShrinkerSplitting
 import LeanGeometryTests.ShrinkerStokes
