@@ -659,6 +659,7 @@ import LeanGeometryTests.ShrinkerMomentConvexChartTransport
 import LeanGeometryTests.ShrinkerMomentGenerator
 import LeanGeometryTests.ShrinkerMomentLevel
 import LeanGeometryTests.ShrinkerMomentSublevel
+import LeanGeometryTests.ShrinkerMomentSubmersionChart
 import LeanGeometryTests.ShrinkerMoments
 import LeanGeometryTests.ShrinkerMonotonicity
 import LeanGeometryTests.ShrinkerNormalizedFamily
