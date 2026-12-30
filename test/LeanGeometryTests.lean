@@ -15,6 +15,7 @@ import LeanGeometryTests.OpenGAConvergence
 import LeanGeometryTests.OpenGAOptIn
 import LeanGeometryTests.OpenGAParametrization
 import LeanGeometryTests.OpenGARetirement
+import LeanGeometryTests.OrbitQuotientSlice
 import LeanGeometryTests.QinRetirement
 import LeanGeometryTests.RectifiableCompat
 import LeanGeometryTests.TangentPlane
