@@ -580,6 +580,7 @@ import LeanGeometryTests.ShrinkerInvariant
 import LeanGeometryTests.ShrinkerInverseMetric
 import LeanGeometryTests.ShrinkerIsometricFlowClosure
 import LeanGeometryTests.ShrinkerJointProjection
+import LeanGeometryTests.ShrinkerKahlerMomentWeights
 import LeanGeometryTests.ShrinkerKahlerRigidity
 import LeanGeometryTests.ShrinkerKillingClosure
 import LeanGeometryTests.ShrinkerKillingClosureVariation
