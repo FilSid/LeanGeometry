@@ -373,7 +373,9 @@ This step does not derive the estimates on the entire time interval with the pre
 
 [Page 38 of the notes](https://arxiv.org/pdf/1508.04823v5#page=38) first fixes a solution for all time. For negative first Chern class, [compactness of closed forms](../../../LeanGeometry/Geometry/Complex/ClosedFormCompactness.lean) and [identification of the limit](../../../LeanGeometry/KahlerRicciFlow/FlowCompactness.lean) reduce convergence and uniqueness in Theorem 5.2 to local derivative bounds of all orders and also prove the converse implication. The required compactness follows from the local derivative bounds without assuming a candidate limit or a convergent subsequence.
 
-[Time rescaling](../../../LeanGeometry/KahlerRicciFlow/TimeSlab.lean) yields a common two-sided comparison of metrics for every starting time and handles zeroth-order coordinate norms without further conditions. The [final reduction](../../../LeanGeometry/KahlerRicciFlow/Midpoint.lean#L19) still requires an interior estimate of positive order. For unnormalized flows with arbitrary initial data satisfying a fixed two-sided comparison, the derivative bound at the midpoint of a unit time interval must be independent of the initial data. See the [independent client](../../../test/LeanGeometryTests/Kahler/Integration/Checks/Midpoint.lean). This is part of what Theorem 3.11 requires and remains unproved. Constructing a solution for all time from arbitrary initial data also requires Theorem 3.1.
+[Time rescaling](../../../LeanGeometry/KahlerRicciFlow/TimeSlab.lean#L88-L132) gives the same two-sided comparison on every unit interval and bounds the zeroth-order coordinate norms. The [midpoint reduction](../../../LeanGeometry/KahlerRicciFlow/Midpoint.lean#L19-L28) requires a bound for each positive derivative order at time 1/2, uniform in the initial metric of the unnormalized flow.
+
+For order one, the [unit-interval client](../../../test/LeanGeometryTests/CalabiUniform.lean#L62-L82) applies [the comparison estimate](../../../LeanGeometry/KahlerRicciFlow/CalabiUniform.lean#L84-L96) with $U=X$ and delay $1/2$. It fixes $C(1/2)$ before choosing the initial metric and flow. The flow supplies positivity at time zero. The [full convergence argument](../../../test/LeanGeometryTests/Kahler/Integration/Checks/Midpoint.lean) still needs orders two and higher, as in [the estimates after (5.8)](https://arxiv.org/pdf/1508.04823v5#page=41). Constructing an all-time solution from arbitrary initial data also requires Theorem 3.1.
 
 ## 5. Review record
 
@@ -391,7 +393,7 @@ This was a targeted source review. Full author confirmation remains pending.
 
 The 155 changed Lean files, including the two import files, have aggregate
 SHA-256 `343377622fbe541ab040f5a1804e1f1a4b806b0a3951501a327f9231d682bcd3`.
-From the root at this library revision, the following reproduces the digest.
+Run the following at [the reviewed revision](https://github.com/FilSid/LeanGeometry/tree/e2b2194c6eaf4e225011b8ecdb178a899161a535) to reproduce the digest.
 
 ```sh
 git diff --name-only 9e547bf38b6d9bc983cf9afde51b6927f2e76054 HEAD -- LeanGeometry test |
