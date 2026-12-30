@@ -188,6 +188,7 @@ import LeanGeometryTests.ShrinkerChartLift
 import LeanGeometryTests.ShrinkerChartNull
 import LeanGeometryTests.ShrinkerChartRepresentative
 import LeanGeometryTests.ShrinkerChartSolitonPotential
+import LeanGeometryTests.ShrinkerCircleReduction
 import LeanGeometryTests.ShrinkerClosedFormKernel
 import LeanGeometryTests.ShrinkerCoefficients
 import LeanGeometryTests.ShrinkerCompactFactor
@@ -434,6 +435,7 @@ import LeanGeometryTests.ShrinkerFibration
 import LeanGeometryTests.ShrinkerField
 import LeanGeometryTests.ShrinkerFiniteCover
 import LeanGeometryTests.ShrinkerFirstChern
+import LeanGeometryTests.ShrinkerFixedComponent
 import LeanGeometryTests.ShrinkerFlatBase
 import LeanGeometryTests.ShrinkerFlowDensity
 import LeanGeometryTests.ShrinkerFlowPairing
@@ -656,6 +658,7 @@ import LeanGeometryTests.ShrinkerNormalizedLimit
 import LeanGeometryTests.ShrinkerNormalizedTorus
 import LeanGeometryTests.ShrinkerOrbitBounds
 import LeanGeometryTests.ShrinkerOrbitCovering
+import LeanGeometryTests.ShrinkerOrbitCoveringLevel
 import LeanGeometryTests.ShrinkerOrbitCoveringLift
 import LeanGeometryTests.ShrinkerPairing
 import LeanGeometryTests.ShrinkerParallelCoordinateProjection
