@@ -9,42 +9,44 @@ Theorem 1.5 remain unfrozen. No PR or merge. Read the root AGENTS.md
 first and return here after compression. Use Megaloogle and the shared
 five-slot Lean wrappers. The earlier run is closed.
 
-**Active dependency.** SZ0 now proves scalar nonnegativity without any Ricci
-sign. Combine the sign-free compact action, Lie and Hamiltonian
-arguments to implement Sun–Zhang pp. 5–6. The associated fibration
-and noncompact simple connectivity are still open. For every item
-below require a real client, strict checks and transitive axiom audit.
-[R-SZ0](Reviews/sz02/R-SZ0-Final.md) covers the first three items.
-[R-SZ3](Reviews/sz02/R-SZ3-Expectation.md) is reviewing further steps. The integrator owns registration, builds and commits.
+**Active dependency.** Prove the regular Kähler reduction and log pair
+of Sun–Zhang pp. 6–7, including (3.3)–(3.16). First construct compatible
+complex quotient charts and prove the Ricci equation on them, then
+justify its interpretation as a current on the coarse quotient. The
+global algebraic statements of 3.1 and the simple connectivity in 3.10
+remain open. No preliminary splitting. Every item needs an actual client,
+strict checks and transitive axiom audit. The integrator registers,
+builds and commits the results.
 
-| Item | Scope and required use | Dependencies and state |
+* SZ0–2. [Independent review](Reviews/sz02/R-SZ0-Final.md) through
+  `c71d5c0c`. The scalar sign, properness, finite covers, compact
+  simple connectivity and both complete flows are proved sign-free.
+* SZ3–11, 14. [Review](Reviews/sz02/R-SZ3-Reconciliation.md) through
+  `d9c0f0d1`. The proof uses the Schwarz displacement estimate for
+  small subgroups and pinned TauCeti for the torus. The Hamiltonians
+  require no previous simple connectivity. See [reuse](Prerequisites.md).
+* SZ12–26, 31. [Review](Reviews/sz02/R-SZ12-Supplement.md) through
+  `ad037c1b`. [The soliton torus](../../LeanGeometry/Bridges/Kahler/ShrinkerSolitonTorus.lean)
+  satisfies Lemma 3.3. [The chosen circle](../../LeanGeometry/Bridges/Kahler/ShrinkerSolitonCircle.lean)
+  has an interval of compact connected regular levels with finite
+  cyclic stabilizers. Simple connectivity of one ordinary quotient in
+  the interval still needs proof. All three reviews concern local results.
+
+| Item | Required result and use | Dependency or candidate revision |
 | --- | --- | --- |
-| SZ0 | Drift maximum principle with smooth upper supports, real and complex scalar sign in every dimension | 39344ee7, independent sign review passed |
-| SZ1 | Properness, compact sublevels, boundedness below and finite fibers of any connected cover. Apply the free action obstruction in the compact case | bd76ff61, independent review passed |
-| SZ2 | Complete gradient and rotated gradient flows. Preserve the actual Riemannian distance and obtain compact closure preserving f | c71d5c0c, independent review passed |
-| SZ3 | Restrict covering and action to a nonempty invariant level, then deduce global simple connectivity from the reduced space with stabilizers controlled | dfb111ad, geometric hypotheses open |
-| SZ4 | Identify the compact closure with a torus. First prove it has no small subgroups by local holomorphicity and compact averaging | c71d5c0c and 6f3644d4, pinned TauCeti Peter–Weyl and Lie classification |
-| SZ5 | Normalize the potential in (3.1), characterize its minimum and prove the moment equation for a Hamiltonian holomorphic isometry in (3.2) | 81b13e63 |
-| SZ6 | Check external Lean sources for reduction, compact Lie theory, algebraization and log Fano results against the pinned interfaces | Pinned TauCeti reused. Algebraic endpoints still open |
-| SZ7 | Stabilizer condition from a fixed-set minimum using invariant local gradient trajectories | dfb111ad |
-| SZ8 | Recover the real generator of a dense one-parameter subgroup in circle coordinates and approximate by positive multiples of primitive integral directions, with effective circle actions | 8437da38 |
-| SZ9 | Differentiate continuous one-parameter groups of holomorphic maps, obtain a holomorphic generator on charts | 8788964b |
-| SZ10 | Pass Kähler pairing preservation from a dense family to its closure using convergence of first derivatives | 3bbb1818 |
-| SZ11 | Construct normalized Hamiltonians for the infinitesimal action without presupposing potentials | b4746f9c |
-| SZ12 | Prove convexity charts for the local model comprising a linear summand and weighted complex squares | 38acc84f, including connected levels under local chart hypotheses |
-| SZ13 | Identify the Kähler form as a smooth symplectic form and apply equivariant Darboux at fixed points | b5e47831 |
-| SZ14 | Joint smoothness of compact torus actions in exponential coordinates, with linear dependence of the generators | d9c0f0d1 |
-| SZ15 | Obtain properness of the common moment map, nearby effective Hamiltonian circles and connected levels from local convexity charts | 38acc84f for levels, integrator and XHigh assembling the torus map and directions |
-| SZ16 | Diagonalize commuting infinitesimal unitary operators on the tangent space, express the moment quadratic forms by complex weights | 97f4501f |
-| SZ17 | Split regular directions off the transverse quadratic model by a submersion chart on the common fixed subspace | bde3738b |
-| SZ18 | Construct compact isotropy group generated by zero-velocity directions and its differentiable action | 2dbaa5d5 |
-| SZ19 | Identify the Hamiltonian in Darboux coordinates as the exact quadratic form of the infinitesimal action | SZ13, SZ18, XHigh |
-| SZ20 | Change the target to a pair of duals and use the annihilator of the regular differential to conclude local convexity | SZ17, High |
-| SZ21 | Show the derivative restricted to fixed tangent vectors detects every non-isotropy direction | SZ14, SZ18–19, High |
-| SZ22 | Prove local finiteness of critical values from a quadratic germ and properness | Darboux model, High |
-| SZ23 | Assemble arbitrarily small convexity charts for the actual torus action | SZ13, SZ16, SZ18–21, Max |
-| SZ24 | Lift the chosen circle action and prove simple connectivity conditional on a simply connected reduction | SZ3, SZ7–8, SZ15, High |
-| SZ25 | Obtain the interval of regular values near zero for a proper moment component | SZ19, SZ22, High |
+| SZ27 | Local models for proper orbit quotients with stabilizers retained | 3740a7a1 |
+| SZ28 | Linearize finite holomorphic actions and split off a nonzero complex orbit direction | bfcd7e59 |
+| SZ29 | Extend real orbits to equivariant holomorphic flow boxes | 29e8d9ad |
+| SZ30 | Smooth heights on nearby levels and an actual real transverse slice | 67848f45 |
+| SZ32 | Generic stabilizer orders along reflecting hyperplanes | ede3c1f6 |
+| SZ33 | Quotient metric, form decomposition and determinant identity | dafd9de6 |
+| SZ34 | Restriction of the corrected potential to a nonholomorphic section | 86c3d75d |
+| SZ35 | Build faithful finite quotient charts on the actual regular level | SZ26–30, 32, XHigh |
+| SZ36 | Cancel the two Jacobian trace terms in straightened coordinates | SZ37–39, integrator |
+| SZ37 | Derive the density potential and its two derivatives in the original atlas | (3.2), High |
+| SZ38 | Pull back the coefficient matrix and soliton potential to a general holomorphic parametrization | SZ33, 37, 39, High |
+| SZ39 | Prove that the logarithmic Jacobian correction is pluriharmonic | Complex differential calculus, High |
+| SZ40 | Transfer the free locus and generic orders to quotient charts | SZ32, 35, High |
 
 **Required proof order after the author's corrections at c061b5bf.**
 Read the [new source requirements](Reviews/SourceOrderExpectationLocal.md).
@@ -60,12 +62,9 @@ in this route. The author authorized a branch push only.
    any positive scale, establish scalar nonnegativity, properness,
    the gradient and Killing flows, and finiteness of the universal
    covering without a Ricci sign. Check the compact case separately.
-   The scalar drift identity, distance
-   support estimate, compactness criterion for the isometric flow
-   closure, convex-image perturbation lemma and abstract orbit
-   covering results passed strict checks. Their geometric applications
-   and independent mathematical reviews are pending.
-2. **Structure.** Construct the Hamiltonians, rational circle,
+   These statements now have independent local reviews in the
+   [review index](Review.md). Compact Fano algebraicity is still pending.
+2. **Structure.** Starting with the normalized Hamiltonian circle, prove the
    reductions and their log pairs. Establish the high-level
    stabilization, generation, equivariant embedding and Stein
    factorization. The requested output of Sun–Zhang 3.1 is an actual
