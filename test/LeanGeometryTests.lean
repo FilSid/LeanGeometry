@@ -16,6 +16,7 @@ import LeanGeometryTests.OpenGAOptIn
 import LeanGeometryTests.OpenGAParametrization
 import LeanGeometryTests.OpenGARetirement
 import LeanGeometryTests.OrbitQuotientSlice
+import LeanGeometryTests.NormalPowerMap
 import LeanGeometryTests.PoincareLelongCoordinate
 import LeanGeometryTests.PoincareLelongPlane
 import LeanGeometryTests.ReflectionCoordinates
