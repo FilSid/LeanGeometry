@@ -448,6 +448,7 @@ import LeanGeometryTests.ShrinkerFirstChern
 import LeanGeometryTests.ShrinkerFixedComponent
 import LeanGeometryTests.ShrinkerFlatBase
 import LeanGeometryTests.ShrinkerFlowDensity
+import LeanGeometryTests.ShrinkerFlowJacobian
 import LeanGeometryTests.ShrinkerFlowPairing
 import LeanGeometryTests.ShrinkerFlowVariation
 import LeanGeometryTests.ShrinkerFrame
