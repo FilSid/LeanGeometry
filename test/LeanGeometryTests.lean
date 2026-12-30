@@ -915,6 +915,7 @@ import LeanGeometryTests.ShrinkerSupport
 import LeanGeometryTests.ShrinkerTestBounds
 import LeanGeometryTests.ShrinkerTestLocality
 import LeanGeometryTests.ShrinkerTestMass
+import LeanGeometryTests.ShrinkerTorusConvex
 import LeanGeometryTests.ShrinkerTorusDirection
 import LeanGeometryTests.ShrinkerTorusFlow
 import LeanGeometryTests.ShrinkerTorusIsotropy
