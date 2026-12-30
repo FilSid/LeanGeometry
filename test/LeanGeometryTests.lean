@@ -189,6 +189,7 @@ import LeanGeometryTests.ShrinkerChartNull
 import LeanGeometryTests.ShrinkerChartRepresentative
 import LeanGeometryTests.ShrinkerChartSolitonPotential
 import LeanGeometryTests.ShrinkerCircleReduction
+import LeanGeometryTests.ShrinkerCircleStabilizer
 import LeanGeometryTests.ShrinkerClosedFormKernel
 import LeanGeometryTests.ShrinkerCoefficients
 import LeanGeometryTests.ShrinkerCompactAbelianTorus
