@@ -16,6 +16,7 @@ import LeanGeometryTests.OpenGAOptIn
 import LeanGeometryTests.OpenGAParametrization
 import LeanGeometryTests.OpenGARetirement
 import LeanGeometryTests.OrbitQuotientSlice
+import LeanGeometryTests.LinearSliceOrbit
 import LeanGeometryTests.CircleReductionJacobian
 import LeanGeometryTests.FiniteLinearStabilizer
 import LeanGeometryTests.CircleReductionPotential
@@ -192,6 +193,7 @@ import LeanGeometryTests.ShrinkerChartLift
 import LeanGeometryTests.ShrinkerChartNull
 import LeanGeometryTests.ShrinkerChartRepresentative
 import LeanGeometryTests.ShrinkerChartSolitonPotential
+import LeanGeometryTests.ShrinkerCircleBranch
 import LeanGeometryTests.ShrinkerCircleQuotientChart
 import LeanGeometryTests.ShrinkerCircleReduction
 import LeanGeometryTests.ShrinkerCircleReductionMetric
