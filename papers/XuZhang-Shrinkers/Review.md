@@ -708,3 +708,41 @@ No endpoint has been frozen.
 
 The new [independent source record](Reviews/sz02/R-SZ3-Expectation.md)
 covers the Hamiltonian, perturbation and covering steps of Sun–Zhang §3.
+
+## Hamiltonian torus and covering arguments through d9c0f0d1
+
+The [R-SZ3 initial judgment](Reviews/sz02/R-SZ3-Local.md) and
+[reconciliation](Reviews/sz02/R-SZ3-Reconciliation.md) accept the local
+claims at the revisions in their tables. The geometric coverage includes
+the torus identification, individual normalized Hamiltonians and a
+conditional quotient argument. For a finite stabilizer the proof uses
+a local invariant gradient trajectory at a minimum in the fixed
+component, followed by descent of fixedness. This accounts for a single
+traversal of the geometric orbit. It differs from the source's description
+by a global gradient contraction.
+
+The original first judgment with SHA-256
+`f35f5aae8ec27e6e01e2771b5286ffd92150ea9828d46f298f22ebb7add069eb`
+and its logs are in the workspace's `scratch/sz02`. The repository copy
+renders the local log links as filenames. The other records retain
+their original contents.
+
+## Convexity and perturbation through 19c77a2f
+
+See the independent [expectation](Reviews/sz02/R-SZ12-Expectation.md),
+[first judgment](Reviews/sz02/R-SZ12-Local.md) and
+[reconciliation](Reviews/sz02/R-SZ12-Reconciliation.md).
+The final torus action interface requires joint continuity. The actual
+soliton torus gives a smooth proper moment map with closed convex range
+and the uniform nearby estimates of Sun–Zhang Lemma 3.3 at any positive
+scale. These claims do not include local polyhedrality. The latter is
+not required by the level or perturbation arguments.
+
+The [supplement through ad037c1b](Reviews/sz02/R-SZ12-Supplement.md)
+also accepts moment-map invariance and the actual effective Hamiltonian
+circle. For each sufficiently small positive level, its ordinary orbit
+quotient being simply connected suffices for simple connectivity of X.
+This implication still needs its premise. The reviewer compared and
+rechecked 29 library modules and 21 registered tests, auditing 317
+declarations with just the three standard axioms. The results concern
+the hypotheses and revisions listed in the records.
