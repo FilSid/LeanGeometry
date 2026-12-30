@@ -598,6 +598,7 @@ import LeanGeometryTests.ShrinkerLaplace
 import LeanGeometryTests.ShrinkerLaurentCoaction
 import LeanGeometryTests.ShrinkerLaurentReeb
 import LeanGeometryTests.ShrinkerLevelManifold
+import LeanGeometryTests.ShrinkerLevelSlice
 import LeanGeometryTests.ShrinkerLeviCoefficients
 import LeanGeometryTests.ShrinkerLeviCoordinates
 import LeanGeometryTests.ShrinkerLeviDistribution
