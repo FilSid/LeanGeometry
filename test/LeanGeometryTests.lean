@@ -17,6 +17,7 @@ import LeanGeometryTests.OpenGAParametrization
 import LeanGeometryTests.OpenGARetirement
 import LeanGeometryTests.OrbitQuotientSlice
 import LeanGeometryTests.NormalPowerMap
+import LeanGeometryTests.NormalPowerDescent
 import LeanGeometryTests.NormalPowerVolume
 import LeanGeometryTests.NormalPowerWeakHessian
 import LeanGeometryTests.PoincareLelongCoordinate
@@ -26,6 +27,7 @@ import LeanGeometryTests.PoincareLelongRamification
 import LeanGeometryTests.PoincareLelongPlane
 import LeanGeometryTests.ReflectionCoordinates
 import LeanGeometryTests.ReflectionInvariant
+import LeanGeometryTests.ReflectingHyperplaneTransition
 import LeanGeometryTests.ReflectionPower
 import LeanGeometryTests.ReflectionPowerVolume
 import LeanGeometryTests.ReflectionAdjugate
@@ -215,6 +217,7 @@ import LeanGeometryTests.ShrinkerCircleBranchVolume
 import LeanGeometryTests.ShrinkerCircleBranchVolumeMeasure
 import LeanGeometryTests.ShrinkerCircleBranchMeasure
 import LeanGeometryTests.ShrinkerCircleBranchNorm
+import LeanGeometryTests.ShrinkerCircleBranchTransition
 import LeanGeometryTests.ShrinkerCircleFlowCoordinates
 import LeanGeometryTests.ShrinkerCircleOrbitLine
 import LeanGeometryTests.ShrinkerCircleOrbitLinePower
