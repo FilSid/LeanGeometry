@@ -30,6 +30,7 @@ import LeanGeometryTests.PoincareLelongPlane
 import LeanGeometryTests.PotentialMoments
 import LeanGeometryTests.PotentialEnergy
 import LeanGeometryTests.PullbackMass
+import LeanGeometryTests.HarmonicPotentialEnergy
 import LeanGeometryTests.ReflectionCoordinates
 import LeanGeometryTests.ReflectionInvariant
 import LeanGeometryTests.ReflectingHyperplaneTransition
