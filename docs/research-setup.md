@@ -48,13 +48,25 @@ git switch --no-track -c research/my-topic upstream/main
 For a **handoff** replace the last command with
 `git switch --no-track -c research/my-topic upstream/BRANCH`, naming the
 agreed research branch. Verify its commit and read its pause conditions.
-If the branch predates this workflow, bring in the infrastructure on your
-own branch after coordinating with the lead. For example, after the
-infrastructure lands, merge `upstream/main` there and inspect the result.
-Keep topic-specific proof order and scope. Replace references to a previous
-machine's wrappers with the commands below. Uncommitted work, local checks
-and drafts stay on the old machine. Never copy its credentials or build
-tree. For authorized pushes use `git push -u origin HEAD`.
+If the branch predates this workflow, coordinate with the lead before
+integrating it on the fork. A full merge from `upstream/main` also brings
+unrelated research and can conflict with generated files. To carry only
+a reviewed, linear infrastructure PR onto a clean branch, use its PR
+number and exact base and head from the review. Fetch from the original
+repository even when the fork was created with only the default branch.
+
+```sh
+git fetch upstream refs/pull/PR_NUMBER/head
+git rev-parse FETCH_HEAD                # compare with the reviewed head
+git log --oneline BASE_SHA..FETCH_HEAD   # inspect just these commits
+git cherry-pick BASE_SHA..FETCH_HEAD
+```
+
+Stop on conflicts and inspect the affected paths. Keep topic-specific proof
+order and scope. Replace references to a previous machine's wrappers with
+the commands below. Uncommitted work, local checks and drafts stay on the
+old machine. Never copy its credentials or build tree. For authorized pushes
+use `git push -u origin HEAD`.
 
 ## Prepare the checkout
 
