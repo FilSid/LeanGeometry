@@ -813,6 +813,7 @@ All four claims remain unfrozen.
 | SZ56 at e29e7988 and SZ70 at 7b44c578 | [Source](Reviews/sz03/Line/Expectation.md) | [Multipliers](Reviews/sz03/Line/Initial.md) and [bundle](Reviews/sz03/Line/Extension.md) | [Continuous Hermitian line](Reviews/sz03/Line/Reconciliation.md) |
 | SZ57–69 and the SZ75 restriction through b459c2a7 | [Source](Reviews/sz03/Volume/Expectation.md) | [Slices](Reviews/sz03/Volume/Initial.md), [transfer](Reviews/sz03/Volume/Extension.md) and [power chart](Reviews/sz03/Volume/Branch.md) | [Local Ricci identity](Reviews/sz03/Volume/Reconciliation.md) |
 | SZ71–80 through c940fc5a | [Source](Reviews/sz03/Arrangement/Expectation.md) | [Hyperplanes and transitions](Reviews/sz03/Arrangement/Initial.md) and [products](Reviews/sz03/Arrangement/Extension.md) | [Local scope](Reviews/sz03/Arrangement/Reconciliation.md) |
+| Section 4 supporting steps through a95afa1f | [Source and exposure](Reviews/sz03/Section4/Expectation.md) | [Cutoffs and moments](Reviews/sz03/Section4/Initial.md) and [local energy, mass and limits](Reviews/sz03/Section4/Extension.md) | [Conditional steps](Reviews/sz03/Section4/Reconciliation.md) |
 | Theorem 1.5 at 958e2ebb | [Source and exposure](Reviews/sz03/Theorem15/Expectation.md) | [Both dimensions](Reviews/sz03/Theorem15/Initial.md) | [Conclusions and method](Reviews/sz03/Theorem15/Reconciliation.md) |
 
 The SZ49 and SZ55 review covers the actual orbit model at a generic
@@ -840,3 +841,14 @@ tests, the Hamilton identity and a direct energy argument. The
 [printed sequence](Roadmap.md#the-original-singular-argument) remains
 required, including the two moments and the mass computation along the
 flow. The previous proof remains available for comparison.
+
+At the [31 December pause](BranchPause.md#verification-at-a95afa1f)
+the joint check superseded the provisional registry checks. The six
+new §4 modules pass the qualified supporting-step review at a95afa1f.
+The cutoff construction takes geometric input. The energy bound on a
+sublevel takes local integrability and the test identity. The mass
+argument uses a volume character. Establishing these premises in
+manuscript order, then using the vanishing integral to deduce constancy
+on the same cone, remains open. Both §4 reviewers disclosed a general
+historical evaluation in the automatically supplied profile. Neither
+review authorizes a new freeze.
