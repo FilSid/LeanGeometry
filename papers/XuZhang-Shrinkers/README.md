@@ -1,8 +1,8 @@
 # Xu and Zhang, On the Structure of Kähler-Ricci Shrinkers
 
-**Resumed from b169b3d3.** See the
-[current task](Roadmap.md#current-task) and
-[regular reduction handoff](ReductionPause.md). The sign-free scalar
+**Paused on 31 December 2026 at the author's request.** See the
+[latest handoff](BranchPause.md), [current task](Roadmap.md#current-task)
+and [earlier regular reduction](ReductionPause.md). The sign-free scalar
 argument, regular circle quotient charts and their smooth Ricci identity
 are available. The [power chart calculation](../../LeanGeometry/Bridges/Kahler/ShrinkerCircleBranchRicci.lean)
 identifies the coarse volume and the tested Ricci identity on those charts.

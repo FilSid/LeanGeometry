@@ -1,5 +1,9 @@
 # Regular circle reduction at the 30 December 2026 pause
 
+The [31 December 2026 milestone](BranchPause.md) supersedes the
+status and restart point below. This earlier record remains available
+for its mathematical details, local files and historical checks.
+
 **Paused by the author.** Development stopped after SZ55. The mathematical
 revision is `f2eee92afa0d4cf68214a069b37f5dab66906264` on
 `feat/xu-zhang-kahler-shrinkers`, based on

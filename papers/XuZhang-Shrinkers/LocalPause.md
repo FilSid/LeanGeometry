@@ -1,5 +1,9 @@
 # Local pause on 30 December 2026
 
+The [31 December 2026 milestone](BranchPause.md) supersedes the
+status and restart point below. This earlier record remains available
+for its mathematical details, local files and historical checks.
+
 **Wait for the author's next instruction.** For the current state read
 [Current task](Roadmap.md#current-task) and the
 [regular reduction handoff](ReductionPause.md). The last Lean revision

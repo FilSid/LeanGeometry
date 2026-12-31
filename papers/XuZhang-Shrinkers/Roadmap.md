@@ -1,23 +1,28 @@
 # Xu–Zhang proof roadmap
 
+## Research goal
+
+Follow the [required proof order](#required-milestones) for Xu–Zhang
+1.2, 1.3, 1.4 and 1.5. Obtain Sun–Zhang 3.1 and 3.10 before any
+splitting, with no Ricci sign. Keep the full statement and the same
+witnesses. Require strict clients, joint audit and independent review.
+All four claims remain unfrozen.
+
 ## Current task
 
-Resumed at b169b3d3. Through b459c2a7, SZ56–75 strict, pending joint recheck.
-[Work and checks](#regular-quotient). R-SZ49-55, R-Line
-and R-Theorem15 reconciled. R-Volume and R-Arrangement stage 2. R-Section4 stage 1.
-Five slots. [§4 source order](#the-original-singular-argument).
+**Paused by the author on 31 December 2026. Await new instructions.**
+Base b169b3d3. Last Lean change a95afa1f. All current workers and
+reviewers finished. The [milestone](BranchPause.md) records the local
+results, limits and preserved files. XZ03Joint passed for 36 modules,
+36 registered clients and 302 modules audited together. The separate
+roots, project, full audit and 15 additional clients passed. No PR.
 
-* SZ78. Lead. Compare the lifted ramification potential with coarse volume.
-* SZ76. Biholomorphic changes between ordinary power charts.
-* SZ77. Analytic units comparing local hyperplane equations.
-* C41. Resolution and uniform singular cutoffs.
-* C42. Local Caccioppoli and Lipschitz tests.
-* C45M. Derive both moments from the tests of φ.
-* C45F. Energy bound from testing with (R−f)₊.
-
-[restart sequence](ReductionPause.md#restart-after-authorization) ·
-[local checks](ReductionPause.md#local-checks) ·
-[entry points](ReductionPause.md#preserved-work-and-unproved-steps)
+After authorization, keep the local edits. Start at the [SZ80
+overlap](BranchPause.md#first-open-use-on-resumption) with SZ59 and
+SZ78–79. Show descent through intersections to the actual quotient.
+For [§4](BranchPause.md#section-4-in-manuscript-order), the first
+missing input is the C41 resolution and cutoff energy. See the
+[restart procedure](BranchPause.md#saved-files-and-restart).
 
 ## Regular quotient
 
@@ -61,15 +66,25 @@ No pending statement below is a premise supplied by the shrinker.
 | SZ76 | Max, SZ55,62,74 | On the overlap of genuine power charts prove the ordinary change is holomorphic, including along the branch, using the local lift and the power descent theorem. |
 | SZ77 | XHigh, SZ72,73 | At any lift factor the pullback of a normal linear coordinate by the chosen hyperplane equation times a holomorphic unit. Use equality of germs and derivative invertibility. |
 | SZ78 | Max, SZ62,68,71,72 | On P.U identify the pulled-back coarse log density with the full ramification expression up to smooth pluriharmonic terms and a null set. Check every simple branch. |
+| SZ79 | High, SZ71,72 | Form the product of all normal coordinates to orders r−1. Show its log squared norm is the ramification potential almost everywhere, its zero set the union and its squared modulus invariant in the abelian case. |
+| SZ80 | XHigh, SZ73,77,79 | Compare the products under a holomorphic transition by one analytic unit including intersections. |
 
+XZ03Products at c940fc5a covers SZ78–80 (63 declarations, three clients).
+The [overlap client](../../test/LeanGeometryTests/RamificationProductTransition.lean#L69)
+uses the chosen transition at every incident hyperplane. The product
+comparison holds as germs even through their intersections. See the
+[exact remaining descent](BranchPause.md#first-open-use-on-resumption).
+XZ03Units at a8ced4f3 covers SZ76–77 (31 declarations, two clients).
+Use the chart transition at ShrinkerCirclePowerTransition test line 71,
+and the simultaneous units at ReflectionUnit test line 80.
 XZ03Overlap at ee5af91d covers SZ73–74 (24 declarations, three clients).
 XZ03BranchRicci at b459c2a7 covers SZ68 (13 declarations, one client).
 The [unit-scale test](../../test/LeanGeometryTests/ShrinkerCircleBranchRicci.lean#L83)
 chooses one soliton circle before the chart, branch, test and directions.
-The [theorem](../../LeanGeometry/Bridges/Kahler/ShrinkerCircleBranchRicci.lean#L132)
+The [theorem](../../LeanGeometry/Bridges/Kahler/ShrinkerCircleBranchRicci.lean#L134)
 keeps arbitrary scale, the actual measure, the level derivative and the
 correction pulled back from the quotient. The pairing is directional
-on a power chart, not yet a construction of the global current.
+on a power chart. The global current remains open.
 See [current independent judgments](Review.md#resumption-from-b169b3d3).
 
 XZ03Ramification at 5cd68cba covers SZ71,72,75 (59 declarations,
@@ -84,8 +99,8 @@ Checks at this stage use the local check_batch records under `.lake/checks/`.
 SZ56 attempt 1 (e29e7988) covers powered transitions and their metric
 (40 declarations). XZ03Branch attempt 1 (5aa33091) covers SZ62–64 and
 SZ66 (65). XZ03Directions attempt 1 (958e2ebb) covers SZ65 and SZ67 (15).
-The scope of each audit is the named library modules. Repeat together
-after test registration changes. XZ03Cone attempt 1 at 958e2ebb and
+Each named audit covers its local modules. The [final joint
+check](BranchPause.md#verification-at-a95afa1f) includes the final registry. XZ03Cone attempt 1 at 958e2ebb and
 `../scratch/xz03/check15.py` checked Theorem 1.5 in isolation, all
 192 imports (2323 declarations), five registered tests and the independent
 client. These are compiler results. R-Theorem15 recorded an automatically
@@ -103,13 +118,37 @@ proofs in the displayed order. All references are to manuscript.tex.
 | ID | Difficulty and dependency | Target and decisive client |
 | --- | --- | --- |
 | C41 | Max, locally bounded weights, 821–914 | Construct the resolution, exceptional divisor logarithm and convex cutoffs of Lemma 4.1, with uniform convergence on compacta and energy on every compact set. |
+| C41L | XHigh, C41 | Prove the Levi lower bound on the log divisor cutoff from holomorphic section and smooth Hermitian weight. Keep the constants independent of j. |
 | C42 | Max, C41, 917–1005 | Local Caccioppoli estimate, Fatou, smooth approximation and finite energy integration by parts for all the printed Lipschitz tests. |
 | C43 | Max, C42, 1008–1081 | Use the same global eigenframe and its volume character, Cartan and weighted divergence to obtain both drift equations after shifting f. |
+| C43M | Max, C43 frame | From the anticanonical eigenframe of weight r and power m, prove the pullback by time t of its reciprocal density is scaled by exp(−2rt/m), also as a measure. |
+| C43D | Max, C43 frame | Use the infinitesimal identity for that eigenframe to compute divergence of ∇f with respect to its volume, then weighted drift with the same character and Cartan shift. |
 | C45M | XHigh, C42–43, 1100–1134 | From smooth scalar tests of the potential drift and pairing, test by a decreasing cutoff and by f times that cutoff. Derive ∫ f = n μ(X) and ∫ f² ≤ n(n+1) μ(X) without assuming either moment. |
 | C45K | Max, C43, C45M | Integrate the pulled back weighted volume identity in time, justify Fubini from the first moment and prove κ = 2n. |
-| C45F | High, C42, C45M,K | Test with (R−f)₊, then pass to the global bound ∫ |∇f|² ≤ 2n μ(X). |
+| C45F | High, C42, C45M,K | Test with (R−f)₊, then pass to the global bound ∫ ‖∇f‖² ≤ 2n μ(X). |
 | C45P | XHigh, C42, C45F | Test the harmonic difference with θ_R exp(−aφ), take R→∞ and then a↓0. Deduce zero difference energy and constancy. |
 | C45J | Max, C41–45P | Recover smooth rigidity, cone metric and currents from these very steps in both public callers. Recheck the non-pluripolar product convention. |
+
+XZ03ConeTests at be07afe4 covers the cutoff construction of C41, C45M
+and C45F (40 declarations, three clients). The cutoff requires the proper
+map, regular lift and exceptional squared norm. A blowup of the singular
+ideal gives an effective Cartier divisor but need not be smooth. No general
+resolution has been located. The measure estimates use the printed test
+identities. XZ03CutoffFamily at 11af20f8 makes the same moment
+cutoffs available to C45P. XZ03LocalMass at f3a99c3e covers C42 through
+local energy and C45K conditional on the volume character (16 declarations).
+XZ03Energy at a95afa1f covers C45P through zero integrated difference
+energy (six declarations). See [the remaining premises](BranchPause.md#section-4-in-manuscript-order).
+C43M was inspected only. C41L, C43D and C45J have no new proofs.
+
+## Verified interfaces
+
+### SZ55
+
+The [Jacobian client](../../test/LeanGeometryTests/NormalPowerMap.lean#L47)
+uses the transverse normal power at the actual stabilizer order. Its
+[reassessment](Reviews/sz03/49-55/Reconciliation.md) covers SZ49 and
+SZ55 at b169b3d3.
 
 ## Pause details
 
@@ -122,8 +161,8 @@ reduction, including the variation and smooth Ricci formula,
 generic branch power model, weak Hessian of a coordinate logarithm
 and local orbit-line data. See the
 [precise domains](ReductionPause.md#the-available-equations).
-A fresh independent judgment of SZ49 and 55 remains necessary for a
-freeze. SZ53 has a supplementary local check.
+The [fresh judgment](Reviews/sz03/49-55/Reconciliation.md)
+now covers SZ49 and SZ55. SZ53 has a supplementary local check.
 
 **First open problem.** Derive (3.4) as an equality of currents on
 the actual quotient in Sun–Zhang pp. 6–7. Establish the descended
@@ -149,6 +188,8 @@ that supplies a trivialized holomorphic family after obtaining parallel
 fields does not satisfy this request. Do not use a preliminary splitting
 or whole-space rigidity to construct the fibration or prove the topology
 in this route. The author authorized a branch push only.
+
+## Required milestones
 
 1. **Sun–Zhang, pp. 5–12.** For a complete Kähler–Ricci shrinker at
    any positive scale, establish scalar nonnegativity, properness,
