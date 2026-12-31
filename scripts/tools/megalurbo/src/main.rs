@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 use std::{env, fs, io};
 
-const HELP: &str = "Megalurbo • official Lean 4.36.0 on macOS
+const HELP: &str = "Megalurbo • official Lean 4.36.0 on macOS or Linux
 From a trusted project with a fixed dependency view:
   megalurbo check FILE.lean            strict fresh Lean on captured bytes
   megalurbo serve                     foreground environment owner for this root

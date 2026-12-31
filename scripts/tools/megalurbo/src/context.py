@@ -1,4 +1,4 @@
-"""A foreground owner for one prepared, trusted project on macOS."""
+"""A foreground owner for one prepared, trusted project on macOS or Linux."""
 from concurrent.futures import ThreadPoolExecutor
 import fcntl
 import hashlib

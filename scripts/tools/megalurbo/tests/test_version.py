@@ -2,15 +2,16 @@
 import os
 from pathlib import Path
 from runpy import run_path
+import errno
 import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-Guard = run_path(Path(__file__).resolve().parents[1] / "src/version.py")["Guard"]
+module = run_path(Path(__file__).resolve().parents[1] / "src/version.py")
+Guard, Inotify = module["Guard"], module["Inotify"]
 
 
-@unittest.skipUnless(sys.platform == "darwin", "macOS vnode events")
 class VersionTests(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
@@ -89,11 +90,42 @@ class VersionTests(unittest.TestCase):
         loop.symlink_to("loop")
         with self.assertRaises(OSError):
             Guard([loop])
-        # Exercise the descriptor path even on Macs with a low soft limit.
-        with patch("resource.getrlimit", return_value=(512, 512)), \
-                patch("os.open", side_effect=PermissionError):
+        with patch("os.lstat", side_effect=PermissionError):
             with self.assertRaises(PermissionError):
                 Guard([self.src])
+
+    def test_real_backend(self):
+        if sys.platform in ("linux", "darwin"):
+            backend = Inotify if sys.platform == "linux" else module["Kqueue"]
+            self.assertIsInstance(self.guard(self.src)._events, backend)
+
+    def test_polled_paths_when_watch_budget_runs_out(self):
+        guard = self.guard(self.src)
+        with patch.object(guard._events, 'watch', return_value=-1):
+            other = self.parent / "B.olean"
+            other.write_bytes(b"1")
+            guard.extend([other])
+        self.assertTrue(guard.valid())
+        other.write_bytes(b"22")
+        self.assertFalse(guard.valid())
+
+    def test_queue_overflow_discards_generation(self):
+        events = Inotify.__new__(Inotify)
+        events.fd = -1
+        with patch.dict(Guard.__init__.__globals__, monitor=lambda: events), \
+                patch.object(events, "close"), \
+                patch("os.read", return_value=Inotify.EVENT.pack(-1, 0x4000, 0, 0)):
+            guard = Guard([])
+            self.assertFalse(guard.valid())
+            self.assertFalse(guard.valid())
+            events.close.assert_called_once()
+
+    @unittest.skipUnless(sys.platform == "linux", "Linux watch limit")
+    def test_watch_limit(self):
+        events = Inotify()
+        self.addCleanup(events.close)
+        with patch.object(events, 'add', return_value=-1), patch.object(events, 'error', return_value=errno.ENOSPC):
+            self.assertEqual(events.watch(self.src, self.src.stat()), -1)
 
     def test_extend_reuses_and_preserves_old_changes(self):
         other = self.parent / "B.olean"
@@ -114,7 +146,7 @@ class VersionTests(unittest.TestCase):
 
     def test_metadata_overflow_and_close(self):
         missing = self.parent / "future"
-        with patch("resource.getrlimit", return_value=(256, 256)):
+        with patch.dict(Guard.__init__.__globals__, monitor=lambda: None):
             guard = self.guard(self.src, missing)
             missing.write_bytes(b"x")
             self.assertFalse(guard.valid())
