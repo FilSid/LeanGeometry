@@ -17,10 +17,10 @@ Use this skill when the next bottleneck is not proving a statement from scratch,
 2. Predict likely names from Mathlib conventions.
    - use conclusion-driven names such as `foo_of_bar`
    - translate symbols into name fragments like `mem`, `inter`, `union`, `nonneg`, `inj`
-3. Search locally first.
+3. Search [locally](#local-search-rules) first.
    - inside Lean: `exact?`, `apply?`, `rw?`, `simp?`, `#check`, `#print`
    - in the terminal: `rg`, `find`, `ls`, targeted file inspection
-4. Verify every hit before using it.
+4. Verify each candidate you rely on. A successful exact application can cover these checks together.
    - confirm the statement shape
    - confirm the namespace and import path
    - try specializing the candidate to the intended statement with the original assumptions
@@ -29,10 +29,12 @@ Use this skill when the next bottleneck is not proving a statement from scratch,
 
 ## Local Search Rules
 
-- Prefer `rg` in `.lake/packages/mathlib/Mathlib` for terminal search.
+- Start with a known caller or the repository's local index when available.
+  Otherwise use `rg` in `.lake/packages/mathlib/Mathlib` or the relevant project tree.
 - Search both likely names and nearby concepts.
 - Limit output aggressively so inspection stays local and readable.
-- After a hit, read the surrounding file rather than trusting the name alone.
+- Inspect the relevant source span if the signature or use leaves a question.
+  Reuse a checked example on unchanged inputs.
 
 ## In-Proof Search Rules
 
@@ -48,5 +50,5 @@ If online access is available, use Loogle or LeanSearch when local name search i
 
 ## References
 
-- Read [references/search-and-discovery.md](references/search-and-discovery.md) for the full search workflow, theorem-name heuristics, and search-service guidance.
+- Consult [references/search-and-discovery.md](references/search-and-discovery.md) for additional theorem-name heuristics or search-service guidance.
 - Read [references/tools.md](references/tools.md) when choosing between search tactics, terminal search, API docs, and broader workflow tools.

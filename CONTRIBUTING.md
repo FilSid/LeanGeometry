@@ -114,6 +114,9 @@ if the destination advances.
 
 ## Working from a fork
 
+Follow the [setup and handoff](docs/research-setup.md) to start a new project
+or carry an existing research branch into your fork with its history.
+
 [Sync an older fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/syncing-a-fork)
 before relying on new instructions. [Actions on forks](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflows-in-forked-repositories)
 are disabled by default. Upstream CI may need approval to run on a fork PR.

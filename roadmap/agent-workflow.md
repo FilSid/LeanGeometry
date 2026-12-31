@@ -2,12 +2,6 @@
 
 [Research roadmap](README.md) · [Starter prompts](../examples/starter/README.md#working-with-an-agent) · [Project instructions](../AGENTS.md)
 
-Every participant, including reviewers and successors, must read the
-current checkout's root [AGENTS.md](../AGENTS.md) before work. If startup
-misses it, open it manually or supply it to the new context. Pause work
-in that context until it is available. Check the first applicable action.
-For example, a request for advice alone stays read-only.
-
 ## Choosing the next proof step
 
 The user's own words may be enough. For a larger goal, plan only as far
@@ -24,14 +18,9 @@ to an open input leaves the goal open. On expansion, reopen affected
 claims, flag stale reviews and retest callers. A review of local sheets
 cannot cover four main theorems.
 
-When a key result is intended for delivery, even with a solo prover,
-start a separate agent in a fresh context for
-[independent source review](../docs/acceptance.md#independent-source-review)
-in parallel as soon as authorization and resources permit. Have the
-reviewer record the expected statement from the source before seeing
-any solution or prior discussion. Without this review keep the affected
-freeze and delivery **NOT READY**. Continue independent work. Review
-permission alone does not authorize a proof team or publication.
+Start [independent review](../docs/acceptance.md#independent-source-review)
+when delivery intent becomes clear. Review permission alone does not
+authorize a proof team or publication.
 
 For example, the [unit component limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean)
 leave the common subsequence and global assembly in Ilmanen Theorem 1
@@ -40,6 +29,10 @@ For repeated steps, try composing pinned results before
 [extracting a new interface](../docs/architecture.md#when-a-public-name-helps).
 Keep source coverage and credit for a reused proof.
 
+For missing inputs use the [shared index](../docs/premise-search.md#pick-the-next-call).
+Coordinate one [upstream search](#when-a-newer-dependency-might-help)
+for an expensive unresolved gap.
+
 ### When a newer dependency might help
 
 At the start, after a long break or before an expensive proof, a fresh
@@ -47,6 +40,10 @@ search can reveal a solution even on current pins. Newer upstream work
 such as the [first variation decomposition](gmt-and-mcf.md#first-variation)
 can guide research. Cite the revision and expected use if it changes the
 plan. Count it as available only after verifying it on the project pins.
+For a costly gap beyond the local index, let one worker search public
+sources using mathematical terms. Share the repository, revision, source
+location, assumptions and toolchain once. Check licensing before reuse.
+Keep unverified leads separate from usable premises and leave pins alone.
 
 **Upgrade memo.** Revisit upgrades after the repository refactor, in a
 separate authorized task with a clear mathematical or maintenance benefit.
@@ -77,34 +74,131 @@ proof dependency. Keep the checks in the original clients on 4.36.
 
 ## P2.4 Coordinate around mathematical statements
 
-When the user opts in, honor their preferred team size within available
-resources. If they leave it open, choose based on independent tasks and
-budget. Before splitting work, try the hardest connection using only
-inputs the caller can supply. Keep shared choices such as a common
-subsequence together. Give each worker a bounded result, dependencies,
-expected type and disjoint edits. For sustained work see
-[proof assignments](../.agents/skills/lean-orchestrator/references/packets.md#cutting-a-packet).
+Before authorized parallel work, try the hardest connection with the
+caller's actual inputs. Group tightly dependent lemmas and shared witnesses.
+Respect the user's capacity limits. Size the team to ready, disjoint work
+and set [Lean concurrency](../docs/agent-feedback.md#parallel-work) separately.
 
-One integrator owns shared definitions, exports, status and rebuilds.
-Share checked imports, failed calls and reasons for interface changes
-promptly. A returned job may still need a draft check. Even after it
-passes, resolve conflicts, recompile on the target pins and
-[check the joint claim and callers](../docs/agent-feedback.md#choosing-a-check).
-Retain the manifest procedure for
-[frozen claims](research-planning.md#optional-source-graphs-and-proof-views).
-[Lean concurrency](../docs/agent-feedback.md#parallel-work)
-depends on compiler resources independently of team size.
+- **Assign** one [bounded result](../.agents/skills/lean-orchestrator/references/packets.md#cutting-a-packet)
+  per worker. Lead with the checkout and root instructions. Give the ID,
+  difficulty, source and expected type, ready and pending inputs, owned paths,
+  caller, checks and stop condition. Link an existing item or checked use
+  once. Supply only missing fields. Start independent tasks fresh. For
+  related work reuse the worker and send the change alone. Keep the ID
+  for repairs and transfers, with separate attempts. New goals get new IDs.
+- **Review** in a fresh context. Follow [the three stages](../docs/acceptance.md#independent-source-review).
+  First send only the request, primary source, errata and agreed decisions.
+  Release the candidate after the recorded expectation. Withhold prior
+  judgments and author reports until the reviewer records an initial judgment.
+- **Coordinate** by exception. Send a changed interface or checked call once
+  to those blocked. Use the worker's final reply directly. Work on another
+  dependency or wait for delivery. Inspect status and diffs at handoff,
+  suspected conflict or integration.
+- **Integrate** through one owner of the roadmap, shared interfaces, exports,
+  registration, builds and index refresh. Inspect each diff. For a checked
+  dependency, reuse its statement, [actual caller](../docs/premise-search.md#recover-a-known-interface)
+  and scoped judgment. Resolve a type question before issuing the dependent
+  edit or dispatch. Expand the proof for changed premises, shared
+  witnesses, open objections or a required source comparison. Group related
+  [strict builds and caller checks](../docs/agent-feedback.md#checking-a-batch)
+  on the target pins. Share the ID once. For failure send the first useful
+  diagnostic and log location. Link the integrated commit and review scope.
 
 ## P2.6 Leave a short, usable handoff
 
-For work that needs a handoff, update the topic in place. Link the goal
-and checked scope. Add only what Git, logs and the source cannot recover,
-especially open promises, pending [delivery](../CONTRIBUTING.md) and
-the first unchecked use.
+Keep two short peer sections in a topic's `Roadmap.md`. The lead owns both.
+
+- `## Research goal` records the agreed endpoint, binding mathematical
+  constraints, acceptance criteria and user limits. Change it only when
+  the scope or our understanding of the requirements changes.
+- `## Current task` records the active ID, last checked result and revision,
+  exact open obligation, next caller or check and what would count as success.
+  Include any pending [delivery](../CONTRIBUTING.md), pause condition and
+  unfinished work that affects the next decision. Point to saved drafts,
+  running jobs or outstanding assignments by path or ID where relevant.
+
+Replace the checkpoint when the next action or its premises change. Save
+costly intermediate work as it becomes usable, before a long job, a switch
+or a handoff. Keep exact proof terms and diagnostics in their working files.
+Aim for about 150 words combined. Above 1,600 UTF-8 bytes the helper warns
+and still shows both sections in full. Move history, detailed evidence and
+restart instructions to sibling sections. Preserve every binding condition.
+
+For a costly dependency, reuse its source index or a heading named by
+its ID under `## Verified interfaces`. Give the qualified name, source
+module and revision, decisive hypotheses, order of choices and shared
+witnesses. Link one actual application and say what it supplies and
+what still has to be proved. Link the batch and scoped review once.
+Separate conjectures and failed attempts. When the next step needs this
+dependency, put its ID in the checkpoint. Update the entry only when
+the interface or decision changes. Remove superseded
+instructions and finished assignments instead of appending a running log.
 Keep a failed route only while its reason and retry condition could change
 that decision. Retiring a stale note leaves open goals and drafts intact.
 
 ### Returning to a topic
+
+Read the [root instructions](../AGENTS.md) first. The `--role` shortcuts
+there include the current project skill. The lead gets P2.4 and the initial
+handoff, a worker gets one assignment and any linked local checks, and
+a reviewer gets the independent review rules without any topic content.
+Omit the item if the dispatch already supplies it, or the topic entirely
+for work without a roadmap. Use a direct command below when only that
+part is needed. Recover workers from their assigned item and latest dispatch,
+and reviewers only from their permitted [stage](../docs/acceptance.md#independent-source-review).
+Do not open a topic during blind review.
+
+**Lead or solo after every compression.** First read both sections in full,
+even when the summary looks complete. A small independent read-only check
+can share the call, as in this example from the checkout.
+
+```sh
+python3 scripts/focus.py --current TOPIC &&
+  git --no-optional-locks status --short --branch
+```
+
+If either section is missing, incomplete or cut off, recover it before
+continuing. Reconcile with the latest user instructions. Check the relevant
+revision, files, job or assignment against the checkpoint before editing,
+resubmitting or reporting success. If the work has moved on, establish the
+last verified result from the artifacts and correct the checkpoint.
+
+Keep a predictable budget for orientation. Spend additional context on
+the first unresolved decision. Skip steps already settled by current evidence.
+
+1. If a known dependency matters, fetch its heading with
+   `python3 scripts/focus.py TOPIC ID`. Check the relevant revision and
+   [batch targets](../docs/agent-feedback.md#checking-a-batch) once.
+   Reuse the checked call when the premises, witnesses and pins still fit.
+2. If a binder, field or use remains uncertain, inspect the
+   [full type and caller](../docs/premise-search.md#recover-a-known-interface).
+   Read that result **before** editing or dispatching work that depends on it.
+3. For changed code, start with `git diff REV -- PATH` and check untracked
+   work separately. Read the proof or primary source as far as needed for
+   gaps, objections, changed assumptions and source comparison. No saved
+   entry replaces independent review. Keep long logs and unrelated hits
+   out of the recovery response.
+
+From the repository root, replace `FILE` with the topic's Markdown path.
+A directory selects its `Roadmap.md`. The helper only reads local files.
+
+| Need | Command |
+| --- | --- |
+| Initial handoff | `python3 scripts/focus.py --resume FILE` |
+| Research goal and current task | `python3 scripts/focus.py --current FILE` |
+| Checked dependency by exact heading | `python3 scripts/focus.py FILE T12` |
+| One assignment or saved proposal | `python3 scripts/focus.py --item T12 FILE` |
+| Heading locations | `python3 scripts/focus.py FILE.md` |
+| Specific sections | `python3 scripts/focus.py FILE "Title" "Other title"` |
+| Introductory paragraphs only | `python3 scripts/focus.py --shallow FILE "Title"` |
+
+The optional links labelled `restart sequence`, `local checks` and
+`entry points` in `Current task` select headings in the topic directory.
+Keep shared local checks separate from lead-only setup. Give an assignment
+its own row with the ID in the first column or a bullet starting with
+the ID. Keep the live gap here and link completed evidence elsewhere.
+An ID absent from the live section may resolve to a saved proposal under
+`entry points`. Verify it before use. The helper cannot confer authorization.
 
 Identify the intended base and head before measuring scope. Compare
 them with the actual checkout, source, handoff, pins and ongoing work.
@@ -121,11 +215,12 @@ Inspect local work without overwriting it.
 
 ```sh
 git status --short --untracked-files=all
-git diff
-git diff --cached
+git diff --stat
+git diff --cached --stat
 ```
 
-Also follow the draft pointers. For example,
+Inspect the relevant changes with `git diff -- path` and
+`git diff --cached -- path`. Also follow the draft pointers. For example,
 `git ls-files --others --ignored --exclude-standard -- drafts/least-squares/` finds ignored
 files there. `git show :path/to/File.lean` reads the staged version.
 Verify completed parts separately from unfinished goals. Interrupted

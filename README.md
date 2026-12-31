@@ -77,6 +77,8 @@ The [roadmap](roadmap/README.md) connects sources to open problems. Following [A
 
 [Read without installing Lean](examples/starter/README.md#start-in-a-browser) · [Reproduce a specific result](examples/starter/README.md#reproduce-a-result-from-a-source-revision)
 
+**Start research in a fork.** Use the [local research setup](docs/research-setup.md) on macOS, Linux or Windows with WSL2. It includes the pinned Lean environment, Megaloogle search and Megalurbo draft feedback.
+
 **Try a proof.** Install [Git](https://git-scm.com/) and [Elan](https://github.com/leanprover/elan). In a checkout of this revision, run the following from the repository root. The [starter](examples/starter/README.md) proves positivity of a weighted backward heat kernel using just the Mathlib part of the locked dependencies.
 
 ```sh
