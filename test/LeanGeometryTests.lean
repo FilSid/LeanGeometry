@@ -25,6 +25,8 @@ import LeanGeometryTests.PoincareLelongLinear
 import LeanGeometryTests.PoincareLelongReflection
 import LeanGeometryTests.PoincareLelongRamification
 import LeanGeometryTests.PoincareLelongPlane
+import LeanGeometryTests.PotentialMoments
+import LeanGeometryTests.PotentialEnergy
 import LeanGeometryTests.ReflectionCoordinates
 import LeanGeometryTests.ReflectionInvariant
 import LeanGeometryTests.ReflectingHyperplaneTransition
@@ -38,6 +40,7 @@ import LeanGeometryTests.LinearSliceOrbit
 import LeanGeometryTests.CircleReductionJacobian
 import LeanGeometryTests.FiniteLinearStabilizer
 import LeanGeometryTests.LinearStabilizerMeasure
+import LeanGeometryTests.LogDivisorCutoff
 import LeanGeometryTests.CircleReductionPotential
 import LeanGeometryTests.QinRetirement
 import LeanGeometryTests.RectifiableCompat
