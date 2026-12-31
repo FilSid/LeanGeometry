@@ -75,6 +75,14 @@ class ClientTests(unittest.TestCase):
             lean.return_value = json.dumps({"imports": [entry, {"errors": ["bad import"]}]})
             with self.assertRaisesRegex(SystemExit, "B.lean: bad import"):
                 ci.imports(files)
+            self.assertEqual(ci.imports(files, roots={BASE})[BASE], {BASE})
+            with self.assertRaisesRegex(SystemExit, "B.lean: bad import"):
+                ci.imports(files, roots={TOPIC})
+            lean.return_value = json.dumps({"imports": [{"errors": ["bad import"]}, entry]})
+            with self.assertRaisesRegex(SystemExit, "A.lean: bad import"):
+                ci.imports(files, roots={TOPIC})
+            with self.assertRaisesRegex(SystemExit, "bad import"):
+                ci.imports({ci.TEST: Path("All.lean"), TOPIC: Path("B.lean")}, roots={TOPIC})
             lean.return_value = json.dumps({"imports": [entry]})
             with self.assertRaises(ValueError):
                 ci.imports(files)
