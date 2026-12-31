@@ -175,13 +175,20 @@ fn output(code: u8, bytes: &[u8]) -> io::Result<u8> {
 }
 
 pub fn lean(bin: &Path, args: &[String]) -> io::Result<u8> {
+    let fresh = || {
+        let lease = gate::Lease::enter(gate::Kind::Check)?;
+        let view = view(false)?;
+        readable()?;
+        Ok::<_, io::Error>((lease, view))
+    };
     let mut official = Command::new(bin.join("lean"));
     official.args(args);
     if args != ["--stdin"]
         || env::var_os("LG_MODULE").is_none()
         || !directory().is_ok_and(|d| d.join("in").exists())
     {
-        return Err(official.exec());
+        let _guard = fresh()?;
+        return Ok(official.status()?.code().unwrap_or(70) as u8);
     }
     let mut script = Vec::new();
     io::stdin().read_to_end(&mut script)?;
@@ -196,6 +203,7 @@ pub fn lean(bin: &Path, args: &[String]) -> io::Result<u8> {
         (64, _) => {
             // Unknown programs, unsupported environments and negative queries
             // must keep the official status, diagnostics and current environment.
+            let _guard = fresh()?;
             let mut child = official.stdin(Stdio::piped()).spawn()?;
             let sent = child.stdin.take().unwrap().write_all(&script);
             let status = child.wait()?;

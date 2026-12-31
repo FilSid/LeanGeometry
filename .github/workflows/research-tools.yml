@@ -8,7 +8,7 @@ on:
       - .github/workflows/research-tools.yml
       - scripts/tools/**
       - scripts/research.py
-      - scripts/test_research.py
+      - scripts/check_batch.py
       - megaloogle.roots
       - lean-toolchain
 
@@ -65,3 +65,4 @@ jobs:
           python3 -B -m unittest discover -s scripts/tools/megalurbo/tests -v
           MEGALURBO_BIN="$PWD/scripts/tools/megalurbo/target/release/megalurbo" \
             python3 -B scripts/tools/megaloogle/tests/test.py --lean
+          python3 -B scripts/tools/test_research.py

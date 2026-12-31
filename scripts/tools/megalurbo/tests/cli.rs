@@ -164,6 +164,8 @@ fn strict_lake_build_fails_on_warnings_and_recovers() {
     let init = p.official("lake", &["--no-cache", "update"]);
     assert!(init.status.success(), "{init:?}");
     p.run(&["build", "--help"], 64);
+    p.run(&["build", "+"], 64);
+    p.run(&["build", "+--help"], 64);
     p.write("Lib.lean", "theorem pending : True := by sorry\n");
     p.run(&["build", "Lib"], 1);
     assert!(p.0.join(".lake/megalurbo.incomplete").is_file());
@@ -178,6 +180,12 @@ fn strict_lake_build_fails_on_warnings_and_recovers() {
     p.run(&["build", "Lib"], 0);
     assert!(!p.0.join(".lake/megalurbo.incomplete").exists());
     p.run(&["check", "Other.lean"], 0);
+    fs::create_dir(p.0.join(".research")).unwrap();
+    p.write(
+        ".research/Draft.lean",
+        "set_option debug.skipKernelTC true\n",
+    );
+    p.run(&["build", "+Lib"], 0);
     p.write("Lib.lean", "set_option debug.skipKernelTC true\n");
     p.run(&["build", "Lib"], 64);
     assert!(p.0.join(".lake/build/lib/lean/Lib.olean").is_file());

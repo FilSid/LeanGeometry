@@ -186,7 +186,9 @@ fn inputs(dir: &Path, out: &mut Vec<Stamp>) -> io::Result<()> {
         let path = entry.path();
         let kind = entry.file_type()?;
         if kind.is_dir() {
-            if !matches!(entry.file_name().to_str(), Some(".git" | ".lake")) {
+            if !matches!(entry.file_name().to_str(), Some(".git" | ".lake"))
+                && path != Path::new("./.research")
+            {
                 inputs(&path, out)?
             }
         } else if path.extension().is_some_and(|e| e == "lean")
@@ -219,6 +221,10 @@ fn build(bin: &Path, targets: &[String]) -> io::Result<u8> {
     };
     if targets.is_empty()
         || targets.iter().any(|s| {
+            if matches!(s.as_str(), "@" | "@/LeanGeometryTests") {
+                return false;
+            }
+            let s = s.strip_prefix('+').unwrap_or(s);
             s.is_empty()
                 || s.starts_with('-')
                 || !s
