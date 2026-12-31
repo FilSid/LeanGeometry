@@ -1,10 +1,13 @@
 # Xu and Zhang, On the Structure of Kähler-Ricci Shrinkers
 
-**Paused by the author on 30 December 2026.** See the
+**Resumed from b169b3d3.** See the
 [current task](Roadmap.md#current-task) and
 [regular reduction handoff](ReductionPause.md). The sign-free scalar
 argument, regular circle quotient charts and their smooth Ricci identity
-are available. The current equation on the coarse quotient remains open.
+are available. The [power chart calculation](../../LeanGeometry/Bridges/Kahler/ShrinkerCircleBranchRicci.lean)
+identifies the coarse volume and the tested Ricci identity on those charts.
+The full quotient current and its compatibility across singular strata
+remain open. See the [review ledger](Review.md#resumption-from-b169b3d3).
 The [previous local handoff](LocalPause.md) retains earlier work.
 The [cloud pause record](Pause.md) is historical. Keep the four original claims separate
 from conditional inputs and intermediate results.
@@ -20,7 +23,10 @@ their original places. The [earlier analytic proof](Review.md#joint-review-at-96
 is a separate result. Its production of the input family already uses
 parallel fields. Theorem 1.2 and its corollaries are open for the
 requested proof order. The [cone review](Review.md#theorem-15-at-e7c2ab90)
-covers both dimensions with the conventions described below. See the
+covers both dimensions with the conventions described below. The
+[reassessment](Reviews/sz03/Theorem15/Reconciliation.md) identifies the
+remaining differences from the proof in §4. Follow the
+[original singular argument](Roadmap.md#the-original-singular-argument) and the
 [revised source criteria](Reviews/SourceOrderExpectationLocal.md).
 
 The table lists available results for comparison. Joint acceptance and

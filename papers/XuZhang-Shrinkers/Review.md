@@ -1,6 +1,7 @@
 # Independent mathematical review
 
-For the revised proof order see the [current assessment](#direct-product-at-6ed87c0c).
+See the [current review ledger](#resumption-from-b169b3d3) and the
+[direct product assessment](#direct-product-at-6ed87c0c).
 Earlier judgments retain their original scope. All four claims are unfrozen.
 
 **Revision** `b0434b083ccb1f2ca25cb87f373282e3dd2c2f94`
@@ -788,10 +789,44 @@ review of the planar and coordinate Poincaré–Lelong formulas. The
 reviewer verified the actual local power model and its Jacobian in
 SZ49 and 55. The status display had exposed an author summary of these
 two items after the expectations were locked and before the first
-judgment. **Fresh independent review of SZ49 and 55 is still needed
-for a freeze.** All four modules and their clients passed individual
+judgment. The fresh review requested for SZ49 and 55 is
+[recorded below](#resumption-from-b169b3d3). All four modules and their clients passed individual
 strict replays. The separate probe checked 37 entries for sorry and
 axiom dependencies.
 
 These findings leave the current on the coarse quotient, global log
 pair and both structural inputs open. No paper endpoint is frozen.
+
+## Resumption from b169b3d3
+
+The reviews below concern specific local results. Each author recorded
+an expectation from the original documents before candidate inspection
+and an initial judgment before reconciliation. These are separate
+reviewers from the provers and integrator. References to independent
+probe files and raw logs in the local workspace are given as paths.
+The staged Markdown records retain their mathematical judgments.
+All four claims remain unfrozen.
+
+| Scope and revision | Expectation | Initial assessment | Reconciliation |
+| --- | --- | --- | --- |
+| SZ49 and SZ55 at b169b3d3 | [Source](Reviews/sz03/49-55/Expectation.md) | [Chart and determinant](Reviews/sz03/49-55/Initial.md) | [Local pass](Reviews/sz03/49-55/Reconciliation.md) |
+| SZ56 at e29e7988 and SZ70 at 7b44c578 | [Source](Reviews/sz03/Line/Expectation.md) | [Multipliers](Reviews/sz03/Line/Initial.md) and [bundle](Reviews/sz03/Line/Extension.md) | [Continuous Hermitian line](Reviews/sz03/Line/Reconciliation.md) |
+| Theorem 1.5 at 958e2ebb | [Source and exposure](Reviews/sz03/Theorem15/Expectation.md) | [Both dimensions](Reviews/sz03/Theorem15/Initial.md) | [Conclusions and method](Reviews/sz03/Theorem15/Reconciliation.md) |
+
+The SZ49 and SZ55 review covers the actual orbit model at a generic
+branch and its normal power. It leaves the printed codimension issue on
+Sun–Zhang p. 6 unresolved. The SZ56 and SZ70 review verifies the same
+power of the transition functions and the positive continuous metric
+over each compact regular quotient. Holomorphic descent throughout
+the singular quotient, the Q-Cartier class and (3.16) remain open.
+
+The supplementary Theorem 1.5 review confirms both conclusions under
+the recorded analytic, Cartier and non-pluripolar conventions. A historical
+hint in the automatic profile limits blindness. The registered and
+independent clients passed and the check of 192 modules at 958e2ebb
+reported 2,323 declarations with only the three standard axioms.
+The compiled dependencies use an alternate cutoff, restricted weak
+tests, the Hamilton identity and a direct energy argument. The
+[printed sequence](Roadmap.md#the-original-singular-argument) remains
+required, including the two moments and the mass computation along the
+flow. The previous proof remains available for comparison.

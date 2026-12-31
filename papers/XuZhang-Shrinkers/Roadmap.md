@@ -2,20 +2,118 @@
 
 ## Current task
 
-**Paused on 30 December 2026 at the author's request.** Wait for further
-instructions. The working branch is `feat/xu-zhang-kahler-shrinkers`.
-The last Lean revision is `f2eee92a`, based on `47237b41`. Theorem 1.2,
-Corollaries 1.3 and 1.4 and Theorem 1.5 are unfrozen. No PR or merge.
+Resumed at b169b3d3. Through b459c2a7, SZ56–75 strict, pending joint recheck.
+[Work and checks](#regular-quotient). R-SZ49-55, R-Line
+and R-Theorem15 reconciled. R-Volume and R-Arrangement stage 2. R-Section4 stage 1.
+Five slots. [§4 source order](#the-original-singular-argument).
 
-After authorization read the actual repository's AGENTS.md first and
-return here after every compression. See the
-[restart sequence](ReductionPause.md#restart-after-authorization),
-[revision table](ReductionPause.md#mathematical-record),
-[reviews](Review.md#local-regular-reduction-through-f2eee92a) and
-[verification](ReductionPause.md#verification-at-the-pause).
-Keep the worktree, local changes, pins, Megaloogle and the shared
-five-slot Lean gate. The [earlier handoff](LocalPause.md) retains
-the original dependencies and prior drafts.
+* SZ78. Lead. Compare the lifted ramification potential with coarse volume.
+* SZ76. Biholomorphic changes between ordinary power charts.
+* SZ77. Analytic units comparing local hyperplane equations.
+* C41. Resolution and uniform singular cutoffs.
+* C42. Local Caccioppoli and Lipschitz tests.
+* C45M. Derive both moments from the tests of φ.
+* C45F. Energy bound from testing with (R−f)₊.
+
+[restart sequence](ReductionPause.md#restart-after-authorization) ·
+[local checks](ReductionPause.md#local-checks) ·
+[entry points](ReductionPause.md#preserved-work-and-unproved-steps)
+
+## Regular quotient
+
+At the original regular orbit, the two real form evaluations in
+`../scratch/xz03/Join.lean` reduce the invariance question to equality
+of the imaginary parts of the Hermitian pairings. Version 3 passed
+strict checking (Join.strict.log). XZ03Volume attempt 1 at ddae1567 covers SZ57,59,60,61 and SZ62Power
+(6 modules and registered tests, 60 declarations). SZ58 attempt 1 at 5240a84e
+covers the linear Poincaré–Lelong formula (14 declarations). Both audits
+found only the three standard axioms. SZ49,55 independently reviewed at
+b169b3d3, reports under `../scratch/R-XZ03-49-55/`. For the generic branch fix the same pointwise stabilizer,
+coordinates and domain as [SZ55](#sz55). The transverse dimension may
+be zero in the smooth calculation. Separate the power chart calculation
+from the extension past intersections and nonreflection loci.
+Use drafts `../scratch/xz03/SZ<id>*.lean`, strict library and registered
+caller checks plus transitive axiom audits. Only integrate checked work.
+No pending statement below is a premise supplied by the shrinker.
+
+| ID | Difficulty and dependency | Target and decisive client |
+| --- | --- | --- |
+| SZ56 | XHigh, SZ26,53 | On a compact regular level one exponent kills all stabilizers. Prove representative independence, cocycle and agreement with the holomorphic multipliers on overlaps. |
+| SZ57 | High, SZ52 | For compactly supported C² tests inside an open set and a potential C² there, justify both integrals and transfer both derivatives. Use the actual smooth reduced log determinant. |
+| SZ58 | XHigh, SZ52 | Use a complex linear automorphism, its real Jacobian and transformed vectors. Compare defining equations for the same hyperplane. |
+| SZ59 | High, SZ47,50 | Convert form pullback to determinant pullback including the squared norm factor, then remove that factor for the finite action on the slice. |
+| SZ60 | Max, SZ55 | Count the r sheets in the change of variables for Lebesgue measure under a positive integral normal power, without any missing branch mass. |
+| SZ61 | High, SZ32,40 | For each fixed hyperplane, exclude further stabilizers and intersections by measure zero in that hyperplane. Check in the actual representation. |
+| SZ62 | Max, SZ49,55,59,60 | Carry the invariant smooth density to the ordinary orbit image. Compare the off-branch transformed density and its continuous log remainder at coefficient 1−1/r. |
+| SZ63 | Max, SZ60,62Power | Conjugate by the same linear equivalence in both variables. Apply the weighted map equality also on the actual invariant domain. |
+| SZ64 | High, SZ62Power | The adjugate of the differential sends each test direction to its normal part plus the Jacobian times its tangential part. Verify the pulled-back complex Hessian on the whole chart. |
+| SZ65 | XHigh, SZ57 | For holomorphic complex vector fields with zero divergence prove the tested Hessian identity with varying directions. Include the normal power adjugate fields of SZ64. |
+| SZ66 | XHigh, SZ58,62Power | Identify the normal coordinate with a first coordinate and prove the weak formula in the original ambient coordinates. |
+| SZ67 | High, SZ64 | Prove the integral of every compactly supported directional derivative along each adjugate field and its imaginary multiple is zero. |
+| SZ68 | Max, SZ62–67 | Test the continuous remainder on the quotient by pulling back compactly supported tests. Apply the variation and the logarithmic term with a single stabilizer order. |
+| SZ69 | High, SZ62,63 | Compare the measure of the actual reduced determinant and the exponential of the coarse log volume via the restricted power map. Prove local integrability. |
+| SZ70 | XHigh, SZ56 | Form the complex line bundle and its metric over the ordinary level quotient from the uniform power and the transition cocycle. |
+| SZ71 | XHigh, SZ57,66 | Sum the Poincaré–Lelong formula over distinct reflecting hyperplanes at weights r−1. Compare with the smooth lifted Ricci identity on the entire uniformizer. |
+| SZ72 | High, SZ40,55 | For an abelian group prove each normal linear coordinate has invariant squared norm. Identify the kernel, normalized coordinate and descent on all of the slice. |
+| SZ73 | Max, SZ41,44 | Use equivariance of the transition and its invertible derivative to biject hyperplanes through two lifts of the same point, preserving their entire fixing subgroups in the circle. |
+| SZ74 | Max, SZ55 | Prove local holomorphic descent through a normal power with trivial action on tangential parameters. Work at the ramification locus. |
+| SZ75 | High, SZ43,48,50 | Remove the neighborhood-of-center restriction on the actual level derivative, or show the precise sufficient shrinking and arbitrary orbit client. |
+| SZ76 | Max, SZ55,62,74 | On the overlap of genuine power charts prove the ordinary change is holomorphic, including along the branch, using the local lift and the power descent theorem. |
+| SZ77 | XHigh, SZ72,73 | At any lift factor the pullback of a normal linear coordinate by the chosen hyperplane equation times a holomorphic unit. Use equality of germs and derivative invertibility. |
+| SZ78 | Max, SZ62,68,71,72 | On P.U identify the pulled-back coarse log density with the full ramification expression up to smooth pluriharmonic terms and a null set. Check every simple branch. |
+
+XZ03Overlap at ee5af91d covers SZ73–74 (24 declarations, three clients).
+XZ03BranchRicci at b459c2a7 covers SZ68 (13 declarations, one client).
+The [unit-scale test](../../test/LeanGeometryTests/ShrinkerCircleBranchRicci.lean#L83)
+chooses one soliton circle before the chart, branch, test and directions.
+The [theorem](../../LeanGeometry/Bridges/Kahler/ShrinkerCircleBranchRicci.lean#L132)
+keeps arbitrary scale, the actual measure, the level derivative and the
+correction pulled back from the quotient. The pairing is directional
+on a power chart, not yet a construction of the global current.
+See [current independent judgments](Review.md#resumption-from-b169b3d3).
+
+XZ03Ramification at 5cd68cba covers SZ71,72,75 (59 declarations,
+four clients). The pairing on the entire uniformizer includes
+intersections. SZ75 shrinks the slice preserving the same level family.
+XZ03Bundle at 7b44c578 covers SZ70 (48 declarations, registered caller).
+The XZ03Transfer batch at 8b4dfc99 covers SZ69 and the general transfer
+lemma of SZ68 (23 declarations, two clients). Use NormalPowerWeakHessian
+test line 48. Apply on the very same chart as SZ62 and SZ66.
+
+Checks at this stage use the local check_batch records under `.lake/checks/`.
+SZ56 attempt 1 (e29e7988) covers powered transitions and their metric
+(40 declarations). XZ03Branch attempt 1 (5aa33091) covers SZ62–64 and
+SZ66 (65). XZ03Directions attempt 1 (958e2ebb) covers SZ65 and SZ67 (15).
+The scope of each audit is the named library modules. Repeat together
+after test registration changes. XZ03Cone attempt 1 at 958e2ebb and
+`../scratch/xz03/check15.py` checked Theorem 1.5 in isolation, all
+192 imports (2323 declarations), five registered tests and the independent
+client. These are compiler results. R-Theorem15 recorded an automatically
+supplied historical hint before the source comparison.
+
+## The original singular argument
+
+R-Theorem15 initial at 958e2ebb found a valid alternate argument for
+the conclusions under the conventions in LocalPause. The new source-order
+requirement also applies to §4. Keep that argument and build the following
+route separately. Independent auxiliary estimates may be proved ahead of
+their geometric instantiation. The final callers must consume the earlier
+proofs in the displayed order. All references are to manuscript.tex.
+
+| ID | Difficulty and dependency | Target and decisive client |
+| --- | --- | --- |
+| C41 | Max, locally bounded weights, 821–914 | Construct the resolution, exceptional divisor logarithm and convex cutoffs of Lemma 4.1, with uniform convergence on compacta and energy on every compact set. |
+| C42 | Max, C41, 917–1005 | Local Caccioppoli estimate, Fatou, smooth approximation and finite energy integration by parts for all the printed Lipschitz tests. |
+| C43 | Max, C42, 1008–1081 | Use the same global eigenframe and its volume character, Cartan and weighted divergence to obtain both drift equations after shifting f. |
+| C45M | XHigh, C42–43, 1100–1134 | From smooth scalar tests of the potential drift and pairing, test by a decreasing cutoff and by f times that cutoff. Derive ∫ f = n μ(X) and ∫ f² ≤ n(n+1) μ(X) without assuming either moment. |
+| C45K | Max, C43, C45M | Integrate the pulled back weighted volume identity in time, justify Fubini from the first moment and prove κ = 2n. |
+| C45F | High, C42, C45M,K | Test with (R−f)₊, then pass to the global bound ∫ |∇f|² ≤ 2n μ(X). |
+| C45P | XHigh, C42, C45F | Test the harmonic difference with θ_R exp(−aφ), take R→∞ and then a↓0. Deduce zero difference energy and constancy. |
+| C45J | Max, C41–45P | Recover smooth rigidity, cone metric and currents from these very steps in both public callers. Recheck the non-pluripolar product convention. |
+
+## Pause details
+
+The following records predate the authorized resumption above.
 
 **Last result.** SZ0–26 and 31 give the sign-free scalar, covering,
 flow, torus, convexity and regular-circle steps. SZ6 was an external
@@ -81,8 +179,8 @@ in this route. The author authorized a branch push only.
    Replace its dependency on the earlier proof of 1.2 when the required
    proof is available. The general Riemannian quotient comparison is
    separate from the paper target.
-5. **Theorem 1.5.** Preserve the independently checked singular
-   argument. Recheck users affected by any shared change. Before a
+5. **Theorem 1.5.** Keep the previously checked proof and supply the
+   [original §4 argument](#the-original-singular-argument). Recheck shared changes. Before a
    new freeze, obtain current independent judgments and author
    confirmation. Changes to the registered upstream entries mean
    the branch checker requests main-library evidence at the final
