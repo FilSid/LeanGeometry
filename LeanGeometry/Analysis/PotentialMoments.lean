@@ -243,4 +243,31 @@ theorem potential_moments_of_smooth_tests {X : Type*} [MeasurableSpace X]
   rw [he]
   ring
 
+/-- The potential cutoffs used in the moment estimates also work for
+the exponential tests. They increase to one on the nonnegative half-line,
+with uniformly bounded derivatives which eventually vanish at each point. -/
+theorem exists_smooth_potential_cutoffs :
+    ∃ (η : ℕ → ℝ → ℝ) (M : ℝ), 0 ≤ M ∧
+      (∀ j, ContDiff ℝ ∞ (η j) ∧ (∃ b, ∀ t, b ≤ t → η j t = 0) ∧
+        ∀ t, 0 ≤ t → η j t ∈ Icc (0 : ℝ) 1 ∧ |deriv (η j) t| ≤ M) ∧
+      ∀ t, 0 ≤ t → Monotone (fun j ↦ η j t) ∧
+        ∀ᶠ j in atTop, η j t = 1 ∧ deriv (η j) t = 0 := by
+  obtain ⟨M, hM, hb⟩ := tail_bound
+  have hd {j : ℕ} {t : ℝ} (h : t < radius j) : deriv (θ j) t = 0 := by
+    have he : θ j =ᶠ[𝓝 t] fun _ ↦ 1 := (gt_mem_nhds h).mono fun _ hs ↦ one hs.le
+    rw [he.deriv_eq, deriv_const]
+  refine ⟨θ, 2 * M, mul_nonneg zero_le_two hM, fun j ↦
+    ⟨smooth j, ⟨2 * radius j, fun _ h ↦ zero h⟩, fun t ht ↦
+      ⟨⟨smoothTransition.nonneg _, smoothTransition.le_one _⟩, ?_⟩⟩,
+    fun t ht ↦ ⟨mono ht, ?_⟩⟩
+  · rcases lt_or_ge t (radius j) with h | h
+    · rw [hd h, abs_zero]
+      exact mul_nonneg zero_le_two hM
+    · have h₁ : 1 ≤ radius j := le_add_of_nonneg_left (Nat.cast_nonneg j)
+      have h₂ := hb j t ht
+      rw [ite_eq_left h, abs_mul, abs_of_nonneg ht] at h₂
+      exact (le_mul_of_one_le_right (abs_nonneg _) (h₁.trans h)).trans h₂
+  · filter_upwards [radius_tendsto.eventually (eventually_gt_atTop t)] with j hj
+    exact ⟨one hj.le, hd hj⟩
+
 end LeanGeometry

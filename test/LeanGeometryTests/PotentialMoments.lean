@@ -39,3 +39,13 @@ example (hw : IsPositiveForm w) (f φ : FunR)
   simpa only [hd, hp] using htest η hη hbd
 
 assert_no_sorry LeanGeometry.potential_moments_of_smooth_tests
+
+open Filter in
+example : ∃ (η : ℕ → ℝ → ℝ) (M : ℝ), 0 ≤ M ∧
+    (∀ j, ContDiff ℝ ∞ (η j) ∧ (∃ b, ∀ t, b ≤ t → η j t = 0) ∧
+      ∀ t, 0 ≤ t → η j t ∈ Icc (0 : ℝ) 1 ∧ |deriv (η j) t| ≤ M) ∧
+    ∀ t, 0 ≤ t → Monotone (fun j ↦ η j t) ∧
+      ∀ᶠ j in atTop, η j t = 1 ∧ deriv (η j) t = 0 :=
+  exists_smooth_potential_cutoffs
+
+assert_no_sorry LeanGeometry.exists_smooth_potential_cutoffs
