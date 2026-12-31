@@ -26,6 +26,7 @@ import LeanGeometryTests.ReflectionCoordinates
 import LeanGeometryTests.ReflectionPower
 import LeanGeometryTests.ReflectionPowerVolume
 import LeanGeometryTests.ReflectionAdjugate
+import LeanGeometryTests.ReflectionAdjugateDivergence
 import LeanGeometryTests.CircleReductionVariation
 import LeanGeometryTests.LinearSliceOrbit
 import LeanGeometryTests.CircleReductionJacobian
@@ -224,6 +225,7 @@ import LeanGeometryTests.ShrinkerCircleTransitionLevel
 import LeanGeometryTests.ShrinkerCircleTransitionPairing
 import LeanGeometryTests.ShrinkerCircleVariation
 import LeanGeometryTests.ShrinkerCircleWeakRicci
+import LeanGeometryTests.WeakLocalDDC
 import LeanGeometryTests.ShrinkerClosedFormKernel
 import LeanGeometryTests.ShrinkerCoefficients
 import LeanGeometryTests.ShrinkerCompactAbelianTorus
