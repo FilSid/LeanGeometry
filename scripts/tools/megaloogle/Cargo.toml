@@ -1,0 +1,9 @@
+[package]
+name = "megaloogle"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.91"
+description = "A local theorem search and premise selection engine for Lean 4, combining full-text search, elaborated references, and proof dependency graphs."
+license = "MIT"
+repository = "https://github.com/FilSid/Megaloogle"
+publish = false
