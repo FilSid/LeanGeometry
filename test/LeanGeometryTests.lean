@@ -29,6 +29,7 @@ import LeanGeometryTests.RamificationProductTransition
 import LeanGeometryTests.PoincareLelongPlane
 import LeanGeometryTests.PotentialMoments
 import LeanGeometryTests.PotentialEnergy
+import LeanGeometryTests.PullbackMass
 import LeanGeometryTests.ReflectionCoordinates
 import LeanGeometryTests.ReflectionInvariant
 import LeanGeometryTests.ReflectingHyperplaneTransition
@@ -255,6 +256,7 @@ import LeanGeometryTests.ShrinkerCompactTopology
 import LeanGeometryTests.ShrinkerComplete
 import LeanGeometryTests.ShrinkerCompleteGradientFlow
 import LeanGeometryTests.ShrinkerConeCutoff
+import LeanGeometryTests.SingularLocalEnergy
 import LeanGeometryTests.ShrinkerConeEnergy
 import LeanGeometryTests.ShrinkerConeExtension
 import LeanGeometryTests.ShrinkerConeFlow
