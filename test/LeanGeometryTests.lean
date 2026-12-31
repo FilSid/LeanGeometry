@@ -19,6 +19,7 @@ import LeanGeometryTests.OrbitQuotientSlice
 import LeanGeometryTests.NormalPowerMap
 import LeanGeometryTests.NormalPowerVolume
 import LeanGeometryTests.PoincareLelongCoordinate
+import LeanGeometryTests.PoincareLelongLinear
 import LeanGeometryTests.PoincareLelongPlane
 import LeanGeometryTests.ReflectionCoordinates
 import LeanGeometryTests.ReflectionPower
