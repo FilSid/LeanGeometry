@@ -28,6 +28,7 @@ import LeanGeometryTests.PoincareLelongPlane
 import LeanGeometryTests.ReflectionCoordinates
 import LeanGeometryTests.ReflectionInvariant
 import LeanGeometryTests.ReflectingHyperplaneTransition
+import LeanGeometryTests.ReflectionUnit
 import LeanGeometryTests.ReflectionPower
 import LeanGeometryTests.ReflectionPowerVolume
 import LeanGeometryTests.ReflectionAdjugate
@@ -219,6 +220,7 @@ import LeanGeometryTests.ShrinkerCircleBranchRicci
 import LeanGeometryTests.ShrinkerCircleBranchMeasure
 import LeanGeometryTests.ShrinkerCircleBranchNorm
 import LeanGeometryTests.ShrinkerCircleBranchTransition
+import LeanGeometryTests.ShrinkerCirclePowerTransition
 import LeanGeometryTests.ShrinkerCircleFlowCoordinates
 import LeanGeometryTests.ShrinkerCircleOrbitLine
 import LeanGeometryTests.ShrinkerCircleOrbitLinePower
