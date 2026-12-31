@@ -811,6 +811,8 @@ All four claims remain unfrozen.
 | --- | --- | --- | --- |
 | SZ49 and SZ55 at b169b3d3 | [Source](Reviews/sz03/49-55/Expectation.md) | [Chart and determinant](Reviews/sz03/49-55/Initial.md) | [Local pass](Reviews/sz03/49-55/Reconciliation.md) |
 | SZ56 at e29e7988 and SZ70 at 7b44c578 | [Source](Reviews/sz03/Line/Expectation.md) | [Multipliers](Reviews/sz03/Line/Initial.md) and [bundle](Reviews/sz03/Line/Extension.md) | [Continuous Hermitian line](Reviews/sz03/Line/Reconciliation.md) |
+| SZ57–69 and the SZ75 restriction through b459c2a7 | [Source](Reviews/sz03/Volume/Expectation.md) | [Slices](Reviews/sz03/Volume/Initial.md), [transfer](Reviews/sz03/Volume/Extension.md) and [power chart](Reviews/sz03/Volume/Branch.md) | [Local Ricci identity](Reviews/sz03/Volume/Reconciliation.md) |
+| SZ71–80 through c940fc5a | [Source](Reviews/sz03/Arrangement/Expectation.md) | [Hyperplanes and transitions](Reviews/sz03/Arrangement/Initial.md) and [products](Reviews/sz03/Arrangement/Extension.md) | [Local scope](Reviews/sz03/Arrangement/Reconciliation.md) |
 | Theorem 1.5 at 958e2ebb | [Source and exposure](Reviews/sz03/Theorem15/Expectation.md) | [Both dimensions](Reviews/sz03/Theorem15/Initial.md) | [Conclusions and method](Reviews/sz03/Theorem15/Reconciliation.md) |
 
 The SZ49 and SZ55 review covers the actual orbit model at a generic
@@ -819,6 +821,14 @@ Sun–Zhang p. 6 unresolved. The SZ56 and SZ70 review verifies the same
 power of the transition functions and the positive continuous metric
 over each compact regular quotient. Holomorphic descent throughout
 the singular quotient, the Q-Cartier class and (3.16) remain open.
+
+The two reviews of the Ricci calculation meet at the restriction of
+the regular slice. One fixes the measure, the order and the actual
+derivative on a power chart. The other checks the sum over all
+hyperplanes and the simultaneous comparison of their defining functions
+through the same transition. They leave the full current on the normal
+quotient open, including descent across intersections. Their source
+records disclose the automatically supplied project history.
 
 The supplementary Theorem 1.5 review confirms both conclusions under
 the recorded analytic, Cartier and non-pluripolar conventions. A historical
