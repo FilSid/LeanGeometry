@@ -18,6 +18,7 @@ import LeanGeometryTests.OpenGARetirement
 import LeanGeometryTests.OrbitQuotientSlice
 import LeanGeometryTests.NormalPowerMap
 import LeanGeometryTests.NormalPowerVolume
+import LeanGeometryTests.NormalPowerWeakHessian
 import LeanGeometryTests.PoincareLelongCoordinate
 import LeanGeometryTests.PoincareLelongLinear
 import LeanGeometryTests.PoincareLelongReflection
@@ -209,6 +210,7 @@ import LeanGeometryTests.ShrinkerChartSolitonPotential
 import LeanGeometryTests.ShrinkerCircleBranch
 import LeanGeometryTests.ShrinkerCircleBranchModel
 import LeanGeometryTests.ShrinkerCircleBranchVolume
+import LeanGeometryTests.ShrinkerCircleBranchVolumeMeasure
 import LeanGeometryTests.ShrinkerCircleBranchMeasure
 import LeanGeometryTests.ShrinkerCircleFlowCoordinates
 import LeanGeometryTests.ShrinkerCircleOrbitLine
