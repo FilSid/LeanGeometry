@@ -39,7 +39,9 @@ def environment():
     env = os.environ.copy()
     for key in ("LEAN_PATH", "LEAN_SRC_PATH", "LEAN_SYSROOT", "LAKE_OVERRIDE_LEAN",
                 "ELAN_TOOLCHAIN", "MEGALURBO_LEAF_ROOT", "MEGALOOGLE_DIR",
-                "MEGALOOGLE_LEAN", "LEAN_GEOMETRY_LEAN", "LEAN_GEOMETRY_BUILD"):
+                "MEGALOOGLE_LEAN", "LEAN_GEOMETRY_LEAN", "LEAN_GEOMETRY_BUILD",
+                "MATHLIB_CACHE_GET_URL", "MATHLIB_CACHE_BASE_URL", "MATHLIB_CACHE_FROM",
+                "MATHLIB_CACHE_REPO_SCOPE"):
         env.pop(key, None)
     env["MEGALURBO_HOME"] = str(STATE.absolute())
     return env
@@ -94,6 +96,9 @@ def prerequisites(env, install):
         chosen = sp.check_output(["elan", "which", exe], text=True, env=env).strip()
         if not (bin_dir / exe).samefile(chosen):
             raise ValueError(f"Elan override differs from {pin}")
+    if Path("LeanGeometry.lean").exists():
+        sp.run([sys.executable, "scripts/check_dependency_lock.py"], check=True, env=env)
+        sp.run([sys.executable, "scripts/check_independent.py", "--compiler-only"], check=True, env=env)
     rust = sp.check_output(["rustc", "--version"], text=True, env=env).split()[1]
     if tuple(map(int, rust.split(".")[:2])) < (1, 91):
         raise ValueError(f"Rust {rust} is too old. Install Rust 1.91 or newer.")
@@ -110,14 +115,15 @@ def setup(env, args):
                cwd=source, check=True, env=env)
         temp = exe.with_suffix(".new")
         shutil.copy(source / "target/release" / exe.name, temp)
+        sp.run([temp, "--version"], check=True, env=env)
         temp.replace(exe)
     DRAFTS.parent.mkdir(mode=0o700, exist_ok=True)
     if not DRAFTS.exists():
         sp.run([TURBO, "scratch", DRAFTS], check=True, env=env)
+    if not targets and Path(".lake/megalurbo.incomplete").exists():
+        raise ValueError("Repair the interrupted build with the same targets first")
     if not prepared:
         sp.run(["lake", "exe", "mathlib/cache", "--cache-from=master", "get"], check=True, env=env)
-    if Path("LeanGeometry.lean").exists():
-        sp.run([sys.executable, "scripts/check_dependency_lock.py"], check=True, env=env)
     if targets:
         sp.run([TURBO, "build", "--mixed", *targets], check=True, env=env)
     sp.run([SEARCH, "build"], check=True, env=env)
@@ -129,7 +135,8 @@ def doctor(env):
         sp.run([exe, "--version"], check=True, env=env)
     if not (DRAFTS / "lean-toolchain").is_file() or not lean_path(env):
         raise ValueError("Missing drafts or Lean search path. Run setup.")
-    sp.run([SEARCH, "find", "Nat", "-n", "1"], env=env, check=True, stdout=sp.DEVNULL)
+    # An exact lookup opens both indexes and checks their pins without a corpus scan.
+    sp.run([SEARCH, "show", "LeanGeometry"], env=env, check=True, stdout=sp.DEVNULL)
     print("Local tools and search paths ready. Session", "ready" if online() else "off")
 
 
@@ -188,6 +195,8 @@ def main(args):
         with workspace(True):
             setup(env, rest)
         return 0
+    if args == ["doctor"] and not TURBO.is_file():
+        prerequisites(env, install=False)
     if not TURBO.is_file() or not SEARCH.is_file():
         raise ValueError("Run python3 scripts/research.py setup first")
     with workspace(command in ("build", "index")):

@@ -33,7 +33,7 @@ From a trusted project with a fixed dependency view:
   megalurbo watch [DOCS]               one saved path per line, JSON previews
   megalurbo slots N                    set shared admission limit (default 3)
   megalurbo recover                    clear abandoned leases ONLY after inspection
-Use a precomputed LEAN_PATH for project imports. See README for isolation.";
+Use a precomputed LEAN_PATH for project imports. See docs/research-setup.md.";
 
 fn invalid(s: &str) -> Error {
     Error::new(io::ErrorKind::InvalidInput, s.to_owned())

@@ -1,4 +1,4 @@
-// Run from the worktree root. See docs/usage.md.
+// Run from the worktree root. See docs/premise-search.md.
 mod db;
 mod goal;
 mod graph;
@@ -120,7 +120,16 @@ fn run() -> Result<()> {
     }
     let cmd = args.remove(0);
     if cmd == "--version" {
-        println!("megaloogle {}", env!("CARGO_PKG_VERSION"));
+        // Probe the linked system library. Python may use another SQLite build.
+        let db = Db::open(":memory:", true)?;
+        let version = &db.q("SELECT sqlite_version()", &[])?[0][0];
+        db.exec("SELECT value->>0 FROM json_each('[[1]]');
+                 CREATE VIRTUAL TABLE ft USING fts5(name,tokenize='porter unicode61 remove_diacritics 2')")
+            .map_err(|e| format!("SQLite {version}: need SQLite 3.38+ with JSON and FTS5: {e}"))?;
+        println!(
+            "megaloogle {} (SQLite {version})",
+            env!("CARGO_PKG_VERSION")
+        );
         return Ok(());
     }
     if cmd == "match" {
