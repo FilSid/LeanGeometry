@@ -122,11 +122,9 @@ public theorem exists_ambient_regular_extension_of_closedSpherePhase
 variable [T2Space M] [FiniteDimensional ℝ E]
 
 set_option maxHeartbeats 800000 in
-/-- Fenchel's lower bound holds for each actual connected component of
-an immersed regular material sphere. Every summand parametrizes the
-same material phase piece as the original once-around trace, with its
-own ambient speed and ambient curvature vector. -/
-public theorem exists_nativeSphereFenchel_traces (y : E) {r : ℝ} (hr : 0 ≤ r)
+/-- Each period has regular ambient extensions whose positions and oriented
+unit tangents agree at every join, including the final return. -/
+public theorem exists_nativeSphereCyclic_traces (y : E) {r : ℝ} (hr : 0 ≤ r)
     (hReg : ∀ j x, x ∈ (S.charts j).source → ‖S.position x-y‖^2 = r^2 →
       fderiv ℝ (fun z ↦ ‖S.position (S.inverse j z)-y‖^2) ((S.charts j) x) ≠ 0) :
     let L := S.position ⁻¹' Metric.sphere y r
@@ -138,8 +136,9 @@ public theorem exists_nativeSphereFenchel_traces (y : E) {r : ℝ} (hr : 0 ≤ r
           (∀ t ∈ J, ContDiffAt ℝ 2 (Γ k i) t ∧ deriv (Γ k i) t ≠ 0) ∧
           ∀ j t, t ∈ J° → (β k ((i.val : ℝ)+t)).val ∈ (S.charts j).source →
             ContDiffAt ℝ 2 (fun u ↦ (S.charts j) (β k ((i.val : ℝ)+u)).val) t) ∧
-        2 * Real.pi ≤ ∑ i : Fin (N k), ∫ t in (0 : ℝ)..1,
-          ‖curveCurvatureVector (Γ k i) t‖ * ‖deriv (Γ k i) t‖ := by
+        (∀ i j, finiteBoundaryAfter i j → Γ k i 1 = Γ k j 0) ∧
+        ∀ i j, finiteBoundaryAfter i j →
+          NormedSpace.normalize (deriv (Γ k i) 1) = NormedSpace.normalize (deriv (Γ k j) 0) := by
   intro L K
   obtain ⟨hFin,β,N,hβ,hPieces⟩ := S.exists_piecewiseC2_periodicSphereComponentTraces y hr hReg
   choose α hRead hGeom using hPieces
@@ -177,8 +176,7 @@ public theorem exists_nativeSphereFenchel_traces (y : E) {r : ℝ} (hr : 0 ≤ r
       Complex.equivRealProdCLM (materialComplexChart (S.charts j) (α k i u).val)
     rw [hRead k i u hu]
     exact (Complex.equivRealProdCLM.apply_symm_apply _).symm
-  · apply fenchel_sum_cyclic_piecewise_curvatureVector hN (Γ k)
-      (fun i t ht ↦ (hJet k i t ht).1) (fun i t ht ↦ (hJet k i t ht).2.1)
+  · constructor
     · intro i j hij
       have hA := hRead k i 1 (by simp)
       have hB := hAfter i j hij 0 (by simp)
@@ -206,5 +204,32 @@ public theorem exists_nativeSphereFenchel_traces (y : E) {r : ℝ} (hr : 0 ≤ r
       exact S.unitTangent_eq_at_regularSphere_pieceJoin hβC hx hxN hPer hInj hLeft hRight
         m hm (hReg m _ hm hRad) (hC₀.differentiableAt (by decide))
         (hC₁.differentiableAt (by decide)) hN₀ hN₁
+
+set_option maxHeartbeats 800000 in
+/-- Fenchel's lower bound holds for each actual connected component of
+an immersed regular material sphere. Every summand parametrizes the
+same material phase piece as the original once-around trace, with its
+own ambient speed and ambient curvature vector. -/
+public theorem exists_nativeSphereFenchel_traces (y : E) {r : ℝ} (hr : 0 ≤ r)
+    (hReg : ∀ j x, x ∈ (S.charts j).source → ‖S.position x-y‖^2 = r^2 →
+      fderiv ℝ (fun z ↦ ‖S.position (S.inverse j z)-y‖^2) ((S.charts j) x) ≠ 0) :
+    let L := S.position ⁻¹' Metric.sphere y r
+    let K := ConnectedComponents ↥L
+    Finite K ∧ ∃ (β : K → ℝ → ↥L) (N : K → ℕ) (Γ : ∀ k, Fin (N k) → ℝ → E),
+      (∀ k, 0 < N k ∧ Continuous (β k) ∧ Periodic (β k) (N k : ℝ) ∧
+        InjOn (β k) (Ioc 0 (N k : ℝ)) ∧ β k '' Ioc 0 (N k : ℝ) = ConnectedComponents.mk ⁻¹' {k}) ∧
+      ∀ k, (∀ i, EqOn (Γ k i) (fun t ↦ S.position (β k ((i.val : ℝ)+t)).val) J ∧
+          (∀ t ∈ J, ContDiffAt ℝ 2 (Γ k i) t ∧ deriv (Γ k i) t ≠ 0) ∧
+          ∀ j t, t ∈ J° → (β k ((i.val : ℝ)+t)).val ∈ (S.charts j).source →
+            ContDiffAt ℝ 2 (fun u ↦ (S.charts j) (β k ((i.val : ℝ)+u)).val) t) ∧
+        2 * Real.pi ≤ ∑ i : Fin (N k), ∫ t in (0 : ℝ)..1,
+          ‖curveCurvatureVector (Γ k i) t‖ * ‖deriv (Γ k i) t‖ := by
+  obtain ⟨hFin,β,N,Γ,hβ,hΓ⟩ := S.exists_nativeSphereCyclic_traces y hr hReg
+  refine ⟨hFin,β,N,Γ,hβ,?_⟩
+  intro k
+  refine ⟨(hΓ k).1,?_⟩
+  exact fenchel_sum_cyclic_piecewise_curvatureVector (hβ k).1 (Γ k)
+    (fun i t ht ↦ (((hΓ k).1 i).2.1 t ht).1) (fun i t ht ↦ (((hΓ k).1 i).2.1 t ht).2)
+    (hΓ k).2.1 (hΓ k).2.2
 
 end LeanGeometry.Ilmanen1995.ProperImmersedSurfaceSlice

@@ -420,3 +420,14 @@ import LeanGeometryTests.Kahler.Lecture.Review.Negative.Exports
 import LeanGeometryTests.Kahler.Lecture.Review.Normalized.Uniqueness
 import LeanGeometryTests.Kahler.Lecture.Review.Numbered.Exports
 import LeanGeometryTests.Kahler.Lecture.Review.Trace.Application
+import LeanGeometryTests.IlmanenAnnularCurvatureEstimate
+import LeanGeometryTests.IlmanenFlatPlaneFlow
+import LeanGeometryTests.IlmanenSubsurfaceInteriorRetraction
+import LeanGeometryTests.IlmanenPlanarGenus
+import LeanGeometryTests.IlmanenFlatDiskCounterexample
+import LeanGeometryTests.IlmanenFlatDiskSharp
+import LeanGeometryTests.IlmanenSharpCriticalDensity
+import LeanGeometryTests.IlmanenRelativeSharpDensity
+import LeanGeometryTests.IlmanenSharpComponentSum
+import LeanGeometryTests.IlmanenSignedFinite
+import LeanGeometryTests.IlmanenTheorem3Range
