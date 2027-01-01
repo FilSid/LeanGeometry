@@ -331,25 +331,35 @@ clients made 211 assertion and axiom checks, including repeated dependencies.
 | Theorem 3 | The signed estimate keeps the printed area interval, constants and component term. Each parameter above three fails on sufficiently large flat disks. | [Parameter range](../../test/LeanGeometryTests/IlmanenTheorem3Range.lean), [flat disks](../../test/LeanGeometryTests/IlmanenFlatDiskSharp.lean) |
 | Theorem 4 | The proof uses (6) and the local estimate at the doubled radius. It covers both time endpoints and all positive parameters. | [Local estimate and real integrals](../../test/LeanGeometryTests/IlmanenTheorem4LocalEstimate.lean), [extended estimate](../../test/LeanGeometryTests/IlmanenTheorem4.lean) |
 
-The development revision identifies the source of the review. The delivery
-branch starts at `6f33a433` and carries the reviewed proof files and topic
-imports unchanged. The intervening changes to the base leave their Lean
-dependencies and pins unchanged. The compatibility imports, test registry
+The delivery branch starts at `6f33a433`. At the [initial delivery revision](https://github.com/FilSid/LeanGeometry/commit/22208ba9c2f1b55ba8c365cfac4bded46f054713)
+all 475 selected library files, including the topic entries, matched R1's
+reviewed revision byte for byte. The compatibility imports, test registry
 and [axiom audit](../../test/independent/IlmanenFlowAxioms.lean) are scoped
 to this delivery. The [root client](../../test/LeanGeometryTests/IlmanenRootCompat.lean)
 retains the same applications of Theorems 1 and 4. Theorem 2 has no claim
 in this release. The results on local embedded sheets and annular ends
 used by Theorem 1 remain among its dependencies.
 
-At [the delivery code revision](https://github.com/FilSid/LeanGeometry/commit/22208ba9c2f1b55ba8c365cfac4bded46f054713)
-the 475 selected library files, including the topic entries, match the
-reviewed development version byte for byte. The library and registered
-test roots passed a strict incremental build with 24,615 jobs. Eight
-application files were also checked individually with warnings as errors.
-The scope audit covered 23,372 declarations in 1,392 modules. The whole
-library audit covered 38,356 declarations in 2,367 modules, including
+The [revised proof](https://github.com/FilSid/LeanGeometry/commit/c842c8a3292d8c7e8f957e8b1e02f8fe694d2fbc)
+changes just [one step](../../LeanGeometry/Ilmanen1995/MaterialImmersionTower.lean#L74-L84)
+among those files. The chain rule and Tau Ceti's
+[`mfderiv_subtype_val_injective`](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Geometry/Manifold/VectorBundle/Tangent/Basic.lean#L874-L877)
+give injectivity on the open material cuts without a new direct Qin import.
+Independent reviewer `review_immersion` read pp. 24–25 before inspecting
+either proof, tested both and checked the [caller](../../LeanGeometry/Ilmanen1995/MaterialExhaustion.lean#L85-L89).
+The reviewer confirmed that the same comparisons preserve the induced
+inner products on the interiors. The [registered client](../../test/LeanGeometryTests/IlmanenMaterialImmersionTower.lean)
+still applies without extra hypotheses. The types and local definition
+dependencies of the tower and both Theorem 1 entry points in the coverage
+table agree with the original build.
+
+The revised library and registered test roots passed a strict incremental
+build with 24,615 jobs. The scope audit covered 23,371 declarations in
+1,392 modules. The whole library audit covered 38,355 declarations in 2,367 modules, including
 23,704 private declarations. Both reported only `propext`, `Classical.choice`
-and `Quot.sound`. The hosted check on the proposed merge is separate.
+and `Quot.sound`. Both counts fell by one because Tau Ceti now supplies
+`TopologicalSpace.Opens.inclusion.congr_simp` instead of Lean generating it
+in the tower module. The hosted check on the proposed merge is separate.
 
 This work builds on [Kailin's development branch](https://github.com/lkl-lu/LeanGeometry/commit/b4c31e82ad831c30584b0b8a66a72a17a0d834c6)
 and the [earlier submission](https://github.com/FilSid/LeanGeometry/pull/29),
