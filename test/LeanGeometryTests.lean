@@ -531,3 +531,4 @@ import LeanGeometryTests.IlmanenExcisedSliceDiffeomorphism
 import LeanGeometryTests.IlmanenAtlasAnnularEnds
 import LeanGeometryTests.IlmanenAtlasOpenMultiplicity
 import LeanGeometryTests.IlmanenExcisedWindowExhaustion
+import LeanGeometryTests.IlmanenMaterialImmersionTower
