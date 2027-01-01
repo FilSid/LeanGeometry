@@ -130,13 +130,32 @@ The dependency configuration was committed separately as `6abd6f1b920ce0ac0302a3
 
 A possible next step is a formula relating the mass of a two-dimensional parametrized surface to the Hausdorff area of its image. TauCeti’s extrinsic mean curvature and varifold first variation still require compatible module versions and separate verification. The Gaussian Poincaré estimate for a fixed Euclidean measure and Huisken’s evolving induced area have different hypotheses.
 
+## Ilmanen (1995) · Statement freeze for Theorems 1, 3 and 4
+
+The [paper index](../papers/Ilmanen1995/README.md#coverage-table) gives
+the frozen declarations, counterexamples, application tests and independent
+review. Theorem 1 uses one material exhaustion with the corrected p. 21
+conventions. Theorem 4 holds for every positive parameter under (6),
+including the temporal endpoints. Theorem 2 remains open.
+
 ## Ilmanen (1995) · Corrected Theorem 3
 
-This section formalizes a version of Theorem 3 on p. 6 of the first draft of Tom Ilmanen’s *Singularities of Mean Curvature Flow of Surfaces*. The proof uses (9)–(10) on pp. 5–6 and the radial cutoff calculation on pp. 9–10. [Public version for comparison](https://arxiv.org/pdf/2601.21133v1#page=6)
+The [sharp signed inequality](../LeanGeometry/Ilmanen1995/SharpSigned.lean)
+holds for $0<\varepsilon\le3$ with the printed $D'$ on $[1,R]$.
+Above one, the argument estimates each component meeting the unit ball
+at an interior point and sums the resulting lower bounds. For every
+$\varepsilon>3$ the [flat disk of radius $R$](../LeanGeometry/Ilmanen1995/FlatDiskSharp.lean)
+violates the estimate whenever $R>2\varepsilon/(\varepsilon-3)$.
+The [paper index](../papers/Ilmanen1995/README.md#corrected-theorem-3)
+records the full parameter result and its public clients.
 
-The printed (10) allows every $\varepsilon\gt 0$. Passing from the weighted curvature integral to the integral over the unit ball requires $1-\varepsilon\ge0$. Take $R=2$ and a flat open disk properly embedded in the open ball. Then $|A|=|H|=0$, $g=0$, $c'=1$ and $D'=1$. At $\varepsilon=13$ the printed right-hand side is $-8\pi/13$. The correction uses $0\lt \varepsilon\le1$ and retains the original constants and component term.
+The earlier argument below uses (9)–(10) on pp. 5–6 of the
+[1995 Preliminary Version](https://arxiv.org/pdf/2601.21133v1#page=6)
+and the radial cutoff calculation on pp. 9–10.
 
-**Area control.** On p. 6 the definition of $D'$ below (10) gives $1\le s\le R$. The formal estimate uses the larger set of radii $0\lt s\le R$ in both the [supremum](../LeanGeometry/Ilmanen1995/RelativeExtendedCurvature.lean#L23-L26) and the [finite bound](../LeanGeometry/Ilmanen1995/RelativeLocalCurvatureEstimate.lean#L43-L48). Restricting the supremum could decrease the positive area term. The parameter correction alone therefore does not recover the estimate with the smaller set of radii. [The research outlook](../roadmap/gmt-and-mcf.md#open-research-directions) records the proposed strengthening separately.
+The printed (10) allows every $\varepsilon\gt 0$. Passing from the weighted curvature integral to the integral over the unit ball requires $1-\varepsilon\ge0$. Take $R=2$ and a flat open disk properly embedded in the open ball. Then $|A|=|H|=0$, $g=0$, $c'=1$ and $D'=1$. At $\varepsilon=13$ the printed right-hand side is $-8\pi/13$. The earlier correction uses $0\lt \varepsilon\le1$ and retains the original constants and component term.
+
+**Area control.** The [annular estimate](../LeanGeometry/Ilmanen1995/AnnularLocalCurvatureEstimate.lean#L807) takes the printed supremum over $1\le s\le R$. The earlier result below uses $0\lt s\le R$ in the [supremum](../LeanGeometry/Ilmanen1995/RelativeExtendedCurvature.lean#L23-L26) and the [finite bound](../LeanGeometry/Ilmanen1995/RelativeLocalCurvatureEstimate.lean#L43-L48). The larger interval can increase the positive area term. Both versions require the correction to the range of $\varepsilon$. See the [source comparison](../papers/Ilmanen1995/README.md#corrected-theorem-3).
 
 Let a two-dimensional material surface be smoothly immersed in the open Euclidean ball $B_R$, with the immersion proper relative to that ball and $R\gt 1$. Integrals run over material preimages with multiplicity given by the induced Gram area. Set $D'=\sup_{0\lt s\le R}\mu(B_s)/(\pi s^2)$ and let $c'$ count the connected components of the material domain meeting $B_1$. With the capped genus convention below, the finite-valued estimate is
 
