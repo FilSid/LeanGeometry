@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Geometry.Manifold.Diffeomorph
 import Mathlib.Geometry.Manifold.LocalDiffeomorph
-import DifferentialGeometry.Topology.Manifold.OpenSubtype
+import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-! # Immersions of the open material cuts
 
@@ -74,8 +74,11 @@ public theorem exists_material_immersion_tower
     let g := fun q : V n ↦ f q.val
     have hg : ContMDiff IP 𝓘(ℝ, E) ∞ g := hf.comp contMDiff_subtype_val
     have hg' : Injective (mfderiv IP 𝓘(ℝ, E) g (e n p)) := by
-      rw [DifferentialGeometry.mfderiv_restrict_open (I := IP) (J := 𝓘(ℝ, E)) f (V n)]
-      exact hImm n _ (e n p).property
+      change Injective (mfderiv IP 𝓘(ℝ, E) (f ∘ (Subtype.val : V n → X)) (e n p))
+      rw [mfderiv_comp _ (hf.mdifferentiable (by decide) _)
+        ((contMDiff_subtype_val (I := IP) (U := V n) (n := ∞)).mdifferentiable (by decide) _)]
+      exact (hImm n _ (e n p).property).comp
+        (TauCeti.Manifold.mfderiv_subtype_val_injective (I := IP) (e n p))
     change Injective (mfderiv IP 𝓘(ℝ, E) (g ∘ e n) p)
     rw [mfderiv_comp p (hg.mdifferentiable (by decide) _) ((e n).mdifferentiable (by decide) p)]
     exact hg'.comp ((e n).isInvertible_mfderiv (x := p) (by decide)).injective
