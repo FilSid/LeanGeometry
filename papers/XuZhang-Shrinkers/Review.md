@@ -1,8 +1,28 @@
 # Independent mathematical review
 
-See the [current review ledger](#resumption-from-b169b3d3) and the
+The [SZ106 review](Reviews/sz04/BoundedExtension.md) covers the last Lean
+change `d39c433f` on the collaborator's `handoff/xuzhang`. See the
+[local verification](SZ106Pause.md#integration-on-the-research-branch), [review ledger](#local-reviews-from-handoff-base),
+the [earlier ledger](#resumption-from-b169b3d3) and the
 [direct product assessment](#direct-product-at-6ed87c0c).
 Earlier judgments retain their original scope. All four claims are unfrozen.
+
+## Local reviews from handoff-base
+
+The [23 independent reviews](Reviews/sz04) cover the local results from
+SZ81 through SZ106. The [roadmap](Roadmap.md#local-results-on-overlaps)
+records the individual applications. At the pause the lead reran all 23
+independent clients against the same last Lean revision. Each review
+retains its stated hypotheses and the limits of its own source comparison.
+
+The [weak formula](Reviews/sz04/FiniteRicciFormula.md) and the
+[cutoff limits](Reviews/sz04/OrdinaryCutoffs.md) apply to specified
+pairings. The [analytic descent](Reviews/sz04/OrbitDescent.md) and
+[bounded extension](Reviews/sz04/BoundedExtension.md) concern scalar
+germs. Normality and the identification with ordinary currents remain
+open. No endpoint has received final acceptance.
+
+## Earlier source review
 
 **Revision** `b0434b083ccb1f2ca25cb87f373282e3dd2c2f94`
 **Reviewer** `source_review`
@@ -203,7 +223,7 @@ Eight registered clients, including the chart Cauchy inequality, passed a combin
 **AffineRigidity** `7bbc32d808b20b0ef2fb75b30a09d3333204a085`
 **ShrinkerLimit** `761f2dfac0072222a71e2a0256f00f2bab95063f`
 
-Both supporting results pass independent review against Xu–Zhang §§3–4.
+Both supporting results pass independent review against Xu–Zhang `3–4.
 
 From ordinary affine generators the first result derives positive homogeneous coordinates, the equations and projection needed at the singular set, and the vertex weight bound. The regular metric is Ricci-flat with the stated warped pairing. The same anticanonical component yields the canonical density and both ambient pushforwards agree up to exp(−b). The hypotheses still include the analytic realization, compatible action and flow, section family, local regular potential and weighted estimates. Evaluation need not exhaust all complex points. The global current and pluripotential product remain to be identified. The separate eigensection lemma assumes a finite character expansion.
 
@@ -260,7 +280,7 @@ For a recursive-product proof, allow arbitrary smooth globally semipositive ambi
 * ShellMass at `1f72d08806df9a9adb0c9cfd7bc3009574483fca` and AffineProjectionShell at `f99241cdd7eea8e4c465338a227e52857932e623`
 * AmbientRemoval at `9efb75cbd5d2429db6bf6cffb9ded514fbce5a21`, TestMass at `7a419a6f1b3302ec74588b178edbf665057f77f7` and AffineRemoval at `d8b97d9182bb7e0e6922982a43ec50bcffa708b3`
 
-These supporting arguments pass review against Xu–Zhang §§3–4. All four main claims remain pending at the reviewed scope.
+These supporting arguments pass review against Xu–Zhang `3–4. All four main claims remain pending at the reviewed scope.
 
 For scale a > 0 the rescaled potential tends to G and its integrated primitive to G/a. The weak line tests identify the decreasing Hermitian limit A with D(G/a), including the factor two in the real metric pairing. The chart changes and flow transport hold pointwise. The velocity estimate gives C¹ regularity of G, dG(Q) = 2aG for Q = ∇f, and the correct gradient bound. Neither continuity nor constant rank of A follows from this argument.
 

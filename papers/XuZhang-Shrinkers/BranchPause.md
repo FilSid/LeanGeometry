@@ -1,11 +1,39 @@
-# Xu–Zhang milestone on 31 December 2026
+# Xu–Zhang local pause on 1 January 2027
+
+**Paused by request after SZ106.** Wait for the user's next instruction.
+All seven workers and the reviewer have finished. The shared service is
+off. There are no open assignments. Keep this work local. No push,
+publication, merge or freeze is authorized.
+
+Continue on `feat/xu-zhang-kahler-shrinkers` in the existing worktree.
+The [return from SZ81 through SZ106](SZ106Pause.md#integration-on-the-research-branch)
+preserves the last Lean revision `d39c433f` of the collaborator's branch.
+Read [the current task](Roadmap.md#current-task)
+and [the local handoff](SZ106Pause.md) for the [reviewed commits](SZ106Pause.md#results-and-independent-judgments),
+[checks and their limits](SZ106Pause.md#verification-at-the-pause),
+[drafts](SZ106Pause.md#saved-work) and [restart commands](SZ106Pause.md#restart-only-on-instruction).
+
+The old SZ80 overlap has been treated for the stated pairings.
+[Analytic descent](Reviews/sz04/OrbitDescent.md) and [SZ106](Reviews/sz04/BoundedExtension.md)
+give scalar descent and local extension across a principal zero set.
+The [first open question](SZ106Pause.md#first-unresolved-question)
+concerns extension across a general thin analytic subset and gluing.
+Normality, ordinary currents and all four conclusions remain open
+under the requested proof order. The [§4 gaps](#section-4-in-manuscript-order)
+are unchanged.
+
+## Earlier checkpoint of 31 December 2026
+
+The remainder records the earlier state through SZ80. Its
+branch, restart commands, verification receipts and former permissions
+are historical. The local pause above supersedes them.
 
 **Paused at the author's request.** The branch is
 `feat/xu-zhang-kahler-shrinkers`. The starting commit was
 `b169b3d341431c5113019b78e3a0a8b0e5eca444`. The last Lean change is
 `a95afa1f378a3759d8ce9181c1bf5a9fdb334280`. Later commits in this
-batch only record the handoff and reviews. The author authorized a
-push of verified work to this branch. No PR, merge or freeze.
+batch only record the handoff and reviews. An earlier push authorization applied
+only to that branch and has no force here. No PR, merge or freeze.
 Wait for a new instruction before resuming research.
 
 ## What the four claims still need
@@ -86,7 +114,8 @@ using a Ricci sign or assuming the soliton field itself is periodic.
 
 ### First open use on resumption
 
-Start at the actual overlap in the [SZ80 client](../../test/LeanGeometryTests/RamificationProductTransition.lean#L66).
+This was the SZ80 starting point. See the [current status](SZ106Pause.md#first-unresolved-question).
+The earlier work stopped at the actual overlap in the [SZ80 client](../../test/LeanGeometryTests/RamificationProductTransition.lean#L66).
 Retain the same A, the two lifts and their whole neighborhoods.
 Compare the squared-norm logarithm of the unit with
 `C.eventually_det_reducedMatrix_transition` in

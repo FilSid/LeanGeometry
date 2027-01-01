@@ -1,13 +1,13 @@
 # Xu and Zhang, On the Structure of Kähler-Ricci Shrinkers
 
-**Paused on 31 December 2026 at the author's request.** See the
-[latest handoff](BranchPause.md), [current task](Roadmap.md#current-task)
-and [earlier regular reduction](ReductionPause.md). The sign-free scalar
-argument, regular circle quotient charts and their smooth Ricci identity
-are available. The [power chart calculation](../../LeanGeometry/Bridges/Kahler/ShrinkerCircleBranchRicci.lean)
-identifies the coarse volume and the tested Ricci identity on those charts.
-The full quotient current and its compatibility across singular strata
-remain open. See the [review ledger](Review.md#resumption-from-b169b3d3).
+**Paused on 1 January 2027 at the user's request.** See the
+[current task](Roadmap.md#current-task), [handoff](BranchPause.md),
+[proofs and checks](SZ106Pause.md) and [independent reviews](Review.md#local-reviews-from-handoff-base).
+No further work is assigned. On top of the [regular reduction](ReductionPause.md)
+the local branch proves a weak Ricci formula for specified pairings,
+constructs quotient coordinates, descends invariant analytic germs
+and establishes local bounded extension off one principal zero set.
+Normality and identification of the full quotient current remain open.
 The [previous local handoff](LocalPause.md) retains earlier work.
 The [cloud pause record](Pause.md) is historical. Keep the four original claims separate
 from conditional inputs and intermediate results.
