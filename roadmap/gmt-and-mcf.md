@@ -30,23 +30,23 @@ regularity, singularities and blow-ups as results become available.
 Recheck each batch against its paper clients. Preserve the original
 shrinker test class. Follow actual applications when deciding which lemmas to extract.
 
-**Open questions from review.**
+**Ilmanen (1995).**
 
-- Recheck [Theorem 3, equation (10)](../papers/Ilmanen1995/README.md#corrected-theorem-3)
-  for a result using only area control at radii `1 ≤ s ≤ R`. If absent,
-  try restricting the radial estimate, then pass through absorption, the
-  proper case and relative ball exhaustion to the public entry. Test a
-  client with just that interval, `ε = 1`, open-ball endpoints and an
-  infinite upper bound. Recover the old interface from the stronger one.
-  Keep the scope correction in P7.1a distinct from this open proof (F1).
-- For [PR #29](https://github.com/FilSid/LeanGeometry/pull/29), recheck
-  the contribution branch, accepted content and printed text before using
-  any result. Track R63, regular fibres, Theorem 4 and restricted versions
-  of Theorems 1 and 2 separately. Follow W2 for filling punctures, uniform
-  constants, diffeomorphisms on the specified regions and initial
-  embeddedness without compactness. Keep individual graphs, separation,
-  limit extraction and singularity exclusions in the paper context.
-  Change coverage only on new evidence. The PR remains with its authors.
+- [Theorem 1(i)–(iii)](../papers/Ilmanen1995/README.md#material-immersions-and-annuli)
+  keeps one filling for genus, density, all negative-time measures,
+  material cuts and the degrees at exceptional points.
+  The [quantitative client](../test/LeanGeometryTests/IlmanenTheorem1Quantitative.lean)
+  keeps these choices in (22)–(23) and Lemma 12. The projection
+  argument uses labeled patches and disjoint enlarged disks.
+- [Theorem 2](../papers/Ilmanen1995/README.md#coverage-table) is deferred.
+  The open step is preservation of embedding for general noncompact data.
+- For [Theorem 3, equation (10)](../papers/Ilmanen1995/README.md#corrected-theorem-3),
+  the largest uniform positive range with the printed area ratios on
+  $[1,R]$ is $0<\varepsilon\le 3$. The signed form and counterexamples
+  for larger parameters use the same constants and component term.
+- [Theorem 4](../LeanGeometry/Ilmanen1995/Theorem4LocalEstimate.lean#L64)
+  follows p. 11 through corrected (10) and the integrated Gaussian defect.
+  It holds for every positive parameter, including at the last time.
 
 ## Three lines of work
 

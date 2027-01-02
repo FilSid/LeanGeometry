@@ -22,21 +22,44 @@ $$
 0\le -8\pi + \frac{96\pi}{13}=-\frac{8\pi}{13}.
 $$
 
-**Scope of the formalization.** Keep the parameter error separate from the area bound. The definition of $D'$ below (10) uses $1\le s\le R$. The [Lean definition](LeanGeometry/Ilmanen1995/RelativeExtendedCurvature.lean#L23-L26) uses $0\lt s\le R$, so the supremum may be larger. Both give one on this disk. The proof uses the [capped Euler genus](docs/research-progress.md#equation-9-and-capped-genus) defined through compact subsurfaces.
+**Scope of the formalization.** The [annular estimate](LeanGeometry/Ilmanen1995/AnnularLocalCurvatureEstimate.lean#L807) uses the printed definition of $D'$ below (10), with $1\le s\le R$. The [earlier interface](LeanGeometry/Ilmanen1995/RelativeExtendedCurvature.lean#L23-L26) uses $0\lt s\le R$, so the supremum may be larger. Both give one on this disk. The proof uses the [capped Euler genus](docs/research-progress.md#equation-9-and-capped-genus) defined through compact subsurfaces.
 
-To see the difference in the two suprema, take a sphere of radius $1/2$ centered at the origin in $B_2(0)$. Its area is $\pi$. The concentric open ball of radius $s$ contains none of the sphere for $s\le 1/2$ and all of it for $s\gt 1/2$. Thus the ratio is $1/s^2$ above $1/2$. Its maximum on $[1,2]$ is $1$, while its supremum on $(0,2]$ is $4$. This calculation distinguishes the bounds and leaves the estimate with the smaller range of radii open.
+To see the difference in the two suprema, take a sphere of radius $1/2$ centered at the origin in $B_2(0)$. Its area is $\pi$. The concentric open ball of radius $s$ contains none of the sphere for $s\le 1/2$ and all of it for $s\gt 1/2$. Thus the ratio is $1/s^2$ above $1/2$. Its maximum on $[1,2]$ is $1$, while its supremum on $(0,2]$ is $4$. This calculation distinguishes the two bounds. The sharper estimate on the printed interval still requires the parameter correction.
 
-**Proved parameter range for this version.** Taking $0\lt \varepsilon\le 1$ preserves the constants and component term. The [comparison on the inner ball](LeanGeometry/Ilmanen1995/WeightedSliceCurvature.lean#L300-L304) uses $1-\varepsilon\ge 0$. This sufficient range carries no sharpness claim. The [paper index](papers/Ilmanen1995/README.md) links the reviewed theorem and PR. The disk and sphere calculations above are on paper. The [Lean clients](test/LeanGeometryTests/IlmanenSmoothImmersion.lean#L126-L156) test the corrected theorem on the disk and the empty surface.
+**Sharp uniform parameter range.** With the printed constants and component term, (10) holds for all such immersions and all $R>1$ exactly for $0<\varepsilon\le 3$. For $\varepsilon\le 1$ use the [inner-ball comparison](LeanGeometry/Ilmanen1995/WeightedSliceCurvature.lean#L300-L304). For $1\le\varepsilon\le3$, [each material component meeting the unit ball](LeanGeometry/Ilmanen1995/RelativeSharpDensity.lean) costs at least $8\pi$ in the sum of its squared mean curvature integral and $8$ times its area divided by $(R-1)^2$. [Sum over components](LeanGeometry/Ilmanen1995/SharpComponentSum.lean) and use the radius $R$ in $D'$. The [signed estimate](LeanGeometry/Ilmanen1995/SharpSigned.lean) keeps $1-\varepsilon$ even when negative and allows an infinite right side. There is also a [real-valued version](LeanGeometry/Ilmanen1995/SignedFinite.lean) for finite outer terms.
 
-**Readings used in work toward Theorem 1.** These are local choices in an unfinished argument. See the [blow-up notes](docs/research-progress.md#2026-12-15--ilmanen-r54-tangent-planes-for-rectifiable-limits-and-spatial-first-variation-in-theorem-1), [threshold discussion](docs/research-progress.md#mathematical-statements-and-source-coverage), [Gaussian test](docs/research-progress.md#scope-and-parameters) and [area bounds](docs/research-progress.md#source-passages).
+For the [whole family of flat disks](LeanGeometry/Ilmanen1995/FlatDiskSharp.lean), (10) reduces to $\varepsilon(R-1)^2\le 3R^2$. Given any $\varepsilon>3$, every $R>2\varepsilon/(\varepsilon-3)$ violates it. This also explains the threshold $12$ for the [original disk](LeanGeometry/Ilmanen1995/FlatDiskCounterexample.lean) of radius two. The [range theorem](LeanGeometry/Ilmanen1995/Theorem3Range.lean) proves the equivalence for the stronger nonnegative rearrangement. The [client](test/LeanGeometryTests/IlmanenTheorem3Range.lean) uses the public curvature import. The small sphere comparison above is a written calculation.
+
+**Theorem 1(ii)–(iii), p. 21.** A [round cylinder](LeanGeometry/Ilmanen1995/CylinderCounterexample.lean) of radius $\sqrt{2(1-t)}$ has genus zero, satisfies (6) with $D=8$ and becomes singular at $T=1$. Its [mean curvature diverges](LeanGeometry/Ilmanen1995/CylinderCurvatureBlowup.lean) along every choice of material points. At time $-1$ of the blowup the normalized density is one, while the unnormalized ball mass tends to zero. No discrete exceptional set can make that zero limit count all regular fibers of a surjection. Also, no sequence of rescaled times in the flow domain can approach $+1$. The [client](test/LeanGeometryTests/IlmanenCylinderCounterexample.lean) applies the corrected theorem to the same flow. The [quantitative test](test/LeanGeometryTests/IlmanenCylinderAllCenters.lean) uses one choice of zoom subsequence and verifies the disk estimates at every center on the limiting cylinder. The [stationary plane](LeanGeometry/Ilmanen1995/FlatPlaneCounterexample.lean) gives the same two obstructions at a regular endpoint.
+
+**Lemma 8(c), p. 15.** Continue the cylinder by zero from extinction. The [Brakke calculation](LeanGeometry/Ilmanen1995/CylinderLemma8.lean) proves (16) across extinction for the original and tangent flows, convergence at each real time for every positive null sequence, and the corrected identity on that same limit. At $t=-9$ the Gaussian with kernel time $-1$ gives strictly less than the positive terminal density. Uniqueness of the limit rules out repair by subselection. The [time-matched identity](LeanGeometry/Ilmanen1995/GaussianBlowupDensity.lean) used for the smooth flows of Theorem 1 pairs each negative-time slice with its own kernel. The cylinder calculation does not establish a general Brakke compactness theorem.
+
+**Readings used in [Theorem 1](LeanGeometry/Ilmanen1995/Theorem1BranchedShrinker.lean).** The [cut comparison](LeanGeometry/Ilmanen1995/ExcisedSliceDiffeomorphism.lean) retains the same exceptional set on the two parameter surfaces. See the [blow-up notes](docs/research-progress.md#2026-12-15--ilmanen-r54-tangent-planes-for-rectifiable-limits-and-spatial-first-variation-in-theorem-1), [threshold discussion](docs/research-progress.md#mathematical-statements-and-source-coverage), [Gaussian test](docs/research-progress.md#scope-and-parameters) and [area bounds](docs/research-progress.md#source-passages).
 
 | Passage | Reason for the project reading |
 | --- | --- |
 | p. 11, tangent measure | Dilate the test set as on p. 14. For surfaces [use](LeanGeometry/Ilmanen1995/ParabolicMeasure.lean#L41-L45) $r^{-2}\mu(x+rA)$ so a centered plane has constant rescaled mass. |
 | p. 15 (c) | Pair the kernel at time $t$ with the slice at $t\lt 0$, as in the proof. At [time −1](LeanGeometry/Ilmanen1995/GaussianBlowupDensity.lean#L53-L62) both prescriptions agree. |
 | pp. 21–22 | Divide mass by [πr²](LeanGeometry/Ilmanen1995/RectifiableLowDefectLimit.lean#L95-L97) to give a plane density one. Take [times tending to −1](LeanGeometry/Ilmanen1995/GaussianBlowupSelection.lean#L35-L42) in the window on p. 22. |
-| p. 22, (22) | An atom below a fixed threshold can exceed ε² for smaller ε. Select the [exceptional set for each ε](LeanGeometry/Ilmanen1995/ClosedDiscreteConcentration.lean#L59-L72) at threshold ε². |
+| p. 22, (22) | Fix $Q$ at threshold $e^2$. For every $0<\varepsilon\le e$, use the [actual local mass test](LeanGeometry/Ilmanen1995/QuantitativeBalls.lean) $\Lambda(B_r(p))<\varepsilon^2$. Outside $Q$ this holds eventually at $\varepsilon=e$. A smaller threshold can pick up a new atom. |
 | p. 23 | For actual area the [upper bound](LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean#L58-L62) π(1+η)ρ² includes a unit plane of area πρ². |
+
+**Exponent after (23), pp. 18 and 23.** From $\gamma=1/(2(2n-3))$ one gets $\gamma/(4n)=1/(8n(2n-3))$, hence $1/72$ in dimension three. The printed $1/(8n(n-3))$ has zero denominator there. The [linear graph bound](LeanGeometry/Ilmanen1995/UniformGraphDisks.lean) yields [both powers](LeanGeometry/Ilmanen1995/PlaneSheetPowers.lean) on their common domain $n\ge4$.
+
+**Winding estimate, pp. 26–27, Lemma 12.** In the last display on
+[p. 26](https://arxiv.org/pdf/2601.21133v1#page=26) the coefficient
+$(1/2-3\beta)^2-(4\beta)^2=1/4-3\beta-7\beta^2$ decreases to $33/400$
+for $0<\beta\le 1/20$. With that displayed bound alone, choosing
+$K=(2\pi+1)(400/33)CD+1$ makes the lower bound strictly exceed
+$CDr^2$. The printed $200/33$ would suffice if one kept an extra
+factor of at least two in the lower bound, for instance the factor
+$\pi$ in planar annular area. The [geometric proof](LeanGeometry/Ilmanen1995/UniformLevelWindings.lean)
+bounds the winding on regular traversals directly. For the annular
+alternative at $q\in Q$, the
+[filled half-ball result](LeanGeometry/Ilmanen1995/UniformFilledHalfBall.lean)
+identifies the absolute winding with the chart index of the added point
+on the same
+[material comparison](papers/Ilmanen1995/README.md#material-immersions-and-annuli).
 
 ### Huisken
 

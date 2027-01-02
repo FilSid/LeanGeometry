@@ -62,11 +62,11 @@ the next proposed mathematical task.
 | GMT | [Flat tangents, density, varifolds and first variation](../papers/GMT-stack/README.md#local-gmt) in general dimension and [proper immersed surfaces](../LeanGeometry/Ilmanen1995/IntegralSurfaceVarifold.lean) in dimension two | [Prove unit blow-up almost everywhere](gmt-and-mcf.md#resuming-the-tangent-plane-problem) for rectifiable carriers, identify smooth embedded area and prove the general first variation decomposition. |
 | Smooth MCF | [Huisken monotonicity](../LeanGeometry/MeanCurvatureFlow/Monotonicity.lean), [endpoint Gaussian density](../LeanGeometry/MeanCurvatureFlow/Density.lean) and [local weighted transport](../LeanGeometry/Geometry/Submanifold/Variation/VectorTransport.lean) | Derive the [transport identity](https://github.com/aosunmath/GMT-stack/blob/6d830a85434f518f8bd2530f71eeeea850a550eb/content/gmt-foundations/mcf-monotonicity.tex#L4-L14) for time-dependent test functions on closed flows, then integrate it over compact time intervals. |
 | Brakke flow | [Local integral flows](../papers/GMT-stack/README.md#local-brakke-flow), whole-space transfer to PaperLib, stationary flows, mass drops and [a shrinker identity](../LeanGeometry/Ilmanen1995/ShrinkerBrakkeEquality.lean) | [Combine the smooth and static results](gmt-and-mcf.md#first-joint-theorem) for closed embedded flows. Extend the [positive integer multiplicity test](../test/LeanGeometryTests/BrakkeMultiplicity.lean#L121-L127) from linear to translated hyperplanes. |
-| Ilmanen (1995) | [A version of Theorem 3](../papers/Ilmanen1995/README.md) for `0 < ε ≤ 1` with area control on `0 < s ≤ R` and [individual sheet limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean) toward Theorem 1 | Resume Theorem 1 by applying the local graph and interior regularity arguments to each limiting sheet. A common subsequence across balls and global assembly remain open. See [R59–R62](../docs/research-progress.md) for the other gaps. Theorems 1, 2 and 4 remain incomplete. |
+| Ilmanen (1995) | [Theorem 1(i)–(iii) and uniform estimates](../papers/Ilmanen1995/README.md#quantitative-selection), [Theorem 3](../papers/Ilmanen1995/README.md#corrected-theorem-3) for `0 < ε ≤ 3` on `[1,R]` and Theorem 4 for all positive parameters | [Theorem 2](../papers/Ilmanen1995/README.md#coverage-table) is deferred. Preservation of embedding remains open for noncompact data. |
 
 The GMT and smooth MCF tasks can advance in parallel. Once the
 [first migration phase](#gradual-ilmanen-migration) is complete, Ilmanen
-work can resume from the existing sheet limits while Brakke theory develops.
+work on the material comparison can proceed alongside Brakke theory.
 
 ## Start from a source
 
@@ -98,11 +98,18 @@ between them and leaves the current resumption plan above unchanged.
 See the [source index](../papers/Ilmanen1995/README.md) for the exact
 correction to Theorem 3 and the current status of each theorem.
 
-Within Theorem 1, [individual component limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean#L44-L62)
-can be reviewed separately. The [subsequence](../LeanGeometry/Ilmanen1995/UnitComponentLimits.lean#L45-L56)
-may depend on the ball. The proof still needs one choice across balls. Keep
-that common choice and the global argument visible as open work. Follow
-the [migration boundary](#gradual-ilmanen-migration) before resuming.
+Within Theorem 1, the [individual sheet extraction](../LeanGeometry/Ilmanen1995/UnitComponentLimits.lean#L45-L56)
+may depend on a ball. The [joint diagonal](../LeanGeometry/Ilmanen1995/BlowupAtlasDiagonalization.lean)
+and [regular atlas](../LeanGeometry/Ilmanen1995/BlowupChartAtlasOverlap.lean)
+are separate results. The [filled comparison](../LeanGeometry/Ilmanen1995/AtlasFilledComparison.lean)
+covers both complete preimages on a compact region away from the exceptional set.
+The [cut comparison](../LeanGeometry/Ilmanen1995/ExcisedSliceDiffeomorphism.lean)
+matches the adjusted boundaries, then [stretches the ends](../LeanGeometry/Ilmanen1995/AtlasEndComparison.lean)
+on the limit side. The [public client](../test/LeanGeometryTests/IlmanenTheorem1.lean)
+recovers the cuts of the original physical maps on one subsequence.
+The [comparison immersions and annuli](../papers/Ilmanen1995/README.md#material-immersions-and-annuli)
+use the same filling at all stages. The [joint client](../test/LeanGeometryTests/IlmanenTheorem1Exhaustion.lean#L112)
+starts from (6), finite genus and a prescribed convergent zoom.
 
 ## P6 integration and recovery
 
@@ -244,7 +251,7 @@ Apply the [naming rules](../docs/architecture.md#naming) to new modules.
 rectifiability interfaces above work independently, general MCF no longer
 imports paper-specific proofs for these prerequisites, and the compatibility
 checks and audits pass. Preserve the corrected Theorem 3 range
-`0 < ε ≤ 1` and the open status of Theorems 1, 2 and 4. Research can
+`0 < ε ≤ 3`, the printed `[1,R]` and the scope in the paper index. Research can
 resume while the remaining extractions proceed.
 
 ### 2. Migrate as the corresponding theory becomes available
@@ -259,12 +266,10 @@ resume while the remaining extractions proceed.
 
 ### 3. Keep unfinished paper arguments with the research
 
-Resume from the [individual sheet limits](../LeanGeometry/Ilmanen1995/GaussianUnitComponents.lean).
-Retain the local graph estimates, sheet separation, Gaussian unit components,
-limit extraction and singularity exclusions in their current proof context.
-For Theorem 1, apply interior regularity on individual sheets, find a common
-subsequence across balls and assemble the global result. Keep the remaining
-Theorem 2 and 4 arguments with the paper until reusable statements emerge.
+The [paper index](../papers/Ilmanen1995/README.md#coverage-table) records
+the frozen statements of Theorems 1, 3 and 4 and their applications.
+Keep the common diagonal, graph estimates, atlas and exact cut comparisons
+together when migrating their dependencies. Theorem 2 remains open.
 
 ## Contributing
 
