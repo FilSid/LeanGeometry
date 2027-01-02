@@ -11,31 +11,33 @@ a separate procedure for changes that cross those boundaries.
 
 ### Independent source review
 
-For a key formal result, even with a solo prover, start a separate agent
-in a fresh context in parallel as soon as authorization and resources
-permit. Reassess when an experiment becomes a deliverable or grows.
-Keep human review and author confirmation where required. Without the
-independent review, leave the affected freeze and delivery **NOT READY**
-and continue other authorized work.
+The lead or solo prover arranges early independent review under
+[the project rules](../AGENTS.md#mathematical-generality). Reassess
+on expansion. Keep required human review and author confirmation.
+Without independent review leave the affected freeze and delivery
+**NOT READY** and continue other authorized work.
 
-1. **Before exposure.** Give the reviewer only standing instructions,
-   the request, source, applicable errata and agreed decisions. Start
-   without inherited chat (in Codex use `fork_turns="none"`). Keep the
-   prover's interpretation in the existing index separate. The reviewer
-   records the edition, passage, inputs and expected use before receiving
-   proposed types, solutions or opinions. Preserve that first version.
-2. **Then share the candidate.** Use the criteria below. Prewrite the
-   client's goal from the source. Use only the stated inputs and require
-   common witnesses in one conclusion. A printed or inferred type can
-   help diagnose a mismatch but cannot set the target. A different proof
-   is fine unless the proof method is part of the request.
-3. **Before earlier reviews or the author's report**, record the initial
-   judgment. Reconcile each material objection and give the verdict for
-   the actual revision. Link the expectation and decision in the existing
-   comparison. Name any participation. Replace reviewers who saw the
-   candidate too early or helped prove, integrate or fix this result or
-   its helpers. Changing sessions or translating a review cannot cure
-   prior involvement.
+1. **Expectation.** Start without inherited chat (`fork_turns="none"`
+   in Codex). Use only standing instructions, the request, primary source,
+   applicable errata and agreed decisions. Keep the roadmap, searches,
+   proposed types and opinions out. Preserve the edition, passage, inputs,
+   quantifiers, shared choices, conclusion and intended client before
+   exposure. With read-only access return this record to the lead for
+   preservation. Continue with the same reviewer once recorded.
+2. **Initial judgment.** Now receive the exact revision, candidate paths,
+   checks and local commands. Apply [the comparison](#comparing-the-statement-and-proof)
+   to the independently specified client. Record the initial judgment
+   before opening previous reviews, author reports or mixed handoffs.
+   Keep the review read-only with respect to the proof.
+3. **Reconciliation.** Compare previous findings and resolve each material
+   objection. Link the first expectation, decision, evidence and actual
+   revision in the existing comparison. Disclose participation. Replace any
+   reviewer exposed too early or involved in proving, integrating or
+   repairing this result or its helpers. A new session cannot cure that.
+
+After compression recover the saved stage and only its permitted inputs.
+Where authorized separate records exist, continue from them without
+requesting acknowledgments. Group related helpers with the claim.
 
 ### Comparing the statement and proof
 
@@ -57,7 +59,9 @@ frozen claims with a manifest.
    witness alone does not establish inconsistency. Check integrability,
    finiteness, differentiability and nonzero denominators where Lean's
    default values could change the meaning.
-3. **Proof.** Inspect the argument. Run a client at the independently
+3. **Proof.** Inspect the argument. Respect any required proof method.
+   Otherwise a different proof can suffice. Require shared witnesses in
+   one conclusion. Run a client at the independently
    expected type through the advertised import. Cite it or give its exact
    use in the comparison. Use the automated build, tests, placeholder
    checks and transitive axiom audit for the reviewed revision.

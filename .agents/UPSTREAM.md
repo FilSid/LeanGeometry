@@ -29,7 +29,11 @@ deletes a path. Git handles matching deletions directly. The
 a replacement directory and a fresh draft during a failed fast-forward.
 
 LeanGeometry adds [geometry-research](skills/geometry-research/SKILL.md)
-alongside the twelve upstream skills. Local orchestration changes include
+alongside the twelve upstream skills. The [search rules](skills/lean-search-discovery/SKILL.md#local-search-rules)
+allow a project's local index and checked callers. The
+[orchestrator](skills/lean-orchestrator/SKILL.md) distinguishes ordinary
+project assignments, review order and strict wrappers from a configured
+campaign pipeline. Local orchestration changes include
 strict warnings and stale-import feedback, cached package-aware paths, daemon
 checks for changes to local sources, artifacts and root package configuration,
 tracking imports across comments between header tokens,

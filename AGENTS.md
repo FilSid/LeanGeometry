@@ -1,23 +1,41 @@
 # Working in LeanGeometry
 
-Every agent, including each reviewer, worker and successor, must read this
-checkout's root AGENTS.md before working. From a subdirectory run
-`cat "$(git rev-parse --show-toplevel)/AGENTS.md"`. If missing, stale or
-ignored, pause that context until it has the current file. Give delegated
-agents the same entry. Verify their first applicable action.
+Every agent, including reviewers and successors, must first read this
+checkout's root AGENTS.md. From a subdirectory run
+`cat "$(git rev-parse --show-toplevel)/AGENTS.md"`. Native loading counts.
+Reuse it in the same context while current. If missing, stale or ignored,
+pause that context until restored. Verify the first applicable action.
 
-Start from the user's mathematical goal. Keep lookups, feedback and planning
-requests read-only. For formalization here or in a fork, use
-[geometry-research](.agents/skills/geometry-research/SKILL.md). Choose the
-proof route and amount of planning to suit the problem. Carry the goal and
-agreed scope through follow-ups. Check a lemma directly. For several results
-[track promises and test the hardest call](roadmap/agent-workflow.md#choosing-the-next-proof-step)
-before splitting work. On expansion reopen affected reviews and clients.
+Keep advice, planning and lookup requests read-only. Carry the goal,
+scope and proof order through follow-ups. Work solo in this checkout
+unless authorized otherwise. For formalization here or in a fork use
+[geometry-research](.agents/skills/geometry-research/SKILL.md).
+For new research follow the [local setup](docs/research-setup.md) in this
+checkout. The lead prepares the required imports, runs one shared session
+for trusted provers and stops it before writing build products. Keep blind
+review separate. Do not resume paused research during setup.
 
-Use the current checkout unless asked for a worktree. Work solo unless the
-user authorizes [parallel work](roadmap/agent-workflow.md#p24-coordinate-around-mathematical-statements).
-Save costly work early. Keep drafts, placeholders and separate packages
-outside the library and its imports.
+One command from the root reads the skill and the relevant
+[instructions](roadmap/agent-workflow.md#returning-to-a-topic).
+Replace TOPIC with the roadmap file or its directory. Omit it when
+there is no roadmap. Omit `--item T12` for a self-contained assignment.
+
+- Lead — `python3 scripts/focus.py --role lead TOPIC`
+- Worker — `python3 scripts/focus.py --role worker --item T12 TOPIC`
+- Independent reviewer — `python3 scripts/focus.py --role reviewer` without topic or inherited chat.
+
+Lead or solo with a topic roadmap — after **every** compression, first run
+`python3 scripts/focus.py --current TOPIC` and read both the research goal
+and current task, even if the summary seems complete. Reconcile with the
+latest user instructions and verify the saved state before acting.
+Keep the [checkpoint](roadmap/agent-workflow.md#p26-leave-a-short-usable-handoff)
+current as decisions change. Save costly work before switching or waiting.
+For a known dependency, read its ID with `python3 scripts/focus.py TOPIC ID`.
+Reuse the checked call while its premises hold. Resolve missing binders
+or witnesses [at the caller](docs/premise-search.md#recover-a-known-interface)
+before editing. Expand the source wherever the mathematics requires it.
+Workers resume their assignment. Reviewers stay within their review stage.
+Keep drafts, placeholders and separate packages outside the library and its imports.
 
 ## Mathematical generality
 
@@ -25,12 +43,11 @@ Reuse existing results. Generalize when the source, proof or a concrete
 application warrants it. Preserve the intended hypotheses, quantifiers
 and conclusion. Relate distinct notions by explicit results. Record the
 source version, passage, corrections and coverage in its index.
-For key formal deliverables, even solo,
-start a [fresh independent source reviewer](docs/acceptance.md#independent-source-review)
-in parallel as soon as authorized and feasible. Record the expected
-mathematics before seeing the candidate or prior verdicts. Without that
-review and author confirmation keep the claim unfrozen. Link the verdict
-and revision.
+For key formal deliverables the lead or solo prover starts
+[fresh independent source review](docs/acceptance.md#independent-source-review)
+in parallel as soon as authorized and feasible. Record the source
+expectation before seeing the candidate and the initial judgment before
+prior verdicts. Keep claims unfrozen until review and author confirmation.
 
 Follow the [library layout and naming](docs/architecture.md#naming) and
 [Lean naming conventions](.agents/skills/lean-naming-style/SKILL.md).

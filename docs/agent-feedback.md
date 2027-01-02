@@ -4,6 +4,10 @@
 
 ## Choosing a check
 
+For new research use the [local workflow](research-setup.md#proof-feedback).
+Stop the session before a build. The raw Lake examples below assume an
+idle standalone checkout. For a shared result see [batch checks](#checking-a-batch).
+
 Start with the mathematical question most likely to change the next step.
 For example, the [Brakke endpoint test](../test/LeanGeometryTests/BrakkePlane.lean#L13-L23)
 puts positive dimension and codimension one inside the disappearance claim.
@@ -31,6 +35,8 @@ For one saved proof, `lake --no-build lean "$file" -- -DautoImplicit=false -Dwar
 checks the source against current imports. If Lake needs a rebuild, refresh the
 affected dependencies first. With imports already verified,
 `lake env lean -DautoImplicit=false -DwarningAsError=true "$file"` also works.
+
+### Interactive proof alternatives
 
 For alternatives in one proof, reuse an existing [Beam session](https://github.com/leanprover/lean-beam/blob/10c7238efd7915bba2a7cca951c32b8485b8fa2e/skills/lean-beam/SKILL.md).
 Use `update` for a document version and scope `todo` to the relevant lines.
@@ -61,6 +67,8 @@ sessions. Share candidate proofs with the session owner or use one CLI
 `serve` instance. Refresh importers after a checkpoint. Before
 external builds stop affected owners or drop their MCP workspaces and confirm
 cleanup. See [batch evidence](acceptance.md#issue-the-result-automatically).
+
+### Shared strict checker
 
 For repeated strict checks without building imports in a trusted Linux
 checkout, agents can use the
@@ -202,6 +210,79 @@ lecture and integration clients after a strict root build and test,
 run `lake env python3 -B scripts/check_kawa.py`. See
 [kernel replay](../scripts/kawa/README.md) for the separate audit.
 
+### Checking a batch
+
+For a single lemma use its existing client. The integrator can check a
+shared result once from the repository root. For example,
+
+```sh
+python3 scripts/check_batch.py check T12 LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane \
+  --clients LeanGeometryTests.BrakkePlane --use LeanGeometryTests.BrakkePlane:18
+```
+
+The summary distinguishes the starting HEAD, input digest, checks run,
+target counts and skipped Lean files. Counts refer to modules or standalone
+clients. They do not count proofs or certify mathematical acceptance.
+Share the ID and optional `--use CLIENT:LINE` pointer once. Inspect the actual
+application. When another caller needs several results,
+`python3 scripts/check_batch.py status T12 T3+T7` rechecks their recorded
+files and logs in one call without Lean. Add `--details` to that status
+command for sample target names and the requested client lines.
+For a large batch, ask directly about the targets of the next use.
+
+```sh
+python3 scripts/check_batch.py status T12 --covers LeanGeometry.MeanCurvatureFlow.Brakke.Examples.Plane LeanGeometryTests.BrakkePlane
+```
+
+`--covers` checks one latest batch. Each exact name must be a targeted
+library module included in its audit, a named client or a standalone
+client path. A stale batch, build-only check, an import present solely in
+the audit or any missing target fails. Membership alone says nothing about
+which declaration a client used. Inspect the
+[application](premise-search.md#recover-a-known-interface) when relevant.
+For full lists read the corresponding field of the attempt's `result.json`.
+Use the first diagnostic and its log for failures. Avoid reopening successful
+logs merely to reconstruct a handoff. Keep joint IDs distinct from `T37`.
+
+Choose the relevant subcommand of `python3 scripts/check_batch.py`.
+
+| Evidence | Scope |
+| --- | --- |
+| `check ID MODULE --build-only` | Strict Lake build of named targets only |
+| `check ID MODULE ... --clients TEST ...` | Named strict builds, registered importing tests and a transitive axiom audit of the named production modules |
+| `affected --base REV` | Static candidates from Lean's header parser and the current Git diff, including untracked sources. Choose `--json` for the full list. No build |
+| `verify --base REV` | Strict build of affected modules, their tests and local production dependencies, separate affected independent clients and one joint transitive axiom audit |
+| [Mathematical acceptance](acceptance.md) | Separate source judgment, real application, independent review at the candidate revision and all applicable delivery checks |
+
+Review the scope before a potentially large `verify` build. Discovery
+shares [the import checker](../scripts/check_imports.py).
+It excludes the aggregate test root from focused builds. Changes to pins,
+vendored sources, the audit driver or removed local modules prevent a
+scoped verification. Review other packages and scripts separately.
+Named checks defer unrelated header errors. Whole-graph checks require
+all headers and registrations to be valid.
+The static graph can miss dynamic callers. Retain the independent client
+inventory, joint root checks, full audit and [reviewed build provenance](acceptance.md#build-provenance)
+whenever required. A recorded batch check cannot issue a certificate.
+
+For new tests, `python3 scripts/check_batch.py register LeanGeometryTests.MyTest`
+previews missing imports. After inspecting the diff use `--write` to append
+to a plain test registry. Repeat the import check and test the intended
+type and `assert_no_sorry` as usual.
+
+Batch checks run `lake build --wfail` and `lake env lean` with warnings
+as errors. They take the same exclusive workspace lock as
+`python3 scripts/research.py build`, so stop the session first. Use the
+pinned compiler and import parser on PATH. The `--jobs` option on `verify`
+limits independent client replays only (default one).
+
+Each attempt has its own `.lake/checks/ID/attempt-N/` with the starting
+HEAD, inputs, commands, target lists, output digests and logs. A retry
+supersedes earlier passes immediately. On failure read the short diagnostic
+first. Changed recorded sources, pins, named products or logs
+invalidate the result. Check the revision, new callers, external dependencies
+and environment separately. Publication still requires approval.
+
 ### Recovering a cached import
 
 For a trusted directory from `lake cache stage`, register the mapping
@@ -309,7 +390,8 @@ use `--workers 2` if CPU, memory and load allow it. In the
 [varifold trial](../roadmap/agent-workflow.md#first-parallel-proof-trial)
 three provers shared two compiler slots with almost no queueing.
 
-**Keep the compile gate off by default.** If several helpers need file
+**Keep an existing gate in force.** In a standalone checkout leave the
+gate off by default. If several helpers need file
 checks beyond the compile budget, use the
 [compile gate](../.agents/skills/lean-orchestrator/scripts/pipeline/compile_gate.py)
 for those checks on Linux. The lead creates one private directory per

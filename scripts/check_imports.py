@@ -43,17 +43,25 @@ def sources(root: Path) -> dict[str, Path]:
     return files
 
 
-def imports(files: dict[str, Path]) -> dict[str, set[str]]:
+def imports(files: dict[str, Path], *, roots: set[str] | None = None) -> dict[str, set[str]]:
+    """Parse once. Only named checks may defer header errors outside their import closure."""
     # Lean reports header errors per file even when the batch exits successfully.
     if any("\n" in str(p) or "\r" in str(p) for p in files.values()):
         raise SystemExit("Lean batch paths must fit on one line")
     paths = "".join(f"{path}\n" for path in files.values())
     raw = subprocess.check_output(["lean", "--deps-json", "--stdin"], input=paths, encoding="utf-8")
-    graph = {}
+    graph, errors = {}, {}
     for (name, path), row in zip(files.items(), json.loads(raw)["imports"], strict=True):
         if row["errors"]:
-            raise SystemExit(f"{path}: {' '.join(row['errors'])}")
-        graph[name] = {imp["module"] for imp in row["result"]["imports"]}
+            errors[name] = f"{path}: {' '.join(row['errors'])}"
+            graph[name] = set()
+        else:
+            graph[name] = {imp["module"] for imp in row["result"]["imports"]}
+    if errors:
+        required = graph.keys() if roots is None else closure({**graph, "": roots}, "")
+        for name, error in errors.items():
+            if name in required or name == TEST:
+                raise SystemExit(error)
     return graph
 
 
@@ -115,13 +123,18 @@ def check_topic_boundaries(graph: dict[str, set[str]]) -> None:
             raise SystemExit(f"Keep PaperLib opt-in: {LIB} reaches {dep}")
 
 
-def show_clients(graph: dict[str, set[str]], library: set[str], tests: set[str],
-                 extra: set[str], modules: list[str]) -> None:
-    """Show the union of reachable clients while keeping their imports separate."""
+def reverse_imports(graph: dict[str, set[str]]) -> dict[str, set[str]]:
     reverse = {name: set() for name in graph}
     for name, deps in graph.items():
         for dep in deps:
             reverse[dep].add(name)
+    return reverse
+
+
+def show_clients(graph: dict[str, set[str]], library: set[str], tests: set[str],
+                 extra: set[str], modules: list[str]) -> None:
+    """Show the union of reachable clients while keeping their imports separate."""
+    reverse = reverse_imports(graph)
     # Leave the aggregate out of both the counts and the focused Lake targets.
     tests = tests - {TEST}
     affected = set()
@@ -148,19 +161,12 @@ def show_clients(graph: dict[str, set[str]], library: set[str], tests: set[str],
         print("No static client found in the queried scope.")
 
 
-def main() -> None:
-    cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("modules", nargs="*", help="fully qualified library or test module")
-    args = cli.parse_args()
-    library = sources(Path(LIB))
-    tests = sources(Path("test") / TEST)
+def checked_graph(library, tests, include_clients=False):
+    """Validate the same static boundaries for discovery and batch verification."""
     files = library | tests
     extra = {}
-    if args.modules:
-        for name in args.modules:
-            if name not in files:
-                cli.error(f"unknown module {name}")
-        paths = sorted(Path("test/independent").glob("*.lean"))
+    if include_clients:
+        paths = sorted(Path("test/independent").rglob("*.lean"))
         paths.append(Path("examples/starter/GeometryStarter.lean"))
         extra = {str(path): path for path in paths}
     graph = imports(files | extra)
@@ -188,6 +194,19 @@ def main() -> None:
     if len(records) != 1:
         raise SystemExit("Expected one Elliptic comparison in docs/upstreams.json")
     check_elliptic_providers(graph, records[0])
+    return graph, extra
+
+
+def main() -> None:
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("modules", nargs="*", help="fully qualified library or test module")
+    args = cli.parse_args()
+    library = sources(Path(LIB))
+    tests = sources(Path("test") / TEST)
+    for name in args.modules:
+        if name not in library and name not in tests:
+            cli.error(f"unknown module {name}")
+    graph, extra = checked_graph(library, tests, bool(args.modules))
 
     print(f"Checked {len(library)} library modules and {len(tests)} test modules.")
     if args.modules:

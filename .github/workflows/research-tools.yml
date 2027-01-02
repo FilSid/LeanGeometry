@@ -1,0 +1,75 @@
+name: Research tools
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/research-tools.yml
+      - scripts/tools/**
+      - scripts/research.py
+      - scripts/check_batch.py
+      - megaloogle.roots
+      - lean-toolchain
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research-tools-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  tools:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: scripts/tools/megaloogle/examples
+          auto-config: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+      - name: Check the pinned tools with official Lean and Beam
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmp lean-toolchain scripts/tools/megaloogle/examples/lean-toolchain
+          lean --version
+          test -x "$(elan which lean-beam-mcp)"
+          rustup update stable --no-self-update
+          export RUSTUP_TOOLCHAIN=stable
+          rustup component add clippy rustfmt
+          for tool in megaloogle megalurbo; do
+            (
+              cd scripts/tools/"$tool"
+              cargo fmt --all -- --check
+              cargo clippy --offline --locked --all-targets -- -D warnings
+              cargo build --release --offline --locked
+              cargo test --offline --locked -- --include-ignored --test-threads=1
+            )
+          done
+          python3 -B -m unittest discover -s scripts/tools/megalurbo/tests -v
+          MEGALURBO_BIN="$PWD/scripts/tools/megalurbo/target/release/megalurbo" \
+            python3 -B scripts/tools/megaloogle/tests/test.py --lean
+          python3 -B scripts/tools/test_research.py
+      - name: Prepare a clean LeanGeometry client and resolve its example
+        if: matrix.runner == 'ubuntu-24.04'
+        run: |
+          set -euo pipefail
+          python3 scripts/research.py setup +LeanGeometryTests.BrakkePlane
+          python3 scripts/research.py doctor
+          python3 scripts/research.py search show LeanGeometry.MeanCurvatureFlow.Brakke.disappearing_plane \
+            --full --at LeanGeometryTests.BrakkePlane | grep -F 'example RHS test/LeanGeometryTests/BrakkePlane.lean'
+          git diff --exit-code -- lake-manifest.json lean-toolchain

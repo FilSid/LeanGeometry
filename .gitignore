@@ -18,3 +18,8 @@
 # Python helpers bundled with the project skills
 __pycache__/
 *.py[cod]
+
+# Bundled Rust tools, local tests and saved drafts
+/scripts/tools/*/target/
+/scripts/tools/*/.lab/
+/.research/

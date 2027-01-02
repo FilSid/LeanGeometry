@@ -354,7 +354,8 @@ QIN_REEXPORTS = {
 }
 
 
-def check_audited_modules(modules, output):
+def audit_inventory(modules, output, *, expected_empty=frozenset()):
+    """Check exact module, declaration and axiom evidence from LibraryAxioms --external."""
     lines = iter(output.splitlines())
     expected = set(modules)
     require(len(expected) == len(modules), "Duplicate audit target")
@@ -376,13 +377,16 @@ def check_audited_modules(modules, output):
             names.add(name)
             private += name.startswith("_private.")
         total += count
-    require(empty == QIN_REEXPORTS, "Unexpected Qin declaration inventory")
+    require(empty == expected_empty, f"Unexpected declaration inventory for modules {sorted(empty ^ expected_empty)}")
     summary = re.fullmatch(rf"Checked {total} declarations \({private} private\) in {len(modules)} "
                            r"modules\. Axioms \[(.*)\]", next(lines, ""))
     require(summary and total and next(lines, None) is None, "Incomplete external audit summary")
     used = set(summary[1].split(", ")) if summary[1] else set()
     require(used <= acceptance.STANDARD_AXIOMS, "Unexpected external axiom")
 
+
+def check_audited_modules(modules, output):
+    audit_inventory(modules, output, expected_empty=QIN_REEXPORTS)
 
 
 def audit(modules):

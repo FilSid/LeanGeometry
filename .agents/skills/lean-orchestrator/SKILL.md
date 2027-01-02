@@ -8,7 +8,12 @@ description: Coordinate a large multi-agent Lean 4 formalization around exact au
 Read the repository's agent instructions before acting. Use the campaign
 mechanisms below only within the agreed scope. In LeanGeometry follow
 [geometry-research](../geometry-research/SKILL.md) and the
-[repository rules](../../../AGENTS.md). A frozen statement can be reviewed
+[repository rules](../../../AGENTS.md). For ordinary parallel work use
+[project assignments](../../../roadmap/agent-workflow.md#p24-coordinate-around-mathematical-statements)
+and the configured checks. Apply the manifest, sealing, reporting and landing
+procedures below only to campaigns adopting them. Follow the project's
+[review order](../../../docs/acceptance.md#independent-source-review)
+before exposing any candidate or prior verdict. A frozen statement can be reviewed
 in isolation. Keep any explicitly authorized unproved draft outside the
 library and its import closure.
 
@@ -365,8 +370,9 @@ Stop condition: <precise obstruction or budget>; an input of the wrong form is
   a lemma to prove, not a stop
 Hard rules: <repository-mandated text verbatim>; when the repository uses Lean
   modules, require a `module` header, `public import` for the interface, and
-  `@[expose]` where bodies must unfold. In LeanGeometry use
-  `lean_check.py check --strict FILE`. Have one builder prepare shared
+  `@[expose]` where bodies must unfold. In LeanGeometry use the assigned
+  strict checker (`lean_check.py check --strict FILE` for a shared server).
+  Have one builder prepare shared
   imports together with `lake build --wfail` and recheck affected clients.
 Handoff: files; approach; exact checks/results; axioms; uncertainty; ledger update
 ```

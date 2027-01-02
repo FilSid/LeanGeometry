@@ -1,0 +1,9 @@
+name = "doubles"
+defaultTargets = ["Doubles", "Check"]
+
+[[lean_lib]]
+name = "Doubles"
+
+[[lean_lib]]
+name = "Check"
+srcDir = "test"

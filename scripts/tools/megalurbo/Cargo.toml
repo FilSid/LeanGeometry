@@ -1,0 +1,9 @@
+[package]
+name = "megalurbo"
+version = "0.3.1"
+edition = "2024"
+rust-version = "1.89"
+description = "Incremental proof feedback, persistent Lean environments, and resource-aware scheduling for AI-assisted Lean 4 development."
+license = "MIT"
+repository = "https://github.com/FilSid/Megalurbo"
+publish = false
